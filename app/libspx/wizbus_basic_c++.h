@@ -1,0 +1,82 @@
+#ifndef WIZBUS_BASIC_CP_H
+#define WIZBUS_BASIC_CP_H
+
+
+/*Notes:functions in this page are designed for C++.
+ * You can use std::bind to make a funciton object with a class member fucntion and set this
+ * object to DLL when you want to register a class member function to the DLL.
+ */
+
+#include "wizbus_message.h"
+#include <functional>
+#include <memory>
+using namespace  wizbus ;
+
+
+typedef std::function<void(RxDataMessage*)> RECV_FUNCITON_OBJECT;
+typedef std::function<void(wb_uint8_t ,        /*flag：bit7：canfd指示，
+                                                        bit6: 是否为可变波特率
+                                                        bit5：远程帧指示，
+                                                        bit0：tx/rx指示
+                                                        */
+
+                           wb_uint32_t ,       /*id*/
+                           wb_uint8_t ,        /*数据长度*/
+                           wb_uint8_t* ,       /*数据指针*/
+                           wb_uint64_t,        /*消息时间*/
+                           wb_uint16_t,         /*错误码*/
+                           wb_uint8_t*         //端口名称
+                           )> CAN_RECV_FUNCITON_OBJECT;
+
+//接收CAN总线负载率回调函数原型
+typedef std::function<void(float rate,double time,char* portName)> BUSLOAD_FUNCTION_OBJ;
+
+//接收DoCan数据回调函数C++形式
+typedef std::function<void(wb_uint8_t*,wb_uint16_t)> DOCANDATA_FUNCTION_OBJ;
+
+//接收总线端口变化回调函数C++形式
+typedef std::function<void(const wb_int8_t*)> PortInfoCallbackObj;
+typedef PortInfoCallbackObj DevInfoCallBackObj;
+
+//接收连接状态变化回调函数C++形式
+typedef std::function<void(bool)> CommStateCallBackObj;
+#ifdef __cplusplus
+extern "C" {
+#endif
+//通用消息读取,效果等同于 wbSetRecvCallBack  wbSetHandleRecvCallBack
+WB_SHARED_EXPORT int wbSetRecvCallBackObj(const uint8_t *portName, RECV_FUNCITON_OBJECT obj);
+WB_SHARED_EXPORT int wbSetHandleRecvCallBackObj(WB_HANDLE handle, RECV_FUNCITON_OBJECT obj);
+//通用总线负载率读取 效果等同于 wbSetRecvBusLoadCallBack  wbSetHandleRecvBusLoadCallBack
+WB_SHARED_EXPORT int wbSetRecvBusLoadCallBackObj(const uint8_t *portName, BUSLOAD_FUNCTION_OBJ obj);
+WB_SHARED_EXPORT int wbSetHandleRecvBusLoadCallBackObj(WB_HANDLE handle, BUSLOAD_FUNCTION_OBJ obj);
+
+//CAN读取RAW Data 效果等同于 wbSetCanRecvCallBack  wbSetCanHandleRecvCallBack
+WB_SHARED_EXPORT int wbSetCanRecvCallBackObj(const uint8_t *portName, CAN_RECV_FUNCITON_OBJECT obj);
+WB_SHARED_EXPORT int wbSetCanHandleRecvCallBackObj(WB_HANDLE handle, CAN_RECV_FUNCITON_OBJECT obj);
+//CAN负载率读取    效果等同于 wbSetCanRecvBusloadCallBack  wbSetCanHandleRecvBusloadCallBack
+WB_SHARED_EXPORT int wbSetCanRecvBusloadCallBackObj(const uint8_t *portName, BUSLOAD_FUNCTION_OBJ obj);
+WB_SHARED_EXPORT int wbSetCanHandleRecvBusloadCallBackObj(WB_HANDLE handle, BUSLOAD_FUNCTION_OBJ obj);
+
+//DOCan 数据读取
+WB_SHARED_EXPORT int wbSetDoCanRecvDataCallBackObj(const uint8_t *portName, DOCANDATA_FUNCTION_OBJ obj);
+
+//端口变化
+WB_SHARED_EXPORT int wbSetChnsChangeCallBackOBj(PortInfoCallbackObj obj);
+//设备变化回调C++格式
+WB_SHARED_EXPORT int wbSetDevChangeCallBackOBj(DevInfoCallBackObj obj);
+
+//通信状态变化
+WB_SHARED_EXPORT int wbSetCommStateChangeCallBackObj(CommStateCallBackObj obj);
+
+//使用C++时，读取数据时可以传递指针，减少数据拷贝开销
+typedef std::shared_ptr<RxDataMessage> PRxMsg;
+typedef std::vector<PRxMsg> PRxMsgVec;
+//不会清空数组，读取到的数据放在vec最后,如使用一个全局vector接收数据，需用户清除vector中接收到的数据
+WB_SHARED_EXPORT int wbRecvHandleMsg(WB_HANDLE handle,PRxMsgVec& vec,wb_uint16_t* readNum,wb_uint16_t maxwaittime);
+WB_SHARED_EXPORT int wbReadPortMsg(const uint8_t *portName,PRxMsgVec& vec,wb_uint16_t* readNum,wb_uint16_t maxwaittime);
+
+#ifdef __cplusplus
+} // extern "C"
+#endif
+
+#endif // WIZBUS_BASIC_C++_H

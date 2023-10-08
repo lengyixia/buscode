@@ -1,0 +1,19 @@
+<RCC>
+    <qresource prefix="/">
+        <file>resource/mainwindow/company_logo.png</file>
+        <file>resource/mainwindow/leftbtn_checked.png</file>
+        <file>resource/mainwindow/leftbtn_normal.png</file>
+        <file>resource/mainwindow/topbtn_checked.png</file>
+        <file>resource/mainwindow/topbtn_normal.png</file>
+        <file>resource/test/0.png</file>
+        <file>resource/test/1.png</file>
+        <file>resource/test/2.png</file>
+        <file>resource/test/3.png</file>
+        <file>resource/test/4.png</file>
+        <file>resource/simulation/addnode.png</file>
+        <file>resource/simulation/realnode.png</file>
+        <file>resource/simulation/rootnode.png</file>
+        <file>resource/simulation/virtualnode.png</file>
+        <file>resource/simulation/virtualnode_disable.png</file>
+    </qresource>
+</RCC>

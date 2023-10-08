@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MonitorPage</class>
+ <widget class="QWidget" name="MonitorPage">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1000</width>
+    <height>585</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QWidget#topWidget
+{
+	border-bottom:2px solid #6B6B6B
+}
+
+QPushButton#startMonitorBtn,QPushButton#endMonitorBtn,QPushButton#stopMonitorBtn,QPushButton#clearDataBtn,QPushButton#startRecordBtn,QPushButton#stopRecordBtn
+{
+	width:90px;
+	height:40px;
+	font-size:16px;
+	font-weight:bold;
+	border-image:url(&quot;:/resource/mainwindow/topbtn_normal.png&quot;);
+	background-color:transparent;
+}
+</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="spacing">
+    <number>0</number>
+   </property>
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QWidget" name="topWidget" native="true">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <property name="minimumSize">
+      <size>
+       <width>0</width>
+       <height>60</height>
+      </size>
+     </property>
+     <property name="maximumSize">
+      <size>
+       <width>16777215</width>
+       <height>60</height>
+      </size>
+     </property>
+     <layout class="QHBoxLayout" name="horizontalLayout">
+      <property name="spacing">
+       <number>10</number>
+      </property>
+      <property name="leftMargin">
+       <number>20</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
+      <item>
+       <widget class="QPushButton" name="startMonitorBtn">
+        <property name="text">
+         <string>开始监控</string>
+        </property>
+        <property name="checkable">
+         <bool>false</bool>
+        </property>
+        <property name="checked">
+         <bool>false</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="endMonitorBtn">
+        <property name="text">
+         <string>停止监控</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="stopMonitorBtn">
+        <property name="text">
+         <string>暂停</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="clearDataBtn">
+        <property name="text">
+         <string>清空数据</string>
+        </property>
+        <property name="checkable">
+         <bool>false</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="startRecordBtn">
+        <property name="text">
+         <string>记录日志</string>
+        </property>
+        <property name="checkable">
+         <bool>false</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="stopRecordBtn">
+        <property name="text">
+         <string>完成记录</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="horizontalSpacer">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>592</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTreeWidget" name="treeWidget">
+     <property name="frameShape">
+      <enum>QFrame::NoFrame</enum>
+     </property>
+     <property name="alternatingRowColors">
+      <bool>true</bool>
+     </property>
+     <column>
+      <property name="text">
+       <string>Time</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Chn</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>ID</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Frame Type</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Dir</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Data length</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Data</string>
+      </property>
+     </column>
+     <item>
+      <property name="text">
+       <string>129950466</string>
+      </property>
+      <property name="text">
+       <string>CAN1</string>
+      </property>
+      <property name="text">
+       <string>0x1A3</string>
+      </property>
+      <property name="text">
+       <string>CAN Frame</string>
+      </property>
+      <property name="text">
+       <string>Tx</string>
+      </property>
+      <property name="text">
+       <string>1</string>
+      </property>
+      <property name="text">
+       <string>08</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>129960170</string>
+      </property>
+      <property name="text">
+       <string>CAN1</string>
+      </property>
+      <property name="text">
+       <string>0x1A1</string>
+      </property>
+      <property name="text">
+       <string>CAN Frame</string>
+      </property>
+      <property name="text">
+       <string>Tx</string>
+      </property>
+      <property name="text">
+       <string>2</string>
+      </property>
+      <property name="text">
+       <string>00 00 </string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>129960290</string>
+      </property>
+      <property name="text">
+       <string>CAN1</string>
+      </property>
+      <property name="text">
+       <string>0X1A0</string>
+      </property>
+      <property name="text">
+       <string>CAN Frame</string>
+      </property>
+      <property name="text">
+       <string>Tx</string>
+      </property>
+      <property name="text">
+       <string>4</string>
+      </property>
+      <property name="text">
+       <string>00 00 00 42</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>129960404</string>
+      </property>
+      <property name="text">
+       <string>CAN1</string>
+      </property>
+      <property name="text">
+       <string>0X1F0</string>
+      </property>
+      <property name="text">
+       <string>CAN Frame</string>
+      </property>
+      <property name="text">
+       <string>Tx</string>
+      </property>
+      <property name="text">
+       <string>1</string>
+      </property>
+      <property name="text">
+       <string>00</string>
+      </property>
+     </item>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

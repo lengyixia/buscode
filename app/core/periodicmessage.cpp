@@ -1,0 +1,156 @@
+#include "periodicmessage.h"
+#include "projectobject.h"
+#include <QDebug>
+#include <QTimer>
+
+
+QList<PeriodicMessage*> PeriodicMessage::m_allCycleMessage = QList<PeriodicMessage*>();
+bool PeriodicMessage::m_isConnSignal = false;
+
+void PeriodicMessage::onRunningChange(bool running)
+{
+    for(int i=0;i<m_allCycleMessage.size();++i)
+    {
+        m_allCycleMessage[i]->setEnable(running);
+    }
+}
+
+PeriodicMessage::PeriodicMessage(const QString &chnName,QObject *parent)
+    : QObject(parent)
+    , m_chnName(chnName)
+    , m_data(8,0)
+{
+    if(!m_isConnSignal)
+    {
+        m_isConnSignal = true;
+        ProjectObject &obj = AppSingleton<ProjectObject>::instance();
+        connect(&obj,&ProjectObject::runningChange,[&](bool running){
+            onRunningChange(running);
+        });
+    }
+
+    //m_data.reset(new TxDataMessage);
+    m_timer = new QTimer(this);
+    this->setPeriod(0);
+    connect(m_timer,&QTimer::timeout,this,&PeriodicMessage::onTimeout);
+}
+
+PeriodicMessage::~PeriodicMessage()
+{
+    m_allCycleMessage.removeOne(this);
+}
+
+void PeriodicMessage::setEnable(bool enable)
+{
+    m_enable = enable;
+    if(m_enable && AppSingleton<ProjectObject>::instance().getRunning())
+    {
+       if(!m_timer->isActive()) m_timer->start();
+    }
+    else
+    {
+        m_timer->stop();
+    }
+}
+
+bool PeriodicMessage::getEnable()
+{
+    return m_enable;
+}
+
+void PeriodicMessage::setPeriod(int period)
+{
+    m_timer->stop();
+    m_timer->setInterval(period);
+    m_timer->setSingleShot(period == 0);
+    if(period!=0) m_timer->start();
+}
+
+int PeriodicMessage::getPeriod()
+{
+    return m_timer->interval();
+}
+
+void PeriodicMessage::setId(quint32 id)
+{
+    m_id = id;
+}
+
+quint32 PeriodicMessage::getId()
+{
+    return m_id;
+}
+
+void PeriodicMessage::setDelay(int delay)
+{
+    m_delay = delay;
+}
+
+int PeriodicMessage::getDelay()
+{
+    return m_delay;
+}
+
+void PeriodicMessage::setTimes(int times)
+{
+    m_times = times;
+}
+
+int PeriodicMessage::getTimes()
+{
+    return m_times;
+}
+
+void PeriodicMessage::setDataLen(int dataLen)
+{
+    if(dataLen > m_data.count())
+    {
+        QByteArray tmp(dataLen-m_data.count(),0);
+        m_data.append(tmp);
+    }
+    else
+    {
+        m_data.truncate(dataLen);
+    }
+}
+
+int PeriodicMessage::getDataLen()
+{
+    return m_data.count();
+}
+
+void PeriodicMessage::setData(const QByteArray &data)
+{
+    m_data = data;
+}
+
+void PeriodicMessage::setData(int idx, quint8 val)
+{
+    if(m_data.size()<=idx || idx<0) return;
+    m_data[idx] = val;
+}
+
+quint8 PeriodicMessage::getData(int idx)
+{
+    return m_data[idx];
+}
+
+CanPeriodicMessage::CanPeriodicMessage(const QString &chnName, QObject *parent)
+    : PeriodicMessage(chnName,parent)
+{
+    m_allCycleMessage.push_back(this);
+}
+
+void CanPeriodicMessage::onTimeout()
+{
+    if(m_timer->interval()==0) m_enable = false;
+    TxDataMessage message;
+    message.m_Id.canId = m_id;
+    message.dataLeng = m_data.count();
+    message.data = (wb_uint8_t*)m_data.data();
+    message.option.CanOption.option = 0;
+    if(m_isFd) message.option.CanOption.option |= 1<<7;
+    if(m_isBrs) message.option.CanOption.option |= 1<<6;
+    qInfo() << wbSendMessage((uchar*)m_chnName.toLatin1().data(),&message);
+}
+
