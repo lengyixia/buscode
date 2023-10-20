@@ -920,6 +920,10 @@ void DeviceConfig::queryDeviceConfig()
 
     if (curindex == 3)
     {
+        ui->fdDataFreq1->setCurrentIndex(m_canFDSpeedIndex);
+        ui->canFreq1->setCurrentIndex(m_canSpeedIndex);
+
+
         bool o = true;
         QString m_chnname = conobject.getRealName(ui->textEdit->toPlainText());
         //获取可变波特率 brs
@@ -3376,6 +3380,9 @@ void DeviceConfig::feedbackCAN(int subBusId)
 
 	bool canModeChanged = false, freqChanged = false;
     CAN_CONF_ST &canConfRead = m_sysConfRead.canConf[subBusId];
+
+    m_canFDSpeedIndex = ui->fdDataFreq1->currentIndex();
+    m_canSpeedIndex = ui->canFreq1->currentIndex();
 
 
     bool o = true;

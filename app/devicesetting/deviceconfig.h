@@ -327,6 +327,8 @@ public:
 
     SYS_CONF_ST &sysConfWrite();
     int cannums;
+    int m_canSpeedIndex = 0;
+    int m_canFDSpeedIndex = 0;
 
 signals:
 	//void sendMsgRaw(const QByteArray &);
