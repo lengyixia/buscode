@@ -1003,7 +1003,7 @@ void DeviceConfig::queryDeviceConfig()
                                     fdsjw);
 
 
-        wgFDRatePdv->setCheckable(fdpreandcus[0]);
+        wgFDRatePdv->setChecked(fdpreandcus[0]);
         wgFDBtRate->setCurrentText(QString::number(fdcanrate[0],10));
         wgFDBtSpt->setText(QString::number(fdsmpoint[0],'f',1));
         wgFDBtPrs->setText(QString::number(fdseg[0],16));
