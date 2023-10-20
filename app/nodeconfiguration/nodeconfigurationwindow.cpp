@@ -1,5 +1,6 @@
 #include "nodeconfigurationwindow.h"
 #include "canconfigurationwidget.h"
+#include <QDebug>
 
 NodeConfigurationWindow::NodeConfigurationWindow(const Channel &chn,QList<PeriodicMessage*> &periodicMessages,QWidget *parent)
     : QMdiSubWindow(parent)
@@ -19,7 +20,7 @@ NodeConfigurationWindow::NodeConfigurationWindow(const Channel &chn,QList<Period
 
 NodeConfigurationWindow::~NodeConfigurationWindow()
 {
-
+    qDebug() << __func__;
 }
 
 void NodeConfigurationWindow::showEvent(QShowEvent *showEvent)

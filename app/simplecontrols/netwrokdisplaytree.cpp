@@ -54,7 +54,6 @@ void NetWrokDisplayTree::onCanNumChange(int num)
         m_canItem = new QTreeWidgetItem(this,QStringList()<<"CAN NetWorks");
     }
 
-
     int row = m_canItem->childCount();
     if(num >= row)
     {

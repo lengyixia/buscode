@@ -7,6 +7,7 @@
 #include "monitorpage.h"
 #include "simulationpage.h"
 #include "diagnosispage.h"
+#include "projectobject.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)

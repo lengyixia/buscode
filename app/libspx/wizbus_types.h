@@ -44,10 +44,12 @@ typedef unsigned long long wb_uint64_t;
 typedef float wb_float32_t;
 
 typedef void (*PortInfoCallBack)(const wb_int8_t*);
+typedef void (*DevRawDataCallBack)(const wb_uint8_t*,wb_int16_t len);
 typedef PortInfoCallBack DevInfoCallBack;
 //接收负载率的回调函数
 typedef void (*BusLoadCallBack)(float rate,double time,char* portname);
-
+//读取错误帧的回调函数
+typedef void (*BusErrorCallBack)(wb_uint8_t rxnum,wb_uint8_t txnum,wb_uint32_t lostNum,double time,char* portname);
 //接收连接状态的回调函数
 typedef void (*CommStateCallBack)(bool);
 #ifdef _MSC_VER

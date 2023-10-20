@@ -1,0 +1,78 @@
+#include "mappingloadrow.h"
+#include <QDebug>
+#include <QLabel>
+#include <QLineEdit>
+#include <QComboBox>
+#include <QPushButton>
+#include <QHBoxLayout>
+#include <QSpacerItem>
+#include <QInputDialog>
+#include <QMessageBox>
+#include "connobject.h"
+#include "wizbus_basic.h"
+#include "wizbus_error.h"
+
+MappingLoadRow::MappingLoadRow(const Channel &chn,QWidget *parent)
+    : QWidget(parent)
+    , m_channel(chn)
+{
+    m_nameLabel = new QLabel(chn.name + "：");
+    m_nameLabel->setFixedWidth(66); //为了对齐
+    m_rChnLineEdit = new QLineEdit;
+    m_rChnLineEdit->setReadOnly(true);
+    m_rChnLineEdit->setFixedWidth(200);
+    m_bindBtn = new QPushButton("绑定硬件");
+    m_unbindBtn = new QPushButton("解除绑定");
+
+    QHBoxLayout *mainLayout = new QHBoxLayout(this);
+    mainLayout->setContentsMargins(0,0,0,0);
+    mainLayout->addWidget(m_nameLabel);
+    mainLayout->addWidget(m_rChnLineEdit);
+    mainLayout->addWidget(m_bindBtn);
+    mainLayout->addWidget(m_unbindBtn);
+    mainLayout->addItem(new QSpacerItem(20, 20, QSizePolicy::Expanding, QSizePolicy::Minimum));
+
+    connect(m_bindBtn,&QPushButton::clicked,this,&MappingLoadRow::onBindBtnClicked);
+    connect(m_unbindBtn,&QPushButton::clicked,this,&MappingLoadRow::onUnbindBtnClicked);
+}
+
+void MappingLoadRow::onBindBtnClicked()
+{
+    QString title = "绑定硬件";
+    QString labText = QString("请为%1接口选择物理端口：").arg(m_nameLabel->text());
+    ConnObject &obj = AppSingleton<ConnObject>::instance();
+    QList<Channel> chnList = obj.getAvilChnList();
+    QStringList itemList;
+    for(int i =0;i<chnList.size();++i)
+    {
+        if(m_channel.type != chnList[i].type) continue;
+        itemList.push_back(chnList[i].name);
+    }
+    const QString nochn = "未检测到任何接口";
+    if(itemList.size()==0) itemList << nochn;
+    bool ok;
+    QString rChnName = QInputDialog::getItem(this,title,labText,itemList,0,false,&ok);
+    if(!ok || rChnName==nochn) return;
+
+    //1.判断rChnName是否被绑定
+    if(!obj.getVirualName(rChnName).isEmpty())
+    {
+        QMessageBox::critical(this,"绑定失败","该网络端口已被绑定");
+        return;
+    }
+    //2.尝试打开端口
+    if(wbOpenChannel(rChnName.toLatin1().data(),10) != WIZBUS_NO_ERROR)
+    {
+        QMessageBox::critical(this,"绑定失败","打开端口失败");
+        return;
+    }
+    //3.记录映射关系，并显示
+    obj.bindChnName(m_channel.name,rChnName);
+    m_rChnLineEdit->setText(rChnName);
+}
+
+void MappingLoadRow::onUnbindBtnClicked()
+{
+    AppSingleton<ConnObject>::instance().unbindChnName(m_channel.name);
+    m_rChnLineEdit->clear();
+}

@@ -2,7 +2,8 @@
 #include "projectobject.h"
 #include <QDebug>
 #include <QTimer>
-
+#include <QDateTime>
+#include "connobject.h"
 
 QList<PeriodicMessage*> PeriodicMessage::m_allCycleMessage = QList<PeriodicMessage*>();
 bool PeriodicMessage::m_isConnSignal = false;
@@ -33,6 +34,7 @@ PeriodicMessage::PeriodicMessage(const QString &chnName,QObject *parent)
     m_timer = new QTimer(this);
     this->setPeriod(0);
     connect(m_timer,&QTimer::timeout,this,&PeriodicMessage::onTimeout);
+    m_allCycleMessage.push_back(this);
 }
 
 PeriodicMessage::~PeriodicMessage()
@@ -63,7 +65,8 @@ void PeriodicMessage::setPeriod(int period)
     m_timer->stop();
     m_timer->setInterval(period);
     m_timer->setSingleShot(period == 0);
-    if(period!=0) m_timer->start();
+    if(period!=0) setEnable(m_enable);
+    else setEnable(false);
 }
 
 int PeriodicMessage::getPeriod()
@@ -135,10 +138,19 @@ quint8 PeriodicMessage::getData(int idx)
     return m_data[idx];
 }
 
+QByteArray PeriodicMessage::getData()
+{
+    return m_data;
+}
+
+QByteArray &PeriodicMessage::getDataRef()
+{
+    return m_data;
+}
+
 CanPeriodicMessage::CanPeriodicMessage(const QString &chnName, QObject *parent)
     : PeriodicMessage(chnName,parent)
 {
-    m_allCycleMessage.push_back(this);
 }
 
 void CanPeriodicMessage::onTimeout()
@@ -151,6 +163,7 @@ void CanPeriodicMessage::onTimeout()
     message.option.CanOption.option = 0;
     if(m_isFd) message.option.CanOption.option |= 1<<7;
     if(m_isBrs) message.option.CanOption.option |= 1<<6;
-    qInfo() << wbSendMessage((uchar*)m_chnName.toLatin1().data(),&message);
+    QString realChannel = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
+    int ret = wbSendMessage(realChannel.toLatin1().data(),&message);
+    //qInfo() << QDateTime::currentDateTime().toString() << ":" << ret << "," << realChannel << "," << m_chnName;
 }
-

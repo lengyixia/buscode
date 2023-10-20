@@ -35,6 +35,8 @@ public:
     void setData(const QByteArray &data);
     void setData(int idx,quint8 val);
     quint8 getData(int idx);
+    QByteArray getData();
+    QByteArray &getDataRef();
 
 protected slots:
     virtual void onTimeout() = 0;

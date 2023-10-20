@@ -1,0 +1,223 @@
+#include "dbobjselectdialog.h"
+#include "ui_dbobjselectdialog.h"
+#include <QStandardItemModel>
+#include <QSortFilterProxyModel>
+#include "databasemanager.h"
+#include "krecursivefilterproxymodel.h"
+#include "utils.h"
+
+DbObjSelectDialog::DbObjSelectDialog(const Channel &chn,QWidget *parent) :
+    QDialog(parent),
+    ui(new Ui::DbObjSelectDialog),
+    m_channel(chn)
+{
+    ui->setupUi(this);
+
+    ui->m_treeView->setStyleSheet("::item {padding: 2px}");
+    ui->m_treeView->setIndentation(20);
+    ui->m_treeView->setUniformRowHeights(true);
+    ui->m_treeView->header()->setDefaultSectionSize(120);
+    ui->m_treeView->header()->setMinimumSectionSize(35);
+    ui->m_treeView->header()->setSortIndicator(0, Qt::AscendingOrder);
+    ui->m_treeView->setSelectionMode(QAbstractItemView::SingleSelection);
+    ui->m_treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
+
+    m_model = new QStandardItemModel(ui->m_treeView);
+    m_sortModel = new Utils::KRecursiveFilterProxyModel(this);
+
+    ui->m_lineEdit->setPlaceholderText(tr("Filter"));
+    connect(ui->m_lineEdit, &QLineEdit::textChanged, this, &DbObjSelectDialog::setFilter);
+
+    //connect(this, &QDialog::accepted, this, &DbObjSelectDialog::objectSelected);
+    // update network nodes either dbc changed or bus combobox tab changed
+    //connect(DataBaseManager::Instance(), &DataBaseManager::networkDatabaseUpdated, this, &XDialogObjSelect::resetBusId);
+    //connect(pro, &IProject::sigTabChanged, this, &XDialogObjSelect::prepareObjectModel);
+
+    // function not ready, hide temporary
+    ui->m_dcLable->setVisible(false);
+
+    connect(ui->m_btnOk,&QPushButton::clicked,this,&QDialog::accept);
+    connect(ui->m_btnCancel,&QPushButton::clicked,this,&QDialog::reject);
+}
+
+DbObjSelectDialog::~DbObjSelectDialog()
+{
+    delete ui;
+}
+
+int DbObjSelectDialog::customExec()
+{
+    m_model->clear();
+    m_sortModel->clear();
+    ui->m_lineEdit->clear();
+
+    buildModels();
+    return exec();
+}
+
+void DbObjSelectDialog::setFilter(const QString &filter)
+{
+    m_sortModel->setFilterFixedString(filter);
+    ui->m_treeView->expandAll();
+}
+
+//can选择数据库节点使用-------------------------------------
+DbcNodeSelectDialog::DbcNodeSelectDialog(const Channel &chn,QWidget *parent)
+    : DbObjSelectDialog(chn,parent)
+{
+    setWindowTitle("Nodes");
+}
+
+bool DbcNodeSelectDialog::getSelectedNode(QString &outputName)
+{
+    if (!ui->m_treeView->selectionModel())
+        return false;
+
+    QModelIndexList indexes = ui->m_treeView->selectionModel()->selection().indexes();
+
+    if (!indexes.count())
+        return false;
+
+    QModelIndex sourceIndex = m_sortModel->mapToSource(indexes.at(0));
+    if (!sourceIndex.isValid())
+        return false;
+
+    QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
+    if (!sourceIndexC0.isValid())
+        return false;
+
+    outputName = sourceIndexC0.data().toString();
+
+    QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
+    QVariant var = item->data(ROLE_DB_VALUE);
+    if (!var.isValid())
+        return false;
+
+    return true;
+}
+
+void DbObjSelectDialog::on_m_treeView_doubleClicked(const QModelIndex &index)
+{
+    if(index.isValid() && !index.child(0, 0).isValid()) accept();
+}
+
+void DbcNodeSelectDialog::buildModels()
+{
+    Q_ASSERT(m_channel.type==Channel::CanChannel);
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_channel.name);
+    if(!network) return;
+
+    m_model->setHorizontalHeaderLabels(QStringList()<<"Name"<<"Comment");
+    QStandardItem *itemNetwork = new QStandardItem(network->name);
+    m_model->appendRow(itemNetwork);
+    QStandardItem *itemNNode = new QStandardItem("Nodes");
+    itemNetwork->appendRow(itemNNode);
+
+    for(auto it = network->nodes.cbegin();it!=network->nodes.cend();++it)
+    {
+        QStandardItem *itemNode = new QStandardItem(it.value().name);
+        itemNode->setData(it.value().name,ROLE_DB_VALUE);
+        itemNNode->appendRow(itemNode);
+    }
+
+    m_sortModel->setSourceModel(m_model);
+    m_sortModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
+    m_sortModel->setFilterKeyColumn(-1);
+    ui->m_treeView->setModel(m_sortModel);
+    ui->m_treeView->expand(m_sortModel->index(0, 0));
+
+    QHeaderView *header = ui->m_treeView->header();
+    header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+}
+
+DbcSignalSelectDialog::DbcSignalSelectDialog(const Channel &chn, QWidget *parent)
+    : DbObjSelectDialog(chn,parent)
+{
+    setWindowTitle("Signals");
+}
+
+bool DbcSignalSelectDialog::getSelectSignal(QStringList &sigNameList, QList<quint32> &msgIdList)
+{
+    if (!ui->m_treeView->selectionModel())
+        return false;
+
+    QModelIndexList indexes = ui->m_treeView->selectionModel()->selection().indexes();
+
+    if (!indexes.count())
+        return false;
+    for (auto index : indexes) {
+
+        if (index.column() != 0)
+            continue;
+
+        QModelIndex sourceIndex = m_sortModel->mapToSource(index);
+        if (!sourceIndex.isValid())
+            return false;
+
+        QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
+        if (!sourceIndexC0.isValid())
+            return false;
+
+        QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
+        QVariant var = item->data(ROLE_DB_VALUE);
+        if (!var.isValid())
+            return false;
+
+        sigNameList.append(sourceIndexC0.data().toString());
+        msgIdList.append(var.value<quint32>());
+    }
+    return true;
+}
+
+void DbcSignalSelectDialog::buildModels()
+{
+    Q_ASSERT(m_channel.type==Channel::CanChannel);
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_channel.name);
+    if(!network) return;
+
+    m_model->setHorizontalHeaderLabels(QStringList()<<"Name"<<"Tx Node"<<"Id"<<"Comment");
+    QStandardItem *itemNetwork = new QStandardItem(network->name);
+    m_model->appendRow(itemNetwork);
+    QStandardItem *itemSignals = new QStandardItem("Signals");
+    for(const auto &message : network->messages)
+    {
+        for(const auto &sig : message.m_signals)
+        {
+            QStandardItem *itemSignal = new QStandardItem(sig.name);
+            itemSignal->setData(message.id, ROLE_DB_VALUE);
+            itemSignals->appendRow(itemSignal);
+            itemSignals->setChild(itemSignal->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
+        }
+    }
+
+    // add messages
+    QStandardItem *itemMessages = new QStandardItem("Message");
+    itemNetwork->appendRow(itemMessages);
+    for(const auto &message : network->messages)
+    {
+        QStandardItem *itemMsg = new QStandardItem(message.name);
+        itemMessages->appendRow(itemMsg);
+        itemMessages->setChild(itemMsg->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
+        for(const auto &sig : message.m_signals)
+        {
+            QStandardItem *itemSignal = new QStandardItem(sig.name);
+            itemSignal->setData(message.id, ROLE_DB_VALUE);
+            itemMsg->appendRow(itemSignal);
+        }
+    }
+
+    // setup filter model
+    m_sortModel->setSourceModel(m_model);
+    m_sortModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
+    m_sortModel->setFilterKeyColumn(-1);
+    ui->m_treeView->setModel(m_sortModel);
+    ui->m_treeView->expand(m_sortModel->index(0, 0));
+    ui->m_treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
+
+    QHeaderView *header = ui->m_treeView->header();
+    if (header->count() > 2)
+    {
+        header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+        header->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    }
+}

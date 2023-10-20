@@ -1,0 +1,294 @@
+﻿#ifndef BSCORE_H
+#define BSCORE_H
+/// @date: 2023.08.30 change by name
+/// @brief:
+//#include "netframe.h"
+#include "pycontainer.h"
+#include "udsserviceobject.h"
+#include "xframelogger.h"
+#include "iproject.h"
+#include "msgfilter.h"
+#include "eventThread.h"
+
+#include <QObject>
+#include <QList>
+#include <QDebug>
+#include <QTimer>
+
+class BsMessage
+{
+public:
+    BsMessage(const FrameDataWrapper &frameWrapper) { m_frameData = frameWrapper.m_fdPtr; }
+    BsMessage() {}
+
+    QByteArray m_data = {65, 65};
+    int m_type = 1;
+    QSharedPointer<FrameData> m_frameData;
+};
+Q_DECLARE_METATYPE(BsMessage)
+Q_DECLARE_METATYPE(BsMessage*)
+
+// add a wrapper that allows to access the BsMessage from PythonQt
+class BsMessageWrapper : public QObject
+{
+    Q_OBJECT
+
+public Q_SLOTS:
+    // add a constructor
+    BsMessage *new_BsMessage() { return new BsMessage(); }
+    BsMessage *new_BsMessage(const FrameDataWrapper &frameWrapper) { return new BsMessage(frameWrapper); }
+
+    // add access methods
+    QByteArray data(BsMessage *o) { return o->m_data; }
+    void setData(BsMessage* o, const QByteArray& data) { o->m_data = data; }
+    int getSignalRawValue(BsMessage* o, const QString &signalName);
+    double getSignalPhyValue(BsMessage* o, const QString &signalName);
+};
+
+class BsSignalInfo
+{
+public:
+    BsSignalInfo() {};
+    BsSignalInfo(const FrameDataWrapper &frameWrapper, const QString &sigName) {
+        m_sigInfo = frameWrapper.m_fdPtr->sigs.value(sigName);
+        m_name = sigName;
+    }
+
+    SigValueInfo m_sigInfo;
+    QString m_name;
+};
+Q_DECLARE_METATYPE(BsSignalInfo*)
+Q_DECLARE_METATYPE(BsSignalInfo)
+
+class BsSignalInfoWrapper : public QObject
+{
+    Q_OBJECT
+
+public Q_SLOTS:
+    // add a constructor
+    BsSignalInfo *new_BsSignalInfo() { return new BsSignalInfo(); }
+    BsSignalInfo *new_BsSignalInfo(const FrameDataWrapper &frameWrapper, const QString &sigName) { return new BsSignalInfo(frameWrapper, sigName); }
+
+    // add access methods
+    double getRawValue(BsSignalInfo* o) {
+        return o->m_sigInfo.rawValue;
+    }
+
+    double getPhyValue(BsSignalInfo* o) {
+        return o->m_sigInfo.phyValue;
+    }
+
+    QString getName(BsSignalInfo* o) {
+        return o->m_name;
+    }
+};
+Q_DECLARE_METATYPE(BsSignalInfoWrapper *)
+
+struct ThreadFunctionBinding
+{
+    QString functionName;
+    EventThread *thread;
+
+    bool operator==(const ThreadFunctionBinding &binding) {
+        if (this->functionName == binding.functionName && this->thread == binding.thread)
+            return true;
+        return false;
+    }
+
+};
+Q_DECLARE_METATYPE(ThreadFunctionBinding *)
+
+class BsCore : public QObject
+{
+    Q_OBJECT
+
+public:
+    enum eventType
+    {
+        eTimer,
+        eMessage,
+        eKey,
+        eStart,
+        eStop,
+        eSignal,
+        eSignalUpdate
+    };
+
+    struct ModuleInfo
+    {
+        // < key:eventType, value: < key:eventName, value:eventFucName > >
+        QHash<BsCore::eventType, QHash<QString, QString>> registerFucs;
+        // < key:timerName, value:QTimer pointer >
+        QHash<QString, QTimer*> timerMap;
+        QVariant parent;
+        int parentType; //reserved para;
+        // < key:message ID, value:signal name vector >
+        QHash<QString, QVector<QString>> registerSignals;
+        QString scriptPath;
+
+        bool isLogging = false;
+        QString logFileName;
+        XFrameLogger *logger = nullptr;
+        MsgFilter *msgFilter;
+
+    };
+
+    BsCore(QObject *parent = nullptr);
+    bool getRegisterFuc(const QString &moduleName, eventType type, QVariant para, QString &fucName);
+    bool getRegisterFucByModule(const QString &moduleName, eventType type, QVariant para, QString &fucName);
+    void addNodeFile(const QString &filePath, QVariant parent);
+    void transToStrPara(BsCore::eventType type, const QVariant &para, QString &strPara);
+    bool moduleExist(const QString &moduleName) { return m_modulesInfo.contains(moduleName); }
+    void deleteModule(QString moduleName);
+    void setIProject(IProject *pro);
+    PyContainer *container() const;
+
+public slots:
+    void log(const QString &msg);
+    int registerFuc(int type, const QString &fucName, const QString &para);
+    QString newTimer(const QString &timerName, const QString &moduleName);
+    int setTimer(const QString &timerName, int msecs, const QString &moduleName);
+    int deleteTimer(const QString &timerName, const QString &moduleName);
+    int sendFrame(QString busName, quint32 slotID, QByteArray data);
+    int updateFrameByName(QString frName, QByteArray data, QString moduleName);
+    int updateFrameById(quint32 slotId, QByteArray data, QString moduleName);
+    int updateSignalByName(QString frName, QString sigName, double phyValue, QString moduleName);
+    int updateSignalById(quint32 slotId, QString sigName, double phyValue, QString moduleName);
+
+    //Flexray
+    int updateFlexrayFrame(QString frName, QByteArray data, QString moduleName);
+    int updateFlexrayFrame(qint32 slotId, qint16 baseCycle, qint16 cycleRepetition, QByteArray data, QString moduleName);
+    int updateFlexraySignal(QString frName, QString sigName, double phyValue, QString moduleName);
+    int updateFlexraySignal(quint32 slotId, qint16 baseCycle, qint16 cycleRepetition, QString sigName, double phyValue, QString moduleName);
+
+    void eventOperation(BsCore::eventType type, const QVariant &para);
+    int eventOperationByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para);
+    int setCanFrequency(QString busName, int frequency);
+    int setCanEnable(QString busName, bool enable);
+    int sendProtocolEnableMsg();
+    int setCanFdOption(QString busName, bool canFdEnable, bool brsEnable, int arbiRate, int dataRate);
+    void handleCmdResponse(const QByteArray &raw);
+    bool isArrayDifferent(QByteArray newArray, QByteArray oldArray);
+
+    //diagnostic fuctions
+    QVariantList syncDiaRequest(const QString &serviceName, int timeout = 3000);
+    int setServiceDataDirectly(const QString &serviceName, const QByteArray &rawData);
+
+    // log interface
+    int setLogFileName(const QString &filename, const QString &moduleName);
+    int startLogging(const QString &moduleName);
+    int stopLogging(const QString &moduleName);
+    int appendPassFilter(quint64 key, const QString &moduleName);
+    int removePassFilter(quint64 key, const QString &moduleName);
+    int clearPassFilter(const QString &moduleName);
+    int appendBlockFilter(quint64 key, const QString &moduleName);
+    int removeBlockFilter(quint64 key, const QString &moduleName);
+    int clearBlockFilter(const QString &moduleName);
+    /// @date: 2023.02.13 change by MAHG
+    /// @brief:python还没找到传递C++枚举值的办法，传递整形量，在函数里转化成枚举值
+//    int setActivedFilter(MsgFilter::FilterType t, const QString &moduleName);
+    int setActivedFilter(int t, const QString &moduleName);
+
+    bool byteArrayPy2Cpp(QByteArray data)
+    {
+        m_byteArrayData = data;
+        return true;
+    }
+    QByteArray byteArrayCpp2Py()
+    {
+        return m_byteArrayData;
+    }
+
+    QList<QVariant> listCpp2Py()
+    {
+        QList<QVariant> l;
+        l.append(0x01);
+        l.append(0x00);
+        l.append(0x02);
+        l.append(0x00);
+        return l;
+    }
+
+    QList<BsMessage> customTypeListCpp2Py()
+    {
+        QList<BsMessage> l;
+        {
+            BsMessage m;
+            m.m_data = QByteArrayLiteral("\x11\x22");
+            l.append(m);
+        }
+        {
+            BsMessage m;
+            m.m_data = QByteArrayLiteral("\x33\x44");
+            l.append(m);
+        }
+        return l;
+    }
+
+    QVariantList customTypeVariantListCpp2Py()
+    {
+        QVariantList l;
+        {
+            BsMessage m;
+            m.m_data = QByteArrayLiteral("\x11\x22");
+            auto arg = QVariant::fromValue(m);
+            l.append(arg);
+        }
+        {
+            BsMessage m;
+            m.m_data = QByteArrayLiteral("\x33\x44");
+            auto arg = QVariant::fromValue(m);
+            l.append(arg);
+        }
+        return l;
+    }
+
+signals:
+    void frameReceived(QVariant);
+    void rawSend(const QByteArray &ba);
+    void pyTimeout(const QString &timerName);
+    void eventTrigger(BsCore::eventType type, const QVariant &para);
+    void eventTriggerByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para);
+public:
+    QMutex m_containerMutex;
+
+private:
+    void convertSlotId(QString &para_temp);
+
+private:
+    QByteArray m_byteArrayData{QByteArrayLiteral("\x11\x22\x00\x44\x55\x00")};
+    QHash<QString, ModuleInfo> m_modulesInfo;
+    PyContainer *m_container;
+    QString m_currentModuleName = "";
+    QHash<eventType, std::function<void(int, const QString &, const QString &)>> m_registerFucMap;
+    QHash<eventType, std::function<void(const QString &, BsCore::eventType , const QVariant &)>> m_eventOperationMap;
+
+    BsCore& operator=( const BsCore& ) = delete;
+    void initFucMap();
+
+    //! all register event @param para may have different formats, need to parse in different ways
+    void registerDefaultEvent(int type, const QString &fucName, const QString &para);
+    void registerTimerEvent(int type, const QString &fucName, const QString &para);
+    void registerSignalEvent(int type, const QString &fucName, const QString &para);
+    void registerMessageEvent(int type, const QString &fucName, const QString &para);
+    void registerKeyEvent(int type, const QString &fucName, const QString &para);
+
+    void eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
+    void eventMessageOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
+    void eventSignalOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
+
+    UdsServiceObject* getServiceByName(const QString &serviceName);
+    UDSClient *getUDSClient();
+    EventThread *getEventThread(QString moduleName, QString funName);
+    void killThreads();
+    int switchLog(const QString &moduleName, bool isLogging);
+
+    IProject *m_pro;
+    QByteArray m_protocolIdArray;
+    QVector<bool> m_isProtocolEnable;
+    QMap<int, bool> m_protocolIdMap;
+    //para1: moduleName  para2: thread with function name
+    QMap<QString, QList<ThreadFunctionBinding *>> threadsManager;
+};
+
+#endif // BSCORE_H

@@ -1,21 +1,21 @@
 #ifndef MESSAGE_H
 #define MESSAGE_H
 #include "wizbus_types.h"
+#include <cstddef>
 
 namespace wizbus {
 typedef wb_uint32_t CANID;
 struct FLEXRAYID{
-    wb_uint8_t reserved;
-    wb_uint8_t slotId;
-    wb_uint8_t repetition;
-    wb_uint8_t offset;
+    wb_uint32_t slotId:8; //最低8位
+    wb_uint32_t repetition:8; //
+    wb_uint32_t offset:8;
+    wb_uint32_t reserved:8; //最高8位
 };
 
 struct LINID
 {
-    wb_uint16_t reserved;
-    wb_uint8_t reserved2;
-    wb_uint8_t linId;
+    wb_uint32_t linId:8;
+    wb_uint32_t reserved:24;
 };
 
 struct TSP{
@@ -104,6 +104,7 @@ enum emErrorCode:wb_uint8_t{
     CAN_STUFF_ERR                  = 0x24,
     CAN_FORM_ERR                   = 0x25,
     CAN_CRC_ERR                    = 0x26
+
 };
 
 typedef struct ErrCode{
@@ -111,6 +112,7 @@ typedef struct ErrCode{
    emErrorCode  errCode;
 }tagErrCode;
 
+#define MAX_PORTNAME_LEN 20
 struct RxDataMessage{
     //CAN\LIN\FR 消息序列定义：0-3字节为仲裁区（CAN 为CANID,LIN为LinId，Fr为slotId，repetition，offset），靠右对齐，
     union MessageID{
@@ -121,14 +123,14 @@ struct RxDataMessage{
     }m_Id;
     //数据长度，指示data中有效字节长度
     wb_uint16_t dataLeng;
-    wb_uint8_t data[256];  //实际传输消息内容
+    wb_uint8_t data[256];  //实际传输消息内容,如果为 LIN协议数据，最后一字节为校验和
     tagErrCode m_errCode;  //消息错误码
     TIMESTAMP m_timestamp;
     OPTION option;
     //****************
     //是否是接收到的消息
     wb_uint8_t isTx; //0:rx,1:tx
-    wb_uint8_t PortName[20]; //接收到这条消息的端口名
+    wb_int8_t PortName[MAX_PORTNAME_LEN]; //接收到这条消息的端口名
 };
 
 typedef void (*FUNCTIONCALLBACK)(RxDataMessage*);
@@ -147,12 +149,25 @@ struct TxDataMessage{
 
 //消息过滤规则结构体
 struct wbMessageFilter {
-    wb_uint8_t directionFilter;//消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
-    wb_uint8_t filterType; //过滤类型 0时为id段过滤，1时为mask过滤
-    wb_uint8_t filterMode; //过滤模式：0时为白名单（whilte），1时为black
-    wb_uint32_t filterPara1; //当为id段过滤时，为起始id，当mask过滤时为 id模板
-    wb_uint32_t filterPara2; //当为id段过滤时，为结束id，当mask过滤时为 mask
-    wb_uint8_t  protocol; //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
+    //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
+    wb_uint8_t directionFilter;
+
+    //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
+    wb_uint8_t filterType;
+
+    //过滤模式：0时为白名单（whilte），1时为black
+    wb_uint8_t filterMode;
+
+    //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
+    wb_uint8_t  protocol;
+
+    //当为id段过滤时，为起始id，当mask过滤时为 id模板，当为list过滤时，为用户定义的id列表首地址
+    wb_uint32_t* filterPara1;
+
+    //当为id段过滤时，为结束id，当mask过滤时为 mask，当为list过滤时，为用户定义的id列表数组的元素个数
+    //注意：当list过滤模式时，该值必须指定，且不能大于用户定义的数组元素个数，否则内存访问错误
+    wb_uint32_t filterPara2;
+
     wb_uint32_t reserved[4]; //保留字节,扩展用
 };
 }

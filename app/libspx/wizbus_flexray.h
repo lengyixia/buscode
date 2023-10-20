@@ -16,12 +16,12 @@ typedef void (*FlexrayReadCallBack)(wb_uint8_t,     /*slotid*/
                                     wb_uint16_t     /*错误码*/
                                 );
 //获取总线上所有flexray接口
-WB_SHARED_EXPORT int    wbGetAllFlexrayPortOnline(wb_uint8_t *portinfo, wb_uint16_t len);
+WB_SHARED_EXPORT int    wbGetAllFlexrayPortOnline(wb_int8_t *portinfo, wb_uint16_t len);
 //打开/关闭flexray断口
-WB_SHARED_EXPORT int    wbOpenFlexrayPort(const wb_uint8_t *portname/*端口名字*/, wb_uint16_t buffersize/*端口接收缓冲区大小*/);
-WB_SHARED_EXPORT int    wbCloseFlexayPort(const wb_uint8_t *portname);
+WB_SHARED_EXPORT int    wbOpenFlexrayPort(const wb_int8_t *portname/*端口名字*/, wb_uint16_t buffersize/*端口接收缓冲区大小*/);
+WB_SHARED_EXPORT int    wbCloseFlexayPort(const wb_int8_t *portname);
 
-WB_SHARED_EXPORT int    wbGetFlexrayControllerStatus(const wb_uint8_t *portname,
+WB_SHARED_EXPORT int    wbGetFlexrayControllerStatus(const wb_int8_t *portname,
                                                       wb_uint8_t *code_start_noise,
                                                       wb_uint8_t *chi_halt_request,
                                                       wb_uint8_t *freeze,
@@ -31,7 +31,7 @@ WB_SHARED_EXPORT int    wbGetFlexrayControllerStatus(const wb_uint8_t *portname,
                                                       wb_uint8_t *startup_status,
                                                       wb_uint8_t *state);
 
-WB_SHARED_EXPORT int   wbSetFlexrayControllerStatus(const wb_uint8_t *port,
+WB_SHARED_EXPORT int   wbSetFlexrayControllerStatus(const wb_int8_t *port,
                                                    wb_uint8_t code_start_noise,
                                                    wb_uint8_t chi_halt_request,
                                                    wb_uint8_t freeze,
@@ -42,28 +42,28 @@ WB_SHARED_EXPORT int   wbSetFlexrayControllerStatus(const wb_uint8_t *port,
                                                    wb_uint8_t state);
 
 //发送一次自定义消息
-WB_SHARED_EXPORT int   wbSendFlexrayMessage(const wb_uint8_t *portname,
+WB_SHARED_EXPORT int   wbSendFlexrayMessage(const wb_int8_t *portname,
                                              wb_uint8_t slotid,
                                              wb_uint8_t offset,
                                              wb_uint8_t repetition,
                                              wb_uint8_t* data,
                                              wb_uint8_t datalen);
 
-WB_SHARED_EXPORT int  wbAddFlexrayCycleMessage(const wb_uint8_t *portname,
+WB_SHARED_EXPORT int  wbAddFlexrayCycleMessage(const wb_int8_t *portname,
                                                wb_uint8_t slotid,
                                                wb_uint8_t offset,
                                                wb_uint8_t repetition,
                                                wb_uint8_t* data,
                                                wb_uint8_t datalen);
 
-WB_SHARED_EXPORT int wbRemoveFlexrayCycleMessage(const wb_uint8_t *portname,                                                wb_uint8_t slotid,
+WB_SHARED_EXPORT int wbRemoveFlexrayCycleMessage(const wb_int8_t *portname,                                                wb_uint8_t slotid,
                                                         wb_uint8_t id,
                                                         wb_uint8_t offset,
                                                         wb_uint8_t repetition
                                                   );
 
 //读取一条CAN消息
-WB_SHARED_EXPORT int wbRecvFlexrayMessage(const wb_uint8_t *portname,
+WB_SHARED_EXPORT int wbRecvFlexrayMessage(const wb_int8_t *portname,
                                        wb_uint8_t* id, //can消息Id
                                        wb_uint8_t* offset, //can消息Id
                                        wb_uint8_t* repetition, //can消息Id
@@ -75,9 +75,9 @@ WB_SHARED_EXPORT int wbRecvFlexrayMessage(const wb_uint8_t *portname,
                                        wb_uint32_t maxWaitTime  //最长读取时间 ms
                                        );
 //设置/清除读取数据的回调函数
-WB_SHARED_EXPORT int wbSetFlexrayReadCallBack(const wb_uint8_t *portname,
+WB_SHARED_EXPORT int wbSetFlexrayReadCallBack(const wb_int8_t *portname,
                                                FlexrayReadCallBack);
-WB_SHARED_EXPORT int wbClearFlexrayReadCallBack(const wb_uint8_t *portname);
+WB_SHARED_EXPORT int wbClearFlexrayReadCallBack(const wb_int8_t *portname);
 
 #ifdef __cplusplus
 }

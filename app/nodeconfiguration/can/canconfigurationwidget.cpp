@@ -2,8 +2,10 @@
 #include "ui_canconfigurationwidget.h"
 #include "canmsgmodel.h"
 #include "canmsgdelegate.h"
+#include "cansigmodel.h"
 #include "hierarchicalheaderview.h"
 #include "periodicmessage.h"
+#include <QDebug>
 
 CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<PeriodicMessage*> &periodicMessages,QWidget *parent)
     : QWidget(parent)
@@ -11,6 +13,17 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<Periodic
 {
     ui->setupUi(this);
 
+    initMsgView(chn,periodicMessages);
+    initSigView(chn,periodicMessages);
+}
+
+CanConfigurationWidget::~CanConfigurationWidget()
+{
+    delete ui;
+}
+
+void CanConfigurationWidget::initMsgView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages)
+{
     HierarchicalHeaderView *hv = new HierarchicalHeaderView(Qt::Horizontal, ui->msgTableView);
     hv->setHighlightSections(true);
     hv->setSectionsClickable(true);
@@ -20,6 +33,8 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<Periodic
     ui->msgTableView->setModel(m_msgmodel);
     m_msgdelegate = new CanMsgDelegate(periodicMessages);
     ui->msgTableView->setItemDelegate(m_msgdelegate);
+
+    //CanSigModel
 
     //设置列宽
     ui->msgTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
@@ -36,9 +51,26 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<Periodic
     ui->msgTableView->resizeColumnToContents(CanPeriodicMessage::Comment);
 }
 
-CanConfigurationWidget::~CanConfigurationWidget()
+void CanConfigurationWidget::initSigView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages)
 {
-    delete ui;
+    HierarchicalHeaderView *hvSignal = new HierarchicalHeaderView(Qt::Horizontal, ui->sigTableView);
+    hvSignal->setHighlightSections(true);
+    hvSignal->setSectionsClickable(true);
+    ui->sigTableView->setHorizontalHeader(hvSignal);
+
+    m_sigmodel = new CanSigModel(chn,periodicMessages);
+    ui->sigTableView->setModel(m_sigmodel);
+//    m_sigdelegate = new CanMsgDelegate(periodicMessages);
+//    ui->sigTableView->setItemDelegate(m_sigdelegate);
+
+    ui->sigTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+    ui->sigTableView->verticalHeader()->setDefaultSectionSize(24);
+    ui->sigTableView->horizontalHeader()->setStretchLastSection(true);
+
+    ui->sigTableView->setColumnWidth(static_cast<int>(CanSigModel::CanSigCol::Dec), 25);
+    ui->sigTableView->setColumnWidth(static_cast<int>(CanSigModel::CanSigCol::Inc), 25);
+    ui->sigTableView->setColumnWidth(static_cast<int>(CanSigModel::CanSigCol::Enable), 48);
+    ui->sigTableView->resizeColumnToContents(static_cast<int>(CanSigModel::CanSigCol::Enable));
 }
 
 void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &index)
@@ -55,4 +87,9 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
             break;
         }
     }
+}
+
+void CanConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)
+{
+    m_sigmodel->setActivedMsgIdx(index.row());
 }

@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1098</width>
-    <height>728</height>
+    <height>764</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -45,7 +45,7 @@ QPushButton#projectBtn:pressed,QPushButton#databaseBtn:pressed,QPushButton#toolB
 }
 
 /*左侧按钮*/
-QPushButton#configureBtn,QPushButton#monitorBtn,QPushButton#simulationBtn,QPushButton#diagnosisBtn,QPushButton#dataBtn
+QPushButton#configureBtn,QPushButton#monitorBtn,QPushButton#simulationBtn,QPushButton#diagnosisBtn,QPushButton#dataBtn,QPushButton#python
 {
 	width:80px;
 	height:100px;
@@ -186,7 +186,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
           <string/>
          </property>
          <property name="pixmap">
-          <pixmap resource="../resource.qrc">:/resource/mainwindow/company_logo.png</pixmap>
+          <pixmap resource="resource.qrc">:/resource/mainwindow/company_logo.png</pixmap>
          </property>
          <property name="scaledContents">
           <bool>true</bool>
@@ -221,23 +221,8 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
           <height>16777215</height>
          </size>
         </property>
-        <layout class="QVBoxLayout" name="verticalLayout_2">
-         <property name="spacing">
-          <number>3</number>
-         </property>
-         <property name="leftMargin">
-          <number>5</number>
-         </property>
-         <property name="topMargin">
-          <number>10</number>
-         </property>
-         <property name="rightMargin">
-          <number>5</number>
-         </property>
-         <property name="bottomMargin">
-          <number>0</number>
-         </property>
-         <item>
+        <layout class="QGridLayout" name="gridLayout">
+         <item row="0" column="0">
           <widget class="QPushButton" name="configureBtn">
            <property name="text">
             <string>配置</string>
@@ -250,7 +235,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
            </property>
           </widget>
          </item>
-         <item>
+         <item row="1" column="0">
           <widget class="QPushButton" name="monitorBtn">
            <property name="text">
             <string>监控</string>
@@ -260,7 +245,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
            </property>
           </widget>
          </item>
-         <item>
+         <item row="2" column="0">
           <widget class="QPushButton" name="simulationBtn">
            <property name="text">
             <string>仿真</string>
@@ -270,7 +255,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
            </property>
           </widget>
          </item>
-         <item>
+         <item row="3" column="0">
           <widget class="QPushButton" name="diagnosisBtn">
            <property name="text">
             <string>诊断</string>
@@ -280,7 +265,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
            </property>
           </widget>
          </item>
-         <item>
+         <item row="4" column="0">
           <widget class="QPushButton" name="dataBtn">
            <property name="text">
             <string>数据</string>
@@ -290,20 +275,17 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
            </property>
           </widget>
          </item>
-         <item>
-          <spacer name="verticalSpacer">
-           <property name="orientation">
-            <enum>Qt::Vertical</enum>
+         <item row="5" column="0">
+          <widget class="QPushButton" name="python">
+           <property name="text">
+            <string>python</string>
            </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>20</width>
-             <height>8</height>
-            </size>
+           <property name="checkable">
+            <bool>true</bool>
            </property>
-          </spacer>
+          </widget>
          </item>
-         <item>
+         <item row="6" column="0">
           <widget class="QLabel" name="label_2">
            <property name="text">
             <string>V2.0</string>
@@ -312,22 +294,6 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
             <set>Qt::AlignCenter</set>
            </property>
           </widget>
-         </item>
-         <item>
-          <spacer name="verticalSpacer_2">
-           <property name="orientation">
-            <enum>Qt::Vertical</enum>
-           </property>
-           <property name="sizeType">
-            <enum>QSizePolicy::Fixed</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>20</width>
-             <height>90</height>
-            </size>
-           </property>
-          </spacer>
          </item>
         </layout>
        </widget>
@@ -351,7 +317,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
   </widget>
  </widget>
  <resources>
-  <include location="../resource.qrc"/>
+  <include location="resource.qrc"/>
  </resources>
  <connections/>
 </ui>

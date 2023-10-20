@@ -10,8 +10,8 @@ public:
 private:
     AppSingleton() = default;
     ~AppSingleton() = default;
-    AppSingleton( const AppSingleton& ) = delete;
-    AppSingleton& operator=( const AppSingleton& ) = delete;
+    AppSingleton(const AppSingleton&) = delete;
+    AppSingleton& operator=(const AppSingleton&) = delete;
 };
 
 template <typename T>

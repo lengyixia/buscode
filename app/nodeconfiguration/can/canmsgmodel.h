@@ -5,7 +5,6 @@
 #include "channel.h"
 #include <QStandardItemModel>
 class PeriodicMessage;
-class QStandardItemModel;
 
 class CanMsgModel : public QAbstractTableModel
 {

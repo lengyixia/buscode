@@ -1,0 +1,24 @@
+#ifndef DATABASEMANAGER_H
+#define DATABASEMANAGER_H
+
+#include "inc/File.h"
+#include "channel.h"
+#include "appsingleton.h"
+
+/// @date: 2023.10.16 change by whm
+/// @brief:管理加载数据库的类，该对象使用AppSingleton实现单例
+class DataBaseManager
+{
+public:
+    Vector::DBC::File *getDbcHandle(const QString &chnName);
+    Vector::DBC::Network *getDbcNetwork(const QString &chnName);
+
+    bool loadDatabase(const Channel &chn,const QString &dbName);
+    void unLoadDatabase(const Channel &chn);
+    bool isLoadDatabase(const Channel &chn);
+
+private:
+    QMap<Channel,void*> m_dbFileMap;    //保存所有端口已加载的数据库内容
+};
+
+#endif // DATABASEMANAGER_H

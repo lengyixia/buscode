@@ -1,0 +1,24 @@
+#ifndef GLOBALCONSTANTS_H
+#define GLOBALCONSTANTS_H
+#include <QString>
+/// @date: 2023.08.30 change by name
+/// @brief:
+namespace Constants {
+
+extern const char CONFIG_FILENAME[];
+extern const char CONFIG_LICENSEFILENAME[];
+extern const char CONFIG_FILESUBDIR[];
+extern const char STR_CANFORMAT_STD[];
+extern const char STR_CANFORMAT_FD[];
+extern const char STR_LINFORMAT_STD[];
+extern const char STR_FRFORMAT_STATIC[];
+extern const char STR_FRFORMAT_DYNAMIC[];
+
+}
+
+//Graphic Window Mode
+extern const QString SINGLE_AXIS_MODE;
+extern const QString ALL_AXIS_MODE;
+extern const QString SEPARATE_AXIS_MODE;
+
+#endif // GLOBALCONSTANTS_H

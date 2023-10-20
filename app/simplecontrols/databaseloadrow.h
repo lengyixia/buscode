@@ -2,6 +2,7 @@
 #define DATABASELOADROW_H
 
 #include <QWidget>
+#include "channel.h"
 class QLabel;
 class QLineEdit;
 class QPushButton;
@@ -11,13 +12,19 @@ class DatabaseLoadRow : public QWidget
 {
     Q_OBJECT
 public:
-    explicit DatabaseLoadRow(const QString &name,QWidget *parent = nullptr);
+    explicit DatabaseLoadRow(const Channel &chn,QWidget *parent = nullptr);
+
+private slots:
+    void onLoadBtnClicked();
+    void onUnloadBtnClicked();
 
 private:
     QLabel *m_nameLabel = nullptr;
     QLineEdit *m_pathLineEdit = nullptr;
     QPushButton *m_loadBtn = nullptr;
     QPushButton *m_unloadBtn = nullptr;
+
+    Channel m_channel;
 };
 
 #endif // DATABASELOADROW_H
