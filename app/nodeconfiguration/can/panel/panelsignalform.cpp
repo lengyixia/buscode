@@ -16,14 +16,12 @@
 /// @brief:
 PanelSignalForm::PanelSignalForm(SignalType type,
                                  SignalInfo sigInfo,
-                                 PanelDialog *panel,
                                  QWidget *parent,
                                  QString comment,
                                  QString currentValue,
                                  QString currentText) :
     QFrame(parent),
     ui(new Ui::PanelSignalForm),
-    m_panel(panel),
     m_signalInfo(sigInfo)
 {
     ui->setupUi(this);
@@ -197,6 +195,7 @@ void PanelSignalForm::resize_to_content()
 
 PanelSignalForm::~PanelSignalForm()
 {
+    qDebug() << __func__;
     delete ui;
 }
 
@@ -222,13 +221,11 @@ void PanelSignalForm::setCanMove(bool canMove)
 void PanelSignalForm::DoContext(QAction *selectedAction)
 {
     if (selectedAction == m_deleteSelf) {
-        PanelCustomEvent *e = new PanelCustomEvent(QEvent::Type(PanelDialog::DEL_ITEM_EVENT));
-        e->data = this;
-        QApplication::sendEvent(m_panel, e);
+        emit needDelete(m_signalInfo.m_sigName);
     }
 }
 
 void PanelSignalForm::SigValueChanged(QString value) {
     m_value = value;
-    emit sigValueChanged(m_signalInfo.m_frameName, m_signalInfo.m_sigName, value);
+    emit sigValueChanged(m_signalInfo.m_msgId, m_signalInfo.m_sigName, value);
 }

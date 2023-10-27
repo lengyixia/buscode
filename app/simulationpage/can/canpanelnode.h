@@ -11,6 +11,8 @@ public:
     CanPannelNode(const QString &chnName,QWidget *parent = nullptr);
     ~CanPannelNode();
 
+    void initDisplayBtn() override {}
+
 protected:
     void onLeftButtonDoubleClicked() override;
 

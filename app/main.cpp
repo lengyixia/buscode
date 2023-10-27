@@ -16,9 +16,12 @@ int main(int argc, char *argv[])
     registerAll();
     wbLibInit();
     QApplication a(argc, argv);
-    MainWindow w;
-    w.show();
-    int ret = a.exec();
+    int ret = 0;
+    {
+        MainWindow w;
+        w.show();
+        ret = a.exec();
+    }
     wbLibExit();
     return ret;
 }

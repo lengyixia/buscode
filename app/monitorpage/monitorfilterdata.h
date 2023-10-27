@@ -9,35 +9,42 @@ class MonitorFilterData
 {
 public:
     void addChnName(const QString &chnName) {m_chnNameSet.insert(chnName);}
-    void addId(quint32 id) {m_idSet.insert(id);}
-    void addFrameType(MonitorRow::FrameType type) {m_frameTypeSet.insert(type);}
-    void addIsTx(bool isTx) {m_isTxSet.insert(isTx);}
+    void addId(const QString &id) {m_idSet.insert(id);}
+    void addFrameType(const QString &type) {m_frameTypeSet.insert(type);}
+    void addIsTx(const QString &dir) {m_dirSet.insert(dir);}
 
     void delChnName(const QString &chnName) {m_chnNameSet.remove(chnName);}
-    void delId(quint32 id) {m_idSet.remove(id);}
-    void delFrameType(MonitorRow::FrameType type) {m_frameTypeSet.remove(type);}
-    void delIsTx(bool isTx) {m_isTxSet.remove(isTx);}
+    void delId(const QString &id) {m_idSet.remove(id);}
+    void delFrameType(const QString &type) {m_frameTypeSet.remove(type);}
+    void delIsTx(const QString &dir) {m_dirSet.remove(dir);}
 
-    bool contains(const QString &chnName) {return m_chnNameSet.contains(chnName);}
-    bool contains(quint32 id) {return m_idSet.contains(id);}
-    bool contains(int type) {return m_frameTypeSet.contains(MonitorRow::FrameType(type));}
-    bool contains(bool isTx) {return m_isTxSet.contains(isTx);}
+    bool hasChnName(const QString &chnName) {return m_chnNameSet.contains(chnName);}
+    bool hasId(const QString &id) {return m_idSet.contains(id);}
+    bool hasType(const QString &type) {return m_frameTypeSet.contains(type);}
+    bool hasDir(const QString &dir) {return m_dirSet.contains(dir);}
+    bool has(int col,const QString &n)
+    {
+        if(col==0) return hasChnName(n);
+        else if(col==1) return hasId(n);
+        else if(col==2) return hasType(n);
+        else if(col==3) return hasDir(n);
+        return false;
+    }
 
     bool isNeddShow(MonitorItem *item)
     {
-        Q_ASSERT(item->getlevel()==1);
-        MonitorRow *row = static_cast<MonitorRow*>(item->getData());
-        return !(m_chnNameSet.contains(row->chnName) ||
-                 m_idSet.contains(row->id) ||
-                 m_frameTypeSet.contains(row->frameType) ||
-                 m_isTxSet.contains(row->isTx));
+        Q_ASSERT(item->getLevel()==1);
+        return !(hasChnName(item->data(CHNNAME_COL).toString()) ||
+                 hasId(item->data(ID_COL).toString()) ||
+                 hasType(item->data(FRAMETYPE_COL).toString()) ||
+                 hasDir(item->data(DIR_COL).toString()));
     }
 
 private:
     QSet<QString> m_chnNameSet;
-    QSet<quint32> m_idSet;
-    QSet<MonitorRow::FrameType> m_frameTypeSet;
-    QSet<bool>    m_isTxSet;
+    QSet<QString> m_idSet;
+    QSet<QString> m_frameTypeSet;
+    QSet<QString> m_dirSet;
 };
 
 #endif // MONITORFILTERDATA_H

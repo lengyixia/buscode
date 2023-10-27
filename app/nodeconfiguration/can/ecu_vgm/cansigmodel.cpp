@@ -148,7 +148,7 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     if(!network) return false;
     if(m_activedMsgIdx==-1 || m_periodicMessages.count()<=m_activedMsgIdx) return false;
 
-    QMap<QString,Vector::DBC::Signal> sigmap = getDbcSignalRef(obj.getDbcHandle(m_channel.name)->network());
+    QMap<QString,Vector::DBC::Signal> sigmap = getDbcSignalRef(network);
     int row = index.row();
     int col = index.column();
     if(sigmap.count()<=row) return false;

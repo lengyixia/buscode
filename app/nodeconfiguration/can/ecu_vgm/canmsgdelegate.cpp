@@ -5,6 +5,9 @@
 #include <QPlainTextEdit>
 #include "periodicmessage.h"
 
+static QStringList StdDataLengthList = QString("0,1,2,3,4,5,6,7,8").split(",");
+static QStringList FdDataLengthList = QString("0,1,2,3,4,5,6,7,8,12,16,20,24,32,48,64").split(",");
+
 CanMsgDelegate::CanMsgDelegate(QList<PeriodicMessage *> &periodicMessages, QObject *parent)
     : QStyledItemDelegate(parent)
     , m_periodicMessages(periodicMessages)
@@ -32,6 +35,9 @@ QWidget *CanMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         case CanPeriodicMessage::DataLen:
         {
             QComboBox *cb = new QComboBox(parent);
+            QStringList texts;
+            QString format = index.sibling(index.row(),CanPeriodicMessage::Format).data().toString();
+            cb->addItems(format == "CAN STD" ? StdDataLengthList : FdDataLengthList);
             editor = cb;
             break;
         }
@@ -46,12 +52,16 @@ QWidget *CanMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         case CanPeriodicMessage::Delay:
         {
             QSpinBox *sb = new QSpinBox(parent);
+            sb->setRange(0,100000);
+            sb->setSingleStep(100);
             editor = sb;
             break;
         }
         case CanPeriodicMessage::Times:
         {
             QSpinBox *sb = new QSpinBox(parent);
+            sb->setRange(0, 100000000);
+            sb->setSingleStep(1);
             editor = sb;
             break;
         }
@@ -104,6 +114,14 @@ void CanMsgDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
             break;
         }
         case CanPeriodicMessage::Format:
+        {
+            QComboBox *cb = static_cast<QComboBox *>(editor);
+            int idx = cb->findText(value.toString());
+            if (idx == -1) idx = 0;
+            cb->setCurrentIndex(idx);
+            break;
+        }
+        case CanPeriodicMessage::DataLen:
         {
             QComboBox *cb = static_cast<QComboBox *>(editor);
             int idx = cb->findText(value.toString());

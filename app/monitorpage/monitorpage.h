@@ -8,6 +8,7 @@ class MonitorModel;
 class MonitorProxyModel;
 class CanReceiveThread;
 class FilterTreeWidget;
+class BlfLogWritter;
 
 namespace Ui {
 class MonitorPage;
@@ -22,11 +23,13 @@ public:
     ~MonitorPage();
 
 private:
+    //void initButtonGroup();
     void initMonitorView();
 
 private slots:
     void onCanMsgReadyRead(const std::vector<std::shared_ptr<wizbus::RxDataMessage>> &msgs);
     void onUpdateTimerTimeOut();
+    void onFilterDataChange();
 
     void on_startMonitorBtn_clicked();
 
@@ -34,8 +37,13 @@ private slots:
 
     void on_filterBtn_clicked();
 
+    void on_startRecordBtn_clicked();
+
+    void on_stopRecordBtn_clicked();
+
 private:
     Ui::MonitorPage *ui;
+    bool m_hasNewData = false;
     QTimer *m_updateUiTimer = nullptr;
 
     MonitorFilterData m_filterData;
@@ -44,6 +52,8 @@ private:
     CanReceiveThread *m_canRecvThread = nullptr;
 
     FilterTreeWidget *m_filterTreeWidget = nullptr;
+
+    BlfLogWritter *m_blfLogger = nullptr;
 };
 
 #endif // MONITORPAGE_H

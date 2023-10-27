@@ -4,34 +4,23 @@
 #include <QVariant>
 #include <QString>
 
-struct MonitorRow
-{
-    enum MonitorColums { TIME,CHNNAME,ID,FRAMETYPE,ISTX,DATALEN,DATA };
-    enum FrameType { CANSTD,CANFD,LINSTD };
-    quint32 time;
-    QString chnName;
-    quint32 id;
-    FrameType frameType;
-    bool isTx;
-    QByteArray data;
-
-    static QString getFrameTypeStr(FrameType ft)
-    {
-        return ft == CANSTD ? "CAN STD" :
-               ft == CANFD  ? "CAN FD" : "LIN STD";
-    }
-
-    static FrameType getFrameFromStr(const QString &str)
-    {
-        return str == "CAN STD" ? CANSTD :
-               str == "CAN FD"  ? CANFD : LINSTD;
-    }
+enum MonitorCol{
+    TIME_COL,
+    SIGNAME_COL,
+    CHNNAME_COL,
+    ID_COL,
+    FRAMETYPE_COL,
+    ISBRS_COL,
+    DIR_COL,
+    DATALEN_COL,
+    INFO_COL,
+    DATA_COL,
 };
 
 class MonitorItem
 {
 public:
-    MonitorItem(int level,void *data,MonitorItem *parent = nullptr);
+    MonitorItem(int level,const QList<QVariant> &data,MonitorItem *pItem = nullptr);
     ~MonitorItem();
 
     void appendChild(MonitorItem *child);
@@ -39,25 +28,34 @@ public:
     void removeChilds(int position,int count);
 
     QVariant data(int column);
-
     MonitorItem *child(int row) { return m_childItems.value(row); }
     MonitorItem *parentItem() { return m_parentItem; }
     int childCount() { return m_childItems.size(); }
     int row() { return m_row; }
 
-    int  getlevel() { return m_level; }
-    void setLevel(int level) { m_level = level; }
-    void setRow(int row) { m_row = row; }
-    int  getRow() { return m_row; }
-    void setData(void *data) { m_data = data; }
-    void *getData() { return m_data; }
+    int getLevel() {return m_level;}
 
 private:
     MonitorItem *m_parentItem = nullptr;
     QList<MonitorItem*> m_childItems;
     int m_level = 0;        //该节点是第几级节点
     int m_row = 0;          //记录该item是第几个
-    void *m_data = nullptr; //存储数据的指针
+    QList<QVariant> m_data; //数据
 };
+
+//对应了上方的m_data
+//struct level1
+//{
+//    quint64 time;
+//    QString signame;
+//    QString chnname;
+//    QString id;
+//    QString frmaetype;
+//    QString isBrs;
+//    QString dir;
+//    int datalen;
+//    QString info;
+//    QByteArray data;
+//};
 
 #endif // MONITORITEM_H

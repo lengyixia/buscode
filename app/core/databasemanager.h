@@ -13,6 +13,8 @@ public:
     Vector::DBC::File *getDbcHandle(const QString &chnName);
     Vector::DBC::Network *getDbcNetwork(const QString &chnName);
 
+    Vector::DBC::Message getDbcMessage(const QString &chnName,quint32 id,bool &ok);
+
     bool loadDatabase(const Channel &chn,const QString &dbName);
     void unLoadDatabase(const Channel &chn);
     bool isLoadDatabase(const Channel &chn);

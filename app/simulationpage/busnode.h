@@ -2,7 +2,7 @@
 #define BUSNODE_H
 
 #include <QWidget>
-class NodeDisplayWidget;
+#include "nodedisplaywidget.h"
 class QLabel;
 
 class BusNode : public QWidget
@@ -16,6 +16,9 @@ public:
     static constexpr QSize m_rootNodeSize = QSize(145,175); //根节点大小
     static constexpr QSize m_normNodeSize = QSize(140,155); //普通节点大小
 
+    //定义关于节点按钮的常量
+    static constexpr QSize m_displayBtnSize = QSize(34,34); //按钮大小
+
     BusNode(BusNodeType bnType,QWidget *parent = nullptr);
     ~BusNode();
 
@@ -28,7 +31,7 @@ protected slots:
     virtual void onRightBUttonClicked() {}
     virtual void onLeftButtonDoubleClicked() {}
 
-private:
+protected:
     void initRootNode();
     void initVirtualNode();
     void initRealNode();

@@ -21,10 +21,10 @@ class PanelSignalForm : public QFrame
     Q_OBJECT
 
 public:
-    explicit PanelSignalForm(SignalType type, SignalInfo sigInfo, PanelDialog *panel, QWidget *parent = nullptr, QString comment = "", QString currenRawValue = "", QString currenText = "");
+    explicit PanelSignalForm(SignalType type, SignalInfo sigInfo, QWidget *parent = nullptr, QString comment = "", QString currenRawValue = "", QString currenText = "");
     ~PanelSignalForm();
 
-    QString frameName() {return m_signalInfo.m_frameName;}
+    quint32 msgId() {return m_signalInfo.m_msgId;}
     QString sigName() {return m_signalInfo.m_sigName;}
     QString comment() {return m_comment;}
     QString value() {return m_value;}
@@ -32,7 +32,8 @@ public:
     void setCanMove(bool canMove);
 
 signals:
-    void sigValueChanged(QString frameName, QString sigName, QString value);
+    void sigValueChanged(quint32 msgId, QString sigName, QString value);
+    void needDelete(const QString &name);
 
 protected:
 //    bool eventFilter(QObject *watched, QEvent *event) override;  //no need drag
@@ -43,7 +44,6 @@ private:
     bool m_canMove = true;
     QMenu m_menu;
     QAction *m_deleteSelf = nullptr;
-    PanelDialog *m_panel;
     SignalInfo m_signalInfo;
     QString m_comment = "";
     QString m_value = "";
@@ -55,11 +55,4 @@ private slots:
     void SigValueChanged(QString value);
 };
 
-class PanelCustomEvent: public QEvent
-{
-public:
-    void *data;
-    PanelCustomEvent(QEvent::Type t): QEvent(t) {}
-    ~PanelCustomEvent() {data = NULL;}
-};
 #endif // PANELSIGNALFORM_H

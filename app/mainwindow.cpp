@@ -3,11 +3,12 @@
 #include <QDebug>
 #include <QButtonGroup>
 
+#include "projectobject.h"
 #include "configurepage.h"
 #include "monitorpage.h"
 #include "simulationpage.h"
 #include "diagnosispage.h"
-#include "projectobject.h"
+#include "datapage.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -16,15 +17,11 @@ MainWindow::MainWindow(QWidget *parent)
     ui->setupUi(this);
 
     //初始化各个界面
-    ConfigurePage *configurepage = new ConfigurePage;
-    MonitorPage *monitorpage = new MonitorPage;
-    SimulationPage *simulationpage = new SimulationPage;
-    DiagnosisPage *diagnosisPage = new DiagnosisPage;
-
-    ui->stackedWidget->addWidget(configurepage);
-    ui->stackedWidget->addWidget(monitorpage);
-    ui->stackedWidget->addWidget(simulationpage);
-    ui->stackedWidget->addWidget(diagnosisPage);
+    ui->stackedWidget->addWidget(new ConfigurePage);
+    ui->stackedWidget->addWidget(new MonitorPage);
+    ui->stackedWidget->addWidget(new SimulationPage);
+    ui->stackedWidget->addWidget(new DiagnosisPage);
+    ui->stackedWidget->addWidget(new DataPage);
 
     //初始化左部按钮组
     m_leftBtnGroup = new QButtonGroup(this);

@@ -4,18 +4,14 @@
 #include <QTreeView>
 #include <QTimer>
 
-//test
-#include <QFile>
-#include <QDateTime>
-QFile testFile;
-
-MonitorModel::MonitorModel(QTreeView *view,QObject *parent)
+MonitorModel::MonitorModel(QTreeView *view, QObject *parent, bool hasLimit)
     : QAbstractItemModel(parent)
+    , m_hasLimit(hasLimit)
     , m_view(view)
 {
-    m_headerList << "Time" << "Chn" << "ID" << "Frame Type"
-                 << "Dir"  << "Data length" << "Data";
-    m_rootItem = new MonitorItem(0,nullptr,nullptr);
+    m_headerList << "Time" << "Name" << "Chn" << "ID" << "Frame Type"
+                 << "Brs" << "Dir"  << "Data Len" << "Info" << "Data";
+    m_rootItem = new MonitorItem(0,QList<QVariant>(),nullptr);
 }
 
 MonitorModel::~MonitorModel()
@@ -101,45 +97,61 @@ int MonitorModel::columnCount(const QModelIndex &parent) const
     return m_headerList.size();
 }
 
-MonitorItem *MonitorModel::itemFromIndex(const QModelIndex &index)
+//bool MonitorModel::hasChildren(const QModelIndex &parent) const
+//{
+//    return true;
+//    if(!parent.isValid()) return false;
+
+//    MonitorItem *item = static_cast<MonitorItem*>(parent.internalPointer());
+//    if(item->getLevel()==1) return true;
+
+//    return item->childCount() > 0;
+//}
+
+//设置模型后使用
+void MonitorModel::setViewColumnWidth()
 {
-    if (!index.isValid())
-        return NULL;
-    MonitorItem *item = static_cast<MonitorItem*>(index.internalPointer());
-    return item;
+    //设置列宽
+    m_view->setColumnWidth(0,150);
+    m_view->setColumnWidth(1,70);
+    m_view->setColumnWidth(2,80);
+    m_view->setColumnWidth(3,65);
+    m_view->setColumnWidth(4,110);
+    m_view->setColumnWidth(5,50);
+    m_view->setColumnWidth(6,40);
+    m_view->setColumnWidth(7,75);
+    m_view->setColumnWidth(8,80);
 }
 
-MonitorItem *MonitorModel::root()
+void MonitorModel::appendData(const QList<QVariant> &data)
 {
-    return m_rootItem;
+    //MonitorItem *item = new MonitorItem(1,data,m_rootItem);
+    //m_rootItem->appendChild(item);
+    //item->appendChild(new MonitorItem(2,nullptr,item));
+    //m_rootItem->appendChild(new MonitorItem(1,data,m_rootItem));
+    m_testcache.push_back(new MonitorItem(1,data,m_rootItem));
 }
 
-void MonitorModel::appendData(MonitorRow *data)
+void MonitorModel::removeAllData()
 {
-    if(!testFile.isOpen())
-    {
-        testFile.setFileName("C:/Users/dingyu/Desktop/log.txt");
-        testFile.open(QIODevice::WriteOnly);
-    }
-    if(data->time%100000==0)
-    {
-        testFile.write(QString("%1\t%2\n").arg(QDateTime::currentDateTime().toString()).arg(data->time).toUtf8());
-        testFile.flush();
-    }
-
-    MonitorItem *item = new MonitorItem(1,data,m_rootItem);
-    m_rootItem->appendChild(item);
-    item->appendChild(new MonitorItem(2,nullptr,item));
+    m_rootItem->removeChilds();
 }
 
 void MonitorModel::updateUi()
 {
     const int maxRow = 3000;
-    if(m_rootItem->childCount() > maxRow)
+    qDebug() << "cache size : " << m_testcache.size();
+    if(m_hasLimit && m_testcache.size() > maxRow)
     {
         m_rootItem->removeChilds(0,m_rootItem->childCount()-maxRow);
     }
+
     beginResetModel();
+    for(int i =0;i<m_testcache.size();++i)
+    {
+        m_rootItem->appendChild(m_testcache[i]);
+    }
     endResetModel();
     m_view->scrollToBottom();
+    m_testcache.clear();
 }

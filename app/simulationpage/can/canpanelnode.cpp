@@ -25,6 +25,7 @@ void CanPannelNode::onLeftButtonDoubleClicked()
     if(!m_canPannelWindow)
     {
         m_canPannelWindow = new QMdiSubWindow(centerwidget);
+        m_canPannelWindow->setWindowFlags(m_canPannelWindow->windowFlags() & ~Qt::WindowMinMaxButtonsHint);
         m_canPannelWindow->setWidget(new PanelDialog(Channel(Channel::CanChannel,m_chnName)));
     }
     m_canPannelWindow->setWindowTitle(this->getName());

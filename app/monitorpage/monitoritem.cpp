@@ -1,7 +1,7 @@
 #include "monitoritem.h"
 
-MonitorItem::MonitorItem(int level, void *data, MonitorItem *parent)
-    : m_parentItem(parent)
+MonitorItem::MonitorItem(int level, const QList<QVariant> &data, MonitorItem *pItem)
+    : m_parentItem(pItem)
     , m_level(level)
     , m_data(data)
 {
@@ -10,16 +10,11 @@ MonitorItem::MonitorItem(int level, void *data, MonitorItem *parent)
 MonitorItem::~MonitorItem()
 {
     removeChilds();
-    if(m_level==1)
-    {
-        MonitorRow *row = static_cast<MonitorRow*>(m_data);
-        delete row;
-    }
 }
 
 void MonitorItem::appendChild(MonitorItem *child)
 {
-    child->setRow(m_childItems.size());
+    m_row  = m_childItems.size();
     m_childItems.append(child);
 }
 
@@ -38,27 +33,5 @@ void MonitorItem::removeChilds(int position, int count)
 
 QVariant MonitorItem::data(int column)
 {
-    if(m_level==1)
-    {
-        MonitorRow *m = static_cast<MonitorRow*>(m_data);
-        switch (MonitorRow::MonitorColums(column))
-        {
-        case MonitorRow::TIME:
-            return m->time;
-        case MonitorRow::CHNNAME:
-            return m->chnName;
-        case MonitorRow::ID:
-            return "0x" + QString::number(m->id,16).toUpper();
-        case MonitorRow::FRAMETYPE:
-            return MonitorRow::getFrameTypeStr(m->frameType);
-        case MonitorRow::ISTX:
-            return m->isTx ? "Tx" : "Rx";
-        case MonitorRow::DATALEN:
-            return m->data.size();
-        case MonitorRow::DATA:
-            return m->data;
-        }
-    }
-
-    return  QVariant();
+    return column < m_data.size() ? m_data[column] : QVariant();
 }

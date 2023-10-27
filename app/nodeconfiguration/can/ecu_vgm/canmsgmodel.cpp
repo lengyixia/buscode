@@ -1,6 +1,7 @@
 #include "canmsgmodel.h"
 #include "periodicmessage.h"
 #include "utils.h"
+#include "databasemanager.h"
 
 CanMsgModel::CanMsgModel(const QString &chnName, QList<PeriodicMessage *> &periodicMessages, QObject *parent)
     : QAbstractTableModel(parent)
@@ -45,13 +46,19 @@ QVariant CanMsgModel::data(const QModelIndex &index, int role) const
     switch (role)
     {
         case Qt::TextAlignmentRole:
-            return QVariant(Qt::AlignCenter);
+            return QVariant(Qt::AlignLeft | Qt::AlignVCenter);
         case Qt::DisplayRole:
         {
             switch (col)
             {
                 case CanPeriodicMessage::Name:
-                    return QVariant();  //待数据库完成后补上
+                {
+                    quint32 id = msgdata->getId();
+                    bool ok = false;
+                    auto message = AppSingleton<DataBaseManager>::instance().getDbcMessage(msgdata->getChnName(),id,ok);
+                    if(ok) return message.name;
+                    return Utils::Base::formatHexNum(id);
+                }
                 case CanPeriodicMessage::Id:
                     return Utils::Base::formatHexNum(msgdata->getId());
                 case CanPeriodicMessage::Format:
@@ -163,7 +170,12 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                 }
                 case CanPeriodicMessage::Format:
                 {
-                    if(value.toString()=="CAN STD") msgdata->setIsFd(false);
+                    if(value.toString()=="CAN STD")
+                    {
+                        msgdata->setIsBrs(false);
+                        msgdata->setDataLen(qMin(msgdata->getDataLen(),8));
+                        msgdata->setIsFd(false);
+                    }
                     else msgdata->setIsFd(true);
                     emit dataChanged(index, index);
                     return true;
@@ -221,6 +233,7 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
             {
                 case CanPeriodicMessage::Brs:
                 {
+                    if(!msgdata->getIsFd()) return false;
                     msgdata->setIsBrs(value.toInt()==Qt::Checked);
                     emit dataChanged(index, index);
                     return true;

@@ -18,6 +18,7 @@ public:
     PeriodicMessage(const QString &chnName,QObject *parent = nullptr);
     ~PeriodicMessage();
 
+    QString getChnName();
     void setEnable(bool enable);
     bool getEnable();
     void setPeriod(int period);
