@@ -1,8 +1,8 @@
 #include "filtertreewidget.h"
 #include <QDebug>
 #include <QHeaderView>
-#include "monitoritem.h"
-#include "monitorfilterdata.h"
+#include "traceitem.h"
+#include "tracefilterdata.h"
 #include <math.h>
 
 static void setItemData(QTreeWidgetItem *item, const QStringList &datas,bool checked = true)
@@ -65,7 +65,7 @@ void setParentItemChecked(QTreeWidgetItem *pItem)
         pItem->setCheckState(0,Qt::PartiallyChecked);
 }
 
-static void updateUiHelp(QMap<QString,QPair<int,QTreeWidgetItem*>> &m,QTreeWidgetItem *pItem,int idx,MonitorFilterData &data)
+static void updateUiHelp(QMap<QString,QPair<int,QTreeWidgetItem*>> &m,QTreeWidgetItem *pItem,int idx,TraceFilterData &data)
 {
     for(auto it = m.begin();it!=m.end();++it)
     {
@@ -82,7 +82,7 @@ static void updateUiHelp(QMap<QString,QPair<int,QTreeWidgetItem*>> &m,QTreeWidge
     }
 }
 
-FilterTreeWidget::FilterTreeWidget(MonitorFilterData &filterData,QWidget *parent)
+FilterTreeWidget::FilterTreeWidget(TraceFilterData &filterData,QWidget *parent)
     : QTreeWidget(parent)
     , m_filterData(filterData)
 {

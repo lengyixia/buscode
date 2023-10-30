@@ -1,11 +1,12 @@
-#ifndef MONITORFILTERDATA_H
-#define MONITORFILTERDATA_H
+#ifndef TRACEFILTERDATA_H
+#define TRACEFILTERDATA_H
+
 
 #include <QSet>
-#include "monitoritem.h"
+#include "traceitem.h"
 
 //保存需要过滤的数据
-class MonitorFilterData
+class TraceFilterData
 {
 public:
     void addChnName(const QString &chnName) {m_chnNameSet.insert(chnName);}
@@ -31,7 +32,7 @@ public:
         return false;
     }
 
-    bool isNeddShow(MonitorItem *item)
+    bool isNeddShow(TraceItem *item)
     {
         Q_ASSERT(item->getLevel()==1);
         return !(hasChnName(item->data(CHNNAME_COL).toString()) ||
@@ -47,4 +48,4 @@ private:
     QSet<QString> m_dirSet;
 };
 
-#endif // MONITORFILTERDATA_H
+#endif // TRACEFILTERDATA_H

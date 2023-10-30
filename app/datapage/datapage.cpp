@@ -3,8 +3,8 @@
 #include "QFileDialog"
 #include <QLabel>
 #include <QTimer>
-#include "monitormodel.h"
-#include "monitorproxymodel.h"
+#include "tracemodel.h"
+#include "traceproxymodel.h"
 #include "logviewthread.h"
 #include "connobject.h"
 #include "filtertreewidget.h"
@@ -75,8 +75,8 @@ void DataPage::initDataView()
     ui->treeView->header()->setStretchLastSection(true);
 
     //添加模型
-    m_showModel = new MonitorModel(ui->treeView,this);
-    m_proxyModel = new MonitorProxyModel(m_filterData,this);
+    m_showModel = new TraceModel(ui->treeView,this);
+    m_proxyModel = new TraceProxyModel(m_filterData,this);
     m_proxyModel->setSourceModel(m_showModel);
     ui->treeView->setModel(m_proxyModel);
     m_showModel->setViewColumnWidth();

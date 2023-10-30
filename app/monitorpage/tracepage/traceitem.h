@@ -1,10 +1,10 @@
-#ifndef MONITORITEM_H
-#define MONITORITEM_H
+#ifndef TRACEITEM_H
+#define TRACEITEM_H
 
 #include <QVariant>
 #include <QString>
 
-enum MonitorCol{
+enum TraceCol{
     TIME_COL,
     SIGNAME_COL,
     CHNNAME_COL,
@@ -17,27 +17,27 @@ enum MonitorCol{
     DATA_COL,
 };
 
-class MonitorItem
+class TraceItem
 {
 public:
-    MonitorItem(int level,const QList<QVariant> &data,MonitorItem *pItem = nullptr);
-    ~MonitorItem();
+    TraceItem(int level,const QList<QVariant> &data,TraceItem *pItem = nullptr);
+    ~TraceItem();
 
-    void appendChild(MonitorItem *child);
+    void appendChild(TraceItem *child);
     void removeChilds();
     void removeChilds(int position,int count);
 
     QVariant data(int column);
-    MonitorItem *child(int row) { return m_childItems.value(row); }
-    MonitorItem *parentItem() { return m_parentItem; }
+    TraceItem *child(int row) { return m_childItems.value(row); }
+    TraceItem *parentItem() { return m_parentItem; }
     int childCount() { return m_childItems.size(); }
     int row() { return m_row; }
 
     int getLevel() {return m_level;}
 
 private:
-    MonitorItem *m_parentItem = nullptr;
-    QList<MonitorItem*> m_childItems;
+    TraceItem *m_parentItem = nullptr;
+    QList<TraceItem*> m_childItems;
     int m_level = 0;        //该节点是第几级节点
     int m_row = 0;          //记录该item是第几个
     QList<QVariant> m_data; //数据
@@ -58,4 +58,4 @@ private:
 //    QByteArray data;
 //};
 
-#endif // MONITORITEM_H
+#endif // TRACEITEM_H

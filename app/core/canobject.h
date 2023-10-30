@@ -17,6 +17,7 @@ public:
 
 signals:
     void readyRead(const std::vector<std::shared_ptr<wizbus::RxDataMessage>> &msgs);
+    //void busloadUpdate(const QString &vname,int value);
 
 public:
     WB_HANDLE m_recvHandle = nullptr;

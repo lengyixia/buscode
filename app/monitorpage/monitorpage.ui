@@ -19,22 +19,20 @@
 	border-bottom:2px solid #6B6B6B
 }
 
-QPushButton#startMonitorBtn,QPushButton#endMonitorBtn,QPushButton#stopMonitorBtn,QPushButton#clearDataBtn,QPushButton#startRecordBtn,QPushButton#stopRecordBtn,QPushButton#filterBtn
+QPushButton#traceBtn,QPushButton#graphicBtn,QPushButton#dataBtn,QPushButton#loadBtn
 {
 	width:90px;
-	height:40px;
-	font-size:16px;
+	height:65px;
+	font-size:18px;
 	font-weight:bold;
 	border-image:url(&quot;:/resource/mainwindow/topbtn_normal.png&quot;);
 	background-color:transparent;
 }
 
-/*
-QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushButton#stopMonitorBtn::checked,QPushButton#clearDataBtn::checked,QPushButton#startRecordBtn::checked,QPushButton#stopRecordBtn::checked,QPushButton#filterBtn::checked
+QPushButton#traceBtn:checked,QPushButton#graphicBtn:checked,QPushButton#dataBtn:checked,QPushButton#loadBtn:checked
 {
 	border-image:url(&quot;:/resource/mainwindow/topbtn_checked.png&quot;);
-}
-*/</string>
+}</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="spacing">
@@ -63,21 +61,21 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
      <property name="minimumSize">
       <size>
        <width>0</width>
-       <height>60</height>
+       <height>90</height>
       </size>
      </property>
      <property name="maximumSize">
       <size>
        <width>16777215</width>
-       <height>60</height>
+       <height>90</height>
       </size>
      </property>
      <layout class="QHBoxLayout" name="horizontalLayout">
       <property name="spacing">
-       <number>10</number>
+       <number>30</number>
       </property>
       <property name="leftMargin">
-       <number>20</number>
+       <number>45</number>
       </property>
       <property name="topMargin">
        <number>0</number>
@@ -89,65 +87,45 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
        <number>0</number>
       </property>
       <item>
-       <widget class="QPushButton" name="startMonitorBtn">
+       <widget class="QPushButton" name="traceBtn">
         <property name="text">
-         <string>开始监控</string>
+         <string>Trace</string>
         </property>
         <property name="checkable">
-         <bool>false</bool>
+         <bool>true</bool>
         </property>
         <property name="checked">
-         <bool>false</bool>
+         <bool>true</bool>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="endMonitorBtn">
+       <widget class="QPushButton" name="graphicBtn">
         <property name="text">
-         <string>停止监控</string>
+         <string>Graphic</string>
         </property>
         <property name="checkable">
-         <bool>false</bool>
+         <bool>true</bool>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="stopMonitorBtn">
+       <widget class="QPushButton" name="dataBtn">
         <property name="text">
-         <string>暂停</string>
+         <string>Data</string>
         </property>
         <property name="checkable">
-         <bool>false</bool>
+         <bool>true</bool>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="clearDataBtn">
+       <widget class="QPushButton" name="loadBtn">
         <property name="text">
-         <string>清空数据</string>
+         <string>Load</string>
         </property>
         <property name="checkable">
-         <bool>false</bool>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="startRecordBtn">
-        <property name="text">
-         <string>记录日志</string>
-        </property>
-        <property name="checkable">
-         <bool>false</bool>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="stopRecordBtn">
-        <property name="text">
-         <string>完成记录</string>
-        </property>
-        <property name="checkable">
-         <bool>false</bool>
+         <bool>true</bool>
         </property>
        </widget>
       </item>
@@ -164,33 +142,11 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
         </property>
        </spacer>
       </item>
-      <item>
-       <widget class="QPushButton" name="filterBtn">
-        <property name="text">
-         <string>过滤/统计</string>
-        </property>
-       </widget>
-      </item>
      </layout>
     </widget>
    </item>
    <item>
-    <widget class="QSplitter" name="splitter">
-     <property name="orientation">
-      <enum>Qt::Horizontal</enum>
-     </property>
-     <property name="handleWidth">
-      <number>0</number>
-     </property>
-     <widget class="QTreeView" name="treeView">
-      <property name="frameShape">
-       <enum>QFrame::NoFrame</enum>
-      </property>
-      <property name="uniformRowHeights">
-       <bool>false</bool>
-      </property>
-     </widget>
-    </widget>
+    <widget class="QStackedWidget" name="stackedWidget"/>
    </item>
   </layout>
  </widget>

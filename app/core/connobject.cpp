@@ -39,6 +39,7 @@ bool ConnObject::bindChnName(const QString &vname, const QString &rname)
         m_devConnected = true;
         emit devConnectStateChanged(m_devConnected);
     }
+    return true;
 }
 
 void ConnObject::unbindChnName(const QString &vname)

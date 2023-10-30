@@ -2,15 +2,15 @@
 #define FILTERTREEWIDGET_H
 
 #include <QTreeWidget>
-class MonitorRow;
-class MonitorFilterData;
+class TraceRow;
+class TraceFilterData;
 
 class FilterTreeWidget : public QTreeWidget
 {
     Q_OBJECT
     enum FilterColumns { CHN,FRAMETYPE,DIR,ID };
 public:
-    FilterTreeWidget(MonitorFilterData &filterData,QWidget *parent = nullptr);
+    FilterTreeWidget(TraceFilterData &filterData,QWidget *parent = nullptr);
 
     void appendData(const QList<QVariant> &row);
     void removeAllData();
@@ -29,7 +29,7 @@ private slots:
     void onItemClicked(QTreeWidgetItem *item, int column);
 
 private:
-    MonitorFilterData &m_filterData;
+    TraceFilterData &m_filterData;
     QList<QTreeWidgetItem*> m_parentItemList;
     QMap<QString,QPair<int,QTreeWidgetItem*>> m_chnMap;
     QMap<QString,QPair<int,QTreeWidgetItem*>> m_typeMap;

@@ -1,16 +1,16 @@
-#ifndef MONITORMODEL_H
-#define MONITORMODEL_H
+#ifndef TRACEMODEL_H
+#define TRACEMODEL_H
 
 #include <QAbstractItemModel>
-class MonitorItem;
+class TraceItem;
 class QTreeView;
 
-class MonitorModel : public QAbstractItemModel
+class TraceModel : public QAbstractItemModel
 {
     Q_OBJECT
 public:
-    MonitorModel(QTreeView *view,QObject *parent = nullptr,bool hasLimit = false);
-    ~MonitorModel();
+    TraceModel(QTreeView *view,QObject *parent = nullptr,bool hasLimit = false);
+    ~TraceModel();
 
     QVariant headerData(int section, Qt::Orientation orientation,int role = Qt::DisplayRole) const override;
     QVariant data(const QModelIndex &index, int role) const override;
@@ -18,8 +18,8 @@ public:
     QModelIndex parent(const QModelIndex &index) const override;
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     int columnCount(const QModelIndex &parent = QModelIndex()) const override;
-    //bool hasChildren(const QModelIndex &parent = QModelIndex()) const override;
-    MonitorItem *root() {return m_rootItem;}
+    bool hasChildren(const QModelIndex &parent = QModelIndex()) const override;
+    TraceItem *root() {return m_rootItem;}
 
     void setViewColumnWidth();
     void appendData(const QList<QVariant> &data);
@@ -30,9 +30,9 @@ private:
     bool m_hasLimit = false;
     QTreeView *m_view = nullptr;
     QStringList m_headerList;
-    MonitorItem *m_rootItem = nullptr;
+    TraceItem *m_rootItem = nullptr;
 
-    QList<MonitorItem*> m_testcache;
+    QList<TraceItem*> m_testcache;
 };
 
-#endif // MONITORMODEL_H
+#endif // TRACEMODEL_H

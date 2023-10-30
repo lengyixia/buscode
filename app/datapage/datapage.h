@@ -2,12 +2,12 @@
 #define DATAPAGE_H
 
 #include <QWidget>
-#include "monitorfilterdata.h"
+#include "tracefilterdata.h"
 #include "wizbus_basic.h"
 class LogViewThread;
 class QLabel;
-class MonitorModel;
-class MonitorProxyModel;
+class TraceModel;
+class TraceProxyModel;
 class FilterTreeWidget;
 
 namespace Ui {
@@ -17,7 +17,6 @@ class DataPage;
 class DataPage : public QWidget
 {
     Q_OBJECT
-
 public:
     explicit DataPage(QWidget *parent = nullptr);
     ~DataPage();
@@ -59,9 +58,9 @@ private:
     int m_pointCount = 0;
     LogViewThread *m_logViewThread = nullptr;
 
-    MonitorFilterData m_filterData;
-    MonitorModel *m_showModel = nullptr;
-    MonitorProxyModel *m_proxyModel = nullptr;
+    TraceFilterData m_filterData;
+    TraceModel *m_showModel = nullptr;
+    TraceProxyModel *m_proxyModel = nullptr;
     FilterTreeWidget *m_filterTreeWidget = nullptr;
 
     int m_LogPageIdx = 0;

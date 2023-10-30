@@ -30,7 +30,6 @@ ConfigurePage::ConfigurePage(QWidget *parent) :
     ui->stackedWidget->insertWidget(0,interfacepage);
     ui->stackedWidget->insertWidget(1,mappingpage);
     ui->stackedWidget->insertWidget(2,databasepage);
-
     ui->stackedWidget->setCurrentIndex(0);
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();

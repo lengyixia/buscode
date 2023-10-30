@@ -18,6 +18,8 @@ INCLUDEPATH += $$PWD/core
 INCLUDEPATH += $$PWD/simplecontrols
 INCLUDEPATH += $$PWD/configurepage
 INCLUDEPATH += $$PWD/monitorpage
+INCLUDEPATH += $$PWD/monitorpage/tracepage
+INCLUDEPATH += $$PWD/monitorpage/busloadpage
 INCLUDEPATH += $$PWD/simulationpage
 INCLUDEPATH += $$PWD/datapage
 INCLUDEPATH += $$PWD/simulationpage/can
@@ -71,7 +73,9 @@ FORMS += \
     devicesetting/msgsenderdialog.ui \
     diagnosispage.ui \
     mainwindow.ui \
+    monitorpage/busloadpage/busloadpage.ui \
     monitorpage/monitorpage.ui \
+    monitorpage/tracepage/tracepage.ui \
     nodeconfiguration/can/ecu_vgm/canconfigurationwidget.ui \
     nodeconfiguration/can/panel/paneldialog.ui \
     nodeconfiguration/can/panel/panelsignalform.ui \
@@ -115,12 +119,15 @@ HEADERS += \
     logformat.h \
 #    logwriter.h \
     mainwindow.h \
-    monitorpage/blflogwritter.h \
-    monitorpage/monitorfilterdata.h \
-    monitorpage/monitoritem.h \
-    monitorpage/monitormodel.h \
+    monitorpage/busloadpage/busloadpage.h \
+    monitorpage/busloadpage/busloadrow.h \
     monitorpage/monitorpage.h \
-    monitorpage/monitorproxymodel.h \
+    monitorpage/tracepage/blflogwritter.h \
+    monitorpage/tracepage/tracefilterdata.h \
+    monitorpage/tracepage/traceitem.h \
+    monitorpage/tracepage/tracemodel.h \
+    monitorpage/tracepage/tracepage.h \
+    monitorpage/tracepage/traceproxymodel.h \
     msgfilter.h \
     nodeconfiguration/can/ecu_vgm/canconfigurationwidget.h \
     nodeconfiguration/can/ecu_vgm/canmsgdelegate.h \
@@ -207,11 +214,14 @@ SOURCES += \
 #    logwriter.cpp \
     main.cpp \
     mainwindow.cpp \
-    monitorpage/blflogwritter.cpp \
-    monitorpage/monitoritem.cpp \
-    monitorpage/monitormodel.cpp \
+    monitorpage/busloadpage/busloadpage.cpp \
+    monitorpage/busloadpage/busloadrow.cpp \
     monitorpage/monitorpage.cpp \
-    monitorpage/monitorproxymodel.cpp \
+    monitorpage/tracepage/blflogwritter.cpp \
+    monitorpage/tracepage/traceitem.cpp \
+    monitorpage/tracepage/tracemodel.cpp \
+    monitorpage/tracepage/tracepage.cpp \
+    monitorpage/tracepage/traceproxymodel.cpp \
     msgfilter.cpp \
     nodeconfiguration/can/ecu_vgm/canconfigurationwidget.cpp \
     nodeconfiguration/can/ecu_vgm/canmsgdelegate.cpp \

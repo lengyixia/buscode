@@ -3,7 +3,6 @@
 
 #include <QWidget>
 #include "deviceconfig.h"
-
 class QButtonGroup;
 class QTreeWidgetItem;
 
