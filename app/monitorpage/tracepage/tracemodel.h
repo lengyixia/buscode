@@ -31,8 +31,6 @@ private:
     QTreeView *m_view = nullptr;
     QStringList m_headerList;
     TraceItem *m_rootItem = nullptr;
-
-    QList<TraceItem*> m_testcache;
 };
 
 #endif // TRACEMODEL_H

@@ -130,10 +130,16 @@ void TraceModel::appendData(const QList<QVariant> &data)
     //item->appendChild(new MonitorItem(2,nullptr,item));
     //m_rootItem->appendChild(new MonitorItem(1,data,m_rootItem));
 
+    static const int maxrow = 3000;
     TraceItem *pItem = new TraceItem(1,data,m_rootItem);
 //    MonitorItem *cItem = new MonitorItem(2,QList<QVariant>(),pItem);
 //    pItem->appendChild(cItem);
-    m_testcache.push_back(pItem);
+    m_rootItem->appendChild(pItem);
+    int count = m_rootItem->childCount();
+    if(count>maxrow)
+    {
+        m_rootItem->removeChilds(0,count-maxrow);
+    }
 }
 
 void TraceModel::removeAllData()
@@ -143,18 +149,7 @@ void TraceModel::removeAllData()
 
 void TraceModel::updateUi()
 {
-    const int maxRow = 3000;
-    if(m_hasLimit && m_rootItem->childCount() > maxRow)
-    {
-        m_rootItem->removeChilds(0,m_rootItem->childCount()-maxRow);
-    }
-
     beginResetModel();
-    for(int i =0;i<m_testcache.size();++i)
-    {
-        m_rootItem->appendChild(m_testcache[i]);
-    }
     endResetModel();
     m_view->scrollToBottom();
-    m_testcache.clear();
 }
