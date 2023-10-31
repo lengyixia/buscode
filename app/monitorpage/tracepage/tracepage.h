@@ -19,6 +19,7 @@ class TracePage;
 class TracePage : public QWidget
 {
     Q_OBJECT
+    enum class TraceStat {Running,Stop,Pause};
 public:
     explicit TracePage(QWidget *parent = nullptr);
     ~TracePage();
@@ -42,7 +43,12 @@ private slots:
 
     void on_stopRecordBtn_clicked();
 
+    void on_stopMonitorBtn_clicked();
+
+    void on_clearDataBtn_clicked();
+
 private:
+    TraceStat m_stat = TraceStat::Stop;
     Ui::TracePage *ui;
     bool m_hasNewData = false;
     QTimer *m_updateUiTimer = nullptr;

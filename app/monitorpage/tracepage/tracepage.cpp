@@ -91,6 +91,7 @@ void TracePage::initMonitorView()
 
 void TracePage::onCanMsgReadyRead(const std::vector<std::shared_ptr<wizbus::RxDataMessage>> &msgs)
 {
+    if(m_stat != TraceStat::Running) return;
     //只负责插入数据
     for(int i =0;i<msgs.size();++i)
     {
@@ -113,7 +114,7 @@ void TracePage::onUpdateTimerTimeOut()
 
 void TracePage::onFilterDataChange()
 {
-    if(m_updateUiTimer->isActive())
+    if(m_stat == TraceStat::Running)
     {
         m_hasNewData = true;
         return;
@@ -123,12 +124,14 @@ void TracePage::onFilterDataChange()
 
 void TracePage::on_startMonitorBtn_clicked()
 {
+    m_stat = TraceStat::Running;
     m_updateUiTimer->start(200);
 }
 
 void TracePage::on_endMonitorBtn_clicked()
 {
     m_updateUiTimer->stop();
+    m_stat = TraceStat::Stop;
 }
 
 void TracePage::on_filterBtn_clicked()
@@ -169,4 +172,29 @@ void TracePage::on_stopRecordBtn_clicked()
 {
     m_blfLogger->deleteLater();
     m_blfLogger = nullptr;
+}
+
+//暂停
+void TracePage::on_stopMonitorBtn_clicked()
+{
+    if(m_stat == TraceStat::Running)
+    {
+        m_stat = TraceStat::Pause;
+        m_updateUiTimer->stop();
+    }
+    else if(m_stat == TraceStat::Pause)
+    {
+        m_stat = TraceStat::Running;
+        m_updateUiTimer->start();
+    }
+}
+
+//清空数据
+void TracePage::on_clearDataBtn_clicked()
+{
+    m_showModel->removeAllData();
+    if(m_stat != TraceStat::Running)
+    {
+        m_showModel->updateUi();
+    }
 }
