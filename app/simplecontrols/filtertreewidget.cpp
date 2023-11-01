@@ -1,8 +1,8 @@
 #include "filtertreewidget.h"
 #include <QDebug>
 #include <QHeaderView>
-#include "monitoritem.h"
-#include "monitorfilterdata.h"
+#include "traceitem.h"
+#include "tracefilterdata.h"
 #include <math.h>
 
 static void setItemData(QTreeWidgetItem *item, const QStringList &datas,bool checked = true)
@@ -15,8 +15,7 @@ static void setItemData(QTreeWidgetItem *item, const QStringList &datas,bool che
     item->setCheckState(0,checked ? Qt::Checked : Qt::Unchecked);
 }
 
-template<typename T>
-void appendDataHelp(QMap<T,QPair<int,QTreeWidgetItem*>> &m,const T &key)
+void appendDataHelp(QMap<QString,QPair<int,QTreeWidgetItem*>> &m,const QString &key)
 {
     if(m.contains(key))
     {
@@ -47,11 +46,6 @@ static void sortInsert(QTreeWidgetItem *pItem,QTreeWidgetItem *item)
     pItem->insertChild(i,item);
 }
 
-static QString getTypeStr(const QString &t) {return t;}
-static QString getTypeStr(int t) {return MonitorRow::getFrameTypeStr(MonitorRow::FrameType(t));}
-static QString getTypeStr(bool t) {return t ? "Tx" : "Rx";}
-static QString getTypeStr(quint32 t) {return QString("0x%1").arg(t,0,16);}
-
 void setParentItemChecked(QTreeWidgetItem *pItem)
 {
     int count = pItem->childCount();
@@ -71,15 +65,14 @@ void setParentItemChecked(QTreeWidgetItem *pItem)
         pItem->setCheckState(0,Qt::PartiallyChecked);
 }
 
-template<typename T>
-static void updateUiHelp(QMap<T,QPair<int,QTreeWidgetItem*>> &m,QTreeWidgetItem *pItem,MonitorFilterData &data)
+static void updateUiHelp(QMap<QString,QPair<int,QTreeWidgetItem*>> &m,QTreeWidgetItem *pItem,int idx,TraceFilterData &data)
 {
     for(auto it = m.begin();it!=m.end();++it)
     {
         if(it->second == nullptr)
         {
             QTreeWidgetItem *item = new QTreeWidgetItem();
-            setItemData(item,QStringList()<<getTypeStr(it.key()),!data.contains(it.key()));
+            setItemData(item,QStringList()<<it.key(),!data.has(idx,it.key()));
             sortInsert(pItem,item);
             pItem->setHidden(false);
             it->second = item;
@@ -89,7 +82,7 @@ static void updateUiHelp(QMap<T,QPair<int,QTreeWidgetItem*>> &m,QTreeWidgetItem 
     }
 }
 
-FilterTreeWidget::FilterTreeWidget(MonitorFilterData &filterData,QWidget *parent)
+FilterTreeWidget::FilterTreeWidget(TraceFilterData &filterData,QWidget *parent)
     : QTreeWidget(parent)
     , m_filterData(filterData)
 {
@@ -116,20 +109,29 @@ FilterTreeWidget::FilterTreeWidget(MonitorFilterData &filterData,QWidget *parent
     connect(this,&QTreeWidget::itemClicked,this,&FilterTreeWidget::onItemClicked);
 }
 
-void FilterTreeWidget::appendData(MonitorRow *row)
+void FilterTreeWidget::appendData(const QList<QVariant> &row)
 {
-    appendDataHelp(m_chnMap,row->chnName);
-    appendDataHelp(m_typeMap,static_cast<int>(row->frameType));
-    appendDataHelp(m_dirMap,row->isTx);
-    appendDataHelp(m_idMap,row->id);
+    appendDataHelp(m_chnMap,row.value(CHNNAME_COL).toString());
+    appendDataHelp(m_typeMap,row.value(FRAMETYPE_COL).toString());
+    appendDataHelp(m_dirMap,row.value(DIR_COL).toString());
+    appendDataHelp(m_idMap,row.value(ID_COL).toString());
+}
+
+void FilterTreeWidget::removeAllData()
+{
+    m_chnMap.clear();
+    m_typeMap.clear();
+    m_dirMap.clear();
+    m_idMap.clear();
+    initParentItem();
 }
 
 void FilterTreeWidget::updateUi()
 {
-    updateUiHelp(m_chnMap,m_parentItemList[CHN],m_filterData);
-    updateUiHelp(m_typeMap,m_parentItemList[FRAMETYPE],m_filterData);
-    updateUiHelp(m_dirMap,m_parentItemList[DIR],m_filterData);
-    updateUiHelp(m_idMap,m_parentItemList[ID],m_filterData);
+    updateUiHelp(m_chnMap,m_parentItemList[CHN],0,m_filterData);
+    updateUiHelp(m_typeMap,m_parentItemList[FRAMETYPE],1,m_filterData);
+    updateUiHelp(m_dirMap,m_parentItemList[DIR],2,m_filterData);
+    updateUiHelp(m_idMap,m_parentItemList[ID],3,m_filterData);
 }
 
 void FilterTreeWidget::initParentItem()
@@ -150,17 +152,19 @@ void FilterTreeWidget::addDataToFilter(const QString &data, FilterColumns col)
         m_filterData.addChnName(data);
         break;
     case FRAMETYPE:
-        m_filterData.addFrameType(MonitorRow::getFrameFromStr(data));
+        m_filterData.addFrameType(data);
         break;
     case DIR:
-        m_filterData.addIsTx(data=="Tx");
+        m_filterData.addIsTx(data);
         break;
     case ID:
-        m_filterData.addId(data.toUInt(nullptr,16));
+        m_filterData.addId(data);
         break;
     default:
+        Q_ASSERT(false);
         break;
     }
+    emit filterDataChange();
 }
 
 void FilterTreeWidget::delDataToFilter(const QString &data, FilterColumns col)
@@ -171,17 +175,19 @@ void FilterTreeWidget::delDataToFilter(const QString &data, FilterColumns col)
         m_filterData.delChnName(data);
         break;
     case FRAMETYPE:
-        m_filterData.delFrameType(MonitorRow::getFrameFromStr(data));
+        m_filterData.delFrameType(data);
         break;
     case DIR:
-        m_filterData.delIsTx(data=="Tx");
+        m_filterData.delIsTx(data);
         break;
     case ID:
-        m_filterData.delId(data.toUInt(nullptr,16));
+        m_filterData.delId(data);
         break;
     default:
+        Q_ASSERT(false);
         break;
     }
+    emit filterDataChange();
 }
 
 void FilterTreeWidget::onItemClicked(QTreeWidgetItem *item, int column)

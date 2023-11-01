@@ -10,6 +10,8 @@ class VirtualNode : public BusNode
 public:
     VirtualNode(const QString &chnName, QWidget *parent = nullptr);
 
+    virtual void initDisplayBtn() = 0;
+
 signals:
     void removeThisNode();
 

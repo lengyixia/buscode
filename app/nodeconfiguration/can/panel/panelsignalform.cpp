@@ -1,4 +1,4 @@
-#include "panelsignalform.h"
+﻿#include "panelsignalform.h"
 #include "ui_panelsignalform.h"
 #include "doubleslider.h"
 
@@ -69,9 +69,9 @@ PanelSignalForm::PanelSignalForm(SignalType type,
         connect(chk, &QCheckBox::stateChanged, [=]() {
             qInfo() << m_signalInfo.m_minPhyValue << m_signalInfo.m_maxPhyValue << m_signalInfo.m_valueList[0];
             if (chk->checkState() == Qt::CheckState::Checked) {
-                SigValueChanged("1");
+//                SigValueChanged("1");
             } else {
-                SigValueChanged("0");
+//                SigValueChanged("0");
             }
         });
     } else if (type == SignalDiscrete) {
@@ -96,7 +96,7 @@ PanelSignalForm::PanelSignalForm(SignalType type,
             cmb->setCurrentText(m_value);
         }
 
-        connect(cmb, &QComboBox::currentTextChanged, this, &PanelSignalForm::SigValueChanged);
+//        connect(cmb, &QComboBox::currentTextChanged, this, &PanelSignalForm::SigValueChanged);
     } else if (type == SignalContinuous) {
         QVBoxLayout *vBox = new QVBoxLayout(ui->displayValueWidget);
         QLineEdit *edit = new QLineEdit(ui->displayValueWidget);
@@ -118,7 +118,7 @@ PanelSignalForm::PanelSignalForm(SignalType type,
         edit->setValidator(validator);
 
         connect(edit, &QLineEdit::editingFinished, [=]() {
-            SigValueChanged(edit->text());
+//            SigValueChanged(edit->text());
         });
 
         QSize size = edit->sizeHint();
@@ -225,7 +225,7 @@ void PanelSignalForm::DoContext(QAction *selectedAction)
     }
 }
 
-void PanelSignalForm::SigValueChanged(QString value) {
-    m_value = value;
-    emit sigValueChanged(m_signalInfo.m_msgId, m_signalInfo.m_sigName, value);
-}
+//void PanelSignalForm::SigValueChanged(QString value) {
+//    m_value = value;
+//    emit sigValueChanged(m_signalInfo.m_msgId, m_signalInfo.m_sigName, value);
+//}

@@ -2,17 +2,22 @@
 #define FILTERTREEWIDGET_H
 
 #include <QTreeWidget>
-class MonitorRow;
-class MonitorFilterData;
+class TraceRow;
+class TraceFilterData;
 
 class FilterTreeWidget : public QTreeWidget
 {
+    Q_OBJECT
     enum FilterColumns { CHN,FRAMETYPE,DIR,ID };
 public:
-    FilterTreeWidget(MonitorFilterData &filterData,QWidget *parent = nullptr);
+    FilterTreeWidget(TraceFilterData &filterData,QWidget *parent = nullptr);
 
-    void appendData(MonitorRow *row);
+    void appendData(const QList<QVariant> &row);
+    void removeAllData();
     void updateUi();
+
+signals:
+    void filterDataChange();
 
 private:
     void initParentItem();
@@ -24,12 +29,12 @@ private slots:
     void onItemClicked(QTreeWidgetItem *item, int column);
 
 private:
-    MonitorFilterData &m_filterData;
+    TraceFilterData &m_filterData;
     QList<QTreeWidgetItem*> m_parentItemList;
     QMap<QString,QPair<int,QTreeWidgetItem*>> m_chnMap;
-    QMap<int,QPair<int,QTreeWidgetItem*>> m_typeMap;
-    QMap<bool,QPair<int,QTreeWidgetItem*>> m_dirMap;
-    QMap<quint32,QPair<int,QTreeWidgetItem*>> m_idMap;
+    QMap<QString,QPair<int,QTreeWidgetItem*>> m_typeMap;
+    QMap<QString,QPair<int,QTreeWidgetItem*>> m_dirMap;
+    QMap<QString,QPair<int,QTreeWidgetItem*>> m_idMap;
 };
 
 #endif // FILTERTREEWIDGET_H

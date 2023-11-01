@@ -15,5 +15,11 @@
         <file>resource/simulation/rootnode.png</file>
         <file>resource/simulation/virtualnode.png</file>
         <file>resource/simulation/virtualnode_disable.png</file>
+        <file>resource/simulation/btn_graphic.png</file>
+        <file>resource/simulation/btn_pause.png</file>
+        <file>resource/simulation/btn_play.png</file>
+        <file>resource/simulation/btn_stop.png</file>
+        <file>resource/simulation/lab_errconn.png</file>
+        <file>resource/simulation/lab_norconn.png</file>
     </qresource>
 </RCC>

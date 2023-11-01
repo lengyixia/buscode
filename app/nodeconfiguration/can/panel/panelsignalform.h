@@ -1,4 +1,4 @@
-#ifndef PANELSIGNALFORM_H
+﻿#ifndef PANELSIGNALFORM_H
 #define PANELSIGNALFORM_H
 
 #include <QFrame>
@@ -52,7 +52,7 @@ private:
     void DoContext(QAction *selectedAction);
     void resize_to_content();
 private slots:
-    void SigValueChanged(QString value);
+//    void SigValueChanged(QString value);
 };
 
 #endif // PANELSIGNALFORM_H

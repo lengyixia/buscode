@@ -1,4 +1,4 @@
-#include "paneldialog.h"
+﻿#include "paneldialog.h"
 #include "ui_paneldialog.h"
 #include "dbobjselectdialog.h"
 #include <QDebug>
@@ -169,11 +169,11 @@ void PanelDialog::on_addSignalButton_clicked()
         qDebug() << aaaa.m_minPhyValue << "," << aaaa.m_maxPhyValue;
         if (std::get<0>(selectInfos[i]).m_valueList.size() == 1)
         {
-            sigForm = new PanelSignalForm(SignalContinuous, std::get<0>(selectInfos[i]), nullptr, "", QString("%1").arg(QString::number(std::get<1>(selectInfos[i]), 'f', 6)));
+//            sigForm = new PanelSignalForm(SignalContinuous, std::get<0>(selectInfos[i]), nullptr, "", QString("%1").arg(QString::number(std::get<1>(selectInfos[i]), 'f', 6)));
         }
         else
         {
-            sigForm = new PanelSignalForm(SignalDiscrete, std::get<0>(selectInfos[i]), nullptr, "", QString("%1").arg(std::get<2>(selectInfos[i])), std::get<2>(selectInfos[i]));
+//            sigForm = new PanelSignalForm(SignalDiscrete, std::get<0>(selectInfos[i]), nullptr, "", QString("%1").arg(std::get<2>(selectInfos[i])), std::get<2>(selectInfos[i]));
         }
 
         addItem(sigForm);

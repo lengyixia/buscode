@@ -3,6 +3,7 @@
 
 #include <QScrollArea>
 #include "addnode.h"
+#include "canrootnode.h"
 #include "channel.h"
 class DbcNodeSelectDialog;
 
@@ -39,8 +40,8 @@ private:
     QWidget *m_centerWidget = nullptr;  //中心窗口
 
     QLabel *m_lineLabel = nullptr;      //显示线条的标签
-    BusNode *m_rootNode = nullptr;      //根节点
-    //AddNode *m_addNode = nullptr;       //添加节点
+    CanRootNode *m_rootNode = nullptr;  //根节点
+    //AddNode *m_addNode = nullptr;     //添加节点
     QList<BusNode*> m_virtualNodeList;  //虚拟节点，最后一个一定是添加节点
     QList<BusNode*> m_realNodeList;     //真实节点
 

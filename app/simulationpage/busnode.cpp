@@ -1,7 +1,6 @@
 #include "busnode.h"
 #include <QDebug>
 #include <QLabel>
-#include "nodedisplaywidget.h"
 
 BusNode::BusNode(BusNode::BusNodeType bnType, QWidget *parent)
     : QWidget(parent)

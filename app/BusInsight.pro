@@ -16,13 +16,17 @@ DEFINES += QT_DEPRECATED_WARNINGS
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 INCLUDEPATH += $$PWD/core
 INCLUDEPATH += $$PWD/simplecontrols
-INCLUDEPATH += $$PWD/simplecontrols/panel
 INCLUDEPATH += $$PWD/configurepage
 INCLUDEPATH += $$PWD/monitorpage
+INCLUDEPATH += $$PWD/monitorpage/tracepage
+INCLUDEPATH += $$PWD/monitorpage/busloadpage
 INCLUDEPATH += $$PWD/simulationpage
+INCLUDEPATH += $$PWD/datapage
 INCLUDEPATH += $$PWD/simulationpage/can
 INCLUDEPATH += $$PWD/nodeconfiguration
-INCLUDEPATH += $$PWD/nodeconfiguration/can
+INCLUDEPATH += $$PWD/nodeconfiguration/can/ecu_vgm
+INCLUDEPATH += $$PWD/nodeconfiguration/can/replay
+INCLUDEPATH += $$PWD/nodeconfiguration/can/panel
 INCLUDEPATH += $$PWD/uds
 INCLUDEPATH += $$PWD/projectManager
 INCLUDEPATH += $$PWD/devicesetting
@@ -50,6 +54,8 @@ DEPENDPATH += $$PWD/libbinlog/include
 include($$PWD/libspx/libspx.pri)
 include($$PWD/libqxtbase/libqxtbase.pri)
 include($$PWD/libqtdbc/libqtdbc.pri)
+include($$PWD/libbinlog/libbinlog.pri)
+#include($$PWD/libqcustomplot/libqcustomplot.pri)
 include($$PWD/qtcsv/qtcsv.pri)
 include($$PWD/pythonqt/build/common.prf)
 include($$PWD/pythonqt/build/python.prf)
@@ -78,17 +84,21 @@ FORMS += \
     configurepage/databasepage.ui \
     configurepage/interfacepage.ui \
     configurepage/mappingpage.ui \
+    datapage/datapage.ui \
     devicesetting/deviceconfig.ui \
     devicesetting/msgsenderdialog.ui \
     diagnosispage.ui \
     mainwindow.ui \
+    monitorpage/busloadpage/busloadpage.ui \
     monitorpage/monitorpage.ui \
-    nodeconfiguration/can/canconfigurationwidget.ui \
+    monitorpage/tracepage/tracepage.ui \
+    nodeconfiguration/can/ecu_vgm/canconfigurationwidget.ui \
+    nodeconfiguration/can/panel/paneldialog.ui \
+    nodeconfiguration/can/panel/panelsignalform.ui \
+    nodeconfiguration/can/replay/replaydialog.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
     simplecontrols/dbobjselectdialog.ui \
-    simplecontrols/panel/paneldialog.ui \
-    simplecontrols/panel/panelsignalform.ui \
     simulationpage/simulationpage.ui \
     uds/diagnosticsettingdialog.ui \
     uds/diagnosticwindow.ui \
@@ -102,6 +112,7 @@ HEADERS += \
     configurepage/databasepage.h \
     configurepage/interfacepage.h \
     configurepage/mappingpage.h \
+    conversion.h \
     core/canobject.h \
     core/canreceivethread.h \
     core/channel.h \
@@ -109,27 +120,40 @@ HEADERS += \
     core/databasemanager.h \
     core/periodicmessage.h \
     core/projectobject.h \
+    core/replaythread.h \
+    datapage/datapage.h \
+    datapage/logviewthread.h \
     devicesetting/deviceconfig.h \
     devicesetting/msgsenderdialog.h \
     devicesetting/tprogressdialog.h \
     diagnosispage.h \
     framedata.h \
     globalconstants.h \
+    graphicwindow.h \
     iconfig.h \
     iproject.h \
     logformat.h \
 #    logwriter.h \
     mainwindow.h \
-    monitorpage/monitorfilterdata.h \
-    monitorpage/monitoritem.h \
-    monitorpage/monitormodel.h \
+    monitorpage/busloadpage/busloadpage.h \
+    monitorpage/busloadpage/busloadrow.h \
     monitorpage/monitorpage.h \
-    monitorpage/monitorproxymodel.h \
+    monitorpage/tracepage/blflogwritter.h \
+    monitorpage/tracepage/tracefilterdata.h \
+    monitorpage/tracepage/traceitem.h \
+    monitorpage/tracepage/tracemodel.h \
+    monitorpage/tracepage/tracepage.h \
+    monitorpage/tracepage/traceproxymodel.h \
     msgfilter.h \
-    nodeconfiguration/can/canconfigurationwidget.h \
-    nodeconfiguration/can/canmsgdelegate.h \
-    nodeconfiguration/can/canmsgmodel.h \
-    nodeconfiguration/can/cansigmodel.h \
+    nodeconfiguration/can/ecu_vgm/canconfigurationwidget.h \
+    nodeconfiguration/can/ecu_vgm/canmsgdelegate.h \
+    nodeconfiguration/can/ecu_vgm/canmsgmodel.h \
+    nodeconfiguration/can/ecu_vgm/cansigmodel.h \
+    nodeconfiguration/can/panel/doubleslider.h \
+    nodeconfiguration/can/panel/paneldialog.h \
+    nodeconfiguration/can/panel/panelsignalform.h \
+    nodeconfiguration/can/replay/replaydialog.h \
+    nodeconfiguration/can/replay/replayinfo.h \
     nodeconfiguration/hierarchicalheaderview.h \
     nodeconfiguration/nodeconfigurationwindow.h \
     project.h \
@@ -149,15 +173,14 @@ HEADERS += \
     simplecontrols/filtertreewidget.h \
     simplecontrols/mappingloadrow.h \
     simplecontrols/netwrokdisplaytree.h \
-    simplecontrols/panel/doubleslider.h \
-    simplecontrols/panel/paneldialog.h \
-    simplecontrols/panel/panelsignalform.h \
+    simplecontrols/tristatebutton.h \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
     simulationpage/can/cancustomnode.h \
     simulationpage/can/canpanelnode.h \
     simulationpage/can/canpredefinednode.h \
     simulationpage/can/canreplaynode.h \
+    simulationpage/can/canrootnode.h \
     simulationpage/nodedisplaywidget.h \
     simulationpage/simulationarea.h \
     simulationpage/simulationpage.h \
@@ -207,30 +230,43 @@ SOURCES += \
     configurepage/databasepage.cpp \
     configurepage/interfacepage.cpp \
     configurepage/mappingpage.cpp \
+    conversion.cpp \
     core/canobject.cpp \
     core/canreceivethread.cpp \
     core/connobject.cpp \
     core/databasemanager.cpp \
     core/periodicmessage.cpp \
     core/projectobject.cpp \
+    core/replaythread.cpp \
+    datapage/datapage.cpp \
+    datapage/logviewthread.cpp \
     devicesetting/deviceconfig.cpp \
     devicesetting/msgsenderdialog.cpp \
     diagnosispage.cpp \
     globalconstants.cpp \
+    graphicwindow.cpp \
     iconfig.cpp \
     iproject.cpp \
 #    logwriter.cpp \
     main.cpp \
     mainwindow.cpp \
-    monitorpage/monitoritem.cpp \
-    monitorpage/monitormodel.cpp \
+    monitorpage/busloadpage/busloadpage.cpp \
+    monitorpage/busloadpage/busloadrow.cpp \
     monitorpage/monitorpage.cpp \
-    monitorpage/monitorproxymodel.cpp \
+    monitorpage/tracepage/blflogwritter.cpp \
+    monitorpage/tracepage/traceitem.cpp \
+    monitorpage/tracepage/tracemodel.cpp \
+    monitorpage/tracepage/tracepage.cpp \
+    monitorpage/tracepage/traceproxymodel.cpp \
     msgfilter.cpp \
-    nodeconfiguration/can/canconfigurationwidget.cpp \
-    nodeconfiguration/can/canmsgdelegate.cpp \
-    nodeconfiguration/can/canmsgmodel.cpp \
-    nodeconfiguration/can/cansigmodel.cpp \
+    nodeconfiguration/can/ecu_vgm/canconfigurationwidget.cpp \
+    nodeconfiguration/can/ecu_vgm/canmsgdelegate.cpp \
+    nodeconfiguration/can/ecu_vgm/canmsgmodel.cpp \
+    nodeconfiguration/can/ecu_vgm/cansigmodel.cpp \
+    nodeconfiguration/can/panel/doubleslider.cpp \
+    nodeconfiguration/can/panel/paneldialog.cpp \
+    nodeconfiguration/can/panel/panelsignalform.cpp \
+    nodeconfiguration/can/replay/replaydialog.cpp \
     nodeconfiguration/hierarchicalheaderview.cpp \
     nodeconfiguration/nodeconfigurationwindow.cpp \
     project.cpp \
@@ -248,15 +284,13 @@ SOURCES += \
     simplecontrols/filtertreewidget.cpp \
     simplecontrols/mappingloadrow.cpp \
     simplecontrols/netwrokdisplaytree.cpp \
-    simplecontrols/panel/doubleslider.cpp \
-    simplecontrols/panel/paneldialog.cpp \
-    simplecontrols/panel/panelsignalform.cpp \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
     simulationpage/can/cancustomnode.cpp \
     simulationpage/can/canpanelnode.cpp \
     simulationpage/can/canpredefinednode.cpp \
     simulationpage/can/canreplaynode.cpp \
+    simulationpage/can/canrootnode.cpp \
     simulationpage/nodedisplaywidget.cpp \
     simulationpage/simulationarea.cpp \
     simulationpage/simulationpage.cpp \

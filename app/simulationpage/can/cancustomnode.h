@@ -14,6 +14,8 @@ public:
     CanCustomNode(const QString &chnName,QWidget *parent = nullptr);
     ~CanCustomNode();
 
+    void initDisplayBtn() override {}
+
 protected:
     void onLeftButtonDoubleClicked() override;
 

@@ -34,8 +34,7 @@ SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     m_lineLabel->setFixedSize(lineWidth,m_lineHeight);
     m_lineLabel->setFixedWidth(lineWidth);
     m_lineLabel->setStyleSheet("background-color:\"blue\"");
-    m_rootNode = new BusNode(BusNode::RootNode,m_centerWidget);
-    m_rootNode->setName(m_channel.name);
+    m_rootNode = new CanRootNode(m_channel.name,m_centerWidget);
     AddNode *addNode = new AddNode(m_channel.type,m_centerWidget);
     connect(addNode,&AddNode::addNewNode,this,&SimulationArea::onAddNewNode);
     m_virtualNodeList.push_back(addNode);
@@ -93,6 +92,7 @@ void SimulationArea::onAddNewNode(AddNode::CanNodeType type)
         break;
     }
     Q_ASSERT(vnode);
+    vnode->initDisplayBtn();
     connect(vnode,&VirtualNode::removeThisNode,[this,vnode](){
         delVirtualNode(vnode);
     });

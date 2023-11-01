@@ -42,6 +42,11 @@ PeriodicMessage::~PeriodicMessage()
     m_allCycleMessage.removeOne(this);
 }
 
+QString PeriodicMessage::getChnName()
+{
+    return m_chnName;
+}
+
 void PeriodicMessage::setEnable(bool enable)
 {
     m_enable = enable;
