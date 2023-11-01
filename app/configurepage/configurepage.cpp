@@ -70,7 +70,7 @@ void ConfigurePage::onTopBtnsClicked(int idx)
         if (m_devConfig == nullptr)
         {
 
-            m_devConfig = new DeviceConfig(this,cannums);
+            m_devConfig = new DeviceConfig(0,cannums);
             m_devConfig->setModal(false);
             ProjectObject &obj = AppSingleton<ProjectObject>::instance();
             connect(&obj,&ProjectObject::canNumChange,m_devConfig,&DeviceConfig::onUpdatecanChnList);

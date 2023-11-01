@@ -6,22 +6,22 @@
 namespace wizbus {
 typedef wb_uint32_t CANID;
 struct FLEXRAYID{
-    wb_uint32_t slotId:8; //最低8位
-    wb_uint32_t repetition:8; //
-    wb_uint32_t offset:8;
-    wb_uint32_t reserved:8; //最高8位
+    wb_uint32_t slotId:8; //bit0-bit7 :slotid
+    wb_uint32_t repetition:8; //bit8-bit15： repetition
+    wb_uint32_t offset:8;     //bit16-bit23: offset
+    wb_uint32_t reserved:8; //bit 24-bit31: reserved
 };
 
 struct LINID
 {
-    wb_uint32_t linId:8;
-    wb_uint32_t reserved:24;
+    wb_uint32_t linId:8; //bit0-bit7 :linid
+    wb_uint32_t reserved:24; //bit8-bit31: reserved
 };
 
 struct TSP{
-    wb_uint32_t time_t;//Unix时间戳
-    wb_uint16_t millisecond; //毫秒
-    wb_uint16_t microsecond; //微秒
+    wb_uint32_t time_t;//Unix时间戳(s)
+    wb_uint16_t millisecond; //毫秒(ms)
+    wb_uint16_t microsecond; //微秒(us)
 };
 
 union TIMESTAMP
@@ -36,7 +36,7 @@ struct CanMsgOption{
 };
 
 struct LinMsgOption{
-   wb_uint8_t needAddChecksum;  //需要添加校验码
+   wb_uint8_t needAddChecksum;  //需要添加校验码,bit0为1需要计算checksum
    wb_uint8_t reserved2;
 };
 
@@ -46,8 +46,8 @@ struct FlexrayMsgOption{
 };
 
 union OPTION{
-   CanMsgOption CanOption; //can选项，bit0为1时为canfd
-   LinMsgOption LinOption; //lin选项，bit0为1时由上位机计算 校验码
+   CanMsgOption CanOption;
+   LinMsgOption LinOption;
    FlexrayMsgOption FrOption;
 };
 
@@ -112,7 +112,7 @@ typedef struct ErrCode{
    emErrorCode  errCode;
 }tagErrCode;
 
-#define MAX_PORTNAME_LEN 20
+#define MAX_PORTNAME_LEN 20  //端口名最长长度
 struct RxDataMessage{
     //CAN\LIN\FR 消息序列定义：0-3字节为仲裁区（CAN 为CANID,LIN为LinId，Fr为slotId，repetition，offset），靠右对齐，
     union MessageID{
@@ -155,7 +155,7 @@ struct wbMessageFilter {
     //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
     wb_uint8_t filterType;
 
-    //过滤模式：0时为白名单（whilte），1时为black
+    //过滤模式：0时为白名单（white），1时为black
     wb_uint8_t filterMode;
 
     //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
@@ -193,7 +193,7 @@ enum CanBaudrate:wb_uint64_t{
     BAUDRATE_2000000 =2000000,   //2.0M
     BAUDRATE_2500000 =2500000,   //2.5M
     BAUDRATE_4000000 =4000000,   //4.0M
-    BAUDRATE_5000000 =5000000,   //4.0M
+    BAUDRATE_5000000 =5000000,   //5.0M
 };
 
 

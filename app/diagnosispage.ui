@@ -97,59 +97,6 @@ QPushButton#sendBtn:checked,QPushButton#settingBtn:checked,QPushButton#transport
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="newdiagsession">
-        <property name="text">
-         <string>PushButton</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="sendBtn">
-        <property name="text">
-         <string>发送数据</string>
-        </property>
-        <property name="checkable">
-         <bool>true</bool>
-        </property>
-        <property name="checked">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="settingBtn">
-        <property name="text">
-         <string>常规设置</string>
-        </property>
-        <property name="checkable">
-         <bool>true</bool>
-        </property>
-        <property name="checked">
-         <bool>false</bool>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="transportBtn">
-        <property name="text">
-         <string>传输层设置</string>
-        </property>
-        <property name="checkable">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="diagnosticBtn">
-        <property name="text">
-         <string>诊断层设置</string>
-        </property>
-        <property name="checkable">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item>
        <spacer name="horizontalSpacer">
         <property name="orientation">
          <enum>Qt::Horizontal</enum>

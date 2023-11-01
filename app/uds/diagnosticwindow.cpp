@@ -46,7 +46,7 @@ DiagnosticWindow::DiagnosticWindow(QString name/*, IniNode &sectionConfig*//* IP
     m_writeDIDFBModel(new QStandardItemModel(0, 3, this)),
     m_tplayerType(type)
 {
-
+//    ui->setupUi(this);
     initUi();
 
     initDiagnosticSettingDialog();
@@ -108,7 +108,8 @@ DiagnosticWindow::DiagnosticWindow(QString name/*, IniNode &sectionConfig*//* IP
 
     addNewDisplayGroupItem();   //the display group
     qRegisterMetaType<m_reqandresID>("m_reqandresID&");
-    ui->stackedWidget->setCurrentIndex(0);
+    showUdsSettingDialog();
+    ui->stackedWidget->setCurrentIndex(1);
 }
 /// @date: 2023.08.30 change by ly
 /// @brief:
@@ -352,12 +353,13 @@ void DiagnosticWindow::initUi()
     ui->labelControlState0x2F->setVisible(false);
     ui->pteControlState0x2F->setVisible(false);
 
+//    ui->stackedWidget->setCurrentIndex(1);
 
-    ui->setting->setFixedSize(50, 50);
-    ui->setting->setStyleSheet("QPushButton { border-radius: 25px;}");
-    ui->setting->setFlat(true);
+//    ui->setting->setFixedSize(50, 50);
+//    ui->setting->setStyleSheet("QPushButton { border-radius: 25px;}");
+//    ui->setting->setFlat(true);
 //    ui->setting->setText(QString(""));
-    ui->setting->setIcon(QIcon(":/images/setting.png"));
+//    ui->setting->setIcon(QIcon(":/images/setting.png"));
 }
 
 void DiagnosticWindow::initServiceListTreeView()
@@ -548,7 +550,8 @@ void DiagnosticWindow::on_diagsession_clicked()
 
 void DiagnosticWindow::showUdsSettingDialog()
 {
-    if (m_settingDialog == nullptr) {
+    if (m_settingDialog == nullptr)
+    {
         m_settingDialog = new DiagnosticSettingDialog(m_name,m_pro, m_model, nullptr);
         m_settingDialog->resize(800,1000);
         connect(m_settingDialog,&DiagnosticSettingDialog::passdata,this,&DiagnosticWindow::passdata);
@@ -564,9 +567,12 @@ void DiagnosticWindow::showUdsSettingDialog()
         m_testerPresentSettings = m_settingDialog->getTesterPresentSettings();
         connect(m_settingDialog, &DiagnosticSettingDialog::reqIdAndRespIdChanged, this, &DiagnosticWindow::updateServiceInfo);
         connect(m_settingDialog, &DiagnosticSettingDialog::unloadCdd, this, &DiagnosticWindow::unloadCdd);
+
     }
     ui->stackedWidget->insertWidget(1,m_settingDialog);
     ui->stackedWidget->setCurrentIndex(1);
+
+
 //    m_settingDialog->show();
 }
 

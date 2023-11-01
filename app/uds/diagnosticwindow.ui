@@ -11208,9 +11208,9 @@
    </property>
    <layout class="QHBoxLayout" name="horizontalLayout_2">
     <item>
-     <widget class="QPushButton" name="load">
+     <widget class="QPushButton" name="setting">
       <property name="text">
-       <string>loadfile</string>
+       <string>Setting</string>
       </property>
      </widget>
     </item>
@@ -11222,9 +11222,9 @@
      </widget>
     </item>
     <item>
-     <widget class="QPushButton" name="setting">
+     <widget class="QPushButton" name="load">
       <property name="text">
-       <string>setting</string>
+       <string>Loadfile</string>
       </property>
      </widget>
     </item>

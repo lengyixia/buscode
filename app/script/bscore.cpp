@@ -5,7 +5,7 @@
 #include "framedata.h"
 #include "databasemanager.h"
 #include "xbusframe.h"
-#include "xigblockconfig.h"
+//#include "xigblockconfig.h"
 //#include "fr_xigblockconfig.h"
 #include "xcmdframe.h"
 #include "scriptConstants.h"
@@ -15,6 +15,10 @@
 //#include "simulationframe.h"
 //#include "fr_commander.h"
 #include "xcommdefine.h"
+#include "FibexFile.h"
+#include "xtrigger.h"
+#include "appsingleton.h"
+#include "totalmessage.h"
 
 
 /// @date: 2023.08.30 change by name
@@ -288,65 +292,65 @@ int BsCore::updateSignalById(quint32 slotId, QString sigName, double phyValue, Q
 
 int BsCore::updateFlexrayFrame(QString frName, QByteArray data, QString moduleName)
 {
-    ASAM::FIBEX::Fibex *frNetwork = DataBaseManager::Instance()->getFibexNetwork(BUS_FLEXRAY1);
-    auto frm = frNetwork->getFrameByName(frName);
-    QSharedPointer<XFrameData> frPtr = AppSingleton<TotalMessage>::instance().GetFrame(FibexFrameKey(frm->m_slotId, frm->m_baseCycle, frm->m_cycleRepetition), frNetwork);
-    if (frPtr.isNull()) return -1;
-    frPtr->setEnable(true);
-    frPtr->setData(data);
-    FRCommander::updateFrMsg2Device(*(frPtr.data()), m_pro);
+//    ASAM::FIBEX::Fibex *frNetwork = AppSingleton<DataBaseManager>::Instance()->getFibexNetwork(BUS_FLEXRAY1);
+//    auto frm = frNetwork->getFrameByName(frName);
+//    QSharedPointer<XFrameData> frPtr = AppSingleton<TotalMessage>::instance().GetFrame(FibexFrameKey(frm->m_slotId, frm->m_baseCycle, frm->m_cycleRepetition), frNetwork);
+//    if (frPtr.isNull()) return -1;
+//    frPtr->setEnable(true);
+//    frPtr->setData(data);
+//    FRCommander::updateFrMsg2Device(*(frPtr.data()), m_pro);
     return 0;
 }
 
 int BsCore::updateFlexrayFrame(qint32 slotId, qint16 baseCycle, qint16 cycleRepetition, QByteArray data, QString moduleName)
 {
-    FibexFrameKey frmKey(slotId, baseCycle, cycleRepetition);
-    ASAM::FIBEX::Fibex *frNetwork = DataBaseManager::Instance()->getFibexNetwork(BUS_FLEXRAY1);
-    if (frNetwork == nullptr) return -1;
-    QSharedPointer<XFrameData> frPtr = AppSingleton<TotalMessage>::instance().GetFrame(frmKey, frNetwork);
-    if (frPtr.isNull()) return -1;
-    frPtr->setEnable(true);
-    frPtr->setData(data);
-    FRCommander::updateFrMsg2Device(*(frPtr.data()), m_pro);
+//    FibexFrameKey frmKey(slotId, baseCycle, cycleRepetition);
+//    ASAM::FIBEX::Fibex *frNetwork = AppSingleton<DataBaseManager>::Instance()->getFibexNetwork(BUS_FLEXRAY1);
+//    if (frNetwork == nullptr) return -1;
+//    QSharedPointer<XFrameData> frPtr = AppSingleton<TotalMessage>::instance().GetFrame(frmKey, frNetwork);
+//    if (frPtr.isNull()) return -1;
+//    frPtr->setEnable(true);
+//    frPtr->setData(data);
+//    FRCommander::updateFrMsg2Device(*(frPtr.data()), m_pro);
     return 0;
 }
 
 int BsCore::updateFlexraySignal(QString frName, QString sigName, double phyValue, QString moduleName)
 {
-    ASAM::FIBEX::Fibex *frNetwork = DataBaseManager::Instance()->getFibexNetwork(BUS_FLEXRAY1);
-    auto frm = frNetwork->getFrameByName(frName);
-    QSharedPointer<XFrameData> frPtr = AppSingleton<TotalMessage>::instance().GetFrame(FibexFrameKey(frm->m_slotId, frm->m_baseCycle, frm->m_cycleRepetition), frNetwork);
-    if (frPtr.isNull()) return -1;
-    QList<Modifier> &modifiers = frPtr.data()->m_modifiers;
-    frPtr.data()->setEnable(true);
-    for (auto &modifier : modifiers) {
-        ASAM::FIBEX::FBSignal *pSignal = const_cast<ASAM::FIBEX::FBSignal *>(modifier.m_xDbSignal.getFibexSignalPtr());
-        if (pSignal->name() != sigName) continue;
-        double rawValue = pSignal->physicalToRawValue(phyValue);
-        pSignal->encode((uint8_t *)frPtr->data().data(), rawValue);
+//    ASAM::FIBEX::Fibex *frNetwork = AppSingleton<DataBaseManager>::Instance()->getFibexNetwork(BUS_FLEXRAY1);
+//    auto frm = frNetwork->getFrameByName(frName);
+//    QSharedPointer<XFrameData> frPtr = AppSingleton<TotalMessage>::instance().GetFrame(FibexFrameKey(frm->m_slotId, frm->m_baseCycle, frm->m_cycleRepetition), frNetwork);
+//    if (frPtr.isNull()) return -1;
+//    QList<Modifier> &modifiers = frPtr.data()->m_modifiers;
+//    frPtr.data()->setEnable(true);
+//    for (auto &modifier : modifiers) {
+//        ASAM::FIBEX::FBSignal *pSignal = const_cast<ASAM::FIBEX::FBSignal *>(modifier.m_xDbSignal.getFibexSignalPtr());
+//        if (pSignal->name() != sigName) continue;
+//        double rawValue = pSignal->physicalToRawValue(phyValue);
+//        pSignal->encode((uint8_t *)frPtr->data().data(), rawValue);
 
-    }
-    FRCommander::updateFrMsg2Device(*(frPtr.data()), m_pro);
+//    }
+//    FRCommander::updateFrMsg2Device(*(frPtr.data()), m_pro);
     return 0;
 }
 
 int BsCore::updateFlexraySignal(quint32 slotId, qint16 baseCycle, qint16 cycleRepetition, QString sigName, double phyValue, QString moduleName)
 {
 
-    FibexFrameKey frmKey(slotId, baseCycle, cycleRepetition);
-    ASAM::FIBEX::Fibex *frNetwork = DataBaseManager::Instance()->getFibexNetwork(BUS_FLEXRAY1);
-    if (frNetwork == nullptr) return -1;
-    QSharedPointer<XFrameData> frPtr = AppSingleton<TotalMessage>::instance().GetFrame(frmKey, frNetwork);
-    if (frPtr.isNull()) return -1;
-    QList<Modifier> &modifiers = frPtr.data()->m_modifiers;
-    frPtr.data()->setEnable(true);
-    for (auto &modifier : modifiers) {
-        ASAM::FIBEX::FBSignal *pSignal = const_cast<ASAM::FIBEX::FBSignal *>(modifier.m_xDbSignal.getFibexSignalPtr());
-        if (pSignal->name() != sigName) continue;
-        double rawValue = pSignal->physicalToRawValue(phyValue);
-        pSignal->encode((uint8_t *)frPtr->data().data(), rawValue);
-    }
-    FRCommander::updateFrMsg2Device(*(frPtr.data()), m_pro);
+//    FibexFrameKey frmKey(slotId, baseCycle, cycleRepetition);
+//    ASAM::FIBEX::Fibex *frNetwork = DataBaseManager::Instance()->getFibexNetwork(BUS_FLEXRAY1);
+//    if (frNetwork == nullptr) return -1;
+//    QSharedPointer<XFrameData> frPtr = AppSingleton<TotalMessage>::instance().GetFrame(frmKey, frNetwork);
+//    if (frPtr.isNull()) return -1;
+//    QList<Modifier> &modifiers = frPtr.data()->m_modifiers;
+//    frPtr.data()->setEnable(true);
+//    for (auto &modifier : modifiers) {
+//        ASAM::FIBEX::FBSignal *pSignal = const_cast<ASAM::FIBEX::FBSignal *>(modifier.m_xDbSignal.getFibexSignalPtr());
+//        if (pSignal->name() != sigName) continue;
+//        double rawValue = pSignal->physicalToRawValue(phyValue);
+//        pSignal->encode((uint8_t *)frPtr->data().data(), rawValue);
+//    }
+//    FRCommander::updateFrMsg2Device(*(frPtr.data()), m_pro);
     return 0;
 }
 
@@ -359,19 +363,19 @@ void BsCore::eventOperation(BsCore::eventType type, const QVariant &para)
 
 void BsCore::addNodeFile(const QString &filePath, QVariant parent)
 {
-    XBlock *node = parent.value<XBlock *>();
-    QString nodeName = parent.toString();
-    if (node != nullptr)
-        nodeName = node->getName();
-    m_currentModuleName = nodeName;
-    if (filePath.endsWith(".sapy") ||  filePath.endsWith(".py")){
-        m_container->deleteModule(nodeName);
-        deleteModule(nodeName);
-    }
-    m_modulesInfo.insert(nodeName, ModuleInfo());
-    m_modulesInfo[nodeName].parent = parent;
-    m_modulesInfo[nodeName].scriptPath = filePath;
-    m_container->evalFileByModuleName(filePath, nodeName);
+//    XBlock *node = parent.value<XBlock *>();
+//    QString nodeName = parent.toString();
+//    if (node != nullptr)
+//        nodeName = node->getName();
+//    m_currentModuleName = nodeName;
+//    if (filePath.endsWith(".sapy") ||  filePath.endsWith(".py")){
+//        m_container->deleteModule(nodeName);
+//        deleteModule(nodeName);
+//    }
+//    m_modulesInfo.insert(nodeName, ModuleInfo());
+//    m_modulesInfo[nodeName].parent = parent;
+//    m_modulesInfo[nodeName].scriptPath = filePath;
+//    m_container->evalFileByModuleName(filePath, nodeName);
 //    m_container->evalFile(filePath);
 }
 
@@ -552,48 +556,48 @@ void BsCore::registerTimerEvent(int /*type*/, const QString &fucName, const QStr
 //! @param para formats example: "signalName", "signalName1, signalName2"
 void BsCore::registerSignalEvent(int /*type*/, const QString &fucName, const QString &para)
 {
-    if (m_modulesInfo.contains(m_currentModuleName)) {
-        XBlock *node = m_modulesInfo.value(m_currentModuleName).parent.value<XBlock *>();
-        if (node == nullptr)
-            return;
-        QString msgName;
-        if (IS_BUS_CAN(node->bus())) {
-            auto database = DataBaseManager::Instance()->getDbcNetwork(node->bus());
-            if (database == nullptr) {
-                return;
-            }
+//    if (m_modulesInfo.contains(m_currentModuleName)) {
+//        XBlock *node = m_modulesInfo.value(m_currentModuleName).parent.value<XBlock *>();
+//        if (node == nullptr)
+//            return;
+//        QString msgName;
+//        if (IS_BUS_CAN(node->bus())) {
+//            auto database = DataBaseManager::Instance()->getDbcNetwork(node->bus());
+//            if (database == nullptr) {
+//                return;
+//            }
 
-            auto signal = database->findSignalByName(para);
-            if (signal == nullptr) {
-                return;
-            }
+//            auto signal = database->findSignalByName(para);
+//            if (signal == nullptr) {
+//                return;
+//            }
 
-            auto msg = signal->parentMessage;
-            if (msg == nullptr) {
-                return;
-            }
-            msgName = msg->name;
-        } else if (IS_BUS_FLEXRAY(node->bus())) {
-            auto database = DataBaseManager::Instance()->getFibexNetwork(node->bus());
-            if (database == nullptr) {
-                return;
-            }
+//            auto msg = signal->parentMessage;
+//            if (msg == nullptr) {
+//                return;
+//            }
+//            msgName = msg->name;
+//        } else if (IS_BUS_FLEXRAY(node->bus())) {
+//            auto database = DataBaseManager::Instance()->getFibexNetwork(node->bus());
+//            if (database == nullptr) {
+//                return;
+//            }
 
-            for (auto frm : database->m_frames) {
-                for (auto sig : frm->m_signals) {
-                    if (sig->name() == para) {
-                        msgName = frm->name();
-                        break;
-                    }
-                }
-            }
-        } else if (IS_BUS_LIN(m_pro->currentTab())) {
+//            for (auto frm : database->m_frames) {
+//                for (auto sig : frm->m_signals) {
+//                    if (sig->name() == para) {
+//                        msgName = frm->name();
+//                        break;
+//                    }
+//                }
+//            }
+//        } else if (IS_BUS_LIN(m_pro->currentTab())) {
 
-        }
+//        }
 
-        m_modulesInfo[m_currentModuleName].registerSignals[msgName].push_back(para);
-        m_modulesInfo[m_currentModuleName].registerFucs[eSignal][para] = fucName;
-    }
+//        m_modulesInfo[m_currentModuleName].registerSignals[msgName].push_back(para);
+//        m_modulesInfo[m_currentModuleName].registerFucs[eSignal][para] = fucName;
+//    }
 }
 
 //! @param para formats example: "0x12", "0x12, 0x13", "messagename", "messagename1, messagename2"
@@ -740,46 +744,46 @@ EventThread *BsCore::getEventThread(QString moduleName, QString funName)
     return thread;
 }
 
-QVariantList BsCore::syncDiaRequest(const QString &serviceName, int timeout)
-{
-    QByteArray responseData{};
-    UDSClient* client = getUDSClient();
-    UdsServiceObject* service = getServiceByName(serviceName);
+//QVariantList BsCore::syncDiaRequest(const QString &serviceName, int timeout)
+//{
+//    QByteArray responseData{};
+//    UDSClient* client = getUDSClient();
+//    UdsServiceObject* service = getServiceByName(serviceName);
 
-    if (client == nullptr || service == nullptr) {
-        return QVariantList() << QVariant(-1) << QVariant(responseData);
-    }
-    m_pro->diagSettingIsotp();
+//    if (client == nullptr || service == nullptr) {
+//        return QVariantList() << QVariant(-1) << QVariant(responseData);
+//    }
+////    m_pro->diagSettingIsotp();
 
-    int res = client->request(service->getRequestID(), service->getRawData(), responseData, service->getSuppressPosRspMsgIndicationBit(), timeout);
+//    int res = client->request(service->getRequestID(), service->getRawData(), responseData, service->getSuppressPosRspMsgIndicationBit(), timeout);
 
-//    qInfo() << "diag res = " << res;
-//    qInfo() << responseData;
+////    qInfo() << "diag res = " << res;
+////    qInfo() << responseData;
 
-    return QVariantList() << QVariant(res) << QVariant(responseData);
-}
+//    return QVariantList() << QVariant(res) << QVariant(responseData);
+//}
 
 int BsCore::setServiceDataDirectly(const QString &serviceName, const QByteArray &rawData)
 {
-    UdsServiceObject* service = getServiceByName(serviceName);
-    if (service == nullptr) {
-        return -1;
-    }
+//    UdsServiceObject* service = getServiceByName(serviceName);
+//    if (service == nullptr) {
+//        return -1;
+//    }
 
-    service->setRawData(rawData);
-    m_pro->updateDiagWidget(service);
+//    service->setRawData(rawData);
+//    m_pro->updateDiagWidget(service);
     return 0;
 }
 
-UdsServiceObject* BsCore::getServiceByName(const QString &serviceName)
-{
-    return m_pro->getServiceObjectByName(serviceName);
-}
+//UdsServiceObject* BsCore::getServiceByName(const QString &serviceName)
+//{
+//    return m_pro->getServiceObjectByName(serviceName);
+//}
 
-UDSClient* BsCore::getUDSClient()
-{
-    return m_pro->getUDSClient();
-}
+//UDSClient* BsCore::getUDSClient()
+//{
+//    return m_pro->getUDSClient();
+//}
 
 int BsCore::setLogFileName(const QString &filename, const QString &moduleName)
 {
@@ -787,21 +791,21 @@ int BsCore::setLogFileName(const QString &filename, const QString &moduleName)
         return -1;
     }
 
-    XBlock *node = m_modulesInfo[moduleName].parent.value<XBlock *>();
-    int bus = node->bus();
+//    XBlock *node = m_modulesInfo[moduleName].parent.value<XBlock *>();
+//    int bus = node->bus();
 
-    if (IS_BUS_FLEXRAY(bus)) {
-        m_modulesInfo[moduleName].logger = new XFlexRayFrameLogger(m_pro);
-    } else if (IS_BUS_CAN(bus)) {
-        m_modulesInfo[moduleName].logger = new XCANFrameLogger();
-    } else if (IS_BUS_LIN(bus)) {
-        m_modulesInfo[moduleName].logger = new XLINFrameLogger();
-    } else {
-        m_modulesInfo[moduleName].logger = new XBLFFrameLogger();
-    }
+//    if (IS_BUS_FLEXRAY(bus)) {
+//        m_modulesInfo[moduleName].logger = new XFlexRayFrameLogger(m_pro);
+//    } else if (IS_BUS_CAN(bus)) {
+//        m_modulesInfo[moduleName].logger = new XCANFrameLogger();
+//    } else if (IS_BUS_LIN(bus)) {
+//        m_modulesInfo[moduleName].logger = new XLINFrameLogger();
+//    } else {
+//        m_modulesInfo[moduleName].logger = new XBLFFrameLogger();
+//    }
 
-    m_modulesInfo[moduleName].msgFilter = new MsgFilter();
-    m_modulesInfo[moduleName].logFileName = filename;
+//    m_modulesInfo[moduleName].msgFilter = new MsgFilter();
+//    m_modulesInfo[moduleName].logFileName = filename;
     return 0;
 }
 

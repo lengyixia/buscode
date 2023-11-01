@@ -16,6 +16,8 @@
 #include <QDebug>
 #include <QKeyEvent>
 #include <QVBoxLayout>
+#include "appsingleton.h"
+#include "qsciscintilla.h"
 #pragma execution_character_set("utf-8")
 /// @date: 2023.08.30 change by name
 /// @brief:
@@ -78,14 +80,14 @@ pythonIDE::pythonIDE(QWidget *parent) :
     empty1->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 
     QPushButton *openDemoButton = new QPushButton(this);
-    if (isChinese)
-    {
-        openDemoButton->setText(QString("打开范例"));
-    }
-    else
-    {
+//    if (isChinese)
+//    {
+//        openDemoButton->setText(QString("打开范例"));
+//    }
+//    else
+//    {
         openDemoButton->setText("Open Demos");
-    }
+//    }
 
     ui->toolBar->addWidget(empty1);
     QAction *openDemoAction = ui->toolBar->addWidget(openDemoButton);
@@ -94,49 +96,49 @@ pythonIDE::pythonIDE(QWidget *parent) :
     connect(openDemoButton, &QPushButton::clicked, this, &pythonIDE::openDemos);
     connect(this, &pythonIDE::setAction, this, &pythonIDE::changeActionStatus);
     connect(ui->lwImport, &QListWidget::itemDoubleClicked, this, &pythonIDE::handleItemClicked);
-    ui->twCodeWindow->addTab(creatOneCodeEdit(), "new0.sapy");
+//    ui->twCodeWindow->addTab(creatOneCodeEdit(), "new0.sapy");
 }
 
-QsciScintilla *pythonIDE::creatOneCodeEdit()
-{
-    QsciScintilla *codeEdit = new QsciScintilla();
-    //设置语法
-    QsciLexerPython *textLexer = new QsciLexerPython;//创建一个词法分析器
-    codeEdit->setLexer(textLexer);//给QsciScintilla设置词法分析器
+//QsciScintilla *pythonIDE::creatOneCodeEdit()
+//{
+//    QsciScintilla *codeEdit = new QsciScintilla();
+//    //设置语法
+//    QsciLexerPython *textLexer = new QsciLexerPython;//创建一个词法分析器
+//    codeEdit->setLexer(textLexer);//给QsciScintilla设置词法分析器
 
-    //行号提示
-    codeEdit->setMarginType(0, QsciScintilla::NumberMargin);//设置编号为0的页边显示行号。
-    codeEdit->setMarginType(1, QsciScintilla::TextMargin);
-    codeEdit->setMarginsFont(QFont("Courier New"));
-    codeEdit->setMarginLineNumbers(0, true);//对该页边启用行号
-    codeEdit->setMarginWidth(0, 15 + fontMetrics().width(QLatin1Char('9')));//设置页边宽度
+//    //行号提示
+//    codeEdit->setMarginType(0, QsciScintilla::NumberMargin);//设置编号为0的页边显示行号。
+//    codeEdit->setMarginType(1, QsciScintilla::TextMargin);
+//    codeEdit->setMarginsFont(QFont("Courier New"));
+//    codeEdit->setMarginLineNumbers(0, true);//对该页边启用行号
+//    codeEdit->setMarginWidth(0, 15 + fontMetrics().width(QLatin1Char('9')));//设置页边宽度
 
-    QFont margin_font;
-    margin_font.setFamily("SimSun");
-    margin_font.setPointSize(11);
-    codeEdit->setMarginsFont(margin_font);
-    codeEdit->setFont(QFont("Courier New"));
-    codeEdit->setAutoCompletionSource(QsciScintilla::AcsAll);   //设置源，自动补全所有地方出现的
-    codeEdit->setAutoCompletionCaseSensitivity(false);   //设置自动补全大小写敏感
-    codeEdit->setAutoCompletionThreshold(1);    //设置每输入一个字符就会出现自动补全的提示
-    codeEdit->SendScintilla(QsciScintilla::SCI_SETCODEPAGE,QsciScintilla::SC_CP_UTF8);
-    codeEdit->setFolding(QsciScintilla::CircledTreeFoldStyle);
-    codeEdit->setFoldMarginColors(Qt::gray, Qt::lightGray);
-    codeEdit->SendScintilla(QsciScintilla::SCI_SETTABWIDTH, 4);
-    codeEdit->append("#coding = utf-8\n");
-    //代码提示
-    QsciAPIs *pythonApis = new QsciAPIs(textLexer);
+//    QFont margin_font;
+//    margin_font.setFamily("SimSun");
+//    margin_font.setPointSize(11);
+//    codeEdit->setMarginsFont(margin_font);
+//    codeEdit->setFont(QFont("Courier New"));
+//    codeEdit->setAutoCompletionSource(QsciScintilla::AcsAll);   //设置源，自动补全所有地方出现的
+//    codeEdit->setAutoCompletionCaseSensitivity(false);   //设置自动补全大小写敏感
+//    codeEdit->setAutoCompletionThreshold(1);    //设置每输入一个字符就会出现自动补全的提示
+//    codeEdit->SendScintilla(QsciScintilla::SCI_SETCODEPAGE,QsciScintilla::SC_CP_UTF8);
+//    codeEdit->setFolding(QsciScintilla::CircledTreeFoldStyle);
+//    codeEdit->setFoldMarginColors(Qt::gray, Qt::lightGray);
+//    codeEdit->SendScintilla(QsciScintilla::SCI_SETTABWIDTH, 4);
+//    codeEdit->append("#coding = utf-8\n");
+//    //代码提示
+//    QsciAPIs *pythonApis = new QsciAPIs(textLexer);
 
-    updateApisDatabase(pythonApis);
+//    updateApisDatabase(pythonApis);
 
-    connect(codeEdit, SIGNAL(linesChanged()), this, SLOT(updateLineNumberWidth()));
-//    connect(codeEdit, SIGNAL(modificationChanged(bool)), this, SLOT(textModified(bool)));
-    connect(codeEdit, SIGNAL(textChanged()), this, SLOT(textModified()));
-//    connect(codeEdit, SIGNAL(cursorPositionChanged(int line, int index)), this, SLOT(handleCursorChanged(int line, int index)));
-    connect(DataBaseManager::Instance(), &DataBaseManager::networkDbUpdated, this, &pythonIDE::handleDatabaseUpdated);
+//    connect(codeEdit, SIGNAL(linesChanged()), this, SLOT(updateLineNumberWidth()));
+////    connect(codeEdit, SIGNAL(modificationChanged(bool)), this, SLOT(textModified(bool)));
+//    connect(codeEdit, SIGNAL(textChanged()), this, SLOT(textModified()));
+////    connect(codeEdit, SIGNAL(cursorPositionChanged(int line, int index)), this, SLOT(handleCursorChanged(int line, int index)));
+////    connect(DataBaseManager::Instance(), &DataBaseManager::networkDbUpdated, this, &pythonIDE::handleDatabaseUpdated);
 
-    return codeEdit;
-}
+//    return codeEdit;
+//}
 
 QString pythonIDE::LoadFile(const QString &fileName)
 {
@@ -162,22 +164,22 @@ QString pythonIDE::LoadFile(const QString &fileName)
     return encodedString;
 }
 
-bool pythonIDE::loadPythonFile(const QString &filePath, QsciAPIs *apis)
-{
-    QFile file(filePath);
-    if (!file.open(QIODevice::ReadOnly)) {
-        return false;
-    }
-    while (!file.atEnd()) {
-        QByteArray line = file.readLine().simplified();
-        if (line.startsWith("def")) {
-           QString funcName = line.mid(line.indexOf("def") + 4, line.lastIndexOf(')') - 3);
-           apis->add(funcName);
-        }
-    }
-    file.close();
-    return true;
-}
+//bool pythonIDE::loadPythonFile(const QString &filePath, QsciAPIs *apis)
+//{
+//    QFile file(filePath);
+//    if (!file.open(QIODevice::ReadOnly)) {
+//        return false;
+//    }
+//    while (!file.atEnd()) {
+//        QByteArray line = file.readLine().simplified();
+//        if (line.startsWith("def")) {
+//           QString funcName = line.mid(line.indexOf("def") + 4, line.lastIndexOf(')') - 3);
+//           apis->add(funcName);
+//        }
+//    }
+//    file.close();
+//    return true;
+//}
 
 QString pythonIDE::removeTempPy(const QString &fileName)
 {
@@ -188,42 +190,42 @@ QString pythonIDE::removeTempPy(const QString &fileName)
 
 void pythonIDE::setText(QString filePath)
 {
-    QStringList filePathList = filePath.split('/');
-    QString fileName = filePathList.at(filePathList.size() - 1);
-    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
-    for (int i = 0; i < ui->twCodeWindow->count(); i++) {
-       QString tabText = ui->twCodeWindow->tabText(i);
-        if (tabText.at(tabText.size() - 1) == '*') {
-            tabText.chop(1);
-        }
-        if (tabText == fileName) {   //如果文件已经打开
-            ui->twCodeWindow->setCurrentIndex(i);
-            return;
-        }
-    }
-    //设置文件标题
-    if (codeEdit->text() == "#coding = utf-8\n")
-    {
-        ui->twCodeWindow->setTabText(ui->twCodeWindow->currentIndex(), fileName);
-    } else {
-        codeEdit = creatOneCodeEdit();
-        int index = ui->twCodeWindow->addTab(codeEdit, fileName);
-        ui->twCodeWindow->setCurrentIndex(index);
-    }
-    codeEdit->clear();
-    codeEdit->setFilePath(filePath);
-    QString text = LoadFile(filePath);
-    if (!text.startsWith("#coding")) {
-        codeEdit->append("#coding = utf-8\n");
-    }
-    codeEdit->append(text);
-    if (fileName.endsWith(".py")) {
-        codeEdit->SendScintilla(QsciScintilla::SCI_SETREADONLY, true);
-    } else {
-        bool isReadOnly = codeEdit->SendScintilla(QsciScintilla::SCI_GETREADONLY);
-        if (isReadOnly)
-            codeEdit->SendScintilla(QsciScintilla::SCI_SETREADONLY, false);
-    }
+//    QStringList filePathList = filePath.split('/');
+//    QString fileName = filePathList.at(filePathList.size() - 1);
+//    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
+//    for (int i = 0; i < ui->twCodeWindow->count(); i++) {
+//       QString tabText = ui->twCodeWindow->tabText(i);
+//        if (tabText.at(tabText.size() - 1) == '*') {
+//            tabText.chop(1);
+//        }
+//        if (tabText == fileName) {   //如果文件已经打开
+//            ui->twCodeWindow->setCurrentIndex(i);
+//            return;
+//        }
+//    }
+//    //设置文件标题
+//    if (codeEdit->text() == "#coding = utf-8\n")
+//    {
+//        ui->twCodeWindow->setTabText(ui->twCodeWindow->currentIndex(), fileName);
+//    } else {
+//        codeEdit = creatOneCodeEdit();
+//        int index = ui->twCodeWindow->addTab(codeEdit, fileName);
+//        ui->twCodeWindow->setCurrentIndex(index);
+//    }
+//    codeEdit->clear();
+//    codeEdit->setFilePath(filePath);
+//    QString text = LoadFile(filePath);
+//    if (!text.startsWith("#coding")) {
+//        codeEdit->append("#coding = utf-8\n");
+//    }
+//    codeEdit->append(text);
+//    if (fileName.endsWith(".py")) {
+//        codeEdit->SendScintilla(QsciScintilla::SCI_SETREADONLY, true);
+//    } else {
+//        bool isReadOnly = codeEdit->SendScintilla(QsciScintilla::SCI_GETREADONLY);
+//        if (isReadOnly)
+//            codeEdit->SendScintilla(QsciScintilla::SCI_SETREADONLY, false);
+//    }
 }
 
 void pythonIDE::closeOneTabWidget(int index)
@@ -308,13 +310,13 @@ void pythonIDE::loadCompleteFile(QString filePath)
 
 bool pythonIDE::isNodeName(QString name, Vector::DBC::Node &node)
 {
-    Vector::DBC::Network *DBCNetwork = DataBaseManager::Instance()->getDbcNetwork(0);
-    for (auto nodeElem : DBCNetwork->nodes) {
-        if (nodeElem.name == name) {
-            node = nodeElem;
-            return true;
-        }
-    }
+//    Vector::DBC::Network *DBCNetwork = DataBaseManager::Instance()->getDbcNetwork(0);
+//    for (auto nodeElem : DBCNetwork->nodes) {
+//        if (nodeElem.name == name) {
+//            node = nodeElem;
+//            return true;
+//        }
+//    }
     return false;
 }
 
@@ -345,21 +347,21 @@ void pythonIDE::on_actionNew_File_triggered()
 //    int index = ui->twCodeWindow->addTab(codeEdit, "new" + QString::number(newFileCount) + ".py");
 //    qInfo()<<index;
 
-    ui->twCodeWindow->addTab(creatOneCodeEdit(), "new" + QString::number(newFileCount) + ".sapy");
+//    ui->twCodeWindow->addTab(creatOneCodeEdit(), "new" + QString::number(newFileCount) + ".sapy");
     newFileCount++;
 }
 
 void pythonIDE::updateLineNumberWidth()
 {
-    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
-    int digits = 1;
-    int max = qMax(1, codeEdit->lines());
-    while (max >= 10) {
-        max /= 10;
-        ++digits;
-    }
-    int space = 15 + fontMetrics().width(QLatin1Char('9')) * digits;
-    codeEdit->setMarginWidth(0, space);
+//    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
+//    int digits = 1;
+//    int max = qMax(1, codeEdit->lines());
+//    while (max >= 10) {
+//        max /= 10;
+//        ++digits;
+//    }
+//    int space = 15 + fontMetrics().width(QLatin1Char('9')) * digits;
+//    codeEdit->setMarginWidth(0, space);
 }
 
 void pythonIDE::textModified(/*bool isModified*/)
@@ -371,7 +373,7 @@ void pythonIDE::textModified(/*bool isModified*/)
         int currentIndex = ui->twCodeWindow->currentIndex();
         ui->twCodeWindow->setTabText(currentIndex, currentText + "*");
     }
-    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
+//    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
 //    codeEdit->SendScintilla()
 
 }
@@ -379,8 +381,8 @@ void pythonIDE::textModified(/*bool isModified*/)
 void pythonIDE::handleCursorChanged(int line, int index)
 {
     if (line == m_line) {
-        QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
-        codeEdit->markerDelete(line);
+//        QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
+//        codeEdit->markerDelete(line);
     }
 }
 
@@ -394,45 +396,46 @@ void pythonIDE::handleDatabaseUpdated(void *file, int bus)
     if (file == nullptr)
         return;
 //    qInfo()<<"解析触发";
-    if (IS_BUS_CAN(bus)) {
+//    if (IS_BUS_CAN(bus)) {
 //        Vector::DBC::File *dbcFile = reinterpret_cast<Vector::DBC::File *>(file);
-        Vector::DBC::Network *canNet = DataBaseManager::Instance()->getDbcNetwork(bus);
-        QMap<QString, Vector::DBC::Node> nodes = canNet->nodes;
-        for(auto nodeIter = nodes.cbegin(); nodeIter != nodes.cend(); nodeIter++) {
-            QMap<unsigned int, Vector::DBC::Message> messages = nodeIter.value().messages;
-            for(auto msgIter = messages.cbegin(); msgIter != messages.cend(); msgIter++) {
-                Vector::DBC::Message *msg = canNet->findMsgByID(msgIter.key());
-                if (msg == nullptr)
-                    continue;
-                QMap<QString, Vector::DBC::Signal> sig = msg->m_signals;
-                for(auto sigIter = sig.cbegin(); sigIter != sig.cend(); sigIter++)  {
-                    m_database[nodeIter.key()][msgIter.value().name].append(sigIter.value().name);
-                }
-            }
-        }
-    } else if (IS_BUS_FLEXRAY(bus)) {  //wj 下面的程序有问题**************************
-        ASAM::FIBEX::Fibex *frNet = DataBaseManager::Instance()->getFibexNetwork(bus);
-        QHash<QString, ASAM::FIBEX::FBChannel*> channels = frNet->m_channels;
-        for (auto channel : channels) {
-        QHash<QString, ASAM::FIBEX::FBEcu*> nodes = channel->m_ecus;
-        for(auto nodeIter = nodes.cbegin(); nodeIter != nodes.cend(); nodeIter++) {
-            QHash<QString, ASAM::FIBEX::FBFrame*> messages= nodeIter.value()->m_outputFrames;
-            for(auto msgIter = messages.cbegin(); msgIter != messages.cend(); msgIter++) {
-                ASAM::FIBEX::FBFrame* msg = msgIter.value();
-                if (msg == nullptr)
-                    continue;
-                QHash<QString, ASAM::FIBEX::FBSignal*> sig = msg->m_signals;
-                if (sig.size() == 0) {
-                    m_database[nodeIter.value()->name()][msg->name()].append("");
-                    continue;
-                }
-                for(auto sigIter = sig.cbegin(); sigIter != sig.cend(); sigIter++)  {
-                    m_database[nodeIter.value()->name()][msg->name()].append(sigIter.value()->name());
-                }
-            }
-        }
-        }
-    }
+//        Vector::DBC::Network *canNet = DataBaseManager::Instance()->getDbcNetwork(bus);
+//        QMap<QString, Vector::DBC::Node> nodes = canNet->nodes;
+//        for(auto nodeIter = nodes.cbegin(); nodeIter != nodes.cend(); nodeIter++) {
+//            QMap<unsigned int, Vector::DBC::Message> messages = nodeIter.value().messages;
+//            for(auto msgIter = messages.cbegin(); msgIter != messages.cend(); msgIter++) {
+//                Vector::DBC::Message *msg = canNet->findMsgByID(msgIter.key());
+//                if (msg == nullptr)
+//                    continue;
+//                QMap<QString, Vector::DBC::Signal> sig = msg->m_signals;
+//                for(auto sigIter = sig.cbegin(); sigIter != sig.cend(); sigIter++)  {
+//                    m_database[nodeIter.key()][msgIter.value().name].append(sigIter.value().name);
+//                }
+//            }
+//        }
+//    }
+//    else if (IS_BUS_FLEXRAY(bus)) {  //wj 下面的程序有问题**************************
+//        ASAM::FIBEX::Fibex *frNet = DataBaseManager::Instance()->getFibexNetwork(bus);
+//        QHash<QString, ASAM::FIBEX::FBChannel*> channels = frNet->m_channels;
+//        for (auto channel : channels) {
+//        QHash<QString, ASAM::FIBEX::FBEcu*> nodes = channel->m_ecus;
+//        for(auto nodeIter = nodes.cbegin(); nodeIter != nodes.cend(); nodeIter++) {
+//            QHash<QString, ASAM::FIBEX::FBFrame*> messages= nodeIter.value()->m_outputFrames;
+//            for(auto msgIter = messages.cbegin(); msgIter != messages.cend(); msgIter++) {
+//                ASAM::FIBEX::FBFrame* msg = msgIter.value();
+//                if (msg == nullptr)
+//                    continue;
+//                QHash<QString, ASAM::FIBEX::FBSignal*> sig = msg->m_signals;
+//                if (sig.size() == 0) {
+//                    m_database[nodeIter.value()->name()][msg->name()].append("");
+//                    continue;
+//                }
+//                for(auto sigIter = sig.cbegin(); sigIter != sig.cend(); sigIter++)  {
+//                    m_database[nodeIter.value()->name()][msg->name()].append(sigIter.value()->name());
+//                }
+//            }
+//        }
+//        }
+//    }
     for (int i = 0; i < ui->twCodeWindow->count(); i++)
         updateTabDatabase(i);
 }

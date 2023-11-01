@@ -20,7 +20,7 @@ LIB_NAME = $$qtLibraryTarget(libQtLdf)
 #    INCLUDEPATH += $$LIB_SRCPATH
 #    INCLUDEPATH += $$LIB_SRCPATH/inc
 
-    LIBS +=  -L$$PROJECT_LIBDIR -l$$LIB_NAME
+    LIBS +=  -L$$PWD -llibQtLdfd
 } else {
     INCLUDEPATH += $$LIB_SRCPATH
     INCLUDEPATH += $$LIB_SRCPATH/inc
@@ -52,3 +52,34 @@ LIB_NAME = $$qtLibraryTarget(libQtLdf)
 
 
 }
+
+#INCLUDEPATH += $$PWD
+#DEPENDPATH += $$PWD
+
+#SOURCES += \
+#        $$PWD/inc/LdfHandle.cpp \
+#        $$PWD/inc/LdfFile.cpp \
+#        $$PWD/inc/LdfFrame.cpp \
+#        $$PWD/inc/LdfNetwork.cpp \
+#        $$PWD/inc/LdfNode.cpp \
+#        $$PWD/inc/LdfSigEncodingRule.cpp \
+#        $$PWD/inc/LdfSignal.cpp \
+#        $$PWD/inc/LdfConstants.cpp \
+#        $$PWD/inc/MyUtility.cpp \
+#        $$PWD/inc/LdfScheduleTable.cpp
+
+#HEADERS += \
+#        $$PWD/inc/libqtldf_global.h \
+#        $$PWD/inc/vector_ldf_export.h \
+#        $$PWD/inc/LdfHandle.h \
+#        $$PWD/inc/LdfFile.h \
+#        $$PWD/inc/LdfFrame.h \
+#        $$PWD/inc/LdfNetwork.h \
+#        $$PWD/inc/LdfNode.h \
+#        $$PWD/inc/LdfSigEncodingRule.h \
+#        $$PWD/inc/LdfSignal.h \
+#        $$PWD/inc/LdfTypes.h \
+#        $$PWD/inc/platform.h \
+#        $$PWD/inc/LdfConstants.h \
+#        $$PWD/inc/MyUtility.h \
+#        $$PWD/inc/LdfScheduleTable.h

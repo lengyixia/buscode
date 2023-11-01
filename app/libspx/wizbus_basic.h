@@ -12,8 +12,8 @@ using namespace wizbus;
 extern "C" {
 #endif
 
-WB_SHARED_EXPORT int    wbLibInit(); //初始化库
-WB_SHARED_EXPORT int    wbLibExit(); //程序退出时调用此函数，清除连接等缓存
+WB_SHARED_EXPORT int    wbLibInit(); //初始化库,在开始使用库函数前必须调用此函数,否则程序将报错
+WB_SHARED_EXPORT int    wbLibExit(); //程序运行结束前调用此函数，清除连接、结束后台线程
 
 //查询SDK通信端口和与iengine的连接状态
 WB_SHARED_EXPORT int    wbGetPortCommWithIengine(wb_uint16_t *port, wb_uint8_t* state
@@ -71,17 +71,6 @@ WB_SHARED_EXPORT int    wbSetRecvCallBack(const wb_int8_t *chnName,
                                        FUNCTIONCALLBACK callback);
 WB_SHARED_EXPORT int    wbClearRecvCallBack(const wb_int8_t *chnName);
 
-#if(ENABLE_GLOABAL_CAL_BUSLOAD) //负载率相关函数放在对应协议的头文件里，此处不用了
-//设定是否启用计算负载率，目前支持CAN负载率计算，其他协议不支持
-WB_SHARED_EXPORT int    wbSetBusLoadCalOption(const wb_uint8_t *chnName,
-                                           wb_uint8_t enable);
-
-WB_SHARED_EXPORT int    wbGetBusLoadCalOption(const wb_uint8_t *chnName,
-                                           wb_uint8_t *enable);
-//注册/删除监控总线负载率的回调函数
-WB_SHARED_EXPORT int    wbSetBusLoadCalCallBack(const wb_uint8_t *chnName,BusLoadCallBack);
-WB_SHARED_EXPORT int    wbClearBusLoadCalCallBack(const wb_uint8_t *chnName);
-#endif
 
 //创建/删除接收的Handel，通过Handel，一个Handle可以接收多个端口消息
 WB_SHARED_EXPORT int    wbCreatRecvHandle(WB_HANDLE* recvHandle,wb_uint16_t maxBuffer);

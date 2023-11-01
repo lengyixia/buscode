@@ -5,6 +5,7 @@
 #include "xcmdframe.h"
 #include "utils.h"
 #include "tprogressdialog.h"
+#include <string.h>
 //#include "appglobals.h"
 //#include "bittimingdialog.h"
 #include "libqtfibex/inc/FibexFile.h"
@@ -12,7 +13,6 @@
 #include "xcmdframe.h"
 //#include "log.h"
 #include "databasemanager.h"
-#include "msgsenderdialog.h"
 #include "QThread"
 
 #include <QDir>
@@ -33,6 +33,8 @@
 #include "wizbus_devsetting.h"
 #include "projectmanager.h"
 #include <QPushButton>
+#include "wizbus_types.h"
+#include <vector>
 
 /// @date: 2023.08.30 change by name
 /// @brief:
@@ -388,7 +390,7 @@ static QMap<quint8, FrItemInfo> g_frNodeItemInfos = QMap<quint8, FrItemInfo>{
 //}
 
 DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
-	QDialog(parent), 
+    QDialog(parent),
 //	pro(p),
     cannums(cannum),
     ui(new Ui::DeviceConfig)
@@ -419,6 +421,9 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
     ui->tblLIN1SST->setFont(font_1);
     ui->tblLIN2SST->setFont(font_1);
     ui->tblFR1Protocol->setFont(font_1);
+
+    ui->comboBox->setAttribute(Qt::WA_InputMethodEnabled, false);
+    ui->linSpeed1->setAttribute(Qt::WA_InputMethodEnabled, false);
 
     /// @date: 2023.01.30 change by mahg
     /// @brief:解决单击文本列，光标没出来时，使用中文输入闪退问题
@@ -507,7 +512,7 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
     {
         onUpdatecanChnList(cannums);
     }
-
+    connect(this,&DeviceConfig::showdatalen,this,&DeviceConfig::showDatalenError);
 }
 
 /*!
@@ -828,8 +833,12 @@ void DeviceConfig::queryDeviceConfig()
 
     if(curindex == 0)
     {
-        wbGetDevNames((wb_int8_t *)chnNameList,length);
+        int a = wbGetDevNames((wb_int8_t *)chnNameList,length);
 //        wbGetAvaliableChns((wb_uint8_t *)chnName,length);
+        if (a != 0)
+        {
+            return;
+        }
         QByteArray m_nameList(chnNameList);
 //        for(int i=0;i<strlen((char*)chnNameList);i++)
 //        {
@@ -861,6 +870,11 @@ void DeviceConfig::queryDeviceConfig()
         wb_uint32_t m_mask;
         wb_uint32_t m_gatework;
         QString curDevName = ui->availableDevice->currentText();
+        if (curDevName == "")
+        {
+            return;
+        }
+
         wbGetIpSettings((char *)curDevName.toUtf8().constData(),&m_ip,&m_mask,&m_gatework);
 
         ui->le_ipSeg3->setText(QString::number((m_ip & 0xff000000) >> 24));
@@ -925,6 +939,10 @@ void DeviceConfig::queryDeviceConfig()
 
 
         bool o = true;
+        if (ui->textEdit->toPlainText() == "CAN")
+        {
+            return;
+        }
         QString m_chnname = conobject.getRealName(ui->textEdit->toPlainText());
         //获取可变波特率 brs
         unsigned char fdenable[1];
@@ -1020,7 +1038,10 @@ void DeviceConfig::queryDeviceConfig()
     if (curindex == 4)
     {
         QString m_chnname1 = conobject.getRealName(ui->textEdit_2->toPlainText());
-
+        if (ui->textEdit_2->toPlainText() == "LIN")
+        {
+            return;
+        }
         //获取lin波特率
         unsigned short linrate;
         wbGetLinBaudrate((wb_int8_t *)m_chnname1.toLatin1().data(),&linrate);
@@ -1072,6 +1093,11 @@ void DeviceConfig::queryDeviceConfig()
             tableWidget->item(i,3)->setText(datar);
 
         }
+    }
+
+    if (curindex == 2)
+    {
+        fillPeriodicMessageTable();
     }
 
 
@@ -2142,7 +2168,7 @@ void DeviceConfig::initFilterTable()
 void DeviceConfig::initPMSGTable()
 {
 	QStringList tblHeader;
-    tblHeader<<"Enable"<<"Delay"<<"Period"<<"Bus"<<"Type"<<"ID"<<"Data";
+    tblHeader<<"Enable"<<"Delay"<<"Period"<<"Bus"<<"Type"<<"BRS"<<"ID"<<"Data";
 	ui->tblPeriodicMsg->setColumnCount(PERIOD_CONF_ST::COL_COUNT); 
 	ui->tblPeriodicMsg->setHorizontalHeaderLabels(tblHeader);
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_ENABLE, 80);
@@ -2150,6 +2176,7 @@ void DeviceConfig::initPMSGTable()
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_PERIOD, 80);
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_BUS, 80);
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_FORMAT, 80);
+    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_BRS, 80);
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_ID, 80);
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_DATA, 120);
     setTableStyle(ui->tblPeriodicMsg);
@@ -2205,6 +2232,8 @@ void DeviceConfig::resetPMSGTblRow(int row)
 	combox->setCurrentIndex(0);
     combox = qobject_cast<QComboBox *>(ui->tblPeriodicMsg->cellWidget(row, PERIOD_CONF_ST::COL_FORMAT));
     combox->setCurrentIndex(0); 
+    setTableCheckBoxStatus(row, PERIOD_CONF_ST::COL_BRS, ui->tblPeriodicMsg, false);
+//    ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_BRS)->setFlags(ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_BRS)->flags() & ~Qt::ItemIsEditable);
 	ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText("");
 	ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DATA)->setText("");
 	ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DELAY)->setText("0");
@@ -2285,18 +2314,62 @@ void DeviceConfig::fillFilterMessageTable()
     }
 }
 
+//读取下位机数据显示
 void DeviceConfig::fillPeriodicMessageTable()
 {
-	for (int row = 0; row < PERIOD_MSG_NUM; row++) {
+    /// @date: 2023.10.24 change by ly
+    /// @brief:wizbus4 changed
+    QString curDevName = ui->availableDevice->currentText();
+    unsigned char m_curchannel = ui->curchannel->currentIndex();
+
+    Protocol_T m_curProtocal = Protocol_T::CAN;
+    RxDataMessage m_rxData ={0};
+    m_rxData.m_Id.canId = NULL;
+////    m_rxData.data = {""};
+//    m_rxData.dataLeng = 0;
+//    m_rxData.data = NULL;
+////    memcpy(m_rxData.data,"\0",m_rxData.dataLeng);
+//    m_rxData.m_Id.canId = NULL;
+//    m_rxData.option.CanOption.option = 0;  //brs
+
+    unsigned char m_enable = 0;
+    unsigned short m_cycle = 0;
+    unsigned short m_delay = 0;
+    unsigned char m_brs  = 0;
+
+    for (int row = 0; row < PERIOD_MSG_NUM; row++)
+    {
+
+        int m_result = wbGetCycleMessage((const wb_int8_t *)curDevName.toUtf8().constData(),
+                                row,
+                                &m_curProtocal,
+                                &m_curchannel,
+                                &m_rxData,
+                                &m_enable,
+                                &m_cycle,
+                                &m_delay
+                                );
+        if (m_result != 0)
+        {
+            m_rxData ={0};
+            m_rxData.m_Id.canId = NULL;
+            m_enable = 0;
+            m_cycle = 0;
+            m_delay = 0;
+            m_brs  = 0;
+        }
 		addRow(ui->tblPeriodicMsg, PERIOD_CONF_ST::COL_COUNT);
 		PERIOD_CONF_ST &conf = m_sysConfRead.periodConf[row];
-        createTableCheckBox(row, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg, conf.enable);
-		ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_PERIOD)->setText(QString::number(conf.period));
-		ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DELAY)->setText(QString::number(conf.delay));
+//        createTableCheckBox(row, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg, conf.enable);
+//		ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_PERIOD)->setText(QString::number(conf.period));
+//		ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DELAY)->setText(QString::number(conf.delay));
+        createTableCheckBox(row, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg, m_enable);
+        ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_PERIOD)->setText(QString::number(m_cycle));
+        ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DELAY)->setText(QString::number(m_delay));
 		QComboBox *combox = new QComboBox();
-        QStringList l = XCmdFrame::getPhyBusTypeDescriptions();
-
-        foreach (QString bus, l) {
+//        QStringList l = XCmdFrame::getPhyBusTypeDescriptions();
+        QStringList ll = {"CAN","ISO15765","LIN","FLEXRAY","ETHERNET","GLOBAL","UNKNOWN"};
+        foreach (QString bus, ll) {
             /// @date: 2023.01.28 change by mahg
             /// @brief:周期消息中取消flexray和all选项
             QString str=bus.toLower();
@@ -2309,23 +2382,67 @@ void DeviceConfig::fillPeriodicMessageTable()
         ui->tblPeriodicMsg->setCellWidget(row, PERIOD_CONF_ST::COL_BUS, (QWidget *)combox);
 
         combox = new QComboBox();
-        l = XBusFrame::getFormatStrings(conf.bus);
+        QStringList l = XBusFrame::getFormatStrings(conf.bus);
+
         foreach (const QString s, l) {
             combox->addItem(s);
         }
         combox->setStyleSheet("background-color: white");
-        combox->setCurrentIndex(conf.isFD?1:0);
+        int m_type = (m_rxData.option.CanOption.option & 0x80)>>7;
+        combox->setCurrentIndex(m_type);
         ui->tblPeriodicMsg->setCellWidget(row, PERIOD_CONF_ST::COL_FORMAT, (QWidget *)combox);
 //        if (!AppGlobals::instance().isFDSupport()) {
 //            combox->setDisabled(true);
 //        }
 
-        XBusFrame frame(conf.bus, false, false, false, false, conf.data);
-		if (frame.isValid()) { // at least pid included
-			ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(Utils::Base::formatHexNum(frame.id()));
-			ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DATA)->setText(Utils::Base::formatByteArray(&frame.payload()));
-		}
+        m_brs = (m_rxData.option.CanOption.option & 0x40)>>6;
+        createTableCheckBox(row, PERIOD_CONF_ST::COL_BRS, ui->tblPeriodicMsg, m_brs);
+
+        //m_rxData.option.CanOption.option = 0;
+        if (combox->currentIndex() == 0)
+        {
+//            ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_BRS)->setFlags(Qt::ItemIsEnabled);
+            //待删除 已赋值
+            //m_rxData.dataLeng = strlen((char *)m_rxData.data);
+        }
+        if (combox->currentIndex() == 1)
+        {
+//            ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_BRS)->setFlags(Qt::ItemIsEnabled);
+        }
+
+        if (m_curProtocal == Protocol_T::CAN)
+        {
+            if (m_rxData.m_Id.canId == 0)
+            {
+                ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText("");
+            }
+            else
+            {
+                ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(QString::number(m_rxData.m_Id.canId));
+            }
+
+        }
+        if (m_curProtocal == Protocol_T::LIN)
+        {
+            ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(QString::number(m_rxData.m_Id.linId.linId));
+        }
+
+        int m_len = m_rxData.dataLeng;
+        QString m_data = QByteArray((char *)m_rxData.data,m_len);
+
+
+        ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DATA)->setText(m_data);
+//        XBusFrame frame(conf.bus, false, false, false, false, conf.data);
+//		if (frame.isValid()) { // at least pid included
+//			ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(Utils::Base::formatHexNum(frame.id()));
+//			ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DATA)->setText(Utils::Base::formatByteArray(&frame.payload()));
+//		}
 	}
+}
+
+void DeviceConfig::showDatalenError()
+{
+    QMessageBox::warning(this,"Warnning","CANFD length error,please current item ,rebuild it",QMessageBox::Yes);
 }
 
 void DeviceConfig::feedBackFilterMessageTable()
@@ -2398,32 +2515,147 @@ void DeviceConfig::feedBackFilterMessageTable()
     }
 }
 
+//写入下位机
 void DeviceConfig::feedbackPeriodicMessageTable()
 {
+    QString curDevName = ui->availableDevice->currentText();
+
+    unsigned char m_curChannel =  ui->curchannel->currentIndex();
+
+    TxDataMessage m_message;
+    Protocol_T m_protocol;
+    unsigned char m_bool;
+    unsigned short m_cycle;
+    unsigned short m_delay = 0;
+    unsigned char m_brs;
+
+
 	QByteArray raw = QByteArray();
 
-	for (int row = 0; row < PERIOD_MSG_NUM; row++) {
+    for (int row = 0; row < PERIOD_MSG_NUM; row++)
+    {
 		PERIOD_CONF_ST &confRead = m_sysConfRead.periodConf[row];
 		PERIOD_CONF_ST &confWrite = m_sysConfWrite.periodConf[row];
 
-        confWrite.enable = getTableCheckBoxStatus(row, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg)?1:0;
+//        confWrite.enable = getTableCheckBoxStatus(row, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg)?1:0;
+        m_bool = getTableCheckBoxStatus(row, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg)?1:0;
 //		confWrite.enable = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ENABLE)->checkState()?1:0;
-		confWrite.period = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_PERIOD)->text().toInt();
-		confWrite.delay = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DELAY)->text().toInt();
+//		confWrite.period = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_PERIOD)->text().toInt();
+        m_cycle = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_PERIOD)->text().toInt();
+//		confWrite.delay = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DELAY)->text().toInt();
+        m_delay = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DELAY)->text().toInt();
 
         QComboBox *cb = qobject_cast<QComboBox *>(ui->tblPeriodicMsg->cellWidget(row, PERIOD_CONF_ST::COL_BUS));
         confWrite.bus = cb->currentIndex();
-        cb = qobject_cast<QComboBox *>(ui->tblPeriodicMsg->cellWidget(row, PERIOD_CONF_ST::COL_FORMAT));
-        confWrite.isFD = cb->currentIndex() ? true : false;
+        if (cb->currentIndex() == 0)
+        {
+            m_protocol = Protocol_T::CAN;
+        }
+        if (cb->currentIndex() == 1)
+        {
+            m_protocol = Protocol_T::LIN;
+        }
+        QComboBox *cb1 = qobject_cast<QComboBox *>(ui->tblPeriodicMsg->cellWidget(row, PERIOD_CONF_ST::COL_FORMAT));
+        confWrite.isFD = cb1->currentIndex() ? true : false;
+
+//        if (cb->currentIndex() == 0)
+//        {
+//            m_message.option.CanOption.option = 0;
+//        }
+
+        m_brs = getTableCheckBoxStatus(row, PERIOD_CONF_ST::COL_BRS, ui->tblPeriodicMsg)?1:0;
+
+        if (cb1->currentIndex() == 1 && m_brs)
+        {
+            m_message.option.CanOption.option = 0xC0;
+        }
+        else if (cb1->currentIndex() ==0  && m_brs)
+        {
+             m_message.option.CanOption.option = 0x40;
+        }
+        else if (cb1->currentIndex() == 1 && !m_brs)
+        {
+            m_message.option.CanOption.option = 0x80;
+        }
+        else
+        {
+            m_message.option.CanOption.option = 0;
+        }
 
 		confWrite.data.clear();
 		QString idStr = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text();
+
+        if (m_protocol == Protocol_T::CAN)
+        {
+            m_message.m_Id.canId = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().toInt();
+        }
+        if (m_protocol == Protocol_T::LIN)
+        {
+            m_message.m_Id.linId.linId = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().toInt();
+        }
+
 		if (!idStr.isEmpty()) {
 			quint32 id = Utils::Base::parseHexStringToNum(idStr);
             confWrite.data.append(XBusFrame::buildIdArray(id, confWrite.bus));
 		}
-		QString dataStr = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DATA)->text();
-		confWrite.data.append(Utils::Base::hexString2ByteArray(dataStr));
+        bool o =true;
+        QByteArray dataStr = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DATA)->text().toLatin1();
+        m_message.data = (unsigned char*)(dataStr.data());
+        QString m_data = QString((char *)m_message.data);
+
+        m_message.dataLeng = dataStr.size();
+//		confWrite.data.append(Utils::Base::hexString2ByteArray(dataStr));
+        if(cb1->currentIndex() == 0 && m_data.size()>8)
+        {
+            emit showdatalen();
+            continue;
+        }
+        if(cb1->currentIndex() == 1 )
+        {
+            int m_dataLen = m_data.size();
+            QVector<int> a = {8,12,16,24,32,48,64};
+
+            if (!a.contains(m_dataLen))
+            {
+                emit showdatalen();
+                continue;
+            }
+        }
+
+//        if (ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().isEmpty()
+//                || ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DATA)->text().isEmpty()
+//                || ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().toInt() == 0
+//                || ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DATA)->text().toInt() == 0)
+        if (idStr.isEmpty()
+                || m_data.isEmpty()
+                || idStr == "0"
+                || m_data == "0")
+        {
+            wbRemoveCycleMessage(curDevName.toUtf8().constData(),row);
+            continue;
+        }
+
+
+
+        //设定周期性消息
+        wbUpdateCycleMessage(curDevName.toUtf8().constData(),
+                                &m_message,//消息内容
+                                m_protocol, //协议
+                                m_curChannel,//消息发送通道
+                                row,  //index
+                                m_cycle,//消息周期，ms，flexray消息此参数无用
+                                m_delay//消息延迟，ms，flexray消息此参数无用
+                                );
+
+        //使能周期性消息
+        wbEnableCycleMessage(curDevName.toUtf8().constData(),
+                            row,
+                            m_bool
+                            );
+
+
+
+
 
 #ifndef F_NO_DEBUG
         qDebug() << QObject::tr("PCF: enable = %1, period = %2, delay = %3, pro = %4, data = %5, isFD = %6").\
@@ -2437,9 +2669,11 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 
 		raw.clear();
 
-		if (!confWrite.data.isEmpty() && idStr != "0" && idStr != "") {
+        if (!confWrite.data.isEmpty() && idStr != "0" && idStr != "")
+        {
 			// update delay time
-			if (confRead.delay != confWrite.delay) {
+            if (confRead.delay != confWrite.delay)
+            {
 				raw = XCmdFrame::buildCfgCmdSetPeriodicMessageDelay(row, confWrite.delay);
 //				pro->sendMsgRaw(raw);
 			}
@@ -2448,10 +2682,8 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 					//|| (confRead.delay != confWrite.delay)
                     || (confRead.bus != confWrite.bus)
                     || (confRead.isFD != confWrite.isFD)
-					|| (confRead.data != confWrite.data)) {
-#ifndef F_NO_DEBUG
-				//qDebug() << QObject::tr("row %1 content changed, call cmd sender to update").arg(row);
-#endif
+                    || (confRead.data != confWrite.data))
+            {
 				raw = XCmdFrame::buildCfgCmdSetPeriodicMessage(row, confWrite.enable, confWrite.period, 
                         confWrite.delay, confWrite.bus, confWrite.data, confWrite.isFD);
 //				pro->sendMsgRaw(raw);
@@ -2462,18 +2694,17 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 				   pro->sendMsgRaw(raw);
 				   }
 				   */
-			} else if (confRead.enable != confWrite.enable) {
-#ifndef F_NO_DEBUG
-				//qDebug() << QObject::tr("row %1 enable changed, call cmd sender to update").arg(row);
-#endif
+            }
+            else if (confRead.enable != confWrite.enable)
+            {
 				raw = XCmdFrame::buildCfgCmdPeriodicMessageEnable(row, confWrite.enable);
 //				pro->sendMsgRaw(raw);
 			}
-		} else {
-			if (!confRead.data.isEmpty()) {
-#ifndef F_NO_DEBUG
-				//qDebug() << QObject::tr("row %1 to be deleted, call cmd sender to update").arg(row);
-#endif
+        }
+        else
+        {
+            if (!confRead.data.isEmpty())
+            {
 				raw = XCmdFrame::buildCfgCmdPeriodicMessageDelete(row);
 //				pro->sendMsgRaw(raw);
 			}
@@ -2672,9 +2903,11 @@ void DeviceConfig::onUpdatecanChnList(int nums)
 
     QTreeWidgetItem *canItem = ui->treeWidget->topLevelItem(3);
     delcanChildeItem(canItem);
+    ui->curchannel->clear();
     for(int i =0;i<nums;++i)
     {
         addcanChannel(i);
+        ui->curchannel->addItem(QString("CAN-%1").arg(i+1));
     }
     ui->treeWidget->expandAll();
 }
@@ -4420,7 +4653,19 @@ void DeviceConfig::feedbackConfig()
 //    feedBackFilterMessageTable();
     if (curindex == 2)
     {
-        feedbackPeriodicMessageTable();
+
+        if (m_index == -1)
+        {
+            QString curDevName = ui->availableDevice->currentText();
+            //移除周期性消息
+            wbRemoveCycleMessage(curDevName.toUtf8().constData(),m_index);
+            m_index =0;
+
+        }
+        else
+        {
+            feedbackPeriodicMessageTable();
+        }
     }
     if (curindex == 3)
     {
@@ -4443,6 +4688,7 @@ void DeviceConfig::feedbackConfig()
     if (curindex == 1)
     {
         feedbackIpSettings();
+
     }
     // compare write protocols and read protocols, if different set it
     //feedbackProtocols();
@@ -4681,7 +4927,7 @@ void DeviceConfig::on_btnCancel_clicked()
 	   fillConfig();
 	   */
 
-	QDialog::reject();
+    QWidget::hide();
 }
 
 void DeviceConfig::on_btnApply_clicked()
@@ -4716,6 +4962,9 @@ void DeviceConfig::on_btnPmTblClear_clicked()
 //        raw = XCmdFrame::buildCfgCmdPeriodicMessageDelete(i);
 //        pro->sendMsgRaw(raw);
     }
+
+    m_index = -1;
+
 
 
 //    QList<QTableWidgetItem *> items = ui->tblPeriodicMsg->selectedItems();
@@ -6644,9 +6893,6 @@ void DeviceConfig::action_gpCanFDRateMode_toggled(int id, int subBusId)
     QGroupBox *wgBtConfig = ui->gpCan1FDBtConfig;//((subBusId == 0) ? ui->gpCan1FDBtConfig : ui->gpCan2FDBtConfig);
     QComboBox *wgPdCanFreq  = ui->fdDataFreq1;//((subBusId == 0) ? ui->fdDataFreq1 : ui->fdDataFreq2);
 
-#ifdef DEBUG_TOBE_REMOVED
-    qDebug() << "action_gpCanFDRateMode_toggled called" << subBusId << wgRateMode->checkedId();
-#endif
 
     int checkedId = wgRateMode->checkedId();
     if (checkedId == RATE_BY_PREDEFINED) {
@@ -6660,33 +6906,25 @@ void DeviceConfig::action_gpCanFDRateMode_toggled(int id, int subBusId)
 
 void DeviceConfig::onManual_gpCan1StdRateMode_toggled(int id, bool checked)
 {
-#ifdef DEBUG_TOBE_REMOVED
-    qDebug() << __FUNCTION__ << "is called.";
-#endif
+
     action_gpCanStdRateMode_toggled(id, 0);
 }
 
 void DeviceConfig::onManual_gpCan2StdRateMode_toggled(int id, bool checked)
 {
-#ifdef DEBUG_TOBE_REMOVED
-    qDebug() << __FUNCTION__ << "is called.";
-#endif
+
     action_gpCanStdRateMode_toggled(id, 1);
 }
 
 void DeviceConfig::onManual_gpCan1FDRateMode_toggled(int id, bool checked)
 {
-#ifdef DEBUG_TOBE_REMOVED
-    qDebug() << __FUNCTION__ << "is called.";
-#endif
+
     action_gpCanFDRateMode_toggled(id, 0);
 }
 
 void DeviceConfig::onManual_gpCan2FDRateMode_toggled(int id, bool checked)
 {
-#ifdef DEBUG_TOBE_REMOVED
-    qDebug() << __FUNCTION__ << "is called.";
-#endif
+
     action_gpCanFDRateMode_toggled(id, 1);
 }
 
@@ -7063,5 +7301,16 @@ void DeviceConfig::handleCmdResponse5(wb_uint8_t *datalen,wb_uint16_t dll)
 
 void DeviceConfig::recshowdata(QByteArray m_rdata)
 {
-    ui->msgresult->appendPlainText(m_rdata.toHex());
+    if (curindex == 6)
+    {
+        ui->msgresult->appendPlainText(m_rdata.toHex());
+    }
+
 }
+
+void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
+{
+
+    qDebug()<<__FUNCTION__;
+}
+

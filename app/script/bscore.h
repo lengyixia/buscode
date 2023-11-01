@@ -171,7 +171,7 @@ public slots:
     bool isArrayDifferent(QByteArray newArray, QByteArray oldArray);
 
     //diagnostic fuctions
-    QVariantList syncDiaRequest(const QString &serviceName, int timeout = 3000);
+//    QVariantList syncDiaRequest(const QString &serviceName, int timeout = 3000);
     int setServiceDataDirectly(const QString &serviceName, const QByteArray &rawData);
 
     // log interface

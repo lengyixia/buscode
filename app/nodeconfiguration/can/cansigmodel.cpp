@@ -1,7 +1,8 @@
-#include "cansigmodel.h"
+﻿#include "cansigmodel.h"
 #include "periodicmessage.h"
 #include <math.h>
 #include "inc/DBCHelper.h"
+#include "appsingleton.h"
 
 CanSigModel::CanSigModel(const Channel &chn, QList<PeriodicMessage *> &periodicMessages, QObject *parent)
     : QAbstractTableModel(parent)

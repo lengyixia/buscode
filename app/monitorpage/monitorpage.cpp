@@ -1,4 +1,4 @@
-#include "monitorpage.h"
+﻿#include "monitorpage.h"
 #include "ui_monitorpage.h"
 #include <QDebug>
 #include "canobject.h"
@@ -87,7 +87,7 @@ void MonitorPage::onCanMsgReadyRead(const std::vector<std::shared_ptr<wizbus::Rx
         data->id = msgs[i]->m_Id.canId;
         data->frameType = MonitorRow::CANSTD;//"CAN STD";
         data->isTx = false;
-        data->data = QByteArray((char*)msgs[i]->data);
+        data->data = QByteArray((char*)msgs[i]->data,msgs[i]->dataLeng);
 
         qDebug() << data->chnName;
 

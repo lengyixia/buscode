@@ -48,11 +48,10 @@ WB_SHARED_EXPORT int    wbSendCommandStrWaitResponse(const wb_int8_t *devName,
                                                   );
 //可保存在下位机的周期性消息
 //使能周期性消息，当index<0时，使能/禁用全部，当0<=index<16时，使能/禁用这个index的配置，其他值无效
-//下位机最多存储16个周期性消息，index 0-15
+//下位机最多存储16个周期性消息，index 0-15，同一个index同一时间智能存储同一个周期性消息
 WB_SHARED_EXPORT int    wbEnableCycleMessage(const wb_int8_t *devName,
-                                          Protocol_T protocol,
-                                          wb_uint8_t enable,
-                                          wb_int16_t  index
+                                          wb_int16_t  index,
+                                          wb_uint8_t enable
                                           );
 //设定/修改周期性消息
 WB_SHARED_EXPORT int    wbUpdateCycleMessage(const wb_int8_t *devName,

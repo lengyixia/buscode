@@ -96,7 +96,6 @@ WB_SHARED_EXPORT int    wbGetCanResistanceState(const wb_int8_t *chnName,
                                   );
 
 //设置Filter
-//通过ID区间过滤
 WB_SHARED_EXPORT int    wbSetCanRecvFilter(const wb_int8_t *chnName,
                                            const wbMessageFilter *filter
                                            );

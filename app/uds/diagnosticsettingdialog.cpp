@@ -37,7 +37,7 @@ DiagnosticSettingDialog::DiagnosticSettingDialog(QString name,IProject *pro, Ser
     ui->setupUi(this);
     /// @date: 2023.04.28 change by laiyh
     /// @brief:设置默认打开显示页面
-    ui->stackedWidget->setCurrentIndex(1);
+    ui->stackedWidget->setCurrentIndex(0);
     ui->stkWidgetTransportLayer->setCurrentIndex(0);
 
     /// @date: 2023.04.10 change by laiyh

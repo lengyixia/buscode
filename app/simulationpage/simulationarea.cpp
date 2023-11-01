@@ -1,4 +1,4 @@
-#include "simulationarea.h"
+﻿#include "simulationarea.h"
 #include <QDebug>
 #include <QLabel>
 #include <QResizeEvent>
@@ -11,6 +11,7 @@
 
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
+#include "appsingleton.h"
 
 SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     : QScrollArea(parent)

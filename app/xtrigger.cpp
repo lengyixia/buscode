@@ -289,21 +289,21 @@ XFrameData::XFrameData(const quint32 msgId, ASAM::LDF::LdfNetwork *pNetwork, con
 void XFrameData::checkAndCorrectFrStaticPayloadLength(const ASAM::FIBEX::FBFrame *pMessage, int &payLoadLength)
 {
     if (pMessage == nullptr) return;
-    ASAM::FIBEX::File *pFibexFile = DataBaseManager::Instance()->getFibexHandler(BUS_FLEXRAY1);
-    if (pFibexFile == nullptr || pFibexFile->fibex() == nullptr) {
-        return;
-    }
-    const ASAM::FIBEX::FBCluster *fbCluster = pFibexFile->fibex()->getFirstCluster();
-    if (fbCluster == nullptr || fbCluster->m_frCluster == nullptr) {
-        return;
-    }
-    int gPayloadLengthStatic = fbCluster->m_frCluster->m_payloadLengthStatic;
-    int gNumberOfStaticSlots = fbCluster->m_frCluster->m_numberOfStaticSlots;
-    if (pMessage->m_slotId <= gNumberOfStaticSlots) {
-        if (pMessage->m_fxFrame->m_byteLength != 2 * gPayloadLengthStatic) {
-            payLoadLength = 2 * gPayloadLengthStatic;
-        }
-    }
+//    ASAM::FIBEX::File *pFibexFile = DataBaseManager::Instance()->getFibexHandler(BUS_FLEXRAY1);
+//    if (pFibexFile == nullptr || pFibexFile->fibex() == nullptr) {
+//        return;
+//    }
+//    const ASAM::FIBEX::FBCluster *fbCluster = pFibexFile->fibex()->getFirstCluster();
+//    if (fbCluster == nullptr || fbCluster->m_frCluster == nullptr) {
+//        return;
+//    }
+//    int gPayloadLengthStatic = fbCluster->m_frCluster->m_payloadLengthStatic;
+//    int gNumberOfStaticSlots = fbCluster->m_frCluster->m_numberOfStaticSlots;
+//    if (pMessage->m_slotId <= gNumberOfStaticSlots) {
+//        if (pMessage->m_fxFrame->m_byteLength != 2 * gPayloadLengthStatic) {
+//            payLoadLength = 2 * gPayloadLengthStatic;
+//        }
+//    }
 }
 
 XFrameData::XFrameData(const FibexFrameKey &frameKey, ASAM::FIBEX::Fibex *pNetwork, const int bus)

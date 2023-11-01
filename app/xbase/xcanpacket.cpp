@@ -121,13 +121,13 @@ bool XCanPacket::decodeToMessage(QSharedPointer<XCanMessage> &msg, const QByteAr
 
     msg->m_isExtended = IS_BIT_SET(c, CANHDR_BITPOS_29BIT);
     if (msg->m_isExtended && (pdu.size() < 5)) {
-        QLOG_DEBUG() << "extended format message with size invalid";
+//        QLOG_DEBUG() << "extended format message with size invalid";
         return false;
     }
 
     msg->m_isRemote = IS_BIT_SET(c, CANHDR_BITPOS_REMOTE)?true:false;
     if (msg->m_isRemote) {
-        QLOG_DEBUG() << "message is not a data frame";
+//        QLOG_DEBUG() << "message is not a data frame";
         return false;
     }
 

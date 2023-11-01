@@ -26,12 +26,22 @@ INCLUDEPATH += $$PWD/nodeconfiguration/can
 INCLUDEPATH += $$PWD/uds
 INCLUDEPATH += $$PWD/projectManager
 INCLUDEPATH += $$PWD/devicesetting
-#INCLUDEPATH += $$PWD/script
-#INCLUDEPATH += $$PWD/libqScintilla
-#INCLUDEPATH += $$PWD/libqScintilla/src/Qsci
-#INCLUDEPATH += $$PWD/libqtfibex/inc
-#INCLUDEPATH += $$PWD/libqtfibex/src
-#INCLUDEPATH += $$PWD/xbase
+INCLUDEPATH += $$PWD/libqtfibex
+INCLUDEPATH += $$PWD/script
+INCLUDEPATH += $$PWD/libqScintilla
+INCLUDEPATH += $$PWD/libqScintilla/src/Qsci
+INCLUDEPATH += $$PWD/libqtfibex/inc
+INCLUDEPATH += $$PWD/libqtfibex/src
+INCLUDEPATH += $$PWD/xbase
+INCLUDEPATH += $$PWD/libqtdbc
+INCLUDEPATH += $$PWD/libqtdbc/inc
+INCLUDEPATH += $$PWD/libqtdbc/src
+INCLUDEPATH += $$PWD/libqtldf/inc
+INCLUDEPATH += $$PWD/libqtldf
+INCLUDEPATH += $$PWD/libqScintilla
+INCLUDEPATH += $$PWD/libqScintilla/src/Qsci
+
+DEPENDPATH += $$PWD/libqScintilla/src/Qsci
 
 
 INCLUDEPATH += $$PWD/libbinlog/include
@@ -41,12 +51,15 @@ include($$PWD/libspx/libspx.pri)
 include($$PWD/libqxtbase/libqxtbase.pri)
 include($$PWD/libqtdbc/libqtdbc.pri)
 include($$PWD/qtcsv/qtcsv.pri)
-#include($$PWD/pythonqt/build/common.prf)
-#include($$PWD/pythonqt/build/python.prf)
-#include($$PWD/libpythonqt/libpythonqt.pri)
-#include($$PWD/utils/utils.pri)
-#include($$PWD/QSimpleUpdater/QSimpleUpdater.pri)
-#include($$PWD/libqtfibex/libQtFibex.pri)
+include($$PWD/pythonqt/build/common.prf)
+include($$PWD/pythonqt/build/python.prf)
+include($$PWD/libpythonqt/libpythonqt.pri)
+include($$PWD/utils/utils.pri)
+include($$PWD/QSimpleUpdater/QSimpleUpdater.pri)
+include($$PWD/libqtfibex/libQtFibex.pri)
+include($$PWD/libqtldf/libqtldf.pri)
+include($$PWD/libqScintilla/libqScintilla.pri)
+
 #include($$PWD/libqt)
 
 # Default rules for deployment.
@@ -56,6 +69,9 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 
 RESOURCES += \
     resource.qrc
+
+DISTFILES += \
+    ../libqScintilla/scintilla/include/License.txt \
 
 FORMS += \
     configurepage/configurepage.ui \
@@ -119,6 +135,15 @@ HEADERS += \
     project.h \
     projectManager/projectmanager.h \
     projectManager/xnode.h \
+    script/bscore.h \
+    script/eventThread.h \
+    script/jedi.h \
+    script/pycontainer.cpp.YWKYCV \
+    script/pycontainer.h \
+    script/pythonCodeTextedit.h \
+    script/pythonConsoleWindow.h \
+    script/pythonIDE.h \
+    script/scriptConstants.h \
     simplecontrols/databaseloadrow.h \
     simplecontrols/dbobjselectdialog.h \
     simplecontrols/filtertreewidget.h \
@@ -137,6 +162,7 @@ HEADERS += \
     simulationpage/simulationarea.h \
     simulationpage/simulationpage.h \
     simulationpage/virtualnode.h \
+    totalmessage.h \
     uds/ServiceTreeItem.h \
     uds/cdddata.h \
     uds/cddmenumodel.h \
@@ -161,7 +187,17 @@ HEADERS += \
     uds/udsserviceobject.h \
     uds/udstestdialog.h \
     uds/udstracemodel.h \
-    xbusframe.h
+    xbase/ecuresource.h \
+    xbase/ecutypes.h \
+    xbase/xcanmessage.h \
+    xbase/xcanpacket.h \
+    xbase/xdbelements.h \
+    xbase/xdecoder.h \
+    xbase/xmessage.h \
+    xbase/xnetwork.h \
+    xbase/xsimulator.h \
+    xbusframe.h \
+    xtrigger.h
 
 
 SOURCES += \
@@ -200,6 +236,13 @@ SOURCES += \
     project.cpp \
     projectManager/projectmanager.cpp \
     projectManager/xnode.cpp \
+    script/bscore.cpp \
+    script/eventThread.cpp \
+    script/jedi.cpp \
+    script/pycontainer.cpp \
+    script/pythonCodeTextedit.cpp \
+    script/pythonConsoleWindow.cpp \
+    script/pythonIDE.cpp \
     simplecontrols/databaseloadrow.cpp \
     simplecontrols/dbobjselectdialog.cpp \
     simplecontrols/filtertreewidget.cpp \
@@ -218,6 +261,7 @@ SOURCES += \
     simulationpage/simulationarea.cpp \
     simulationpage/simulationpage.cpp \
     simulationpage/virtualnode.cpp \
+    totalmessage.cpp \
     uds/ServiceTreeItem.cpp \
     uds/cdddata.cpp \
     uds/cddmenumodel.cpp \
@@ -244,8 +288,18 @@ SOURCES += \
     uds/udsserviceobject.cpp \
     uds/udstestdialog.cpp \
     uds/udstracemodel.cpp \
+    xbase/ecuresource.cpp \
+    xbase/xcanmessage.cpp \
+    xbase/xcanpacket.cpp \
+    xbase/xdbelements.cpp \
+    xbase/xdecoder.cpp \
+    xbase/xmessage.cpp \
+    xbase/xnetwork.cpp \
+    xbase/xsimulator.cpp \
     xbusframe.cpp \
-    xcmdframe.cpp
+    xcmdframe.cpp \
+    xcommdefine.cpp \
+    xtrigger.cpp
 
 
 

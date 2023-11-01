@@ -198,8 +198,9 @@ public:
 		COL_PERIOD 	= 2,
         COL_BUS	= 3,
         COL_FORMAT  = 4,
-        COL_ID      = 5,
-        COL_DATA	= 6,
+        COL_BRS = 5,
+        COL_ID      = 6,
+        COL_DATA	= 7,
         COL_COUNT
 	};
 } PERIOD_CONF_ST;
@@ -330,13 +331,16 @@ public:
     int m_canSpeedIndex = 0;
     int m_canFDSpeedIndex = 0;
 
+    int m_index=0;
 signals:
 	//void sendMsgRaw(const QByteArray &);
     void emitQMessageBox(QString _title,QString _text);
     void sendMsgRaw(const QByteArray &);
     void senddata(QByteArray m_rdata);
+    void showdatalen();
 		
 public slots:
+    void showDatalenError();
 	void handleCmdResponse(const QByteArray &);
     void onManual_canBitTimingSelected(int subBusId);
     void handleCmdResponse1(const QByteArray &raw);
@@ -458,6 +462,8 @@ private slots:
 //    void downloadconfig();
 
 //    void msgRec();
+
+    void on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item);
 
 private:
 	static const char *titleName;
@@ -675,10 +681,10 @@ private:
     bool m_isQueryResponseTimeout;
 
     void on_availableDeviceChanged();
-    char chnNameList[1024];
-    char chnName[1024];
+    char chnNameList[1024] = {'\0'};
+    char chnName[1024]= {'\0'};
     wb_uint16_t length =1024;
-    unsigned char sofetversion[1024];
+    unsigned char sofetversion[1024]= {'\0'};
     QStringList m_devname;
 	
 

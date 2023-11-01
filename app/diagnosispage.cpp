@@ -18,13 +18,13 @@ DiagnosisPage::DiagnosisPage(QWidget *parent/*,SimulationView *view,QString name
 {
     ui->setupUi(this);
 
-    m_topBtnGroup = new QButtonGroup(this);
-    m_topBtnGroup->addButton(ui->sendBtn,0);
-    m_topBtnGroup->addButton(ui->settingBtn,1);
-    m_topBtnGroup->addButton(ui->transportBtn,2);
-    m_topBtnGroup->addButton(ui->diagnosticBtn,3);
-    m_topBtnGroup->addButton(ui->newdiagsession,4);
-    connect(m_topBtnGroup,QOverload<int>::of(&QButtonGroup::buttonClicked),this,&DiagnosisPage::onTopBtnsClicked);
+//    m_topBtnGroup = new QButtonGroup(this);
+//    m_topBtnGroup->addButton(ui->sendBtn,0);
+//    m_topBtnGroup->addButton(ui->settingBtn,1);
+//    m_topBtnGroup->addButton(ui->transportBtn,2);
+//    m_topBtnGroup->addButton(ui->diagnosticBtn,3);
+//    m_topBtnGroup->addButton(ui->newdiagsession,4);
+//    connect(m_topBtnGroup,QOverload<int>::of(&QButtonGroup::buttonClicked),this,&DiagnosisPage::onTopBtnsClicked);
 
     menuSelection=new QMenu(this); //创建弹出式菜单
     QAction *m_diagSetting = new QAction("New Dignostic\nSession",menuSelection);
@@ -87,10 +87,10 @@ void DiagnosisPage::onTopBtnsClicked(int idx)
 {
 //    ui->stackedWidget->setCurrentIndex(idx);
 
-    if (idx == 4)
-    {
-        newDiagsession();
-    }
+//    if (idx == 4)
+//    {
+//        newDiagsession();
+//    }
 }
 
 

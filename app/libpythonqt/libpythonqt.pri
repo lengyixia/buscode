@@ -28,7 +28,7 @@ message(LIB_NAME:$$LIB_NAME)
     INCLUDEPATH += $$LIB_SRCPATH
 
     #DEFINES += LOG4QT_IMPORTS
-    LIBS +=  -L$$PROJECT_LIBDIR -l$$LIB_NAME
+    LIBS +=  -L$$PWD -l$$LIB_NAME
 }else{
     CONFIG += qt
     CONFIG -= flat

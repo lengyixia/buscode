@@ -2,7 +2,7 @@
 QT += concurrent
 QT += core xml network
 
-LIB_SRCPATH = $$PWD/../../thirdparty/qcsintilla/src/
+LIB_SRCPATH = $$PWD/../qcsintilla/src/
 PROJECT_LIBDIR = $$DESTDIR
 PROJECT_BINDIR = $$DESTDIR
 
@@ -16,7 +16,7 @@ LIB_NAME = $$qtLibraryTarget(libqScintilla)
     INCLUDEPATH += $$LIB_SRCPATH
 
     #DEFINES += LOG4QT_IMPORTS
-    LIBS +=  -L$$PROJECT_LIBDIR -l$$LIB_NAME
+    LIBS +=  -L$$PWD -lqscintilla2_qt5
 }else{
 !win32:VERSION = 15.1.1
 CONFIG += qt warn_off thread exceptions hide_symbols

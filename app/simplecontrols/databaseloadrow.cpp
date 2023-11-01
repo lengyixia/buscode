@@ -1,4 +1,4 @@
-#include "databaseloadrow.h"
+﻿#include "databaseloadrow.h"
 #include <QDebug>
 #include <QLabel>
 #include <QLineEdit>
@@ -7,6 +7,7 @@
 #include <QFileDialog>
 #include "databasemanager.h"
 #include <QMessageBox>
+#include "appsingleton.h"
 
 DatabaseLoadRow::DatabaseLoadRow(const Channel &chn, QWidget *parent)
     : QWidget(parent)

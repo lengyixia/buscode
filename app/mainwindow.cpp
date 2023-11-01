@@ -1,4 +1,4 @@
-#include "mainwindow.h"
+﻿#include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include <QDebug>
 #include <QButtonGroup>
@@ -9,6 +9,14 @@
 #include "diagnosispage.h"
 #include "projectobject.h"
 
+#include "wizbus_docan.h"
+#include "wizbus_basic.h"
+#include "wizbus_basic_c++.h"
+
+#include <QInputDialog>
+
+
+extern int m_udsResult;
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -53,6 +61,25 @@ MainWindow::MainWindow(QWidget *parent)
     m_topBtnGroup->addButton(ui->languageBtn,3);
     m_topBtnGroup->addButton(ui->helpBtn,4);
     connect(m_topBtnGroup,QOverload<int>::of(&QButtonGroup::buttonClicked),this,&MainWindow::onTopBtnsClicked);
+
+    //新建诊断按钮
+    m_diagMenu=new QMenu(this); //创建弹出式菜单
+    QAction *m_diagSetting = new QAction("New Dignostic\nSession",m_diagMenu);
+
+    ui->m_diagbtn->setPopupMode(QToolButton::MenuButtonPopup);
+    ui->m_diagbtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    ui->m_diagbtn->setDefaultAction(m_diagSetting);//关联Action
+
+    connect(m_diagSetting,&QAction::triggered,this,&MainWindow::newDiagsession);
+
+    m_mdiArea = ui->mdiArea;
+    QWidget *tempw = new QWidget;
+    QMdiSubWindow *tempsub = m_mdiArea->addSubWindow(tempw);
+    tempsub->show();
+    tempsub->hide();
+
+
+    ui->stackedWidget->setCurrentIndex(0);
 }
 
 MainWindow::~MainWindow()
@@ -72,3 +99,63 @@ void MainWindow::onLeftBtnsClicked(int idx)
     ui->stackedWidget->setCurrentIndex(idx);
 }
 
+
+//新建诊断会话
+void MainWindow::newDiagsession()
+{
+    bool isOK;
+    QString tempName = QInputDialog::getText(NULL, "Input Dialog",
+                                                "Please input your name",
+                                                QLineEdit::Normal,
+                                                "your comment",
+                                                &isOK,
+                                                Qt::WindowFlags(0),
+                                                Qt::ImhHiddenText);
+
+    if (!isOK)
+    {
+        return;
+    }
+//    QString tempName = "CAN3" ;
+    m_diagNameNum +=1;
+
+    auto m_mdiwindow = new QMdiSubWindow(m_mdiArea);
+
+    auto m_diag = new DiagnosticWindow(tempName);
+
+    QString nname = "CAN3" ;
+    wb_uint16_t m_len =1000;
+    wbOpenChannel((wb_int8_t*)nname.toLatin1().data(),m_len);
+    connect(m_diag,&DiagnosticWindow::updaterecdata,m_diag,&DiagnosticWindow::updateline,Qt::QueuedConnection);
+    m_udsResult = wbSetDoCanRecvDataCallBackObj((const wb_int8_t *)nname.toLatin1().data(),std::bind(&DiagnosticWindow::updatedata,m_diag,std::placeholders::_1,std::placeholders::_2));
+
+    m_mdiwindow->setWidget(m_diag);
+    m_mdiwindow->resize(1000,700);
+
+    m_mdiwindow->show();
+
+    m_diagMenu->addAction(tempName,[=](){
+        m_mdiwindow->show();
+        m_mdiwindow->widget()->show();
+    });
+
+    ui->m_diagbtn->setMenu(m_diagMenu); //设置下拉菜单
+}
+
+
+void MainWindow::on_m_devbtn_clicked()
+{
+    if (m_devConfig == nullptr)
+    {
+
+        m_devConfig = new DeviceConfig(0,cannums);
+        m_devConfig->setModal(false);
+        ProjectObject &obj = AppSingleton<ProjectObject>::instance();
+        connect(&obj,&ProjectObject::canNumChange,m_devConfig,&DeviceConfig::onUpdatecanChnList);
+        m_devConfig->initAndShow();
+    }
+    else
+    {
+        m_devConfig->initAndShow();
+    }
+}

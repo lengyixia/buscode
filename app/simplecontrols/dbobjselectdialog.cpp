@@ -1,10 +1,11 @@
-#include "dbobjselectdialog.h"
+﻿#include "dbobjselectdialog.h"
 #include "ui_dbobjselectdialog.h"
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
 #include "databasemanager.h"
 #include "krecursivefilterproxymodel.h"
 #include "utils.h"
+#include "appsingleton.h"
 
 DbObjSelectDialog::DbObjSelectDialog(const Channel &chn,QWidget *parent) :
     QDialog(parent),

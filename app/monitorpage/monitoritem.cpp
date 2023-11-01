@@ -1,4 +1,4 @@
-#include "monitoritem.h"
+﻿#include "monitoritem.h"
 
 MonitorItem::MonitorItem(int level, void *data, MonitorItem *parent)
     : m_parentItem(parent)
@@ -56,7 +56,7 @@ QVariant MonitorItem::data(int column)
         case MonitorRow::DATALEN:
             return m->data.size();
         case MonitorRow::DATA:
-            return m->data;
+            return m->data.toHex(' ');
         }
     }
 

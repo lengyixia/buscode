@@ -2,6 +2,8 @@
 #include "iproject.h"
 #include "ecuresource.h"
 //#include "fr_commander.h"
+#include "xbusframe.h"
+#include "xtrigger.h"
 
 #include <QTime>
 #include <QRandomGenerator>
@@ -139,10 +141,10 @@ void XSimulator::startTxFrFrames()
 
 bool XSimulator::genPoolFromFibexDb()
 {
-    const auto *pNetwork = DataBaseManager::Instance()->getFibexNetwork(BUS_FLEXRAY1);
-    if (pNetwork == nullptr) {
-        return false;
-    }
+//    const auto *pNetwork = DataBaseManager::Instance()->getFibexNetwork(BUS_FLEXRAY1);
+//    if (pNetwork == nullptr) {
+//        return false;
+//    }
 
     int delay = 0;
 
@@ -171,27 +173,27 @@ bool XSimulator::genPoolFromFibexDb()
 
 #else
 
-    const auto *channel = pNetwork->m_channels.values().at(0);
-    for (const auto *frame : channel->m_frames) {
-        if (frame->m_isTimeTriggered) {
-            FrameTag tag(frame->m_slotId, frame->m_baseCycle, frame->m_cycleRepetition);
-            FrameCtx ctx;
+//    const auto *channel = pNetwork->m_channels.values().at(0);
+//    for (const auto *frame : channel->m_frames) {
+//        if (frame->m_isTimeTriggered) {
+//            FrameTag tag(frame->m_slotId, frame->m_baseCycle, frame->m_cycleRepetition);
+//            FrameCtx ctx;
 
-            ctx.slotId_ = frame->m_slotId;
-            ctx.baseCycle_ = frame->m_baseCycle;
-            ctx.cycleRepetition_ = frame->m_cycleRepetition;
-            ctx.timerMax_ = (frame->m_cycleTime / TIMER_INTERVAEL);
-            ctx.timerDelay_ = delay++;
-            ctx.timerCount_ = ctx.timerMax_;
-            ctx.isFirstCycle = true;
+//            ctx.slotId_ = frame->m_slotId;
+//            ctx.baseCycle_ = frame->m_baseCycle;
+//            ctx.cycleRepetition_ = frame->m_cycleRepetition;
+//            ctx.timerMax_ = (frame->m_cycleTime / TIMER_INTERVAEL);
+//            ctx.timerDelay_ = delay++;
+//            ctx.timerCount_ = ctx.timerMax_;
+//            ctx.isFirstCycle = true;
 
-            m_framePool.append(ctx);
-        }
+//            m_framePool.append(ctx);
+//        }
 
-        if (m_framePool.count() >= m_maxFrameCount) {
-            break;
-        }
-    }
+//        if (m_framePool.count() >= m_maxFrameCount) {
+//            break;
+//        }
+//    }
 
 #endif
 
@@ -252,6 +254,6 @@ void XSimulator::configureFrEntries()
                       true,
                       nullptr,
                       BUS_FLEXRAY1);
-        FRCommander::updateFrMsg2Device(fd, m_pro, true);
+//        FRCommander::updateFrMsg2Device(fd, m_pro, true);
     }
 }

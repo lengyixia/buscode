@@ -1,8 +1,9 @@
-#include "canpredefinednode.h"
+﻿#include "canpredefinednode.h"
 #include "databasemanager.h"
 #include "periodicmessage.h"
 #include <QScrollArea>
 #include "nodeconfigurationwindow.h"
+#include "appsingleton.h"
 
 CanPredefinedNode::CanPredefinedNode(const QString &chnName, const QString &dbNodeName, QWidget *parent)
     : VirtualNode(chnName,parent)
