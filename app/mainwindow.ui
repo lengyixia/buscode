@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1098</width>
-    <height>600</height>
+    <height>696</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -225,7 +225,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
             <number>0</number>
            </property>
            <widget class="QWidget" name="page">
-            <widget class="QWidget" name="">
+            <widget class="QWidget" name="layoutWidget">
              <property name="geometry">
               <rect>
                <x>20</x>
@@ -243,21 +243,21 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="pushButton_3">
+               <widget class="QPushButton" name="m_interface">
                 <property name="text">
                  <string>接口</string>
                 </property>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="pushButton">
+               <widget class="QPushButton" name="mapping">
                 <property name="text">
                  <string>映射</string>
                 </property>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="pushButton_4">
+               <widget class="QPushButton" name="loaddatabase">
                 <property name="text">
                  <string>加载数据库</string>
                 </property>
@@ -267,7 +267,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
             </widget>
            </widget>
            <widget class="QWidget" name="page_2">
-            <widget class="QWidget" name="">
+            <widget class="QWidget" name="layoutWidget">
              <property name="geometry">
               <rect>
                <x>20</x>

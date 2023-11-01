@@ -75,6 +75,11 @@ MainWindow::MainWindow(QWidget *parent)
     tempsub->show();
     tempsub->hide();
 
+    /*InterfacePage **/interfacepage = new InterfacePage;
+    /*MappingPage **/mappingpage = new MappingPage;
+    /*DatabasePage **/databasepage = new DatabasePage;
+
+
 
     ui->stackedWidget->setCurrentIndex(0);
 }
@@ -155,4 +160,48 @@ void MainWindow::on_m_devbtn_clicked()
     {
         m_devConfig->initAndShow();
     }
+}
+
+void MainWindow::on_m_interface_clicked()
+{
+    if (interfacepage == nullptr)
+    {
+//        InterfacePage *interfacepage = new InterfacePage;
+        interfacepage->show();
+    }
+    else
+    {
+        interfacepage->show();
+    }
+
+
+
+}
+
+void MainWindow::on_mapping_clicked()
+{
+    if (mappingpage == nullptr)
+    {
+//        MappingPage *mappingpage = new MappingPage;
+        mappingpage->show();
+    }
+    else
+    {
+        mappingpage->show();
+    }
+
+}
+
+void MainWindow::on_loaddatabase_clicked()
+{
+    if (databasepage == nullptr)
+    {
+//        DatabasePage *databasepage = new DatabasePage;
+        databasepage->show();
+    }
+    else
+    {
+        databasepage->show();
+    }
+
 }

@@ -4,6 +4,10 @@
 #include <QMainWindow>
 #include <QMdiSubWindow>
 #include "deviceconfig.h"
+
+#include "interfacepage.h"
+#include "databasepage.h"
+#include "mappingpage.h"
 class QButtonGroup;
 
 QT_BEGIN_NAMESPACE
@@ -24,6 +28,9 @@ private slots:
     void onTopBtnsClicked(int idx);
     void onLeftBtnsClicked(int idx);
     void on_m_devbtn_clicked();
+    void on_m_interface_clicked();
+    void on_mapping_clicked();
+    void on_loaddatabase_clicked();
 
 private:
     Ui::MainWindow *ui;
@@ -35,5 +42,11 @@ private:
     QMenu* m_diagMenu=nullptr;
     QMdiArea *m_mdiArea = nullptr;
     int cannums = 0;
+
+     QDialog *m_interfaceDialog = nullptr;
+
+    InterfacePage *interfacepage = nullptr;
+    MappingPage *mappingpage = nullptr;
+    DatabasePage *databasepage = nullptr;
 };
 #endif // MAINWINDOW_H
