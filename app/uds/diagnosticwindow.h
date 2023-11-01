@@ -85,7 +85,7 @@ public:
 public slots:
     void newdiagnoseservice();
     void on_pbLaunchService0xFF_clicked();
-//    void canNumchange(int nums);
+
     void updatebusname(QString &m_busName);
 private slots:
     void handleServiceAdded(int row);
@@ -104,7 +104,7 @@ signals:
     void sigCloseDoiPConnection();
     void intervalChanged(int delay);
     void m_play();
-    void updaterecdata();
+//    void updaterecdata();
     void passid(m_reqandresID &mreqres);
     void passRecdata(QByteArray mdata);
     void transtptype(UDSTPType m_tplayerType);

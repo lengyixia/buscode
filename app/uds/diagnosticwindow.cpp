@@ -134,14 +134,8 @@ void DiagnosticWindow::updatedata(wb_uint8_t *datalen,wb_uint16_t dll)
     {
         emit passRecdata(m_rrdata);
     }
-    emit updaterecdata();
+//    emit updaterecdata();
 }
-
-//void DiagnosticWindow::canNumchange(int nums)
-//{
-//    qDebug()<<__FUNCTION__;
-//    m_cannums = nums;
-//}
 
 void DiagnosticWindow::initDiagnosticSettingDialog()
 {

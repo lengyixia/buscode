@@ -1,0 +1,51 @@
+#ifndef TRACEFILTERDATA_H
+#define TRACEFILTERDATA_H
+
+
+#include <QSet>
+#include "traceitem.h"
+
+//保存需要过滤的数据
+class TraceFilterData
+{
+public:
+    void addChnName(const QString &chnName) {m_chnNameSet.insert(chnName);}
+    void addId(const QString &id) {m_idSet.insert(id);}
+    void addFrameType(const QString &type) {m_frameTypeSet.insert(type);}
+    void addIsTx(const QString &dir) {m_dirSet.insert(dir);}
+
+    void delChnName(const QString &chnName) {m_chnNameSet.remove(chnName);}
+    void delId(const QString &id) {m_idSet.remove(id);}
+    void delFrameType(const QString &type) {m_frameTypeSet.remove(type);}
+    void delIsTx(const QString &dir) {m_dirSet.remove(dir);}
+
+    bool hasChnName(const QString &chnName) {return m_chnNameSet.contains(chnName);}
+    bool hasId(const QString &id) {return m_idSet.contains(id);}
+    bool hasType(const QString &type) {return m_frameTypeSet.contains(type);}
+    bool hasDir(const QString &dir) {return m_dirSet.contains(dir);}
+    bool has(int col,const QString &n)
+    {
+        if(col==0) return hasChnName(n);
+        else if(col==1) return hasId(n);
+        else if(col==2) return hasType(n);
+        else if(col==3) return hasDir(n);
+        return false;
+    }
+
+    bool isNeddShow(TraceItem *item)
+    {
+        Q_ASSERT(item->getLevel()==1);
+        return !(hasChnName(item->data(CHNNAME_COL).toString()) ||
+                 hasId(item->data(ID_COL).toString()) ||
+                 hasType(item->data(FRAMETYPE_COL).toString()) ||
+                 hasDir(item->data(DIR_COL).toString()));
+    }
+
+private:
+    QSet<QString> m_chnNameSet;
+    QSet<QString> m_idSet;
+    QSet<QString> m_frameTypeSet;
+    QSet<QString> m_dirSet;
+};
+
+#endif // TRACEFILTERDATA_H

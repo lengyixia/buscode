@@ -126,7 +126,7 @@ void MainWindow::newDiagsession()
     QString nname = "CAN3" ;
     wb_uint16_t m_len =1000;
     wbOpenChannel((wb_int8_t*)nname.toLatin1().data(),m_len);
-    connect(m_diag,&DiagnosticWindow::updaterecdata,m_diag,&DiagnosticWindow::updateline,Qt::QueuedConnection);
+//    connect(m_diag,&DiagnosticWindow::updaterecdata,m_diag,&DiagnosticWindow::updateline,Qt::QueuedConnection);
     m_udsResult = wbSetDoCanRecvDataCallBackObj((const wb_int8_t *)nname.toLatin1().data(),std::bind(&DiagnosticWindow::updatedata,m_diag,std::placeholders::_1,std::placeholders::_2));
 
     m_mdiwindow->setWidget(m_diag);
