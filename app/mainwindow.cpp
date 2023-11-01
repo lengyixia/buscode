@@ -9,6 +9,10 @@
 #include "simulationpage.h"
 #include "diagnosispage.h"
 #include "datapage.h"
+#include "tracepage.h"
+#include "simulationpage.h"
+#include "busloadpage.h"
+#include "datapage.h"
 
 #include "wizbus_docan.h"
 #include "wizbus_basic.h"
@@ -16,6 +20,38 @@
 
 #include <QInputDialog>
 
+void initToolBtn(QToolButton *btn,QMenu **menu,QWidget *w, const char *member)
+{
+    *menu = new QMenu(w);
+    QAction *act = new QAction(btn->text(),*menu);
+
+    btn->setPopupMode(QToolButton::MenuButtonPopup);
+    btn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    btn->setDefaultAction(act);
+
+    QObject::connect(act,SIGNAL(triggered(bool)),w,member);
+}
+
+template <typename T>
+void createWorkWidnow(QWidget *parent,QMdiArea *area,QMenu *menu,QToolButton *btn)
+{
+    QString name = QInputDialog::getText(parent,"Input Dialog","Please input Window name");
+    if(name.isEmpty()) return;
+
+    QMdiSubWindow *sub = new QMdiSubWindow;
+    sub->setWindowTitle(name);
+    sub->setWidget(new T);
+    area->addSubWindow(sub);
+
+    menu->addAction(name,[=](){
+        sub->show();
+        sub->widget()->show();
+    });
+    btn->setMenu(menu);
+
+    sub->move(0,0);
+    sub->show();
+}
 
 extern int m_udsResult;
 MainWindow::MainWindow(QWidget *parent)
@@ -69,6 +105,12 @@ MainWindow::MainWindow(QWidget *parent)
 
     connect(m_diagSetting,&QAction::triggered,this,&MainWindow::newDiagsession);
 
+    initToolBtn(ui->traceWBtn,&m_traceMenu,this,SLOT(newTraceWindow()));
+    initToolBtn(ui->canWBtn,&m_canSimMenu,this,SLOT(newCanSimWindow()));
+    initToolBtn(ui->busloadWBtn,&m_busLoadMenu,this,SLOT(newBusLoadWindow()));
+    initToolBtn(ui->logviewWBtn,&m_logViewMenu,this,SLOT(newLogViewWindow()));
+
+
     m_mdiArea = ui->mdiArea;
     QWidget *tempw = new QWidget;
     QMdiSubWindow *tempsub = m_mdiArea->addSubWindow(tempw);
@@ -101,6 +143,25 @@ void MainWindow::onLeftBtnsClicked(int idx)
     ui->stackedWidget->setCurrentIndex(idx);
 }
 
+void MainWindow::newTraceWindow()
+{
+    createWorkWidnow<TracePage>(this,ui->mdiArea,m_traceMenu,ui->traceWBtn);
+}
+
+void MainWindow::newCanSimWindow()
+{
+    createWorkWidnow<SimulationPage>(this,ui->mdiArea,m_canSimMenu,ui->canWBtn);
+}
+
+void MainWindow::newBusLoadWindow()
+{
+    createWorkWidnow<BusLoadPage>(this,ui->mdiArea,m_busLoadMenu,ui->busloadWBtn);
+}
+
+void MainWindow::newLogViewWindow()
+{
+    createWorkWidnow<DataPage>(this,ui->mdiArea,m_logViewMenu,ui->logviewWBtn);
+}
 
 //新建诊断会话
 void MainWindow::newDiagsession()

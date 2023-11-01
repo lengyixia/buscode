@@ -22,11 +22,18 @@ public:
     ~MainWindow();
 
     void newDiagsession();
+
     int m_diagNameNum = 0;
 
 private slots:
     void onTopBtnsClicked(int idx);
     void onLeftBtnsClicked(int idx);
+
+    void newTraceWindow();
+    void newCanSimWindow();
+    void newBusLoadWindow();
+    void newLogViewWindow();
+
     void on_m_devbtn_clicked();
     void on_m_interface_clicked();
     void on_mapping_clicked();
@@ -40,6 +47,10 @@ private:
     DeviceConfig *m_devConfig = nullptr;
 
     QMenu* m_diagMenu=nullptr;
+    QMenu *m_traceMenu = nullptr;
+    QMenu *m_canSimMenu = nullptr;
+    QMenu *m_busLoadMenu = nullptr;
+    QMenu *m_logViewMenu = nullptr;
     QMdiArea *m_mdiArea = nullptr;
     int cannums = 0;
 
