@@ -31,6 +31,7 @@ private slots:
     void on_m_interface_clicked();
     void on_mapping_clicked();
     void on_loaddatabase_clicked();
+    void getCANnum(int num);
 
 private:
     Ui::MainWindow *ui;
@@ -48,5 +49,9 @@ private:
     InterfacePage *interfacepage = nullptr;
     MappingPage *mappingpage = nullptr;
     DatabasePage *databasepage = nullptr;
+
+    QMdiSubWindow *m_interfacemdiwindow = nullptr;
+    QMdiSubWindow *m_mappingmdiwindow = nullptr;
+    QMdiSubWindow *m_loaddatamdiwindow = nullptr;
 };
 #endif // MAINWINDOW_H

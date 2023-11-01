@@ -10,12 +10,10 @@
 #include "diagnosispage.h"
 #include "datapage.h"
 
-#include "wizbus_docan.h"
 #include "wizbus_basic.h"
 #include "wizbus_basic_c++.h"
 
 #include <QInputDialog>
-
 
 extern int m_udsResult;
 MainWindow::MainWindow(QWidget *parent)
@@ -70,18 +68,17 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_diagSetting,&QAction::triggered,this,&MainWindow::newDiagsession);
 
     m_mdiArea = ui->mdiArea;
+
+    //增加默认页，否则界面有拖影
     QWidget *tempw = new QWidget;
     QMdiSubWindow *tempsub = m_mdiArea->addSubWindow(tempw);
     tempsub->show();
     tempsub->hide();
 
-    /*InterfacePage **/interfacepage = new InterfacePage;
-    /*MappingPage **/mappingpage = new MappingPage;
-    /*DatabasePage **/databasepage = new DatabasePage;
-
-
-
     ui->stackedWidget->setCurrentIndex(0);
+
+    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
+    connect(&obj,&ProjectObject::canNumChange,this,&MainWindow::getCANnum);
 }
 
 MainWindow::~MainWindow()
@@ -118,12 +115,11 @@ void MainWindow::newDiagsession()
     {
         return;
     }
-//    QString tempName = "CAN3" ;
     m_diagNameNum +=1;
 
     auto m_mdiwindow = new QMdiSubWindow(m_mdiArea);
 
-    auto m_diag = new DiagnosticWindow(tempName);
+    auto m_diag = new DiagnosticWindow(tempName,cannums);
 
     QString nname = "CAN3" ;
     wb_uint16_t m_len =1000;
@@ -144,13 +140,18 @@ void MainWindow::newDiagsession()
     ui->m_diagbtn->setMenu(m_diagMenu); //设置下拉菜单
 }
 
+//获取通道数
+void MainWindow::getCANnum(int num)
+{
+    cannums = num;
+}
 
 void MainWindow::on_m_devbtn_clicked()
 {
     if (m_devConfig == nullptr)
     {
 
-        m_devConfig = new DeviceConfig(0,cannums);
+        m_devConfig = new DeviceConfig(this,cannums);
         m_devConfig->setModal(false);
         ProjectObject &obj = AppSingleton<ProjectObject>::instance();
         connect(&obj,&ProjectObject::canNumChange,m_devConfig,&DeviceConfig::onUpdatecanChnList);
@@ -166,12 +167,17 @@ void MainWindow::on_m_interface_clicked()
 {
     if (interfacepage == nullptr)
     {
-//        InterfacePage *interfacepage = new InterfacePage;
-        interfacepage->show();
+        interfacepage = new InterfacePage;
+        m_interfacemdiwindow = new QMdiSubWindow(m_mdiArea);
+        m_interfacemdiwindow->setWidget(interfacepage);
+        m_interfacemdiwindow->resize(400,300);
+
+        m_interfacemdiwindow->show();
     }
     else
     {
-        interfacepage->show();
+        m_interfacemdiwindow->show();
+        m_interfacemdiwindow->widget()->show();
     }
 
 
@@ -182,12 +188,18 @@ void MainWindow::on_mapping_clicked()
 {
     if (mappingpage == nullptr)
     {
-//        MappingPage *mappingpage = new MappingPage;
-        mappingpage->show();
+        mappingpage = new MappingPage;
+
+        m_mappingmdiwindow = new QMdiSubWindow(m_mdiArea);
+        m_mappingmdiwindow->setWidget(mappingpage);
+        m_mappingmdiwindow->resize(600,300);
+
+        m_mappingmdiwindow->show();
     }
     else
     {
-        mappingpage->show();
+        m_mappingmdiwindow->show();
+        m_mappingmdiwindow->widget()->show();
     }
 
 }
@@ -196,12 +208,17 @@ void MainWindow::on_loaddatabase_clicked()
 {
     if (databasepage == nullptr)
     {
-//        DatabasePage *databasepage = new DatabasePage;
-        databasepage->show();
+        databasepage = new DatabasePage;
+        m_loaddatamdiwindow= new QMdiSubWindow(m_mdiArea);
+        m_loaddatamdiwindow->setWidget(databasepage);
+        m_loaddatamdiwindow->resize(600,300);
+
+        m_loaddatamdiwindow->show();
     }
     else
     {
-        databasepage->show();
+        m_loaddatamdiwindow->show();
+        m_loaddatamdiwindow->widget()->show();
     }
 
 }
