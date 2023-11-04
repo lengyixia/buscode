@@ -28,6 +28,7 @@ private slots:
 
 protected:
     virtual void buildModels() = 0;
+    void addCanSignals(const QString &chnName);
 
     Ui::DbObjSelectDialog *ui;
     Channel m_channel;
@@ -56,6 +57,20 @@ public:
     DbcSignalSelectDialog(const Channel &chn,QWidget *parent = nullptr);
 
     bool getSelectSignal(QStringList &sigNameList, QList<quint32> &msgIdList);
+
+protected:
+    void buildModels() override;
+};
+
+//选择所有数据库的信号
+class AllDbSignalSelectDialog : public DbObjSelectDialog
+{
+    Q_OBJECT
+public:
+    AllDbSignalSelectDialog(QWidget *parent = nullptr);
+
+    //返回<vname,signame>
+    bool getSelectSignal(QList<std::pair<QString,QString>> &sigList);
 
 protected:
     void buildModels() override;

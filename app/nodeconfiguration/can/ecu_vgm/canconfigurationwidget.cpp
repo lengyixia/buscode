@@ -19,6 +19,7 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<Periodic
 
 CanConfigurationWidget::~CanConfigurationWidget()
 {
+    qDebug() << __func__;
     delete ui;
 }
 

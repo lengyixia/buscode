@@ -19,7 +19,7 @@ InterfacePage::~InterfacePage()
 void InterfacePage::onCanCmbIdxChange(int idx)
 {
     //导致需要删除界面的提示后面再加
-    emit AppSingleton<ProjectObject>::instance().canNumChange(idx);
+    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,idx);
 }
 
 void InterfacePage::onLinCmbIdxChange(int idx)

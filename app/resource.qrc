@@ -5,11 +5,6 @@
         <file>resource/mainwindow/leftbtn_normal.png</file>
         <file>resource/mainwindow/topbtn_checked.png</file>
         <file>resource/mainwindow/topbtn_normal.png</file>
-        <file>resource/test/0.png</file>
-        <file>resource/test/1.png</file>
-        <file>resource/test/2.png</file>
-        <file>resource/test/3.png</file>
-        <file>resource/test/4.png</file>
         <file>resource/simulation/addnode.png</file>
         <file>resource/simulation/realnode.png</file>
         <file>resource/simulation/rootnode.png</file>
@@ -21,5 +16,27 @@
         <file>resource/simulation/btn_stop.png</file>
         <file>resource/simulation/lab_errconn.png</file>
         <file>resource/simulation/lab_norconn.png</file>
+        <file>resource/monitorpage/circle.png</file>
+        <file>resource/monitorpage/cross.png</file>
+        <file>resource/monitorpage/diamond.png</file>
+        <file>resource/monitorpage/difference_cursor.png</file>
+        <file>resource/monitorpage/disc.png</file>
+        <file>resource/monitorpage/impulse.png</file>
+        <file>resource/monitorpage/lamp_green.png</file>
+        <file>resource/monitorpage/lamp_grey.png</file>
+        <file>resource/monitorpage/lamp_red.png</file>
+        <file>resource/monitorpage/line.png</file>
+        <file>resource/monitorpage/measurement_cursor.png</file>
+        <file>resource/monitorpage/no_cursor.png</file>
+        <file>resource/monitorpage/none.png</file>
+        <file>resource/monitorpage/plus.png</file>
+        <file>resource/monitorpage/seperate_axis_mode.png</file>
+        <file>resource/monitorpage/single_axis_mode.png</file>
+        <file>resource/monitorpage/square.png</file>
+        <file>resource/monitorpage/stepCenter.png</file>
+        <file>resource/monitorpage/stepLeft.png</file>
+        <file>resource/monitorpage/stepRight.png</file>
+        <file>resource/monitorpage/tb_pause.png</file>
+        <file>resource/monitorpage/triangle.png</file>
     </qresource>
 </RCC>

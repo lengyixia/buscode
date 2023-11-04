@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QMap>
 #include "appsingleton.h"
+#include "channel.h"
 
 /// @date: 2023.09.28 change by whm
 /// @brief:该对象使用AppSingleton实现单例
@@ -17,6 +18,9 @@ public:
     void setRunning(bool running);
     bool getRunning();
 
+    int getChannelNum(Channel::ChannelType type);
+    void resetChannelNum(Channel::ChannelType type,int num);
+
 signals:
     void bindNewChannel(const QString &rname,const QString &vname);
     void unbindNewChannel(const QString &rname,const QString &vname);
@@ -27,6 +31,7 @@ signals:
 
 private:
     bool m_running = false;             //项目是否start
+    QMap<int,int> m_channelNumMap;      //保存每种类型chn的数量
 };
 
 #endif // PROJECTOBJECT_H

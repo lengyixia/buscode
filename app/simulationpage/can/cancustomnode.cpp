@@ -15,7 +15,7 @@ CanCustomNode::~CanCustomNode()
 {
     if(m_nodeConfigureWindow)
     {
-        m_nodeConfigureWindow->deleteLater();
+        delete m_nodeConfigureWindow;
     }
 }
 

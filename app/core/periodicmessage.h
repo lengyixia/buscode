@@ -67,6 +67,7 @@ public:
         End
     };
     CanPeriodicMessage(const QString &chnName,QObject *parent = nullptr);
+    ~CanPeriodicMessage();
 
     void setIsBrs(bool isBrs) {m_isBrs = isBrs;}
     bool getIsBrs() {return m_isBrs;}

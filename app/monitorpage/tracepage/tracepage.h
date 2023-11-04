@@ -8,7 +8,7 @@
 #include "tracefilterdata.h"
 class TraceModel;
 class TraceProxyModel;
-class CanReceiveThread;
+
 class FilterTreeWidget;
 class BlfLogWritter;
 
@@ -56,7 +56,6 @@ private:
     TraceFilterData m_filterData;
     TraceModel *m_showModel = nullptr;
     TraceProxyModel *m_proxyModel = nullptr;
-    CanReceiveThread *m_canRecvThread = nullptr;
 
     FilterTreeWidget *m_filterTreeWidget = nullptr;
 

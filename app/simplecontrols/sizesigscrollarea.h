@@ -1,11 +1,17 @@
 #ifndef SIZESIGSCROLLAREA_H
 #define SIZESIGSCROLLAREA_H
 
+#include <QScrollArea>
 
-class SizeSigScrollArea
+class SizeSigScrollArea : public QScrollArea
 {
+    Q_OBJECT
 public:
-    SizeSigScrollArea();
+    SizeSigScrollArea(QWidget *parent = nullptr);
+signals:
+    void newHeight(int height);
+protected:
+    void resizeEvent(QResizeEvent *) override;
 };
 
 #endif // SIZESIGSCROLLAREA_H

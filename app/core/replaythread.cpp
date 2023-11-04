@@ -225,7 +225,7 @@ void ReplaySenderThread::run()
 
         if(sendtime > 1000000)//1毫秒
         {
-            emit AppSingleton<CanObject>::instance().readyRead(msgs);
+            //emit AppSingleton<CanObject>::instance().readyRead(msgs);
             msgs.clear();
             sendtime = 0;
 

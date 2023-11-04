@@ -158,6 +158,11 @@ CanPeriodicMessage::CanPeriodicMessage(const QString &chnName, QObject *parent)
 {
 }
 
+CanPeriodicMessage::~CanPeriodicMessage()
+{
+    qDebug() << __func__;
+}
+
 void CanPeriodicMessage::onTimeout()
 {
     if(m_timer->interval()==0) m_enable = false;

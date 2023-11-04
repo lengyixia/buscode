@@ -4,15 +4,18 @@
 #include <QButtonGroup>
 
 #include "projectobject.h"
+#include "canreceivethread.h"
 #include "configurepage.h"
 #include "monitorpage.h"
 #include "simulationpage.h"
 #include "diagnosispage.h"
 #include "datapage.h"
 #include "tracepage.h"
+#include "datawindow.h"
 #include "simulationpage.h"
 #include "busloadpage.h"
-#include "datapage.h"
+#include "graphicpage.h"
+#include "canobject.h"
 
 #include "wizbus_docan.h"
 #include "wizbus_basic.h"
@@ -106,10 +109,11 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_diagSetting,&QAction::triggered,this,&MainWindow::newDiagsession);
 
     initToolBtn(ui->traceWBtn,&m_traceMenu,this,SLOT(newTraceWindow()));
-    initToolBtn(ui->canWBtn,&m_canSimMenu,this,SLOT(newCanSimWindow()));
+    initToolBtn(ui->graphicWBtn,&m_graphicMenu,this,SLOT(newGraphicWindow()));
+    initToolBtn(ui->dataWBtn,&m_dataMenu,this,SLOT(newDataWindow()));
     initToolBtn(ui->busloadWBtn,&m_busLoadMenu,this,SLOT(newBusLoadWindow()));
     initToolBtn(ui->logviewWBtn,&m_logViewMenu,this,SLOT(newLogViewWindow()));
-
+    initToolBtn(ui->canWBtn,&m_canSimMenu,this,SLOT(newCanSimWindow()));
 
     m_mdiArea = ui->mdiArea;
     QWidget *tempw = new QWidget;
@@ -121,14 +125,22 @@ MainWindow::MainWindow(QWidget *parent)
     /*MappingPage **/mappingpage = new MappingPage;
     /*DatabasePage **/databasepage = new DatabasePage;
 
-
-
     ui->stackedWidget->setCurrentIndex(0);
+
+    //开启接收数据的线程
+    m_canRecvThread = new CanReceiveThread(this);
+    m_canRecvThread->start(QThread::HighPriority);
+    connect(m_canRecvThread,&CanReceiveThread::recvNewMsg,&AppSingleton<CanObject>::instance(),&CanObject::onRecvNewMsg,Qt::QueuedConnection);
 }
 
 MainWindow::~MainWindow()
 {
     delete ui;
+    if(m_canRecvThread)
+    {
+        m_canRecvThread->stopReceive();
+        m_canRecvThread->wait();
+    }
 }
 
 void MainWindow::onTopBtnsClicked(int idx)
@@ -148,9 +160,14 @@ void MainWindow::newTraceWindow()
     createWorkWidnow<TracePage>(this,ui->mdiArea,m_traceMenu,ui->traceWBtn);
 }
 
-void MainWindow::newCanSimWindow()
+void MainWindow::newGraphicWindow()
 {
-    createWorkWidnow<SimulationPage>(this,ui->mdiArea,m_canSimMenu,ui->canWBtn);
+    createWorkWidnow<GraphicPage>(this,ui->mdiArea,m_graphicMenu,ui->graphicWBtn);
+}
+
+void MainWindow::newDataWindow()
+{
+    createWorkWidnow<DataWindow>(this,ui->mdiArea,m_dataMenu,ui->dataWBtn);
 }
 
 void MainWindow::newBusLoadWindow()
@@ -161,6 +178,11 @@ void MainWindow::newBusLoadWindow()
 void MainWindow::newLogViewWindow()
 {
     createWorkWidnow<DataPage>(this,ui->mdiArea,m_logViewMenu,ui->logviewWBtn);
+}
+
+void MainWindow::newCanSimWindow()
+{
+    createWorkWidnow<SimulationPage>(this,ui->mdiArea,m_canSimMenu,ui->canWBtn);
 }
 
 //新建诊断会话

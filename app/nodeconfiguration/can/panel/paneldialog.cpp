@@ -119,6 +119,7 @@ void PanelDialog::on_addSignalButton_clicked()
     QStringList sigNameList;
     QList<quint32> msgdbcKeyList;
     if(!m_dbcSigSelDialog->getSelectSignal(sigNameList, msgdbcKeyList)) return;
+    if(sigNameList.empty()) return;
 
     for(int i =0;i<sigNameList.size();++i)
     {

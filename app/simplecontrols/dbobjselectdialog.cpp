@@ -5,7 +5,7 @@
 #include "databasemanager.h"
 #include "krecursivefilterproxymodel.h"
 #include "utils.h"
-#include "appsingleton.h"
+#include "projectobject.h"
 
 DbObjSelectDialog::DbObjSelectDialog(const Channel &chn,QWidget *parent) :
     QDialog(parent),
@@ -131,53 +131,11 @@ void DbcNodeSelectDialog::buildModels()
     header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
 }
 
-DbcSignalSelectDialog::DbcSignalSelectDialog(const Channel &chn, QWidget *parent)
-    : DbObjSelectDialog(chn,parent)
+void DbObjSelectDialog::addCanSignals(const QString &chnName)
 {
-    setWindowTitle("Signals");
-}
-
-bool DbcSignalSelectDialog::getSelectSignal(QStringList &sigNameList, QList<quint32> &msgIdList)
-{
-    if (!ui->m_treeView->selectionModel())
-        return false;
-
-    QModelIndexList indexes = ui->m_treeView->selectionModel()->selection().indexes();
-
-    if (!indexes.count())
-        return false;
-    for (auto index : indexes) {
-
-        if (index.column() != 0)
-            continue;
-
-        QModelIndex sourceIndex = m_sortModel->mapToSource(index);
-        if (!sourceIndex.isValid())
-            return false;
-
-        QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
-        if (!sourceIndexC0.isValid())
-            return false;
-
-        QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
-        QVariant var = item->data(ROLE_DB_VALUE);
-        if (!var.isValid())
-            return false;
-
-        sigNameList.append(sourceIndexC0.data().toString());
-        msgIdList.append(var.value<quint32>());
-    }
-    return true;
-}
-
-void DbcSignalSelectDialog::buildModels()
-{
-    Q_ASSERT(m_channel.type==Channel::CanChannel);
-    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_channel.name);
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
     if(!network) return;
-
-    m_model->setHorizontalHeaderLabels(QStringList()<<"Name"<<"Tx Node"<<"Id"<<"Comment");
-    QStandardItem *itemNetwork = new QStandardItem(network->name);
+    QStandardItem *itemNetwork = new QStandardItem(chnName);
     m_model->appendRow(itemNetwork);
     QStandardItem *itemSignals = new QStandardItem("Signals");
     for(const auto &message : network->messages)
@@ -220,5 +178,104 @@ void DbcSignalSelectDialog::buildModels()
     {
         header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
         header->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    }
+}
+
+DbcSignalSelectDialog::DbcSignalSelectDialog(const Channel &chn, QWidget *parent)
+    : DbObjSelectDialog(chn,parent)
+{
+    setWindowTitle("Signals");
+}
+
+bool DbcSignalSelectDialog::getSelectSignal(QStringList &sigNameList, QList<quint32> &msgIdList)
+{
+    if (!ui->m_treeView->selectionModel())
+        return false;
+
+    QModelIndexList indexes = ui->m_treeView->selectionModel()->selection().indexes();
+
+    if (!indexes.count())
+        return false;
+    for (auto index : indexes) {
+
+        if (index.column() != 0)
+            continue;
+
+        QModelIndex sourceIndex = m_sortModel->mapToSource(index);
+        if (!sourceIndex.isValid())
+            return false;
+
+        QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
+        if (!sourceIndexC0.isValid())
+            return false;
+
+        QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
+        QVariant var = item->data(ROLE_DB_VALUE);
+        if (!var.isValid())
+            return false;
+
+        sigNameList.append(sourceIndexC0.data().toString());
+        msgIdList.append(var.value<quint32>());
+    }
+    return true;
+}
+
+void DbcSignalSelectDialog::buildModels()
+{
+    Q_ASSERT(m_channel.type==Channel::CanChannel);
+    m_model->setHorizontalHeaderLabels(QStringList()<<"Name"<<"Tx Node"<<"Id"<<"Comment");
+    addCanSignals(m_channel.name);
+}
+
+//选择所有数据库的信号-------------------------------------
+AllDbSignalSelectDialog::AllDbSignalSelectDialog(QWidget *parent)
+    : DbObjSelectDialog(Channel(),parent)
+{
+}
+
+bool AllDbSignalSelectDialog::getSelectSignal(QList<std::pair<QString,QString>> &sigList)
+{
+    sigList.clear();
+    if (!ui->m_treeView->selectionModel()) return false;
+    QModelIndexList indexes = ui->m_treeView->selectionModel()->selection().indexes();
+    if (!indexes.count()) return false;
+
+    for (auto index : indexes)
+    {
+        std::pair<QString,QString> pair;
+        if (index.column() != 0) continue;
+
+        QModelIndex sourceIndex = m_sortModel->mapToSource(index);
+        if (!sourceIndex.isValid()) continue;
+
+        QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
+        if (!sourceIndexC0.isValid()) continue;
+
+        QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
+        QVariant var = item->data(ROLE_DB_VALUE);
+        if (!var.isValid()) continue;
+
+        QStandardItem *p = item->parent();
+        while(p!=nullptr)
+        {
+            pair.first = p->text();
+            p = p->parent();
+        }
+        pair.second = sourceIndexC0.data().toString();
+        qDebug() << pair.first << "," << pair.second;
+        sigList.append(pair);
+    }
+    return true;
+}
+
+void AllDbSignalSelectDialog::buildModels()
+{
+    m_model->setHorizontalHeaderLabels(QStringList()<<"Name"<<"Tx Node"<<"Id"<<"Comment");
+
+    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
+    int cannum = obj.getChannelNum(Channel::CanChannel);
+    for(int i =0;i<cannum;++i)
+    {
+        addCanSignals(QString("CAN-%1").arg(i+1));
     }
 }

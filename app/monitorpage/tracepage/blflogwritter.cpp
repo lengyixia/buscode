@@ -25,7 +25,7 @@ bool BlfLogWritter::startLog()
 {
     if(!openFile()) return false;
     if(!initCanHead()) return false;
-    connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&BlfLogWritter::onCanMsgReadyRead,Qt::QueuedConnection);
+    //connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&BlfLogWritter::onCanMsgReadyRead,Qt::QueuedConnection);
     return true;
 }
 

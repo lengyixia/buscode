@@ -1,4 +1,4 @@
-QT       += core gui xml
+QT       += core gui xml printsupport
 QT += network
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -19,6 +19,8 @@ INCLUDEPATH += $$PWD/simplecontrols
 INCLUDEPATH += $$PWD/configurepage
 INCLUDEPATH += $$PWD/monitorpage
 INCLUDEPATH += $$PWD/monitorpage/tracepage
+INCLUDEPATH += $$PWD/monitorpage/graphicpage
+INCLUDEPATH += $$PWD/monitorpage/datawindow
 INCLUDEPATH += $$PWD/monitorpage/busloadpage
 INCLUDEPATH += $$PWD/simulationpage
 INCLUDEPATH += $$PWD/datapage
@@ -55,7 +57,7 @@ include($$PWD/libspx/libspx.pri)
 include($$PWD/libqxtbase/libqxtbase.pri)
 include($$PWD/libqtdbc/libqtdbc.pri)
 include($$PWD/libbinlog/libbinlog.pri)
-#include($$PWD/libqcustomplot/libqcustomplot.pri)
+include($$PWD/libqcustomplot/libqcustomplot.pri)
 include($$PWD/qtcsv/qtcsv.pri)
 include($$PWD/pythonqt/build/common.prf)
 include($$PWD/pythonqt/build/python.prf)
@@ -67,6 +69,7 @@ include($$PWD/libqtldf/libqtldf.pri)
 include($$PWD/libqScintilla/libqScintilla.pri)
 
 #include($$PWD/libqt)
+INCLUDEPATH += $$(BOOST)
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
@@ -113,6 +116,7 @@ HEADERS += \
     configurepage/interfacepage.h \
     configurepage/mappingpage.h \
     conversion.h \
+    core/busdataframe.h \
     core/canobject.h \
     core/canreceivethread.h \
     core/channel.h \
@@ -129,7 +133,6 @@ HEADERS += \
     diagnosispage.h \
     framedata.h \
     globalconstants.h \
-    graphicwindow.h \
     iconfig.h \
     iproject.h \
     logformat.h \
@@ -137,6 +140,9 @@ HEADERS += \
     mainwindow.h \
     monitorpage/busloadpage/busloadpage.h \
     monitorpage/busloadpage/busloadrow.h \
+    monitorpage/datawindow/datawindow.h \
+    monitorpage/graphicpage/graphicpage.h \
+    monitorpage/graphicpage/indexallocater.h \
     monitorpage/monitorpage.h \
     monitorpage/tracepage/blflogwritter.h \
     monitorpage/tracepage/tracefilterdata.h \
@@ -173,6 +179,7 @@ HEADERS += \
     simplecontrols/filtertreewidget.h \
     simplecontrols/mappingloadrow.h \
     simplecontrols/netwrokdisplaytree.h \
+    simplecontrols/sizesigscrollarea.h \
     simplecontrols/tristatebutton.h \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
@@ -231,6 +238,7 @@ SOURCES += \
     configurepage/interfacepage.cpp \
     configurepage/mappingpage.cpp \
     conversion.cpp \
+    core/busdataframe.cpp \
     core/canobject.cpp \
     core/canreceivethread.cpp \
     core/connobject.cpp \
@@ -244,7 +252,6 @@ SOURCES += \
     devicesetting/msgsenderdialog.cpp \
     diagnosispage.cpp \
     globalconstants.cpp \
-    graphicwindow.cpp \
     iconfig.cpp \
     iproject.cpp \
 #    logwriter.cpp \
@@ -252,6 +259,9 @@ SOURCES += \
     mainwindow.cpp \
     monitorpage/busloadpage/busloadpage.cpp \
     monitorpage/busloadpage/busloadrow.cpp \
+    monitorpage/datawindow/datawindow.cpp \
+    monitorpage/graphicpage/graphicpage.cpp \
+    monitorpage/graphicpage/indexallocater.cpp \
     monitorpage/monitorpage.cpp \
     monitorpage/tracepage/blflogwritter.cpp \
     monitorpage/tracepage/traceitem.cpp \
@@ -284,6 +294,7 @@ SOURCES += \
     simplecontrols/filtertreewidget.cpp \
     simplecontrols/mappingloadrow.cpp \
     simplecontrols/netwrokdisplaytree.cpp \
+    simplecontrols/sizesigscrollarea.cpp \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
     simulationpage/can/cancustomnode.cpp \

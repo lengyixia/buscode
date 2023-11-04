@@ -28,6 +28,14 @@ public:
             return name < c.name;
     }
 
+    static ChannelType getTypeByStr(const QString &type)
+    {
+        if(type=="CAN") return CanChannel;
+        else Q_ASSERT(false);
+
+        return ChannelType(0);
+    }
+
     ChannelType type;
     QString name;
 };

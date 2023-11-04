@@ -2,7 +2,7 @@
 #include "ui_tracepage.h"
 #include <QDebug>
 #include "canobject.h"
-#include "canreceivethread.h"
+
 #include "traceitem.h"
 #include "tracemodel.h"
 #include "traceproxymodel.h"
@@ -38,20 +38,11 @@ TracePage::TracePage(QWidget *parent) :
     connect(m_updateUiTimer,&QTimer::timeout,this,&TracePage::onUpdateTimerTimeOut);
 
     //连接接收到数据的信号
-    connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&TracePage::onCanMsgReadyRead,Qt::QueuedConnection);
-
-    //开启接收数据的线程
-    m_canRecvThread = new CanReceiveThread(this);
-    m_canRecvThread->start(QThread::HighPriority);
+    //connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&TracePage::onCanMsgReadyRead,Qt::QueuedConnection);
 }
 
 TracePage::~TracePage()
 {
-    if(m_canRecvThread)
-    {
-        m_canRecvThread->stopReceive();
-        m_canRecvThread->wait();
-    }
     delete ui;
 }
 
