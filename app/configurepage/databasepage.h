@@ -1,14 +1,14 @@
-#ifndef DATABASEPAGE_H
+﻿#ifndef DATABASEPAGE_H
 #define DATABASEPAGE_H
 
 #include <QWidget>
-
+#include <QDialog>
 
 namespace Ui {
 class DatabasePage;
 }
 
-class DatabasePage : public QWidget
+class DatabasePage : public QDialog
 {
     Q_OBJECT
 public:

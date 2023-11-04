@@ -1,9 +1,9 @@
-#include "interfacepage.h"
+﻿#include "interfacepage.h"
 #include "ui_interfacepage.h"
 #include "projectobject.h"
 
 InterfacePage::InterfacePage(QWidget *parent) :
-    QWidget(parent),
+    QDialog(parent),
     ui(new Ui::InterfacePage)
 {
     ui->setupUi(this);

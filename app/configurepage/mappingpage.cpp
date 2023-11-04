@@ -1,11 +1,11 @@
-#include "mappingpage.h"
+﻿#include "mappingpage.h"
 #include "ui_mappingpage.h"
 #include "projectobject.h"
 #include "connobject.h"
 #include "mappingloadrow.h"
 
 MappingPage::MappingPage(QWidget *parent) :
-    QWidget(parent),
+    QDialog(parent),
     ui(new Ui::MappingPage)
 {
     ui->setupUi(this);

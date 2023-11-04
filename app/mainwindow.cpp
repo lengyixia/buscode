@@ -9,12 +9,107 @@
 #include "simulationpage.h"
 #include "diagnosispage.h"
 #include "datapage.h"
+#include "tracepage.h"
+#include "simulationpage.h"
+#include "busloadpage.h"
+#include "datapage.h"
 
 #include "wizbus_basic.h"
 #include "wizbus_basic_c++.h"
+#include <QMdiArea>
 
 #include <QInputDialog>
+#include <QTabBar>
+#include <QMap>
 
+//<<<<<<< HEAD
+//=======
+void initToolBtn(QToolButton *btn,QMenu **menu,QWidget *w, const char *member)
+{
+    *menu = new QMenu(w);
+    QAction *act = new QAction(btn->text(),*menu);
+
+    btn->setPopupMode(QToolButton::MenuButtonPopup);
+    btn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    btn->setDefaultAction(act);
+
+    QObject::connect(act,SIGNAL(triggered(bool)),w,member);
+}
+
+template <typename T>
+void MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn)
+{
+    QString name = QInputDialog::getText(parent,"Input Dialog","Please input Window name");
+    if(name.isEmpty()) return;
+
+    QMdiSubWindow *sub = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
+    sub->setWindowTitle(name);
+    T *subwidget = new T;
+    sub->setWidget(subwidget);
+//    area->addSubWindow(sub);
+    sub->resize(1000,700);
+    sub->show();
+    sub->widget()->show();
+
+    auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+
+    if(!mdi->subWidgetList.contains(sub))
+    {
+        mdi->subWidgetList.append(sub);
+        mdi->m_funcitonsession.append(subwidget);
+    }
+
+
+    QMenu *m_actmenu=new QMenu(name);
+    QAction *option = new QAction(name,menu);
+    menu->addAction(option);
+    option->setMenu(m_actmenu);
+
+    m_actmenu->addAction(name,[=]()
+    {
+        auto temp_mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+        if (dynamic_cast<MyMdiArea *>(sub->mdiArea()) != temp_mdi)
+        {
+            temp_mdi->addSubWindow(sub);
+            temp_mdi->activeSubWindow();
+            sub->show();
+            sub->widget()->show();
+        }
+        else
+        {
+            sub->show();
+            sub->widget()->show();
+        }
+        if(!temp_mdi->subWidgetList.contains(sub))
+        {
+            temp_mdi->subWidgetList.append(sub);
+            temp_mdi->m_funcitonsession.append(subwidget);
+        }
+    });
+    m_actmenu->addAction("delete",[=]()
+    {
+        for (int i = 0;i<ui->tabWidget->count();i++)
+        {
+            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
+            if(mdi->m_funcitonsession.contains(subwidget))
+            {
+                mdi->removeSubWindow(sub);
+                mdi->subWidgetList.removeOne(sub);
+                mdi->m_funcitonsession.removeOne(subwidget);
+            }
+        }
+        delete subwidget;
+        delete sub;
+        menu->removeAction(option);
+    });
+
+    btn->setMenu(menu);
+
+    sub->move(0,0);
+    sub->show();
+}
+
+//>>>>>>> 1da2f1955a3dc755c9220c92e9ccfa565de142d3
 extern int m_udsResult;
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -67,7 +162,66 @@ MainWindow::MainWindow(QWidget *parent)
 
     connect(m_diagSetting,&QAction::triggered,this,&MainWindow::newDiagsession);
 
-    m_mdiArea = ui->mdiArea;
+    initToolBtn(ui->traceWBtn,&m_traceMenu,this,SLOT(newTraceWindow()));
+    initToolBtn(ui->canWBtn,&m_canSimMenu,this,SLOT(newCanSimWindow()));
+    initToolBtn(ui->busloadWBtn,&m_busLoadMenu,this,SLOT(newBusLoadWindow()));
+    initToolBtn(ui->logviewWBtn,&m_logViewMenu,this,SLOT(newLogViewWindow()));
+
+    m_mdiArea = new MyMdiArea();
+
+    ui->tabWidget->addTab(m_mdiArea,"default");
+
+
+    m_addPagebtn = new QPushButton(tr("+new page"), this);
+    m_addPagebtn->setFixedSize(92,34);
+
+    m_addPagebtn->setStyleSheet("background-color:lightblue");
+    ui->tabWidget->setCornerWidget(m_addPagebtn,Qt::BottomLeftCorner);
+    connect(m_addPagebtn,SIGNAL(clicked()),this,SLOT(on_m_addPagebtn_clicked()));
+    connect(ui->tabWidget, &QTabWidget::tabBarClicked, this, [=](int index)
+        {
+            ui->tabWidget->setCurrentIndex(index);
+        });
+
+    connect(ui->tabWidget, &QTabWidget::currentChanged, this, [=](int index)
+        {
+            ui->tabWidget->setCurrentIndex(index);
+            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+
+            int i = 0;
+
+            foreach (auto m_mdiwindow, mdi->subWidgetList)
+            {
+
+//                m_mdiwindow->setParent(mdi);
+                mdi->addSubWindow(m_mdiwindow);
+                mdi->activeSubWindow();
+                dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->setWidget(mdi->m_funcitonsession[i]);
+                i +=1;
+                m_mdiwindow->show();
+                dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->widget()->show();
+
+            }
+        });
+
+//    connect(dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget()),&MyMdiArea::subWindowActivated,this,[=](QMdiSubWindow* m_mdiwindow)
+//        {
+////            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+////            auto m_mdiwindow = dynamic_cast<QMdiSubWindow*> (mdi->activeSubWindow());
+//            Qt::WindowFlags m_flags = windowFlags();
+//            m_mdiwindow->setWindowFlags(m_flags | Qt::WindowStaysOnTopHint);
+//            m_mdiwindow->show();
+//            dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->widget()->show();
+//        });
+
+
+    //样式表，设置tab宽度间隔
+    ui->tabWidget->tabBar()->setStyleSheet("QTabBar::tab { color: black; "
+                                           "background-color: grey;"
+                                           "height: 30; width: 100; "
+                                           "border:2px solid #333333;"
+                                           "border-radius:5px;"
+                                           " margin-right: 3px; }");
 
     //增加默认页，否则界面有拖影
     QWidget *tempw = new QWidget;
@@ -79,11 +233,57 @@ MainWindow::MainWindow(QWidget *parent)
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&MainWindow::getCANnum);
+    ui->tabWidget->setTabsClosable(true);
+    connect(ui->tabWidget, SIGNAL(tabCloseRequested(int)), this, SLOT(closeTab(int)));
+}
+
+
+void MainWindow::closeTab(const int& index)
+{
+    if (index == -1 || index == 0) {
+        return;
+    }
+
+    QWidget* tabItem = ui->tabWidget->widget(index);
+    // Removes the tab at position index from this stack of widgets.
+    // The page widget itself is not deleted.
+    ui->tabWidget->removeTab(index);
+
+//    delete(tabItem);
+//    tabItem = nullptr;
 }
 
 MainWindow::~MainWindow()
 {
     delete ui;
+}
+
+void MainWindow::on_m_addPagebtn_clicked()
+{
+    QWidget *tempw = new QWidget;
+    QMdiSubWindow *tempsub = m_mdiArea->addSubWindow(tempw);
+    tempsub->show();
+    tempsub->hide();
+    curTabIndex += 1;
+    MyMdiArea *m_temp= new MyMdiArea();
+//    m_mdiArea = m_temp;
+
+    bool isOK;
+    QString tempName = QInputDialog::getText(NULL, "Input Dialog",
+                                                "Please input your name",
+                                                QLineEdit::Normal,
+                                                "your comment",
+                                                &isOK,
+                                                Qt::WindowFlags(0),
+                                                Qt::ImhHiddenText);
+
+    if (!isOK)
+    {
+        return;
+    }
+    ui->tabWidget->addTab(m_temp,tempName);
+    ui->tabWidget->setCurrentIndex(curTabIndex);
+
 }
 
 void MainWindow::onTopBtnsClicked(int idx)
@@ -98,6 +298,25 @@ void MainWindow::onLeftBtnsClicked(int idx)
     ui->stackedWidget->setCurrentIndex(idx);
 }
 
+void MainWindow::newTraceWindow()
+{
+    createWorkWidnow<TracePage>(this,m_mdiArea,m_traceMenu,ui->traceWBtn);
+}
+
+void MainWindow::newCanSimWindow()
+{
+    createWorkWidnow<SimulationPage>(this,m_mdiArea,m_canSimMenu,ui->canWBtn);
+}
+
+void MainWindow::newBusLoadWindow()
+{
+    createWorkWidnow<BusLoadPage>(this,m_mdiArea,m_busLoadMenu,ui->busloadWBtn);
+}
+
+void MainWindow::newLogViewWindow()
+{
+    createWorkWidnow<DataPage>(this,m_mdiArea,m_logViewMenu,ui->logviewWBtn);
+}
 
 //新建诊断会话
 void MainWindow::newDiagsession()
@@ -117,8 +336,8 @@ void MainWindow::newDiagsession()
     }
     m_diagNameNum +=1;
 
-    auto m_mdiwindow = new QMdiSubWindow(m_mdiArea);
-
+    auto m_mdiwindow = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
+    m_mdiwindow->setParent(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
     auto m_diag = new DiagnosticWindow(tempName,cannums);
 
     QString nname = "CAN3" ;
@@ -128,17 +347,77 @@ void MainWindow::newDiagsession()
     m_udsResult = wbSetDoCanRecvDataCallBackObj((const wb_int8_t *)nname.toLatin1().data(),std::bind(&DiagnosticWindow::updatedata,m_diag,std::placeholders::_1,std::placeholders::_2));
 
     m_mdiwindow->setWidget(m_diag);
+
     m_mdiwindow->resize(1000,700);
 
     m_mdiwindow->show();
 
-    m_diagMenu->addAction(tempName,[=](){
-        m_mdiwindow->show();
-        m_mdiwindow->widget()->show();
+
+
+    auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+    if(!mdi->subWidgetList.contains(m_mdiwindow))
+    {
+        mdi->subWidgetList.append(m_mdiwindow);
+        mdi->m_funcitonsession.append(m_diag);
+    }
+
+    QMenu *m_actmenu=new QMenu(tempName);
+    QAction *option = new QAction(tempName,m_diagMenu);
+    m_diagMenu->addAction(option);
+    option->setMenu(m_actmenu);
+
+    m_actmenu->addAction(tempName,[=]()
+    {
+        auto temp_mdi = dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget());
+        if (dynamic_cast<MyMdiArea *>(m_mdiwindow->mdiArea()) != temp_mdi)
+        {
+
+//            auto pare=m_mdiwindow->mdiArea();
+//            auto m_tempmdi = dynamic_cast<MyMdiArea *>(pare);
+//            m_tempmdi->removeSubWindow(m_mdiwindow);
+//            m_mdiwindow->setParent(temp_mdi);
+
+//            temp_mdiwindow->setWidget(m_mdiwindow->widget());
+            temp_mdi->addSubWindow(m_mdiwindow);
+            temp_mdi->activeSubWindow();
+            m_mdiwindow->show();
+            m_mdiwindow->widget()->show();
+        }
+        else
+        {
+            m_mdiwindow->show();
+            m_mdiwindow->widget()->show();
+        }
+//        auto mdi=static_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+        if(!temp_mdi->subWidgetList.contains(m_mdiwindow))
+        {
+            temp_mdi->subWidgetList.append(m_mdiwindow);
+            temp_mdi->m_funcitonsession.append(m_diag);
+        }
+    });
+    m_actmenu->addAction("delete",[=]()
+    {
+//        m_mdiwindow->setParent(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
+
+
+        for (int i = 0;i<ui->tabWidget->count();i++)
+        {
+            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
+            if(mdi->m_funcitonsession.contains(m_diag))
+            {
+                mdi->removeSubWindow(m_mdiwindow);
+                mdi->subWidgetList.removeOne(m_mdiwindow);
+                mdi->m_funcitonsession.removeOne(m_diag);
+            }
+        }
+        delete m_diag;
+        delete m_mdiwindow;
+        m_diagMenu->removeAction(option);
     });
 
     ui->m_diagbtn->setMenu(m_diagMenu); //设置下拉菜单
 }
+
 
 //获取通道数
 void MainWindow::getCANnum(int num)
@@ -167,20 +446,19 @@ void MainWindow::on_m_interface_clicked()
 {
     if (interfacepage == nullptr)
     {
-        interfacepage = new InterfacePage;
-        m_interfacemdiwindow = new QMdiSubWindow(m_mdiArea);
-        m_interfacemdiwindow->setWidget(interfacepage);
-        m_interfacemdiwindow->resize(400,300);
-
-        m_interfacemdiwindow->show();
+        interfacepage = new InterfacePage(this);
+        interfacepage->setModal(false);
+//        m_interfacemdiwindow = new QMdiSubWindow(m_mdiArea);
+//        m_interfacemdiwindow->setWidget(interfacepage);
+        interfacepage->resize(400,300);
+        //m_interfacemdiwindow->setParent()
+        interfacepage->show();
     }
     else
     {
-        m_interfacemdiwindow->show();
-        m_interfacemdiwindow->widget()->show();
+        interfacepage->show();
+//        m_interfacemdiwindow->widget()->show();
     }
-
-
 
 }
 
@@ -188,18 +466,23 @@ void MainWindow::on_mapping_clicked()
 {
     if (mappingpage == nullptr)
     {
-        mappingpage = new MappingPage;
+        mappingpage = new MappingPage(this);
 
-        m_mappingmdiwindow = new QMdiSubWindow(m_mdiArea);
-        m_mappingmdiwindow->setWidget(mappingpage);
-        m_mappingmdiwindow->resize(600,300);
+//        mappingpage = new QMdiSubWindow(this);
+        mappingpage->setModal(false);
+//        m_mappingmdiwindow->setWidget(mappingpage);
+        mappingpage->resize(600,300);
 
-        m_mappingmdiwindow->show();
+        mappingpage->show();
     }
     else
     {
-        m_mappingmdiwindow->show();
-        m_mappingmdiwindow->widget()->show();
+        //ui->tabWidget->tabText(ui->tabWidget->currentIndex());
+//        QMdiSubWindow *m_mapping = new QMdiSubWindow(static_cast<QMdiArea *>(ui->tabWidget->currentWidget()));
+//        m_mapping->setWidget(mappingpage);
+//        m_mapping->show();
+//        m_mapping->widget()->show();
+        mappingpage->show();
     }
 
 }
@@ -208,17 +491,23 @@ void MainWindow::on_loaddatabase_clicked()
 {
     if (databasepage == nullptr)
     {
-        databasepage = new DatabasePage;
-        m_loaddatamdiwindow= new QMdiSubWindow(m_mdiArea);
-        m_loaddatamdiwindow->setWidget(databasepage);
-        m_loaddatamdiwindow->resize(600,300);
+        databasepage = new DatabasePage(this);
+        databasepage->setModal(false);
+//        m_loaddatamdiwindow= new QMdiSubWindow(m_mdiArea);
+//        m_loaddatamdiwindow->setWidget(databasepage);
+        databasepage->resize(600,300);
 
-        m_loaddatamdiwindow->show();
+        databasepage->show();
     }
     else
     {
-        m_loaddatamdiwindow->show();
-        m_loaddatamdiwindow->widget()->show();
+        databasepage->show();
+//        m_loaddatamdiwindow->widget()->show();
     }
+
+}
+
+MyMdiArea::MyMdiArea(QWidget *parent):QMdiArea(parent)
+{
 
 }

@@ -1,13 +1,14 @@
-#ifndef MAPPINGPAGE_H
+﻿#ifndef MAPPINGPAGE_H
 #define MAPPINGPAGE_H
 
 #include <QWidget>
+#include <QDialog>
 
 namespace Ui {
 class MappingPage;
 }
 
-class MappingPage : public QWidget
+class MappingPage : public QDialog
 {
     Q_OBJECT
 

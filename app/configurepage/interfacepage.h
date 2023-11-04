@@ -1,13 +1,14 @@
-#ifndef INTERFACEPAGE_H
+﻿#ifndef INTERFACEPAGE_H
 #define INTERFACEPAGE_H
 
 #include <QWidget>
+#include <QDialog>
 
 namespace Ui {
 class InterfacePage;
 }
 
-class InterfacePage : public QWidget
+class InterfacePage : public QDialog
 {
     Q_OBJECT
 public:
