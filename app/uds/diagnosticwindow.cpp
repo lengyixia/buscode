@@ -33,10 +33,11 @@
 
 #define INFO() qInfo() << __func__
 
-DiagnosticWindow::DiagnosticWindow(QString name/*, IniNode &sectionConfig*//* IProject *p, int bus*/, QWidget *parent, UDSTPType type) :
+DiagnosticWindow::DiagnosticWindow(QString name/*, IniNode &sectionConfig*//* IProject *p, int bus*/,int canNum ,QWidget *parent, UDSTPType type) :
 //    QMainWindow(parent),
     QWidget(parent),
     m_name(name),
+    m_cannums(canNum),
     ui(new Ui::DiagnosticWindow),
 //    m_pro(p),
 //    m_sectionConfig(sectionConfig),
@@ -119,14 +120,8 @@ void DiagnosticWindow::passdata(m_reqandresID &mreqres)
     pid = mreqres.resid;
 }
 
-void DiagnosticWindow::updateline()
-{
-//    ui->textEdit->setText(m_rrdata.toHex());
-}
-
 void DiagnosticWindow::updatedata(wb_uint8_t *datalen,wb_uint16_t dll)
 {
-    int dt = 0;
     int length = int(dll);
     m_rrdata = QByteArray(reinterpret_cast<char*>(datalen), length);
 
@@ -141,7 +136,7 @@ void DiagnosticWindow::initDiagnosticSettingDialog()
 {
     if (m_settingDialog == nullptr) {
         m_settingDialog = new DiagnosticSettingDialog(m_name,m_pro, m_model, nullptr);
-
+        m_settingDialog->canNumchange(m_cannums);
         ProjectObject &obj = AppSingleton<ProjectObject>::instance();
         connect(&obj,&ProjectObject::canNumChange,m_settingDialog,&DiagnosticSettingDialog::canNumchange);
         connect(m_settingDialog,&DiagnosticSettingDialog::passbusname,this,&DiagnosticWindow::updatebusname);

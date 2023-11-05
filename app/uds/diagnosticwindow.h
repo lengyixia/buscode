@@ -57,7 +57,7 @@ class DiagnosticWindow : public QWidget//QMainWindow
 {
     Q_OBJECT
 public:
-    explicit DiagnosticWindow(QString name, /*IniNode &sectionConfig, *//*IProject *p, int bus*/ QWidget *parent = nullptr, UDSTPType type = UDSOverCan);
+    explicit DiagnosticWindow(QString name, /*IniNode &sectionConfig, *//*IProject *p, int bus*/int canNum, QWidget *parent = nullptr, UDSTPType type = UDSOverCan);
     ~DiagnosticWindow();
     void fillConfig();
     void feedbackConfig(int idx, int seqNumber);
@@ -73,7 +73,7 @@ public:
     };
     QString m_name;
     void updatedata(wb_uint8_t *datalen,wb_uint16_t dll);
-    void updateline();
+
     QByteArray m_rrdata;
     void passdata(m_reqandresID &mreqres);
     QString qid;

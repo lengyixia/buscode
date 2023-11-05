@@ -58,7 +58,7 @@ void DiagnosisPage::newDiagsession()
 
     auto m_mdiwindow = new QMdiSubWindow(m_mdiArea);
 
-    auto m_diag = new DiagnosticWindow(tempName);
+    auto m_diag = new DiagnosticWindow(tempName,0);
 
 //    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
 //    connect(&obj,&ProjectObject::canNumChange,m_diag,&DiagnosticWindow::canNumchange);

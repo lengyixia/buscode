@@ -1,10 +1,10 @@
-#include "databasepage.h"
+﻿#include "databasepage.h"
 #include "ui_databasepage.h"
 #include "projectobject.h"
 #include "databaseloadrow.h"
 
 DatabasePage::DatabasePage(QWidget *parent) :
-    QWidget(parent),
+    QDialog(parent),
     ui(new Ui::DatabasePage)
 {
     ui->setupUi(this);
