@@ -1,0 +1,28 @@
+#include "tracefoldmodel.h"
+#include "busdataframe.h"
+#include "traceitem.h"
+#include <QMutexLocker>
+
+TraceFoldModel::TraceFoldModel(QTreeView *view, QObject *parent, bool hasLimit)
+    : TraceModel(view,parent,hasLimit)
+{
+
+}
+
+void TraceFoldModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
+{
+    const QString key = QString("%1:%2").arg(dataframe->vname).arg(dataframe->id);
+
+    if(m_itemMap.contains(key))
+    {
+        m_rootItem->changeTime(m_itemMap[key]->row(),dataframe->showTime);
+    }
+    else
+    {
+        TraceItem *pItem = createNewItem(dataframe);
+        m_rootItem->appendChild(pItem);
+        m_itemMap.insert(key,pItem);
+    }
+}
+
+

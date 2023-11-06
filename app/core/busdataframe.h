@@ -13,18 +13,21 @@ public:
     BusDataFrame() = default;
     BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<RxDataMessage> &msg);
 
+    QString getFrameTypeStr();
 
     quint64 time;
     QString vname;
-    QString signame;
+    QString msgname;
     quint32 id;
     FrameType frametype;
     bool iscanfd;
     bool isbrs;
     bool istx;
     QString info;
+    int datalen;
     QByteArray data;
 
+    double showTime; //显示时间
     QMap<QString,SigValueInfo> sigmap;
 };
 

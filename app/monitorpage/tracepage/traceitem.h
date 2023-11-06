@@ -3,8 +3,11 @@
 
 #include <QVariant>
 #include <QString>
+#include <memory>
+class BusDataFrame;
 
-enum TraceCol{
+enum TraceColumn
+{
     TIME_COL,
     SIGNAME_COL,
     CHNNAME_COL,
@@ -20,6 +23,9 @@ enum TraceCol{
 class TraceItem
 {
 public:
+    //首行使用
+    TraceItem(int level,const std::shared_ptr<BusDataFrame> &dataFrame,TraceItem *pItem = nullptr);
+    //展开使用
     TraceItem(int level,const QList<QVariant> &data,TraceItem *pItem = nullptr);
     ~TraceItem();
 
@@ -32,30 +38,16 @@ public:
     TraceItem *parentItem() { return m_parentItem; }
     int childCount() { return m_childItems.size(); }
     int row() { return m_row; }
-
     int getLevel() {return m_level;}
+    void changeTime(int row,double time);
 
 private:
     TraceItem *m_parentItem = nullptr;
     QList<TraceItem*> m_childItems;
     int m_level = 0;        //该节点是第几级节点
-    int m_row = 0;          //记录该item是第几个
-    QList<QVariant> m_data; //数据
+    int m_row = 0;          //记录该item在其父节点的第几行
+    std::shared_ptr<BusDataFrame> m_dataFrame; //帧数据(父节点展开，创建子节点时，才会用到。level != 1 时为nullptr)
+    QList<QVariant> m_data; //显示的数据
 };
-
-//对应了上方的m_data
-//struct level1
-//{
-//    quint64 time;
-//    QString signame;
-//    QString chnname;
-//    QString id;
-//    QString frmaetype;
-//    QString isBrs;
-//    QString dir;
-//    int datalen;
-//    QString info;
-//    QByteArray data;
-//};
 
 #endif // TRACEITEM_H

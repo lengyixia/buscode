@@ -4,6 +4,7 @@
 #include <QThread>
 #include "wizbus_basic.h"
 #include "binlog.h"
+class BusDataFrame;
 
 //供日志查看界面使用
 class LogViewThread : public QThread
@@ -18,17 +19,15 @@ public:
 
 signals:
     void getLogPage(int page);
-    void stopParse(const QList<QVariant> &datas,bool ok,const QString &reason);
-    //void updateProgress(int value);
+    void stopParse(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes,bool ok,const QString &reason);
 
 protected:
     void run() override;
 
 private:
     int getLogCount();
-    bool parseObjectToCanData(const VBLCANMessage2 &canMsg,QList<QVariant> &data);
-    bool parseObjectToCanFdData(const VBLCANFDMessage64 &canFdMsg,QList<QVariant> &data);
-
+    bool parseObjectToCanData(const VBLCANMessage2 &canMsg,std::shared_ptr<BusDataFrame> &dataframe);
+    bool parseObjectToCanFdData(const VBLCANFDMessage64 &canFdMsg,std::shared_ptr<BusDataFrame> &dataframe);
 
 private:
     bool m_running = true;

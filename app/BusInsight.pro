@@ -23,7 +23,7 @@ INCLUDEPATH += $$PWD/monitorpage/graphicpage
 INCLUDEPATH += $$PWD/monitorpage/datawindow
 INCLUDEPATH += $$PWD/monitorpage/busloadpage
 INCLUDEPATH += $$PWD/simulationpage
-INCLUDEPATH += $$PWD/datapage
+INCLUDEPATH += $$PWD/monitorpage/logviewwindow
 INCLUDEPATH += $$PWD/simulationpage/can
 INCLUDEPATH += $$PWD/nodeconfiguration
 INCLUDEPATH += $$PWD/nodeconfiguration/can/ecu_vgm
@@ -87,12 +87,12 @@ FORMS += \
     configurepage/databasepage.ui \
     configurepage/interfacepage.ui \
     configurepage/mappingpage.ui \
-    datapage/datapage.ui \
     devicesetting/deviceconfig.ui \
     devicesetting/msgsenderdialog.ui \
     diagnosispage.ui \
     mainwindow.ui \
     monitorpage/busloadpage/busloadpage.ui \
+    monitorpage/logviewwindow/logviewwidget.ui \
     monitorpage/monitorpage.ui \
     monitorpage/tracepage/tracepage.ui \
     nodeconfiguration/can/ecu_vgm/canconfigurationwidget.ui \
@@ -125,8 +125,6 @@ HEADERS += \
     core/periodicmessage.h \
     core/projectobject.h \
     core/replaythread.h \
-    datapage/datapage.h \
-    datapage/logviewthread.h \
     devicesetting/deviceconfig.h \
     devicesetting/msgsenderdialog.h \
     devicesetting/tprogressdialog.h \
@@ -137,6 +135,8 @@ HEADERS += \
     iproject.h \
     logformat.h \
 #    logwriter.h \
+    monitorpage/logviewwindow/logviewthread.h \
+    monitorpage/logviewwindow/logviewwidget.h \
     mainwindow.h \
     monitorpage/busloadpage/busloadpage.h \
     monitorpage/busloadpage/busloadrow.h \
@@ -146,6 +146,7 @@ HEADERS += \
     monitorpage/monitorpage.h \
     monitorpage/tracepage/blflogwritter.h \
     monitorpage/tracepage/tracefilterdata.h \
+    monitorpage/tracepage/tracefoldmodel.h \
     monitorpage/tracepage/traceitem.h \
     monitorpage/tracepage/tracemodel.h \
     monitorpage/tracepage/tracepage.h \
@@ -246,8 +247,6 @@ SOURCES += \
     core/periodicmessage.cpp \
     core/projectobject.cpp \
     core/replaythread.cpp \
-    datapage/datapage.cpp \
-    datapage/logviewthread.cpp \
     devicesetting/deviceconfig.cpp \
     devicesetting/msgsenderdialog.cpp \
     diagnosispage.cpp \
@@ -255,6 +254,8 @@ SOURCES += \
     iconfig.cpp \
     iproject.cpp \
 #    logwriter.cpp \
+    monitorpage/logviewwindow/logviewthread.cpp \
+    monitorpage/logviewwindow/logviewwidget.cpp \
     main.cpp \
     mainwindow.cpp \
     monitorpage/busloadpage/busloadpage.cpp \
@@ -264,6 +265,7 @@ SOURCES += \
     monitorpage/graphicpage/indexallocater.cpp \
     monitorpage/monitorpage.cpp \
     monitorpage/tracepage/blflogwritter.cpp \
+    monitorpage/tracepage/tracefoldmodel.cpp \
     monitorpage/tracepage/traceitem.cpp \
     monitorpage/tracepage/tracemodel.cpp \
     monitorpage/tracepage/tracepage.cpp \

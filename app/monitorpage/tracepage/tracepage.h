@@ -7,7 +7,9 @@
 #include "wizbus_basic.h"
 #include "tracefilterdata.h"
 class TraceModel;
+class TraceFoldModel;
 class TraceProxyModel;
+class BusDataFrame;
 
 class FilterTreeWidget;
 class BlfLogWritter;
@@ -19,47 +21,40 @@ class TracePage;
 class TracePage : public QWidget
 {
     Q_OBJECT
-    enum class TraceStat {Running,Stop,Pause};
 public:
     explicit TracePage(QWidget *parent = nullptr);
     ~TracePage();
 
 private:
-    //void initButtonGroup();
-    void initMonitorView();
+    void initTraceMVD();
+    TraceModel *getCurModel();
 
 private slots:
-    void onCanMsgReadyRead(const std::vector<std::shared_ptr<wizbus::RxDataMessage>> &msgs);
-    void onUpdateTimerTimeOut();
+    void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
     void onFilterDataChange();
+    void onUpdateTimerTimeout();
 
-    void on_startMonitorBtn_clicked();
+    void on_clearBtn_clicked();
 
-    void on_endMonitorBtn_clicked();
+    void on_foldBtn_clicked();
 
     void on_filterBtn_clicked();
 
-    void on_startRecordBtn_clicked();
-
-    void on_stopRecordBtn_clicked();
-
-    void on_stopMonitorBtn_clicked();
-
-    void on_clearDataBtn_clicked();
-
 private:
-    TraceStat m_stat = TraceStat::Stop;
     Ui::TracePage *ui;
-    bool m_hasNewData = false;
+    bool m_needUpdate = false;
     QTimer *m_updateUiTimer = nullptr;
 
     TraceFilterData m_filterData;
-    TraceModel *m_showModel = nullptr;
-    TraceProxyModel *m_proxyModel = nullptr;
+    TraceModel *m_unfoldModel = nullptr;
+    TraceProxyModel *m_unfoldProxyModel = nullptr;
+    TraceFoldModel *m_foldModel = nullptr;
+    TraceProxyModel *m_foldProxyModel = nullptr;
 
     FilterTreeWidget *m_filterTreeWidget = nullptr;
-
     BlfLogWritter *m_blfLogger = nullptr;
+
+    QMap<QString,double> m_lastRecvTimeMap;
 };
 
 #endif // TRACEPAGE_H

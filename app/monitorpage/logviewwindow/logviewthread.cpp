@@ -3,6 +3,7 @@
 #include "utils.h"
 #include "conversion.h"
 #include <QElapsedTimer>
+#include "busdataframe.h"
 
 const int CountPerPage = 10000;
 
@@ -30,9 +31,11 @@ void LogViewThread::resetLogPath(const QString &logpath)
 
 void LogViewThread::run()
 {
+    std::vector<std::shared_ptr<BusDataFrame>> dataframes;
+
     if((m_logCount = getLogCount()) == -1)
     {
-        emit stopParse(QList<QVariant>(),false,"解析失败");
+        emit stopParse(dataframes,false,"解析失败");
         return;
     }
 
@@ -44,7 +47,7 @@ void LogViewThread::run()
     blfFile = BLCreateFile(m_logPath.toLatin1().data(),GENERIC_READ);
     if(blfFile==INVALID_HANDLE_VALUE)
     {
-        emit stopParse(QList<QVariant>(),false,"读数据时打开文件失败");
+        emit stopParse(dataframes,false,"读数据时打开文件失败");
         return;
     }
 
@@ -54,8 +57,6 @@ void LogViewThread::run()
         BLSkipObject(blfFile,&base);
     }
 
-    //只读10000条
-    QList<QVariant> datas;  //这里的variant是QList<QVariant>,即QList<QList<QVariant>> datas,后面这种写法不能使用信号
     bool bSuccess = true;
     VBLCANMessage2 canFrm;
     VBLCANFDMessage64 canFdFrm;
@@ -69,14 +70,15 @@ void LogViewThread::run()
             break;
         }
 
-        QList<QVariant> data;
+        //目前数据不带展开项，等模型补充完全后，自动完成
+        std::shared_ptr<BusDataFrame> dataframe;
         switch (base.mObjectType)
         {
             case BL_OBJ_TYPE_CAN_MESSAGE:
             {
                 canFrm.mHeader.mBase = base;
                 bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFrm.mHeader.mBase, sizeof(canFrm));
-                if(!parseObjectToCanData(canFrm,data)) continue;
+                if(!parseObjectToCanData(canFrm,dataframe)) continue;
                 bSuccess = bSuccess && BLFreeObject(blfFile, &canFrm.mHeader.mBase);
                 break;
             }
@@ -84,7 +86,7 @@ void LogViewThread::run()
             {
                 canFdFrm.mHeader.mBase = base;
                 bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFdFrm.mHeader.mBase, sizeof(canFdFrm));
-                if(!parseObjectToCanFdData(canFdFrm,data)) continue;
+                if(!parseObjectToCanFdData(canFdFrm,dataframe)) continue;
                 bSuccess = bSuccess && BLFreeObject(blfFile, &canFdFrm.mHeader.mBase);
                 break;
             }
@@ -93,10 +95,10 @@ void LogViewThread::run()
                 continue;
             }
         }
-        datas.push_back(data);
+        dataframes.push_back(dataframe);
     }
     BLCloseHandle(blfFile);
-    emit stopParse(datas,true,"解析完成");
+    emit stopParse(dataframes,true,"解析完成");
 }
 
 int LogViewThread::getLogCount()
@@ -116,41 +118,50 @@ int LogViewThread::getLogCount()
     return count;
 }
 
-bool LogViewThread::parseObjectToCanData(const VBLCANMessage2 &canMsg, QList<QVariant> &data)
+bool LogViewThread::parseObjectToCanData(const VBLCANMessage2 &canMsg,std::shared_ptr<BusDataFrame> &dataframe)
 {
     if(canMsg.mDLC>8) return false;
-    quint64 time = canMsg.mHeader.mObjectTimeStamp;
-    QString signame;
-    QString chnName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
-    QString id = Utils::Base::formatHexNum(canMsg.mID);
-    QString frametype = "CAN STD";
-    QString isBrs = "No";
-    QString dir = (CAN_MSG_DIR(canMsg.mFlags) ? "Tx" : "Rx");
-    int datalen = dlc2DataSize(canMsg.mDLC);
-    QString info = "success";
-    QByteArray raw = QByteArray((char*)canMsg.mData,datalen).toHex(' ');
+//    //quint64 time = canMsg.mHeader.mObjectTimeStamp;//精确到纳秒
+//    QString signame;
+//    //QString chnName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
+//    QString id = Utils::Base::formatHexNum(canMsg.mID);
+//    QString frametype = "CAN STD";
+//    QString isBrs = "No";
+//    QString dir = (CAN_MSG_DIR(canMsg.mFlags) ? "Tx" : "Rx");
+//    int datalen = dlc2DataSize(canMsg.mDLC);
+//    QString info = "success";
+//    QByteArray raw = QByteArray((char*)canMsg.mData,datalen).toHex(' ');
 
-    data << time << signame << chnName << id << frametype
-         << isBrs << dir << datalen << info << raw;
+    dataframe.reset(new BusDataFrame);
+    dataframe->vname = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
+    dataframe->id = canMsg.mID;
+    dataframe->frametype = BusDataFrame::FrameType::Can;
+    dataframe->iscanfd = false;
+    dataframe->isbrs = false;
+    dataframe->istx = CAN_MSG_DIR(canMsg.mFlags);
+    dataframe->info = QString("success");
+    dataframe->datalen = dlc2DataSize(canMsg.mDLC);
+    dataframe->data = QByteArray((char*)canMsg.mData,dataframe->datalen);
+    dataframe->showTime = static_cast<double>(canMsg.mHeader.mObjectTimeStamp) / 1000000000;
+
     return true;
 }
 
-bool LogViewThread::parseObjectToCanFdData(const VBLCANFDMessage64 &canFdMsg, QList<QVariant> &data)
+bool LogViewThread::parseObjectToCanFdData(const VBLCANFDMessage64 &canFdMsg,std::shared_ptr<BusDataFrame> &dataframe)
 {
     if(canFdMsg.mDLC>15) return false;
-    quint64 time = canFdMsg.mHeader.mObjectTimeStamp;
-    QString signame;
-    QString chnName = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
-    QString id = Utils::Base::formatHexNum(canFdMsg.mID);
-    QString frametype = "CAN FD";
-    QString isBrs = (canFdMsg.mBtrCfgArb == canFdMsg.mBtrCfgData ? "Yes" : "No");
-    QString dir = (canFdMsg.mDir ? "Tx" : "Rx");
-    int datalen = dlc2DataSize(canFdMsg.mDLC);
-    QString info = "success";
-    QByteArray raw = QByteArray((char*)canFdMsg.mData,datalen).toHex(' ');
 
-    data << time << signame << chnName << id << frametype
-         << isBrs << dir << datalen << info << raw;
-    return true;
+    dataframe.reset(new BusDataFrame);
+    dataframe->vname = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
+    dataframe->id = canFdMsg.mID;
+    dataframe->frametype = BusDataFrame::FrameType::Can;
+    dataframe->iscanfd = true;
+    dataframe->isbrs = (canFdMsg.mBtrCfgArb == canFdMsg.mBtrCfgData);
+    dataframe->istx = canFdMsg.mDir;
+    dataframe->info = QString("success");
+    dataframe->datalen = dlc2DataSize(canFdMsg.mDLC);
+    dataframe->data = QByteArray((char*)canFdMsg.mData,dataframe->datalen);
+    dataframe->showTime = static_cast<double>(canFdMsg.mHeader.mObjectTimeStamp) / 1000000000;
+
     return true;
 }

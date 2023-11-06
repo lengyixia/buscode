@@ -2,6 +2,7 @@
 #include "conversion.h"
 
 #include "connobject.h"
+#include "projectobject.h"
 #include "databasemanager.h"
 
 BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<RxDataMessage> &msg)
@@ -17,7 +18,7 @@ BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<Rx
         Vector::DBC::Message *dbmsg = nullptr;
         auto network = dbobj.getDbcNetwork(vname);
         if(network) dbmsg = network->findMsgByID(msg->m_Id.canId);
-        if(dbmsg) signame = dbmsg->name;
+        if(dbmsg) msgname = dbmsg->name;
 
         id = msg->m_Id.canId;
         frametype = FrameType::Can;
@@ -48,5 +49,18 @@ BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<Rx
 
     istx = msg->isTx;
     info = QString("0x%1").arg(msg->m_errCode.errCode,2,16,QChar('0'));
-    data = QByteArray((char*)msg->data,msg->dataLeng).toHex(' ');
+    datalen = msg->dataLeng;
+    data = QByteArray((char*)msg->data,msg->dataLeng);
+    showTime = AppSingleton<ProjectObject>::instance().getRelativeTime(time);
+}
+
+QString BusDataFrame::getFrameTypeStr()
+{
+    QString typestr;
+    if(frametype == FrameType::Can)
+    {
+        if(iscanfd) typestr = "CAN FD";
+        else typestr = "CAN STD";
+    }
+    return typestr;
 }

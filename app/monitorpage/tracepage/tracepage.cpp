@@ -6,14 +6,17 @@
 #include "traceitem.h"
 #include "tracemodel.h"
 #include "traceproxymodel.h"
+#include "tracefoldmodel.h"
 #include "filtertreewidget.h"
 #include <QCheckBox>
 #include <QTimer>
 #include "connobject.h"
+#include "projectobject.h"
 #include <QButtonGroup>
 #include <QFileDialog>
 #include "blflogwritter.h"
 #include "conversion.h"
+#include "busdataframe.h"
 
 TracePage::TracePage(QWidget *parent) :
     QWidget(parent),
@@ -21,11 +24,8 @@ TracePage::TracePage(QWidget *parent) :
 {
     ui->setupUi(this);
 
-    //初始化按钮组
-    //initButtonGroup();
-
-    //初始化view
-    initMonitorView();
+    //初始化mvd
+    initTraceMVD();
 
     //添加过滤的窗口
     m_filterTreeWidget = new FilterTreeWidget(m_filterData,this);
@@ -35,10 +35,11 @@ TracePage::TracePage(QWidget *parent) :
 
     //初始化刷新窗口的timer
     m_updateUiTimer = new QTimer(this);
-    connect(m_updateUiTimer,&QTimer::timeout,this,&TracePage::onUpdateTimerTimeOut);
+    connect(m_updateUiTimer,&QTimer::timeout,this,&TracePage::onUpdateTimerTimeout);
+    m_updateUiTimer->start(250);
 
     //连接接收到数据的信号
-    //connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&TracePage::onCanMsgReadyRead,Qt::QueuedConnection);
+    connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&TracePage::onDataFrameReadyRead);
 }
 
 TracePage::~TracePage()
@@ -46,83 +47,225 @@ TracePage::~TracePage()
     delete ui;
 }
 
-//void MonitorPage::initButtonGroup()
-//{
-//    QButtonGroup *runGroup = new QButtonGroup(this);
-//    runGroup->addButton(ui->startMonitorBtn);
-//    runGroup->addButton(ui->endMonitorBtn);
-//    runGroup->addButton(ui->stopMonitorBtn);
-
-//    QButtonGroup *logGroup = new QButtonGroup(this);
-//    logGroup->addButton(ui->startRecordBtn);
-//    logGroup->addButton(ui->stopRecordBtn);
-//}
-
-void TracePage::initMonitorView()
+void TracePage::initTraceMVD()
 {
-    //设置view
+    //model
+    m_unfoldModel = new TraceModel(ui->treeView,this,true);
+    m_unfoldProxyModel = new TraceProxyModel(m_filterData,this);
+    m_unfoldProxyModel->setSourceModel(m_unfoldModel);
+
+    m_foldModel = new TraceFoldModel(ui->treeView,this,true);
+    m_foldProxyModel = new TraceProxyModel(m_filterData,this);
+    m_foldProxyModel->setSourceModel(m_foldModel);
+
+    //view
     ui->treeView->setSelectionBehavior(QTreeView::SelectRows);
     ui->treeView->setFocusPolicy(Qt::NoFocus);
     ui->treeView->setUniformRowHeights(true);
     ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
     ui->treeView->setAlternatingRowColors(true);
     ui->treeView->setStyleSheet("alternate-background-color:#81E98B;");
-
     ui->treeView->header()->setStretchLastSection(true);
-    //ui->treeView->header()->setSectionsClickable(true);
-    //connect(ui->treeView->header(),&QHeaderView::sectionClicked,this,&MonitorPage::onSectionClicked);
 
-    //添加模型
-    m_showModel = new TraceModel(ui->treeView,this,true);
-    m_proxyModel = new TraceProxyModel(m_filterData,this);
-    m_proxyModel->setSourceModel(m_showModel);
-    ui->treeView->setModel(m_proxyModel);
-    m_showModel->setViewColumnWidth();
+    ui->treeView->setModel(m_unfoldProxyModel);
+    m_unfoldModel->setViewColumnWidth();
+
+    //delegate
 }
 
-void TracePage::onCanMsgReadyRead(const std::vector<std::shared_ptr<wizbus::RxDataMessage>> &msgs)
+TraceModel *TracePage::getCurModel()
 {
-    if(m_stat != TraceStat::Running) return;
-    //只负责插入数据
-    for(int i =0;i<msgs.size();++i)
+    return ui->foldBtn->isChecked() ? m_foldModel : m_unfoldModel;
+}
+
+void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
+{
+    if(ui->stopBtn->isChecked()) return;
+    static quint64 test = 0;
+    for(int i =0;i<dataframes.size();++i)
     {
-        QList<QVariant> data = getCanRowFromRx(msgs[i]);
-        m_showModel->appendData(data);
-        m_filterTreeWidget->appendData(data);
+        double thistime = AppSingleton<ProjectObject>::instance().getRelativeTime(dataframes[i]->time);
+        double pre = 0.0;
+        if(ui->timeBtn->isChecked())//间隔时间
+        {
+            const QString framename = QString("%1:%2").arg(dataframes[i]->vname).arg(dataframes[i]->id);
+            pre = m_lastRecvTimeMap[framename];
+            m_lastRecvTimeMap[framename] = thistime;
+        }
+        dataframes[i]->showTime = thistime - pre;
+
+        getCurModel()->appendData(dataframes[i]);
+        m_filterTreeWidget->appendData(dataframes[i]);
     }
-    m_hasNewData = true;
-}
-
-void TracePage::onUpdateTimerTimeOut()
-{
-    if(!m_hasNewData) return;
-
-    m_showModel->updateUi();        //刷新treeview
-    m_filterTreeWidget->updateUi(); //刷新treewidget
-
-    m_hasNewData = false;
+    m_needUpdate = true;
 }
 
 void TracePage::onFilterDataChange()
 {
-    if(m_stat == TraceStat::Running)
+    if(!ui->stopBtn->isChecked())
     {
-        m_hasNewData = true;
-        return;
+        getCurModel()->updateUi();
     }
-    m_showModel->updateUi();
+    else
+    {
+        m_needUpdate = true;
+    }
 }
 
-void TracePage::on_startMonitorBtn_clicked()
+void TracePage::onUpdateTimerTimeout()
 {
-    m_stat = TraceStat::Running;
-    m_updateUiTimer->start(200);
+    if(!m_needUpdate) return;
+    getCurModel()->updateUi();
+    m_filterTreeWidget->updateUi();
+    m_needUpdate = false;
 }
 
-void TracePage::on_endMonitorBtn_clicked()
+//void TracePage::initMonitorView()
+//{
+//    //设置view
+//    ui->treeView->setSelectionBehavior(QTreeView::SelectRows);
+//    ui->treeView->setFocusPolicy(Qt::NoFocus);
+//    ui->treeView->setUniformRowHeights(true);
+//    ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
+//    ui->treeView->setAlternatingRowColors(true);
+//    ui->treeView->setStyleSheet("alternate-background-color:#81E98B;");
+
+//    ui->treeView->header()->setStretchLastSection(true);
+//    //ui->treeView->header()->setSectionsClickable(true);
+//    //connect(ui->treeView->header(),&QHeaderView::sectionClicked,this,&MonitorPage::onSectionClicked);
+
+//    //添加模型
+//    m_showModel = new TraceModel(ui->treeView,this,true);
+//    m_proxyModel = new TraceProxyModel(m_filterData,this);
+//    m_proxyModel->setSourceModel(m_showModel);
+//    ui->treeView->setModel(m_proxyModel);
+//    m_showModel->setViewColumnWidth();
+//}
+
+//void TracePage::onCanMsgReadyRead(const std::vector<std::shared_ptr<wizbus::RxDataMessage>> &msgs)
+//{
+//    if(m_stat != TraceStat::Running) return;
+//    //只负责插入数据
+//    for(int i =0;i<msgs.size();++i)
+//    {
+//        QList<QVariant> data = getCanRowFromRx(msgs[i]);
+//        m_showModel->appendData(data);
+//        m_filterTreeWidget->appendData(data);
+//    }
+//    m_hasNewData = true;
+//}
+
+//void TracePage::onUpdateTimerTimeOut()
+//{
+//    if(!m_hasNewData) return;
+
+//    m_showModel->updateUi();        //刷新treeview
+//    m_filterTreeWidget->updateUi(); //刷新treewidget
+
+//    m_hasNewData = false;
+//}
+
+//void TracePage::onFilterDataChange()
+//{
+//    if(m_stat == TraceStat::Running)
+//    {
+//        m_hasNewData = true;
+//        return;
+//    }
+//    m_showModel->updateUi();
+//}
+
+//void TracePage::on_startMonitorBtn_clicked()
+//{
+//    m_stat = TraceStat::Running;
+//    m_updateUiTimer->start(200);
+//}
+
+//void TracePage::on_endMonitorBtn_clicked()
+//{
+//    m_updateUiTimer->stop();
+//    m_stat = TraceStat::Stop;
+//}
+
+//void TracePage::on_filterBtn_clicked()
+//{
+//    QList<int> l;
+//    if (ui->splitter->sizes().at(1))
+//    {
+//        l << 1 << 0;
+//    }
+//    else
+//    {
+//        l << this->width()*3/4 << this->width()/4;
+//    }
+//    ui->splitter->setSizes(l);
+//}
+
+////记录日志
+//void TracePage::on_startRecordBtn_clicked()
+//{
+////#ifdef QT_NO_DEBUG
+//    QString fileName = QFileDialog::getSaveFileName(this,"Save","./","BusInsight Log Files (*.blf)");
+//    qDebug() << fileName;
+////#else
+////    QString fileName = "C:/Users/dingyu/Desktop/123.blf";
+////#endif
+
+//    m_blfLogger = new BlfLogWritter(fileName,this);
+//    if(!m_blfLogger->startLog())
+//    {
+//        m_blfLogger->deleteLater();
+//        m_blfLogger = nullptr;
+//        //提示失败
+//    }
+//}
+
+////完成记录
+//void TracePage::on_stopRecordBtn_clicked()
+//{
+//    m_blfLogger->deleteLater();
+//    m_blfLogger = nullptr;
+//}
+
+////暂停
+//void TracePage::on_stopMonitorBtn_clicked()
+//{
+//    if(m_stat == TraceStat::Running)
+//    {
+//        m_stat = TraceStat::Pause;
+//        m_updateUiTimer->stop();
+//    }
+//    else if(m_stat == TraceStat::Pause)
+//    {
+//        m_stat = TraceStat::Running;
+//        m_updateUiTimer->start();
+//    }
+//}
+
+////清空数据
+//void TracePage::on_clearDataBtn_clicked()
+//{
+//    m_showModel->removeAllData();
+//    if(m_stat != TraceStat::Running)
+//    {
+//        m_showModel->updateUi();
+//    }
+//}
+
+void TracePage::on_clearBtn_clicked()
 {
-    m_updateUiTimer->stop();
-    m_stat = TraceStat::Stop;
+    TraceModel *curmodel = getCurModel();
+    curmodel->removeAllData();
+    if(ui->stopBtn->isChecked())
+    {
+        curmodel->updateUi();
+    }
+    m_needUpdate = true;
+}
+
+void TracePage::on_foldBtn_clicked()
+{
+    ui->treeView->setModel(ui->foldBtn->isChecked() ? m_foldProxyModel : m_unfoldProxyModel);
 }
 
 void TracePage::on_filterBtn_clicked()
@@ -137,55 +280,4 @@ void TracePage::on_filterBtn_clicked()
         l << this->width()*3/4 << this->width()/4;
     }
     ui->splitter->setSizes(l);
-}
-
-//记录日志
-void TracePage::on_startRecordBtn_clicked()
-{
-//#ifdef QT_NO_DEBUG
-    QString fileName = QFileDialog::getSaveFileName(this,"Save","./","BusInsight Log Files (*.blf)");
-    qDebug() << fileName;
-//#else
-//    QString fileName = "C:/Users/dingyu/Desktop/123.blf";
-//#endif
-
-    m_blfLogger = new BlfLogWritter(fileName,this);
-    if(!m_blfLogger->startLog())
-    {
-        m_blfLogger->deleteLater();
-        m_blfLogger = nullptr;
-        //提示失败
-    }
-}
-
-//完成记录
-void TracePage::on_stopRecordBtn_clicked()
-{
-    m_blfLogger->deleteLater();
-    m_blfLogger = nullptr;
-}
-
-//暂停
-void TracePage::on_stopMonitorBtn_clicked()
-{
-    if(m_stat == TraceStat::Running)
-    {
-        m_stat = TraceStat::Pause;
-        m_updateUiTimer->stop();
-    }
-    else if(m_stat == TraceStat::Pause)
-    {
-        m_stat = TraceStat::Running;
-        m_updateUiTimer->start();
-    }
-}
-
-//清空数据
-void TracePage::on_clearDataBtn_clicked()
-{
-    m_showModel->removeAllData();
-    if(m_stat != TraceStat::Running)
-    {
-        m_showModel->updateUi();
-    }
 }

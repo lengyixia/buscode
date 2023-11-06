@@ -9,12 +9,23 @@ void ProjectObject::setRunning(bool running)
 {
     if(m_running == running) return;
     m_running = running;
+    if(m_running == false) m_startTime = 0;
     emit runningChange(m_running);
 }
 
 bool ProjectObject::getRunning()
 {
     return m_running;
+}
+
+double ProjectObject::getRelativeTime(quint64 time)
+{
+    if(m_startTime == 0)
+    {
+        m_startTime = time;
+        return 0;
+    }
+    return static_cast<double>(time - m_startTime) / 1000000000;
 }
 
 int ProjectObject::getChannelNum(Channel::ChannelType type)

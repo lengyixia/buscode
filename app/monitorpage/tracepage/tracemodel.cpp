@@ -3,6 +3,21 @@
 #include <QDebug>
 #include <QTreeView>
 #include <QTimer>
+#include "busdataframe.h"
+#include "utils.h"
+
+static inline QString buildValueStringStr(const SigValueInfo& info)
+{
+    if (!info.valueDescription.isEmpty()) {
+        return info.valueDescription;
+    }
+
+    if (info.unit == '-') {
+        return info.valueString;
+    } else {
+        return info.valueString + " " + info.unit;
+    }
+}
 
 TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
     : QAbstractItemModel(parent)
@@ -97,22 +112,21 @@ int TraceModel::columnCount(const QModelIndex &parent) const
     return m_headerList.size();
 }
 
-bool TraceModel::hasChildren(const QModelIndex &parent) const
-{
-    return true;
-    if(!parent.isValid()) return false;
+//bool TraceModel::hasChildren(const QModelIndex &parent) const
+//{
+//    if(!parent.isValid()) return false;
 
-    TraceItem *item = static_cast<TraceItem*>(parent.internalPointer());
-    if(item->getLevel()==1) return true;
+//    TraceItem *item = static_cast<TraceItem*>(parent.internalPointer());
+//    if(item->getLevel()==1) return true;
 
-    return item->childCount() > 0;
-}
+//    return item->childCount() > 0;
+//}
 
 //设置模型后使用
 void TraceModel::setViewColumnWidth()
 {
     //设置列宽
-    m_view->setColumnWidth(0,150);
+    m_view->setColumnWidth(0,100);
     m_view->setColumnWidth(1,70);
     m_view->setColumnWidth(2,80);
     m_view->setColumnWidth(3,65);
@@ -123,18 +137,44 @@ void TraceModel::setViewColumnWidth()
     m_view->setColumnWidth(8,80);
 }
 
-void TraceModel::appendData(const QList<QVariant> &data)
+TraceItem *TraceModel::createNewItem(const std::shared_ptr<BusDataFrame> &dataframe)
 {
-    //MonitorItem *item = new MonitorItem(1,data,m_rootItem);
-    //m_rootItem->appendChild(item);
-    //item->appendChild(new MonitorItem(2,nullptr,item));
-    //m_rootItem->appendChild(new MonitorItem(1,data,m_rootItem));
+    TraceItem *pItem = new TraceItem(1,dataframe,m_rootItem);
+    //长度行
+    QList<QVariant> lengthdata;
+    lengthdata << QString("RAW DATA: length = %1").arg(dataframe->datalen);
+    TraceItem *lengthitem = new TraceItem(2,lengthdata,pItem);
+    pItem->appendChild(lengthitem);
 
+    //详细行
+    int idx = 0;
+    while(idx<dataframe->datalen)
+    {
+        int len = qMin(16,dataframe->datalen-idx);
+        QByteArray trunk = dataframe->data.mid(idx,len);
+        QList<QVariant> detaildata;
+        detaildata << QString("0x%1: %2").arg(idx/16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk));
+        lengthitem->appendChild(new TraceItem(3,detaildata,lengthitem));
+        idx += 16;
+    }
+
+    //信号行
+    for(auto it = dataframe->sigmap.constBegin();it!=dataframe->sigmap.constEnd();++it)
+    {
+        QList<QVariant> sigdata;
+        QString phyDataStr = buildValueStringStr(it.value());
+        QString rawDataStr = Utils::Base::formatNumber(static_cast<quint64>(it->rawValue)) + " " + it->description;
+        sigdata << it.key() << phyDataStr << rawDataStr;
+        pItem->appendChild(new TraceItem(2,sigdata,pItem));
+    }
+    return pItem;
+}
+
+void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
+{
     static const int maxrow = 3000;
-    TraceItem *pItem = new TraceItem(1,data,m_rootItem);
-//    MonitorItem *cItem = new MonitorItem(2,QList<QVariant>(),pItem);
-//    pItem->appendChild(cItem);
-    m_rootItem->appendChild(pItem);
+    m_rootItem->appendChild(createNewItem(dataframe));
+
     int count = m_rootItem->childCount();
     if(count>maxrow)
     {

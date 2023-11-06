@@ -8,13 +8,12 @@
 #include "monitorpage.h"
 #include "simulationpage.h"
 #include "diagnosispage.h"
-#include "datapage.h"
+#include "logviewwidget.h"
 #include "tracepage.h"
 #include "graphicpage.h"
 #include "datawindow.h"
 #include "simulationpage.h"
 #include "busloadpage.h"
-#include "datapage.h"
 #include "canreceivethread.h"
 #include "canobject.h"
 
@@ -125,7 +124,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->stackedWidget->addWidget(new MonitorPage);
     ui->stackedWidget->addWidget(new SimulationPage);
     ui->stackedWidget->addWidget(new DiagnosisPage);
-    ui->stackedWidget->addWidget(new DataPage);
+    ui->stackedWidget->addWidget(new LogViewWidget);
 
     //初始化左部按钮组
     m_leftBtnGroup = new QButtonGroup(this);
@@ -335,7 +334,7 @@ void MainWindow::newBusLoadWindow()
 
 void MainWindow::newLogViewWindow()
 {
-    createWorkWidnow<DataPage>(this,m_mdiArea,m_logViewMenu,ui->logviewWBtn);
+    createWorkWidnow<LogViewWidget>(this,m_mdiArea,m_logViewMenu,ui->logviewWBtn);
 }
 
 void MainWindow::newCanSimWindow()
