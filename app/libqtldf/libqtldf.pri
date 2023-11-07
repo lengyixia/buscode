@@ -20,7 +20,7 @@ LIB_NAME = $$qtLibraryTarget(libQtLdf)
 #    INCLUDEPATH += $$LIB_SRCPATH
 #    INCLUDEPATH += $$LIB_SRCPATH/inc
 
-    LIBS +=  -L$$PWD -llibQtLdfd
+    LIBS +=  -L$$PWD -llibQtLdf
 } else {
     INCLUDEPATH += $$LIB_SRCPATH
     INCLUDEPATH += $$LIB_SRCPATH/inc
