@@ -11,6 +11,7 @@
 #include "databasepage.h"
 #include "mappingpage.h"
 #include <QToolButton>
+#include "msgsenderdialog.h"
 
 class QButtonGroup;
 class CanReceiveThread;
@@ -62,6 +63,9 @@ private slots:
     void on_m_addPagebtn_clicked();
 
     void closeTab(const int& index);
+//    void subWindowAct(QMdiSubWindow* subWindow);
+
+    void on_actionMessage_Sender_triggered();
 
 private:
     Ui::MainWindow *ui;
@@ -78,6 +82,7 @@ private:
     QMenu *m_busLoadMenu = nullptr;
     QMenu *m_logViewMenu = nullptr;
     MyMdiArea *m_mdiArea = nullptr;
+    MyMdiArea *m_mdiArea1 = nullptr;
     int cannums = 0;
 
      QDialog *m_interfaceDialog = nullptr;
@@ -95,5 +100,6 @@ private:
     QMap<QString,QWidget> map;
 
     CanReceiveThread *m_canRecvThread = nullptr;
+    MsgSenderDialog *m_msgsend = nullptr;
 };
 #endif // MAINWINDOW_H

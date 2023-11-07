@@ -22,10 +22,15 @@ public:
     QString getRealName(const QString &vname);
     bool m_devConnected = false;
 
+    QString cur_devname;
+
 signals:
     //用于从libspx的线程中取得数据
     void spxThreadToUiThread(QList<Channel> chnList);
     void devConnectStateChanged(bool isConnected);
+
+public slots:
+    void curname(QString curname);
 
 private slots:
     void onSpxThreadToUiThread(QList<Channel> chnList);
