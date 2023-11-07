@@ -338,6 +338,7 @@ signals:
     void sendMsgRaw(const QByteArray &);
     void senddata(QByteArray m_rdata);
     void showdatalen();
+    void sendCurname(QString name);
 		
 public slots:
     void showDatalenError();

@@ -147,11 +147,11 @@ MainWindow::MainWindow(QWidget *parent)
 
     //初始化上部按钮组
     m_topBtnGroup = new QButtonGroup(this);
-    m_topBtnGroup->addButton(ui->projectBtn,0);
-    m_topBtnGroup->addButton(ui->databaseBtn,1);
-    m_topBtnGroup->addButton(ui->toolBtn,2);
-    m_topBtnGroup->addButton(ui->languageBtn,3);
-    m_topBtnGroup->addButton(ui->helpBtn,4);
+//    m_topBtnGroup->addButton(ui->projectBtn,0);
+//    m_topBtnGroup->addButton(ui->databaseBtn,1);
+//    m_topBtnGroup->addButton(ui->toolBtn,2);
+//    m_topBtnGroup->addButton(ui->languageBtn,3);
+//    m_topBtnGroup->addButton(ui->helpBtn,4);
     connect(m_topBtnGroup,QOverload<int>::of(&QButtonGroup::buttonClicked),this,&MainWindow::onTopBtnsClicked);
 
     //新建诊断按钮
@@ -171,6 +171,7 @@ MainWindow::MainWindow(QWidget *parent)
     initToolBtn(ui->logviewWBtn,&m_logViewMenu,this,SLOT(newLogViewWindow()));
     initToolBtn(ui->canWBtn,&m_canSimMenu,this,SLOT(newCanSimWindow()));
     m_mdiArea = new MyMdiArea();
+    m_mdiArea1 = new MyMdiArea();
 
     ui->tabWidget->addTab(m_mdiArea,"default");
 
@@ -179,7 +180,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_addPagebtn->setFixedSize(92,34);
 
     m_addPagebtn->setStyleSheet("background-color:lightblue");
-    ui->tabWidget->setCornerWidget(m_addPagebtn,Qt::BottomLeftCorner);
+    ui->tabWidget->setCornerWidget(m_addPagebtn,Qt::BottomRightCorner);
     connect(m_addPagebtn,SIGNAL(clicked()),this,SLOT(on_m_addPagebtn_clicked()));
     connect(ui->tabWidget, &QTabWidget::tabBarClicked, this, [=](int index)
         {
@@ -189,32 +190,63 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->tabWidget, &QTabWidget::currentChanged, this, [=](int index)
         {
             ui->tabWidget->setCurrentIndex(index);
-            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(0));
+            mdi->addSubWindow(dynamic_cast<QMdiSubWindow*>(mdi->subWidgetList[0]));
+//                m_mdiwindow->setParent(mdi);
+//            dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->setWidget(mdi->m_funcitonsession[0]);
+//            i +=1;
+//            m_mdiwindow->show();
+//            dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->widget()->show();
+            mdi->activeSubWindow();
+
+
+            mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
 
             int i = 0;
+            mdi->closeAllSubWindows();
+
 
             foreach (auto m_mdiwindow, mdi->subWidgetList)
             {
-
+//                auto newmdiwindow = m_mdiwindow;
+//                auto newmdiwindow = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
+//                mdi->subWidgetList.replace(i,newmdiwindow);
 //                m_mdiwindow->setParent(mdi);
-                mdi->addSubWindow(m_mdiwindow);
-                mdi->activeSubWindow();
+//                m_mdiwindow = mdi->subWidgetList[i];
+
+
+                mdi->addSubWindow(dynamic_cast<QMdiSubWindow*>(m_mdiwindow));
+//                m_mdiwindow->setParent(mdi);
                 dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->setWidget(mdi->m_funcitonsession[i]);
                 i +=1;
                 m_mdiwindow->show();
                 dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->widget()->show();
-
+                mdi->activeSubWindow();
+//                mdi->removeSubWindow(m_mdiwindow);
+//                mdi->m_funcitonsession[i] = newmdiwindow;
+//                delete m_mdiwindow;
+//                QList<QWidget*> mm = mdi->subWidgetList;
             }
+
+////            ui->tabWidget->setTabEnabled(0,true);
+//            ui->tabWidget->setCurrentIndex(0);
+////            ui->tabWidget->setTabEnabled(0,false);
+//            ui->tabWidget->setCurrentIndex(index);
+
         });
 
 //    connect(dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget()),&MyMdiArea::subWindowActivated,this,[=](QMdiSubWindow* m_mdiwindow)
 //        {
 ////            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
 ////            auto m_mdiwindow = dynamic_cast<QMdiSubWindow*> (mdi->activeSubWindow());
-//            Qt::WindowFlags m_flags = windowFlags();
-//            m_mdiwindow->setWindowFlags(m_flags | Qt::WindowStaysOnTopHint);
-//            m_mdiwindow->show();
-//            dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->widget()->show();
+//            if (!dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget())->subWindowList().isEmpty()&&m_mdiwindow!=nullptr)
+//            {
+//                Qt::WindowFlags m_flags = windowFlags();
+//                m_mdiwindow->setWindowFlags(m_flags | Qt::WindowStaysOnTopHint);
+//                m_mdiwindow->show();
+//                dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->widget()->show();
+//            }
+
 //        });
 
 
@@ -229,6 +261,12 @@ MainWindow::MainWindow(QWidget *parent)
     //增加默认页，否则界面有拖影
     QWidget *tempw = new QWidget;
     QMdiSubWindow *tempsub = m_mdiArea->addSubWindow(tempw);
+    auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+    if(!mdi->subWidgetList.contains(tempsub))
+    {
+        mdi->subWidgetList.append(tempsub);
+        mdi->m_funcitonsession.append(tempsub);
+    }
     tempsub->show();
     tempsub->hide();
 
@@ -244,9 +282,26 @@ MainWindow::MainWindow(QWidget *parent)
     connect(&obj,&ProjectObject::canNumChange,this,&MainWindow::getCANnum);
     ui->tabWidget->setTabsClosable(true);
     connect(ui->tabWidget, SIGNAL(tabCloseRequested(int)), this, SLOT(closeTab(int)));
+
+//    QObject::connect(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()), &MyMdiArea::subWindowActivated, this, &MainWindow::subWindowAct);
+
 }
 
 
+//void MainWindow::subWindowAct(QMdiSubWindow* subWindow)
+//{
+//    if (subWindow)
+//    {
+//        subWindow->activateWindow();
+////        dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget())->setActiveSubWindow(subWindow);
+
+////        dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget())->setViewMode(QMdiArea::SubWindowView);
+
+//        subWindow->setWindowFlags(dynamic_cast<QMdiSubWindow *>(subWindow)->windowFlags()| Qt::Dialog);
+////        subWindow->showNormal();
+//        int a = QMdiArea::ActivationHistoryOrder;
+//    }
+//}
 void MainWindow::closeTab(const int& index)
 {
     if (index == -1 || index == 0) {
@@ -393,31 +448,35 @@ void MainWindow::newDiagsession()
     m_actmenu->addAction(tempName,[=]()
     {
         auto temp_mdi = dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget());
+
         if (dynamic_cast<MyMdiArea *>(m_mdiwindow->mdiArea()) != temp_mdi)
         {
+//            m_mdiwindow->mdiArea()->removeSubWindow(m_mdiwindow);
 
-//            auto pare=m_mdiwindow->mdiArea();
-//            auto m_tempmdi = dynamic_cast<MyMdiArea *>(pare);
-//            m_tempmdi->removeSubWindow(m_mdiwindow);
 //            m_mdiwindow->setParent(temp_mdi);
-
-//            temp_mdiwindow->setWidget(m_mdiwindow->widget());
+            m_mdiwindow->setWidget(m_diag);
             temp_mdi->addSubWindow(m_mdiwindow);
-            temp_mdi->activeSubWindow();
             m_mdiwindow->show();
             m_mdiwindow->widget()->show();
+            temp_mdi->activeSubWindow();
+
         }
         else
         {
+
+//            m_mdiwindow->setWidget(m_diag);
             m_mdiwindow->show();
             m_mdiwindow->widget()->show();
+
         }
 //        auto mdi=static_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
-        if(!temp_mdi->subWidgetList.contains(m_mdiwindow))
+
+        if(!temp_mdi->m_funcitonsession.contains(m_diag))
         {
             temp_mdi->subWidgetList.append(m_mdiwindow);
             temp_mdi->m_funcitonsession.append(m_diag);
         }
+
     });
     m_actmenu->addAction("delete",[=]()
     {
@@ -511,4 +570,10 @@ void MainWindow::on_loaddatabase_clicked()
 MyMdiArea::MyMdiArea(QWidget *parent):QMdiArea(parent)
 {
 
+}
+
+void MainWindow::on_actionMessage_Sender_triggered()
+{
+    m_msgsend = new MsgSenderDialog(this);
+    m_msgsend->show();
 }

@@ -108,3 +108,8 @@ void ConnObject::connChangeCbHelp(bool enabled)
     if(enabled) return;
     emit spxThreadToUiThread(QList<Channel>());
 }
+
+void ConnObject::curname(QString curname)
+{
+    cur_devname = curname;
+}

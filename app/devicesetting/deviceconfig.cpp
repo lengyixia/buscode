@@ -394,7 +394,6 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
 //	pro(p),
     cannums(cannum),
     ui(new Ui::DeviceConfig)
-
 //    blockInterfaces(p->getConf(Interfaces))
 //    m_isQueryResponseTimeout(true)
 {
@@ -513,6 +512,8 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
         onUpdatecanChnList(cannums);
     }
     connect(this,&DeviceConfig::showdatalen,this,&DeviceConfig::showDatalenError);
+
+    connect(this,&DeviceConfig::sendCurname,&connObj,&ConnObject::curname);
 }
 
 /*!
@@ -794,7 +795,7 @@ void DeviceConfig::on_availableDeviceChanged()
     ui->lblSerialNumber->setText(curDevName);
 
     wbSetDevRawDataCallBackObj((const wb_int8_t *)curDevName.toUtf8().constData(),std::bind(&DeviceConfig::handleCmdResponse5,this,std::placeholders::_1,std::placeholders::_2));
-
+    emit sendCurname(curDevName);
 }
 
 
