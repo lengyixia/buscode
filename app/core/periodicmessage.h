@@ -50,8 +50,8 @@ protected:
 
     quint32 m_id = 0;
     int m_period = 0;
-    int m_delay = 0;
-    int m_times = 0;
+    int m_delay = 0;    //延迟
+    int m_times = 0;    //发送次数
     QByteArray m_data;
 };
 
