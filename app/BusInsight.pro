@@ -1,5 +1,6 @@
 QT       += core gui xml printsupport
 QT += network
+QT += xlsx
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++17
@@ -46,6 +47,8 @@ INCLUDEPATH += $$PWD/libqtldf/inc
 INCLUDEPATH += $$PWD/libqtldf
 INCLUDEPATH += $$PWD/libqScintilla
 INCLUDEPATH += $$PWD/libqScintilla/src/Qsci
+INCLUDEPATH += $$PWD/carConfig
+INCLUDEPATH += $$PWD/onboardapplication
 
 DEPENDPATH += $$PWD/libqScintilla/src/Qsci
 
@@ -83,6 +86,8 @@ DISTFILES += \
     ../libqScintilla/scintilla/include/License.txt \
 
 FORMS += \
+    carConfig/carconfigdialog.ui \
+    carConfig/carconfigwindow.ui \
     configurepage/configurepage.ui \
     configurepage/databasepage.ui \
     configurepage/interfacepage.ui \
@@ -99,6 +104,9 @@ FORMS += \
     nodeconfiguration/can/panel/paneldialog.ui \
     nodeconfiguration/can/panel/panelsignalform.ui \
     nodeconfiguration/can/replay/replaydialog.ui \
+    onboardapplication/sscreenconfigdialog.ui \
+    onboardapplication/sscreenitemdialog.ui \
+    onboardapplication/sscreenmntitemdialog.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
     simplecontrols/dbobjselectdialog.ui \
@@ -111,6 +119,8 @@ HEADERS += \
     appconfig.h \
     appsingleton.h \
     canbittiming.h \
+    carConfig/carconfigdialog.h \
+    carConfig/carconfigwindow.h \
     configurepage/configurepage.h \
     configurepage/databasepage.h \
     configurepage/interfacepage.h \
@@ -163,6 +173,9 @@ HEADERS += \
     nodeconfiguration/can/replay/replayinfo.h \
     nodeconfiguration/hierarchicalheaderview.h \
     nodeconfiguration/nodeconfigurationwindow.h \
+    onboardapplication/sscreenconfigdialog.h \
+    onboardapplication/sscreenitemdialog.h \
+    onboardapplication/sscreenmntitemdialog.h \
     project.h \
     projectManager/projectmanager.h \
     projectManager/xnode.h \
@@ -234,6 +247,8 @@ HEADERS += \
 SOURCES += \
     appconfig.cpp \
     canbittiming.cpp \
+    carConfig/carconfigdialog.cpp \
+    carConfig/carconfigwindow.cpp \
     configurepage/configurepage.cpp \
     configurepage/databasepage.cpp \
     configurepage/interfacepage.cpp \
@@ -281,6 +296,9 @@ SOURCES += \
     nodeconfiguration/can/replay/replaydialog.cpp \
     nodeconfiguration/hierarchicalheaderview.cpp \
     nodeconfiguration/nodeconfigurationwindow.cpp \
+    onboardapplication/sscreenconfigdialog.cpp \
+    onboardapplication/sscreenitemdialog.cpp \
+    onboardapplication/sscreenmntitemdialog.cpp \
     project.cpp \
     projectManager/projectmanager.cpp \
     projectManager/xnode.cpp \

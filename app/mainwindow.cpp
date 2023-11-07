@@ -171,10 +171,14 @@ MainWindow::MainWindow(QWidget *parent)
     initToolBtn(ui->logviewWBtn,&m_logViewMenu,this,SLOT(newLogViewWindow()));
     initToolBtn(ui->canWBtn,&m_canSimMenu,this,SLOT(newCanSimWindow()));
     m_mdiArea = new MyMdiArea();
-    m_mdiArea1 = new MyMdiArea();
+//    m_mdiArea1 = new MyMdiArea();
 
     ui->tabWidget->addTab(m_mdiArea,"default");
 
+//    m_windowbtn=new QMenu(tr("windowsetting"),this);
+//    QAction *m_cascadeSubWindow = new QAction("cascadeSubWindows",m_windowbtn);
+//    QAction *m_tileSubWindows = new QAction("tileSubWindows",m_windowbtn);
+//    ui->tabWidget->setCornerWidget(m_windowbtn,Qt::TopRightCorner);
 
     m_addPagebtn = new QPushButton(tr("+new page"), this);
     m_addPagebtn->setFixedSize(92,34);
@@ -189,18 +193,18 @@ MainWindow::MainWindow(QWidget *parent)
 
     connect(ui->tabWidget, &QTabWidget::currentChanged, this, [=](int index)
         {
-            ui->tabWidget->setCurrentIndex(index);
-            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(0));
-            mdi->addSubWindow(dynamic_cast<QMdiSubWindow*>(mdi->subWidgetList[0]));
+//            ui->tabWidget->setCurrentIndex(index);
+//            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(0));
+//            mdi->addSubWindow(dynamic_cast<QMdiSubWindow*>(mdi->subWidgetList[0]));
 //                m_mdiwindow->setParent(mdi);
 //            dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->setWidget(mdi->m_funcitonsession[0]);
 //            i +=1;
 //            m_mdiwindow->show();
 //            dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->widget()->show();
-            mdi->activeSubWindow();
+//            mdi->activeSubWindow();
 
 
-            mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
 
             int i = 0;
             mdi->closeAllSubWindows();
@@ -261,12 +265,12 @@ MainWindow::MainWindow(QWidget *parent)
     //增加默认页，否则界面有拖影
     QWidget *tempw = new QWidget;
     QMdiSubWindow *tempsub = m_mdiArea->addSubWindow(tempw);
-    auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
-    if(!mdi->subWidgetList.contains(tempsub))
-    {
-        mdi->subWidgetList.append(tempsub);
-        mdi->m_funcitonsession.append(tempsub);
-    }
+//    auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+//    if(!mdi->subWidgetList.contains(tempsub))
+//    {
+//        mdi->subWidgetList.append(tempsub);
+//        mdi->m_funcitonsession.append(tempsub);
+//    }
     tempsub->show();
     tempsub->hide();
 
@@ -572,8 +576,89 @@ MyMdiArea::MyMdiArea(QWidget *parent):QMdiArea(parent)
 
 }
 
+void MainWindow::on_cascadeSubWindow_clicked()
+{
+    MyMdiArea *mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+    mdi->cascadeSubWindows();
+}
+
+void MainWindow::on_tileSubWindow_clicked()
+{
+    MyMdiArea *mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+    mdi->tileSubWindows();
+}
+
 void MainWindow::on_actionMessage_Sender_triggered()
 {
     m_msgsend = new MsgSenderDialog(this);
     m_msgsend->show();
+}
+
+void MainWindow::on_actionCar_Config_Window_triggered()
+{
+    if (m_carconfig == nullptr) {
+        m_carconfig = new CarConfigWindow(this);
+    }
+    m_carconfig->showNormal();
+}
+
+void MainWindow::on_actionOn_board_Application_triggered()
+{
+    if (!m_sscreenConfigDialog) {
+        m_sscreenConfigDialog = new SScreenConfigDialog(this);
+        m_sscreenConfigDialog->setModal(false);
+    }
+
+    m_sscreenConfigDialog->initAndShow();
+}
+
+
+void MainWindow::on_actionFirmware_Upgrade_triggered()
+{
+    //待开发
+}
+
+void MainWindow::on_actionReboot_Device_triggered()
+{
+    //下位机已有指令待开发
+
+
+//	if (!currentProject->getHwReady()) {
+//		QMessageBox::warning(NULL,
+//				tr("Warning"),
+//				tr("The device has not been connected."),
+//				QMessageBox::Cancel,
+//				QMessageBox::Cancel);
+//		return;
+//	}
+
+//	int ret = QMessageBox::warning(NULL,
+//			tr("Warning"),
+//			tr("Reset device will cause all data which has not been saved lost, are you sure?"),
+//			QMessageBox::Yes | QMessageBox::No| QMessageBox::Cancel,
+//			QMessageBox::Cancel);
+
+//	switch(ret) {
+//		case(QMessageBox::Yes):
+//			{
+//				m_isCmdResponseTimeout = false;
+//				m_isCmdGotResponse = false;
+//				QByteArray raw = XCmdFrame::buildCfgCmdReset();
+//				currentProject->sendMsgRaw(raw);
+
+//				QTimer::singleShot(2000, this, [=](){
+//						m_isCmdResponseTimeout = true;
+//						if (!m_isCmdGotResponse) {
+//						QMessageBox::information(this, "Information",
+//								"There is no response from the device, maybe you connect with one which doesn't support reset command.");
+//						}
+//						});
+//				break;
+//			}
+//		case(QMessageBox::No):
+//			break;
+
+//		default:
+//			break;
+//	}
 }

@@ -82,7 +82,7 @@ const QStringList DeviceConfig::pageLabel = {
 //    "Over CAN1",
 //    "Over CAN2",
     tr("Management"),
-    tr("Message Sender")
+//    tr("Message Sender")
 };
 
 const char *DeviceConfig::type = "type";

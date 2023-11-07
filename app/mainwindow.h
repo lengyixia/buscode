@@ -12,6 +12,9 @@
 #include "mappingpage.h"
 #include <QToolButton>
 #include "msgsenderdialog.h"
+#include "carconfigdialog.h"
+#include "carconfigwindow.h"
+#include "sscreenconfigdialog.h"
 
 class QButtonGroup;
 class CanReceiveThread;
@@ -44,6 +47,8 @@ public:
     int m_diagNameNum = 0;
     template <typename T> void createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn);
 
+
+
 private slots:
     void onTopBtnsClicked(int idx);
     void onLeftBtnsClicked(int idx);
@@ -66,6 +71,13 @@ private slots:
 //    void subWindowAct(QMdiSubWindow* subWindow);
 
     void on_actionMessage_Sender_triggered();
+    void on_actionCar_Config_Window_triggered();
+    void on_actionOn_board_Application_triggered();
+    void on_actionFirmware_Upgrade_triggered();
+    void on_actionReboot_Device_triggered();
+
+    void on_cascadeSubWindow_clicked();
+    void on_tileSubWindow_clicked();
 
 private:
     Ui::MainWindow *ui;
@@ -73,6 +85,8 @@ private:
     QButtonGroup *m_topBtnGroup = nullptr;
     QButtonGroup *m_leftBtnGroup = nullptr;
     DeviceConfig *m_devConfig = nullptr;
+    CarConfigWindow *m_carconfig = nullptr;
+    SScreenConfigDialog *m_sscreenConfigDialog = nullptr;
 
     QMenu* m_diagMenu=nullptr;
     QMenu *m_traceMenu = nullptr;
@@ -83,6 +97,7 @@ private:
     QMenu *m_logViewMenu = nullptr;
     MyMdiArea *m_mdiArea = nullptr;
     MyMdiArea *m_mdiArea1 = nullptr;
+    QMenu* m_windowbtn=nullptr;
     int cannums = 0;
 
      QDialog *m_interfaceDialog = nullptr;
