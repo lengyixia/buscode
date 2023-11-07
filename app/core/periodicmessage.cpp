@@ -71,8 +71,8 @@ void PeriodicMessage::setPeriod(int period)
     m_timer->stop();
     m_timer->setInterval(period);
     m_timer->setSingleShot(period == 0);
-    if(period!=0) setEnable(m_enable);
-    else setEnable(false);
+    if(period==0) setEnable(false);
+    else setEnable(m_enable);
 }
 
 int PeriodicMessage::getPeriod()
@@ -175,6 +175,6 @@ void CanPeriodicMessage::onTimeout()
     if(m_isFd) message.option.CanOption.option |= 1<<7;
     if(m_isBrs) message.option.CanOption.option |= 1<<6;
     QString realChannel = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
-    int ret = wbSendMessage(realChannel.toLatin1().data(),&message);
+    wbSendMessage(realChannel.toLatin1().data(),&message);
     //qInfo() << QDateTime::currentDateTime().toString() << ":" << ret << "," << realChannel << "," << m_chnName;
 }

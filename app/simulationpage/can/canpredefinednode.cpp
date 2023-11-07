@@ -5,6 +5,7 @@
 #include <QScrollArea>
 #include "nodeconfigurationwindow.h"
 #include "appsingleton.h"
+#include "DBC.h"
 
 CanPredefinedNode::CanPredefinedNode(const QString &chnName, const QString &dbNodeName, QWidget *parent)
     : VirtualNode(chnName,parent)
@@ -47,6 +48,21 @@ void CanPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
 
             CanPeriodicMessage *cpm = new CanPeriodicMessage(m_chnName,this);
             cpm->setId(pMessage->id);
+            cpm->setDataLen(pMessage->size);
+            cpm->setIsFd(DBCHelper::isMessageForamtFD(pMessage, network));
+            //通过每个信号获取对应位置的值
+            QByteArray tmpdata(pMessage->size,'0');
+            for(auto jt = pMessage->m_signals.constBegin();jt!=pMessage->m_signals.constEnd();++jt)
+            {
+                const Vector::DBC::Signal *pSignal = &jt.value();
+                bool ok = false;
+                double rawvalue = DBCHelper::getDefaultSignalValue(pSignal, network, &ok);
+                pSignal->encode((uint8_t *)tmpdata.data(), rawvalue);
+            }
+            cpm->setData(tmpdata);
+            cpm->setPeriod(DBCHelper::getMessageCycleTime(pMessage, network, (quint8 *)tmpdata.data()));
+            cpm->setEnable(true);
+
             m_periodicMessages.push_back(cpm);
         }
     }

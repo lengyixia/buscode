@@ -49,7 +49,6 @@ INCLUDEPATH += $$PWD/libqScintilla
 INCLUDEPATH += $$PWD/libqScintilla/src/Qsci
 INCLUDEPATH += $$PWD/carConfig
 INCLUDEPATH += $$PWD/onboardapplication
-
 DEPENDPATH += $$PWD/libqScintilla/src/Qsci
 
 
@@ -109,6 +108,8 @@ FORMS += \
     onboardapplication/sscreenmntitemdialog.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
+    #script/pythonConsoleWindow.ui \
+    #script/pythonIDE.ui \
     simplecontrols/dbobjselectdialog.ui \
     simulationpage/simulationpage.ui \
     uds/diagnosticsettingdialog.ui \
@@ -179,15 +180,15 @@ HEADERS += \
     project.h \
     projectManager/projectmanager.h \
     projectManager/xnode.h \
-    script/bscore.h \
-    script/eventThread.h \
-    script/jedi.h \
-    script/pycontainer.cpp.YWKYCV \
-    script/pycontainer.h \
-    script/pythonCodeTextedit.h \
-    script/pythonConsoleWindow.h \
-    script/pythonIDE.h \
-    script/scriptConstants.h \
+#    script/bscore.h \
+#    script/eventThread.h \
+#    script/jedi.h \
+#    script/pycontainer.cpp.YWKYCV \
+#    script/pycontainer.h \
+#    script/pythonCodeTextedit.h \
+#    script/pythonConsoleWindow.h \
+#    script/pythonIDE.h \
+#    script/scriptConstants.h \
     simplecontrols/databaseloadrow.h \
     simplecontrols/dbobjselectdialog.h \
     simplecontrols/filtertreewidget.h \
@@ -302,13 +303,13 @@ SOURCES += \
     project.cpp \
     projectManager/projectmanager.cpp \
     projectManager/xnode.cpp \
-    script/bscore.cpp \
-    script/eventThread.cpp \
-    script/jedi.cpp \
-    script/pycontainer.cpp \
-    script/pythonCodeTextedit.cpp \
-    script/pythonConsoleWindow.cpp \
-    script/pythonIDE.cpp \
+#    script/bscore.cpp \
+#    script/eventThread.cpp \
+#    script/jedi.cpp \
+#    script/pycontainer.cpp \
+#    script/pythonCodeTextedit.cpp \
+#    script/pythonConsoleWindow.cpp \
+#    script/pythonIDE.cpp \
     simplecontrols/databaseloadrow.cpp \
     simplecontrols/dbobjselectdialog.cpp \
     simplecontrols/filtertreewidget.cpp \

@@ -14,7 +14,7 @@ PROJECT_BINDIR = $$DESTDIR
 LIB_NAME = $$qtLibraryTarget(libQtFibex)
 
 !libqtdbc-buildlib{
-    LIBS +=  -L$$PWD -llibQtFibexd
+    LIBS +=  -L$$PWD -llibQtFibex
 }else{
     INCLUDEPATH += $$LIB_SRCPATH
     INCLUDEPATH += $$LIB_SRCPATH/inc
