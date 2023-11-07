@@ -34,7 +34,7 @@ TraceItem::~TraceItem()
 
 void TraceItem::appendChild(TraceItem *child)
 {
-    m_row  = m_childItems.size();
+    child->m_row  = m_childItems.size();
     m_childItems.append(child);
 }
 
@@ -60,4 +60,3 @@ void TraceItem::changeTime(int row, double time)
 {
     m_childItems[row]->m_data[0] = QString::number(time,'f',3);
 }
-

@@ -40,6 +40,7 @@ PeriodicMessage::PeriodicMessage(const QString &chnName,QObject *parent)
 PeriodicMessage::~PeriodicMessage()
 {
     m_allCycleMessage.removeOne(this);
+    qDebug() << __func__;
 }
 
 QString PeriodicMessage::getChnName()

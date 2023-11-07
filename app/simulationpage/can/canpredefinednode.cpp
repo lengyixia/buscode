@@ -1,4 +1,5 @@
 ﻿#include "canpredefinednode.h"
+#include <QDebug>
 #include "databasemanager.h"
 #include "periodicmessage.h"
 #include <QScrollArea>
@@ -16,7 +17,7 @@ CanPredefinedNode::~CanPredefinedNode()
 {
     if(m_nodeConfigureWindow)
     {
-        m_nodeConfigureWindow->deleteLater();
+        delete m_nodeConfigureWindow;
     }
 }
 
