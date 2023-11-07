@@ -1,6 +1,6 @@
-#include "datapage.h"
-#include "ui_datapage.h"
-#include "QFileDialog"
+#include "logviewwidget.h"
+#include "ui_logviewwidget.h"
+#include <QFileDialog>
 #include <QLabel>
 #include <QTimer>
 #include "tracemodel.h"
@@ -10,27 +10,27 @@
 #include "filtertreewidget.h"
 #include <QDebug>
 #include "conversion.h"
+#include "busdataframe.h"
 
-DataPage::DataPage(QWidget *parent) :
+LogViewWidget::LogViewWidget(QWidget *parent) :
     QWidget(parent),
-    ui(new Ui::DataPage)
+    ui(new Ui::LogViewWidget)
 {
     ui->setupUi(this);
 
     initLoadControl();
     initDataView();
     m_filterTreeWidget = new FilterTreeWidget(m_filterData,this);
-    connect(m_filterTreeWidget,&FilterTreeWidget::filterDataChange,this,&DataPage::onFilterDataChange);
+    connect(m_filterTreeWidget,&FilterTreeWidget::filterDataChange,this,&LogViewWidget::onFilterDataChange);
     ui->splitter->addWidget(m_filterTreeWidget);
     ui->splitter->setSizes(QList<int>()<<1<<0);
 
     m_logViewThread = new LogViewThread("",this);
-    connect(m_logViewThread,&LogViewThread::stopParse,this,&DataPage::onStopParse,Qt::QueuedConnection);
-    connect(m_logViewThread,&LogViewThread::getLogPage,this,&DataPage::onGetLogPage,Qt::QueuedConnection);
-    //connect(m_logViewThread,&LogViewThread::updateProgress,this,&DataPage::onUpdateProgress,Qt::QueuedConnection);
+    connect(m_logViewThread,&LogViewThread::stopParse,this,&LogViewWidget::onStopParse,Qt::QueuedConnection);
+    connect(m_logViewThread,&LogViewThread::getLogPage,this,&LogViewWidget::onGetLogPage,Qt::QueuedConnection);
 }
 
-DataPage::~DataPage()
+LogViewWidget::~LogViewWidget()
 {
     delete ui;
     if(m_logViewThread)
@@ -40,7 +40,7 @@ DataPage::~DataPage()
     }
 }
 
-void DataPage::resizeEvent(QResizeEvent *event)
+void LogViewWidget::resizeEvent(QResizeEvent *event)
 {
     int x = (this->width() - m_loadLabel->width()) / 2;
     int y = (this->height() - m_loadLabel->height()) / 2;
@@ -48,7 +48,7 @@ void DataPage::resizeEvent(QResizeEvent *event)
     return QWidget::resizeEvent(event);
 }
 
-void DataPage::initLoadControl()
+void LogViewWidget::initLoadControl()
 {
     m_loadLabel = new QLabel(this);
     m_loadLabel->setFixedSize(320,30);
@@ -61,10 +61,10 @@ void DataPage::initLoadControl()
 
     m_loadTimer = new QTimer(this);
     m_loadTimer->setInterval(300);
-    connect(m_loadTimer,&QTimer::timeout,this,&DataPage::onUpdateLabel);
+    connect(m_loadTimer,&QTimer::timeout,this,&LogViewWidget::onUpdateLabel);
 }
 
-void DataPage::initDataView()
+void LogViewWidget::initDataView()
 {
     //设置view
     ui->treeView->setSelectionBehavior(QTreeView::SelectRows);
@@ -75,14 +75,14 @@ void DataPage::initDataView()
     ui->treeView->header()->setStretchLastSection(true);
 
     //添加模型
-    m_showModel = new TraceModel(ui->treeView,this);
+    m_logViewModel = new TraceModel(ui->treeView,this);
     m_proxyModel = new TraceProxyModel(m_filterData,this);
-    m_proxyModel->setSourceModel(m_showModel);
+    m_proxyModel->setSourceModel(m_logViewModel);
     ui->treeView->setModel(m_proxyModel);
-    m_showModel->setViewColumnWidth();
+    m_logViewModel->setViewColumnWidth();
 }
 
-void DataPage::startLoadAnimation()
+void LogViewWidget::startLoadAnimation()
 {
     m_pointCount = 1;
     m_loadLabel->setText("Loading");
@@ -90,13 +90,13 @@ void DataPage::startLoadAnimation()
     m_loadTimer->start();
 }
 
-void DataPage::stopLoadAnimation()
+void LogViewWidget::stopLoadAnimation()
 {
     m_loadLabel->setVisible(false);
     m_loadTimer->stop();
 }
 
-void DataPage::setPageControl()
+void LogViewWidget::setPageControl()
 {
     bool preEn = (m_LogPageIdx != 0);
     bool postEn = (m_LogPageIdx+1 < m_allLogPage);
@@ -118,7 +118,7 @@ void DataPage::setPageControl()
     ui->pageComboBox->setCurrentIndex(m_LogPageIdx);
 }
 
-void DataPage::setCurPageIdx(int idx)
+void LogViewWidget::setCurPageIdx(int idx)
 {
     if(idx<0 || idx>=m_allLogPage) return;
     m_LogPageIdx = idx;
@@ -127,9 +127,9 @@ void DataPage::setCurPageIdx(int idx)
     ui->postBtn->setEnabled(false);
     ui->pageComboBox->setEnabled(false);
 
-    m_showModel->removeAllData();
+    m_logViewModel->removeAllData();
     m_filterTreeWidget->removeAllData();
-    m_showModel->updateUi();
+    m_logViewModel->updateUi();
     m_filterTreeWidget->updateUi();
     startLoadAnimation();
 
@@ -137,12 +137,12 @@ void DataPage::setCurPageIdx(int idx)
     m_logViewThread->start();
 }
 
-void DataPage::onGetLogPage(int page)
+void LogViewWidget::onGetLogPage(int page)
 {
     m_allLogPage = page;
 }
 
-void DataPage::onStopParse(const QList<QVariant> &datas,bool ok,const QString &reason)
+void LogViewWidget::onStopParse(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes, bool ok, const QString &reason)
 {
     stopLoadAnimation();
 
@@ -153,45 +153,40 @@ void DataPage::onStopParse(const QList<QVariant> &datas,bool ok,const QString &r
     }
 
     //只负责插入数据
-    for(int i =0;i<datas.size();++i)
+    for(int i =0;i<dataframes.size();++i)
     {
-        QList<QVariant> data = datas[i].toList();
-        m_showModel->appendData(data);
-        m_filterTreeWidget->appendData(data);
+        dataframes[i]->fillSigInfo();
+        m_logViewModel->appendData(dataframes[i]);
+        m_filterTreeWidget->appendData(dataframes[i]);
     }
 
-    m_showModel->updateUi();
+    m_logViewModel->updateUi();
     m_filterTreeWidget->updateUi();
     setPageControl();
 }
 
-void DataPage::onUpdateLabel()
+void LogViewWidget::onUpdateLabel()
 {
     m_pointCount = m_pointCount % 4;
     QString text = QString("Loading%1").arg(QString(m_pointCount++,'.'));
     m_loadLabel->setText(text);
 }
 
-void DataPage::onFilterDataChange()
+void LogViewWidget::onFilterDataChange()
 {
-    m_showModel->updateUi();
+    m_logViewModel->updateUi();
 }
 
-//void DataPage::onUpdateProgress(int value)
-//{
-//    m_loadProgress->setValue(value);
-//}
-
-void DataPage::on_openBtn_clicked()
+void LogViewWidget::on_openBtn_clicked()
 {
     QString logfileName = QFileDialog::getOpenFileName(this, tr("Open Log File"), "./", tr("Log (*.blf)"));
     if(logfileName.isEmpty() || ui->pathLineEdit->text() == logfileName) return;
     ui->pathLineEdit->setText(logfileName);
 
     //清空
-    m_showModel->removeAllData();
+    m_logViewModel->removeAllData();
     m_filterTreeWidget->removeAllData();
-    m_showModel->updateUi();
+    m_logViewModel->updateUi();
     m_filterTreeWidget->updateUi();
     startLoadAnimation();
     setPageControl();
@@ -203,7 +198,7 @@ void DataPage::on_openBtn_clicked()
     m_logViewThread->start();
 }
 
-void DataPage::on_filterBtn_clicked()
+void LogViewWidget::on_filterBtn_clicked()
 {
     QList<int> l;
     if (ui->splitter->sizes().at(1))
@@ -217,17 +212,17 @@ void DataPage::on_filterBtn_clicked()
     ui->splitter->setSizes(l);
 }
 
-void DataPage::on_preBtn_clicked()
+void LogViewWidget::on_preBtn_clicked()
 {
     setCurPageIdx(m_LogPageIdx-1);
 }
 
-void DataPage::on_postBtn_clicked()
+void LogViewWidget::on_postBtn_clicked()
 {
     setCurPageIdx(m_LogPageIdx+1);
 }
 
-void DataPage::on_pageComboBox_currentIndexChanged(int index)
+void LogViewWidget::on_pageComboBox_currentIndexChanged(int index)
 {
     setCurPageIdx(index);
 }

@@ -17,6 +17,9 @@ SimulationPage::SimulationPage(QWidget *parent) :
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&SimulationPage::onCanNumChange);
+
+    //初始化数量
+    onCanNumChange(obj.getChannelNum(Channel::CanChannel));
 }
 
 SimulationPage::~SimulationPage()

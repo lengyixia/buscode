@@ -2,6 +2,7 @@
 #include <QDebug>
 #include <QLabel>
 #include "projectobject.h"
+#include "connobject.h"
 #include "tristatebutton.h"
 
 CanRootNode::CanRootNode(const QString &chnName, QWidget *parent)
@@ -23,13 +24,13 @@ void CanRootNode::initUi()
 
     m_connectLabel = new QLabel(connbk);
     m_connectLabel->resize(m_connlabSize);
-    m_connectLabel->setPixmap(QPixmap(":/resource/simulation/lab_errconn.png").scaled(m_connlabSize));
-    connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::bindNewChannel,[this](const QString &rname,const QString &vname){
-       if(vname == m_chnName) m_connectLabel->setPixmap(QPixmap(":/resource/simulation/lab_norconn.png").scaled(m_connlabSize));
-    });
-    connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::unbindNewChannel,[this](const QString &rname,const QString &vname){
-       if(vname == m_chnName) m_connectLabel->setPixmap(QPixmap(":/resource/simulation/lab_errconn.png").scaled(m_connlabSize));
-    });
+    //m_connectLabel->setPixmap(QPixmap(":/resource/simulation/lab_errconn.png").scaled(m_connlabSize));
+    const QString rname = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
+    setConnStatus(!rname.isEmpty());
+
+    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
+    connect(&obj,&ProjectObject::bindNewChannel,this,&CanRootNode::onBindNewChannel);
+    connect(&obj,&ProjectObject::unbindNewChannel,this,&CanRootNode::onUnbindNewChannel);
 
     //graphic window和data window等按钮的菜单
     //QMenu *
@@ -43,6 +44,22 @@ void CanRootNode::initUi()
     y = BusNode::m_rootNodeSize.height() - graphicBtn->height() - 20;
     graphicBtn->move(x,y);
     connect(graphicBtn,&QPushButton::clicked,this,&CanRootNode::onGraphicBtnClicked);
+}
+
+void CanRootNode::setConnStatus(bool isconn)
+{
+    if(isconn) m_connectLabel->setPixmap(QPixmap(":/resource/simulation/lab_norconn.png").scaled(m_connlabSize));
+    else m_connectLabel->setPixmap(QPixmap(":/resource/simulation/lab_errconn.png").scaled(m_connlabSize));
+}
+
+void CanRootNode::onBindNewChannel(const QString &rname, const QString &vname)
+{
+    if(vname == m_chnName) setConnStatus(true);
+}
+
+void CanRootNode::onUnbindNewChannel(const QString &rname, const QString &vname)
+{
+    if(vname == m_chnName) setConnStatus(false);
 }
 
 void CanRootNode::onGraphicBtnClicked()

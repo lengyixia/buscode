@@ -1,5 +1,5 @@
-#ifndef DATAPAGE_H
-#define DATAPAGE_H
+#ifndef LOGVIEWWIDGET_H
+#define LOGVIEWWIDGET_H
 
 #include <QWidget>
 #include "tracefilterdata.h"
@@ -11,15 +11,16 @@ class TraceProxyModel;
 class FilterTreeWidget;
 
 namespace Ui {
-class DataPage;
+class LogViewWidget;
 }
 
-class DataPage : public QWidget
+class LogViewWidget : public QWidget
 {
     Q_OBJECT
+
 public:
-    explicit DataPage(QWidget *parent = nullptr);
-    ~DataPage();
+    explicit LogViewWidget(QWidget *parent = nullptr);
+    ~LogViewWidget();
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
@@ -36,8 +37,7 @@ private:
 
 private slots:
     void onGetLogPage(int page);
-    void onStopParse(const QList<QVariant> &datas,bool ok,const QString &reason);
-    //void onUpdateProgress(int value);
+    void onStopParse(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes,bool ok,const QString &reason);
     void onUpdateLabel();
     void onFilterDataChange();
 
@@ -52,14 +52,14 @@ private slots:
     void on_pageComboBox_currentIndexChanged(int index);
 
 private:
-    Ui::DataPage *ui;
+    Ui::LogViewWidget *ui;
     QLabel *m_loadLabel = nullptr;
     QTimer *m_loadTimer = nullptr;
     int m_pointCount = 0;
     LogViewThread *m_logViewThread = nullptr;
 
     TraceFilterData m_filterData;
-    TraceModel *m_showModel = nullptr;
+    TraceModel *m_logViewModel = nullptr;
     TraceProxyModel *m_proxyModel = nullptr;
     FilterTreeWidget *m_filterTreeWidget = nullptr;
 
@@ -67,4 +67,4 @@ private:
     int m_allLogPage = 0;
 };
 
-#endif // DATAPAGE_H
+#endif // LOGVIEWWIDGET_H

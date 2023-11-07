@@ -16,9 +16,10 @@
   <property name="styleSheet">
    <string notr="true">QWidget#topWidget
 {
-	border-bottom:2px solid #6B6B6B
+	border-bottom:1px solid #6B6B6B
 }
 
+/*
 QPushButton#startMonitorBtn,QPushButton#endMonitorBtn,QPushButton#stopMonitorBtn,QPushButton#clearDataBtn,QPushButton#startRecordBtn,QPushButton#stopRecordBtn,QPushButton#filterBtn
 {
 	width:90px;
@@ -28,6 +29,7 @@ QPushButton#startMonitorBtn,QPushButton#endMonitorBtn,QPushButton#stopMonitorBtn
 	border-image:url(&quot;:/resource/mainwindow/topbtn_normal.png&quot;);
 	background-color:transparent;
 }
+*/
 
 /*
 QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushButton#stopMonitorBtn::checked,QPushButton#clearDataBtn::checked,QPushButton#startRecordBtn::checked,QPushButton#stopRecordBtn::checked,QPushButton#filterBtn::checked
@@ -55,14 +57,14 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
    <item>
     <widget class="QWidget" name="topWidget" native="true">
      <property name="sizePolicy">
-      <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+      <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
        <horstretch>0</horstretch>
        <verstretch>0</verstretch>
       </sizepolicy>
      </property>
      <property name="minimumSize">
       <size>
-       <width>0</width>
+       <width>260</width>
        <height>60</height>
       </size>
      </property>
@@ -89,12 +91,24 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
        <number>0</number>
       </property>
       <item>
-       <widget class="QPushButton" name="startMonitorBtn">
+       <widget class="QPushButton" name="foldBtn">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>50</width>
+          <height>16777215</height>
+         </size>
+        </property>
         <property name="text">
-         <string>开始监控</string>
+         <string>fold</string>
         </property>
         <property name="checkable">
-         <bool>false</bool>
+         <bool>true</bool>
         </property>
         <property name="checked">
          <bool>false</bool>
@@ -102,9 +116,43 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="endMonitorBtn">
+       <widget class="QPushButton" name="timeBtn">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>50</width>
+          <height>16777215</height>
+         </size>
+        </property>
         <property name="text">
-         <string>停止监控</string>
+         <string>time</string>
+        </property>
+        <property name="checkable">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="clearBtn">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>50</width>
+          <height>16777215</height>
+         </size>
+        </property>
+        <property name="text">
+         <string>clear</string>
         </property>
         <property name="checkable">
          <bool>false</bool>
@@ -112,39 +160,97 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="stopMonitorBtn">
+       <widget class="QPushButton" name="stopBtn">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>50</width>
+          <height>16777215</height>
+         </size>
+        </property>
         <property name="text">
-         <string>暂停</string>
+         <string>stop</string>
         </property>
         <property name="checkable">
-         <bool>false</bool>
+         <bool>true</bool>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="clearDataBtn">
-        <property name="text">
-         <string>清空数据</string>
+       <widget class="QLineEdit" name="searchLineEdit">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
         </property>
-        <property name="checkable">
-         <bool>false</bool>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="startRecordBtn">
-        <property name="text">
-         <string>记录日志</string>
-        </property>
-        <property name="checkable">
-         <bool>false</bool>
+        <property name="minimumSize">
+         <size>
+          <width>260</width>
+          <height>0</height>
+         </size>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="stopRecordBtn">
+       <widget class="QPushButton" name="preBtn">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>50</width>
+          <height>16777215</height>
+         </size>
+        </property>
         <property name="text">
-         <string>完成记录</string>
+         <string>pre</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="postBtn">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>50</width>
+          <height>16777215</height>
+         </size>
+        </property>
+        <property name="text">
+         <string>post</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="logBtn">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>50</width>
+          <height>16777215</height>
+         </size>
+        </property>
+        <property name="text">
+         <string>log</string>
         </property>
         <property name="checkable">
          <bool>false</bool>
@@ -166,8 +272,26 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
       </item>
       <item>
        <widget class="QPushButton" name="filterBtn">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>50</width>
+          <height>16777215</height>
+         </size>
+        </property>
         <property name="text">
-         <string>过滤/统计</string>
+         <string>an/fi</string>
         </property>
        </widget>
       </item>
@@ -185,9 +309,6 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
      <widget class="QTreeView" name="treeView">
       <property name="frameShape">
        <enum>QFrame::NoFrame</enum>
-      </property>
-      <property name="uniformRowHeights">
-       <bool>false</bool>
       </property>
      </widget>
     </widget>

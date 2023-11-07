@@ -3,12 +3,14 @@
 #include <QApplication>
 #include "wizbus_basic.h"
 #include "channel.h"
+#include "busdataframe.h"
 
 //注册自定义类型的信号
 void registerAll()
 {
     qRegisterMetaType<std::vector<std::shared_ptr<wizbus::RxDataMessage>>>("std::vector<std::shared_ptr<wizbus::RxDataMessage>>");
     qRegisterMetaType<QList<Channel>>("QList<Channel>");
+    qRegisterMetaType<std::vector<std::shared_ptr<BusDataFrame>>>("std::vector<std::shared_ptr<BusDataFrame>>");
 }
 
 int main(int argc, char *argv[])

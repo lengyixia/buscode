@@ -54,7 +54,7 @@ void BusLoadPage::onCanNumChange(int num)
     else
     {
         //删除ui后，数据库位置也要同步删除
-        while( (count = ui->canLayout->count()) != num)
+        while( (count = ui->canLayout->count()) > num)
         {
             const QString name = QString("CAN-%1").arg(count);
             auto &pair = m_busLoadRowMap[name];

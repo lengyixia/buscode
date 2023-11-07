@@ -30,7 +30,7 @@ void CanConfigurationWidget::initMsgView(const Channel &chn,QList<PeriodicMessag
     hv->setSectionsClickable(true);
     ui->msgTableView->setHorizontalHeader(hv);
 
-    m_msgmodel = new CanMsgModel(chn.name,periodicMessages);
+    m_msgmodel = new CanMsgModel(chn.name,periodicMessages,this);
     ui->msgTableView->setModel(m_msgmodel);
     m_msgdelegate = new CanMsgDelegate(periodicMessages);
     ui->msgTableView->setItemDelegate(m_msgdelegate);

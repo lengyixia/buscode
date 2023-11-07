@@ -11,12 +11,11 @@ class MappingPage;
 class MappingPage : public QDialog
 {
     Q_OBJECT
-
 public:
     explicit MappingPage(QWidget *parent = nullptr);
     ~MappingPage();
 
-private slots:
+public slots:
     void onCanNumChange(int num);
 
 private:

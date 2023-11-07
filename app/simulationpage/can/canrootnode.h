@@ -11,8 +11,11 @@ public:
 
 private:
     void initUi();
+    void setConnStatus(bool isconn);
 
 private slots:
+    void onBindNewChannel(const QString &rname,const QString &vname);
+    void onUnbindNewChannel(const QString &rname,const QString &vname);
     void onGraphicBtnClicked();
 
 private:

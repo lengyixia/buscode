@@ -2,7 +2,7 @@
 #define FILTERTREEWIDGET_H
 
 #include <QTreeWidget>
-class TraceRow;
+class BusDataFrame;
 class TraceFilterData;
 
 class FilterTreeWidget : public QTreeWidget
@@ -12,7 +12,7 @@ class FilterTreeWidget : public QTreeWidget
 public:
     FilterTreeWidget(TraceFilterData &filterData,QWidget *parent = nullptr);
 
-    void appendData(const QList<QVariant> &row);
+    void appendData(const std::shared_ptr<BusDataFrame> &dataframe);
     void removeAllData();
     void updateUi();
 

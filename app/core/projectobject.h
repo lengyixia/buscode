@@ -17,6 +17,7 @@ public:
 
     void setRunning(bool running);
     bool getRunning();
+    double getRelativeTime(quint64 time);
 
     int getChannelNum(Channel::ChannelType type);
     void resetChannelNum(Channel::ChannelType type,int num);
@@ -31,6 +32,7 @@ signals:
 
 private:
     bool m_running = false;             //项目是否start
+    quint64 m_startTime = 0;            //项目开始的(微秒)时间戳
     QMap<int,int> m_channelNumMap;      //保存每种类型chn的数量
 };
 

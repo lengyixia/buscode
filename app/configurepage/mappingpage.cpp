@@ -1,7 +1,6 @@
 ﻿#include "mappingpage.h"
 #include "ui_mappingpage.h"
 #include "projectobject.h"
-#include "connobject.h"
 #include "mappingloadrow.h"
 
 MappingPage::MappingPage(QWidget *parent) :
@@ -10,10 +9,11 @@ MappingPage::MappingPage(QWidget *parent) :
 {
     ui->setupUi(this);
 
-    AppSingleton<ConnObject>::instance();//仅实例化一下
-
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&MappingPage::onCanNumChange);
+
+    //初始化数量
+    onCanNumChange(obj.getChannelNum(Channel::CanChannel));
 }
 
 MappingPage::~MappingPage()
