@@ -24,27 +24,6 @@ BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<Rx
         frametype = FrameType::Can;
         iscanfd = msg->option.CanOption.option & 0x80;
         isbrs = msg->option.CanOption.option & 0x40;
-
-        //解析信号
-        bool ok = false;
-        auto dbcmsg = AppSingleton<DataBaseManager>::instance().getDbcMessage(vname,id,ok);
-        if(ok)
-        {
-            for(auto it = dbcmsg.m_signals.constBegin();it!=dbcmsg.m_signals.constEnd();++it)
-            {
-                Vector::DBC::Signal sig = it.value();
-                SigValueInfo info;
-
-                info.rawValue = sig.decode(msg->data);
-                info.phyValue = sig.rawToPhysicalValue(info.rawValue);
-                info.unit = sig.unit;
-                info.description = sig.comment;
-                info.maxRawValue = sig.maximumRawValue();
-                info.minRawValue = sig.minimumRawValue();
-                bool ret = sig.getTextValues(msg->data, info.valueString, info.valueDescription);
-                if(ret) sigmap.insert(sig.name,info);
-            }
-        }
     }
 
     istx = msg->isTx;
@@ -52,6 +31,8 @@ BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<Rx
     datalen = msg->dataLeng;
     data = QByteArray((char*)msg->data,msg->dataLeng);
     showTime = AppSingleton<ProjectObject>::instance().getRelativeTime(time);
+
+    fillSigInfo();
 }
 
 QString BusDataFrame::getFrameTypeStr()
@@ -63,4 +44,35 @@ QString BusDataFrame::getFrameTypeStr()
         else typestr = "CAN STD";
     }
     return typestr;
+}
+
+void BusDataFrame::fillSigInfo()
+{
+    if(frametype == FrameType::Can)
+    {
+        fillCanSigInfo();
+    }
+}
+
+void BusDataFrame::fillCanSigInfo()
+{
+    bool ok = false;
+    auto dbcmsg = AppSingleton<DataBaseManager>::instance().getDbcMessage(vname,id,ok);
+    if(ok)
+    {
+        for(auto it = dbcmsg.m_signals.constBegin();it!=dbcmsg.m_signals.constEnd();++it)
+        {
+            Vector::DBC::Signal sig = it.value();
+            SigValueInfo info;
+
+            info.rawValue = sig.decode((unsigned char*)data.data());
+            info.phyValue = sig.rawToPhysicalValue(info.rawValue);
+            info.unit = sig.unit;
+            info.description = sig.comment;
+            info.maxRawValue = sig.maximumRawValue();
+            info.minRawValue = sig.minimumRawValue();
+            bool ret = sig.getTextValues((unsigned char*)data.data(), info.valueString, info.valueDescription);
+            if(ret) sigmap.insert(sig.name,info);
+        }
+    }
 }

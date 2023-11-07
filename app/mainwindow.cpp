@@ -491,24 +491,10 @@ void MainWindow::on_mapping_clicked()
     if (mappingpage == nullptr)
     {
         mappingpage = new MappingPage(this);
-
-//        mappingpage = new QMdiSubWindow(this);
         mappingpage->setModal(false);
-//        m_mappingmdiwindow->setWidget(mappingpage);
         mappingpage->resize(600,300);
-
-        mappingpage->show();
     }
-    else
-    {
-        //ui->tabWidget->tabText(ui->tabWidget->currentIndex());
-//        QMdiSubWindow *m_mapping = new QMdiSubWindow(static_cast<QMdiArea *>(ui->tabWidget->currentWidget()));
-//        m_mapping->setWidget(mappingpage);
-//        m_mapping->show();
-//        m_mapping->widget()->show();
-        mappingpage->show();
-    }
-
+    mappingpage->show();
 }
 
 void MainWindow::on_loaddatabase_clicked()
@@ -517,18 +503,9 @@ void MainWindow::on_loaddatabase_clicked()
     {
         databasepage = new DatabasePage(this);
         databasepage->setModal(false);
-//        m_loaddatamdiwindow= new QMdiSubWindow(m_mdiArea);
-//        m_loaddatamdiwindow->setWidget(databasepage);
         databasepage->resize(600,300);
-
-        databasepage->show();
     }
-    else
-    {
-        databasepage->show();
-//        m_loaddatamdiwindow->widget()->show();
-    }
-
+    databasepage->show();
 }
 
 MyMdiArea::MyMdiArea(QWidget *parent):QMdiArea(parent)

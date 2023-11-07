@@ -10,6 +10,7 @@
 #include "filtertreewidget.h"
 #include <QDebug>
 #include "conversion.h"
+#include "busdataframe.h"
 
 LogViewWidget::LogViewWidget(QWidget *parent) :
     QWidget(parent),
@@ -154,6 +155,7 @@ void LogViewWidget::onStopParse(const std::vector<std::shared_ptr<BusDataFrame>>
     //只负责插入数据
     for(int i =0;i<dataframes.size();++i)
     {
+        dataframes[i]->fillSigInfo();
         m_logViewModel->appendData(dataframes[i]);
         m_filterTreeWidget->appendData(dataframes[i]);
     }

@@ -25,6 +25,9 @@ NetWrokDisplayTree::NetWrokDisplayTree(QWidget *parent)
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&NetWrokDisplayTree::onCanNumChange);
+
+    //初始化数量
+    onCanNumChange(obj.getChannelNum(Channel::CanChannel));
 }
 
 void NetWrokDisplayTree::onItemClicked(QTreeWidgetItem *item, int column)

@@ -12,6 +12,9 @@ DatabasePage::DatabasePage(QWidget *parent) :
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&DatabasePage::onCanNumChange);
     connect(&obj,&ProjectObject::linNumChange,this,&DatabasePage::onLinNumChange);
+
+    //初始化数量
+    onCanNumChange(obj.getChannelNum(Channel::CanChannel));
 }
 
 DatabasePage::~DatabasePage()
