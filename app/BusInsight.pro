@@ -50,6 +50,8 @@ INCLUDEPATH += $$PWD/libqScintilla/src/Qsci
 INCLUDEPATH += $$PWD/carConfig
 INCLUDEPATH += $$PWD/onboardapplication
 DEPENDPATH += $$PWD/libqScintilla/src/Qsci
+INCLUDEPATH += $$PWD/libmaterial
+INCLUDEPATH += $$PWD/lib
 
 
 INCLUDEPATH += $$PWD/libbinlog/include
@@ -69,6 +71,7 @@ include($$PWD/QSimpleUpdater/QSimpleUpdater.pri)
 include($$PWD/libqtfibex/libQtFibex.pri)
 include($$PWD/libqtldf/libqtldf.pri)
 include($$PWD/libqScintilla/libqScintilla.pri)
+include($$PWD/libmaterial/libmaterial.pri)
 
 #include($$PWD/libqt)
 INCLUDEPATH += $$(BOOST)

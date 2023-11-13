@@ -84,7 +84,7 @@ QPushButton#startBtn,QPushButton#stopBtn,QPushButton#showOrHideBtn
       <item>
        <widget class="QPushButton" name="startBtn">
         <property name="text">
-         <string>开始仿真</string>
+         <string>Start</string>
         </property>
         <property name="checkable">
          <bool>false</bool>
@@ -97,7 +97,7 @@ QPushButton#startBtn,QPushButton#stopBtn,QPushButton#showOrHideBtn
       <item>
        <widget class="QPushButton" name="stopBtn">
         <property name="text">
-         <string>停止仿真</string>
+         <string>Stop</string>
         </property>
         <property name="checkable">
          <bool>false</bool>
@@ -120,7 +120,7 @@ QPushButton#startBtn,QPushButton#stopBtn,QPushButton#showOrHideBtn
       <item>
        <widget class="QPushButton" name="showOrHideBtn">
         <property name="text">
-         <string>隐藏列表</string>
+         <string>Hide</string>
         </property>
         <property name="checkable">
          <bool>false</bool>

@@ -68,7 +68,7 @@
       <item>
        <widget class="QPushButton" name="openBtn">
         <property name="text">
-         <string>打开日志</string>
+         <string>Open Log</string>
         </property>
         <property name="checkable">
          <bool>false</bool>
@@ -119,7 +119,7 @@
          <bool>false</bool>
         </property>
         <property name="text">
-         <string>上一页</string>
+         <string>Last Page</string>
         </property>
         <property name="checkable">
          <bool>false</bool>
@@ -157,7 +157,7 @@
          <bool>false</bool>
         </property>
         <property name="text">
-         <string>下一页</string>
+         <string>Next Page</string>
         </property>
         <property name="checkable">
          <bool>false</bool>
@@ -180,7 +180,7 @@
       <item>
        <widget class="QPushButton" name="filterBtn">
         <property name="text">
-         <string>过滤/统计</string>
+         <string>Filter/Statistic</string>
         </property>
        </widget>
       </item>

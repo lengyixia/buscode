@@ -35,6 +35,7 @@
 #include <QPushButton>
 #include "wizbus_types.h"
 #include <vector>
+#include <QStyleFactory>
 
 /// @date: 2023.08.30 change by name
 /// @brief:
@@ -398,12 +399,23 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
 //    m_isQueryResponseTimeout(true)
 {
     ui->setupUi(this);
+    ui->treeWidget->setStyle(QStyleFactory::create("windows"));
+
+    for (int i = 0;i<ui->treeWidget->topLevelItemCount();i++)
+    {
+        QTreeWidgetItem *item = ui->treeWidget->topLevelItem(i);
+        item->setIcon(0,QIcon(":/resource/mainwindow/expanded.png"));
+        ui->treeWidget->setIconSize(QSize(16,16));
+//        item->setexpandedicon
+
+    }
 
     /// @date: 2023.04.23 change by laiyh
     /// @brief:设定固定的字体大小
     QFont font;
-    font.setPixelSize(16);
+    font.setPixelSize(9);
     font.setBold(true);
+    font.setFamily("等线");
     int colum=ui->treeWidget->topLevelItemCount();
     for(int i=0;i<colum;i++)
     {
@@ -412,7 +424,8 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
     }
 
     QFont font_1;
-    font_1.setPixelSize(15);
+    font_1.setPixelSize(9);
+    font_1.setFamily("等线");
     ui->treeWidget->setFont(font_1);
     ui->tblFilter->setFont(font_1);
     ui->tblPeriodicMsg->setFont(font_1);
@@ -514,6 +527,7 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
     connect(this,&DeviceConfig::showdatalen,this,&DeviceConfig::showDatalenError);
 
     connect(this,&DeviceConfig::sendCurname,&connObj,&ConnObject::curname);
+
 }
 
 /*!
@@ -899,11 +913,11 @@ void DeviceConfig::queryDeviceConfig()
     }
 
 
-    QRadioButton *radioTModeNormal    = ui->radioTModeNormal1;   // ((idx == 1) ? ui->radioTModeNormal1 : ui->radioTModeNormal2);
+    /*QRadioButton *radioTModeNormal    = ui->radioTModeNormal1;   // ((idx == 1) ? ui->radioTModeNormal1 : ui->radioTModeNormal2);
     QRadioButton *radioTModeStandby   = ui->radioTModeStandby1;  //((idx == 1) ? ui->radioTModeStandby1 : ui->radioTModeStandby2);
     QRadioButton *radioTModeSleep     = ui->radioTModeSleep1;    //((idx == 1) ? ui->radioTModeSleep1 : ui->radioTModeSleep2);
     QRadioButton *radioTModeHighSpeed = ui->radioTModeHighSpeed1;//((idx == 1) ? ui->radioTModeHighSpeed1 : ui->radioTModeHighSpeed2);
-    QRadioButton *radioTModeHighVol   = ui->radioTModeHighVol1;  //((idx == 1) ? ui->radioTModeHighVol1 : ui->radioTModeHighVol2);
+    QRadioButton *radioTModeHighVol   = ui->radioTModeHighVol1; */ //((idx == 1) ? ui->radioTModeHighVol1 : ui->radioTModeHighVol2);
     QRadioButton *radioTurboMode      = ui->rbCan1TurBoMode;     //((idx == 1) ? ui->rbCan1TurBoMode : ui->rbCan2TurBoMode);
     QRadioButton *radioFIFOMode       = ui->rbCan1FIFOMode;      //((idx == 1) ? ui->rbCan1FIFOMode : ui->rbCan2FIFOMode);
     QComboBox *canSpeed               = ui->canFreq1;            //((idx == 1) ? ui->canFreq1 : ui->canFreq2);
@@ -3132,11 +3146,11 @@ void DeviceConfig::fillCANPageData(int idx, IniNode &l)
 //	QRadioButton *radioTTypeHCAN = ((idx == 1) ? ui->radioTTypeHCAN1 : ui->radioTTypeHCAN2);
 //	QRadioButton *radioTTypeSCAN = ((idx == 1) ? ui->radioTTypeSCAN1 : ui->radioTTypeSCAN2);
 //	QRadioButton *radioTTypeFTCAN = ((idx == 1) ? ui->radioTTypeFTCAN1 : ui->radioTTypeFTCAN2);
-    QRadioButton *radioTModeNormal    = ui->radioTModeNormal1;   // ((idx == 1) ? ui->radioTModeNormal1 : ui->radioTModeNormal2);
+    /*QRadioButton *radioTModeNormal    = ui->radioTModeNormal1;   // ((idx == 1) ? ui->radioTModeNormal1 : ui->radioTModeNormal2);
     QRadioButton *radioTModeStandby   = ui->radioTModeStandby1;  //((idx == 1) ? ui->radioTModeStandby1 : ui->radioTModeStandby2);
     QRadioButton *radioTModeSleep     = ui->radioTModeSleep1;    //((idx == 1) ? ui->radioTModeSleep1 : ui->radioTModeSleep2);
     QRadioButton *radioTModeHighSpeed = ui->radioTModeHighSpeed1;//((idx == 1) ? ui->radioTModeHighSpeed1 : ui->radioTModeHighSpeed2);
-    QRadioButton *radioTModeHighVol   = ui->radioTModeHighVol1;  //((idx == 1) ? ui->radioTModeHighVol1 : ui->radioTModeHighVol2);
+    QRadioButton *radioTModeHighVol   = ui->radioTModeHighVol1; */ //((idx == 1) ? ui->radioTModeHighVol1 : ui->radioTModeHighVol2);
     QRadioButton *radioTurboMode      = ui->rbCan1TurBoMode;     //((idx == 1) ? ui->rbCan1TurBoMode : ui->rbCan2TurBoMode);
     QRadioButton *radioFIFOMode       = ui->rbCan1FIFOMode;      //((idx == 1) ? ui->rbCan1FIFOMode : ui->rbCan2FIFOMode);
     QComboBox *canSpeed               = ui->canFreq1;            //((idx == 1) ? ui->canFreq1 : ui->canFreq2);
@@ -3195,32 +3209,32 @@ void DeviceConfig::fillCANPageData(int idx, IniNode &l)
 //		radioTTypeHCAN->setChecked(true);
 		resetRadios(idx, true, true, false, false, false);
 
-		if (canConf.trcvMode == 0)
-			radioTModeNormal->setChecked(true);
-		else if (canConf.trcvMode == 1)
-			radioTModeStandby->setChecked(true);
+//		if (canConf.trcvMode == 0)
+//			radioTModeNormal->setChecked(true);
+//		else if (canConf.trcvMode == 1)
+//			radioTModeStandby->setChecked(true);
 	}
 	else if (canConf.canType == 1) {
 //		radioTTypeFTCAN->setChecked(true);
 		resetRadios(idx, true, false, true, false, false);
 
-		if (canConf.trcvMode == 1)
-			radioTModeSleep->setChecked(true);
-		else if (canConf.trcvMode == 3)
-			radioTModeNormal->setChecked(true);
+//		if (canConf.trcvMode == 1)
+//			radioTModeSleep->setChecked(true);
+//		else if (canConf.trcvMode == 3)
+//			radioTModeNormal->setChecked(true);
 	}
 	else if (canConf.canType == 2) {
 //		radioTTypeSCAN->setChecked(true);
 		resetRadios(idx, true, false, true, true, true);
 
-		if (canConf.trcvMode == 0)
-			radioTModeSleep->setChecked(true);
-		else if (canConf.trcvMode == 1)
-			radioTModeHighSpeed->setChecked(true);
-		else if (canConf.trcvMode == 2)
-			radioTModeHighVol->setChecked(true);
-		else if (canConf.trcvMode == 3)
-			radioTModeNormal->setChecked(true);            
+//		if (canConf.trcvMode == 0)
+//			radioTModeSleep->setChecked(true);
+//		else if (canConf.trcvMode == 1)
+//			radioTModeHighSpeed->setChecked(true);
+//		else if (canConf.trcvMode == 2)
+//			radioTModeHighVol->setChecked(true);
+//		else if (canConf.trcvMode == 3)
+//			radioTModeNormal->setChecked(true);
 	}
 
     if (canConf.isStdRateSetByManual) {
@@ -3443,6 +3457,23 @@ void DeviceConfig::on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeW
                 ui->textEdit->setText("CAN");
                 ui->textEdit_2->setText("LIN");
             }
+
+
+
+            if (curindex ==3 && text == "CAN")
+            {
+                return;
+            }
+            else if(curindex ==3 && text == "LIN")
+            {
+                return;
+            }
+            else
+            {
+                queryDeviceConfig();
+            }
+
+
 //            ui->stackedWidget->setCurrentIndex(stackWidgetHelp[inf]);
 //        }
 //    }
@@ -3454,11 +3485,11 @@ void DeviceConfig::on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeW
 void DeviceConfig::resetRadios(int idx, bool normal, bool standby, bool sleep, bool hs, bool hv)
 {
 	if(idx == 1) {
-		ui->radioTModeNormal1->setEnabled(normal);
-		ui->radioTModeStandby1->setEnabled(standby);
-		ui->radioTModeSleep1->setEnabled(sleep);
-		ui->radioTModeHighSpeed1->setEnabled(hs);
-		ui->radioTModeHighVol1->setEnabled(hv);
+//		ui->radioTModeNormal1->setEnabled(normal);
+//		ui->radioTModeStandby1->setEnabled(standby);
+//		ui->radioTModeSleep1->setEnabled(sleep);
+//		ui->radioTModeHighSpeed1->setEnabled(hs);
+//		ui->radioTModeHighVol1->setEnabled(hv);
 	}
 	else if(idx == 2) {
 		ui->radioTModeNormal2->setEnabled(normal);
@@ -3579,11 +3610,11 @@ void DeviceConfig::feedbackCAN(int subBusId)
     QString curDevName = conobject.getRealName(ui->textEdit->toPlainText());//curchn;
 
 
-    QRadioButton *wgModeNormal      = ui->radioTModeNormal1;     //((subBusId == 0) ? ui->radioTModeNormal1 : ui->radioTModeNormal2);
+    /*QRadioButton *wgModeNormal      = ui->radioTModeNormal1;     //((subBusId == 0) ? ui->radioTModeNormal1 : ui->radioTModeNormal2);
     QRadioButton *wgModeStandBy     = ui->radioTModeStandby1;    //((subBusId == 0) ? ui->radioTModeStandby1 : ui->radioTModeStandby2);
     QRadioButton *wgModeSleep       = ui->radioTModeSleep1;      //((subBusId == 0) ? ui->radioTModeSleep1 : ui->radioTModeSleep2);
     QRadioButton *wgModeHspeed      = ui->radioTModeHighSpeed1;  //((subBusId == 0) ? ui->radioTModeHighSpeed1 : ui->radioTModeHighSpeed2);
-    QRadioButton *wgModeHv          = ui->radioTModeHighVol1;    //((subBusId == 0) ? ui->radioTModeHighVol1 : ui->radioTModeHighVol2);
+    QRadioButton *wgModeHv          = ui->radioTModeHighVol1; */   //((subBusId == 0) ? ui->radioTModeHighVol1 : ui->radioTModeHighVol2);
     QComboBox *wgCanFreq            = ui->canFreq1;              //((subBusId == 0) ? ui->canFreq1 : ui->canFreq2);
     QCheckBox *wgCanEnable          = ui->cbCAN1Enable;          //((subBusId == 0) ? ui->cbCAN1Enable : ui->cbCAN2Enable);
     QGroupBox *wgFdEnable           = ui->gpFdEnable1;           //((subBusId == 0) ? ui->gpFdEnable1 : ui->gpFdEnable2);

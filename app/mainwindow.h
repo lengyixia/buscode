@@ -30,6 +30,8 @@ public:
     MyMdiArea(QWidget* parent=nullptr);
     QList<QWidget*> subWidgetList;
     QList<QWidget*> m_funcitonsession;
+//    void paintEvent(QPaintEvent *e);//重写方法
+//    ~MyMdiArea();
 
 private:
 
@@ -41,6 +43,9 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
+
+    void slotPopMenu(const QPoint &pos);
+    QMenu *m_menu = nullptr;
 
     void newDiagsession();
 
@@ -78,7 +83,7 @@ private slots:
 
     void on_cascadeSubWindow_clicked();
     void on_tileSubWindow_clicked();
-
+    void slotDel();
 private:
     Ui::MainWindow *ui;
     QList<QMenu*> m_menuList;

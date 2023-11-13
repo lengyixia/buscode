@@ -23,7 +23,7 @@
     </rect>
    </property>
    <property name="title">
-    <string>数量设置</string>
+    <string>Channel Number</string>
    </property>
    <layout class="QGridLayout" name="gridLayout">
     <item row="0" column="0">

@@ -1,4 +1,4 @@
-#include "mainwindow.h"
+﻿#include "mainwindow.h"
 
 #include <QApplication>
 #include "wizbus_basic.h"
@@ -21,6 +21,7 @@ int main(int argc, char *argv[])
     int ret = 0;
     {
         MainWindow w;
+        w.showMaximized();
         w.show();
         ret = a.exec();
     }
