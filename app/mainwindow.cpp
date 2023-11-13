@@ -122,13 +122,6 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    //初始化各个界面
-    ui->stackedWidget->addWidget(new ConfigurePage);
-    ui->stackedWidget->addWidget(new MonitorPage);
-    ui->stackedWidget->addWidget(new SimulationPage);
-    ui->stackedWidget->addWidget(new DiagnosisPage);
-    ui->stackedWidget->addWidget(new LogViewWidget);
-
     //初始化左部按钮组
     m_leftBtnGroup = new QButtonGroup(this);
     m_leftBtnGroup->addButton(ui->configureBtn,0);
@@ -136,7 +129,9 @@ MainWindow::MainWindow(QWidget *parent)
     m_leftBtnGroup->addButton(ui->simulationBtn,2);
     m_leftBtnGroup->addButton(ui->diagnosisBtn,3);
     m_leftBtnGroup->addButton(ui->dataBtn,4);
-//    ui->configureBtn->setBackgroundColor(QColor(39,81,76));
+    connect(m_leftBtnGroup,QOverload<int>::of(&QButtonGroup::buttonClicked),this,&MainWindow::onLeftBtnsClicked);
+
+    //    ui->configureBtn->setBackgroundColor(QColor(39,81,76));
 //    ui->configureBtn->setBackgroundMode(Qt::BGMode::OpaqueMode);
     ui->configureBtn->setForegroundColor(QColor(28,28,28));
     ui->configureBtn->setOverlayColor(QColor(238,180,34));
@@ -221,11 +216,9 @@ MainWindow::MainWindow(QWidget *parent)
     ui->loaddatabase->setFont(font1);
     ui->m_interface->setFont(font1);
 
-//    ui->leftWidget->setStyleSheet("background-color: #ADD8E6");
     ui->stackedWidget->setStyleSheet("border-width: 1px;border-style:solid");
-    ui->widget2->setStyleSheet("border-width: 5px;border-style:solid");
-    ui->widget_3->setStyleSheet("border-width: 1px;border-style:solid");
-
+    ui->widget2->setStyleSheet(".QWidget{border-width: 5px;border-style:solid}");
+    ui->widget_3->setStyleSheet(".QWidget{border-width: 1px;border-style:solid}");
 
 
 //    QColor color(58,41,30);
@@ -240,27 +233,7 @@ MainWindow::MainWindow(QWidget *parent)
 //    ui->leftWidget->show();
 //    ui->widget->show();
 
-    connect(m_leftBtnGroup,QOverload<int>::of(&QButtonGroup::buttonClicked),this,&MainWindow::onLeftBtnsClicked);
 
-    //初始化所有菜单
-    for(int i =0;i<5;++i)
-    {
-        QMenu *menu = new QMenu(this);
-        menu->addAction(QString::number(i));
-        menu->addAction(QString("%1%2").arg(i).arg(i));
-        menu->addAction(QString("%1%2%3").arg(i).arg(i).arg(i));
-        m_menuList.push_back(menu);
-    }
-
-    //初始化上部按钮组
-    m_topBtnGroup = new QButtonGroup(this);
-
-//    m_topBtnGroup->addButton(ui->projectBtn,0);
-//    m_topBtnGroup->addButton(ui->databaseBtn,1);
-//    m_topBtnGroup->addButton(ui->toolBtn,2);
-//    m_topBtnGroup->addButton(ui->languageBtn,3);
-//    m_topBtnGroup->addButton(ui->helpBtn,4);
-    connect(m_topBtnGroup,QOverload<int>::of(&QButtonGroup::buttonClicked),this,&MainWindow::onTopBtnsClicked);
 
     //新建诊断按钮
     m_diagMenu=new QMenu(this); //创建弹出式菜单
@@ -301,8 +274,8 @@ MainWindow::MainWindow(QWidget *parent)
     m_mdiArea->setBackground(Qt::NoBrush);
 //    m_mdiArea->setStyleSheet("background-color:#EEE5DE;");
     ui->tabWidget->addTab(m_mdiArea,"default");
-    ui->tabWidget->setStyleSheet("QTabWidget::pane{border: 1px solid black;}");
-    ui->tabWidget->currentWidget()->setStyleSheet("background-color:#FFFAFA;");
+    ui->tabWidget->setStyleSheet(".QTabWidget::pane{border: 1px solid black;}");
+    ui->tabWidget->currentWidget()->setStyleSheet(".QTabWidget{background-color:#FFFAFA;}");
 
     ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
 
@@ -543,13 +516,6 @@ void MainWindow::on_m_addPagebtn_clicked()
 //                "border-radius:5px;"
 //                " margin-right: 1px; }"
 //                );
-}
-
-void MainWindow::onTopBtnsClicked(int idx)
-{
-    QPushButton *btn = static_cast<QPushButton*>(m_topBtnGroup->button(idx));
-    QPoint leftbottom(0,btn->height());
-    m_menuList.at(idx)->exec(btn->mapToGlobal(leftbottom));
 }
 
 void MainWindow::onLeftBtnsClicked(int idx)

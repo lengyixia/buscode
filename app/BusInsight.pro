@@ -100,7 +100,6 @@ FORMS += \
     mainwindow.ui \
     monitorpage/busloadpage/busloadpage.ui \
     monitorpage/logviewwindow/logviewwidget.ui \
-    monitorpage/monitorpage.ui \
     monitorpage/tracepage/tracepage.ui \
     nodeconfiguration/can/ecu_vgm/canconfigurationwidget.ui \
     nodeconfiguration/can/panel/paneldialog.ui \
@@ -157,7 +156,6 @@ HEADERS += \
     monitorpage/datawindow/datawindow.h \
     monitorpage/graphicpage/graphicpage.h \
     monitorpage/graphicpage/indexallocater.h \
-    monitorpage/monitorpage.h \
     monitorpage/tracepage/blflogwritter.h \
     monitorpage/tracepage/tracefilterdata.h \
     monitorpage/tracepage/tracefoldmodel.h \
@@ -282,7 +280,6 @@ SOURCES += \
     monitorpage/datawindow/datawindow.cpp \
     monitorpage/graphicpage/graphicpage.cpp \
     monitorpage/graphicpage/indexallocater.cpp \
-    monitorpage/monitorpage.cpp \
     monitorpage/tracepage/blflogwritter.cpp \
     monitorpage/tracepage/tracefoldmodel.cpp \
     monitorpage/tracepage/traceitem.cpp \

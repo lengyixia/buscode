@@ -26,7 +26,7 @@ public:
     void setViewColumnWidth();
     TraceItem *createNewItem(const std::shared_ptr<BusDataFrame> &dataframe);
     virtual void appendData(const std::shared_ptr<BusDataFrame> &dataframe);
-    void removeAllData();
+    virtual void removeAllData();
     virtual void updateUi();
 
 protected:

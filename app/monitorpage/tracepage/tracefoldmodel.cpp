@@ -25,4 +25,10 @@ void TraceFoldModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
     }
 }
 
+void TraceFoldModel::removeAllData()
+{
+    TraceModel::removeAllData();
+    m_itemMap.clear();
+}
+
 
