@@ -7,6 +7,7 @@
 #include <QButtonGroup>
 #include <QMessageBox>
 #include "replaythread.h"
+#include "canobject.h"
 
 CanReplayNode::CanReplayNode(const QString &chnName, QWidget *parent)
     : VirtualNode(chnName,parent)
@@ -16,10 +17,9 @@ CanReplayNode::CanReplayNode(const QString &chnName, QWidget *parent)
 
 CanReplayNode::~CanReplayNode()
 {
-    if(m_senderThread)
+    if(m_sendThread)
     {
-        m_senderThread->setRunning(false);
-        m_senderThread->wait();
+        m_sendThread->stopSend();
     }
 }
 
@@ -105,30 +105,27 @@ bool CanReplayNode::startRepLog()
         return false;
     }
 
-    Q_ASSERT(m_senderThread);
-    if(!m_senderThread->canSend())
+    Q_ASSERT(m_sendThread);
+    if(!m_sendThread->canSend())
     {
         QMessageBox::information(this, "提示", "正在解析日志文件中");
         return false;
     }
 
-    m_senderThread->setRunning(true);
-    m_senderThread->start();
+    m_sendThread->startSend();
     return true;
 }
 
 void CanReplayNode::pauseRepLog()
 {
-    Q_ASSERT(m_senderThread);
-    m_senderThread->setRunning(false);
-    m_senderThread->wait();
+    Q_ASSERT(m_sendThread);
+    m_sendThread->stopSend();
 }
 
 void CanReplayNode::stopRepLog()
 {
-    Q_ASSERT(m_senderThread);
-    m_senderThread->setRunning(false);
-    m_senderThread->wait();
+    Q_ASSERT(m_sendThread);
+    m_sendThread->stopSend();
 }
 
 void CanReplayNode::onCompleteSetting(const ReplayInfo &info,bool isok)
@@ -137,28 +134,29 @@ void CanReplayNode::onCompleteSetting(const ReplayInfo &info,bool isok)
     if(!isok || m_replayInfo == info) return;
 
     m_replayInfo = info;
-    if(!m_senderThread)
+    if(!m_sendThread)
     {
-        m_senderThread = new ReplaySenderThread(m_replayInfo,this);
-        connect(m_senderThread,&ReplaySenderThread::finished,this,&CanReplayNode::onReplayThreadFinish,Qt::QueuedConnection);
+        m_sendThread = new ReplaySendThread(m_replayInfo,this);
+        connect(m_sendThread,&ReplaySendThread::finished,this,&CanReplayNode::onReplayThreadFinish,Qt::QueuedConnection);
+        connect(m_sendThread,&ReplaySendThread::logDataReadyRead,this,&CanReplayNode::onLogDataReadyRead,Qt::QueuedConnection);
     }
     else
     {
-        m_senderThread->setRunning(false);
-        m_senderThread->wait();
-        m_senderThread->resetReplayInfo(m_replayInfo);
+        m_sendThread->resetReplayInfo(m_replayInfo);
     }
 
-    m_senderThread->startParse();
+    m_sendThread->startParse();
     setBtnsEnable(true,false,false);
 }
 
 void CanReplayNode::onReplayThreadFinish()
 {
     qDebug() << "线程结束";
-//    qDebug() << m_replayThread->getErrorStr();
-//    if(m_replayThread->getErrorStr()=="播放完成")
-//    {
-//        setBtnsEnable(true,false,false);
-//    }
+    onCompleteSetting(m_replayInfo,true);
+    setBtnsEnable(true,false,false);
+}
+
+void CanReplayNode::onLogDataReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
+{
+    emit AppSingleton<CanObject>::instance().readyRead(dataframes);
 }

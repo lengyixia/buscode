@@ -81,18 +81,20 @@ TraceModel *TracePage::getCurModel()
 void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
 {
     if(ui->stopBtn->isChecked()) return;
-    static quint64 test = 0;
     for(int i =0;i<dataframes.size();++i)
     {
-        double thistime = AppSingleton<ProjectObject>::instance().getRelativeTime(dataframes[i]->time);
-        double pre = 0.0;
-        if(ui->timeBtn->isChecked())//间隔时间
+        if(dataframes[i]->showTime == 0.0)
         {
-            const QString framename = QString("%1:%2").arg(dataframes[i]->vname).arg(dataframes[i]->id);
-            pre = m_lastRecvTimeMap[framename];
-            m_lastRecvTimeMap[framename] = thistime;
+            double thistime = AppSingleton<ProjectObject>::instance().getRelativeTime(dataframes[i]->time);
+            double pre = 0.0;
+            if(ui->timeBtn->isChecked())//间隔时间
+            {
+                const QString framename = QString("%1:%2").arg(dataframes[i]->vname).arg(dataframes[i]->id);
+                pre = m_lastRecvTimeMap[framename];
+                m_lastRecvTimeMap[framename] = thistime;
+            }
+            dataframes[i]->showTime = thistime - pre;
         }
-        dataframes[i]->showTime = thistime - pre;
 
         getCurModel()->appendData(dataframes[i]);
         m_filterTreeWidget->appendData(dataframes[i]);
@@ -256,9 +258,11 @@ void TracePage::on_clearBtn_clicked()
 {
     TraceModel *curmodel = getCurModel();
     curmodel->removeAllData();
+    m_filterTreeWidget->removeAllData();
     if(ui->stopBtn->isChecked())
     {
         curmodel->updateUi();
+        m_filterTreeWidget->updateUi();
     }
     m_needUpdate = true;
 }

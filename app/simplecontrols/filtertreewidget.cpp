@@ -4,6 +4,7 @@
 #include "busdataframe.h"
 #include "tracefilterdata.h"
 #include <math.h>
+#include "utils.h"
 
 static void setItemData(QTreeWidgetItem *item, const QStringList &datas,bool checked = true)
 {
@@ -114,7 +115,7 @@ void FilterTreeWidget::appendData(const std::shared_ptr<BusDataFrame> &dataframe
     appendDataHelp(m_chnMap,dataframe->vname);
     appendDataHelp(m_typeMap,dataframe->getFrameTypeStr());
     appendDataHelp(m_dirMap,dataframe->istx ? "Tx" : "Rx");
-    appendDataHelp(m_idMap,QString("0x%1").arg(dataframe->id,0,16));
+    appendDataHelp(m_idMap,Utils::Base::formatHexNum(dataframe->id));
 }
 
 void FilterTreeWidget::removeAllData()

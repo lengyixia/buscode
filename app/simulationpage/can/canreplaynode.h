@@ -5,7 +5,8 @@
 #include "replayinfo.h"
 class QMdiSubWindow;
 class TriStateButton;
-class ReplaySenderThread;
+class ReplaySendThread;
+class BusDataFrame;
 
 class CanReplayNode : public VirtualNode
 {
@@ -33,11 +34,12 @@ private:
 private slots:
     void onCompleteSetting(const ReplayInfo &info,bool isok);
     void onReplayThreadFinish();
+    void onLogDataReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
 
 private:
     QMdiSubWindow *m_canReplayWindow = nullptr;
     ReplayInfo m_replayInfo;
-    ReplaySenderThread *m_senderThread = nullptr;
+    ReplaySendThread *m_sendThread = nullptr;
 
     TriStateButton *m_startBtn = nullptr;
     TriStateButton *m_pauseBtn = nullptr;
