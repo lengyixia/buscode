@@ -413,7 +413,7 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
     /// @date: 2023.04.23 change by laiyh
     /// @brief:设定固定的字体大小
     QFont font;
-    font.setPixelSize(9);
+    font.setPointSize(10);
     font.setBold(true);
     font.setFamily("等线");
     int colum=ui->treeWidget->topLevelItemCount();
@@ -422,17 +422,18 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
         auto item=ui->treeWidget->topLevelItem(i);
         item->setFont(0,font);
     }
-
-    QFont font_1;
-    font_1.setPixelSize(9);
-    font_1.setFamily("等线");
-    ui->treeWidget->setFont(font_1);
-    ui->tblFilter->setFont(font_1);
-    ui->tblPeriodicMsg->setFont(font_1);
-    ui->tblInfWidget->setFont(font_1);
-    ui->tblLIN1SST->setFont(font_1);
-    ui->tblLIN2SST->setFont(font_1);
-    ui->tblFR1Protocol->setFont(font_1);
+    ui->treeWidget->setStyleSheet({"border: 1px solid;"});
+    ui->frame->setStyleSheet(".QFrame{border:0.5px solid;}");
+//    QFont font_1;
+//    font_1.setPointSize(10);
+//    font_1.setFamily("等线");
+//    ui->treeWidget->setFont(font_1);
+//    ui->tblFilter->setFont(font_1);
+//    ui->tblPeriodicMsg->setFont(font_1);
+//    ui->tblInfWidget->setFont(font_1);
+//    ui->tblLIN1SST->setFont(font_1);
+//    ui->tblLIN2SST->setFont(font_1);
+//    ui->tblFR1Protocol->setFont(font_1);
 
     ui->comboBox->setAttribute(Qt::WA_InputMethodEnabled, false);
     ui->linSpeed1->setAttribute(Qt::WA_InputMethodEnabled, false);
@@ -455,10 +456,10 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
 //    initFilterTable();
     initSSTTable(0);
     //initSSTTable(1);
-    initFR1ProtocolTable();
+//    initFR1ProtocolTable();
 	setWindowTitle(titleName);
 	getHwAvailableInterface();
-	fillInterfaceTableWidget();
+//	fillInterfaceTableWidget();
 	fillInterfacesTree();
 	createHelper();
 	//loadBlankProject();
@@ -483,34 +484,6 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
     resize(w, h);
 
 
-//    QObject::connect(ui->comboBox->lineEdit(), &QLineEdit::returnPressed,
-//                     this, &DeviceConfig::msgReceive);
-//    QObject::connect(pro,
-//            &Project::halCmdFrameResponse,
-//            this,
-//            &DeviceConfig::handleCmdResponse);
-//    QObject::connect(pro,
-//            &Project::halCmdFrameResponse,
-//            this,
-//            &DeviceConfig::handleCmdResponse1);
-//    QObject::connect(pro,
-//            &Project::halCmdFrameResponse,
-//            this,
-//            &DeviceConfig::handleCmdResponse2);
-//    QObject::connect(pro,
-//            &Project::halCmdFrameResponse,
-//            this,
-//            &DeviceConfig::handleCmdResponse3);
-//    QObject::connect(pro,
-//            &Project::halCmdFrameResponse,
-//            this,
-//            &DeviceConfig::handleCmdResponse4);
-
-//    QObject::connect(pro,
-//            &Project::halCmdFrameResponse,
-//            this,
-//            &DeviceConfig::sendMsgRaw);
-
     connect(this, &DeviceConfig::emitQMessageBox, this, &DeviceConfig::SlotQMessageBox);
 
     QObject::connect(ui->comboBox->lineEdit(), &QLineEdit::returnPressed,this, &DeviceConfig::comboBox_returnPressed);
@@ -527,6 +500,8 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
     connect(this,&DeviceConfig::showdatalen,this,&DeviceConfig::showDatalenError);
 
     connect(this,&DeviceConfig::sendCurname,&connObj,&ConnObject::curname);
+
+    setWindowFlags(Qt::Drawer);
 
 }
 
@@ -625,8 +600,9 @@ void DeviceConfig::presentDataInitialize()
 	for (int i = WGTIDX_BEGIN; i < WGTIDX_END; i++) {
         ui->stackedWidget->widget(i)->setEnabled(isConnected);
 	}
+
 	ui->cbCAN1Enable->setChecked(false);
-    ui->widgetCAN1->setEnabled(true);
+//    ui->widgetCAN1->setEnabled(true);
 	ui->cbCAN2Enable->setChecked(false);
     ui->widgetCAN2->setEnabled(true);
     ui->cbLIN1Enable->setChecked(false);
@@ -815,8 +791,12 @@ void DeviceConfig::on_availableDeviceChanged()
 
 void DeviceConfig::deviceinfo()
 {
-    wbGetDevNames(chnNameList,length);
-    wbGetAvaliableChns((wb_int8_t *)chnName,length);
+    int a = wbGetDevNames(chnNameList,length);
+//    wbGetAvaliableChns((wb_int8_t *)chnName,length);
+    if (a != 0)
+    {
+        return;
+    }
     QByteArray m_nameList(chnNameList);
 //    for(int i=0;i<strlen((char*)chnNameList);i++)
 //    {
@@ -871,8 +851,8 @@ void DeviceConfig::queryDeviceConfig()
             }
             ui->availableDevice->addItem(m_devname[i]);
         }
-//    QString curname = QString(chnNameList[0]);
-//    wbSetDevRawDataCallBackObj((const wb_uint8_t *)curname.toLatin1().data(),std::bind(&DeviceConfig::handleCmdResponse5,this,std::placeholders::_1,std::placeholders::_2));
+    QString curname = QString(chnNameList[0]);
+    wbSetDevRawDataCallBackObj((const wb_int8_t *)curname.toLatin1().data(),std::bind(&DeviceConfig::handleCmdResponse5,this,std::placeholders::_1,std::placeholders::_2));
     }
 
 
@@ -2184,31 +2164,45 @@ void DeviceConfig::initPMSGTable()
 {
 	QStringList tblHeader;
     tblHeader<<"Enable"<<"Delay"<<"Period"<<"Bus"<<"Type"<<"BRS"<<"ID"<<"Data";
+    ui->tblPeriodicMsg->horizontalHeader()->setMinimumSectionSize(20);
 	ui->tblPeriodicMsg->setColumnCount(PERIOD_CONF_ST::COL_COUNT); 
 	ui->tblPeriodicMsg->setHorizontalHeaderLabels(tblHeader);
-    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_ENABLE, 80);
-    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_DELAY, 80);
-    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_PERIOD, 80);
-    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_BUS, 80);
-    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_FORMAT, 80);
-    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_BRS, 80);
-    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_ID, 80);
-    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_DATA, 120);
+    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_ENABLE, 60);
+    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_DELAY, 50);
+    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_PERIOD, 50);
+    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_BUS, 55);
+    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_FORMAT, 85);
+    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_BRS, 40);
+    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_ID, 50);
+    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_DATA, 220);
     setTableStyle(ui->tblPeriodicMsg);
+    QFont font;
+    font.setFamily("等线");
+    font.setPointSize(9);
+    ui->tblPeriodicMsg->setFont(font);
+    ui->tblPeriodicMsg->horizontalHeader()->setStyleSheet("font-family:等线; font:9pt;");
+    ui->tblPeriodicMsg->verticalHeader()->setStyleSheet("font-family:等线; font:9pt;");
 }
 
 void DeviceConfig::addRow(QTableWidget *tableWidget, int colCount)
 {
 	int row = tableWidget->rowCount();
 	tableWidget->insertRow(row);
-
+    QFont font;
+    font.setFamily("等线");
+    font.setPointSize(8);
 #define TBL_ADDITEM(r, c, n) \
 	QTableWidgetItem *item##n = new QTableWidgetItem;\
-	item##n->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);\
+    item##n->setTextAlignment(Qt::AlignCenter);\
+    item##n->setFont(font);\
 	tableWidget->setItem(r, c, item##n);
 
 	for (int col = 0; col < colCount; col++) {
 		TBL_ADDITEM(row, col, col);
+        if (col == 7)
+        {
+            tableWidget->item(row,col)->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+        }
 		//tableWidget->item(row, col)->setBackground(QColor(227,235,242));
 	}
 
@@ -2373,7 +2367,11 @@ void DeviceConfig::fillPeriodicMessageTable()
             m_delay = 0;
             m_brs  = 0;
         }
-		addRow(ui->tblPeriodicMsg, PERIOD_CONF_ST::COL_COUNT);
+        if (ui->tblPeriodicMsg->rowCount() <16)
+        {
+            addRow(ui->tblPeriodicMsg, PERIOD_CONF_ST::COL_COUNT);
+        }
+
 		PERIOD_CONF_ST &conf = m_sysConfRead.periodConf[row];
 //        createTableCheckBox(row, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg, conf.enable);
 //		ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_PERIOD)->setText(QString::number(conf.period));
@@ -2391,8 +2389,12 @@ void DeviceConfig::fillPeriodicMessageTable()
             if(str.contains("can")||str.contains("lin"))
                 combox->addItem(bus);
         }
-
-		combox->setStyleSheet("background-color: white");
+        QFont font;
+        font.setFamily("等线");
+        font.setPointSize(8);
+        combox->setFont(font);
+        combox->view()->setFont(font);
+//		combox->setStyleSheet("background-color: white");  //导致非扁平化
         combox->setCurrentIndex(conf.bus);
         ui->tblPeriodicMsg->setCellWidget(row, PERIOD_CONF_ST::COL_BUS, (QWidget *)combox);
 
@@ -2402,10 +2404,17 @@ void DeviceConfig::fillPeriodicMessageTable()
         foreach (const QString s, l) {
             combox->addItem(s);
         }
-        combox->setStyleSheet("background-color: white");
+
+        combox->setFont(font);
+//        combox->setStyleSheet("background-color: white;font-family:等线；font:6pt");
+        combox->view()->setFont(font);
         int m_type = (m_rxData.option.CanOption.option & 0x80)>>7;
         combox->setCurrentIndex(m_type);
         ui->tblPeriodicMsg->setCellWidget(row, PERIOD_CONF_ST::COL_FORMAT, (QWidget *)combox);
+//        QFont font;
+//        font.setFamily("等线");
+//        font.setPointSize(8);
+//        com
 //        if (!AppGlobals::instance().isFDSupport()) {
 //            combox->setDisabled(true);
 //        }
@@ -2740,7 +2749,10 @@ void DeviceConfig::initSSTTable(int busIndex)
     tableWidget->setHorizontalHeaderLabels(tblHeader);
     tableWidget->setColumnCount(4);
     tableWidget->setRowCount(16);
-	//ui->tblSST->setColumnWidth(LIN_SST_ST::COL_DATA, 220);
+    ui->tblLIN1SST->setColumnWidth(LIN_SST_ST::COL_ENABLE, 80);
+    ui->tblLIN1SST->setColumnWidth(LIN_SST_ST::COL_ID, 50);
+    ui->tblLIN1SST->setColumnWidth(LIN_SST_ST::COL_CKSUM, 90);
+    ui->tblLIN1SST->setColumnWidth(LIN_SST_ST::COL_DATA, 220);
     setTableStyle(tableWidget);
 }
 
@@ -2923,6 +2935,9 @@ void DeviceConfig::onUpdatecanChnList(int nums)
     {
         addcanChannel(i);
         ui->curchannel->addItem(QString("CAN-%1").arg(i+1));
+        QFont font;
+        font.setPointSize(9);
+        canItem->child(i)->setFont(0,font);
     }
     ui->treeWidget->expandAll();
 }
@@ -7343,6 +7358,6 @@ void DeviceConfig::recshowdata(QByteArray m_rdata)
 void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
 {
 
-    qDebug()<<__FUNCTION__;
+//    qDebug()<<__FUNCTION__;
 }
 

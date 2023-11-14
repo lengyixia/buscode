@@ -49,6 +49,9 @@ void MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QT
     if(name.isEmpty()) return;
 
     QMdiSubWindow *sub = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
+    sub->setWindowIcon( QIcon(QPixmap(1,1)));
+//    sub->setStyleSheet( "QMdiSubWindow { border: 1px solid #000000; background: #FFFFFF }"
+//                "QMdiSubWindow:title { border: 1px solid #FFFFFF;background: #FFFFFF }");
     sub->setWindowTitle(name);
     T *subwidget = new T;
     sub->setWidget(subwidget);
@@ -223,7 +226,7 @@ MainWindow::MainWindow(QWidget *parent)
 
 //    ui->leftWidget->setStyleSheet("background-color: #ADD8E6");
     ui->stackedWidget->setStyleSheet("border-width: 1px;border-style:solid");
-    ui->widget2->setStyleSheet("border-width: 5px;border-style:solid");
+    ui->frame->setStyleSheet("border-width: 1px;border-style:solid");
     ui->widget_3->setStyleSheet("border-width: 1px;border-style:solid");
 
 
@@ -606,6 +609,7 @@ void MainWindow::newDiagsession()
     m_diagNameNum +=1;
 
     auto m_mdiwindow = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
+//    m_mdiwindow->setWindowIcon( QIcon(QPixmap(1,1)) );
     m_mdiwindow->setParent(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
     auto m_diag = new DiagnosticWindow(tempName,cannums);
 
