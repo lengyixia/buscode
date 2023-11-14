@@ -28,7 +28,7 @@ public:
     int datalen;
     QByteArray data;
 
-    double showTime; //显示时间
+    double showTime = 0.0; //显示时间
     QMap<QString,SigValueInfo> sigmap;
 
 private:

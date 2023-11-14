@@ -12,6 +12,7 @@ public:
     TraceFoldModel(QTreeView *view,QObject *parent = nullptr,bool hasLimit = false);
 
     void appendData(const std::shared_ptr<BusDataFrame> &dataframe) override;
+    void removeAllData() override;
 
 private:
     QMap<QString,TraceItem*> m_itemMap;//<newitem,olditem>

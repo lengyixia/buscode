@@ -66,5 +66,15 @@
         <file>resource/mainwindow/collapse.png</file>
         <file>resource/mainwindow/expand.png</file>
         <file>resource/mainwindow/expanded.png</file>
+        <file>resource/monitorpage/tb_clear.png</file>
+        <file>resource/monitorpage/tb_filter.png</file>
+        <file>resource/monitorpage/tb_searchXminus.png</file>
+        <file>resource/monitorpage/tb_searchXplus.png</file>
+        <file>resource/monitorpage/tb_toggleDisplayMode.png</file>
+        <file>resource/monitorpage/tb_toggleTime.png</file>
+        <file>resource/monitorpage/tb_traceLog.png</file>
+        <file>resource/monitorpage/openfile.png</file>
+        <file>resource/monitorpage/nextpage.png</file>
+        <file>resource/monitorpage/prevpage.png</file>
     </qresource>
 </RCC>

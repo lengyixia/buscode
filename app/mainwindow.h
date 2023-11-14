@@ -55,7 +55,6 @@ public:
 
 
 private slots:
-    void onTopBtnsClicked(int idx);
     void onLeftBtnsClicked(int idx);
 
     void newTraceWindow();
@@ -86,8 +85,6 @@ private slots:
     void slotDel();
 private:
     Ui::MainWindow *ui;
-    QList<QMenu*> m_menuList;
-    QButtonGroup *m_topBtnGroup = nullptr;
     QButtonGroup *m_leftBtnGroup = nullptr;
     DeviceConfig *m_devConfig = nullptr;
     CarConfigWindow *m_carconfig = nullptr;
