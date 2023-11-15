@@ -19,7 +19,7 @@ public:
     void addRealNode(BusNode *realNode);
 
 private slots:
-    void onAddNewNode(AddNode::CanNodeType type);
+    void onAddEcuNode();
 
 protected:
     void resizeEvent(QResizeEvent *event) override;

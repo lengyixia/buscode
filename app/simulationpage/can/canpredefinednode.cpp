@@ -10,7 +10,7 @@
 CanPredefinedNode::CanPredefinedNode(const QString &chnName, const QString &dbNodeName, QWidget *parent)
     : VirtualNode(chnName,parent)
 {
-    setName("ECU");
+    setName(dbNodeName);
     addPeriodicMessageFromDb(dbNodeName);
 }
 

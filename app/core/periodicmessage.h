@@ -18,6 +18,7 @@ public:
     PeriodicMessage(const QString &chnName,QObject *parent = nullptr);
     ~PeriodicMessage();
 
+    void setChnName(const QString &chnName);
     QString getChnName();
     void setEnable(bool enable);
     bool getEnable();
@@ -61,7 +62,7 @@ class CanPeriodicMessage : public PeriodicMessage
     Q_OBJECT
 public:
     enum CanColums {
-        Name,Id,Format,Brs,DataLen,Enable,Period,Delay,Times,
+        Name,Id,Chn,Format,Brs,DataLen,Enable,Period,Delay,Times,
         Bit0,Bit1,Bit2,Bit3,Bit4,Bit5,Bit6,Bit7,
         Add,Comment,
         End

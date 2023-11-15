@@ -50,8 +50,7 @@ public:
     void newDiagsession();
 
     int m_diagNameNum = 0;
-    template <typename T> void createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn);
-
+    template <typename T> QMdiSubWindow *createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn,QString defaultText = "");
 
 
 private slots:
@@ -62,7 +61,10 @@ private slots:
     void newDataWindow();
     void newBusLoadWindow();
     void newLogViewWindow();
-    void newCanSimWindow();
+    void newEcuWindow();
+    void newSendMsgWindow();
+    void newReplayWindow();
+    void newPanelWindow();
 
     void on_m_devbtn_clicked();
     void on_m_interface_clicked();
@@ -97,12 +99,16 @@ private:
     QMenu *m_canSimMenu = nullptr;
     QMenu *m_busLoadMenu = nullptr;
     QMenu *m_logViewMenu = nullptr;
+    QMenu *m_ecuMenu = nullptr;
+    QMenu *m_sendMsgMenu = nullptr;
+    QMenu *m_replayMenu = nullptr;
+    QMenu *m_panelMenu = nullptr;
     MyMdiArea *m_mdiArea = nullptr;
     MyMdiArea *m_mdiArea1 = nullptr;
     QMenu* m_windowbtn=nullptr;
     int cannums = 0;
 
-     QDialog *m_interfaceDialog = nullptr;
+    QDialog *m_interfaceDialog = nullptr;
 
     InterfacePage *interfacepage = nullptr;
     MappingPage *mappingpage = nullptr;

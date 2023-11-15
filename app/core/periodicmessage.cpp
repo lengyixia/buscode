@@ -43,6 +43,11 @@ PeriodicMessage::~PeriodicMessage()
     qDebug() << __func__;
 }
 
+void PeriodicMessage::setChnName(const QString &chnName)
+{
+    m_chnName = chnName;
+}
+
 QString PeriodicMessage::getChnName()
 {
     return m_chnName;
@@ -51,7 +56,8 @@ QString PeriodicMessage::getChnName()
 void PeriodicMessage::setEnable(bool enable)
 {
     m_enable = enable;
-    if(m_enable && AppSingleton<ProjectObject>::instance().getRunning())
+    //if(m_enable && AppSingleton<ProjectObject>::instance().getRunning())
+    if(m_enable)
     {
        if(!m_timer->isActive()) m_timer->start();
     }

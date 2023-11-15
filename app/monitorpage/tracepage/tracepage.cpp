@@ -83,18 +83,17 @@ void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFr
     if(ui->stopBtn->isChecked()) return;
     for(int i =0;i<dataframes.size();++i)
     {
-        if(dataframes[i]->showTime == 0.0)
+
+        double thistime = dataframes[i]->showTime;
+        if(thistime == 0.0) thistime = AppSingleton<ProjectObject>::instance().getRelativeTime(dataframes[i]->time);
+        double pre = 0.0;
+        if(ui->timeBtn->isChecked())//间隔时间
         {
-            double thistime = AppSingleton<ProjectObject>::instance().getRelativeTime(dataframes[i]->time);
-            double pre = 0.0;
-            if(ui->timeBtn->isChecked())//间隔时间
-            {
-                const QString framename = QString("%1:%2").arg(dataframes[i]->vname).arg(dataframes[i]->id);
-                pre = m_lastRecvTimeMap[framename];
-                m_lastRecvTimeMap[framename] = thistime;
-            }
-            dataframes[i]->showTime = thistime - pre;
+            const QString framename = QString("%1:%2").arg(dataframes[i]->vname).arg(dataframes[i]->id);
+            pre = m_lastRecvTimeMap[framename];
+            m_lastRecvTimeMap[framename] = thistime;
         }
+        dataframes[i]->showTime = thistime - pre;
 
         getCurModel()->appendData(dataframes[i]);
         m_filterTreeWidget->appendData(dataframes[i]);

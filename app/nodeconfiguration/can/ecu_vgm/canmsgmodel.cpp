@@ -61,6 +61,8 @@ QVariant CanMsgModel::data(const QModelIndex &index, int role) const
                 }
                 case CanPeriodicMessage::Id:
                     return Utils::Base::formatHexNum(msgdata->getId());
+                case CanPeriodicMessage::Chn:
+                    return m_chnName;
                 case CanPeriodicMessage::Format:
                     return (msgdata->getIsFd() ? "CAN FD" : "CAN STD");
                 case CanPeriodicMessage::DataLen:
@@ -166,6 +168,12 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                         msgdata->setId(id);
                         emit dataChanged(index,index);
                     }
+                    break;
+                }
+                case CanPeriodicMessage::Chn:
+                {
+                    msgdata->setChnName(value.toString());
+                    emit dataChanged(index,index);
                     break;
                 }
                 case CanPeriodicMessage::Format:
@@ -283,7 +291,10 @@ void CanMsgModel::fillHeaderModel(QStandardItemModel &headerModel)
     l.push_back(cell);
     rootItem->appendColumn(l);
     l.clear();
-
+    cell = new QStandardItem(tr("Channel"));
+    l.push_back(cell);
+    rootItem->appendColumn(l);
+    l.clear();
     cell = new QStandardItem(tr("Format"));
     l.push_back(cell);
     rootItem->appendColumn(l);

@@ -24,11 +24,13 @@ INCLUDEPATH += $$PWD/monitorpage/graphicpage
 INCLUDEPATH += $$PWD/monitorpage/datawindow
 INCLUDEPATH += $$PWD/monitorpage/busloadpage
 INCLUDEPATH += $$PWD/simulationpage
-INCLUDEPATH += $$PWD/monitorpage/logviewwindow
+INCLUDEPATH += $$PWD/simulationpage/sendmsgwidget
+INCLUDEPATH += $$PWD/simulationpage/sendmsgwidget/can
+INCLUDEPATH += $$PWD/simulationpage/replaywidget
 INCLUDEPATH += $$PWD/simulationpage/can
+INCLUDEPATH += $$PWD/monitorpage/logviewwindow
 INCLUDEPATH += $$PWD/nodeconfiguration
 INCLUDEPATH += $$PWD/nodeconfiguration/can/ecu_vgm
-INCLUDEPATH += $$PWD/nodeconfiguration/can/replay
 INCLUDEPATH += $$PWD/nodeconfiguration/can/panel
 INCLUDEPATH += $$PWD/uds
 INCLUDEPATH += $$PWD/projectManager
@@ -104,7 +106,6 @@ FORMS += \
     nodeconfiguration/can/ecu_vgm/canconfigurationwidget.ui \
     nodeconfiguration/can/panel/paneldialog.ui \
     nodeconfiguration/can/panel/panelsignalform.ui \
-    nodeconfiguration/can/replay/replaydialog.ui \
     onboardapplication/sscreenconfigdialog.ui \
     onboardapplication/sscreenitemdialog.ui \
     onboardapplication/sscreenmntitemdialog.ui \
@@ -113,6 +114,8 @@ FORMS += \
     #script/pythonConsoleWindow.ui \
     #script/pythonIDE.ui \
     simplecontrols/dbobjselectdialog.ui \
+    simulationpage/replaywidget/replaycanwidget.ui \
+    simulationpage/sendmsgwidget/sendmsgwidget.ui \
     simulationpage/simulationpage.ui \
     uds/diagnosticsettingdialog.ui \
     uds/diagnosticwindow.ui \
@@ -171,8 +174,6 @@ HEADERS += \
     nodeconfiguration/can/panel/doubleslider.h \
     nodeconfiguration/can/panel/paneldialog.h \
     nodeconfiguration/can/panel/panelsignalform.h \
-    nodeconfiguration/can/replay/replaydialog.h \
-    nodeconfiguration/can/replay/replayinfo.h \
     nodeconfiguration/hierarchicalheaderview.h \
     nodeconfiguration/nodeconfigurationwindow.h \
     onboardapplication/sscreenconfigdialog.h \
@@ -199,12 +200,13 @@ HEADERS += \
     simplecontrols/tristatebutton.h \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
-    simulationpage/can/cancustomnode.h \
-    simulationpage/can/canpanelnode.h \
     simulationpage/can/canpredefinednode.h \
-    simulationpage/can/canreplaynode.h \
     simulationpage/can/canrootnode.h \
     simulationpage/nodedisplaywidget.h \
+    simulationpage/replaywidget/replaycanwidget.h \
+    simulationpage/replaywidget/replayinfo.h \
+    simulationpage/sendmsgwidget/can/sendcanmsgwidget.h \
+    simulationpage/sendmsgwidget/sendmsgwidget.h \
     simulationpage/simulationarea.h \
     simulationpage/simulationpage.h \
     simulationpage/virtualnode.h \
@@ -294,7 +296,6 @@ SOURCES += \
     nodeconfiguration/can/panel/doubleslider.cpp \
     nodeconfiguration/can/panel/paneldialog.cpp \
     nodeconfiguration/can/panel/panelsignalform.cpp \
-    nodeconfiguration/can/replay/replaydialog.cpp \
     nodeconfiguration/hierarchicalheaderview.cpp \
     nodeconfiguration/nodeconfigurationwindow.cpp \
     onboardapplication/sscreenconfigdialog.cpp \
@@ -318,12 +319,12 @@ SOURCES += \
     simplecontrols/sizesigscrollarea.cpp \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
-    simulationpage/can/cancustomnode.cpp \
-    simulationpage/can/canpanelnode.cpp \
     simulationpage/can/canpredefinednode.cpp \
-    simulationpage/can/canreplaynode.cpp \
     simulationpage/can/canrootnode.cpp \
     simulationpage/nodedisplaywidget.cpp \
+    simulationpage/replaywidget/replaycanwidget.cpp \
+    simulationpage/sendmsgwidget/can/sendcanmsgwidget.cpp \
+    simulationpage/sendmsgwidget/sendmsgwidget.cpp \
     simulationpage/simulationarea.cpp \
     simulationpage/simulationpage.cpp \
     simulationpage/virtualnode.cpp \
