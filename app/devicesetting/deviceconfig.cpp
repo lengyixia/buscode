@@ -437,6 +437,7 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
 
     ui->comboBox->setAttribute(Qt::WA_InputMethodEnabled, false);
     ui->linSpeed1->setAttribute(Qt::WA_InputMethodEnabled, false);
+    ui->tblPeriodicMsg->setAttribute(Qt::WA_InputMethodEnabled, false);
 
     /// @date: 2023.01.30 change by mahg
     /// @brief:解决单击文本列，光标没出来时，使用中文输入闪退问题
@@ -774,12 +775,12 @@ void DeviceConfig::on_availableDeviceChanged()
 
 
     wbGetLibVersion((wb_uint8_t *)sofetversion,length);
-    QByteArray qq;
-    for(int i=0;i<strlen((char*)sofetversion);i++)
-    {
-        qq.append(sofetversion[i]);
-    }
-    QString res1=QString::fromUtf8(qq);
+    QByteArray curversion = QByteArray::fromRawData((char*)sofetversion, length);
+//    for(int i=0;i<length;i++)
+//    {
+//        qq.append(sofetversion[i]);
+//    }
+    QString res1=QString::fromUtf8(curversion);
     ui->lblSoftwareVersion->setText(res1);
     ui->lblDeviceName->setText(curDevName);
     ui->lblSerialNumber->setText(curDevName);
@@ -2019,7 +2020,6 @@ void DeviceConfig::parseRawToISOTPsysReadconfTransmit(quint8 bus, QByteArray &da
 	
     quint8 XX;
     quint8 YY;
-    int i = 0;
 
     QDataStream strm(data);
     strm >> XX >> YY;
@@ -2168,12 +2168,12 @@ void DeviceConfig::initPMSGTable()
 	ui->tblPeriodicMsg->setColumnCount(PERIOD_CONF_ST::COL_COUNT); 
 	ui->tblPeriodicMsg->setHorizontalHeaderLabels(tblHeader);
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_ENABLE, 60);
-    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_DELAY, 50);
-    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_PERIOD, 50);
+    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_DELAY, 60);
+    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_PERIOD, 60);
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_BUS, 55);
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_FORMAT, 85);
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_BRS, 40);
-    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_ID, 50);
+    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_ID, 80);
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_DATA, 220);
     setTableStyle(ui->tblPeriodicMsg);
     QFont font;
@@ -2182,6 +2182,7 @@ void DeviceConfig::initPMSGTable()
     ui->tblPeriodicMsg->setFont(font);
     ui->tblPeriodicMsg->horizontalHeader()->setStyleSheet("font-family:等线; font:9pt;");
     ui->tblPeriodicMsg->verticalHeader()->setStyleSheet("font-family:等线; font:9pt;");
+
 }
 
 void DeviceConfig::addRow(QTableWidget *tableWidget, int colCount)
@@ -2367,11 +2368,12 @@ void DeviceConfig::fillPeriodicMessageTable()
             m_delay = 0;
             m_brs  = 0;
         }
+
         if (ui->tblPeriodicMsg->rowCount() <16)
         {
             addRow(ui->tblPeriodicMsg, PERIOD_CONF_ST::COL_COUNT);
         }
-
+//        ui->tblPeriodicMsg->setRowHeight(row,60);
 		PERIOD_CONF_ST &conf = m_sysConfRead.periodConf[row];
 //        createTableCheckBox(row, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg, conf.enable);
 //		ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_PERIOD)->setText(QString::number(conf.period));
@@ -2433,7 +2435,7 @@ void DeviceConfig::fillPeriodicMessageTable()
         {
 //            ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_BRS)->setFlags(Qt::ItemIsEnabled);
         }
-
+        bool o = true;
         if (m_curProtocal == Protocol_T::CAN)
         {
             if (m_rxData.m_Id.canId == 0)
@@ -2442,17 +2444,17 @@ void DeviceConfig::fillPeriodicMessageTable()
             }
             else
             {
-                ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(QString::number(m_rxData.m_Id.canId));
+                ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(QString::number(m_rxData.m_Id.canId,16));
             }
 
         }
         if (m_curProtocal == Protocol_T::LIN)
         {
-            ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(QString::number(m_rxData.m_Id.linId.linId));
+            ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText("0x"+QString::number(m_rxData.m_Id.linId.linId,16));
         }
 
         int m_len = m_rxData.dataLeng;
-        QString m_data = QByteArray((char *)m_rxData.data,m_len);
+        QString m_data = QByteArray((char *)m_rxData.data,m_len).toHex();
 
 
         ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DATA)->setText(m_data);
@@ -2608,22 +2610,24 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 
 		confWrite.data.clear();
 		QString idStr = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text();
-
+        bool o =true;
         if (m_protocol == Protocol_T::CAN)
         {
-            m_message.m_Id.canId = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().toInt();
+
+            m_message.m_Id.canId = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().mid(2,-1).toUInt(&o,16);
         }
         if (m_protocol == Protocol_T::LIN)
         {
-            m_message.m_Id.linId.linId = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().toInt();
+            m_message.m_Id.linId.linId = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().mid(2,-1).toUInt(&o,16);
         }
 
 		if (!idStr.isEmpty()) {
 			quint32 id = Utils::Base::parseHexStringToNum(idStr);
             confWrite.data.append(XBusFrame::buildIdArray(id, confWrite.bus));
 		}
-        bool o =true;
-        QByteArray dataStr = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DATA)->text().toLatin1();
+
+        QString da = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DATA)->text().replace(" ","");
+        QByteArray dataStr = QByteArray::fromHex(da.toLatin1());
         m_message.data = (unsigned char*)(dataStr.data());
         QString m_data = QString((char *)m_message.data);
 
@@ -7357,7 +7361,63 @@ void DeviceConfig::recshowdata(QByteArray m_rdata)
 
 void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
 {
+    if (item->text() == "")
+    {
+        return;
+    }
+    if (item->column() ==1 || item->column() ==2)
+    {
+        QRegExp dec("[0-9]*");
 
+        if(!dec.exactMatch(item->text()))
+        {
+           emit showDatalenError();
+           item->setText("");
+           return;
+        }
+    }
+    if (item->column() == 6)
+    {
+//        QRegExp rx_dec("^[A-Fa-f0-9]+$");
+//        QValidator *validator_dec = new QRegExpValidator(rx_dec, this);
+        ui->tblPeriodicMsg->blockSignals(true);
+        QString text = item->text();
+        if (text.mid(0,2) == "0x" || text.mid(0,2) =="0X")
+        {
+            text = text.mid(2,-1);
+        }
+        item->setText("0x"+text);
+        ui->tblPeriodicMsg->resizeRowsToContents();
+        ui->tblPeriodicMsg->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    }
+    if (item->column() == 7)
+    {
+        if (item->text() =="")
+        {
+            return;
+        }
+        QRegExp dec("^[0-9A-Fa-f]+$");
+
+        if(!dec.exactMatch(item->text()))
+        {
+           emit showDatalenError();
+           item->setText("");
+           return;
+        }
+        ui->tblPeriodicMsg->blockSignals(true);
+        QString str = item->text();
+        if (str.size()>128)
+        {
+            emit showDatalenError();
+            str = str.mid(0,128);
+        }
+        int insertCount = (str.count() / 2) + ((str.count() % 2) ? 1 : 0);  // 计算需插入空格的数量
+        for (int i = 1; i < insertCount; i++) {                             // 遍历插入空格
+            str.insert(3 * i - 1, " ");
+        }
+        item->setText(str);
+    }
+    ui->tblPeriodicMsg->blockSignals(false);
 //    qDebug()<<__FUNCTION__;
 }
 

@@ -28,6 +28,63 @@
 
 //<<<<<<< HEAD
 //=======
+
+
+
+Myproxystyle::Myproxystyle():QProxyStyle(QStyleFactory::create("Fusion"))
+{
+
+}
+
+void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOptionComplex *opt,QPainter *p, const QWidget *w) const
+{
+
+    if(cc == QStyle::CC_TitleBar)
+    {
+        const QStyleOptionTitleBar* styleOpt = qstyleoption_cast<const QStyleOptionTitleBar*>(opt);
+        QStyleOptionTitleBar editOpt = *styleOpt;
+        QPixmap ico = QPixmap(3,3);
+        ico.fill(QColor("transparent"));
+        editOpt.icon = QIcon(ico);
+        //取出自定义属性值
+        QColor newColor = QColor(w->property("_titleBackColor").toString());
+//        QStyleOptionTitleBar editOpt = *styleOpt;
+        //窗口激活中
+        editOpt.palette.setBrush(QPalette::Active,QPalette::Highlight,QBrush(QColor("#D3D3D3")));//newColor
+        //按钮背景颜色
+        editOpt.palette.setBrush(QPalette::Active,QPalette::Button,QBrush(QColor("#D3D3D3")));
+        editOpt.palette.setBrush(QPalette::Active,QPalette::Base,QBrush(QColor("transparent")));
+        editOpt.titleBarFlags.setFlag(Qt::FramelessWindowHint,true);
+        editOpt.text = "shebei";
+
+
+        return QProxyStyle::drawComplexControl(cc,&editOpt,p,w);
+
+
+    }
+//    QProxyStyle::drawComplexControl(cc,opt,p,w);
+    if(cc == CC_ToolButton)
+    {
+        const QStyleOptionToolButton * styleOptionToolButton = qstyleoption_cast<const QStyleOptionToolButton *>(opt);
+
+        QStyleOptionToolButton OptionToolButton = *styleOptionToolButton;
+//                OptionToolButton.text = "ceshi";
+        OptionToolButton.features = QStyleOptionToolButton::MenuButtonPopup;//None
+        OptionToolButton.arrowType = Qt::NoArrow;
+        OptionToolButton.toolButtonStyle = Qt::ToolButtonTextBesideIcon;//文字在图标后面
+
+        QFont f;
+        f.setFamily("等线");
+        f.setPointSizeF(9);
+        OptionToolButton.font = f;
+//                OptionToolButton.icon = QIcon(":/tool.png");
+        OptionToolButton.iconSize = QSize(10,10);//图标大小
+        p->drawText(OptionToolButton.rect,OptionToolButton.text);
+        return QProxyStyle::drawComplexControl(cc, &OptionToolButton, p, w);
+
+    }
+}
+
 void initToolBtn(QToolButton *btn,QMenu **menu,QWidget *w, const char *member)
 {
     *menu = new QMenu(w);
@@ -49,10 +106,20 @@ void MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QT
     if(name.isEmpty()) return;
 
     QMdiSubWindow *sub = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
-    sub->setWindowIcon( QIcon(QPixmap(1,1)));
-//    sub->setStyleSheet( "QMdiSubWindow { border: 1px solid #000000; background: #FFFFFF }"
-//                "QMdiSubWindow:title { border: 1px solid #FFFFFF;background: #FFFFFF }");
-    sub->setWindowTitle(name);
+//    sub->setWindowIcon( QIcon(QPixmap(1,1)));
+
+//    sub->setStyleSheet( "QMdiSubWindow { border: 1px solid #000000;}");//background: transparent ;
+               //"QMdiSubWindow:title { background-color: #ff00aa ;}" );//"width: 5px;// border: 1px solid #000000;
+
+//    sub->setWindowFlags(Qt::Window |Qt::CustomizeWindowHint |  Qt::WindowSystemMenuHint| Qt::WindowMinimizeButtonHint|Qt::WindowMaximizeButtonHint|Qt::WindowCloseButtonHint);
+//    sub->setStyleSheet("QMdiSubWindow:title{background: rgb(0, 255, 255) ; border:1px solid #000000;color:red;}"
+//                       "QPushButton#WindowCloseButton{background:#ff625f;border-radius:10px;}"
+//                                   "QPushButton#WindowCloseButton:hover{background:#eb4845;}"
+//                       "QMdiSubWindow{border: 2px solid green;}"
+//                       );
+    sub->setStyle(new Myproxystyle);
+    /*border: 1px solid #FFFFFF*/
+
     T *subwidget = new T;
     sub->setWidget(subwidget);
 //    area->addSubWindow(sub);
@@ -133,6 +200,33 @@ MainWindow::MainWindow(QWidget *parent)
     m_leftBtnGroup->addButton(ui->diagnosisBtn,3);
     m_leftBtnGroup->addButton(ui->dataBtn,4);
     connect(m_leftBtnGroup,QOverload<int>::of(&QButtonGroup::buttonClicked),this,&MainWindow::onLeftBtnsClicked);
+
+    ui->traceWBtn->setStyle(new Myproxystyle);
+
+    ui->canWBtn->setStyle(new Myproxystyle);
+    ui->graphicWBtn->setStyle(new Myproxystyle);
+    ui->dataWBtn->setStyle(new Myproxystyle);
+    ui->busloadWBtn->setStyle(new Myproxystyle);
+    ui->logviewWBtn->setStyle(new Myproxystyle);
+    ui->canWBtn->setStyle(new Myproxystyle);
+    ui->m_diagbtn->setStyle(new Myproxystyle);
+    ui->m_pythonbtn->setStyle(new Myproxystyle);
+//    background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\
+//    stop: 0 #f6f7fa, stop: 1 #dadbde);
+//    ui->canWBtn->setStyleSheet(
+//                               "QToolButton :hover{ background-color: #a1a3a6;}"
+//                               );
+//                               "/* all types of tool button */\
+//                                border: 1px solid #ffffff;\
+//                                border-radius: 3px;}\
+//                                QToolButton::menu-button {\
+//                                border: 1px solid #ffffff;\
+//                                border-top-right-radius: 6px;\
+//                                border-bottom-right-radius: 6px;\
+//                                }\
+//                                QToolButton::menu-arrow:open {\
+//                                top: 1px; left: 1px; /* shift it a bit */\
+//                                }");
 
     //    ui->configureBtn->setBackgroundColor(QColor(39,81,76));
 //    ui->configureBtn->setBackgroundMode(Qt::BGMode::OpaqueMode);
@@ -241,7 +335,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     //新建诊断按钮
     m_diagMenu=new QMenu(this); //创建弹出式菜单
-    QAction *m_diagSetting = new QAction("New Dignostic\nSession",m_diagMenu);
+    QAction *m_diagSetting = new QAction("NewSession",m_diagMenu);
 
     ui->m_diagbtn->setPopupMode(QToolButton::MenuButtonPopup);
     ui->m_diagbtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
@@ -420,8 +514,47 @@ MainWindow::MainWindow(QWidget *parent)
 //    connect(ui->tabWidget, SIGNAL(tabCloseRequested(int)), this, SLOT(closeTab(int)));
 
 //    QObject::connect(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()), &MyMdiArea::subWindowActivated, this, &MainWindow::subWindowAct);
+//    QWidgetAction *myAction = new QWidgetAction(this);
+//    myAction->setText("My Action");
+//    QMenu *pmenu = new QMenu(this);
+//    QAction *qq = new QAction("1",this);
+//    pmenu->addAction(qq);
+//    myAction->setMenu(pmenu);
+//    myAction->setDefaultWidget(ui->pushButton);
+
+
+    connect(ui->pushButton,&QPushButton::clicked,this,&MainWindow::showCustomMenu);
+//    m_pMyMenu=new QMenu(this);
+//    QWidgetAction *m_pShowWidgetAction=new QWidgetAction(this);
+
+//    QWidget *widget=new QWidget(this);
+//    QPushButton *push = new QPushButton("xinjian",widget);
+//    QPushButton *push1 = new QPushButton(widget);
+//    widget->setFixedSize(400,350);
+//    m_pShowWidgetAction->setDefaultWidget(widget);
+//    m_pMyMenu->addAction(m_pShowWidgetAction);
+//    auto m_diag = new DiagnosticWindow("tempName",cannums);
+//    QAction *ac = new QAction("this",m_diag);
+//    m_pMyMenu->addAction("111",ac);
+//    QtMaterialFlatButton *mop = ui->pushButton;
+//    QMenu *mm = new QMenu();
+//    QAction *aa = new QAction();
+//    mm->addAction(aa);
+//    mop->setMenu(mm);
+
 
 }
+
+void MainWindow::showCustomMenu()
+{
+    //Q_UNUSED(pos);
+    QWidget *pWindow = this->window();
+    int x=pWindow->geometry().x()+this->geometry().x();
+    int y=pWindow->geometry().y()+this->height()+3;
+    QPoint pos(x,y);
+    m_pMyMenu->exec(pos);
+}
+
 
 void MainWindow::slotDel()
 {
@@ -578,6 +711,7 @@ void MainWindow::newDiagsession()
     auto m_mdiwindow = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
 //    m_mdiwindow->setWindowIcon( QIcon(QPixmap(1,1)) );
     m_mdiwindow->setParent(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
+    m_mdiwindow->setStyle(new Myproxystyle);
     auto m_diag = new DiagnosticWindow(tempName,cannums);
 
     QString nname = "CAN3" ;

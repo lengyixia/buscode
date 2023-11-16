@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>527</width>
-    <height>490</height>
+    <height>496</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -21,7 +21,8 @@
        <widget class="QGroupBox" name="groupBox_53">
         <property name="font">
          <font>
-          <bold>true</bold>
+          <family>等线</family>
+          <bold>false</bold>
          </font>
         </property>
         <property name="title">
@@ -67,15 +68,21 @@
           <widget class="QPushButton" name="msgsend">
            <property name="minimumSize">
             <size>
-             <width>120</width>
+             <width>90</width>
              <height>0</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
-             <width>120</width>
+             <width>90</width>
              <height>16777215</height>
             </size>
+           </property>
+           <property name="font">
+            <font>
+             <family>等线</family>
+             <bold>false</bold>
+            </font>
            </property>
            <property name="text">
             <string>Send</string>
@@ -89,7 +96,8 @@
        <widget class="QGroupBox" name="groupBox_54">
         <property name="font">
          <font>
-          <bold>true</bold>
+          <family>等线</family>
+          <bold>false</bold>
          </font>
         </property>
         <property name="title">
@@ -129,15 +137,21 @@
           <widget class="QPushButton" name="msgloadfile">
            <property name="minimumSize">
             <size>
-             <width>120</width>
+             <width>90</width>
              <height>0</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
-             <width>120</width>
+             <width>90</width>
              <height>16777215</height>
             </size>
+           </property>
+           <property name="font">
+            <font>
+             <family>等线</family>
+             <bold>false</bold>
+            </font>
            </property>
            <property name="text">
             <string>Load File</string>
@@ -148,15 +162,21 @@
           <widget class="QPushButton" name="msgsendfile">
            <property name="minimumSize">
             <size>
-             <width>120</width>
+             <width>90</width>
              <height>0</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
-             <width>120</width>
+             <width>90</width>
              <height>16777215</height>
             </size>
+           </property>
+           <property name="font">
+            <font>
+             <family>等线</family>
+             <bold>false</bold>
+            </font>
            </property>
            <property name="text">
             <string>AutoRun</string>
@@ -170,7 +190,8 @@
        <widget class="QGroupBox" name="groupBox_55">
         <property name="font">
          <font>
-          <bold>true</bold>
+          <family>等线</family>
+          <bold>false</bold>
          </font>
         </property>
         <property name="title">
@@ -210,15 +231,21 @@
           <widget class="QPushButton" name="msgclear">
            <property name="minimumSize">
             <size>
-             <width>120</width>
+             <width>90</width>
              <height>0</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
-             <width>120</width>
+             <width>90</width>
              <height>16777215</height>
             </size>
+           </property>
+           <property name="font">
+            <font>
+             <family>等线</family>
+             <bold>false</bold>
+            </font>
            </property>
            <property name="text">
             <string>Clear</string>

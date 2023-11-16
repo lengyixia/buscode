@@ -16,6 +16,8 @@
 #include "carconfigwindow.h"
 #include "sscreenconfigdialog.h"
 
+#include <QProxyStyle>
+
 class QButtonGroup;
 class CanReceiveThread;
 
@@ -35,6 +37,14 @@ public:
 
 private:
 
+};
+
+
+class Myproxystyle: public QProxyStyle
+{
+public:
+    Myproxystyle();
+    void drawComplexControl(QStyle::ComplexControl cc,const QStyleOptionComplex *opt,QPainter *p, const QWidget *w) const override;
 };
 
 class MainWindow : public QMainWindow
@@ -83,6 +93,7 @@ private slots:
     void on_cascadeSubWindow_clicked();
     void on_tileSubWindow_clicked();
     void slotDel();
+    void showCustomMenu();
 private:
     Ui::MainWindow *ui;
     QButtonGroup *m_leftBtnGroup = nullptr;
@@ -118,5 +129,7 @@ private:
 
     CanReceiveThread *m_canRecvThread = nullptr;
     MsgSenderDialog *m_msgsend = nullptr;
+
+    QMenu *m_pMyMenu;
 };
 #endif // MAINWINDOW_H
