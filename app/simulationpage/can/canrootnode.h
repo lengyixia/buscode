@@ -16,14 +16,11 @@ private:
 private slots:
     void onBindNewChannel(const QString &rname,const QString &vname);
     void onUnbindNewChannel(const QString &rname,const QString &vname);
-    void onGraphicBtnClicked();
 
 private:
-    static constexpr QSize m_connlabSize = QSize(40,40);
+    static constexpr QSize m_connlabSize = QSize(32,32);
     QString m_chnName;
     QLabel *m_connectLabel = nullptr;
-
-    //QMenu *m_dataMenu = nullptr;先实现一个
 };
 
 #endif // CANROOTNODE_H

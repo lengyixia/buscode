@@ -28,13 +28,8 @@ void ReplayParseThread::resetReplayInfo(const ReplayInfo &info)
 {
     stopParse();
     m_replayInfo = info;
-    if(m_blfFile != INVALID_HANDLE_VALUE)
-    {
-        BLCloseHandle(m_blfFile);
-        m_blfFile=INVALID_HANDLE_VALUE;
-    }
+    closeLogFile();
     m_cacheList.clear();
-    m_completionTimes = 0;
 }
 
 void ReplayParseThread::startParse()
@@ -68,28 +63,23 @@ void ReplayParseThread::parseObjectToCanFrame(const VBLCANMessage2 &canMsg)
     if(canMsg.mDLC>8) return;
     bool isTx = CAN_MSG_DIR(canMsg.mFlags);
     if(!needParse(isTx)) return;
+    QString chnName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
+    if(!m_replayInfo.channelMap.contains(chnName)) return;
 
     std::shared_ptr<BusDataFrame> frame(new BusDataFrame);
+    frame->time = canMsg.mHeader.mObjectTimeStamp / 1000;
+    frame->vname = m_replayInfo.channelMap[chnName];
+    //frame->msgname    //由fillSigInfo填写
     frame->id = canMsg.mID;
     frame->frametype = BusDataFrame::FrameType::Can;
+    frame->iscanfd = false;
+    frame->isbrs = false;
+    frame->istx = isTx;
+    frame->info = "success";
     frame->datalen = dlc2DataSize(canMsg.mDLC);
     frame->data = QByteArray((char *)canMsg.mData,frame->datalen);
-    frame->iscanfd = false;
-    frame->vname = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
-    frame->time = canMsg.mHeader.mObjectTimeStamp / 1000;
-    //qDebug() << __LINE__ << canMsg.mHeader.mObjectTimeStamp;
-    frame->istx = isTx;
-    frame->showTime = static_cast<double>(canMsg.mHeader.mObjectTimeStamp)/1000000000;
 
-//    msg->m_Id.canId = canMsg.mID;
-//    msg->dataLeng =
-//    memcpy(msg->data,canMsg.mData,64);
-//    msg->option.CanOption.option = 0x00;
-//    sprintf(msg->PortName,"CAN-%d",static_cast<int>(canMsg.mChannel));
-//    msg->m_timestamp.stamp.time_t = canMsg.mHeader.mObjectTimeStamp / 1000000000;
-//    msg->m_timestamp.stamp.millisecond = (canMsg.mHeader.mObjectTimeStamp % 1000000000) / 1000000;
-//    msg->m_timestamp.stamp.microsecond = (canMsg.mHeader.mObjectTimeStamp % 1000000) / 1000;
-//    msg->isTx = CAN_MSG_DIR(canMsg.mFlags);
+    frame->showTime = static_cast<double>(canMsg.mHeader.mObjectTimeStamp)/1000000000;
 
     QMutexLocker guard(&m_mutex);
     m_cacheList.push_back(frame);
@@ -97,21 +87,27 @@ void ReplayParseThread::parseObjectToCanFrame(const VBLCANMessage2 &canMsg)
 
 void ReplayParseThread::parseObjectToCanFdFrame(const VBLCANFDMessage64 &canFdMsg)
 {
-//    if(canFdMsg.mDLC>15) return;
-//    std::shared_ptr<RxDataMessage> msg(new RxDataMessage);
-//    msg->m_Id.canId = canFdMsg.mID;
-//    msg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
-//    memcpy(msg->data,canFdMsg.mData,64);
-//    msg->option.CanOption.option |= 0x80;
-//    if(canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData) msg->option.CanOption.option |= 0x40;
-//    sprintf(msg->PortName,"CAN-%d",static_cast<int>(canFdMsg.mChannel));
-//    msg->m_timestamp.stamp.time_t = canFdMsg.mHeader.mObjectTimeStamp / 1000000000;
-//    msg->m_timestamp.stamp.millisecond = (canFdMsg.mHeader.mObjectTimeStamp % 1000000000) / 1000000;
-//    msg->m_timestamp.stamp.microsecond = (canFdMsg.mHeader.mObjectTimeStamp % 1000000) / 1000;
-//    msg->isTx = canFdMsg.mDir;
+    if(canFdMsg.mDLC>15) return;
+    bool isTx = canFdMsg.mDir;
+    if(!needParse(isTx)) return;
 
-//    QMutexLocker guard(&m_mutex);
-//    m_cacheList.push_back(msg);
+    std::shared_ptr<BusDataFrame> frame(new BusDataFrame);
+    frame->time = canFdMsg.mHeader.mObjectTimeStamp / 1000;
+    frame->vname = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
+    //frame->msgname    //由fillSigInfo填写
+    frame->id = canFdMsg.mID;
+    frame->frametype = BusDataFrame::FrameType::Can;
+    frame->iscanfd = true;
+    frame->isbrs = (canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData);
+    frame->istx = isTx;
+    frame->info = "success";
+    frame->datalen = dlc2DataSize(canFdMsg.mDLC);
+    frame->data = QByteArray((char *)canFdMsg.mData,frame->datalen);
+
+    frame->showTime = static_cast<double>(canFdMsg.mHeader.mObjectTimeStamp)/1000000000;
+
+    QMutexLocker guard(&m_mutex);
+    m_cacheList.push_back(frame);
 }
 
 void ReplayParseThread::run()
@@ -123,7 +119,7 @@ void ReplayParseThread::run()
     VBLCANFDMessage64 canFdFrm;
     VBLObjectHeaderBase base;
 
-    while(m_running && m_completionTimes < m_replayInfo.cycles)
+    while(m_running)
     {
         if(m_cacheList.size() >= CacheSize)
         {
@@ -137,12 +133,14 @@ void ReplayParseThread::run()
 
         if(!(bSuccess && BLPeekObject(m_blfFile,&base)))
         {
-            ++m_completionTimes;
-            if(m_completionTimes>=m_replayInfo.cycles) break;
-            else
-            {
-                if(!openLogFile(true)) break;
-            }
+            closeLogFile();
+            break;
+//            ++m_completionTimes;
+//            if(m_completionTimes>=m_replayInfo.cycles) break;
+//            else
+//            {
+//                if(!openLogFile(true)) break;
+//            }
         }
 
         switch (base.mObjectType)
@@ -166,6 +164,7 @@ void ReplayParseThread::run()
         }
     }
 
+    if(!m_cacheList.isEmpty()) appendDataToQueue();
     m_running = false;
     qDebug() << "解析结束";
 }
@@ -174,11 +173,7 @@ bool ReplayParseThread::openLogFile(bool closeCur)
 {
     if(!closeCur && m_blfFile != INVALID_HANDLE_VALUE) return true;
 
-    if(m_blfFile!=INVALID_HANDLE_VALUE)
-    {
-        BLCloseHandle(m_blfFile);
-        m_blfFile = INVALID_HANDLE_VALUE;
-    }
+    closeLogFile();
 
     m_blfFile = BLCreateFile(m_replayInfo.filePath.toLatin1().data(),GENERIC_READ);
     if(m_blfFile == INVALID_HANDLE_VALUE)
@@ -186,6 +181,15 @@ bool ReplayParseThread::openLogFile(bool closeCur)
         return false;
     }
     return true;
+}
+
+void ReplayParseThread::closeLogFile()
+{
+    if(m_blfFile != INVALID_HANDLE_VALUE)
+    {
+        BLCloseHandle(m_blfFile);
+        m_blfFile=INVALID_HANDLE_VALUE;
+    }
 }
 
 bool ReplayParseThread::needParse(bool isTx)
@@ -213,7 +217,7 @@ ReplaySendThread::~ReplaySendThread()
 
 bool ReplaySendThread::canSend()
 {
-    if(m_parseThread->getQueueSize()>=MaxDataQueSize) return true;
+    if(m_parseThread->getQueueSize()>=MaxDataQueSize || !m_parseThread->isRunning()) return true;
     return false;
 }
 
@@ -225,6 +229,7 @@ void ReplaySendThread::resetReplayInfo(const ReplayInfo &info)
     m_parseThread->resetReplayInfo(info);
     m_dataQueue.clear();
     m_replayInfo = info;
+    m_completionTimes = 0;
 }
 
 void ReplaySendThread::startSend()
@@ -235,22 +240,38 @@ void ReplaySendThread::startSend()
 
 void ReplaySendThread::stopSend()
 {
+    m_parseThread->stopParse();
     m_running = false;
     this->wait();
 }
 
-void ReplaySendThread::startParse()
-{
-    m_parseThread->startParse();
-}
-
 void ReplaySendThread::run()
 {
+    while(m_running && m_completionTimes < m_replayInfo.cycles)
+    {
+        sendOneRound();
+    }
+
+    m_running = false;
+    qDebug() << "发送结束";
+    bool ispause = false;
+    if(m_parseThread->getQueueSize()) ispause = true;
+    emit replayOver(ispause);
+}
+
+void ReplaySendThread::sendOneRound()
+{
+    m_parseThread->startParse();
+    while(!canSend() && m_running)
+    {
+        QThread::msleep(500);
+    }
+
     quint64 lTime = 0;
     {
         QMutexLocker guard(&m_mutex);
-        if(m_dataQueue.empty()) return;
-        lTime = m_dataQueue.head()->time * 1000;
+        if(m_dataQueue.isEmpty()) m_running = false;
+        else lTime = m_dataQueue.head()->time * 1000;
     }
 
     std::vector<std::shared_ptr<BusDataFrame>> frames;    //一毫秒发送一次这个数组
@@ -264,13 +285,17 @@ void ReplaySendThread::run()
     while(m_running)
     {
         //解析线程结束，队列中也没有数据了
-        if(!m_parseThread->isRunning() && !m_parseThread->getQueueSize()) break;
+        if(!m_parseThread->isRunning() && !m_parseThread->getQueueSize())
+        {
+            ++m_completionTimes;
+            break;
+        }
 
         elapse = timer.nsecsElapsed();
         if(elapse < 100000) continue;//0.1毫秒
         timer.restart();
 
-        sum += elapse;
+        sum += (elapse * speed);
         sendtime += elapse;
 
         {
@@ -279,7 +304,9 @@ void ReplaySendThread::run()
             {
                 quint64 rTime = m_dataQueue.head()->time*1000;
                 //if(lTime + sum * 1000 >= rTime)
-                if(lTime + sum * speed  >= rTime)
+//                qDebug() << QString("lTime : %1,rTime : %2,sum : %3,speed : %4,queuesize : %5")
+//                            .arg(lTime).arg(rTime).arg(sum).arg(speed).arg(m_dataQueue.size());
+                if(lTime + sum  >= rTime)
                 {
                     frames.push_back(m_dataQueue.head());
                     m_dataQueue.pop_front();
@@ -290,14 +317,9 @@ void ReplaySendThread::run()
 
         if(sendtime > 1000000)//1毫秒
         {
-            //emit AppSingleton<CanObject>::instance().readyRead(frames);
-            //qDebug() << frames.size() << "," << m_parseThread->getQueueSize();
             emit logDataReadyRead(frames);
             frames.clear();
             sendtime = 0;
         }
     }
-
-    m_running = false;
-    qDebug() << "发送结束";
 }

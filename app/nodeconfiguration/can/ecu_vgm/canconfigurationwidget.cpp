@@ -1,15 +1,17 @@
 #include "canconfigurationwidget.h"
 #include "ui_canconfigurationwidget.h"
+#include <QDebug>
 #include "canmsgmodel.h"
 #include "canmsgdelegate.h"
 #include "cansigmodel.h"
 #include "hierarchicalheaderview.h"
 #include "periodicmessage.h"
-#include <QDebug>
+#include "hexeditdialog.h"
 
 CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<PeriodicMessage*> &periodicMessages,QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::CanConfigurationWidget)
+    , m_periodicMessages(periodicMessages)
 {
     ui->setupUi(this);
 
@@ -81,6 +83,13 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
         case CanPeriodicMessage::Id:
         {
             m_msgmodel->addNewRow(index.row());
+            break;
+        }
+        case CanPeriodicMessage::Add:
+        {
+            if(m_periodicMessages.count() <= index.row()) return;
+            HexEditDialog dialog(&m_periodicMessages[index.row()]->getDataRef(), this);
+            dialog.exec();
             break;
         }
         default:

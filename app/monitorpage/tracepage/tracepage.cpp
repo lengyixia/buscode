@@ -17,6 +17,7 @@
 #include "blflogwritter.h"
 #include "conversion.h"
 #include "busdataframe.h"
+#include <QMessageBox>
 
 TracePage::TracePage(QWidget *parent) :
     QWidget(parent),
@@ -83,21 +84,20 @@ void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFr
     if(ui->stopBtn->isChecked()) return;
     for(int i =0;i<dataframes.size();++i)
     {
-        if(dataframes[i]->showTime == 0.0)
+        double thistime = dataframes[i]->showTime;
+        if(thistime == 0.0) thistime = AppSingleton<ProjectObject>::instance().getRelativeTime(dataframes[i]->time);
+        double pre = 0.0;
+        if(ui->timeBtn->isChecked())//间隔时间
         {
-            double thistime = AppSingleton<ProjectObject>::instance().getRelativeTime(dataframes[i]->time);
-            double pre = 0.0;
-            if(ui->timeBtn->isChecked())//间隔时间
-            {
-                const QString framename = QString("%1:%2").arg(dataframes[i]->vname).arg(dataframes[i]->id);
-                pre = m_lastRecvTimeMap[framename];
-                m_lastRecvTimeMap[framename] = thistime;
-            }
-            dataframes[i]->showTime = thistime - pre;
+            const QString framename = QString("%1:%2").arg(dataframes[i]->vname).arg(dataframes[i]->id);
+            pre = m_lastRecvTimeMap[framename];
+            m_lastRecvTimeMap[framename] = thistime;
         }
+        dataframes[i]->showTime = thistime - pre;
 
         getCurModel()->appendData(dataframes[i]);
         m_filterTreeWidget->appendData(dataframes[i]);
+        if(m_blfLogger) m_blfLogger->appendNewFrame(dataframes[i]);
     }
     m_needUpdate = true;
 }
@@ -284,4 +284,29 @@ void TracePage::on_filterBtn_clicked()
         l << this->width()*3/4 << this->width()/4;
     }
     ui->splitter->setSizes(l);
+}
+
+void TracePage::on_logBtn_clicked()
+{
+    if(ui->logBtn->isChecked()) //开始记录
+    {
+        QString fileName = QFileDialog::getSaveFileName(this,"Save","./","BusInsight Log Files (*.blf)");
+        if(fileName.isEmpty()) return;
+
+        m_blfLogger = new BlfLogWritter(fileName,this);
+        if(!m_blfLogger->startLog())
+        {
+            m_blfLogger->deleteLater();
+            m_blfLogger = nullptr;
+            QMessageBox::warning(this,"错误","记录日志失败");
+        }
+    }
+    else //停止记录
+    {
+        if(m_blfLogger)
+        {
+            m_blfLogger->deleteLater();
+            m_blfLogger = nullptr;
+        }
+    }
 }

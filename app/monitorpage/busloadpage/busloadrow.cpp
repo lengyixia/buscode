@@ -18,10 +18,12 @@ BusLoadRow::BusLoadRow(const QString &chnName, QWidget *parent)
     setValue(0);
 }
 
-void BusLoadRow::setValue(double value)
+void BusLoadRow::setValue(int value)
 {
-    m_progressBar->setValue(value*100);
-    m_progressBar->setFormat(QString("%1%2%").arg(value>=10.0 ? "" : " ").arg(QString::number(value,'f',2)));
+    m_progressBar->setValue(value);
+    double showValue = static_cast<double>(value) / 100;
+    QString format = QString("%1%2%").arg(showValue>=10.0 ? "" : " ").arg(QString::number(showValue,'f',2));
+    m_progressBar->setFormat(format);
 }
 
 int BusLoadRow::getValue()

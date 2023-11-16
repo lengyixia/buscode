@@ -1,0 +1,108 @@
+#include "sendcanmsgwidget.h"
+#include "ui_sendmsgwidget.h"
+
+#include "canmsgmodel.h"
+#include "canmsgdelegate.h"
+#include "cansigmodel.h"
+#include "hierarchicalheaderview.h"
+#include "periodicmessage.h"
+#include <QDebug>
+#include <QMessageBox>
+#include "projectobject.h"
+#include "hexeditdialog.h"
+
+SendCanMsgWidget::SendCanMsgWidget(QWidget *parent)
+    : SendMsgWidget(Channel::CanChannel,parent)
+{
+    Channel chn(Channel::CanChannel,"CAN-1");
+    initMsgView(chn,m_periodicMessages);
+    initSigView(chn,m_periodicMessages);
+
+    connect(ui->msgTableView,&QTableView::doubleClicked,this,&SendCanMsgWidget::onMsgTableViewDoubleClicked);
+    connect(ui->msgTableView,&QTableView::clicked,this,&SendCanMsgWidget::onMsgTableViewClicked);
+}
+
+void SendCanMsgWidget::initMsgView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages)
+{
+    HierarchicalHeaderView *hv = new HierarchicalHeaderView(Qt::Horizontal, ui->msgTableView);
+    hv->setHighlightSections(true);
+    hv->setSectionsClickable(true);
+    ui->msgTableView->setHorizontalHeader(hv);
+
+    m_msgmodel = new CanMsgModel(chn.name,periodicMessages,this);
+    ui->msgTableView->setModel(m_msgmodel);
+    m_msgdelegate = new CanMsgDelegate(periodicMessages,this,true);
+    ui->msgTableView->setItemDelegate(m_msgdelegate);
+
+    //CanSigModel
+
+    //设置列宽
+    ui->msgTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+    ui->msgTableView->verticalHeader()->setDefaultSectionSize(24);
+    ui->msgTableView->horizontalHeader()->setStretchLastSection(true);
+
+    ui->msgTableView->resizeColumnToContents(CanPeriodicMessage::Name);
+    ui->msgTableView->resizeColumnToContents(CanPeriodicMessage::Brs);
+    ui->msgTableView->resizeColumnToContents(CanPeriodicMessage::Enable);
+    for(int i =CanPeriodicMessage::Bit0;i<=CanPeriodicMessage::Add;++i)
+    {
+        ui->msgTableView->setColumnWidth(i, 32);
+    }
+    ui->msgTableView->resizeColumnToContents(CanPeriodicMessage::Comment);
+}
+
+void SendCanMsgWidget::initSigView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages)
+{
+    HierarchicalHeaderView *hvSignal = new HierarchicalHeaderView(Qt::Horizontal, ui->sigTableView);
+    hvSignal->setHighlightSections(true);
+    hvSignal->setSectionsClickable(true);
+    ui->sigTableView->setHorizontalHeader(hvSignal);
+
+    m_sigmodel = new CanSigModel(chn,periodicMessages);
+    ui->sigTableView->setModel(m_sigmodel);
+//    m_sigdelegate = new CanMsgDelegate(periodicMessages);
+//    ui->sigTableView->setItemDelegate(m_sigdelegate);
+
+    ui->sigTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+    ui->sigTableView->verticalHeader()->setDefaultSectionSize(24);
+    ui->sigTableView->horizontalHeader()->setStretchLastSection(true);
+
+    ui->sigTableView->setColumnWidth(static_cast<int>(CanSigModel::CanSigCol::Dec), 25);
+    ui->sigTableView->setColumnWidth(static_cast<int>(CanSigModel::CanSigCol::Inc), 25);
+    ui->sigTableView->setColumnWidth(static_cast<int>(CanSigModel::CanSigCol::Enable), 48);
+    ui->sigTableView->resizeColumnToContents(static_cast<int>(CanSigModel::CanSigCol::Enable));
+}
+
+void SendCanMsgWidget::onMsgTableViewDoubleClicked(const QModelIndex &index)
+{
+    switch (index.column())
+    {
+        case CanPeriodicMessage::Id:
+        {
+            if(m_periodicMessages.size() != index.row()) return;
+            if(AppSingleton<ProjectObject>::instance().getChannelNum(Channel::CanChannel)==0)
+            {
+                QMessageBox::information(this,"提示","当前项目未添加CAN接口");
+                return;
+            }
+            m_msgmodel->addNewRow(index.row());
+            break;
+        }
+        case CanPeriodicMessage::Add:
+        {
+            if(m_periodicMessages.count() <= index.row()) return;
+            HexEditDialog dialog(&m_periodicMessages[index.row()]->getDataRef(), this);
+            dialog.exec();
+            break;
+        }
+        default:
+        {
+            break;
+        }
+    }
+}
+
+void SendCanMsgWidget::onMsgTableViewClicked(const QModelIndex &index)
+{
+    m_sigmodel->setActivedMsgIdx(index.row());
+}

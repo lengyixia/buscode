@@ -4,13 +4,15 @@
 #include <QSpinBox>
 #include <QPlainTextEdit>
 #include "periodicmessage.h"
+#include "projectobject.h"
 
 static QStringList StdDataLengthList = QString("0,1,2,3,4,5,6,7,8").split(",");
 static QStringList FdDataLengthList = QString("0,1,2,3,4,5,6,7,8,12,16,20,24,32,48,64").split(",");
 
-CanMsgDelegate::CanMsgDelegate(QList<PeriodicMessage *> &periodicMessages, QObject *parent)
+CanMsgDelegate::CanMsgDelegate(QList<PeriodicMessage *> &periodicMessages, QObject *parent,bool canSetChn)
     : QStyledItemDelegate(parent)
     , m_periodicMessages(periodicMessages)
+    , m_canSetChn(canSetChn)
 {
 }
 
@@ -23,6 +25,21 @@ QWidget *CanMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         case CanPeriodicMessage::Id:
         {
             editor = new QLineEdit(parent);
+            break;
+        }
+        case CanPeriodicMessage::Chn:
+        {
+            QComboBox *cb = new QComboBox(parent);
+            QStringList showList;
+            if(m_canSetChn)
+            {
+                int num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::CanChannel);
+                for(int i =1;i<=num;++i) showList << QString("CAN-%1").arg(i);
+            }
+            if(showList.isEmpty())
+                showList << index.sibling(index.row(),CanPeriodicMessage::Chn).data().toString();
+            cb->addItems(showList);
+            editor = cb;
             break;
         }
         case CanPeriodicMessage::Format:
@@ -113,6 +130,14 @@ void CanMsgDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
             le->setText(value.toString());
             break;
         }
+        case CanPeriodicMessage::Chn:
+        {
+            QComboBox *cb = static_cast<QComboBox *>(editor);
+            int idx = cb->findText(value.toString());
+            if (idx == -1) idx = 0;
+            cb->setCurrentIndex(idx);
+            break;
+        }
         case CanPeriodicMessage::Format:
         {
             QComboBox *cb = static_cast<QComboBox *>(editor);
@@ -152,7 +177,16 @@ void CanMsgDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
             value = static_cast<QLineEdit *>(editor)->text();
             break;
         }
+        case CanPeriodicMessage::Chn:
+        {
+            value = static_cast<QComboBox *>(editor)->currentText();
+            break;
+        }
         case CanPeriodicMessage::Format:
+        {
+            value = static_cast<QComboBox *>(editor)->currentText();
+            break;
+        }
         case CanPeriodicMessage::DataLen:
         {
             value = static_cast<QComboBox *>(editor)->currentText();

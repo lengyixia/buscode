@@ -33,7 +33,7 @@ private slots:
 
 private:
     Ui::BusLoadPage *ui;
-    QMap<QString,QPair<BusLoadRow*,double>> m_busLoadRowMap;
+    QMap<QString,QPair<BusLoadRow*,int>> m_busLoadRowMap;
 };
 
 #endif // BUSLOADPAGE_H

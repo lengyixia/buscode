@@ -4,7 +4,7 @@
 #include <QObject>
 #include <vector>
 #include <memory>
-#include "wizbus_message.h"
+#include "busdataframe.h"
 #include "binlog.h"
 
 class BlfLogWritter : public QObject
@@ -15,14 +15,12 @@ public:
     ~BlfLogWritter();
 
     bool startLog();
+    void appendNewFrame(const std::shared_ptr<BusDataFrame> &frame);
 
 private:
     void stopLog();
     bool initCanHead();
     bool openFile();
-
-private slots:
-    void onCanMsgReadyRead(const std::vector<std::shared_ptr<wizbus::RxDataMessage>> &msgs);
 
 private:
     QString m_fileName;

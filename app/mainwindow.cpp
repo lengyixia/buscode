@@ -12,10 +12,14 @@
 #include "tracepage.h"
 #include "graphicpage.h"
 #include "datawindow.h"
+#include "sendcanmsgwidget.h"
+#include "replaycanwidget.h"
+#include "paneldialog.h"
 #include "simulationpage.h"
 #include "busloadpage.h"
 #include "canreceivethread.h"
 #include "canobject.h"
+#include "connobject.h"
 
 #include "wizbus_basic.h"
 #include "wizbus_basic_c++.h"
@@ -100,10 +104,10 @@ void initToolBtn(QToolButton *btn,QMenu **menu,QWidget *w, const char *member)
 }
 
 template <typename T>
-void MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn)
+QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn,QString defaultText)
 {
-    QString name = QInputDialog::getText(parent,"Input Dialog","Please input Window name");
-    if(name.isEmpty()) return;
+    QString name = QInputDialog::getText(parent,"Input Dialog","Please input Window name",QLineEdit::Normal,defaultText);
+    if(name.isEmpty()) return nullptr;
 
     QMdiSubWindow *sub = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
 //    sub->setWindowIcon( QIcon(QPixmap(1,1)));
@@ -183,6 +187,7 @@ void MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QT
 
     sub->move(0,0);
     sub->show();
+    return sub;
 }
 
 extern int m_udsResult;
@@ -331,8 +336,6 @@ MainWindow::MainWindow(QWidget *parent)
 //    ui->leftWidget->show();
 //    ui->widget->show();
 
-
-
     //新建诊断按钮
     m_diagMenu=new QMenu(this); //创建弹出式菜单
     QAction *m_diagSetting = new QAction("NewSession",m_diagMenu);
@@ -348,14 +351,17 @@ MainWindow::MainWindow(QWidget *parent)
     initToolBtn(ui->dataWBtn,&m_dataMenu,this,SLOT(newDataWindow()));
     initToolBtn(ui->busloadWBtn,&m_busLoadMenu,this,SLOT(newBusLoadWindow()));
     initToolBtn(ui->logviewWBtn,&m_logViewMenu,this,SLOT(newLogViewWindow()));
-    initToolBtn(ui->canWBtn,&m_canSimMenu,this,SLOT(newCanSimWindow()));
+    initToolBtn(ui->ecuWBtn,&m_ecuMenu,this,SLOT(newEcuWindow()));
+    initToolBtn(ui->sendMsgWBtn,&m_sendMsgMenu,this,SLOT(newSendMsgWindow()));
+    initToolBtn(ui->replayWBtn,&m_replayMenu,this,SLOT(newReplayWindow()));
+    initToolBtn(ui->panelWBtn,&m_panelMenu,this,SLOT(newPanelWindow()));
 
     ui->traceWBtn->setIcon(QIcon(":/resource/mainwindow/List.png"));
     ui->graphicWBtn->setIcon(QIcon(":/resource/mainwindow/graphic.png"));
     ui->dataWBtn->setIcon(QIcon(":/resource/mainwindow/datafill.png"));
     ui->busloadWBtn->setIcon(QIcon(":/resource/mainwindow/bus.png"));
     ui->logviewWBtn->setIcon(QIcon(":/resource/mainwindow/log.png"));
-    ui->canWBtn->setIcon(QIcon(":/resource/mainwindow/sim.png"));
+    //ui->canWBtn->setIcon(QIcon(":/resource/mainwindow/sim.png"));
 
     QFont font2;
     font.setFamily("等线");
@@ -365,7 +371,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->dataWBtn->setFont(font2);
     ui->busloadWBtn->setFont(font2);
     ui->logviewWBtn->setFont(font2);
-    ui->canWBtn->setFont(font2);
+    //ui->canWBtn->setFont(font2);
 
 
     m_mdiArea = new MyMdiArea();
@@ -543,6 +549,14 @@ MainWindow::MainWindow(QWidget *parent)
 //    mop->setMenu(mm);
 
 
+    //实例化ConnObject
+    AppSingleton<ConnObject>::instance();
+
+    //初始化interfacepage并设置默认接口数量
+    interfacepage = new InterfacePage(this);
+    interfacepage->setModal(false);
+    interfacepage->resize(400,300);
+    interfacepage->setChannelNum(Channel::CanChannel,2);
 }
 
 void MainWindow::showCustomMenu()
@@ -562,7 +576,6 @@ void MainWindow::slotDel()
     {
         ui->tabWidget->removeTab(ui->tabWidget->currentIndex());
     }
-
 }
 
 void MainWindow::slotPopMenu(const QPoint &pos)
@@ -685,9 +698,43 @@ void MainWindow::newLogViewWindow()
     createWorkWidnow<LogViewWidget>(this,m_mdiArea,m_logViewMenu,ui->logviewWBtn);
 }
 
-void MainWindow::newCanSimWindow()
+void MainWindow::newEcuWindow()
 {
-    createWorkWidnow<SimulationPage>(this,m_mdiArea,m_canSimMenu,ui->canWBtn);
+    createWorkWidnow<SimulationPage>(this,m_mdiArea,m_ecuMenu,ui->ecuWBtn);
+}
+
+void MainWindow::newSendMsgWindow()
+{
+    bool ok = false;
+    QString type = QInputDialog::getItem(this,"Title","Bus Type",QStringList()<<"CAN",0,false,&ok);
+    if(!ok) return;
+
+    if(type == "CAN")
+    {
+        createWorkWidnow<SendCanMsgWidget>(this,m_mdiArea,m_sendMsgMenu,ui->sendMsgWBtn,"Send CAN Message");
+    }
+}
+
+void MainWindow::newReplayWindow()
+{
+    bool ok = false;
+    QString type = QInputDialog::getItem(this,"Title","Bus Type",QStringList()<<"CAN",0,false,&ok);
+    if(!ok) return;
+
+    QMdiSubWindow *sub = nullptr;
+    if(type == "CAN")
+    {
+        sub = createWorkWidnow<ReplayCanWidget>(this,m_mdiArea,m_replayMenu,ui->replayWBtn,"Replay CAN Log");
+    }
+    if(!sub) return;
+
+    sub->setWindowFlags(sub->windowFlags() & ~Qt::WindowMaximizeButtonHint);
+    sub->setFixedSize(634,423);
+}
+
+void MainWindow::newPanelWindow()
+{
+    createWorkWidnow<PanelDialog>(this,m_mdiArea,m_panelMenu,ui->panelWBtn);
 }
 
 //新建诊断会话
@@ -823,22 +870,7 @@ void MainWindow::on_m_devbtn_clicked()
 
 void MainWindow::on_m_interface_clicked()
 {
-    if (interfacepage == nullptr)
-    {
-        interfacepage = new InterfacePage(this);
-        interfacepage->setModal(false);
-//        m_interfacemdiwindow = new QMdiSubWindow(m_mdiArea);
-//        m_interfacemdiwindow->setWidget(interfacepage);
-        interfacepage->resize(400,300);
-        //m_interfacemdiwindow->setParent()
-        interfacepage->show();
-    }
-    else
-    {
-        interfacepage->show();
-//        m_interfacemdiwindow->widget()->show();
-    }
-
+    interfacepage->show();
 }
 
 void MainWindow::on_mapping_clicked()
@@ -972,4 +1004,18 @@ void MainWindow::on_actionReboot_Device_triggered()
 //		default:
 //			break;
 //	}
+}
+
+void MainWindow::on_projectStartBtn_clicked()
+{
+    ui->projectStartBtn->setEnabled(false);
+    ui->projectStopBtn->setEnabled(true);
+    AppSingleton<ProjectObject>::instance().setRunning(true);
+}
+
+void MainWindow::on_projectStopBtn_clicked()
+{
+    ui->projectStartBtn->setEnabled(true);
+    ui->projectStopBtn->setEnabled(false);
+    AppSingleton<ProjectObject>::instance().setRunning(false);
 }

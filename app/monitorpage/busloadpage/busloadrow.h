@@ -10,7 +10,7 @@ class BusLoadRow : public QWidget
 public:
     BusLoadRow(const QString &chnName,QWidget *parent = nullptr);
 
-    void setValue(double value);
+    void setValue(int value);
     int getValue();
 
 private:

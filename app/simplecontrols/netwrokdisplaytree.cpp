@@ -1,25 +1,21 @@
 #include "netwrokdisplaytree.h"
 #include "projectobject.h"
 #include <QDebug>
+#include <QHeaderView>
 
 NetWrokDisplayTree::NetWrokDisplayTree(QWidget *parent)
     : QTreeWidget(parent)
 {
-    setFixedWidth(200);
+    setMaximumWidth(200);
 
     //创建节点
-    //m_canItem = new QTreeWidgetItem(this);
+    m_canItem = new QTreeWidgetItem(this,QStringList()<<"CAN NetWorks");
     //m_linItem = new QTreeWidgetItem(this);
     //m_flxItem = new QTreeWidgetItem(this);
     //m_ethItem = new QTreeWidgetItem(this);
 
-    //设置名字
-    QTreeWidgetItem *headeritem = this->headerItem();
-    headeritem->setText(0,"NetWorks");
-    //m_canItem->setText(0,"CAN NetWorks");
-    //m_linItem->setText(0,"LIN NetWorks");
-    //m_flxItem->setText(0,"Flexray NetWorks");
-    //m_ethItem->setText(0,"Ethernet NetWorks");
+    this->header()->hide();
+    this->setRootIsDecorated(false);
 
     connect(this,&NetWrokDisplayTree::itemClicked,this,&NetWrokDisplayTree::onItemClicked);
 
@@ -43,20 +39,6 @@ void NetWrokDisplayTree::onItemClicked(QTreeWidgetItem *item, int column)
 
 void NetWrokDisplayTree::onCanNumChange(int num)
 {
-    if(num == 0)
-    {
-        if(!m_canItem) return;
-        this->removeItemWidget(m_canItem,0);
-        delete m_canItem;
-        m_canItem = nullptr;
-        return;
-    }
-
-    if(!m_canItem)
-    {
-        m_canItem = new QTreeWidgetItem(this,QStringList()<<"CAN NetWorks");
-    }
-
     int row = m_canItem->childCount();
     if(num >= row)
     {
@@ -75,6 +57,8 @@ void NetWrokDisplayTree::onCanNumChange(int num)
             delete  childitem;
         }
     }
+
+    this->expandAll();
 }
 
 void NetWrokDisplayTree::onLinNumChange(int num)

@@ -3,7 +3,6 @@
 #include <QLabel>
 #include "projectobject.h"
 #include "connobject.h"
-#include "tristatebutton.h"
 
 CanRootNode::CanRootNode(const QString &chnName, QWidget *parent)
     : BusNode(BusNode::RootNode,parent)
@@ -31,19 +30,6 @@ void CanRootNode::initUi()
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::bindNewChannel,this,&CanRootNode::onBindNewChannel);
     connect(&obj,&ProjectObject::unbindNewChannel,this,&CanRootNode::onUnbindNewChannel);
-
-    //graphic window和data window等按钮的菜单
-    //QMenu *
-
-    const QSize btnsize(34,34);
-    int x = 0,y = 0;
-    //Graphic Window的Btn
-    TriStateButton *graphicBtn = new TriStateButton(":/resource/simulation/btn_graphic.png",btnsize,m_centerWidget);
-    graphicBtn->setToolTip("Graphic Window");
-    x = (BusNode::m_rootNodeSize.width() - graphicBtn->width())/2;
-    y = BusNode::m_rootNodeSize.height() - graphicBtn->height() - 20;
-    graphicBtn->move(x,y);
-    connect(graphicBtn,&QPushButton::clicked,this,&CanRootNode::onGraphicBtnClicked);
 }
 
 void CanRootNode::setConnStatus(bool isconn)
@@ -60,9 +46,4 @@ void CanRootNode::onBindNewChannel(const QString &rname, const QString &vname)
 void CanRootNode::onUnbindNewChannel(const QString &rname, const QString &vname)
 {
     if(vname == m_chnName) setConnStatus(false);
-}
-
-void CanRootNode::onGraphicBtnClicked()
-{
-
 }

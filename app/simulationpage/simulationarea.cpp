@@ -5,9 +5,6 @@
 #include <QMessageBox>
 
 #include "canpredefinednode.h"
-#include "cancustomnode.h"
-#include "canreplaynode.h"
-#include "canpanelnode.h"
 
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
@@ -35,8 +32,8 @@ SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     m_lineLabel->setFixedWidth(lineWidth);
     m_lineLabel->setStyleSheet("background-color:\"blue\"");
     m_rootNode = new CanRootNode(m_channel.name,m_centerWidget);
-    AddNode *addNode = new AddNode(m_channel.type,m_centerWidget);
-    connect(addNode,&AddNode::addNewNode,this,&SimulationArea::onAddNewNode);
+    AddNode *addNode = new AddNode(m_centerWidget);
+    connect(addNode,&AddNode::addEcuNode,this,&SimulationArea::onAddEcuNode);
     m_virtualNodeList.push_back(addNode);
 }
 
@@ -67,29 +64,22 @@ void SimulationArea::addRealNode(BusNode *realNode)
 
 }
 
-void SimulationArea::onAddNewNode(AddNode::CanNodeType type)
+void SimulationArea::onAddEcuNode()
 {
     VirtualNode *vnode = nullptr;
-    switch(type)
+    switch(m_channel.type)
     {
-    case AddNode::Predefined:
-    {
-        QString dbnodename = getDbNodeName();
-        if(dbnodename.isEmpty()) return;
-        vnode = new CanPredefinedNode(m_channel.name,dbnodename,m_centerWidget);
-        break;
-    }
-    case AddNode::Customized:
-        vnode = new CanCustomNode(m_channel.name,m_centerWidget);
-        break;
-    case AddNode::Replay:
-        vnode = new CanReplayNode(m_channel.name,m_centerWidget);
-        break;
-    case AddNode::Pannel:
-        vnode = new CanPannelNode(m_channel.name,m_centerWidget);
-        break;
-    default:
-        break;
+        case Channel::CanChannel:
+        {
+            QString dbnodename = getDbNodeName();
+            if(dbnodename.isEmpty()) return;
+            vnode = new CanPredefinedNode(m_channel.name,dbnodename,m_centerWidget);
+            break;
+        }
+        default:
+        {
+            break;
+        }
     }
     Q_ASSERT(vnode);
     vnode->initDisplayBtn();

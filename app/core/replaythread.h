@@ -23,12 +23,12 @@ public:
 
     int getQueueSize();
 
-
 protected:
     void run() override;
 
 private:
     bool openLogFile(bool closeCur);
+    void closeLogFile();
     bool needParse(bool isTx);
     void appendDataToQueue();
     void parseObjectToCanFrame(const VBLCANMessage2 &canMsg);
@@ -42,7 +42,6 @@ private:
     bool m_running = false;
     HANDLE m_blfFile = INVALID_HANDLE_VALUE;
     QList<std::shared_ptr<BusDataFrame>> m_cacheList;
-    int m_completionTimes = 0;  //完成的次数
 };
 
 //日志发送线程
@@ -57,21 +56,23 @@ public:
     void resetReplayInfo(const ReplayInfo &info);
     void startSend();
     void stopSend();
-    void startParse();
 
 signals:
     void logDataReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+    void replayOver(bool isPause);
 
 protected:
     void run() override;
 
 private:
+    void sendOneRound();
     ReplayParseThread *m_parseThread = nullptr;
     QMutex m_mutex;
     QQueue<std::shared_ptr<BusDataFrame>> m_dataQueue;
     ReplayInfo m_replayInfo;
 
     bool m_running = false;
+    int m_completionTimes = 0;  //完成的次数
 };
 
 #endif // REPLAYTHREAD_H

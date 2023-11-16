@@ -43,6 +43,11 @@ PeriodicMessage::~PeriodicMessage()
     qDebug() << __func__;
 }
 
+void PeriodicMessage::setChnName(const QString &chnName)
+{
+    m_chnName = chnName;
+}
+
 QString PeriodicMessage::getChnName()
 {
     return m_chnName;
@@ -51,9 +56,19 @@ QString PeriodicMessage::getChnName()
 void PeriodicMessage::setEnable(bool enable)
 {
     m_enable = enable;
-    if(m_enable && AppSingleton<ProjectObject>::instance().getRunning())
+    if(m_enable)
     {
-       if(!m_timer->isActive()) m_timer->start();
+        m_compTimes = 0;
+        if(AppSingleton<ProjectObject>::instance().getRunning())
+        {
+            QTimer::singleShot(m_delay,this,[this](){
+                m_timer->start();
+            });
+        }
+        else
+        {
+            if(m_timer->interval()==0) m_enable = false;
+        }
     }
     else
     {
@@ -69,10 +84,10 @@ bool PeriodicMessage::getEnable()
 void PeriodicMessage::setPeriod(int period)
 {
     m_timer->stop();
+    m_enable = false;
+
     m_timer->setInterval(period);
     m_timer->setSingleShot(period == 0);
-    if(period==0) setEnable(false);
-    else setEnable(m_enable);
 }
 
 int PeriodicMessage::getPeriod()
@@ -102,6 +117,7 @@ int PeriodicMessage::getDelay()
 
 void PeriodicMessage::setTimes(int times)
 {
+    m_compTimes = 0;
     m_times = times;
 }
 
@@ -166,7 +182,12 @@ CanPeriodicMessage::~CanPeriodicMessage()
 
 void CanPeriodicMessage::onTimeout()
 {
-    if(m_timer->interval()==0) m_enable = false;
+    if(m_timer->interval()==0 || (m_times!=0 && ++m_compTimes>=m_times))
+    {
+        m_timer->stop();
+        m_enable = false;
+    }
+
     TxDataMessage message;
     message.m_Id.canId = m_id;
     message.dataLeng = m_data.count();

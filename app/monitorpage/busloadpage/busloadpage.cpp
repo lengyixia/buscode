@@ -23,6 +23,19 @@ BusLoadPage::BusLoadPage(QWidget *parent) :
     QTimer *updateTimer = new QTimer(this);
     connect(updateTimer,&QTimer::timeout,this,&BusLoadPage::onUpdateTimerTimeout);
     updateTimer->start(1000);
+
+    //处理：先连接绑定，后创建该窗口的情况
+    int canNum = obj.getChannelNum(Channel::CanChannel);
+    onCanNumChange(canNum);
+    for(int i =0;i<canNum;++i)
+    {
+        QString vname = QString("CAN-%1").arg(i+1);
+        QString rname = AppSingleton<ConnObject>::instance().getRealName(vname);
+        if(!rname.isEmpty())
+        {
+            onBindNewChannel(rname,vname);
+        }
+    }
 }
 
 BusLoadPage::~BusLoadPage()
@@ -71,18 +84,18 @@ void BusLoadPage::onUpdateTimerTimeout()
     for(auto it = m_busLoadRowMap.begin();it!=m_busLoadRowMap.end();++it)
     {
         auto &pair = it.value();
-        double showValue = pair.second;
+        int nowValue = pair.second;
+        qDebug() << pair.first->getValue() << "," << pair.second;
         if(pair.first->getValue() == pair.second)
         {
             pair.second *= -1;
-            continue;
         }
-        else if(pair.second < 0)
+        else if(pair.second <= 0)
         {
-            showValue = pair.second * -1;
+            nowValue = pair.second * -1;
             pair.second = 0;
         }
-        pair.first->setValue(showValue);
+        pair.first->setValue(nowValue);
     }
 }
 
@@ -101,5 +114,5 @@ void BusLoadPage::onUpdateBusLoad(const QString &rname, double value)
     QString vname = AppSingleton<ConnObject>::instance().getVirualName(rname);
     if(!m_busLoadRowMap.contains(vname)) return;
     auto &pair = m_busLoadRowMap[vname];
-    pair.second = value;
+    pair.second = value*100;
 }

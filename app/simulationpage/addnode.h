@@ -9,20 +9,13 @@ class AddNode : public BusNode
 {
     Q_OBJECT
 public:
-    enum CanNodeType {Predefined,Customized,Replay,Pannel};
-    AddNode(Channel::ChannelType type,QWidget *parent = nullptr);
+    AddNode(QWidget *parent = nullptr);
 
 protected:
     void onLeftButtonClicked() override;
 
 signals:
-    void addNewNode(CanNodeType type);
-
-private:
-    void initCanMenu();
-    void initLinMenu();
-
-    QMenu *m_menu = nullptr;
+    void addEcuNode();
 };
 
 #endif // ADDNODE_H

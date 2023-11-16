@@ -3,22 +3,22 @@
 #include "databasemanager.h"
 #include "periodicmessage.h"
 #include <QScrollArea>
-#include "nodeconfigurationwindow.h"
+#include "canconfigurationwidget.h"
 #include "appsingleton.h"
 #include "DBC.h"
 
 CanPredefinedNode::CanPredefinedNode(const QString &chnName, const QString &dbNodeName, QWidget *parent)
     : VirtualNode(chnName,parent)
 {
-    setName("ECU");
+    setName(dbNodeName);
     addPeriodicMessageFromDb(dbNodeName);
 }
 
 CanPredefinedNode::~CanPredefinedNode()
 {
-    if(m_nodeConfigureWindow)
+    if(m_nodeConfigureWidget)
     {
-        delete m_nodeConfigureWindow;
+        delete m_nodeConfigureWidget;
     }
 }
 
@@ -70,18 +70,12 @@ void CanPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
 
 void CanPredefinedNode::onLeftButtonDoubleClicked()
 {
-    QWidget *centerwidget = static_cast<QWidget*>(this->parent());
-    //QMdiSubWindow *w = new QMdiSubWindow(centerwidget);
-    //w->setWindowFlags(w->windowFlags() & ~Qt::WindowMinMaxButtonsHint);
-    if(!m_nodeConfigureWindow)
+    if(!m_nodeConfigureWidget)
     {
-        m_nodeConfigureWindow = new NodeConfigurationWindow(Channel(Channel::CanChannel,m_chnName),m_periodicMessages,centerwidget);
+        m_nodeConfigureWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,m_chnName),m_periodicMessages,nullptr);
     }
-    m_nodeConfigureWindow->setWindowTitle(this->getName());
+    m_nodeConfigureWidget->setWindowTitle(this->getName());
 
-    QScrollArea *area = static_cast<QScrollArea*>(centerwidget->parent());
-    QSize size = area->size();
-    m_nodeConfigureWindow->resize(size * 0.9);
-    m_nodeConfigureWindow->move(size.width()*0.05,size.height()*0.05);
-    m_nodeConfigureWindow->show();
+    m_nodeConfigureWidget->resize(1000,700);
+    m_nodeConfigureWidget->show();
 }

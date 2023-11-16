@@ -32,6 +32,7 @@ private slots:
 
 private:
     Ui::CanConfigurationWidget *ui;
+    QList<PeriodicMessage*> &m_periodicMessages;
 
     CanMsgModel *m_msgmodel = nullptr;
     CanMsgDelegate *m_msgdelegate = nullptr;

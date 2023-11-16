@@ -18,6 +18,7 @@ public:
     PeriodicMessage(const QString &chnName,QObject *parent = nullptr);
     ~PeriodicMessage();
 
+    void setChnName(const QString &chnName);
     QString getChnName();
     void setEnable(bool enable);
     bool getEnable();
@@ -50,8 +51,9 @@ protected:
 
     quint32 m_id = 0;
     int m_period = 0;
-    int m_delay = 0;    //延迟
-    int m_times = 0;    //发送次数
+    int m_delay = 0;        //延迟
+    int m_times = 0;        //发送次数
+    int m_compTimes = 0;    //完成次数
     QByteArray m_data;
 };
 
@@ -61,7 +63,7 @@ class CanPeriodicMessage : public PeriodicMessage
     Q_OBJECT
 public:
     enum CanColums {
-        Name,Id,Format,Brs,DataLen,Enable,Period,Delay,Times,
+        Name,Id,Chn,Format,Brs,DataLen,Enable,Period,Delay,Times,
         Bit0,Bit1,Bit2,Bit3,Bit4,Bit5,Bit6,Bit7,
         Add,Comment,
         End

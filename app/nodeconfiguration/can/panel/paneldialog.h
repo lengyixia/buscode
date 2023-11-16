@@ -28,7 +28,7 @@ class PanelDialog : public QDialog
 
 public:
     static const int DEL_ITEM_EVENT = 1234;
-    explicit PanelDialog(const Channel &chn,QWidget *parent = nullptr);
+    explicit PanelDialog(QWidget *parent = nullptr);
     ~PanelDialog();
 
 protected:
