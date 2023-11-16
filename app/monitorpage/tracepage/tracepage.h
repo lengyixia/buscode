@@ -40,6 +40,8 @@ private slots:
 
     void on_filterBtn_clicked();
 
+    void on_logBtn_clicked();
+
 private:
     Ui::TracePage *ui;
     bool m_needUpdate = false;

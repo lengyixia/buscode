@@ -299,7 +299,7 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
             <normaloff>:/resource/monitorpage/tb_traceLog.png</normaloff>:/resource/monitorpage/tb_traceLog.png</iconset>
           </property>
           <property name="checkable">
-           <bool>false</bool>
+           <bool>true</bool>
           </property>
          </widget>
         </item>
