@@ -85,6 +85,10 @@ private slots:
     void on_cascadeSubWindow_clicked();
     void on_tileSubWindow_clicked();
     void slotDel();
+    void on_projectStartBtn_clicked();
+
+    void on_projectStopBtn_clicked();
+
 private:
     Ui::MainWindow *ui;
     QButtonGroup *m_leftBtnGroup = nullptr;

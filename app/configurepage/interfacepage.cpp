@@ -1,5 +1,6 @@
 ﻿#include "interfacepage.h"
 #include "ui_interfacepage.h"
+#include <QDebug>
 #include "projectobject.h"
 
 InterfacePage::InterfacePage(QWidget *parent) :
@@ -16,9 +17,18 @@ InterfacePage::~InterfacePage()
     delete ui;
 }
 
+void InterfacePage::setChannelNum(Channel::ChannelType type, int num)
+{
+    if(type == Channel::CanChannel)
+    {
+        ui->canNumCmb->setCurrentIndex(num);
+    }
+}
+
 void InterfacePage::onCanCmbIdxChange(int idx)
 {
     //导致需要删除界面的提示后面再加
+    qDebug() << __func__ << "," << idx;
     AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,idx);
 }
 

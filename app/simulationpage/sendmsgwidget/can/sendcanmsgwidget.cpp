@@ -9,6 +9,7 @@
 #include <QDebug>
 #include <QMessageBox>
 #include "projectobject.h"
+#include "hexeditdialog.h"
 
 SendCanMsgWidget::SendCanMsgWidget(QWidget *parent)
     : SendMsgWidget(Channel::CanChannel,parent)
@@ -78,12 +79,20 @@ void SendCanMsgWidget::onMsgTableViewDoubleClicked(const QModelIndex &index)
     {
         case CanPeriodicMessage::Id:
         {
+            if(m_periodicMessages.size() != index.row()) return;
             if(AppSingleton<ProjectObject>::instance().getChannelNum(Channel::CanChannel)==0)
             {
                 QMessageBox::information(this,"提示","当前项目未添加CAN接口");
                 return;
             }
             m_msgmodel->addNewRow(index.row());
+            break;
+        }
+        case CanPeriodicMessage::Add:
+        {
+            if(m_periodicMessages.count() <= index.row()) return;
+            HexEditDialog dialog(&m_periodicMessages[index.row()]->getDataRef(), this);
+            dialog.exec();
             break;
         }
         default:

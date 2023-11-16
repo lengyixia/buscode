@@ -22,12 +22,6 @@ private slots:
     void onCustomItemClicked(Channel::ChannelType type,int row);
     void onCanNumChange(int num);
 
-    void on_showOrHideBtn_clicked();
-
-    void on_startBtn_clicked();
-
-    void on_stopBtn_clicked();
-
 private:
     Ui::SimulationPage *ui;
     NetWrokDisplayTree *m_netWorkDisplayTree = nullptr;

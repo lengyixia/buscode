@@ -3,6 +3,7 @@
 
 #include <QWidget>
 #include <QDialog>
+#include "channel.h"
 
 namespace Ui {
 class InterfacePage;
@@ -18,7 +19,8 @@ public:
     static const int m_ethMaxNum = 0;
 
     explicit InterfacePage(QWidget *parent = nullptr);
-    ~InterfacePage();
+    ~InterfacePage();  
+    void setChannelNum(Channel::ChannelType type,int num);
 
 private slots:
     void onCanCmbIdxChange(int idx);

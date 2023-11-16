@@ -3,7 +3,7 @@
 
 #include "virtualnode.h"
 class PeriodicMessage;
-class NodeConfigurationWindow;
+class CanConfigurationWidget;
 
 //can预定义节点
 class CanPredefinedNode : public VirtualNode
@@ -21,7 +21,7 @@ protected:
 
 private:
     QList<PeriodicMessage*> m_periodicMessages;
-    NodeConfigurationWindow *m_nodeConfigureWindow = nullptr;
+    CanConfigurationWidget *m_nodeConfigureWidget = nullptr;
 };
 
 #endif // CANPREDEFINEDNODE_H

@@ -11,13 +11,13 @@ class BusNode : public QWidget
 public:
     enum BusNodeType {RootNode,VirtualNode,RealNode};
     //定义关于节点显示的常量
-    static constexpr int m_labHeight = 30;                  //标签高度
-    static constexpr QSize m_lineSize = QSize(5,55);        //线条（长方形）大小
-    static constexpr QSize m_rootNodeSize = QSize(145,175); //根节点大小
-    static constexpr QSize m_normNodeSize = QSize(140,155); //普通节点大小
+    static constexpr int m_labHeight = 24;                  //标签高度
+    static constexpr QSize m_lineSize = QSize(4,44);        //线条（长方形）大小
+    static constexpr QSize m_rootNodeSize = QSize(116,140); //根节点大小
+    static constexpr QSize m_normNodeSize = QSize(112,124); //普通节点大小
 
-    //定义关于节点按钮的常量
-    static constexpr QSize m_displayBtnSize = QSize(34,34); //按钮大小
+    //定义关于节点按钮的常量--目前没有按钮
+    //static constexpr QSize m_displayBtnSize = QSize(34,34); //按钮大小
 
     BusNode(BusNodeType bnType,QWidget *parent = nullptr);
     ~BusNode();

@@ -18,7 +18,7 @@ private slots:
     void onUnbindNewChannel(const QString &rname,const QString &vname);
 
 private:
-    static constexpr QSize m_connlabSize = QSize(40,40);
+    static constexpr QSize m_connlabSize = QSize(32,32);
     QString m_chnName;
     QLabel *m_connectLabel = nullptr;
 };

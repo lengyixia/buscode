@@ -106,6 +106,7 @@ FORMS += \
     nodeconfiguration/can/ecu_vgm/canconfigurationwidget.ui \
     nodeconfiguration/can/panel/paneldialog.ui \
     nodeconfiguration/can/panel/panelsignalform.ui \
+    nodeconfiguration/hexeditdialog.ui \
     onboardapplication/sscreenconfigdialog.ui \
     onboardapplication/sscreenitemdialog.ui \
     onboardapplication/sscreenmntitemdialog.ui \
@@ -174,6 +175,9 @@ HEADERS += \
     nodeconfiguration/can/panel/doubleslider.h \
     nodeconfiguration/can/panel/paneldialog.h \
     nodeconfiguration/can/panel/panelsignalform.h \
+    nodeconfiguration/hexeditdialog.h \
+    nodeconfiguration/hexitemmodel.h \
+    nodeconfiguration/hextableview.h \
     nodeconfiguration/hierarchicalheaderview.h \
     nodeconfiguration/nodeconfigurationwindow.h \
     onboardapplication/sscreenconfigdialog.h \
@@ -296,6 +300,9 @@ SOURCES += \
     nodeconfiguration/can/panel/doubleslider.cpp \
     nodeconfiguration/can/panel/paneldialog.cpp \
     nodeconfiguration/can/panel/panelsignalform.cpp \
+    nodeconfiguration/hexeditdialog.cpp \
+    nodeconfiguration/hexitemmodel.cpp \
+    nodeconfiguration/hextableview.cpp \
     nodeconfiguration/hierarchicalheaderview.cpp \
     nodeconfiguration/nodeconfigurationwindow.cpp \
     onboardapplication/sscreenconfigdialog.cpp \

@@ -19,6 +19,7 @@
 #include "busloadpage.h"
 #include "canreceivethread.h"
 #include "canobject.h"
+#include "connobject.h"
 
 #include "wizbus_basic.h"
 #include "wizbus_basic_c++.h"
@@ -426,6 +427,14 @@ MainWindow::MainWindow(QWidget *parent)
 
 //    QObject::connect(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()), &MyMdiArea::subWindowActivated, this, &MainWindow::subWindowAct);
 
+    //实例化ConnObject
+    AppSingleton<ConnObject>::instance();
+
+    //初始化interfacepage并设置默认接口数量
+    interfacepage = new InterfacePage(this);
+    interfacepage->setModal(false);
+    interfacepage->resize(400,300);
+    interfacepage->setChannelNum(Channel::CanChannel,2);
 }
 
 void MainWindow::slotDel()
@@ -434,7 +443,6 @@ void MainWindow::slotDel()
     {
         ui->tabWidget->removeTab(ui->tabWidget->currentIndex());
     }
-
 }
 
 void MainWindow::slotPopMenu(const QPoint &pos)
@@ -728,22 +736,7 @@ void MainWindow::on_m_devbtn_clicked()
 
 void MainWindow::on_m_interface_clicked()
 {
-    if (interfacepage == nullptr)
-    {
-        interfacepage = new InterfacePage(this);
-        interfacepage->setModal(false);
-//        m_interfacemdiwindow = new QMdiSubWindow(m_mdiArea);
-//        m_interfacemdiwindow->setWidget(interfacepage);
-        interfacepage->resize(400,300);
-        //m_interfacemdiwindow->setParent()
-        interfacepage->show();
-    }
-    else
-    {
-        interfacepage->show();
-//        m_interfacemdiwindow->widget()->show();
-    }
-
+    interfacepage->show();
 }
 
 void MainWindow::on_mapping_clicked()
@@ -877,4 +870,18 @@ void MainWindow::on_actionReboot_Device_triggered()
 //		default:
 //			break;
 //	}
+}
+
+void MainWindow::on_projectStartBtn_clicked()
+{
+    ui->projectStartBtn->setEnabled(false);
+    ui->projectStopBtn->setEnabled(true);
+    AppSingleton<ProjectObject>::instance().setRunning(true);
+}
+
+void MainWindow::on_projectStopBtn_clicked()
+{
+    ui->projectStartBtn->setEnabled(true);
+    ui->projectStopBtn->setEnabled(false);
+    AppSingleton<ProjectObject>::instance().setRunning(false);
 }

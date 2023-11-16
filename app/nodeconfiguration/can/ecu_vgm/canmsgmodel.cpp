@@ -70,9 +70,9 @@ QVariant CanMsgModel::data(const QModelIndex &index, int role) const
                 case CanPeriodicMessage::Period:
                     return m_periodicMessages[row]->getPeriod();
                 case CanPeriodicMessage::Delay:
-                    return 0;
+                    return m_periodicMessages[row]->getDelay();
                 case CanPeriodicMessage::Times:
-                    return 0;
+                    return m_periodicMessages[row]->getTimes();
                 case CanPeriodicMessage::Bit0:
                 case CanPeriodicMessage::Bit1:
                 case CanPeriodicMessage::Bit2:
@@ -197,21 +197,23 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                 case CanPeriodicMessage::Period:
                 {
                     int period = value.toInt();
-                    if(period == 0)
-                    {
-
-                    }
                     msgdata->setPeriod(period);
                     emit dataChanged(index, index);
                     return true;
                 }
                 case CanPeriodicMessage::Delay:
                 {
+                    quint32 t = value.toUInt();
+                    msgdata->setDelay(t);
+                    emit dataChanged(index,index);
                     break;
                 }
                 case CanPeriodicMessage::Times:
                 {
-                    break;
+                    quint32 t = value.toUInt();
+                    msgdata->setTimes(t);
+                    emit dataChanged(index,index);
+                    return true;
                 }
                 case CanPeriodicMessage::Bit0:
                 case CanPeriodicMessage::Bit1:

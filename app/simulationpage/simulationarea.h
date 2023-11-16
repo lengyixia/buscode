@@ -30,7 +30,7 @@ private:
     QString getDbNodeName();
 
 private:
-    static const int m_leftMargin = 125;    //离左边的间距
+    static const int m_leftMargin = 80;    //离左边的间距
     static const int m_reserveLength = 30;  //第一个节点左边到线左端的距离 和 最后一个节点到线右端的距离
     static const int m_nodeMargin = 40;     //两个节点之间的间距
     static const int m_lineHeight = 8;      //线条的高度

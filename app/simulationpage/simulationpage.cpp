@@ -11,8 +11,9 @@ SimulationPage::SimulationPage(QWidget *parent) :
     ui->setupUi(this);
 
     m_netWorkDisplayTree = new NetWrokDisplayTree(this);
-    ui->horizontalLayout->addWidget(m_netWorkDisplayTree);
-
+    m_netWorkDisplayTree->setMinimumWidth(100);
+    ui->splitter->insertWidget(0,m_netWorkDisplayTree);
+    ui->splitter->setCollapsible(0,false);
     connect(m_netWorkDisplayTree,&NetWrokDisplayTree::customItemClicked,this,&SimulationPage::onCustomItemClicked);
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
@@ -58,28 +59,4 @@ void SimulationPage::onCanNumChange(int num)
             area->deleteLater();
         }
     }
-}
-
-void SimulationPage::on_showOrHideBtn_clicked()
-{
-    if(ui->showOrHideBtn->text()=="隐藏列表")
-    {
-        m_netWorkDisplayTree->setFixedWidth(0);
-        ui->showOrHideBtn->setText("显示列表");
-    }
-    else
-    {
-        m_netWorkDisplayTree->setFixedWidth(200);
-        ui->showOrHideBtn->setText("隐藏列表");
-    }
-}
-
-void SimulationPage::on_startBtn_clicked()
-{
-    AppSingleton<ProjectObject>::instance().setRunning(true);
-}
-
-void SimulationPage::on_stopBtn_clicked()
-{
-    AppSingleton<ProjectObject>::instance().setRunning(false);
 }
