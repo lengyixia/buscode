@@ -5,6 +5,7 @@
 #include <QTimer>
 #include "busdataframe.h"
 #include "utils.h"
+#include <QtMath>
 
 static inline QString buildValueStringStr(const SigValueInfo& info)
 {
@@ -112,15 +113,13 @@ int TraceModel::columnCount(const QModelIndex &parent) const
     return m_headerList.size();
 }
 
-//bool TraceModel::hasChildren(const QModelIndex &parent) const
-//{
-//    if(!parent.isValid()) return false;
+bool TraceModel::hasChildren(const QModelIndex &parent) const
+{
+    if(!parent.isValid()) return true;
 
-//    TraceItem *item = static_cast<TraceItem*>(parent.internalPointer());
-//    if(item->getLevel()==1) return true;
-
-//    return item->childCount() > 0;
-//}
+    TraceItem *item = static_cast<TraceItem*>(parent.internalPointer());
+    return item->getLevel() == 1 || item->childCount() > 0;
+}
 
 //设置模型后使用
 void TraceModel::setViewColumnWidth()
@@ -137,43 +136,10 @@ void TraceModel::setViewColumnWidth()
     m_view->setColumnWidth(8,80);
 }
 
-TraceItem *TraceModel::createNewItem(const std::shared_ptr<BusDataFrame> &dataframe)
-{
-    TraceItem *pItem = new TraceItem(1,dataframe,m_rootItem);
-    //长度行
-    QList<QVariant> lengthdata;
-    lengthdata << QString("RAW DATA: length = %1").arg(dataframe->datalen);
-    TraceItem *lengthitem = new TraceItem(2,lengthdata,pItem);
-    pItem->appendChild(lengthitem);
-
-    //详细行
-    int idx = 0;
-    while(idx<dataframe->datalen)
-    {
-        int len = qMin(16,dataframe->datalen-idx);
-        QByteArray trunk = dataframe->data.mid(idx,len);
-        QList<QVariant> detaildata;
-        detaildata << QString("0x%1: %2").arg(idx/16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk));
-        lengthitem->appendChild(new TraceItem(3,detaildata,lengthitem));
-        idx += 16;
-    }
-
-    //信号行
-    for(auto it = dataframe->sigmap.constBegin();it!=dataframe->sigmap.constEnd();++it)
-    {
-        QList<QVariant> sigdata;
-        QString phyDataStr = buildValueStringStr(it.value());
-        QString rawDataStr = Utils::Base::formatNumber(static_cast<quint64>(it->rawValue)) + " " + it->description;
-        sigdata << it.key() << phyDataStr << rawDataStr;
-        pItem->appendChild(new TraceItem(2,sigdata,pItem));
-    }
-    return pItem;
-}
-
 void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 {
     static const int maxrow = 3000;
-    m_rootItem->appendChild(createNewItem(dataframe));
+    m_rootItem->appendChild(new TraceItem(1,dataframe,m_rootItem));
 
     int count = m_rootItem->childCount();
     if(count>maxrow)
@@ -192,4 +158,61 @@ void TraceModel::updateUi()
     beginResetModel();
     endResetModel();
     m_view->scrollToBottom();
+}
+
+void TraceModel::collapsed(const QModelIndex &index)
+{
+    //获取该行
+    TraceItem *curItem = static_cast<TraceItem*>(index.internalPointer());
+    if(curItem->getLevel() != 1) return;
+
+    beginRemoveRows(index,0,curItem->childCount()-1);
+    curItem->removeChilds();
+    endRemoveRows();
+}
+
+void TraceModel::expanded(const QModelIndex &index)
+{
+    //获取该行
+    TraceItem *curItem = static_cast<TraceItem*>(index.internalPointer());
+    if(curItem->getLevel() != 1) return;
+    if(curItem->childCount()!=0) return;
+    auto dataframe = curItem->getDataFrame();
+
+    //添加长度行
+    QList<QVariant> lengthdata;
+    lengthdata << QString("RAW DATA: length = %1").arg(dataframe->datalen);
+    beginInsertRows(index,0,0);
+    TraceItem *lengthitem = new TraceItem(2,lengthdata,curItem);
+    curItem->appendChild(lengthitem);
+    endInsertRows();
+
+    //添加详细数据行
+    const QModelIndex &lengthItemIdx = this->index(0,0,index);
+    int detailRowCount = qCeil(static_cast<double>(dataframe->datalen) / 16);
+    beginInsertRows(lengthItemIdx,0,detailRowCount-1);
+    for(int i =0;i<detailRowCount;++i)
+    {
+        int startIdx = i * 16;
+        int len = qMin(16,dataframe->datalen-startIdx);
+        QByteArray trunk = dataframe->data.mid(startIdx,len);
+        QList<QVariant> detaildata;
+        detaildata << QString("0x%1: %2").arg(startIdx/16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk));
+        lengthitem->appendChild(new TraceItem(3,detaildata,lengthitem));
+    }
+    endInsertRows();
+
+    //添加信号行
+    int sigRowCount = dataframe->sigmap.size();
+    if(sigRowCount<=0) return;
+    beginInsertRows(index,1,sigRowCount);
+    for(auto it = dataframe->sigmap.constBegin();it!=dataframe->sigmap.constEnd();++it)
+    {
+        QList<QVariant> sigdata;
+        QString phyDataStr = buildValueStringStr(it.value());
+        QString rawDataStr = Utils::Base::formatNumber(static_cast<quint64>(it->rawValue)) + " " + it->description;
+        sigdata << it.key() << phyDataStr << rawDataStr;
+        curItem->appendChild(new TraceItem(2,sigdata,curItem));
+    }
+    endInsertRows();
 }

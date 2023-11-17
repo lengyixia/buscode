@@ -12,7 +12,7 @@ class FilterTreeWidget : public QTreeWidget
 public:
     FilterTreeWidget(TraceFilterData &filterData,QWidget *parent = nullptr);
 
-    void appendData(const std::shared_ptr<BusDataFrame> &dataframe);
+    void appendData(const std::shared_ptr<BusDataFrame> &dataframe,bool isFiltered = false);
     void removeAllData();
     void updateUi();
 

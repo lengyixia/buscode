@@ -48,8 +48,8 @@ WB_SHARED_EXPORT int    wbSetRecvFilterEx(const wb_int8_t *chnName,
                                                 wb_uint8_t direction,
                                                 wb_uint8_t filterType,
                                                 wb_uint8_t filterMode,
-                                                wb_uint32_t* filterPara1,
-                                                wb_uint32_t filterPara2,
+                                                MessageID* idList,
+                                                wb_uint32_t idLen,
                                                 wb_uint8_t protocol
                                           );
 WB_SHARED_EXPORT int    wbGetRecvFilter(const wb_int8_t *chnName,wbMessageFilter* filter);
@@ -87,8 +87,8 @@ WB_SHARED_EXPORT int    wbSetRecvFilterToHandleEx(const WB_HANDLE handle,
                                        wb_uint8_t direction,
                                        wb_uint8_t filterType,
                                        wb_uint8_t filterMode,
-                                       wb_uint32_t* filterPara1,
-                                       wb_uint32_t filterPara2,
+                                       MessageID* idList,
+                                       wb_uint32_t idLen,
                                        wb_uint8_t protocol
                                        );
 WB_SHARED_EXPORT int    wbClearRecvFilterFromHandle(const WB_HANDLE handle);

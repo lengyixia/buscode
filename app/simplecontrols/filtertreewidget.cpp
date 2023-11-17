@@ -16,16 +16,10 @@ static void setItemData(QTreeWidgetItem *item, const QStringList &datas,bool che
     item->setCheckState(0,checked ? Qt::Checked : Qt::Unchecked);
 }
 
-void appendDataHelp(QMap<QString,QPair<int,QTreeWidgetItem*>> &m,const QString &key)
+void appendDataHelp(QMap<QString,QPair<int,QTreeWidgetItem*>> &m,const QString &key,bool isFiltered)
 {
-    if(m.contains(key))
-    {
-        ++m[key].first;
-    }
-    else
-    {
-        m.insert(key,qMakePair(1,nullptr));
-    }
+    if(!m.contains(key)) m.insert(key,qMakePair(0,nullptr));
+    if(!isFiltered) ++m[key].first;
 }
 
 static void sortInsert(QTreeWidgetItem *pItem,QTreeWidgetItem *item)
@@ -110,12 +104,12 @@ FilterTreeWidget::FilterTreeWidget(TraceFilterData &filterData,QWidget *parent)
     connect(this,&QTreeWidget::itemClicked,this,&FilterTreeWidget::onItemClicked);
 }
 
-void FilterTreeWidget::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
+void FilterTreeWidget::appendData(const std::shared_ptr<BusDataFrame> &dataframe,bool isFiltered)
 {
-    appendDataHelp(m_chnMap,dataframe->vname);
-    appendDataHelp(m_typeMap,dataframe->getFrameTypeStr());
-    appendDataHelp(m_dirMap,dataframe->istx ? "Tx" : "Rx");
-    appendDataHelp(m_idMap,Utils::Base::formatHexNum(dataframe->id));
+    appendDataHelp(m_chnMap,dataframe->vname,isFiltered);
+    appendDataHelp(m_typeMap,dataframe->getFrameTypeStr(),isFiltered);
+    appendDataHelp(m_dirMap,dataframe->istx ? "Tx" : "Rx",isFiltered);
+    appendDataHelp(m_idMap,Utils::Base::formatHexNum(dataframe->id),isFiltered);
 }
 
 void FilterTreeWidget::removeAllData()
