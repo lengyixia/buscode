@@ -339,6 +339,8 @@ signals:
     void senddata(QByteArray m_rdata);
     void showdatalen();
     void sendCurname(QString name);
+
+    void bustypeChanged(int row);
 		
 public slots:
     void showDatalenError();
@@ -465,6 +467,7 @@ private slots:
 //    void msgRec();
 
     void on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item);
+    void onComboBoxIndexChanged(int index);
 
 private:
 	static const char *titleName;
@@ -481,6 +484,7 @@ private:
     unsigned char *devname;
     QString curchn;
     int curindex;
+
 
     QString myarray;
     int singlePackNumber;
@@ -694,6 +698,8 @@ private:
     void addChannel(const Channel &chn);
     void addcanChannel(int nums);
     void delcanChildeItem(QTreeWidgetItem *item);
+
+    QMap<int, QComboBox*> map;
 
 };
 
