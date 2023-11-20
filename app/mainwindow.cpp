@@ -4,7 +4,6 @@
 #include <QButtonGroup>
 
 #include "projectobject.h"
-#include "configurepage.h"
 #include "monitorpage.h"
 #include "simulationpage.h"
 #include "diagnosispage.h"

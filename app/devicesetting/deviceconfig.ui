@@ -215,7 +215,7 @@
       </size>
      </property>
      <property name="currentIndex">
-      <number>3</number>
+      <number>2</number>
      </property>
      <widget class="QWidget" name="page">
       <widget class="QGroupBox" name="canG1_3">
@@ -1227,7 +1227,7 @@
          <property name="font">
           <font>
            <family>等线</family>
-           <pointsize>10</pointsize>
+           <pointsize>9</pointsize>
            <bold>true</bold>
           </font>
          </property>
@@ -1443,7 +1443,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
-                <pointsize>10</pointsize>
+                <pointsize>9</pointsize>
                 <bold>false</bold>
                </font>
               </property>
@@ -1542,7 +1542,7 @@
           <property name="geometry">
            <rect>
             <x>0</x>
-            <y>-239</y>
+            <y>0</y>
             <width>780</width>
             <height>800</height>
            </rect>

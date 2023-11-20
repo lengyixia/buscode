@@ -92,7 +92,6 @@ DISTFILES += \
 FORMS += \
     carConfig/carconfigdialog.ui \
     carConfig/carconfigwindow.ui \
-    configurepage/configurepage.ui \
     configurepage/databasepage.ui \
     configurepage/interfacepage.ui \
     configurepage/mappingpage.ui \
@@ -128,7 +127,6 @@ HEADERS += \
     canbittiming.h \
     carConfig/carconfigdialog.h \
     carConfig/carconfigwindow.h \
-    configurepage/configurepage.h \
     configurepage/databasepage.h \
     configurepage/interfacepage.h \
     configurepage/mappingpage.h \
@@ -257,7 +255,6 @@ SOURCES += \
     canbittiming.cpp \
     carConfig/carconfigdialog.cpp \
     carConfig/carconfigwindow.cpp \
-    configurepage/configurepage.cpp \
     configurepage/databasepage.cpp \
     configurepage/interfacepage.cpp \
     configurepage/mappingpage.cpp \

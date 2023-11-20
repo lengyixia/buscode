@@ -835,21 +835,17 @@ void DeviceConfig::queryDeviceConfig()
         {
             return;
         }
-        QByteArray m_nameList(chnNameList);
-//        for(int i=0;i<strlen((char*)chnNameList);i++)
-//        {
-//            qq.append(chnNameList[i]);
-//        }
-        QString res=QString::fromUtf8(m_nameList);
-        m_devname = QString(res).split(",");
+//        QByteArray m_nameList(chnNameList);
+////        for(int i=0;i<strlen((char*)chnNameList);i++)
+////        {
+////            qq.append(chnNameList[i]);
+////        }
+//        QString res=QString::fromUtf8(m_nameList);
+        m_devname = QString(chnNameList).split(",",Qt::SkipEmptyParts);
         ui->availableDevice->clear();
 
         for (int i =0;i<m_devname.size();++i)
         {
-            if (m_devname[i] == NULL)
-            {
-                return;
-            }
             ui->availableDevice->addItem(m_devname[i]);
         }
     QString curname = QString(chnNameList[0]);
@@ -2381,7 +2377,7 @@ void DeviceConfig::fillPeriodicMessageTable()
         createTableCheckBox(row, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg, m_enable);
         ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_PERIOD)->setText(QString::number(m_cycle));
         ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DELAY)->setText(QString::number(m_delay));
-		QComboBox *combox = new QComboBox();
+        QComboBox *combox1 = new QComboBox();
 //        QStringList l = XCmdFrame::getPhyBusTypeDescriptions();
         QStringList ll = {"CAN","ISO15765","LIN","FLEXRAY","ETHERNET","GLOBAL","UNKNOWN"};
         foreach (QString bus, ll) {
@@ -2389,18 +2385,18 @@ void DeviceConfig::fillPeriodicMessageTable()
             /// @brief:周期消息中取消flexray和all选项
             QString str=bus.toLower();
             if(str.contains("can")||str.contains("lin"))
-                combox->addItem(bus);
+                combox1->addItem(bus);
         }
         QFont font;
         font.setFamily("等线");
         font.setPointSize(8);
-        combox->setFont(font);
-        combox->view()->setFont(font);
+        combox1->setFont(font);
+        combox1->view()->setFont(font);
 //		combox->setStyleSheet("background-color: white");  //导致非扁平化
-        combox->setCurrentIndex(conf.bus);
-        ui->tblPeriodicMsg->setCellWidget(row, PERIOD_CONF_ST::COL_BUS, (QWidget *)combox);
+        combox1->setCurrentIndex(conf.bus);
+        ui->tblPeriodicMsg->setCellWidget(row, PERIOD_CONF_ST::COL_BUS, (QWidget *)combox1);
 
-        combox = new QComboBox();
+        QComboBox *combox = new QComboBox();
         QStringList l = XBusFrame::getFormatStrings(conf.bus);
 
         foreach (const QString s, l) {
@@ -2413,44 +2409,40 @@ void DeviceConfig::fillPeriodicMessageTable()
         int m_type = (m_rxData.option.CanOption.option & 0x80)>>7;
         combox->setCurrentIndex(m_type);
         ui->tblPeriodicMsg->setCellWidget(row, PERIOD_CONF_ST::COL_FORMAT, (QWidget *)combox);
-//        QFont font;
-//        font.setFamily("等线");
-//        font.setPointSize(8);
-//        com
+
 //        if (!AppGlobals::instance().isFDSupport()) {
 //            combox->setDisabled(true);
 //        }
 
         m_brs = (m_rxData.option.CanOption.option & 0x40)>>6;
-        createTableCheckBox(row, PERIOD_CONF_ST::COL_BRS, ui->tblPeriodicMsg, m_brs);
-
-        //m_rxData.option.CanOption.option = 0;
-        if (combox->currentIndex() == 0)
-        {
-//            ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_BRS)->setFlags(Qt::ItemIsEnabled);
-            //待删除 已赋值
-            //m_rxData.dataLeng = strlen((char *)m_rxData.data);
-        }
         if (combox->currentIndex() == 1)
         {
-//            ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_BRS)->setFlags(Qt::ItemIsEnabled);
+            createTableCheckBox(row, PERIOD_CONF_ST::COL_BRS, ui->tblPeriodicMsg, m_brs);
+            qobject_cast<QCheckBox*>(ui->tblPeriodicMsg->cellWidget(row,5)->children().at(0))->setEnabled(true);
         }
+        else
+        {
+            createTableCheckBox(row, PERIOD_CONF_ST::COL_BRS, ui->tblPeriodicMsg, false);
+            qobject_cast<QCheckBox*>(ui->tblPeriodicMsg->cellWidget(row,5)->children().at(0))->setEnabled(false);
+        }
+
+        connect(combox, QOverload<int>::of(&QComboBox::currentIndexChanged),
+                        this, &DeviceConfig::onComboBoxIndexChanged);
         bool o = true;
         if (m_curProtocal == Protocol_T::CAN)
         {
-            if (m_rxData.m_Id.canId == 0)
-            {
-                ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText("");
-            }
-            else
-            {
-                ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(QString::number(m_rxData.m_Id.canId,16));
-            }
-
+//            if (m_rxData.m_Id.canId == 0)
+//            {
+//                ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText("");
+//            }
+//            else
+//            {
+            ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(QString::number(m_rxData.m_Id.canId,16));
+//            }
         }
         if (m_curProtocal == Protocol_T::LIN)
         {
-            ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText("0x"+QString::number(m_rxData.m_Id.linId.linId,16));
+            ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(QString::number(m_rxData.m_Id.linId.linId,16));
         }
 
         int m_len = m_rxData.dataLeng;
@@ -2463,7 +2455,9 @@ void DeviceConfig::fillPeriodicMessageTable()
 //			ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(Utils::Base::formatHexNum(frame.id()));
 //			ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DATA)->setText(Utils::Base::formatByteArray(&frame.payload()));
 //		}
+
 	}
+
 }
 
 void DeviceConfig::showDatalenError()
@@ -2613,7 +2607,6 @@ void DeviceConfig::feedbackPeriodicMessageTable()
         bool o =true;
         if (m_protocol == Protocol_T::CAN)
         {
-
             m_message.m_Id.canId = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().mid(2,-1).toUInt(&o,16);
         }
         if (m_protocol == Protocol_T::LIN)
@@ -2641,7 +2634,7 @@ void DeviceConfig::feedbackPeriodicMessageTable()
         if(cb1->currentIndex() == 1 )
         {
             int m_dataLen = m_data.size();
-            QVector<int> a = {8,12,16,24,32,48,64};
+            QVector<int> a = {0,1,2,3,4,5,6,7,8,12,16,24,32,48,64};
 
             if (!a.contains(m_dataLen))
             {
@@ -2654,14 +2647,14 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 //                || ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DATA)->text().isEmpty()
 //                || ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().toInt() == 0
 //                || ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DATA)->text().toInt() == 0)
-        if (idStr.isEmpty()
-                || m_data.isEmpty()
-                || idStr == "0"
-                || m_data == "0")
-        {
-            wbRemoveCycleMessage(curDevName.toUtf8().constData(),row);
-            continue;
-        }
+//        if (idStr.isEmpty()
+//                || m_data.isEmpty()
+//                || idStr == "0"
+//                || m_data == "0")
+//        {
+//            wbRemoveCycleMessage(curDevName.toUtf8().constData(),row);
+//            continue;
+//        }
 
 
 
@@ -2934,13 +2927,16 @@ void DeviceConfig::onUpdatecanChnList(int nums)
 
     QTreeWidgetItem *canItem = ui->treeWidget->topLevelItem(3);
     delcanChildeItem(canItem);
+    QFont font;
+    font.setFamily("等线");
+    font.setPointSize(8);
+    ui->curchannel->setFont(font);
     ui->curchannel->clear();
     for(int i =0;i<nums;++i)
     {
         addcanChannel(i);
         ui->curchannel->addItem(QString("CAN-%1").arg(i+1));
-        QFont font;
-        font.setPointSize(9);
+
         canItem->child(i)->setFont(0,font);
     }
     ui->treeWidget->expandAll();
@@ -7365,14 +7361,16 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
     {
         return;
     }
+    if(item->column() ==4)
+    {
+        emit bustypeChanged(item->row());
+    }
+
     if (item->column() ==1 || item->column() ==2)
     {
-        QRegExp dec("[0-9]*");
-        QRegExp rx("^([0-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])$");
-//        QRegExpValidator *pReg = new QRegExpValidator(rx, this);
-//        item->setValidator(pReg);
-
-
+        QRegExp rx("^([0-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}"
+                   "|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}"
+                   "|655[0-2]\\d|6553[0-5])$");
         if(!rx.exactMatch(item->text()))
         {
            emit showDatalenError();
@@ -7382,9 +7380,8 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
     }
     if (item->column() == 6)
     {
-//        QRegExp rx_dec("^[A-Fa-f0-9]+$");
-//        QValidator *validator_dec = new QRegExpValidator(rx_dec, this);
-        QRegExp rx_dec ("[a-fA-F0-9]{0,8}");
+
+        QRegExp rx_dec ("1[a-fA-F0-9]{0,7}|[a-fA-F0-9]{0,7}");
         if(!rx_dec.exactMatch(item->text()))
         {
            emit showDatalenError();
@@ -7431,6 +7428,20 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
         item->setText(str);
     }
     ui->tblPeriodicMsg->blockSignals(false);
-//    qDebug()<<__FUNCTION__;
 }
+
+
+void DeviceConfig::onComboBoxIndexChanged(int index)
+{
+    int a = ui->tblPeriodicMsg->currentRow();
+    if (index == 0)
+    {
+        qobject_cast<QCheckBox*>(ui->tblPeriodicMsg->cellWidget(a,5)->children().at(0))->setEnabled(false);
+    }
+    else
+    {
+        qobject_cast<QCheckBox*>(ui->tblPeriodicMsg->cellWidget(a,5)->children().at(0))->setEnabled(true);
+    }
+}
+
 
