@@ -8,6 +8,7 @@ DatabasePage::DatabasePage(QWidget *parent) :
     ui(new Ui::DatabasePage)
 {
     ui->setupUi(this);
+    setWindowFlags((windowFlags() | Qt::Drawer) & ~Qt::WindowContextHelpButtonHint);
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&DatabasePage::onCanNumChange);

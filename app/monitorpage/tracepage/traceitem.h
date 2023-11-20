@@ -29,6 +29,7 @@ public:
     TraceItem(int level,const QList<QVariant> &data,TraceItem *pItem = nullptr);
     ~TraceItem();
 
+    void setDataList(const std::shared_ptr<BusDataFrame> &dataFrame);
     void appendChild(TraceItem *child);
     void removeChilds();
     void removeChilds(int position,int count);
@@ -39,7 +40,7 @@ public:
     int childCount() { return m_childItems.size(); }
     int row() { return m_row; }
     int getLevel() {return m_level;}
-    void changeTime(int row,double time);
+    void changeText(int row,const std::shared_ptr<BusDataFrame> &dataframe);
     std::shared_ptr<BusDataFrame> getDataFrame() { return m_dataFrame; }
 
 private:

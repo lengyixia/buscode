@@ -4,7 +4,6 @@
 #include <QButtonGroup>
 
 #include "projectobject.h"
-#include "configurepage.h"
 #include "monitorpage.h"
 #include "simulationpage.h"
 #include "diagnosispage.h"
@@ -31,14 +30,15 @@
 #include "qtmaterialflatbutton.h"
 
 
-Myproxystyle::Myproxystyle():QProxyStyle(QStyleFactory::create("Fusion"))
+Myproxystyle::Myproxystyle(const QString &titleName)
+    : QProxyStyle(QStyleFactory::create("Fusion"))
+    , m_titleName(titleName)
 {
 
 }
 
 void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOptionComplex *opt,QPainter *p, const QWidget *w) const
 {
-
     if(cc == QStyle::CC_TitleBar)
     {
         const QStyleOptionTitleBar* styleOpt = qstyleoption_cast<const QStyleOptionTitleBar*>(opt);
@@ -47,50 +47,24 @@ void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOpti
         ico.fill(QColor("transparent"));
         editOpt.icon = QIcon(ico);
         //取出自定义属性值
-        QColor newColor = QColor(w->property("_titleBackColor").toString());
+        //QColor newColor = QColor(w->property("_titleBackColor").toString());
         //窗口激活中
         editOpt.palette.setBrush(QPalette::Active,QPalette::Highlight,QBrush(QColor("#D3D3D3")));//newColor
         //按钮背景颜色
         editOpt.palette.setBrush(QPalette::Active,QPalette::Button,QBrush(QColor("#D3D3D3")));
         editOpt.palette.setBrush(QPalette::Active,QPalette::Base,QBrush(QColor("transparent")));
         editOpt.titleBarFlags.setFlag(Qt::FramelessWindowHint,true);
-        editOpt.text = "shebei";
-
+        editOpt.text = m_titleName;
 
         return QProxyStyle::drawComplexControl(cc,&editOpt,p,w);
-
-
     }
-//    QProxyStyle::drawComplexControl(cc,opt,p,w);
-    if(cc == CC_ToolButton)
-    {
-        const QStyleOptionToolButton * styleOptionToolButton = qstyleoption_cast<const QStyleOptionToolButton *>(opt);
-
-        QStyleOptionToolButton OptionToolButton = *styleOptionToolButton;
-        OptionToolButton.features = QStyleOptionToolButton::MenuButtonPopup;//None
-        OptionToolButton.arrowType = Qt::NoArrow;
-        OptionToolButton.toolButtonStyle = Qt::ToolButtonTextBesideIcon;//文字在图标后面
-
-        QFont f;
-        f.setFamily("等线");
-        f.setPointSizeF(9);
-        OptionToolButton.font = f;
-        OptionToolButton.iconSize = QSize(10,10);//图标大小
-        p->drawText(OptionToolButton.rect,OptionToolButton.text);
-        return QProxyStyle::drawComplexControl(cc, &OptionToolButton, p, w);
-
-    }
+    return QProxyStyle::drawComplexControl(cc,opt,p,w);
 }
 
 void initToolBtn(QToolButton *btn,QMenu **menu,QWidget *w, const char *member)
 {
     *menu = new QMenu(w);
     QAction *act = new QAction(btn->text(),*menu);
-
-    btn->setPopupMode(QToolButton::MenuButtonPopup);
-//    btn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    btn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-
     btn->setDefaultAction(act);
 
     QObject::connect(act,SIGNAL(triggered(bool)),w,member);
@@ -99,7 +73,7 @@ void initToolBtn(QToolButton *btn,QMenu **menu,QWidget *w, const char *member)
 template <typename T>
 QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn,QString defaultText)
 {
-    QString name = QInputDialog::getText(parent,"Input Dialog","Please input Window name",QLineEdit::Normal,defaultText);
+    QString name = QInputDialog::getText(parent,"Input Dialog","Please input Window name",QLineEdit::Normal,defaultText,nullptr,Qt::Dialog|Qt::WindowTitleHint|Qt::WindowCloseButtonHint|Qt::Drawer);
     if(name.isEmpty()) return nullptr;
 
     QMdiSubWindow *sub = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
@@ -114,7 +88,7 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMen
 //                                   "QPushButton#WindowCloseButton:hover{background:#eb4845;}"
 //                       "QMdiSubWindow{border: 2px solid green;}"
 //                       );
-    sub->setStyle(new Myproxystyle);
+    sub->setStyle(new Myproxystyle(name));
     /*border: 1px solid #FFFFFF*/
 
     T *subwidget = new T;
@@ -199,22 +173,6 @@ MainWindow::MainWindow(QWidget *parent)
     m_leftBtnGroup->addButton(ui->dataBtn,4);
     connect(m_leftBtnGroup,QOverload<int>::of(&QButtonGroup::buttonClicked),this,&MainWindow::onLeftBtnsClicked);
 
-    ui->traceWBtn->setStyle(new Myproxystyle);
-    ui->graphicWBtn->setStyle(new Myproxystyle);
-    ui->dataWBtn->setStyle(new Myproxystyle);
-    ui->busloadWBtn->setStyle(new Myproxystyle);
-    ui->logviewWBtn->setStyle(new Myproxystyle);
-    ui->m_diagbtn->setStyle(new Myproxystyle);
-    ui->m_pythonbtn->setStyle(new Myproxystyle);
-    ui->ecuWBtn->setStyle(new Myproxystyle);
-    ui->sendMsgWBtn->setStyle(new Myproxystyle);
-    ui->replayWBtn->setStyle(new Myproxystyle);
-    ui->panelWBtn->setStyle(new Myproxystyle);
-    ui->m_pythonbtn->setStyle(new Myproxystyle);
-    QToolButton *mtemp = new QToolButton();
-    mtemp->setStyle(new Myproxystyle);
-    mtemp->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-
     m_windowgroup = new QButtonGroup(this);
     m_windowgroup->addButton(ui->cascadeSubWindow,0);
     m_windowgroup->addButton(ui->tileSubWindow,1);
@@ -272,66 +230,41 @@ MainWindow::MainWindow(QWidget *parent)
     ui->diagnosisBtn->setTextAlignment(Qt::AlignLeft);
     ui->dataBtn->setTextAlignment(Qt::AlignLeft);
 
-    QFont font;
-    font.setFamily("等线");
-    font.setPointSize(9);
-    ui->configureBtn->setFont(font);
-    ui->monitorBtn->setFont(font);
-    ui->simulationBtn->setFont(font);
-    ui->diagnosisBtn->setFont(font);
-    ui->dataBtn->setFont(font);
-
-
     ui->cascadeSubWindow->setForegroundColor(QColor(28,28,28));
     ui->cascadeSubWindow->setOverlayColor(QColor(238,180,34));
     ui->cascadeSubWindow->setBackgroundColor(QColor(238,180,34));
     ui->tileSubWindow->setForegroundColor(QColor(28,28,28));
     ui->tileSubWindow->setOverlayColor(QColor(238,180,34));
     ui->tileSubWindow->setBackgroundColor(QColor(238,180,34));
-    ui->m_devbtn->setForegroundColor(QColor(28,28,28));
-    ui->m_devbtn->setOverlayColor(QColor(238,180,34));
-    ui->m_devbtn->setBackgroundColor(QColor(238,180,34));
-    ui->mapping->setForegroundColor(QColor(28,28,28));
-    ui->mapping->setOverlayColor(QColor(238,180,34));
-    ui->mapping->setBackgroundColor(QColor(238,180,34));
-    ui->loaddatabase->setForegroundColor(QColor(28,28,28));
-    ui->loaddatabase->setOverlayColor(QColor(238,180,34));
-    ui->loaddatabase->setBackgroundColor(QColor(238,180,34));
-    ui->m_interface->setForegroundColor(QColor(28,28,28));
-    ui->m_interface->setOverlayColor(QColor(238,180,34));
-    ui->m_interface->setBackgroundColor(QColor(238,180,34));
+    ui->hardwareBtn->setForegroundColor(QColor(28,28,28));
+    ui->hardwareBtn->setOverlayColor(QColor(238,180,34));
+    ui->hardwareBtn->setBackgroundColor(QColor(238,180,34));
+    ui->mappingBtn->setForegroundColor(QColor(28,28,28));
+    ui->mappingBtn->setOverlayColor(QColor(238,180,34));
+    ui->mappingBtn->setBackgroundColor(QColor(238,180,34));
+    ui->loadDatabaseBtn->setForegroundColor(QColor(28,28,28));
+    ui->loadDatabaseBtn->setOverlayColor(QColor(238,180,34));
+    ui->loadDatabaseBtn->setBackgroundColor(QColor(238,180,34));
+    ui->interfaceBtn->setForegroundColor(QColor(28,28,28));
+    ui->interfaceBtn->setOverlayColor(QColor(238,180,34));
+    ui->interfaceBtn->setBackgroundColor(QColor(238,180,34));
 
     ui->cascadeSubWindow->setIcon(QIcon(":/resource/mainwindow/cascades.png"));
     ui->tileSubWindow->setIcon(QIcon(":/resource/mainwindow/tiled.png"));
-    ui->m_devbtn->setIcon(QIcon(":/resource/mainwindow/setting.png"));
-    ui->mapping->setIcon(QIcon(":/resource/mainwindow/mapping.png"));
-    ui->loaddatabase->setIcon(QIcon(":/resource/mainwindow/database.png"));
-    ui->m_interface->setIcon(QIcon(":/resource/mainwindow/interface.png"));
-
+    ui->hardwareBtn->setIcon(QIcon(":/resource/mainwindow/setting.png"));
+    ui->mappingBtn->setIcon(QIcon(":/resource/mainwindow/mapping.png"));
+    ui->loadDatabaseBtn->setIcon(QIcon(":/resource/mainwindow/database.png"));
+    ui->interfaceBtn->setIcon(QIcon(":/resource/mainwindow/interface.png"));
 
     ui->cascadeSubWindow->setTextAlignment(Qt::AlignLeft);
     ui->tileSubWindow->setTextAlignment(Qt::AlignLeft);
-    ui->m_devbtn->setTextAlignment(Qt::AlignLeft);
-    ui->mapping->setTextAlignment(Qt::AlignLeft);
-    ui->loaddatabase->setTextAlignment(Qt::AlignLeft);
-    ui->m_interface->setTextAlignment(Qt::AlignLeft);
-
-    QFont font1;
-    font.setFamily("等线");
-    font.setPointSize(9);
-    ui->cascadeSubWindow->setFont(font1);
-    ui->tileSubWindow->setFont(font1);
-    ui->m_devbtn->setFont(font1);
-    ui->mapping->setFont(font1);
-    ui->loaddatabase->setFont(font1);
-    ui->m_interface->setFont(font1);
-
-    ui->stackedWidget->setStyleSheet("border-width: 1px;border-style:solid");
+    ui->hardwareBtn->setTextAlignment(Qt::AlignLeft);
+    ui->mappingBtn->setTextAlignment(Qt::AlignLeft);
+    ui->loadDatabaseBtn->setTextAlignment(Qt::AlignLeft);
+    ui->interfaceBtn->setTextAlignment(Qt::AlignLeft);
 
     ui->frame->setStyleSheet(".QFrame{border-width: 1px;border-style:solid}");
     ui->frame_2->setStyleSheet(".QFrame{border-width: 1px;border-style:solid}");
-
-
 
 //    QColor color(58,41,30);
 //    QPalette palette;
@@ -350,7 +283,7 @@ MainWindow::MainWindow(QWidget *parent)
     QAction *m_diagSetting = new QAction("NewSession",m_diagMenu);
 
     ui->m_diagbtn->setPopupMode(QToolButton::MenuButtonPopup);
-    ui->m_diagbtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    //ui->m_diagbtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     ui->m_diagbtn->setDefaultAction(m_diagSetting);//关联Action
 
     connect(m_diagSetting,&QAction::triggered,this,&MainWindow::newDiagsession);
@@ -383,18 +316,6 @@ MainWindow::MainWindow(QWidget *parent)
     ui->replayWBtn->setIcon(QIcon(":/resource/mainwindow/replay.png"));
     ui->panelWBtn->setIcon(QIcon(":/resource/mainwindow/panel.png"));
 
-    //ui->canWBtn->setIcon(QIcon(":/resource/mainwindow/sim.png"));
-
-    QFont font2;
-    font.setFamily("等线");
-    font.setPointSize(9);
-    ui->traceWBtn->setFont(font2);
-    ui->graphicWBtn->setFont(font2);
-    ui->dataWBtn->setFont(font2);
-    ui->busloadWBtn->setFont(font2);
-    ui->logviewWBtn->setFont(font2);
-    //ui->canWBtn->setFont(font2);
-
 
     m_mdiArea = new MyMdiArea();
     m_mdiArea->setBackground(Qt::NoBrush);
@@ -422,10 +343,6 @@ MainWindow::MainWindow(QWidget *parent)
 //    m_mdiArea1 = new MyMdiArea();
 //    ui->tabWidget->addTab(m_mdiArea1,"default");
     m_addPagebtn = new QtMaterialFlatButton(tr("+ NewPage"), this);
-    QFont font3;
-    font3.setFamily("等线");
-    font3.setPointSize(8);
-    m_addPagebtn->setFont(font3);
     m_addPagebtn->setFixedSize(90,28);
 
     m_addPagebtn->setStyleSheet("background-color:#efcdd0");
@@ -527,8 +444,6 @@ MainWindow::MainWindow(QWidget *parent)
     tempsub->show();
     tempsub->hide();
 
-    ui->stackedWidget->setCurrentIndex(0);
-
 
     //开启接收数据的线程
     m_canRecvThread = new CanReceiveThread(this);
@@ -574,10 +489,10 @@ MainWindow::MainWindow(QWidget *parent)
     //实例化ConnObject
     AppSingleton<ConnObject>::instance();
 
-    //初始化interfacepage并设置默认接口数量
+    //设置默认接口数量
     interfacepage = new InterfacePage(this);
     interfacepage->setModal(false);
-    interfacepage->resize(400,300);
+    interfacepage->resize(330,220);
     interfacepage->setChannelNum(Channel::CanChannel,2);
 }
 
@@ -697,32 +612,32 @@ void MainWindow::onLeftBtnsClicked(int idx)
 
 void MainWindow::newTraceWindow()
 {
-    createWorkWidnow<TracePage>(this,m_mdiArea,m_traceMenu,ui->traceWBtn);
+    createWorkWidnow<TracePage>(this,m_mdiArea,m_traceMenu,ui->traceWBtn,"Trace Window");
 }
 
 void MainWindow::newGraphicWindow()
 {
-    createWorkWidnow<GraphicPage>(this,m_mdiArea,m_graphicMenu,ui->graphicWBtn);
+    createWorkWidnow<GraphicPage>(this,m_mdiArea,m_graphicMenu,ui->graphicWBtn,"Graphic Window");
 }
 
 void MainWindow::newDataWindow()
 {
-    createWorkWidnow<DataWindow>(this,m_mdiArea,m_dataMenu,ui->dataWBtn);
+    createWorkWidnow<DataWindow>(this,m_mdiArea,m_dataMenu,ui->dataWBtn,"Data Window");
 }
 
 void MainWindow::newBusLoadWindow()
 {
-    createWorkWidnow<BusLoadPage>(this,m_mdiArea,m_busLoadMenu,ui->busloadWBtn);
+    createWorkWidnow<BusLoadPage>(this,m_mdiArea,m_busLoadMenu,ui->busloadWBtn,"Bus Load Window");
 }
 
 void MainWindow::newLogViewWindow()
 {
-    createWorkWidnow<LogViewWidget>(this,m_mdiArea,m_logViewMenu,ui->logviewWBtn);
+    createWorkWidnow<LogViewWidget>(this,m_mdiArea,m_logViewMenu,ui->logviewWBtn,"Log View Window");
 }
 
 void MainWindow::newEcuWindow()
 {
-    createWorkWidnow<SimulationPage>(this,m_mdiArea,m_ecuMenu,ui->ecuWBtn);
+    createWorkWidnow<SimulationPage>(this,m_mdiArea,m_ecuMenu,ui->ecuWBtn,"ECU Simulation");
 }
 
 void MainWindow::newSendMsgWindow()
@@ -746,7 +661,7 @@ void MainWindow::newReplayWindow()
     QMdiSubWindow *sub = nullptr;
     if(type == "CAN")
     {
-        sub = createWorkWidnow<ReplayCanWidget>(this,m_mdiArea,m_replayMenu,ui->replayWBtn,"Replay CAN Log");
+        sub = createWorkWidnow<ReplayCanWidget>(this,m_mdiArea,m_replayMenu,ui->replayWBtn,"Replay Window");
     }
     if(!sub) return;
 
@@ -756,7 +671,7 @@ void MainWindow::newReplayWindow()
 
 void MainWindow::newPanelWindow()
 {
-    createWorkWidnow<PanelDialog>(this,m_mdiArea,m_panelMenu,ui->panelWBtn);
+    createWorkWidnow<PanelDialog>(this,m_mdiArea,m_panelMenu,ui->panelWBtn,"Panel Window");
 }
 
 //新建诊断会话
@@ -876,7 +791,34 @@ void MainWindow::getCANnum(int num)
     cannums = num;
 }
 
-void MainWindow::on_m_devbtn_clicked()
+void MainWindow::on_interfaceBtn_clicked()
+{
+    interfacepage->show();
+}
+
+void MainWindow::on_mappingBtn_clicked()
+{
+    if (mappingpage == nullptr)
+    {
+        mappingpage = new MappingPage(this);
+        mappingpage->setModal(false);
+        mappingpage->resize(600,340);
+    }
+    mappingpage->show();
+}
+
+void MainWindow::on_loadDatabaseBtn_clicked()
+{
+    if (databasepage == nullptr)
+    {
+        databasepage = new DatabasePage(this);
+        databasepage->setModal(false);
+        databasepage->resize(600,340);
+    }
+    databasepage->show();
+}
+
+void MainWindow::on_hardwareBtn_clicked()
 {
     if (m_devConfig == nullptr)
     {
@@ -892,33 +834,6 @@ void MainWindow::on_m_devbtn_clicked()
         m_devConfig->initAndShow();
     }
     m_devConfig->resize(920,620);
-}
-
-void MainWindow::on_m_interface_clicked()
-{
-    interfacepage->show();
-}
-
-void MainWindow::on_mapping_clicked()
-{
-    if (mappingpage == nullptr)
-    {
-        mappingpage = new MappingPage(this);
-        mappingpage->setModal(false);
-        mappingpage->resize(600,300);
-    }
-    mappingpage->show();
-}
-
-void MainWindow::on_loaddatabase_clicked()
-{
-    if (databasepage == nullptr)
-    {
-        databasepage = new DatabasePage(this);
-        databasepage->setModal(false);
-        databasepage->resize(600,300);
-    }
-    databasepage->show();
 }
 
 MyMdiArea::MyMdiArea(QWidget *parent):QMdiArea(parent)

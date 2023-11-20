@@ -21,8 +21,8 @@ MappingLoadRow::MappingLoadRow(const Channel &chn,QWidget *parent)
     m_rChnLineEdit = new QLineEdit;
     m_rChnLineEdit->setReadOnly(true);
     m_rChnLineEdit->setFixedWidth(200);
-    m_bindBtn = new QPushButton("绑定硬件");
-    m_unbindBtn = new QPushButton("解除绑定");
+    m_bindBtn = new QPushButton("bind");
+    m_unbindBtn = new QPushButton("unbind");
 
     QHBoxLayout *mainLayout = new QHBoxLayout(this);
     mainLayout->setContentsMargins(0,0,0,0);
@@ -38,8 +38,8 @@ MappingLoadRow::MappingLoadRow(const Channel &chn,QWidget *parent)
 
 void MappingLoadRow::onBindBtnClicked()
 {
-    QString title = "绑定硬件";
-    QString labText = QString("请为%1接口选择物理端口：").arg(m_nameLabel->text());
+    QString title = "bind hardwork";
+    QString labText = QString("Please select the physical port\ncorresponding to %1:").arg(m_channel.name);
     ConnObject &obj = AppSingleton<ConnObject>::instance();
     QList<Channel> chnList = obj.getAvilChnList();
     QStringList itemList;
@@ -48,22 +48,22 @@ void MappingLoadRow::onBindBtnClicked()
         if(m_channel.type != chnList[i].type) continue;
         itemList.push_back(chnList[i].name);
     }
-    const QString nochn = "未检测到任何接口";
+    const QString nochn = "No interfaces detected";
     if(itemList.size()==0) itemList << nochn;
     bool ok;
-    QString rChnName = QInputDialog::getItem(this,title,labText,itemList,0,false,&ok);
+    QString rChnName = QInputDialog::getItem(this,title,labText,itemList,0,false,&ok,Qt::Dialog|Qt::WindowTitleHint|Qt::WindowCloseButtonHint|Qt::Drawer);
     if(!ok || rChnName==nochn) return;
 
     //1.判断rChnName是否被绑定
     if(!obj.getVirualName(rChnName).isEmpty())
     {
-        QMessageBox::critical(this,"绑定失败","该网络端口已被绑定");
+        QMessageBox::critical(this,"Binding failed","The network port is already occupied");
         return;
     }
     //2.尝试打开端口
     if(wbOpenChannel(rChnName.toLatin1().data(),10) != WIZBUS_NO_ERROR)
     {
-        QMessageBox::critical(this,"绑定失败","打开端口失败");
+        QMessageBox::critical(this,"Binding failed","Failed to open port");
         return;
     }
     //3.记录映射关系，并显示

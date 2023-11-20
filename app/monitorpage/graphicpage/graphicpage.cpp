@@ -72,12 +72,12 @@ QWidget* GraphicPage::createCoreWidget()
     m_signalList->verticalHeader()->setVisible(false);
 
     m_signalList->setColumnCount(4);
-    m_signalList->setColumnWidth(0, 20);
-    m_signalList->setColumnWidth(1, 20);
-    m_signalList->setColumnWidth(2, 80);
-    m_signalList->setColumnWidth(3, 30);
-    m_signalList->setHorizontalHeaderItem(0, new QTableWidgetItem(""));
-    m_signalList->setHorizontalHeaderItem(1, new QTableWidgetItem(""));
+    m_signalList->setColumnWidth(0, 45);
+    m_signalList->setColumnWidth(1, 45);
+    m_signalList->setColumnWidth(2, 62);
+    m_signalList->setColumnWidth(3, 58);
+    m_signalList->setHorizontalHeaderItem(0, new QTableWidgetItem("Show"));
+    m_signalList->setHorizontalHeaderItem(1, new QTableWidgetItem("Color"));
     m_signalList->setHorizontalHeaderItem(2, new QTableWidgetItem("Channel"));
     m_signalList->setHorizontalHeaderItem(3, new QTableWidgetItem("Signal"));
 
@@ -189,8 +189,8 @@ void GraphicPage::setupToolBar()
     mainlayout->setSpacing(0);
     mainlayout->addWidget(m_toolBar);
     actionPause = m_toolBar->addAction(
-                QIcon(QStringLiteral(":/resource/monitorpage/tb_pause.png")),
-                tr("Pause the Plot"));
+                QIcon(":/resource/monitorpage/tb_pause.png"),
+                "Pause the Plot");
     actionPause->setCheckable(true);
     m_toolBar->addSeparator();
     lineStyleToolButton = new QToolButton(this);
@@ -200,7 +200,7 @@ void GraphicPage::setupToolBar()
     cursor->addAction(QIcon(":/resource/monitorpage/difference_cursor.png"),"Difference Cursor", this, SLOT(switchCursorType()), QKeySequence("ctrl+,"));
     lineStyleToolButton->setMenu(cursor);
     lineStyleToolButton->setPopupMode(QToolButton::InstantPopup);
-    //lineStyleToolButton->setText("Cursor Selection ");
+    lineStyleToolButton->setToolTip("Set Cursor");
     lineStyleToolButton->setIcon(QIcon(":/resource/monitorpage/no_cursor.png"));
     m_toolBar->addWidget(lineStyleToolButton);
     connect(actionPause, &QAction::triggered, this, &GraphicPage::setPause);
@@ -217,7 +217,7 @@ void GraphicPage::setupToolBar()
     modeToolButton->setIcon(QIcon(":/resource/monitorpage/seperate_axis_mode.png"));
     modeToolButton->setMenu(menu);
     modeToolButton->setPopupMode(QToolButton::InstantPopup);
-    //modeToolButton->setText("Mode Switch ");
+    modeToolButton->setToolTip("Set Mode");
     m_toolBar->addWidget(modeToolButton);
     m_toolBar->addSeparator();
 }

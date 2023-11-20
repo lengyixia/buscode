@@ -39,7 +39,7 @@
      </property>
      <widget class="QWidget" name="tab">
       <attribute name="title">
-       <string>配置</string>
+       <string>configure</string>
       </attribute>
       <layout class="QVBoxLayout" name="verticalLayout_2">
        <property name="spacing">
@@ -438,7 +438,7 @@
      </widget>
      <widget class="QWidget" name="tab_2">
       <attribute name="title">
-       <string>映射</string>
+       <string>mapping</string>
       </attribute>
       <layout class="QVBoxLayout" name="verticalLayout_3">
        <property name="spacing">
@@ -498,7 +498,7 @@
         <enum>Qt::NoFocus</enum>
        </property>
        <property name="text">
-        <string>开始</string>
+        <string>start</string>
        </property>
       </widget>
      </item>
@@ -508,7 +508,7 @@
         <enum>Qt::NoFocus</enum>
        </property>
        <property name="text">
-        <string>暂停</string>
+        <string>pause</string>
        </property>
       </widget>
      </item>
@@ -518,7 +518,7 @@
         <enum>Qt::NoFocus</enum>
        </property>
        <property name="text">
-        <string>结束</string>
+        <string>stop</string>
        </property>
       </widget>
      </item>

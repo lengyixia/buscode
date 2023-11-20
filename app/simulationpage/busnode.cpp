@@ -7,7 +7,7 @@ BusNode::BusNode(BusNode::BusNodeType bnType, QWidget *parent)
 {
     lower();
     m_nameLabel = new QLabel(this);
-    m_nameLabel->setStyleSheet("color:red;font-size:15pt;");
+    m_nameLabel->setStyleSheet("color:red;font:bold;");
     m_nameLabel->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter);
     m_centerWidget = new NodeDisplayWidget("",this);
     m_lineLabel = new QLabel(this);

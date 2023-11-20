@@ -223,13 +223,21 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
              <height>55</height>
             </size>
            </property>
+           <property name="font">
+            <font>
+             <family>等线</family>
+            </font>
+           </property>
+           <property name="frameShape">
+            <enum>QFrame::Box</enum>
+           </property>
            <property name="currentIndex">
-            <number>3</number>
+            <number>2</number>
            </property>
            <widget class="QWidget" name="page">
             <layout class="QGridLayout" name="gridLayout_4">
              <item row="0" column="6">
-              <widget class="QtMaterialFlatButton" name="m_devbtn">
+              <widget class="QtMaterialFlatButton" name="hardwareBtn">
                <property name="minimumSize">
                 <size>
                  <width>0</width>
@@ -241,6 +249,11 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                  <width>16777215</width>
                  <height>35</height>
                 </size>
+               </property>
+               <property name="font">
+                <font>
+                 <family>等线</family>
+                </font>
                </property>
                <property name="focusPolicy">
                 <enum>Qt::NoFocus</enum>
@@ -265,7 +278,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
               </widget>
              </item>
              <item row="0" column="2">
-              <widget class="QtMaterialFlatButton" name="mapping">
+              <widget class="QtMaterialFlatButton" name="mappingBtn">
                <property name="minimumSize">
                 <size>
                  <width>0</width>
@@ -277,6 +290,11 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                  <width>16777215</width>
                  <height>35</height>
                 </size>
+               </property>
+               <property name="font">
+                <font>
+                 <family>等线</family>
+                </font>
                </property>
                <property name="focusPolicy">
                 <enum>Qt::NoFocus</enum>
@@ -300,7 +318,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
               </spacer>
              </item>
              <item row="0" column="0">
-              <widget class="QtMaterialFlatButton" name="m_interface">
+              <widget class="QtMaterialFlatButton" name="interfaceBtn">
                <property name="minimumSize">
                 <size>
                  <width>0</width>
@@ -312,6 +330,11 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                  <width>16777215</width>
                  <height>35</height>
                 </size>
+               </property>
+               <property name="font">
+                <font>
+                 <family>等线</family>
+                </font>
                </property>
                <property name="focusPolicy">
                 <enum>Qt::NoFocus</enum>
@@ -322,7 +345,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
               </widget>
              </item>
              <item row="0" column="4">
-              <widget class="QtMaterialFlatButton" name="loaddatabase">
+              <widget class="QtMaterialFlatButton" name="loadDatabaseBtn">
                <property name="minimumSize">
                 <size>
                  <width>0</width>
@@ -334,6 +357,11 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                  <width>16777215</width>
                  <height>35</height>
                 </size>
+               </property>
+               <property name="font">
+                <font>
+                 <family>等线</family>
+                </font>
                </property>
                <property name="focusPolicy">
                 <enum>Qt::NoFocus</enum>
@@ -437,6 +465,9 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                </property>
                <property name="text">
                 <string>Trace</string>
+               </property>
+               <property name="autoExclusive">
+                <bool>false</bool>
                </property>
                <property name="popupMode">
                 <enum>QToolButton::MenuButtonPopup</enum>
@@ -657,6 +688,9 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                <property name="text">
                 <string>SendMsg</string>
                </property>
+               <property name="autoExclusive">
+                <bool>false</bool>
+               </property>
                <property name="popupMode">
                 <enum>QToolButton::MenuButtonPopup</enum>
                </property>
@@ -725,13 +759,13 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
               <widget class="QToolButton" name="ecuWBtn">
                <property name="minimumSize">
                 <size>
-                 <width>100</width>
+                 <width>120</width>
                  <height>45</height>
                 </size>
                </property>
                <property name="maximumSize">
                 <size>
-                 <width>100</width>
+                 <width>120</width>
                  <height>45</height>
                 </size>
                </property>
@@ -741,7 +775,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                 </font>
                </property>
                <property name="text">
-                <string>ECU</string>
+                <string>ECU Simulation</string>
                </property>
                <property name="popupMode">
                 <enum>QToolButton::MenuButtonPopup</enum>
@@ -794,6 +828,11 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                  <width>120</width>
                  <height>45</height>
                 </size>
+               </property>
+               <property name="font">
+                <font>
+                 <family>等线</family>
+                </font>
                </property>
                <property name="text">
                 <string>Diagnostic</string>
@@ -855,6 +894,11 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                  <width>100</width>
                  <height>45</height>
                 </size>
+               </property>
+               <property name="font">
+                <font>
+                 <family>等线</family>
+                </font>
                </property>
                <property name="text">
                 <string>Python</string>
@@ -1477,7 +1521,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
      <x>0</x>
      <y>0</y>
      <width>1153</width>
-     <height>28</height>
+     <height>29</height>
     </rect>
    </property>
    <property name="font">

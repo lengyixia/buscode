@@ -68,7 +68,7 @@ void ReplayCanWidget::onReplayOver(bool isPause)
     qDebug() << "回放结束";
     if(!isPause)
     {
-        ui->pauseBtn->setText("暂停");
+        ui->pauseBtn->setText("pause");
         setBtnsEnable(true,false,false);
     }
 }
@@ -167,12 +167,12 @@ void ReplayCanWidget::on_pauseBtn_clicked()
     if(m_sendThread->isRunning())
     {
         m_sendThread->stopSend();
-        ui->pauseBtn->setText("继续");
+        ui->pauseBtn->setText("continue");
     }
     else
     {
         m_sendThread->startSend();
-        ui->pauseBtn->setText("暂停");
+        ui->pauseBtn->setText("pause");
     }
 }
 
@@ -180,6 +180,6 @@ void ReplayCanWidget::on_stopBtn_clicked()
 {
     m_sendThread->stopSend();
 
-    ui->pauseBtn->setText("暂停");
+    ui->pauseBtn->setText("pause");
     setBtnsEnable(true,false,false);
 }

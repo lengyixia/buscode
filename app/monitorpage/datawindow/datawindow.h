@@ -46,7 +46,6 @@ private:
 class DataWindow : public QWidget
 {
     Q_OBJECT
-
 public:
     explicit DataWindow(QWidget *parent = nullptr);
     ~DataWindow();

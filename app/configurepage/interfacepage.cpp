@@ -8,6 +8,7 @@ InterfacePage::InterfacePage(QWidget *parent) :
     ui(new Ui::InterfacePage)
 {
     ui->setupUi(this);
+    setWindowFlags((windowFlags() | Qt::Drawer) & ~Qt::WindowContextHelpButtonHint);
 
     initBusNumGroupBox();
 }
