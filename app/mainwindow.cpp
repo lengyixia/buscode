@@ -30,10 +30,6 @@
 #include <QMap>
 #include "qtmaterialflatbutton.h"
 
-//<<<<<<< HEAD
-//=======
-
-
 
 Myproxystyle::Myproxystyle():QProxyStyle(QStyleFactory::create("Fusion"))
 {
@@ -52,7 +48,6 @@ void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOpti
         editOpt.icon = QIcon(ico);
         //取出自定义属性值
         QColor newColor = QColor(w->property("_titleBackColor").toString());
-//        QStyleOptionTitleBar editOpt = *styleOpt;
         //窗口激活中
         editOpt.palette.setBrush(QPalette::Active,QPalette::Highlight,QBrush(QColor("#D3D3D3")));//newColor
         //按钮背景颜色
@@ -72,7 +67,6 @@ void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOpti
         const QStyleOptionToolButton * styleOptionToolButton = qstyleoption_cast<const QStyleOptionToolButton *>(opt);
 
         QStyleOptionToolButton OptionToolButton = *styleOptionToolButton;
-//                OptionToolButton.text = "ceshi";
         OptionToolButton.features = QStyleOptionToolButton::MenuButtonPopup;//None
         OptionToolButton.arrowType = Qt::NoArrow;
         OptionToolButton.toolButtonStyle = Qt::ToolButtonTextBesideIcon;//文字在图标后面
@@ -81,7 +75,6 @@ void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOpti
         f.setFamily("等线");
         f.setPointSizeF(9);
         OptionToolButton.font = f;
-//                OptionToolButton.icon = QIcon(":/tool.png");
         OptionToolButton.iconSize = QSize(10,10);//图标大小
         p->drawText(OptionToolButton.rect,OptionToolButton.text);
         return QProxyStyle::drawComplexControl(cc, &OptionToolButton, p, w);
@@ -207,15 +200,25 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_leftBtnGroup,QOverload<int>::of(&QButtonGroup::buttonClicked),this,&MainWindow::onLeftBtnsClicked);
 
     ui->traceWBtn->setStyle(new Myproxystyle);
-
-    ui->canWBtn->setStyle(new Myproxystyle);
     ui->graphicWBtn->setStyle(new Myproxystyle);
     ui->dataWBtn->setStyle(new Myproxystyle);
     ui->busloadWBtn->setStyle(new Myproxystyle);
     ui->logviewWBtn->setStyle(new Myproxystyle);
-    ui->canWBtn->setStyle(new Myproxystyle);
     ui->m_diagbtn->setStyle(new Myproxystyle);
     ui->m_pythonbtn->setStyle(new Myproxystyle);
+    ui->ecuWBtn->setStyle(new Myproxystyle);
+    ui->sendMsgWBtn->setStyle(new Myproxystyle);
+    ui->replayWBtn->setStyle(new Myproxystyle);
+    ui->panelWBtn->setStyle(new Myproxystyle);
+    ui->m_pythonbtn->setStyle(new Myproxystyle);
+    QToolButton *mtemp = new QToolButton();
+    mtemp->setStyle(new Myproxystyle);
+    mtemp->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+
+    m_windowgroup = new QButtonGroup(this);
+    m_windowgroup->addButton(ui->cascadeSubWindow,0);
+    m_windowgroup->addButton(ui->tileSubWindow,1);
+
 //    background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\
 //    stop: 0 #f6f7fa, stop: 1 #dadbde);
 //    ui->canWBtn->setStyleSheet(
@@ -232,7 +235,10 @@ MainWindow::MainWindow(QWidget *parent)
 //                                QToolButton::menu-arrow:open {\
 //                                top: 1px; left: 1px; /* shift it a bit */\
 //                                }");
-
+    ui->projectStartBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
+    ui->projectStartBtn->setIcon(QIcon(":/resource/mainwindow/start.png"));
+    ui->projectStopBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
+    ui->projectStopBtn->setIcon(QIcon(":/resource/mainwindow/stop.png"));
     //    ui->configureBtn->setBackgroundColor(QColor(39,81,76));
 //    ui->configureBtn->setBackgroundMode(Qt::BGMode::OpaqueMode);
     ui->configureBtn->setForegroundColor(QColor(28,28,28));
@@ -250,6 +256,8 @@ MainWindow::MainWindow(QWidget *parent)
     ui->dataBtn->setForegroundColor(QColor(28,28,28));
     ui->dataBtn->setOverlayColor(QColor(238,180,34));
     ui->dataBtn->setBackgroundColor(QColor(238,180,34));
+
+
 
 //    ui->configureBtn->setIcon(QIcon(":/resource/mainwindow/project.png"));
 //    ui->monitorBtn->setIcon(QIcon(":/resource/mainwindow/trace.png"));
@@ -321,6 +329,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->stackedWidget->setStyleSheet("border-width: 1px;border-style:solid");
 
     ui->frame->setStyleSheet(".QFrame{border-width: 1px;border-style:solid}");
+    ui->frame_2->setStyleSheet(".QFrame{border-width: 1px;border-style:solid}");
 
 
 
@@ -361,6 +370,19 @@ MainWindow::MainWindow(QWidget *parent)
     ui->dataWBtn->setIcon(QIcon(":/resource/mainwindow/datafill.png"));
     ui->busloadWBtn->setIcon(QIcon(":/resource/mainwindow/bus.png"));
     ui->logviewWBtn->setIcon(QIcon(":/resource/mainwindow/log.png"));
+
+
+    ui->m_diagbtn->setIcon(QIcon(":/resource/mainwindow/diagsession.png"));
+
+    ui->m_pythonbtn->setIcon(QIcon(":/resource/mainwindow/Python2.png"));
+//    ui->m_pythonbtn->setIconSize(QSize(32,32));
+////    ui->m_pythonbtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+//    ui->m_pythonbtn->setStyleSheet("QPushButton {background-position:top center; text-align: bottom center;padding:2px}");
+    ui->ecuWBtn->setIcon(QIcon(":/resource/mainwindow/ecu.png"));
+    ui->sendMsgWBtn->setIcon(QIcon(":/resource/mainwindow/SMS.png"));
+    ui->replayWBtn->setIcon(QIcon(":/resource/mainwindow/replay.png"));
+    ui->panelWBtn->setIcon(QIcon(":/resource/mainwindow/panel.png"));
+
     //ui->canWBtn->setIcon(QIcon(":/resource/mainwindow/sim.png"));
 
     QFont font2;
@@ -529,7 +551,7 @@ MainWindow::MainWindow(QWidget *parent)
 //    myAction->setDefaultWidget(ui->pushButton);
 
 
-    connect(ui->pushButton,&QPushButton::clicked,this,&MainWindow::showCustomMenu);
+//    connect(ui->pushButton,&QPushButton::clicked,this,&MainWindow::showCustomMenu);
 //    m_pMyMenu=new QMenu(this);
 //    QWidgetAction *m_pShowWidgetAction=new QWidgetAction(this);
 
@@ -760,6 +782,9 @@ void MainWindow::newDiagsession()
     m_mdiwindow->setParent(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
     m_mdiwindow->setStyle(new Myproxystyle);
     auto m_diag = new DiagnosticWindow(tempName,cannums);
+    connect(m_diag,&DiagnosticWindow::destroyed,this,[](){
+        qDebug()<<"m_diag";
+    });
 
     QString nname = "CAN3" ;
     wb_uint16_t m_len =1000;
@@ -833,9 +858,10 @@ void MainWindow::newDiagsession()
                 mdi->removeSubWindow(m_mdiwindow);
                 mdi->subWidgetList.removeOne(m_mdiwindow);
                 mdi->m_funcitonsession.removeOne(m_diag);
+
             }
         }
-        delete m_diag;
+        //delete m_diag;
         delete m_mdiwindow;
         m_diagMenu->removeAction(option);
     });

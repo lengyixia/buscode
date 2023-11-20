@@ -62,7 +62,6 @@
         <file>resource/mainwindow/monitor.png</file>
         <file>resource/mainwindow/simulate.png</file>
         <file>resource/mainwindow/diagnoses.png</file>
-        <file>resource/mainwindow/Python1.png</file>
         <file>resource/mainwindow/collapse.png</file>
         <file>resource/mainwindow/expand.png</file>
         <file>resource/mainwindow/expanded.png</file>
@@ -76,5 +75,13 @@
         <file>resource/monitorpage/openfile.png</file>
         <file>resource/monitorpage/nextpage.png</file>
         <file>resource/monitorpage/prevpage.png</file>
+        <file>resource/mainwindow/start.png</file>
+        <file>resource/mainwindow/stop.png</file>
+        <file>resource/mainwindow/auto.png</file>
+        <file>resource/mainwindow/ecu.png</file>
+        <file>resource/mainwindow/panel.png</file>
+        <file>resource/mainwindow/replay.png</file>
+        <file>resource/mainwindow/SMS.png</file>
+        <file>resource/mainwindow/Python2.png</file>
     </qresource>
 </RCC>

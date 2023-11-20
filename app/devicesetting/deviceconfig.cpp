@@ -423,7 +423,7 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
         item->setFont(0,font);
     }
     ui->treeWidget->setStyleSheet({"border: 1px solid;"});
-    ui->frame->setStyleSheet(".QFrame{border:0.5px solid;}");
+//    ui->frame->setStyleSheet(".QFrame{border:0.5px solid;}");
 //    QFont font_1;
 //    font_1.setPointSize(10);
 //    font_1.setFamily("等线");
@@ -7368,8 +7368,12 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
     if (item->column() ==1 || item->column() ==2)
     {
         QRegExp dec("[0-9]*");
+        QRegExp rx("^([0-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])$");
+//        QRegExpValidator *pReg = new QRegExpValidator(rx, this);
+//        item->setValidator(pReg);
 
-        if(!dec.exactMatch(item->text()))
+
+        if(!rx.exactMatch(item->text()))
         {
            emit showDatalenError();
            item->setText("");
@@ -7380,12 +7384,20 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
     {
 //        QRegExp rx_dec("^[A-Fa-f0-9]+$");
 //        QValidator *validator_dec = new QRegExpValidator(rx_dec, this);
+        QRegExp rx_dec ("[a-fA-F0-9]{0,8}");
+        if(!rx_dec.exactMatch(item->text()))
+        {
+           emit showDatalenError();
+           item->setText("");
+           return;
+        }
         ui->tblPeriodicMsg->blockSignals(true);
         QString text = item->text();
         if (text.mid(0,2) == "0x" || text.mid(0,2) =="0X")
         {
             text = text.mid(2,-1);
         }
+        text = text.toUpper();
         item->setText("0x"+text);
         ui->tblPeriodicMsg->resizeRowsToContents();
         ui->tblPeriodicMsg->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
@@ -7415,6 +7427,7 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
         for (int i = 1; i < insertCount; i++) {                             // 遍历插入空格
             str.insert(3 * i - 1, " ");
         }
+        str = str.toUpper();
         item->setText(str);
     }
     ui->tblPeriodicMsg->blockSignals(false);

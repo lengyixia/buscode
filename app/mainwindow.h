@@ -105,6 +105,7 @@ private slots:
 
 private:
     Ui::MainWindow *ui;
+    QButtonGroup *m_windowgroup = nullptr;
     QButtonGroup *m_leftBtnGroup = nullptr;
     DeviceConfig *m_devConfig = nullptr;
     CarConfigWindow *m_carconfig = nullptr;
