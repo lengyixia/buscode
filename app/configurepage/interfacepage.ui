@@ -10,17 +10,29 @@
     <height>495</height>
    </rect>
   </property>
+  <property name="font">
+   <font>
+    <family>等线</family>
+   </font>
+  </property>
   <property name="windowTitle">
-   <string>Form</string>
+   <string>Interface</string>
   </property>
   <widget class="QGroupBox" name="busNumGroupBox">
    <property name="geometry">
     <rect>
      <x>30</x>
-     <y>40</y>
-     <width>271</width>
-     <height>161</height>
+     <y>30</y>
+     <width>270</width>
+     <height>160</height>
     </rect>
+   </property>
+   <property name="font">
+    <font>
+     <family>等线</family>
+     <weight>75</weight>
+     <bold>true</bold>
+    </font>
    </property>
    <property name="title">
     <string>Channel Number</string>
@@ -28,43 +40,103 @@
    <layout class="QGridLayout" name="gridLayout">
     <item row="0" column="0">
      <widget class="QLabel" name="label">
+      <property name="font">
+       <font>
+        <family>等线</family>
+        <weight>50</weight>
+        <bold>false</bold>
+       </font>
+      </property>
       <property name="text">
        <string>CAN</string>
       </property>
      </widget>
     </item>
     <item row="0" column="1">
-     <widget class="QComboBox" name="canNumCmb"/>
+     <widget class="QComboBox" name="canNumCmb">
+      <property name="font">
+       <font>
+        <family>等线</family>
+        <weight>50</weight>
+        <bold>false</bold>
+       </font>
+      </property>
+     </widget>
     </item>
     <item row="1" column="0">
      <widget class="QLabel" name="label_2">
+      <property name="font">
+       <font>
+        <family>等线</family>
+        <weight>50</weight>
+        <bold>false</bold>
+       </font>
+      </property>
       <property name="text">
        <string>LIN</string>
       </property>
      </widget>
     </item>
     <item row="1" column="1">
-     <widget class="QComboBox" name="linNumCmb"/>
+     <widget class="QComboBox" name="linNumCmb">
+      <property name="font">
+       <font>
+        <family>等线</family>
+        <weight>50</weight>
+        <bold>false</bold>
+       </font>
+      </property>
+     </widget>
     </item>
     <item row="2" column="0">
      <widget class="QLabel" name="label_3">
+      <property name="font">
+       <font>
+        <family>等线</family>
+        <weight>50</weight>
+        <bold>false</bold>
+       </font>
+      </property>
       <property name="text">
        <string>Flexray</string>
       </property>
      </widget>
     </item>
     <item row="2" column="1">
-     <widget class="QComboBox" name="fxrNumCmb"/>
+     <widget class="QComboBox" name="fxrNumCmb">
+      <property name="font">
+       <font>
+        <family>等线</family>
+        <weight>50</weight>
+        <bold>false</bold>
+       </font>
+      </property>
+     </widget>
     </item>
     <item row="3" column="0">
      <widget class="QLabel" name="label_4">
+      <property name="font">
+       <font>
+        <family>等线</family>
+        <weight>50</weight>
+        <bold>false</bold>
+       </font>
+      </property>
       <property name="text">
        <string>Ethernet</string>
       </property>
      </widget>
     </item>
     <item row="3" column="1">
-     <widget class="QComboBox" name="ethNumCmb"/>
+     <widget class="QComboBox" name="ethNumCmb">
+      <property name="font">
+       <font>
+        <family>等线</family>
+        <weight>50</weight>
+        <bold>false</bold>
+       </font>
+      </property>
+     </widget>
     </item>
    </layout>
   </widget>

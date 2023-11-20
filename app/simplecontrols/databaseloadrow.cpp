@@ -17,12 +17,11 @@ DatabaseLoadRow::DatabaseLoadRow(const Channel &chn, QWidget *parent)
     m_nameLabel->setFixedWidth(66); //为了对齐
     m_pathLineEdit = new QLineEdit;
     m_pathLineEdit->setReadOnly(true);
-    m_loadBtn = new QPushButton("加载");
-    m_unloadBtn = new QPushButton("卸载");
+    m_loadBtn = new QPushButton("load");
+    m_unloadBtn = new QPushButton("unload");
 
     QHBoxLayout *mainLayout = new QHBoxLayout(this);
     mainLayout->setContentsMargins(0,0,0,0);
-    //mainLayout->setSpacing(0);
     mainLayout->addWidget(m_nameLabel);
     mainLayout->addWidget(m_pathLineEdit);
     mainLayout->addWidget(m_loadBtn);

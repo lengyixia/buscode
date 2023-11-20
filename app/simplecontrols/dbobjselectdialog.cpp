@@ -13,6 +13,7 @@ DbObjSelectDialog::DbObjSelectDialog(const Channel &chn,QWidget *parent) :
     m_channel(chn)
 {
     ui->setupUi(this);
+    setWindowFlags((windowFlags() | Qt::Drawer) & ~Qt::WindowContextHelpButtonHint);
 
     ui->m_treeView->setStyleSheet("::item {padding: 2px}");
     ui->m_treeView->setIndentation(20);

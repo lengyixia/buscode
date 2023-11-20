@@ -115,6 +115,9 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
             <height>16777215</height>
            </size>
           </property>
+          <property name="toolTip">
+           <string>Toggle Display Mode</string>
+          </property>
           <property name="text">
            <string/>
           </property>
@@ -144,6 +147,9 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
             <height>16777215</height>
            </size>
           </property>
+          <property name="toolTip">
+           <string>Toggle Time Absolute/Relative</string>
+          </property>
           <property name="text">
            <string/>
           </property>
@@ -170,6 +176,9 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
             <height>16777215</height>
            </size>
           </property>
+          <property name="toolTip">
+           <string>Clear All</string>
+          </property>
           <property name="text">
            <string/>
           </property>
@@ -195,6 +204,9 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
             <width>50</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="toolTip">
+           <string>Pause/Resume</string>
           </property>
           <property name="text">
            <string/>
@@ -224,6 +236,11 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
           <height>0</height>
          </size>
         </property>
+        <property name="font">
+         <font>
+          <family>等线</family>
+         </font>
+        </property>
        </widget>
       </item>
       <item>
@@ -244,6 +261,9 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
             <width>50</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="toolTip">
+           <string>Search Prev</string>
           </property>
           <property name="text">
            <string/>
@@ -268,6 +288,9 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
             <height>16777215</height>
            </size>
           </property>
+          <property name="toolTip">
+           <string>Search Next</string>
+          </property>
           <property name="text">
            <string/>
           </property>
@@ -290,6 +313,9 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
             <width>50</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="toolTip">
+           <string>Log Message To File</string>
           </property>
           <property name="text">
            <string/>
@@ -338,6 +364,9 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
           <height>16777215</height>
          </size>
         </property>
+        <property name="toolTip">
+         <string>Filter/Statistics</string>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -362,6 +391,11 @@ QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushBut
       <number>0</number>
      </property>
      <widget class="QTreeView" name="treeView">
+      <property name="font">
+       <font>
+        <family>等线</family>
+       </font>
+      </property>
       <property name="frameShape">
        <enum>QFrame::NoFrame</enum>
       </property>

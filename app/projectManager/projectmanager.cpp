@@ -1,71 +1,50 @@
 ﻿#include "projectmanager.h"
 #include <QDomDocument>
 #include <QtXml>
-#include "connobject.h"
 
 using namespace WizbusPorject;
-XNode *ProjectManager::creatNewNode(Protocol p, const QString &chn, NodeType t, const QString & nm, bool enable)
+PModule ProjectManager::creatModule(const QString &p, ModuleType t)
 {
-    XNode* node=nullptr;
+    if(m_AllModule[t].contains(p))
+        return nullptr;
+    PModule m=nullptr;
     try{
-    node =new XNode(chn,t,nm,enable);
+        m.reset(new Module(p,t));
+        m_AllModule[t][p]=m;
+        hasChange=true;
+        return m;
     }
         catch(std::bad_alloc)
     {
     return nullptr;
     }
-
-    m_ProtocolNodeMap[p]<<node;
-    return node;
 }
 
-XNode *ProjectManager::creatNewNode(Protocol p)
+void ProjectManager::rmModule(ModuleType t, const QString &name)
 {
-    XNode* node=nullptr;
-    try{
-    node =new XNode();
-    }
-    catch(std::bad_alloc)
-    {
-    return nullptr;
-    }
-
-    m_ProtocolNodeMap[p]<<node;
-    hasChange=true;
-    return node;
+    int num=m_AllModule[t].remove(name);
+    hasChange=(bool)num;
 }
 
-void ProjectManager::removeNode(XNode *node)
-{
-    if(!node)
-        return;
-    for(auto& li:m_ProtocolNodeMap)
-        li.removeOne(node);
-    hasChange=true;
-    delete node;
-}
 
-void ProjectManager::removeNode(Protocol p, const QString & chn, NodeType type, const QString & nm)
+ModuleList ProjectManager::getModule(ModuleType t) const
 {
-    auto& ref=m_ProtocolNodeMap[p];
-    for(const auto& nd:ref)
-        if(nd->isMe(chn,type,nm))
-        {
-            ref.removeOne(nd);
-            delete nd;
-            hasChange=true;
-            return;
-        }
-}
-
-const NodeList &ProjectManager::getAllNodes(Protocol p)
-{
-    return m_ProtocolNodeMap[p];
+    return m_AllModule[t].values();
 }
 
 bool ProjectManager::getProjectChanged()
 {
-    return hasChange||getNodeChanged();
+    if(hasChange)
+    return true;
+    for(auto& mdus:m_AllModule)
+    {
+    for(auto& mdu:mdus)
+    {
+        if(mdu->getHasChaged())
+            return true;
+    }
+    }
+    return false;
 }
 
 void ProjectManager::loadConfigFromFile(const QString &path)
@@ -85,15 +64,8 @@ void ProjectManager::loadConfigFromFile(const QString &path)
         return;
     }
     file.close();
-
-    readDbConfig(Protocol_CAN,doc);
-    readDbConfig(Protocol_LIN,doc);
-    readDbConfig(Protocol_ETH,doc);
-
-    readNodeConfig(Protocol_CAN,doc);
-    readNodeConfig(Protocol_LIN,doc);
-    readNodeConfig(Protocol_ETH,doc);
-
+    readConfig(doc);
+    hasChange=false;
     emit projectReloaded();
 }
 
@@ -115,48 +87,17 @@ void ProjectManager::saveConfgiToFile(const QString &path)
     // 文件头
     QDomProcessingInstruction instruction = doc.createProcessingInstruction("xml", "version = \'1.0\' encoding = \'UTF-8\'");
     doc.appendChild(instruction);
-    QDomElement RootNode=doc.createElement("WizbusProject"); //根节点
-    doc.appendChild(RootNode);
+    QDomElement Project=doc.createElement("WizbusProject"); //根节点
+    doc.appendChild(Project);
 
-    QDomElement Nodes=doc.createElement("Nodes");
-    RootNode.appendChild(Nodes);
-    auto keyList=m_ProtocolNodeMap.keys();
-    foreach(auto key,keyList)
+    QDomElement Modules=doc.createElement("Modules");
+    Project.appendChild(Modules);
+    foreach(auto& mp,m_AllModule)
     {
-        auto name=ProtocolToString(key);
-        auto Protocol=doc.createElement(name);
-        Nodes.appendChild(Protocol);
-        auto& ref=m_ProtocolNodeMap[key];
-        auto size=ref.size();
-        for(int i=0;i<size;i++)
-            ref[i]->saveNodeInfo(doc,Protocol);
-    }
-
-    QDomElement db=doc.createElement("DataBases");
-    RootNode.appendChild(db);
-
-    QDomElement cdb=doc.createElement("Protocols");
-    db.appendChild(cdb);
-
-    keyList=portDbPath.keys();
-    foreach(auto key,keyList)
-    {
-        auto name=ProtocolToString(key);
-        auto Protocol=doc.createElement(name);
-        cdb.appendChild(Protocol);
-
-        auto& ref=portDbPath[key];
-        auto ports=ref.keys();
-        foreach(auto p,ports)
-        {
-            auto chnm=doc.createElement("ChnUseDataBase");
-            chnm.setAttribute("ChannelName",p);
-            chnm.setAttribute("Path",ref[p]);
-
-            auto tnode=doc.createTextNode("");
-            chnm.appendChild(tnode);
-
-            Protocol.appendChild(chnm);
+        foreach (auto& mdl, mp) {
+         QDomElement Module=doc.createElement("Module");
+         mdl->saveConfig(doc,Module);
+         Modules.appendChild(Module);
         }
     }
 
@@ -165,137 +106,32 @@ void ProjectManager::saveConfgiToFile(const QString &path)
     file.close();
 }
 
-void ProjectManager::changDbPath(Protocol p, QString pn, QString pt)
-{
-    portDbPath[p].insert(pn,pt);
-}
-
-const PortDBPath &ProjectManager::getDbpathConfig(Protocol p)
-{
-    return portDbPath[p];
-}
-
 ProjectManager::ProjectManager(QObject *parent)
     : QObject{parent}
 {
 
 }
 
-QString ProjectManager::ProtocolToString(Protocol p)
+void ProjectManager::readConfig(const QDomDocument &dom)
 {
-    switch(p)
-    {
-    case  Protocol_CAN:
-        return "CAN";
-    case Protocol_LIN:
-        return "LIN";
-    case Protocol_ETH:
-        return "ETHERNET";
-    default:
-        return "";
-    }
-}
-
-void ProjectManager::readNodeConfig(Protocol pt, const QDomDocument &dom)
-{
+    m_AllModule.clear();
     QDomElement domElement = dom.documentElement();
-    auto name=ProtocolToString(pt);
-    auto Nodes=domElement.firstChildElement("Nodes");
-    auto protocol=Nodes.firstChildElement(name);
-    auto proNods=protocol.childNodes();
-    int size=proNods.size();
-    for(int i=0;i<size;i++)
+    auto Modules=domElement.firstChildElement("Modules");
+    auto module=Modules.firstChildElement("Module");
+    while(!module.isNull())
     {
-        XNode* node=creatNewNode(pt);
-        if(!node)
-            return;
-        node->loadNodeInfo(dom,proNods.at(i));
+    auto moduleType=module.firstChildElement("moduletype").text().toInt();
+    auto moduleName=module.firstChildElement("modulename").text();
+    auto pmod=creatModule(moduleName,(ModuleType)moduleType);
+    if(!pmod)
+    {
+        qDebug()<<"no more memry";
+        return;
+    }
+    pmod->loadConfig(module);
+    module=module.nextSiblingElement("Module");
     }
 }
 
-void ProjectManager::readDbConfig(Protocol protocol, const QDomDocument &dom)
-{
-    QDomElement domElement = dom.documentElement();
-    auto name=ProtocolToString(protocol);
-    auto Dbs=domElement.firstChildElement("DataBases");
-    auto ptos=Dbs.firstChildElement("Protocols");
-    auto pto=ptos.firstChildElement(name);
-    auto info=pto.firstChildElement("ChnUseDataBase");
-    while(!info.isNull())
-    {
-        auto chn=info.attribute("ChannelName") ;
-        auto path=info.attribute("Path");
 
-        portDbPath[protocol].insert(chn,path);
-        info=info.nextSiblingElement("ChnUseDataBase");
-    }
-}
-
-bool ProjectManager::getNodeChanged()
-{
-    bool ret=false;
-    for(auto& nd:m_ProtocolNodeMap)
-    {
-        for(auto& dd:nd)
-        {
-            ret|=dd->getMsgChanged();
-            if(ret)
-                return ret;
-        }
-    }
-    return ret;
-}
-
-/// @date: 2023.10.16 change by ly
-/// @brief:used for devconnect
-void ProjectManager::connectSignalAboutChannel()
-{
-    ConnObject &connObj =  AppSingleton<ConnObject>::instance();
-
-
-//    conobject.getRealName();
-//    connect(&connObj,&ConnObject::updateChnList,m_projectConfigDialog,&ProjectConfigDialog::onUpdateChnList,Qt::QueuedConnection);
-//    connect(&connObj,&ConnObject::updateChnStat,m_projectConfigDialog,&ProjectConfigDialog::onUpdateChnStat,Qt::QueuedConnection);
-//    m_channelSelDialog = new ChannelSelDialog(mw);
-//    m_connectDialog = new ConnectDialog(mw);
-//    m_canStatisticsDialog = new StatisticsDialog(Channel::ChannelType,mw);
-//    connect(&connObj,&ConnObject::updateChnList,m_channelSelDialog,&ChannelSelDialog::onUpdateChnList,Qt::QueuedConnection);
-//    connect(&connObj,&ConnObject::updateChnStat,m_channelSelDialog,&ChannelSelDialog::onUpdateChnStat,Qt::QueuedConnection);
-
-//    connect(&connObj,&ConnObject::updateChnList,this,&IProject::updateChnTypeConnState,Qt::QueuedConnection);
-
-//    connect(&connObj,&ConnObject::updateChnList,m_canStatisticsDialog,&StatisticsDialog::onUpdateChnList,Qt::QueuedConnection);
-//    connect(&connObj,&ConnObject::updateChnStat,m_canStatisticsDialog,&StatisticsDialog::onUpdateChnStat,Qt::QueuedConnection);
-
-//    connect(&connObj,&ConnObject::updateChnList,this,&ProjectManager::getChannelList);
-    /// @date: 2023.07.27 change by whm
-    /// @brief:信号连接完成才能设置回调
-//    m_connectDialog->setSpxCallBack();
-}
-
-void ProjectManager::getChannelList(const QList<Channel> &chnList)
-{
-    m_chnList = chnList;
-
-}
-
-bool ProjectManager::devIsConnected()
-{
-    ConnObject &conobject= AppSingleton<ConnObject>::instance();
-    QString m_channel = conobject.getRealName("can-1");
-    if (!m_channel.isEmpty())
-    {
-        return true;
-    }
-    else
-    {
-        return  false;
-    }
-
-}
-
-//bool ProjectManager::isChn()
-//{
-
-//}
 

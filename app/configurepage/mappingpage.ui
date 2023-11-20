@@ -10,8 +10,13 @@
     <height>480</height>
    </rect>
   </property>
+  <property name="font">
+   <font>
+    <family>等线</family>
+   </font>
+  </property>
   <property name="windowTitle">
-   <string>Form</string>
+   <string>Channel Mapping</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout_2">
    <property name="spacing">
@@ -49,14 +54,28 @@
       <layout class="QVBoxLayout" name="verticalLayout">
        <item>
         <widget class="QGroupBox" name="canGpb">
+         <property name="font">
+          <font>
+           <family>等线</family>
+           <weight>75</weight>
+           <bold>true</bold>
+          </font>
+         </property>
          <property name="title">
           <string>CAN</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_11">
           <item>
            <widget class="QLabel" name="label">
+            <property name="font">
+             <font>
+              <family>等线</family>
+              <weight>50</weight>
+              <bold>false</bold>
+             </font>
+            </property>
             <property name="text">
-             <string>请选择您要在该项目中使用的CAN实际接口：</string>
+             <string>Please select the actual CAN interface you used in this project:</string>
             </property>
            </widget>
           </item>
@@ -68,14 +87,28 @@
        </item>
        <item>
         <widget class="QGroupBox" name="linGpb">
+         <property name="font">
+          <font>
+           <family>等线</family>
+           <weight>75</weight>
+           <bold>true</bold>
+          </font>
+         </property>
          <property name="title">
           <string>LIN</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_12">
           <item>
            <widget class="QLabel" name="label_2">
+            <property name="font">
+             <font>
+              <family>等线</family>
+              <weight>50</weight>
+              <bold>false</bold>
+             </font>
+            </property>
             <property name="text">
-             <string>请选择您要在该项目中使用的LIN实际接口：</string>
+             <string>Please select the actual LIN interface you used in this project:</string>
             </property>
            </widget>
           </item>
@@ -87,14 +120,28 @@
        </item>
        <item>
         <widget class="QGroupBox" name="flexrayGpb">
+         <property name="font">
+          <font>
+           <family>等线</family>
+           <weight>75</weight>
+           <bold>true</bold>
+          </font>
+         </property>
          <property name="title">
           <string>Flexray</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_13">
           <item>
            <widget class="QLabel" name="label_3">
+            <property name="font">
+             <font>
+              <family>等线</family>
+              <weight>50</weight>
+              <bold>false</bold>
+             </font>
+            </property>
             <property name="text">
-             <string>请选择您要在该项目中使用的Flexray实际接口：</string>
+             <string>Please select the actual Flexray interface you used in this project:</string>
             </property>
            </widget>
           </item>
@@ -106,14 +153,28 @@
        </item>
        <item>
         <widget class="QGroupBox" name="ethernetGpb">
+         <property name="font">
+          <font>
+           <family>等线</family>
+           <weight>75</weight>
+           <bold>true</bold>
+          </font>
+         </property>
          <property name="title">
           <string>Ethernet</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_14">
           <item>
            <widget class="QLabel" name="label_4">
+            <property name="font">
+             <font>
+              <family>等线</family>
+              <weight>50</weight>
+              <bold>false</bold>
+             </font>
+            </property>
             <property name="text">
-             <string>请选择您要在该项目中使用的Ethernet实际接口：</string>
+             <string>Please select the actual Ethernet interface you used in this project:</string>
             </property>
            </widget>
           </item>

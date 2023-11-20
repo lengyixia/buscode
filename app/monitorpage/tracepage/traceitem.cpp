@@ -8,16 +8,7 @@ TraceItem::TraceItem(int level,const std::shared_ptr<BusDataFrame> &m_dataFrame,
     , m_level(level)
     , m_dataFrame(m_dataFrame)
 {
-    m_data << QString::number(m_dataFrame->showTime,'f',3)
-           << m_dataFrame->msgname
-           << m_dataFrame->vname
-           << Utils::Base::formatHexNum(m_dataFrame->id)
-           << m_dataFrame->getFrameTypeStr()
-           << (m_dataFrame->isbrs ? "Yes" : "No")
-           << (m_dataFrame->istx ? "Tx" : "Rx")
-           << m_dataFrame->datalen
-           << m_dataFrame->info
-           << m_dataFrame->data.toHex(' ');
+    setDataList(m_dataFrame);
 }
 
 TraceItem::TraceItem(int level, const QList<QVariant> &data, TraceItem *pItem)
@@ -30,6 +21,21 @@ TraceItem::TraceItem(int level, const QList<QVariant> &data, TraceItem *pItem)
 TraceItem::~TraceItem()
 {
     removeChilds();
+}
+
+void TraceItem::setDataList(const std::shared_ptr<BusDataFrame> &dataFrame)
+{
+    m_data.clear();
+    m_data << QString::number(dataFrame->showTime,'f',3)
+           << dataFrame->msgname
+           << dataFrame->vname
+           << Utils::Base::formatHexNum(dataFrame->id)
+           << dataFrame->getFrameTypeStr()
+           << (dataFrame->isbrs ? "Yes" : "No")
+           << (dataFrame->istx ? "Tx" : "Rx")
+           << dataFrame->datalen
+           << dataFrame->info
+           << dataFrame->data.toHex(' ');
 }
 
 void TraceItem::appendChild(TraceItem *child)
@@ -56,7 +62,7 @@ QVariant TraceItem::data(int column)
     return column < m_data.size() ? m_data[column] : QVariant();
 }
 
-void TraceItem::changeTime(int row, double time)
+void TraceItem::changeText(int row, const std::shared_ptr<BusDataFrame> &dataframe)
 {
-    m_childItems[row]->m_data[0] = QString::number(time,'f',3);
+    m_childItems[row]->setDataList(dataframe);
 }

@@ -183,7 +183,7 @@ HEADERS += \
     onboardapplication/sscreenmntitemdialog.h \
     project.h \
     projectManager/projectmanager.h \
-    projectManager/xnode.h \
+    projectManager/xmodule.h \
 #    script/bscore.h \
 #    script/eventThread.h \
 #    script/jedi.h \
@@ -307,7 +307,7 @@ SOURCES += \
     onboardapplication/sscreenmntitemdialog.cpp \
     project.cpp \
     projectManager/projectmanager.cpp \
-    projectManager/xnode.cpp \
+    projectManager/xmodule.cpp \
 #    script/bscore.cpp \
 #    script/eventThread.cpp \
 #    script/jedi.cpp \

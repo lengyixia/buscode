@@ -18,6 +18,7 @@ int main(int argc, char *argv[])
     registerAll();
     wbLibInit();
     QApplication a(argc, argv);
+    a.setFont(QFont("等线",9));
     int ret = 0;
     {
         MainWindow w;

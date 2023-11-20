@@ -43,8 +43,11 @@ private:
 class Myproxystyle: public QProxyStyle
 {
 public:
-    Myproxystyle();
+    Myproxystyle(const QString &titleName = "");
     void drawComplexControl(QStyle::ComplexControl cc,const QStyleOptionComplex *opt,QPainter *p, const QWidget *w) const override;
+
+private:
+    QString m_titleName;
 };
 
 class MainWindow : public QMainWindow
@@ -76,10 +79,11 @@ private slots:
     void newReplayWindow();
     void newPanelWindow();
 
-    void on_m_devbtn_clicked();
-    void on_m_interface_clicked();
-    void on_mapping_clicked();
-    void on_loaddatabase_clicked();
+    void on_interfaceBtn_clicked();
+    void on_mappingBtn_clicked();
+    void on_loadDatabaseBtn_clicked();
+    void on_hardwareBtn_clicked();
+
     void getCANnum(int num);
     void on_m_addPagebtn_clicked();
 

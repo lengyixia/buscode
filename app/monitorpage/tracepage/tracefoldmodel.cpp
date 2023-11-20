@@ -15,7 +15,7 @@ void TraceFoldModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 
     if(m_itemMap.contains(key))
     {
-        m_rootItem->changeTime(m_itemMap[key]->row(),dataframe->showTime);
+        m_rootItem->changeText(m_itemMap[key]->row(),dataframe);
     }
     else
     {
