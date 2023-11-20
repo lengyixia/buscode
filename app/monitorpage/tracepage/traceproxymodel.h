@@ -10,6 +10,10 @@ class TraceProxyModel : public QSortFilterProxyModel
 public:
     TraceProxyModel(TraceFilterData &filterData,QObject *parent = nullptr);
 
+//    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+//    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    bool hasChildren(const QModelIndex &parent = QModelIndex()) const override;
+
 protected:
     bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const override;
 

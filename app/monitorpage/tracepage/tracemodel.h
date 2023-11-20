@@ -20,14 +20,16 @@ public:
     QModelIndex parent(const QModelIndex &index) const override;
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     int columnCount(const QModelIndex &parent = QModelIndex()) const override;
-    //bool hasChildren(const QModelIndex &parent = QModelIndex()) const override;
+    bool hasChildren(const QModelIndex &parent = QModelIndex()) const override;
     TraceItem *root() {return m_rootItem;}
 
     void setViewColumnWidth();
-    TraceItem *createNewItem(const std::shared_ptr<BusDataFrame> &dataframe);
     virtual void appendData(const std::shared_ptr<BusDataFrame> &dataframe);
     virtual void removeAllData();
     virtual void updateUi();
+
+    void collapsed(const QModelIndex &index);
+    void expanded(const QModelIndex &index);
 
 protected:
     bool m_hasLimit = false;

@@ -10,6 +10,28 @@ TraceProxyModel::TraceProxyModel(TraceFilterData &filterData,QObject *parent)
 {
 }
 
+//int TraceProxyModel::columnCount(const QModelIndex &parent) const
+//{
+//    QModelIndex source_parent = mapToSource(parent);
+//    return sourceModel()->columnCount(source_parent.sibling(source_parent.row(),0));
+//}
+
+//int TraceProxyModel::rowCount(const QModelIndex &parent) const
+//{
+//    if (parent.isValid() && parent.column() != 0) return 0;
+
+//    QModelIndex source_parent = mapToSource(parent);
+//    return sourceModel()->rowCount(source_parent.sibling(source_parent.row(),0));
+//}
+
+bool TraceProxyModel::hasChildren(const QModelIndex &parent) const
+{
+    if (parent.isValid() && parent.column()!=0) return false;
+
+    QModelIndex source_parent = mapToSource(parent);
+    return sourceModel()->hasChildren(source_parent.sibling(source_parent.row(),0));
+}
+
 bool TraceProxyModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
 {
     //QModelIndex source_index = sourceModel()->index(source_row, this->filterKeyColumn(), source_parent);
@@ -18,7 +40,7 @@ bool TraceProxyModel::filterAcceptsRow(int source_row, const QModelIndex &source
     {
         TraceModel *model =  static_cast<TraceModel*>(sourceModel());
         TraceItem *item = model->root()->child(source_row);
-        return m_filterData.isNeddShow(item);
+        return m_filterData.isNeedShow(item);
     }
     return true;
 }

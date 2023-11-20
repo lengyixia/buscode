@@ -103,7 +103,7 @@ WB_SHARED_EXPORT int    wbSetCanRecvFilterEx(const wb_int8_t *chnName,
                                        wb_uint8_t direction,
                                        wb_uint8_t filterType,
                                        wb_uint8_t filterMode,
-                                       wb_uint32_t* filterPara1,
+                                       MessageID* filterPara1,
                                        wb_uint32_t filterPara2,
                                        wb_uint8_t protocol
                                        );
@@ -224,7 +224,7 @@ WB_SHARED_EXPORT int    wbSetCanRecvFilterToCanHandleEx(const WB_HANDLE handle,
                                           wb_uint8_t direction,
                                           wb_uint8_t filterType,
                                           wb_uint8_t filterMode,
-                                          wb_uint32_t* filterPara1,
+                                          MessageID* filterPara1,
                                           wb_uint32_t filterPara2,
                                           wb_uint8_t protocol
                                           );

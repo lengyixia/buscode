@@ -79,11 +79,22 @@ TraceModel *TracePage::getCurModel()
     return ui->foldBtn->isChecked() ? m_foldModel : m_unfoldModel;
 }
 
+TraceProxyModel *TracePage::getCurProxyModel()
+{
+    return ui->foldBtn->isChecked() ? m_foldProxyModel : m_unfoldProxyModel;
+}
+
 void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
 {
     if(ui->stopBtn->isChecked()) return;
     for(int i =0;i<dataframes.size();++i)
     {
+        if(!m_filterData.isNeedShow(dataframes[i]))
+        {
+            m_filterTreeWidget->appendData(dataframes[i],true);
+            continue;
+        }
+
         double thistime = dataframes[i]->showTime;
         if(thistime == 0.0) thistime = AppSingleton<ProjectObject>::instance().getRelativeTime(dataframes[i]->time);
         double pre = 0.0;
@@ -256,12 +267,13 @@ void TracePage::onUpdateTimerTimeout()
 
 void TracePage::on_clearBtn_clicked()
 {
-    TraceModel *curmodel = getCurModel();
-    curmodel->removeAllData();
+    m_unfoldModel->removeAllData();
+    m_foldModel->removeAllData();
     m_filterTreeWidget->removeAllData();
+
     if(ui->stopBtn->isChecked())
     {
-        curmodel->updateUi();
+        getCurModel()->updateUi();
         m_filterTreeWidget->updateUi();
     }
     m_needUpdate = true;
@@ -291,7 +303,11 @@ void TracePage::on_logBtn_clicked()
     if(ui->logBtn->isChecked()) //开始记录
     {
         QString fileName = QFileDialog::getSaveFileName(this,"Save","./","BusInsight Log Files (*.blf)");
-        if(fileName.isEmpty()) return;
+        if(fileName.isEmpty())
+        {
+            ui->logBtn->setChecked(false);
+            return;
+        }
 
         m_blfLogger = new BlfLogWritter(fileName,this);
         if(!m_blfLogger->startLog())
@@ -309,4 +325,20 @@ void TracePage::on_logBtn_clicked()
             m_blfLogger = nullptr;
         }
     }
+}
+
+//收起
+void TracePage::on_treeView_collapsed(const QModelIndex &index)
+{
+    TraceModel *srcModel = getCurModel();
+    TraceProxyModel *prxModel = getCurProxyModel();
+    srcModel->collapsed(prxModel->mapToSource(index));
+}
+
+//展开
+void TracePage::on_treeView_expanded(const QModelIndex &index)
+{
+    TraceModel *srcModel = getCurModel();
+    TraceProxyModel *prxModel = getCurProxyModel();
+    srcModel->expanded(prxModel->mapToSource(index));
 }

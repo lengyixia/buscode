@@ -51,6 +51,10 @@ private slots:
 
     void on_pageComboBox_currentIndexChanged(int index);
 
+    void on_treeView_collapsed(const QModelIndex &index);
+
+    void on_treeView_expanded(const QModelIndex &index);
+
 private:
     Ui::LogViewWidget *ui;
     QLabel *m_loadLabel = nullptr;

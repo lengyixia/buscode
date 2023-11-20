@@ -40,6 +40,7 @@ public:
     int row() { return m_row; }
     int getLevel() {return m_level;}
     void changeTime(int row,double time);
+    std::shared_ptr<BusDataFrame> getDataFrame() { return m_dataFrame; }
 
 private:
     TraceItem *m_parentItem = nullptr;

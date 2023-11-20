@@ -28,6 +28,7 @@ public:
 private:
     void initTraceMVD();
     TraceModel *getCurModel();
+    TraceProxyModel *getCurProxyModel();
 
 private slots:
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
@@ -41,6 +42,10 @@ private slots:
     void on_filterBtn_clicked();
 
     void on_logBtn_clicked();
+
+    void on_treeView_collapsed(const QModelIndex &index);
+
+    void on_treeView_expanded(const QModelIndex &index);
 
 private:
     Ui::TracePage *ui;

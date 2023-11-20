@@ -44,7 +44,8 @@ typedef std::function<void(float rate,double time,wb_int8_t* portName)> BUSLOAD_
 typedef std::function<void(wb_uint8_t rxnum,wb_uint8_t txnum,wb_uint32_t lostNum,double time,wb_int8_t* portName)> BUS_ERROR_FUNCTION_OBJ;
 //接收DoCan数据回调函数C++形式
 typedef std::function<void(wb_uint8_t*/*数据*/,wb_uint16_t/*数据长度*/)> DOCANDATA_FUNCTION_OBJ;
-
+//接受DoLin数据回调函数C++形式
+typedef std::function<void(wb_uint8_t/*id*/,wb_uint8_t/*nad*/,wb_uint8_t*/*数据*/,wb_uint16_t/*数据长度*/)> DOLINDATA_FUNCTION_OBJ;
 //接收总线端口变化回调函数C++形式
 typedef std::function<void(const wb_int8_t* /*端口名列表字符串*/)> PortInfoCallbackObj;
 typedef PortInfoCallbackObj DevInfoCallBackObj;
@@ -74,11 +75,12 @@ WB_SHARED_EXPORT int wbSetCanHandleRecvBusloadCallBackObj(WB_HANDLE handle, BUSL
 WB_SHARED_EXPORT int wbSetCanErrorCallBackObj(const wb_int8_t *portName, BUS_ERROR_FUNCTION_OBJ obj);
 WB_SHARED_EXPORT int wbSetCanHandleErrorCallBackObj(WB_HANDLE handle, BUS_ERROR_FUNCTION_OBJ obj);
 
-//
+//设备原始数据读取回调
 WB_SHARED_EXPORT int wbSetDevRawDataCallBackObj(const wb_int8_t *devname,DevRawDataRecvCallBackObj cb);
 //DOCan 数据读取
 WB_SHARED_EXPORT int wbSetDoCanRecvDataCallBackObj(const wb_int8_t *portName, DOCANDATA_FUNCTION_OBJ obj);
-
+//DOLin 数据读取
+WB_SHARED_EXPORT int wbSetDoLinRecvDataCallBackObj(const wb_int8_t *portName,DOLINDATA_FUNCTION_OBJ obj);
 //****************LIN接口***********
 WB_SHARED_EXPORT int wbSetLinRecvCallBackObj(const wb_int8_t *portName, LIN_RECV_FUNCITON_OBJECT obj);
 WB_SHARED_EXPORT int wbSetLinHandleRecvCallBackObj(WB_HANDLE handle, LIN_RECV_FUNCITON_OBJECT obj);

@@ -25,10 +25,11 @@ typedef enum LINE_NUM:unsigned char
 
 typedef enum Protocol_T:unsigned char{
     CAN=0xA0,
-    ISO15765 =0xA2,
+    ISO15765 =0xA2, //CAN诊断
     LIN=0xA3,
-    FLEXRAY=0xa5,
     ETHERNET=0xA4,
+    FLEXRAY=0xa5,
+    DOLIN=0xa6,   //LIN诊断
     GLOBAL=0xAF,
     UNKNOWN=0Xff
 }PROTOCOL_TYPE;

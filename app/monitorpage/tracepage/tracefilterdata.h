@@ -4,6 +4,8 @@
 
 #include <QSet>
 #include "traceitem.h"
+#include "busdataframe.h"
+#include "utils.h"
 
 //保存需要过滤的数据
 class TraceFilterData
@@ -26,19 +28,26 @@ public:
     bool has(int col,const QString &n)
     {
         if(col==0) return hasChnName(n);
-        else if(col==1) return hasId(n);
-        else if(col==2) return hasType(n);
-        else if(col==3) return hasDir(n);
+        else if(col==1) return hasType(n);
+        else if(col==2) return hasDir(n);
+        else if(col==3) return hasId(n);
         return false;
     }
 
-    bool isNeddShow(TraceItem *item)
+    bool isNeedShow(TraceItem *item)
     {
         Q_ASSERT(item->getLevel()==1);
         return !(hasChnName(item->data(CHNNAME_COL).toString()) ||
                  hasId(item->data(ID_COL).toString()) ||
                  hasType(item->data(FRAMETYPE_COL).toString()) ||
                  hasDir(item->data(DIR_COL).toString()));
+    }
+    bool isNeedShow(const std::shared_ptr<BusDataFrame> &frame)
+    {
+        return !(hasChnName(frame->vname) ||
+                 hasId(Utils::Base::formatHexNum(frame->id)) ||
+                 hasType(frame->getFrameTypeStr()) ||
+                 hasDir(frame->istx ? "Tx" : "Rx"));
     }
 
 private:

@@ -19,7 +19,7 @@ void TraceFoldModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
     }
     else
     {
-        TraceItem *pItem = createNewItem(dataframe);
+        TraceItem *pItem = new TraceItem(1,dataframe,m_rootItem);
         m_rootItem->appendChild(pItem);
         m_itemMap.insert(key,pItem);
     }
