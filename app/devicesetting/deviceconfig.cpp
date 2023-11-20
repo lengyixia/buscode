@@ -790,7 +790,7 @@ void DeviceConfig::on_availableDeviceChanged()
 }
 
 
-void DeviceConfig::deviceinfo()
+void DeviceConfig::deviceinfo()  //修改
 {
     int a = wbGetDevNames(chnNameList,length);
 //    wbGetAvaliableChns((wb_int8_t *)chnName,length);
@@ -815,7 +815,7 @@ void DeviceConfig::deviceinfo()
         }
         ui->availableDevice->addItem(m_devname[i]);
     }
-    QString curname = QString(chnNameList[0]);
+    QString curname = QString(chnNameList[0]); //重复操作
     wbSetDevRawDataCallBackObj((const wb_int8_t *)curname.toLatin1().data(),std::bind(&DeviceConfig::handleCmdResponse5,this,std::placeholders::_1,std::placeholders::_2));
 }
 
@@ -857,7 +857,7 @@ void DeviceConfig::queryDeviceConfig()
     if(curindex == 1)
     {
 
-        bool o = true;
+        bool o = true;//去除
         wb_uint32_t m_ip;
         wb_uint32_t m_mask;
         wb_uint32_t m_gatework;
@@ -922,20 +922,20 @@ void DeviceConfig::queryDeviceConfig()
     QLineEdit *wgFDBtSjw              = ui->leCan1FDBtSjw;       //((idx == 1) ? ui->leCan1FDBtSjw : ui->leCan2FDBtSjw);
     QLineEdit *wgFDBtBrp              = ui->leCan1FDBtBrp;       //((idx == 1) ? ui->leCan1FDBtBrp : ui->leCan2FDBtBrp);
     QCheckBox *tresistance            = ui->terminalresistance;
-
+//直接使用 勿拷贝
 
     if (curindex == 3)
     {
-        ui->fdDataFreq1->setCurrentIndex(m_canFDSpeedIndex);
+        ui->fdDataFreq1->setCurrentIndex(m_canFDSpeedIndex);//重复操作
         ui->canFreq1->setCurrentIndex(m_canSpeedIndex);
 
 
         bool o = true;
-        if (ui->textEdit->toPlainText() == "CAN")
+        if (ui->textEdit->toPlainText() == "CAN")//can位置默认显示can1
         {
             return;
         }
-        QString m_chnname = conobject.getRealName(ui->textEdit->toPlainText());
+        QString m_chnname = conobject.getRealName(ui->textEdit->toPlainText());//同步修改
         //获取可变波特率 brs
         unsigned char fdenable[1];
         unsigned char brsenable[1];
@@ -998,7 +998,7 @@ void DeviceConfig::queryDeviceConfig()
 
 
         //数据段波特率采样点
-        unsigned long long fdcanrate[1];
+        unsigned long long fdcanrate[1];  //重复使用上面的变量名
         float fdsmpoint[1];
         unsigned char fdpreandcus[1];
         unsigned char fdseg[1];
@@ -1029,7 +1029,7 @@ void DeviceConfig::queryDeviceConfig()
 
     if (curindex == 4)
     {
-        QString m_chnname1 = conobject.getRealName(ui->textEdit_2->toPlainText());
+        QString m_chnname1 = conobject.getRealName(ui->textEdit_2->toPlainText());//名称修改
         if (ui->textEdit_2->toPlainText() == "LIN")
         {
             return;
@@ -1069,7 +1069,7 @@ void DeviceConfig::queryDeviceConfig()
                                     linckm,
                                     lindata,
                                     linlen);
-            setTableCheckBoxStatus(i, 0, tableWidget,static_cast<bool>(linenable[0]));
+            setTableCheckBoxStatus(i, 0, tableWidget,static_cast<bool>(linenable[0]));//多余代码删除
             //tableWidget->item(i,0)->setCheckState()     //setText(reinterpret_cast<char *>(linenable));
             QString tempp = QString(linid[i]);
 //            tableWidget->item(i,1)->setText(QString("%1").arg(linid[i]));
@@ -1092,7 +1092,7 @@ void DeviceConfig::queryDeviceConfig()
         fillPeriodicMessageTable();
     }
 
-
+//删除
 //	QByteArray raw;
 
 //    m_responseTimeoutTimer->stop();
@@ -2345,7 +2345,6 @@ void DeviceConfig::fillPeriodicMessageTable()
 
     for (int row = 0; row < PERIOD_MSG_NUM; row++)
     {
-
         int m_result = wbGetCycleMessage((const wb_int8_t *)curDevName.toUtf8().constData(),
                                 row,
                                 &m_curProtocal,
@@ -2377,7 +2376,7 @@ void DeviceConfig::fillPeriodicMessageTable()
         createTableCheckBox(row, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg, m_enable);
         ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_PERIOD)->setText(QString::number(m_cycle));
         ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DELAY)->setText(QString::number(m_delay));
-        QComboBox *combox1 = new QComboBox();
+        QComboBox *combox1 = new QComboBox();//内存泄露 移到16行内部
 //        QStringList l = XCmdFrame::getPhyBusTypeDescriptions();
         QStringList ll = {"CAN","ISO15765","LIN","FLEXRAY","ETHERNET","GLOBAL","UNKNOWN"};
         foreach (QString bus, ll) {
@@ -2396,7 +2395,7 @@ void DeviceConfig::fillPeriodicMessageTable()
         combox1->setCurrentIndex(conf.bus);
         ui->tblPeriodicMsg->setCellWidget(row, PERIOD_CONF_ST::COL_BUS, (QWidget *)combox1);
 
-        QComboBox *combox = new QComboBox();
+        QComboBox *combox = new QComboBox();//内存泄露
         QStringList l = XBusFrame::getFormatStrings(conf.bus);
 
         foreach (const QString s, l) {
@@ -2426,7 +2425,7 @@ void DeviceConfig::fillPeriodicMessageTable()
             qobject_cast<QCheckBox*>(ui->tblPeriodicMsg->cellWidget(row,5)->children().at(0))->setEnabled(false);
         }
 
-        connect(combox, QOverload<int>::of(&QComboBox::currentIndexChanged),
+        connect(combox, QOverload<int>::of(&QComboBox::currentIndexChanged),//只执行一次
                         this, &DeviceConfig::onComboBoxIndexChanged);
         bool o = true;
         if (m_curProtocal == Protocol_T::CAN)
@@ -2554,7 +2553,7 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 
     for (int row = 0; row < PERIOD_MSG_NUM; row++)
     {
-		PERIOD_CONF_ST &confRead = m_sysConfRead.periodConf[row];
+        PERIOD_CONF_ST &confRead = m_sysConfRead.periodConf[row];// 多余部分删除
 		PERIOD_CONF_ST &confWrite = m_sysConfWrite.periodConf[row];
 
 //        confWrite.enable = getTableCheckBoxStatus(row, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg)?1:0;
@@ -2585,7 +2584,7 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 
         m_brs = getTableCheckBoxStatus(row, PERIOD_CONF_ST::COL_BRS, ui->tblPeriodicMsg)?1:0;
 
-        if (cb1->currentIndex() == 1 && m_brs)
+        if (cb1->currentIndex() == 1 && m_brs)  //can默认不带brs   改三目运算
         {
             m_message.option.CanOption.option = 0xC0;
         }
@@ -2614,7 +2613,7 @@ void DeviceConfig::feedbackPeriodicMessageTable()
             m_message.m_Id.linId.linId = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().mid(2,-1).toUInt(&o,16);
         }
 
-		if (!idStr.isEmpty()) {
+        if (!idStr.isEmpty()) {  //删除
 			quint32 id = Utils::Base::parseHexStringToNum(idStr);
             confWrite.data.append(XBusFrame::buildIdArray(id, confWrite.bus));
 		}
@@ -2622,7 +2621,7 @@ void DeviceConfig::feedbackPeriodicMessageTable()
         QString da = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DATA)->text().replace(" ","");
         QByteArray dataStr = QByteArray::fromHex(da.toLatin1());
         m_message.data = (unsigned char*)(dataStr.data());
-        QString m_data = QString((char *)m_message.data);
+        QString m_data = QString((char *)m_message.data);// 重复
 
         m_message.dataLeng = dataStr.size();
 //		confWrite.data.append(Utils::Base::hexString2ByteArray(dataStr));
@@ -2677,7 +2676,7 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 
 
 
-
+//删除
 #ifndef F_NO_DEBUG
         qDebug() << QObject::tr("PCF: enable = %1, period = %2, delay = %3, pro = %4, data = %5, isFD = %6").\
 			arg(confWrite.enable).\
@@ -3661,7 +3660,7 @@ void DeviceConfig::feedbackCAN(int subBusId)
 	bool canModeChanged = false, freqChanged = false;
     CAN_CONF_ST &canConfRead = m_sysConfRead.canConf[subBusId];
 
-    m_canFDSpeedIndex = ui->fdDataFreq1->currentIndex();
+    m_canFDSpeedIndex = ui->fdDataFreq1->currentIndex();//重复操作
     m_canSpeedIndex = ui->canFreq1->currentIndex();
 
 

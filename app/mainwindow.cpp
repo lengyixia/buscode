@@ -523,7 +523,7 @@ MainWindow::MainWindow(QWidget *parent)
 //        mdi->subWidgetList.append(tempsub);
 //        mdi->m_funcitonsession.append(tempsub);
 //    }
-    tempsub->show();
+    tempsub->show();// 可删除
     tempsub->hide();
 
     ui->stackedWidget->setCurrentIndex(0);
@@ -626,7 +626,7 @@ void MainWindow::closeTab(const int& index)
     QWidget* tabItem = ui->tabWidget->widget(index);
     // Removes the tab at position index from this stack of widgets.
     // The page widget itself is not deleted.
-    ui->tabWidget->removeTab(index);
+    ui->tabWidget->removeTab(index);//会内存泄露 删除页面   移除subwindow
 
 //    delete(tabItem);
 //    tabItem = nullptr;
@@ -844,7 +844,7 @@ void MainWindow::newDiagsession()
         }
 
     });
-    m_actmenu->addAction("delete",[=]()
+    m_actmenu->addAction("delete",this,[=]()
     {
 //        m_mdiwindow->setParent(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
 

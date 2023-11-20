@@ -559,7 +559,10 @@ void DiagnosticWindow::showUdsSettingDialog()
 
     }
     ui->stackedWidget->insertWidget(1,m_settingDialog);
+    QHBoxLayout *layout = new QHBoxLayout;
+    layout->setContentsMargins(0,0,0,0);
     ui->stackedWidget->setCurrentIndex(1);
+    ui->stackedWidget->widget(1)->setLayout(layout);
 
 
 //    m_settingDialog->show();
