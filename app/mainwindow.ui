@@ -167,7 +167,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
              <enum>Qt::NoFocus</enum>
             </property>
             <property name="text">
-             <string>start</string>
+             <string>Start</string>
             </property>
            </widget>
           </item>
@@ -197,7 +197,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
              <enum>Qt::NoFocus</enum>
             </property>
             <property name="text">
-             <string>stop</string>
+             <string>Stop</string>
             </property>
            </widget>
           </item>
@@ -1130,7 +1130,8 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
               <property name="font">
                <font>
                 <family>等线</family>
-                <pointsize>10</pointsize>
+                <pointsize>9</pointsize>
+                <bold>true</bold>
                </font>
               </property>
               <property name="text">
@@ -1184,7 +1185,8 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
               <property name="font">
                <font>
                 <family>等线</family>
-                <pointsize>10</pointsize>
+                <pointsize>9</pointsize>
+                <bold>true</bold>
                </font>
               </property>
               <property name="text">
@@ -1317,7 +1319,8 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
               <property name="font">
                <font>
                 <family>等线</family>
-                <pointsize>10</pointsize>
+                <pointsize>9</pointsize>
+                <bold>true</bold>
                </font>
               </property>
               <property name="text">
@@ -1371,7 +1374,8 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
               <property name="font">
                <font>
                 <family>等线</family>
-                <pointsize>10</pointsize>
+                <pointsize>9</pointsize>
+                <bold>true</bold>
                </font>
               </property>
               <property name="text">
@@ -1450,7 +1454,8 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
               <property name="font">
                <font>
                 <family>等线</family>
-                <pointsize>10</pointsize>
+                <pointsize>9</pointsize>
+                <bold>true</bold>
                </font>
               </property>
               <property name="text">
@@ -1521,7 +1526,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
      <x>0</x>
      <y>0</y>
      <width>1153</width>
-     <height>29</height>
+     <height>28</height>
     </rect>
    </property>
    <property name="font">
@@ -1568,7 +1573,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
    </widget>
    <widget class="QMenu" name="menuLanguange">
     <property name="title">
-     <string>Languange</string>
+     <string>Language</string>
     </property>
    </widget>
    <widget class="QMenu" name="menuHelps">
@@ -1578,7 +1583,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
      </font>
     </property>
     <property name="title">
-     <string>Helps</string>
+     <string>Help</string>
     </property>
     <addaction name="actionReboot_Device"/>
    </widget>

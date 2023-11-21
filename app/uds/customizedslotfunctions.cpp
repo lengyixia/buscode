@@ -1,9 +1,13 @@
 ﻿#include "diagnosticwindow.h"
 #include "ui_diagnosticWindow.h"
+#include "wizbus_basic_c++.h"
 
 #include <QClipboard>
 /// @date: 2023.08.30 change by name
 /// @brief:
+///
+
+extern int m_udsResult;
 void DiagnosticWindow::traceTblContextCopy()
 {
     QString clipboardString;
@@ -285,9 +289,25 @@ void DiagnosticWindow::handleLaunchService()
     // 2. write back state
     // 3. model send service
 
+    /// @date: 2023.08.30 change by ly
+    /// @brief:获取端口连接的信号，通过connobject单例中通道是否绑定的结果判定是否连接
+    ///         如果绑定端口只有一个（不为空，已连接），但是选择错误，则提示通过界面重新选择
+    ///
+
     if (m_tplayerType == UDSOverCan && !messageBoxInfoDevIsConnected()) {
         return;
     }
+
+    if (!m_busname.isEmpty())
+    {
+        m_udsResult = wbSetDoCanRecvDataCallBackObj((const wb_int8_t *)m_busname.toLatin1().data(),std::bind(&DiagnosticWindow::updatedata,this,std::placeholders::_1,std::placeholders::_2));
+    }
+    else
+    {
+        emit showdatalen();
+        return;
+    }
+
     QPushButton *pb = qobject_cast<QPushButton*>(QObject::sender());
     if (pb == nullptr) {
         return;
@@ -314,7 +334,7 @@ void DiagnosticWindow::handleLaunchService()
         /// @brief:replace action by pushbutton
         ui->setting->setEnabled(false);
         ui->load->setEnabled(false);
-//        cfgWindow->setEnabled(false);
+//        cfgWindow->setEnabled(false);     //blocked
 //        loadCddWindow->setEnabled(false);
         // move to model
         if (m_curService != nullptr && (m_curService->getType() == ServiceGroup) && m_testerPresentSettings->isEnabled()) {
@@ -326,8 +346,8 @@ void DiagnosticWindow::handleLaunchService()
         pb->setText(initState);
         m_model->stopLaunchService();
         ui->udsServiceManageTreeView->setEnabled(true);
-        cfgWindow->setEnabled(true);
-        loadCddWindow->setEnabled(true);
+//        cfgWindow->setEnabled(true);    // blocked
+//        loadCddWindow->setEnabled(true);
         if (m_curService != nullptr && (m_curService->getType() == ServiceGroup) && m_testerPresentSettings->isEnabled()) {
             m_testerPresentSettings->stopSend();
         }

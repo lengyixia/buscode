@@ -28,6 +28,7 @@
 #include "xbusframe.h"
 #include "connobject.h"
 
+
 /// @date: 2023.08.30 change by name
 /// @brief:
 
@@ -111,7 +112,14 @@ DiagnosticWindow::DiagnosticWindow(QString name/*, IniNode &sectionConfig*//* IP
     qRegisterMetaType<m_reqandresID>("m_reqandresID&");
     showUdsSettingDialog();
     ui->stackedWidget->setCurrentIndex(1);
+    connect(this,&DiagnosticWindow::showdatalen,this,&DiagnosticWindow::showDatalenError);
 }
+
+void DiagnosticWindow::showDatalenError()
+{
+    QMessageBox::warning(this,"Warnning","Please select the correct device channel",QMessageBox::Yes);
+}
+
 /// @date: 2023.08.30 change by ly
 /// @brief:
 void DiagnosticWindow::passdata(m_reqandresID &mreqres)

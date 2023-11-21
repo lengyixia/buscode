@@ -110,7 +110,7 @@ DiagnosticSettingDialog::DiagnosticSettingDialog(QString name,IProject *pro, Ser
     ui->label_15->setVisible(false);
     ui->label_16->setVisible(false);
     ui->label_17->setVisible(false);
-
+    ui->widget->hide();
     connect(ui->buttonGroup,SIGNAL(buttonClicked(int)),this,SLOT(rdbtclicked(int)));
 //    if (isChinese)
 //    {

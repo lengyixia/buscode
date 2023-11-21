@@ -87,6 +87,7 @@ public slots:
     void on_pbLaunchService0xFF_clicked();
 
     void updatebusname(QString &m_busName);
+    void showDatalenError();
 private slots:
     void handleServiceAdded(int row);
     void handleNewDataInTraceTblView();
@@ -108,6 +109,8 @@ signals:
     void passid(m_reqandresID &mreqres);
     void passRecdata(QByteArray mdata);
     void transtptype(UDSTPType m_tplayerType);
+
+    void showdatalen();
 
 private slots:
     void removeAllServices(bool toggled);

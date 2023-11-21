@@ -52,7 +52,9 @@ void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOpti
         editOpt.palette.setBrush(QPalette::Active,QPalette::Highlight,QBrush(QColor("#D3D3D3")));//newColor
         //按钮背景颜色
         editOpt.palette.setBrush(QPalette::Active,QPalette::Button,QBrush(QColor("#D3D3D3")));
-        editOpt.palette.setBrush(QPalette::Active,QPalette::Base,QBrush(QColor("transparent")));
+
+        editOpt.palette.setBrush(QPalette::Active,QPalette::Base,QBrush(QColor("#transparent")));
+
         editOpt.titleBarFlags.setFlag(Qt::FramelessWindowHint,true);
         editOpt.text = m_titleName;
 
@@ -344,6 +346,10 @@ MainWindow::MainWindow(QWidget *parent)
 //    ui->tabWidget->addTab(m_mdiArea1,"default");
     m_addPagebtn = new QtMaterialFlatButton(tr("+ NewPage"), this);
     m_addPagebtn->setFixedSize(90,28);
+    QFont font;
+    font.setFamily("等线");
+    font.setPointSize(8);
+    m_addPagebtn->setFont(font);
 
     m_addPagebtn->setStyleSheet("background-color:#efcdd0");
     ui->tabWidget->setCornerWidget(m_addPagebtn,Qt::BottomLeftCorner);
@@ -587,7 +593,7 @@ void MainWindow::on_m_addPagebtn_clicked()
     ui->tabWidget->addTab(m_temp,tempName);
 //    m_temp->setStyleSheet("background-color:#EEE5DE;");
     ui->tabWidget->setCurrentIndex(curTabIndex);
-    ui->tabWidget->currentWidget()->setStyleSheet("background-color:#FFFAFA;");
+//    ui->tabWidget->currentWidget()->setStyleSheet("background-color:#FFFAFA;");
 //    QFont font3;
 //    font3.setFamily("等线");
 //    font3.setPointSize(8);
@@ -681,7 +687,7 @@ void MainWindow::newDiagsession()
     QString tempName = QInputDialog::getText(NULL, "Input Dialog",
                                                 "Please input your name",
                                                 QLineEdit::Normal,
-                                                "your comment",
+                                                tr("Diagnostic Window %1").arg(m_diagNameNum),
                                                 &isOK,
                                                 Qt::WindowFlags(0),
                                                 Qt::ImhHiddenText);
@@ -694,24 +700,22 @@ void MainWindow::newDiagsession()
 
     auto m_mdiwindow = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
 //    m_mdiwindow->setWindowIcon( QIcon(QPixmap(1,1)) );
-    m_mdiwindow->setParent(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
-    m_mdiwindow->setStyle(new Myproxystyle);
+//    m_mdiwindow->setParent(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
+    m_mdiwindow->setStyle(new Myproxystyle(tempName));
     auto m_diag = new DiagnosticWindow(tempName,cannums);
-    connect(m_diag,&DiagnosticWindow::destroyed,this,[](){
-        qDebug()<<"m_diag";
-    });
 
-    QString nname = "CAN3" ;
-    wb_uint16_t m_len =1000;
-    wbOpenChannel((wb_int8_t*)nname.toLatin1().data(),m_len);
-//    connect(m_diag,&DiagnosticWindow::updaterecdata,m_diag,&DiagnosticWindow::updateline,Qt::QueuedConnection);
-    m_udsResult = wbSetDoCanRecvDataCallBackObj((const wb_int8_t *)nname.toLatin1().data(),std::bind(&DiagnosticWindow::updatedata,m_diag,std::placeholders::_1,std::placeholders::_2));
+//    QString nname = "CAN3" ;
+//    wb_uint16_t m_len =1000;
+//    wbOpenChannel((wb_int8_t*)nname.toLatin1().data(),m_len);
+////    connect(m_diag,&DiagnosticWindow::updaterecdata,m_diag,&DiagnosticWindow::updateline,Qt::QueuedConnection);
+//    m_udsResult = wbSetDoCanRecvDataCallBackObj((const wb_int8_t *)nname.toLatin1().data(),std::bind(&DiagnosticWindow::updatedata,m_diag,std::placeholders::_1,std::placeholders::_2));
 
     m_mdiwindow->setWidget(m_diag);
 
-    m_mdiwindow->resize(1000,700);
-
+//    m_mdiwindow->resize(1000,700);
+    m_mdiwindow->setGeometry(0,0,1000,700);
     m_mdiwindow->show();
+    m_mdiwindow->widget()->show();
 
 
 
@@ -736,7 +740,7 @@ void MainWindow::newDiagsession()
 //            m_mdiwindow->mdiArea()->removeSubWindow(m_mdiwindow);
 
 //            m_mdiwindow->setParent(temp_mdi);
-            m_mdiwindow->setWidget(m_diag);
+//            m_mdiwindow->setWidget(m_diag);
             temp_mdi->addSubWindow(m_mdiwindow);
             m_mdiwindow->show();
             m_mdiwindow->widget()->show();
@@ -760,11 +764,9 @@ void MainWindow::newDiagsession()
         }
 
     });
-    m_actmenu->addAction("delete",this,[=]()
+    m_actmenu->addAction("delete",[=]()
     {
 //        m_mdiwindow->setParent(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
-
-
         for (int i = 0;i<ui->tabWidget->count();i++)
         {
             auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
@@ -841,20 +843,6 @@ MyMdiArea::MyMdiArea(QWidget *parent):QMdiArea(parent)
 
 }
 
-//void MyMdiArea:: paintEvent(QPaintEvent *e)
-//{
-////    Q_UNUSED(e);
-//    QStyleOption opt;
-//    opt.init(this);
-//    QPainter p(this);
-//    style()->drawPrimitive(QStyle::PE_Widget, &opt, &p, this);
-//}
-
-//MyMdiArea::~MyMdiArea()
-//{
-
-//}
-
 void MainWindow::on_cascadeSubWindow_clicked()
 {
     MyMdiArea *mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
@@ -868,8 +856,10 @@ void MainWindow::on_cascadeSubWindow_clicked()
 void MainWindow::on_tileSubWindow_clicked()
 {
     MyMdiArea *mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
-    mdi->tileSubWindows();
     dynamic_cast<QAbstractScrollArea *>(mdi)->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    mdi->tileSubWindows();
+    this->showFullScreen();
+    this->showMaximized();
 }
 
 void MainWindow::on_actionMessage_Sender_triggered()

@@ -413,8 +413,8 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
     /// @date: 2023.04.23 change by laiyh
     /// @brief:设定固定的字体大小
     QFont font;
-    font.setPointSize(10);
-    font.setBold(true);
+    font.setPointSize(9);
+    font.setBold(false);
     font.setFamily("等线");
     int colum=ui->treeWidget->topLevelItemCount();
     for(int i=0;i<colum;i++)
@@ -512,8 +512,6 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
  */
 void DeviceConfig::initUIWidgets()
 {
-
-
     m_gpCan1StdRateMode = new QButtonGroup(this);
     m_gpCan1StdRateMode->addButton(ui->rbCan1StdRatePdv, RATE_BY_PREDEFINED);
     m_gpCan1StdRateMode->addButton(ui->rbCan1StdRateCtv, RATE_BY_CUSTOMIZED);
@@ -7372,7 +7370,7 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
                    "|655[0-2]\\d|6553[0-5])$");
         if(!rx.exactMatch(item->text()))
         {
-           emit showDatalenError();
+           emit showdatalen();
            item->setText("");
            return;
         }
@@ -7383,7 +7381,7 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
         QRegExp rx_dec ("1[a-fA-F0-9]{0,7}|[a-fA-F0-9]{0,7}");
         if(!rx_dec.exactMatch(item->text()))
         {
-           emit showDatalenError();
+           emit showdatalen();
            item->setText("");
            return;
         }
@@ -7408,7 +7406,7 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
 
         if(!dec.exactMatch(item->text()))
         {
-           emit showDatalenError();
+           emit showdatalen();
            item->setText("");
            return;
         }
@@ -7416,7 +7414,7 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
         QString str = item->text();
         if (str.size()>128)
         {
-            emit showDatalenError();
+            emit showdatalen();
             str = str.mid(0,128);
         }
         int insertCount = (str.count() / 2) + ((str.count() % 2) ? 1 : 0);  // 计算需插入空格的数量
