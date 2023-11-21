@@ -7,7 +7,7 @@
 struct Channel
 {
 public:
-    enum ChannelType {CanChannel,LinChannel};
+    enum ChannelType {CanChannel,LinChannel,FryChannel,EthChannel};
     Channel() = default;
     Channel(ChannelType t,const QString &n)
         : type(t),name(n)

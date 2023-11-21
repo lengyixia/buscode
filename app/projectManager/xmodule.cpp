@@ -14,7 +14,7 @@ Module::~Module()
 {
 }
 
-PAttriArray Module::creatAttribude(QString &name)
+PAttriArray Module::creatAttribudeArray(const QString &name)
 {
     if(name.isEmpty()||m_AttriMap.contains(name))
         return nullptr;
@@ -31,12 +31,12 @@ PAttriArray Module::creatAttribude(QString &name)
     }
 }
 
-PAttriArray Module::getAttribude(QString &name) const
+PAttriArray Module::getAttribudeArray(const QString &name) const
 {
     return m_AttriMap.value(name);
 }
 
-void Module::rmAttribude(QString &name)
+void Module::rmAttribudeArray(const QString &name)
 {
    int num= m_AttriMap.remove(name);
     hasChange=(bool)num;
@@ -82,7 +82,7 @@ void Module::loadConfig(const QDomElement &element)
     while(!attri.isNull())
     {
         auto name=attri.firstChildElement("attriArrayName").text();
-        auto Attr=creatAttribude(name);
+        auto Attr=creatAttribudeArray(name);
         if(!Attr)
         {
             return;

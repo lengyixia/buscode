@@ -61,13 +61,4 @@ void InterfacePage::initBusNumGroupBox()
     //连接数量切换的信号
     connect(ui->canNumCmb,QOverload<int>::of(&QComboBox::currentIndexChanged),this,&InterfacePage::onCanCmbIdxChange);
     connect(ui->linNumCmb,QOverload<int>::of(&QComboBox::currentIndexChanged),this,&InterfacePage::onLinCmbIdxChange);
-
-    /// @date: 2023.09.28 change by whm
-    /// @brief:需要修改
-    /// 设置数量的调用时机应该在最后，最好在mainwindow构造的最后一行
-    //设置各个总线数量的默认值
-//    const int canNum = 2;
-//    const int linNum = 2;
-//    ui->canNumCmb->setCurrentIndex(canNum);
-//    ui->linNumCmb->setCurrentIndex(linNum);
 }

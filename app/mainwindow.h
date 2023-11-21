@@ -15,11 +15,12 @@
 #include "carconfigdialog.h"
 #include "carconfigwindow.h"
 #include "sscreenconfigdialog.h"
-
 #include <QProxyStyle>
 
 class QButtonGroup;
 class CanReceiveThread;
+class ProjectSaveHelper;
+class ProjectLoadHelper;
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -53,6 +54,8 @@ private:
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
+    friend class ProjectSaveHelper;
+    friend class ProjectLoadHelper;
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
@@ -63,8 +66,10 @@ public:
     void newDiagsession();
 
     int m_diagNameNum = 0;
+private:
     template <typename T> QMdiSubWindow *createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn,QString defaultText = "");
-
+    void initProjectHelper();
+    void addPage(int idx,const QString &name);
 
 private slots:
     void onLeftBtnsClicked(int idx);
@@ -85,7 +90,7 @@ private slots:
     void on_hardwareBtn_clicked();
 
     void getCANnum(int num);
-    void on_m_addPagebtn_clicked();
+    void onAddPagebtnClicked();
 
     void closeTab(const int& index);
 //    void subWindowAct(QMdiSubWindow* subWindow);
@@ -106,6 +111,12 @@ private slots:
 
     void on_projectStopBtn_clicked();
 
+
+    void on_actionNew_Project_triggered();
+
+    void on_actionOpen_Project_triggered();
+
+    void on_actionSave_Project_triggered();
 
 private:
     Ui::MainWindow *ui;
@@ -142,12 +153,15 @@ private:
     QMdiSubWindow *m_loaddatamdiwindow = nullptr;
 
     QPushButton *m_addPagebtn;
-    int curTabIndex = 0;
     QMap<QString,QWidget> map;
 
     CanReceiveThread *m_canRecvThread = nullptr;
     MsgSenderDialog *m_msgsend = nullptr;
 
     QMenu *m_pMyMenu;
+
+    //项目保存与加载
+    ProjectSaveHelper *m_projectSaveHelper = nullptr;
+    ProjectLoadHelper *m_projectLoadHelper = nullptr;
 };
 #endif // MAINWINDOW_H

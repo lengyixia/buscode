@@ -35,6 +35,7 @@ enum ModuleType{
     EthBusModule,
     DoCanModule,
     DoLinModule,
+    NoTypeModule,   //与协议无关的模块使用这个
     //有需要自己添加
 };
 
@@ -77,9 +78,9 @@ public:
     ~Module();
     friend class ProjectManager;
     //创建新属性，单个模块不能有相同名字的属性名字重复时
-    PAttriArray creatAttribude(QString& name);
-    PAttriArray getAttribude(QString& name)const;
-    void rmAttribude(QString& name);
+    PAttriArray creatAttribudeArray(const QString& name);
+    PAttriArray getAttribudeArray(const QString& name)const;
+    void rmAttribudeArray(const QString& name);
     QString getModuleName()const;
     ModuleType getModuletype()const;
     const QMap<QString,PAttriArray>& getAttriMap()const;

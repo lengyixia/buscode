@@ -27,8 +27,12 @@ public:
     void rmModule(ModuleType,const QString& name);
     //返回这一类型下的所有模块
     ModuleList getModule(ModuleType)const;
+    ModuleList getAllModule()const;
+    PModule getModule(ModuleType,const QString &);
+    QList<ModuleType> getAllModuleType()const;
 
     bool getProjectChanged();
+    void clearAllModule();
 
     //加载配置
     void loadConfigFromFile(const QString& path);

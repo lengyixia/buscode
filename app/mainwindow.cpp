@@ -29,6 +29,8 @@
 #include <QMap>
 #include "qtmaterialflatbutton.h"
 
+#include "projectsavehelper.h"
+#include "projectloadhelper.h"
 
 Myproxystyle::Myproxystyle(const QString &titleName)
     : QProxyStyle(QStyleFactory::create("Fusion"))
@@ -347,7 +349,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     m_addPagebtn->setStyleSheet("background-color:#efcdd0");
     ui->tabWidget->setCornerWidget(m_addPagebtn,Qt::BottomLeftCorner);
-    connect(m_addPagebtn,SIGNAL(clicked()),this,SLOT(on_m_addPagebtn_clicked()));
+    connect(m_addPagebtn,SIGNAL(clicked()),this,SLOT(onAddPagebtnClicked()));
     connect(ui->tabWidget, &QTabWidget::tabBarClicked, this, [=](int index)
         {
             ui->tabWidget->setCurrentIndex(index);
@@ -494,6 +496,8 @@ MainWindow::MainWindow(QWidget *parent)
     interfacepage->setModal(false);
     interfacepage->resize(330,220);
     interfacepage->setChannelNum(Channel::CanChannel,2);
+
+    initProjectHelper();
 }
 
 void MainWindow::showCustomMenu()
@@ -558,51 +562,19 @@ MainWindow::~MainWindow()
     }
 }
 
-void MainWindow::on_m_addPagebtn_clicked()
+void MainWindow::onAddPagebtnClicked()
 {
-    QWidget *tempw = new QWidget;
-    MyMdiArea *m_temp= new MyMdiArea();
-    QMdiSubWindow *tempsub = m_temp->addSubWindow(tempw);
-    tempsub->show();
-    tempsub->hide();
-    curTabIndex += 1;
-
-//    m_mdiArea = m_temp;
-
-    bool isOK;
+    bool ok = false;
     QString tempName = QInputDialog::getText(NULL, "Input Dialog",
                                                 "Please input your name",
                                                 QLineEdit::Normal,
                                                 "your comment",
-                                                &isOK,
+                                                &ok,
                                                 Qt::WindowFlags(0),
                                                 Qt::ImhHiddenText);
 
-    if (!isOK)
-    {
-        return;
-    }
-    m_temp->setBackground(Qt::NoBrush);
-//    m_mdiArea->setStyleSheet("background-color:#EEE5DE;")
-    ui->tabWidget->addTab(m_temp,tempName);
-//    m_temp->setStyleSheet("background-color:#EEE5DE;");
-    ui->tabWidget->setCurrentIndex(curTabIndex);
-    ui->tabWidget->currentWidget()->setStyleSheet("background-color:#FFFAFA;");
-//    QFont font3;
-//    font3.setFamily("等线");
-//    font3.setPointSize(8);
-//    QFontMetrics metrics(font3); // 创建字体度量对象
-//    int width = metrics.horizontalAdvance(tempName)+30; // 获取字符串的宽度（像素）
-//    ui->tabWidget->tabBar()->setStyleSheet("height: 100px; ");
-//    ui->tabWidget->tabBar()->setStyleSheet(QString("width: %1px; ").arg(width));
-//    ui->tabWidget->tabBar()->setStyleSheet("QTabBar::tab { color: black; "
-//                "font:等线;"
-//                "font-size:8;"
-//                "background-color: #EEE5DE;"
-//                "border:1px solid #333333;"
-//                "border-radius:5px;"
-//                " margin-right: 1px; }"
-//                );
+    if (!ok) return;
+    addPage(ui->tabWidget->count(),tempName);
 }
 
 void MainWindow::onLeftBtnsClicked(int idx)
@@ -784,6 +756,27 @@ void MainWindow::newDiagsession()
     ui->m_diagbtn->setMenu(m_diagMenu); //设置下拉菜单
 }
 
+void MainWindow::initProjectHelper()
+{
+    m_projectSaveHelper = new ProjectSaveHelper(*this);
+    m_projectLoadHelper = new ProjectLoadHelper(*this);
+}
+
+void MainWindow::addPage(int idx, const QString &name)
+{
+    QWidget *w = new QWidget;
+    MyMdiArea *area = new MyMdiArea();
+    QMdiSubWindow *sub = area->addSubWindow(w);
+    //去掉拖影
+    sub->show();
+    sub->hide();
+
+    area->setBackground(Qt::NoBrush);
+    //ui->tabWidget->addTab(area,name);
+    ui->tabWidget->insertTab(idx,area,name);
+    //ui->tabWidget->setCurrentIndex(idx);
+    ui->tabWidget->currentWidget()->setStyleSheet("background-color:#FFFAFA;");
+}
 
 //获取通道数
 void MainWindow::getCANnum(int num)
@@ -959,4 +952,22 @@ void MainWindow::on_projectStopBtn_clicked()
     ui->projectStartBtn->setEnabled(true);
     ui->projectStopBtn->setEnabled(false);
     AppSingleton<ProjectObject>::instance().setRunning(false);
+}
+
+void MainWindow::on_actionNew_Project_triggered()
+{
+
+}
+
+void MainWindow::on_actionOpen_Project_triggered()
+{
+    on_actionNew_Project_triggered();
+    QString testPath = "C:/Users/dingyu/Desktop/saveTest.xml";
+    m_projectLoadHelper->loadProject(testPath);
+}
+
+void MainWindow::on_actionSave_Project_triggered()
+{
+    QString testPath = "C:/Users/dingyu/Desktop/saveTest.xml";
+    m_projectSaveHelper->saveProject(testPath);
 }
