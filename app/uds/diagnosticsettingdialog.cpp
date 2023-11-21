@@ -1403,7 +1403,7 @@ void DiagnosticSettingDialog::on_pbUnLoadCdd_clicked()
 
 void DiagnosticSettingDialog::rdbtclicked(int id)
 {
-    ui->verticalLayout->setEnabled(id==1);
+//    ui->verticalLayout->setEnabled(id==1);
     ui->port->setEnabled(id==1);
     ui->ip1->setEnabled(id==1);
     ui->ip2->setEnabled(id==1);
