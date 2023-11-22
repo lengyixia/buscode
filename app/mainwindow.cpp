@@ -500,9 +500,8 @@ MainWindow::MainWindow(QWidget *parent)
     //设置默认接口数量
     interfacepage = new InterfacePage(this);
     interfacepage->setModal(false);
-    interfacepage->resize(330,220);
-    interfacepage->setChannelNum(Channel::CanChannel,2);
-
+    //interfacepage->setChannelNum(Channel::CanChannel,2);
+    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
     initProjectHelper();
 }
 
@@ -808,7 +807,7 @@ void MainWindow::on_mappingBtn_clicked()
     {
         mappingpage = new MappingPage(this);
         mappingpage->setModal(false);
-        mappingpage->resize(600,340);
+        mappingpage->resize(630,395);
     }
     mappingpage->show();
 }
@@ -819,7 +818,7 @@ void MainWindow::on_loadDatabaseBtn_clicked()
     {
         databasepage = new DatabasePage(this);
         databasepage->setModal(false);
-        databasepage->resize(600,340);
+        databasepage->resize(630,395);
     }
     databasepage->show();
 }

@@ -28,13 +28,7 @@ void CanReceiveThread::run()
         int ret = wbRecvHandleMsg(AppSingleton<CanObject>::instance().m_recvHandle,rxMsgVec,&msglen,10);
         if(ret == WIZBUS_NO_ERROR)
         {
-            for(int i =0;i<msglen;++i)
-            {
-                //qInfo() << __LINE__ << QString("recv[data:%1,fromt:0x%2]").arg(QString(QByteArray((char*)rxMsgVec[i]->data,rxMsgVec[i]->dataLeng).toHex(' '))).arg(rxMsgVec[i]->option.CanOption.option,2,16,QChar('0'));
-                //qDebug() << __LINE__ << QString((char*)(rxMsgVec[0]->PortName));
-                //emit AppSingleton<CanObject>::instance().readyRead(rxMsgVec);
-                emit recvNewMsg(rxMsgVec);
-            }
+            emit recvNewMsg(rxMsgVec);
         }
         else
         {

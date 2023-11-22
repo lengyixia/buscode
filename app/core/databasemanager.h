@@ -10,6 +10,8 @@
 class DataBaseManager
 {
 public:
+    QMap<QString,QString> getDbFilePathMap() {return m_dbFilePathMap;}
+
     Vector::DBC::File *getDbcHandle(const QString &chnName);
     Vector::DBC::Network *getDbcNetwork(const QString &chnName);
 
@@ -20,7 +22,8 @@ public:
     bool isLoadDatabase(const Channel &chn);
 
 private:
-    QMap<Channel,void*> m_dbFileMap;    //保存所有端口已加载的数据库内容
+    QMap<Channel,void*> m_dbFileMap;        //保存所有端口已加载的数据库内容
+    QMap<QString,QString> m_dbFilePathMap;  //保存已加载的数据库的路径（保存项目使用）
 };
 
 #endif // DATABASEMANAGER_H

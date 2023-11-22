@@ -62,7 +62,7 @@ QVariant CanMsgModel::data(const QModelIndex &index, int role) const
                 case CanPeriodicMessage::Id:
                     return Utils::Base::formatHexNum(msgdata->getId());
                 case CanPeriodicMessage::Chn:
-                    return m_chnName;
+                    return msgdata->getChnName();
                 case CanPeriodicMessage::Format:
                     return (msgdata->getIsFd() ? "CAN FD" : "CAN STD");
                 case CanPeriodicMessage::DataLen:
@@ -275,8 +275,17 @@ void CanMsgModel::addNewRow(int row)
 {
     if(row != m_periodicMessages.size()) return;
 
-    m_periodicMessages.append(new CanPeriodicMessage(m_chnName,this));
+    CanPeriodicMessage *cpm = new CanPeriodicMessage(m_chnName,this);
+    m_periodicMessages.append(cpm);
     emit dataChanged(index(row,0,QModelIndex()),index(row,columnCount()-1,QModelIndex()));
+
+    connect(cpm,&CanPeriodicMessage::sendOver,this,&CanMsgModel::refresh);
+}
+
+void CanMsgModel::refresh()
+{
+    beginResetModel();
+    endResetModel();
 }
 
 void CanMsgModel::fillHeaderModel(QStandardItemModel &headerModel)

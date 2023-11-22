@@ -12,7 +12,8 @@ public:
     void saveProject(const QString &path);
 
 private:
-    void saveWorkWindow();
+    //void saveMainWindow();
+    void saveWorkArea();
     void saveProjectInterface();
     void saveChannelMapping();
     void saveDbcPath();

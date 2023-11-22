@@ -21,6 +21,9 @@ public:
 
     void addNewRow(int row);
 
+private slots:
+    void refresh();
+
 private:
     void fillHeaderModel(QStandardItemModel &headerModel);
 

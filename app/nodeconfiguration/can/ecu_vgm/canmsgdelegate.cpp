@@ -1,4 +1,5 @@
 #include "canmsgdelegate.h"
+#include <QDebug>
 #include <QComboBox>
 #include <QLineEdit>
 #include <QSpinBox>
@@ -110,6 +111,7 @@ QWidget *CanMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         default:
             return QStyledItemDelegate::createEditor(parent, option, index);
     }
+
     return editor;
 }
 
@@ -119,39 +121,36 @@ void CanMsgDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
     switch (index.column())
     {
         case CanPeriodicMessage::Name:
-        {
-            QLineEdit *le = static_cast<QLineEdit *>(editor);
-            le->setText(value.toString());
-            break;
-        }
         case CanPeriodicMessage::Id:
+        case CanPeriodicMessage::Bit0:
+        case CanPeriodicMessage::Bit1:
+        case CanPeriodicMessage::Bit2:
+        case CanPeriodicMessage::Bit3:
+        case CanPeriodicMessage::Bit4:
+        case CanPeriodicMessage::Bit5:
+        case CanPeriodicMessage::Bit6:
+        case CanPeriodicMessage::Bit7:
         {
             QLineEdit *le = static_cast<QLineEdit *>(editor);
             le->setText(value.toString());
             break;
         }
         case CanPeriodicMessage::Chn:
-        {
-            QComboBox *cb = static_cast<QComboBox *>(editor);
-            int idx = cb->findText(value.toString());
-            if (idx == -1) idx = 0;
-            cb->setCurrentIndex(idx);
-            break;
-        }
         case CanPeriodicMessage::Format:
-        {
-            QComboBox *cb = static_cast<QComboBox *>(editor);
-            int idx = cb->findText(value.toString());
-            if (idx == -1) idx = 0;
-            cb->setCurrentIndex(idx);
-            break;
-        }
         case CanPeriodicMessage::DataLen:
         {
             QComboBox *cb = static_cast<QComboBox *>(editor);
             int idx = cb->findText(value.toString());
             if (idx == -1) idx = 0;
             cb->setCurrentIndex(idx);
+            break;
+        }
+        case CanPeriodicMessage::Period:
+        case CanPeriodicMessage::Delay:
+        case CanPeriodicMessage::Times:
+        {
+            QSpinBox *sb = static_cast<QSpinBox *>(editor);
+            sb->setValue(value.toInt());
             break;
         }
         default:

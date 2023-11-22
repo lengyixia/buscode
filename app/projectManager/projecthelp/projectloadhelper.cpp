@@ -4,7 +4,8 @@
 #include "ui_mainwindow.h"
 #include <QVariantMap>
 
-//#include "projectobject.h"
+#include "projectobject.h"
+#include "connobject.h"
 
 using namespace WizbusPorject;
 
@@ -50,19 +51,29 @@ void ProjectLoadHelper::loadWorkWindow()
 void ProjectLoadHelper::loadProjectInterface()
 {
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Interface");
-    PAttriArray cpArray = module->getAttribudeArray("count");
+    PAttriArray cpArray = module->getAttribudeArray("Count");
     const QVariantMap &content = cpArray->getAttriMap();
 
-    m_mainWindow.interfacepage->setChannelNum(Channel::CanChannel,content["CAN"].toInt());
-    m_mainWindow.interfacepage->setChannelNum(Channel::LinChannel,content["LIN"].toInt());
-    m_mainWindow.interfacepage->setChannelNum(Channel::FryChannel,content["FlexRay"].toInt());
-    m_mainWindow.interfacepage->setChannelNum(Channel::EthChannel,content["Ethernet"].toInt());
+    ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+    proObj.resetChannelNum(Channel::CanChannel,content["CAN"].toInt());
+    proObj.resetChannelNum(Channel::LinChannel,content["LIN"].toInt());
+    proObj.resetChannelNum(Channel::FxrChannel,content["FlexRay"].toInt());
+    proObj.resetChannelNum(Channel::EthChannel,content["Ethernet"].toInt());
 }
 
 //加载Channel的映射
 void ProjectLoadHelper::loadChannelMapping()
 {
+    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Mapping");
+    PAttriArray cpArray = module->getAttribudeArray("Channel");
+    const QVariantMap &content = cpArray->getAttriMap();
 
+    QList<Channel> avilChnList = AppSingleton<ConnObject>::instance().getAvilChnList();
+    for(auto it = content.cbegin();it!=content.cend();++it)
+    {
+        //qDebug() << it.key() << "," << it.value().toString();
+
+    }
 }
 
 //加载数据库的路径
