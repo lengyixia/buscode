@@ -26,10 +26,36 @@ void ProjectManager::rmModule(ModuleType t, const QString &name)
     hasChange=(bool)num;
 }
 
-
 ModuleList ProjectManager::getModule(ModuleType t) const
 {
     return m_AllModule[t].values();
+}
+
+
+ModuleList ProjectManager::getAllModule() const
+{
+    ModuleList list;
+    for(auto& pr:m_AllModule)
+    {
+    list.append(pr.values());
+    }
+
+    return list;
+}
+
+PModule ProjectManager::getModule(ModuleType t, const QString &s)
+{
+    ModuleList list = getModule(t);
+    for(int i =0;i<list.size();++i)
+    {
+        if(list[i]->getModuleName() == s) return list[i];
+    }
+    return nullptr;
+}
+
+QList<ModuleType> ProjectManager::getAllModuleType() const
+{
+    return m_AllModule.keys();
 }
 
 bool ProjectManager::getProjectChanged()
@@ -45,6 +71,11 @@ bool ProjectManager::getProjectChanged()
     }
     }
     return false;
+}
+
+void ProjectManager::clearAllModule()
+{
+    m_AllModule.clear();
 }
 
 void ProjectManager::loadConfigFromFile(const QString &path)

@@ -34,6 +34,7 @@ INCLUDEPATH += $$PWD/nodeconfiguration/can/ecu_vgm
 INCLUDEPATH += $$PWD/nodeconfiguration/can/panel
 INCLUDEPATH += $$PWD/uds
 INCLUDEPATH += $$PWD/projectManager
+INCLUDEPATH += $$PWD/projectManager/projecthelp
 INCLUDEPATH += $$PWD/devicesetting
 INCLUDEPATH += $$PWD/libqtfibex
 INCLUDEPATH += $$PWD/script
@@ -182,6 +183,8 @@ HEADERS += \
     onboardapplication/sscreenitemdialog.h \
     onboardapplication/sscreenmntitemdialog.h \
     project.h \
+    projectManager/projecthelp/projectloadhelper.h \
+    projectManager/projecthelp/projectsavehelper.h \
     projectManager/projectmanager.h \
     projectManager/xmodule.h \
 #    script/bscore.h \
@@ -306,6 +309,8 @@ SOURCES += \
     onboardapplication/sscreenitemdialog.cpp \
     onboardapplication/sscreenmntitemdialog.cpp \
     project.cpp \
+    projectManager/projecthelp/projectloadhelper.cpp \
+    projectManager/projecthelp/projectsavehelper.cpp \
     projectManager/projectmanager.cpp \
     projectManager/xmodule.cpp \
 #    script/bscore.cpp \

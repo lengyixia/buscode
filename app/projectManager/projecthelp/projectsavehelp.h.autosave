@@ -1,0 +1,12 @@
+#ifndef PROJECTSAVEHELP_H
+#define PROJECTSAVEHELP_H
+
+
+
+class ProjectSaveHelp
+{
+public:
+    ProjectSaveHelp();
+};
+
+#endif // PROJECTSAVEHELP_H

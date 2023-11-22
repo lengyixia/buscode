@@ -104,13 +104,15 @@ DiagnosticSettingDialog::DiagnosticSettingDialog(QString name,IProject *pro, Ser
     ui->lineEdit_4->setEnabled(false);
     ui->lineEdit_5->setEnabled(false);
     ui->lineEdit_6->setEnabled(false);
-    ui->label_24->setVisible(false);
-    ui->label_25->setVisible(false);
-    ui->label_26->setVisible(false);
-    ui->label_15->setVisible(false);
-    ui->label_16->setVisible(false);
-    ui->label_17->setVisible(false);
+//    ui->label_24->setVisible(false);
+//    ui->label_25->setVisible(false);
+//    ui->label_26->setVisible(false);
+//    ui->label_15->setVisible(false);
+//    ui->label_16->setVisible(false);
+//    ui->label_17->setVisible(false);
     ui->widget->hide();
+    ui->label_19->hide();
+    ui->lineEdit->hide();
     connect(ui->buttonGroup,SIGNAL(buttonClicked(int)),this,SLOT(rdbtclicked(int)));
 //    if (isChinese)
 //    {
@@ -122,6 +124,14 @@ DiagnosticSettingDialog::DiagnosticSettingDialog(QString name,IProject *pro, Ser
     connect(this,&DiagnosticSettingDialog::showbox,this,&DiagnosticSettingDialog::showwarn);
     connect(ui->bustype, QOverload<int>::of(&QComboBox::currentIndexChanged),
                     this, &DiagnosticSettingDialog::onbustypeIndexChanged);
+
+    for (int i = 0;i<ui->listWidget->count();i++)
+    {
+        QListWidgetItem *item = ui->listWidget->item(i);
+        item->setIcon(QIcon(":/resource/mainwindow/expanded.png"));
+        ui->listWidget->setIconSize(QSize(16,16));
+
+    }
 }
 
 DiagnosticSettingDialog::~DiagnosticSettingDialog()
@@ -1421,12 +1431,12 @@ void DiagnosticSettingDialog::rdbtclicked(int id)
     ui->lineEdit_5->setEnabled(id==2);
     ui->lineEdit_6->setEnabled(id==2);
 
-    ui->label_24->setVisible(id==2);
-    ui->label_25->setVisible(id==2);
-    ui->label_26->setVisible(id==2);
-    ui->label_15->setVisible(id==1);
-    ui->label_16->setVisible(id==1);
-    ui->label_17->setVisible(id==1);
+//    ui->label_24->setVisible(id==2);
+//    ui->label_25->setVisible(id==2);
+//    ui->label_26->setVisible(id==2);
+//    ui->label_15->setVisible(id==1);
+//    ui->label_16->setVisible(id==1);
+//    ui->label_17->setVisible(id==1);
 
 
     if (id == 2)

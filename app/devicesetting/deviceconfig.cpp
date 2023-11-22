@@ -7417,6 +7417,11 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
             emit showdatalen();
             str = str.mid(0,128);
         }
+        if (str.count()%2 != 0)
+        {
+            str = "0"+str;
+        }
+
         int insertCount = (str.count() / 2) + ((str.count() % 2) ? 1 : 0);  // 计算需插入空格的数量
         for (int i = 1; i < insertCount; i++) {                             // 遍历插入空格
             str.insert(3 * i - 1, " ");

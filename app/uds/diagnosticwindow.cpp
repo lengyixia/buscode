@@ -113,6 +113,9 @@ DiagnosticWindow::DiagnosticWindow(QString name/*, IniNode &sectionConfig*//* IP
     showUdsSettingDialog();
     ui->stackedWidget->setCurrentIndex(1);
     connect(this,&DiagnosticWindow::showdatalen,this,&DiagnosticWindow::showDatalenError);
+
+
+    ui->load->hide();
 }
 
 void DiagnosticWindow::showDatalenError()

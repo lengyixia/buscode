@@ -39,7 +39,7 @@ QVariant TraceModel::headerData(int section, Qt::Orientation orientation, int ro
 {
     if (orientation == Qt::Horizontal)
     {
-        if(role == Qt::DisplayRole)
+        if(role == Qt::DisplayRole && section >= 0 && section < m_headerList.size())
         {
             return m_headerList.at(section);
         }

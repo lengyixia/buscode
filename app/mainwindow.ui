@@ -1543,6 +1543,9 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
     <property name="title">
      <string>Project</string>
     </property>
+    <addaction name="actionNew_Project"/>
+    <addaction name="actionOpen_Project"/>
+    <addaction name="actionSave_Project"/>
    </widget>
    <widget class="QMenu" name="menuDatabase">
     <property name="font">
@@ -1641,6 +1644,21 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
     <font>
      <family>等线</family>
     </font>
+   </property>
+  </action>
+  <action name="actionNew_Project">
+   <property name="text">
+    <string>New Project</string>
+   </property>
+  </action>
+  <action name="actionOpen_Project">
+   <property name="text">
+    <string>Open Project</string>
+   </property>
+  </action>
+  <action name="actionSave_Project">
+   <property name="text">
+    <string>Save Project</string>
    </property>
   </action>
  </widget>
