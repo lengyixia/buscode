@@ -74,9 +74,9 @@ QString ConnObject::getRealName(const QString &vname)
     return m_vTorMap[vname];
 }
 
-QMap<QString, QString> ConnObject::getRToVMap()
+QMap<QString, QString> ConnObject::getVToRMap()
 {
-    return m_rTovMap;
+    return m_vTorMap;
 }
 
 void ConnObject::onSpxThreadToUiThread(QList<Channel> chnList)

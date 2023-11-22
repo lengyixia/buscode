@@ -20,7 +20,7 @@ public:
     void unbindChnName(const QString &vname);
     QString getVirualName(const QString &rname);
     QString getRealName(const QString &vname);
-    QMap<QString,QString> getRToVMap();
+    QMap<QString,QString> getVToRMap();
     bool m_devConnected = false;
 
     QString cur_devname;

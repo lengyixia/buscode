@@ -19,16 +19,18 @@ public:
     static const int m_ethMaxNum = 0;
 
     explicit InterfacePage(QWidget *parent = nullptr);
-    ~InterfacePage();  
-    void setChannelNum(Channel::ChannelType type,int num);
+    ~InterfacePage();
+
+protected:
+    void showEvent(QShowEvent *) override;
 
 private slots:
-    void onCanCmbIdxChange(int idx);
-    void onLinCmbIdxChange(int idx);
+    void on_buttonBox_accepted();
+
+    void on_buttonBox_rejected();
 
 private:
     void initBusNumGroupBox();
-
 
     Ui::InterfacePage *ui;
 };

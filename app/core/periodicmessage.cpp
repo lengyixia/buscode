@@ -6,31 +6,12 @@
 #include "connobject.h"
 
 QList<PeriodicMessage*> PeriodicMessage::m_allCycleMessage = QList<PeriodicMessage*>();
-bool PeriodicMessage::m_isConnSignal = false;
-
-void PeriodicMessage::onRunningChange(bool running)
-{
-    for(int i=0;i<m_allCycleMessage.size();++i)
-    {
-        m_allCycleMessage[i]->setEnable(running);
-    }
-}
 
 PeriodicMessage::PeriodicMessage(const QString &chnName,QObject *parent)
     : QObject(parent)
     , m_chnName(chnName)
     , m_data(8,0)
 {
-    if(!m_isConnSignal)
-    {
-        m_isConnSignal = true;
-        ProjectObject &obj = AppSingleton<ProjectObject>::instance();
-        connect(&obj,&ProjectObject::runningChange,[&](bool running){
-            onRunningChange(running);
-        });
-    }
-
-    //m_data.reset(new TxDataMessage);
     m_timer = new QTimer(this);
     this->setPeriod(0);
     connect(m_timer,&QTimer::timeout,this,&PeriodicMessage::onTimeout);
@@ -59,15 +40,19 @@ void PeriodicMessage::setEnable(bool enable)
     if(m_enable)
     {
         m_compTimes = 0;
-        if(AppSingleton<ProjectObject>::instance().getRunning())
+        if(m_timer->interval()==0)
+        {
+            m_enable = false;
+            for(int i =0;i<m_times;++i)
+            {
+                sendMessageOnce();
+            }
+        }
+        else
         {
             QTimer::singleShot(m_delay,this,[this](){
                 m_timer->start();
             });
-        }
-        else
-        {
-            if(m_timer->interval()==0) m_enable = false;
         }
     }
     else
@@ -83,6 +68,8 @@ bool PeriodicMessage::getEnable()
 
 void PeriodicMessage::setPeriod(int period)
 {
+    if(m_timer->interval() == period) return;
+
     m_timer->stop();
     m_enable = false;
 
@@ -180,14 +167,9 @@ CanPeriodicMessage::~CanPeriodicMessage()
     qDebug() << __func__;
 }
 
-void CanPeriodicMessage::onTimeout()
+void CanPeriodicMessage::sendMessageOnce()
 {
-    if(m_timer->interval()==0 || (m_times!=0 && ++m_compTimes>=m_times))
-    {
-        m_timer->stop();
-        m_enable = false;
-    }
-
+    if(!AppSingleton<ProjectObject>::instance().getRunning()) return;
     TxDataMessage message;
     message.m_Id.canId = m_id;
     message.dataLeng = m_data.count();
@@ -197,5 +179,15 @@ void CanPeriodicMessage::onTimeout()
     if(m_isBrs) message.option.CanOption.option |= 1<<6;
     QString realChannel = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
     wbSendMessage(realChannel.toLatin1().data(),&message);
-    //qInfo() << QDateTime::currentDateTime().toString() << ":" << ret << "," << realChannel << "," << m_chnName;
+}
+
+void CanPeriodicMessage::onTimeout()
+{
+    if(m_times!=0 && ++m_compTimes>=m_times)
+    {
+        m_timer->stop();
+        m_enable = false;
+        emit sendOver();
+    }
+    sendMessageOnce();
 }

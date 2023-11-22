@@ -18,24 +18,17 @@ InterfacePage::~InterfacePage()
     delete ui;
 }
 
-void InterfacePage::setChannelNum(Channel::ChannelType type, int num)
+void InterfacePage::showEvent(QShowEvent *)
 {
-    if(type == Channel::CanChannel)
-    {
-        ui->canNumCmb->setCurrentIndex(num);
-    }
-}
-
-void InterfacePage::onCanCmbIdxChange(int idx)
-{
-    //导致需要删除界面的提示后面再加
-    qDebug() << __func__ << "," << idx;
-    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,idx);
-}
-
-void InterfacePage::onLinCmbIdxChange(int idx)
-{
-
+    ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+    int canNum = proObj.getChannelNum(Channel::CanChannel);
+    int linNum = proObj.getChannelNum(Channel::LinChannel);
+    int fxrNum = proObj.getChannelNum(Channel::FxrChannel);
+    int ethNum = proObj.getChannelNum(Channel::EthChannel);
+    ui->canNumCmb->setCurrentIndex(canNum);
+    ui->linNumCmb->setCurrentIndex(linNum);
+    ui->fxrNumCmb->setCurrentIndex(fxrNum);
+    ui->ethNumCmb->setCurrentIndex(ethNum);
 }
 
 void InterfacePage::initBusNumGroupBox()
@@ -57,8 +50,22 @@ void InterfacePage::initBusNumGroupBox()
     {
         ui->ethNumCmb->addItem(QString::number(i));
     }
+}
 
-    //连接数量切换的信号
-    connect(ui->canNumCmb,QOverload<int>::of(&QComboBox::currentIndexChanged),this,&InterfacePage::onCanCmbIdxChange);
-    connect(ui->linNumCmb,QOverload<int>::of(&QComboBox::currentIndexChanged),this,&InterfacePage::onLinCmbIdxChange);
+void InterfacePage::on_buttonBox_accepted()
+{
+    int canNum = ui->canNumCmb->currentIndex();
+    int linNum = ui->linNumCmb->currentIndex();
+    int fxrNum = ui->fxrNumCmb->currentIndex();
+    int ethNum = ui->ethNumCmb->currentIndex();
+    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,canNum);
+    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,linNum);
+    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,fxrNum);
+    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,ethNum);
+    close();
+}
+
+void InterfacePage::on_buttonBox_rejected()
+{
+    close();
 }

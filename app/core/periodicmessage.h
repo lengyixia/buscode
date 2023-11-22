@@ -13,7 +13,6 @@ class PeriodicMessage : public QObject
 public:
     static QList<PeriodicMessage*> m_allCycleMessage;
     static bool m_isConnSignal;
-    static void onRunningChange(bool running);
 
     PeriodicMessage(const QString &chnName,QObject *parent = nullptr);
     ~PeriodicMessage();
@@ -40,8 +39,12 @@ public:
     QByteArray getData();
     QByteArray &getDataRef();
 
+signals:
+    void sendOver();
+
 protected slots:
     virtual void onTimeout() = 0;
+    virtual void sendMessageOnce() = 0;
 
 protected:
     //std::shared_ptr<TxDataMessage> m_data;
@@ -50,7 +53,7 @@ protected:
     QTimer *m_timer = nullptr;
 
     quint32 m_id = 0;
-    int m_period = 0;
+    //int m_period = 0;
     int m_delay = 0;        //延迟
     int m_times = 0;        //发送次数
     int m_compTimes = 0;    //完成次数
@@ -75,6 +78,9 @@ public:
     bool getIsBrs() {return m_isBrs;}
     void setIsFd(bool isFd) {m_isFd = isFd;}
     bool getIsFd() {return m_isFd;}
+
+protected:
+    void sendMessageOnce() override;
 
 protected slots:
     void onTimeout() override;

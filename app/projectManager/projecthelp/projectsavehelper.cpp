@@ -5,8 +5,20 @@
 
 #include "projectobject.h"
 #include "connobject.h"
+#include "databasemanager.h"
 
 using namespace WizbusPorject;
+
+//先保存好所有的数据
+//暂时不使用这个函数
+static void setWindowAttribut(const PAttriArray &windowArray,const QRect &geometry,bool isShow)
+{
+    windowArray->setAttribute("X",geometry.x());
+    windowArray->setAttribute("Y",geometry.y());
+    windowArray->setAttribute("Width",geometry.width());
+    windowArray->setAttribute("Height",geometry.height());
+    windowArray->setAttribute("Show",isShow);
+}
 
 ProjectSaveHelper::ProjectSaveHelper(MainWindow &mainWindow)
     : m_mainWindow(mainWindow)
@@ -16,7 +28,7 @@ ProjectSaveHelper::ProjectSaveHelper(MainWindow &mainWindow)
 //读取各个模块内容，最后保存到文件
 void ProjectSaveHelper::saveProject(const QString &path)
 {
-    saveWorkWindow();
+    saveWorkArea();
     saveProjectInterface();
     saveChannelMapping();
     saveDbcPath();
@@ -26,40 +38,54 @@ void ProjectSaveHelper::saveProject(const QString &path)
     manager->clearAllModule();
 }
 
-//保存工作页面数量
-void ProjectSaveHelper::saveWorkWindow()
-{
-    PModule module = ProjectManager::instance()->creatModule("WorkWindow",NoTypeModule);
-    PAttriArray cpArray = module->creatAttribudeArray("ChildPage");
+//保存主窗口
+//void ProjectSaveHelper::saveMainWindow()
+//{
+//    PModule module = ProjectManager::instance()->creatModule("MainWindow",NoTypeModule);
 
+//    PAttriArray pnArray = module->creatAttribudeArray("Window");
+
+//}
+
+//保存工作区域
+void ProjectSaveHelper::saveWorkArea()
+{
+    PModule module = ProjectManager::instance()->creatModule("WorkArea",NoTypeModule);
+
+    PAttriArray pnArray = module->creatAttribudeArray("PageName");
     QTabWidget *tabWidget = m_mainWindow.ui->tabWidget;
     for(int i =0;i<tabWidget->count();++i)
     {
-        cpArray->setAttribute(QString("Page%1").arg(i),tabWidget->tabText(i));
+        pnArray->setAttribute(QString("Page%1").arg(i),tabWidget->tabText(i));
     }
 }
 
-//保存各个接口的数量
+//保存Interface窗口
 void ProjectSaveHelper::saveProjectInterface()
 {
     PModule module = ProjectManager::instance()->creatModule("Interface",NoTypeModule);
-    PAttriArray cpArray = module->creatAttribudeArray("Count");
 
+//    PAttriArray windowArray = module->creatAttribudeArray("Window");
+//    windowArray->setAttribute("X",m_mainWindow.interfacepage->x());
+//    windowArray->setAttribute("Y",m_mainWindow.interfacepage->y());
+//    windowArray->setAttribute("Show",m_mainWindow.interfacepage->isHidden());
+
+    PAttriArray countArray = module->creatAttribudeArray("Count");
     ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
-    cpArray->setAttribute("CAN",proObj.getChannelNum(Channel::CanChannel));
-    cpArray->setAttribute("LIN",proObj.getChannelNum(Channel::LinChannel));
-    cpArray->setAttribute("FlexRay",proObj.getChannelNum(Channel::FryChannel));
-    cpArray->setAttribute("Ethernet",proObj.getChannelNum(Channel::EthChannel));
+    countArray->setAttribute("CAN",proObj.getChannelNum(Channel::CanChannel));
+    countArray->setAttribute("LIN",proObj.getChannelNum(Channel::LinChannel));
+    countArray->setAttribute("FlexRay",proObj.getChannelNum(Channel::FxrChannel));
+    countArray->setAttribute("Ethernet",proObj.getChannelNum(Channel::EthChannel));
 }
 
 //保存Channel的映射
 void ProjectSaveHelper::saveChannelMapping()
 {
     PModule module = ProjectManager::instance()->creatModule("Mapping",NoTypeModule);
-    PAttriArray cpArray = module->creatAttribudeArray("Channel");
 
-    QMap<QString,QString> rToVMap = AppSingleton<ConnObject>::instance().getRToVMap();
-    for(auto it = rToVMap.cbegin();it!=rToVMap.cend();++it)
+    PAttriArray cpArray = module->creatAttribudeArray("Channel");
+    QMap<QString,QString> vToRMap = AppSingleton<ConnObject>::instance().getVToRMap();
+    for(auto it = vToRMap.cbegin();it!=vToRMap.cend();++it)
     {
         cpArray->setAttribute(it.key(),it.value());
     }
@@ -68,5 +94,12 @@ void ProjectSaveHelper::saveChannelMapping()
 //保存数据库的路径
 void ProjectSaveHelper::saveDbcPath()
 {
+    PModule module = ProjectManager::instance()->creatModule("DataBase",NoTypeModule);
 
+    PAttriArray pathArray = module->creatAttribudeArray("Path");
+    QMap<QString,QString> pathMap = AppSingleton<DataBaseManager>::instance().getDbFilePathMap();
+    for(auto it = pathMap.cbegin();it!=pathMap.cend();++it)
+    {
+        pathArray->setAttribute(it.key(),it.value());
+    }
 }

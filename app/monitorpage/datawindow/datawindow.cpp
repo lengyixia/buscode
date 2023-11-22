@@ -37,7 +37,7 @@ QString enable = "QProgressBar {\
     "background-color:green;\
 }";
 
-const QStringList DataWindow::headerLabel = {"Channel","Name", "Value", "Unit", "Raw Value", "Bar"};
+const QStringList DataWindow::headerLabel = {"Channel","Name", "Value", "Unit", "Raw Value", "Value Bar"};
 const char *DataWindow::dataWindow = "DataWindow";
 IndexAllocater DataWindow::m_indexAllocater;
 

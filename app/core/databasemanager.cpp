@@ -41,6 +41,8 @@ bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
     {
         Q_ASSERT(false);
     }
+
+    m_dbFilePathMap.insert(chn.name,dbName);
     return true;
 }
 
@@ -58,6 +60,7 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
         Q_ASSERT(false);
     }
     m_dbFileMap.remove(chn);
+    m_dbFilePathMap.remove(chn.name);
 }
 
 bool DataBaseManager::isLoadDatabase(const Channel &chn)
