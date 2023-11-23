@@ -183,3 +183,8 @@ void ReplayCanWidget::on_stopBtn_clicked()
     ui->pauseBtn->setText("pause");
     setBtnsEnable(true,false,false);
 }
+
+void ReplayCanWidget::on_sliderMultiple_valueChanged(int value)
+{
+    ui->lbMultipleValue->setText(QString::number(value));
+}

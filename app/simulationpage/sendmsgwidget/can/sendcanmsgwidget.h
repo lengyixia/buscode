@@ -16,8 +16,14 @@ public:
 private:
     void initMsgView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages);
     void initSigView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages);
+    void initBtnSignals();
 
 private slots:
+    void onAddBtnClicked();
+    void onDelBtnClicked();
+    void onEnableBtnClicked();
+    void onDisableBtnClicked();
+
     void onMsgTableViewDoubleClicked(const QModelIndex &index);
 
     void onMsgTableViewClicked(const QModelIndex &index);

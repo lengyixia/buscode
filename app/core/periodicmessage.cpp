@@ -43,7 +43,8 @@ void PeriodicMessage::setEnable(bool enable)
         if(m_timer->interval()==0)
         {
             m_enable = false;
-            for(int i =0;i<m_times;++i)
+            int times = qMax(m_times,1);
+            for(int i =0;i<times;++i)
             {
                 sendMessageOnce();
             }

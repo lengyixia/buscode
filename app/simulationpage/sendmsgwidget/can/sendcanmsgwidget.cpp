@@ -17,6 +17,7 @@ SendCanMsgWidget::SendCanMsgWidget(QWidget *parent)
     Channel chn(Channel::CanChannel,"CAN-1");
     initMsgView(chn,m_periodicMessages);
     initSigView(chn,m_periodicMessages);
+    initBtnSignals();
 
     connect(ui->msgTableView,&QTableView::doubleClicked,this,&SendCanMsgWidget::onMsgTableViewDoubleClicked);
     connect(ui->msgTableView,&QTableView::clicked,this,&SendCanMsgWidget::onMsgTableViewClicked);
@@ -71,6 +72,51 @@ void SendCanMsgWidget::initSigView(const Channel &chn,QList<PeriodicMessage*> &p
     ui->sigTableView->setColumnWidth(static_cast<int>(CanSigModel::CanSigCol::Inc), 25);
     ui->sigTableView->setColumnWidth(static_cast<int>(CanSigModel::CanSigCol::Enable), 48);
     ui->sigTableView->resizeColumnToContents(static_cast<int>(CanSigModel::CanSigCol::Enable));
+}
+
+void SendCanMsgWidget::initBtnSignals()
+{
+    connect(ui->addBtn,&QPushButton::clicked,this,&SendCanMsgWidget::onAddBtnClicked);
+    connect(ui->delBtn,&QPushButton::clicked,this,&SendCanMsgWidget::onDelBtnClicked);
+    connect(ui->enabelBtn,&QPushButton::clicked,this,&SendCanMsgWidget::onEnableBtnClicked);
+    connect(ui->disableBtn,&QPushButton::clicked,this,&SendCanMsgWidget::onDisableBtnClicked);
+}
+
+void SendCanMsgWidget::onAddBtnClicked()
+{
+    m_msgmodel->addNewRow(m_periodicMessages.size());
+}
+
+void SendCanMsgWidget::onDelBtnClicked()
+{
+    QModelIndex idx = ui->msgTableView->currentIndex();
+    if(!idx.isValid()) return;
+
+    int r = idx.row();
+    if(r<0 || r>=m_periodicMessages.size()) return;
+
+    PeriodicMessage *m = m_periodicMessages[r];
+    m_periodicMessages.removeAt(r);
+    delete m;
+    m_msgmodel->refresh();
+}
+
+void SendCanMsgWidget::onEnableBtnClicked()
+{
+    for(int i =0;i<m_periodicMessages.size();++i)
+    {
+        m_periodicMessages[i]->setEnable(true);
+    }
+    m_msgmodel->refresh();
+}
+
+void SendCanMsgWidget::onDisableBtnClicked()
+{
+    for(int i =0;i<m_periodicMessages.size();++i)
+    {
+        m_periodicMessages[i]->setEnable(false);
+    }
+    m_msgmodel->refresh();
 }
 
 void SendCanMsgWidget::onMsgTableViewDoubleClicked(const QModelIndex &index)

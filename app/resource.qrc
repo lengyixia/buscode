@@ -83,5 +83,9 @@
         <file>resource/mainwindow/replay.png</file>
         <file>resource/mainwindow/SMS.png</file>
         <file>resource/mainwindow/Python2.png</file>
+        <file>resource/trace/add.png</file>
+        <file>resource/trace/delete.png</file>
+        <file>resource/trace/disableAll.png</file>
+        <file>resource/trace/enableAll.png</file>
     </qresource>
 </RCC>

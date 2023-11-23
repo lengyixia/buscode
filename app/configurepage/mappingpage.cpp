@@ -2,6 +2,9 @@
 #include "ui_mappingpage.h"
 #include "projectobject.h"
 #include "mappingloadrow.h"
+#include "connobject.h"
+#include <QMessageBox>
+#include <QSet>
 
 MappingPage::MappingPage(QWidget *parent) :
     QDialog(parent),
@@ -29,20 +32,53 @@ void MappingPage::onCanNumChange(int num)
     {
         for(int i =count;i<num;++i)
         {
-            Channel chn(Channel::CanChannel,QString("CAN-%1").arg(i+1));
-            ui->canLayout->addWidget(new MappingLoadRow(chn,this));
+            MappingLoadRow *m = new MappingLoadRow(Channel(Channel::CanChannel,QString("CAN-%1").arg(i+1)),this);
+            ui->canLayout->addWidget(m);
+            m_mappingLoadRowList.append(m);
         }
     }
     else
     {
-        //删除ui后，数据库位置也要同步删除
         while( (count = ui->canLayout->count()) != num)
         {
             QLayoutItem *item = ui->canLayout->itemAt(count-1);
             ui->canLayout->removeItem(item);
-            item->widget()->deleteLater();
-        }
 
-        //删除数据未实现
+            MappingLoadRow *m = static_cast<MappingLoadRow*>(item->widget());
+            m_mappingLoadRowList.removeOne(m);
+            delete m;
+        }
+    }
+}
+
+void MappingPage::on_buttonBox_accepted()
+{
+    ConnObject &obj = AppSingleton<ConnObject>::instance();
+    QList<QPair<QString,QString>> pairList;
+    for(int i =0;i<m_mappingLoadRowList.size();++i)
+    {
+        pairList.append(m_mappingLoadRowList[i]->getRowData());
+    }
+    bool flag = obj.bindChannels(pairList);
+    close();
+
+    if(!flag)
+    {
+        QMessageBox::critical(this,"Critical","An error occurred while binding hardware");
+    }
+}
+
+void MappingPage::on_buttonBox_rejected()
+{
+    close();
+}
+
+void MappingPage::showEvent(QShowEvent *)
+{
+    QMap<QString,QString> m = AppSingleton<ConnObject>::instance().getRToVMap();
+    MappingLoadRow::m_curUsedRname.clear();
+    for(auto it = m.cbegin();it!=m.cend();++it)
+    {
+        MappingLoadRow::m_curUsedRname.insert(it.key());
     }
 }

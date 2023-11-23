@@ -1,5 +1,16 @@
 #include "databasemanager.h"
 
+QMap<QString, QString> DataBaseManager::getDbFilePathMap()
+{
+    return m_dbFilePathMap;
+}
+
+QString DataBaseManager::getDbFilePath(const QString &chnName)
+{
+    if(!m_dbFilePathMap.contains(chnName)) return QString();
+    return m_dbFilePathMap[chnName];
+}
+
 Vector::DBC::File *DataBaseManager::getDbcHandle(const QString &chnName)
 {
     Channel chn(Channel::CanChannel,chnName);
@@ -28,8 +39,8 @@ Vector::DBC::Message DataBaseManager::getDbcMessage(const QString &chnName,quint
 
 bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
 {
-    if(dbName.isEmpty()) return false;
-    unLoadDatabase(chn);
+    unLoadDatabase(chn);    //如果传入空路径，相当于解除绑定，返回true
+    if(dbName.isEmpty()) return true;
 
     if(chn.type == Channel::CanChannel)
     {

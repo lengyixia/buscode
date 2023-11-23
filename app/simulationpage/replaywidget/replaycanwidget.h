@@ -36,6 +36,8 @@ private slots:
 
     void on_stopBtn_clicked();
 
+    void on_sliderMultiple_valueChanged(int value);
+
 private:
     Ui::ReplayCanWidget *ui;
     QList<QComboBox*> m_comboBoxList;

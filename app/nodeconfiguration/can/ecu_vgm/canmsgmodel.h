@@ -21,7 +21,7 @@ public:
 
     void addNewRow(int row);
 
-private slots:
+public slots:
     void refresh();
 
 private:

@@ -16,11 +16,13 @@ public:
     ConnObject(QObject *parent = nullptr);
 
     QList<Channel> getAvilChnList() {return m_avilChnList;}
-    bool bindChnName(const QString &vname,const QString &rname);
+    //bool bindChnName(const QString &vname,const QString &rname);
     void unbindChnName(const QString &vname);
+    bool bindChannels(const QList<QPair<QString,QString>> &pairList);
     QString getVirualName(const QString &rname);
     QString getRealName(const QString &vname);
     QMap<QString,QString> getVToRMap();
+    QMap<QString,QString> getRToVMap();
     bool m_devConnected = false;
 
     QString cur_devname;

@@ -30,6 +30,14 @@ private slots:
 
     void on_msgTableView_clicked(const QModelIndex &index);
 
+    void on_addBtn_clicked();
+
+    void on_delBtn_clicked();
+
+    void on_enablebtn_clicked();
+
+    void on_disableBtn_clicked();
+
 private:
     Ui::CanConfigurationWidget *ui;
     QList<PeriodicMessage*> &m_periodicMessages;

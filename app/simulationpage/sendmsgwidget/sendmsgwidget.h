@@ -7,6 +7,7 @@
 namespace Ui {
 class SendMsgWidget;
 }
+class PeriodicMessage;
 
 class SendMsgWidget : public QWidget
 {
@@ -19,6 +20,7 @@ public:
 protected:
     Ui::SendMsgWidget *ui;
     Channel::ChannelType m_chnType;
+    QList<PeriodicMessage*> m_periodicMessages;
 };
 
 #endif // SENDMSGWIDGET_H

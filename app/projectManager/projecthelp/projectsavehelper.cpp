@@ -25,6 +25,12 @@ ProjectSaveHelper::ProjectSaveHelper(MainWindow &mainWindow)
 {
 }
 
+//将程序初始化为刚打开时的状态
+void ProjectSaveHelper::newProject()
+{
+
+}
+
 //读取各个模块内容，最后保存到文件
 void ProjectSaveHelper::saveProject(const QString &path)
 {
@@ -36,6 +42,56 @@ void ProjectSaveHelper::saveProject(const QString &path)
     ProjectManager *manager = ProjectManager::instance();
     manager->saveConfgiToFile(path);
     manager->clearAllModule();
+}
+
+void ProjectSaveHelper::addWidget(TracePage *w)
+{
+
+}
+
+void ProjectSaveHelper::addWidget(GraphicPage *w)
+{
+
+}
+
+void ProjectSaveHelper::addWidget(DataWindow *w)
+{
+
+}
+
+void ProjectSaveHelper::addWidget(BusLoadPage *w)
+{
+
+}
+
+void ProjectSaveHelper::addWidget(LogViewWidget *w)
+{
+
+}
+
+void ProjectSaveHelper::addWidget(SimulationPage *w)
+{
+
+}
+
+void ProjectSaveHelper::addWidget(SendCanMsgWidget *w)
+{
+
+}
+
+void ProjectSaveHelper::addWidget(ReplayCanWidget *w)
+{
+
+}
+
+void ProjectSaveHelper::addWidget(PanelDialog *w)
+{
+
+}
+
+void ProjectSaveHelper::addWidget(DiagnosticWindow *w)
+{
+
 }
 
 //保存主窗口
@@ -83,11 +139,11 @@ void ProjectSaveHelper::saveChannelMapping()
 {
     PModule module = ProjectManager::instance()->creatModule("Mapping",NoTypeModule);
 
-    PAttriArray cpArray = module->creatAttribudeArray("Channel");
+    PAttriArray chnArray = module->creatAttribudeArray("Channel");
     QMap<QString,QString> vToRMap = AppSingleton<ConnObject>::instance().getVToRMap();
     for(auto it = vToRMap.cbegin();it!=vToRMap.cend();++it)
     {
-        cpArray->setAttribute(it.key(),it.value());
+        chnArray->setAttribute(it.key(),it.value());
     }
 }
 
