@@ -27,7 +27,6 @@ public:
 
     void newProject();
     void saveProject(const QString &path);
-    void saveDynamicSession(DiagnosticWindow *);
 
     //将创建的QMdiSubWindow中的widget都进行保存
     void addWidget(TracePage *w);
@@ -37,30 +36,56 @@ public:
     void addWidget(LogViewWidget *w);
     void addWidget(SimulationPage *w);
     void addWidget(SendCanMsgWidget *w);
-    void addWidget(ReplayCanWidget *w);
     void addWidget(PanelDialog *w);
+    void addWidget(ReplayCanWidget *w);
     void addWidget(DiagnosticWindow *w);
+
+    void removeWidget(TracePage *w);
+    void removeWidget(GraphicPage *w);
+    void removeWidget(DataWindow *w);
+    void removeWidget(BusLoadPage *w);
+    void removeWidget(LogViewWidget *w);
+    void removeWidget(SimulationPage *w);
+    void removeWidget(SendCanMsgWidget *w);
+    void removeWidget(PanelDialog *w);
+    void removeWidget(ReplayCanWidget *w);
+    void removeWidget(DiagnosticWindow *w);
 
 private:
     //void saveMainWindow();
     void saveWorkArea();
-    void saveProjectInterface();
-    void saveChannelMapping();
-    void saveDbcPath();
-
+    void saveChannlWindow();
+    void saveMappingWindow();
+    void saveDatabaseWindow();
+    void saveHardwareWindow();
+    void saveTraceWinow();
+    void saveGraphicWindow();
+    void saveDataWindow();
+    void saveStatisticsWindow();
+    void saveLoggingWindow();
+    void saveEcuWindow();
+    void saveMessagesWindow();
+    void savePanelWindow();
+    void saveReplayWindow();
+    void saveNewTaskWindow();
 
 private:
     MainWindow &m_mainWindow;
 
-    QList<DiagnosticWindow *> m_diagnostic;
-
 private:
     void clearToolBtnAction(QToolButton *btn);
     void closeDialog(QDialog *d);
+    //名字以界面看到的文字命名
     QList<TracePage*> m_traceList;
     QList<GraphicPage*> m_graphicList;
-    QList<SendCanMsgWidget*> m_sendCanMsgList;
-
+    QList<DataWindow*> m_dataList;
+    QList<BusLoadPage*> m_statisticsList;
+    QList<LogViewWidget*> m_loggingList;
+    QList<SimulationPage*> m_ecuList;
+    QList<SendCanMsgWidget*> m_messagesList;
+    QList<PanelDialog*> m_panelList;
+    QList<ReplayCanWidget*> m_replayList;
+    QList<DiagnosticWindow*> m_newtaskList;
 };
 
 #endif // PROJECTSAVEHELPER_H

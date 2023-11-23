@@ -83,6 +83,10 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMen
     sub->setStyle(new Myproxystyle(name));
 
     T *subwidget = new T;
+    m_projectSaveHelper->addWidget(subwidget);
+    connect(subwidget,&QObject::destroyed,[this,subwidget](){
+       m_projectSaveHelper->removeWidget(subwidget);
+    });
     sub->setWidget(subwidget);
     sub->resize(1000,700);
     sub->show();
@@ -512,14 +516,11 @@ void MainWindow::newDiagsession()
 
     m_mdiwindow->setStyle(new Myproxystyle(tempName));
     auto m_diag = new DiagnosticWindow(tempName,cannums);
-    m_projectSaveHelper->saveDynamicSession(m_diag);
 
     m_mdiwindow->setWidget(m_diag);
     m_mdiwindow->setGeometry(0,0,1000,800);
     m_mdiwindow->show();
     m_mdiwindow->widget()->show();
-
-
 
     auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
     if(!mdi->subWidgetList.contains(m_mdiwindow))

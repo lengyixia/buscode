@@ -78,9 +78,20 @@ void ProjectSaveHelper::newProject()
 void ProjectSaveHelper::saveProject(const QString &path)
 {
     saveWorkArea();
-    saveProjectInterface();
-    saveChannelMapping();
-    saveDbcPath();
+    saveChannlWindow();
+    saveMappingWindow();
+    saveDatabaseWindow();
+    saveHardwareWindow();
+    saveTraceWinow();
+    saveGraphicWindow();
+    saveDataWindow();
+    saveStatisticsWindow();
+    saveLoggingWindow();
+    saveEcuWindow();
+    saveMessagesWindow();
+    savePanelWindow();
+    saveReplayWindow();
+    saveNewTaskWindow();
 
     ProjectManager *manager = ProjectManager::instance();
     manager->saveConfgiToFile(path);
@@ -89,52 +100,103 @@ void ProjectSaveHelper::saveProject(const QString &path)
 
 void ProjectSaveHelper::addWidget(TracePage *w)
 {
-
+    m_traceList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(GraphicPage *w)
 {
-
+    m_graphicList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(DataWindow *w)
 {
-
+    m_dataList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(BusLoadPage *w)
 {
-
+    m_statisticsList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(LogViewWidget *w)
 {
-
+    m_loggingList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(SimulationPage *w)
 {
-
+    m_ecuList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(SendCanMsgWidget *w)
 {
-
-}
-
-void ProjectSaveHelper::addWidget(ReplayCanWidget *w)
-{
-
+    m_messagesList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(PanelDialog *w)
 {
-
+    m_panelList.push_back(w);
 }
+
+void ProjectSaveHelper::addWidget(ReplayCanWidget *w)
+{
+    m_replayList.push_back(w);
+}
+
 
 void ProjectSaveHelper::addWidget(DiagnosticWindow *w)
 {
+    m_newtaskList.push_back(w);
+}
 
+void ProjectSaveHelper::removeWidget(TracePage *w)
+{
+    m_traceList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(GraphicPage *w)
+{
+    m_graphicList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(DataWindow *w)
+{
+    m_dataList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(BusLoadPage *w)
+{
+    m_statisticsList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(LogViewWidget *w)
+{
+    m_loggingList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(SimulationPage *w)
+{
+    m_ecuList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(SendCanMsgWidget *w)
+{
+    m_messagesList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(PanelDialog *w)
+{
+    m_panelList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(ReplayCanWidget *w)
+{
+    m_replayList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(DiagnosticWindow *w)
+{
+    m_newtaskList.removeOne(w);
 }
 
 //保存主窗口
@@ -159,10 +221,9 @@ void ProjectSaveHelper::saveWorkArea()
     }
 }
 
-//保存Interface窗口
-void ProjectSaveHelper::saveProjectInterface()
+void ProjectSaveHelper::saveChannlWindow()
 {
-    PModule module = ProjectManager::instance()->creatModule("Interface",NoTypeModule);
+    PModule module = ProjectManager::instance()->creatModule("Channel",NoTypeModule);
 
 //    PAttriArray windowArray = module->creatAttribudeArray("Window");
 //    windowArray->setAttribute("X",m_mainWindow.interfacepage->x());
@@ -177,12 +238,11 @@ void ProjectSaveHelper::saveProjectInterface()
     countArray->setAttribute("Ethernet",proObj.getChannelNum(Channel::EthChannel));
 }
 
-//保存Channel的映射
-void ProjectSaveHelper::saveChannelMapping()
+void ProjectSaveHelper::saveMappingWindow()
 {
     PModule module = ProjectManager::instance()->creatModule("Mapping",NoTypeModule);
 
-    PAttriArray chnArray = module->creatAttribudeArray("Channel");
+    PAttriArray chnArray = module->creatAttribudeArray("vTor");
     QMap<QString,QString> vToRMap = AppSingleton<ConnObject>::instance().getVToRMap();
     for(auto it = vToRMap.cbegin();it!=vToRMap.cend();++it)
     {
@@ -190,8 +250,7 @@ void ProjectSaveHelper::saveChannelMapping()
     }
 }
 
-//保存数据库的路径
-void ProjectSaveHelper::saveDbcPath()
+void ProjectSaveHelper::saveDatabaseWindow()
 {
     PModule module = ProjectManager::instance()->creatModule("DataBase",NoTypeModule);
 
@@ -203,6 +262,61 @@ void ProjectSaveHelper::saveDbcPath()
     }
 }
 
+void ProjectSaveHelper::saveHardwareWindow()
+{
+
+}
+
+void ProjectSaveHelper::saveTraceWinow()
+{
+
+}
+
+void ProjectSaveHelper::saveGraphicWindow()
+{
+
+}
+
+void ProjectSaveHelper::saveDataWindow()
+{
+
+}
+
+void ProjectSaveHelper::saveStatisticsWindow()
+{
+
+}
+
+void ProjectSaveHelper::saveLoggingWindow()
+{
+
+}
+
+void ProjectSaveHelper::saveEcuWindow()
+{
+
+}
+
+void ProjectSaveHelper::saveMessagesWindow()
+{
+
+}
+
+void ProjectSaveHelper::savePanelWindow()
+{
+
+}
+
+void ProjectSaveHelper::saveReplayWindow()
+{
+
+}
+
+void ProjectSaveHelper::saveNewTaskWindow()
+{
+
+}
+
 void ProjectSaveHelper::clearToolBtnAction(QToolButton *btn)
 {
     if(btn->menu()) btn->menu()->clear();
@@ -211,11 +325,4 @@ void ProjectSaveHelper::clearToolBtnAction(QToolButton *btn)
 void ProjectSaveHelper::closeDialog(QDialog *d)
 {
     if(d) d->close();
-}
-
-
-void ProjectSaveHelper::saveDynamicSession(DiagnosticWindow * m_diag)
-{
-    m_diagnostic.append(m_diag);
-    m_diag->feedbackUdsConfig();
 }
