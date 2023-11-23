@@ -72,6 +72,18 @@ void ProjectSaveHelper::newProject()
 
     DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
     dbObj.unLoadAllDatabases();
+
+    //清空保存的指针
+    m_traceList.clear();
+    m_graphicList.clear();
+    m_dataList.clear();
+    m_statisticsList.clear();
+    m_loggingList.clear();
+    m_ecuList.clear();
+    m_messagesList.clear();
+    m_panelList.clear();
+    m_replayList.clear();
+    m_newtaskList.clear();
 }
 
 //读取各个模块内容，最后保存到文件
