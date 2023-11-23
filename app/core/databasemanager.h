@@ -10,7 +10,8 @@
 class DataBaseManager
 {
 public:
-    QMap<QString,QString> getDbFilePathMap() {return m_dbFilePathMap;}
+    QMap<QString,QString> getDbFilePathMap();
+    QString getDbFilePath(const QString &chnName);
 
     Vector::DBC::File *getDbcHandle(const QString &chnName);
     Vector::DBC::Network *getDbcNetwork(const QString &chnName);

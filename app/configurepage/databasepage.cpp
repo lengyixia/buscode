@@ -2,6 +2,8 @@
 #include "ui_databasepage.h"
 #include "projectobject.h"
 #include "databaseloadrow.h"
+#include "databasemanager.h"
+#include <QMessageBox>
 
 DatabasePage::DatabasePage(QWidget *parent) :
     QDialog(parent),
@@ -30,20 +32,22 @@ void DatabasePage::onCanNumChange(int num)
     {
         for(int i =count;i<num;++i)
         {
-            ui->canLayout->addWidget(new DatabaseLoadRow(Channel(Channel::CanChannel,QString("CAN-%1").arg(i+1)),this));
+            DatabaseLoadRow *r = new DatabaseLoadRow(Channel(Channel::CanChannel,QString("CAN-%1").arg(i+1)),this);
+            ui->canLayout->addWidget(r);
+            m_dbLoadRowList.append(r);
         }
     }
     else
     {
-        //删除ui后，数据库位置也要同步删除
         while( (count = ui->canLayout->count()) != num)
         {
             QLayoutItem *item = ui->canLayout->itemAt(count-1);
             ui->canLayout->removeItem(item);
-            item->widget()->deleteLater();
-        }
 
-        //删除数据未实现
+            DatabaseLoadRow *r = static_cast<DatabaseLoadRow*>(item->widget());
+            m_dbLoadRowList.removeOne(r);
+            delete r;
+        }
     }
 }
 
@@ -52,4 +56,30 @@ void DatabasePage::onLinNumChange(int num)
 
 }
 
+void DatabasePage::on_buttonBox_accepted()
+{
+    DataBaseManager &dbManager = AppSingleton<DataBaseManager>::instance();
+    bool flag = true;
+    for(int i =0;i<m_dbLoadRowList.size();++i)
+    {
+        QPair<QString,QString> rd = m_dbLoadRowList[i]->getRowData();
+        const QString chnName = rd.first;
+        const QString path = rd.second;
+        if(chnName.contains("CAN"))
+        {
+            if(dbManager.getDbFilePath(chnName)==path) continue;
+            flag = flag && dbManager.loadDatabase(Channel(Channel::CanChannel,chnName),path);
+        }
+    }
+    close();
 
+    if(!flag)
+    {
+        QMessageBox::critical(this,"Critical","An error occurred while loading database");
+    }
+}
+
+void DatabasePage::on_buttonBox_rejected()
+{
+    close();
+}

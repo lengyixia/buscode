@@ -12,7 +12,7 @@ public:
     void loadProject(const QString &path);
 
 private:
-    void loadWorkWindow();
+    void loadWorkArea();
     void loadProjectInterface();
     void loadChannelMapping();
     void loadDbcPath();

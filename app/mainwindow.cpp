@@ -615,7 +615,7 @@ void MainWindow::on_mappingBtn_clicked()
     {
         mappingpage = new MappingPage(this);
         mappingpage->setModal(false);
-        mappingpage->resize(630,395);
+        mappingpage->resize(525,395);
     }
     mappingpage->show();
 }
@@ -725,13 +725,18 @@ void MainWindow::on_projectStopBtn_clicked()
 
 void MainWindow::on_actionNew_Project_triggered()
 {
-
+    m_projectSaveHelper->newProject();
 }
 
 void MainWindow::on_actionOpen_Project_triggered()
 {
+
     on_actionNew_Project_triggered();
     QString testPath = "C:/Users/lyh/Desktop/saveTest.xml";
+
+//    m_projectSaveHelper->newProject();
+//    QString testPath = "C:/Users/dingyu/Desktop/saveTest.xml";
+
     m_projectLoadHelper->loadProject(testPath);
 }
 

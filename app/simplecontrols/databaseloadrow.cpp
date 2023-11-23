@@ -17,8 +17,8 @@ DatabaseLoadRow::DatabaseLoadRow(const Channel &chn, QWidget *parent)
     m_nameLabel->setFixedWidth(66); //为了对齐
     m_pathLineEdit = new QLineEdit;
     m_pathLineEdit->setReadOnly(true);
-    m_loadBtn = new QPushButton("load");
-    m_unloadBtn = new QPushButton("unload");
+    m_loadBtn = new QPushButton("Load");
+    m_unloadBtn = new QPushButton("Unload");
 
     QHBoxLayout *mainLayout = new QHBoxLayout(this);
     mainLayout->setContentsMargins(0,0,0,0);
@@ -31,6 +31,18 @@ DatabaseLoadRow::DatabaseLoadRow(const Channel &chn, QWidget *parent)
     connect(m_unloadBtn,&QPushButton::clicked,this,&DatabaseLoadRow::onUnloadBtnClicked);
 }
 
+DatabaseLoadRow::~DatabaseLoadRow()
+{
+    qDebug() << __func__;
+    DataBaseManager &obj = AppSingleton<DataBaseManager>::instance();
+    obj.unLoadDatabase(m_channel);
+}
+
+QPair<QString, QString> DatabaseLoadRow::getRowData()
+{
+    return qMakePair(m_channel.name,m_pathLineEdit->text());
+}
+
 void DatabaseLoadRow::onLoadBtnClicked()
 {
     if(m_channel.type == Channel::CanChannel)
@@ -39,23 +51,20 @@ void DatabaseLoadRow::onLoadBtnClicked()
         QString dir = "./";
         QString filter = "Database files (*.dbc);;Database files (*.arxml);;All files(*.*)";
         QString filepath = QFileDialog::getOpenFileName(this,caption,dir,filter);
-        if(filepath.isEmpty()) return;
-        bool ret = AppSingleton<DataBaseManager>::instance().loadDatabase(m_channel,filepath);
-        qDebug() << ret;
-        if(ret)
-        {
-            m_pathLineEdit->setText(filepath);
-        }
-        else
-        {
-            QMessageBox::critical(this,"错误","加载数据库失败");
-        }
+        if(!filepath.isEmpty()) m_pathLineEdit->setText(filepath);
     }
     return;
 }
 
 void DatabaseLoadRow::onUnloadBtnClicked()
 {
-    AppSingleton<DataBaseManager>::instance().unLoadDatabase(m_channel);
+    //AppSingleton<DataBaseManager>::instance().unLoadDatabase(m_channel);
     m_pathLineEdit->clear();
+}
+
+void DatabaseLoadRow::showEvent(QShowEvent *event)
+{
+    QString path = AppSingleton<DataBaseManager>::instance().getDbFilePath(m_channel.name);
+    m_pathLineEdit->setText(path);
+    return QWidget::showEvent(event);
 }

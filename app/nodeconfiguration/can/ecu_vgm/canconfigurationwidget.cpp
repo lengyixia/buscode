@@ -103,3 +103,40 @@ void CanConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)
 {
     m_sigmodel->setActivedMsgIdx(index.row());
 }
+
+void CanConfigurationWidget::on_addBtn_clicked()
+{
+    m_msgmodel->addNewRow(m_periodicMessages.size());
+}
+
+void CanConfigurationWidget::on_delBtn_clicked()
+{
+    QModelIndex idx = ui->msgTableView->currentIndex();
+    if(!idx.isValid()) return;
+
+    int r = idx.row();
+    if(r<0 || r>=m_periodicMessages.size()) return;
+
+    PeriodicMessage *m = m_periodicMessages[r];
+    m_periodicMessages.removeAt(r);
+    delete m;
+    m_msgmodel->refresh();
+}
+
+void CanConfigurationWidget::on_enablebtn_clicked()
+{
+    for(int i =0;i<m_periodicMessages.size();++i)
+    {
+        m_periodicMessages[i]->setEnable(true);
+    }
+    m_msgmodel->refresh();
+}
+
+void CanConfigurationWidget::on_disableBtn_clicked()
+{
+    for(int i =0;i<m_periodicMessages.size();++i)
+    {
+        m_periodicMessages[i]->setEnable(false);
+    }
+    m_msgmodel->refresh();
+}

@@ -12,6 +12,8 @@
 #include "wizbus_basic.h"
 #include "wizbus_error.h"
 
+QSet<QString> MappingLoadRow::m_curUsedRname;
+
 MappingLoadRow::MappingLoadRow(const Channel &chn,QWidget *parent)
     : QWidget(parent)
     , m_channel(chn)
@@ -36,6 +38,18 @@ MappingLoadRow::MappingLoadRow(const Channel &chn,QWidget *parent)
     connect(m_unbindBtn,&QPushButton::clicked,this,&MappingLoadRow::onUnbindBtnClicked);
 }
 
+MappingLoadRow::~MappingLoadRow()
+{
+    qDebug() << __func__;
+    ConnObject &obj = AppSingleton<ConnObject>::instance();
+    obj.unbindChnName(m_channel.name);
+}
+
+QPair<QString, QString> MappingLoadRow::getRowData()
+{
+    return qMakePair(m_channel.name,m_rChnLineEdit->text());
+}
+
 void MappingLoadRow::onBindBtnClicked()
 {
     QString title = "bind hardwork";
@@ -52,27 +66,28 @@ void MappingLoadRow::onBindBtnClicked()
     if(itemList.size()==0) itemList << nochn;
     bool ok;
     QString rChnName = QInputDialog::getItem(this,title,labText,itemList,0,false,&ok,Qt::Dialog|Qt::WindowTitleHint|Qt::WindowCloseButtonHint|Qt::Drawer);
-    if(!ok || rChnName==nochn) return;
+    QString letText = m_rChnLineEdit->text();
+    if(!ok || rChnName==nochn || rChnName == letText) return;
 
-    //1.判断rChnName是否被绑定
-    if(!obj.getVirualName(rChnName).isEmpty())
+    if(m_curUsedRname.contains(rChnName))
     {
-        QMessageBox::critical(this,"Binding failed","The network port is already occupied");
+        QMessageBox::critical(this,"Critical",QString("Port %1 is already occupied").arg(rChnName));
         return;
     }
-    //2.尝试打开端口
-    if(wbOpenChannel(rChnName.toLatin1().data(),10) != WIZBUS_NO_ERROR)
-    {
-        QMessageBox::critical(this,"Binding failed","Failed to open port");
-        return;
-    }
-    //3.记录映射关系，并显示
-    obj.bindChnName(m_channel.name,rChnName);
     m_rChnLineEdit->setText(rChnName);
+    m_curUsedRname.insert(rChnName);
+    m_curUsedRname.remove(letText);
 }
 
 void MappingLoadRow::onUnbindBtnClicked()
 {
-    AppSingleton<ConnObject>::instance().unbindChnName(m_channel.name);
+    m_curUsedRname.remove(m_rChnLineEdit->text());
     m_rChnLineEdit->clear();
+}
+
+void MappingLoadRow::showEvent(QShowEvent *event)
+{
+    QString rname = AppSingleton<ConnObject>::instance().getRealName(m_channel.name);
+    m_rChnLineEdit->setText(rname);
+    return QWidget::showEvent(event);
 }

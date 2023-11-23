@@ -13,10 +13,16 @@ class DatabaseLoadRow : public QWidget
     Q_OBJECT
 public:
     explicit DatabaseLoadRow(const Channel &chn,QWidget *parent = nullptr);
+    ~DatabaseLoadRow();
+
+    QPair<QString,QString> getRowData();
 
 private slots:
     void onLoadBtnClicked();
     void onUnloadBtnClicked();
+
+protected:
+    void showEvent(QShowEvent *event) override;
 
 private:
     QLabel *m_nameLabel = nullptr;
