@@ -74,6 +74,15 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
     m_dbFilePathMap.remove(chn.name);
 }
 
+void DataBaseManager::unLoadAllDatabases()
+{
+    auto m = m_dbFileMap;
+    for(auto it = m.cbegin();it!=m.cend();++it)
+    {
+        unLoadDatabase(it.key());
+    }
+}
+
 bool DataBaseManager::isLoadDatabase(const Channel &chn)
 {
     return m_dbFileMap.contains(chn);

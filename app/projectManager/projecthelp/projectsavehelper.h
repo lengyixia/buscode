@@ -52,10 +52,11 @@ private:
 private:
     MainWindow &m_mainWindow;
 
-
     QList<DiagnosticWindow *> m_diagnostic;
 
-
+private:
+    void clearToolBtnAction(QToolButton *btn);
+    void closeDialog(QDialog *d);
     QList<TracePage*> m_traceList;
     QList<GraphicPage*> m_graphicList;
     QList<SendCanMsgWidget*> m_sendCanMsgList;

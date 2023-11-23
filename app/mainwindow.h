@@ -65,6 +65,8 @@ public:
 
     void newDiagsession();
 
+private:
+    void initAllWinNum();
     int m_diagNameNum = 1;
     int m_tabNum = 2;
     int m_traceNum = 1;

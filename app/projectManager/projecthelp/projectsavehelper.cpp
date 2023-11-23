@@ -28,7 +28,50 @@ ProjectSaveHelper::ProjectSaveHelper(MainWindow &mainWindow)
 //将程序初始化为刚打开时的状态
 void ProjectSaveHelper::newProject()
 {
+    auto ui = m_mainWindow.ui;
+    //停止项目
+    ui->projectStopBtn->click();
 
+    //删除所有按钮上的action
+    clearToolBtnAction(ui->traceWBtn);
+    clearToolBtnAction(ui->graphicWBtn);
+    clearToolBtnAction(ui->dataWBtn);
+    clearToolBtnAction(ui->busloadWBtn);
+    clearToolBtnAction(ui->logviewWBtn);
+    clearToolBtnAction(ui->ecuWBtn);
+    clearToolBtnAction(ui->sendMsgWBtn);
+    clearToolBtnAction(ui->panelWBtn);
+    clearToolBtnAction(ui->replayWBtn);
+    clearToolBtnAction(ui->newTaskWBtn);
+    clearToolBtnAction(ui->pythonWBtn);
+
+    //删除所有的sub窗口
+    ui->tabWidget->clear();
+    m_mainWindow.addPage(0,"Page 1");
+    m_mainWindow.initAllWinNum();
+
+    //关闭dialog
+    closeDialog(m_mainWindow.interfacepage);
+    closeDialog(m_mainWindow.mappingpage);
+    closeDialog(m_mainWindow.databasepage);
+    closeDialog(m_mainWindow.m_devConfig);
+
+    //清空channel、mapping和database的设置
+    ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+    proObj.resetChannelNum(Channel::CanChannel,2);
+    proObj.resetChannelNum(Channel::LinChannel,0);
+    proObj.resetChannelNum(Channel::FxrChannel,0);
+    proObj.resetChannelNum(Channel::EthChannel,0);
+
+    ConnObject &connObj = AppSingleton<ConnObject>::instance();
+    QMap<QString,QString> vrMap =  connObj.getVToRMap();
+    for(auto it = vrMap.cbegin();it!=vrMap.cend();++it)
+    {
+        connObj.unbindChnName(it.key());
+    }
+
+    DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
+    dbObj.unLoadAllDatabases();
 }
 
 //读取各个模块内容，最后保存到文件
@@ -158,6 +201,16 @@ void ProjectSaveHelper::saveDbcPath()
     {
         pathArray->setAttribute(it.key(),it.value());
     }
+}
+
+void ProjectSaveHelper::clearToolBtnAction(QToolButton *btn)
+{
+    if(btn->menu()) btn->menu()->clear();
+}
+
+void ProjectSaveHelper::closeDialog(QDialog *d)
+{
+    if(d) d->close();
 }
 
 

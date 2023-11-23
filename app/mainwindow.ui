@@ -816,7 +816,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
               <number>0</number>
              </property>
              <item row="0" column="0">
-              <widget class="QToolButton" name="m_diagbtn">
+              <widget class="QToolButton" name="newTaskWBtn">
                <property name="minimumSize">
                 <size>
                  <width>120</width>
@@ -835,7 +835,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                 </font>
                </property>
                <property name="text">
-                <string>Diagnostic</string>
+                <string>NewTask</string>
                </property>
                <property name="popupMode">
                 <enum>QToolButton::MenuButtonPopup</enum>
@@ -882,7 +882,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
               <number>0</number>
              </property>
              <item row="0" column="0">
-              <widget class="QToolButton" name="m_pythonbtn">
+              <widget class="QToolButton" name="pythonWBtn">
                <property name="minimumSize">
                 <size>
                  <width>100</width>
@@ -1131,6 +1131,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1186,6 +1187,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1320,6 +1322,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1375,6 +1378,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1455,6 +1459,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1526,7 +1531,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
      <x>0</x>
      <y>0</y>
      <width>1153</width>
-     <height>28</height>
+     <height>29</height>
     </rect>
    </property>
    <property name="font">
