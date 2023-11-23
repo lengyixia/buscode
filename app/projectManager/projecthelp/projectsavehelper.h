@@ -2,6 +2,10 @@
 #define PROJECTSAVEHELPER_H
 
 #include <QString>
+
+#include <diagnosticwindow.h>
+
+
 #include <QList>
 class MainWindow;
 class TracePage;
@@ -13,6 +17,7 @@ class SimulationPage;
 class SendCanMsgWidget;
 class ReplayCanWidget;
 class PanelDialog;
+
 class DiagnosticWindow;
 
 class ProjectSaveHelper
@@ -22,6 +27,7 @@ public:
 
     void newProject();
     void saveProject(const QString &path);
+    void saveDynamicSession(DiagnosticWindow *);
 
     //将创建的QMdiSubWindow中的widget都进行保存
     void addWidget(TracePage *w);
@@ -42,12 +48,18 @@ private:
     void saveChannelMapping();
     void saveDbcPath();
 
+
 private:
     MainWindow &m_mainWindow;
+
+
+    QList<DiagnosticWindow *> m_diagnostic;
+
 
     QList<TracePage*> m_traceList;
     QList<GraphicPage*> m_graphicList;
     QList<SendCanMsgWidget*> m_sendCanMsgList;
+
 };
 
 #endif // PROJECTSAVEHELPER_H

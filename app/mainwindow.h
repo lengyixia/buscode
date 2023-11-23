@@ -65,9 +65,20 @@ public:
 
     void newDiagsession();
 
-    int m_diagNameNum = 0;
+    int m_diagNameNum = 1;
+    int m_tabNum = 2;
+    int m_traceNum = 1;
+    int m_graphicNum = 1;
+    int m_dataNum = 1;
+    int m_busloadNum = 1;
+    int m_logviewNum = 1;
+    int m_ecuNum = 1;
+    int m_sendmsgNum = 1;
+    int m_replyNum = 1;
+    int m_panelNum = 1;
+
 private:
-    template <typename T> QMdiSubWindow *createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn,QString defaultText = "");
+    template <typename T> QMdiSubWindow *createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn,QString defaultText = "",QString text = "");
     void initProjectHelper();
     void addPage(int idx,const QString &name);
 

@@ -87,6 +87,9 @@ public slots:
     void on_pbLaunchService0xFF_clicked();
 
     void updatebusname(QString &m_busName);
+    void showDatalenError();
+
+    void feedbackUdsConfig();
 private slots:
     void handleServiceAdded(int row);
     void handleNewDataInTraceTblView();
@@ -108,6 +111,8 @@ signals:
     void passid(m_reqandresID &mreqres);
     void passRecdata(QByteArray mdata);
     void transtptype(UDSTPType m_tplayerType);
+
+    void showdatalen();
 
 private slots:
     void removeAllServices(bool toggled);
@@ -390,7 +395,7 @@ private:
     quint8 getSeverityMaskByIndex(int index);
     void getAndSaveServiceDataFromWidget(UdsServiceObject *service);
     void feedbackIsotpConfig();
-    void feedbackUdsConfig();
+
     void feedbackGeneralSetting();
 
     void fillGeneralSetting(QString fileName, int interfaceIndex);

@@ -159,3 +159,10 @@ void ProjectSaveHelper::saveDbcPath()
         pathArray->setAttribute(it.key(),it.value());
     }
 }
+
+
+void ProjectSaveHelper::saveDynamicSession(DiagnosticWindow * m_diag)
+{
+    m_diagnostic.append(m_diag);
+    m_diag->feedbackUdsConfig();
+}
