@@ -232,7 +232,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
             <enum>QFrame::Box</enum>
            </property>
            <property name="currentIndex">
-            <number>2</number>
+            <number>4</number>
            </property>
            <widget class="QWidget" name="page">
             <layout class="QGridLayout" name="gridLayout_4">
@@ -340,7 +340,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                 <enum>Qt::NoFocus</enum>
                </property>
                <property name="text">
-                <string>Interface</string>
+                <string>Channel</string>
                </property>
               </widget>
              </item>
@@ -367,7 +367,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                 <enum>Qt::NoFocus</enum>
                </property>
                <property name="text">
-                <string>Load Database</string>
+                <string>Database</string>
                </property>
               </widget>
              </item>
@@ -520,7 +520,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                 </font>
                </property>
                <property name="text">
-                <string>Busload</string>
+                <string>Statistics</string>
                </property>
                <property name="popupMode">
                 <enum>QToolButton::MenuButtonPopup</enum>
@@ -553,7 +553,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                 </font>
                </property>
                <property name="text">
-                <string>Logview</string>
+                <string>Logging</string>
                </property>
                <property name="popupMode">
                 <enum>QToolButton::MenuButtonPopup</enum>
@@ -626,6 +626,13 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
              <property name="bottomMargin">
               <number>0</number>
              </property>
+             <item row="0" column="9">
+              <widget class="Line" name="line_20">
+               <property name="orientation">
+                <enum>Qt::Vertical</enum>
+               </property>
+              </widget>
+             </item>
              <item row="0" column="2">
               <widget class="Line" name="line_13">
                <property name="orientation">
@@ -633,7 +640,103 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                </property>
               </widget>
              </item>
+             <item row="0" column="1">
+              <widget class="QToolButton" name="ecuWBtn">
+               <property name="minimumSize">
+                <size>
+                 <width>120</width>
+                 <height>45</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>120</width>
+                 <height>45</height>
+                </size>
+               </property>
+               <property name="font">
+                <font>
+                 <family>等线</family>
+                </font>
+               </property>
+               <property name="text">
+                <string>ECU</string>
+               </property>
+               <property name="popupMode">
+                <enum>QToolButton::MenuButtonPopup</enum>
+               </property>
+               <property name="toolButtonStyle">
+                <enum>Qt::ToolButtonTextUnderIcon</enum>
+               </property>
+               <property name="arrowType">
+                <enum>Qt::NoArrow</enum>
+               </property>
+              </widget>
+             </item>
+             <item row="0" column="4">
+              <widget class="Line" name="line_15">
+               <property name="orientation">
+                <enum>Qt::Vertical</enum>
+               </property>
+              </widget>
+             </item>
              <item row="0" column="7">
+              <widget class="Line" name="line_16">
+               <property name="orientation">
+                <enum>Qt::Vertical</enum>
+               </property>
+              </widget>
+             </item>
+             <item row="0" column="3">
+              <widget class="QToolButton" name="sendMsgWBtn">
+               <property name="minimumSize">
+                <size>
+                 <width>100</width>
+                 <height>45</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>100</width>
+                 <height>45</height>
+                </size>
+               </property>
+               <property name="font">
+                <font>
+                 <family>等线</family>
+                </font>
+               </property>
+               <property name="text">
+                <string>Messages</string>
+               </property>
+               <property name="autoExclusive">
+                <bool>false</bool>
+               </property>
+               <property name="popupMode">
+                <enum>QToolButton::MenuButtonPopup</enum>
+               </property>
+               <property name="toolButtonStyle">
+                <enum>Qt::ToolButtonTextUnderIcon</enum>
+               </property>
+               <property name="arrowType">
+                <enum>Qt::NoArrow</enum>
+               </property>
+              </widget>
+             </item>
+             <item row="0" column="10">
+              <spacer name="horizontalSpacer">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>307</width>
+                 <height>17</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item row="0" column="5">
               <widget class="QToolButton" name="panelWBtn">
                <property name="minimumSize">
                 <size>
@@ -666,56 +769,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                </property>
               </widget>
              </item>
-             <item row="0" column="3">
-              <widget class="QToolButton" name="sendMsgWBtn">
-               <property name="minimumSize">
-                <size>
-                 <width>100</width>
-                 <height>45</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>100</width>
-                 <height>45</height>
-                </size>
-               </property>
-               <property name="font">
-                <font>
-                 <family>等线</family>
-                </font>
-               </property>
-               <property name="text">
-                <string>SendMsg</string>
-               </property>
-               <property name="autoExclusive">
-                <bool>false</bool>
-               </property>
-               <property name="popupMode">
-                <enum>QToolButton::MenuButtonPopup</enum>
-               </property>
-               <property name="toolButtonStyle">
-                <enum>Qt::ToolButtonTextUnderIcon</enum>
-               </property>
-               <property name="arrowType">
-                <enum>Qt::NoArrow</enum>
-               </property>
-              </widget>
-             </item>
-             <item row="0" column="9">
-              <spacer name="horizontalSpacer">
-               <property name="orientation">
-                <enum>Qt::Horizontal</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>307</width>
-                 <height>17</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
-             <item row="0" column="5">
+             <item row="0" column="8">
               <widget class="QToolButton" name="replayWBtn">
                <property name="minimumSize">
                 <size>
@@ -745,60 +799,6 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                </property>
                <property name="arrowType">
                 <enum>Qt::NoArrow</enum>
-               </property>
-              </widget>
-             </item>
-             <item row="0" column="6">
-              <widget class="Line" name="line_16">
-               <property name="orientation">
-                <enum>Qt::Vertical</enum>
-               </property>
-              </widget>
-             </item>
-             <item row="0" column="1">
-              <widget class="QToolButton" name="ecuWBtn">
-               <property name="minimumSize">
-                <size>
-                 <width>120</width>
-                 <height>45</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>120</width>
-                 <height>45</height>
-                </size>
-               </property>
-               <property name="font">
-                <font>
-                 <family>等线</family>
-                </font>
-               </property>
-               <property name="text">
-                <string>ECU Simulation</string>
-               </property>
-               <property name="popupMode">
-                <enum>QToolButton::MenuButtonPopup</enum>
-               </property>
-               <property name="toolButtonStyle">
-                <enum>Qt::ToolButtonTextUnderIcon</enum>
-               </property>
-               <property name="arrowType">
-                <enum>Qt::NoArrow</enum>
-               </property>
-              </widget>
-             </item>
-             <item row="0" column="4">
-              <widget class="Line" name="line_15">
-               <property name="orientation">
-                <enum>Qt::Vertical</enum>
-               </property>
-              </widget>
-             </item>
-             <item row="0" column="8">
-              <widget class="Line" name="line_20">
-               <property name="orientation">
-                <enum>Qt::Vertical</enum>
                </property>
               </widget>
              </item>
@@ -1190,7 +1190,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                </font>
               </property>
               <property name="text">
-               <string>Trace</string>
+               <string>Analysis</string>
               </property>
               <property name="checkable">
                <bool>true</bool>
@@ -1324,7 +1324,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                </font>
               </property>
               <property name="text">
-               <string>Python</string>
+               <string>Auto Test</string>
               </property>
               <property name="checkable">
                <bool>true</bool>
@@ -1379,7 +1379,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                </font>
               </property>
               <property name="text">
-               <string>Project</string>
+               <string>Setting</string>
               </property>
               <property name="checkable">
                <bool>true</bool>

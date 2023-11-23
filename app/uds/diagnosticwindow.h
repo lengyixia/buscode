@@ -88,6 +88,8 @@ public slots:
 
     void updatebusname(QString &m_busName);
     void showDatalenError();
+
+    void feedbackUdsConfig();
 private slots:
     void handleServiceAdded(int row);
     void handleNewDataInTraceTblView();
@@ -393,7 +395,7 @@ private:
     quint8 getSeverityMaskByIndex(int index);
     void getAndSaveServiceDataFromWidget(UdsServiceObject *service);
     void feedbackIsotpConfig();
-    void feedbackUdsConfig();
+
     void feedbackGeneralSetting();
 
     void fillGeneralSetting(QString fileName, int interfaceIndex);

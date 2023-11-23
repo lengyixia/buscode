@@ -196,11 +196,11 @@ public:
 		COL_ENABLE 	= 0,
         COL_DELAY	= 1,
 		COL_PERIOD 	= 2,
-        COL_BUS	= 3,
-        COL_FORMAT  = 4,
-        COL_BRS = 5,
-        COL_ID      = 6,
-        COL_DATA	= 7,
+//        COL_BUS	= 3,
+        COL_FORMAT  = 3,
+        COL_BRS = 4,
+        COL_ID      = 5,
+        COL_DATA	= 6,
         COL_COUNT
 	};
 } PERIOD_CONF_ST;
@@ -570,7 +570,7 @@ private:
 		
 	void feedbackInterfaceTree();
     void feedbackCAN(int subBusId);
-    void feedbackLIN(int subBusId, QCheckBox *linEnable, QComboBox *lversion, QLineEdit *speed, QCheckBox *cksum);
+    void feedbackLIN(int subBusId, QGroupBox *linEnable, QComboBox *lversion, QLineEdit *speed, QCheckBox *cksum);
 	void feedbackConfig();
     void feedbackIpSettings();
     void configureIpSettings(quint32 ip, quint32 submask, quint32 gateWay, quint16 port);

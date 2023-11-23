@@ -140,28 +140,28 @@ void DiagnosticWindow::feedbackUdsConfig()
         pServiceList.clear();
         QString sectionName = prefix + "GROUPS";
 //        IniNode &section = m_sectionConfig[sectionName];
-//        for(auto serviceItem : pGroupItemList[i]->childItems()) {
-//            if(serviceItem->itemData()->getType() != ADD_NEW_SERVICE) {
-//                pServiceList.append(dynamic_cast<UdsServiceObject *>(serviceItem->itemData()));
-//            }
-//        }
-//        QString sectionGroupName;
-//        sectionGroupName = prefix + QString("GROUP_%1").\
-//                arg(i, 4, 10, QChar('0'));
+        for(auto serviceItem : pGroupItemList[i]->childItems()) {
+            if(serviceItem->itemData()->getType() != ADD_NEW_SERVICE) {
+                pServiceList.append(dynamic_cast<UdsServiceObject *>(serviceItem->itemData()));
+            }
+        }
+        QString sectionGroupName;
+        sectionGroupName = prefix + QString("GROUP_%1").\
+                arg(i, 4, 10, QChar('0'));
 
 //        IniNode &sectionGroup = section[sectionGroupName];
-//        GroupServiceObject *groupService = dynamic_cast<GroupServiceObject *>(pGroupItemList[i]->itemData());
+        GroupServiceObject *groupService = dynamic_cast<GroupServiceObject *>(pGroupItemList[i]->itemData());
 //        sectionGroup["GROUP_NAME"] = groupService->serviceName();
 //        sectionGroup["INTERVALS"] = QString::number(groupService->serviceIntervals(), 10);
-//        for (int j = 0; j < pServiceList.size(); j++) {
-//            QString sectionServiceName;
-//            sectionServiceName = prefix + QString("SERVICE_%1").\
-//                    arg(serviceNum++, 4, 10, QChar('0'));
+        for (int j = 0; j < pServiceList.size(); j++) {
+            QString sectionServiceName;
+            sectionServiceName = prefix + QString("SERVICE_%1").\
+                    arg(serviceNum++, 4, 10, QChar('0'));
 //            IniNode &sectionService = sectionGroup[sectionServiceName];
-//            quint8 serviceId = static_cast<quint8>(pServiceList.at(j)->getType());
-//            quint32 requestId = pServiceList.at(j)->getRequestID();
-//            quint32 responseId = pServiceList.at(j)->getResponseID();
-//            QByteArray rawData = pServiceList.at(j)->getRawData();
+            quint8 serviceId = static_cast<quint8>(pServiceList.at(j)->getType());
+            quint32 requestId = pServiceList.at(j)->getRequestID();
+            quint32 responseId = pServiceList.at(j)->getResponseID();
+            QByteArray rawData = pServiceList.at(j)->getRawData();
 
 //            sectionService["SERVICE_ID"] = QString("0x") + QString::number(serviceId, 16);
 //            sectionService["REQUEST_ID"] = QString("0x") + QString::number(requestId, 16);
@@ -171,7 +171,7 @@ void DiagnosticWindow::feedbackUdsConfig()
 //            sectionService["ENABLED"] = QString::number(pServiceList.at(j)->isEnabled(), 10);
 //            sectionService["PHYSCIAL_REQUEST"] = QString::number(pServiceList.at(j)->getPhyRequest(), 10);
 //            sectionService["SUPPRESS_POSTIVE_RESPONSE"] = QString::number(pServiceList.at(j)->getSuppressPosRspMsgIndicationBit());
-//        }
+        }
     }
 }
 
