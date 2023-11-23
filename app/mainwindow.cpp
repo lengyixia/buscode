@@ -36,7 +36,6 @@ Myproxystyle::Myproxystyle(const QString &titleName)
     : QProxyStyle(QStyleFactory::create("Fusion"))
     , m_titleName(titleName)
 {
-
 }
 
 void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOptionComplex *opt,QPainter *p, const QWidget *w) const

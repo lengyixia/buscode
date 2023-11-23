@@ -94,6 +94,9 @@ QTableView::item
       </property>
       <item>
        <widget class="QPushButton" name="addBtn">
+        <property name="toolTip">
+         <string>Add Message</string>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -105,6 +108,9 @@ QTableView::item
       </item>
       <item>
        <widget class="QPushButton" name="delBtn">
+        <property name="toolTip">
+         <string>Delete Message</string>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -116,6 +122,9 @@ QTableView::item
       </item>
       <item>
        <widget class="QPushButton" name="enablebtn">
+        <property name="toolTip">
+         <string>Enable All Messages</string>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -127,6 +136,9 @@ QTableView::item
       </item>
       <item>
        <widget class="QPushButton" name="disableBtn">
+        <property name="toolTip">
+         <string>Disable All Messages</string>
+        </property>
         <property name="text">
          <string/>
         </property>

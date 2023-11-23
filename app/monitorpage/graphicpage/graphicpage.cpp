@@ -188,11 +188,13 @@ void GraphicPage::setupToolBar()
     mainlayout->setMargin(0);
     mainlayout->setSpacing(0);
     mainlayout->addWidget(m_toolBar);
+    QAction *addAction = m_toolBar->addAction(QIcon(":/resource/trace/add.png"),"Add Signal");
+    connect(addAction,&QAction::triggered,this,&GraphicPage::addSignal);
     actionPause = m_toolBar->addAction(
                 QIcon(":/resource/monitorpage/tb_pause.png"),
                 "Pause the Plot");
     actionPause->setCheckable(true);
-    m_toolBar->addSeparator();
+    //m_toolBar->addSeparator();
     lineStyleToolButton = new QToolButton(this);
     QMenu *cursor = new QMenu(this);
     cursor->addAction(QIcon(":/resource/monitorpage/no_cursor.png"),"No Cursor", this, SLOT(switchCursorType()));
@@ -204,7 +206,7 @@ void GraphicPage::setupToolBar()
     lineStyleToolButton->setIcon(QIcon(":/resource/monitorpage/no_cursor.png"));
     m_toolBar->addWidget(lineStyleToolButton);
     connect(actionPause, &QAction::triggered, this, &GraphicPage::setPause);
-    m_toolBar->addSeparator();
+    //m_toolBar->addSeparator();
     QMenu *menu = new QMenu(this);
     m_actionSingleMode = menu->addAction(QIcon(":/resource/monitorpage/single_axis_mode.png"), SINGLE_AXIS_MODE);
     m_actionSeparateMode = menu->addAction(QIcon(":/resource/monitorpage/seperate_axis_mode.png"), SEPARATE_AXIS_MODE);
@@ -219,7 +221,7 @@ void GraphicPage::setupToolBar()
     modeToolButton->setPopupMode(QToolButton::InstantPopup);
     modeToolButton->setToolTip("Set Mode");
     m_toolBar->addWidget(modeToolButton);
-    m_toolBar->addSeparator();
+    //m_toolBar->addSeparator();
 }
 
 void GraphicPage::setPause()

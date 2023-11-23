@@ -4,6 +4,8 @@
 #include "utils.h"
 
 #include <QMenu>
+#include <QPushButton>
+#include <QApplication>
 #include "databasemanager.h"
 #include <QLayout>
 #include <QTimer>
@@ -47,6 +49,7 @@ DataWindow::DataWindow(QWidget *parent)
     mainlayout = new QVBoxLayout(this);
     mainlayout->setMargin(0);
     mainlayout->setSpacing(0);
+    mainlayout->addWidget(createTopWidget());
     mainlayout->addWidget(createCoreWidget());
     /// @date: 2023.03.24 change by laiyh
     /// @brief:窗口初始大小位置调节
@@ -157,8 +160,10 @@ void DataWindow::removeSignal()
 //    for(int i=0;i<tableWidget->rowCount();i++)
 //    {
 //        signalRowMap.insert(tableWidget->item(i,0)->text(),i);
-//    }
+    //    }
 }
+
+
 
 //void DataWindow::addSignalName(QString str, bool CheckState, QString sigFamily)
 //{
@@ -321,6 +326,30 @@ void DataWindow::removeSignal()
 //        }
 //    }
 //}
+
+QWidget* DataWindow::createTopWidget()
+{
+//    const int size = qApp->style()->pixelMetric(QStyle::PM_SmallIconSize);
+//    QToolBar *toolbar = new QToolBar(this);
+//    toolbar->setToolButtonStyle(Qt::ToolButtonIconOnly);
+//    toolbar->setIconSize(QSize(size, size));
+    QWidget *topWidget = new QWidget(this);
+    topWidget->setFixedHeight(35);
+
+    QHBoxLayout *hLayout = new QHBoxLayout(topWidget);
+    hLayout->setSpacing(0);
+    hLayout->setMargin(0);
+
+    QPushButton *addBtn = new QPushButton(topWidget);
+    addBtn->setIcon(QIcon(":/resource/trace/add.png"));
+    addBtn->setIconSize(QSize(16,16));
+    addBtn->setToolTip("Add Signal");
+    connect(addBtn,&QPushButton::clicked,this,&DataWindow::addSignal);
+
+    hLayout->addWidget(addBtn);
+    hLayout->addItem(new QSpacerItem(20, 20, QSizePolicy::Expanding, QSizePolicy::Minimum));
+    return topWidget;
+}
 
 QWidget* DataWindow::createCoreWidget()
 {
