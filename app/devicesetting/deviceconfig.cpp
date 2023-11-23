@@ -2157,7 +2157,7 @@ void DeviceConfig::initFilterTable()
 void DeviceConfig::initPMSGTable()
 {
 	QStringList tblHeader;
-    tblHeader<<"Enable"<<"Delay"<<"Period"<<"Type"<<"BRS"<<"ID"<<"Data";
+    tblHeader<<"Enable"<<"Delay"<<"Period"<<"Frame Type"<<"BRS"<<"ID"<<"Data";
     ui->tblPeriodicMsg->horizontalHeader()->setMinimumSectionSize(20);
 	ui->tblPeriodicMsg->setColumnCount(PERIOD_CONF_ST::COL_COUNT); 
 	ui->tblPeriodicMsg->setHorizontalHeaderLabels(tblHeader);

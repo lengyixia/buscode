@@ -335,9 +335,9 @@ private:
     void cddMenuDoubleClicked(const QModelIndex &index);
     void addServiceToGroup(ServiceData &serviceData, int row);
     void initDiagnosticSettingDialog();
-    void addNewServiceGroupItem(QString groupName = "Customize Group", quint32 interval = 0);
-    void insertNewServiceGroupItem(QString groupName = "Customize Group", quint32 interval = 0);
-    void addNewDisplayGroupItem(QString groupName = "+ New Group", quint32 interval = 0);
+    void addNewServiceGroupItem(QString groupName = "Diagnostic Task", quint32 interval = 0);
+    void insertNewServiceGroupItem(QString groupName = "Diagnostic Task", quint32 interval = 0);
+    void addNewDisplayGroupItem(QString groupName = "+ New Task", quint32 interval = 0);
     void createUdsTraceContexMenu();
     void handleUdsTraceTblViewCustomContextMenu(const QPoint &point);
     void updateTransportLayer(int i);
@@ -346,6 +346,8 @@ private:
     DiagnosticSettingDialog *m_settingDialog = nullptr;
     QMenu *m_serviceContexMenu;
     IProject *m_pro = nullptr;
+
+    int taskNum = 1;
 
     // new end
     void fillDoIPSettings();

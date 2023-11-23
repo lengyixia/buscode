@@ -63,7 +63,7 @@
            </font>
           </property>
           <property name="text">
-           <string>Setting</string>
+           <string>Settings</string>
           </property>
          </widget>
         </item>
@@ -75,7 +75,7 @@
            </font>
           </property>
           <property name="text">
-           <string>Diagnostic Session</string>
+           <string>Diagnostic Tasks</string>
           </property>
          </widget>
         </item>
@@ -146,6 +146,11 @@
              <number>6</number>
             </property>
             <widget class="QTreeView" name="udsServiceManageTreeView">
+             <property name="font">
+              <font>
+               <family>等线</family>
+              </font>
+             </property>
              <property name="focusPolicy">
               <enum>Qt::StrongFocus</enum>
              </property>
@@ -1220,8 +1225,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>475</width>
-                    <height>388</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_6">
@@ -8378,7 +8383,7 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>709</width>
+                    <width>414</width>
                     <height>585</height>
                    </rect>
                   </property>

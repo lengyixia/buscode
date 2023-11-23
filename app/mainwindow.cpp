@@ -265,7 +265,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_mdiArea->setBackground(Qt::NoBrush);
     ui->tabWidget->addTab(m_mdiArea,"Page 1");
     ui->tabWidget->setStyleSheet(".QTabWidget::pane{border: 1px solid black;}");
-    ui->tabWidget->currentWidget()->setStyleSheet(".QTabWidget{background-color:#FFFAFA;}");
+//    ui->tabWidget->currentWidget()->setStyleSheet(".QTabWidget{background-color:#FFFAFA;}");
 
     ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
 
@@ -455,12 +455,12 @@ void MainWindow::newEcuWindow()
 void MainWindow::newSendMsgWindow()
 {
     bool ok = false;
-    QString type = QInputDialog::getItem(this,"Title","Bus Type",QStringList()<<"CAN",0,false,&ok);
+    QString type = QInputDialog::getItem(this,"Bus Type","Please select transmit message protocal bus type",QStringList()<<"CAN",0,false,&ok,Qt::WindowFlags(Qt::Drawer));
     if(!ok) return;
 
     if(type == "CAN")
     {
-        createWorkWidnow<SendCanMsgWidget>(this,m_mdiArea,m_sendMsgMenu,ui->sendMsgWBtn,tr("Send CAN Message %1").arg(m_sendmsgNum));
+        createWorkWidnow<SendCanMsgWidget>(this,m_mdiArea,m_sendMsgMenu,ui->sendMsgWBtn,tr("Send CAN Message %1").arg(m_sendmsgNum),"Message");
         m_sendmsgNum +=1;
     }
 }
@@ -468,13 +468,13 @@ void MainWindow::newSendMsgWindow()
 void MainWindow::newReplayWindow()
 {
     bool ok = false;
-    QString type = QInputDialog::getItem(this,"Title","Bus Type",QStringList()<<"CAN",0,false,&ok);
+    QString type = QInputDialog::getItem(this,"Bus Type","Please select transmit message protocal bus type",QStringList()<<"CAN",0,false,&ok,Qt::WindowFlags(Qt::Drawer));
     if(!ok) return;
 
     QMdiSubWindow *sub = nullptr;
     if(type == "CAN")
     {
-        sub = createWorkWidnow<ReplayCanWidget>(this,m_mdiArea,m_replayMenu,ui->replayWBtn,tr("Replay Window %1").arg(m_replyNum));
+        sub = createWorkWidnow<ReplayCanWidget>(this,m_mdiArea,m_replayMenu,ui->replayWBtn,tr("Replay Window %1").arg(m_replyNum),"Replay");
         m_replyNum +=1;
     }
     if(!sub) return;
@@ -594,7 +594,7 @@ void MainWindow::addPage(int idx, const QString &name)
 
     area->setBackground(Qt::NoBrush);
     ui->tabWidget->insertTab(idx,area,name);
-    ui->tabWidget->currentWidget()->setStyleSheet("background-color:#FFFAFA;");
+//    ui->tabWidget->currentWidget()->setStyleSheet("background-color:#FFFAFA;");
 }
 
 //获取通道数

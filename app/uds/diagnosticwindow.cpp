@@ -25,7 +25,6 @@
 //#include "ui_diagnosticdialog.h"
 #include "projectmanager.h"
 #include "projectobject.h"
-#include "xbusframe.h"
 #include "connobject.h"
 
 
@@ -89,7 +88,8 @@ DiagnosticWindow::DiagnosticWindow(QString name/*, IniNode &sectionConfig*//* IP
 
     initSecurityAccessFunctionBlock();
 
-    ui->udsServiceManageTreeView->setColumnWidth(0,249);
+    ui->udsServiceManageTreeView->setColumnWidth(0,280);
+//    ui->udsServiceManageTreeView->setContentsMargins(5,0,0,0);
     ui->udsServiceSubWidget->setCurrentIndex(1);
     QFont font = ui->udsServiceSubWidget->font();
     font.setPointSize(8); // 设置字体大小为14
@@ -116,6 +116,7 @@ DiagnosticWindow::DiagnosticWindow(QString name/*, IniNode &sectionConfig*//* IP
 
 
     ui->load->hide();
+    ui->groupBox->hide();
 }
 
 void DiagnosticWindow::showDatalenError()
@@ -366,6 +367,7 @@ void DiagnosticWindow::initServiceListTreeView()
 {
     // 1. init service group model
     // 2. init service group view
+    ui->udsServiceManageTreeView->header()->setDefaultAlignment(Qt::AlignCenter);
     ui->udsServiceManageTreeView->header()->setHidden(true);
     ui->udsServiceManageTreeView->expandAll();
 
@@ -786,16 +788,18 @@ void DiagnosticWindow::addNewServiceGroup(bool toggled)
 
 void DiagnosticWindow::addNewServiceGroupItem(QString groupName, quint32 interval)
 {
-    m_curGroupItem = m_model->addGroup(groupName, interval);
+    m_curGroupItem = m_model->addGroup(groupName+QString::number(taskNum,10), interval);
     m_currentServiceGroup = dynamic_cast<GroupServiceObject *>(m_curGroupItem->itemData());
     ui->udsServiceManageTreeView->expandAll();
+    taskNum += 1;
 }
 
 void DiagnosticWindow::insertNewServiceGroupItem(QString groupName, quint32 interval)
 {
-    m_curGroupItem = m_model->insertGroup(groupName,m_model->rootItem()->childCount()-1, interval);
+    m_curGroupItem = m_model->insertGroup(groupName+QString::number(taskNum,10),m_model->rootItem()->childCount()-1, interval);
     m_currentServiceGroup = dynamic_cast<GroupServiceObject *>(m_curGroupItem->itemData());
     ui->udsServiceManageTreeView->expandAll();
+    taskNum += 1;
 }
 
 void DiagnosticWindow::addNewDisplayGroupItem(QString groupName, quint32 interval)

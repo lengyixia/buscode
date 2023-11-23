@@ -232,7 +232,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
             <enum>QFrame::Box</enum>
            </property>
            <property name="currentIndex">
-            <number>4</number>
+            <number>3</number>
            </property>
            <widget class="QWidget" name="page">
             <layout class="QGridLayout" name="gridLayout_4">
@@ -1489,7 +1489,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
              <string/>
             </property>
             <property name="pixmap">
-             <pixmap resource="resource.qrc">:/resource/mainwindow/company_logo.png</pixmap>
+             <pixmap>:/resource/mainwindow/company_logo.png</pixmap>
             </property>
             <property name="scaledContents">
              <bool>true</bool>
@@ -1669,8 +1669,6 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
    <header location="global">qtmaterialflatbutton.h</header>
   </customwidget>
  </customwidgets>
- <resources>
-  <include location="resource.qrc"/>
- </resources>
+ <resources/>
  <connections/>
 </ui>

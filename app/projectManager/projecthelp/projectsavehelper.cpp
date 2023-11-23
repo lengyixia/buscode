@@ -91,7 +91,8 @@ void ProjectSaveHelper::addWidget(PanelDialog *w)
 
 void ProjectSaveHelper::addWidget(DiagnosticWindow *w)
 {
-
+    m_diagnostic.append(w);
+    w->feedbackUdsConfig();
 }
 
 //保存主窗口
