@@ -18,6 +18,8 @@ public:
     explicit SimulationPage(QWidget *parent = nullptr);
     ~SimulationPage();
 
+    QList<SimulationArea*> getAllCanSimulationPages() {return m_canSimulationPages;}
+
 private slots:
     void onCustomItemClicked(Channel::ChannelType type,int row);
     void onCanNumChange(int num);

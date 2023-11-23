@@ -423,7 +423,7 @@ void MainWindow::onLeftBtnsClicked(int idx)
 
 void MainWindow::newTraceWindow()
 {
-    createWorkWidnow<TracePage>(this,m_mdiArea,m_traceMenu,ui->traceWBtn,tr("Analysis Window %1").arg(m_traceNum),"Analysis");
+    createWorkWidnow<TracePage>(this,m_mdiArea,m_traceMenu,ui->traceWBtn,tr("Trace Window %1").arg(m_traceNum),"Analysis");
     m_traceNum += 1;
 }
 
@@ -453,7 +453,14 @@ void MainWindow::newLogViewWindow()
 
 void MainWindow::newEcuWindow()
 {
-    createWorkWidnow<SimulationPage>(this,m_mdiArea,m_ecuMenu,ui->ecuWBtn,tr("ECU %1").arg(m_ecuNum),"ECU");
+    bool ok = false;
+    QString type = QInputDialog::getItem(this,"Title","Bus Type",QStringList()<<"CAN",0,false,&ok);
+    if(!ok) return;
+
+    if(type == "CAN")
+    {
+        createWorkWidnow<SimulationPage>(this,m_mdiArea,m_ecuMenu,ui->ecuWBtn,tr("ECU %1").arg(m_ecuNum),"ECU");
+    }
     m_ecuNum +=1;
 }
 
@@ -466,8 +473,8 @@ void MainWindow::newSendMsgWindow()
     if(type == "CAN")
     {
         createWorkWidnow<SendCanMsgWidget>(this,m_mdiArea,m_sendMsgMenu,ui->sendMsgWBtn,tr("Send CAN Message %1").arg(m_sendmsgNum));
-        m_sendmsgNum +=1;
     }
+    m_sendmsgNum +=1;
 }
 
 void MainWindow::newReplayWindow()

@@ -3,6 +3,13 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
+#include "graphicpage.h"
+#include "datawindow.h"
+#include "sendcanmsgwidget.h"
+#include "simulationpage.h"
+#include "simulationarea.h"
+#include "canpredefinednode.h"
+
 #include "projectobject.h"
 #include "connobject.h"
 #include "databasemanager.h"
@@ -276,22 +283,40 @@ void ProjectSaveHelper::saveDatabaseWindow()
 
 void ProjectSaveHelper::saveHardwareWindow()
 {
-
 }
 
 void ProjectSaveHelper::saveTraceWinow()
 {
-
 }
 
 void ProjectSaveHelper::saveGraphicWindow()
 {
+    PModule module = ProjectManager::instance()->creatModule("Graphic",NoTypeModule);
 
+    for(int i =0;i<m_graphicList.size();++i)
+    {
+        PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
+        QList<QPair<QString,QString>> list = m_graphicList[i]->getChannelAndSignals();
+        for(int j =0;j<list.size();++j)
+        {
+            pageArray->setAttribute(QString("Row%1").arg(j),list[j].first+":"+list[j].second);
+        }
+    }
 }
 
 void ProjectSaveHelper::saveDataWindow()
 {
+    PModule module = ProjectManager::instance()->creatModule("Data",NoTypeModule);
 
+    for(int i =0;i<m_dataList.size();++i)
+    {
+        PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
+        QList<QPair<QString,QString>> list = m_dataList[i]->getChannelAndSignals();
+        for(int j =0;j<list.size();++j)
+        {
+            pageArray->setAttribute(QString("Row%1").arg(j),list[j].first+":"+list[j].second);
+        }
+    }
 }
 
 void ProjectSaveHelper::saveStatisticsWindow()
@@ -306,12 +331,45 @@ void ProjectSaveHelper::saveLoggingWindow()
 
 void ProjectSaveHelper::saveEcuWindow()
 {
+    PModule module = ProjectManager::instance()->creatModule("Ecu",NoTypeModule);
 
+    for(int i =0;i<m_ecuList.size();++i)
+    {
+        PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
+        //保存can
+        QList<SimulationArea*> canAreaList = m_ecuList[i]->getAllCanSimulationPages();
+        for(int j=0;j<canAreaList.size();++j)
+        {
+            PAttriArray indexArray = pageArray->addChild(QString("Index%1").arg(j));
+            QList<BusNode*> canNodeList = canAreaList[j]->getVirtualNode();
+            canNodeList.pop_back(); //删除掉添加节点
+            for(int k =0;k<canNodeList.size();++k)
+            {
+                PAttriArray posArray = indexArray->addChild(QString("Pos%1").arg(k));
+                CanPredefinedNode *node = static_cast<CanPredefinedNode*>(canNodeList[k]);
+                QList<QString> msgList = node->getMessageData();
+                for(int l=0;l<msgList.size();++l)
+                {
+                    pageArray->setAttribute(QString("Row%1").arg(l),msgList[l]);
+                }
+            }
+        }
+    }
 }
 
 void ProjectSaveHelper::saveMessagesWindow()
 {
+    PModule module = ProjectManager::instance()->creatModule("Messages",CanBusModule);
 
+    for(int i =0;i<m_messagesList.size();++i)
+    {
+        PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
+        QList<QString> msgList = m_messagesList[i]->getMessageData();
+        for(int j=0;j<msgList.size();++j)
+        {
+            pageArray->setAttribute(QString("Row%1").arg(j),msgList[j]);
+        }
+    }
 }
 
 void ProjectSaveHelper::savePanelWindow()

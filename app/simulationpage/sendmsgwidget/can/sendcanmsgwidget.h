@@ -13,6 +13,8 @@ class SendCanMsgWidget : public SendMsgWidget
 public:
     SendCanMsgWidget(QWidget *parent = nullptr);
 
+    QList<QString> getMessageData();
+
 private:
     void initMsgView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages);
     void initSigView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages);

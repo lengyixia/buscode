@@ -14,6 +14,7 @@ class SimulationArea : public QScrollArea
 public:
     SimulationArea(const Channel &channel,QWidget *parent = nullptr);
 
+    QList<BusNode*> getVirtualNode() {return m_virtualNodeList;}
     void addVirtualNode(BusNode *virtualNode);
     void delVirtualNode(BusNode *virtualNode);
     void addRealNode(BusNode *realNode);

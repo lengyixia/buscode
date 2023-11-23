@@ -51,6 +51,8 @@ public:
     ~DataWindow();
     static const char *dataWindow;
     static IndexAllocater m_indexAllocater;
+    QList<QPair<QString,QString>> getChannelAndSignals();
+
 private slots:
     void customMenuRequested(QPoint pos);
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);

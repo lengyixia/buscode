@@ -34,6 +34,18 @@ GraphicPage::~GraphicPage()
     delete mpGraphIndexManager;
 }
 
+QList<QPair<QString, QString> > GraphicPage::getChannelAndSignals()
+{
+    QList<QPair<QString,QString>> list;
+    for(int i =0;i<m_signalList->rowCount();++i)
+    {
+        const QString chnName = m_signalList->item(i,2)->text();
+        const QString sigName = m_signalList->item(i,3)->text();
+        list.append(qMakePair(chnName,sigName));
+    }
+    return list;
+}
+
 QWidget* GraphicPage::createCoreWidget()
 {
     //m_mainWidget = new QWidget(this);

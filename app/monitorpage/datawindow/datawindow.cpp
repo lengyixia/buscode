@@ -97,6 +97,18 @@ DataWindow::~DataWindow()
 
 }
 
+QList<QPair<QString, QString> > DataWindow::getChannelAndSignals()
+{
+    QList<QPair<QString,QString>> list;
+    for(int i =0;i<tableWidget->rowCount();++i)
+    {
+        const QString chnName = tableWidget->item(i,0)->text();
+        const QString sigName = tableWidget->item(i,1)->text();
+        list.append(qMakePair(chnName,sigName));
+    }
+    return list;
+}
+
 void DataWindow::addSignal()
 {
     if(!m_sigSelectDialog)

@@ -23,6 +23,35 @@ SendCanMsgWidget::SendCanMsgWidget(QWidget *parent)
     connect(ui->msgTableView,&QTableView::clicked,this,&SendCanMsgWidget::onMsgTableViewClicked);
 }
 
+QList<QString> SendCanMsgWidget::getMessageData()
+{
+    QList<QString> msgList;
+    for(int i =0;i<m_periodicMessages.size();++i)
+    {
+        CanPeriodicMessage *msg = static_cast<CanPeriodicMessage*>(m_periodicMessages[i]);
+        QString msgStr;
+
+        msgStr += QString("%1,").arg(msg->getId());
+        msgStr += QString("%1,").arg(msg->getChnName());
+        msgStr += QString("%1,").arg(msg->getIsFd());
+        msgStr += QString("%1,").arg(msg->getIsBrs());
+        msgStr += QString("%1,").arg(msg->getDataLen());
+        msgStr += QString("%1,").arg(msg->getEnable());
+        msgStr += QString("%1,").arg(msg->getPeriod());
+        msgStr += QString("%1,").arg(msg->getDelay());
+        msgStr += QString("%1,").arg(msg->getTimes());
+        QByteArray rowData = msg->getData();
+        for(int i =0;i<rowData.size();++i)
+        {
+            msgStr += QString("%1").arg(msg->getData(i));
+            if(i+1!=rowData.size()) msgStr += ",";
+        }
+
+        msgList.append(msgStr);
+    }
+    return msgList;
+}
+
 void SendCanMsgWidget::initMsgView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages)
 {
     HierarchicalHeaderView *hv = new HierarchicalHeaderView(Qt::Horizontal, ui->msgTableView);
