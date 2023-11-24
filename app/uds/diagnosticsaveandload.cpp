@@ -11,7 +11,7 @@ void DiagnosticWindow::feedbackConfig(int idx, int seqNumber)
 //    m_sectionConfig.clearBlock();
     feedbackDoIPConfig();
     feedbackIsotpConfig();
-    feedbackUdsConfig();
+//    feedbackUdsConfig();
     feedbackGeneralSetting();
     feedbackCfgConfig();
     feedbackTesterPresentConfig();
@@ -129,9 +129,9 @@ void DiagnosticWindow::feedbackIsotpConfig()
     }
 }
 
-void DiagnosticWindow::feedbackUdsConfig()
+void DiagnosticWindow::feedbackUdsConfig(QList<ServiceTreeItem *> &pGroupItemList,GroupServiceObject * &groupService,quint8 serviceId,quint32 requestId,quint32 responseId,QByteArray rawData)
 {
-    QList<ServiceTreeItem *> pGroupItemList = m_model->getGroupServiceList();
+    pGroupItemList = m_model->getGroupServiceList();
     QList<UdsServiceObject *> pServiceList;
     QString prefix = "UDS_";
     int serviceNum = 0; //in the ini file, the number of each group is not independent and needs to be recorded
@@ -150,7 +150,7 @@ void DiagnosticWindow::feedbackUdsConfig()
                 arg(i, 4, 10, QChar('0'));
 
 //        IniNode &sectionGroup = section[sectionGroupName];
-        GroupServiceObject *groupService = dynamic_cast<GroupServiceObject *>(pGroupItemList[i]->itemData());
+        groupService = dynamic_cast<GroupServiceObject *>(pGroupItemList[i]->itemData());
 //        sectionGroup["GROUP_NAME"] = groupService->serviceName();
 //        sectionGroup["INTERVALS"] = QString::number(groupService->serviceIntervals(), 10);
         for (int j = 0; j < pServiceList.size(); j++) {
@@ -158,10 +158,10 @@ void DiagnosticWindow::feedbackUdsConfig()
             sectionServiceName = prefix + QString("SERVICE_%1").\
                     arg(serviceNum++, 4, 10, QChar('0'));
 //            IniNode &sectionService = sectionGroup[sectionServiceName];
-            quint8 serviceId = static_cast<quint8>(pServiceList.at(j)->getType());
-            quint32 requestId = pServiceList.at(j)->getRequestID();
-            quint32 responseId = pServiceList.at(j)->getResponseID();
-            QByteArray rawData = pServiceList.at(j)->getRawData();
+            serviceId = static_cast<quint8>(pServiceList.at(j)->getType());
+            requestId = pServiceList.at(j)->getRequestID();
+            responseId = pServiceList.at(j)->getResponseID();
+            rawData = pServiceList.at(j)->getRawData();
 
 //            sectionService["SERVICE_ID"] = QString("0x") + QString::number(serviceId, 16);
 //            sectionService["REQUEST_ID"] = QString("0x") + QString::number(requestId, 16);
@@ -276,36 +276,42 @@ void DiagnosticWindow::fillConfig()
 //            m_testerPresentSettings->setSubFunction(subFunction);
 //            m_testerPresentSettings->setRawData(Utils::Base::hexString2ByteArray(strData));
 //            m_settingDialog->fillTesterPresentSettingsWidget();
-//        } else if (attr.at(i).contains("GROUPS")) {
-//            IniNode &groupTitleSection = m_sectionConfig[attr.at(i)];
-//            for (auto &groupSection : groupTitleSection.subSection()) {
-//                IniNode &tempSection = *groupSection;
-//                QString groupName = tempSection["GROUP_NAME"].data();
-//                quint32 interval = tempSection["INTERVALS"].data().toUInt();
-//                addNewServiceGroupItem(groupName, interval);
-//                emit intervalChanged(interval);
-//                for(auto servicesSection : groupSection->subSection()) {
-//                    bool ok = false;
-//                    if (servicesSection->name().contains("SERVICE")) {
-//                        IniNode &section = *servicesSection;
-//                        quint8 id = section["SERVICE_ID"].data().toUInt(&ok, 16);
-//                        quint32 requestId = section["REQUEST_ID"].data().toUInt(&ok, 16);
-//                        quint32 responseId = section["RESPONSE_ID"].data().toUInt(&ok, 16);
-//                        QString rawData = section["RAWDATA"].data();
+//        } else
+//    if (attr.at(i).contains("GROUPS"))
+//    {
+//        IniNode &groupTitleSection = m_sectionConfig[attr.at(i)];
+//        for (auto &groupSection : groupTitleSection.subSection())
+//        {
+//            IniNode &tempSection = *groupSection;
+//            QString groupName = tempSection["GROUP_NAME"].data();
+//            quint32 interval = tempSection["INTERVALS"].data().toUInt();
+//            addNewServiceGroupItem(groupName, interval);
+//            emit intervalChanged(interval);
+//            for(auto servicesSection : groupSection->subSection())
+//            {
+//                bool ok = false;
+//                if (servicesSection->name().contains("SERVICE"))
+//                {
+//                    IniNode &section = *servicesSection;
+//                    quint8 id = section["SERVICE_ID"].data().toUInt(&ok, 16);
+//                    quint32 requestId = section["REQUEST_ID"].data().toUInt(&ok, 16);
+//                    quint32 responseId = section["RESPONSE_ID"].data().toUInt(&ok, 16);
+//                    QString rawData = section["RAWDATA"].data();
 
-//                        QString name = section["SERVICE_NAME"].data();
-//                        bool enabled = section["ENABLED"].data().toUInt(&ok, 10);
-//                        bool phyRequest = section["PHYSCIAL_REQUEST"].data().toUInt(&ok, 10);
-//                        bool suppressPostiveResponse = section["SUPPRESS_POSTIVE_RESPONSE"].data().toUInt(&ok, 10);
-//                        QByteArray serviceRawData=rawData.toLatin1();
+//                    QString name = section["SERVICE_NAME"].data();
+//                    bool enabled = section["ENABLED"].data().toUInt(&ok, 10);
+//                    bool phyRequest = section["PHYSCIAL_REQUEST"].data().toUInt(&ok, 10);
+//                    bool suppressPostiveResponse = section["SUPPRESS_POSTIVE_RESPONSE"].data().toUInt(&ok, 10);
+//                    QByteArray serviceRawData=rawData.toLatin1();
 
 
-//                        ServiceData serviceData(id, serviceRawData, name, requestId, responseId, enabled, phyRequest, suppressPostiveResponse);
-//                        addServiceToGroup(serviceData, m_curGroupItem->childCount() - 1);
-//                    }
+//                    ServiceData serviceData(id, serviceRawData, name, requestId, responseId, enabled, phyRequest, suppressPostiveResponse);
+//                    addServiceToGroup(serviceData, m_curGroupItem->childCount() - 1);
 //                }
 //            }
-//        } else if (attr.at(i).contains("GeneralSetting")) {
+//        }
+//    }
+//            else if (attr.at(i).contains("GeneralSetting")) {
 //            IniNode &section = m_sectionConfig[attr[i]];
 //            QString fileName = section["CddFilePath"].data();
 //            int interfaceIndex = section["Interface"].data().toInt();

@@ -82,6 +82,7 @@ public:
     void updateCustomizeddata(QString displayData);
     int m_cannums = 0;
     QString m_busname;
+    ServiceModel *m_model; //显示custom group 的model
 public slots:
     void newdiagnoseservice();
     void on_pbLaunchService0xFF_clicked();
@@ -89,7 +90,9 @@ public slots:
     void updatebusname(QString &m_busName);
     void showDatalenError();
 
-    void feedbackUdsConfig();
+    void feedbackUdsConfig(QList<ServiceTreeItem *> &pGroupItemList,GroupServiceObject * &groupService,quint8 serviceId,quint32 requestId,quint32 responseId,QByteArray rawData);
+
+
 private slots:
     void handleServiceAdded(int row);
     void handleNewDataInTraceTblView();
@@ -494,7 +497,7 @@ private:
 
     UDSTPType m_tplayerType;
 
-    ServiceModel *m_model; //显示custom group 的model
+
     UdsTraceModel *m_udsTraceModel;
     QAction *m_deleteGroupAction;
     QAction *m_newGroupAction;

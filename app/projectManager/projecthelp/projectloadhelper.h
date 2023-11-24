@@ -17,6 +17,8 @@ private:
     void loadChannelMapping();
     void loadDbcPath();
 
+    void loadnewtask();
+
 private:
     MainWindow &m_mainWindow;
 };

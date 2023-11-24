@@ -242,6 +242,7 @@ void DiagnosticWindow::stdMenuDoubleClicked(const QModelIndex &index)
     createStdServiceData(itemData, stdServiceData);
     if (stdServiceData.serviceName.isEmpty()) return;
     addServiceToGroup(stdServiceData, m_curGroupItem->childCount() - 1);
+//    m_rootItem = m_curGroupItem;
 }
 
 

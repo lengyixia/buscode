@@ -20,6 +20,7 @@ public:
 
     bool loadDatabase(const Channel &chn,const QString &dbName);
     void unLoadDatabase(const Channel &chn);
+    void unLoadAllDatabases();
     bool isLoadDatabase(const Channel &chn);
 
 private:

@@ -793,7 +793,7 @@
         <enum>QFrame::Sunken</enum>
        </property>
        <property name="currentIndex">
-        <number>0</number>
+        <number>1</number>
        </property>
        <widget class="QWidget" name="page_4">
         <layout class="QGridLayout" name="gridLayout_8">
@@ -1784,7 +1784,7 @@
                    </font>
                   </property>
                   <property name="text">
-                   <string>Connect TCP directly:</string>
+                   <string>Connect TCP Directly:</string>
                   </property>
                  </widget>
                 </item>

@@ -45,6 +45,7 @@ ConnObject::ConnObject(QObject *parent)
 
 void ConnObject::unbindChnName(const QString &vname)
 {
+    if(!m_vTorMap.contains(vname)) return;
     QString rname = m_vTorMap[vname];
 
     //关闭端口，并移除handle

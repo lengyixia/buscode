@@ -584,9 +584,9 @@ void ServiceModel::handleAddNewServiceItem(ServiceData &serviceData, ServiceTree
     int rowIndex = row;
     m_itemAboutToAdd = new ServiceTreeItem(m_serviceAboutToAdd, m_curGroupItem);
     insertRows(rowIndex, 1, createIndex(0, 0, m_curGroupItem));
+    m_rootItem = m_curGroupItem->parentItem();
     m_serviceAboutToAdd = nullptr;
     m_itemAboutToAdd = nullptr;
-
 }
 
 ServiceTreeItem *ServiceModel::rootItem() const

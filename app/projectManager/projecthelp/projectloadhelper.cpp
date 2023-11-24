@@ -116,3 +116,54 @@ void ProjectLoadHelper::loadDbcPath()
         QMessageBox::critical(nullptr,"Critical","Error loading database");
     }
 }
+
+
+void ProjectLoadHelper::loadnewtask()
+{
+//    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Mapping");
+
+//    PAttriArray chnArray = module->getAttribudeArray("Channel");
+//    const QVariantMap &content = chnArray->getAttriMap();
+
+
+//    IniNode &oldIsotpSection = m_pro->getConf("Simulations");
+//    IniNode &section = oldIsotpSection["Simulation1"];  //Simulation1
+//    QStringList childNames;
+//    section.getChildName(childNames); // Simulation1's children
+//    for (int i = 0; i < childNames.size(); i++)
+//    {
+//        if (attr.at(i).contains("GROUPS"))
+    //    {
+    //        IniNode &groupTitleSection = m_sectionConfig[attr.at(i)];
+    //        for (auto &groupSection : groupTitleSection.subSection())
+    //        {
+    //            IniNode &tempSection = *groupSection;
+    //            QString groupName = tempSection["GROUP_NAME"].data();
+    //            quint32 interval = tempSection["INTERVALS"].data().toUInt();
+    //            addNewServiceGroupItem(groupName, interval);
+    //            emit intervalChanged(interval);
+    //            for(auto servicesSection : groupSection->subSection())
+    //            {
+    //                bool ok = false;
+    //                if (servicesSection->name().contains("SERVICE"))
+    //                {
+    //                    IniNode &section = *servicesSection;
+    //                    quint8 id = section["SERVICE_ID"].data().toUInt(&ok, 16);
+    //                    quint32 requestId = section["REQUEST_ID"].data().toUInt(&ok, 16);
+    //                    quint32 responseId = section["RESPONSE_ID"].data().toUInt(&ok, 16);
+    //                    QString rawData = section["RAWDATA"].data();
+
+    //                    QString name = section["SERVICE_NAME"].data();
+    //                    bool enabled = section["ENABLED"].data().toUInt(&ok, 10);
+    //                    bool phyRequest = section["PHYSCIAL_REQUEST"].data().toUInt(&ok, 10);
+    //                    bool suppressPostiveResponse = section["SUPPRESS_POSTIVE_RESPONSE"].data().toUInt(&ok, 10);
+    //                    QByteArray serviceRawData=rawData.toLatin1();
+
+
+    //                    ServiceData serviceData(id, serviceRawData, name, requestId, responseId, enabled, phyRequest, suppressPostiveResponse);
+    //                    addServiceToGroup(serviceData, m_curGroupItem->childCount() - 1);
+    //                }
+    //            }
+    //        }
+//    }
+}

@@ -83,6 +83,10 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMen
     sub->setStyle(new Myproxystyle(name));
 
     T *subwidget = new T;
+    m_projectSaveHelper->addWidget(subwidget);
+    connect(subwidget,&QObject::destroyed,[this,subwidget](){
+       m_projectSaveHelper->removeWidget(subwidget);
+    });
     sub->setWidget(subwidget);
     sub->resize(1000,700);
     sub->show();
@@ -234,8 +238,8 @@ MainWindow::MainWindow(QWidget *parent)
     m_diagMenu=new QMenu(this); //创建弹出式菜单
     QAction *m_diagSetting = new QAction("NewTask",m_diagMenu);
 
-    ui->m_diagbtn->setPopupMode(QToolButton::MenuButtonPopup);
-    ui->m_diagbtn->setDefaultAction(m_diagSetting);//关联Action
+    ui->newTaskWBtn->setPopupMode(QToolButton::MenuButtonPopup);
+    ui->newTaskWBtn->setDefaultAction(m_diagSetting);//关联Action
 
     connect(m_diagSetting,&QAction::triggered,this,&MainWindow::newDiagsession);
 
@@ -254,8 +258,8 @@ MainWindow::MainWindow(QWidget *parent)
     ui->dataWBtn->setIcon(QIcon(":/resource/mainwindow/datafill.png"));
     ui->busloadWBtn->setIcon(QIcon(":/resource/mainwindow/bus.png"));
     ui->logviewWBtn->setIcon(QIcon(":/resource/mainwindow/log.png"));
-    ui->m_diagbtn->setIcon(QIcon(":/resource/mainwindow/diagsession.png"));
-    ui->m_pythonbtn->setIcon(QIcon(":/resource/mainwindow/Python2.png"));
+    ui->newTaskWBtn->setIcon(QIcon(":/resource/mainwindow/diagsession.png"));
+    ui->pythonWBtn->setIcon(QIcon(":/resource/mainwindow/Python2.png"));
     ui->ecuWBtn->setIcon(QIcon(":/resource/mainwindow/ecu.png"));
     ui->sendMsgWBtn->setIcon(QIcon(":/resource/mainwindow/SMS.png"));
     ui->replayWBtn->setIcon(QIcon(":/resource/mainwindow/replay.png"));
@@ -294,6 +298,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     connect(ui->tabWidget, &QTabWidget::currentChanged, this, [=](int index)
         {
+            if(index<0) return;
             auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
 
             int i = 0;
@@ -511,14 +516,12 @@ void MainWindow::newDiagsession()
 
     m_mdiwindow->setStyle(new Myproxystyle(tempName));
     auto m_diag = new DiagnosticWindow(tempName,cannums);
-    m_projectSaveHelper->saveDynamicSession(m_diag);
+    m_projectSaveHelper->addWidget(m_diag);
 
     m_mdiwindow->setWidget(m_diag);
     m_mdiwindow->setGeometry(0,0,1000,800);
     m_mdiwindow->show();
     m_mdiwindow->widget()->show();
-
-
 
     auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
     if(!mdi->subWidgetList.contains(m_mdiwindow))
@@ -574,7 +577,22 @@ void MainWindow::newDiagsession()
         m_diagMenu->removeAction(option);
     });
 
-    ui->m_diagbtn->setMenu(m_diagMenu); //设置下拉菜单
+    ui->newTaskWBtn->setMenu(m_diagMenu); //设置下拉菜单
+}
+
+void MainWindow::initAllWinNum()
+{
+    m_diagNameNum = 1;
+    m_tabNum = 2;
+    m_traceNum = 1;
+    m_graphicNum = 1;
+    m_dataNum = 1;
+    m_busloadNum = 1;
+    m_logviewNum = 1;
+    m_ecuNum = 1;
+    m_sendmsgNum = 1;
+    m_replyNum = 1;
+    m_panelNum = 1;
 }
 
 void MainWindow::initProjectHelper()
@@ -729,18 +747,13 @@ void MainWindow::on_actionNew_Project_triggered()
 
 void MainWindow::on_actionOpen_Project_triggered()
 {
-
-    on_actionNew_Project_triggered();
-    QString testPath = "C:/Users/lyh/Desktop/saveTest.xml";
-
-//    m_projectSaveHelper->newProject();
-//    QString testPath = "C:/Users/dingyu/Desktop/saveTest.xml";
-
+    m_projectSaveHelper->newProject();
+    QString testPath = "C:/Users/lai/Desktop/saveTest.xml";
     m_projectLoadHelper->loadProject(testPath);
 }
 
 void MainWindow::on_actionSave_Project_triggered()
 {
-    QString testPath = "C:/Users/lyh/Desktop/saveTest.xml";
+    QString testPath = "C:/Users/lai/Desktop/saveTest.xml";
     m_projectSaveHelper->saveProject(testPath);
 }

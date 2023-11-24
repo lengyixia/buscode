@@ -7,6 +7,7 @@
 #include "connobject.h"
 #include "databasemanager.h"
 
+
 using namespace WizbusPorject;
 
 //先保存好所有的数据
@@ -28,16 +29,82 @@ ProjectSaveHelper::ProjectSaveHelper(MainWindow &mainWindow)
 //将程序初始化为刚打开时的状态
 void ProjectSaveHelper::newProject()
 {
+    auto ui = m_mainWindow.ui;
+    //停止项目
+    ui->projectStopBtn->click();
 
+    //删除所有按钮上的action
+    clearToolBtnAction(ui->traceWBtn);
+    clearToolBtnAction(ui->graphicWBtn);
+    clearToolBtnAction(ui->dataWBtn);
+    clearToolBtnAction(ui->busloadWBtn);
+    clearToolBtnAction(ui->logviewWBtn);
+    clearToolBtnAction(ui->ecuWBtn);
+    clearToolBtnAction(ui->sendMsgWBtn);
+    clearToolBtnAction(ui->panelWBtn);
+    clearToolBtnAction(ui->replayWBtn);
+    clearToolBtnAction(ui->newTaskWBtn);
+    clearToolBtnAction(ui->pythonWBtn);
+
+    //删除所有的sub窗口
+    ui->tabWidget->clear();
+    m_mainWindow.addPage(0,"Page 1");
+    m_mainWindow.initAllWinNum();
+
+    //关闭dialog
+    closeDialog(m_mainWindow.interfacepage);
+    closeDialog(m_mainWindow.mappingpage);
+    closeDialog(m_mainWindow.databasepage);
+    closeDialog(m_mainWindow.m_devConfig);
+
+    //清空channel、mapping和database的设置
+    ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+    proObj.resetChannelNum(Channel::CanChannel,2);
+    proObj.resetChannelNum(Channel::LinChannel,0);
+    proObj.resetChannelNum(Channel::FxrChannel,0);
+    proObj.resetChannelNum(Channel::EthChannel,0);
+
+    ConnObject &connObj = AppSingleton<ConnObject>::instance();
+    QMap<QString,QString> vrMap =  connObj.getVToRMap();
+    for(auto it = vrMap.cbegin();it!=vrMap.cend();++it)
+    {
+        connObj.unbindChnName(it.key());
+    }
+
+    DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
+    dbObj.unLoadAllDatabases();
+
+    //清空保存的指针
+    m_traceList.clear();
+    m_graphicList.clear();
+    m_dataList.clear();
+    m_statisticsList.clear();
+    m_loggingList.clear();
+    m_ecuList.clear();
+    m_messagesList.clear();
+    m_panelList.clear();
+    m_replayList.clear();
+    m_newtaskList.clear();
 }
 
 //读取各个模块内容，最后保存到文件
 void ProjectSaveHelper::saveProject(const QString &path)
 {
     saveWorkArea();
-    saveProjectInterface();
-    saveChannelMapping();
-    saveDbcPath();
+    saveChannlWindow();
+    saveMappingWindow();
+    saveDatabaseWindow();
+    saveHardwareWindow();
+    saveTraceWinow();
+    saveGraphicWindow();
+    saveDataWindow();
+    saveStatisticsWindow();
+    saveLoggingWindow();
+    saveEcuWindow();
+    saveMessagesWindow();
+    savePanelWindow();
+    saveReplayWindow();
+    saveNewTaskWindow();
 
     ProjectManager *manager = ProjectManager::instance();
     manager->saveConfgiToFile(path);
@@ -46,53 +113,103 @@ void ProjectSaveHelper::saveProject(const QString &path)
 
 void ProjectSaveHelper::addWidget(TracePage *w)
 {
-
+    m_traceList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(GraphicPage *w)
 {
-
+    m_graphicList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(DataWindow *w)
 {
-
+    m_dataList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(BusLoadPage *w)
 {
-
+    m_statisticsList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(LogViewWidget *w)
 {
-
+    m_loggingList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(SimulationPage *w)
 {
-
+    m_ecuList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(SendCanMsgWidget *w)
 {
-
-}
-
-void ProjectSaveHelper::addWidget(ReplayCanWidget *w)
-{
-
+    m_messagesList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(PanelDialog *w)
 {
-
+    m_panelList.push_back(w);
 }
+
+void ProjectSaveHelper::addWidget(ReplayCanWidget *w)
+{
+    m_replayList.push_back(w);
+}
+
 
 void ProjectSaveHelper::addWidget(DiagnosticWindow *w)
 {
-    m_diagnostic.append(w);
-    w->feedbackUdsConfig();
+    m_newtaskList.push_back(w);
+}
+
+void ProjectSaveHelper::removeWidget(TracePage *w)
+{
+    m_traceList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(GraphicPage *w)
+{
+    m_graphicList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(DataWindow *w)
+{
+    m_dataList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(BusLoadPage *w)
+{
+    m_statisticsList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(LogViewWidget *w)
+{
+    m_loggingList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(SimulationPage *w)
+{
+    m_ecuList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(SendCanMsgWidget *w)
+{
+    m_messagesList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(PanelDialog *w)
+{
+    m_panelList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(ReplayCanWidget *w)
+{
+    m_replayList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(DiagnosticWindow *w)
+{
+    m_newtaskList.removeOne(w);
 }
 
 //保存主窗口
@@ -117,10 +234,9 @@ void ProjectSaveHelper::saveWorkArea()
     }
 }
 
-//保存Interface窗口
-void ProjectSaveHelper::saveProjectInterface()
+void ProjectSaveHelper::saveChannlWindow()
 {
-    PModule module = ProjectManager::instance()->creatModule("Interface",NoTypeModule);
+    PModule module = ProjectManager::instance()->creatModule("Channel",NoTypeModule);
 
 //    PAttriArray windowArray = module->creatAttribudeArray("Window");
 //    windowArray->setAttribute("X",m_mainWindow.interfacepage->x());
@@ -135,12 +251,11 @@ void ProjectSaveHelper::saveProjectInterface()
     countArray->setAttribute("Ethernet",proObj.getChannelNum(Channel::EthChannel));
 }
 
-//保存Channel的映射
-void ProjectSaveHelper::saveChannelMapping()
+void ProjectSaveHelper::saveMappingWindow()
 {
     PModule module = ProjectManager::instance()->creatModule("Mapping",NoTypeModule);
 
-    PAttriArray chnArray = module->creatAttribudeArray("Channel");
+    PAttriArray chnArray = module->creatAttribudeArray("vTor");
     QMap<QString,QString> vToRMap = AppSingleton<ConnObject>::instance().getVToRMap();
     for(auto it = vToRMap.cbegin();it!=vToRMap.cend();++it)
     {
@@ -148,8 +263,7 @@ void ProjectSaveHelper::saveChannelMapping()
     }
 }
 
-//保存数据库的路径
-void ProjectSaveHelper::saveDbcPath()
+void ProjectSaveHelper::saveDatabaseWindow()
 {
     PModule module = ProjectManager::instance()->creatModule("DataBase",NoTypeModule);
 
@@ -161,9 +275,149 @@ void ProjectSaveHelper::saveDbcPath()
     }
 }
 
-
-void ProjectSaveHelper::saveDynamicSession(DiagnosticWindow * m_diag)
+void ProjectSaveHelper::saveHardwareWindow()
 {
-    m_diagnostic.append(m_diag);
-    m_diag->feedbackUdsConfig();
+
+}
+
+void ProjectSaveHelper::saveTraceWinow()
+{
+
+}
+
+void ProjectSaveHelper::saveGraphicWindow()
+{
+
+}
+
+void ProjectSaveHelper::saveDataWindow()
+{
+
+}
+
+void ProjectSaveHelper::saveStatisticsWindow()
+{
+
+}
+
+void ProjectSaveHelper::saveLoggingWindow()
+{
+
+}
+
+void ProjectSaveHelper::saveEcuWindow()
+{
+
+}
+
+void ProjectSaveHelper::saveMessagesWindow()
+{
+
+}
+
+void ProjectSaveHelper::savePanelWindow()
+{
+
+}
+
+void ProjectSaveHelper::saveReplayWindow()
+{
+
+}
+
+void ProjectSaveHelper::saveNewTaskWindow()
+{
+
+    for (int i =0;i<m_newtaskList.count();i++)
+    {
+        PModule module = ProjectManager::instance()->creatModule(m_newtaskList[i]->m_name,NoTypeModule);
+
+        DiagnosticWindow *m_diag = m_newtaskList[i];
+        m_diag->feedbackUdsConfig(pGroupItemList,groupService,serviceId,requestId,responseId,rawData);
+//        ServiceModel *m = m_diag->m_model;
+//        pGroupItemList = m->getGroupServiceList();
+        QList<UdsServiceObject *> pServiceList;
+        QString prefix = "Diagnostic";
+
+//        bool o =true;
+//        requestId = m_diag->qid.toUInt(&o,10);
+//        responseId = m_diag->pid.toUInt(&o,10);
+////            rawData = pServiceList.at(j)->getRawData();
+
+
+//        PAttriArray countArray = module->creatAttribudeArray("sectionServiceName");
+////                ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+//        countArray->setAttribute("serviceId",serviceId);
+//        countArray->setAttribute("requestId",requestId);
+//        countArray->setAttribute("responseId",responseId);
+//        countArray->setAttribute("rawData",rawData);
+        for (int i = 0; i < pGroupItemList.size()-1; i++)
+        { //last group is '+ New Group',does not need to be processed
+            //due to the addition of multiple groups of functionality, the previous additions need to be removed
+
+            int serviceNum = 1; //in the ini file, the number of each group is not independent and needs to be recorded
+
+            pServiceList.clear();
+            QString sectionName = prefix + "Task";
+    //        IniNode &section = m_sectionConfig[sectionName];
+            for(auto serviceItem : pGroupItemList[i]->childItems())
+            {
+                if(serviceItem->itemData()->getType() != ADD_NEW_SERVICE)
+                {
+                    pServiceList.append(dynamic_cast<UdsServiceObject *>(serviceItem->itemData()));
+                }
+            }
+            QString sectionGroupName;
+            sectionGroupName = sectionName + QString("%1").\
+                    arg(i, 4, 10, QChar('0'));
+            PAttriArray countArray = module->creatAttribudeArray(sectionGroupName);
+    //        IniNode &sectionGroup = section[sectionGroupName];
+            groupService = dynamic_cast<GroupServiceObject *>(pGroupItemList[i]->itemData());
+    //        sectionGroup["GROUP_NAME"] = groupService->serviceName();
+    //        sectionGroup["INTERVALS"] = QString::number(groupService->serviceIntervals(), 10);
+//            QString sectionServiceName;
+//            sectionServiceName = prefix + QString("Service%1").\
+//                    arg(serviceNum++, 4, 10, QChar('0'));
+//            IniNode &sectionService = sectionGroup[sectionServiceName];
+//            serviceId = static_cast<quint8>(pServiceList.at(j)->getType());
+
+            for (int j = 0; j < pServiceList.size(); j++)
+            {
+                QString sectionServiceName;
+                sectionServiceName = QString("Service_%1").\
+                        arg(serviceNum++, 4, 10, QChar('0'));
+    //            IniNode &sectionService = sectionGroup[sectionServiceName];
+                serviceId = static_cast<quint8>(pServiceList.at(j)->getType());
+                bool o =true;
+                requestId = m_diag->qid.toUInt(&o,10);
+                responseId = m_diag->pid.toUInt(&o,10);
+                rawData = pServiceList.at(j)->getRawData();
+                QString service_name = pServiceList.at(j)->serviceName();
+                QString enable = QString::number(pServiceList.at(j)->isEnabled(), 10);
+                QString phyrequest = QString::number(pServiceList.at(j)->getPhyRequest(), 10);
+                QString spr = QString::number(pServiceList.at(j)->getSuppressPosRspMsgIndicationBit());
+
+
+                PAttriArray countArray1 = countArray->addChild(sectionServiceName);
+                countArray1->setAttribute("SERVICE_ID",serviceId);
+                countArray1->setAttribute("REQUEST_ID",requestId);
+                countArray1->setAttribute("RESPONSE_ID",responseId);
+                countArray1->setAttribute("RAWDATA",rawData);
+                countArray1->setAttribute("SERVICE_NAME",service_name);
+                countArray1->setAttribute("ENABLED",enable);
+                countArray1->setAttribute("PHYSCIAL_REQUEST",phyrequest);
+                countArray1->setAttribute("SUPPRESS_POSTIVE_RESPONSE",spr);
+            }
+        }
+    }
+}
+
+void ProjectSaveHelper::clearToolBtnAction(QToolButton *btn)
+{
+    if(btn->menu()) btn->menu()->clear();
+}
+
+void ProjectSaveHelper::closeDialog(QDialog *d)
+{
+    if(d) d->close();
 }
