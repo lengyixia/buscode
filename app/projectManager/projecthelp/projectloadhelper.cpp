@@ -6,6 +6,12 @@
 #include <QMessageBox>
 #include <QFileInfo>
 
+#include "graphicpage.h"
+#include "datawindow.h"
+#include "sendcanmsgwidget.h"
+#include "simulationpage.h"
+#include "simulationarea.h"
+
 #include "projectobject.h"
 #include "connobject.h"
 #include "databasemanager.h"
@@ -25,35 +31,44 @@ void ProjectLoadHelper::loadProject(const QString &path)
     manager->loadConfigFromFile(path);
 
     loadWorkArea();
-    loadProjectInterface();
-    loadChannelMapping();
-    loadDbcPath();
+    loadChannlWindow();
+    loadMappingWindow();
+    loadDatabaseWindow();
+    loadHardwareWindow();
+    loadTraceWinow();
+    loadGraphicWindow();
+    loadDataWindow();
+    loadStatisticsWindow();
+    loadLoggingWindow();
+    loadEcuWindow();
+    loadMessagesWindow();
+    loadPanelWindow();
+    loadReplayWindow();
+    loadNewTaskWindow();
 
     manager->clearAllModule();
 }
 
-//加载工作区域
 void ProjectLoadHelper::loadWorkArea()
 {
-    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"WorkArea");
+//    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"WorkArea");
 
-    PAttriArray pnArray = module->getAttribudeArray("PageName");
-    const QVariantMap &content = pnArray->getAttriMap();
-    for(auto it = content.cbegin();it!=content.cend();++it)
-    {
-        int page = it.key().mid(4).toInt();
-        QString name = it.value().toString();
-        if(name !="default")
-        {
-            m_mainWindow.addPage(page,name);
-        }
-    }
+//    PAttriArray pnArray = module->getAttribudeArray("PageName");
+//    const QVariantMap &content = pnArray->getAttriMap();
+//    for(auto it = content.cbegin();it!=content.cend();++it)
+//    {
+//        int page = it.key().mid(4).toInt();
+//        QString name = it.value().toString();
+//        if(name !="default")
+//        {
+//            m_mainWindow.addPage(page,name);
+//        }
+//    }
 }
 
-//加载Interface窗口
-void ProjectLoadHelper::loadProjectInterface()
+void ProjectLoadHelper::loadChannlWindow()
 {
-    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Interface");
+    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Channel");
 
     PAttriArray countArray = module->getAttribudeArray("Count");
     const QVariantMap &content = countArray->getAttriMap();
@@ -64,12 +79,11 @@ void ProjectLoadHelper::loadProjectInterface()
     proObj.resetChannelNum(Channel::EthChannel,content["Ethernet"].toInt());
 }
 
-//加载Channel的映射
-void ProjectLoadHelper::loadChannelMapping()
+void ProjectLoadHelper::loadMappingWindow()
 {
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Mapping");
 
-    PAttriArray chnArray = module->getAttribudeArray("Channel");
+    PAttriArray chnArray = module->getAttribudeArray("vTor");
     const QVariantMap &content = chnArray->getAttriMap();
     QList<Channel> avilChnList = AppSingleton<ConnObject>::instance().getAvilChnList();
     QList<QPair<QString,QString>> pairList;
@@ -85,8 +99,7 @@ void ProjectLoadHelper::loadChannelMapping()
     }
 }
 
-//加载数据库的路径
-void ProjectLoadHelper::loadDbcPath()
+void ProjectLoadHelper::loadDatabaseWindow()
 {
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"DataBase");
 
@@ -115,4 +128,172 @@ void ProjectLoadHelper::loadDbcPath()
     {
         QMessageBox::critical(nullptr,"Critical","Error loading database");
     }
+}
+
+void ProjectLoadHelper::loadHardwareWindow()
+{
+
+}
+
+void ProjectLoadHelper::loadTraceWinow()
+{
+
+}
+
+void ProjectLoadHelper::loadGraphicWindow()
+{
+    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Graphic");
+    for(int i =0;;++i)
+    {
+        const QString pageName = QString("Page%1").arg(i);
+        PAttriArray pageArray = module->getAttribudeArray(pageName);
+        if(!pageArray) return;
+        const QVariantMap &rowMap = pageArray->getAttriMap();
+        QList<std::pair<QString,QString>> vrList;//<vname,signame>
+        for(int j=0;;++j)
+        {
+            const QString rowName = QString("Row%1").arg(j);
+            if(!rowMap.contains(rowName)) break;
+            const QStringList list = rowMap[rowName].toString().split(":");
+            vrList.push_back(std::make_pair(list[0],list[1]));
+        }
+
+        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<GraphicPage>(&m_mainWindow,
+                                                   m_mainWindow.m_mdiArea,
+                                                   m_mainWindow.m_graphicMenu,
+                                                   m_mainWindow.ui->graphicWBtn,
+                                                   QString("Graphic Window %1").arg(i),
+                                                   "Graphic",
+                                                   false);
+        sub->hide();
+        GraphicPage *graphicPage = static_cast<GraphicPage*>(sub->widget());
+        graphicPage->addNewSignals(vrList);
+    }
+}
+
+void ProjectLoadHelper::loadDataWindow()
+{
+    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Data");
+    for(int i =0;;++i)
+    {
+        const QString pageName = QString("Page%1").arg(i);
+        PAttriArray pageArray = module->getAttribudeArray(pageName);
+        if(!pageArray) return;
+        const QVariantMap &rowMap = pageArray->getAttriMap();
+        QList<std::pair<QString,QString>> vrList;//<vname,signame>
+        for(int j=0;;++j)
+        {
+            const QString rowName = QString("Row%1").arg(j);
+            if(!rowMap.contains(rowName)) break;
+            const QStringList list = rowMap[rowName].toString().split(":");
+            vrList.push_back(std::make_pair(list[0],list[1]));
+        }
+
+        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<DataWindow>(&m_mainWindow,
+                                                   m_mainWindow.m_mdiArea,
+                                                   m_mainWindow.m_dataMenu,
+                                                   m_mainWindow.ui->dataWBtn,
+                                                   QString("Data Window %1").arg(i),
+                                                   "Data",
+                                                   false);
+        sub->hide();
+        DataWindow *dataWindow = static_cast<DataWindow*>(sub->widget());
+        dataWindow->addNewSignals(vrList);
+    }
+}
+
+void ProjectLoadHelper::loadStatisticsWindow()
+{
+
+}
+
+void ProjectLoadHelper::loadLoggingWindow()
+{
+
+}
+
+void ProjectLoadHelper::loadEcuWindow()
+{
+    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Ecu");
+    for(int i =0;;++i)
+    {
+        const QString pageName = QString("Page%1").arg(i);
+        PAttriArray pageArray = module->getAttribudeArray(pageName);
+        if(!pageArray) return;
+
+        //创建Ecu页面
+        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<SimulationPage>(&m_mainWindow,
+                                                   m_mainWindow.m_mdiArea,
+                                                   m_mainWindow.m_ecuMenu,
+                                                   m_mainWindow.ui->ecuWBtn,
+                                                   QString("Ecu Window %1").arg(i),
+                                                   "Ecu",
+                                                   false);
+        sub->hide();
+
+        SimulationPage *simulationPage = static_cast<SimulationPage*>(sub->widget());
+        QList<SimulationArea*> areaList = simulationPage->getAllCanSimulationPages();
+        for(int j=0;;++j)
+        {
+            const QString indexName = QString("Index%1").arg(j);
+            PAttriArray indexArray = pageArray->getChild(indexName);
+            if(!indexArray) break;
+
+            SimulationArea *curArea = areaList[j];
+            for(int k=0;;++k)
+            {
+                const QString posName = QString("Pos%1").arg(k);
+                PAttriArray posArray = pageArray->getChild(posName);
+                if(!posArray) break;
+                CanPredefinedNode *canNode = curArea->addEmptyCanEcuNode();
+            }
+        }
+    }
+}
+
+void ProjectLoadHelper::loadMessagesWindow()
+{
+    //加载can
+    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Messages");
+    for(int i =0;;++i)
+    {
+        const QString pageName = QString("Page%1").arg(i);
+        PAttriArray pageArray = module->getAttribudeArray(pageName);
+        if(!pageArray) return;
+        const QVariantMap &rowMap = pageArray->getAttriMap();
+        QList<QString> dataList;
+        for(int j=0;;++j)
+        {
+            const QString rowName = QString("Row%1").arg(j);
+            if(!rowMap.contains(rowName)) break;
+            dataList.push_back(rowMap[rowName].toString());
+        }
+        if(dataList.size()==0) continue;
+
+        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<SendCanMsgWidget>(&m_mainWindow,
+                                                                             m_mainWindow.m_mdiArea,
+                                                                             m_mainWindow.m_sendMsgMenu,
+                                                                             m_mainWindow.ui->sendMsgWBtn,
+                                                                             QString("Send Can Message %1").arg(i),
+                                                                             "Send Can Message",
+                                                                             false);
+        sub->hide();
+        SendCanMsgWidget *sendWidget = static_cast<SendCanMsgWidget*>(sub->widget());
+        sendWidget->addNewPeriodicMessage(dataList);
+    }
+}
+
+void ProjectLoadHelper::loadPanelWindow()
+{
+
+}
+
+void ProjectLoadHelper::loadReplayWindow()
+{
+
+}
+
+void ProjectLoadHelper::loadNewTaskWindow()
+{
+
 }

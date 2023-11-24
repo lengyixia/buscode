@@ -232,7 +232,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
             <enum>QFrame::Box</enum>
            </property>
            <property name="currentIndex">
-            <number>4</number>
+            <number>2</number>
            </property>
            <widget class="QWidget" name="page">
             <layout class="QGridLayout" name="gridLayout_4">
@@ -660,7 +660,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                 </font>
                </property>
                <property name="text">
-                <string>ECU</string>
+                <string>ECU Nodes</string>
                </property>
                <property name="popupMode">
                 <enum>QToolButton::MenuButtonPopup</enum>

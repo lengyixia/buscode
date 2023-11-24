@@ -13,9 +13,20 @@ public:
 
 private:
     void loadWorkArea();
-    void loadProjectInterface();
-    void loadChannelMapping();
-    void loadDbcPath();
+    void loadChannlWindow();
+    void loadMappingWindow();
+    void loadDatabaseWindow();
+    void loadHardwareWindow();
+    void loadTraceWinow();
+    void loadGraphicWindow();
+    void loadDataWindow();
+    void loadStatisticsWindow();
+    void loadLoggingWindow();
+    void loadEcuWindow();
+    void loadMessagesWindow();
+    void loadPanelWindow();
+    void loadReplayWindow();
+    void loadNewTaskWindow();
 
 private:
     MainWindow &m_mainWindow;

@@ -11,7 +11,7 @@ CanPredefinedNode::CanPredefinedNode(const QString &chnName, const QString &dbNo
     : VirtualNode(chnName,parent)
 {
     setName(dbNodeName);
-    addPeriodicMessageFromDb(dbNodeName);
+    if(!dbNodeName.isEmpty()) addPeriodicMessageFromDb(dbNodeName);
 }
 
 CanPredefinedNode::~CanPredefinedNode()

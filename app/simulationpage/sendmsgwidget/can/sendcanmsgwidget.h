@@ -14,6 +14,7 @@ public:
     SendCanMsgWidget(QWidget *parent = nullptr);
 
     QList<QString> getMessageData();
+    void addNewPeriodicMessage(const QList<QString> &list);
 
 private:
     void initMsgView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages);

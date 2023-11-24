@@ -348,9 +348,10 @@ void ProjectSaveHelper::saveEcuWindow()
                 PAttriArray posArray = indexArray->addChild(QString("Pos%1").arg(k));
                 CanPredefinedNode *node = static_cast<CanPredefinedNode*>(canNodeList[k]);
                 QList<QString> msgList = node->getMessageData();
+                posArray->setAttribute("Name",node->getName());
                 for(int l=0;l<msgList.size();++l)
                 {
-                    pageArray->setAttribute(QString("Row%1").arg(l),msgList[l]);
+                    posArray->setAttribute(QString("Row%1").arg(l),msgList[l]);
                 }
             }
         }
@@ -359,7 +360,7 @@ void ProjectSaveHelper::saveEcuWindow()
 
 void ProjectSaveHelper::saveMessagesWindow()
 {
-    PModule module = ProjectManager::instance()->creatModule("Messages",CanBusModule);
+    PModule module = ProjectManager::instance()->creatModule("Messages",NoTypeModule);
 
     for(int i =0;i<m_messagesList.size();++i)
     {

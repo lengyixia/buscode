@@ -74,10 +74,18 @@ void initToolBtn(QToolButton *btn,QMenu **menu,QWidget *w, const char *member)
 }
 
 template <typename T>
-QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn,QString defaultText,QString text)
+QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn,QString defaultText,QString text,bool needInput)
 {
-    QString name = QInputDialog::getText(parent,tr("%1 Window").arg(text),tr("Create a new %1 window").arg(text.toLower()),QLineEdit::Normal,defaultText,nullptr,Qt::Dialog|Qt::WindowTitleHint|Qt::WindowCloseButtonHint|Qt::Drawer);
-    if(name.isEmpty()) return nullptr;
+    QString name;
+    if(needInput)
+    {
+        name = QInputDialog::getText(parent,tr("%1 Window").arg(text),tr("Create a new %1 window").arg(text.toLower()),QLineEdit::Normal,defaultText,nullptr,Qt::Dialog|Qt::WindowTitleHint|Qt::WindowCloseButtonHint|Qt::Drawer);
+        if(name.isEmpty()) return nullptr;
+    }
+    else
+    {
+        name = defaultText;
+    }
 
     QMdiSubWindow *sub = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
     sub->setStyle(new Myproxystyle(name));
@@ -467,7 +475,7 @@ void MainWindow::newEcuWindow()
 void MainWindow::newSendMsgWindow()
 {
     bool ok = false;
-    QString type = QInputDialog::getItem(this,"Title","Bus Type",QStringList()<<"CAN",0,false,&ok);
+    QString type = QInputDialog::getItem(this,"Bus Type","Select transmit message protocal bus type.",QStringList()<<"CAN",0,false,&ok,Qt::Dialog|Qt::WindowTitleHint|Qt::WindowCloseButtonHint|Qt::Drawer);
     if(!ok) return;
 
     if(type == "CAN")
@@ -480,7 +488,7 @@ void MainWindow::newSendMsgWindow()
 void MainWindow::newReplayWindow()
 {
     bool ok = false;
-    QString type = QInputDialog::getItem(this,"Title","Bus Type",QStringList()<<"CAN",0,false,&ok);
+    QString type = QInputDialog::getItem(this,"Bus Type","Select transmit message protocal bus type.",QStringList()<<"CAN",0,false,&ok,Qt::Dialog|Qt::WindowTitleHint|Qt::WindowCloseButtonHint|Qt::Drawer);
     if(!ok) return;
 
     QMdiSubWindow *sub = nullptr;
@@ -638,7 +646,7 @@ void MainWindow::on_mappingBtn_clicked()
     {
         mappingpage = new MappingPage(this);
         mappingpage->setModal(false);
-        mappingpage->resize(525,395);
+        mappingpage->resize(590,400);
     }
     mappingpage->show();
 }
@@ -763,3 +771,10 @@ void MainWindow::on_actionSave_Project_triggered()
     QString testPath = "C:/Users/dingyu/Desktop/saveTest.xml";
     m_projectSaveHelper->saveProject(testPath);
 }
+
+//获取合适窗口大小使用
+//QTimer *t = new QTimer(this);
+//connect(t,&QTimer::timeout,[&](){
+//    qDebug() << databasepage->geometry();
+//});
+//t->start(1000);

@@ -43,6 +43,13 @@ QVariant TraceModel::headerData(int section, Qt::Orientation orientation, int ro
         {
             return m_headerList.at(section);
         }
+        else if(role == Qt::TextAlignmentRole)
+        {
+            if(section+1 != m_headerList.size())
+            {
+                return QVariant(Qt::AlignHCenter | Qt::AlignVCenter);
+            }
+        }
     }
     return QVariant();
 }
@@ -56,6 +63,13 @@ QVariant TraceModel::data(const QModelIndex &index, int role) const
     if (role == Qt::DisplayRole)
     {
         return item->data(index.column());
+    }
+    else if(role == Qt::TextAlignmentRole)
+    {
+        if(index.column()+1 != m_headerList.size())
+        {
+            return QVariant(Qt::AlignHCenter | Qt::AlignVCenter);
+        }
     }
     return QVariant();
 }

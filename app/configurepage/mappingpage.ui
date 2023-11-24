@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>640</width>
-    <height>330</height>
+    <width>651</width>
+    <height>344</height>
    </rect>
   </property>
   <property name="font">
@@ -44,11 +44,18 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>640</width>
-        <height>286</height>
+        <width>651</width>
+        <height>300</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout">
+       <item>
+        <widget class="QLabel" name="label_5">
+         <property name="text">
+          <string>Please select the real CAN channel will be used respectively.</string>
+         </property>
+        </widget>
+       </item>
        <item>
         <widget class="QGroupBox" name="canGpb">
          <property name="font">
@@ -59,7 +66,7 @@
           </font>
          </property>
          <property name="title">
-          <string>CAN</string>
+          <string>CAN/CAN FD</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_11">
           <item>
@@ -72,7 +79,7 @@
              </font>
             </property>
             <property name="text">
-             <string>Please select the actual CAN interface you used in this project:</string>
+             <string>Please select the real CAN/CAN FD channel mapping to the application channel.</string>
             </property>
            </widget>
           </item>
@@ -105,7 +112,7 @@
              </font>
             </property>
             <property name="text">
-             <string>Please select the actual LIN interface you used in this project:</string>
+             <string>Please select the real LIN channel mapping to the application channel.</string>
             </property>
            </widget>
           </item>
@@ -125,7 +132,7 @@
           </font>
          </property>
          <property name="title">
-          <string>Flexray</string>
+          <string>FlexRay</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_13">
           <item>
@@ -138,7 +145,7 @@
              </font>
             </property>
             <property name="text">
-             <string>Please select the actual Flexray interface you used in this project:</string>
+             <string>Please select the real FlexRay channel mapping to the application channel.</string>
             </property>
            </widget>
           </item>
@@ -171,7 +178,7 @@
              </font>
             </property>
             <property name="text">
-             <string>Please select the actual Ethernet interface you used in this project:</string>
+             <string>Please select the real Ethernet channel mapping to the application channel.</string>
             </property>
            </widget>
           </item>

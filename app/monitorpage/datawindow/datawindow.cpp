@@ -109,6 +109,16 @@ QList<QPair<QString, QString> > DataWindow::getChannelAndSignals()
     return list;
 }
 
+void DataWindow::addNewSignals(const QList<std::pair<QString, QString> > &sigList)
+{
+    for(int i =0;i<sigList.size();++i)
+    {
+        const QString chnname = sigList[i].first;
+        const QString signame = sigList[i].second;
+        addTableWidgetItem(chnname,signame);
+    }
+}
+
 void DataWindow::addSignal()
 {
     if(!m_sigSelectDialog)
@@ -120,12 +130,7 @@ void DataWindow::addSignal()
     QList<std::pair<QString,QString>> sigList;
     if(!m_sigSelectDialog->getSelectSignal(sigList)) return;
 
-    for(int i =0;i<sigList.size();++i)
-    {
-        const QString chnname = sigList[i].first;
-        const QString signame = sigList[i].second;
-        addTableWidgetItem(chnname,signame);
-    }
+    addNewSignals(sigList);
 //    //Vector::DBC::Network *pNetwork = pro->getDbcNetwork(busId);
 //    if(IS_BUS_FLEXRAY(m_bus))
 //    {

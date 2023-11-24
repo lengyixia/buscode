@@ -17,6 +17,24 @@ const uint32_t signalMaxNum = 500000;
 static const int gTopMargin = 10;
 static const int gBottomMargin = 35;
 
+static QColor getColor(int pos)
+{
+    static QList<QColor> colorList = {
+        QColor(0x12, 0x66, 0x16),
+        QColor(0xFF, 0x00, 0xFF),
+        QColor(0xCC, 0xAE, 0x10),
+        QColor(0x44, 0x20, 0x22),
+        QColor(0x91, 0x76, 0x6F),
+        QColor(0x81, 0x2B, 0xD5),
+        QColor(0xC4, 0x3C, 0x6D),
+        QColor(0x22, 0x11, 0x66),
+        QColor(0x7A, 0x6A, 0xFF),
+        QColor(0x66, 0x00, 0x66),
+        QColor(0xFF, 0x66, 0x00)
+    };
+    return colorList.at(pos % colorList.size());
+}
+
 GraphicPage::GraphicPage(QWidget *parent)
     : QWidget(parent)
 {
@@ -44,6 +62,22 @@ QList<QPair<QString, QString> > GraphicPage::getChannelAndSignals()
         list.append(qMakePair(chnName,sigName));
     }
     return list;
+}
+
+void GraphicPage::addNewSignals(const QList<std::pair<QString, QString> > &sigList)
+{
+    for(int i =0;i<sigList.size();++i)
+    {
+        QColor color = getColor(colorIndex++);
+        const QString chnname = sigList[i].first;
+        const QString signame = sigList[i].second;
+        addTableWidgetItem(chnname,signame,color);
+        addCurve(chnname,signame,color);
+
+        QMap<double,QString> ticks;
+        getTicks(chnname,signame,ticks);
+        addTicks(QString("%1:%2").arg(chnname).arg(signame),ticks);
+    }
 }
 
 QWidget* GraphicPage::createCoreWidget()
@@ -99,7 +133,7 @@ QWidget* GraphicPage::createCoreWidget()
 
     connect(m_signalList, &QTableWidget::clicked, this, &GraphicPage::singleSignalSelected);
 
-    m_plot->axisRect(0)->axis(QCPAxis::atBottom)->setLabel("time(ms)");
+    m_plot->axisRect(0)->axis(QCPAxis::atBottom)->setLabel("Time(ms)");
     m_plot->setMouseTracking(false);
     m_plot->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     m_plot->setLocale(QLocale(QLocale::English, QLocale::UnitedKingdom));
@@ -371,24 +405,6 @@ void GraphicPage::customMenuRequested(QPoint pos)
     menu->popup(widget->mapToGlobal(pos));
 }
 
-static QColor getColor(int pos)
-{
-    static QList<QColor> colorList = {
-        QColor(0x12, 0x66, 0x16),
-        QColor(0xFF, 0x00, 0xFF),
-        QColor(0xCC, 0xAE, 0x10),
-        QColor(0x44, 0x20, 0x22),
-        QColor(0x91, 0x76, 0x6F),
-        QColor(0x81, 0x2B, 0xD5),
-        QColor(0xC4, 0x3C, 0x6D),
-        QColor(0x22, 0x11, 0x66),
-        QColor(0x7A, 0x6A, 0xFF),
-        QColor(0x66, 0x00, 0x66),
-        QColor(0xFF, 0x66, 0x00)
-    };
-    return colorList.at(pos % colorList.size());
-}
-
 void GraphicPage::addSignal()
 {
     if(!m_sigSelectDialog)
@@ -399,20 +415,8 @@ void GraphicPage::addSignal()
 
     QList<std::pair<QString,QString>> sigList;
     if(!m_sigSelectDialog->getSelectSignal(sigList)) return;
-    //if(sigList.empty()) return;
 
-    for(int i =0;i<sigList.size();++i)
-    {
-        QColor color = getColor(colorIndex++);
-        const QString chnname = sigList[i].first;
-        const QString signame = sigList[i].second;
-        addTableWidgetItem(chnname,signame,color);
-        addCurve(chnname,signame,color);
-
-        QMap<double,QString> ticks;
-        getTicks(chnname,signame,ticks);
-        addTicks(QString("%1:%2").arg(chnname).arg(signame),ticks);
-    }
+    addNewSignals(sigList);
 }
 
 void GraphicPage::addselectSignal(QString signalName)
