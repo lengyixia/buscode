@@ -125,6 +125,17 @@
           </property>
          </widget>
         </item>
+        <item>
+         <widget class="QPushButton" name="filterBtn">
+          <property name="text">
+           <string/>
+          </property>
+          <property name="icon">
+           <iconset resource="../../resource.qrc">
+            <normaloff>:/resource/monitorpage/tb_filter.png</normaloff>:/resource/monitorpage/tb_filter.png</iconset>
+          </property>
+         </widget>
+        </item>
        </layout>
       </item>
       <item>
@@ -220,17 +231,6 @@
          </size>
         </property>
        </spacer>
-      </item>
-      <item>
-       <widget class="QPushButton" name="filterBtn">
-        <property name="text">
-         <string/>
-        </property>
-        <property name="icon">
-         <iconset resource="../../resource.qrc">
-          <normaloff>:/resource/monitorpage/tb_filter.png</normaloff>:/resource/monitorpage/tb_filter.png</iconset>
-        </property>
-       </widget>
       </item>
      </layout>
     </widget>

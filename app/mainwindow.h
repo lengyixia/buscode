@@ -80,7 +80,7 @@ private:
     int m_panelNum = 1;
 
 private:
-    template <typename T> QMdiSubWindow *createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn,QString defaultText = "",QString text = "");
+    template <typename T> QMdiSubWindow *createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn,QString defaultText = "",QString text = "",bool needInput = true);
     void initProjectHelper();
     void addPage(int idx,const QString &name);
 

@@ -115,8 +115,10 @@ public:
     virtual ~GraphicPage();
     static const QString graphicPage;
     static IndexAllocater m_indexAllocater;
-
+    QList<QPair<QString,QString>> getChannelAndSignals();
+    void addNewSignals(const QList<std::pair<QString,QString>> &sigList);
     //QString signame = "";
+
 public slots:
     void addselectSignal(QString);
 

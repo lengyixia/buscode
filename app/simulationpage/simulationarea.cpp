@@ -37,6 +37,18 @@ SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     m_virtualNodeList.push_back(addNode);
 }
 
+CanPredefinedNode *SimulationArea::addEmptyCanEcuNode(const QString &name)
+{
+    CanPredefinedNode *vnode = new CanPredefinedNode(m_channel.name,"",m_centerWidget);
+    vnode->setName(name);
+    vnode->initDisplayBtn();
+    connect(vnode,&VirtualNode::removeThisNode,[this,vnode](){
+        delVirtualNode(vnode);
+    });
+    addVirtualNode(vnode);
+    return vnode;
+}
+
 void SimulationArea::addVirtualNode(BusNode *virtualNode)
 {
     int idx = m_virtualNodeList.size() -1;

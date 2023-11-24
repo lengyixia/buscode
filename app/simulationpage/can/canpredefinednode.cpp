@@ -11,7 +11,7 @@ CanPredefinedNode::CanPredefinedNode(const QString &chnName, const QString &dbNo
     : VirtualNode(chnName,parent)
 {
     setName(dbNodeName);
-    addPeriodicMessageFromDb(dbNodeName);
+    if(!dbNodeName.isEmpty()) addPeriodicMessageFromDb(dbNodeName);
 }
 
 CanPredefinedNode::~CanPredefinedNode()
@@ -19,6 +19,68 @@ CanPredefinedNode::~CanPredefinedNode()
     if(m_nodeConfigureWidget)
     {
         delete m_nodeConfigureWidget;
+    }
+}
+
+QList<QString> CanPredefinedNode::getMessageData()
+{
+    QList<QString> msgList;
+    for(int i =0;i<m_periodicMessages.size();++i)
+    {
+        CanPeriodicMessage *msg = static_cast<CanPeriodicMessage*>(m_periodicMessages[i]);
+        QString msgStr;
+
+        msgStr += QString("%1,").arg(msg->getId());
+        msgStr += QString("%1,").arg(msg->getChnName());
+        msgStr += QString("%1,").arg(msg->getIsFd());
+        msgStr += QString("%1,").arg(msg->getIsBrs());
+        msgStr += QString("%1,").arg(msg->getDataLen());
+        msgStr += QString("%1,").arg(msg->getEnable());
+        msgStr += QString("%1,").arg(msg->getPeriod());
+        msgStr += QString("%1,").arg(msg->getDelay());
+        msgStr += QString("%1,").arg(msg->getTimes());
+        QByteArray rowData = msg->getData();
+        for(int i =0;i<rowData.size();++i)
+        {
+            msgStr += QString("%1").arg(msg->getData(i));
+            if(i+1!=rowData.size()) msgStr += ",";
+        }
+
+        msgList.append(msgStr);
+    }
+    return msgList;
+}
+
+void CanPredefinedNode::setMessageDatas(const QList<QString> &list)
+{
+    for(int i =0;i<list.size();++i)
+    {
+        QStringList rawDataList = list[i].split(",");
+        int id = rawDataList[0].toInt();
+        QString chnName = rawDataList[1];
+        bool isFd = rawDataList[2].toInt();
+        bool isBrs = rawDataList[3].toInt();
+        bool enable = rawDataList[5].toInt();
+        int period = rawDataList[6].toInt();
+        int delay = rawDataList[7].toInt();
+        int times = rawDataList[8].toInt();
+        QByteArray data;
+        for(int j =9;j<rawDataList.size();++j)
+        {
+            data.push_back(rawDataList[j].toInt());
+        }
+
+        CanPeriodicMessage *msg = new CanPeriodicMessage(chnName);
+        m_periodicMessages.push_back(msg);
+        msg->setId(id);
+        msg->setChnName(chnName);
+        msg->setIsFd(isFd);
+        msg->setIsBrs(isBrs);
+        msg->setPeriod(period);
+        msg->setDelay(delay);
+        msg->setTimes(times);
+        msg->setData(data);
+        msg->setEnable(enable);
     }
 }
 

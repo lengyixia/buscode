@@ -232,7 +232,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
             <enum>QFrame::Box</enum>
            </property>
            <property name="currentIndex">
-            <number>3</number>
+            <number>1</number>
            </property>
            <widget class="QWidget" name="page">
             <layout class="QGridLayout" name="gridLayout_4">
@@ -660,7 +660,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                 </font>
                </property>
                <property name="text">
-                <string>ECU</string>
+                <string>ECU Nodes</string>
                </property>
                <property name="popupMode">
                 <enum>QToolButton::MenuButtonPopup</enum>
@@ -1131,7 +1131,6 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
-                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1187,7 +1186,6 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
-                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1322,7 +1320,6 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
-                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1378,7 +1375,6 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
-                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1459,7 +1455,6 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
-                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1494,7 +1489,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
              <string/>
             </property>
             <property name="pixmap">
-             <pixmap>:/resource/mainwindow/company_logo.png</pixmap>
+             <pixmap resource="resource.qrc">:/resource/mainwindow/company_logo.png</pixmap>
             </property>
             <property name="scaledContents">
              <bool>true</bool>
@@ -1531,7 +1526,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
      <x>0</x>
      <y>0</y>
      <width>1153</width>
-     <height>29</height>
+     <height>28</height>
     </rect>
    </property>
    <property name="font">
@@ -1674,6 +1669,8 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
    <header location="global">qtmaterialflatbutton.h</header>
   </customwidget>
  </customwidgets>
- <resources/>
+ <resources>
+  <include location="resource.qrc"/>
+ </resources>
  <connections/>
 </ui>

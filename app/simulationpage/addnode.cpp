@@ -5,7 +5,7 @@
 AddNode::AddNode(QWidget *parent)
     : BusNode(BusNode::VirtualNode,parent)
 {
-    setName("New");
+    setName("New Node");
     setBkPixmap(":/resource/simulation/addnode.png");
 }
 
