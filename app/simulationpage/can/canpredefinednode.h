@@ -13,6 +13,7 @@ public:
     CanPredefinedNode(const QString &chnName,const QString &dbNodeName,QWidget *parent = nullptr);
     ~CanPredefinedNode();
     QList<QString> getMessageData();
+    void setMessageDatas(const QList<QString> &list);
 
     void initDisplayBtn() override {}
     void addPeriodicMessageFromDb(const QString &dbNodeName);

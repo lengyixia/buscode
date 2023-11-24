@@ -16,7 +16,7 @@ public:
     SimulationArea(const Channel &channel,QWidget *parent = nullptr);
 
     QList<BusNode*> getVirtualNode() {return m_virtualNodeList;}
-    CanPredefinedNode *addEmptyCanEcuNode();
+    CanPredefinedNode *addEmptyCanEcuNode(const QString &name);
 
     void addVirtualNode(BusNode *virtualNode);
     void delVirtualNode(BusNode *virtualNode);

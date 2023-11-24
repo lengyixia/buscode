@@ -51,6 +51,39 @@ QList<QString> CanPredefinedNode::getMessageData()
     return msgList;
 }
 
+void CanPredefinedNode::setMessageDatas(const QList<QString> &list)
+{
+    for(int i =0;i<list.size();++i)
+    {
+        QStringList rawDataList = list[i].split(",");
+        int id = rawDataList[0].toInt();
+        QString chnName = rawDataList[1];
+        bool isFd = rawDataList[2].toInt();
+        bool isBrs = rawDataList[3].toInt();
+        bool enable = rawDataList[5].toInt();
+        int period = rawDataList[6].toInt();
+        int delay = rawDataList[7].toInt();
+        int times = rawDataList[8].toInt();
+        QByteArray data;
+        for(int j =9;j<rawDataList.size();++j)
+        {
+            data.push_back(rawDataList[j].toInt());
+        }
+
+        CanPeriodicMessage *msg = new CanPeriodicMessage(chnName);
+        m_periodicMessages.push_back(msg);
+        msg->setId(id);
+        msg->setChnName(chnName);
+        msg->setIsFd(isFd);
+        msg->setIsBrs(isBrs);
+        msg->setPeriod(period);
+        msg->setDelay(delay);
+        msg->setTimes(times);
+        msg->setData(data);
+        msg->setEnable(enable);
+    }
+}
+
 void CanPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
 {
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_chnName);

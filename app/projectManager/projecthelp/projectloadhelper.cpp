@@ -11,6 +11,7 @@
 #include "sendcanmsgwidget.h"
 #include "simulationpage.h"
 #include "simulationarea.h"
+#include "canpredefinednode.h"
 
 #include "projectobject.h"
 #include "connobject.h"
@@ -243,9 +244,19 @@ void ProjectLoadHelper::loadEcuWindow()
             for(int k=0;;++k)
             {
                 const QString posName = QString("Pos%1").arg(k);
-                PAttriArray posArray = pageArray->getChild(posName);
+                PAttriArray posArray = indexArray->getChild(posName);
                 if(!posArray) break;
-                CanPredefinedNode *canNode = curArea->addEmptyCanEcuNode();
+                const QVariantMap &posMap = posArray->getAttriMap();
+                CanPredefinedNode *canNode = curArea->addEmptyCanEcuNode(posMap["Name"].toString());
+
+                QList<QString> dataStrList;
+                for(int l=0;;++l)
+                {
+                    const QString rowName = QString("Row%1").arg(l);
+                    if(!posMap.contains(rowName)) break;
+                    dataStrList.append(posMap[rowName].toString());
+                }
+                canNode->setMessageDatas(dataStrList);
             }
         }
     }
