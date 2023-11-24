@@ -168,8 +168,8 @@ void ConnObject::chnsChangeCbHelp(const char *nameList)
     {
         wb_uint8_t protocol;
         wbGetProtocolByChn(tmpList.at(i).toLatin1().data(),&protocol);
-        if(protocol!=PROTOCOL_TYPE::CAN && protocol!=PROTOCOL_TYPE::LIN) continue;
-        chnList.push_back(Channel(protocol==PROTOCOL_TYPE::CAN?Channel::CanChannel:Channel::LinChannel,tmpList.at(i)));
+        if(protocol!=PROTOCOL::BusCAN && protocol!=PROTOCOL::BusLIN) continue;
+        chnList.push_back(Channel(protocol==PROTOCOL::BusCAN?Channel::CanChannel:Channel::LinChannel,tmpList.at(i)));
     }
     emit spxThreadToUiThread(chnList);
 }

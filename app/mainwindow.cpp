@@ -91,6 +91,7 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMen
     sub->setStyle(new Myproxystyle(name));
 
     T *subwidget = new T;
+    subwidget->setWindowTitle(name);
     m_projectSaveHelper->addWidget(subwidget);
     connect(subwidget,&QObject::destroyed,[this,subwidget](){
        m_projectSaveHelper->removeWidget(subwidget);
@@ -767,13 +768,13 @@ void MainWindow::on_actionNew_Project_triggered()
 void MainWindow::on_actionOpen_Project_triggered()
 {
     m_projectSaveHelper->newProject();
-    QString testPath = "C:/Users/lai/Desktop/saveTest.xml";
+    QString testPath = "C:/Users/dingyu/Desktop/saveTest.xml";
     m_projectLoadHelper->loadProject(testPath);
 }
 
 void MainWindow::on_actionSave_Project_triggered()
 {
-    QString testPath = "C:/Users/lai/Desktop/saveTest.xml";
+    QString testPath = "C:/Users/dingyu/Desktop/saveTest.xml";
     m_projectSaveHelper->saveProject(testPath);
 }
 
