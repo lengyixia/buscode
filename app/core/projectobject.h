@@ -30,6 +30,8 @@ signals:
 
     void runningChange(bool running);
 
+    void signalSelect(const QString&,const QString&); //传递添加graphic信号
+
 private:
     bool m_running = false;             //项目是否start
     quint64 m_startTime = 0;            //项目开始的(微秒)时间戳

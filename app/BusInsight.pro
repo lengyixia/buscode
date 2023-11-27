@@ -52,6 +52,7 @@ INCLUDEPATH += $$PWD/libqScintilla
 INCLUDEPATH += $$PWD/libqScintilla/src/Qsci
 INCLUDEPATH += $$PWD/carConfig
 INCLUDEPATH += $$PWD/onboardapplication
+INCLUDEPATH += $$PWD/Log2CsvConvertor
 DEPENDPATH += $$PWD/libqScintilla/src/Qsci
 INCLUDEPATH += $$PWD/libmaterial
 INCLUDEPATH += $$PWD/lib
@@ -91,6 +92,7 @@ DISTFILES += \
     ../libqScintilla/scintilla/include/License.txt \
 
 FORMS += \
+    Log2CsvConvertor/log2csv.ui \
     carConfig/carconfigdialog.ui \
     carConfig/carconfigwindow.ui \
     configurepage/databasepage.ui \
@@ -123,6 +125,9 @@ FORMS += \
     uds/udstestdialog.ui
 
 HEADERS += \
+    Log2CsvConvertor/log2csv.h \
+    Log2CsvConvertor/logparser.h \
+    Log2CsvConvertor/logtocsvconvertor.h \
     appconfig.h \
     appsingleton.h \
     canbittiming.h \
@@ -254,6 +259,9 @@ HEADERS += \
 
 
 SOURCES += \
+    Log2CsvConvertor/log2csv.cpp \
+    Log2CsvConvertor/logparser.cpp \
+    Log2CsvConvertor/logtocsvconvertor.cpp \
     appconfig.cpp \
     canbittiming.cpp \
     carConfig/carconfigdialog.cpp \
