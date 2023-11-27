@@ -6,7 +6,7 @@ typedef void (*DOCANRECVFUNC)(wb_uint8_t* data,wb_uint16_t datalen);
 extern "C" {
 #endif
 
-//启用DoCan功能
+//启用DoCan功能,在启动 Docan功能前需打开该端口
 WB_SHARED_EXPORT int    wbEnableDoCanByChn(const wb_int8_t *chnName,
                                       wb_uint8_t enable);
 //清除之前DoCan设定
