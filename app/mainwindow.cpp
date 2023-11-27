@@ -92,15 +92,15 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMen
     sub->setStyle(new Myproxystyle(name));
 
     T *subwidget = new T;
-<<<<<<< HEAD
+//<<<<<<< HEAD
     if constexpr (std::is_same<T, GraphicPage>::value) {
             // T 是 GraphicPage 类型时的额外操作
 
 
         }
-=======
+//=======
     subwidget->setWindowTitle(name);
->>>>>>> 832d751bc043d730363583dd628e0846c8a95bc7
+//>>>>>>> 832d751bc043d730363583dd628e0846c8a95bc7
     m_projectSaveHelper->addWidget(subwidget);
     connect(subwidget,&QObject::destroyed,[this,subwidget](){
        m_projectSaveHelper->removeWidget(subwidget);
