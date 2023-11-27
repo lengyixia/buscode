@@ -150,15 +150,19 @@ void TraceModel::setViewColumnWidth()
     m_view->setColumnWidth(8,80);
 }
 
+void TraceModel::setMaxRow(int row)
+{
+    m_maxRow = row;
+}
+
 void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 {
-    static const int maxrow = 3000;
     m_rootItem->appendChild(new TraceItem(1,dataframe,m_rootItem));
 
     int count = m_rootItem->childCount();
-    if(count>maxrow)
+    if(count>m_maxRow)
     {
-        m_rootItem->removeChilds(0,count-maxrow);
+        m_rootItem->removeChilds(0,count-m_maxRow);
     }
 }
 

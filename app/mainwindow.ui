@@ -1536,11 +1536,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
      <x>0</x>
      <y>0</y>
      <width>1153</width>
-<<<<<<< HEAD
      <height>29</height>
-=======
-     <height>33</height>
->>>>>>> ba9b4187c9eabc3c0ded1225f41fd9b2ba31cd8f
     </rect>
    </property>
    <property name="font">

@@ -303,7 +303,7 @@
             <normaloff>:/resource/monitorpage/setting.png</normaloff>:/resource/monitorpage/setting.png</iconset>
           </property>
           <property name="checkable">
-           <bool>true</bool>
+           <bool>false</bool>
           </property>
          </widget>
         </item>

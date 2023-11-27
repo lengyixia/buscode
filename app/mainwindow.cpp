@@ -867,8 +867,6 @@ void MainWindow::on_actionOn_board_Application_triggered()
     m_sscreenConfigDialog->initAndShow();
 }
 
-<<<<<<< HEAD
-=======
 void MainWindow::on_actionLog2Csv_triggered()
 {
     if (m_Log2Csv == nullptr) {
@@ -882,7 +880,6 @@ void MainWindow::on_actionLog2Csv_triggered()
     }
 }
 
->>>>>>> ba9b4187c9eabc3c0ded1225f41fd9b2ba31cd8f
 void MainWindow::on_actionFirmware_Upgrade_triggered()
 {
     //待开发

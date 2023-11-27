@@ -24,6 +24,7 @@ public:
     TraceItem *root() {return m_rootItem;}
 
     void setViewColumnWidth();
+    void setMaxRow(int row);
     virtual void appendData(const std::shared_ptr<BusDataFrame> &dataframe);
     virtual void removeAllData();
     virtual void updateUi();
@@ -36,6 +37,7 @@ protected:
     QTreeView *m_view = nullptr;
     QStringList m_headerList;
     TraceItem *m_rootItem = nullptr;
+    int m_maxRow = 1000;
 };
 
 #endif // TRACEMODEL_H
