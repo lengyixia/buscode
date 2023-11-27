@@ -5,7 +5,11 @@ template <typename T>
 class AppSingleton
 {
 public:
-    static T &instance();
+    static T &instance()
+    {
+        static T instance;
+        return instance;
+    };
 
 private:
     AppSingleton() = default;
@@ -14,11 +18,7 @@ private:
     AppSingleton& operator=(const AppSingleton&) = delete;
 };
 
-template <typename T>
-T &AppSingleton<T>::instance()
-{
-    static T instance;
-    return instance;
-}
 
 #endif // APPSINGLETON_H
+
+

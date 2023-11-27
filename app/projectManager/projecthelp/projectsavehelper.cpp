@@ -116,6 +116,7 @@ void ProjectSaveHelper::saveProject(const QString &path)
     ProjectManager *manager = ProjectManager::instance();
     manager->saveConfgiToFile(path);
     manager->clearAllModule();
+    AppSingleton<ProjectObject>::instance().setProjectPath(path);
 }
 
 void ProjectSaveHelper::addWidget(TracePage *w)

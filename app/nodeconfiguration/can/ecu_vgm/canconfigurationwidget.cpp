@@ -14,7 +14,7 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<Periodic
     , m_periodicMessages(periodicMessages)
 {
     ui->setupUi(this);
-    this->setWindowFlags(this->windowFlags() | Qt::WindowStaysOnTopHint);
+    this->setWindowFlags(this->windowFlags());
     initMsgView(chn,periodicMessages);
     initSigView(chn,periodicMessages);
 }

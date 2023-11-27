@@ -34,7 +34,7 @@ void ProjectLoadHelper::loadProject(const QString &path)
     loadWorkArea();
     loadChannlWindow();
     loadMappingWindow();
-    loadDatabaseWindow();
+    loadDatabaseWindow(path);
     loadHardwareWindow();
     loadTraceWinow();
     loadGraphicWindow();
@@ -48,6 +48,24 @@ void ProjectLoadHelper::loadProject(const QString &path)
     loadNewTaskWindow();
 
     manager->clearAllModule();
+
+    //设置项目名称
+    AppSingleton<ProjectObject>::instance().setProjectPath(path);
+    QString projectName = filePathToProjectName(path);
+    m_mainWindow.setWindowTitle(QString("BusInsight: %1").arg(projectName));
+    AppSingleton<ProjectObject>::instance().addHistoryPath(path);
+    m_mainWindow.setRecentProjectAction();
+}
+
+QString ProjectLoadHelper::filePathToProjectName(const QString &path)
+{
+    QFileInfo info(path);
+    QString proName = info.fileName();
+    if(proName.right(4)==".xml")
+    {
+        proName = proName.left(proName.size()-4);
+    }
+    return proName;
 }
 
 void ProjectLoadHelper::loadWorkArea()
@@ -100,7 +118,7 @@ void ProjectLoadHelper::loadMappingWindow()
     }
 }
 
-void ProjectLoadHelper::loadDatabaseWindow()
+void ProjectLoadHelper::loadDatabaseWindow(const QString &proPath)
 {
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"DataBase");
 
@@ -111,17 +129,24 @@ void ProjectLoadHelper::loadDatabaseWindow()
     for(auto it = content.cbegin();it!=content.cend();++it)
     {
         const QString chnName = it.key();
-        const QString path = it.value().toString();
-        QFileInfo info(path);
-        if(!info.isFile())
+        QString path = it.value().toString();
+        QString dbName;
+        if(QFileInfo(path).isFile()) { dbName = path;}
+        if(dbName.isEmpty())//没有找到数据库的话，在项目所在路径再找一次数据库
+        {
+            path = QString("%1/%2").arg(QFileInfo(proPath).path())
+                                   .arg(QFileInfo(path).fileName());
+            if(QFileInfo(path).isFile()) { dbName = path;}
+        }
+
+        if(dbName.isEmpty())
         {
             flag = false;
             continue;
         }
-
         if(chnName.contains("CAN"))
         {
-            flag = flag && obj.loadDatabase(Channel(Channel::CanChannel,chnName),path);
+            flag = flag && obj.loadDatabase(Channel(Channel::CanChannel,chnName),dbName);
         }
     }
 

@@ -87,5 +87,6 @@
         <file>resource/trace/delete.png</file>
         <file>resource/trace/disableAll.png</file>
         <file>resource/trace/enableAll.png</file>
+        <file>resource/monitorpage/setting.png</file>
     </qresource>
 </RCC>

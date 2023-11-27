@@ -19,6 +19,7 @@
 #include "canreceivethread.h"
 #include "canobject.h"
 #include "connobject.h"
+#include "databasemanager.h"
 
 #include "wizbus_basic.h"
 #include "wizbus_basic_c++.h"
@@ -342,6 +343,8 @@ MainWindow::MainWindow(QWidget *parent)
     tempsub->show();// 可删除
     tempsub->hide();
 
+    //读取历史使用的项目
+    loadRectOpenProject();
 
     //开启接收数据的线程
     m_canRecvThread = new CanReceiveThread(this);
@@ -406,6 +409,7 @@ MainWindow::~MainWindow()
         m_canRecvThread->stopReceive();
         m_canRecvThread->wait();
     }
+    saveRectOpenProject();
 }
 
 void MainWindow::onAddPagebtnClicked()
@@ -428,6 +432,24 @@ void MainWindow::onAddPagebtnClicked()
 void MainWindow::onLeftBtnsClicked(int idx)
 {
     ui->stackedWidget->setCurrentIndex(idx);
+}
+
+void MainWindow::openRecentProject(QAction *action)
+{
+    QMenu *menu = static_cast<QMenu*>(sender());
+    int idx = menu->actions().indexOf(action);
+    QString path = AppSingleton<ProjectObject>::instance().getHistoryPath()[idx];
+    QFileInfo info(path);
+    if(!info.isFile())
+    {
+        QMessageBox::warning(this,"Load error","The historical project you selected has been removed");
+        AppSingleton<ProjectObject>::instance().removeHistoryPath(path);
+        setRecentProjectAction();
+        return;
+    }
+    m_projectSaveHelper->newProject();
+    m_projectLoadHelper->loadProject(path);
+    QMessageBox::information(this,"Tip","Open project completion.");
 }
 
 void MainWindow::newTraceWindow()
@@ -632,7 +654,67 @@ void MainWindow::addPage(int idx, const QString &name)
 
     area->setBackground(Qt::NoBrush);
     ui->tabWidget->insertTab(idx,area,name);
-//    ui->tabWidget->currentWidget()->setStyleSheet("background-color:#FFFAFA;");
+    //    ui->tabWidget->currentWidget()->setStyleSheet("background-color:#FFFAFA;");
+}
+
+void MainWindow::setRecentProjectAction()
+{
+    QStringList hp = AppSingleton<ProjectObject>::instance().getHistoryPath();
+    if(ui->actionOpen_Recent->menu())
+    {
+        delete ui->actionOpen_Recent->menu();
+    }
+    if(hp.size()==0) return;
+    QMenu *menu = new QMenu(this);
+    for(int i =0;i<hp.size();++i)
+    {
+        QString projectName = m_projectLoadHelper->filePathToProjectName(hp[i]);
+        menu->addAction(projectName);
+    }
+    ui->actionOpen_Recent->setMenu(menu);
+    connect(menu,&QMenu::triggered,this,&MainWindow::openRecentProject);
+}
+
+void MainWindow::loadRectOpenProject()
+{
+    const QString fileName = QString("%1/HistoryProject").arg(QCoreApplication::applicationDirPath());
+    QFile file(fileName);
+    QStringList pathList;
+    if(file.open(QIODevice::ReadOnly))
+    {
+        for(int i =0;i<5;++i)
+        {
+            QString path = file.readLine().trimmed();
+            if(path.isEmpty()) break;
+            pathList.push_front(path);//
+        }
+        file.close();
+    }
+    const int size = pathList.size();
+    if(size == 0) return;
+
+    for(int i =0;i<size;++i)
+    {
+        QFileInfo info(pathList[i]);
+        qDebug() << pathList;
+        if(info.isFile()) AppSingleton<ProjectObject>::instance().addHistoryPath(pathList[i]);
+    }
+    setRecentProjectAction();
+}
+
+void MainWindow::saveRectOpenProject()
+{
+    const QString fileName = QString("%1/HistoryProject").arg(QCoreApplication::applicationDirPath());
+    QFile file(fileName);
+    if(file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    {
+        QStringList list = AppSingleton<ProjectObject>::instance().getHistoryPath();
+        for(int i =0;i<list.size();++i)
+        {
+            file.write(list[i].toUtf8() + "\n");
+        }
+        file.close();
+    }
 }
 
 //获取通道数
@@ -734,7 +816,6 @@ void MainWindow::on_actionOn_board_Application_triggered()
     m_sscreenConfigDialog->initAndShow();
 }
 
-
 void MainWindow::on_actionFirmware_Upgrade_triggered()
 {
     //待开发
@@ -763,20 +844,85 @@ void MainWindow::on_projectStopBtn_clicked()
 void MainWindow::on_actionNew_Project_triggered()
 {
     m_projectSaveHelper->newProject();
+    setWindowTitle("BusInsight: New Project");
+    QMessageBox::information(this,"Tip","Create new project completion.");
 }
 
 void MainWindow::on_actionOpen_Project_triggered()
 {
     m_projectSaveHelper->newProject();
-    QString testPath = "C:/Users/dingyu/Desktop/saveTest.xml";
-    m_projectLoadHelper->loadProject(testPath);
+    QString fileName = QFileDialog::getOpenFileName(this,"Open Project","./","(*.xml)");
+    if(fileName.isEmpty()) return;
+    m_projectLoadHelper->loadProject(fileName);
+    QMessageBox::information(this,"Tip","Open project completion.");
 }
 
-void MainWindow::on_actionSave_Project_triggered()
+void MainWindow::on_actionSave_triggered()
 {
-    QString testPath = "C:/Users/dingyu/Desktop/saveTest.xml";
-    m_projectSaveHelper->saveProject(testPath);
+    const QString curProPath = AppSingleton<ProjectObject>::instance().getProjectPath();
+    if(curProPath.isEmpty())
+    {
+        on_actionSave_As_triggered();
+    }
+    else
+    {
+        m_projectSaveHelper->saveProject(curProPath);
+        QMessageBox::information(this,"Tip","Save project completion.");
+    }
 }
+
+void MainWindow::on_actionSave_As_triggered()
+{
+    QString dir = AppSingleton<ProjectObject>::instance().getProjectPath();
+    if(dir.isEmpty()) dir = QString("%1/New Project.xml").arg(QCoreApplication::applicationDirPath());
+    QString fileName = QFileDialog::getSaveFileName(this,"Save Project",dir,"(*.xml)");
+    if(fileName.isEmpty()) return;
+    m_projectSaveHelper->saveProject(fileName);
+    QMessageBox::information(this,"Tip","Save project completion.");
+}
+
+void MainWindow::on_actionExport_Project_triggered()
+{
+    QString exeDir = QCoreApplication::applicationDirPath();
+    QString dir = QFileDialog::getExistingDirectory(this,"Export Project",exeDir);
+    if(dir.isEmpty()) return;
+
+    QString projectName = QDir(dir).dirName();
+    QString savePath = QString("%1/%2.xml").arg(dir).arg(projectName);
+    m_projectSaveHelper->saveProject(savePath);
+    //使用到的数据库也都移动过去
+    auto pathMap = AppSingleton<DataBaseManager>::instance().getDbFilePathMap();
+    for(auto it = pathMap.begin();it!=pathMap.end();++it)
+    {
+        QFileInfo info(it.value());
+        const QString newName = QString("%1/%2").arg(dir).arg(info.fileName());
+        QFile::copy(it.value(),newName);
+    }
+    QMessageBox::information(this,"Tip","Exprot project completion.");
+}
+
+void MainWindow::on_actionImport_Project_triggered()
+{
+    QString exeDir = QCoreApplication::applicationDirPath();
+    QString dir = QFileDialog::getExistingDirectory(this,"Export Project",exeDir);
+    if(dir.isEmpty()) return;
+
+    QString projectName = QDir(dir).dirName();
+    QString loadPath = QString("%1/%2.xml").arg(dir).arg(projectName);
+    if(!QFileInfo(loadPath).isFile())
+    {
+        QMessageBox::critical(this,"Error","There are no project files in this path.");
+        return;
+    }
+    m_projectLoadHelper->loadProject(loadPath);
+    QMessageBox::information(this,"Tip","Import project completion.");
+}
+
+void MainWindow::on_actionExit_triggered()
+{
+    close();
+}
+
 
 //获取合适窗口大小使用
 //QTimer *t = new QTimer(this);

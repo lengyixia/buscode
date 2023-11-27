@@ -9,13 +9,15 @@ class ProjectLoadHelper
 public:
     ProjectLoadHelper(MainWindow &mainWindow);
 
+public:
     void loadProject(const QString &path);
+    QString filePathToProjectName(const QString &path);
 
 private:
     void loadWorkArea();
     void loadChannlWindow();
     void loadMappingWindow();
-    void loadDatabaseWindow();
+    void loadDatabaseWindow(const QString &proPath);
     void loadHardwareWindow();
     void loadTraceWinow();
     void loadGraphicWindow();
