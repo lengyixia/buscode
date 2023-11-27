@@ -44,6 +44,31 @@ WB_SHARED_EXPORT int    wbEnablePolling(const wb_int8_t *chnName,wb_int8_t value
 //关闭端口
 WB_SHARED_EXPORT int    wbCloseChannel(const wb_int8_t *chnName); //关闭端口
 
+//可保存在下位机的周期性消息
+//使能周期性消息，当index<0时，使能/禁用全部，当0<=index<16时，使能/禁用这个index的配置，其他值无效
+//下位机最多存储16个周期性消息，index 0-15，同一个index同一时间智能存储同一个周期性消息
+WB_SHARED_EXPORT int    wbEnableCycleMessage(const wb_int8_t *portname,
+                                          wb_int16_t  index,
+                                          wb_uint8_t enable
+                                          );
+//设定/修改周期性消息
+WB_SHARED_EXPORT int    wbUpdateCycleMessage(const wb_int8_t *portname,
+                                          TxDataMessage* message,//消息内容
+                                          wb_int16_t  index,  //index
+                                          wb_uint16_t cycle,//消息周期，ms，flexray消息此参数无用
+                                          wb_uint16_t delay//消息延迟，ms，flexray消息此参数无用
+                                          );
+//当index<0时，全部删除
+WB_SHARED_EXPORT int    wbRemoveCycleMessage(const wb_int8_t *portname,
+                                          wb_int16_t  index);
+WB_SHARED_EXPORT int    wbGetCycleMessage(const wb_int8_t *portname,
+                                       wb_int16_t  index,
+                                       RxDataMessage* msg,
+                                       wb_uint8_t* enable,
+                                       wb_uint16_t *cycle,
+                                       wb_uint16_t *delay
+                                       );
+
 //设置/获取端口的消息过滤方法，一个端口同时只能设定一个filter，后设定的覆盖先设定的
 WB_SHARED_EXPORT int    wbSetRecvFilter(const wb_int8_t *chnName, const wbMessageFilter *filter);
 WB_SHARED_EXPORT int    wbSetRecvFilterEx(const wb_int8_t *chnName,
