@@ -38,6 +38,11 @@ private slots:
 
     void on_disableBtn_clicked();
 
+    void onContextMenuRequested(const QPoint &pos);
+
+signals:
+    void signalSelect(const QString& winName,const QString& signalName);
+
 private:
     Ui::CanConfigurationWidget *ui;
     QList<PeriodicMessage*> &m_periodicMessages;

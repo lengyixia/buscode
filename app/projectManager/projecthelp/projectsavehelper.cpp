@@ -393,88 +393,68 @@ void ProjectSaveHelper::saveReplayWindow()
 
 void ProjectSaveHelper::saveNewTaskWindow()
 {
-
+    PModule module = ProjectManager::instance()->creatModule("Diagnostic",NoTypeModule);
     for (int i =0;i<m_newtaskList.count();i++)
     {
-        PModule module = ProjectManager::instance()->creatModule(m_newtaskList[i]->m_name,NoTypeModule);
+//        for (int j =0;j<m_newtaskList.size();j++)
+//        {
 
-        DiagnosticWindow *m_diag = m_newtaskList[i];
-        m_diag->feedbackUdsConfig(pGroupItemList,groupService,serviceId,requestId,responseId,rawData);
-//        ServiceModel *m = m_diag->m_model;
-//        pGroupItemList = m->getGroupServiceList();
-        QList<UdsServiceObject *> pServiceList;
-        QString prefix = "Diagnostic";
+            PAttriArray countArray = module->creatAttribudeArray(m_newtaskList[i]->m_name);
+    //        PModule module = ProjectManager::instance()->creatModule(m_newtaskList[i]->m_name,NoTypeModule);
 
-//        bool o =true;
-//        requestId = m_diag->qid.toUInt(&o,10);
-//        responseId = m_diag->pid.toUInt(&o,10);
-////            rawData = pServiceList.at(j)->getRawData();
+            DiagnosticWindow *m_diag = m_newtaskList[i];
+            m_diag->feedbackUdsConfig(pGroupItemList,groupService,serviceId,requestId,responseId,rawData);
 
+            QList<UdsServiceObject *> pServiceList;
+            QString prefix = "Diagnostic";
 
-//        PAttriArray countArray = module->creatAttribudeArray("sectionServiceName");
-////                ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
-//        countArray->setAttribute("serviceId",serviceId);
-//        countArray->setAttribute("requestId",requestId);
-//        countArray->setAttribute("responseId",responseId);
-//        countArray->setAttribute("rawData",rawData);
-        for (int i = 0; i < pGroupItemList.size()-1; i++)
-        { //last group is '+ New Group',does not need to be processed
-            //due to the addition of multiple groups of functionality, the previous additions need to be removed
+            for (int i = 0; i < pGroupItemList.size()-1; i++)
+            { //last group is '+ New Group',does not need to be processed
+                //due to the addition of multiple groups of functionality, the previous additions need to be removed
 
-            int serviceNum = 1; //in the ini file, the number of each group is not independent and needs to be recorded
+                int serviceNum = 1; //in the ini file, the number of each group is not independent and needs to be recorded
 
-            pServiceList.clear();
-            QString sectionName = prefix + "Task";
-    //        IniNode &section = m_sectionConfig[sectionName];
-            for(auto serviceItem : pGroupItemList[i]->childItems())
-            {
-                if(serviceItem->itemData()->getType() != ADD_NEW_SERVICE)
+                pServiceList.clear();
+                QString sectionName = prefix + " Task";
+                for(auto serviceItem : pGroupItemList[i]->childItems())
                 {
-                    pServiceList.append(dynamic_cast<UdsServiceObject *>(serviceItem->itemData()));
+                    if(serviceItem->itemData()->getType() != ADD_NEW_SERVICE)
+                    {
+                        pServiceList.append(dynamic_cast<UdsServiceObject *>(serviceItem->itemData()));
+                    }
+                }
+                QString sectionGroupName;
+                sectionGroupName = sectionName + QString("%1").\
+                        arg(i, 4, 10, QChar('0'));
+                PAttriArray countArray2 = countArray->addChild(sectionGroupName);
+                groupService = dynamic_cast<GroupServiceObject *>(pGroupItemList[i]->itemData());
+                for (int j = 0; j < pServiceList.size(); j++)
+                {
+                    QString sectionServiceName;
+                    sectionServiceName = QString("Service_%1").\
+                            arg(serviceNum++, 4, 10, QChar('0'));
+                    serviceId = static_cast<quint8>(pServiceList.at(j)->getType());
+                    bool o =true;
+                    requestId = m_diag->qid.toUInt(&o,10);
+                    responseId = m_diag->pid.toUInt(&o,10);
+                    rawData = pServiceList.at(j)->getRawData();
+                    QString service_name = pServiceList.at(j)->serviceName();
+                    QString enable = QString::number(pServiceList.at(j)->isEnabled(), 10);
+                    QString phyrequest = QString::number(pServiceList.at(j)->getPhyRequest(), 10);
+                    QString spr = QString::number(pServiceList.at(j)->getSuppressPosRspMsgIndicationBit());
+
+                    PAttriArray countArray1 = countArray2->addChild(sectionServiceName);
+                    countArray1->setAttribute("SERVICE_ID",serviceId);
+                    countArray1->setAttribute("REQUEST_ID",requestId);
+                    countArray1->setAttribute("RESPONSE_ID",responseId);
+                    countArray1->setAttribute("RAWDATA",rawData);
+                    countArray1->setAttribute("SERVICE_NAME",service_name);
+                    countArray1->setAttribute("ENABLED",enable);
+                    countArray1->setAttribute("PHYSCIAL_REQUEST",phyrequest);
+                    countArray1->setAttribute("SUPPRESS_POSTIVE_RESPONSE",spr);
                 }
             }
-            QString sectionGroupName;
-            sectionGroupName = sectionName + QString("%1").\
-                    arg(i, 4, 10, QChar('0'));
-            PAttriArray countArray = module->creatAttribudeArray(sectionGroupName);
-    //        IniNode &sectionGroup = section[sectionGroupName];
-            groupService = dynamic_cast<GroupServiceObject *>(pGroupItemList[i]->itemData());
-    //        sectionGroup["GROUP_NAME"] = groupService->serviceName();
-    //        sectionGroup["INTERVALS"] = QString::number(groupService->serviceIntervals(), 10);
-//            QString sectionServiceName;
-//            sectionServiceName = prefix + QString("Service%1").\
-//                    arg(serviceNum++, 4, 10, QChar('0'));
-//            IniNode &sectionService = sectionGroup[sectionServiceName];
-//            serviceId = static_cast<quint8>(pServiceList.at(j)->getType());
-
-            for (int j = 0; j < pServiceList.size(); j++)
-            {
-                QString sectionServiceName;
-                sectionServiceName = QString("Service_%1").\
-                        arg(serviceNum++, 4, 10, QChar('0'));
-    //            IniNode &sectionService = sectionGroup[sectionServiceName];
-                serviceId = static_cast<quint8>(pServiceList.at(j)->getType());
-                bool o =true;
-                requestId = m_diag->qid.toUInt(&o,10);
-                responseId = m_diag->pid.toUInt(&o,10);
-                rawData = pServiceList.at(j)->getRawData();
-                QString service_name = pServiceList.at(j)->serviceName();
-                QString enable = QString::number(pServiceList.at(j)->isEnabled(), 10);
-                QString phyrequest = QString::number(pServiceList.at(j)->getPhyRequest(), 10);
-                QString spr = QString::number(pServiceList.at(j)->getSuppressPosRspMsgIndicationBit());
-
-
-                PAttriArray countArray1 = countArray->addChild(sectionServiceName);
-                countArray1->setAttribute("SERVICE_ID",serviceId);
-                countArray1->setAttribute("REQUEST_ID",requestId);
-                countArray1->setAttribute("RESPONSE_ID",responseId);
-                countArray1->setAttribute("RAWDATA",rawData);
-                countArray1->setAttribute("SERVICE_NAME",service_name);
-                countArray1->setAttribute("ENABLED",enable);
-                countArray1->setAttribute("PHYSCIAL_REQUEST",phyrequest);
-                countArray1->setAttribute("SUPPRESS_POSTIVE_RESPONSE",spr);
-            }
-        }
+//        }
     }
 }
 

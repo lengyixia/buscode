@@ -28,6 +28,7 @@
 #include <QInputDialog>
 #include <QTabBar>
 #include <QMap>
+#include <QAction>
 #include "qtmaterialflatbutton.h"
 
 #include "projectsavehelper.h"
@@ -92,7 +93,15 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMen
     sub->setStyle(new Myproxystyle(name));
 
     T *subwidget = new T;
+//<<<<<<< HEAD
+    if constexpr (std::is_same<T, GraphicPage>::value) {
+            // T 是 GraphicPage 类型时的额外操作
+
+
+        }
+//=======
     subwidget->setWindowTitle(name);
+//>>>>>>> 832d751bc043d730363583dd628e0846c8a95bc7
     m_projectSaveHelper->addWidget(subwidget);
     connect(subwidget,&QObject::destroyed,[this,subwidget](){
        m_projectSaveHelper->removeWidget(subwidget);
@@ -354,6 +363,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&MainWindow::getCANnum);
+    connect(&obj,&ProjectObject::signalSelect,this,&MainWindow::Creategraphic);
 
     //实例化ConnObject
     AppSingleton<ConnObject>::instance();
@@ -427,6 +437,34 @@ void MainWindow::onAddPagebtnClicked()
     if (!ok) return;
     addPage(ui->tabWidget->count(),tempName);
     m_tabNum += 1;
+}
+
+void MainWindow::Creategraphic(const QString &winname, const QString &signalname)
+{
+    //若没有winname，新创建一个窗口
+    QList<QAction*> actionList = ui->graphicWBtn->actions();
+    bool actionExists = false;
+
+    for(QAction* action : actionList)
+    {
+        if(winname == action->text()) {
+            // 执行已存在操作的操作
+            actionExists = true;
+            // 添加信号
+            action->trigger();
+
+            break;  // 可根据需求选择是否终止循环
+        }
+    }
+
+    if(!actionExists) {
+        //GraphicPage *graphicPage = dynamic_cast<GraphicPage*>(sub->widget());
+        GraphicPage *graphicPage = dynamic_cast<GraphicPage*>(createWorkWidnow<GraphicPage>(this,m_mdiArea,m_graphicMenu,ui->graphicWBtn,tr("Graphic Window %1").arg(m_graphicNum),"Graphic"));
+        m_graphicNum +=1;
+        graphicPage->addselectSignal(signalname);
+
+        //添加信号
+    }
 }
 
 void MainWindow::onLeftBtnsClicked(int idx)
@@ -537,24 +575,35 @@ void MainWindow::newPanelWindow()
 }
 
 //新建诊断会话
-void MainWindow::newDiagsession()
+QMdiSubWindow * MainWindow::newDiagsession(bool input)
 {
-    bool isOK;
-    QString tempName = QInputDialog::getText(NULL, "Diagnostic Window",
-                                                "Create a new diagnostic window",
-                                                QLineEdit::Normal,
-                                                tr("Diagnostic Window %1").arg(m_diagNameNum),
-                                                &isOK,
-                                                Qt::WindowFlags(Qt::Drawer),
-                                                Qt::ImhHiddenText);
 
-    if (!isOK)
+    QString tempName = "Diagnostic Window";
+    if(input)
     {
-        return;
+        bool isOK;
+        tempName  = QInputDialog::getText(NULL, "Diagnostic Window",
+                                                    "Create a new diagnostic window",
+                                                    QLineEdit::Normal,
+                                                    tr("Diagnostic Window %1").arg(m_diagNameNum),
+                                                    &isOK,
+                                                    Qt::WindowFlags(Qt::Drawer),
+                                                    Qt::ImhHiddenText);
+
+        if (!isOK)
+        {
+            return nullptr;
+        }
+        if(tempName.isEmpty()) return nullptr;
     }
+    else
+    {
+        tempName = tr("Diagnostic Window %1").arg(m_diagNameNum);
+    }
+
     m_diagNameNum +=1;
 
-    auto m_mdiwindow = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
+    QMdiSubWindow *m_mdiwindow = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
 
     m_mdiwindow->setStyle(new Myproxystyle(tempName));
     auto m_diag = new DiagnosticWindow(tempName,cannums);
@@ -620,6 +669,8 @@ void MainWindow::newDiagsession()
     });
 
     ui->newTaskWBtn->setMenu(m_diagMenu); //设置下拉菜单
+
+    return m_mdiwindow;
 }
 
 void MainWindow::initAllWinNum()
@@ -816,6 +867,22 @@ void MainWindow::on_actionOn_board_Application_triggered()
     m_sscreenConfigDialog->initAndShow();
 }
 
+<<<<<<< HEAD
+=======
+void MainWindow::on_actionLog2Csv_triggered()
+{
+    if (m_Log2Csv == nullptr) {
+        m_Log2Csv = new Log2Csv(this);
+    }
+
+    m_Log2Csv->setWindowTitle("LogToCsv Convertor");
+
+    if (m_Log2Csv->exec() == QDialog::Accepted) {
+        qDebug() << "convert bin to csv finished";
+    }
+}
+
+>>>>>>> ba9b4187c9eabc3c0ded1225f41fd9b2ba31cd8f
 void MainWindow::on_actionFirmware_Upgrade_triggered()
 {
     //待开发
@@ -930,3 +997,5 @@ void MainWindow::on_actionExit_triggered()
 //    qDebug() << databasepage->geometry();
 //});
 //t->start(1000);
+
+

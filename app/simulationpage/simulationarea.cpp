@@ -9,6 +9,8 @@
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
 #include "appsingleton.h"
+#include "can/ecu_vgm/canconfigurationwidget.h"
+#include "projectobject.h"
 
 SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     : QScrollArea(parent)
@@ -35,6 +37,8 @@ SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     AddNode *addNode = new AddNode(m_centerWidget);
     connect(addNode,&AddNode::addEcuNode,this,&SimulationArea::onAddEcuNode);
     m_virtualNodeList.push_back(addNode);
+    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
+    connect(this,&SimulationArea::signalSelect,&obj,&ProjectObject::signalSelect);
 }
 
 CanPredefinedNode *SimulationArea::addEmptyCanEcuNode(const QString &name)
@@ -86,6 +90,17 @@ void SimulationArea::onAddEcuNode()
             QString dbnodename = getDbNodeName();
             if(dbnodename.isEmpty()) return;
             vnode = new CanPredefinedNode(m_channel.name,dbnodename,m_centerWidget);
+
+            auto canNode = dynamic_cast<CanPredefinedNode*>(vnode);
+            if (canNode) {
+                // 转换成功，调用 CanPredefinedNode 的成员函数
+                connect(canNode->getCanConfigurationWidget(),&CanConfigurationWidget::signalSelect,this,&SimulationArea::signalSelect);
+                qDebug()<<"here";
+            } else {
+                // 转换失败
+                qDebug()<<"error";
+                // ...
+            }
             break;
         }
         default:
@@ -99,6 +114,11 @@ void SimulationArea::onAddEcuNode()
         delVirtualNode(vnode);
     });
     addVirtualNode(vnode);
+}
+
+void SimulationArea::signalSelect(const QString &, const QString &)
+{
+    qDebug()<<"simulation test";
 }
 
 void SimulationArea::resizeEvent(QResizeEvent *event)

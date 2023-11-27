@@ -18,6 +18,8 @@ public:
     void initDisplayBtn() override {}
     void addPeriodicMessageFromDb(const QString &dbNodeName);
 
+    CanConfigurationWidget *getCanConfigurationWidget();
+
 protected:
     void onLeftButtonDoubleClicked() override;
 

@@ -848,6 +848,13 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                </property>
               </widget>
              </item>
+             <item row="0" column="1">
+              <widget class="Line" name="line_17">
+               <property name="orientation">
+                <enum>Qt::Vertical</enum>
+               </property>
+              </widget>
+             </item>
              <item row="0" column="2">
               <spacer name="horizontalSpacer_5">
                <property name="orientation">
@@ -860,13 +867,6 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
                 </size>
                </property>
               </spacer>
-             </item>
-             <item row="0" column="1">
-              <widget class="Line" name="line_17">
-               <property name="orientation">
-                <enum>Qt::Vertical</enum>
-               </property>
-              </widget>
              </item>
             </layout>
            </widget>
@@ -1536,7 +1536,11 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
      <x>0</x>
      <y>0</y>
      <width>1153</width>
+<<<<<<< HEAD
      <height>29</height>
+=======
+     <height>33</height>
+>>>>>>> ba9b4187c9eabc3c0ded1225f41fd9b2ba31cd8f
     </rect>
    </property>
    <property name="font">
@@ -1588,6 +1592,8 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
     <addaction name="actionCar_Config_Window"/>
     <addaction name="separator"/>
     <addaction name="actionOn_board_Application"/>
+    <addaction name="separator"/>
+    <addaction name="actionLog2Csv"/>
    </widget>
    <widget class="QMenu" name="menuLanguange">
     <property name="title">
@@ -1734,6 +1740,19 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
   <action name="actionExit">
    <property name="text">
     <string>Exit</string>
+   </property>
+   <property name="font">
+    <font>
+     <family>等线</family>
+    </font>
+   </property>
+  </action>
+  <action name="actionLog2Csv">
+   <property name="text">
+    <string>Log2Csv Convertor</string>
+   </property>
+   <property name="toolTip">
+    <string>Log2Csv</string>
    </property>
    <property name="font">
     <font>
