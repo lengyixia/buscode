@@ -25,6 +25,9 @@ public:
 private slots:
     void onAddEcuNode();
 
+//signals:
+    void signalSelect(const QString&,const QString&);
+
 protected:
     void resizeEvent(QResizeEvent *event) override;
 
@@ -51,6 +54,7 @@ private:
 
 
     DbcNodeSelectDialog *dbcNodeSelDialog = nullptr;
+
 };
 
 #endif // SIMULATIONAREA_H

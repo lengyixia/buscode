@@ -27,6 +27,7 @@
 #include <QInputDialog>
 #include <QTabBar>
 #include <QMap>
+#include <QAction>
 #include "qtmaterialflatbutton.h"
 
 #include "projectsavehelper.h"
@@ -91,7 +92,15 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMen
     sub->setStyle(new Myproxystyle(name));
 
     T *subwidget = new T;
+<<<<<<< HEAD
+    if constexpr (std::is_same<T, GraphicPage>::value) {
+            // T 是 GraphicPage 类型时的额外操作
+
+
+        }
+=======
     subwidget->setWindowTitle(name);
+>>>>>>> 832d751bc043d730363583dd628e0846c8a95bc7
     m_projectSaveHelper->addWidget(subwidget);
     connect(subwidget,&QObject::destroyed,[this,subwidget](){
        m_projectSaveHelper->removeWidget(subwidget);
@@ -351,6 +360,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&MainWindow::getCANnum);
+    connect(&obj,&ProjectObject::signalSelect,this,&MainWindow::Creategraphic);
 
     //实例化ConnObject
     AppSingleton<ConnObject>::instance();
@@ -423,6 +433,34 @@ void MainWindow::onAddPagebtnClicked()
     if (!ok) return;
     addPage(ui->tabWidget->count(),tempName);
     m_tabNum += 1;
+}
+
+void MainWindow::Creategraphic(const QString &winname, const QString &signalname)
+{
+    //若没有winname，新创建一个窗口
+    QList<QAction*> actionList = ui->graphicWBtn->actions();
+    bool actionExists = false;
+
+    for(QAction* action : actionList)
+    {
+        if(winname == action->text()) {
+            // 执行已存在操作的操作
+            actionExists = true;
+            // 添加信号
+            action->trigger();
+
+            break;  // 可根据需求选择是否终止循环
+        }
+    }
+
+    if(!actionExists) {
+        //GraphicPage *graphicPage = dynamic_cast<GraphicPage*>(sub->widget());
+        GraphicPage *graphicPage = dynamic_cast<GraphicPage*>(createWorkWidnow<GraphicPage>(this,m_mdiArea,m_graphicMenu,ui->graphicWBtn,tr("Graphic Window %1").arg(m_graphicNum),"Graphic"));
+        m_graphicNum +=1;
+        graphicPage->addselectSignal(signalname);
+
+        //添加信号
+    }
 }
 
 void MainWindow::onLeftBtnsClicked(int idx)
@@ -747,6 +785,18 @@ void MainWindow::on_actionOn_board_Application_triggered()
     m_sscreenConfigDialog->initAndShow();
 }
 
+void MainWindow::on_actionLog2Csv_triggered()
+{
+    if (m_Log2Csv == nullptr) {
+        m_Log2Csv = new Log2Csv(this);
+    }
+
+    m_Log2Csv->setWindowTitle("LogToCsv Convertor");
+
+    if (m_Log2Csv->exec() == QDialog::Accepted) {
+        qDebug() << "convert bin to csv finished";
+    }
+}
 
 void MainWindow::on_actionFirmware_Upgrade_triggered()
 {
@@ -797,3 +847,5 @@ void MainWindow::on_actionSave_Project_triggered()
 //    qDebug() << databasepage->geometry();
 //});
 //t->start(1000);
+
+

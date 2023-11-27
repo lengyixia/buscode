@@ -8,6 +8,8 @@
 #include "periodicmessage.h"
 #include "hexeditdialog.h"
 
+#include <QMenu>
+
 CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<PeriodicMessage*> &periodicMessages,QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::CanConfigurationWidget)
@@ -65,6 +67,9 @@ void CanConfigurationWidget::initSigView(const Channel &chn,QList<PeriodicMessag
     ui->sigTableView->setModel(m_sigmodel);
 //    m_sigdelegate = new CanMsgDelegate(periodicMessages);
 //    ui->sigTableView->setItemDelegate(m_sigdelegate);
+
+    ui->sigTableView->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(ui->sigTableView, &QTableView::customContextMenuRequested, this, &CanConfigurationWidget::onContextMenuRequested);
 
     ui->sigTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
     ui->sigTableView->verticalHeader()->setDefaultSectionSize(24);
@@ -139,4 +144,49 @@ void CanConfigurationWidget::on_disableBtn_clicked()
         m_periodicMessages[i]->setEnable(false);
     }
     m_msgmodel->refresh();
+}
+
+void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
+{
+    // 创建菜单栏
+    QMenu contextMenu(this);
+    QMenu graphicMenu;
+    QMenu dataMenu;
+    contextMenu.addAction(graphicMenu.menuAction());
+    contextMenu.addAction(dataMenu.menuAction());
+    graphicMenu.setTitle("Add to Graphic Windows");
+    dataMenu.setTitle("Add to Data Windows");
+    //dataMenu.setIcon(iconData);
+    //graphicMenu.setIcon(iconGraphic);
+    // 添加菜单项
+//    QAction *action1 = graphicMenu.addAction(iconGraphic,"New Graphic Window");
+//    QAction *action3 = dataMenu.addAction(iconData,"New Data Window");
+    QAction *action1 = graphicMenu.addAction("New Graphic Window");
+    QAction *action3 = dataMenu.addAction("New Data Window");
+    // 连接菜单项的信号和槽函数
+    connect(action1, &QAction::triggered, this,[=](){
+        QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
+        QModelIndex index = ui->sigTableView->indexAt(pos);
+        QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
+        QString name = model->data(index1).toString();
+        qDebug()<<"name"<<name;
+        emit signalSelect("",name);
+    });
+    graphicMenu.addSeparator();
+//    for(auto& str:list)
+//    {
+//       QAction *action2 = graphicMenu.addAction(iconGraphic,str);
+//       QAction *action2 = graphicMenu.addAction(iconGraphic,str);
+//       connect(action2, &QAction::triggered, this,[=](){
+//           QAbstractItemModel* model = ui->m_tblSignal->model();  // 获取 QTableView 的模型
+//           QModelIndex index = ui->m_tblSignal->indexAt(pos);
+//           QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
+//           QString name = model->data(index1).toString();
+//           emit signalSelect(str,name);
+//       });
+//    }
+
+    // 显示菜单栏
+    contextMenu.exec(ui->sigTableView->viewport()->mapToGlobal(pos));
+
 }

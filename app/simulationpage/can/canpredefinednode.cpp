@@ -130,6 +130,11 @@ void CanPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
     }
 }
 
+CanConfigurationWidget *CanPredefinedNode::getCanConfigurationWidget()
+{
+    return m_nodeConfigureWidget;
+}
+
 void CanPredefinedNode::onLeftButtonDoubleClicked()
 {
     if(!m_nodeConfigureWidget)
