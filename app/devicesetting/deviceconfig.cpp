@@ -418,6 +418,7 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
     font.setPointSize(9);
     font.setBold(false);
     font.setFamily("等线");
+    ui->availableDevice->setFont(font);
     int colum=ui->treeWidget->topLevelItemCount();
     for(int i=0;i<colum;i++)
     {
