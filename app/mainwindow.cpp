@@ -514,24 +514,35 @@ void MainWindow::newPanelWindow()
 }
 
 //新建诊断会话
-void MainWindow::newDiagsession()
+QMdiSubWindow * MainWindow::newDiagsession(bool input)
 {
-    bool isOK;
-    QString tempName = QInputDialog::getText(NULL, "Diagnostic Window",
-                                                "Create a new diagnostic window",
-                                                QLineEdit::Normal,
-                                                tr("Diagnostic Window %1").arg(m_diagNameNum),
-                                                &isOK,
-                                                Qt::WindowFlags(Qt::Drawer),
-                                                Qt::ImhHiddenText);
 
-    if (!isOK)
+    QString tempName = "Diagnostic Window";
+    if(input)
     {
-        return;
+        bool isOK;
+        tempName  = QInputDialog::getText(NULL, "Diagnostic Window",
+                                                    "Create a new diagnostic window",
+                                                    QLineEdit::Normal,
+                                                    tr("Diagnostic Window %1").arg(m_diagNameNum),
+                                                    &isOK,
+                                                    Qt::WindowFlags(Qt::Drawer),
+                                                    Qt::ImhHiddenText);
+
+        if (!isOK)
+        {
+            return nullptr;
+        }
+        if(tempName.isEmpty()) return nullptr;
     }
+    else
+    {
+        tempName = tr("Diagnostic Window %1").arg(m_diagNameNum);
+    }
+
     m_diagNameNum +=1;
 
-    auto m_mdiwindow = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
+    QMdiSubWindow *m_mdiwindow = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
 
     m_mdiwindow->setStyle(new Myproxystyle(tempName));
     auto m_diag = new DiagnosticWindow(tempName,cannums);
@@ -597,6 +608,8 @@ void MainWindow::newDiagsession()
     });
 
     ui->newTaskWBtn->setMenu(m_diagMenu); //设置下拉菜单
+
+    return m_mdiwindow;
 }
 
 void MainWindow::initAllWinNum()
