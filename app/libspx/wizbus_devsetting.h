@@ -56,7 +56,7 @@ WB_SHARED_EXPORT int    wbEnableCycleMessage(const wb_int8_t *devName,
 //设定/修改周期性消息
 WB_SHARED_EXPORT int    wbUpdateCycleMessage(const wb_int8_t *devName,
                                           TxDataMessage* message,//消息内容
-                                          Protocol_T protocol, //协议
+                                          PROTOCOL_T protocol, //协议
                                           wb_uint8_t   channel,//消息发送通道
                                           wb_int16_t  index,  //index
                                           wb_uint16_t cycle,//消息周期，ms，flexray消息此参数无用
@@ -67,7 +67,7 @@ WB_SHARED_EXPORT int    wbRemoveCycleMessage(const wb_int8_t *devName,
                                           wb_int16_t  index);
 WB_SHARED_EXPORT int    wbGetCycleMessage(const wb_int8_t *devName,
                                        wb_int16_t  index,
-                                       Protocol_T* protocol,
+                                       PROTOCOL_T* protocol,
                                        wb_uint8_t* channel,
                                        RxDataMessage* msg,
                                        wb_uint8_t* enable,

@@ -46,6 +46,7 @@ IndexAllocater DataWindow::m_indexAllocater;
 DataWindow::DataWindow(QWidget *parent)
     : QWidget(parent)
 {
+    setStyleSheet("/**/");
     mainlayout = new QVBoxLayout(this);
     mainlayout->setMargin(0);
     mainlayout->setSpacing(0);

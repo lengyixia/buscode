@@ -28,6 +28,9 @@ WB_SHARED_EXPORT int    wbGetAvaliableCanChns( wb_int8_t *chns,
 //打开/关闭CAN端口
 WB_SHARED_EXPORT int    wbOpenCanChn(const wb_int8_t *chnName,
                                              wb_uint16_t bufferSize);
+//是否开启接收功能
+WB_SHARED_EXPORT int    wbCanChnEnablePolling(const wb_int8_t *chnName,
+                                                    wb_int8_t enable);
 WB_SHARED_EXPORT int    wbCloseCanChn(const wb_int8_t *chnName);
 //设置波特率，波特率只能使用
 WB_SHARED_EXPORT int    wbSetCanBaudrate(const wb_int8_t *chnName,

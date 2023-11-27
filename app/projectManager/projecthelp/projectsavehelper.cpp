@@ -296,11 +296,13 @@ void ProjectSaveHelper::saveGraphicWindow()
 
     for(int i =0;i<m_graphicList.size();++i)
     {
-        PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
         QList<QPair<QString,QString>> list = m_graphicList[i]->getChannelAndSignals();
+        PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
+        pageArray->setAttribute("Title",m_graphicList[i]->windowTitle());
         for(int j =0;j<list.size();++j)
         {
-            pageArray->setAttribute(QString("Row%1").arg(j),list[j].first+":"+list[j].second);
+            const QString rowName = QString("Row%1").arg(j);
+            pageArray->setAttribute(rowName,list[j].first+":"+list[j].second);
         }
     }
 }
@@ -313,9 +315,11 @@ void ProjectSaveHelper::saveDataWindow()
     {
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
         QList<QPair<QString,QString>> list = m_dataList[i]->getChannelAndSignals();
+        pageArray->setAttribute("Title",m_dataList[i]->windowTitle());
         for(int j =0;j<list.size();++j)
         {
-            pageArray->setAttribute(QString("Row%1").arg(j),list[j].first+":"+list[j].second);
+            const QString rowName = QString("Row%1").arg(j);
+            pageArray->setAttribute(rowName,list[j].first+":"+list[j].second);
         }
     }
 }
@@ -337,6 +341,7 @@ void ProjectSaveHelper::saveEcuWindow()
     for(int i =0;i<m_ecuList.size();++i)
     {
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
+        pageArray->setAttribute("Title",m_ecuList[i]->windowTitle());
         //保存can
         QList<SimulationArea*> canAreaList = m_ecuList[i]->getAllCanSimulationPages();
         for(int j=0;j<canAreaList.size();++j)
@@ -367,6 +372,7 @@ void ProjectSaveHelper::saveMessagesWindow()
     {
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
         QList<QString> msgList = m_messagesList[i]->getMessageData();
+        pageArray->setAttribute("Title",m_messagesList[i]->windowTitle());
         for(int j=0;j<msgList.size();++j)
         {
             pageArray->setAttribute(QString("Row%1").arg(j),msgList[j]);

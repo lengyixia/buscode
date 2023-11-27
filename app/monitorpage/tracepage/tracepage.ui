@@ -20,29 +20,7 @@
    <string>Form</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">QWidget#topWidget
-{
-	border-bottom:1px solid #6B6B6B
-}
-
-/*
-QPushButton#startMonitorBtn,QPushButton#endMonitorBtn,QPushButton#stopMonitorBtn,QPushButton#clearDataBtn,QPushButton#startRecordBtn,QPushButton#stopRecordBtn,QPushButton#filterBtn
-{
-	width:90px;
-	height:40px;
-	font-size:16px;
-	font-weight:bold;
-	border-image:url(&quot;:/resource/mainwindow/topbtn_normal.png&quot;);
-	background-color:transparent;
-}
-*/
-
-/*
-QPushButton#startMonitorBtn::checked,QPushButton#endMonitorBtn::checked,QPushButton#stopMonitorBtn::checked,QPushButton#clearDataBtn::checked,QPushButton#startRecordBtn::checked,QPushButton#stopRecordBtn::checked,QPushButton#filterBtn::checked
-{
-	border-image:url(&quot;:/resource/mainwindow/topbtn_checked.png&quot;);
-}
-*/</string>
+   <string notr="true">/**/</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="spacing">

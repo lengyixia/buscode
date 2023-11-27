@@ -11,7 +11,6 @@ using namespace wizbus;
 #ifdef __cplusplus
 extern "C" {
 #endif
-
 WB_SHARED_EXPORT int    wbLibInit(); //初始化库,在开始使用库函数前必须调用此函数,否则程序将报错
 WB_SHARED_EXPORT int    wbLibExit(); //程序运行结束前调用此函数，清除连接、结束后台线程
 
@@ -40,6 +39,9 @@ WB_SHARED_EXPORT int    wbGetProtocolByChn(wb_int8_t *chnName, wb_uint8_t* proto
 WB_SHARED_EXPORT int    wbOpenChannel(const wb_int8_t *chnName/*端口名字*/,
                                          wb_uint16_t queueSize/*该端口接收缓冲区大小,最大为5000,最小为1*/
                                     );
+//设定是否可以通过端口名接收数据
+WB_SHARED_EXPORT int    wbEnablePolling(const wb_int8_t *chnName,wb_int8_t value /*0:不接收，1：接收*/);
+//关闭端口
 WB_SHARED_EXPORT int    wbCloseChannel(const wb_int8_t *chnName); //关闭端口
 
 //设置/获取端口的消息过滤方法，一个端口同时只能设定一个filter，后设定的覆盖先设定的
@@ -72,7 +74,7 @@ WB_SHARED_EXPORT int    wbSetRecvCallBack(const wb_int8_t *chnName,
 WB_SHARED_EXPORT int    wbClearRecvCallBack(const wb_int8_t *chnName);
 
 
-//创建/删除接收的Handel，通过Handel，一个Handle可以接收多个端口消息
+//创建/删除接收的Handel，通过Handel，一个Handle可以接收多个端口消息，handle默认为接收开启的
 WB_SHARED_EXPORT int    wbCreatRecvHandle(WB_HANDLE* recvHandle,wb_uint16_t maxBuffer);
 WB_SHARED_EXPORT int    wbDestroyRecvHandle(const WB_HANDLE handle);
 WB_SHARED_EXPORT int    wbClearRecvHandle();//清除所有Handle

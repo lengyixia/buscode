@@ -14,25 +14,15 @@
 #endif
 
 #define SET_BIT(data, bit) 			(data) = (data)|(1<<(bit))
-typedef enum LINE_NUM:unsigned char
-{
-    LINE_CAN=0 ,
-    LINE_LIN=1 ,
-    LINE_FLEXRAY=2 ,
-    LINE_ETHERNET=3,
-    LINE_OTHER=0xff
-}LINE_NUM_T;
 
-typedef enum Protocol_T:unsigned char{
-    CAN=0xA0,
-    ISO15765 =0xA2, //CAN诊断
-    LIN=0xA3,
-    ETHERNET=0xA4,
-    FLEXRAY=0xa5,
-    DOLIN=0xa6,   //LIN诊断
-    GLOBAL=0xAF,
-    UNKNOWN=0Xff
-}PROTOCOL_TYPE;
+typedef enum PROTOCOL:unsigned char
+{
+    BusCAN=0 ,
+    BusLIN=1 ,
+    BusFLEXRAY=2 ,
+    BusETHERNET=3,
+    BusOTHER=0xff
+}PROTOCOL_T;
 
 typedef char wb_int8_t;
 typedef unsigned char wb_uint8_t;

@@ -2326,7 +2326,7 @@ void DeviceConfig::fillPeriodicMessageTable()
     QString curDevName = ui->availableDevice->currentText();
     unsigned char m_curchannel = ui->curchannel->currentIndex();
 
-    Protocol_T m_curProtocal = Protocol_T::CAN;
+    PROTOCOL_T m_curProtocal = PROTOCOL_T::BusCAN;
     RxDataMessage m_rxData ={0};
     m_rxData.m_Id.canId = NULL;
 ////    m_rxData.data = {""};
@@ -2426,7 +2426,7 @@ void DeviceConfig::fillPeriodicMessageTable()
         connect(combox, QOverload<int>::of(&QComboBox::currentIndexChanged),//只执行一次
                         this, &DeviceConfig::onComboBoxIndexChanged);
         bool o = true;
-        if (m_curProtocal == Protocol_T::CAN)
+        if (m_curProtocal == PROTOCOL_T::BusCAN)
         {
 //            if (m_rxData.m_Id.canId == 0)
 //            {
@@ -2437,7 +2437,7 @@ void DeviceConfig::fillPeriodicMessageTable()
             ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(QString::number(m_rxData.m_Id.canId,16));
 //            }
         }
-        if (m_curProtocal == Protocol_T::LIN)
+        if (m_curProtocal == PROTOCOL_T::BusLIN)
         {
             ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(QString::number(m_rxData.m_Id.linId.linId,16));
         }
@@ -2540,7 +2540,7 @@ void DeviceConfig::feedbackPeriodicMessageTable()
     unsigned char m_curChannel =  ui->curchannel->currentIndex();
 
     TxDataMessage m_message;
-    Protocol_T m_protocol;
+    PROTOCOL_T m_protocol;
     unsigned char m_bool;
     unsigned short m_cycle;
     unsigned short m_delay = 0;
@@ -2602,11 +2602,11 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 		confWrite.data.clear();
 		QString idStr = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text();
         bool o =true;
-        if (m_protocol == Protocol_T::CAN)
+        if (m_protocol == PROTOCOL_T::BusCAN)
         {
             m_message.m_Id.canId = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().mid(2,-1).toUInt(&o,16);
         }
-        if (m_protocol == Protocol_T::LIN)
+        if (m_protocol == PROTOCOL_T::BusLIN)
         {
             m_message.m_Id.linId.linId = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().mid(2,-1).toUInt(&o,16);
         }
