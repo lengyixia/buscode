@@ -20,6 +20,7 @@
 
 class QButtonGroup;
 class CanReceiveThread;
+class LinReceiveThread;
 class ProjectSaveHelper;
 class ProjectLoadHelper;
 
@@ -182,6 +183,7 @@ private:
     QMap<QString,QWidget> map;
 
     CanReceiveThread *m_canRecvThread = nullptr;
+    LinReceiveThread *m_linRecvThread = nullptr;
     MsgSenderDialog *m_msgsend = nullptr;
 
     QMenu *m_pMyMenu;

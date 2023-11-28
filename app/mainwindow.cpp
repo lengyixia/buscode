@@ -16,8 +16,10 @@
 #include "paneldialog.h"
 #include "simulationpage.h"
 #include "busloadpage.h"
-#include "canreceivethread.h"
 #include "canobject.h"
+#include "linobject.h"
+#include "canreceivethread.h"
+#include "linreceivethread.h"
 #include "connobject.h"
 #include "databasemanager.h"
 
@@ -364,7 +366,9 @@ MainWindow::MainWindow(QWidget *parent)
     m_canRecvThread = new CanReceiveThread(this);
     m_canRecvThread->start(QThread::HighPriority);
     connect(m_canRecvThread,&CanReceiveThread::recvNewMsg,&AppSingleton<CanObject>::instance(),&CanObject::onRecvNewMsg,Qt::QueuedConnection);
-    ui->stackedWidget->setCurrentIndex(0);
+    m_linRecvThread = new LinReceiveThread(this);
+    m_linRecvThread->start(QThread::HighPriority);
+    connect(m_linRecvThread,&LinReceiveThread::recvNewMsg,&AppSingleton<LinObject>::instance(),&LinObject::onRecvNewMsg,Qt::QueuedConnection);
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&MainWindow::getCANnum);
@@ -378,6 +382,8 @@ MainWindow::MainWindow(QWidget *parent)
     interfacepage->setModal(false);
     AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
     initProjectHelper();
+
+    ui->stackedWidget->setCurrentIndex(0);
 }
 
 void MainWindow::showCustomMenu()
@@ -423,6 +429,11 @@ MainWindow::~MainWindow()
     {
         m_canRecvThread->stopReceive();
         m_canRecvThread->wait();
+    }
+    if(m_linRecvThread)
+    {
+        m_linRecvThread->stopReceive();
+        m_linRecvThread->wait();
     }
     saveRectOpenProject();
 }
@@ -932,9 +943,6 @@ void MainWindow::on_actionOpen_Project_triggered()
 
 void MainWindow::on_actionSave_triggered()
 {
-
-
-
     const QString curProPath = AppSingleton<ProjectObject>::instance().getProjectPath();
     if(curProPath.isEmpty())
     {
@@ -945,7 +953,6 @@ void MainWindow::on_actionSave_triggered()
         m_projectSaveHelper->saveProject(curProPath);
         QMessageBox::information(this,"Tip","Save project completion.");
     }
-
 }
 
 void MainWindow::on_actionSave_As_triggered()
