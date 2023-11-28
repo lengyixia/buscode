@@ -292,7 +292,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_mdiArea = new MyMdiArea();
     m_mdiArea->setBackground(Qt::NoBrush);
     ui->tabWidget->addTab(m_mdiArea,"Page 1");
-    ui->tabWidget->setStyleSheet(".QTabWidget::pane{border: 1px solid black;background:#587AA5;}");
+    ui->tabWidget->setStyleSheet("QTabWidget::pane#tabWidget{border: 1px solid black;background:#587AA5;}");
     ui->leftWidget->setStyleSheet(".QWidget{background:#FFFFFF;}");
     ui->stackedWidget->setStyleSheet(".QStackWidget{background:#FFFFFF;}");
 //    ui->tabWidget->currentWidget()->setStyleSheet(".QTabWidget{background-color:#FFFAFA;}");
