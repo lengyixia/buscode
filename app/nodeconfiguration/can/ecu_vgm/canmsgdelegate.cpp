@@ -10,10 +10,9 @@
 static QStringList StdDataLengthList = QString("0,1,2,3,4,5,6,7,8").split(",");
 static QStringList FdDataLengthList = QString("0,1,2,3,4,5,6,7,8,12,16,20,24,32,48,64").split(",");
 
-CanMsgDelegate::CanMsgDelegate(QList<PeriodicMessage *> &periodicMessages, QObject *parent,bool canSetChn)
+CanMsgDelegate::CanMsgDelegate(QList<PeriodicMessage *> &periodicMessages, QObject *parent)
     : QStyledItemDelegate(parent)
     , m_periodicMessages(periodicMessages)
-    , m_canSetChn(canSetChn)
 {
 }
 
@@ -224,6 +223,11 @@ void CanMsgDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
 void CanMsgDelegate::updateEditorGeometry(QWidget *editor, const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
     editor->setGeometry(option.rect);
+}
+
+void CanMsgDelegate::setCanSetChannel(bool can)
+{
+    m_canSetChn = can;
 }
 
 //void CanMsgDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const

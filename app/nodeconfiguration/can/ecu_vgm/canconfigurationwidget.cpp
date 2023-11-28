@@ -85,6 +85,11 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
 {
     switch (index.column())
     {
+        case CanPeriodicMessage::Name:
+        {
+
+            break;
+        }
         case CanPeriodicMessage::Id:
         {
             m_msgmodel->addNewRow(index.row());
