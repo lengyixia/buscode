@@ -316,7 +316,7 @@ public:
 	static const char *ldf;
 	static const char *notConfigured;
 
-    explicit DeviceConfig(/*IProject *pro, */QWidget *parent = 0,int cannum = 0);
+    explicit DeviceConfig(/*IProject *pro, */QWidget *parent = 0,int cannum = 0,int linnum = 0);
 	~DeviceConfig();
 	int getHwInterfacesSize() {return hwInterfacesList.size();}
 	QString hwInterface(int i) {return hwInterfacesList[i];}
@@ -328,6 +328,7 @@ public:
 
     SYS_CONF_ST &sysConfWrite();
     int cannums;
+    int linnums;
     int m_canSpeedIndex = 0;
     int m_canFDSpeedIndex = 0;
 

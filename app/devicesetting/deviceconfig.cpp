@@ -392,10 +392,11 @@ static QMap<quint8, FrItemInfo> g_frNodeItemInfos = QMap<quint8, FrItemInfo>{
 //    return true;
 //}
 
-DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
+DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum,int linnum) :
     QDialog(parent),
 //	pro(p),
     cannums(cannum),
+    linnums(linnum),
     ui(new Ui::DeviceConfig)
 //    blockInterfaces(p->getConf(Interfaces))
 //    m_isQueryResponseTimeout(true)
@@ -500,6 +501,11 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
     if (cannums !=0)
     {
         onUpdatecanChnList(cannums);
+    }
+
+    if (linnums != 0)
+    {
+        onUpdateChnList(linnums);
     }
     connect(this,&DeviceConfig::showdatalen,this,&DeviceConfig::showDatalenError);
 
@@ -1037,6 +1043,11 @@ void DeviceConfig::queryDeviceConfig()
     if (curindex == 4)
     {
         QString m_chnname1 = conobject.getRealName(curchn);//名称修改
+        if (m_chnname1 == "")
+        {
+            return;
+        }
+
         if (curchn == "LIN Settings")
         {
             return;
