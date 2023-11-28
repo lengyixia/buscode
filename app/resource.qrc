@@ -41,10 +41,6 @@
         <file>resource/mainwindow/carToy_96x96.png</file>
         <file>resource/mainwindow/carToy_48x48.png</file>
         <file>resource/mainwindow/project.png</file>
-        <file>resource/mainwindow/diagnose.png</file>
-        <file>resource/mainwindow/python.png</file>
-        <file>resource/mainwindow/simulation.png</file>
-        <file>resource/mainwindow/trace.png</file>
         <file>resource/mainwindow/cascades.png</file>
         <file>resource/mainwindow/database.png</file>
         <file>resource/mainwindow/interface.png</file>
@@ -58,7 +54,6 @@
         <file>resource/mainwindow/List.png</file>
         <file>resource/mainwindow/log.png</file>
         <file>resource/mainwindow/company_logo2.png</file>
-        <file>resource/mainwindow/Setting1.png</file>
         <file>resource/mainwindow/monitor.png</file>
         <file>resource/mainwindow/simulate.png</file>
         <file>resource/mainwindow/diagnoses.png</file>

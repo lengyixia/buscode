@@ -65,7 +65,8 @@ public:
     void slotPopMenu(const QPoint &pos);
     QMenu *m_menu = nullptr;
 
-    QMdiSubWindow * newDiagsession(bool input = true);
+    QMdiSubWindow * newDiagsession();
+    bool isOpenPro = false;
 
 private:
     void initAllWinNum();

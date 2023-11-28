@@ -341,7 +341,7 @@ void ProjectLoadHelper::loadNewTaskWindow()
         if(!pageArray) return;
 
         //创建Diagnostic页面
-        QMdiSubWindow *sub = m_mainWindow.newDiagsession(false);
+        QMdiSubWindow *sub = m_mainWindow.newDiagsession();
 
         DiagnosticWindow * m_diag = static_cast<DiagnosticWindow*>(sub->widget());
 
@@ -366,7 +366,6 @@ void ProjectLoadHelper::loadNewTaskWindow()
 //                if(!posMap.contains(rowName)) break;
 //                dataStrList.append(posMap[rowName].toString());
 
-
                 bool ok = true;
                 m_diag->pid = posMap["RESPONSE_ID"].toString();
                 m_diag->qid = posMap["REQUEST_ID"].toString();
@@ -381,58 +380,11 @@ void ProjectLoadHelper::loadNewTaskWindow()
                 bool suppressPostiveResponse = posMap["SUPPRESS_POSTIVE_RESPONSE"].toString().toUInt(&ok, 10);
                 QByteArray serviceRawData=rawData.toLatin1();
 
-
                 ServiceData serviceData(id, serviceRawData, name, requestId, responseId, enabled, phyRequest, suppressPostiveResponse);
-
 
                 m_diag->addServiceToGroup(serviceData, m_diag->m_curGroupItem->childCount() - 1);
 
             }
         }
     }
-    //    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Mapping");
-
-    //    PAttriArray chnArray = module->getAttribudeArray("Channel");
-    //    const QVariantMap &content = chnArray->getAttriMap();
-
-
-    //    IniNode &oldIsotpSection = m_pro->getConf("Simulations");
-    //    IniNode &section = oldIsotpSection["Simulation1"];  //Simulation1
-    //    QStringList childNames;
-    //    section.getChildName(childNames); // Simulation1's children
-    //    for (int i = 0; i < childNames.size(); i++)
-    //    {
-    //        if (attr.at(i).contains("GROUPS"))
-        //    {
-        //        IniNode &groupTitleSection = m_sectionConfig[attr.at(i)];
-        //        for (auto &groupSection : groupTitleSection.subSection())
-        //        {
-        //            IniNode &tempSection = *groupSection;
-        //            QString groupName = tempSection["GROUP_NAME"].data();
-        //            quint32 interval = tempSection["INTERVALS"].data().toUInt();
-        //            addNewServiceGroupItem(groupName, interval);
-        //            emit intervalChanged(interval);
-        //            for(auto servicesSection : groupSection->subSection())
-        //            {
-        //                bool ok = false;
-        //                if (servicesSection->name().contains("SERVICE"))
-        //                {
-        //                    IniNode &section = *servicesSection;
-        //                    quint8 id = section["SERVICE_ID"].data().toUInt(&ok, 16);
-        //                    quint32 requestId = section["REQUEST_ID"].data().toUInt(&ok, 16);
-        //                    quint32 responseId = section["RESPONSE_ID"].data().toUInt(&ok, 16);
-        //                    QString rawData = section["RAWDATA"].data();
-
-        //                    QString name = section["SERVICE_NAME"].data();
-        //                    bool enabled = section["ENABLED"].data().toUInt(&ok, 10);
-        //                    bool phyRequest = section["PHYSCIAL_REQUEST"].data().toUInt(&ok, 10);
-        //                    bool suppressPostiveResponse = section["SUPPRESS_POSTIVE_RESPONSE"].data().toUInt(&ok, 10);
-        //                    QByteArray serviceRawData=rawData.toLatin1();
-
-
-        //                    ServiceData serviceData(id, serviceRawData, name, requestId, responseId, enabled, phyRequest, suppressPostiveResponse);
-        //                    addServiceToGroup(serviceData, m_curGroupItem->childCount() - 1);
-        //                }
-        //            }
-        //        }
 }

@@ -54,14 +54,17 @@ void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOpti
         //取出自定义属性值
         //QColor newColor = QColor(w->property("_titleBackColor").toString());
         //窗口激活中
-        editOpt.palette.setBrush(QPalette::Active,QPalette::Highlight,QBrush(QColor("#D3D3D3")));//newColor
-        //按钮背景颜色
-        editOpt.palette.setBrush(QPalette::Active,QPalette::Button,QBrush(QColor("#D3D3D3")));
+        editOpt.palette.setBrush(QPalette::Active,QPalette::Highlight,QBrush(QColor("#FFCC66")));//newColor
 
-        editOpt.palette.setBrush(QPalette::Active,QPalette::Base,QBrush(QColor("#transparent")));
+
+        //按钮背景颜色
+        editOpt.palette.setBrush(QPalette::Active,QPalette::Button,QBrush(QColor("#FFFFFF")));
+
+        editOpt.palette.setBrush(QPalette::Active,QPalette::Base,QBrush(QColor("transparent")));
 
         editOpt.titleBarFlags.setFlag(Qt::FramelessWindowHint,true);
         editOpt.text = m_titleName;
+
 
         return QProxyStyle::drawComplexControl(cc,&editOpt,p,w);
     }
@@ -252,8 +255,8 @@ MainWindow::MainWindow(QWidget *parent)
     ui->loadDatabaseBtn->setTextAlignment(Qt::AlignLeft);
     ui->interfaceBtn->setTextAlignment(Qt::AlignLeft);
 
-    ui->frame->setStyleSheet(".QFrame{border-width: 1px;border-style:solid}");
-    ui->frame_2->setStyleSheet(".QFrame{border-width: 1px;border-style:solid}");
+    ui->frame->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;}");
+    ui->frame_2->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;}");
 
     //新建诊断按钮
     m_diagMenu=new QMenu(this); //创建弹出式菜单
@@ -289,7 +292,9 @@ MainWindow::MainWindow(QWidget *parent)
     m_mdiArea = new MyMdiArea();
     m_mdiArea->setBackground(Qt::NoBrush);
     ui->tabWidget->addTab(m_mdiArea,"Page 1");
-    ui->tabWidget->setStyleSheet(".QTabWidget::pane{border: 1px solid black;}");
+    ui->tabWidget->setStyleSheet(".QTabWidget::pane{border: 1px solid black;background:#587AA5;}");
+    ui->leftWidget->setStyleSheet(".QWidget{background:#FFFFFF;}");
+    ui->stackedWidget->setStyleSheet(".QStackWidget{background:#FFFFFF;}");
 //    ui->tabWidget->currentWidget()->setStyleSheet(".QTabWidget{background-color:#FFFAFA;}");
 
     ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -586,11 +591,11 @@ void MainWindow::newPanelWindow()
 }
 
 //新建诊断会话
-QMdiSubWindow * MainWindow::newDiagsession(bool input)
+QMdiSubWindow * MainWindow::newDiagsession()
 {
 
     QString tempName = "Diagnostic Window";
-    if(input)
+    if(!isOpenPro)
     {
         bool isOK;
         tempName  = QInputDialog::getText(NULL, "Diagnostic Window",
@@ -925,15 +930,21 @@ void MainWindow::on_actionNew_Project_triggered()
 
 void MainWindow::on_actionOpen_Project_triggered()
 {
+    isOpenPro = true;
     m_projectSaveHelper->newProject();
+
     QString fileName = QFileDialog::getOpenFileName(this,"Open Project","./","(*.xml)");
     if(fileName.isEmpty()) return;
     m_projectLoadHelper->loadProject(fileName);
     QMessageBox::information(this,"Tip","Open project completion.");
+    isOpenPro = false;
 }
 
 void MainWindow::on_actionSave_triggered()
 {
+
+
+
     const QString curProPath = AppSingleton<ProjectObject>::instance().getProjectPath();
     if(curProPath.isEmpty())
     {
@@ -944,6 +955,7 @@ void MainWindow::on_actionSave_triggered()
         m_projectSaveHelper->saveProject(curProPath);
         QMessageBox::information(this,"Tip","Save project completion.");
     }
+
 }
 
 void MainWindow::on_actionSave_As_triggered()

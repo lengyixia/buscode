@@ -36,6 +36,8 @@
 #include "wizbus_types.h"
 #include <vector>
 #include <QStyleFactory>
+#include "projectobject.h"
+
 
 /// @date: 2023.08.30 change by name
 /// @brief:
@@ -416,6 +418,7 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
     font.setPointSize(9);
     font.setBold(false);
     font.setFamily("等线");
+    ui->availableDevice->setFont(font);
     int colum=ui->treeWidget->topLevelItemCount();
     for(int i=0;i<colum;i++)
     {
@@ -772,16 +775,22 @@ void DeviceConfig::on_availableDeviceChanged()
     QString curDevName = ui->availableDevice->currentText();
 
 
-    wbGetLibVersion((wb_uint8_t *)sofetversion,length);
-    QByteArray curversion = QByteArray::fromRawData((char*)sofetversion, length);
+    wbGetLibVersion((wb_uint8_t *)softversion,length);
+    unsigned short len = 1024;
+    char firmwareVersion[1024]= {'\0'};;
+    wbGetDevFirmware((wb_int8_t *)curDevName.toUtf8().constData(),(wb_int8_t *)firmwareVersion,len);
+
+    QByteArray curversion = QByteArray::fromRawData((char*)softversion, length);
 //    for(int i=0;i<length;i++)
 //    {
 //        qq.append(sofetversion[i]);
 //    }
-    QString res1=QString::fromUtf8(curversion);
-    ui->lblSoftwareVersion->setText(res1);
+//    QString res1=QString::fromUtf8(firmwareVersion);
+    QByteArray res1 = QByteArray::fromRawData((char*)firmwareVersion, len);
+
+    ui->lblSoftwareVersion->setText(QString::fromUtf8(res1));
     ui->lblDeviceName->setText(curDevName);
-    ui->lblSerialNumber->setText(curDevName);
+    ui->lblSerialNumber->setText(curversion);
 
     wbSetDevRawDataCallBackObj((const wb_int8_t *)curDevName.toUtf8().constData(),std::bind(&DeviceConfig::handleCmdResponse5,this,std::placeholders::_1,std::placeholders::_2));
     emit sendCurname(curDevName);
@@ -2324,7 +2333,10 @@ void DeviceConfig::fillPeriodicMessageTable()
     /// @date: 2023.10.24 change by ly
     /// @brief:wizbus4 changed
     QString curDevName = ui->availableDevice->currentText();
-    unsigned char m_curchannel = ui->curchannel->currentIndex();
+    QString m_curVirtulChannel =  ui->curchannel->currentText();
+    ConnObject &con = AppSingleton<ConnObject>::instance();
+    QString m_curChannel = con.getRealName(m_curVirtulChannel);
+
 
     PROTOCOL_T m_curProtocal = PROTOCOL_T::BusCAN;
     RxDataMessage m_rxData ={0};
@@ -2343,10 +2355,10 @@ void DeviceConfig::fillPeriodicMessageTable()
 
     for (int row = 0; row < PERIOD_MSG_NUM; row++)
     {
-        int m_result = wbGetCycleMessage((const wb_int8_t *)curDevName.toUtf8().constData(),
+        int m_result = wbGetCycleMessage((const wb_int8_t *)m_curChannel.toUtf8().constData(),
                                 row,
-                                &m_curProtocal,
-                                &m_curchannel,
+//                                &m_curProtocal,
+//                                &m_curchannel,
                                 &m_rxData,
                                 &m_enable,
                                 &m_cycle,
@@ -2366,6 +2378,8 @@ void DeviceConfig::fillPeriodicMessageTable()
         {
             addRow(ui->tblPeriodicMsg, PERIOD_CONF_ST::COL_COUNT);
         }
+
+//        ui->curchannel->setCurrentText(m_curChannel);
 //        ui->tblPeriodicMsg->setRowHeight(row,60);
 		PERIOD_CONF_ST &conf = m_sysConfRead.periodConf[row];
 //        createTableCheckBox(row, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg, conf.enable);
@@ -2426,7 +2440,7 @@ void DeviceConfig::fillPeriodicMessageTable()
         connect(combox, QOverload<int>::of(&QComboBox::currentIndexChanged),//只执行一次
                         this, &DeviceConfig::onComboBoxIndexChanged);
         bool o = true;
-        if (m_curProtocal == PROTOCOL_T::BusCAN)
+        if (m_curChannel.mid(0,3) == "CAN")
         {
 //            if (m_rxData.m_Id.canId == 0)
 //            {
@@ -2437,7 +2451,7 @@ void DeviceConfig::fillPeriodicMessageTable()
             ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(QString::number(m_rxData.m_Id.canId,16));
 //            }
         }
-        if (m_curProtocal == PROTOCOL_T::BusLIN)
+        if (m_curChannel.mid(0,3) == "LIN")
         {
             ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(QString::number(m_rxData.m_Id.linId.linId,16));
         }
@@ -2537,7 +2551,9 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 {
     QString curDevName = ui->availableDevice->currentText();
 
-    unsigned char m_curChannel =  ui->curchannel->currentIndex();
+    QString m_curVirtulChannel =  ui->curchannel->currentText();
+    ConnObject &con = AppSingleton<ConnObject>::instance();
+    QString m_curChannel = con.getRealName(m_curVirtulChannel);
 
     TxDataMessage m_message;
     PROTOCOL_T m_protocol;
@@ -2602,11 +2618,11 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 		confWrite.data.clear();
 		QString idStr = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text();
         bool o =true;
-        if (m_protocol == PROTOCOL_T::BusCAN)
+        if (m_curChannel.mid(0,3) == "CAN")
         {
             m_message.m_Id.canId = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().mid(2,-1).toUInt(&o,16);
         }
-        if (m_protocol == PROTOCOL_T::BusLIN)
+        if (m_curChannel.mid(0,3) == "LIN")
         {
             m_message.m_Id.linId.linId = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().mid(2,-1).toUInt(&o,16);
         }
@@ -2656,17 +2672,17 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 
 
         //设定周期性消息
-        wbUpdateCycleMessage(curDevName.toUtf8().constData(),
+        wbUpdateCycleMessage(m_curChannel.toUtf8().constData(),
                                 &m_message,//消息内容
-                                m_protocol, //协议
-                                m_curChannel,//消息发送通道
+//                                m_protocol, //协议
+//                                m_curChannel,//消息发送通道
                                 row,  //index
                                 m_cycle,//消息周期，ms，flexray消息此参数无用
                                 m_delay//消息延迟，ms，flexray消息此参数无用
                                 );
 
         //使能周期性消息
-        wbEnableCycleMessage(curDevName.toUtf8().constData(),
+        wbEnableCycleMessage(m_curChannel.toUtf8().constData(),
                             row,
                             m_bool
                             );
