@@ -544,9 +544,7 @@ void MainWindow::newEcuWindow()
 
     if(type == "CAN")
     {
-
         createWorkWidnow<SimulationPage>(this,m_mdiArea,m_ecuMenu,ui->ecuWBtn,tr("ECU %1").arg(m_ecuNum),"ECU");
-
     }
     m_ecuNum +=1;
 }

@@ -20,6 +20,7 @@ public:
     QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
 
     void addNewRow(int row);
+    void copyRow(int row,const QModelIndex &parent = QModelIndex());
 
 public slots:
     void refresh();

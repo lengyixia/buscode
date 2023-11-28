@@ -83,5 +83,6 @@
         <file>resource/trace/disableAll.png</file>
         <file>resource/trace/enableAll.png</file>
         <file>resource/monitorpage/setting.png</file>
+        <file>resource/trace/clone.png</file>
     </qresource>
 </RCC>

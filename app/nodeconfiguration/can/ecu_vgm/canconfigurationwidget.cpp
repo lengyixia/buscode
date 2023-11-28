@@ -109,6 +109,12 @@ void CanConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)
     m_sigmodel->setActivedMsgIdx(index.row());
 }
 
+void CanConfigurationWidget::on_copyBtn_clicked()
+{
+    int row = ui->msgTableView->currentIndex().row();
+    m_msgmodel->copyRow(row);
+}
+
 void CanConfigurationWidget::on_addBtn_clicked()
 {
     m_msgmodel->addNewRow(m_periodicMessages.size());
