@@ -120,7 +120,7 @@ public:
     //QString signame = "";
 
 public slots:
-    void addselectSignal(QString);
+    void addselectSignal(QString,QString);
 
 private slots:
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);

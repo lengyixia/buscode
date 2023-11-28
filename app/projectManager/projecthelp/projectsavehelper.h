@@ -55,6 +55,7 @@ public:
     void setMainwindow(MainWindow &mainWindow);
     MainWindow *getMainwindow();
     QList<GraphicPage*> getGraphicList();
+    QList<DataWindow*> getDataWindowList();
 
 private:
     //void saveMainWindow();

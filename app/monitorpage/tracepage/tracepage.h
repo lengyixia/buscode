@@ -50,6 +50,8 @@ private slots:
 
     void on_settingBtn_clicked();
 
+    void onContextMenuRequested(const QPoint &pos);
+
 private:
     Ui::TracePage *ui;
     bool m_needUpdate = false;

@@ -453,33 +453,6 @@ void MainWindow::onAddPagebtnClicked()
     m_tabNum += 1;
 }
 
-void MainWindow::Creategraphic(const QString &winname, const QString &signalname)
-{
-    //若没有winname，新创建一个窗口
-    QList<QAction*> actionList = ui->graphicWBtn->actions();
-    bool actionExists = false;
-
-    for(QAction* action : actionList)
-    {
-        if(winname == action->text()) {
-            // 执行已存在操作的操作
-            actionExists = true;
-            // 添加信号
-            action->trigger();
-
-            break;  // 可根据需求选择是否终止循环
-        }
-    }
-
-    if(!actionExists) {
-        //GraphicPage *graphicPage = dynamic_cast<GraphicPage*>(sub->widget());
-        GraphicPage *graphicPage = dynamic_cast<GraphicPage*>(createWorkWidnow<GraphicPage>(this,m_mdiArea,m_graphicMenu,ui->graphicWBtn,tr("Graphic Window %1").arg(m_graphicNum),"Graphic"));
-        m_graphicNum +=1;
-        graphicPage->addselectSignal(signalname);
-
-        //添加信号
-    }
-}
 
 void MainWindow::onLeftBtnsClicked(int idx)
 {
@@ -687,6 +660,16 @@ QMdiSubWindow * MainWindow::newDiagsession()
     ui->newTaskWBtn->setMenu(m_diagMenu); //设置下拉菜单
 
     return m_mdiwindow;
+}
+
+void MainWindow::quickCreateGraphic()
+{
+    newGraphicWindow();
+}
+
+void MainWindow::quickCreateData()
+{
+    newDataWindow();
 }
 
 void MainWindow::initAllWinNum()

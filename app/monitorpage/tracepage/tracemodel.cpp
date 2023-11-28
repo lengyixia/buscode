@@ -28,6 +28,8 @@ TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
     m_headerList << "Time" << "Name" << "Chn" << "ID" << "Frame Type"
                  << "Brs" << "Dir"  << "Data Len" << "Info" << "Data";
     m_rootItem = new TraceItem(0,QList<QVariant>(),nullptr);
+    m_view->setContextMenuPolicy(Qt::CustomContextMenu);
+    //connect(m_view, &QWidget::customContextMenuRequested, m_view, &MyTreeView::slotCustomContextMenu);
 }
 
 TraceModel::~TraceModel()
@@ -148,6 +150,7 @@ void TraceModel::setViewColumnWidth()
     m_view->setColumnWidth(6,40);
     m_view->setColumnWidth(7,75);
     m_view->setColumnWidth(8,80);
+
 }
 
 void TraceModel::setMaxRow(int row)

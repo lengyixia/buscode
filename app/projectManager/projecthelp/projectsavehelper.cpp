@@ -236,6 +236,12 @@ QList<GraphicPage *> ProjectSaveHelper::getGraphicList()
     return m_graphicList;
 }
 
+QList<DataWindow *> ProjectSaveHelper::getDataWindowList()
+{
+    return m_dataList;
+}
+
+
 
 //保存主窗口
 //void ProjectSaveHelper::saveMainWindow()

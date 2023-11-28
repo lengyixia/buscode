@@ -358,3 +358,9 @@ void TracePage::on_settingBtn_clicked()
     m_unfoldModel->setMaxRow(m_maxShowRow);
     m_foldModel->setMaxRow(m_maxShowRow);
 }
+
+void TracePage::onContextMenuRequested(const QPoint &pos)
+{
+
+}
+
