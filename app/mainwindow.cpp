@@ -815,6 +815,7 @@ void MainWindow::on_hardwareBtn_clicked()
         m_devConfig->setModal(false);
         ProjectObject &obj = AppSingleton<ProjectObject>::instance();
         connect(&obj,&ProjectObject::canNumChange,m_devConfig,&DeviceConfig::onUpdatecanChnList);
+        connect(&obj,&ProjectObject::canNumChange,m_devConfig,&DeviceConfig::onUpdateChnList);
         m_devConfig->initAndShow();
     }
     else

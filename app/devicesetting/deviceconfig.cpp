@@ -2898,20 +2898,28 @@ bool DeviceConfig::interfaceIsAvail(QString inf)
 	return (hwInterfacesList.contains(inf));
 }
 
-void DeviceConfig::onUpdateChnList(const QList<Channel> &chnList)
+void DeviceConfig::onUpdateChnList(int nums)
 {
     //ui->treeWidget->setCurrentIndex(QModelIndex());
     //ui->stackedWidget->setCurrentIndex(0);
 
-    QTreeWidgetItem *canItem = ui->treeWidget->topLevelItem(3);
+//    QTreeWidgetItem *canItem = ui->treeWidget->topLevelItem(3);
     QTreeWidgetItem *linItem = ui->treeWidget->topLevelItem(4);
-    delAllChildeItem(canItem);
     delAllChildeItem(linItem);
-    for(int i =0;i<chnList.size();++i)
+    QFont font;
+    font.setFamily("等线");
+    font.setPointSize(8);
+    ui->curchannel->setFont(font);
+    ui->curchannel->clear();
+    for(int i =0;i<nums;++i)
     {
-        addChannel(chnList.at(i));
+        addChannel(i);
+        ui->curchannel->addItem(QString("LIN-%1").arg(i+1));
+
+        linItem->child(i)->setFont(0,font);
     }
     ui->treeWidget->expandAll();
+
 }
 
 void DeviceConfig::delAllChildeItem(QTreeWidgetItem *item)
@@ -2923,12 +2931,13 @@ void DeviceConfig::delAllChildeItem(QTreeWidgetItem *item)
         delete tmp;
     }
 }
-void DeviceConfig::addChannel(const Channel &chn)
+void DeviceConfig::addChannel(int nums)
 {
 //    if(chn.type<=Channel::CHANNEL_BEGIN || chn.type>=Channel::CHANNEL_END) return;
-    QTreeWidgetItem *pItem = ui->treeWidget->topLevelItem(chn.type==Channel::CanChannel?3:4);
+
+    QTreeWidgetItem *pItem = ui->treeWidget->topLevelItem(4);
     QTreeWidgetItem *sItem = new QTreeWidgetItem;
-    sItem->setText(0,chn.name);
+    sItem->setText(0,QString("LIN-%1").arg(nums+1));
     pItem->addChild(sItem);
     ui->treeWidget->expandAll();
 }
@@ -4797,147 +4806,6 @@ void DeviceConfig::feedbackIpSettings()
     unsigned short m_port = ui->le_port->text().toShort(&o,10);
 
     wbSetUdpPort((const wb_int8_t *)curDevName.toUtf8().constData(),m_port);
-
-
-//    //1. ip
-//    //1.1 construct ip segs
-//    int ret = 0;
-//    bool ok = false;
-//    int i = 0;
-
-//    if (!AppGlobals::instance().isEthernetCmdSupport()) {
-//        return;
-//    }
-
-//    if (!m_isFeedBackEthernetEnable) {
-//        return;
-//    }
-
-//    quint8 ipseg0 = ui->le_ipSeg0->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-//#ifndef F_NO_DEBUG
-//    QLOG_DEBUG() << "ip seg0:" << ui->le_ipSeg0->text();
-//    QLOG_DEBUG() << "ip seg1:" << ui->le_ipSeg1->text();
-//    QLOG_DEBUG() << "ip seg2:" << ui->le_ipSeg2->text();
-//    QLOG_DEBUG() << "ip seg3:" << ui->le_ipSeg3->text();
-
-//    QLOG_DEBUG() << "submask seg0:" << ui->le_ipSeg0->text();
-//    QLOG_DEBUG() << "submask seg1:" << ui->le_ipSeg1->text();
-//    QLOG_DEBUG() << "submask seg2:" << ui->le_ipSeg2->text();
-//    QLOG_DEBUG() << "submask seg3:" << ui->le_ipSeg3->text();
-
-//    QLOG_DEBUG() << "gateway seg0:" << ui->le_ipSeg0->text();
-//    QLOG_DEBUG() << "gateway seg1:" << ui->le_ipSeg1->text();
-//    QLOG_DEBUG() << "gateway seg2:" << ui->le_ipSeg2->text();
-//    QLOG_DEBUG() << "gateway seg3:" << ui->le_ipSeg3->text();
-//#endif
-//    ok = false;
-//    quint8 ipseg1 = ui->le_ipSeg1->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    ok = false;
-//    quint8 ipseg2 = ui->le_ipSeg2->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    ok = false;
-//    quint8 ipseg3 = ui->le_ipSeg3->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    //2. port
-//    ok = false;
-//    quint16 port = ui->le_port->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    //3. submask
-//    ok = false;
-//    quint8 submaskSeg0 = ui->le_subMaskSeg0->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    ok = false;
-//    quint8 submaskSeg1 = ui->le_subMaskSeg1->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    ok = false;
-//    quint8 submaskSeg2 = ui->le_subMaskSeg2->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    ok = false;
-//    quint8 submaskSeg3 = ui->le_subMaskSeg3->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    //4. gateWay
-//    ok = false;
-//    quint8 gateWaySeg0 = ui->le_defGateSeg0->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    ok = false;
-//    quint8 gateWaySeg1 = ui->le_defGateSeg1->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    ok = false;
-//    quint8 gateWaySeg2 = ui->le_defGateSeg2->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    ok = false;
-//    quint8 gateWaySeg3 = ui->le_defGateSeg3->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    if (ret == -1) {
-//        QMessageBox::warning(this, tr("Warning"), tr("Please Input Currect IP settings"));
-//        return;
-//    }
-
-//    quint32 ip = constructUint32FromUint8(ipseg0, ipseg1, ipseg2, ipseg3);
-//    quint32 submask = constructUint32FromUint8(submaskSeg0, submaskSeg1, submaskSeg2, submaskSeg3);
-//    quint32 gateWay = constructUint32FromUint8(gateWaySeg0, gateWaySeg1, gateWaySeg2, gateWaySeg3);
-
-//#ifndef F_NO_DEBUG
-//    qDebug() << "Apply ip:" << QString::number(ip, 16);
-//    qDebug() << "Apply submask:" <<  QString::number(submask, 16);
-//    qDebug() << "Apply gateWay:" <<  QString::number(gateWay, 16);
-//    qDebug() << "Apply port:" <<  QString::number(port, 16);
-//#endif
-
-//    configureIpSettings(ip, submask, gateWay, port);
 }
 
 void DeviceConfig::configureIpSettings(quint32 ip, quint32 submask, quint32 gateWay, quint16 port)
@@ -7284,9 +7152,6 @@ void DeviceConfig::on_msgloadfile_clicked()
         if (line.isEmpty())
             continue;
 
-#ifndef F_NO_DEBUG
-        //qDebug() << line;
-#endif
         ui->listWidget->addItem(new QListWidgetItem(line));
     }
 }
@@ -7335,7 +7200,6 @@ void DeviceConfig::sendHexStrCmd(const QString &hexStr)
 //#endif
 //    pro->sendMsgRaw(raw);
     int a = wbSendRawDataStrToDev((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t*)baHexStr.toLatin1().data());
-    qInfo() <<a;
 }
 
 void DeviceConfig::handleCmdResponse5(wb_uint8_t *datalen,wb_uint16_t dll)

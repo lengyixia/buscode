@@ -352,7 +352,7 @@ public slots:
     void handleCmdResponse4(const QByteArray &raw);
     // 槽函数
     void SlotQMessageBox(QString _title, QString _text);
-    void onUpdateChnList(const QList<Channel> &chnList);
+    void onUpdateChnList(int nums);
     //void onCAN1BitTimingSelected();
     void handleCmdResponse5(wb_uint8_t *datalen,wb_uint16_t dll);
 
@@ -696,7 +696,7 @@ private:
 
 
     void delAllChildeItem(QTreeWidgetItem *item);
-    void addChannel(const Channel &chn);
+    void addChannel(int nums);
     void addcanChannel(int nums);
     void delcanChildeItem(QTreeWidgetItem *item);
 
