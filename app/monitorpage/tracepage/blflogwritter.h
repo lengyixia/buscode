@@ -11,19 +11,21 @@ class BlfLogWritter : public QObject
 {
     Q_OBJECT
 public:
-    BlfLogWritter(const QString &fileName,QObject *parent = nullptr);
+    BlfLogWritter(const QString &fileName,int maxLogFileNumber,int maxLogFileSize,QObject *parent = nullptr);
     ~BlfLogWritter();
 
-    bool startLog();
-    void appendNewFrame(const std::shared_ptr<BusDataFrame> &frame);
+    bool appendNewFrame(const std::shared_ptr<BusDataFrame> &frame);
 
 private:
-    void stopLog();
     bool initCanHead();
     bool openFile();
+    void closeFile();
 
 private:
     QString m_fileName;
+    int m_maxLogFileNumber; //日志个数（存满一个文件就往下一个文件存）
+    int m_maxLogFileSize;   //每个日志文件的大小（单位：k）
+    int m_curLogFileNumber = 0;
 
     bool m_bSuccess = true;
     HANDLE m_blfFile = INVALID_HANDLE_VALUE;

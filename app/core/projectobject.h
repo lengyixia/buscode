@@ -14,7 +14,13 @@ class ProjectObject : public QObject
     Q_OBJECT;
 public:
     ProjectObject(QObject *parent = nullptr);
+    ~ProjectObject() = default;
 
+    void setProjectPath(const QString &path);
+    QString getProjectPath();
+    void addHistoryPath(const QString &path);
+    void removeHistoryPath(const QString &path);
+    QStringList getHistoryPath();
     void setRunning(bool running);
     bool getRunning();
     double getRelativeTime(quint64 time);
@@ -27,15 +33,17 @@ signals:
     void unbindNewChannel(const QString &rname,const QString &vname);
     void canNumChange(int num);
     void linNumChange(int num);
-
-    void runningChange(bool running);
+    void fxrNumChange(int num);
+    void ethNumChange(int num);
 
     void signalSelect(const QString&,const QString&); //传递添加graphic信号
 
 private:
-    bool m_running = false;             //项目是否start
-    quint64 m_startTime = 0;            //项目开始的(微秒)时间戳
-    QMap<int,int> m_channelNumMap;      //保存每种类型chn的数量
+    QString m_projectPath;          //项目路径
+    QStringList m_historyPath;      //最近访问的项目路径
+    bool m_running = false;         //项目是否start
+    QMap<int,int> m_channelNumMap;  //保存每种类型chn的数量
+    quint64 m_startTime = 0;        //项目开始的(微秒)时间戳
 };
 
 #endif // PROJECTOBJECT_H

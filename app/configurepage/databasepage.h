@@ -1,13 +1,14 @@
 ﻿#ifndef DATABASEPAGE_H
 #define DATABASEPAGE_H
 
-#include <QWidget>
 #include <QDialog>
+#include "channel.h"
 
 namespace Ui {
 class DatabasePage;
 }
 class DatabaseLoadRow;
+class QVBoxLayout;
 
 class DatabasePage : public QDialog
 {
@@ -19,10 +20,14 @@ public:
 private slots:
     void onCanNumChange(int num);
     void onLinNumChange(int num);
+    void onFxrNumChange(int num);
+    void onEthNumChange(int num);
 
     void on_buttonBox_accepted();
-
     void on_buttonBox_rejected();
+
+private:
+    void setControlRowNum(Channel::ChannelType type,QVBoxLayout *layout,const QString &prefix,int num);
 
 private:
     Ui::DatabasePage *ui;

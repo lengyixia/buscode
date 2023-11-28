@@ -105,6 +105,7 @@ FORMS += \
     monitorpage/busloadpage/busloadpage.ui \
     monitorpage/logviewwindow/logviewwidget.ui \
     monitorpage/tracepage/tracepage.ui \
+    monitorpage/tracepage/tracesettingdialog.ui \
     nodeconfiguration/can/ecu_vgm/canconfigurationwidget.ui \
     nodeconfiguration/can/panel/paneldialog.ui \
     nodeconfiguration/can/panel/panelsignalform.ui \
@@ -171,6 +172,7 @@ HEADERS += \
     monitorpage/tracepage/tracemodel.h \
     monitorpage/tracepage/tracepage.h \
     monitorpage/tracepage/traceproxymodel.h \
+    monitorpage/tracepage/tracesettingdialog.h \
     msgfilter.h \
     nodeconfiguration/can/ecu_vgm/canconfigurationwidget.h \
     nodeconfiguration/can/ecu_vgm/canmsgdelegate.h \
@@ -300,6 +302,7 @@ SOURCES += \
     monitorpage/tracepage/tracemodel.cpp \
     monitorpage/tracepage/tracepage.cpp \
     monitorpage/tracepage/traceproxymodel.cpp \
+    monitorpage/tracepage/tracesettingdialog.cpp \
     msgfilter.cpp \
     nodeconfiguration/can/ecu_vgm/canconfigurationwidget.cpp \
     nodeconfiguration/can/ecu_vgm/canmsgdelegate.cpp \

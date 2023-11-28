@@ -85,9 +85,13 @@ private:
     template <typename T> QMdiSubWindow *createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn,QString defaultText = "",QString text = "",bool needInput = true);
     void initProjectHelper();
     void addPage(int idx,const QString &name);
+    void setRecentProjectAction();
+    void loadRectOpenProject();
+    void saveRectOpenProject();
 
 private slots:
     void onLeftBtnsClicked(int idx);
+    void openRecentProject(QAction *action);
 
     void newTraceWindow();
     void newGraphicWindow();
@@ -128,12 +132,13 @@ private slots:
 
     void on_projectStopBtn_clicked();
 
-
     void on_actionNew_Project_triggered();
-
     void on_actionOpen_Project_triggered();
-
-    void on_actionSave_Project_triggered();
+    void on_actionSave_triggered();
+    void on_actionSave_As_triggered();
+    void on_actionExport_Project_triggered();
+    void on_actionImport_Project_triggered();
+    void on_actionExit_triggered();
 
     void on_actionLog2Csv_triggered();
 

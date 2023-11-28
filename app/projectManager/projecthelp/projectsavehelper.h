@@ -5,7 +5,7 @@
 
 #include <diagnosticwindow.h>
 #include <ServiceTreeItem.h>
-
+#include "appsingleton.h"
 
 #include <QList>
 class MainWindow;
@@ -18,8 +18,8 @@ class SimulationPage;
 class SendCanMsgWidget;
 class ReplayCanWidget;
 class PanelDialog;
-
 class DiagnosticWindow;
+
 
 class ProjectSaveHelper
 {
