@@ -43,8 +43,6 @@ GraphicPage::GraphicPage(QWidget *parent)
     setupUi();
     connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&GraphicPage::onDataFrameReadyRead);
 
-//    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
-//    connect(obj,&ProjectObject::signalSelect,this,&GraphicPage::addSignal);
 }
 
 GraphicPage::~GraphicPage()
@@ -423,9 +421,14 @@ void GraphicPage::addSignal()
     addNewSignals(sigList);
 }
 
-void GraphicPage::addselectSignal(QString signalName)
+void GraphicPage::addselectSignal(QString chnname,QString signalName)
 {
-        qDebug()<<"test add";
+    QList<std::pair<QString,QString>> sigList;
+    std::pair<QString,QString> pair;
+    pair.first = chnname;
+    pair.second = signalName;
+    sigList.append(pair);
+    addNewSignals(sigList);
 }
 
 void GraphicPage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes)

@@ -120,6 +120,16 @@ void DataWindow::addNewSignals(const QList<std::pair<QString, QString> > &sigLis
     }
 }
 
+void DataWindow::addselectSignal(QString chnname, QString signalName)
+{
+    QList<std::pair<QString,QString>> sigList;
+    std::pair<QString,QString> pair;
+    pair.first = chnname;
+    pair.second = signalName;
+    sigList.append(pair);
+    addNewSignals(sigList);
+}
+
 void DataWindow::addSignal()
 {
     if(!m_sigSelectDialog)

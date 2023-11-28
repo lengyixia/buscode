@@ -54,6 +54,9 @@ public:
     QList<QPair<QString,QString>> getChannelAndSignals();
     void addNewSignals(const QList<std::pair<QString,QString>> &sigList);
 
+public slots:
+    void addselectSignal(QString,QString);
+
 private slots:
     void customMenuRequested(QPoint pos);
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);

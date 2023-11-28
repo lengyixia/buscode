@@ -114,6 +114,37 @@ quint64 ASCLogParser::skipToFrameAndGetPos(quint64 n) {  //跳转到第n个帧�
     return stream->pos();
 }
 
+bool ASCLogParser::isCan(QString line)
+{
+    QStringList fields = line.split(QRegExp("\\s+"));
+
+    //qInfo()<<"fields size"<<fields.size();
+    if(fields.size() == 1 || fields.size() == 2){
+        return false;
+    }
+
+    //abandon the extra "" element
+    if (fields.first().isEmpty()) {
+        fields.takeFirst();
+    }
+
+    if (fields.last().isEmpty()) {
+        fields.takeLast();
+    }
+
+    QString first = fields.at(0);
+    if(first == "TESTER:" || first == "VCU1:"){
+        fields.takeFirst();
+    }
+
+    QString busStr = fields.at(FR_ASC_LOG_BUS_TYPE);
+    if(busStr == "Fr"){
+        return false;
+    }
+
+    return true;
+}
+
 static quint64 convertTimeStoMs(float ts)
 {
     // s to ms
@@ -310,7 +341,7 @@ bool ASCLogParser::parseLineToFrFrame(QString &line, XFrameData *frame)
     QStringList fields = line.split(QRegExp("\\s+"));
 
     qInfo()<<"fields size"<<fields.size();
-    if(fields.size() == 1){
+    if(fields.size() == 1 || fields.size() == 2){
         return false;
     }
 
@@ -438,9 +469,10 @@ bool ASCLogParser::parseFileToList()
         }
 
         QString line = stream->readLine();
+
         XFrameData fd;
         XFrameData xfd;
-        if (IS_BUS_CAN(m_pro->currentTab())) {
+         if(isCan(line)){
             if (!parseLineToFrame(line, &fd)) {
                 continue;
             }
@@ -455,13 +487,13 @@ bool ASCLogParser::parseFileToList()
             xfd.setTimestamp(fd.timestamp());
             pushBack(xfd);
         }
-        //Fibex还未完成
-//        else if(IS_BUS_FLEXRAY(m_pro->currentTab())) {
-//            if (!parseLineToFrFrame(line, &fd)) {
-//                qInfo()<<"continue";
-//                continue;
-//            }
-
+        else{
+            if (!parseLineToFrFrame(line, &fd)) {
+                qInfo()<<"continue";
+                continue;
+            }
+            //根据数据库解析暂未实现
+/*
 //            ASAM::FIBEX::File *pFibexFile = nullptr;
 //            DataBaseManager &dbobj = AppSingleton<DataBaseManager>::instance();
 //            if ((pFibexFile = DataBaseManager::Instance()->getFibexHandler(BUS_FLEXRAY1)) != nullptr) {
@@ -494,16 +526,17 @@ bool ASCLogParser::parseFileToList()
 //                xfd = XFrameData(msgkey, DataBaseManager::Instance()->getFibexNetwork(0), fd.bus());
 
 //            }
-//            xfd.setEnable(true);
-//            xfd.setData(fd.data());
-//            xfd.setId(fd.id());
-//            xfd.setFrCycleCount(fd.frCycleCount());
-//            xfd.setProtocol(PROTOCOL_ID_FLEXRAY);
-//            xfd.setFlexibleDataRateFormat(fd.hasFlexibleDataRateFormat());
-//            xfd.setIsTxFrame(!fd.isReceived());
-//            xfd.setTimestamp(fd.timestamp());
-//            pushBack(xfd);
-//        }
+*/
+            xfd.setEnable(true);
+            xfd.setData(fd.data());
+            xfd.setId(fd.id());
+            xfd.setFrCycleCount(fd.frCycleCount());
+            xfd.setProtocol(PROTOCOL_ID_FLEXRAY);
+            xfd.setFlexibleDataRateFormat(fd.hasFlexibleDataRateFormat());
+            xfd.setIsTxFrame(!fd.isReceived());
+            xfd.setTimestamp(fd.timestamp());
+            pushBack(xfd);
+        }
         quint64 curPos = ascFile->pos();
         if ((((curPos - preReadPos) * 1.0) / totalFileSize) >= 0.01) {
             preReadPos = curPos;
@@ -527,21 +560,6 @@ BLFLogParser::BLFLogParser(IProject *pro, const QString &fileName, QObject *pare
     QByteArray arr=fileName.toLatin1();
     blfFile = BLCreateFile(arr.data(),GENERIC_READ);
 
-//    blfFile = BLCreateFile(filePath, GENERIC_READ);
-//    if (INVALID_HANDLE_VALUE == blfFile) {
-
-//        return;
-//    }
-
-    //这位置写的什么意思？
-    /*
-    VBLFileStatisticsEx fileStatistics = { sizeof(fileStatistics) };
-    totalObjectsNum = fileStatistics.mObjectCount;
-
-    // 当totalObjectsNum == 0，表示blf log文件有可能异常关闭，所以通过顺序读取来获取帧总数
-    if (totalObjectsNum == 0)
-*/
-//      parseBlfLogPosToFrameIndex(arr);
 }
 
 BLFLogParser::~BLFLogParser()
@@ -617,6 +635,7 @@ bool BLFLogParser::parseObjectToCanFrame(bool IsCAN, VBLCANMessage2 &canMsg, VBL
     frame->setChannel(channel);
     frame->setBus(bus);
     frame->setTimestamp(convertTimeStoMs(ts));
+    frame->chnName() = channel;
     return true;
 }
 
@@ -775,6 +794,7 @@ bool BLFLogParser::parseFileToList()
             }
             XFrameData fd;
             XFrameData xfd;
+            qDebug()<<"transmit";
             if (!parseObjectToCanFrame(IsCAN, canFrm, canFdFrm, &fd)) {
                 continue;
             }
@@ -785,7 +805,8 @@ bool BLFLogParser::parseFileToList()
             xfd.setEnable(true);
             xfd.setData(fd.data());
             xfd.setProtocol(fd.protocolId());
-            xfd.setChannel(fd.channel());
+            qDebug()<<"fd.channel()";
+            xfd.setChannel(fd.channel()); //报错
             xfd.setFlexibleDataRateFormat(fd.hasFlexibleDataRateFormat());
             xfd.setDataLen(fd.dataLen());
             xfd.setIsTxFrame(!fd.isReceived());
@@ -802,17 +823,17 @@ bool BLFLogParser::parseFileToList()
         case BL_OBJ_TYPE_FR_RCVMESSAGE_EX:
         {
 
-//            flexrayFrm.mHeader.mBase = base;
-//            bSuccess = bSuccess && BLReadObjectSecure(blfFile, &flexrayFrm.mHeader.mBase, sizeof(flexrayFrm));
-//            if (bSuccess) {
-//                if(flexrayFrm.mFrameFlags&FLAG_PDU_EVENT) //存储的为PDU信息不发
-//                    continue;
-//                XFrameData fd;
-//                if(!parseObjectToFlexRayFrame(flexrayFrm, &fd)) {
-//                    continue;
-//                }
+            flexrayFrm.mHeader.mBase = base;
+            bSuccess = bSuccess && BLReadObjectSecure(blfFile, &flexrayFrm.mHeader.mBase, sizeof(flexrayFrm));
+            if (bSuccess) {
+                if(flexrayFrm.mFrameFlags&FLAG_PDU_EVENT) //存储的为PDU信息不发
+                    continue;
+                XFrameData fd;
+                if(!parseObjectToFlexRayFrame(flexrayFrm, &fd)) {
+                    continue;
+                }
 //                ASAM::FIBEX::File *pFibexFile = nullptr;
-//                XFrameData xfd;
+                XFrameData xfd;
 //                if ((pFibexFile = DataBaseManager::Instance()->getFibexHandler(BUS_FLEXRAY1)) != nullptr) {
 //                    ASAM::FIBEX::FBChannel *fbChannel = pFibexFile->fibex()->m_channels.values().at(0);
 //                    QList<ASAM::FIBEX::FBFrame*> matchedFrames = fbChannel->m_slotFrames.values(fd.id());
@@ -832,52 +853,54 @@ bool BLFLogParser::parseFileToList()
 //                }
 
 
-//                xfd.setProtocol(fd.protocolId());
-//                xfd.setEnable(true);
-//                xfd.setData(fd.data());
-//                xfd.setId(fd.id());
-//                xfd.setFrChannel(fd.frChannel());
-//                xfd.setBus(fd.bus());
-//                //                xfd.setFormat(fd.format());
-//                xfd.setFrFlags(fd.frFlags());
-//                xfd.setFrCycleCount(fd.frCycleCount());
-//                //                xfd.setFlexibleDataRateFormat(fd.hasFlexibleDataRateFormat());
-//                xfd.setIsTxFrame(!fd.isReceived());
-//                xfd.setTimestamp(fd.timestamp());
-//                pushBack(xfd);
+                xfd.setProtocol(fd.protocolId());
+                xfd.setEnable(true);
+                xfd.setData(fd.data());
+                xfd.setId(fd.id());
+                xfd.setFrChannel(fd.frChannel());
+                xfd.setBus(fd.bus());
+                //                xfd.setFormat(fd.format());
+                xfd.setFrFlags(fd.frFlags());
+                xfd.setFrCycleCount(fd.frCycleCount());
+                //                xfd.setFlexibleDataRateFormat(fd.hasFlexibleDataRateFormat());
+                xfd.setIsTxFrame(!fd.isReceived());
+                xfd.setTimestamp(fd.timestamp());
+                pushBack(xfd);
 
-//            }
-//            if (bSuccess) {
-//                bSuccess = BLFreeObject(blfFile, &flexrayFrm.mHeader.mBase);
-//            }
-//            break;
+            }
+            if (bSuccess) {
+                bSuccess = BLFreeObject(blfFile, &flexrayFrm.mHeader.mBase);
+            }
+            break;
         }
         case BL_OBJ_TYPE_LIN_MESSAGE2:
         {
-//            linFrm.mHeader.mBase = base;
-//            bSuccess = bSuccess && BLReadObjectSecure(blfFile, &linFrm.mHeader.mBase, sizeof(linFrm));
-//            if(bSuccess) {
-//                XFrameData fd;
-//                XFrameData xfd;
-//                if (!parseObjectToLinFrame(linFrm, &fd)) {
-//                    continue;
-//                }
-//                xfd = XFrameData(fd.id(), DataBaseManager::Instance()->getLdfNetwork(fd.bus()), fd.bus());
-//                xfd.setEnable(true);
-//                xfd.setData(fd.data());
-//                xfd.setProtocol(fd.protocolId());
-//                xfd.setBus(fd.bus());
-//                xfd.setChannel(fd.channel());
-//                //  xfd.setFlexibleDataRateFormat(fd.hasFlexibleDataRateFormat());
-//                xfd.setDataLen(fd.dataLen());
-//                xfd.setIsTxFrame(!fd.isReceived());
-//                xfd.setTimestamp(fd.timestamp());
-//                pushBack(xfd);
-//            }
-//            if(bSuccess) {
-//                bSuccess = bSuccess && BLFreeObject(blfFile, &linFrm.mHeader.mBase);
-//            }
-//            break;
+            linFrm.mHeader.mBase = base;
+            bSuccess = bSuccess && BLReadObjectSecure(blfFile, &linFrm.mHeader.mBase, sizeof(linFrm));
+            if(bSuccess) {
+                XFrameData fd;
+                XFrameData xfd;
+                if (!parseObjectToLinFrame(linFrm, &fd)) {
+                    continue;
+                }
+                //暂未支持数据库
+//                DataBaseManager &dbobj = AppSingleton<DataBaseManager>::instance();
+//                xfd = XFrameData(fd.id(), dbobj.getLdfNetwork(fd.chnName()), fd.bus());
+                xfd.setEnable(true);
+                xfd.setData(fd.data());
+                xfd.setProtocol(fd.protocolId());
+                xfd.setBus(fd.bus());
+                xfd.setChannel(fd.channel());
+                //  xfd.setFlexibleDataRateFormat(fd.hasFlexibleDataRateFormat());
+                xfd.setDataLen(fd.dataLen());
+                xfd.setIsTxFrame(!fd.isReceived());
+                xfd.setTimestamp(fd.timestamp());
+                pushBack(xfd);
+            }
+            if(bSuccess) {
+                bSuccess = bSuccess && BLFreeObject(blfFile, &linFrm.mHeader.mBase);
+            }
+            break;
         }
         default:
             /* skip all other objects */
@@ -1081,7 +1104,7 @@ bool BINLogParser::parseFileToList()
     if (!parseLogHead(stream, file)) {
         return false;
     }
-
+    qDebug()<<"test";
     while(!stream.atEnd() && (m_parseState == ParseRunning)) {
         data.clear();
         stream >> timestamp >> msgLen >> busInfo >> idFmtTestByte;

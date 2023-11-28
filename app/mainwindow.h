@@ -68,6 +68,9 @@ public:
     QMdiSubWindow * newDiagsession();
     bool isOpenPro = false;
 
+    void quickCreateGraphic();
+    void quickCreateData();
+
 private:
     void initAllWinNum();
     int m_diagNameNum = 1;
@@ -112,8 +115,6 @@ private slots:
     void getCANnum(int num);
     void getLINnum(int num);
     void onAddPagebtnClicked();
-
-    void Creategraphic(const QString&,const QString&);
 
     void closeTab(const int& index);
 //    void subWindowAct(QMdiSubWindow* subWindow);
@@ -191,7 +192,8 @@ private:
     QMenu *m_pMyMenu;
 
     //项目保存与加载
-    ProjectSaveHelper *m_projectSaveHelper = nullptr;
+   // ProjectSaveHelper *m_projectSaveHelper = nullptr;
+
     ProjectLoadHelper *m_projectLoadHelper = nullptr;
 };
 #endif // MAINWINDOW_H

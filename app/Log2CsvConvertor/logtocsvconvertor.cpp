@@ -74,7 +74,6 @@ void ConvertorWorker::startConvert()
     }else if(m_inputLogName.endsWith("blf")){
         m_logParser = new BLFLogParser(m_pro,m_inputLogName);
     } else {
-        qInfo()<<"?";
         m_frameList.clear();
         return;
     }
@@ -243,10 +242,13 @@ bool ConvertorWorker::collectFrameToStringData(QtCSV::StringData &strData, QList
         return false;
     }
 
+    XFrameData &item1 = (*pFrameList)[0];
     // write csv head
     QStringList strLine;
-    if (IS_BUS_CAN(m_pro->currentTab())){
-        strLine << "Index" << "Time(ms)" << "ID" << "Direction" << "Bus" << "Name" << "DLC" << "Data";
+    if(item1.isCanFrame())
+    {
+        qDebug()<<"insert";
+        strLine << "Index" << "Time(ms)" << "ID" << "Direction" << "Bus" << "DLC" << "Data";
 
         strData.addRow(strLine);
 
@@ -260,19 +262,19 @@ bool ConvertorWorker::collectFrameToStringData(QtCSV::StringData &strData, QList
                     << ("0x" + QString::number(item.id(), 16).toUpper()) \
                     << (item.isReceived() ? "Rx" : "Tx") \
                     << (item.hasFlexibleDataRateFormat() ? ("CANFD "+ QString::number(item.bus() + 1)) : XBusFrame::getBusTypeDescriptionByIndex(item.bus())) \
-                    << item.name() \
-                    << QString::number(item.dataLen()) \
+                    /*<< item.name() \
+                    */<< QString::number(item.dataLen()) \
                     << Utils::Base::formatByteArray(&item.data());
             strData.addRow(strLine);
-            parseFromDBC(strData, item);
+            //parseFromDBC(strData, item);
             if (((i - preIndex) * 1.0 / pFrameList->size()) >= 0.01) {
                 preIndex = i;
                 emit sigCurrentCollectingFrameProgress(QVariant(i * 1.0 / pFrameList->size() * 100).toInt());
                 QApplication::processEvents();
             }
         }
-    }else if (IS_BUS_FLEXRAY(m_pro->currentTab())){
-        strLine << "Index" << "Time(ms)" << "Bus" << "ID" << "Cycle" << "Direction" << "Name" << "DLen" << "Data";
+    }else if (item1.isFlexRayFrame()){
+        strLine << "Index" << "Time(ms)" << "Bus" << "ID" << "Cycle" << "Direction" << "DLen" << "Data";
         strData.addRow(strLine);
 
         quint64 index = 1;
@@ -288,7 +290,7 @@ bool ConvertorWorker::collectFrameToStringData(QtCSV::StringData &strData, QList
                     << ("0x" + QString::number(item.id(),16).toUpper()) \
                     << QString::number(item.frCycleCount()) \
                     << (item.isReceived() ? "Rx" : "Tx") \
-                    << item.name() \
+                    /*<< item.name() \*/
                     << QString::number(item.dataLen()) \
                     << Utils::Base::formatByteArray(&item.data());
             strData.addRow(strLine);
@@ -299,8 +301,8 @@ bool ConvertorWorker::collectFrameToStringData(QtCSV::StringData &strData, QList
                 QApplication::processEvents();
             }
         }
-    }else if(IS_BUS_LIN(m_pro->currentTab())){
-        strLine << "Index" << "Time(ms)" << "ID" << "Direction" << "Name" << "DLC" << "Data";
+    }else if(item1.isLinFrame()){
+        strLine << "Index" << "Time(ms)" << "ID" << "Direction" << "DLC" << "Data";
 
         strData.addRow(strLine);
 
@@ -313,7 +315,7 @@ bool ConvertorWorker::collectFrameToStringData(QtCSV::StringData &strData, QList
                     << QString::number(item.timestamp()) \
                     << ("0x" + QString::number(item.id(), 16).toUpper()) \
                     << (item.isReceived() ? "Rx" : "Tx") \
-                    << item.name() \
+                    /*<< item.name() \*/
                     << QString::number(item.dataLen()) \
                     << Utils::Base::formatByteArray(&item.data());
             strData.addRow(strLine);

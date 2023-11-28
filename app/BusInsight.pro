@@ -25,7 +25,6 @@ INCLUDEPATH += $$PWD/monitorpage/datawindow
 INCLUDEPATH += $$PWD/monitorpage/busloadpage
 INCLUDEPATH += $$PWD/simulationpage
 INCLUDEPATH += $$PWD/simulationpage/sendmsgwidget
-INCLUDEPATH += $$PWD/simulationpage/sendmsgwidget/can
 INCLUDEPATH += $$PWD/simulationpage/replaywidget
 INCLUDEPATH += $$PWD/simulationpage/can
 INCLUDEPATH += $$PWD/monitorpage/logviewwindow
@@ -119,7 +118,6 @@ FORMS += \
     #script/pythonIDE.ui \
     simplecontrols/dbobjselectdialog.ui \
     simulationpage/replaywidget/replaycanwidget.ui \
-    simulationpage/sendmsgwidget/sendmsgwidget.ui \
     simulationpage/simulationpage.ui \
     uds/diagnosticsettingdialog.ui \
     uds/diagnosticwindow.ui \
@@ -187,7 +185,6 @@ HEADERS += \
     nodeconfiguration/hexitemmodel.h \
     nodeconfiguration/hextableview.h \
     nodeconfiguration/hierarchicalheaderview.h \
-    nodeconfiguration/nodeconfigurationwindow.h \
     onboardapplication/sscreenconfigdialog.h \
     onboardapplication/sscreenitemdialog.h \
     onboardapplication/sscreenmntitemdialog.h \
@@ -219,8 +216,7 @@ HEADERS += \
     simulationpage/nodedisplaywidget.h \
     simulationpage/replaywidget/replaycanwidget.h \
     simulationpage/replaywidget/replayinfo.h \
-    simulationpage/sendmsgwidget/can/sendcanmsgwidget.h \
-    simulationpage/sendmsgwidget/sendmsgwidget.h \
+    simulationpage/sendmsgwidget/sendcanmsgwidget.h \
     simulationpage/simulationarea.h \
     simulationpage/simulationpage.h \
     simulationpage/virtualnode.h \
@@ -319,7 +315,6 @@ SOURCES += \
     nodeconfiguration/hexitemmodel.cpp \
     nodeconfiguration/hextableview.cpp \
     nodeconfiguration/hierarchicalheaderview.cpp \
-    nodeconfiguration/nodeconfigurationwindow.cpp \
     onboardapplication/sscreenconfigdialog.cpp \
     onboardapplication/sscreenitemdialog.cpp \
     onboardapplication/sscreenmntitemdialog.cpp \
@@ -347,8 +342,7 @@ SOURCES += \
     simulationpage/can/canrootnode.cpp \
     simulationpage/nodedisplaywidget.cpp \
     simulationpage/replaywidget/replaycanwidget.cpp \
-    simulationpage/sendmsgwidget/can/sendcanmsgwidget.cpp \
-    simulationpage/sendmsgwidget/sendmsgwidget.cpp \
+    simulationpage/sendmsgwidget/sendcanmsgwidget.cpp \
     simulationpage/simulationarea.cpp \
     simulationpage/simulationpage.cpp \
     simulationpage/virtualnode.cpp \

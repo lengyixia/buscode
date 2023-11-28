@@ -98,19 +98,17 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMen
     sub->setStyle(new Myproxystyle(name));
 
     T *subwidget = new T;
-//<<<<<<< HEAD
-    if constexpr (std::is_same<T, GraphicPage>::value) {
-            // T 是 GraphicPage 类型时的额外操作
 
 
-        }
-//=======
     subwidget->setWindowTitle(name);
-//>>>>>>> 832d751bc043d730363583dd628e0846c8a95bc7
-    m_projectSaveHelper->addWidget(subwidget);
-    connect(subwidget,&QObject::destroyed,[this,subwidget](){
-       m_projectSaveHelper->removeWidget(subwidget);
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.addWidget(subwidget);
+    connect(subwidget,&QObject::destroyed,[subwidget](){
+        ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+        obj.removeWidget(subwidget);
+
     });
+
     sub->setWidget(subwidget);
     sub->resize(1000,700);
     sub->show();
@@ -373,7 +371,6 @@ MainWindow::MainWindow(QWidget *parent)
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&MainWindow::getCANnum);
     connect(&obj,&ProjectObject::linNumChange,this,&MainWindow::getLINnum);
-    connect(&obj,&ProjectObject::signalSelect,this,&MainWindow::Creategraphic);
 
     //实例化ConnObject
     AppSingleton<ConnObject>::instance();
@@ -456,33 +453,6 @@ void MainWindow::onAddPagebtnClicked()
     m_tabNum += 1;
 }
 
-void MainWindow::Creategraphic(const QString &winname, const QString &signalname)
-{
-    //若没有winname，新创建一个窗口
-    QList<QAction*> actionList = ui->graphicWBtn->actions();
-    bool actionExists = false;
-
-    for(QAction* action : actionList)
-    {
-        if(winname == action->text()) {
-            // 执行已存在操作的操作
-            actionExists = true;
-            // 添加信号
-            action->trigger();
-
-            break;  // 可根据需求选择是否终止循环
-        }
-    }
-
-    if(!actionExists) {
-        //GraphicPage *graphicPage = dynamic_cast<GraphicPage*>(sub->widget());
-        GraphicPage *graphicPage = dynamic_cast<GraphicPage*>(createWorkWidnow<GraphicPage>(this,m_mdiArea,m_graphicMenu,ui->graphicWBtn,tr("Graphic Window %1").arg(m_graphicNum),"Graphic"));
-        m_graphicNum +=1;
-        graphicPage->addselectSignal(signalname);
-
-        //添加信号
-    }
-}
 
 void MainWindow::onLeftBtnsClicked(int idx)
 {
@@ -502,7 +472,8 @@ void MainWindow::openRecentProject(QAction *action)
         setRecentProjectAction();
         return;
     }
-    m_projectSaveHelper->newProject();
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.newProject();
     m_projectLoadHelper->loadProject(path);
     QMessageBox::information(this,"Tip","Open project completion.");
 }
@@ -545,9 +516,7 @@ void MainWindow::newEcuWindow()
 
     if(type == "CAN")
     {
-
         createWorkWidnow<SimulationPage>(this,m_mdiArea,m_ecuMenu,ui->ecuWBtn,tr("ECU %1").arg(m_ecuNum),"ECU");
-
     }
     m_ecuNum +=1;
 }
@@ -624,7 +593,10 @@ QMdiSubWindow * MainWindow::newDiagsession()
 
     m_mdiwindow->setStyle(new Myproxystyle(tempName));
     auto m_diag = new DiagnosticWindow(tempName,cannums);
-    m_projectSaveHelper->addWidget(m_diag);
+
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.addWidget(m_diag);
+    //m_projectSaveHelper->addWidget(m_diag);
 
     m_mdiwindow->setWidget(m_diag);
     m_mdiwindow->setGeometry(0,0,1000,800);
@@ -690,6 +662,16 @@ QMdiSubWindow * MainWindow::newDiagsession()
     return m_mdiwindow;
 }
 
+void MainWindow::quickCreateGraphic()
+{
+    newGraphicWindow();
+}
+
+void MainWindow::quickCreateData()
+{
+    newDataWindow();
+}
+
 void MainWindow::initAllWinNum()
 {
     m_diagNameNum = 1;
@@ -707,7 +689,10 @@ void MainWindow::initAllWinNum()
 
 void MainWindow::initProjectHelper()
 {
-    m_projectSaveHelper = new ProjectSaveHelper(*this);
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.setMainwindow(*this);
+
+    //m_projectSaveHelper = new ProjectSaveHelper(*this); //改成单例类
     m_projectLoadHelper = new ProjectLoadHelper(*this);
 }
 
@@ -898,8 +883,8 @@ void MainWindow::on_actionLog2Csv_triggered()
 
     m_Log2Csv->setWindowTitle("LogToCsv Convertor");
 
-    if (m_Log2Csv->exec() == QDialog::Accepted) {
-        qDebug() << "convert bin to csv finished";
+    if (m_Log2Csv->exec() == QDialog::Rejected) {
+        m_Log2Csv = nullptr;
     }
 }
 
@@ -930,15 +915,20 @@ void MainWindow::on_projectStopBtn_clicked()
 
 void MainWindow::on_actionNew_Project_triggered()
 {
-    m_projectSaveHelper->newProject();
+
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.newProject();
+
     setWindowTitle("BusInsight: New Project");
     QMessageBox::information(this,"Tip","Create new project completion.");
+
 }
 
 void MainWindow::on_actionOpen_Project_triggered()
 {
     isOpenPro = true;
-    m_projectSaveHelper->newProject();
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.newProject();
 
     QString fileName = QFileDialog::getOpenFileName(this,"Open Project","./","(*.xml)");
     if(fileName.isEmpty()) return;
@@ -949,6 +939,11 @@ void MainWindow::on_actionOpen_Project_triggered()
 
 void MainWindow::on_actionSave_triggered()
 {
+    QString testPath = "C:/Users/dingyu/Desktop/saveTest.xml";
+
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.saveProject(testPath);
+
     const QString curProPath = AppSingleton<ProjectObject>::instance().getProjectPath();
     if(curProPath.isEmpty())
     {
@@ -956,9 +951,10 @@ void MainWindow::on_actionSave_triggered()
     }
     else
     {
-        m_projectSaveHelper->saveProject(curProPath);
+        obj.saveProject(curProPath);
         QMessageBox::information(this,"Tip","Save project completion.");
     }
+
 }
 
 void MainWindow::on_actionSave_As_triggered()
@@ -967,7 +963,8 @@ void MainWindow::on_actionSave_As_triggered()
     if(dir.isEmpty()) dir = QString("%1/New Project.xml").arg(QCoreApplication::applicationDirPath());
     QString fileName = QFileDialog::getSaveFileName(this,"Save Project",dir,"(*.xml)");
     if(fileName.isEmpty()) return;
-    m_projectSaveHelper->saveProject(fileName);
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.saveProject(fileName);
     QMessageBox::information(this,"Tip","Save project completion.");
 }
 
@@ -979,7 +976,8 @@ void MainWindow::on_actionExport_Project_triggered()
 
     QString projectName = QDir(dir).dirName();
     QString savePath = QString("%1/%2.xml").arg(dir).arg(projectName);
-    m_projectSaveHelper->saveProject(savePath);
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.saveProject(savePath);
     //使用到的数据库也都移动过去
     auto pathMap = AppSingleton<DataBaseManager>::instance().getDbFilePathMap();
     for(auto it = pathMap.begin();it!=pathMap.end();++it)

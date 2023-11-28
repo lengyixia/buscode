@@ -175,7 +175,7 @@
             <enum>QFrame::Box</enum>
            </property>
            <property name="currentIndex">
-            <number>0</number>
+            <number>2</number>
            </property>
            <widget class="QWidget" name="page">
             <layout class="QGridLayout" name="gridLayout_4">
@@ -1074,6 +1074,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1129,6 +1130,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1263,6 +1265,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1318,6 +1321,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1398,6 +1402,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1474,7 +1479,7 @@
      <x>0</x>
      <y>0</y>
      <width>1153</width>
-     <height>28</height>
+     <height>29</height>
     </rect>
    </property>
    <property name="font">

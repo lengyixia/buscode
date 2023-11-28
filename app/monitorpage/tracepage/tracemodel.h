@@ -3,9 +3,23 @@
 
 #include <QAbstractItemModel>
 #include <memory>
+#include <QTreeView>
 class BusDataFrame;
 class TraceItem;
 class QTreeView;
+
+//用来右键触发事件
+class TraceView : public QTreeView
+{
+    Q_OBJECT
+
+public:
+    explicit TraceView(QWidget *parent = nullptr) : QTreeView(parent) {}
+
+public slots:
+//    void slotCustomContextMenu(const QPoint &point);
+};
+
 
 class TraceModel : public QAbstractItemModel
 {
@@ -35,6 +49,7 @@ public:
 protected:
     bool m_hasLimit = false;
     QTreeView *m_view = nullptr;
+//    TraceView *m_view = nullptr;
     QStringList m_headerList;
     TraceItem *m_rootItem = nullptr;
     int m_maxRow = 1000;
