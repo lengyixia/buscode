@@ -942,9 +942,6 @@ void MainWindow::on_actionOpen_Project_triggered()
 
 void MainWindow::on_actionSave_triggered()
 {
-
-
-
     const QString curProPath = AppSingleton<ProjectObject>::instance().getProjectPath();
     if(curProPath.isEmpty())
     {
@@ -955,7 +952,6 @@ void MainWindow::on_actionSave_triggered()
         m_projectSaveHelper->saveProject(curProPath);
         QMessageBox::information(this,"Tip","Save project completion.");
     }
-
 }
 
 void MainWindow::on_actionSave_As_triggered()
