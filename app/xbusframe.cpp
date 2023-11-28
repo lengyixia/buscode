@@ -20,17 +20,18 @@ struct busType_t {
 	QString description;
 };
 
+//jyq 恢复busType_t
 static const struct busType_t g_busTypes[] = {
-//    {PROTOCOL_ID_CAN1,          PROTOCOL_ID_MASK&(~PROTOCOL_ID_BIT_FD), BUS_CAN1,       QString(XCD_CONSTANTS::infNames[BUS_CAN1])},
-//    {PROTOCOL_ID_CAN2,          PROTOCOL_ID_MASK&(~PROTOCOL_ID_BIT_FD), BUS_CAN2,       QString(XCD_CONSTANTS::infNames[BUS_CAN2])},
-//    {PROTOCOL_ID_LIN1,          PROTOCOL_ID_MASK,                       BUS_LIN1,       QString(XCD_CONSTANTS::infNames[BUS_LIN1])},
-//    {PROTOCOL_ID_LIN2,          PROTOCOL_ID_MASK,                       BUS_LIN2,       QString(XCD_CONSTANTS::infNames[BUS_LIN2])},
-//    {PROTOCOL_ID_FLEXRAY,       PROTOCOL_ID_MASK,                       BUS_FLEXRAY1,   QString(XCD_CONSTANTS::infNames[BUS_FLEXRAY1])},
-//    {PROTOCOL_ID_ALL,           PROTOCOL_ID_MASK,                       BUS_ALL,        QString(XCD_CONSTANTS::infNames[BUS_ALL])},
-//    {PROTOCOL_ID_CAN1_FD,       PROTOCOL_ID_MASK,                       BUS_CANFD1,     QString(XCD_CONSTANTS::infNames[BUS_CANFD1])},
-//    {PROTOCOL_ID_CAN2_FD,       PROTOCOL_ID_MASK,                       BUS_CANFD2,     QString(XCD_CONSTANTS::infNames[BUS_CANFD2])},
-//    {PROTOCOL_ID_ISO15765_CAN1, PROTOCOL_ID_MASK,                       BUS_ISOTP1,     QString(XCD_CONSTANTS::infNames[BUS_ISOTP1])},
-//    {PROTOCOL_ID_ISO15765_CAN2, PROTOCOL_ID_MASK,                       BUS_ISOTP2,     QString(XCD_CONSTANTS::infNames[BUS_ISOTP2])}
+    {PROTOCOL_ID_CAN1,          PROTOCOL_ID_MASK&(~PROTOCOL_ID_BIT_FD), BUS_CAN1,       QString(XCD_CONSTANTS::infNames[BUS_CAN1])},
+    {PROTOCOL_ID_CAN2,          PROTOCOL_ID_MASK&(~PROTOCOL_ID_BIT_FD), BUS_CAN2,       QString(XCD_CONSTANTS::infNames[BUS_CAN2])},
+    {PROTOCOL_ID_LIN1,          PROTOCOL_ID_MASK,                       BUS_LIN1,       QString(XCD_CONSTANTS::infNames[BUS_LIN1])},
+    {PROTOCOL_ID_LIN2,          PROTOCOL_ID_MASK,                       BUS_LIN2,       QString(XCD_CONSTANTS::infNames[BUS_LIN2])},
+    {PROTOCOL_ID_FLEXRAY,       PROTOCOL_ID_MASK,                       BUS_FLEXRAY1,   QString(XCD_CONSTANTS::infNames[BUS_FLEXRAY1])},
+    {PROTOCOL_ID_ALL,           PROTOCOL_ID_MASK,                       BUS_ALL,        QString(XCD_CONSTANTS::infNames[BUS_ALL])},
+    {PROTOCOL_ID_CAN1_FD,       PROTOCOL_ID_MASK,                       BUS_CANFD1,     QString(XCD_CONSTANTS::infNames[BUS_CANFD1])},
+    {PROTOCOL_ID_CAN2_FD,       PROTOCOL_ID_MASK,                       BUS_CANFD2,     QString(XCD_CONSTANTS::infNames[BUS_CANFD2])},
+    {PROTOCOL_ID_ISO15765_CAN1, PROTOCOL_ID_MASK,                       BUS_ISOTP1,     QString(XCD_CONSTANTS::infNames[BUS_ISOTP1])},
+    {PROTOCOL_ID_ISO15765_CAN2, PROTOCOL_ID_MASK,                       BUS_ISOTP2,     QString(XCD_CONSTANTS::infNames[BUS_ISOTP2])}
 };
 
 quint8 XBusFrame::getProtocolIdByBusIndex(quint8 bus)

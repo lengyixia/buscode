@@ -13,6 +13,7 @@
 #include <QMutexLocker>
 #include <QQueue>
 
+#include "replaythread.h"
 #include "iproject.h"
 
 enum LogVersion {
@@ -94,6 +95,7 @@ class ASCLogParser : public LogParser
     bool parseFileToList() override;
     quint8 getHeadLines();
     quint64 skipToFrameAndGetPos(quint64 n);
+    bool isCan(QString );
 private:
     QFile *ascFile;
     QTextStream *stream;
@@ -113,6 +115,7 @@ class BLFLogParser : public LogParser
     bool parseFileToList() override;
     bool skipToFrameObiect(int index);
     void parseBlfLogPosToFrameIndex(const QByteArray& arr);
+
 
 private:
     HANDLE blfFile;
