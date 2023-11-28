@@ -28,15 +28,15 @@ static void setWindowAttribut(const PAttriArray &windowArray,const QRect &geomet
     windowArray->setAttribute("Show",isShow);
 }
 
-ProjectSaveHelper::ProjectSaveHelper(MainWindow &mainWindow)
-    : m_mainWindow(mainWindow)
-{
-}
+//ProjectSaveHelper::ProjectSaveHelper(MainWindow &mainWindow)
+//    : m_mainWindow(mainWindow)
+//{
+//}
 
 //将程序初始化为刚打开时的状态
 void ProjectSaveHelper::newProject()
 {
-    auto ui = m_mainWindow.ui;
+    auto ui = m_mainWindow->ui;
     //停止项目
     ui->projectStopBtn->click();
 
@@ -55,14 +55,14 @@ void ProjectSaveHelper::newProject()
 
     //删除所有的sub窗口
     ui->tabWidget->clear();
-    m_mainWindow.addPage(0,"Page 1");
-    m_mainWindow.initAllWinNum();
+    m_mainWindow->addPage(0,"Page 1");
+    m_mainWindow->initAllWinNum();
 
     //关闭dialog
-    closeDialog(m_mainWindow.interfacepage);
-    closeDialog(m_mainWindow.mappingpage);
-    closeDialog(m_mainWindow.databasepage);
-    closeDialog(m_mainWindow.m_devConfig);
+    closeDialog(m_mainWindow->interfacepage);
+    closeDialog(m_mainWindow->mappingpage);
+    closeDialog(m_mainWindow->databasepage);
+    closeDialog(m_mainWindow->m_devConfig);
 
     //清空channel、mapping和database的设置
     ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
@@ -219,6 +219,23 @@ void ProjectSaveHelper::removeWidget(DiagnosticWindow *w)
     m_newtaskList.removeOne(w);
 }
 
+void ProjectSaveHelper::setMainwindow(MainWindow &mainWindow)
+{
+    m_mainWindow = &mainWindow;
+
+}
+
+MainWindow *ProjectSaveHelper::getMainwindow()
+{
+    return m_mainWindow;
+}
+
+QList<GraphicPage *> ProjectSaveHelper::getGraphicList()
+{
+    return m_graphicList;
+}
+
+
 //保存主窗口
 //void ProjectSaveHelper::saveMainWindow()
 //{
@@ -234,7 +251,7 @@ void ProjectSaveHelper::saveWorkArea()
     PModule module = ProjectManager::instance()->creatModule("WorkArea",NoTypeModule);
 
     PAttriArray pnArray = module->creatAttribudeArray("PageName");
-    QTabWidget *tabWidget = m_mainWindow.ui->tabWidget;
+    QTabWidget *tabWidget = m_mainWindow->ui->tabWidget;
     for(int i =0;i<tabWidget->count();++i)
     {
         pnArray->setAttribute(QString("Page%1").arg(i),tabWidget->tabText(i));

@@ -181,7 +181,8 @@ private:
     QMenu *m_pMyMenu;
 
     //项目保存与加载
-    ProjectSaveHelper *m_projectSaveHelper = nullptr;
+   // ProjectSaveHelper *m_projectSaveHelper = nullptr;
+
     ProjectLoadHelper *m_projectLoadHelper = nullptr;
 };
 #endif // MAINWINDOW_H

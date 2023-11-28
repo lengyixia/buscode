@@ -426,6 +426,8 @@ void GraphicPage::addSignal()
 void GraphicPage::addselectSignal(QString signalName)
 {
         qDebug()<<"test add";
+
+
 }
 
 void GraphicPage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes)

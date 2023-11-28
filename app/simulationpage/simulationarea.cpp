@@ -37,8 +37,8 @@ SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     AddNode *addNode = new AddNode(m_centerWidget);
     connect(addNode,&AddNode::addEcuNode,this,&SimulationArea::onAddEcuNode);
     m_virtualNodeList.push_back(addNode);
-    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
-    connect(this,&SimulationArea::signalSelect,&obj,&ProjectObject::signalSelect);
+//    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
+//    connect(this,&SimulationArea::signalSelect,&obj,&ProjectObject::signalSelect);
 }
 
 CanPredefinedNode *SimulationArea::addEmptyCanEcuNode(const QString &name)

@@ -46,10 +46,11 @@ void Log2Csv::on_pbImportBinLogFile_clicked()
             // 其他操作...
             QFileInfo fileInfo(m_logFileInputName);
             m_logFileOutputName = fileInfo.absolutePath() +"/"+ fileInfo.baseName() + SUFFIX_CSV;
-            qInfo()<<"output file"<<m_logFileOutputName;
+
 
             m_convertor->setInputLogName(m_logFileInputName);
             m_convertor->startConvert();
+            qInfo()<<"output file"<<m_logFileOutputName;
         } else {
             // 用户选择取消，执行相应处理...
             return;

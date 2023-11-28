@@ -24,6 +24,7 @@ public:
 private:
     void initMsgView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages);
     void initSigView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages);
+    void addsignalselect(const QString& winName,const QString& signalName);
 
 private slots:
     void on_msgTableView_doubleClicked(const QModelIndex &index);
@@ -52,6 +53,8 @@ private:
 
     CanSigModel *m_sigmodel = nullptr;
     CanSigDelegate *m_sigdelegate = nullptr;
+
+    Channel m_channel;
 };
 
 #endif // CANCONFIGURATIONWIDGET_H

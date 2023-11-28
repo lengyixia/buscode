@@ -92,19 +92,20 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMen
     sub->setStyle(new Myproxystyle(name));
 
     T *subwidget = new T;
-<<<<<<< HEAD
-    if constexpr (std::is_same<T, GraphicPage>::value) {
-            // T 是 GraphicPage 类型时的额外操作
 
-
-        }
-=======
     subwidget->setWindowTitle(name);
->>>>>>> 832d751bc043d730363583dd628e0846c8a95bc7
-    m_projectSaveHelper->addWidget(subwidget);
-    connect(subwidget,&QObject::destroyed,[this,subwidget](){
-       m_projectSaveHelper->removeWidget(subwidget);
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.addWidget(subwidget);
+    connect(subwidget,&QObject::destroyed,[subwidget](){
+        ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+        obj.removeWidget(subwidget);
     });
+
+//    subwidget->setWindowTitle(name);
+//    m_projectSaveHelper->addWidget(subwidget);
+//    connect(subwidget,&QObject::destroyed,[this,subwidget](){
+//       m_projectSaveHelper->removeWidget(subwidget);
+//    });
     sub->setWidget(subwidget);
     sub->resize(1000,700);
     sub->show();
@@ -360,7 +361,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&MainWindow::getCANnum);
-    connect(&obj,&ProjectObject::signalSelect,this,&MainWindow::Creategraphic);
+//    connect(&obj,&ProjectObject::signalSelect,this,&MainWindow::Creategraphic);
 
     //实例化ConnObject
     AppSingleton<ConnObject>::instance();
@@ -574,7 +575,10 @@ void MainWindow::newDiagsession()
 
     m_mdiwindow->setStyle(new Myproxystyle(tempName));
     auto m_diag = new DiagnosticWindow(tempName,cannums);
-    m_projectSaveHelper->addWidget(m_diag);
+
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.addWidget(m_diag);
+    //m_projectSaveHelper->addWidget(m_diag);
 
     m_mdiwindow->setWidget(m_diag);
     m_mdiwindow->setGeometry(0,0,1000,800);
@@ -655,7 +659,10 @@ void MainWindow::initAllWinNum()
 
 void MainWindow::initProjectHelper()
 {
-    m_projectSaveHelper = new ProjectSaveHelper(*this);
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.setMainwindow(*this);
+
+    //m_projectSaveHelper = new ProjectSaveHelper(*this); //改成单例类
     m_projectLoadHelper = new ProjectLoadHelper(*this);
 }
 
@@ -780,8 +787,8 @@ void MainWindow::on_actionLog2Csv_triggered()
 
     m_Log2Csv->setWindowTitle("LogToCsv Convertor");
 
-    if (m_Log2Csv->exec() == QDialog::Accepted) {
-        qDebug() << "convert bin to csv finished";
+    if (m_Log2Csv->exec() == QDialog::Rejected) {
+        m_Log2Csv = nullptr;
     }
 }
 
@@ -812,12 +819,16 @@ void MainWindow::on_projectStopBtn_clicked()
 
 void MainWindow::on_actionNew_Project_triggered()
 {
-    m_projectSaveHelper->newProject();
+    //m_projectSaveHelper->newProject();
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.newProject();
 }
 
 void MainWindow::on_actionOpen_Project_triggered()
 {
-    m_projectSaveHelper->newProject();
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.newProject();
+//    m_projectSaveHelper->newProject();
     QString testPath = "C:/Users/dingyu/Desktop/saveTest.xml";
     m_projectLoadHelper->loadProject(testPath);
 }
@@ -825,7 +836,11 @@ void MainWindow::on_actionOpen_Project_triggered()
 void MainWindow::on_actionSave_Project_triggered()
 {
     QString testPath = "C:/Users/dingyu/Desktop/saveTest.xml";
-    m_projectSaveHelper->saveProject(testPath);
+
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.saveProject(testPath);
+
+    //m_projectSaveHelper->saveProject(testPath);
 }
 
 //获取合适窗口大小使用
