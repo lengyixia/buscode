@@ -316,7 +316,7 @@ public:
 	static const char *ldf;
 	static const char *notConfigured;
 
-    explicit DeviceConfig(/*IProject *pro, */QWidget *parent = 0,int cannum = 0);
+    explicit DeviceConfig(/*IProject *pro, */QWidget *parent = 0,int cannum = 0,int linnum = 0);
 	~DeviceConfig();
 	int getHwInterfacesSize() {return hwInterfacesList.size();}
 	QString hwInterface(int i) {return hwInterfacesList[i];}
@@ -328,6 +328,7 @@ public:
 
     SYS_CONF_ST &sysConfWrite();
     int cannums;
+    int linnums;
     int m_canSpeedIndex = 0;
     int m_canFDSpeedIndex = 0;
 
@@ -352,7 +353,7 @@ public slots:
     void handleCmdResponse4(const QByteArray &raw);
     // 槽函数
     void SlotQMessageBox(QString _title, QString _text);
-    void onUpdateChnList(const QList<Channel> &chnList);
+    void onUpdateChnList(int nums);
     //void onCAN1BitTimingSelected();
     void handleCmdResponse5(wb_uint8_t *datalen,wb_uint16_t dll);
 
@@ -689,13 +690,14 @@ private:
     char chnNameList[1024] = {'\0'};
     char chnName[1024]= {'\0'};
     wb_uint16_t length =1024;
-    unsigned char sofetversion[1024]= {'\0'};
+    unsigned char softversion[1024]= {'\0'};
     QStringList m_devname;
-	
+
+
 
 
     void delAllChildeItem(QTreeWidgetItem *item);
-    void addChannel(const Channel &chn);
+    void addChannel(int nums);
     void addcanChannel(int nums);
     void delcanChildeItem(QTreeWidgetItem *item);
 

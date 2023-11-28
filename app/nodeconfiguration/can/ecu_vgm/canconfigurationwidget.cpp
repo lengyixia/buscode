@@ -19,7 +19,7 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<Periodic
     , m_channel(chn)
 {
     ui->setupUi(this);
-    this->setWindowFlags(this->windowFlags() | Qt::WindowStaysOnTopHint);
+    this->setWindowFlags(this->windowFlags());
     initMsgView(chn,periodicMessages);
     initSigView(chn,periodicMessages);
 }
@@ -135,6 +135,12 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
 void CanConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)
 {
     m_sigmodel->setActivedMsgIdx(index.row());
+}
+
+void CanConfigurationWidget::on_copyBtn_clicked()
+{
+    int row = ui->msgTableView->currentIndex().row();
+    m_msgmodel->copyRow(row);
 }
 
 void CanConfigurationWidget::on_addBtn_clicked()

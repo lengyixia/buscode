@@ -81,8 +81,10 @@ public:
     void updateServiceInfo();
     void updateCustomizeddata(QString displayData);
     int m_cannums = 0;
-    QString m_busname;
+    QString m_busname = "CAN-1";
     ServiceModel *m_model; //显示custom group 的model
+
+    ServiceTreeItem *m_curGroupItem = nullptr;
 public slots:
     void newdiagnoseservice();
     void on_pbLaunchService0xFF_clicked();
@@ -92,6 +94,10 @@ public slots:
 
     void feedbackUdsConfig(QList<ServiceTreeItem *> &pGroupItemList,GroupServiceObject * &groupService,quint8 serviceId,quint32 requestId,quint32 responseId,QByteArray rawData);
 
+    void addNewServiceGroupItem(QString groupName = "Diagnostic Task", quint32 interval = 0);
+    void insertNewServiceGroupItem(QString groupName = "Diagnostic Task", quint32 interval = 0);
+    void addNewDisplayGroupItem(QString groupName = "+ New Task", quint32 interval = 0);
+    void addServiceToGroup(ServiceData &serviceData, int row);
 
 private slots:
     void handleServiceAdded(int row);
@@ -336,11 +342,9 @@ private:
     void initTraceView();
     void stdMenuDoubleClicked(const QModelIndex &index);
     void cddMenuDoubleClicked(const QModelIndex &index);
-    void addServiceToGroup(ServiceData &serviceData, int row);
+
     void initDiagnosticSettingDialog();
-    void addNewServiceGroupItem(QString groupName = "Diagnostic Task", quint32 interval = 0);
-    void insertNewServiceGroupItem(QString groupName = "Diagnostic Task", quint32 interval = 0);
-    void addNewDisplayGroupItem(QString groupName = "+ New Task", quint32 interval = 0);
+
     void createUdsTraceContexMenu();
     void handleUdsTraceTblViewCustomContextMenu(const QPoint &point);
     void updateTransportLayer(int i);
@@ -477,7 +481,7 @@ private:
     ServiceObject *m_curService = nullptr;
     ServiceTreeItem *m_curItem = nullptr;
     QModelIndex m_curModelIndex;
-    ServiceTreeItem *m_curGroupItem = nullptr;
+
     GroupServiceObject * m_currentServiceGroup = nullptr;
     QAction *cfgWindow;
     QAction *loadCddWindow;

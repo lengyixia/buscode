@@ -93,6 +93,20 @@ QTableView::item
        <number>0</number>
       </property>
       <item>
+       <widget class="QPushButton" name="copyBtn">
+        <property name="toolTip">
+         <string>copyBtn</string>
+        </property>
+        <property name="text">
+         <string/>
+        </property>
+        <property name="icon">
+         <iconset resource="../../../resource.qrc">
+          <normaloff>:/resource/trace/clone.png</normaloff>:/resource/trace/clone.png</iconset>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="QPushButton" name="addBtn">
         <property name="toolTip">
          <string>Add Message</string>

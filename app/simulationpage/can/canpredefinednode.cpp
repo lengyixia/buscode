@@ -140,9 +140,10 @@ void CanPredefinedNode::onLeftButtonDoubleClicked()
     if(!m_nodeConfigureWidget)
     {
         m_nodeConfigureWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,m_chnName),m_periodicMessages,nullptr);
+        m_nodeConfigureWidget->setWindowTitle(this->getName());
+        m_nodeConfigureWidget->resize(1000,700);
     }
-    m_nodeConfigureWidget->setWindowTitle(this->getName());
 
-    m_nodeConfigureWidget->resize(1000,700);
+    m_nodeConfigureWidget->close(); //为了双击出现
     m_nodeConfigureWidget->show();
 }

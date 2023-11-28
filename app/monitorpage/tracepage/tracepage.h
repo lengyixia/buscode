@@ -29,6 +29,7 @@ private:
     void initTraceMVD();
     TraceModel *getCurModel();
     TraceProxyModel *getCurProxyModel();
+    void stopRecording();
 
 private slots:
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
@@ -47,6 +48,8 @@ private slots:
 
     void on_treeView_expanded(const QModelIndex &index);
 
+    void on_settingBtn_clicked();
+
 private:
     Ui::TracePage *ui;
     bool m_needUpdate = false;
@@ -62,6 +65,11 @@ private:
     BlfLogWritter *m_blfLogger = nullptr;
 
     QMap<QString,double> m_lastRecvTimeMap;
+
+    //限制性数据
+    int m_maxLogFileNumber = 1; //日志个数（存满一个文件就往下一个文件存）
+    int m_maxLogFileSize = 100; //每个日志文件的大小（单位：M）
+    int m_maxShowRow = 1000;    //窗口最多显示的行数
 };
 
 #endif // TRACEPAGE_H

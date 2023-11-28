@@ -25,7 +25,6 @@ INCLUDEPATH += $$PWD/monitorpage/datawindow
 INCLUDEPATH += $$PWD/monitorpage/busloadpage
 INCLUDEPATH += $$PWD/simulationpage
 INCLUDEPATH += $$PWD/simulationpage/sendmsgwidget
-INCLUDEPATH += $$PWD/simulationpage/sendmsgwidget/can
 INCLUDEPATH += $$PWD/simulationpage/replaywidget
 INCLUDEPATH += $$PWD/simulationpage/can
 INCLUDEPATH += $$PWD/monitorpage/logviewwindow
@@ -105,6 +104,7 @@ FORMS += \
     monitorpage/busloadpage/busloadpage.ui \
     monitorpage/logviewwindow/logviewwidget.ui \
     monitorpage/tracepage/tracepage.ui \
+    monitorpage/tracepage/tracesettingdialog.ui \
     nodeconfiguration/can/ecu_vgm/canconfigurationwidget.ui \
     nodeconfiguration/can/panel/paneldialog.ui \
     nodeconfiguration/can/panel/panelsignalform.ui \
@@ -118,7 +118,6 @@ FORMS += \
     #script/pythonIDE.ui \
     simplecontrols/dbobjselectdialog.ui \
     simulationpage/replaywidget/replaycanwidget.ui \
-    simulationpage/sendmsgwidget/sendmsgwidget.ui \
     simulationpage/simulationpage.ui \
     uds/diagnosticsettingdialog.ui \
     uds/diagnosticwindow.ui \
@@ -143,6 +142,8 @@ HEADERS += \
     core/channel.h \
     core/connobject.h \
     core/databasemanager.h \
+    core/linobject.h \
+    core/linreceivethread.h \
     core/periodicmessage.h \
     core/projectobject.h \
     core/replaythread.h \
@@ -171,6 +172,7 @@ HEADERS += \
     monitorpage/tracepage/tracemodel.h \
     monitorpage/tracepage/tracepage.h \
     monitorpage/tracepage/traceproxymodel.h \
+    monitorpage/tracepage/tracesettingdialog.h \
     msgfilter.h \
     nodeconfiguration/can/ecu_vgm/canconfigurationwidget.h \
     nodeconfiguration/can/ecu_vgm/canmsgdelegate.h \
@@ -183,7 +185,6 @@ HEADERS += \
     nodeconfiguration/hexitemmodel.h \
     nodeconfiguration/hextableview.h \
     nodeconfiguration/hierarchicalheaderview.h \
-    nodeconfiguration/nodeconfigurationwindow.h \
     onboardapplication/sscreenconfigdialog.h \
     onboardapplication/sscreenitemdialog.h \
     onboardapplication/sscreenmntitemdialog.h \
@@ -215,8 +216,7 @@ HEADERS += \
     simulationpage/nodedisplaywidget.h \
     simulationpage/replaywidget/replaycanwidget.h \
     simulationpage/replaywidget/replayinfo.h \
-    simulationpage/sendmsgwidget/can/sendcanmsgwidget.h \
-    simulationpage/sendmsgwidget/sendmsgwidget.h \
+    simulationpage/sendmsgwidget/sendcanmsgwidget.h \
     simulationpage/simulationarea.h \
     simulationpage/simulationpage.h \
     simulationpage/virtualnode.h \
@@ -275,6 +275,8 @@ SOURCES += \
     core/canreceivethread.cpp \
     core/connobject.cpp \
     core/databasemanager.cpp \
+    core/linobject.cpp \
+    core/linreceivethread.cpp \
     core/periodicmessage.cpp \
     core/projectobject.cpp \
     core/replaythread.cpp \
@@ -300,6 +302,7 @@ SOURCES += \
     monitorpage/tracepage/tracemodel.cpp \
     monitorpage/tracepage/tracepage.cpp \
     monitorpage/tracepage/traceproxymodel.cpp \
+    monitorpage/tracepage/tracesettingdialog.cpp \
     msgfilter.cpp \
     nodeconfiguration/can/ecu_vgm/canconfigurationwidget.cpp \
     nodeconfiguration/can/ecu_vgm/canmsgdelegate.cpp \
@@ -312,7 +315,6 @@ SOURCES += \
     nodeconfiguration/hexitemmodel.cpp \
     nodeconfiguration/hextableview.cpp \
     nodeconfiguration/hierarchicalheaderview.cpp \
-    nodeconfiguration/nodeconfigurationwindow.cpp \
     onboardapplication/sscreenconfigdialog.cpp \
     onboardapplication/sscreenitemdialog.cpp \
     onboardapplication/sscreenmntitemdialog.cpp \
@@ -340,8 +342,7 @@ SOURCES += \
     simulationpage/can/canrootnode.cpp \
     simulationpage/nodedisplaywidget.cpp \
     simulationpage/replaywidget/replaycanwidget.cpp \
-    simulationpage/sendmsgwidget/can/sendcanmsgwidget.cpp \
-    simulationpage/sendmsgwidget/sendmsgwidget.cpp \
+    simulationpage/sendmsgwidget/sendcanmsgwidget.cpp \
     simulationpage/simulationarea.cpp \
     simulationpage/simulationpage.cpp \
     simulationpage/virtualnode.cpp \

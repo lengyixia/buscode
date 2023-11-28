@@ -10,6 +10,8 @@ extern "C" {
 /*下位机全局配置相关，下位机的全局配置根据下位机名字操作*/
 //获取所有下位机名字，名字中间以逗号分隔
 WB_SHARED_EXPORT int    wbGetDevNames(wb_int8_t *nameList, wb_uint16_t len);
+//获取下位机固件版本
+WB_SHARED_EXPORT int    wbGetDevFirmware(wb_int8_t *devname, wb_int8_t*version,wb_uint16_t len);
 //设置获取下位机变化时的回调函数
 WB_SHARED_EXPORT int    wbSetDevChangeCallBack(DevInfoCallBack cb);
 WB_SHARED_EXPORT int    wbClearDevChangeCallBack();
@@ -46,34 +48,7 @@ WB_SHARED_EXPORT int    wbSendCommandStrWaitResponse(const wb_int8_t *devName,
                                                   wb_uint16_t* respLen, // 接收response缓冲区的长度，并返回实际接收的长度
                                                   wb_uint32_t maxWaitTime //最长等待时间 ms
                                                   );
-//可保存在下位机的周期性消息
-//使能周期性消息，当index<0时，使能/禁用全部，当0<=index<16时，使能/禁用这个index的配置，其他值无效
-//下位机最多存储16个周期性消息，index 0-15，同一个index同一时间智能存储同一个周期性消息
-WB_SHARED_EXPORT int    wbEnableCycleMessage(const wb_int8_t *devName,
-                                          wb_int16_t  index,
-                                          wb_uint8_t enable
-                                          );
-//设定/修改周期性消息
-WB_SHARED_EXPORT int    wbUpdateCycleMessage(const wb_int8_t *devName,
-                                          TxDataMessage* message,//消息内容
-                                          PROTOCOL_T protocol, //协议
-                                          wb_uint8_t   channel,//消息发送通道
-                                          wb_int16_t  index,  //index
-                                          wb_uint16_t cycle,//消息周期，ms，flexray消息此参数无用
-                                          wb_uint16_t delay//消息延迟，ms，flexray消息此参数无用
-                                          );
-//当index<0时，全部删除
-WB_SHARED_EXPORT int    wbRemoveCycleMessage(const wb_int8_t *devName,
-                                          wb_int16_t  index);
-WB_SHARED_EXPORT int    wbGetCycleMessage(const wb_int8_t *devName,
-                                       wb_int16_t  index,
-                                       PROTOCOL_T* protocol,
-                                       wb_uint8_t* channel,
-                                       RxDataMessage* msg,
-                                       wb_uint8_t* enable,
-                                       wb_uint16_t *cycle,
-                                       wb_uint16_t *delay
-                                       );
+
 
 /* 以下为系统配置相关函数，使用端口名操作，配置后可能会影响同一个设备的其他端口*/
 

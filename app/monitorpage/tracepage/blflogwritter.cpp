@@ -9,37 +9,35 @@
 static VBLFileStatisticsEx fileStatistics = { sizeof(VBLFileStatisticsEx) };
 static quint32 MaxFileSize = 100 * 1024 * 1024;
 
-BlfLogWritter::BlfLogWritter(const QString &fileName,QObject *parent)
+BlfLogWritter::BlfLogWritter(const QString &fileName,int maxLogFileNumber,int maxLogFileSize,QObject *parent)
     : QObject(parent)
     , m_fileName(fileName)
+    , m_maxLogFileNumber(maxLogFileNumber)
+    , m_maxLogFileSize(maxLogFileSize*1024*1024)
 {
 }
 
 BlfLogWritter::~BlfLogWritter()
 {
     qDebug() << __func__;
-    stopLog();
+    closeFile();
 }
 
-bool BlfLogWritter::startLog()
-{
-    if(!openFile()) return false;
-    if(!initCanHead()) return false;
-    //如果只有一个tracewindow可以这样，不然使用appendNewFrame
-    //connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&BlfLogWritter::onCanMsgReadyRead,Qt::QueuedConnection);
-    return true;
-}
-
-void BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
+bool BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
 {
     if(!m_bSuccess)
     {
-        stopLog();
-        return;
+        closeFile();
+        return false;
+    }
+
+    if(m_blfFile == INVALID_HANDLE_VALUE)
+    {
+        if(!openFile()) return false;
     }
 
     QStringList list = frame->vname.split("-");
-    if(list.size()!=2) return;
+    if(list.size()!=2) return false;
     int chnnum = list[1].toInt();
 
     if(frame->frametype == BusDataFrame::FrameType::Can)
@@ -69,14 +67,10 @@ void BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
         }
     }
     m_bSuccess = m_bSuccess && BLGetFileStatisticsEx(m_blfFile, &fileStatistics);
-}
 
-void BlfLogWritter::stopLog()
-{
-    AppSingleton<CanObject>::instance().disconnect(this);
-    if (INVALID_HANDLE_VALUE != m_blfFile) {
-        BLCloseHandle(m_blfFile);
-        m_blfFile = INVALID_HANDLE_VALUE;
+    if(fileStatistics.mFileSize > m_maxLogFileSize)
+    {
+        closeFile();
     }
 }
 
@@ -105,12 +99,33 @@ bool BlfLogWritter::initCanHead()
 
 bool BlfLogWritter::openFile()
 {
-    if(QFile::exists(m_fileName) && !QFile::remove(m_fileName)) return false;
+    QString fileName = m_fileName;
+    if(m_curLogFileNumber != 0)
+    {
+        fileName.insert(fileName.size()-4,QString("_%1").arg(m_curLogFileNumber));
+    }
+    m_curLogFileNumber = (m_curLogFileNumber + 1) % m_maxLogFileNumber;
 
+    if(QFile::exists(fileName) && !QFile::remove(fileName)) return false;
     QTextCodec *code = QTextCodec::codecForName("GB2312");
-    m_blfFile = BLCreateFile(code->fromUnicode(m_fileName).data(), GENERIC_WRITE);
+    m_blfFile = BLCreateFile(code->fromUnicode(fileName).data(), GENERIC_WRITE);
     if(INVALID_HANDLE_VALUE == m_blfFile) return false;
+
+    if(!initCanHead())
+    {
+        closeFile();
+        return false;
+    }
+
     return true;
+}
+
+void BlfLogWritter::closeFile()
+{
+    if (INVALID_HANDLE_VALUE != m_blfFile) {
+        BLCloseHandle(m_blfFile);
+        m_blfFile = INVALID_HANDLE_VALUE;
+    }
 }
 
 //static bool isFirst1 = true;

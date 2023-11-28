@@ -74,6 +74,8 @@ public:
     CanPeriodicMessage(const QString &chnName,QObject *parent = nullptr);
     ~CanPeriodicMessage();
 
+    void operator=(const CanPeriodicMessage &cpm);
+
     void setIsBrs(bool isBrs) {m_isBrs = isBrs;}
     bool getIsBrs() {return m_isBrs;}
     void setIsFd(bool isFd) {m_isFd = isFd;}
