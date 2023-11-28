@@ -372,6 +372,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&MainWindow::getCANnum);
+    connect(&obj,&ProjectObject::linNumChange,this,&MainWindow::getLINnum);
     connect(&obj,&ProjectObject::signalSelect,this,&MainWindow::Creategraphic);
 
     //实例化ConnObject
@@ -788,6 +789,11 @@ void MainWindow::getCANnum(int num)
     cannums = num;
 }
 
+void MainWindow::getLINnum(int num)
+{
+    linnums = num;
+}
+
 void MainWindow::on_interfaceBtn_clicked()
 {
     interfacepage->show();
@@ -820,10 +826,11 @@ void MainWindow::on_hardwareBtn_clicked()
     if (m_devConfig == nullptr)
     {
 
-        m_devConfig = new DeviceConfig(this,cannums);
+        m_devConfig = new DeviceConfig(this,cannums,linnums);
         m_devConfig->setModal(false);
         ProjectObject &obj = AppSingleton<ProjectObject>::instance();
         connect(&obj,&ProjectObject::canNumChange,m_devConfig,&DeviceConfig::onUpdatecanChnList);
+        connect(&obj,&ProjectObject::linNumChange,m_devConfig,&DeviceConfig::onUpdateChnList);
         m_devConfig->initAndShow();
     }
     else

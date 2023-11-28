@@ -110,6 +110,7 @@ private slots:
     void on_hardwareBtn_clicked();
 
     void getCANnum(int num);
+    void getLINnum(int num);
     void onAddPagebtnClicked();
 
     void Creategraphic(const QString&,const QString&);
@@ -168,6 +169,7 @@ private:
     MyMdiArea *m_mdiArea1 = nullptr;
     QMenu* m_windowbtn=nullptr;
     int cannums = 0;
+    int linnums = 0;
 
     QDialog *m_interfaceDialog = nullptr;
 
