@@ -144,6 +144,8 @@ HEADERS += \
     core/channel.h \
     core/connobject.h \
     core/databasemanager.h \
+    core/linobject.h \
+    core/linreceivethread.h \
     core/periodicmessage.h \
     core/projectobject.h \
     core/replaythread.h \
@@ -277,6 +279,8 @@ SOURCES += \
     core/canreceivethread.cpp \
     core/connobject.cpp \
     core/databasemanager.cpp \
+    core/linobject.cpp \
+    core/linreceivethread.cpp \
     core/periodicmessage.cpp \
     core/projectobject.cpp \
     core/replaythread.cpp \

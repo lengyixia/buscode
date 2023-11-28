@@ -9,7 +9,7 @@
 struct BusDataFrame
 {
 public:
-    enum class FrameType {Can,Lin};
+    enum class FrameType {Can,Lin,Fxr,Eth};
     BusDataFrame() = default;
     BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<RxDataMessage> &msg);
 
