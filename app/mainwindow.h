@@ -17,7 +17,7 @@
 #include "sscreenconfigdialog.h"
 #include "Log2CsvConvertor/log2csv.h"
 #include <QProxyStyle>
-
+#include "updatedialog.h"
 class QButtonGroup;
 class CanReceiveThread;
 class LinReceiveThread;
@@ -122,7 +122,6 @@ private slots:
     void on_actionMessage_Sender_triggered();
     void on_actionCar_Config_Window_triggered();
     void on_actionOn_board_Application_triggered();
-    void on_actionFirmware_Upgrade_triggered();
     void on_actionReboot_Device_triggered();
 
     void on_cascadeSubWindow_clicked();
@@ -144,6 +143,16 @@ private slots:
     void on_actionExit_triggered();
 
     void on_actionLog2Csv_triggered();
+
+    void on_actionabout_triggered();
+
+    void on_actionLIN_LDF_Browser_triggered();
+
+    void on_actionCAN_Db_Browser_triggered();
+
+    void creatUpgradeWindow();
+
+    void  noticefyNewVersion();
 
 private:
     Ui::MainWindow *ui;
@@ -195,5 +204,8 @@ private:
    // ProjectSaveHelper *m_projectSaveHelper = nullptr;
 
     ProjectLoadHelper *m_projectLoadHelper = nullptr;
+
+    //
+    UpdateDialog* upgrade=nullptr;
 };
 #endif // MAINWINDOW_H

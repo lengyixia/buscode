@@ -1,8 +1,6 @@
 ﻿#ifndef DIAGNOSTICWINDOW_H
 #define DIAGNOSTICWINDOW_H
-/// @date: 2023.08.30 change by name
-/// @brief:
-#include <QMainWindow>
+
 #include "diagnosticsettingdialog.h"
 #include "udsserviceobject.h"
 #include "serviceinfo.h"
