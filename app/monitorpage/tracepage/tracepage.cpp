@@ -1,6 +1,7 @@
 #include "tracepage.h"
 #include "ui_tracepage.h"
 #include <QDebug>
+#include <QMenu>
 #include "canobject.h"
 
 #include "traceitem.h"
@@ -19,6 +20,9 @@
 #include "busdataframe.h"
 #include <QMessageBox>
 #include "tracesettingdialog.h"
+#include "projectsavehelper.h"
+#include "graphicpage.h"
+#include "datawindow.h"
 
 TracePage::TracePage(QWidget *parent) :
     QWidget(parent),
@@ -92,6 +96,54 @@ void TracePage::stopRecording()
         m_blfLogger->deleteLater();
         m_blfLogger = nullptr;
         ui->logBtn->setChecked(false);
+    }
+}
+
+void TracePage::addsignalselect(const QString &winName, const QString &signalName, const QString &chnname)
+{
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    if(winName == ""){
+        obj.getMainwindow()->quickCreateGraphic();
+        QList<GraphicPage *> graphiclist = obj.getGraphicList();
+
+        GraphicPage *latestPage = graphiclist.last();
+        latestPage->addselectSignal(chnname,signalName);
+        latestPage->show();
+
+    }else {
+        QList<GraphicPage *> graphiclist = obj.getGraphicList();
+        for (GraphicPage *page : graphiclist)
+        {
+            if (page->windowTitle() == winName)
+            {
+                page->addselectSignal(chnname,signalName);
+                break;
+            }
+        }
+    }
+}
+
+void TracePage::addsignalDataWindow(const QString &winName, const QString &signalName, const QString &chnname)
+{
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    if(winName == ""){
+        obj.getMainwindow()->quickCreateData();
+        QList<DataWindow *> dataWindowlist = obj.getDataWindowList();
+
+        DataWindow *latestPage = dataWindowlist.last();
+        latestPage->addselectSignal(chnname,signalName);
+        latestPage->show();
+
+    }else {
+        QList<DataWindow *> dataWindowlist = obj.getDataWindowList();
+        for (DataWindow *page : dataWindowlist)
+        {
+            if (page->windowTitle() == winName)
+            {
+                page->addselectSignal(chnname,signalName);
+                break;
+            }
+        }
     }
 }
 
@@ -359,8 +411,92 @@ void TracePage::on_settingBtn_clicked()
     m_foldModel->setMaxRow(m_maxShowRow);
 }
 
-void TracePage::onContextMenuRequested(const QPoint &pos)
+void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
 {
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    QList<GraphicPage *> graphiclist = obj.getGraphicList();
+    QList<DataWindow *> datawindowlist = obj.getDataWindowList();
+
+    QStringList list;
+    for (GraphicPage *page : graphiclist)
+    {
+        list.append(page->windowTitle());
+    }
+
+    QStringList list_2;
+    for (DataWindow *page_2 : datawindowlist)
+    {
+        list_2.append(page_2->windowTitle());
+    }
+
+    QModelIndex index = ui->treeView->currentIndex();
+    index = getCurProxyModel()->mapToSource(index);
+
+    if (!index.isValid()){
+         return;
+    }
+
+    TraceItem *item = static_cast<TraceItem*>(index.internalPointer());
+    TraceItem *parentItem = item->parentItem();
+
+    if (item->type() != TraceItem::ItemType::eSignal)
+    {
+        return;
+    }
+    QString chnname = parentItem->data(CHNNAME_COL).toString();
+    qDebug()<<"chnname:"<<chnname;
+
+    // 创建菜单栏
+    QMenu contextMenu(this);
+    QMenu graphicMenu;
+    QMenu dataMenu;
+    contextMenu.addAction(graphicMenu.menuAction());
+    contextMenu.addAction(dataMenu.menuAction());
+    graphicMenu.setTitle("Add to Graphic Windows");
+    dataMenu.setTitle("Add to Data Windows");
+    //dataMenu.setIcon(iconData);
+    //graphicMenu.setIcon(iconGraphic);
+    // 添加菜单项
+//    QAction *action1 = graphicMenu.addAction(iconGraphic,"New Graphic Window");
+//    QAction *action3 = dataMenu.addAction(iconData,"New Data Window");
+    QAction *action1 = graphicMenu.addAction("New Graphic Window");
+    QAction *action3 = dataMenu.addAction("New Data Window");
+    // 连接菜单项的信号和槽函数
+    connect(action1, &QAction::triggered, this,[=](){
+        QString name = item->data(0).toString();
+        qDebug()<<"name"<<name;
+        addsignalselect("",name,chnname);
+    });
+    graphicMenu.addSeparator();
+    for(auto& str:list)
+    {
+       QAction *action2 = graphicMenu.addAction(str);
+       connect(action2, &QAction::triggered, this,[=](){
+           QString name = item->data(0).toString();
+           qDebug()<<"name"<<name;
+           addsignalselect(str,name,chnname);
+       });
+    }
+//==========================================================
+    connect(action3, &QAction::triggered, this,[=](){
+        QString name = item->data(0).toString();
+        qDebug()<<"name"<<name;
+        addsignalDataWindow("",name,chnname);
+    });
+    dataMenu.addSeparator();
+    for(auto& str:list_2)
+    {
+        QAction *action4 = dataMenu.addAction(str);
+        connect(action4, &QAction::triggered, this,[=](){
+            QString name = item->data(0).toString();
+            qDebug()<<"name"<<name;
+            addsignalDataWindow(str,name,chnname);
+        });
+    }
+
+    // 显示菜单栏
+    contextMenu.exec(ui->treeView->viewport()->mapToGlobal(pos));
 
 }
+
 
