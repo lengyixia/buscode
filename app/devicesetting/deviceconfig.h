@@ -594,6 +594,7 @@ private:
 
     void initPMSGTable();
 	void addRow(QTableWidget *tableWidget, int colCount);
+    void addRow1(QTableWidget *tableWidget, int colCount);
     void updatePeriodicMessageTable(int row);
     void updatePeriodicMessageTableDelay(int row);
 	void fillPeriodicMessageTable();
