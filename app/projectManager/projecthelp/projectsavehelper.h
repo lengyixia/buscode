@@ -5,7 +5,7 @@
 
 #include <diagnosticwindow.h>
 #include <ServiceTreeItem.h>
-
+#include "appsingleton.h"
 
 #include <QList>
 class MainWindow;
@@ -18,13 +18,13 @@ class SimulationPage;
 class SendCanMsgWidget;
 class ReplayCanWidget;
 class PanelDialog;
-
 class DiagnosticWindow;
+
 
 class ProjectSaveHelper
 {
 public:
-    ProjectSaveHelper(MainWindow &mainWindow);
+//    ProjectSaveHelper(MainWindow &mainWindow);
 
     void newProject();
     void saveProject(const QString &path);
@@ -52,6 +52,11 @@ public:
     void removeWidget(ReplayCanWidget *w);
     void removeWidget(DiagnosticWindow *w);
 
+    void setMainwindow(MainWindow &mainWindow);
+    MainWindow *getMainwindow();
+    QList<GraphicPage*> getGraphicList();
+    QList<DataWindow*> getDataWindowList();
+
 private:
     //void saveMainWindow();
     void saveWorkArea();
@@ -71,7 +76,7 @@ private:
     void saveNewTaskWindow();
 
 private:
-    MainWindow &m_mainWindow;
+    MainWindow *m_mainWindow = nullptr;
 
 private:
     void clearToolBtnAction(QToolButton *btn);

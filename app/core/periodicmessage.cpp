@@ -168,6 +168,23 @@ CanPeriodicMessage::~CanPeriodicMessage()
     qDebug() << __func__;
 }
 
+void CanPeriodicMessage::operator=(const CanPeriodicMessage &cpm)
+{
+    if(this == &cpm) return;
+    this->m_chnName = cpm.m_chnName;
+    this->m_enable = cpm.m_enable;
+    this->m_id = cpm.m_id;
+    this->m_delay = cpm.m_delay;
+    this->m_times = cpm.m_times;
+    this->m_compTimes = cpm.m_compTimes;
+    this->m_data = cpm.m_data;
+    this->m_isBrs = cpm.m_isBrs;
+    this->m_isFd = cpm.m_isFd;
+
+    this->m_timer->setInterval(cpm.m_timer->interval());
+    if(cpm.m_timer->isActive()) this->m_timer->start();
+}
+
 void CanPeriodicMessage::sendMessageOnce()
 {
     if(!AppSingleton<ProjectObject>::instance().getRunning()) return;

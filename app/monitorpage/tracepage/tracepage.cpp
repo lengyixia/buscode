@@ -18,6 +18,7 @@
 #include "conversion.h"
 #include "busdataframe.h"
 #include <QMessageBox>
+#include "tracesettingdialog.h"
 
 TracePage::TracePage(QWidget *parent) :
     QWidget(parent),
@@ -84,6 +85,16 @@ TraceProxyModel *TracePage::getCurProxyModel()
     return ui->foldBtn->isChecked() ? m_foldProxyModel : m_unfoldProxyModel;
 }
 
+void TracePage::stopRecording()
+{
+    if(m_blfLogger)
+    {
+        m_blfLogger->deleteLater();
+        m_blfLogger = nullptr;
+        ui->logBtn->setChecked(false);
+    }
+}
+
 void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
 {
     if(ui->stopBtn->isChecked()) return;
@@ -108,7 +119,13 @@ void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFr
 
         getCurModel()->appendData(dataframes[i]);
         m_filterTreeWidget->appendData(dataframes[i]);
-        if(m_blfLogger) m_blfLogger->appendNewFrame(dataframes[i]);
+        if(m_blfLogger)
+        {
+            if(!m_blfLogger->appendNewFrame(dataframes[i]))
+            {
+                stopRecording();
+            }
+        }
     }
     m_needUpdate = true;
 }
@@ -302,28 +319,18 @@ void TracePage::on_logBtn_clicked()
 {
     if(ui->logBtn->isChecked()) //开始记录
     {
-        QString fileName = QFileDialog::getSaveFileName(this,"Save","./","BusInsight Log Files (*.blf)");
+        QString fileName = QFileDialog::getSaveFileName(this,"Save",QString("./log_%1").arg(Utils::Base::getDateTimeFormat1()),"BusInsight Log Files (*.blf)");
         if(fileName.isEmpty())
         {
             ui->logBtn->setChecked(false);
             return;
         }
 
-        m_blfLogger = new BlfLogWritter(fileName,this);
-        if(!m_blfLogger->startLog())
-        {
-            m_blfLogger->deleteLater();
-            m_blfLogger = nullptr;
-            QMessageBox::warning(this,"错误","记录日志失败");
-        }
+        m_blfLogger = new BlfLogWritter(fileName,m_maxLogFileNumber,m_maxLogFileSize,this);
     }
     else //停止记录
     {
-        if(m_blfLogger)
-        {
-            m_blfLogger->deleteLater();
-            m_blfLogger = nullptr;
-        }
+        stopRecording();
     }
 }
 
@@ -342,3 +349,18 @@ void TracePage::on_treeView_expanded(const QModelIndex &index)
     TraceProxyModel *prxModel = getCurProxyModel();
     srcModel->expanded(prxModel->mapToSource(index));
 }
+
+void TracePage::on_settingBtn_clicked()
+{
+    TraceSettingDialog t = TraceSettingDialog(m_maxLogFileNumber,m_maxLogFileSize,m_maxShowRow,this);
+    if(t.exec() != QDialog::Accepted) return;
+
+    m_unfoldModel->setMaxRow(m_maxShowRow);
+    m_foldModel->setMaxRow(m_maxShowRow);
+}
+
+void TracePage::onContextMenuRequested(const QPoint &pos)
+{
+
+}
+

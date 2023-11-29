@@ -9,6 +9,8 @@
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
 #include "appsingleton.h"
+#include "can/ecu_vgm/canconfigurationwidget.h"
+#include "projectobject.h"
 
 SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     : QScrollArea(parent)
@@ -35,6 +37,7 @@ SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     AddNode *addNode = new AddNode(m_centerWidget);
     connect(addNode,&AddNode::addEcuNode,this,&SimulationArea::onAddEcuNode);
     m_virtualNodeList.push_back(addNode);
+
 }
 
 CanPredefinedNode *SimulationArea::addEmptyCanEcuNode(const QString &name)

@@ -51,6 +51,7 @@ private:
 
 
     DbcNodeSelectDialog *dbcNodeSelDialog = nullptr;
+
 };
 
 #endif // SIMULATIONAREA_H

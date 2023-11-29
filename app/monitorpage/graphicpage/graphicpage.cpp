@@ -6,6 +6,7 @@
 #include <QHBoxLayout>
 #include "databasemanager.h"
 #include "globalconstants.h"
+#include "projectobject.h"
 
 #include "canobject.h"
 #include "connobject.h"
@@ -41,6 +42,7 @@ GraphicPage::GraphicPage(QWidget *parent)
     mpGraphIndexManager = new QCPGraphIndexManager(13);
     setupUi();
     connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&GraphicPage::onDataFrameReadyRead);
+
 }
 
 GraphicPage::~GraphicPage()
@@ -419,180 +421,14 @@ void GraphicPage::addSignal()
     addNewSignals(sigList);
 }
 
-void GraphicPage::addselectSignal(QString signalName)
+void GraphicPage::addselectSignal(QString chnname,QString signalName)
 {
-//    if(signame != signalName){
-//        QStringList sigNameList;
-//        QStringList sigFamilyList;
-//        QList<QMap<double, QString>> ticksList;
-//        QList<SignalInformation> sigInfoList;
-//        QSharedPointer<XFrameData> fd;
-//        if (IS_BUS_FLEXRAY(m_bus)) {
-//            QTimer::singleShot(10, pro->m_fibexSignalSelectDialog, &QWidget::close);
-//            pro->m_fibexSignalSelectDialog->exec();
-
-////                QMessageBox::information(this, "Infomation", QString("add Signal named %1 ").arg(signalName));
-
-//                QList<FibexFrameKey> msgKeyList;
-//                if (pro->m_fibexSignalSelectDialog->getSelectedSignal1(sigNameList, msgKeyList,signalName)) {
-//                    QString str;
-//                    if (isSignalExist(sigNameList,str)) {
-//                        QMessageBox::information(this, "Infomation", QString("Signal named %1 have been added. Don't add it repeatedly.").arg(str));
-//                        return;
-//                    }
-//                    TotalMessage &totalmsgs = AppSingleton<TotalMessage>::instance();
-//                    for (int i = 0; i < msgKeyList.size(); i++) {
-//                        fd = totalmsgs.GetFlexrayFrame(msgKeyList[i], DataBaseManager::Instance()->getFibexNetwork(m_bus), m_bus);
-//                        fd->setEnable(true);
-//                        if (fd->m_modifiersMap.contains(sigNameList[i])) {
-//                            SignalInformation sigInfo;
-//                            getSignalInfo(fd, sigNameList[i], sigInfo);
-//                            sigInfoList.append(sigInfo);
-//                            QMap<double, QString> ticks;
-//                            getTicks(fd, sigNameList[i], ticks, BUS_TYPE(m_bus));
-//                            ticksList.append(ticks);
-//                            addValueChangeAttr(fd, sigInfo);
-//                        }
-//                    }
-//                } else {
-//                    return;
-//                }
-////            } else {
-////                signame = signalName;
-////                return;
-////            }
-//        } else if (IS_BUS_CAN(m_bus)) {
-//            //if (pro->m_dbcsignalSelectDialog->exec()) {
-//            QTimer::singleShot(10, pro->m_dbcsignalSelectDialog, &QWidget::close);
-//            pro->m_dbcsignalSelectDialog->exec();
-
-////                QMessageBox::information(this, "Infomation", QString("add Signal named %1 ").arg(signalName));
-//                QList<quint32> msgIdList;
-//                if(pro->m_dbcsignalSelectDialog->getSelectedSignal1(sigNameList, msgIdList,signalName)) {
-//                    QString str;
-//                    if (isSignalExist(sigNameList,str)) {
-//                        QMessageBox::information(this, "Infomation", QString("Signal named %1 have been added. Don't add it repeatedly.").arg(str));
-//                        return;
-//                    }
-//                    TotalMessage &totalmsgs = AppSingleton<TotalMessage>::instance();
-//                    Vector::DBC::Network *DBCNetwork =  DataBaseManager::Instance()->getDbcNetwork(m_bus);
-//                    for (int i = 0; i < sigNameList.size(); i++) {
-//                        fd = totalmsgs.GetCanFrame(msgIdList[i], DBCNetwork, m_bus);
-//                        fd->setEnable(true);
-//                        if (fd->m_modifiersMap.contains(sigNameList[i])) {
-//                            SignalInformation sigInfo;
-//                            getSignalInfo(fd, sigNameList[i], sigInfo);
-//                            sigInfoList.append(sigInfo);
-//                            QMap<double, QString> ticks;
-//                            getTicks(fd, sigNameList[i], ticks, BUS_TYPE(m_bus));
-//                            ticksList.append(ticks);
-//                            addValueChangeAttr(fd, sigInfo);
-//                        }
-//                    }
-//                } else {
-//                    return;
-//                }
-//            //}
-//        } else if (IS_BUS_LIN(m_bus)) {
-//            if(!pro->m_ldfSignalSelectDialog->exec())
-//                return;
-//            QList<quint32> msgIdList;
-//            if(!pro->m_ldfSignalSelectDialog->getSelectedSignal(sigNameList, msgIdList))
-//                return;
-//            QString str;
-//            if (isSignalExist(sigNameList,str)) {
-//                QMessageBox::information(this, "Infomation", QString("Signal named %1 have been added. Don't add it repeatedly.").arg(str));
-//                return;
-//            }
-//            TotalMessage &totalmsgs = AppSingleton<TotalMessage>::instance();
-//            for(auto id=0;id<msgIdList.size();id++)
-//            {
-//                auto si=totalmsgs.GetLDFFrame(msgIdList.at(id),DataBaseManager::Instance()->getLdfNetwork(m_bus),m_bus);
-//                si->setEnable(true);
-//                if (si->m_modifiersMap.contains(sigNameList[id])) {
-//                    SignalInformation sigInfo;
-//                    getSignalInfo(si, sigNameList[id], sigInfo);
-//                    sigInfoList.append(sigInfo);
-//                    QMap<double, QString> ticks;
-//                    getTicks(si, sigNameList[id], ticks, BUS_TYPE(m_bus));
-//                    ticksList.append(ticks);
-//                    addValueChangeAttr(si, sigInfo);
-//                }
-//            }
-//        } else if (IS_BUS_ALL(m_bus)) {
-//            if(!pro->m_allSignalSelectDialog->exec())
-//                return;
-//            BUS_TYPE bus;
-//            QString frmName = " ";
-//            QString nodeName = " ";
-//            QList<quint32> msgIdList;
-//            QList<FibexFrameKey> msgKeyList;
-//            if (!pro->m_allSignalSelectDialog->getSelectedSignal(sigNameList, msgIdList, msgKeyList, bus))
-//            {
-//                return;
-//            }
-//            QString str;
-//            if (isSignalExist(sigNameList,str))
-//            {
-//                QMessageBox::information(this, "Infomation", QString("Signal named %1 have been added. Don't add it repeatedly.").arg(str));
-//                return;
-//            }
-//            for (int i = 0; i < sigNameList.size(); i++) {
-
-//                if (!pro->m_allSignalSelectDialog->getSelectedSignalFrame(fd, sigNameList[i], msgIdList[i], msgKeyList[i], bus))
-//                    return;
-//                if (IS_BUS_CAN(bus)) {
-//                    Vector::DBC::Network *dbcNet = DataBaseManager::Instance()->getDbcNetwork(bus);
-//                    Vector::DBC::Message *frame = dbcNet->findMsgByID(msgIdList[i]);
-//                    frmName = frame->name;
-//                    nodeName = frame->transmitter;
-//                } else if (IS_BUS_LIN(bus)) {
-
-//                } else if(IS_BUS_FLEXRAY(bus)) {
-//                    frmName = fd->name();
-//                    ASAM::FIBEX::Fibex *frNet = DataBaseManager::Instance()->getFibexNetwork(bus);
-//                    for(auto nodeIter = frNet->m_ecus.cbegin();
-//                        nodeIter != frNet->m_ecus.cend();
-//                        nodeIter++) {
-//                        for(auto frmIter = nodeIter.value()->m_outputFrames.cbegin();
-//                            frmIter != nodeIter.value()->m_outputFrames.cend();
-//                            frmIter++) {
-//                            for(auto sigIter = frmIter.value()->m_signals.cbegin();
-//                                sigIter != frmIter.value()->m_signals.cend();
-//                                sigIter++) {
-//                                if (sigIter.value()->name() == sigNameList[i]) {
-//                                    nodeName = nodeIter.value()->name();
-//                                    frmName = frmIter.value()->name();
-//                                    break;
-//                                }
-//                            }
-//                        }
-//                    }
-//                }
-//                if (fd->m_modifiersMap.contains(sigNameList[i])) {
-//                    SignalInformation sigInfo;
-//                    sigFamilyList.append(setSigAncestor(bus, nodeName, frmName, sigNameList[i]));
-//                    getSignalInfo(fd, sigNameList[i], sigInfo);
-//                    sigInfoList.append(sigInfo);
-//                    QMap<double, QString> ticks;
-//                    getTicks(fd, sigNameList[i], ticks, bus);
-//                    ticksList.append(ticks);
-//                }
-//            }
-//        }
-//        if (!sigNameList.isEmpty()) {
-//            for (int j = 0; j < sigNameList.size(); j++) {
-//                if (!IS_BUS_ALL(m_bus)) {
-//                    addSignalName(sigNameList[j], true);
-//                } else {
-//                    addSignalName(sigNameList[j], true, sigFamilyList[j]);
-//                }
-//                sigInfoList[j].m_sigName = sigNameList[j]/* + "%" + QString::number(m_sigCount[sigNameList[j]])*/;
-//                addTicks(sigInfoList[j].m_sigName, ticksList[j]);
-//            }
-//        }
-//    }
-    //    signame = signalName;
+    QList<std::pair<QString,QString>> sigList;
+    std::pair<QString,QString> pair;
+    pair.first = chnname;
+    pair.second = signalName;
+    sigList.append(pair);
+    addNewSignals(sigList);
 }
 
 void GraphicPage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes)

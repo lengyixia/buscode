@@ -87,6 +87,7 @@ public:
     int maxCount() const {return m_triggers.at(0).maxCount;}
     void setMaxCount(int i) {m_triggers[0].maxCount = i;}
     QString name() const;
+    QString getname(quint32 id) const;
     QString channel() const;
     void setChannel(QString s);
     QString chnName() const;

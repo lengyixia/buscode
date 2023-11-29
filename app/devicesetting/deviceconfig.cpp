@@ -36,6 +36,8 @@
 #include "wizbus_types.h"
 #include <vector>
 #include <QStyleFactory>
+#include "projectobject.h"
+
 
 /// @date: 2023.08.30 change by name
 /// @brief:
@@ -390,10 +392,11 @@ static QMap<quint8, FrItemInfo> g_frNodeItemInfos = QMap<quint8, FrItemInfo>{
 //    return true;
 //}
 
-DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
+DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum,int linnum) :
     QDialog(parent),
 //	pro(p),
     cannums(cannum),
+    linnums(linnum),
     ui(new Ui::DeviceConfig)
 //    blockInterfaces(p->getConf(Interfaces))
 //    m_isQueryResponseTimeout(true)
@@ -416,6 +419,7 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
     font.setPointSize(9);
     font.setBold(false);
     font.setFamily("等线");
+    ui->availableDevice->setFont(font);
     int colum=ui->treeWidget->topLevelItemCount();
     for(int i=0;i<colum;i++)
     {
@@ -497,6 +501,11 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum) :
     if (cannums !=0)
     {
         onUpdatecanChnList(cannums);
+    }
+
+    if (linnums != 0)
+    {
+        onUpdateChnList(linnums);
     }
     connect(this,&DeviceConfig::showdatalen,this,&DeviceConfig::showDatalenError);
 
@@ -772,16 +781,22 @@ void DeviceConfig::on_availableDeviceChanged()
     QString curDevName = ui->availableDevice->currentText();
 
 
-    wbGetLibVersion((wb_uint8_t *)sofetversion,length);
-    QByteArray curversion = QByteArray::fromRawData((char*)sofetversion, length);
+    wbGetLibVersion((wb_uint8_t *)softversion,length);
+    unsigned short len = 1024;
+    char firmwareVersion[1024]= {'\0'};;
+    wbGetDevFirmware((wb_int8_t *)curDevName.toUtf8().constData(),(wb_int8_t *)firmwareVersion,len);
+
+    QByteArray curversion = QByteArray::fromRawData((char*)softversion, length);
 //    for(int i=0;i<length;i++)
 //    {
 //        qq.append(sofetversion[i]);
 //    }
-    QString res1=QString::fromUtf8(curversion);
-    ui->lblSoftwareVersion->setText(res1);
+//    QString res1=QString::fromUtf8(firmwareVersion);
+    QByteArray res1 = QByteArray::fromRawData((char*)firmwareVersion, len);
+
+    ui->lblSoftwareVersion->setText(QString::fromUtf8(res1));
     ui->lblDeviceName->setText(curDevName);
-    ui->lblSerialNumber->setText(curDevName);
+    ui->lblSerialNumber->setText(curversion);
 
     wbSetDevRawDataCallBackObj((const wb_int8_t *)curDevName.toUtf8().constData(),std::bind(&DeviceConfig::handleCmdResponse5,this,std::placeholders::_1,std::placeholders::_2));
     emit sendCurname(curDevName);
@@ -1027,7 +1042,14 @@ void DeviceConfig::queryDeviceConfig()
 
     if (curindex == 4)
     {
+
+        resetSSTTable(0);
         QString m_chnname1 = conobject.getRealName(curchn);//名称修改
+        if (m_chnname1 == "")
+        {
+            return;
+        }
+
         if (curchn == "LIN Settings")
         {
             return;
@@ -1043,44 +1065,48 @@ void DeviceConfig::queryDeviceConfig()
         ui->linVersion1->setCurrentIndex(static_cast<int>(linver));
 
         //获取已配置的slave消息的ID
-        unsigned char linid[16];
-        unsigned char linidnums[1];
-        wbGetSlaveIds((const wb_int8_t *)m_chnname1.toLatin1().constData(),linid,linidnums);
+        unsigned char linid[100] = {0};
+        unsigned char linidnums = 64;
+        int a = wbGetSlaveIds((const wb_int8_t *)m_chnname1.toLatin1().constData(),linid,&linidnums);
 
         //根据ID获取已配置slave消息的具体参数
-        int nums = static_cast<int>(linidnums[0]);
-        unsigned char linenable[1];
-        unsigned char linckm[1];
-        unsigned char lindata[1024];
-        unsigned char linlen[1];
+//        int nums = static_cast<int>(linidnums);
+        unsigned char linenable =0;
+        unsigned char linckm = 0;
+        unsigned char lindata[100] = {0};
+        unsigned char linlen = 10;
         QTableWidget *tableWidget = ui->tblLIN1SST;
-        for (int i = 0;i<nums;i++)
+        for (int i = 0;i<int(linidnums);i++)
         {
             if (tableWidget->item(i,1) == nullptr)
             {
                 addRow(tableWidget,LIN_SST_ST::COL_COUNT);
                 resetSSTTableRow(0,i);
             }
-            wbGetSlaveDataInfoById((const wb_int8_t *)m_chnname1.toLatin1().data(),
+            int c = wbGetSlaveDataInfoById((const wb_int8_t *)m_chnname1.toLatin1().data(),
                                     linid[i],
-                                    linenable,
-                                    linckm,
+                                    &linenable,
+                                    &linckm,
                                     lindata,
-                                    linlen);
-            setTableCheckBoxStatus(i, 0, tableWidget,static_cast<bool>(linenable[0]));//多余代码删除
+                                    &linlen);
+            setTableCheckBoxStatus(i, 0, tableWidget,static_cast<bool>(linenable));//多余代码删除
             //tableWidget->item(i,0)->setCheckState()     //setText(reinterpret_cast<char *>(linenable));
             QString tempp = QString(linid[i]);
 //            tableWidget->item(i,1)->setText(QString("%1").arg(linid[i]));
             tableWidget->item(i,1)->setText(QString::number(linid[i],16));
-            setTableCheckBoxStatus(i, 2, tableWidget,static_cast<bool>(linckm[0]));
+            setTableCheckBoxStatus(i, 2, tableWidget,static_cast<bool>(linckm));
 //                tableWidget->item(i,2)->setText(reinterpret_cast<char *>(linckm));
-            QString datar = "";
-            for (int j=0;j<static_cast<int>(linlen[0]);j++)
-            {
-                QString datares = QString::number(lindata[j],16);
-                datar.append(datares);
-            }
-            tableWidget->item(i,3)->setText(datar);
+            QByteArray datar = QByteArray((const char*)lindata, linlen);
+
+
+
+//            for (int j=0;j<int(linlen);j++)
+//            {
+//                QString datares = QString::number(lindata[j],16);
+//                datar.append(datares);
+//            }
+            QString rData = QByteArray((char *)lindata,linlen).toHex();
+            tableWidget->item(i,3)->setText(rData);
 
         }
     }
@@ -2324,7 +2350,10 @@ void DeviceConfig::fillPeriodicMessageTable()
     /// @date: 2023.10.24 change by ly
     /// @brief:wizbus4 changed
     QString curDevName = ui->availableDevice->currentText();
-    unsigned char m_curchannel = ui->curchannel->currentIndex();
+    QString m_curVirtulChannel =  ui->curchannel->currentText();
+    ConnObject &con = AppSingleton<ConnObject>::instance();
+    QString m_curChannel = con.getRealName(m_curVirtulChannel);
+
 
     PROTOCOL_T m_curProtocal = PROTOCOL_T::BusCAN;
     RxDataMessage m_rxData ={0};
@@ -2343,10 +2372,10 @@ void DeviceConfig::fillPeriodicMessageTable()
 
     for (int row = 0; row < PERIOD_MSG_NUM; row++)
     {
-        int m_result = wbGetCycleMessage((const wb_int8_t *)curDevName.toUtf8().constData(),
+        int m_result = wbGetCycleMessage((const wb_int8_t *)m_curChannel.toUtf8().constData(),
                                 row,
-                                &m_curProtocal,
-                                &m_curchannel,
+//                                &m_curProtocal,
+//                                &m_curchannel,
                                 &m_rxData,
                                 &m_enable,
                                 &m_cycle,
@@ -2366,6 +2395,8 @@ void DeviceConfig::fillPeriodicMessageTable()
         {
             addRow(ui->tblPeriodicMsg, PERIOD_CONF_ST::COL_COUNT);
         }
+
+//        ui->curchannel->setCurrentText(m_curChannel);
 //        ui->tblPeriodicMsg->setRowHeight(row,60);
 		PERIOD_CONF_ST &conf = m_sysConfRead.periodConf[row];
 //        createTableCheckBox(row, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg, conf.enable);
@@ -2426,7 +2457,7 @@ void DeviceConfig::fillPeriodicMessageTable()
         connect(combox, QOverload<int>::of(&QComboBox::currentIndexChanged),//只执行一次
                         this, &DeviceConfig::onComboBoxIndexChanged);
         bool o = true;
-        if (m_curProtocal == PROTOCOL_T::BusCAN)
+        if (m_curChannel.mid(0,3) == "CAN")
         {
 //            if (m_rxData.m_Id.canId == 0)
 //            {
@@ -2437,7 +2468,7 @@ void DeviceConfig::fillPeriodicMessageTable()
             ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(QString::number(m_rxData.m_Id.canId,16));
 //            }
         }
-        if (m_curProtocal == PROTOCOL_T::BusLIN)
+        if (m_curChannel.mid(0,3) == "LIN")
         {
             ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->setText(QString::number(m_rxData.m_Id.linId.linId,16));
         }
@@ -2537,7 +2568,9 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 {
     QString curDevName = ui->availableDevice->currentText();
 
-    unsigned char m_curChannel =  ui->curchannel->currentIndex();
+    QString m_curVirtulChannel =  ui->curchannel->currentText();
+    ConnObject &con = AppSingleton<ConnObject>::instance();
+    QString m_curChannel = con.getRealName(m_curVirtulChannel);
 
     TxDataMessage m_message;
     PROTOCOL_T m_protocol;
@@ -2602,11 +2635,11 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 		confWrite.data.clear();
 		QString idStr = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text();
         bool o =true;
-        if (m_protocol == PROTOCOL_T::BusCAN)
+        if (m_curChannel.mid(0,3) == "CAN")
         {
             m_message.m_Id.canId = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().mid(2,-1).toUInt(&o,16);
         }
-        if (m_protocol == PROTOCOL_T::BusLIN)
+        if (m_curChannel.mid(0,3) == "LIN")
         {
             m_message.m_Id.linId.linId = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text().mid(2,-1).toUInt(&o,16);
         }
@@ -2656,17 +2689,17 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 
 
         //设定周期性消息
-        wbUpdateCycleMessage(curDevName.toUtf8().constData(),
+        wbUpdateCycleMessage(m_curChannel.toUtf8().constData(),
                                 &m_message,//消息内容
-                                m_protocol, //协议
-                                m_curChannel,//消息发送通道
+//                                m_protocol, //协议
+//                                m_curChannel,//消息发送通道
                                 row,  //index
                                 m_cycle,//消息周期，ms，flexray消息此参数无用
                                 m_delay//消息延迟，ms，flexray消息此参数无用
                                 );
 
         //使能周期性消息
-        wbEnableCycleMessage(curDevName.toUtf8().constData(),
+        wbEnableCycleMessage(m_curChannel.toUtf8().constData(),
                             row,
                             m_bool
                             );
@@ -2766,7 +2799,7 @@ void DeviceConfig::resetSSTTableRow(int busIndex, int row)
 
 void DeviceConfig::resetSSTTable(int busIndex)
 {
-    QTableWidget *tableWidget = busIndex?ui->tblLIN2SST:ui->tblLIN1SST;
+    QTableWidget *tableWidget =ui->tblLIN1SST;// busIndex?ui->tblLIN2SST:ui->tblLIN1SST;
 
     tableWidget->setRowCount(0);
     tableWidget->clearContents();
@@ -2882,20 +2915,28 @@ bool DeviceConfig::interfaceIsAvail(QString inf)
 	return (hwInterfacesList.contains(inf));
 }
 
-void DeviceConfig::onUpdateChnList(const QList<Channel> &chnList)
+void DeviceConfig::onUpdateChnList(int nums)
 {
     //ui->treeWidget->setCurrentIndex(QModelIndex());
     //ui->stackedWidget->setCurrentIndex(0);
 
-    QTreeWidgetItem *canItem = ui->treeWidget->topLevelItem(3);
+//    QTreeWidgetItem *canItem = ui->treeWidget->topLevelItem(3);
     QTreeWidgetItem *linItem = ui->treeWidget->topLevelItem(4);
-    delAllChildeItem(canItem);
     delAllChildeItem(linItem);
-    for(int i =0;i<chnList.size();++i)
+    QFont font;
+    font.setFamily("等线");
+    font.setPointSize(8);
+    ui->curchannel->setFont(font);
+    ui->curchannel->clear();
+    for(int i =0;i<nums;++i)
     {
-        addChannel(chnList.at(i));
+        addChannel(i);
+        ui->curchannel->addItem(QString("LIN-%1").arg(i+1));
+
+        linItem->child(i)->setFont(0,font);
     }
     ui->treeWidget->expandAll();
+
 }
 
 void DeviceConfig::delAllChildeItem(QTreeWidgetItem *item)
@@ -2907,12 +2948,13 @@ void DeviceConfig::delAllChildeItem(QTreeWidgetItem *item)
         delete tmp;
     }
 }
-void DeviceConfig::addChannel(const Channel &chn)
+void DeviceConfig::addChannel(int nums)
 {
 //    if(chn.type<=Channel::CHANNEL_BEGIN || chn.type>=Channel::CHANNEL_END) return;
-    QTreeWidgetItem *pItem = ui->treeWidget->topLevelItem(chn.type==Channel::CanChannel?3:4);
+
+    QTreeWidgetItem *pItem = ui->treeWidget->topLevelItem(4);
     QTreeWidgetItem *sItem = new QTreeWidgetItem;
-    sItem->setText(0,chn.name);
+    sItem->setText(0,QString("LIN-%1").arg(nums+1));
     pItem->addChild(sItem);
     ui->treeWidget->expandAll();
 }
@@ -3895,16 +3937,24 @@ void DeviceConfig::feedbackLIN(int subBusId, QGroupBox *linEnable, QComboBox *lv
     /// @date: 2023.09.19 change by ly
     /// @brief:wizbus4 function changed
 //    QString curDevName = ui->availableDevice->currentText();
-    QString curDevName = curchn;
+
+    ConnObject &con = AppSingleton<ConnObject>::instance();
+    QString curDevName = con.getRealName(curchn);
+
+    if (curDevName == "")
+    {
+        return;
+    }
+
     bool o = true;
 
     unsigned short curda = ui->linSpeed1->text().toUInt(&o,10);
 
     //lin 波特率
-    wbSetLinBaudrate((wb_int8_t *)curDevName.toLatin1().data(),(wb_uint16_t)(uintptr_t)speed->text().toUInt(&o,10));
+    int a = wbSetLinBaudrate((wb_int8_t *)curDevName.toLatin1().data(),(wb_uint16_t)(uintptr_t)speed->text().toUInt(&o,10));
 
     //lin 下位机版本 version，0：lin1.3 1:lin2.0
-    wbSetLinVersion((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t)(uintptr_t) lversion->currentIndex());
+    int b = wbSetLinVersion((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t)(uintptr_t) lversion->currentIndex());
 
     //lin 添加消息
     QTableWidget *tableWidget = ui->tblLIN1SST;
@@ -3916,27 +3966,39 @@ void DeviceConfig::feedbackLIN(int subBusId, QGroupBox *linEnable, QComboBox *lv
 //        QString m_ckm = tableWidget->item(raw,2)->text();
 //        QByteArray m_data;
 //        m_data.resize(1024);
-        unsigned char m_data[1024];
+        unsigned char *m_data;
 //        int m_data = tableWidget->item(raw,3)->text().toUInt(&o,16);
-        QString temp_data = tableWidget->item(raw,3)->text();
-        uint Bytesize = ceil(temp_data.size()/2);
-        for (int j =0;j<Bytesize;++j )
+        QString temp_data = tableWidget->item(raw,3)->text().trimmed().replace(" ", "");
+        if (temp_data.size()%2 != 0)
         {
-            QString hexstring = (temp_data.mid(j*2,2));
-            m_data[j] = hexstring.toUInt(&o,16);
+            temp_data = "0"+temp_data;
         }
+        QByteArray dataStr = QByteArray::fromHex(temp_data.toLatin1());
+        m_data = (unsigned char*)(dataStr.data());
+
+
+
+//        m_data = temp_data.toInt(&o,16);
+        int Bytesize = ceil(temp_data.size()/2);
+
+//        uint Bytesize = ceil(temp_data.size()/2);
+//        for (int j =0;j<Bytesize;++j )
+//        {
+//            QString hexstring = (temp_data.mid(j*2,2));
+//            m_data[j] = hexstring.toUInt(&o,16);
+//        }
 //        QString len = QString::number(sizeof(m_data));
         bool enable = getTableCheckBoxStatus(raw, LIN_SST_ST::COL_ENABLE, tableWidget)?1:0;
-        wbSetLinSlaveData((const wb_int8_t *)curDevName.toLatin1().data(),
+        int c = wbSetLinSlaveData((const wb_int8_t *)curDevName.toLatin1().data(),
                             (wb_uint8_t) m_id.toUInt(&o,16) /*ID范围为 0x00-0x3f*/,
-                            (wb_uint8_t*) m_data,
-                            (wb_uint8_t)(uintptr_t) Bytesize,
-                            (wb_uint8_t)(uintptr_t) m_ckm);
+                            m_data,
+                            (wb_uint8_t)Bytesize,
+                            (wb_uint8_t)m_ckm);
         unsigned char temp = m_id.toUInt(&o,16);
 //        unsigned char temp1 = m_data.toUInt(&o,16);
-        wbEnableLinSlaveData((const wb_int8_t *)curDevName.toLatin1().data(),
-                            (wb_uint8_t)(uintptr_t) m_id.toUInt(&o,16), /*当id==0xff时，操作所有已配置消息，id在[0x00,0x3f]之间时，操作单个id*/
-                            (wb_uint8_t)(uintptr_t) enable);
+        int d = wbEnableLinSlaveData((const wb_int8_t *)curDevName.toLatin1().data(),
+                            (wb_uint8_t)m_id.toUInt(&o,16), /*当id==0xff时，操作所有已配置消息，id在[0x00,0x3f]之间时，操作单个id*/
+                            (wb_uint8_t)enable);
 
     }
 
@@ -4781,147 +4843,6 @@ void DeviceConfig::feedbackIpSettings()
     unsigned short m_port = ui->le_port->text().toShort(&o,10);
 
     wbSetUdpPort((const wb_int8_t *)curDevName.toUtf8().constData(),m_port);
-
-
-//    //1. ip
-//    //1.1 construct ip segs
-//    int ret = 0;
-//    bool ok = false;
-//    int i = 0;
-
-//    if (!AppGlobals::instance().isEthernetCmdSupport()) {
-//        return;
-//    }
-
-//    if (!m_isFeedBackEthernetEnable) {
-//        return;
-//    }
-
-//    quint8 ipseg0 = ui->le_ipSeg0->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-//#ifndef F_NO_DEBUG
-//    QLOG_DEBUG() << "ip seg0:" << ui->le_ipSeg0->text();
-//    QLOG_DEBUG() << "ip seg1:" << ui->le_ipSeg1->text();
-//    QLOG_DEBUG() << "ip seg2:" << ui->le_ipSeg2->text();
-//    QLOG_DEBUG() << "ip seg3:" << ui->le_ipSeg3->text();
-
-//    QLOG_DEBUG() << "submask seg0:" << ui->le_ipSeg0->text();
-//    QLOG_DEBUG() << "submask seg1:" << ui->le_ipSeg1->text();
-//    QLOG_DEBUG() << "submask seg2:" << ui->le_ipSeg2->text();
-//    QLOG_DEBUG() << "submask seg3:" << ui->le_ipSeg3->text();
-
-//    QLOG_DEBUG() << "gateway seg0:" << ui->le_ipSeg0->text();
-//    QLOG_DEBUG() << "gateway seg1:" << ui->le_ipSeg1->text();
-//    QLOG_DEBUG() << "gateway seg2:" << ui->le_ipSeg2->text();
-//    QLOG_DEBUG() << "gateway seg3:" << ui->le_ipSeg3->text();
-//#endif
-//    ok = false;
-//    quint8 ipseg1 = ui->le_ipSeg1->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    ok = false;
-//    quint8 ipseg2 = ui->le_ipSeg2->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    ok = false;
-//    quint8 ipseg3 = ui->le_ipSeg3->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    //2. port
-//    ok = false;
-//    quint16 port = ui->le_port->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    //3. submask
-//    ok = false;
-//    quint8 submaskSeg0 = ui->le_subMaskSeg0->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    ok = false;
-//    quint8 submaskSeg1 = ui->le_subMaskSeg1->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    ok = false;
-//    quint8 submaskSeg2 = ui->le_subMaskSeg2->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    ok = false;
-//    quint8 submaskSeg3 = ui->le_subMaskSeg3->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    //4. gateWay
-//    ok = false;
-//    quint8 gateWaySeg0 = ui->le_defGateSeg0->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    ok = false;
-//    quint8 gateWaySeg1 = ui->le_defGateSeg1->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    ok = false;
-//    quint8 gateWaySeg2 = ui->le_defGateSeg2->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    ok = false;
-//    quint8 gateWaySeg3 = ui->le_defGateSeg3->text().toInt(&ok);
-//    if (!ok) {
-//        qDebug() << "to Int Failed " << i++;
-//        ret = -1;
-//    }
-
-//    if (ret == -1) {
-//        QMessageBox::warning(this, tr("Warning"), tr("Please Input Currect IP settings"));
-//        return;
-//    }
-
-//    quint32 ip = constructUint32FromUint8(ipseg0, ipseg1, ipseg2, ipseg3);
-//    quint32 submask = constructUint32FromUint8(submaskSeg0, submaskSeg1, submaskSeg2, submaskSeg3);
-//    quint32 gateWay = constructUint32FromUint8(gateWaySeg0, gateWaySeg1, gateWaySeg2, gateWaySeg3);
-
-//#ifndef F_NO_DEBUG
-//    qDebug() << "Apply ip:" << QString::number(ip, 16);
-//    qDebug() << "Apply submask:" <<  QString::number(submask, 16);
-//    qDebug() << "Apply gateWay:" <<  QString::number(gateWay, 16);
-//    qDebug() << "Apply port:" <<  QString::number(port, 16);
-//#endif
-
-//    configureIpSettings(ip, submask, gateWay, port);
 }
 
 void DeviceConfig::configureIpSettings(quint32 ip, quint32 submask, quint32 gateWay, quint16 port)
@@ -5110,20 +5031,37 @@ void DeviceConfig::handle_pbSSTDelete_clicked(int busIndex)
 void DeviceConfig::handle_tblLIN1SST_itemChanged(QTableWidgetItem *item)
 {
 	if (item == NULL)
-		return;
+    {
+        return;
+    }
 
-	int row = item->row();
-	int column = item->column();
+    if (item->column() == 3)
+    {
+        ui->tblLIN1SST->blockSignals(true);
+        QString str = item->text();
+        int insertCount = (str.count() / 2) + ((str.count() % 2) ? 1 : 0);  // 计算需插入空格的数量
+        for (int i = 1; i < insertCount; i++) {                             // 遍历插入空格
+            str.insert(3 * i - 1, " ");
+        }
+        str = str.toUpper();
+        item->setText(str);
 
-	if (column != LIN_SST_ST::COL_ID)
-		return;
 
-	QString s = item->text();
-	quint8 id, pid;
-	QTableWidget *table = item->tableWidget();
-	if (!s.isEmpty()) {
-		quint64 v = Utils::Base::parseHexStringToNum(s);
-		id = v;
+    }
+    ui->tblLIN1SST->blockSignals(false);
+
+//	int row = item->row();
+//	int column = item->column();
+
+//	if (column != LIN_SST_ST::COL_ID)
+//		return;
+
+//	QString s = item->text();
+//	quint8 id, pid;
+//	QTableWidget *table = item->tableWidget();
+//	if (!s.isEmpty()) {
+//		quint64 v = Utils::Base::parseHexStringToNum(s);
+//		id = v;
 //		if (v < 64) {
 //			pid = XBusFrame::linCalculateIdParity(id);
 //			table->item(row, LIN_SST_ST::COL_PID)->setText(Utils::Base::formatHexNum(pid));
@@ -5133,7 +5071,7 @@ void DeviceConfig::handle_tblLIN1SST_itemChanged(QTableWidgetItem *item)
 //	} else {
 //		if (table->item(row, LIN_SST_ST::COL_PID))
 //			table->item(row, LIN_SST_ST::COL_PID)->setText("");
-    }
+//    }
 
 }
 
@@ -7268,9 +7206,6 @@ void DeviceConfig::on_msgloadfile_clicked()
         if (line.isEmpty())
             continue;
 
-#ifndef F_NO_DEBUG
-        //qDebug() << line;
-#endif
         ui->listWidget->addItem(new QListWidgetItem(line));
     }
 }
@@ -7319,7 +7254,6 @@ void DeviceConfig::sendHexStrCmd(const QString &hexStr)
 //#endif
 //    pro->sendMsgRaw(raw);
     int a = wbSendRawDataStrToDev((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t*)baHexStr.toLatin1().data());
-    qInfo() <<a;
 }
 
 void DeviceConfig::handleCmdResponse5(wb_uint8_t *datalen,wb_uint16_t dll)

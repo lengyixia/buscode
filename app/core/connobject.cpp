@@ -4,7 +4,16 @@
 #include "wizbus_basic.h"
 #include "wizbus_basic_c++.h"
 #include "canobject.h"
+#include "linobject.h"
 #include "projectobject.h"
+
+static void *getHandleByVname(const QString &vname)
+{
+    if(vname.contains("CAN")) return AppSingleton<CanObject>::instance().m_recvHandle;
+    else if(vname.contains("LIN")) return AppSingleton<LinObject>::instance().m_recvHandle;
+    return nullptr;
+}
+
 
 ConnObject::ConnObject(QObject *parent)
     : QObject(parent)
@@ -51,7 +60,7 @@ void ConnObject::unbindChnName(const QString &vname)
     //关闭端口，并移除handle
     auto btychnname = rname.toLatin1();
     auto channelname = btychnname.data();
-    wbRemoveChnFromHandle(AppSingleton<CanObject>::instance().m_recvHandle,channelname);
+    wbRemoveChnFromHandle(getHandleByVname(vname),channelname);
     wbCloseChannel(channelname);
 
     m_rTovMap.remove(rname);
@@ -73,7 +82,7 @@ bool ConnObject::bindChannels(const QList<QPair<QString, QString> > &pairList)
         const QString rname = it.key();
         QByteArray btychnname = rname.toLatin1();
         char *channelname = btychnname.data();
-        wbRemoveChnFromHandle(AppSingleton<CanObject>::instance().m_recvHandle,channelname);
+        wbRemoveChnFromHandle(getHandleByVname(vname),channelname);
         wbCloseChannel(channelname);
 
         //通知其他窗口
@@ -104,7 +113,7 @@ bool ConnObject::bindChannels(const QList<QPair<QString, QString> > &pairList)
             flag = false;
             continue;
         }
-        ret = wbAddChnToHandle(AppSingleton<CanObject>::instance().m_recvHandle,channelname);
+        ret = wbAddChnToHandle(getHandleByVname(vname),channelname);
         if(ret != WIZBUS_NO_ERROR)
         {
             flag = false;
@@ -152,11 +161,17 @@ void ConnObject::onSpxThreadToUiThread(QList<Channel> chnList)
     m_avilChnList = chnList;
 
     //创建接收数据的handle
-    CanObject &obj = AppSingleton<CanObject>::instance();
-    if(!obj.m_recvHandle)
+    CanObject &canObj = AppSingleton<CanObject>::instance();
+    if(!canObj.m_recvHandle)
     {
-        int ret = wbCreatRecvHandle(&obj.m_recvHandle,2000);
-        qDebug() << "wbCreatRecvHandle：" << ret;
+        int ret = wbCreatRecvHandle(&canObj.m_recvHandle,2000);
+        qDebug() << "wbCreatRecvHandle(CAN):" << ret;
+    }
+    LinObject &linObj = AppSingleton<LinObject>::instance();
+    if(!linObj.m_recvHandle)
+    {
+        int ret = wbCreatRecvHandle(&linObj.m_recvHandle,2000);
+        qDebug() << "wbCreatRecvHandle(LIN):" << ret;
     }
 }
 

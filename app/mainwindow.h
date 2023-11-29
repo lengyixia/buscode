@@ -15,10 +15,12 @@
 #include "carconfigdialog.h"
 #include "carconfigwindow.h"
 #include "sscreenconfigdialog.h"
+#include "Log2CsvConvertor/log2csv.h"
 #include <QProxyStyle>
 #include "updatedialog.h"
 class QButtonGroup;
 class CanReceiveThread;
+class LinReceiveThread;
 class ProjectSaveHelper;
 class ProjectLoadHelper;
 
@@ -63,7 +65,11 @@ public:
     void slotPopMenu(const QPoint &pos);
     QMenu *m_menu = nullptr;
 
-    void newDiagsession();
+    QMdiSubWindow * newDiagsession();
+    bool isOpenPro = false;
+
+    void quickCreateGraphic();
+    void quickCreateData();
 
 private:
     void initAllWinNum();
@@ -83,9 +89,13 @@ private:
     template <typename T> QMdiSubWindow *createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn,QString defaultText = "",QString text = "",bool needInput = true);
     void initProjectHelper();
     void addPage(int idx,const QString &name);
+    void setRecentProjectAction();
+    void loadRectOpenProject();
+    void saveRectOpenProject();
 
 private slots:
     void onLeftBtnsClicked(int idx);
+    void openRecentProject(QAction *action);
 
     void newTraceWindow();
     void newGraphicWindow();
@@ -103,6 +113,7 @@ private slots:
     void on_hardwareBtn_clicked();
 
     void getCANnum(int num);
+    void getLINnum(int num);
     void onAddPagebtnClicked();
 
     void closeTab(const int& index);
@@ -123,12 +134,15 @@ private slots:
 
     void on_projectStopBtn_clicked();
 
-
     void on_actionNew_Project_triggered();
-
     void on_actionOpen_Project_triggered();
+    void on_actionSave_triggered();
+    void on_actionSave_As_triggered();
+    void on_actionExport_Project_triggered();
+    void on_actionImport_Project_triggered();
+    void on_actionExit_triggered();
 
-    void on_actionSave_Project_triggered();
+    void on_actionLog2Csv_triggered();
 
     void on_actionabout_triggered();
 
@@ -147,6 +161,8 @@ private:
     DeviceConfig *m_devConfig = nullptr;
     CarConfigWindow *m_carconfig = nullptr;
     SScreenConfigDialog *m_sscreenConfigDialog = nullptr;
+    Log2Csv *m_Log2Csv = nullptr;
+
 
     QMenu* m_diagMenu=nullptr;
     QMenu *m_traceMenu = nullptr;
@@ -163,6 +179,7 @@ private:
     MyMdiArea *m_mdiArea1 = nullptr;
     QMenu* m_windowbtn=nullptr;
     int cannums = 0;
+    int linnums = 0;
 
     QDialog *m_interfaceDialog = nullptr;
 
@@ -178,12 +195,14 @@ private:
     QMap<QString,QWidget> map;
 
     CanReceiveThread *m_canRecvThread = nullptr;
+    LinReceiveThread *m_linRecvThread = nullptr;
     MsgSenderDialog *m_msgsend = nullptr;
 
     QMenu *m_pMyMenu;
 
     //项目保存与加载
-    ProjectSaveHelper *m_projectSaveHelper = nullptr;
+   // ProjectSaveHelper *m_projectSaveHelper = nullptr;
+
     ProjectLoadHelper *m_projectLoadHelper = nullptr;
 
     //

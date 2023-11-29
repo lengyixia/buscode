@@ -7,14 +7,20 @@
 #include "hierarchicalheaderview.h"
 #include "periodicmessage.h"
 #include "hexeditdialog.h"
+#include "projectsavehelper.h"
+#include "graphicpage.h"
+#include "datawindow.h"
+
+#include <QMenu>
 
 CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<PeriodicMessage*> &periodicMessages,QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::CanConfigurationWidget)
     , m_periodicMessages(periodicMessages)
+    , m_channel(chn)
 {
     ui->setupUi(this);
-    this->setWindowFlags(this->windowFlags() | Qt::WindowStaysOnTopHint);
+    this->setWindowFlags(this->windowFlags());
     initMsgView(chn,periodicMessages);
     initSigView(chn,periodicMessages);
 }
@@ -66,6 +72,9 @@ void CanConfigurationWidget::initSigView(const Channel &chn,QList<PeriodicMessag
 //    m_sigdelegate = new CanMsgDelegate(periodicMessages);
 //    ui->sigTableView->setItemDelegate(m_sigdelegate);
 
+    ui->sigTableView->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(ui->sigTableView, &QTableView::customContextMenuRequested, this, &CanConfigurationWidget::onContextMenuRequested);
+
     ui->sigTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
     ui->sigTableView->verticalHeader()->setDefaultSectionSize(24);
     ui->sigTableView->horizontalHeader()->setStretchLastSection(true);
@@ -74,6 +83,57 @@ void CanConfigurationWidget::initSigView(const Channel &chn,QList<PeriodicMessag
     ui->sigTableView->setColumnWidth(static_cast<int>(CanSigModel::CanSigCol::Inc), 25);
     ui->sigTableView->setColumnWidth(static_cast<int>(CanSigModel::CanSigCol::Enable), 48);
     ui->sigTableView->resizeColumnToContents(static_cast<int>(CanSigModel::CanSigCol::Enable));
+}
+
+void CanConfigurationWidget::addsignalselect(const QString &winName, const QString &signalName)
+{
+    QString chnname = m_channel.name;
+
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();   
+    if(winName == ""){
+        obj.getMainwindow()->quickCreateGraphic();
+        QList<GraphicPage *> graphiclist = obj.getGraphicList();
+
+        GraphicPage *latestPage = graphiclist.last();
+        latestPage->addselectSignal(chnname,signalName);
+        latestPage->show();
+
+    }else {
+        QList<GraphicPage *> graphiclist = obj.getGraphicList();
+        for (GraphicPage *page : graphiclist)
+        {
+            if (page->windowTitle() == winName)
+            {
+                page->addselectSignal(chnname,signalName);
+                break;
+            }
+        }
+    }
+}
+
+void CanConfigurationWidget::addsignalDataWindow(const QString &winName, const QString &signalName)
+{
+    QString chnname = m_channel.name;
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    if(winName == ""){
+        obj.getMainwindow()->quickCreateData();
+        QList<DataWindow *> datalist = obj.getDataWindowList();
+
+        DataWindow *latestPage = datalist.last();
+        latestPage->addselectSignal(chnname,signalName);
+        latestPage->show();
+
+    }else {
+        QList<DataWindow *> datalist = obj.getDataWindowList();
+        for (DataWindow *page : datalist)
+        {
+            if (page->windowTitle() == winName)
+            {
+                page->addselectSignal(chnname,signalName);
+                break;
+            }
+        }
+    }
 }
 
 void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &index)
@@ -102,6 +162,12 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
 void CanConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)
 {
     m_sigmodel->setActivedMsgIdx(index.row());
+}
+
+void CanConfigurationWidget::on_copyBtn_clicked()
+{
+    int row = ui->msgTableView->currentIndex().row();
+    m_msgmodel->copyRow(row);
 }
 
 void CanConfigurationWidget::on_addBtn_clicked()
@@ -139,4 +205,84 @@ void CanConfigurationWidget::on_disableBtn_clicked()
         m_periodicMessages[i]->setEnable(false);
     }
     m_msgmodel->refresh();
+}
+
+void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
+{
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    QList<GraphicPage *> graphiclist = obj.getGraphicList();
+    QList<DataWindow *> datawindowlist = obj.getDataWindowList();
+
+    QStringList list;
+    for (GraphicPage *page : graphiclist)
+    {
+        list.append(page->windowTitle());
+    }
+
+    QStringList list_2;
+    for (DataWindow *page_2 : datawindowlist)
+    {
+        list_2.append(page_2->windowTitle());
+    }
+
+    // 创建菜单栏
+    QMenu contextMenu(this);
+    QMenu graphicMenu;
+    QMenu dataMenu;
+    contextMenu.addAction(graphicMenu.menuAction());
+    contextMenu.addAction(dataMenu.menuAction());
+    graphicMenu.setTitle("Add to Graphic Windows");
+    dataMenu.setTitle("Add to Data Windows");
+    //dataMenu.setIcon(iconData);
+    //graphicMenu.setIcon(iconGraphic);
+    // 添加菜单项
+//    QAction *action1 = graphicMenu.addAction(iconGraphic,"New Graphic Window");
+//    QAction *action3 = dataMenu.addAction(iconData,"New Data Window");
+    QAction *action1 = graphicMenu.addAction("New Graphic Window");
+    QAction *action3 = dataMenu.addAction("New Data Window");
+    // 连接菜单项的信号和槽函数
+    connect(action1, &QAction::triggered, this,[=](){
+        QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
+        QModelIndex index = ui->sigTableView->indexAt(pos);
+        QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
+        QString name = model->data(index1).toString();
+        qDebug()<<"name"<<name;
+        addsignalselect("",name);
+    });
+    graphicMenu.addSeparator();
+    for(auto& str:list)
+    {
+       QAction *action2 = graphicMenu.addAction(str);
+       connect(action2, &QAction::triggered, this,[=](){
+           QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
+           QModelIndex index = ui->sigTableView->indexAt(pos);
+           QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
+           QString name = model->data(index1).toString();
+           addsignalselect(str,name);
+       });
+    }
+//==========================================================
+    connect(action3, &QAction::triggered, this,[=](){
+        QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
+        QModelIndex index = ui->sigTableView->indexAt(pos);
+        QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
+        QString name = model->data(index1).toString();
+        addsignalDataWindow("",name);
+    });
+    dataMenu.addSeparator();
+    for(auto& str:list_2)
+    {
+        QAction *action4 = dataMenu.addAction(str);
+        connect(action4, &QAction::triggered, this,[=](){
+            QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
+            QModelIndex index = ui->sigTableView->indexAt(pos);
+            QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
+            QString name = model->data(index1).toString();
+            addsignalDataWindow(str,name);
+        });
+    }
+
+    // 显示菜单栏
+    contextMenu.exec(ui->sigTableView->viewport()->mapToGlobal(pos));
+
 }

@@ -282,6 +282,19 @@ void CanMsgModel::addNewRow(int row)
     connect(cpm,&CanPeriodicMessage::sendOver,this,&CanMsgModel::refresh);
 }
 
+void CanMsgModel::copyRow(int row, const QModelIndex &parent)
+{
+    if(row<0 || row>=m_periodicMessages.size()) return;
+
+    beginInsertRows(parent, row, row);
+    CanPeriodicMessage *cpm = new CanPeriodicMessage(m_chnName,this);
+    *cpm = *static_cast<CanPeriodicMessage*>(m_periodicMessages[row]);
+    m_periodicMessages.insert(row,cpm);
+    endInsertRows();
+
+    connect(cpm,&CanPeriodicMessage::sendOver,this,&CanMsgModel::refresh);
+}
+
 void CanMsgModel::refresh()
 {
     beginResetModel();

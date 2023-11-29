@@ -4,6 +4,7 @@
 #include "libqtfibex/inc/FibexFile.h"
 #include "databasemanager.h"
 #include <QDebug>
+#include "framedata.h"
 /// @date: 2023.08.30 change by name
 /// @brief:
 using namespace Vector::DBC;
@@ -533,6 +534,28 @@ QString XFrameData::name() const
     }
 
     return name;
+}
+
+QString XFrameData::getname(quint32 id) const
+{
+//    bool ok = false;
+//    auto dbcmsg = AppSingleton<DataBaseManager>::instance().getDbcMessage(m_chnName,id,ok);
+//    if(ok){
+//        for(auto it = dbcmsg.m_signals.constBegin();it!=dbcmsg.m_signals.constEnd();++it)
+//        {
+//            Vector::DBC::Signal sig = it.value();
+//            SigValueInfo info;
+
+//            info.rawValue = sig.decode((unsigned char*)data.data());
+//            info.phyValue = sig.rawToPhysicalValue(info.rawValue);
+//            info.unit = sig.unit;
+//            info.description = sig.comment;
+//            info.maxRawValue = sig.maximumRawValue();
+//            info.minRawValue = sig.minimumRawValue();
+//            bool ret = sig.getTextValues((unsigned char*)data.data(), info.valueString, info.valueDescription);
+//            if(ret) sigmap.insert(sig.name,info);
+//        }
+//    }
 }
 
 QString XFrameData::channel() const

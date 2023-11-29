@@ -28,6 +28,8 @@ TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
     m_headerList << "Time" << "Name" << "Chn" << "ID" << "Frame Type"
                  << "Brs" << "Dir"  << "Data Len" << "Info" << "Data";
     m_rootItem = new TraceItem(0,QList<QVariant>(),nullptr);
+    m_view->setContextMenuPolicy(Qt::CustomContextMenu);
+    //connect(m_view, &QWidget::customContextMenuRequested, m_view, &MyTreeView::slotCustomContextMenu);
 }
 
 TraceModel::~TraceModel()
@@ -148,17 +150,22 @@ void TraceModel::setViewColumnWidth()
     m_view->setColumnWidth(6,40);
     m_view->setColumnWidth(7,75);
     m_view->setColumnWidth(8,80);
+
+}
+
+void TraceModel::setMaxRow(int row)
+{
+    m_maxRow = row;
 }
 
 void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 {
-    static const int maxrow = 3000;
     m_rootItem->appendChild(new TraceItem(1,dataframe,m_rootItem));
 
     int count = m_rootItem->childCount();
-    if(count>maxrow)
+    if(count>m_maxRow)
     {
-        m_rootItem->removeChilds(0,count-maxrow);
+        m_rootItem->removeChilds(0,count-m_maxRow);
     }
 }
 
