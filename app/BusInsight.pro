@@ -1,4 +1,4 @@
-QT       += core gui xml printsupport
+QT += core gui xml printsupport
 QT += network
 QT += xlsx
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
@@ -55,6 +55,8 @@ INCLUDEPATH += $$PWD/onboardapplication
 DEPENDPATH += $$PWD/libqScintilla/src/Qsci
 INCLUDEPATH += $$PWD/libmaterial
 INCLUDEPATH += $$PWD/lib
+INCLUDEPATH += $$PWD/aboutdialog
+INCLUDEPATH += $$PWD/upgrade
 
 
 INCLUDEPATH += $$PWD/libbinlog/include
@@ -70,7 +72,6 @@ include($$PWD/pythonqt/build/common.prf)
 include($$PWD/pythonqt/build/python.prf)
 include($$PWD/libpythonqt/libpythonqt.pri)
 include($$PWD/utils/utils.pri)
-include($$PWD/QSimpleUpdater/QSimpleUpdater.pri)
 include($$PWD/libqtfibex/libQtFibex.pri)
 include($$PWD/libqtldf/libqtldf.pri)
 include($$PWD/libqScintilla/libqScintilla.pri)
@@ -98,7 +99,6 @@ FORMS += \
     configurepage/mappingpage.ui \
     devicesetting/deviceconfig.ui \
     devicesetting/msgsenderdialog.ui \
-    diagnosispage.ui \
     mainwindow.ui \
     monitorpage/busloadpage/busloadpage.ui \
     monitorpage/logviewwindow/logviewwidget.ui \
@@ -120,9 +120,14 @@ FORMS += \
     simulationpage/simulationpage.ui \
     uds/diagnosticsettingdialog.ui \
     uds/diagnosticwindow.ui \
-    uds/udstestdialog.ui
+    uds/udstestdialog.ui \
+    upgrade/ChangeLogDialog.ui \
+    upgrade/Downloader.ui \
+    upgrade/updateDialog.ui
 
 HEADERS += \
+    aboutdialog/aboutdialog.h \
+    app_version.h \
     appconfig.h \
     appsingleton.h \
     canbittiming.h \
@@ -144,7 +149,6 @@ HEADERS += \
     devicesetting/deviceconfig.h \
     devicesetting/msgsenderdialog.h \
     devicesetting/tprogressdialog.h \
-    diagnosispage.h \
     framedata.h \
     globalconstants.h \
     iconfig.h \
@@ -240,6 +244,11 @@ HEADERS += \
     uds/udsserviceobject.h \
     uds/udstestdialog.h \
     uds/udstracemodel.h \
+    upgrade/ChangeLogDialog.h \
+    upgrade/downloader.h \
+    upgrade/qSimpleUpdater.h \
+    upgrade/updatedialog.h \
+    upgrade/updater.h \
     xbase/ecuresource.h \
     xbase/ecutypes.h \
     xbase/xcanmessage.h \
@@ -254,6 +263,7 @@ HEADERS += \
 
 
 SOURCES += \
+    aboutdialog/aboutdialog.cpp \
     appconfig.cpp \
     canbittiming.cpp \
     carConfig/carconfigdialog.cpp \
@@ -272,7 +282,6 @@ SOURCES += \
     core/replaythread.cpp \
     devicesetting/deviceconfig.cpp \
     devicesetting/msgsenderdialog.cpp \
-    diagnosispage.cpp \
     globalconstants.cpp \
     iconfig.cpp \
     iproject.cpp \
@@ -364,6 +373,11 @@ SOURCES += \
     uds/udsserviceobject.cpp \
     uds/udstestdialog.cpp \
     uds/udstracemodel.cpp \
+    upgrade/ChangeLogDialog.cpp \
+    upgrade/downloader.cpp \
+    upgrade/qSimpleUpdater.cpp \
+    upgrade/updatedialog.cpp \
+    upgrade/updater.cpp \
     xbase/ecuresource.cpp \
     xbase/xcanmessage.cpp \
     xbase/xcanpacket.cpp \

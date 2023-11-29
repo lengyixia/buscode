@@ -1526,7 +1526,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
      <x>0</x>
      <y>0</y>
      <width>1153</width>
-     <height>28</height>
+     <height>22</height>
     </rect>
    </property>
    <property name="font">
@@ -1556,6 +1556,8 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
     <property name="title">
      <string>Database</string>
     </property>
+    <addaction name="actionCAN_Db_Browser"/>
+    <addaction name="actionLIN_LDF_Browser"/>
    </widget>
    <widget class="QMenu" name="menuTools">
     <property name="font">
@@ -1568,7 +1570,6 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
     </property>
     <addaction name="actionMessage_Sender"/>
     <addaction name="separator"/>
-    <addaction name="actionFirmware_Upgrade"/>
     <addaction name="separator"/>
     <addaction name="actionCar_Config_Window"/>
     <addaction name="separator"/>
@@ -1589,6 +1590,7 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
      <string>Help</string>
     </property>
     <addaction name="actionReboot_Device"/>
+    <addaction name="actionabout"/>
    </widget>
    <addaction name="menuProject"/>
    <addaction name="menuDatabase"/>
@@ -1659,6 +1661,21 @@ QPushButton#configureBtn:checked,QPushButton#monitorBtn:checked,QPushButton#simu
   <action name="actionSave_Project">
    <property name="text">
     <string>Save Project</string>
+   </property>
+  </action>
+  <action name="actionabout">
+   <property name="text">
+    <string>About</string>
+   </property>
+  </action>
+  <action name="actionCAN_Db_Browser">
+   <property name="text">
+    <string>CAN Database Browser</string>
+   </property>
+  </action>
+  <action name="actionLIN_LDF_Browser">
+   <property name="text">
+    <string>LIN LDF Browser</string>
    </property>
   </action>
  </widget>

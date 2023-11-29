@@ -4,9 +4,7 @@
 #include <QButtonGroup>
 
 #include "projectobject.h"
-#include "monitorpage.h"
 #include "simulationpage.h"
-#include "diagnosispage.h"
 #include "logviewwidget.h"
 #include "tracepage.h"
 #include "graphicpage.h"
@@ -19,10 +17,9 @@
 #include "canreceivethread.h"
 #include "canobject.h"
 #include "connobject.h"
-
-#include "wizbus_basic.h"
-#include "wizbus_basic_c++.h"
 #include <QMdiArea>
+#include "aboutdialog.h"
+
 
 #include <QInputDialog>
 #include <QTabBar>
@@ -160,7 +157,7 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMen
     return sub;
 }
 
-extern int m_udsResult;
+int m_udsResult;
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -360,6 +357,9 @@ MainWindow::MainWindow(QWidget *parent)
     interfacepage->setModal(false);
     AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
     initProjectHelper();
+
+    //更新窗口
+
 }
 
 void MainWindow::showCustomMenu()
@@ -735,11 +735,6 @@ void MainWindow::on_actionOn_board_Application_triggered()
 }
 
 
-void MainWindow::on_actionFirmware_Upgrade_triggered()
-{
-    //待开发
-}
-
 void MainWindow::on_actionReboot_Device_triggered()
 {
     //下位机已有指令待开发
@@ -778,9 +773,46 @@ void MainWindow::on_actionSave_Project_triggered()
     m_projectSaveHelper->saveProject(testPath);
 }
 
-//获取合适窗口大小使用
-//QTimer *t = new QTimer(this);
-//connect(t,&QTimer::timeout,[&](){
-//    qDebug() << databasepage->geometry();
-//});
-//t->start(1000);
+void MainWindow::on_actionabout_triggered()
+{
+    AboutDialog dialog(this);
+    dialog.exec();
+}
+
+
+void MainWindow::on_actionLIN_LDF_Browser_triggered()
+{
+    QStringList paraList;
+    auto str=QFileDialog::getOpenFileName(this,"select LDF file");
+    if(str.isEmpty())
+        return;
+    paraList<<str;
+    QProcess process(this);
+    process.startDetached("LDF_Browser.exe", paraList );
+}
+
+
+void MainWindow::on_actionCAN_Db_Browser_triggered()
+{
+    QStringList paraList;
+    auto str=QFileDialog::getOpenFileName(this,"select LDF file");
+    if(str.isEmpty())
+        return;
+    paraList<<str;
+    QProcess process(this); //启动外部程序
+    qInfo()<<process.startDetached("dbc_browser.exe", paraList);
+}
+
+void MainWindow::creatUpgradeWindow()
+{
+    upgrade = new UpdateDialog(this);
+    connect(upgrade, &UpdateDialog::newVersionNotify, this, &MainWindow::noticefyNewVersion);
+    upgrade->hide();
+    upgrade->checkForUpdates();
+}
+
+void MainWindow::noticefyNewVersion()
+{
+
+}
+

@@ -1,5 +1,4 @@
 ﻿#include "udsclient.h"
-//#include "log.h"
 #include "wizbus_basic.h"
 #include "wizbus_docan.h"
 #include <QTimer>

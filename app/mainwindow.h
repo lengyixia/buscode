@@ -16,7 +16,7 @@
 #include "carconfigwindow.h"
 #include "sscreenconfigdialog.h"
 #include <QProxyStyle>
-
+#include "updatedialog.h"
 class QButtonGroup;
 class CanReceiveThread;
 class ProjectSaveHelper;
@@ -111,7 +111,6 @@ private slots:
     void on_actionMessage_Sender_triggered();
     void on_actionCar_Config_Window_triggered();
     void on_actionOn_board_Application_triggered();
-    void on_actionFirmware_Upgrade_triggered();
     void on_actionReboot_Device_triggered();
 
     void on_cascadeSubWindow_clicked();
@@ -130,6 +129,16 @@ private slots:
     void on_actionOpen_Project_triggered();
 
     void on_actionSave_Project_triggered();
+
+    void on_actionabout_triggered();
+
+    void on_actionLIN_LDF_Browser_triggered();
+
+    void on_actionCAN_Db_Browser_triggered();
+
+    void creatUpgradeWindow();
+
+    void  noticefyNewVersion();
 
 private:
     Ui::MainWindow *ui;
@@ -176,5 +185,8 @@ private:
     //项目保存与加载
     ProjectSaveHelper *m_projectSaveHelper = nullptr;
     ProjectLoadHelper *m_projectLoadHelper = nullptr;
+
+    //
+    UpdateDialog* upgrade=nullptr;
 };
 #endif // MAINWINDOW_H

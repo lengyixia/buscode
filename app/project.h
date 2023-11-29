@@ -14,8 +14,6 @@ class Project :public QObject
 public:
     Project(QWidget*w) :mw(w){}
     ~Project();
-    bool openBusEngine();
-    void getAllDevice(int);
     void closeDevice() {emit sigCloseDevice();}
     void openDevice(int, QString dev) {emit sigOpenDevice(dev);}
     void sendMsgRaw(const QByteArray &raw);
@@ -35,16 +33,12 @@ public slots:
 #endif
 
 protected:
-//    HAL *current = NULL;
-//    QList <HAL *> hals;
+
     QWidget *mw;
     int m_action = 0; // 0 stop, 1 start, 2 pause
     QThread *m_workerThread;
 
-    void initHAL(int);
-//    void setupSig(HAL *hal);
-//    void registerHAL(HAL *hal) {hals << hal; /* hal->start(); */}
-//    virtual void sendFrame(const XBusFrame *frame) {emit sigSendFrame(frame);}
+
 
 signals:
     void sigRefreshDevice(int argu = 0);
@@ -58,7 +52,5 @@ signals:
     void halIsotpResponse(const QByteArray&);
     void usbEvent(bool);
 private:
-    bool checkSaintBusEngine();
-    bool checkiEngine();
 };
 #endif
