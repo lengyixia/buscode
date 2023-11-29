@@ -18,13 +18,14 @@ class CanConfigurationWidget : public QWidget
     Q_OBJECT
     friend class SendCanMsgWidget;
 public:
-    explicit CanConfigurationWidget(const Channel &chn,QList<PeriodicMessage*> &periodicMessages,QWidget *parent = nullptr);
+    explicit CanConfigurationWidget(const Channel &chn,QList<PeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent = nullptr);
     ~CanConfigurationWidget();
 
 private:
     void initMsgView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages);
     void initSigView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages);
     void addsignalselect(const QString& winName,const QString& signalName);
+    void setMessageFromDb();
     void addsignalDataWindow(const QString& winName,const QString& signalName);
 
 private slots:
@@ -58,6 +59,7 @@ protected:
     CanSigDelegate *m_sigdelegate = nullptr;
 
     Channel m_channel;
+    bool m_canSetChannel;
 };
 
 #endif // CANCONFIGURATIONWIDGET_H

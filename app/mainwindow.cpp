@@ -4,9 +4,7 @@
 #include <QButtonGroup>
 
 #include "projectobject.h"
-#include "monitorpage.h"
 #include "simulationpage.h"
-#include "diagnosispage.h"
 #include "logviewwidget.h"
 #include "tracepage.h"
 #include "graphicpage.h"
@@ -21,11 +19,9 @@
 #include "canreceivethread.h"
 #include "linreceivethread.h"
 #include "connobject.h"
-#include "databasemanager.h"
-
-#include "wizbus_basic.h"
-#include "wizbus_basic_c++.h"
 #include <QMdiArea>
+#include "aboutdialog.h"
+#include "databasemanager.h"
 
 #include <QInputDialog>
 #include <QTabBar>
@@ -173,7 +169,7 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMen
     return sub;
 }
 
-extern int m_udsResult;
+int m_udsResult;
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -413,8 +409,6 @@ void MainWindow::closeTab(const int& index)
     if (index == -1 || index == 0) {
         return;
     }
-
-    QWidget* tabItem = ui->tabWidget->widget(index);
     // Removes the tab at position index from this stack of widgets.
     // The page widget itself is not deleted.
     ui->tabWidget->removeTab(index);//会内存泄露 删除页面   移除subwindow
@@ -511,7 +505,7 @@ void MainWindow::newLogViewWindow()
 void MainWindow::newEcuWindow()
 {
     bool ok = false;
-    QString type = QInputDialog::getItem(this,"Bus Type","Please select transmit message protocal bus type",QStringList()<<"CAN",0,false,&ok,Qt::WindowFlags(Qt::Drawer));
+    QString type = QInputDialog::getItem(this,"Bus Type","Please select message protocal type",QStringList()<<"CAN",0,false,&ok,Qt::WindowFlags(Qt::Drawer));
     if(!ok) return;
 
     if(type == "CAN")
@@ -888,11 +882,6 @@ void MainWindow::on_actionLog2Csv_triggered()
     }
 }
 
-void MainWindow::on_actionFirmware_Upgrade_triggered()
-{
-    //待开发
-}
-
 void MainWindow::on_actionReboot_Device_triggered()
 {
     //下位机已有指令待开发
@@ -901,9 +890,21 @@ void MainWindow::on_actionReboot_Device_triggered()
 
 void MainWindow::on_projectStartBtn_clicked()
 {
+    //如果绑定的channel数量不等于项目的channel数量，需要提示
+    ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+    if(proObj.getAllProjectChnNum() != AppSingleton<ConnObject>::instance().getUsedRealChnNum())
+    {
+        auto ret = QMessageBox::warning(this,
+                                        "warn",
+                                        "The current project has an unbound interface.\nDo you want to continue running it?",
+                                        QMessageBox::Yes | QMessageBox::Cancel,
+                                        QMessageBox::Cancel);
+        if(ret != QMessageBox::Yes) return;
+    }
+
     ui->projectStartBtn->setEnabled(false);
     ui->projectStopBtn->setEnabled(true);
-    AppSingleton<ProjectObject>::instance().setRunning(true);
+    proObj.setRunning(true);
 }
 
 void MainWindow::on_projectStopBtn_clicked()
@@ -957,6 +958,49 @@ void MainWindow::on_actionSave_triggered()
 
 }
 
+void MainWindow::on_actionabout_triggered()
+{
+    AboutDialog dialog(this);
+    dialog.exec();
+}
+
+
+void MainWindow::on_actionLIN_LDF_Browser_triggered()
+{
+    QStringList paraList;
+    auto str=QFileDialog::getOpenFileName(this,"select LDF file");
+    if(str.isEmpty())
+        return;
+    paraList<<str;
+    QProcess process(this);
+    process.startDetached("LDF_Browser.exe", paraList );
+}
+
+
+void MainWindow::on_actionCAN_Db_Browser_triggered()
+{
+    QStringList paraList;
+    auto str=QFileDialog::getOpenFileName(this,"select LDF file");
+    if(str.isEmpty())
+        return;
+    paraList<<str;
+    QProcess process(this); //启动外部程序
+    qInfo()<<process.startDetached("dbc_browser.exe", paraList);
+}
+
+void MainWindow::creatUpgradeWindow()
+{
+    upgrade = new UpdateDialog(this);
+    connect(upgrade, &UpdateDialog::newVersionNotify, this, &MainWindow::noticefyNewVersion);
+    upgrade->hide();
+    upgrade->checkForUpdates();
+}
+
+void MainWindow::noticefyNewVersion()
+{
+
+}
+
 void MainWindow::on_actionSave_As_triggered()
 {
     QString dir = AppSingleton<ProjectObject>::instance().getProjectPath();
@@ -975,7 +1019,7 @@ void MainWindow::on_actionExport_Project_triggered()
     if(dir.isEmpty()) return;
 
     QString projectName = QDir(dir).dirName();
-    QString savePath = QString("%1/%2.xml").arg(dir).arg(projectName);
+    QString savePath = QString("%1/%2.xml").arg(dir,projectName);
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
     obj.saveProject(savePath);
     //使用到的数据库也都移动过去
@@ -983,7 +1027,7 @@ void MainWindow::on_actionExport_Project_triggered()
     for(auto it = pathMap.begin();it!=pathMap.end();++it)
     {
         QFileInfo info(it.value());
-        const QString newName = QString("%1/%2").arg(dir).arg(info.fileName());
+        const QString newName = QString("%1/%2").arg(dir,info.fileName());
         QFile::copy(it.value(),newName);
     }
     QMessageBox::information(this,"Tip","Exprot project completion.");
@@ -996,7 +1040,7 @@ void MainWindow::on_actionImport_Project_triggered()
     if(dir.isEmpty()) return;
 
     QString projectName = QDir(dir).dirName();
-    QString loadPath = QString("%1/%2.xml").arg(dir).arg(projectName);
+    QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
     if(!QFileInfo(loadPath).isFile())
     {
         QMessageBox::critical(this,"Error","There are no project files in this path.");
@@ -1012,11 +1056,5 @@ void MainWindow::on_actionExit_triggered()
 }
 
 
-//获取合适窗口大小使用
-//QTimer *t = new QTimer(this);
-//connect(t,&QTimer::timeout,[&](){
-//    qDebug() << databasepage->geometry();
-//});
-//t->start(1000);
 
 

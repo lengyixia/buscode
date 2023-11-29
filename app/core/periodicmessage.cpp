@@ -4,6 +4,8 @@
 #include <QTimer>
 #include <QDateTime>
 #include "connobject.h"
+#include "databasemanager.h"
+#include "DBCHelper.h"
 
 QList<PeriodicMessage*> PeriodicMessage::m_allCycleMessage = QList<PeriodicMessage*>();
 
@@ -183,6 +185,29 @@ void CanPeriodicMessage::operator=(const CanPeriodicMessage &cpm)
 
     this->m_timer->setInterval(cpm.m_timer->interval());
     if(cpm.m_timer->isActive()) this->m_timer->start();
+}
+
+void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
+    if(!network) return;
+    auto msg = network->findMsgByID(id);
+    if(!msg) return;
+
+    this->m_id = msg->id;
+    this->m_isFd = DBCHelper::isMessageForamtFD(msg, network);
+    //通过每个信号获取对应位置的值
+    QByteArray tmpdata(msg->size,'0');
+    for(auto it = msg->m_signals.constBegin();it!=msg->m_signals.constEnd();++it)
+    {
+        const Vector::DBC::Signal *pSignal = &it.value();
+        bool ok = false;
+        double rawvalue = DBCHelper::getDefaultSignalValue(pSignal, network, &ok);
+        pSignal->encode((uint8_t *)tmpdata.data(), rawvalue);
+    }
+    this->m_data = tmpdata;
+    this->setPeriod(DBCHelper::getMessageCycleTime(msg, network, (quint8 *)tmpdata.data()));
+    this->setEnable(true);
 }
 
 void CanPeriodicMessage::sendMessageOnce()

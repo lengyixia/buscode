@@ -6,6 +6,7 @@
 #include "krecursivefilterproxymodel.h"
 #include "utils.h"
 #include "projectobject.h"
+#include <QMessageBox>
 
 DbObjSelectDialog::DbObjSelectDialog(const Channel &chn,QWidget *parent) :
     QDialog(parent),
@@ -53,7 +54,11 @@ int DbObjSelectDialog::customExec()
     m_sortModel->clear();
     ui->m_lineEdit->clear();
 
-    buildModels();
+    if(!buildModels())
+    {
+        QMessageBox::information(this,"Tips","The database is not loaded.");
+        return QDialog::Rejected;
+    }
     return exec();
 }
 
@@ -103,11 +108,11 @@ void DbObjSelectDialog::on_m_treeView_doubleClicked(const QModelIndex &index)
     if(index.isValid() && !index.child(0, 0).isValid()) accept();
 }
 
-void DbcNodeSelectDialog::buildModels()
+bool DbcNodeSelectDialog::buildModels()
 {
     Q_ASSERT(m_channel.type==Channel::CanChannel);
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_channel.name);
-    if(!network) return;
+    if(!network) return false;
 
     m_model->setHorizontalHeaderLabels(QStringList()<<"Name"<<"Comment");
     QStandardItem *itemNetwork = new QStandardItem(network->name);
@@ -130,6 +135,7 @@ void DbcNodeSelectDialog::buildModels()
 
     QHeaderView *header = ui->m_treeView->header();
     header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    return true;
 }
 
 void DbObjSelectDialog::addCanSignals(const QString &chnName)
@@ -186,6 +192,8 @@ DbcSignalSelectDialog::DbcSignalSelectDialog(const Channel &chn, QWidget *parent
     : DbObjSelectDialog(chn,parent)
 {
     setWindowTitle("Signals");
+    ui->m_treeView->setSelectionMode(QAbstractItemView::SingleSelection);
+    ui->m_treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
 }
 
 bool DbcSignalSelectDialog::getSelectSignal(QStringList &sigNameList, QList<quint32> &msgIdList)
@@ -221,11 +229,13 @@ bool DbcSignalSelectDialog::getSelectSignal(QStringList &sigNameList, QList<quin
     return true;
 }
 
-void DbcSignalSelectDialog::buildModels()
+bool DbcSignalSelectDialog::buildModels()
 {
+    if(!AppSingleton<DataBaseManager>::instance().isLoadDatabase(m_channel)) return false;
     Q_ASSERT(m_channel.type==Channel::CanChannel);
     m_model->setHorizontalHeaderLabels(QStringList()<<"Name"<<"Tx Node"<<"Id"<<"Comment");
     addCanSignals(m_channel.name);
+    return true;
 }
 
 //选择所有数据库的信号-------------------------------------
@@ -269,14 +279,19 @@ bool AllDbSignalSelectDialog::getSelectSignal(QList<std::pair<QString,QString>> 
     return true;
 }
 
-void AllDbSignalSelectDialog::buildModels()
+bool AllDbSignalSelectDialog::buildModels()
 {
     m_model->setHorizontalHeaderLabels(QStringList()<<"Name"<<"Tx Node"<<"Id"<<"Comment");
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     int cannum = obj.getChannelNum(Channel::CanChannel);
+    bool flag = false;
     for(int i =0;i<cannum;++i)
     {
-        addCanSignals(QString("CAN-%1").arg(i+1));
+        const QString vname = QString("CAN-%1").arg(i+1);
+        if(!AppSingleton<DataBaseManager>::instance().isLoadDatabase(Channel(Channel::CanChannel,vname))) continue;
+        addCanSignals(vname);
+        flag = true;
     }
+    return flag;
 }

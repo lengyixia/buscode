@@ -10,10 +10,10 @@
 static QStringList StdDataLengthList = QString("0,1,2,3,4,5,6,7,8").split(",");
 static QStringList FdDataLengthList = QString("0,1,2,3,4,5,6,7,8,12,16,20,24,32,48,64").split(",");
 
-CanMsgDelegate::CanMsgDelegate(QList<PeriodicMessage *> &periodicMessages, QObject *parent,bool canSetChn)
+CanMsgDelegate::CanMsgDelegate(QList<PeriodicMessage *> &periodicMessages,bool canSetChn, QObject *parent)
     : QStyledItemDelegate(parent)
     , m_periodicMessages(periodicMessages)
-    , m_canSetChn(canSetChn)
+    , m_canSetChannel(canSetChn)
 {
 }
 
@@ -32,7 +32,7 @@ QWidget *CanMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         {
             QComboBox *cb = new QComboBox(parent);
             QStringList showList;
-            if(m_canSetChn)
+            if(m_canSetChannel)
             {
                 int num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::CanChannel);
                 for(int i =1;i<=num;++i) showList << QString("CAN-%1").arg(i);

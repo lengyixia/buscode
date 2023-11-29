@@ -3,11 +3,12 @@
 #include "canmsgmodel.h"
 #include <QHBoxLayout>
 #include "canconfigurationwidget.h"
+#include "canmsgdelegate.h"
 
 SendCanMsgWidget::SendCanMsgWidget(QWidget *parent)
     : QWidget(parent)
 {
-    m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,this);
+    m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
     QHBoxLayout *layout = new QHBoxLayout(this);
     layout->setSpacing(0);
     layout->setMargin(0);

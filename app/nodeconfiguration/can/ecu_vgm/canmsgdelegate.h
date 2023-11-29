@@ -8,7 +8,7 @@ class CanMsgDelegate : public QStyledItemDelegate
 {
     Q_OBJECT
 public:
-    CanMsgDelegate(QList<PeriodicMessage*> &periodicMessages,QObject *parent = nullptr,bool canSetChn = false);
+    CanMsgDelegate(QList<PeriodicMessage*> &periodicMessages,bool canSetChn,QObject *parent = nullptr);
 
     QWidget * createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
     void setEditorData(QWidget *editor, const QModelIndex &index) const override;
@@ -19,7 +19,7 @@ public:
 
 private:
     QList<PeriodicMessage*> &m_periodicMessages;
-    bool m_canSetChn;
+    bool m_canSetChannel = false;
 };
 
 #endif // CANMSGDELEGATE_H

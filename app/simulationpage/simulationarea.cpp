@@ -159,11 +159,6 @@ void SimulationArea::updateCenterWidget()
 QString SimulationArea::getDbNodeName()
 {
     QString pickname;
-    if(!AppSingleton<DataBaseManager>::instance().isLoadDatabase(m_channel))
-    {
-        QMessageBox::information(this,"Tips","No DBC file loaded");
-        return pickname;
-    }
     if(!dbcNodeSelDialog)
     {
         dbcNodeSelDialog = new DbcNodeSelectDialog(m_channel,this);

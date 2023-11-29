@@ -54,6 +54,16 @@ double ProjectObject::getRelativeTime(quint64 time)
     return static_cast<double>(time - m_startTime) / 1000000000;
 }
 
+int ProjectObject::getAllProjectChnNum()
+{
+    int num = 0;
+    for(auto it = m_channelNumMap.begin();it!=m_channelNumMap.end();++it)
+    {
+        num += it.value();
+    }
+    return num;
+}
+
 int ProjectObject::getChannelNum(Channel::ChannelType type)
 {
     int key = static_cast<int>(type);

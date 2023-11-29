@@ -23,8 +23,9 @@ public:
     QString getRealName(const QString &vname);
     QMap<QString,QString> getVToRMap();
     QMap<QString,QString> getRToVMap();
-    bool m_devConnected = false;
+    int getUsedRealChnNum();
 
+    bool m_devConnected = false;
     QString cur_devname;
 
 signals:
