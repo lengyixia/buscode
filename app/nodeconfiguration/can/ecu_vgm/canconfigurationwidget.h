@@ -26,6 +26,7 @@ private:
     void initSigView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages);
     void addsignalselect(const QString& winName,const QString& signalName);
     void setMessageFromDb();
+    void addsignalDataWindow(const QString& winName,const QString& signalName);
 
 private slots:
     void on_msgTableView_doubleClicked(const QModelIndex &index);

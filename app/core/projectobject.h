@@ -37,8 +37,6 @@ signals:
     void fxrNumChange(int num);
     void ethNumChange(int num);
 
-    void signalSelect(const QString&,const QString&); //传递添加graphic信号
-
 private:
     QString m_projectPath;          //项目路径
     QStringList m_historyPath;      //最近访问的项目路径

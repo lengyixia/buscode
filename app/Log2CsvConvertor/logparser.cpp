@@ -560,21 +560,6 @@ BLFLogParser::BLFLogParser(IProject *pro, const QString &fileName, QObject *pare
     QByteArray arr=fileName.toLatin1();
     blfFile = BLCreateFile(arr.data(),GENERIC_READ);
 
-//    blfFile = BLCreateFile(filePath, GENERIC_READ);
-//    if (INVALID_HANDLE_VALUE == blfFile) {
-
-//        return;
-//    }
-
-    //这位置写的什么意思？
-    /*
-    VBLFileStatisticsEx fileStatistics = { sizeof(fileStatistics) };
-    totalObjectsNum = fileStatistics.mObjectCount;
-
-    // 当totalObjectsNum == 0，表示blf log文件有可能异常关闭，所以通过顺序读取来获取帧总数
-    if (totalObjectsNum == 0)
-*/
-//      parseBlfLogPosToFrameIndex(arr);
 }
 
 BLFLogParser::~BLFLogParser()
