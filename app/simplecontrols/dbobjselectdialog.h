@@ -27,7 +27,7 @@ private slots:
     void on_m_treeView_doubleClicked(const QModelIndex &index);
 
 protected:
-    virtual void buildModels() = 0;
+    virtual bool buildModels() = 0;
     void addCanSignals(const QString &chnName);
 
     Ui::DbObjSelectDialog *ui;
@@ -46,7 +46,7 @@ public:
     bool getSelectedNode(QString &outputName);
 
 protected:
-    void buildModels() override;
+    bool buildModels() override;
 };
 
 //can选择数据库信号使用
@@ -59,7 +59,7 @@ public:
     bool getSelectSignal(QStringList &sigNameList, QList<quint32> &msgIdList);
 
 protected:
-    void buildModels() override;
+    bool buildModels() override;
 };
 
 //选择所有数据库的信号
@@ -73,7 +73,7 @@ public:
     bool getSelectSignal(QList<std::pair<QString,QString>> &sigList);
 
 protected:
-    void buildModels() override;
+    bool buildModels() override;
 };
 
 #endif // DBOBJSELECTDIALOG_H

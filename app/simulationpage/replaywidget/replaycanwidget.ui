@@ -520,7 +520,7 @@
         <enum>Qt::NoFocus</enum>
        </property>
        <property name="text">
-        <string>start</string>
+        <string>Start</string>
        </property>
       </widget>
      </item>
@@ -530,7 +530,7 @@
         <enum>Qt::NoFocus</enum>
        </property>
        <property name="text">
-        <string>pause</string>
+        <string>Pause</string>
        </property>
       </widget>
      </item>
@@ -540,7 +540,7 @@
         <enum>Qt::NoFocus</enum>
        </property>
        <property name="text">
-        <string>stop</string>
+        <string>Stop</string>
        </property>
       </widget>
      </item>

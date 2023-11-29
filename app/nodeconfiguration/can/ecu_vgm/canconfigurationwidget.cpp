@@ -9,14 +9,15 @@
 #include "hexeditdialog.h"
 #include "projectsavehelper.h"
 #include "graphicpage.h"
-
+#include "dbobjselectdialog.h"
 #include <QMenu>
 
-CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<PeriodicMessage*> &periodicMessages,QWidget *parent)
+CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<PeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::CanConfigurationWidget)
     , m_periodicMessages(periodicMessages)
     , m_channel(chn)
+    , m_canSetChannel(canSetChn)
 {
     ui->setupUi(this);
     this->setWindowFlags(this->windowFlags());
@@ -39,7 +40,7 @@ void CanConfigurationWidget::initMsgView(const Channel &chn,QList<PeriodicMessag
 
     m_msgmodel = new CanMsgModel(chn.name,periodicMessages,this);
     ui->msgTableView->setModel(m_msgmodel);
-    m_msgdelegate = new CanMsgDelegate(periodicMessages);
+    m_msgdelegate = new CanMsgDelegate(periodicMessages,m_canSetChannel,this);
     ui->msgTableView->setItemDelegate(m_msgdelegate);
 
     //CanSigModel
@@ -109,13 +110,34 @@ void CanConfigurationWidget::addsignalselect(const QString &winName, const QStri
 
 }
 
+void CanConfigurationWidget::setMessageFromDb()
+{
+    DbcSignalSelectDialog d(m_channel,this);
+    QStringList sigNameList;
+    QList<quint32> msgdbcKeyList;
+    if(!d.customExec()) return;
+    if(!d.getSelectSignal(sigNameList, msgdbcKeyList)) return;
+    if(msgdbcKeyList.size()<=0) return;
+
+    int row = ui->msgTableView->currentIndex().row();
+    if(row == m_periodicMessages.size())//创建
+    {
+        m_msgmodel->addNewRow(m_periodicMessages.size());
+    }
+    //修改数据内容
+    CanPeriodicMessage *cpm = static_cast<CanPeriodicMessage*>(m_periodicMessages[row]);
+    cpm->setDataFromDb(m_channel.name,msgdbcKeyList[0]);
+}
+
 void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &index)
 {
     switch (index.column())
     {
         case CanPeriodicMessage::Name:
         {
-
+            if(m_canSetChannel) return;    //true表示是sendwidget窗口
+            if(m_periodicMessages.count() < index.row()) return;
+            setMessageFromDb();
             break;
         }
         case CanPeriodicMessage::Id:

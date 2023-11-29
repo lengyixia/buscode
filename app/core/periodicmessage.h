@@ -75,6 +75,7 @@ public:
     ~CanPeriodicMessage();
 
     void operator=(const CanPeriodicMessage &cpm);
+    void setDataFromDb(const QString &chnName,quint32 id);
 
     void setIsBrs(bool isBrs) {m_isBrs = isBrs;}
     bool getIsBrs() {return m_isBrs;}

@@ -25,6 +25,7 @@ public:
     bool getRunning();
     double getRelativeTime(quint64 time);
 
+    int getAllProjectChnNum();
     int getChannelNum(Channel::ChannelType type);
     void resetChannelNum(Channel::ChannelType type,int num);
 

@@ -538,7 +538,7 @@ void MainWindow::newLogViewWindow()
 void MainWindow::newEcuWindow()
 {
     bool ok = false;
-    QString type = QInputDialog::getItem(this,"Bus Type","Please select transmit message protocal bus type",QStringList()<<"CAN",0,false,&ok,Qt::WindowFlags(Qt::Drawer));
+    QString type = QInputDialog::getItem(this,"Bus Type","Please select message protocal type",QStringList()<<"CAN",0,false,&ok,Qt::WindowFlags(Qt::Drawer));
     if(!ok) return;
 
     if(type == "CAN")
@@ -918,9 +918,21 @@ void MainWindow::on_actionReboot_Device_triggered()
 
 void MainWindow::on_projectStartBtn_clicked()
 {
+    //如果绑定的channel数量不等于项目的channel数量，需要提示
+    ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+    if(proObj.getAllProjectChnNum() != AppSingleton<ConnObject>::instance().getUsedRealChnNum())
+    {
+        auto ret = QMessageBox::warning(this,
+                                        "warn",
+                                        "The current project has an unbound interface.\nDo you want to continue running it?",
+                                        QMessageBox::Yes | QMessageBox::Cancel,
+                                        QMessageBox::Cancel);
+        if(ret != QMessageBox::Yes) return;
+    }
+
     ui->projectStartBtn->setEnabled(false);
     ui->projectStopBtn->setEnabled(true);
-    AppSingleton<ProjectObject>::instance().setRunning(true);
+    proObj.setRunning(true);
 }
 
 void MainWindow::on_projectStopBtn_clicked()

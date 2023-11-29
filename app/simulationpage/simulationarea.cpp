@@ -90,17 +90,6 @@ void SimulationArea::onAddEcuNode()
             QString dbnodename = getDbNodeName();
             if(dbnodename.isEmpty()) return;
             vnode = new CanPredefinedNode(m_channel.name,dbnodename,m_centerWidget);
-
-            auto canNode = dynamic_cast<CanPredefinedNode*>(vnode);
-            if (canNode) {
-                // 转换成功，调用 CanPredefinedNode 的成员函数
-                connect(canNode->getCanConfigurationWidget(),&CanConfigurationWidget::signalSelect,this,&SimulationArea::signalSelect);
-                qDebug()<<"here";
-            } else {
-                // 转换失败
-                qDebug()<<"error";
-                // ...
-            }
             break;
         }
         default:
@@ -176,11 +165,6 @@ void SimulationArea::updateCenterWidget()
 QString SimulationArea::getDbNodeName()
 {
     QString pickname;
-    if(!AppSingleton<DataBaseManager>::instance().isLoadDatabase(m_channel))
-    {
-        QMessageBox::information(this,"Tips","No DBC file loaded");
-        return pickname;
-    }
     if(!dbcNodeSelDialog)
     {
         dbcNodeSelDialog = new DbcNodeSelectDialog(m_channel,this);

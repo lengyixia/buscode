@@ -154,6 +154,11 @@ QMap<QString, QString> ConnObject::getRToVMap()
     return m_rTovMap;
 }
 
+int ConnObject::getUsedRealChnNum()
+{
+    return m_rTovMap.size();
+}
+
 void ConnObject::onSpxThreadToUiThread(QList<Channel> chnList)
 {
     for(int i =0;i<chnList.size();++i)
