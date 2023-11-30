@@ -335,7 +335,7 @@ public:
     int m_canSpeedIndex = 0;
     int m_canFDSpeedIndex = 0;
 
-    int m_index=0;
+    short m_index=0;
 signals:
 	//void sendMsgRaw(const QByteArray &);
     void emitQMessageBox(QString _title,QString _text);
