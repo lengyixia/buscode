@@ -16,6 +16,8 @@ class CanPanelWidget : public QWidget
 public:
     explicit CanPanelWidget(QWidget *parent = nullptr);
     ~CanPanelWidget();
+    QStringList getChannelAndSignals();
+    void addNewSignals(const QStringList &sigList);
 
 protected:
     virtual void resizeEvent(QResizeEvent *event) override;

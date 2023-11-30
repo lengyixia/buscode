@@ -40,6 +40,25 @@ CanPanelWidget::~CanPanelWidget()
     delete ui;
 }
 
+//(vname,signame,customname,value)
+QStringList CanPanelWidget::getChannelAndSignals()
+{
+    QStringList list;
+    for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)
+    {
+        list.push_back(it.value()->vName());
+        list.push_back(it.value()->sigName());
+        list.push_back(it.value()->customName());
+        list.push_back(it.value()->value());
+    }
+    return list;
+}
+
+void CanPanelWidget::addNewSignals(const QStringList &sigList)
+{
+
+}
+
 void CanPanelWidget::resizeEvent(QResizeEvent *event)
 {
     return QWidget::resizeEvent(event);

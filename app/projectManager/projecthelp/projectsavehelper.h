@@ -71,7 +71,7 @@ private:
     void saveLoggingWindow();
     void saveEcuWindow();
     void saveMessagesWindow();
-    void savePanelWindow();
+    void saveCanPanelWindow();
     void saveReplayWindow();
     void saveNewTaskWindow();
 

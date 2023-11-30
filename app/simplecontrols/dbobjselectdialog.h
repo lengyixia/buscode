@@ -28,7 +28,8 @@ private slots:
 
 protected:
     virtual bool buildModels() = 0;
-    void addCanSignals(const QString &chnName);
+    void addCanSignal(const QString &chnName);
+    void addCanNode(const QString &chnName);
 
     Ui::DbObjSelectDialog *ui;
     Channel m_channel;
@@ -41,7 +42,7 @@ class DbcNodeSelectDialog : public DbObjSelectDialog
 {
     Q_OBJECT
 public:
-    DbcNodeSelectDialog(const Channel &chn,QWidget *parent = nullptr);
+    explicit DbcNodeSelectDialog(const Channel &chn,QWidget *parent = nullptr);
 
     bool getSelectedNode(QString &outputName);
 
@@ -54,9 +55,22 @@ class DbcSignalSelectDialog : public DbObjSelectDialog
 {
     Q_OBJECT
 public:
-    DbcSignalSelectDialog(const Channel &chn,QWidget *parent = nullptr);
+    explicit DbcSignalSelectDialog(const Channel &chn,QWidget *parent = nullptr);
 
     bool getSelectSignal(QStringList &sigNameList, QList<quint32> &msgIdList);
+
+protected:
+    bool buildModels() override;
+};
+
+//选择所有数据库的节点
+class AllDbNodeSelectDialog : public DbObjSelectDialog
+{
+    Q_OBJECT
+public:
+    explicit AllDbNodeSelectDialog(QWidget *parent = nullptr);
+
+    bool getSelectedNodes(QStringList &outputNames);
 
 protected:
     bool buildModels() override;
@@ -67,7 +81,7 @@ class AllDbSignalSelectDialog : public DbObjSelectDialog
 {
     Q_OBJECT
 public:
-    AllDbSignalSelectDialog(QWidget *parent = nullptr);
+    explicit AllDbSignalSelectDialog(QWidget *parent = nullptr);
 
     //返回<vanem,signame>
     bool getSelectSignal(QList<std::pair<QString,QString>> &sigList);

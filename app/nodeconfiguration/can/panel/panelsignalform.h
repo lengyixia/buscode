@@ -28,7 +28,6 @@ struct SignalInfo
 class PanelSignalForm : public QFrame
 {
     Q_OBJECT
-
 public:
     explicit PanelSignalForm(SignalType type, SignalInfo sigInfo, QWidget *parent = nullptr, QString comment = "", QString currenRawValue = "", QString currenText = "");
     ~PanelSignalForm();
@@ -38,6 +37,7 @@ public:
     QString sigName() {return m_signalInfo.m_sigName;}
     QString comment() {return m_comment;}
     QString value() {return m_value;}
+    QString customName();
 
     void setCanMove(bool canMove);
 

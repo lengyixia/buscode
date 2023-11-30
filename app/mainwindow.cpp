@@ -945,11 +945,6 @@ void MainWindow::on_actionOpen_Project_triggered()
 
 void MainWindow::on_actionSave_triggered()
 {
-    QString testPath = "C:/Users/dingyu/Desktop/saveTest.xml";
-
-    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    obj.saveProject(testPath);
-
     const QString curProPath = AppSingleton<ProjectObject>::instance().getProjectPath();
     if(curProPath.isEmpty())
     {
@@ -957,10 +952,9 @@ void MainWindow::on_actionSave_triggered()
     }
     else
     {
-        obj.saveProject(curProPath);
+        AppSingleton<ProjectSaveHelper>::instance().saveProject(curProPath);
         QMessageBox::information(this,"Tip","Save project completion.");
     }
-
 }
 
 void MainWindow::on_actionabout_triggered()

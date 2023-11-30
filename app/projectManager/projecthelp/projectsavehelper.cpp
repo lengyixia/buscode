@@ -109,7 +109,7 @@ void ProjectSaveHelper::saveProject(const QString &path)
     saveLoggingWindow();
     saveEcuWindow();
     saveMessagesWindow();
-    savePanelWindow();
+    saveCanPanelWindow();
     saveReplayWindow();
     saveNewTaskWindow();
 
@@ -404,9 +404,15 @@ void ProjectSaveHelper::saveMessagesWindow()
     }
 }
 
-void ProjectSaveHelper::savePanelWindow()
+void ProjectSaveHelper::saveCanPanelWindow()
 {
+//    PModule module = ProjectManager::instance()->creatModule("CanPanel",NoTypeModule);
 
+//    for(int i =0;i<m_canPanelList.size();++i)
+//    {
+//        PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
+
+//    }
 }
 
 void ProjectSaveHelper::saveReplayWindow()

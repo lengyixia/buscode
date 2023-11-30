@@ -192,6 +192,11 @@ PanelSignalForm::~PanelSignalForm()
     delete ui;
 }
 
+QString PanelSignalForm::customName()
+{
+    return ui->commentEdit->text();
+}
+
 void PanelSignalForm::CreateContextMenu()
 {
     m_deleteSelf = new QAction("Delete",this);
