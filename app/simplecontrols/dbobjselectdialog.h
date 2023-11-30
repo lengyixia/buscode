@@ -69,8 +69,10 @@ class AllDbSignalSelectDialog : public DbObjSelectDialog
 public:
     AllDbSignalSelectDialog(QWidget *parent = nullptr);
 
-    //返回<vname,signame>
+    //返回<vanem,signame>
     bool getSelectSignal(QList<std::pair<QString,QString>> &sigList);
+    //返回<vname,signame,id>
+    bool getSelectSignal(QList<std::tuple<QString,QString,quint32>> &sigList);
 
 protected:
     bool buildModels() override;

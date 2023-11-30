@@ -244,7 +244,7 @@ AllDbSignalSelectDialog::AllDbSignalSelectDialog(QWidget *parent)
 {
 }
 
-bool AllDbSignalSelectDialog::getSelectSignal(QList<std::pair<QString,QString>> &sigList)
+bool AllDbSignalSelectDialog::getSelectSignal(QList<std::pair<QString, QString> > &sigList)
 {
     sigList.clear();
     if (!ui->m_treeView->selectionModel()) return false;
@@ -253,7 +253,8 @@ bool AllDbSignalSelectDialog::getSelectSignal(QList<std::pair<QString,QString>> 
 
     for (auto index : indexes)
     {
-        std::pair<QString,QString> pair;
+        QString vname;
+        QString signame;
         if (index.column() != 0) continue;
 
         QModelIndex sourceIndex = m_sortModel->mapToSource(index);
@@ -269,12 +270,48 @@ bool AllDbSignalSelectDialog::getSelectSignal(QList<std::pair<QString,QString>> 
         QStandardItem *p = item->parent();
         while(p!=nullptr)
         {
-            pair.first = p->text();
+            vname = p->text();
             p = p->parent();
         }
-        pair.second = sourceIndexC0.data().toString();
-        qDebug() << pair.first << "," << pair.second;
-        sigList.append(pair);
+        signame = sourceIndexC0.data().toString();
+        sigList.append(std::make_pair(vname,signame));
+    }
+    return true;
+}
+
+bool AllDbSignalSelectDialog::getSelectSignal(QList<std::tuple<QString,QString,quint32>> &sigList)
+{
+    sigList.clear();
+    if (!ui->m_treeView->selectionModel()) return false;
+    QModelIndexList indexes = ui->m_treeView->selectionModel()->selection().indexes();
+    if (!indexes.count()) return false;
+
+    for (auto index : indexes)
+    {
+        QString vname;
+        QString signame;
+        quint32 id;
+        if (index.column() != 0) continue;
+
+        QModelIndex sourceIndex = m_sortModel->mapToSource(index);
+        if (!sourceIndex.isValid()) continue;
+
+        QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
+        if (!sourceIndexC0.isValid()) continue;
+
+        QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
+        QVariant var = item->data(ROLE_DB_VALUE);
+        if (!var.isValid()) continue;
+
+        QStandardItem *p = item->parent();
+        while(p!=nullptr)
+        {
+            vname = p->text();
+            p = p->parent();
+        }
+        signame = sourceIndexC0.data().toString();
+        id = var.value<quint32>();
+        sigList.append(std::make_tuple(vname,signame,id));
     }
     return true;
 }

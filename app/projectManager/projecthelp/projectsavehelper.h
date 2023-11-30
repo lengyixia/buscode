@@ -17,7 +17,7 @@ class LogViewWidget;
 class SimulationPage;
 class SendCanMsgWidget;
 class ReplayCanWidget;
-class PanelDialog;
+class CanPanelWidget;
 class DiagnosticWindow;
 
 
@@ -37,7 +37,7 @@ public:
     void addWidget(LogViewWidget *w);
     void addWidget(SimulationPage *w);
     void addWidget(SendCanMsgWidget *w);
-    void addWidget(PanelDialog *w);
+    void addWidget(CanPanelWidget *w);
     void addWidget(ReplayCanWidget *w);
     void addWidget(DiagnosticWindow *w);
 
@@ -48,7 +48,7 @@ public:
     void removeWidget(LogViewWidget *w);
     void removeWidget(SimulationPage *w);
     void removeWidget(SendCanMsgWidget *w);
-    void removeWidget(PanelDialog *w);
+    void removeWidget(CanPanelWidget *w);
     void removeWidget(ReplayCanWidget *w);
     void removeWidget(DiagnosticWindow *w);
 
@@ -89,7 +89,7 @@ private:
     QList<LogViewWidget*> m_loggingList;
     QList<SimulationPage*> m_ecuList;
     QList<SendCanMsgWidget*> m_messagesList;
-    QList<PanelDialog*> m_panelList;
+    QList<CanPanelWidget*> m_canPanelList;
     QList<ReplayCanWidget*> m_replayList;
     QList<DiagnosticWindow*> m_newtaskList;
 

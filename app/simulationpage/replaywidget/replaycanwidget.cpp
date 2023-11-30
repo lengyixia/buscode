@@ -17,7 +17,7 @@ ReplayCanWidget::ReplayCanWidget(QWidget *parent) :
     ui(new Ui::ReplayCanWidget)
 {
     ui->setupUi(this);
-    ui->tabWidget->setStyleSheet("QTabWidget::pane{border: 0px;};");
+    ui->replayTabWidget->setStyleSheet("QTabWidget::pane{border: 0px;};");
 
     initTableWidget();
 

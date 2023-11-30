@@ -36,11 +36,11 @@
     <number>0</number>
    </property>
    <item>
-    <widget class="QTabWidget" name="tabWidget">
+    <widget class="QTabWidget" name="replayTabWidget">
      <property name="currentIndex">
       <number>0</number>
      </property>
-     <widget class="QWidget" name="tab">
+     <widget class="QWidget" name="configureTab">
       <attribute name="title">
        <string>Configure</string>
       </attribute>
@@ -439,7 +439,7 @@
        </item>
       </layout>
      </widget>
-     <widget class="QWidget" name="tab_2">
+     <widget class="QWidget" name="mappingTab">
       <attribute name="title">
        <string>Channel Mapping</string>
       </attribute>
@@ -477,6 +477,11 @@
         </widget>
        </item>
       </layout>
+     </widget>
+     <widget class="QWidget" name="filterTab">
+      <attribute name="title">
+       <string>Message Filter</string>
+      </attribute>
      </widget>
     </widget>
    </item>

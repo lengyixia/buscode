@@ -89,7 +89,7 @@ void ProjectSaveHelper::newProject()
     m_loggingList.clear();
     m_ecuList.clear();
     m_messagesList.clear();
-    m_panelList.clear();
+    m_canPanelList.clear();
     m_replayList.clear();
     m_newtaskList.clear();
 }
@@ -154,9 +154,9 @@ void ProjectSaveHelper::addWidget(SendCanMsgWidget *w)
     m_messagesList.push_back(w);
 }
 
-void ProjectSaveHelper::addWidget(PanelDialog *w)
+void ProjectSaveHelper::addWidget(CanPanelWidget *w)
 {
-    m_panelList.push_back(w);
+    m_canPanelList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(ReplayCanWidget *w)
@@ -205,9 +205,9 @@ void ProjectSaveHelper::removeWidget(SendCanMsgWidget *w)
     m_messagesList.removeOne(w);
 }
 
-void ProjectSaveHelper::removeWidget(PanelDialog *w)
+void ProjectSaveHelper::removeWidget(CanPanelWidget *w)
 {
-    m_panelList.removeOne(w);
+    m_canPanelList.removeOne(w);
 }
 
 void ProjectSaveHelper::removeWidget(ReplayCanWidget *w)
