@@ -5,8 +5,8 @@
 #include "xcommdefine.h"
 #include "canbittiming.h"
 //#include "app_fr.h"
-#include "wizbus_basic.h"
-#include "channel.h"
+//#include "wizbus_basic.h"
+//#include "channel.h"
 
 #include <QDialog>
 #include <QAction>
@@ -14,6 +14,9 @@
 #include <QTimer>
 #include <QPushButton>
 #include <QButtonGroup>
+#include "wizbus_types.h"
+#include <QObject>
+
 
 /// @date: 2023.08.30 change by name
 /// @brief:
@@ -55,19 +58,19 @@ enum FILTER_MODE{
       WHITELIST
 };
 //typedef bitTimingParameter_t BITTIMING_CONF_ST;
-struct BITTIMING_CONF_ST //: public bitTimingParameter_t
-{
-    quint8 propseg;     /* Propagation segment in TQs */
-    quint8 pseg1;       /* Phase buffer segment 1 in TQs */
-    quint8 pseg2;       /* Phase buffer segment 2 in TQs */
-    quint16 brp;        /* Bit-rate prescaler */
-    quint8 sjw;         /* Synchronisation jump width in TQs */
-    quint8 reserve1;    /* reserved byte for controller private use */
-    quint8 reserve2;    /* reserved byte for controller private use */
+//struct BITTIMING_CONF_ST //: public bitTimingParameter_t
+//{
+//    quint8 propseg;     /* Propagation segment in TQs */
+//    quint8 pseg1;       /* Phase buffer segment 1 in TQs */
+//    quint8 pseg2;       /* Phase buffer segment 2 in TQs */
+//    quint16 brp;        /* Bit-rate prescaler */
+//    quint8 sjw;         /* Synchronisation jump width in TQs */
+//    quint8 reserve1;    /* reserved byte for controller private use */
+//    quint8 reserve2;    /* reserved byte for controller private use */
 
-    quint32 bitrate;
-    quint32 sptInt;     // spt * 10
-};
+//    quint32 bitrate;
+//    quint32 sptInt;     // spt * 10
+//};
 
 typedef struct CAN_CONF_ST_t
 {
@@ -91,8 +94,8 @@ public:
 	quint16 opt;
     quint8 isStdRateSetByManual;    // customize std rate by bit timing parameters
     quint8 isFDRateSetByManual;     // customize fd data rate by bit timing parameters
-    BITTIMING_CONF_ST stdBt;
-    BITTIMING_CONF_ST fdBt;
+//    BITTIMING_CONF_ST stdBt;
+//    BITTIMING_CONF_ST fdBt;
 } CAN_CONF_ST;
 
 typedef struct ETHERNET_CONF_ST_t
@@ -168,7 +171,7 @@ typedef struct{
 } ISO_CONF_ST; //ISO15765_2_CONF_ST;
 
 typedef struct FILTER_CONF_ST_t
-{    
+{
     bool enable;
     quint8 bus;
     QByteArray data;
@@ -345,12 +348,12 @@ signals:
 		
 public slots:
     void showDatalenError();
-	void handleCmdResponse(const QByteArray &);
+//	void handleCmdResponse(const QByteArray &);
     void onManual_canBitTimingSelected(int subBusId);
-    void handleCmdResponse1(const QByteArray &raw);
-    void handleCmdResponse2(const QByteArray &raw);
-    void handleCmdResponse3(const QByteArray &raw);
-    void handleCmdResponse4(const QByteArray &raw);
+//    void handleCmdResponse1(const QByteArray &raw);
+//    void handleCmdResponse2(const QByteArray &raw);
+//    void handleCmdResponse3(const QByteArray &raw);
+//    void handleCmdResponse4(const QByteArray &raw);
     // 槽函数
     void SlotQMessageBox(QString _title, QString _text);
     void onUpdateChnList(int nums);
@@ -386,17 +389,11 @@ private slots:
     void on_cbLIN1Enable_toggled(bool checked);
 
     void on_btnLoadConfig_clicked();
-//    void on_btnLoadConfig_clicked1();
     void on_btnSaveConfig_clicked();	
     void applayFinish();
 
-//    void testpushButton();
     void sendcm(const QString& );
-//    static void sendcm1(DeviceConfig* window);
-//    static void receivecmd1(DeviceConfig* window1);
-
 //    void on_cbLIN1Enable_clicked();
-
     void on_btnCan1BtList_clicked();
 
 
@@ -430,12 +427,6 @@ private slots:
 
     void on_pb_filterEnAll_clicked();
 
-//    void on_pushButton_clicked();
-
-//    void on_pushButton_3_clicked();
-
-//    void on_pushButton_4_clicked();
-
     void sendHexCmd(const QString &hexStr);
 
     void on_pb_filterDisAll_clicked();
@@ -462,11 +453,6 @@ private slots:
     void on_listWidget_itemDoubleClicked(QListWidgetItem *item);
     void on_msgsendfile_clicked();
 
-
-//    void downloadconfig();
-
-//    void msgRec();
-
     void on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item);
     void onComboBoxIndexChanged(int index);
 
@@ -492,19 +478,14 @@ private:
     int singlePackNumber1;
     QByteArray mRawresult;
     QString mRawTitle1;
-//    QString myarr;
     int responseResult;
     int totalpackNumber;
     int downloadResponse;
-//    int dec10;
-//    QString mRequest;
-//    QString myarr10;
     bool isUpload =false;
     bool isDownload =false;
     QString mRawTitle;
     QByteArray mRawEnd;
     QString mRawTitleEnd;
-//    QString filename2;
 
 
     IProject *pro = nullptr;
@@ -649,16 +630,10 @@ private:
 
     void clearISOTPRxConfigure(int chn);
 
-//    void sendcmd();
     void receivecmd(const QString& );
 
-
-
-
-
     void isotp_warning(QString arg);
-//    void action_canFreq_activated(int index, int subBusId);
-//    void action_canFDFreq_activated(int index, int subBusId);
+
     void action_canFreq_currentTextChanged(int index, int subBusId);
     void action_canFDFreq_currentTextChanged(int index, int subBusId);
     void action_gpCanStdRateMode_toggled(int id, int subBusId);
@@ -689,9 +664,9 @@ private:
 
     void on_availableDeviceChanged();
     char chnNameList[1024] = {'\0'};
-    char chnName[1024]= {'\0'};
+    char chnName[1024] ={'\0'};
     wb_uint16_t length =1024;
-    unsigned char softversion[1024]= {'\0'};
+    unsigned char softversion[1024] ={'\0'};
     QStringList m_devname;
 
 

@@ -220,7 +220,7 @@
       </size>
      </property>
      <property name="currentIndex">
-      <number>4</number>
+      <number>2</number>
      </property>
      <widget class="QWidget" name="page">
       <widget class="QGroupBox" name="canG1_3">
@@ -1546,7 +1546,7 @@
         <property name="geometry">
          <rect>
           <x>0</x>
-          <y>-269</y>
+          <y>0</y>
           <width>780</width>
           <height>800</height>
          </rect>
@@ -1605,7 +1605,7 @@
             <item row="2" column="0" colspan="2">
              <widget class="QGroupBox" name="groupBox">
               <property name="enabled">
-               <bool>true</bool>
+               <bool>false</bool>
               </property>
               <property name="maximumSize">
                <size>
@@ -1700,7 +1700,7 @@
                <item row="1" column="0" colspan="4">
                 <widget class="QGroupBox" name="gpCan1BtConfig">
                  <property name="enabled">
-                  <bool>true</bool>
+                  <bool>false</bool>
                  </property>
                  <property name="font">
                   <font>
@@ -2013,7 +2013,7 @@
             <item row="4" column="0">
              <widget class="QGroupBox" name="gpFdEnable1">
               <property name="enabled">
-               <bool>true</bool>
+               <bool>false</bool>
               </property>
               <property name="minimumSize">
                <size>
@@ -2047,7 +2047,7 @@
                <item row="0" column="0">
                 <widget class="QCheckBox" name="fdBrsEnable1">
                  <property name="enabled">
-                  <bool>true</bool>
+                  <bool>false</bool>
                  </property>
                  <property name="font">
                   <font>
@@ -2064,7 +2064,7 @@
                <item row="1" column="0">
                 <widget class="QGroupBox" name="groupBox_2">
                  <property name="enabled">
-                  <bool>true</bool>
+                  <bool>false</bool>
                  </property>
                  <property name="font">
                   <font>
@@ -2080,7 +2080,7 @@
                   <item row="1" column="0" colspan="3">
                    <widget class="QGroupBox" name="gpCan1FDBtConfig">
                     <property name="enabled">
-                     <bool>true</bool>
+                     <bool>false</bool>
                     </property>
                     <property name="title">
                      <string>Bitrate Configuration</string>
@@ -2321,7 +2321,7 @@
                      <item row="0" column="2">
                       <widget class="QLabel" name="label_43">
                        <property name="enabled">
-                        <bool>true</bool>
+                        <bool>false</bool>
                        </property>
                        <property name="minimumSize">
                         <size>
@@ -2358,7 +2358,7 @@
                   <item row="0" column="0">
                    <widget class="QRadioButton" name="rbCan1FDRatePdv">
                     <property name="enabled">
-                     <bool>true</bool>
+                     <bool>false</bool>
                     </property>
                     <property name="maximumSize">
                      <size>
@@ -2381,7 +2381,7 @@
                   <item row="0" column="1">
                    <widget class="QComboBox" name="fdDataFreq1">
                     <property name="enabled">
-                     <bool>true</bool>
+                     <bool>false</bool>
                     </property>
                     <property name="minimumSize">
                      <size>
@@ -2410,7 +2410,7 @@
                   <item row="0" column="2">
                    <widget class="QRadioButton" name="rbCan1FDRateCtv">
                     <property name="enabled">
-                     <bool>true</bool>
+                     <bool>false</bool>
                     </property>
                     <property name="minimumSize">
                      <size>
@@ -2439,7 +2439,7 @@
             <item row="0" column="0" colspan="2">
              <widget class="QCheckBox" name="terminalresistance">
               <property name="enabled">
-               <bool>true</bool>
+               <bool>false</bool>
               </property>
               <property name="font">
                <font>
@@ -2456,7 +2456,7 @@
             <item row="5" column="0">
              <widget class="QGroupBox" name="gbTrafficControlCAN1">
               <property name="enabled">
-               <bool>true</bool>
+               <bool>false</bool>
               </property>
               <property name="maximumSize">
                <size>
@@ -2554,7 +2554,7 @@
           <item row="0" column="0">
            <widget class="QGroupBox" name="linvs1">
             <property name="enabled">
-             <bool>true</bool>
+             <bool>false</bool>
             </property>
             <property name="font">
              <font>
@@ -2703,7 +2703,7 @@
           <item row="1" column="0">
            <widget class="QGroupBox" name="groupBox_3">
             <property name="enabled">
-             <bool>true</bool>
+             <bool>false</bool>
             </property>
             <property name="font">
              <font>
