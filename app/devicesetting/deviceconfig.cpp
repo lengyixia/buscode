@@ -443,6 +443,13 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum,int linnu
     ui->linSpeed1->setAttribute(Qt::WA_InputMethodEnabled, false);
     ui->tblPeriodicMsg->setAttribute(Qt::WA_InputMethodEnabled, false);
 
+//    ui->tblPeriodicMsg->setAttribute(Qt::WA_InputMethodEnabled);
+//    ui->tblPeriodicMsg->setAttribute(Qt::WA_KeyCompression);
+//    ui->tblPeriodicMsg->setFocusPolicy(Qt::ClickFocus);
+    ui->tblPeriodicMsg->setInputMethodHints(Qt::ImhHiddenText);
+    ui->tblLIN1SST->setInputMethodHints(Qt::ImhHiddenText);
+
+
     /// @date: 2023.01.30 change by mahg
     /// @brief:解决单击文本列，光标没出来时，使用中文输入闪退问题
     ui->tblFilter->setInputMethodHints(Qt::ImhHiddenText);
@@ -1080,7 +1087,7 @@ void DeviceConfig::queryDeviceConfig()
         {
             if (tableWidget->item(i,1) == nullptr)
             {
-                addRow(tableWidget,LIN_SST_ST::COL_COUNT);
+                addRow1(tableWidget,LIN_SST_ST::COL_COUNT);
                 resetSSTTableRow(0,i);
             }
             int c = wbGetSlaveDataInfoById((const wb_int8_t *)m_chnname1.toLatin1().data(),
@@ -2230,6 +2237,32 @@ void DeviceConfig::addRow(QTableWidget *tableWidget, int colCount)
 	tableWidget->setCurrentItem(tableWidget->item(0, 0));
 }
 
+void DeviceConfig::addRow1(QTableWidget *tableWidget, int colCount)
+{
+    int row = tableWidget->rowCount();
+    tableWidget->insertRow(row);
+    QFont font;
+    font.setFamily("等线");
+    font.setPointSize(8);
+#define TBL_ADDITEM(r, c, n) \
+    QTableWidgetItem *item##n = new QTableWidgetItem;\
+    item##n->setTextAlignment(Qt::AlignCenter);\
+    item##n->setFont(font);\
+    tableWidget->setItem(r, c, item##n);
+
+    for (int col = 0; col < colCount; col++) {
+        TBL_ADDITEM(row, col, col);
+        if (col == 3)
+        {
+            tableWidget->item(row,col)->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+        }
+        //tableWidget->item(row, col)->setBackground(QColor(227,235,242));
+    }
+
+    tableWidget->setCurrentItem(tableWidget->item(0, 0));
+}
+
+
 void DeviceConfig::resetFilterTblRow(int row)
 {
     if (row > ui->tblFilter->rowCount()) {
@@ -2831,7 +2864,7 @@ void DeviceConfig::fillSSTTable(int busIndex)
 		if (conf.id == 0) {
 			break;
 		}
-        addRow(tableWidget, LIN_SST_ST::COL_COUNT);
+        addRow1(tableWidget, LIN_SST_ST::COL_COUNT);
         resetSSTTableRow(busIndex,row);
 //        QTableWidgetItem *item = tableWidget->item(row, LIN_SST_ST::COL_PID);
 //		item->setFlags(item->flags() ^ Qt::ItemIsEditable);
@@ -3948,10 +3981,11 @@ void DeviceConfig::feedbackLIN(int subBusId, QGroupBox *linEnable, QComboBox *lv
 
     bool o = true;
 
-    unsigned short curda = ui->linSpeed1->text().toUInt(&o,10);
+    unsigned short curda = QByteArray(ui->linSpeed1->text().toUtf8()).toUInt();
+
 
     //lin 波特率
-    int a = wbSetLinBaudrate((wb_int8_t *)curDevName.toLatin1().data(),(wb_uint16_t)(uintptr_t)speed->text().toUInt(&o,10));
+    int a = wbSetLinBaudrate((wb_int8_t *)curDevName.toLatin1().data(),curda);
 
     //lin 下位机版本 version，0：lin1.3 1:lin2.0
     int b = wbSetLinVersion((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t)(uintptr_t) lversion->currentIndex());
@@ -3961,7 +3995,7 @@ void DeviceConfig::feedbackLIN(int subBusId, QGroupBox *linEnable, QComboBox *lv
     int row = tableWidget->rowCount();
     for (int raw = 0; raw < row; raw++)
     {
-        QString m_id = tableWidget->item(raw,1)->text();
+        QString m_id = tableWidget->item(raw,1)->text().mid(2,-1);
         bool m_ckm = getTableCheckBoxStatus(raw, LIN_SST_ST::COL_CKSUM, tableWidget)?1:0;
 //        QString m_ckm = tableWidget->item(raw,2)->text();
 //        QByteArray m_data;
@@ -5007,7 +5041,7 @@ void DeviceConfig::handle_pbSSTAdd_clicked(int busIndex)
 		return;
 	}
 
-    addRow(tableWidget, LIN_SST_ST::COL_COUNT);
+    addRow1(tableWidget, LIN_SST_ST::COL_COUNT);
 //    QTableWidgetItem *item =
 //            tableWidget->item(tableWidget->rowCount()-1, LIN_SST_ST::COL_PID);
 //	item->setFlags(item->flags() ^ Qt::ItemIsEditable);
@@ -5035,17 +5069,60 @@ void DeviceConfig::handle_tblLIN1SST_itemChanged(QTableWidgetItem *item)
         return;
     }
 
+    if (item->text() == "")
+    {
+        return;
+    }
+
+    if (item->column() == 1)
+    {
+        QRegExp rx_dec ("[1-3][a-fA-F0-9]{0,1}|[a-fA-F0-9]{0,1}");
+        if(!rx_dec.exactMatch(item->text()))
+        {
+           emit showdatalen();
+           item->setText("");
+           return;
+        }
+        ui->tblLIN1SST->blockSignals(true);
+        QString text = item->text();
+        if (text.mid(0,2) == "0x" || text.mid(0,2) =="0X")
+        {
+            text = text.mid(2,-1);
+        }
+        text = text.toUpper();
+        item->setText("0x"+text);
+    }
+
     if (item->column() == 3)
     {
         ui->tblLIN1SST->blockSignals(true);
         QString str = item->text();
+        bool isCkm =  getTableCheckBoxStatus(item->row(), LIN_SST_ST::COL_CKSUM, ui->tblLIN1SST)?1:0;
+
+        if (isCkm)
+        {
+            if(str.size()>18)
+            {
+                emit showdatalen();
+                str = str.mid(0,18);
+            }
+        }
+        else
+        {
+            if (str.size()>16)
+            {
+                emit showdatalen();
+                str = str.mid(0,16);
+            }
+        }
+
         int insertCount = (str.count() / 2) + ((str.count() % 2) ? 1 : 0);  // 计算需插入空格的数量
-        for (int i = 1; i < insertCount; i++) {                             // 遍历插入空格
+        for (int i = 1; i < insertCount; i++)
+        {                             // 遍历插入空格
             str.insert(3 * i - 1, " ");
         }
         str = str.toUpper();
         item->setText(str);
-
 
     }
     ui->tblLIN1SST->blockSignals(false);
@@ -5332,7 +5409,7 @@ void DeviceConfig::uploadLINTable(QString str, int busIndex)
 	QStringList list = str.split(',');
 
     int row = tableWidget->rowCount();
-    addRow(tableWidget, LIN_SST_ST::COL_COUNT);
+    addRow1(tableWidget, LIN_SST_ST::COL_COUNT);
 
     createTableCheckBox(row, LIN_SST_ST::COL_ENABLE, tableWidget, (list[0] == "1"));
 //    tableWidget->item(row, LIN_SST_ST::COL_ENABLE)->setCheckState((list[0] == "1")?Qt::Checked:Qt::Unchecked);

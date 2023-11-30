@@ -23,6 +23,12 @@ enum TraceColumn
 class TraceItem
 {
 public:
+    enum class ItemType : quint8 {
+        eNormal             = 0,
+        eData,
+        eSignal
+    };
+
     //首行使用
     TraceItem(int level,const std::shared_ptr<BusDataFrame> &dataFrame,TraceItem *pItem = nullptr);
     //展开使用
@@ -40,6 +46,8 @@ public:
     int childCount() { return m_childItems.size(); }
     int row() { return m_row; }
     int getLevel() {return m_level;}
+    ItemType type() {return m_type;}
+    void setType(ItemType type) {m_type = type;}
     void changeText(int row,const std::shared_ptr<BusDataFrame> &dataframe);
     std::shared_ptr<BusDataFrame> getDataFrame() { return m_dataFrame; }
 
@@ -50,6 +58,8 @@ private:
     int m_row = 0;          //记录该item在其父节点的第几行
     std::shared_ptr<BusDataFrame> m_dataFrame; //帧数据(父节点展开，创建子节点时，才会用到。level != 1 时为nullptr)
     QList<QVariant> m_data; //显示的数据
+
+    ItemType m_type = ItemType::eNormal;
 };
 
 #endif // TRACEITEM_H

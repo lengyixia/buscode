@@ -28,8 +28,6 @@ TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
     m_headerList << "Time" << "Name" << "Chn" << "ID" << "Frame Type"
                  << "Brs" << "Dir"  << "Data Len" << "Info" << "Data";
     m_rootItem = new TraceItem(0,QList<QVariant>(),nullptr);
-    m_view->setContextMenuPolicy(Qt::CustomContextMenu);
-    //connect(m_view, &QWidget::customContextMenuRequested, m_view, &MyTreeView::slotCustomContextMenu);
 }
 
 TraceModel::~TraceModel()
@@ -233,7 +231,10 @@ void TraceModel::expanded(const QModelIndex &index)
         QString phyDataStr = buildValueStringStr(it.value());
         QString rawDataStr = Utils::Base::formatNumber(static_cast<quint64>(it->rawValue)) + " " + it->description;
         sigdata << it.key() << phyDataStr << rawDataStr;
-        curItem->appendChild(new TraceItem(2,sigdata,curItem));
+
+        TraceItem *sig = new TraceItem(2,sigdata,curItem);
+        sig->setType(TraceItem::ItemType::eSignal);
+        curItem->appendChild(sig);
     }
     endInsertRows();
 }
