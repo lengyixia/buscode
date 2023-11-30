@@ -187,19 +187,22 @@ void DataWindow::addSignal()
 
 void DataWindow::removeSignal()
 {
-//	int r = tableWidget->currentRow();
-//	QString s = tableWidget->item(r, 0)->text();
+    int row = tableWidget->currentRow();
+    const QString chnName = tableWidget->item(row,0)->text();
+    const QString sigName = tableWidget->item(row,1)->text();
+    const QString realName = chnName + ":" + sigName;
+    tableWidget->removeRow(row);
+    delayTimeMap.remove(realName);
 
-//	tableWidget->removeRow(r);
-//    m_mdiSectionConfig.clearBlock(&s);
-//    delayTimeMap.remove(s);
-
-//    //重新建立映射
-//    signalRowMap.clear();
-//    for(int i=0;i<tableWidget->rowCount();i++)
-//    {
-//        signalRowMap.insert(tableWidget->item(i,0)->text(),i);
-    //    }
+    //重新建立映射
+    signalRowMap.clear();
+    for(int i=0;i<tableWidget->rowCount();i++)
+    {
+        const QString cn = tableWidget->item(i,0)->text();
+        const QString sn = tableWidget->item(i,1)->text();
+        const QString rn = cn + ":" + sn;
+        signalRowMap.insert(rn,i);
+    }
 }
 
 
