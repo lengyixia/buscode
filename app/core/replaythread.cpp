@@ -62,15 +62,15 @@ void ReplayParseThread::parseObjectToCanFrame(const VBLCANMessage2 &canMsg)
 {
     if(canMsg.mDLC>8) return;
     bool isTx = CAN_MSG_DIR(canMsg.mFlags);
-    if(!needParse(isTx)) return;
-    QString chnName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
-    if(!m_replayInfo.channelMap.contains(chnName)) return;
+    QString vname = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
+    quint32 id = canMsg.mID;
+    if(!needParse(isTx,vname,id)) return;
 
     std::shared_ptr<BusDataFrame> frame(new BusDataFrame);
     frame->time = canMsg.mHeader.mObjectTimeStamp / 1000;
-    frame->vname = m_replayInfo.channelMap[chnName];
+    frame->vname = m_replayInfo.channelMap[vname];
     //frame->msgname    //由fillSigInfo填写
-    frame->id = canMsg.mID;
+    frame->id = id;
     frame->frametype = BusDataFrame::FrameType::Can;
     frame->iscanfd = false;
     frame->isbrs = false;
@@ -89,13 +89,15 @@ void ReplayParseThread::parseObjectToCanFdFrame(const VBLCANFDMessage64 &canFdMs
 {
     if(canFdMsg.mDLC>15) return;
     bool isTx = canFdMsg.mDir;
-    if(!needParse(isTx)) return;
+    QString vname = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
+    quint32 id = canFdMsg.mID;
+    if(!needParse(isTx,vname,id)) return;
 
     std::shared_ptr<BusDataFrame> frame(new BusDataFrame);
     frame->time = canFdMsg.mHeader.mObjectTimeStamp / 1000;
-    frame->vname = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
+    frame->vname = vname;
     //frame->msgname    //由fillSigInfo填写
-    frame->id = canFdMsg.mID;
+    frame->id = id;
     frame->frametype = BusDataFrame::FrameType::Can;
     frame->iscanfd = true;
     frame->isbrs = (canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData);
@@ -135,12 +137,6 @@ void ReplayParseThread::run()
         {
             closeLogFile();
             break;
-//            ++m_completionTimes;
-//            if(m_completionTimes>=m_replayInfo.cycles) break;
-//            else
-//            {
-//                if(!openLogFile(true)) break;
-//            }
         }
 
         switch (base.mObjectType)
@@ -192,10 +188,20 @@ void ReplayParseThread::closeLogFile()
     }
 }
 
-bool ReplayParseThread::needParse(bool isTx)
+bool ReplayParseThread::needParse(bool isTx,const QString &vname,quint32 id)
 {
+    //处理dir
     if(!isTx && m_replayInfo.dir==1) return false;
     if(isTx && m_replayInfo.dir==2) return false;
+
+    //处理mapping
+    if(!m_replayInfo.channelMap.contains(vname)) return false;
+
+    //处理filter
+    //if(m_replayInfo.isInclude && !m_replayInfo.filterIdSet.contains(id)) return false;
+    //if(!m_replayInfo.isInclude && m_replayInfo.filterIdSet.contains(id)) return false;
+    if(m_replayInfo.isInclude != m_replayInfo.filterIdSet.contains(id)) return false;
+
     return true;
 }
 

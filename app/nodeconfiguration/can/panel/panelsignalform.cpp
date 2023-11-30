@@ -9,11 +9,9 @@
 #include <QCheckBox>
 #include <QBoxLayout>
 #include <typeinfo>
-
 #include <QMessageBox>
+#include <QInputDialog>
 
-/// @date: 2023.08.30 change by name
-/// @brief:
 PanelSignalForm::PanelSignalForm(SignalType type,
                                  SignalInfo sigInfo,
                                  QWidget *parent,
@@ -25,18 +23,14 @@ PanelSignalForm::PanelSignalForm(SignalType type,
     m_signalInfo(sigInfo)
 {
     ui->setupUi(this);
-    /// @date: 2023.04.23 change by laiyh
-    /// @brief:设定固定的字体大小
-    QFont font;
-    font.setPixelSize(16);
-    qApp->setFont(font);
 
     if (!comment.isEmpty()) {
         ui->commentEdit->setText(comment);
         m_comment = comment;
     }
-    ui->commentEdit->setPlaceholderText(m_signalInfo.m_sigName);
-    ui->commentEdit->setText(m_signalInfo.m_sigName);
+    const QString rname = m_signalInfo.m_vname + ":" + m_signalInfo.m_sigName;
+    ui->commentEdit->setPlaceholderText(rname);
+    ui->commentEdit->setText(rname);
     ui->commentEdit->setContextMenuPolicy(Qt::NoContextMenu);
     ui->commentEdit->setStyleSheet("background-color:rgb(240,240,240);border:0px solid black");
 //    ui->lbSignalName->setText(m_signalInfo.m_sigName);
@@ -47,7 +41,6 @@ PanelSignalForm::PanelSignalForm(SignalType type,
         ui->lbUnit->setText(m_signalInfo.m_unit);
     }
 
-    bool ok;
     if (m_signalInfo.m_sigName.indexOf("_UB") != -1) {
         QCheckBox *chk = new QCheckBox(ui->displayValueWidget);
         chk->setText("Enable");
@@ -69,9 +62,9 @@ PanelSignalForm::PanelSignalForm(SignalType type,
         connect(chk, &QCheckBox::stateChanged, [=]() {
             qInfo() << m_signalInfo.m_minPhyValue << m_signalInfo.m_maxPhyValue << m_signalInfo.m_valueList[0];
             if (chk->checkState() == Qt::CheckState::Checked) {
-//                SigValueChanged("1");
+                SigValueChanged("1");
             } else {
-//                SigValueChanged("0");
+                SigValueChanged("0");
             }
         });
     } else if (type == SignalDiscrete) {
@@ -96,7 +89,7 @@ PanelSignalForm::PanelSignalForm(SignalType type,
             cmb->setCurrentText(m_value);
         }
 
-//        connect(cmb, &QComboBox::currentTextChanged, this, &PanelSignalForm::SigValueChanged);
+        connect(cmb, &QComboBox::currentTextChanged, this, &PanelSignalForm::SigValueChanged);
     } else if (type == SignalContinuous) {
         QVBoxLayout *vBox = new QVBoxLayout(ui->displayValueWidget);
         QLineEdit *edit = new QLineEdit(ui->displayValueWidget);
@@ -118,7 +111,7 @@ PanelSignalForm::PanelSignalForm(SignalType type,
         edit->setValidator(validator);
 
         connect(edit, &QLineEdit::editingFinished, [=]() {
-//            SigValueChanged(edit->text());
+            SigValueChanged(edit->text());
         });
 
         QSize size = edit->sizeHint();
@@ -199,11 +192,17 @@ PanelSignalForm::~PanelSignalForm()
     delete ui;
 }
 
+QString PanelSignalForm::customName()
+{
+    return ui->commentEdit->text();
+}
+
 void PanelSignalForm::CreateContextMenu()
 {
-
-    m_deleteSelf = new QAction("delete", this);
+    m_deleteSelf = new QAction("Delete",this);
+    m_renameAct = new QAction("Rename",this);
     m_menu.addAction(m_deleteSelf);
+    m_menu.addAction(m_renameAct);
 }
 
 void PanelSignalForm::contextMenuEvent(QContextMenuEvent* event)
@@ -220,12 +219,19 @@ void PanelSignalForm::setCanMove(bool canMove)
 
 void PanelSignalForm::DoContext(QAction *selectedAction)
 {
-    if (selectedAction == m_deleteSelf) {
-        emit needDelete(m_signalInfo.m_sigName);
+    if (selectedAction == m_deleteSelf)
+    {
+        emit needDelete(m_signalInfo.m_vname + ":" + m_signalInfo.m_sigName);
+    }
+    else if(selectedAction == m_renameAct)
+    {
+        QString text = QInputDialog::getText(nullptr,"Rename","New name:",QLineEdit::Normal,ui->commentEdit->text());
+        if(text.isEmpty()) return;
+        ui->commentEdit->setText(text);
     }
 }
 
-//void PanelSignalForm::SigValueChanged(QString value) {
-//    m_value = value;
-//    emit sigValueChanged(m_signalInfo.m_msgId, m_signalInfo.m_sigName, value);
-//}
+void PanelSignalForm::SigValueChanged(const QString &value) {
+    m_value = value;
+    emit sigValueChanged(m_signalInfo.m_msgId,m_signalInfo.m_vname,m_signalInfo.m_sigName,value);
+}

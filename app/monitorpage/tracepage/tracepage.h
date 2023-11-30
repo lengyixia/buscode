@@ -31,6 +31,9 @@ private:
     TraceProxyModel *getCurProxyModel();
     void stopRecording();
 
+    void addsignalselect(const QString& winName,const QString& signalName,const QString& chnname);
+    void addsignalDataWindow(const QString& winName,const QString& signalName,const QString& chnname);
+
 private slots:
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
     void onFilterDataChange();
@@ -50,7 +53,7 @@ private slots:
 
     void on_settingBtn_clicked();
 
-    void onContextMenuRequested(const QPoint &pos);
+    void on_treeView_customContextMenuRequested(const QPoint &pos);
 
 private:
     Ui::TracePage *ui;

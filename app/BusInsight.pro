@@ -28,7 +28,7 @@ FORMS += \
     monitorpage/tracepage/tracepage.ui \
     monitorpage/tracepage/tracesettingdialog.ui \
     nodeconfiguration/can/ecu_vgm/canconfigurationwidget.ui \
-    nodeconfiguration/can/panel/paneldialog.ui \
+    nodeconfiguration/can/panel/canpanelwidget.ui \
     nodeconfiguration/can/panel/panelsignalform.ui \
     nodeconfiguration/hexeditdialog.ui \
     onboardapplication/sscreenconfigdialog.ui \
@@ -104,8 +104,8 @@ HEADERS += \
     nodeconfiguration/can/ecu_vgm/canmsgdelegate.h \
     nodeconfiguration/can/ecu_vgm/canmsgmodel.h \
     nodeconfiguration/can/ecu_vgm/cansigmodel.h \
+    nodeconfiguration/can/panel/canpanelwidget.h \
     nodeconfiguration/can/panel/doubleslider.h \
-    nodeconfiguration/can/panel/paneldialog.h \
     nodeconfiguration/can/panel/panelsignalform.h \
     nodeconfiguration/hexeditdialog.h \
     nodeconfiguration/hexitemmodel.h \
@@ -239,8 +239,8 @@ SOURCES += \
     nodeconfiguration/can/ecu_vgm/canmsgdelegate.cpp \
     nodeconfiguration/can/ecu_vgm/canmsgmodel.cpp \
     nodeconfiguration/can/ecu_vgm/cansigmodel.cpp \
+    nodeconfiguration/can/panel/canpanelwidget.cpp \
     nodeconfiguration/can/panel/doubleslider.cpp \
-    nodeconfiguration/can/panel/paneldialog.cpp \
     nodeconfiguration/can/panel/panelsignalform.cpp \
     nodeconfiguration/hexeditdialog.cpp \
     nodeconfiguration/hexitemmodel.cpp \

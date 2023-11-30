@@ -112,11 +112,22 @@ QList<QPair<QString, QString> > DataWindow::getChannelAndSignals()
 
 void DataWindow::addNewSignals(const QList<std::pair<QString, QString> > &sigList)
 {
+     bool hasRepeat = false;
     for(int i =0;i<sigList.size();++i)
     {
         const QString chnname = sigList[i].first;
         const QString signame = sigList[i].second;
+        const QString realname = QString("%1:%2").arg(chnname).arg(signame);
+        if(signalRowMap.contains(realname))
+        {
+            hasRepeat = true;
+            continue;
+        }
         addTableWidgetItem(chnname,signame);
+    }
+    if(hasRepeat)
+    {
+        QMessageBox::information(this,"Tip","There are added signals that have been ignored");
     }
 }
 
@@ -410,14 +421,6 @@ void DataWindow::addTableWidgetItem(const QString &vname, const QString &signame
 {
     const QString realname = QString("%1:%2").arg(vname).arg(signame);
     int row = tableWidget->rowCount();
-    for(int i = 0; i < row; i++)
-    {
-        if(vname == tableWidget->item(i,0)->text() && signame == tableWidget->item(i,1)->text())
-        {
-            QMessageBox::information(this,"提示",QString("%1信号已经存在!").arg(realname));
-            return;
-        }
-    }
 
     DataBaseManager &dbobj = AppSingleton<DataBaseManager>::instance();
     auto network = dbobj.getDbcNetwork(vname);
