@@ -1,6 +1,7 @@
 QT += core gui xml printsupport
 QT += network
 QT += xlsx
+
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++17
@@ -9,87 +10,8 @@ CONFIG += c++17
 # any Qt feature that has been marked deprecated (the exact warnings
 # depend on your compiler). Please consult the documentation of the
 # deprecated API in order to know how to port your code away from it.
-DEFINES += QT_DEPRECATED_WARNINGS
+#DEFINES += QT_DEPRECATED_WARNINGS
 
-# You can also make your code fail to compile if it uses deprecated APIs.
-# In order to do so, uncomment the following line.
-# You can also select to disable deprecated APIs only up to a certain version of Qt.
-#DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
-INCLUDEPATH += $$PWD/core
-INCLUDEPATH += $$PWD/simplecontrols
-INCLUDEPATH += $$PWD/configurepage
-INCLUDEPATH += $$PWD/monitorpage
-INCLUDEPATH += $$PWD/monitorpage/tracepage
-INCLUDEPATH += $$PWD/monitorpage/graphicpage
-INCLUDEPATH += $$PWD/monitorpage/datawindow
-INCLUDEPATH += $$PWD/monitorpage/busloadpage
-INCLUDEPATH += $$PWD/simulationpage
-INCLUDEPATH += $$PWD/simulationpage/sendmsgwidget
-INCLUDEPATH += $$PWD/simulationpage/replaywidget
-INCLUDEPATH += $$PWD/simulationpage/can
-INCLUDEPATH += $$PWD/monitorpage/logviewwindow
-INCLUDEPATH += $$PWD/nodeconfiguration
-INCLUDEPATH += $$PWD/nodeconfiguration/can/ecu_vgm
-INCLUDEPATH += $$PWD/nodeconfiguration/can/panel
-INCLUDEPATH += $$PWD/uds
-INCLUDEPATH += $$PWD/projectManager
-INCLUDEPATH += $$PWD/projectManager/projecthelp
-INCLUDEPATH += $$PWD/devicesetting
-INCLUDEPATH += $$PWD/libqtfibex
-INCLUDEPATH += $$PWD/script
-INCLUDEPATH += $$PWD/libqScintilla
-INCLUDEPATH += $$PWD/libqScintilla/src/Qsci
-INCLUDEPATH += $$PWD/libqtfibex/inc
-INCLUDEPATH += $$PWD/libqtfibex/src
-INCLUDEPATH += $$PWD/xbase
-INCLUDEPATH += $$PWD/libqtdbc
-INCLUDEPATH += $$PWD/libqtdbc/inc
-INCLUDEPATH += $$PWD/libqtdbc/src
-INCLUDEPATH += $$PWD/libqtldf/inc
-INCLUDEPATH += $$PWD/libqtldf
-INCLUDEPATH += $$PWD/libqScintilla
-INCLUDEPATH += $$PWD/libqScintilla/src/Qsci
-INCLUDEPATH += $$PWD/carConfig
-INCLUDEPATH += $$PWD/onboardapplication
-INCLUDEPATH += $$PWD/Log2CsvConvertor
-DEPENDPATH += $$PWD/libqScintilla/src/Qsci
-INCLUDEPATH += $$PWD/libmaterial
-INCLUDEPATH += $$PWD/lib
-INCLUDEPATH += $$PWD/aboutdialog
-INCLUDEPATH += $$PWD/upgrade
-
-
-INCLUDEPATH += $$PWD/libbinlog/include
-DEPENDPATH += $$PWD/libbinlog/include
-
-include($$PWD/libspx/libspx.pri)
-include($$PWD/libqxtbase/libqxtbase.pri)
-include($$PWD/libqtdbc/libqtdbc.pri)
-include($$PWD/libbinlog/libbinlog.pri)
-include($$PWD/libqcustomplot/libqcustomplot.pri)
-include($$PWD/qtcsv/qtcsv.pri)
-include($$PWD/pythonqt/build/common.prf)
-include($$PWD/pythonqt/build/python.prf)
-include($$PWD/libpythonqt/libpythonqt.pri)
-include($$PWD/utils/utils.pri)
-include($$PWD/libqtfibex/libQtFibex.pri)
-include($$PWD/libqtldf/libqtldf.pri)
-include($$PWD/libqScintilla/libqScintilla.pri)
-include($$PWD/libmaterial/libmaterial.pri)
-
-#include($$PWD/libqt)
-INCLUDEPATH += $$(BOOST)
-
-# Default rules for deployment.
-qnx: target.path = /tmp/$${TARGET}/bin
-else: unix:!android: target.path = /opt/$${TARGET}/bin
-!isEmpty(target.path): INSTALLS += target
-
-RESOURCES += \
-    resource.qrc
-
-DISTFILES += \
-    ../libqScintilla/scintilla/include/License.txt \
 
 FORMS += \
     Log2CsvConvertor/log2csv.ui \
@@ -400,6 +322,118 @@ SOURCES += \
     xcommdefine.cpp \
     xtrigger.cpp
 
+
+
+# You can also make your code fail to compile if it uses deprecated APIs.
+# In order to do so, uncomment the following line.
+# You can also select to disable deprecated APIs only up to a certain version of Qt.
+#DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
+INCLUDEPATH += $$PWD/core
+INCLUDEPATH += $$PWD/simplecontrols
+INCLUDEPATH += $$PWD/configurepage
+INCLUDEPATH += $$PWD/monitorpage
+INCLUDEPATH += $$PWD/monitorpage/tracepage
+INCLUDEPATH += $$PWD/monitorpage/graphicpage
+INCLUDEPATH += $$PWD/monitorpage/datawindow
+INCLUDEPATH += $$PWD/monitorpage/busloadpage
+INCLUDEPATH += $$PWD/simulationpage
+INCLUDEPATH += $$PWD/simulationpage/sendmsgwidget
+INCLUDEPATH += $$PWD/simulationpage/replaywidget
+INCLUDEPATH += $$PWD/simulationpage/can
+INCLUDEPATH += $$PWD/monitorpage/logviewwindow
+INCLUDEPATH += $$PWD/nodeconfiguration
+INCLUDEPATH += $$PWD/nodeconfiguration/can/ecu_vgm
+INCLUDEPATH += $$PWD/nodeconfiguration/can/panel
+INCLUDEPATH += $$PWD/uds
+INCLUDEPATH += $$PWD/projectManager
+INCLUDEPATH += $$PWD/projectManager/projecthelp
+INCLUDEPATH += $$PWD/devicesetting
+INCLUDEPATH += $$PWD/libqtfibex
+INCLUDEPATH += $$PWD/script
+INCLUDEPATH += $$PWD/libqScintilla
+INCLUDEPATH += $$PWD/libqScintilla/src/Qsci
+INCLUDEPATH += $$PWD/libqtfibex/inc
+INCLUDEPATH += $$PWD/libqtfibex/src
+INCLUDEPATH += $$PWD/xbase
+INCLUDEPATH += $$PWD/libqtdbc
+INCLUDEPATH += $$PWD/libqtdbc/inc
+INCLUDEPATH += $$PWD/libqtdbc/src
+INCLUDEPATH += $$PWD/libqtldf/inc
+INCLUDEPATH += $$PWD/libqtldf
+INCLUDEPATH += $$PWD/libqScintilla
+INCLUDEPATH += $$PWD/libqScintilla/src/Qsci
+INCLUDEPATH += $$PWD/carConfig
+INCLUDEPATH += $$PWD/onboardapplication
+INCLUDEPATH += $$PWD/Log2CsvConvertor
+DEPENDPATH += $$PWD/libqScintilla/src/Qsci
+INCLUDEPATH += $$PWD/libmaterial
+INCLUDEPATH += $$PWD/lib
+INCLUDEPATH += $$PWD/aboutdialog
+INCLUDEPATH += $$PWD/upgrade
+
+
+TR_EXCLUDE += $$PWD/libqtfibex/*
+TR_EXCLUDE += $$PWD/script/*
+TR_EXCLUDE += $$PWD/libqScintilla/*
+TR_EXCLUDE += $$PWD/libqScintilla//*
+TR_EXCLUDE += $$PWD/libqtfibex/*
+TR_EXCLUDE += $$PWD/libqtfibex/*
+TR_EXCLUDE += $$PWD/xbase/*
+TR_EXCLUDE += $$PWD/libqtdbc/*
+TR_EXCLUDE += $$PWD/libqtdbc/*
+TR_EXCLUDE += $$PWD/libqtdbc/*
+TR_EXCLUDE += $$PWD/libqtldf/*
+TR_EXCLUDE += $$PWD/libqtldf/*
+TR_EXCLUDE += $$PWD/libqScintilla/*
+TR_EXCLUDE += $$PWD/libqScintilla/*
+TR_EXCLUDE += $$PWD/carConfig/*
+TR_EXCLUDE += $$PWD/onboardapplication/*
+TR_EXCLUDE += $$PWD/Log2CsvConvertor/*
+TR_EXCLUDE += $$PWD/libmaterial/*
+TR_EXCLUDE += $$PWD/lib/*
+
+
+INCLUDEPATH += $$PWD/libbinlog/include
+TR_EXCLUDE += $$PWD/libbinlog/include/*
+
+DEPENDPATH += $$PWD/libbinlog/include
+
+include($$PWD/libspx/libspx.pri)
+include($$PWD/libqxtbase/libqxtbase.pri)
+include($$PWD/libqtdbc/libqtdbc.pri)
+include($$PWD/libbinlog/libbinlog.pri)
+include($$PWD/libqcustomplot/libqcustomplot.pri)
+include($$PWD/qtcsv/qtcsv.pri)
+include($$PWD/pythonqt/build/common.prf)
+include($$PWD/pythonqt/build/python.prf)
+include($$PWD/libpythonqt/libpythonqt.pri)
+include($$PWD/utils/utils.pri)
+include($$PWD/libqtfibex/libQtFibex.pri)
+include($$PWD/libqtldf/libqtldf.pri)
+include($$PWD/libqScintilla/libqScintilla.pri)
+include($$PWD/libmaterial/libmaterial.pri)
+
+#include($$PWD/libqt)
+INCLUDEPATH += $$(BOOST)
+TR_EXCLUDE += $$(BOOST)/*
+
+# Default rules for deployment.
+qnx: target.path = /tmp/$${TARGET}/bin
+else: unix:!android: target.path = /opt/$${TARGET}/bin
+!isEmpty(target.path): INSTALLS += target
+
+RESOURCES += \
+    resource.qrc
+
+DISTFILES += \
+    ../libqScintilla/scintilla/include/License.txt \
+
+
+
+
+
+TRANSLATIONS += resource/trans_zh_CN.ts \
+    resource/trans_en_US.ts
 
 
 

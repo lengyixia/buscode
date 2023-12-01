@@ -52,9 +52,9 @@ DEFINES += SCINTILLA_QT SCI_LEXER INCLUDE_DEPRECATED_FEATURES
 
 QT += widgets
 !ios:QT += printsupport
-macx:lessThan(QT_MAJOR_VERSION, 6) {
-    QT += macextras
-}
+#macx:lessThan(QT_MAJOR_VERSION, 6) {
+#    QT += macextras
+#}
 
 # Work around QTBUG-39300.
 CONFIG -= android_install
