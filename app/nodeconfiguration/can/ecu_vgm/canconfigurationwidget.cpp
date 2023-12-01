@@ -21,7 +21,6 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<Periodic
     , m_canSetChannel(canSetChn)
 {
     ui->setupUi(this);
-    this->setWindowFlags(this->windowFlags());
     initMsgView(chn,periodicMessages);
     initSigView(chn,periodicMessages);
 }
@@ -311,5 +310,4 @@ void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
 
     // 显示菜单栏
     contextMenu.exec(ui->sigTableView->viewport()->mapToGlobal(pos));
-
 }

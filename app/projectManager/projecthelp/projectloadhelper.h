@@ -26,7 +26,7 @@ private:
     void loadLoggingWindow();
     void loadEcuWindow();
     void loadMessagesWindow();
-    void loadPanelWindow();
+    void loadCanPanelWindow();
     void loadReplayWindow();
     void loadNewTaskWindow();
 

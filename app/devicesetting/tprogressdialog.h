@@ -6,6 +6,7 @@
 #include <QTimer>
 
 class TProgressDialog : public QProgressDialog {
+    Q_OBJECT
 public:
 #define TPROGRESS_MAX_STEPS 100
     explicit TProgressDialog(int milliseconds, QWidget *parent) :

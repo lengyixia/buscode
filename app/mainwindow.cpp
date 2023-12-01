@@ -11,7 +11,7 @@
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
 #include "replaycanwidget.h"
-#include "paneldialog.h"
+#include "canpanelwidget.h"
 #include "simulationpage.h"
 #include "busloadpage.h"
 #include "canobject.h"
@@ -531,9 +531,7 @@ void MainWindow::newSendMsgWindow()
 void MainWindow::newReplayWindow()
 {
     bool ok = false;
-
     QString type = QInputDialog::getItem(this,"Bus Type","Select transmit message protocal bus type.",QStringList()<<"CAN",0,false,&ok,Qt::Dialog|Qt::WindowTitleHint|Qt::WindowCloseButtonHint|Qt::Drawer);
-
     if(!ok) return;
 
     QMdiSubWindow *sub = nullptr;
@@ -550,8 +548,15 @@ void MainWindow::newReplayWindow()
 
 void MainWindow::newPanelWindow()
 {
-    createWorkWidnow<PanelDialog>(this,m_mdiArea,m_panelMenu,ui->panelWBtn,tr("Panel Window %1").arg(m_panelNum),"Panel");
-    m_panelNum +=1;
+    bool ok = false;
+    QString type = QInputDialog::getItem(this,"Bus Type","Select transmit message protocal bus type.",QStringList()<<"CAN",0,false,&ok,Qt::Dialog|Qt::WindowTitleHint|Qt::WindowCloseButtonHint|Qt::Drawer);
+    if(!ok) return;
+
+    if(type == "CAN")
+    {
+        createWorkWidnow<CanPanelWidget>(this,m_mdiArea,m_panelMenu,ui->panelWBtn,tr("Panel Window %1").arg(m_panelNum),"Panel");
+        m_panelNum +=1;
+    }
 }
 
 //新建诊断会话
@@ -936,11 +941,6 @@ void MainWindow::on_actionOpen_Project_triggered()
 
 void MainWindow::on_actionSave_triggered()
 {
-    QString testPath = "C:/Users/dingyu/Desktop/saveTest.xml";
-
-    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    obj.saveProject(testPath);
-
     const QString curProPath = AppSingleton<ProjectObject>::instance().getProjectPath();
     if(curProPath.isEmpty())
     {
@@ -948,10 +948,9 @@ void MainWindow::on_actionSave_triggered()
     }
     else
     {
-        obj.saveProject(curProPath);
+        AppSingleton<ProjectSaveHelper>::instance().saveProject(curProPath);
         QMessageBox::information(this,"Tip","Save project completion.");
     }
-
 }
 
 void MainWindow::on_actionabout_triggered()
