@@ -12,6 +12,7 @@
 #include "simulationpage.h"
 #include "simulationarea.h"
 #include "canpredefinednode.h"
+#include "canpanelwidget.h"
 
 #include "projectobject.h"
 #include "connobject.h"
@@ -45,7 +46,7 @@ void ProjectLoadHelper::loadProject(const QString &path)
     loadLoggingWindow();
     loadEcuWindow();
     loadMessagesWindow();
-    loadPanelWindow();
+    loadCanPanelWindow();
     loadReplayWindow();
     loadNewTaskWindow();
 
@@ -321,9 +322,34 @@ void ProjectLoadHelper::loadMessagesWindow()
     }
 }
 
-void ProjectLoadHelper::loadPanelWindow()
+void ProjectLoadHelper::loadCanPanelWindow()
 {
+    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"CanPanel");
+    for(int i =0;;++i)
+    {
+        const QString pageName = QString("Page%1").arg(i);
+        PAttriArray pageArray = module->getAttribudeArray(pageName);
+        if(!pageArray) return;
+        const QVariantMap &rowMap = pageArray->getAttriMap();
+        QStringList pageData;
+        for(int j=0;;++j)
+        {
+            const QString rowName = QString("Row%1").arg(j);
+            if(!rowMap.contains(rowName)) break;
+            pageData.push_back(rowMap[rowName].toString());
+        }
 
+        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<CanPanelWidget>(&m_mainWindow,
+                                                                           m_mainWindow.m_mdiArea,
+                                                                           m_mainWindow.m_panelMenu,
+                                                                           m_mainWindow.ui->panelWBtn,
+                                                                           QString("Can Panel Window %1").arg(i),
+                                                                           "Can Panel Window",
+                                                                           false);
+        sub->hide();
+        CanPanelWidget *pw = static_cast<CanPanelWidget*>(sub->widget());
+        pw->addNewSignals(pageData);
+    }
 }
 
 void ProjectLoadHelper::loadReplayWindow()

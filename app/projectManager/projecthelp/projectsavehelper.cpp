@@ -9,6 +9,7 @@
 #include "simulationpage.h"
 #include "simulationarea.h"
 #include "canpredefinednode.h"
+#include "canpanelwidget.h"
 
 #include "projectobject.h"
 #include "connobject.h"
@@ -406,13 +407,18 @@ void ProjectSaveHelper::saveMessagesWindow()
 
 void ProjectSaveHelper::saveCanPanelWindow()
 {
-//    PModule module = ProjectManager::instance()->creatModule("CanPanel",NoTypeModule);
+    PModule module = ProjectManager::instance()->creatModule("CanPanel",NoTypeModule);
 
-//    for(int i =0;i<m_canPanelList.size();++i)
-//    {
-//        PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
-
-//    }
+    for(int i =0;i<m_canPanelList.size();++i)
+    {
+        PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
+        QStringList list = m_canPanelList[i]->getChannelAndSignals();
+        pageArray->setAttribute("Title",m_canPanelList[i]->windowTitle());
+        for(int j =0;j<list.size();++j)
+        {
+            pageArray->setAttribute(QString("Row%1").arg(j),list[j]);
+        }
+    }
 }
 
 void ProjectSaveHelper::saveReplayWindow()

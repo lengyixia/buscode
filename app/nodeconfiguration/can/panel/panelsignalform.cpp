@@ -15,7 +15,6 @@
 PanelSignalForm::PanelSignalForm(SignalType type,
                                  SignalInfo sigInfo,
                                  QWidget *parent,
-                                 QString comment,
                                  QString currentValue,
                                  QString currentText) :
     QFrame(parent),
@@ -24,10 +23,6 @@ PanelSignalForm::PanelSignalForm(SignalType type,
 {
     ui->setupUi(this);
 
-    if (!comment.isEmpty()) {
-        ui->commentEdit->setText(comment);
-        m_comment = comment;
-    }
     const QString rname = m_signalInfo.m_vname + ":" + m_signalInfo.m_sigName;
     ui->commentEdit->setPlaceholderText(rname);
     ui->commentEdit->setText(rname);
@@ -138,10 +133,6 @@ PanelSignalForm::PanelSignalForm(SignalType type,
 
     CreateContextMenu();
 
-    connect(ui->commentEdit, &QLineEdit::editingFinished, [=]() {
-       m_comment = ui->commentEdit->text();
-    });
-
     resize_to_content();
 }
 
@@ -195,6 +186,11 @@ PanelSignalForm::~PanelSignalForm()
 QString PanelSignalForm::customName()
 {
     return ui->commentEdit->text();
+}
+
+void PanelSignalForm::setCustomName(const QString &name)
+{
+    ui->commentEdit->setText(name);
 }
 
 void PanelSignalForm::CreateContextMenu()

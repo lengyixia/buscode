@@ -46,22 +46,81 @@ QStringList CanPanelWidget::getChannelAndSignals()
     QStringList list;
     for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)
     {
-        list.push_back(it.value()->vName());
-        list.push_back(it.value()->sigName());
-        list.push_back(it.value()->customName());
-        list.push_back(it.value()->value());
+        quint32 id = it.value()->msgId();
+        QString vname = it.value()->vName();
+        QString signame  = it.value()->sigName();
+        QString customname = it.value()->customName();
+        QString value = it.value()->value();
+        QString lineData = QString("%1,%2,%3,%4,%5").arg(id)
+                                                    .arg(vname,signame,customname,value);
+        list.push_back(lineData);
     }
     return list;
 }
 
 void CanPanelWidget::addNewSignals(const QStringList &sigList)
 {
-
+    for(int i =0;i<sigList.size();++i)
+    {
+        QStringList lineData = sigList[i].split(",");
+        if(lineData.size()!=5) continue;
+        const quint32 id = lineData[0].toUInt();
+        const QString vName = lineData[1];
+        const QString sigName = lineData[2];
+        const QString customname = lineData[3];
+        const QString value = lineData[4];
+        addNewPanelSignalForm(id,vName,sigName,value,customname);
+    }
 }
 
-void CanPanelWidget::resizeEvent(QResizeEvent *event)
+void CanPanelWidget::addNewPanelSignalForm(quint32 id,const QString &vName,const QString &sigName,const QString &sigValue,const QString &customName)
 {
-    return QWidget::resizeEvent(event);
+    //获取信息
+    SignalInfo sigInfo;
+    double defaultValue;
+    QString defaultText;
+    const QString rname = vName + ":" + sigName;
+    if(m_formTable.contains(rname)) return;
+
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vName);
+    if(!network) return;
+    auto sig = network->findSignalByName(sigName);
+    if(!sig) return;
+    sigInfo.m_msgId = id;
+    sigInfo.m_vname = vName;
+    sigInfo.m_sigName = sigName;
+    sigInfo.m_valueList = sig->getValueDescriptionTextAll();
+    sigInfo.m_unit = sig->unit;
+    sigInfo.m_minPhyValue = sig->minimumPhysicalValue;
+    sigInfo.m_maxPhyValue = sig->maximumPhysicalValue;
+    defaultValue = sig->rawToPhysicalValue(0);
+    if(sigInfo.m_valueList.empty())
+    {
+        QString tmp = sigValue.isEmpty() ? QString::number(defaultValue,'f',6)
+                                       : sigValue;
+        sigInfo.m_valueList.append(tmp);
+    }
+    else
+    {
+        defaultText = sigValue.isEmpty() ? sig->getValueDescriptionText(defaultValue)
+                                         : sigValue;
+    }
+
+    //创建控件
+    PanelSignalForm *sigForm = nullptr;
+    if(sigInfo.m_valueList.size()==1)
+    {
+        sigForm = new PanelSignalForm(SignalContinuous,sigInfo,nullptr,QString::number(defaultValue,'f',6));
+    }
+    else
+    {
+        sigForm = new PanelSignalForm(SignalDiscrete,sigInfo,nullptr,defaultText,defaultText);
+    }
+    if(!customName.isEmpty()) sigForm->setCustomName(customName);
+    addItem(sigForm);
+    m_formTable.insert(rname,sigForm);
+    connect(sigForm, &PanelSignalForm::sigValueChanged, this, &CanPanelWidget::UpdateSigValue);
+    connect(sigForm, &PanelSignalForm::needDelete,this,&CanPanelWidget::onNeedDelete);
 }
 
 void CanPanelWidget::UpdateSigValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue)
@@ -132,63 +191,23 @@ void CanPanelWidget::on_addSigBtn_clicked()
 
     QList<std::tuple<QString,QString,quint32>> sigList;
     d.getSelectSignal(sigList);
-                              //value ,text
-    QList<std::tuple<SignalInfo,double,QString>> selectInfos;
-    DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
+
+    bool hasRepeat = false;
     for(int i =0;i<sigList.size();++i)
     {
-        const QString vname = std::get<0>(sigList[i]);
-        const QString signame = std::get<1>(sigList[i]);
-        const quint32 id = std::get<2>(sigList[i]);
-        const QString rname = vname + ":" + signame;
-        if(m_formTable.contains(rname)) continue;
-
-        auto network = dbObj.getDbcNetwork(vname);
-        if(!network) continue;
-
-        SignalInfo sigInfo;
-        double defaultValue;
-        QString defaultText;
-        auto sig = network->findSignalByName(signame);
-        if(!sig) continue;
-        sigInfo.m_msgId = id;
-        sigInfo.m_vname = vname;
-        sigInfo.m_sigName = signame;
-        sigInfo.m_valueList = sig->getValueDescriptionTextAll();
-        sigInfo.m_unit = sig->unit;
-        sigInfo.m_minPhyValue = sig->minimumPhysicalValue;
-        sigInfo.m_maxPhyValue = sig->maximumPhysicalValue;
-
-        defaultValue = sig->rawToPhysicalValue(0);
-        if(sigInfo.m_valueList.empty())
+        quint32 id = std::get<2>(sigList[i]);
+        QString vName = std::get<0>(sigList[i]);
+        QString sigName = std::get<1>(sigList[i]);
+        if(m_formTable.contains(vName+":"+sigName))
         {
-            sigInfo.m_valueList.append(QString("%1").arg(QString::number(defaultValue, 'f', 6)));
+            hasRepeat = true;
+            continue;
         }
-        else
-        {
-            defaultText = sig->getValueDescriptionText(defaultValue);
-        }
-        selectInfos.push_back(std::make_tuple(sigInfo,defaultValue,defaultText));
+        addNewPanelSignalForm(id,vName,sigName);
     }
-
-    //添加控件
-    PanelSignalForm *sigForm = nullptr;
-    for (int i = 0; i < selectInfos.size(); i++)
+    if(hasRepeat)
     {
-        SignalInfo &info = std::get<0>(selectInfos[i]);
-        if (std::get<0>(selectInfos[i]).m_valueList.size() == 1)
-        {
-            sigForm = new PanelSignalForm(SignalContinuous, info, nullptr, "", QString("%1").arg(QString::number(std::get<1>(selectInfos[i]), 'f', 6)));
-        }
-        else
-        {
-            sigForm = new PanelSignalForm(SignalDiscrete, info, nullptr, "", QString("%1").arg(std::get<2>(selectInfos[i])), std::get<2>(selectInfos[i]));
-        }
-
-        addItem(sigForm);
-        m_formTable.insert(info.m_vname + ":" + info.m_sigName, sigForm);
-        connect(sigForm, &PanelSignalForm::sigValueChanged, this, &CanPanelWidget::UpdateSigValue);
-        connect(sigForm, &PanelSignalForm::needDelete,this,&CanPanelWidget::onNeedDelete);
+        QMessageBox::information(this,"Tip","There are added signals that have been ignored");
     }
 }
 
