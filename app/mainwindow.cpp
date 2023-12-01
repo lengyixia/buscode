@@ -882,11 +882,7 @@ void MainWindow::on_actionLog2Csv_triggered()
     }
 }
 
-void MainWindow::on_actionReboot_Device_triggered()
-{
-    //下位机已有指令待开发
 
-}
 
 void MainWindow::on_projectStartBtn_clicked()
 {
@@ -1057,4 +1053,10 @@ void MainWindow::on_actionExit_triggered()
 
 
 
+
+
+void MainWindow::on_actionNew_Version_triggered()
+{
+
+}
 

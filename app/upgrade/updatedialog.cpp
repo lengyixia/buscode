@@ -22,16 +22,13 @@ UpdateDialog::UpdateDialog(QWidget *parent) :
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
 
     ui->setupUi(this);
-    ui->lbBusInsightCurrentVersion->setText(Core::Constants::APP_VERSION_LONG);
+    ui->label_6->setText(Core::Constants::APP_VERSION_LONG);
     m_simpleUpdater = QSimpleUpdater::getInstance();
     connect(m_simpleUpdater, &QSimpleUpdater::checkingFinished, this, &UpdateDialog::updateInfo);
     connect(m_simpleUpdater, &QSimpleUpdater::downloadFinished, this, &UpdateDialog::downloadFinished);
     connect(m_simpleUpdater, &QSimpleUpdater::networkReplyError, this, &UpdateDialog::networkReplayError);
     m_simpleUpdater->setDownloaderEnabled(jsonUrl, true);
-    connect(ui->lbBusInsightChangeLog1, &QLabel::linkActivated, this, &UpdateDialog::showBusInsightLog);
-    connect(ui->lbBusInsightChangeLog2, &QLabel::linkActivated, this, &UpdateDialog::showBusInsightLog);
-    connect(ui->lbWizbusChangeLog1, &QLabel::linkActivated, this, &UpdateDialog::showWizbusLog);
-    connect(ui->lbWizbusChangeLog2, &QLabel::linkActivated, this, &UpdateDialog::showWizbusLog);
+    connect(ui->newVersionLabel, &QLabel::linkActivated, this, &UpdateDialog::showBusInsightLog);
     connect(ui->lbLink, &QLabel::linkActivated, this, &UpdateDialog::jumpToWeb);
 
 }
@@ -50,13 +47,12 @@ void UpdateDialog::updateBusInsightUpdateInfo(const QString &url)
 {
     QString busInightLatestVer = m_simpleUpdater->getLatestVersion(url, softWareType[0]);
     if (url == jsonUrl) {
-       ui->lbBusInsightLastestVersion->setText(busInightLatestVer);
+       ui->label_8->setText(busInightLatestVer);
     }
     if (compare(busInightLatestVer, QString(Core::Constants::APP_VERSION_LONG)) &&
         !m_newVersionList.contains(softWareType[0])) {
-        m_simpleUpdater->setUpdateAvailable(url, softWareType[0], true);
+        // m_simpleUpdater->setUpdateAvailable(url, softWareType[0], true);
         m_newVersionList.append(softWareType[0]);
-        ui->pbBusinsightUpdate->setEnabled(true);
         QStringList  changeLog= m_simpleUpdater->getChangelog(jsonUrl, softWareType[0]).split("\n");;
         QString text1,text2;
         if (changeLog.size() >=2) {
@@ -66,11 +62,6 @@ void UpdateDialog::updateBusInsightUpdateInfo(const QString &url)
             text1 = changeLog[0] + " <a href = www.sapaauto.com>...View More</a>";
             text2 = "";
         }
-        ui->lbBusInsightChangeLog1->setText(text1);
-        ui->lbBusInsightChangeLog2->setVisible(true);
-        ui->lbBusInsightChangeLog2->setText(text2);
-        if (text2.isEmpty())
-            ui->lbBusInsightChangeLog2->setVisible(false);
     }
 }
 
@@ -96,6 +87,7 @@ void UpdateDialog::showWizbusLog()
 
 void UpdateDialog::updateWIZBUSUpdateInfo(const QString &url)
 {
+    /*
     QString WIZBUSLatestVer = m_simpleUpdater->getLatestVersion(url, softWareType[m_devIndex]);
     if (url == jsonUrl) {
        ui->lbWizbusLastestVersion->setText(WIZBUSLatestVer);
@@ -122,6 +114,7 @@ void UpdateDialog::updateWIZBUSUpdateInfo(const QString &url)
                 ui->lbWizbusChangeLog2->setVisible(false);
         }
     }
+*/
 }
 
 void UpdateDialog::updateNewProductText(const QString &filepath)
@@ -244,6 +237,7 @@ void UpdateDialog::openUpdateDialog()
 
 void UpdateDialog::updateDevVersion(QString devVersion)
 {
+    /*
     if (devVersion.contains(":")) {
         m_devVersion = devVersion.mid(devVersion.indexOf(':') + 1).simplified();
     } else {
@@ -252,6 +246,7 @@ void UpdateDialog::updateDevVersion(QString devVersion)
     ui->lbWizbusCurrentVersion->setText(m_devVersion);
     if (devVersion != "No Device" && m_currentSN != -1 && !m_isNetworkError)
         updateInfo(jsonUrl);
+*/
 }
 
 void UpdateDialog::updateCurSNAndDevIdx(QString SN)
@@ -271,8 +266,8 @@ void UpdateDialog::updateCurSNAndDevIdx(QString SN)
     } else {
         m_devIndex = -1;
     }
+   /*
     if (m_devIndex != -1) {
-//        qInfo()<<"设备类型"<<softWareType[m_devIndex];
         ui->lbWizbusChangeLog1->setText("No NetWork!");
         ui->lbWizbusLastestVersion->setText("No NetWork!");
     } else {
@@ -280,6 +275,7 @@ void UpdateDialog::updateCurSNAndDevIdx(QString SN)
         ui->pbWizbusUpdate->setEnabled(false);
         ui->lbWizbusLastestVersion->setText("No Device!");
     }
+*/
 }
 
 void simplifyVersion(QString &v)

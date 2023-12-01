@@ -122,7 +122,7 @@ private slots:
     void on_actionMessage_Sender_triggered();
     void on_actionCar_Config_Window_triggered();
     void on_actionOn_board_Application_triggered();
-    void on_actionReboot_Device_triggered();
+
 
     void on_cascadeSubWindow_clicked();
     void on_tileSubWindow_clicked();
@@ -153,6 +153,8 @@ private slots:
     void creatUpgradeWindow();
 
     void  noticefyNewVersion();
+
+    void on_actionNew_Version_triggered();
 
 private:
     Ui::MainWindow *ui;
