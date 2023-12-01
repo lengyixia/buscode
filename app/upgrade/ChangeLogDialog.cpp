@@ -2,16 +2,17 @@
 #include "ui_ChangeLogDialog.h"
 #include <QPixmap>
 
-ChangeLogDialog::ChangeLogDialog(bool isBusInsight, QString changeLog, QWidget *parent) :
+ChangeLogDialog::ChangeLogDialog(const QString &disStr, bool siBusin, QWidget *parent) :
     QDialog(parent),
     ui(new Ui::ChangeLogDialog)
 {
     ui->setupUi(this);
-    if (isBusInsight) {
+    if (siBusin) {
         ui->lbLogo->setPixmap(QPixmap(QString::fromUtf8(":/images/carToy_64x64.png")));
     } else {
         ui->lbLogo->setPixmap(QPixmap(QString::fromUtf8(":/images/wizbus.png")));
     }
+    ui->label->setText(disStr);
 }
 
 

@@ -35,12 +35,12 @@ private slots:
 //    void updateWizbusUpdateInfo(const QString &);
     void downloadFinished(const QString &url, const QString &filepath);
     void networkReplayError(bool);
-    void on_pbBusinsightUpdate_clicked();
+    // void on_pbBusinsightUpdate_clicked();
     void openUpdateDialog();
-    void on_pbWizbusUpdate_clicked();
-    void showBusInsightLog();
+    // void on_pbWizbusUpdate_clicked();
+    void showBusInsightLog(const QString &);
     void showWizbusLog();
-    void jumpToWeb(const QString url);
+
 
 public slots:
     void writeCurVer();
