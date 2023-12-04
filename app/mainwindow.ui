@@ -1474,7 +1474,7 @@
      <x>0</x>
      <y>0</y>
      <width>1153</width>
-     <height>22</height>
+     <height>28</height>
     </rect>
    </property>
    <property name="font">
@@ -1505,6 +1505,7 @@
     <property name="font">
      <font>
       <family>等线</family>
+      <pointsize>10</pointsize>
      </font>
     </property>
     <property name="title">
@@ -1517,6 +1518,7 @@
     <property name="font">
      <font>
       <family>等线</family>
+      <pointsize>10</pointsize>
      </font>
     </property>
     <property name="title">
@@ -1535,11 +1537,14 @@
     <property name="title">
      <string>Language</string>
     </property>
+    <addaction name="actionchinese"/>
+    <addaction name="actionEnglish"/>
    </widget>
    <widget class="QMenu" name="menuHelps">
     <property name="font">
      <font>
       <family>等线</family>
+      <pointsize>10</pointsize>
      </font>
     </property>
     <property name="title">
@@ -1705,6 +1710,16 @@
   <action name="actionNew_Version">
    <property name="text">
     <string>New Version</string>
+   </property>
+  </action>
+  <action name="actionchinese">
+   <property name="text">
+    <string>Chinese</string>
+   </property>
+  </action>
+  <action name="actionEnglish">
+   <property name="text">
+    <string>English</string>
    </property>
   </action>
  </widget>

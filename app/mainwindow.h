@@ -154,7 +154,12 @@ private slots:
 
     void  noticefyNewVersion();
 
+
+    void on_actionchinese_triggered();
+    void on_actionEnglish_triggered();
+
     void on_actionNew_Version_triggered();
+
 
 private:
     Ui::MainWindow *ui;
@@ -209,5 +214,7 @@ private:
 
     //
     UpdateDialog* upgrade=nullptr;
+
+    QSettings *settings = NULL;
 };
 #endif // MAINWINDOW_H

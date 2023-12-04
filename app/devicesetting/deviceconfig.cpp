@@ -765,6 +765,10 @@ void DeviceConfig::initAndShow()
             ui->cbCan1FDBtRate->insertItem(ui->cbCan1FDBtRate->count(), QString::number(pair.second), pair.second);
             ui->cbCan2FDBtRate->insertItem(ui->cbCan2FDBtRate->count(), QString::number(pair.second), pair.second);
         }
+        ui->canFreq1->setCurrentIndex(0);
+        ui->fdDataFreq1->setCurrentIndex(0);
+        ui->cbCan1BtRate->setCurrentIndex(0);
+        ui->cbCan2FDBtRate->setCurrentIndex(0);
 //    }
 
 //    ui->gpEthIPSettings->setEnabled(AppGlobals::instance().isEthernetCmdSupport());
@@ -958,6 +962,10 @@ void DeviceConfig::queryDeviceConfig()
             return;
         }
         QString m_chnname = conobject.getRealName(curchn);//同步修改
+        if (m_chnname.isEmpty())
+        {
+            return;
+        }
         //获取可变波特率 brs
         unsigned char fdenable[1];
         unsigned char brsenable[1];
@@ -968,9 +976,11 @@ void DeviceConfig::queryDeviceConfig()
         fdBrsEnable->setChecked(brsenable[0]);
 
         //使用CANFD功能时，采用 brs时，设定数据段波特率 CanBaudrate 中定义的值
-        unsigned long long wgfdbtrate[1];
-        wbGetCanDataBaudrate((const wb_int8_t *)m_chnname.toLatin1().data(),wgfdbtrate);
-        wgFDBtRate->setCurrentText(QString::number(wgfdbtrate[0],10));
+        unsigned long long canfdbtrate = 0;
+        wbGetCanDataBaudrate((const wb_int8_t *)m_chnname.toLatin1().data(),&canfdbtrate);
+
+        QString mm = QString::number(canfdbtrate,10);
+        wgFDBtRate->setCurrentText(QString::number(canfdbtrate,10));
 
 
         //终端电阻
@@ -980,7 +990,7 @@ void DeviceConfig::queryDeviceConfig()
 
 
         //获取当前采样点配置
-        unsigned long long canrate[1];
+        unsigned long long canrate = 0;
         float smpoint[1];
         unsigned char preandcus[1];
         unsigned char seg[1];
@@ -990,7 +1000,7 @@ void DeviceConfig::queryDeviceConfig()
         unsigned char sjw[1];
 
         wbGetUserCanSamplePoint((const wb_int8_t *)m_chnname.toLatin1().data(),
-                                canrate,
+                                &canrate,
                                 smpoint,
                                 preandcus,
                                 seg,
@@ -999,7 +1009,7 @@ void DeviceConfig::queryDeviceConfig()
                                 brp,
                                 sjw);
         wgStdRatePdv->setChecked(preandcus[0]);
-        wgBtRate->setCurrentText(QString::number(canrate[0],10));
+        wgBtRate->setCurrentText(QString::number(canrate,10));
         wgBtSpt->setText(QString::number(smpoint[0],'f',1));
         wgBtPrs->setText(QString::number(seg[0],16));
         wgBtPs1->setText(QString::number(seg1[0],16));
@@ -1020,7 +1030,7 @@ void DeviceConfig::queryDeviceConfig()
 
 
         //数据段波特率采样点
-        unsigned long long fdcanrate[1];  //重复使用上面的变量名
+        unsigned long long fdcanrate = 0;  //重复使用上面的变量名
         float fdsmpoint[1];
         unsigned char fdpreandcus[1];
         unsigned char fdseg[1];
@@ -1029,7 +1039,7 @@ void DeviceConfig::queryDeviceConfig()
         unsigned char fdbrp[1];
         unsigned char fdsjw[1];
         wbGetCanDataUserSamplePoint((const wb_int8_t *)m_chnname.toLatin1().data(),
-                                    fdcanrate,
+                                    &fdcanrate,
                                     fdsmpoint,
                                     fdpreandcus,
                                     fdseg,
@@ -1040,7 +1050,7 @@ void DeviceConfig::queryDeviceConfig()
 
 
         wgFDRatePdv->setChecked(fdpreandcus[0]);
-        wgFDBtRate->setCurrentText(QString::number(fdcanrate[0],10));
+        wgFDBtRate->setCurrentText(QString::number(fdcanrate,10));
         wgFDBtSpt->setText(QString::number(fdsmpoint[0],'f',1));
         wgFDBtPrs->setText(QString::number(fdseg[0],16));
         wgFDBtPs1->setText(QString::number(fdseg1[0],16));
@@ -3466,43 +3476,43 @@ void DeviceConfig::createHelper()
 void DeviceConfig::on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeWidgetItem *item, int column)
 {
 
-//    QString inf = index.data().toString();
+    QString inf = item->text(0);
 
 //    if (index.parent().isValid() && !interfaceIsAvail(inf)) {             //
 //        return;
 //    }
 //    else
 //    {
-//        if (inf == "基本信息")
-//        {
-//            ui->stackedWidget->setCurrentIndex(0);
-//        }
-//        else if (inf == "IP设定")
-//        {
-//            ui->stackedWidget->setCurrentIndex(1);
-//        }
-////        else if (inf == "过滤")
-////        {
-////            ui->stackedWidget->setCurrentIndex(2);
-////        }
-//        else if (inf == "周期消息")
+        if (inf == "设备信息")
+        {
+            ui->stackedWidget->setCurrentIndex(0);
+        }
+        else if (inf == "IP设置")
+        {
+            ui->stackedWidget->setCurrentIndex(1);
+        }
+//        else if (inf == "过滤")
 //        {
 //            ui->stackedWidget->setCurrentIndex(2);
 //        }
-////        else if (inf == "接口")
-////        {
-////            ui->stackedWidget->setCurrentIndex(3);
-////        }
-//        else if (inf == "管理")
-//        {
-//            ui->stackedWidget->setCurrentIndex(6);
-//        }
-//        else if (inf == "消息发送中心")
-//        {
-//            ui->stackedWidget->setCurrentIndex(7);
-//        }
-//        else
-//        {
+        else if (inf == "周期性消息")
+        {
+            ui->stackedWidget->setCurrentIndex(2);
+        }
+        else if (inf == "设备管理")
+        {
+            ui->stackedWidget->setCurrentIndex(5);
+        }
+        else if (inf == "CAN设置")
+        {
+            ui->stackedWidget->setCurrentIndex(3);
+        }
+        else if (inf == "LIN设置")
+        {
+            ui->stackedWidget->setCurrentIndex(4);
+        }
+        else
+        {
 //            if(column!=0) return;
             const QString text = item->text(0);
 
@@ -3561,7 +3571,7 @@ void DeviceConfig::on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeW
 
 
 //            ui->stackedWidget->setCurrentIndex(stackWidgetHelp[inf]);
-//        }
+        }
 //    }
 
 

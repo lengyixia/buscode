@@ -7,8 +7,12 @@
 #include <QProcess>
 #include <QDir>
 #include <QMessageBox>
+#include <QStandardPaths>
+#include "globalconstants.h"
+#include <QTranslator>
+#include "SettingsManager.h"
 
-
+bool isChinese = false;
 //注册自定义类型的信号
 static const char ICITS_ENGINE_NAME[] = "iEngine.exe";
 void registerAll()
@@ -71,6 +75,21 @@ bool openBusEngine(){
     return false;
 }
 
+static inline QString getConfigPath()
+{
+    QString configPath;
+
+    configPath = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MAC)
+    configPath += QLatin1String("/data");
+#endif
+    configPath += QLatin1Char('/')
+            + QLatin1String("SapaProject");
+
+    return configPath;
+}
+
+
 int main(int argc, char *argv[])
 {
     openBusEngine();
@@ -79,6 +98,17 @@ int main(int argc, char *argv[])
     wbLibInit();
     QApplication a(argc, argv);
     a.setFont(QFont("等线",9));
+
+    QSettings *settings = new QSettings(getConfigPath()+QLatin1Char('/')+Constants::CONFIG_FILENAME,
+                                        QSettings::IniFormat);
+    QTranslator translator;
+    isChinese=settings->value("languagesetting",false).toBool();
+    translator.load(isChinese?":/resource/busCN.qm":":/resource/busEN.qm");
+
+    a.installTranslator(&translator);
+    SettingsManager settingsManager;
+    SettingsManager::setSettings(settings);
+
     int ret = 0;
     {
         MainWindow w;

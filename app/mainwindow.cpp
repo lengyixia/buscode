@@ -31,7 +31,11 @@
 
 #include "projectsavehelper.h"
 #include "projectloadhelper.h"
+#include <QSettings>
+#include "SettingsManager.h"
 
+
+extern bool isChinese;
 Myproxystyle::Myproxystyle(const QString &titleName)
     : QProxyStyle(QStyleFactory::create("Fusion"))
     , m_titleName(titleName)
@@ -1048,6 +1052,35 @@ void MainWindow::on_actionImport_Project_triggered()
 void MainWindow::on_actionExit_triggered()
 {
     close();
+}
+
+
+void MainWindow::on_actionchinese_triggered()
+{
+    if(!isChinese)
+    {
+    QSettings *settings = SettingsManager::settings();
+    settings->setValue("languagesetting", QVariant(true));
+    QMessageBox info(QMessageBox::Information,"tips","new language will be used after reboot!");
+    info.setStandardButtons (QMessageBox::Ok );
+    info.button(QMessageBox::Ok)->setText(tr("Ok"));
+    info.exec();
+    }
+
+}
+
+void MainWindow::on_actionEnglish_triggered()
+{
+    if(isChinese)
+    {
+        QSettings *settings = SettingsManager::settings();
+        settings->setValue("languagesetting", QVariant(false));
+
+        QMessageBox info(QMessageBox::Information,"提示","新语言将在软件重启后生效！");
+        info.setStandardButtons (QMessageBox::Ok );
+        info.button(QMessageBox::Ok)->setText(tr("确定"));
+        info.exec();
+    }
 }
 
 

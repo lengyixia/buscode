@@ -220,7 +220,7 @@
       </size>
      </property>
      <property name="currentIndex">
-      <number>4</number>
+      <number>3</number>
      </property>
      <widget class="QWidget" name="page">
       <widget class="QGroupBox" name="canG1_3">
@@ -2321,7 +2321,7 @@
                      <item row="0" column="2">
                       <widget class="QLabel" name="label_43">
                        <property name="enabled">
-                        <bool>true</bool>
+                        <bool>false</bool>
                        </property>
                        <property name="minimumSize">
                         <size>
@@ -2554,7 +2554,7 @@
           <item row="0" column="0">
            <widget class="QGroupBox" name="linvs1">
             <property name="enabled">
-             <bool>true</bool>
+             <bool>false</bool>
             </property>
             <property name="font">
              <font>
@@ -2703,7 +2703,7 @@
           <item row="1" column="0">
            <widget class="QGroupBox" name="groupBox_3">
             <property name="enabled">
-             <bool>true</bool>
+             <bool>false</bool>
             </property>
             <property name="font">
              <font>
