@@ -29,15 +29,15 @@ class PanelSignalForm : public QFrame
 {
     Q_OBJECT
 public:
-    explicit PanelSignalForm(SignalType type, SignalInfo sigInfo, QWidget *parent = nullptr, QString comment = "", QString currenRawValue = "", QString currenText = "");
+    explicit PanelSignalForm(SignalType type, SignalInfo sigInfo, QWidget *parent = nullptr, QString currenRawValue = "", QString currenText = "");
     ~PanelSignalForm();
 
     quint32 msgId() {return m_signalInfo.m_msgId;}
     QString vName() {return m_signalInfo.m_vname;}
     QString sigName() {return m_signalInfo.m_sigName;}
-    QString comment() {return m_comment;}
     QString value() {return m_value;}
     QString customName();
+    void setCustomName(const QString &name);
 
     void setCanMove(bool canMove);
 
@@ -55,7 +55,6 @@ private:
     QAction *m_deleteSelf = nullptr;
     QAction *m_renameAct = nullptr;
     SignalInfo m_signalInfo;
-    QString m_comment = "";
     QString m_value = "";
 
     void CreateContextMenu();

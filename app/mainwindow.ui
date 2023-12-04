@@ -1550,8 +1550,8 @@
     <property name="title">
      <string>Help</string>
     </property>
-    <addaction name="actionReboot_Device"/>
     <addaction name="actionabout"/>
+    <addaction name="actionNew_Version"/>
    </widget>
    <addaction name="menuProject"/>
    <addaction name="menuDatabase"/>
@@ -1592,16 +1592,6 @@
   <action name="actionOn_board_Application">
    <property name="text">
     <string>On-board Application</string>
-   </property>
-   <property name="font">
-    <font>
-     <family>等线</family>
-    </font>
-   </property>
-  </action>
-  <action name="actionReboot_Device">
-   <property name="text">
-    <string>Reboot Device</string>
    </property>
    <property name="font">
     <font>
@@ -1715,6 +1705,11 @@
   <action name="actionLIN_LDF_Browser">
    <property name="text">
     <string>LIN LDF Browser</string>
+   </property>
+  </action>
+  <action name="actionNew_Version">
+   <property name="text">
+    <string>New Version</string>
    </property>
   </action>
   <action name="actionchinese">

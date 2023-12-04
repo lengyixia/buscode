@@ -19,8 +19,8 @@ public:
     QStringList getChannelAndSignals();
     void addNewSignals(const QStringList &sigList);
 
-protected:
-    virtual void resizeEvent(QResizeEvent *event) override;
+private:
+    void addNewPanelSignalForm(quint32 id,const QString &vname,const QString &sigName,const QString &sigValue = "",const QString &customName = "");
 
 private slots:
     void UpdateSigValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
