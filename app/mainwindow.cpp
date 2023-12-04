@@ -1057,6 +1057,7 @@ void MainWindow::on_actionExit_triggered()
 void MainWindow::on_actionNew_Version_triggered()
 {
     upgrade=new UpdateDialog(this);
+    connect(upgrade,&QDialog::finished,upgrade,&QObject::deleteLater);
     upgrade->exec();
 }
 
