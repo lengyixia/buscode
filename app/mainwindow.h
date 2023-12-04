@@ -154,6 +154,9 @@ private slots:
 
     void  noticefyNewVersion();
 
+    void on_actionchinese_triggered();
+    void on_actionEnglish_triggered();
+
 private:
     Ui::MainWindow *ui;
     QButtonGroup *m_windowgroup = nullptr;
@@ -207,5 +210,7 @@ private:
 
     //
     UpdateDialog* upgrade=nullptr;
+
+    QSettings *settings = NULL;
 };
 #endif // MAINWINDOW_H

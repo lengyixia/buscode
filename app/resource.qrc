@@ -86,5 +86,7 @@
         <file>resource/trace/clone.png</file>
         <file>resource/trace/start.png</file>
         <file>resource/trace/stop.png</file>
+        <file>resource/busCN.qm</file>
+        <file>resource/busEN.qm</file>
     </qresource>
 </RCC>

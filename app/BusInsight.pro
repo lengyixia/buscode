@@ -74,6 +74,7 @@ HEADERS += \
     core/periodicmessage.h \
     core/projectobject.h \
     core/replaythread.h \
+    core/settingsmanager.h \
     devicesetting/deviceconfig.h \
     devicesetting/msgsenderdialog.h \
     devicesetting/tprogressdialog.h \
@@ -212,6 +213,7 @@ SOURCES += \
     core/periodicmessage.cpp \
     core/projectobject.cpp \
     core/replaythread.cpp \
+    core/settingsmanager.cpp \
     devicesetting/deviceconfig.cpp \
     devicesetting/msgsenderdialog.cpp \
     globalconstants.cpp \
