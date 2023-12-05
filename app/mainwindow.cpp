@@ -876,6 +876,8 @@ void MainWindow::on_actionLog2Csv_triggered()
     }
 
     m_Log2Csv->setWindowTitle("LogToCsv Convertor");
+    Qt::WindowFlags flags = m_Log2Csv->windowFlags();
+    m_Log2Csv->setWindowFlags(flags & ~Qt::WindowContextHelpButtonHint);
 
     if (m_Log2Csv->exec() == QDialog::Rejected) {
         m_Log2Csv = nullptr;

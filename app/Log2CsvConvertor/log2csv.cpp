@@ -35,18 +35,16 @@ void Log2Csv::on_pbImportBinLogFile_clicked()
 //    if (m_logFileInputName.isEmpty()) {
 //        return;
 //    }
-
     QFileDialog dialog(this);
         dialog.setFileMode(QFileDialog::ExistingFile);
         dialog.setNameFilter(tr("BusInsight Log Files (*.bin *.asc *.blf)"));
-        dialog.setOption(QFileDialog::DontUseNativeDialog); // 禁用原生对话框以便手动控制关闭事件
+        //dialog.setOption(QFileDialog::DontUseNativeDialog); // 禁用原生对话框以便手动控制关闭事件
 
         if (dialog.exec()) {
             m_logFileInputName = dialog.selectedFiles().at(0);
             // 其他操作...
             QFileInfo fileInfo(m_logFileInputName);
             m_logFileOutputName = fileInfo.absolutePath() +"/"+ fileInfo.baseName() + SUFFIX_CSV;
-
 
             m_convertor->setInputLogName(m_logFileInputName);
             m_convertor->startConvert();
@@ -55,13 +53,6 @@ void Log2Csv::on_pbImportBinLogFile_clicked()
             // 用户选择取消，执行相应处理...
             return;
         }
-
-//    QFileInfo fileInfo(m_logFileInputName);
-//    m_logFileOutputName = fileInfo.absolutePath() +"/"+ fileInfo.baseName() + SUFFIX_CSV;
-//    qInfo()<<"output file"<<m_logFileOutputName;
-
-//    m_convertor->setInputLogName(m_logFileInputName);
-//    m_convertor->startConvert();
 }
 
 void Log2Csv::on_pbClose_clicked()
