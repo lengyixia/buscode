@@ -12,7 +12,7 @@ class ChangeLogDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit ChangeLogDialog(bool isBusInsight, QString changeLog, QWidget *parent = nullptr);
+    explicit ChangeLogDialog(const QString& disStr,bool siBusin, QWidget *parent = nullptr);
     ~ChangeLogDialog();
 
 private:

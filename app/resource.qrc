@@ -90,5 +90,7 @@
         <file>resource/simplecontrols/infomation.png</file>
         <file>resource/simplecontrols/question.png</file>
         <file>resource/simplecontrols/warning.png</file>
+        <file>resource/busCN.qm</file>
+        <file>resource/busEN.qm</file>
     </qresource>
 </RCC>

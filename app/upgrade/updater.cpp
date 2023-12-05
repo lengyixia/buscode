@@ -55,7 +55,7 @@ Updater::Updater()
 
    connect(m_downloader, &Downloader::downloadFinished, this, &Updater::downloadFinished);
    connect(m_downloader, &Downloader::networkError, this, &Updater::networkReplayError);
-   connect(m_manager, SIGNAL(finished(QNetworkReply *)), this, SLOT(onReply(QNetworkReply *)));
+   connect(m_manager, SIGNAL(finished(QNetworkReply*)), this, SLOT(onReply(QNetworkReply*)));
 }
 
 Updater::~Updater()
@@ -145,7 +145,6 @@ bool Updater::downloaderEnabled() const
 void Updater::checkForUpdates()
 {
    QNetworkRequest request(url());
-   qInfo()<<url();
    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
    m_manager->get(request);
 }
@@ -184,6 +183,7 @@ void Updater::setDownloaderEnabled(const bool enabled)
 void Updater::onReply(QNetworkReply *reply)
 {
    /* Check if we need to redirect */
+    //网络重定向了
    QUrl redirect = reply->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
    if (!redirect.isEmpty())
    {
@@ -194,7 +194,7 @@ void Updater::onReply(QNetworkReply *reply)
    /* There was a network error */
    if (reply->error() != QNetworkReply::NoError)
    {
-      for (auto elem:softWareType) {
+      for (auto& elem:softWareType) {
           setUpdateAvailable(elem, false);
       }
       emit networkReplayError(true);
@@ -206,14 +206,14 @@ void Updater::onReply(QNetworkReply *reply)
    /* JSON is invalid */
    if (document.isNull())
    {
-      for (auto elem:softWareType) {
+      for (auto& elem:softWareType) {
           setUpdateAvailable(elem, false);
       }
 //      emit checkingFinished(url());
       return;
    }
    /* Get the platform information */
-    for (auto elem:softWareType) {
+    for (auto& elem:softWareType) {
         QJsonObject updates = document.object().value("updates").toObject();
         QJsonObject platform = updates.value("windows").toObject();
         QJsonObject section = platform.value(elem).toObject();

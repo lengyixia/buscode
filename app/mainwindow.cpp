@@ -32,7 +32,11 @@
 
 #include "projectsavehelper.h"
 #include "projectloadhelper.h"
+#include <QSettings>
+#include "SettingsManager.h"
 
+
+extern bool isChinese;
 Myproxystyle::Myproxystyle(const QString &titleName)
     : QProxyStyle(QStyleFactory::create("Fusion"))
     , m_titleName(titleName)
@@ -866,17 +870,15 @@ void MainWindow::on_actionLog2Csv_triggered()
     }
 
     m_Log2Csv->setWindowTitle("LogToCsv Convertor");
+    Qt::WindowFlags flags = m_Log2Csv->windowFlags();
+    m_Log2Csv->setWindowFlags(flags & ~Qt::WindowContextHelpButtonHint);
 
     if (m_Log2Csv->exec() == QDialog::Rejected) {
         m_Log2Csv = nullptr;
     }
 }
 
-void MainWindow::on_actionReboot_Device_triggered()
-{
-    //下位机已有指令待开发
 
-}
 
 void MainWindow::on_projectStartBtn_clicked()
 {
@@ -1026,3 +1028,36 @@ void MainWindow::noticefyNewVersion()
 
 }
 
+void MainWindow::on_actionchinese_triggered()
+{
+    if(!isChinese)
+    {
+    QSettings *settings = SettingsManager::settings();
+    settings->setValue("languagesetting", QVariant(true));
+    QMessageBox info(QMessageBox::Information,"tips","new language will be used after reboot!");
+    info.setStandardButtons (QMessageBox::Ok );
+    info.button(QMessageBox::Ok)->setText(tr("Ok"));
+    info.exec();
+    }
+
+}
+
+void MainWindow::on_actionEnglish_triggered()
+{
+    if(isChinese)
+    {
+        QSettings *settings = SettingsManager::settings();
+        settings->setValue("languagesetting", QVariant(false));
+
+        QMessageBox info(QMessageBox::Information,"提示","新语言将在软件重启后生效！");
+        info.setStandardButtons (QMessageBox::Ok );
+        info.button(QMessageBox::Ok)->setText(tr("确定"));
+        info.exec();
+    }
+}
+
+void MainWindow::on_actionNew_Version_triggered()
+{
+    upgrade=new UpdateDialog(this);
+    upgrade->exec();
+}
