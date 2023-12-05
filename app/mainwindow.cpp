@@ -11,7 +11,7 @@
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
 #include "replaycanwidget.h"
-#include "paneldialog.h"
+#include "canpanelwidget.h"
 #include "simulationpage.h"
 #include "busloadpage.h"
 #include "canobject.h"
@@ -31,7 +31,11 @@
 
 #include "projectsavehelper.h"
 #include "projectloadhelper.h"
+#include <QSettings>
+#include "SettingsManager.h"
 
+
+extern bool isChinese;
 Myproxystyle::Myproxystyle(const QString &titleName)
     : QProxyStyle(QStyleFactory::create("Fusion"))
     , m_titleName(titleName)
@@ -531,9 +535,7 @@ void MainWindow::newSendMsgWindow()
 void MainWindow::newReplayWindow()
 {
     bool ok = false;
-
     QString type = QInputDialog::getItem(this,"Bus Type","Select transmit message protocal bus type.",QStringList()<<"CAN",0,false,&ok,Qt::Dialog|Qt::WindowTitleHint|Qt::WindowCloseButtonHint|Qt::Drawer);
-
     if(!ok) return;
 
     QMdiSubWindow *sub = nullptr;
@@ -550,8 +552,15 @@ void MainWindow::newReplayWindow()
 
 void MainWindow::newPanelWindow()
 {
-    createWorkWidnow<PanelDialog>(this,m_mdiArea,m_panelMenu,ui->panelWBtn,tr("Panel Window %1").arg(m_panelNum),"Panel");
-    m_panelNum +=1;
+    bool ok = false;
+    QString type = QInputDialog::getItem(this,"Bus Type","Select transmit message protocal bus type.",QStringList()<<"CAN",0,false,&ok,Qt::Dialog|Qt::WindowTitleHint|Qt::WindowCloseButtonHint|Qt::Drawer);
+    if(!ok) return;
+
+    if(type == "CAN")
+    {
+        createWorkWidnow<CanPanelWidget>(this,m_mdiArea,m_panelMenu,ui->panelWBtn,tr("Panel Window %1").arg(m_panelNum),"Panel");
+        m_panelNum +=1;
+    }
 }
 
 //新建诊断会话
@@ -884,11 +893,7 @@ void MainWindow::on_actionLog2Csv_triggered()
     }
 }
 
-void MainWindow::on_actionReboot_Device_triggered()
-{
-    //下位机已有指令待开发
 
-}
 
 void MainWindow::on_projectStartBtn_clicked()
 {
@@ -942,11 +947,6 @@ void MainWindow::on_actionOpen_Project_triggered()
 
 void MainWindow::on_actionSave_triggered()
 {
-    QString testPath = "C:/Users/dingyu/Desktop/saveTest.xml";
-
-    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    obj.saveProject(testPath);
-
     const QString curProPath = AppSingleton<ProjectObject>::instance().getProjectPath();
     if(curProPath.isEmpty())
     {
@@ -954,10 +954,9 @@ void MainWindow::on_actionSave_triggered()
     }
     else
     {
-        obj.saveProject(curProPath);
+        AppSingleton<ProjectSaveHelper>::instance().saveProject(curProPath);
         QMessageBox::information(this,"Tip","Save project completion.");
     }
-
 }
 
 void MainWindow::on_actionabout_triggered()
@@ -1058,5 +1057,41 @@ void MainWindow::on_actionExit_triggered()
 }
 
 
+void MainWindow::on_actionchinese_triggered()
+{
+    if(!isChinese)
+    {
+    QSettings *settings = SettingsManager::settings();
+    settings->setValue("languagesetting", QVariant(true));
+    QMessageBox info(QMessageBox::Information,"tips","new language will be used after reboot!");
+    info.setStandardButtons (QMessageBox::Ok );
+    info.button(QMessageBox::Ok)->setText(tr("Ok"));
+    info.exec();
+    }
 
+}
+
+void MainWindow::on_actionEnglish_triggered()
+{
+    if(isChinese)
+    {
+        QSettings *settings = SettingsManager::settings();
+        settings->setValue("languagesetting", QVariant(false));
+
+        QMessageBox info(QMessageBox::Information,"提示","新语言将在软件重启后生效！");
+        info.setStandardButtons (QMessageBox::Ok );
+        info.button(QMessageBox::Ok)->setText(tr("确定"));
+        info.exec();
+    }
+}
+
+
+
+
+
+void MainWindow::on_actionNew_Version_triggered()
+{
+    upgrade=new UpdateDialog(this);
+    upgrade->exec();
+}
 

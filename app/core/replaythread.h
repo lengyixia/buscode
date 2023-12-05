@@ -29,7 +29,7 @@ protected:
 private:
     bool openLogFile(bool closeCur);
     void closeLogFile();
-    bool needParse(bool isTx);
+    bool needParse(bool isTx,const QString &vname,quint32 id);
     void appendDataToQueue();
     void parseObjectToCanFrame(const VBLCANMessage2 &canMsg);
     void parseObjectToCanFdFrame(const VBLCANFDMessage64 &canFdMsg);

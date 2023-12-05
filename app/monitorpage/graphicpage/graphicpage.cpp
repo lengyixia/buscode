@@ -68,17 +68,28 @@ QList<QPair<QString, QString> > GraphicPage::getChannelAndSignals()
 
 void GraphicPage::addNewSignals(const QList<std::pair<QString, QString> > &sigList)
 {
+    bool hasRepeat = false;
     for(int i =0;i<sigList.size();++i)
     {
-        QColor color = getColor(colorIndex++);
         const QString chnname = sigList[i].first;
         const QString signame = sigList[i].second;
+        const QString realName = QString("%1:%2").arg(chnname).arg(signame);
+        if(m_axisRects.contains(realName))
+        {
+            hasRepeat = true;
+            continue;
+        }
+        QColor color = getColor(colorIndex++);
         addTableWidgetItem(chnname,signame,color);
         addCurve(chnname,signame,color);
 
         QMap<double,QString> ticks;
         getTicks(chnname,signame,ticks);
-        addTicks(QString("%1:%2").arg(chnname).arg(signame),ticks);
+        addTicks(realName,ticks);
+    }
+    if(hasRepeat)
+    {
+        QMessageBox::information(this,"Tip","There are added signals that have been ignored");
     }
 }
 
@@ -508,9 +519,7 @@ void GraphicPage::removeSignal()
                 if (m_mode == eSingleMode && !m_signalChecked.empty() && m_signalChecked[m_signalList->rowCount() - 1]) {
                     clearPlot();
 
-                    //QString sigName = m_signalList->item(m_signalList->rowCount() - 1, 2)->text();
-                    QString realSigName = getRealSignalName(m_signalList->rowCount() - 1);
-
+                    if(!m_axisRects.contains(realSigName)) continue;
                     QCPAxisRect *axisRect = m_axisRects[realSigName];
                     axisRect->setMargins(QMargins(0, gTopMargin, 0, gBottomMargin));
                     axisRect->axis(QCPAxis::atBottom)->setTickLabels(true);
@@ -595,7 +604,7 @@ void GraphicPage::addCurve(const QString &vname, const QString &signame, const Q
     } else {
         return;
     }
-    axisRect->setMinimumSize(300, 300);
+    axisRect->setMinimumSize(150, 150);
     const QString realname = QString("%1:%2").arg(vname).arg(signame);
     QCPGraph *graph = m_plot->addGraph(axisRect->axis(QCPAxis::atBottom), axisRect->axis(QCPAxis::atLeft));
     m_graphs.insert(realname, graph); //the same signal name have be added suffix

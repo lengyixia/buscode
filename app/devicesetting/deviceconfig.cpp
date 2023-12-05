@@ -1,18 +1,18 @@
 ﻿#include "deviceconfig.h"
-#include "qscreen.h"
+//#include "qscreen.h"
 #include "ui_deviceconfig.h"
-#include "iproject.h"
+//#include "iproject.h"
 #include "xcmdframe.h"
 #include "utils.h"
 #include "tprogressdialog.h"
 #include <string.h>
 //#include "appglobals.h"
 //#include "bittimingdialog.h"
-#include "libqtfibex/inc/FibexFile.h"
-#include "libqtfibex/inc/FBSignal.h"
+//#include "libqtfibex/inc/FibexFile.h"
+//#include "libqtfibex/inc/FBSignal.h"
 #include "xcmdframe.h"
 //#include "log.h"
-#include "databasemanager.h"
+//#include "databasemanager.h"
 #include "QThread"
 
 #include <QDir>
@@ -31,12 +31,14 @@
 #include "wizbus_can.h"
 #include "wizbus_lin.h"
 #include "wizbus_devsetting.h"
-#include "projectmanager.h"
+//#include "projectmanager.h"
 #include <QPushButton>
 #include "wizbus_types.h"
 #include <vector>
 #include <QStyleFactory>
-#include "projectobject.h"
+//#include "projectobject.h"
+#include <QtMath>
+
 
 
 /// @date: 2023.08.30 change by name
@@ -112,8 +114,8 @@ static SYS_CONF_ST g_defaultSysConf = {
 	{0x50, 0x58, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 	// CAN
 	{
-        {0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0,/* BitTiming start */{0, 0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0, 0}},
-        {0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0,/* BitTiming start */{0, 0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0, 0}},
+        {0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0,/* BitTiming start *//*{0, 0, 0, 0, 0, 0, 0, 0, 0}*/ /*{0, 0, 0, 0, 0, 0, 0, 0, 0}*/},
+        {0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0,/* BitTiming start *//*{0, 0, 0, 0, 0, 0, 0, 0, 0}*/ /*{0, 0, 0, 0, 0, 0, 0, 0, 0}*/},
 	},
 	// LIN
 	{
@@ -763,6 +765,10 @@ void DeviceConfig::initAndShow()
             ui->cbCan1FDBtRate->insertItem(ui->cbCan1FDBtRate->count(), QString::number(pair.second), pair.second);
             ui->cbCan2FDBtRate->insertItem(ui->cbCan2FDBtRate->count(), QString::number(pair.second), pair.second);
         }
+        ui->canFreq1->setCurrentIndex(0);
+        ui->fdDataFreq1->setCurrentIndex(0);
+        ui->cbCan1BtRate->setCurrentIndex(0);
+        ui->cbCan2FDBtRate->setCurrentIndex(0);
 //    }
 
 //    ui->gpEthIPSettings->setEnabled(AppGlobals::instance().isEthernetCmdSupport());
@@ -956,6 +962,10 @@ void DeviceConfig::queryDeviceConfig()
             return;
         }
         QString m_chnname = conobject.getRealName(curchn);//同步修改
+        if (m_chnname.isEmpty())
+        {
+            return;
+        }
         //获取可变波特率 brs
         unsigned char fdenable[1];
         unsigned char brsenable[1];
@@ -966,9 +976,11 @@ void DeviceConfig::queryDeviceConfig()
         fdBrsEnable->setChecked(brsenable[0]);
 
         //使用CANFD功能时，采用 brs时，设定数据段波特率 CanBaudrate 中定义的值
-        unsigned long long wgfdbtrate[1];
-        wbGetCanDataBaudrate((const wb_int8_t *)m_chnname.toLatin1().data(),wgfdbtrate);
-        wgFDBtRate->setCurrentText(QString::number(wgfdbtrate[0],10));
+        unsigned long long canfdbtrate = 0;
+        wbGetCanDataBaudrate((const wb_int8_t *)m_chnname.toLatin1().data(),&canfdbtrate);
+
+        QString mm = QString::number(canfdbtrate,10);
+        wgFDBtRate->setCurrentText(QString::number(canfdbtrate,10));
 
 
         //终端电阻
@@ -978,7 +990,7 @@ void DeviceConfig::queryDeviceConfig()
 
 
         //获取当前采样点配置
-        unsigned long long canrate[1];
+        unsigned long long canrate = 0;
         float smpoint[1];
         unsigned char preandcus[1];
         unsigned char seg[1];
@@ -988,7 +1000,7 @@ void DeviceConfig::queryDeviceConfig()
         unsigned char sjw[1];
 
         wbGetUserCanSamplePoint((const wb_int8_t *)m_chnname.toLatin1().data(),
-                                canrate,
+                                &canrate,
                                 smpoint,
                                 preandcus,
                                 seg,
@@ -997,7 +1009,7 @@ void DeviceConfig::queryDeviceConfig()
                                 brp,
                                 sjw);
         wgStdRatePdv->setChecked(preandcus[0]);
-        wgBtRate->setCurrentText(QString::number(canrate[0],10));
+        wgBtRate->setCurrentText(QString::number(canrate,10));
         wgBtSpt->setText(QString::number(smpoint[0],'f',1));
         wgBtPrs->setText(QString::number(seg[0],16));
         wgBtPs1->setText(QString::number(seg1[0],16));
@@ -1018,7 +1030,7 @@ void DeviceConfig::queryDeviceConfig()
 
 
         //数据段波特率采样点
-        unsigned long long fdcanrate[1];  //重复使用上面的变量名
+        unsigned long long fdcanrate = 0;  //重复使用上面的变量名
         float fdsmpoint[1];
         unsigned char fdpreandcus[1];
         unsigned char fdseg[1];
@@ -1027,7 +1039,7 @@ void DeviceConfig::queryDeviceConfig()
         unsigned char fdbrp[1];
         unsigned char fdsjw[1];
         wbGetCanDataUserSamplePoint((const wb_int8_t *)m_chnname.toLatin1().data(),
-                                    fdcanrate,
+                                    &fdcanrate,
                                     fdsmpoint,
                                     fdpreandcus,
                                     fdseg,
@@ -1038,7 +1050,7 @@ void DeviceConfig::queryDeviceConfig()
 
 
         wgFDRatePdv->setChecked(fdpreandcus[0]);
-        wgFDBtRate->setCurrentText(QString::number(fdcanrate[0],10));
+        wgFDBtRate->setCurrentText(QString::number(fdcanrate,10));
         wgFDBtSpt->setText(QString::number(fdsmpoint[0],'f',1));
         wgFDBtPrs->setText(QString::number(fdseg[0],16));
         wgFDBtPs1->setText(QString::number(fdseg1[0],16));
@@ -1103,10 +1115,7 @@ void DeviceConfig::queryDeviceConfig()
             tableWidget->item(i,1)->setText(QString::number(linid[i],16));
             setTableCheckBoxStatus(i, 2, tableWidget,static_cast<bool>(linckm));
 //                tableWidget->item(i,2)->setText(reinterpret_cast<char *>(linckm));
-            QByteArray datar = QByteArray((const char*)lindata, linlen);
-
-
-
+            QByteArray datar = QByteArray((const char*)lindata, linlen);         //unsigned char 类型转字符串，显示格式为16进制，通过qbytearray承接
 //            for (int j=0;j<int(linlen);j++)
 //            {
 //                QString datares = QString::number(lindata[j],16);
@@ -1263,616 +1272,615 @@ LIN_SST_ST *DeviceConfig::sstGetFirstNullEntry(int busIndex)
 	return NULL;
 }
 
-void DeviceConfig::handleCmdResponse1(const QByteArray &raw)   //used for total packnumbers ly 2023.7.10
-{
+//void DeviceConfig::handleCmdResponse1(const QByteArray &raw)   //used for total packnumbers ly 2023.7.10
+//{
 
-    myarray = QString::fromLatin1(raw.toHex(' '));
-    QString myarray1 = myarray.simplified().replace(" ", "");
-//    ui->plainTextEdit_2->appendPlainText(myarray1);
-    bool ok;
-    QString myarray5 = myarray1.mid(14,2);
+//    myarray = QString::fromLatin1(raw.toHex(' '));
+//    QString myarray1 = myarray.simplified().replace(" ", "");
+//    bool ok;
+//    QString myarray5 = myarray1.mid(14,2);
 
-    singlePackNumber = myarray5.toInt(&ok,16);
+//    singlePackNumber = myarray5.toInt(&ok,16);
 
-}
+//}
 
-void DeviceConfig::handleCmdResponse2(const QByteArray &raw)  //used for upload ly 2023.7.10
-{
+//void DeviceConfig::handleCmdResponse2(const QByteArray &raw)  //used for upload ly 2023.7.10
+//{
 
-    mRawresult = raw;
-    QString arrs = QString::fromLatin1(raw.toHex(' '));
-    QString arrs3 = arrs.replace(' ',"");
-    QString arrs4 = arrs3.mid(2,4);
+//    mRawresult = raw;
+//    QString arrs = QString::fromLatin1(raw.toHex(' '));
+//    QString arrs3 = arrs.replace(' ',"");
+//    QString arrs4 = arrs3.mid(2,4);
 
-    if(mRawTitle1 == arrs4)
-    {
-        qInfo()<<"res:"<<arrs4;
-        qInfo()<<"title:"<<mRawTitle1;
-        mRawTitleEnd = arrs.mid(arrs4.size()-2,arrs4.size());
+//    if(mRawTitle1 == arrs4)
+//    {
+//        qInfo()<<"res:"<<arrs4;
+//        qInfo()<<"title:"<<mRawTitle1;
+//        mRawTitleEnd = arrs.mid(arrs4.size()-2,arrs4.size());
 
-        cv1.notify_all();
-    }
-
+//        cv1.notify_all();
+//    }
 
 
-}
-//QEventLoop loop;
 
-void DeviceConfig::handleCmdResponse3(const QByteArray &raw)     //used for download ly 2023.7.10
-{
+//}
+////QEventLoop loop;
 
-    QString arr = QString::fromLatin1(raw.toHex(' '));
-    QString arr2 = arr.replace(' ',"");
+//void DeviceConfig::handleCmdResponse3(const QByteArray &raw)     //used for download ly 2023.7.10
+//{
 
-    QString arr1 = arr2.mid(0,6);
+//    QString arr = QString::fromLatin1(raw.toHex(' '));
+//    QString arr2 = arr.replace(' ',"");
 
-    if(raw.isEmpty())
-        return;
-    if(mRawTitle == arr1)
-    {
-        mRawTitleEnd = arr.mid(arr.size()-2,arr.size());
-        qInfo()<<"res:"<<mRawTitleEnd;
-        cv.notify_all();
-    }
+//    QString arr1 = arr2.mid(0,6);
 
-    if (mRawTitleEnd == "ff")
-    {
-        cv2.notify_all();
-    }
+//    if(raw.isEmpty())
+//        return;
+//    if(mRawTitle == arr1)
+//    {
+//        mRawTitleEnd = arr.mid(arr.size()-2,arr.size());
+//        qInfo()<<"res:"<<mRawTitleEnd;
+//        cv.notify_all();
+//    }
 
-    QString myarr1 = myarray.simplified().replace(" ", "");
+//    if (mRawTitleEnd == "ff")
+//    {
+//        cv2.notify_all();
+//    }
 
-    QString myarr2 = myarr1.mid(20,2);
-    bool ok;
-    responseResult = myarr2.toInt(&ok,16);
-    QString myarr3 = myarr1.mid(6,2);
-    downloadResponse = myarr3.toInt(&ok,16);
+//    QString myarr1 = myarray.simplified().replace(" ", "");
 
-}
+//    QString myarr2 = myarr1.mid(20,2);
+//    bool ok;
+//    responseResult = myarr2.toInt(&ok,16);
+//    QString myarr3 = myarr1.mid(6,2);
+//    downloadResponse = myarr3.toInt(&ok,16);
 
-void DeviceConfig::handleCmdResponse4(const QByteArray &raw)
-{
-    QString mmstrr;
-    mmstrr.append(QString::fromLatin1(raw.toHex(' ')));
-    QString baHexStr = mmstrr.simplified().replace(" ", "");
-    baHexStr.append('\n');
-}
+//}
 
-void DeviceConfig::handleCmdResponse(const QByteArray &raw)
-{
+//void DeviceConfig::handleCmdResponse4(const QByteArray &raw)
+//{
+//    QString mmstrr;
+//    mmstrr.append(QString::fromLatin1(raw.toHex(' ')));
+//    QString baHexStr = mmstrr.simplified().replace(" ", "");
+//    baHexStr.append('\n');
+//}
 
-	if (isQueryResponseTimeout) {
-		return;
-	}
+//void DeviceConfig::handleCmdResponse(const QByteArray &raw)
+//{
 
-	XCmdFrame frame(raw);
+//	if (isQueryResponseTimeout) {
+//		return;
+//	}
 
-    qDebug()<<QString::fromLatin1(raw.toHex(' '));
-#ifndef F_NO_DEBUG
-	qDebug() << QObject::tr("RX CMD[%1, %2] RAW = %3").\
-		arg(frame.isProtocolCommandFrame()).\
-		arg(frame.getCmdType()).\
-		arg(Utils::Base::formatByteArray(&raw));
-#endif
+//	XCmdFrame frame(raw);
 
-	if (!frame.isValid() && (!frame.isCommandFrame())) {
-		return;
-	}
+//    qDebug()<<QString::fromLatin1(raw.toHex(' '));
+//#ifndef F_NO_DEBUG
+//	qDebug() << QObject::tr("RX CMD[%1, %2] RAW = %3").\
+//		arg(frame.isProtocolCommandFrame()).\
+//		arg(frame.getCmdType()).\
+//		arg(Utils::Base::formatByteArray(&raw));
+//#endif
 
-	XCmdFrame::CommandType type = frame.getCmdType();
-	if (frame.isProtocolCommandFrame()) {
-		switch ((quint8)type) {
-			case XCmdFrame::CMD_CAN_SETFREQ:
-				{
-#ifndef F_NO_DEBUG
-					//qDebug() << QObject::tr("got CMD_CAN_SETFREQ");
-#endif 
-					quint8 busType, busIndex;
-					quint16 data;
-					int rc = frame.parseCmdResponseGetFrequency(&busType, &busIndex, &data);
-					if (rc == -1)
-						break;
-#ifndef F_NO_DEBUG
-					//qDebug() << QObject::tr("busType = %1, busIndex = %2").arg(busType).arg(busIndex);
-#endif
+//	if (!frame.isValid() && (!frame.isCommandFrame())) {
+//		return;
+//	}
 
-					if ((busType == PROTOCOL_ID_CAN1)||(busType == PROTOCOL_ID_CAN2)) {
-						m_sysConfRead.canConf[busIndex].freq = data;
-                        canConfReadOptions[busIndex] |= CanReadOptionFrequency;
-					}
+//	XCmdFrame::CommandType type = frame.getCmdType();
+//	if (frame.isProtocolCommandFrame()) {
+//		switch ((quint8)type) {
+//			case XCmdFrame::CMD_CAN_SETFREQ:
+//				{
+//#ifndef F_NO_DEBUG
+//					//qDebug() << QObject::tr("got CMD_CAN_SETFREQ");
+//#endif
+//					quint8 busType, busIndex;
+//					quint16 data;
+//					int rc = frame.parseCmdResponseGetFrequency(&busType, &busIndex, &data);
+//					if (rc == -1)
+//						break;
+//#ifndef F_NO_DEBUG
+//					//qDebug() << QObject::tr("busType = %1, busIndex = %2").arg(busType).arg(busIndex);
+//#endif
 
-					break;
-				}
-			case XCmdFrame::CMD_CAN_SETTRMODE:
-				{
-					quint8 busIndex;
-					quint8 type, mode;
+//					if ((busType == PROTOCOL_ID_CAN1)||(busType == PROTOCOL_ID_CAN2)) {
+//						m_sysConfRead.canConf[busIndex].freq = data;
+//                        canConfReadOptions[busIndex] |= CanReadOptionFrequency;
+//					}
 
-					int rc = frame.parseCmdResponseGetCanTransCtrl(&busIndex, &type, &mode);
-					if (rc == -1)
-						break;
+//					break;
+//				}
+//			case XCmdFrame::CMD_CAN_SETTRMODE:
+//				{
+//					quint8 busIndex;
+//					quint8 type, mode;
 
-#ifndef F_NO_DEBUG
-					//qDebug() << QObject::tr("get type = %1, mode = %2").arg(type).arg(mode);
-#endif
+//					int rc = frame.parseCmdResponseGetCanTransCtrl(&busIndex, &type, &mode);
+//					if (rc == -1)
+//						break;
 
-					m_sysConfRead.canConf[busIndex].canType = type;
-					m_sysConfRead.canConf[busIndex].trcvMode = mode;
-					canConfReadOptions[busIndex] |= (CanReadOptionType|CanReadOptionTrcvMode);
+//#ifndef F_NO_DEBUG
+//					//qDebug() << QObject::tr("get type = %1, mode = %2").arg(type).arg(mode);
+//#endif
 
-					break;
-				}
-            case XCmdFrame::CMD_CAN_SETFDOPT:
-            {
-                quint8 busType, busIndex;
-                quint8 enable = 0, brsEnable = 0, arbiRate = 0, dataRate = 0;
+//					m_sysConfRead.canConf[busIndex].canType = type;
+//					m_sysConfRead.canConf[busIndex].trcvMode = mode;
+//					canConfReadOptions[busIndex] |= (CanReadOptionType|CanReadOptionTrcvMode);
 
-                int rc = frame.parseCmdResponseGetCanFdOptions(&busType, &busIndex, &enable, &brsEnable, &arbiRate, &dataRate);
-                if (rc == -1)
-                    break;
+//					break;
+//				}
+//            case XCmdFrame::CMD_CAN_SETFDOPT:
+//            {
+//                quint8 busType, busIndex;
+//                quint8 enable = 0, brsEnable = 0, arbiRate = 0, dataRate = 0;
 
-                m_sysConfRead.canConf[busIndex].fdEnable = enable;
-                m_sysConfRead.canConf[busIndex].fdBrsEnable = brsEnable;
-                m_sysConfRead.canConf[busIndex].fdArbiRate = arbiRate;
-                m_sysConfRead.canConf[busIndex].fdDataRate = dataRate;
-                canConfReadOptions[busIndex] |= (CanReadOptionFdOpt);
+//                int rc = frame.parseCmdResponseGetCanFdOptions(&busType, &busIndex, &enable, &brsEnable, &arbiRate, &dataRate);
+//                if (rc == -1)
+//                    break;
 
-                break;
-            }
-            case XCmdFrame::CMD_CAN_SETFDEN:
-            {
-                quint8 busType, busIndex = 0;
-                quint8 fdEnable = 0, brsEnable = 0;
+//                m_sysConfRead.canConf[busIndex].fdEnable = enable;
+//                m_sysConfRead.canConf[busIndex].fdBrsEnable = brsEnable;
+//                m_sysConfRead.canConf[busIndex].fdArbiRate = arbiRate;
+//                m_sysConfRead.canConf[busIndex].fdDataRate = dataRate;
+//                canConfReadOptions[busIndex] |= (CanReadOptionFdOpt);
 
-                int rc = frame.parseCmdResponseGetCanFdEnable(&busType, &busIndex, &fdEnable, &brsEnable);
-                if (rc == -1)
-                    break;
+//                break;
+//            }
+//            case XCmdFrame::CMD_CAN_SETFDEN:
+//            {
+//                quint8 busType, busIndex = 0;
+//                quint8 fdEnable = 0, brsEnable = 0;
 
-                m_sysConfRead.canConf[busIndex].fdEnable = fdEnable;
-                m_sysConfRead.canConf[busIndex].fdBrsEnable = brsEnable;
-                canConfReadOptions[busIndex] |= (CanReadOptionFdOpt);
+//                int rc = frame.parseCmdResponseGetCanFdEnable(&busType, &busIndex, &fdEnable, &brsEnable);
+//                if (rc == -1)
+//                    break;
 
-                break;
-            }
-            case XCmdFrame::CMD_CAN_SETSTDBT:
-            {
-                quint16 brp = 0, sptInt = 0;
-                quint8 busType, busIndex = 0;
-                quint8 propSeg = 0, pseg1 = 0, pseg2 = 0, sjw = 0, btOpt1 = 0, btOpt2 = 0;
-                quint8 isRateSetByManual = 0;
-                quint32 bitrate = 0;
+//                m_sysConfRead.canConf[busIndex].fdEnable = fdEnable;
+//                m_sysConfRead.canConf[busIndex].fdBrsEnable = brsEnable;
+//                canConfReadOptions[busIndex] |= (CanReadOptionFdOpt);
 
-                int rc = frame.parseCmdResponseGetCanBitTiming(&busType, &busIndex, &isRateSetByManual,
-                                                               &propSeg, &pseg1, &pseg2, &brp, &sjw,
-                                                               &bitrate, &sptInt,
-                                                               &btOpt1, &btOpt2);
-                if (rc == -1)
-                    break;
+//                break;
+//            }
+//            case XCmdFrame::CMD_CAN_SETSTDBT:
+//            {
+//                quint16 brp = 0, sptInt = 0;
+//                quint8 busType, busIndex = 0;
+//                quint8 propSeg = 0, pseg1 = 0, pseg2 = 0, sjw = 0, btOpt1 = 0, btOpt2 = 0;
+//                quint8 isRateSetByManual = 0;
+//                quint32 bitrate = 0;
 
-                m_sysConfRead.canConf[busIndex].stdBt.propseg = propSeg;
-                m_sysConfRead.canConf[busIndex].stdBt.pseg1 = pseg1;
-                m_sysConfRead.canConf[busIndex].stdBt.pseg2 = pseg2;
-                m_sysConfRead.canConf[busIndex].stdBt.brp = brp;
-                m_sysConfRead.canConf[busIndex].stdBt.sjw = sjw;
-                m_sysConfRead.canConf[busIndex].stdBt.reserve1 = btOpt1;
-                m_sysConfRead.canConf[busIndex].stdBt.reserve2 = btOpt2;
-                m_sysConfRead.canConf[busIndex].isStdRateSetByManual = isRateSetByManual;
-                m_sysConfRead.canConf[busIndex].stdBt.bitrate = bitrate;
-                m_sysConfRead.canConf[busIndex].stdBt.sptInt = sptInt;
+//                int rc = frame.parseCmdResponseGetCanBitTiming(&busType, &busIndex, &isRateSetByManual,
+//                                                               &propSeg, &pseg1, &pseg2, &brp, &sjw,
+//                                                               &bitrate, &sptInt,
+//                                                               &btOpt1, &btOpt2);
+//                if (rc == -1)
+//                    break;
 
-                canConfReadOptions[busIndex] |= (CanReadOptionFdOpt);
+//                m_sysConfRead.canConf[busIndex].stdBt.propseg = propSeg;
+//                m_sysConfRead.canConf[busIndex].stdBt.pseg1 = pseg1;
+//                m_sysConfRead.canConf[busIndex].stdBt.pseg2 = pseg2;
+//                m_sysConfRead.canConf[busIndex].stdBt.brp = brp;
+//                m_sysConfRead.canConf[busIndex].stdBt.sjw = sjw;
+//                m_sysConfRead.canConf[busIndex].stdBt.reserve1 = btOpt1;
+//                m_sysConfRead.canConf[busIndex].stdBt.reserve2 = btOpt2;
+//                m_sysConfRead.canConf[busIndex].isStdRateSetByManual = isRateSetByManual;
+//                m_sysConfRead.canConf[busIndex].stdBt.bitrate = bitrate;
+//                m_sysConfRead.canConf[busIndex].stdBt.sptInt = sptInt;
 
-                break;
-            }
-            case XCmdFrame::CMD_CAN_SETFDBT:
-            {
-                quint16 brp = 0, sptInt = 0;
-                quint8 busType, busIndex = 0;
-                quint8 propSeg = 0, pseg1 = 0, pseg2 = 0, sjw = 0, btOpt1 = 0, btOpt2 = 0;
-                quint8 isRateSetByManual = 0;
-                quint32 bitrate = 0;
+//                canConfReadOptions[busIndex] |= (CanReadOptionFdOpt);
 
-                int rc = frame.parseCmdResponseGetCanBitTiming(&busType, &busIndex, &isRateSetByManual,
-                                                               &propSeg, &pseg1, &pseg2, &brp, &sjw,
-                                                               &bitrate, &sptInt,
-                                                               &btOpt1, &btOpt2);
-                if (rc == -1)
-                    break;
+//                break;
+//            }
+//            case XCmdFrame::CMD_CAN_SETFDBT:
+//            {
+//                quint16 brp = 0, sptInt = 0;
+//                quint8 busType, busIndex = 0;
+//                quint8 propSeg = 0, pseg1 = 0, pseg2 = 0, sjw = 0, btOpt1 = 0, btOpt2 = 0;
+//                quint8 isRateSetByManual = 0;
+//                quint32 bitrate = 0;
 
-                m_sysConfRead.canConf[busIndex].fdBt.propseg = propSeg;
-                m_sysConfRead.canConf[busIndex].fdBt.pseg1 = pseg1;
-                m_sysConfRead.canConf[busIndex].fdBt.pseg2 = pseg2;
-                m_sysConfRead.canConf[busIndex].fdBt.brp = brp;
-                m_sysConfRead.canConf[busIndex].fdBt.sjw = sjw;
-                m_sysConfRead.canConf[busIndex].fdBt.reserve1 = btOpt1;
-                m_sysConfRead.canConf[busIndex].fdBt.reserve2 = btOpt2;
-                m_sysConfRead.canConf[busIndex].isFDRateSetByManual = isRateSetByManual;
-                m_sysConfRead.canConf[busIndex].fdBt.bitrate = bitrate;
-                m_sysConfRead.canConf[busIndex].fdBt.sptInt = sptInt;
+//                int rc = frame.parseCmdResponseGetCanBitTiming(&busType, &busIndex, &isRateSetByManual,
+//                                                               &propSeg, &pseg1, &pseg2, &brp, &sjw,
+//                                                               &bitrate, &sptInt,
+//                                                               &btOpt1, &btOpt2);
+//                if (rc == -1)
+//                    break;
 
-                canConfReadOptions[busIndex] |= (CanReadOptionFdOpt);
+//                m_sysConfRead.canConf[busIndex].fdBt.propseg = propSeg;
+//                m_sysConfRead.canConf[busIndex].fdBt.pseg1 = pseg1;
+//                m_sysConfRead.canConf[busIndex].fdBt.pseg2 = pseg2;
+//                m_sysConfRead.canConf[busIndex].fdBt.brp = brp;
+//                m_sysConfRead.canConf[busIndex].fdBt.sjw = sjw;
+//                m_sysConfRead.canConf[busIndex].fdBt.reserve1 = btOpt1;
+//                m_sysConfRead.canConf[busIndex].fdBt.reserve2 = btOpt2;
+//                m_sysConfRead.canConf[busIndex].isFDRateSetByManual = isRateSetByManual;
+//                m_sysConfRead.canConf[busIndex].fdBt.bitrate = bitrate;
+//                m_sysConfRead.canConf[busIndex].fdBt.sptInt = sptInt;
 
-                break;
-            }
-			case XCmdFrame::CMD_LIN_SETVERSION:
-				{
-					quint8 version;
-                    quint8 busIndex = 0;
+//                canConfReadOptions[busIndex] |= (CanReadOptionFdOpt);
 
-                    int rc = frame.parseCmdResponseGetLinVersion(&busIndex, &version);
-					if (rc == -1)
-						break;
-#ifndef F_NO_DEBUG 
-					qDebug() << QObject::tr("version: %1.%2").arg(version>>4).arg(version&0x0F);
-#endif
+//                break;
+//            }
+//			case XCmdFrame::CMD_LIN_SETVERSION:
+//				{
+//					quint8 version;
+//                    quint8 busIndex = 0;
 
-                    m_sysConfRead.linConf[busIndex].ver = version;
-					Utils::Base::linVersion = version;
-					linConfReadOptions |= LinReadOptionVersion;
-					break;
-				}
-			case XCmdFrame::CMD_LIN_SETBAUDRATE:
-				{
-					quint32 baudrate;
-                    quint8 busIndex = 0;
+//                    int rc = frame.parseCmdResponseGetLinVersion(&busIndex, &version);
+//					if (rc == -1)
+//						break;
+//#ifndef F_NO_DEBUG
+//					qDebug() << QObject::tr("version: %1.%2").arg(version>>4).arg(version&0x0F);
+//#endif
 
-                    int rc = frame.parseCmdResponseGetBaudrate(&busIndex, &baudrate);
-					if (rc == -1)
-						break;
-#ifndef F_NO_DEBUG 
-                    qDebug() << QObject::tr("LIN bus %1, baudrate: %2").\
-                                arg(busIndex).\
-                                arg(baudrate);
-#endif
-                    m_sysConfRead.linConf[busIndex].baudrate = baudrate;
-					linConfReadOptions |= LinReadOptionBaudrate;
-					break;
-				}
-			case XCmdFrame::CMD_LIN_SETAUTOCKSUM:
-				{
-					quint8 cksumEnable;
-                    quint8 busIndex = 0;
+//                    m_sysConfRead.linConf[busIndex].ver = version;
+//					Utils::Base::linVersion = version;
+//					linConfReadOptions |= LinReadOptionVersion;
+//					break;
+//				}
+//			case XCmdFrame::CMD_LIN_SETBAUDRATE:
+//				{
+//					quint32 baudrate;
+//                    quint8 busIndex = 0;
 
-                    int rc = frame.parseCmdResponseGetAutoChecksum(&busIndex, &cksumEnable);
-					if (rc == -1)
-						break;
-#ifndef F_NO_DEBUG 
-					qDebug() << QObject::tr("checksum enable: %1").arg(cksumEnable);
-#endif
-                    m_sysConfRead.linConf[busIndex].autochksum = cksumEnable;
-					linConfReadOptions |= LinReadOptionAutoCksum;
-					break;
-				}
-            case XCmdFrame::CMD_CAN_SETTRAFFICMODE:
-            {
-                quint8 bus;
-                quint8 mode;
-                int rc = frame.parseCmdResponseGetCanTrafficMode(bus, mode);
-                if (rc < 0) {
-                    return;
-                }
-                m_sysConfRead.canConf[bus].trfcMode = mode;
-                break;
-            }
-			case XCmdFrame::CMD_LIN_SSTREPORTCFG:
-				{
-                int linBusIndex = frame.bus() - BUS_LIN_START;
-                if (m_isReportConfigDone[linBusIndex])
-						break;
-					quint8 number, enable, pid, chksum;
-					QByteArray data;
-                    quint8 busIndex = 0;
-                    int rc = frame.parseCmdResponseGetSSTConfig(&busIndex, &number, &enable, &pid, &data, &chksum);
-					if (rc == -1)
-						break;
-#ifndef F_NO_DEBUG 
-                    qDebug() << QObject::tr("SST[%1]: %2,%3,%4,%5, data = %6").\
-                                arg(busIndex).\
-						arg(number).\
-						arg(enable).\
-						arg(Utils::Base::formatHexNum(pid)).\
-						arg(Utils::Base::formatHexNum(chksum)).\
-						arg(Utils::Base::formatByteArray(&data));
-#endif
-					if (number == 0xFF) {
-                        m_isReportConfigDone[linBusIndex] = true;
-                        fillSSTTable(busIndex);
+//                    int rc = frame.parseCmdResponseGetBaudrate(&busIndex, &baudrate);
+//					if (rc == -1)
+//						break;
+//#ifndef F_NO_DEBUG
+//                    qDebug() << QObject::tr("LIN bus %1, baudrate: %2").\
+//                                arg(busIndex).\
+//                                arg(baudrate);
+//#endif
+//                    m_sysConfRead.linConf[busIndex].baudrate = baudrate;
+//					linConfReadOptions |= LinReadOptionBaudrate;
+//					break;
+//				}
+//			case XCmdFrame::CMD_LIN_SETAUTOCKSUM:
+//				{
+//					quint8 cksumEnable;
+//                    quint8 busIndex = 0;
 
-						linConfReadOptions |= LinReadOptionSST;
-						break;
-					}
-					if (pid == 0)
-						break;
+//                    int rc = frame.parseCmdResponseGetAutoChecksum(&busIndex, &cksumEnable);
+//					if (rc == -1)
+//						break;
+//#ifndef F_NO_DEBUG
+//					qDebug() << QObject::tr("checksum enable: %1").arg(cksumEnable);
+//#endif
+//                    m_sysConfRead.linConf[busIndex].autochksum = cksumEnable;
+//					linConfReadOptions |= LinReadOptionAutoCksum;
+//					break;
+//				}
+//            case XCmdFrame::CMD_CAN_SETTRAFFICMODE:
+//            {
+//                quint8 bus;
+//                quint8 mode;
+//                int rc = frame.parseCmdResponseGetCanTrafficMode(bus, mode);
+//                if (rc < 0) {
+//                    return;
+//                }
+//                m_sysConfRead.canConf[bus].trfcMode = mode;
+//                break;
+//            }
+//			case XCmdFrame::CMD_LIN_SSTREPORTCFG:
+//				{
+//                int linBusIndex = frame.bus() - BUS_LIN_START;
+//                if (m_isReportConfigDone[linBusIndex])
+//						break;
+//					quint8 number, enable, pid, chksum;
+//					QByteArray data;
+//                    quint8 busIndex = 0;
+//                    int rc = frame.parseCmdResponseGetSSTConfig(&busIndex, &number, &enable, &pid, &data, &chksum);
+//					if (rc == -1)
+//						break;
+//#ifndef F_NO_DEBUG
+//                    qDebug() << QObject::tr("SST[%1]: %2,%3,%4,%5, data = %6").\
+//                                arg(busIndex).\
+//						arg(number).\
+//						arg(enable).\
+//						arg(Utils::Base::formatHexNum(pid)).\
+//						arg(Utils::Base::formatHexNum(chksum)).\
+//						arg(Utils::Base::formatByteArray(&data));
+//#endif
+//					if (number == 0xFF) {
+//                        m_isReportConfigDone[linBusIndex] = true;
+//                        fillSSTTable(busIndex);
 
-					LIN_SST_ST *pSSTEntry;
-                    if ((pSSTEntry = sstGetFirstNullEntry(busIndex)) == NULL)
-						break;
-					pSSTEntry->enable = enable;
-					pSSTEntry->id = (pid & 0x3F);
-					pSSTEntry->chksum = chksum;
-					pSSTEntry->data = data;
+//						linConfReadOptions |= LinReadOptionSST;
+//						break;
+//					}
+//					if (pid == 0)
+//						break;
 
-					break;
-				}
-            case XCmdFrame::CMD_ISOTP_SETTX:
-            {
-                quint8 bus;
-                QByteArray data;
-                int rc = frame.parseCmdResponseGetISOTPConfData(bus, data);
-                if (rc < 0) {
-                    return;
-                }
-                //fit the data in the sysReadconf
-                parseRawToISOTPsysReadconfTransmit(bus, data);                
-                break;
-            }
-            case XCmdFrame::CMD_ISOTP_SETRX:
-            {
-                quint8 bus;
-                QByteArray data;
-                int rc = frame.parseCmdResponseGetISOTPConfData(bus, data);
-                if (rc < 0) {
-                    return;
-                }
-				//fit the data in the sysReadconf
-                parseRawToISOTPsysReadconfReceive(bus, data);
-                break;
-            }
-            case XCmdFrame::CMD_ISOTP_SETFLWCTRL:
-            {
-                quint8 bus;
-                QByteArray data;
-                int rc = frame.parseCmdResponseGetISOTPConfData(bus, data);
-                if (rc < 0) {
-                    return;
-                }
-				//fit the data in the sysReadconf
-                parseRawToISOTPsysReadconfFlwCtrl(bus, data);
-                break;
-            }
+//					LIN_SST_ST *pSSTEntry;
+//                    if ((pSSTEntry = sstGetFirstNullEntry(busIndex)) == NULL)
+//						break;
+//					pSSTEntry->enable = enable;
+//					pSSTEntry->id = (pid & 0x3F);
+//					pSSTEntry->chksum = chksum;
+//					pSSTEntry->data = data;
 
-            case XCmdFrame::CMD_FLEXRAY_SETPARAM:
-            {
-                qDebug() << "flexray command response received:" << frame.data().toHex(' ').constData();
+//					break;
+//				}
+//            case XCmdFrame::CMD_ISOTP_SETTX:
+//            {
+//                quint8 bus;
+//                QByteArray data;
+//                int rc = frame.parseCmdResponseGetISOTPConfData(bus, data);
+//                if (rc < 0) {
+//                    return;
+//                }
+//                //fit the data in the sysReadconf
+//                parseRawToISOTPsysReadconfTransmit(bus, data);
+//                break;
+//            }
+//            case XCmdFrame::CMD_ISOTP_SETRX:
+//            {
+//                quint8 bus;
+//                QByteArray data;
+//                int rc = frame.parseCmdResponseGetISOTPConfData(bus, data);
+//                if (rc < 0) {
+//                    return;
+//                }
+//				//fit the data in the sysReadconf
+//                parseRawToISOTPsysReadconfReceive(bus, data);
+//                break;
+//            }
+//            case XCmdFrame::CMD_ISOTP_SETFLWCTRL:
+//            {
+//                quint8 bus;
+//                QByteArray data;
+//                int rc = frame.parseCmdResponseGetISOTPConfData(bus, data);
+//                if (rc < 0) {
+//                    return;
+//                }
+//				//fit the data in the sysReadconf
+//                parseRawToISOTPsysReadconfFlwCtrl(bus, data);
+//                break;
+//            }
 
-                const QByteArray &data = frame.data();
-                if (data.isEmpty() ||
-                        ((data.at(0) != XCmdFrame::eFrPcCluster)
-                         && (data.at(0) != XCmdFrame::eFrPcNode))) {
-                    break;
-                }
+//            case XCmdFrame::CMD_FLEXRAY_SETPARAM:
+//            {
+//                qDebug() << "flexray command response received:" << frame.data().toHex(' ').constData();
 
-//                if (data.at(0) == XCmdFrame::eFrPcCluster) {
-//                    fr_ClusterParameters &cluster = m_sysConfRead.frConf.cluster;
-//                    bool isOk = parseCmdResponseFrGetClusterAll(data, cluster);
-//                    if (!isOk) {
-//                        QLOG_WARNING() << "parseCmdResponseFrGetClusterAll parse error";
-//                    }
-
-//                    updateFr1ProtocolTableCluster(cluster);
-
-//                } else {
-//                    fr_NodeParameters &node = m_sysConfRead.frConf.node;
-//                    bool isOk = parseCmdResponseFrGetNodeAll(data, node);
-//                    if (!isOk) {
-//                        QLOG_WARNING() << "parseCmdResponseFrGetNodeAll parse error";
-//                    }
-
-//                    updateFr1ProtocolTableNode(node);
+//                const QByteArray &data = frame.data();
+//                if (data.isEmpty() ||
+//                        ((data.at(0) != XCmdFrame::eFrPcCluster)
+//                         && (data.at(0) != XCmdFrame::eFrPcNode))) {
+//                    break;
 //                }
 
-                break;
-            }
-		}
-#ifndef F_NO_DEBUG
-		//qDebug() << QObject::tr("canConfReadOptions[0] = %1").arg(canConfReadOptions[0]);
-#endif
-	} else {
-		switch ((quint8)type) {
-			case XCmdFrame::CMD_CFG_REQSWVER:
-				{
-					XCmdFrame frame(raw);
-					QString response = frame.handleCmdResponse(XCmdFrame::CMD_CFG_REQSWVER);
-					if (!response.isEmpty()) {
-#ifndef F_NO_DEBUG 
-						qDebug() << QObject::tr("response = %1").arg(response);
-#endif
-						QString name, version;
-//                        quint8 devType = AppGlobals::parseDeviceInfoString(response, name, version);
-//                        if (devType != AppGlobals::eDeviceNone) {
-//                            ui->lblDeviceName->setText(name);
-//                            ui->lblSoftwareVersion->setText(version);
-//                        }
+////                if (data.at(0) == XCmdFrame::eFrPcCluster) {
+////                    fr_ClusterParameters &cluster = m_sysConfRead.frConf.cluster;
+////                    bool isOk = parseCmdResponseFrGetClusterAll(data, cluster);
+////                    if (!isOk) {
+////                        QLOG_WARNING() << "parseCmdResponseFrGetClusterAll parse error";
+////                    }
 
-						//ui->m_pteDeviceInfo->appendPlainText(response);
-					}
+////                    updateFr1ProtocolTableCluster(cluster);
 
-					break;
-				}
-			case XCmdFrame::CMD_CFG_REQSN:
-				{
-					XCmdFrame frame(raw);
-					QString response = frame.handleCmdResponse(XCmdFrame::CMD_CFG_REQSN);
-					if (!response.isEmpty()) {
-#ifndef F_NO_DEBUG 
-						qDebug() << QObject::tr("response = %1").arg(response);
-#endif
-						ui->lblSerialNumber->setText(response);
-						//ui->m_pteDeviceInfo->appendPlainText(response);
-					}
+////                } else {
+////                    fr_NodeParameters &node = m_sysConfRead.frConf.node;
+////                    bool isOk = parseCmdResponseFrGetNodeAll(data, node);
+////                    if (!isOk) {
+////                        QLOG_WARNING() << "parseCmdResponseFrGetNodeAll parse error";
+////                    }
 
-					break;
-				}
-			case XCmdFrame::CMD_CFG_REQSSBUS:
-				{
-					XCmdFrame frame(raw);
+////                    updateFr1ProtocolTableNode(node);
+////                }
 
-					int rc = frame.parseCmdResponseSSBusProtocol(m_sysConfRead.protocols, CONF_PROTO_NUM);
-#ifndef F_NO_DEBUG
-					QString output;
-					for (int i = 0; i < CONF_PROTO_NUM; ++i) {
-						output += QString::number(m_sysConfRead.protocols[i], 16).toUpper();
-						output += " ";
-					}
-                    qDebug() << "protocols = " << output;
-#endif
-//                    qInfo() << isBusProtocolIdxEnable(BUS_ISOTP1) << __LINE__;
-//                    qInfo() << isBusProtocolIdxEnable(BUS_ISOTP2);
-                    if (isBusProtocolIdxEnable(BUS_ISOTP1)) {
-                        queryIsotpSettings(0);
-                    }
-
-                    if (isBusProtocolIdxEnable(BUS_ISOTP2)) {
-                        queryIsotpSettings(1);
-                    }
-//                    AppGlobals::instance().setSSBusProtocol(frame.data());
-					break;
-				}
-            case XCmdFrame::CMD_CFG_FILTER:
-                {
-                    quint8 index = 0;
-                    bool enable = false;
-                    quint8 bus = 0;
-                    QByteArray data = QByteArray();
-
-                    if (frame.cmdId() == PROTOCOL_FILTER_MODE) {
-                        m_sysConfRead.filterMode = (FILTER_MODE)frame.parseCmdResponseFilterMode();
-                        updateFilterMode(m_sysConfRead.filterMode);
-                        return;
-                    }
-
-                    int rc = frame.parseCmdResponseFilterMessage(index, data);
-                    if (rc == -1) {
-                        break;
-                    }                    
-
-                    enable = data.at(1) ? 1 : 0;
-                    quint8 busnum = data.at(3);
-                    switch (busnum) {
-                    case PROTOCOL_ID_CAN1:
-                        bus = BUS_CAN1;
-                        break;
-                    case PROTOCOL_ID_CAN2:
-                        bus = BUS_CAN2;
-                        break;
-                    case PROTOCOL_ID_LIN1:
-                        bus = BUS_LIN1;
-                        break;
-                    case PROTOCOL_ID_LIN2:
-                        bus = BUS_LIN2;
-                        break;
-                    case PROTOCOL_ID_FLEXRAY:
-                        bus = BUS_FLEXRAY1;
-                        break;
-                    case PROTOCOL_ID_ALL:
-                        bus = BUS_ALL;
-                        break;
-                    default:
-                        qDebug() << "err bus id recieve";
-                        break;
-                    }
-
-                    m_sysConfRead.filterConf[index].enable = enable;
-                    m_sysConfRead.filterConf[index].bus = bus;
-                    m_sysConfRead.filterConf[index].data = data.right(data.size() - 4);
-                    updateFilterMessageTable(index);
-                    break;
-                }
-			case XCmdFrame::CMD_CFG_PMSG:
-				{
-					int index;
-					quint8 enable, header;
-					quint16 period, delay;
-					QByteArray data;
-					int rc = frame.parseCmdResponsePeriodicMessage(&index, 
-							&enable, &period, &delay, &header, &data);
-					if (rc == -1)
-						break;
-
-					m_sysConfRead.periodConf[index].enable = enable;
-					m_sysConfRead.periodConf[index].period = period;
-					//m_sysConfRead.periodConf[index].delay = delay;
-                    int busIndex = XCmdFrame::getBusTypeByProtocolId(header);
-                    bool isFDEnable = false;
-                    if (IS_BUS_CAN(busIndex) && (header & PROTOCOL_ID_BIT_FD)) {
-                        isFDEnable = true;
-                    }
-                    m_sysConfRead.periodConf[index].bus = busIndex;
-                    m_sysConfRead.periodConf[index].isFD = isFDEnable;
-
-					m_sysConfRead.periodConf[index].data = data;
-
-#ifndef F_NO_DEBUG
-					//qDebug() << QObject::tr("call updatePeriodicMessageTable");
-#endif
-
-					updatePeriodicMessageTable(index);
-					break;
-				}
-			case XCmdFrame::CMD_CFG_PMSG_DELAY:
-				{
-					int index;
-					quint16 delay;
-
-					int rc = frame.parseCmdResponsePeriodicMessageDelay(&index, &delay);
-#ifndef F_NO_DEBUG
-					//qDebug() << QObject::tr("CMD_CFG_PMSG_DELAY rc = %1, delay = %2").arg(rc).arg(delay);
-#endif
-					if (rc == -1)
-						break;
-
-					m_sysConfRead.periodConf[index].delay = delay;
-					updatePeriodicMessageTableDelay(index);
-					break;
-                }
-
-            case XCmdFrame::CMD_ETHERNET_IP:
-                {
-                    quint32 ip = 0, subMask = 0, gateWay = 0;
-                    quint8 dhcp = 0;
-
-                    frame.parseCmdResponseGetIpSetting(ip, subMask, gateWay, dhcp);
+//                break;
+//            }
+//		}
 //#ifndef F_NO_DEBUG
-//                    QLOG_DEBUG() << "IP: data received" << frame.data() <<QString::number(m_sysConfRead.ethConf.ip, 16);
+//		//qDebug() << QObject::tr("canConfReadOptions[0] = %1").arg(canConfReadOptions[0]);
+//#endif
+//	} else {
+//		switch ((quint8)type) {
+//			case XCmdFrame::CMD_CFG_REQSWVER:
+//				{
+//					XCmdFrame frame(raw);
+//					QString response = frame.handleCmdResponse(XCmdFrame::CMD_CFG_REQSWVER);
+//					if (!response.isEmpty()) {
+//#ifndef F_NO_DEBUG
+//						qDebug() << QObject::tr("response = %1").arg(response);
+//#endif
+//						QString name, version;
+////                        quint8 devType = AppGlobals::parseDeviceInfoString(response, name, version);
+////                        if (devType != AppGlobals::eDeviceNone) {
+////                            ui->lblDeviceName->setText(name);
+////                            ui->lblSoftwareVersion->setText(version);
+////                        }
+
+//						//ui->m_pteDeviceInfo->appendPlainText(response);
+//					}
+
+//					break;
+//				}
+//			case XCmdFrame::CMD_CFG_REQSN:
+//				{
+//					XCmdFrame frame(raw);
+//					QString response = frame.handleCmdResponse(XCmdFrame::CMD_CFG_REQSN);
+//					if (!response.isEmpty()) {
+//#ifndef F_NO_DEBUG
+//						qDebug() << QObject::tr("response = %1").arg(response);
+//#endif
+//						ui->lblSerialNumber->setText(response);
+//						//ui->m_pteDeviceInfo->appendPlainText(response);
+//					}
+
+//					break;
+//				}
+//			case XCmdFrame::CMD_CFG_REQSSBUS:
+//				{
+//					XCmdFrame frame(raw);
+
+//					int rc = frame.parseCmdResponseSSBusProtocol(m_sysConfRead.protocols, CONF_PROTO_NUM);
+//#ifndef F_NO_DEBUG
+//					QString output;
+//					for (int i = 0; i < CONF_PROTO_NUM; ++i) {
+//						output += QString::number(m_sysConfRead.protocols[i], 16).toUpper();
+//						output += " ";
+//					}
+//                    qDebug() << "protocols = " << output;
+//#endif
+////                    qInfo() << isBusProtocolIdxEnable(BUS_ISOTP1) << __LINE__;
+////                    qInfo() << isBusProtocolIdxEnable(BUS_ISOTP2);
+//                    if (isBusProtocolIdxEnable(BUS_ISOTP1)) {
+//                        queryIsotpSettings(0);
+//                    }
+
+//                    if (isBusProtocolIdxEnable(BUS_ISOTP2)) {
+//                        queryIsotpSettings(1);
+//                    }
+////                    AppGlobals::instance().setSSBusProtocol(frame.data());
+//					break;
+//				}
+//            case XCmdFrame::CMD_CFG_FILTER:
+//                {
+//                    quint8 index = 0;
+//                    bool enable = false;
+//                    quint8 bus = 0;
+//                    QByteArray data = QByteArray();
+
+//                    if (frame.cmdId() == PROTOCOL_FILTER_MODE) {
+//                        m_sysConfRead.filterMode = (FILTER_MODE)frame.parseCmdResponseFilterMode();
+//                        updateFilterMode(m_sysConfRead.filterMode);
+//                        return;
+//                    }
+
+//                    int rc = frame.parseCmdResponseFilterMessage(index, data);
+//                    if (rc == -1) {
+//                        break;
+//                    }
+
+//                    enable = data.at(1) ? 1 : 0;
+//                    quint8 busnum = data.at(3);
+//                    switch (busnum) {
+//                    case PROTOCOL_ID_CAN1:
+//                        bus = BUS_CAN1;
+//                        break;
+//                    case PROTOCOL_ID_CAN2:
+//                        bus = BUS_CAN2;
+//                        break;
+//                    case PROTOCOL_ID_LIN1:
+//                        bus = BUS_LIN1;
+//                        break;
+//                    case PROTOCOL_ID_LIN2:
+//                        bus = BUS_LIN2;
+//                        break;
+//                    case PROTOCOL_ID_FLEXRAY:
+//                        bus = BUS_FLEXRAY1;
+//                        break;
+//                    case PROTOCOL_ID_ALL:
+//                        bus = BUS_ALL;
+//                        break;
+//                    default:
+//                        qDebug() << "err bus id recieve";
+//                        break;
+//                    }
+
+//                    m_sysConfRead.filterConf[index].enable = enable;
+//                    m_sysConfRead.filterConf[index].bus = bus;
+//                    m_sysConfRead.filterConf[index].data = data.right(data.size() - 4);
+//                    updateFilterMessageTable(index);
+//                    break;
+//                }
+//			case XCmdFrame::CMD_CFG_PMSG:
+//				{
+//					int index;
+//					quint8 enable, header;
+//					quint16 period, delay;
+//					QByteArray data;
+//					int rc = frame.parseCmdResponsePeriodicMessage(&index,
+//							&enable, &period, &delay, &header, &data);
+//					if (rc == -1)
+//						break;
+
+//					m_sysConfRead.periodConf[index].enable = enable;
+//					m_sysConfRead.periodConf[index].period = period;
+//					//m_sysConfRead.periodConf[index].delay = delay;
+//                    int busIndex = XCmdFrame::getBusTypeByProtocolId(header);
+//                    bool isFDEnable = false;
+//                    if (IS_BUS_CAN(busIndex) && (header & PROTOCOL_ID_BIT_FD)) {
+//                        isFDEnable = true;
+//                    }
+//                    m_sysConfRead.periodConf[index].bus = busIndex;
+//                    m_sysConfRead.periodConf[index].isFD = isFDEnable;
+
+//					m_sysConfRead.periodConf[index].data = data;
+
+//#ifndef F_NO_DEBUG
+//					//qDebug() << QObject::tr("call updatePeriodicMessageTable");
 //#endif
 
-                    if (ip == 0 || subMask == 0 || gateWay == 0 ) {
-                        return;
-                    }
-                    ethConfReadOptions |= EthernetReadOptionIp;
-                    ethConfReadOptions |= EthernetReadOptionSubMask;
-                    ethConfReadOptions |= EthernetReadOptionGateWay;
+//					updatePeriodicMessageTable(index);
+//					break;
+//				}
+//			case XCmdFrame::CMD_CFG_PMSG_DELAY:
+//				{
+//					int index;
+//					quint16 delay;
 
-                    m_sysConfRead.ethConf.ip = ip;
-                    m_sysConfRead.ethConf.subMask = subMask;
-                    m_sysConfRead.ethConf.gateWay = gateWay;
-                    m_sysConfRead.ethConf.dhcp = static_cast<DHCP_STATE>(dhcp);
-
-                    break;
-                } 
-            case XCmdFrame::CMD_ETHERNET_PORT:
-                {
-                    quint16 port = 0;
-                    frame.parseCmdResponseGetIpPortSetting(port);
+//					int rc = frame.parseCmdResponsePeriodicMessageDelay(&index, &delay);
 //#ifndef F_NO_DEBUG
-//                    qdebug() << "port: data received" <<  m_sysConfRead.ethConf.port;
+//					//qDebug() << QObject::tr("CMD_CFG_PMSG_DELAY rc = %1, delay = %2").arg(rc).arg(delay);
 //#endif
-                    if (port == 0) {
-                        return; //error port value
-                    }                    
+//					if (rc == -1)
+//						break;
 
-                    ethConfReadOptions |= EthernetReadOptionPort;
-                    m_sysConfRead.ethConf.port = port;
-                    break;
-                }
-            default:
-                break;
+//					m_sysConfRead.periodConf[index].delay = delay;
+//					updatePeriodicMessageTableDelay(index);
+//					break;
+//                }
+
+//            case XCmdFrame::CMD_ETHERNET_IP:
+//                {
+//                    quint32 ip = 0, subMask = 0, gateWay = 0;
+//                    quint8 dhcp = 0;
+
+//                    frame.parseCmdResponseGetIpSetting(ip, subMask, gateWay, dhcp);
+////#ifndef F_NO_DEBUG
+////                    QLOG_DEBUG() << "IP: data received" << frame.data() <<QString::number(m_sysConfRead.ethConf.ip, 16);
+////#endif
+
+//                    if (ip == 0 || subMask == 0 || gateWay == 0 ) {
+//                        return;
+//                    }
+//                    ethConfReadOptions |= EthernetReadOptionIp;
+//                    ethConfReadOptions |= EthernetReadOptionSubMask;
+//                    ethConfReadOptions |= EthernetReadOptionGateWay;
+
+//                    m_sysConfRead.ethConf.ip = ip;
+//                    m_sysConfRead.ethConf.subMask = subMask;
+//                    m_sysConfRead.ethConf.gateWay = gateWay;
+//                    m_sysConfRead.ethConf.dhcp = static_cast<DHCP_STATE>(dhcp);
+
+//                    break;
+//                }
+//            case XCmdFrame::CMD_ETHERNET_PORT:
+//                {
+//                    quint16 port = 0;
+//                    frame.parseCmdResponseGetIpPortSetting(port);
+////#ifndef F_NO_DEBUG
+////                    qdebug() << "port: data received" <<  m_sysConfRead.ethConf.port;
+////#endif
+//                    if (port == 0) {
+//                        return; //error port value
+//                    }
+
+//                    ethConfReadOptions |= EthernetReadOptionPort;
+//                    m_sysConfRead.ethConf.port = port;
+//                    break;
+//                }
+//            default:
+//                break;
 
 
 
-		}
-	}	
-}
+//		}
+//	}
+//}
 
 void DeviceConfig::updateFilterMode(FILTER_MODE mode)
 {
@@ -3468,43 +3476,43 @@ void DeviceConfig::createHelper()
 void DeviceConfig::on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeWidgetItem *item, int column)
 {
 
-//    QString inf = index.data().toString();
+    QString inf = item->text(0);
 
 //    if (index.parent().isValid() && !interfaceIsAvail(inf)) {             //
 //        return;
 //    }
 //    else
 //    {
-//        if (inf == "基本信息")
-//        {
-//            ui->stackedWidget->setCurrentIndex(0);
-//        }
-//        else if (inf == "IP设定")
-//        {
-//            ui->stackedWidget->setCurrentIndex(1);
-//        }
-////        else if (inf == "过滤")
-////        {
-////            ui->stackedWidget->setCurrentIndex(2);
-////        }
-//        else if (inf == "周期消息")
+        if (inf == "设备信息")
+        {
+            ui->stackedWidget->setCurrentIndex(0);
+        }
+        else if (inf == "IP设置")
+        {
+            ui->stackedWidget->setCurrentIndex(1);
+        }
+//        else if (inf == "过滤")
 //        {
 //            ui->stackedWidget->setCurrentIndex(2);
 //        }
-////        else if (inf == "接口")
-////        {
-////            ui->stackedWidget->setCurrentIndex(3);
-////        }
-//        else if (inf == "管理")
-//        {
-//            ui->stackedWidget->setCurrentIndex(6);
-//        }
-//        else if (inf == "消息发送中心")
-//        {
-//            ui->stackedWidget->setCurrentIndex(7);
-//        }
-//        else
-//        {
+        else if (inf == "周期性消息")
+        {
+            ui->stackedWidget->setCurrentIndex(2);
+        }
+        else if (inf == "设备管理")
+        {
+            ui->stackedWidget->setCurrentIndex(5);
+        }
+        else if (inf == "CAN设置")
+        {
+            ui->stackedWidget->setCurrentIndex(3);
+        }
+        else if (inf == "LIN设置")
+        {
+            ui->stackedWidget->setCurrentIndex(4);
+        }
+        else
+        {
 //            if(column!=0) return;
             const QString text = item->text(0);
 
@@ -3563,7 +3571,7 @@ void DeviceConfig::on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeW
 
 
 //            ui->stackedWidget->setCurrentIndex(stackWidgetHelp[inf]);
-//        }
+        }
 //    }
 
 
@@ -4013,7 +4021,7 @@ void DeviceConfig::feedbackLIN(int subBusId, QGroupBox *linEnable, QComboBox *lv
 
 
 //        m_data = temp_data.toInt(&o,16);
-        int Bytesize = ceil(temp_data.size()/2);
+        int Bytesize = qCeil(temp_data.size()/2);
 
 //        uint Bytesize = ceil(temp_data.size()/2);
 //        for (int j =0;j<Bytesize;++j )
@@ -4797,9 +4805,12 @@ void DeviceConfig::feedbackConfig()
 
         if (m_index == -1)
         {
-            QString curDevName = ui->availableDevice->currentText();
+            ConnObject &conobject= AppSingleton<ConnObject>::instance();
+//            ui->curchannel->currentText()
+            QString m_chnname = conobject.getRealName(ui->curchannel->currentText());//同步修改
+//            QString curDevName = ui->availableDevice->currentText();
             //移除周期性消息
-            wbRemoveCycleMessage(curDevName.toUtf8().constData(),m_index);
+            wbRemoveCycleMessage(m_chnname.toUtf8().constData(),m_index);
             m_index =0;
 
         }
@@ -6928,7 +6939,7 @@ void DeviceConfig::action_gpCanStdRateMode_toggled(int id, int subBusId)
         wgPdCanFreq->setDisabled(true);
 
         CAN_CONF_ST &canConf = m_sysConfRead.canConf[subBusId];
-        BITTIMING_CONF_ST &btp = canConf.stdBt;
+        //BITTIMING_CONF_ST &btp = canConf.stdBt;
         quint32 baudrate = 0, sptInt = 0;
 //        bool ret = CANBitTimingCal::calBitTimingBaseParameters(                //blocked by ly 2023.7.10 since software crashed while changing mode(predefine/manul))
 //                    btp.propseg, btp.pseg1, btp.pseg2, btp.brp,
@@ -7088,109 +7099,109 @@ void DeviceConfig::on_cbFR1Controller_currentIndexChanged(int index)
     if (!tableWidget->rowCount())
         return;
 
-    const ASAM::FIBEX::FBEcu* fbEcu = nullptr;
-    ASAM::FIBEX::FRControllerType *frController = nullptr;
-    ASAM::FIBEX::FRConnectorType *frConnector = nullptr;
-    if (ui->cbFR1Controller->count()) {
-        fbEcu = ui->cbFR1Controller->currentData().value<ASAM::FIBEX::FBEcu *>();
+//    const ASAM::FIBEX::FBEcu* fbEcu = nullptr;
+//    ASAM::FIBEX::FRControllerType *frController = nullptr;
+//    ASAM::FIBEX::FRConnectorType *frConnector = nullptr;
+//    if (ui->cbFR1Controller->count()) {
+//        fbEcu = ui->cbFR1Controller->currentData().value<ASAM::FIBEX::FBEcu *>();
         //qDebug() << *fbEcu;
 
-        if (fbEcu && fbEcu->m_fxEcu) {
-            if (fbEcu->m_fxEcu->m_controllers.count()) {
-                frController = fbEcu->m_fxEcu->m_controllers.values().at(0);
-            }
-            if (fbEcu->m_fxEcu->m_connectors.count()) {
-                frConnector = fbEcu->m_fxEcu->m_connectors.values().at(0);
-            }
-        }
-    }
+//        if (fbEcu && fbEcu->m_fxEcu) {
+//            if (fbEcu->m_fxEcu->m_controllers.count()) {
+//                frController = fbEcu->m_fxEcu->m_controllers.values().at(0);
+//            }
+//            if (fbEcu->m_fxEcu->m_connectors.count()) {
+//                frConnector = fbEcu->m_fxEcu->m_connectors.values().at(0);
+//            }
+//        }
+//    }
 
-#define UPDATE_PARAM_N(id, dV, cond) {                          \
-    row = g_frNodeItemInfos.value(id).rowIndex;                 \
-    QString dbValueStr = (cond)?QString::number((dV)):"";       \
-    item = tableWidget->item(row, FR_CONF_ST::COL_DATABASE);    \
-    item->setText(dbValueStr);                                  \
-}
+//#define UPDATE_PARAM_N(id, dV, cond) {                          \
+//    row = g_frNodeItemInfos.value(id).rowIndex;                 \
+//    QString dbValueStr = (cond)?QString::number((dV)):"";       \
+//    item = tableWidget->item(row, FR_CONF_ST::COL_DATABASE);    \
+//    item->setText(dbValueStr);                                  \
+//}
 
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pAllowHaltDueToClock,
-                   frController->m_allowHaltDueToClock,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pAllowPassiveToActive,
-                   frController->m_allowPassiveToActive,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pdAcceptedStartupRange,
-                   frController->m_acceptedStartupRange,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pClusterDriftDamping,
-                   frController->m_clusterDriftDamping,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pDecodingCorrection,
-                   frController->m_decodingCorrection,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pDelayCompensation_A,
-                   frController->m_delayCompensationA,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pDelayCompensation_B,
-                   frController->m_delayCompensationB,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pdListenTimeout,
-                   frController->m_listenTimeout,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pExternOffsetCorrection,
-                   frController->m_externOffsetCorrection,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pExternRateCorrection,
-                   frController->m_externRateCorrection,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pKeySlotId,
-                   frController->m_keySlotUsage.m_keySlotId,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pKeySlotUsedForStartup,
-                   (frController->m_keySlotUsage.m_keySlotUsage == ASAM::FIBEX::FibexTypes::FRKeySlotUsageSt::STARTUP_SYNC)?1:0,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pKeySlotUsedForSync,
-                   (frController->m_keySlotUsage.m_keySlotUsage != ASAM::FIBEX::FibexTypes::FRKeySlotUsageSt::NONE)?1:0,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pLatestTx,
-                   frController->m_latestTx,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pMacroInitialOffset_A,
-                   frController->m_macroInitialOffsetA,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pMacroInitialOffset_B,
-                   frController->m_macroInitialOffsetB,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pMicroInitialOffset_A,
-                   frController->m_microInitialOffsetA,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pMicroInitialOffset_B,
-                   frController->m_microInitialOffsetB,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pMicroPerCycle,
-                   frController->m_microPerCycle,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pOffsetCorrectionOut,
-                   frController->m_offsetCorrectionOut,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pRateCorrectionOut,
-                   frController->m_rateCorrectionOut,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pSingleSlotEnabled,
-                   frController->m_singleSlotEnabled,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pWakeupChannel,
-                   frConnector->m_wakeUpChannel,
-                   frConnector);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pWakeupPattern,
-                   frController->m_wakeUpPattern,
-                   frController);
-    UPDATE_PARAM_N(XCmdFrame::eFrNp_pPayloadLengthDynMax,
-                   frController->m_maxDynamicPayloadLength,
-                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pAllowHaltDueToClock,
+//                   frController->m_allowHaltDueToClock,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pAllowPassiveToActive,
+//                   frController->m_allowPassiveToActive,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pdAcceptedStartupRange,
+//                   frController->m_acceptedStartupRange,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pClusterDriftDamping,
+//                   frController->m_clusterDriftDamping,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pDecodingCorrection,
+//                   frController->m_decodingCorrection,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pDelayCompensation_A,
+//                   frController->m_delayCompensationA,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pDelayCompensation_B,
+//                   frController->m_delayCompensationB,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pdListenTimeout,
+//                   frController->m_listenTimeout,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pExternOffsetCorrection,
+//                   frController->m_externOffsetCorrection,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pExternRateCorrection,
+//                   frController->m_externRateCorrection,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pKeySlotId,
+//                   frController->m_keySlotUsage.m_keySlotId,
+//                   frController);
+////    UPDATE_PARAM_N(XCmdFrame::eFrNp_pKeySlotUsedForStartup,
+////                   (frController->m_keySlotUsage.m_keySlotUsage == ASAM::FIBEX::FibexTypes::FRKeySlotUsageSt::STARTUP_SYNC)?1:0,
+////                   frController);
+////    UPDATE_PARAM_N(XCmdFrame::eFrNp_pKeySlotUsedForSync,
+////                   (frController->m_keySlotUsage.m_keySlotUsage != ASAM::FIBEX::FibexTypes::FRKeySlotUsageSt::NONE)?1:0,
+////                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pLatestTx,
+//                   frController->m_latestTx,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pMacroInitialOffset_A,
+//                   frController->m_macroInitialOffsetA,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pMacroInitialOffset_B,
+//                   frController->m_macroInitialOffsetB,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pMicroInitialOffset_A,
+//                   frController->m_microInitialOffsetA,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pMicroInitialOffset_B,
+//                   frController->m_microInitialOffsetB,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pMicroPerCycle,
+//                   frController->m_microPerCycle,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pOffsetCorrectionOut,
+//                   frController->m_offsetCorrectionOut,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pRateCorrectionOut,
+//                   frController->m_rateCorrectionOut,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pSingleSlotEnabled,
+//                   frController->m_singleSlotEnabled,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pWakeupChannel,
+//                   frConnector->m_wakeUpChannel,
+//                   frConnector);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pWakeupPattern,
+//                   frController->m_wakeUpPattern,
+//                   frController);
+//    UPDATE_PARAM_N(XCmdFrame::eFrNp_pPayloadLengthDynMax,
+//                   frController->m_maxDynamicPayloadLength,
+//                   frController);
 
-#undef UPDATE_PARAM_N
+//#undef UPDATE_PARAM_N
 
-    m_frControllerIndex = index;
+//    m_frControllerIndex = index;
 
 }
 
@@ -7264,7 +7275,7 @@ void DeviceConfig::comboBox_returnPressed()
 void DeviceConfig::on_msgloadfile_clicked()
 {
     QString fileName = QFileDialog::getOpenFileName(this,
-        tr("Open"), QString(), tr("BusInsight Message File (*.msg);;All Files (*.*)"));
+        "Open", QString(), "BusInsight Message File (*.msg);;All Files (*.*)");
     if (fileName.isEmpty())
         return;
 

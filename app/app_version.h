@@ -6,8 +6,8 @@ namespace Constants {
 #define STRINGIFY_INTERNAL(x) #x
 #define STRINGIFY(x) STRINGIFY_INTERNAL(x)
 
-#define APP_VERSION_MAJOR   2
-#define APP_VERSION_MINOR   0
+#define APP_VERSION_MAJOR   1
+#define APP_VERSION_MINOR   5
 
 #define APP_VERSION_RELEASE 0
 
