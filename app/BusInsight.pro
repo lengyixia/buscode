@@ -38,6 +38,8 @@ FORMS += \
     script/pythonIDE.ui \
     #script/pythonConsoleWindow.ui \
     #script/pythonIDE.ui \
+    simplecontrols/appinputdialog.ui \
+    simplecontrols/appmessagebox.ui \
     simplecontrols/dbobjselectdialog.ui \
     simulationpage/replaywidget/replaycanwidget.ui \
     simulationpage/simulationpage.ui \
@@ -128,6 +130,8 @@ HEADERS += \
 #    script/pythonConsoleWindow.h \
 #    script/pythonIDE.h \
 #    script/scriptConstants.h \
+    simplecontrols/appinputdialog.h \
+    simplecontrols/appmessagebox.h \
     simplecontrols/databaseloadrow.h \
     simplecontrols/dbobjselectdialog.h \
     simplecontrols/filtertreewidget.h \
@@ -261,6 +265,8 @@ SOURCES += \
 #    script/pythonCodeTextedit.cpp \
 #    script/pythonConsoleWindow.cpp \
 #    script/pythonIDE.cpp \
+    simplecontrols/appinputdialog.cpp \
+    simplecontrols/appmessagebox.cpp \
     simplecontrols/databaseloadrow.cpp \
     simplecontrols/dbobjselectdialog.cpp \
     simplecontrols/filtertreewidget.cpp \

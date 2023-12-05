@@ -23,11 +23,12 @@
 #include "aboutdialog.h"
 #include "databasemanager.h"
 
-#include <QInputDialog>
 #include <QTabBar>
 #include <QMap>
 #include <QAction>
 #include "qtmaterialflatbutton.h"
+#include "appmessagebox.h"
+#include "appinputdialog.h"
 
 #include "projectsavehelper.h"
 #include "projectloadhelper.h"
@@ -76,33 +77,45 @@ void initToolBtn(QToolButton *btn,QMenu **menu,QWidget *w, const char *member)
     QObject::connect(act,SIGNAL(triggered(bool)),w,member);
 }
 
-template <typename T>
-QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn,QString defaultText,QString text,bool needInput)
+QString MainWindow::getProtocolName()
 {
-    QString name;
-    if(needInput)
+    bool ok = false;
+    QStringList pnList = {"CAN"};
+    QString pn = AppInputDialog::getItem(this,"Select Type","Please select the protocol type you want to create.",pnList,&ok);
+    if(!ok) return QString();
+    return pn;
+}
+
+template <typename T>
+QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QToolButton *btn,int &curWindowCount,const QString &windowName,const QString &windowTypeName)
+{
+    QString inputName;
+    if(windowTypeName.isEmpty())
     {
-        name = QInputDialog::getText(parent,tr("%1 Window").arg(text),tr("Create a new %1 window").arg(text.toLower()),QLineEdit::Normal,defaultText,nullptr,Qt::Dialog|Qt::WindowTitleHint|Qt::WindowCloseButtonHint|Qt::Drawer);
-        if(name.isEmpty()) return nullptr;
+        inputName = windowName;
     }
     else
     {
-        name = defaultText;
+        const QString titleStr = QString("Create %1 window").arg(windowTypeName);
+        const QString labelStr = QString("Please input a name for new %1 window").arg(windowTypeName);
+        QString textStr = QString("%1 Window %2").arg(windowTypeName).arg(curWindowCount);
+        textStr.replace(0,1,textStr[0].toUpper());
+        bool ok = false;
+        inputName = AppInputDialog::getText(this,titleStr,labelStr,textStr,&ok);
+        if(!ok) return nullptr;
     }
+    ++curWindowCount;
 
     QMdiSubWindow *sub = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
-    sub->setStyle(new Myproxystyle(name));
-
+    sub->setStyle(new Myproxystyle(inputName));
     T *subwidget = new T;
+    subwidget->setWindowTitle(inputName);  //为了保存时后可以保存窗口名字
 
-
-    subwidget->setWindowTitle(name);
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
     obj.addWidget(subwidget);
     connect(subwidget,&QObject::destroyed,[subwidget](){
         ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
         obj.removeWidget(subwidget);
-
     });
 
     sub->setWidget(subwidget);
@@ -118,13 +131,12 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QWidget *parent,MyMdiArea *area,QMen
         mdi->m_funcitonsession.append(subwidget);
     }
 
-
-    QMenu *m_actmenu=new QMenu(name);
-    QAction *option = new QAction(name,menu);
+    QMenu *m_actmenu=new QMenu(inputName);
+    QAction *option = new QAction(inputName,menu);
     menu->addAction(option);
     option->setMenu(m_actmenu);
 
-    m_actmenu->addAction(name,[=]()
+    m_actmenu->addAction(inputName,[=]()
     {
         auto temp_mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
         if (dynamic_cast<MyMdiArea *>(sub->mdiArea()) != temp_mdi)
@@ -433,15 +445,11 @@ MainWindow::~MainWindow()
 void MainWindow::onAddPagebtnClicked()
 {
     bool ok = false;
-    QString tempName = QInputDialog::getText(NULL, "Input Dialog",
-                                                "Create a new working page",
-                                                QLineEdit::Normal,
-                                                tr("Page %1").arg(m_tabNum),
-                                                &ok,
-                                                Qt::WindowFlags(Qt::Drawer),
-                                                Qt::ImhHiddenText);
-
-
+    QString tempName = AppInputDialog::getText(this,
+                                               "Create Work Page",
+                                               "Please enter the name of the work window you want to create.",
+                                               tr("Page %1").arg(m_tabNum),
+                                               &ok);
     if (!ok) return;
     addPage(ui->tabWidget->count(),tempName);
     m_tabNum += 1;
@@ -461,84 +469,65 @@ void MainWindow::openRecentProject(QAction *action)
     QFileInfo info(path);
     if(!info.isFile())
     {
-        QMessageBox::warning(this,"Load error","The historical project you selected has been removed");
+        AppMessageBox::critical(this,"Load Error","The historical project you selected has been removed.");
         AppSingleton<ProjectObject>::instance().removeHistoryPath(path);
         setRecentProjectAction();
         return;
     }
-    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    obj.newProject();
+    AppSingleton<ProjectSaveHelper>::instance().newProject();
     m_projectLoadHelper->loadProject(path);
-    QMessageBox::information(this,"Tip","Open project completion.");
 }
 
 void MainWindow::newTraceWindow()
 {
-    createWorkWidnow<TracePage>(this,m_mdiArea,m_traceMenu,ui->traceWBtn,tr("Trace Window %1").arg(m_traceNum),"Analysis");
-    m_traceNum += 1;
+    createWorkWidnow<TracePage>(m_traceMenu,ui->traceWBtn,m_traceNum,"","trace");
 }
 
 void MainWindow::newGraphicWindow()
 {
-    createWorkWidnow<GraphicPage>(this,m_mdiArea,m_graphicMenu,ui->graphicWBtn,tr("Graphic Window %1").arg(m_graphicNum),"Graphic");
-    m_graphicNum +=1;
+    createWorkWidnow<GraphicPage>(m_graphicMenu,ui->graphicWBtn,m_graphicNum,"","graphic");
 }
 
 void MainWindow::newDataWindow()
 {
-    createWorkWidnow<DataWindow>(this,m_mdiArea,m_dataMenu,ui->dataWBtn,tr("Data Window %1").arg(m_dataNum),"Data");
-    m_dataNum += 1;
+    createWorkWidnow<DataWindow>(m_dataMenu,ui->dataWBtn,m_dataNum,"","data");
 }
 
 void MainWindow::newBusLoadWindow()
 {
-    createWorkWidnow<BusLoadPage>(this,m_mdiArea,m_busLoadMenu,ui->busloadWBtn,tr("Statistics Window %1").arg(m_busloadNum),"Statistics");
-    m_busloadNum +=1 ;
+    createWorkWidnow<BusLoadPage>(m_busLoadMenu,ui->busloadWBtn,m_busloadNum,"","statistics");
 }
 
 void MainWindow::newLogViewWindow()
 {
-    createWorkWidnow<LogViewWidget>(this,m_mdiArea,m_logViewMenu,ui->logviewWBtn,tr("Logging Window %1").arg(m_logviewNum),"Logging");
-    m_logviewNum +=1 ;
+    createWorkWidnow<LogViewWidget>(m_logViewMenu,ui->logviewWBtn,m_logviewNum,"","logging");
 }
 
 void MainWindow::newEcuWindow()
 {
-    bool ok = false;
-    QString type = QInputDialog::getItem(this,"Bus Type","Please select message protocal type",QStringList()<<"CAN",0,false,&ok,Qt::WindowFlags(Qt::Drawer));
-    if(!ok) return;
-
+    QString type = getProtocolName();
     if(type == "CAN")
     {
-        createWorkWidnow<SimulationPage>(this,m_mdiArea,m_ecuMenu,ui->ecuWBtn,tr("ECU %1").arg(m_ecuNum),"ECU");
+        createWorkWidnow<SimulationPage>(m_ecuMenu,ui->ecuWBtn,m_ecuNum,"","ECU nodes");
     }
-    m_ecuNum +=1;
 }
 
 void MainWindow::newSendMsgWindow()
 {
-    bool ok = false;
-    QString type = QInputDialog::getItem(this,"Bus Type","Select transmit message protocal bus type.",QStringList()<<"CAN",0,false,&ok,Qt::Dialog|Qt::WindowTitleHint|Qt::WindowCloseButtonHint|Qt::Drawer);
-    if(!ok) return;
-
+    QString type = getProtocolName();
     if(type == "CAN")
     {
-        createWorkWidnow<SendCanMsgWidget>(this,m_mdiArea,m_sendMsgMenu,ui->sendMsgWBtn,tr("Send CAN Message %1").arg(m_sendmsgNum));
+        createWorkWidnow<SendCanMsgWidget>(m_sendMsgMenu,ui->sendMsgWBtn,m_sendmsgNum,"","send CAN message");
     }
-    m_sendmsgNum +=1;
 }
 
 void MainWindow::newReplayWindow()
 {
-    bool ok = false;
-    QString type = QInputDialog::getItem(this,"Bus Type","Select transmit message protocal bus type.",QStringList()<<"CAN",0,false,&ok,Qt::Dialog|Qt::WindowTitleHint|Qt::WindowCloseButtonHint|Qt::Drawer);
-    if(!ok) return;
-
     QMdiSubWindow *sub = nullptr;
+    QString type = getProtocolName();
     if(type == "CAN")
     {
-        sub = createWorkWidnow<ReplayCanWidget>(this,m_mdiArea,m_replayMenu,ui->replayWBtn,tr("Replay Window %1").arg(m_replyNum),"Replay");
-        m_replyNum +=1;
+        sub = createWorkWidnow<ReplayCanWidget>(m_replayMenu,ui->replayWBtn,m_replyNum,"","CAN replay");
     }
     if(!sub) return;
 
@@ -548,14 +537,10 @@ void MainWindow::newReplayWindow()
 
 void MainWindow::newPanelWindow()
 {
-    bool ok = false;
-    QString type = QInputDialog::getItem(this,"Bus Type","Select transmit message protocal bus type.",QStringList()<<"CAN",0,false,&ok,Qt::Dialog|Qt::WindowTitleHint|Qt::WindowCloseButtonHint|Qt::Drawer);
-    if(!ok) return;
-
+    QString type = getProtocolName();
     if(type == "CAN")
     {
-        createWorkWidnow<CanPanelWidget>(this,m_mdiArea,m_panelMenu,ui->panelWBtn,tr("Panel Window %1").arg(m_panelNum),"Panel");
-        m_panelNum +=1;
+        createWorkWidnow<CanPanelWidget>(m_panelMenu,ui->panelWBtn,m_panelNum,"","panel");
     }
 }
 
@@ -899,12 +884,11 @@ void MainWindow::on_projectStartBtn_clicked()
     ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
     if(proObj.getAllProjectChnNum() != AppSingleton<ConnObject>::instance().getUsedRealChnNum())
     {
-        auto ret = QMessageBox::warning(this,
-                                        "warn",
-                                        "The current project has an unbound interface.\nDo you want to continue running it?",
-                                        QMessageBox::Yes | QMessageBox::Cancel,
-                                        QMessageBox::Cancel);
-        if(ret != QMessageBox::Yes) return;
+        const QString yesStr = tr("Yes");
+        const QString noStr = tr("No");
+        QStringList btnNames = { yesStr , noStr };
+        QString ret = AppMessageBox::question(this,"Please confirm start","Detected unbind ports in the project.Do you want to continue starting the project?",btnNames);
+        if(ret != yesStr) return;
     }
 
     ui->projectStartBtn->setEnabled(false);
@@ -921,25 +905,17 @@ void MainWindow::on_projectStopBtn_clicked()
 
 void MainWindow::on_actionNew_Project_triggered()
 {
-
-    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    obj.newProject();
-
+    AppSingleton<ProjectSaveHelper>::instance().newProject();
     setWindowTitle("BusInsight: New Project");
-    QMessageBox::information(this,"Tip","Create new project completion.");
-
 }
 
 void MainWindow::on_actionOpen_Project_triggered()
 {
     isOpenPro = true;
-    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    obj.newProject();
-
     QString fileName = QFileDialog::getOpenFileName(this,"Open Project","./","(*.xml)");
     if(fileName.isEmpty()) return;
+    AppSingleton<ProjectSaveHelper>::instance().newProject();
     m_projectLoadHelper->loadProject(fileName);
-    QMessageBox::information(this,"Tip","Open project completion.");
     isOpenPro = false;
 }
 
@@ -953,8 +929,58 @@ void MainWindow::on_actionSave_triggered()
     else
     {
         AppSingleton<ProjectSaveHelper>::instance().saveProject(curProPath);
-        QMessageBox::information(this,"Tip","Save project completion.");
     }
+}
+
+void MainWindow::on_actionSave_As_triggered()
+{
+    QString dir = AppSingleton<ProjectObject>::instance().getProjectPath();
+    if(dir.isEmpty()) dir = QString("%1/New Project.xml").arg(QCoreApplication::applicationDirPath());
+    QString fileName = QFileDialog::getSaveFileName(this,"Save Project",dir,"(*.xml)");
+    if(fileName.isEmpty()) return;
+    AppSingleton<ProjectSaveHelper>::instance().saveProject(fileName);
+}
+
+void MainWindow::on_actionExport_Project_triggered()
+{
+    QString exeDir = QCoreApplication::applicationDirPath();
+    QString dir = QFileDialog::getExistingDirectory(this,"Export Project",exeDir);
+    if(dir.isEmpty()) return;
+
+    QString projectName = QDir(dir).dirName();
+    QString savePath = QString("%1/%2.xml").arg(dir,projectName);
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.saveProject(savePath);
+    //使用到的数据库也都移动过去
+    auto pathMap = AppSingleton<DataBaseManager>::instance().getDbFilePathMap();
+    for(auto it = pathMap.begin();it!=pathMap.end();++it)
+    {
+        QFileInfo info(it.value());
+        const QString newName = QString("%1/%2").arg(dir,info.fileName());
+        QFile::copy(it.value(),newName);
+    }
+}
+
+void MainWindow::on_actionImport_Project_triggered()
+{
+    QString exeDir = QCoreApplication::applicationDirPath();
+    QString dir = QFileDialog::getExistingDirectory(this,"Export Project",exeDir);
+    if(dir.isEmpty()) return;
+
+    QString projectName = QDir(dir).dirName();
+    QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
+    if(!QFileInfo(loadPath).isFile())
+    {
+        AppMessageBox::critical(this,"Import project failed","There are no project files in this path.");
+        return;
+    }
+    AppSingleton<ProjectSaveHelper>::instance().newProject();
+    m_projectLoadHelper->loadProject(loadPath);
+}
+
+void MainWindow::on_actionExit_triggered()
+{
+    close();
 }
 
 void MainWindow::on_actionabout_triggered()
@@ -999,61 +1025,4 @@ void MainWindow::noticefyNewVersion()
 {
 
 }
-
-void MainWindow::on_actionSave_As_triggered()
-{
-    QString dir = AppSingleton<ProjectObject>::instance().getProjectPath();
-    if(dir.isEmpty()) dir = QString("%1/New Project.xml").arg(QCoreApplication::applicationDirPath());
-    QString fileName = QFileDialog::getSaveFileName(this,"Save Project",dir,"(*.xml)");
-    if(fileName.isEmpty()) return;
-    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    obj.saveProject(fileName);
-    QMessageBox::information(this,"Tip","Save project completion.");
-}
-
-void MainWindow::on_actionExport_Project_triggered()
-{
-    QString exeDir = QCoreApplication::applicationDirPath();
-    QString dir = QFileDialog::getExistingDirectory(this,"Export Project",exeDir);
-    if(dir.isEmpty()) return;
-
-    QString projectName = QDir(dir).dirName();
-    QString savePath = QString("%1/%2.xml").arg(dir,projectName);
-    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    obj.saveProject(savePath);
-    //使用到的数据库也都移动过去
-    auto pathMap = AppSingleton<DataBaseManager>::instance().getDbFilePathMap();
-    for(auto it = pathMap.begin();it!=pathMap.end();++it)
-    {
-        QFileInfo info(it.value());
-        const QString newName = QString("%1/%2").arg(dir,info.fileName());
-        QFile::copy(it.value(),newName);
-    }
-    QMessageBox::information(this,"Tip","Exprot project completion.");
-}
-
-void MainWindow::on_actionImport_Project_triggered()
-{
-    QString exeDir = QCoreApplication::applicationDirPath();
-    QString dir = QFileDialog::getExistingDirectory(this,"Export Project",exeDir);
-    if(dir.isEmpty()) return;
-
-    QString projectName = QDir(dir).dirName();
-    QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
-    if(!QFileInfo(loadPath).isFile())
-    {
-        QMessageBox::critical(this,"Error","There are no project files in this path.");
-        return;
-    }
-    m_projectLoadHelper->loadProject(loadPath);
-    QMessageBox::information(this,"Tip","Import project completion.");
-}
-
-void MainWindow::on_actionExit_triggered()
-{
-    close();
-}
-
-
-
 

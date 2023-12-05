@@ -5,6 +5,13 @@
 #include "projectobject.h"
 #include "databasemanager.h"
 
+static QMap<quint8,QString> canErrorMap {
+    {0x00,"Success"},
+    {0x22,"ACK Error"},{0x23,"Bit0 Error"},{0x24,"Stuff Error"},{0x25,"Form Error"},{0x26,"CRC Error"},
+    {0x41,"Data Bit Error"},{0x42,"Data Stuff Error"},{0x43,"Data Form Error"},{0x44,"Data CRC Error"},
+    {0x61,"Time Out"}
+};
+
 BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<RxDataMessage> &msg)
 {
     time = getTimestampFromTSP(msg->m_timestamp.stamp);
@@ -27,7 +34,7 @@ BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<Rx
     }
 
     istx = msg->isTx;
-    info = QString("0x%1").arg(msg->m_errCode.errCode,2,16,QChar('0'));
+    info = canErrorMap.contains(msg->m_errCode.errCode) ? canErrorMap[msg->m_errCode.errCode] : "Other Error";
     datalen = msg->dataLeng;
     data = QByteArray((char*)msg->data,msg->dataLeng);
     showTime = AppSingleton<ProjectObject>::instance().getRelativeTime(time);

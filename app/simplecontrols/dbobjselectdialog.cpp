@@ -6,7 +6,7 @@
 #include "krecursivefilterproxymodel.h"
 #include "utils.h"
 #include "projectobject.h"
-#include <QMessageBox>
+#include "appmessagebox.h"
 
 DbObjSelectDialog::DbObjSelectDialog(const Channel &chn,QWidget *parent) :
     QDialog(parent),
@@ -56,7 +56,7 @@ int DbObjSelectDialog::customExec()
 
     if(!buildModels())
     {
-        QMessageBox::information(this,"Tips","The database is not loaded.");
+        AppMessageBox::information(this,"Tip","Before using this feature, you should first add a database.");
         return QDialog::Rejected;
     }
     return exec();

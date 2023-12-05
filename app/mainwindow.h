@@ -86,7 +86,8 @@ private:
     int m_panelNum = 1;
 
 private:
-    template <typename T> QMdiSubWindow *createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn,QString defaultText = "",QString text = "",bool needInput = true);
+    QString getProtocolName();
+    template <typename T> QMdiSubWindow *createWorkWidnow(QMenu *menu,QToolButton *btn,int &curWindowCount,const QString &windowName,const QString &windowTypeName = "");
     void initProjectHelper();
     void addPage(int idx,const QString &name);
     void setRecentProjectAction();
@@ -162,7 +163,6 @@ private:
     CarConfigWindow *m_carconfig = nullptr;
     SScreenConfigDialog *m_sscreenConfigDialog = nullptr;
     Log2Csv *m_Log2Csv = nullptr;
-
 
     QMenu* m_diagMenu=nullptr;
     QMenu *m_traceMenu = nullptr;

@@ -117,7 +117,10 @@ void ProjectSaveHelper::saveProject(const QString &path)
     ProjectManager *manager = ProjectManager::instance();
     manager->saveConfgiToFile(path);
     manager->clearAllModule();
-    AppSingleton<ProjectObject>::instance().setProjectPath(path);
+    ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+    proObj.setProjectPath(path);
+    proObj.addHistoryPath(path);
+    m_mainWindow->setRecentProjectAction();
 }
 
 void ProjectSaveHelper::addWidget(TracePage *w)
@@ -269,11 +272,6 @@ void ProjectSaveHelper::saveWorkArea()
 void ProjectSaveHelper::saveChannlWindow()
 {
     PModule module = ProjectManager::instance()->creatModule("Channel",NoTypeModule);
-
-//    PAttriArray windowArray = module->creatAttribudeArray("Window");
-//    windowArray->setAttribute("X",m_mainWindow.interfacepage->x());
-//    windowArray->setAttribute("Y",m_mainWindow.interfacepage->y());
-//    windowArray->setAttribute("Show",m_mainWindow.interfacepage->isHidden());
 
     PAttriArray countArray = module->creatAttribudeArray("Count");
     ProjectObject &proObj = AppSingleton<ProjectObject>::instance();

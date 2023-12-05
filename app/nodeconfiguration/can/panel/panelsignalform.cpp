@@ -9,8 +9,7 @@
 #include <QCheckBox>
 #include <QBoxLayout>
 #include <typeinfo>
-#include <QMessageBox>
-#include <QInputDialog>
+#include "appinputdialog.h"
 
 PanelSignalForm::PanelSignalForm(SignalType type,
                                  SignalInfo sigInfo,
@@ -221,7 +220,7 @@ void PanelSignalForm::DoContext(QAction *selectedAction)
     }
     else if(selectedAction == m_renameAct)
     {
-        QString text = QInputDialog::getText(nullptr,"Rename","New name:",QLineEdit::Normal,ui->commentEdit->text());
+        QString text = AppInputDialog::getText(this,"Rename","Please input new signal name.",ui->commentEdit->text());
         if(text.isEmpty()) return;
         ui->commentEdit->setText(text);
     }

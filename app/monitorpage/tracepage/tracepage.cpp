@@ -18,7 +18,6 @@
 #include "blflogwritter.h"
 #include "conversion.h"
 #include "busdataframe.h"
-#include <QMessageBox>
 #include "tracesettingdialog.h"
 #include "projectsavehelper.h"
 #include "graphicpage.h"

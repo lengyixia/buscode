@@ -3,7 +3,7 @@
 #include "projectobject.h"
 #include "mappingloadrow.h"
 #include "connobject.h"
-#include <QMessageBox>
+#include "appmessagebox.h"
 #include <QSet>
 
 MappingPage::MappingPage(QWidget *parent) :
@@ -64,7 +64,7 @@ void MappingPage::on_buttonBox_accepted()
 
     if(!flag)
     {
-        QMessageBox::critical(this,"Critical","An error occurred while binding hardware");
+        AppMessageBox::critical(this,"Bind Error","An error occurred while binding hardware.");
     }
 }
 

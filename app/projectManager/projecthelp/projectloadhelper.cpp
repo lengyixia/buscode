@@ -3,7 +3,6 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include <QVariantMap>
-#include <QMessageBox>
 #include <QFileInfo>
 
 #include "graphicpage.h"
@@ -19,6 +18,7 @@
 #include "databasemanager.h"
 #include "diagnosticwindow.h"
 #include "cdddata.h"
+#include "appmessagebox.h"
 
 using namespace WizbusPorject;
 
@@ -117,7 +117,7 @@ void ProjectLoadHelper::loadMappingWindow()
     bool flag = AppSingleton<ConnObject>::instance().bindChannels(pairList);
     if(!flag)
     {
-        QMessageBox::critical(nullptr,"Critical","Could not find some saved ports");
+        AppMessageBox::critical(nullptr,"Mpping Failed","Could not find some saved ports.");
     }
 }
 
@@ -155,7 +155,7 @@ void ProjectLoadHelper::loadDatabaseWindow(const QString &proPath)
 
     if(!flag)
     {
-        QMessageBox::critical(nullptr,"Critical","Error loading database");
+        AppMessageBox::critical(nullptr,"Database Load Error","An error occurred while loading database.");
     }
 }
 
@@ -177,23 +177,22 @@ void ProjectLoadHelper::loadGraphicWindow()
         const QString pageName = QString("Page%1").arg(i);
         PAttriArray pageArray = module->getAttribudeArray(pageName);
         if(!pageArray) return;
-        const QVariantMap &rowMap = pageArray->getAttriMap();
+        const QVariantMap &pageMap = pageArray->getAttriMap();
         QList<std::pair<QString,QString>> vrList;//<vname,signame>
         for(int j=0;;++j)
         {
             const QString rowName = QString("Row%1").arg(j);
-            if(!rowMap.contains(rowName)) break;
-            const QStringList list = rowMap[rowName].toString().split(":");
+            if(!pageMap.contains(rowName)) break;
+            const QStringList list = pageMap[rowName].toString().split(":");
             vrList.push_back(std::make_pair(list[0],list[1]));
         }
 
-        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<GraphicPage>(&m_mainWindow,
-                                                   m_mainWindow.m_mdiArea,
+        const QString windowTitle = pageMap["Title"].toString();
+        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<GraphicPage>(
                                                    m_mainWindow.m_graphicMenu,
                                                    m_mainWindow.ui->graphicWBtn,
-                                                   QString("Graphic Window %1").arg(i),
-                                                   "Graphic",
-                                                   false);
+                                                   m_mainWindow.m_graphicNum,
+                                                   windowTitle);
         sub->hide();
         GraphicPage *graphicPage = static_cast<GraphicPage*>(sub->widget());
         graphicPage->addNewSignals(vrList);
@@ -208,23 +207,22 @@ void ProjectLoadHelper::loadDataWindow()
         const QString pageName = QString("Page%1").arg(i);
         PAttriArray pageArray = module->getAttribudeArray(pageName);
         if(!pageArray) return;
-        const QVariantMap &rowMap = pageArray->getAttriMap();
+        const QVariantMap &pageMap = pageArray->getAttriMap();
         QList<std::pair<QString,QString>> vrList;//<vname,signame>
         for(int j=0;;++j)
         {
             const QString rowName = QString("Row%1").arg(j);
-            if(!rowMap.contains(rowName)) break;
-            const QStringList list = rowMap[rowName].toString().split(":");
+            if(!pageMap.contains(rowName)) break;
+            const QStringList list = pageMap[rowName].toString().split(":");
             vrList.push_back(std::make_pair(list[0],list[1]));
         }
 
-        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<DataWindow>(&m_mainWindow,
-                                                   m_mainWindow.m_mdiArea,
+        const QString windowTitle = pageMap["Title"].toString();
+        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<DataWindow>(
                                                    m_mainWindow.m_dataMenu,
                                                    m_mainWindow.ui->dataWBtn,
-                                                   QString("Data Window %1").arg(i),
-                                                   "Data",
-                                                   false);
+                                                   m_mainWindow.m_dataNum,
+                                                   windowTitle);
         sub->hide();
         DataWindow *dataWindow = static_cast<DataWindow*>(sub->widget());
         dataWindow->addNewSignals(vrList);
@@ -249,15 +247,15 @@ void ProjectLoadHelper::loadEcuWindow()
         const QString pageName = QString("Page%1").arg(i);
         PAttriArray pageArray = module->getAttribudeArray(pageName);
         if(!pageArray) return;
+        const QVariantMap &pageMap = pageArray->getAttriMap();
+        const QString windowTitle = pageMap["Title"].toString();
 
         //创建Ecu页面
-        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<SimulationPage>(&m_mainWindow,
-                                                   m_mainWindow.m_mdiArea,
+        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<SimulationPage>(
                                                    m_mainWindow.m_ecuMenu,
                                                    m_mainWindow.ui->ecuWBtn,
-                                                   QString("Ecu Window %1").arg(i),
-                                                   "Ecu",
-                                                   false);
+                                                   m_mainWindow.m_ecuNum,
+                                                   windowTitle);
         sub->hide();
 
         SimulationPage *simulationPage = static_cast<SimulationPage*>(sub->widget());
@@ -299,23 +297,22 @@ void ProjectLoadHelper::loadMessagesWindow()
         const QString pageName = QString("Page%1").arg(i);
         PAttriArray pageArray = module->getAttribudeArray(pageName);
         if(!pageArray) return;
-        const QVariantMap &rowMap = pageArray->getAttriMap();
+        const QVariantMap &pageMap = pageArray->getAttriMap();
         QList<QString> dataList;
         for(int j=0;;++j)
         {
             const QString rowName = QString("Row%1").arg(j);
-            if(!rowMap.contains(rowName)) break;
-            dataList.push_back(rowMap[rowName].toString());
+            if(!pageMap.contains(rowName)) break;
+            dataList.push_back(pageMap[rowName].toString());
         }
         if(dataList.size()==0) continue;
 
-        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<SendCanMsgWidget>(&m_mainWindow,
-                                                                             m_mainWindow.m_mdiArea,
-                                                                             m_mainWindow.m_sendMsgMenu,
-                                                                             m_mainWindow.ui->sendMsgWBtn,
-                                                                             QString("Send Can Message %1").arg(i),
-                                                                             "Send Can Message",
-                                                                             false);
+        const QString windowTitle = pageMap["Title"].toString();
+        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<SendCanMsgWidget>(
+                                                                m_mainWindow.m_sendMsgMenu,
+                                                                m_mainWindow.ui->sendMsgWBtn,
+                                                                m_mainWindow.m_sendmsgNum,
+                                                                windowTitle);
         sub->hide();
         SendCanMsgWidget *sendWidget = static_cast<SendCanMsgWidget*>(sub->widget());
         sendWidget->addNewPeriodicMessage(dataList);
@@ -330,22 +327,21 @@ void ProjectLoadHelper::loadCanPanelWindow()
         const QString pageName = QString("Page%1").arg(i);
         PAttriArray pageArray = module->getAttribudeArray(pageName);
         if(!pageArray) return;
-        const QVariantMap &rowMap = pageArray->getAttriMap();
+        const QVariantMap &pageMap = pageArray->getAttriMap();
         QStringList pageData;
         for(int j=0;;++j)
         {
             const QString rowName = QString("Row%1").arg(j);
-            if(!rowMap.contains(rowName)) break;
-            pageData.push_back(rowMap[rowName].toString());
+            if(!pageMap.contains(rowName)) break;
+            pageData.push_back(pageMap[rowName].toString());
         }
 
-        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<CanPanelWidget>(&m_mainWindow,
-                                                                           m_mainWindow.m_mdiArea,
-                                                                           m_mainWindow.m_panelMenu,
-                                                                           m_mainWindow.ui->panelWBtn,
-                                                                           QString("Can Panel Window %1").arg(i),
-                                                                           "Can Panel Window",
-                                                                           false);
+        const QString windowTitle = pageMap["Title"].toString();
+        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<CanPanelWidget>(
+                                                                m_mainWindow.m_panelMenu,
+                                                                m_mainWindow.ui->panelWBtn,
+                                                                m_mainWindow.m_panelNum,
+                                                                windowTitle);
         sub->hide();
         CanPanelWidget *pw = static_cast<CanPanelWidget*>(sub->widget());
         pw->addNewSignals(pageData);
