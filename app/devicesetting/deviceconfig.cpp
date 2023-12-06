@@ -479,7 +479,10 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum,int linnu
 	//loadBlankProject();
 	//fillConfig();
 
-
+    ui->btnCan1BtList->hide();
+    ui->btnCan1Confirm->hide();
+    ui->btnCan1FDBtList->hide();
+    ui->btnCan1FDConfirm->hide();
 
 	QObject::connect(&timer, SIGNAL(timeout()), this, SLOT(applayFinish()));
     m_responseTimeoutTimer = new QTimer(this);
@@ -653,10 +656,6 @@ void DeviceConfig::presentDataInitialize()
 	// reload the config from device
 
 	queryDeviceConfig();
-
-//    QThread::sleep(100);
-//    QString mRequest = "08cb00";
-//    sendHexCmd(mRequest);
 }
 
 /*!
@@ -773,6 +772,7 @@ void DeviceConfig::initAndShow()
 
 //    ui->gpEthIPSettings->setEnabled(AppGlobals::instance().isEthernetCmdSupport());
     ui->gpEthIPSettings->setEnabled(true);
+    ui->linVersion1->setCurrentIndex(1);
 
 	presentDataInitialize();
 	this->show();
@@ -796,7 +796,7 @@ void DeviceConfig::on_availableDeviceChanged()
 
     wbGetLibVersion((wb_uint8_t *)softversion,length);
     unsigned short len = 1024;
-    char firmwareVersion[1024]= {'\0'};;
+    char firmwareVersion[1024]= {'\0'};
     wbGetDevFirmware((wb_int8_t *)curDevName.toUtf8().constData(),(wb_int8_t *)firmwareVersion,len);
 
     QByteArray curversion = QByteArray::fromRawData((char*)softversion, length);
@@ -878,8 +878,6 @@ void DeviceConfig::queryDeviceConfig()
     wbSetDevRawDataCallBackObj((const wb_int8_t *)curname.toLatin1().data(),std::bind(&DeviceConfig::handleCmdResponse5,this,std::placeholders::_1,std::placeholders::_2));
     }
 
-
-
     if(curindex == 1)
     {
 
@@ -955,9 +953,8 @@ void DeviceConfig::queryDeviceConfig()
         ui->fdDataFreq1->setCurrentIndex(m_canFDSpeedIndex);//重复操作
         ui->canFreq1->setCurrentIndex(m_canSpeedIndex);
 
-
         bool o = true;
-        if (curchn == "CAN Settings")//can位置默认显示can1
+        if (curchn == "CAN Settings"|| curchn == "CAN设置")//can位置默认显示can1
         {
             return;
         }
@@ -975,19 +972,20 @@ void DeviceConfig::queryDeviceConfig()
         fdEnable->setChecked(fdenable[0]);
         fdBrsEnable->setChecked(brsenable[0]);
 
+        /// @date: 2023.08.30 change by ly
+        /// @brief:
+        /// 该接口用于外部使用，只获取波特率，内部操作需要获取所有参数
+        ///
         //使用CANFD功能时，采用 brs时，设定数据段波特率 CanBaudrate 中定义的值
-        unsigned long long canfdbtrate = 0;
-        wbGetCanDataBaudrate((const wb_int8_t *)m_chnname.toLatin1().data(),&canfdbtrate);
-
-        QString mm = QString::number(canfdbtrate,10);
-        wgFDBtRate->setCurrentText(QString::number(canfdbtrate,10));
-
+//        unsigned long long canfdbtrate = 0;
+//        wbGetCanDataBaudrate((const wb_int8_t *)m_chnname.toLatin1().data(),&canfdbtrate);
+//        QString mm = QString::number(canfdbtrate,10);
+//        wgFDBtRate->setCurrentText(QString::number(canfdbtrate,10));
 
         //终端电阻
         unsigned char terminalres[1];
         wbGetCanResistanceState((const wb_int8_t *)m_chnname.toLatin1().data(),terminalres);
         tresistance->setChecked(terminalres[0]);
-
 
         //获取当前采样点配置
         unsigned long long canrate = 0;
@@ -1017,18 +1015,6 @@ void DeviceConfig::queryDeviceConfig()
         wgBtSjw->setText(QString::number(sjw[0],16));
         wgBtBrp->setText(QString::number(brp[0],16));
 
-        //获取特定波特率采样点
-    //    wbGetDefaultCanSamplePoint(const wb_uint8_t *curname.toLatin1().data(),
-    //                                wb_uint64_t rate,
-    //                                wb_float32_t samplePoint,
-    //                                wb_uint8_t* option,
-    //                                wb_uint8_t* pro_seg,
-    //                                wb_uint8_t* phase_seg1,
-    //                                wb_uint8_t* phase_seg2,
-    //                                wb_uint8_t* preDivider,
-    //                                wb_uint8_t* rJumpwidth);
-
-
         //数据段波特率采样点
         unsigned long long fdcanrate = 0;  //重复使用上面的变量名
         float fdsmpoint[1];
@@ -1047,7 +1033,6 @@ void DeviceConfig::queryDeviceConfig()
                                     fdseg2,
                                     fdbrp,
                                     fdsjw);
-
 
         wgFDRatePdv->setChecked(fdpreandcus[0]);
         wgFDBtRate->setCurrentText(QString::number(fdcanrate,10));
@@ -1069,7 +1054,7 @@ void DeviceConfig::queryDeviceConfig()
             return;
         }
 
-        if (curchn == "LIN Settings")
+        if (curchn == "LIN Settings" || "LIN设置")
         {
             return;
         }
@@ -2208,7 +2193,7 @@ void DeviceConfig::initPMSGTable()
 //    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_BUS, 55);
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_FORMAT, 85);
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_BRS, 40);
-    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_ID, 60);
+    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_ID, 70);
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_DATA, 220);
     setTableStyle(ui->tblPeriodicMsg);
     QFont font;
@@ -3486,10 +3471,12 @@ void DeviceConfig::on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeW
         if (inf == "设备信息")
         {
             ui->stackedWidget->setCurrentIndex(0);
+            curindex =0;
         }
         else if (inf == "IP设置")
         {
             ui->stackedWidget->setCurrentIndex(1);
+            curindex =1;
         }
 //        else if (inf == "过滤")
 //        {
@@ -3498,18 +3485,22 @@ void DeviceConfig::on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeW
         else if (inf == "周期性消息")
         {
             ui->stackedWidget->setCurrentIndex(2);
+            curindex =2;
         }
         else if (inf == "设备管理")
         {
             ui->stackedWidget->setCurrentIndex(5);
+            curindex =5;
         }
         else if (inf == "CAN设置")
         {
             ui->stackedWidget->setCurrentIndex(3);
+            curindex =3;
         }
         else if (inf == "LIN设置")
         {
             ui->stackedWidget->setCurrentIndex(4);
+            curindex =4;
         }
         else
         {
@@ -3536,6 +3527,17 @@ void DeviceConfig::on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeW
 //                pathLabel->setText(dbpath);
                 ui->stackedWidget->setCurrentIndex(pIndex);
                 curchn = text;
+                if (pIndex ==3)
+                {
+                    ui->CANsetting->setTitle("Enable "+text);
+                    ui->CANsetting->setEnabled(true);
+                }
+                if (pIndex == 4)
+                {
+                    ui->LINsetting->setTitle("Enable "+text);
+                    ui->LINsetting->setEnabled(true);
+                }
+
 //                if (pIndex == 3)
 //                {
 //                    ui->textEdit->setText(text);
@@ -3554,24 +3556,28 @@ void DeviceConfig::on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeW
 //                ui->textEdit_2->setText("LIN");
             }
 
-
-
-            if (curindex ==3 && text == "CAN Settings")
-            {
-                return;
-            }
-            else if(curindex ==4 && text == "LIN Settings")
-            {
-                return;
-            }
-            else
-            {
-                queryDeviceConfig();
-            }
+        }
+        const QString text = item->text(0);
+        if (curindex ==3 && text == "CAN Settings")
+        {
+            ui->CANsetting->setTitle("Enable");
+            ui->CANsetting->setEnabled(false);
+            return;
+        }
+        else if(curindex ==4 && text == "LIN Settings")
+        {
+            ui->LINsetting->setTitle("Enable");
+            ui->LINsetting->setEnabled(false);
+            return;
+        }
+        else
+        {
+            queryDeviceConfig();
+        }
 
 
 //            ui->stackedWidget->setCurrentIndex(stackWidgetHelp[inf]);
-        }
+
 //    }
 
 
@@ -3753,11 +3759,23 @@ void DeviceConfig::feedbackCAN(int subBusId)
     wbSetCanfdOption((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t)wgFdEnable->isChecked(),(wb_uint8_t)wgFdBrsEnable->isChecked());
     //wbGetCanfdOption((const wb_uint8_t *)curDevName.toLatin1().data(),(wb_uint8_t *)wgFdEnable->isChecked(),(wb_uint8_t *)wgFdBrsEnable->isChecked());
 
+    /// @date: 2023.08.30 change by ly
+    /// @brief:
+    /// 启用brs是否
+
     //canfd 波特率
-    if ((wgFdEnable->isChecked()))
-    {
-        wbSetCanDataBaudrate((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint64_t)wgFDBtRate->currentText().toLongLong(&o,10));
-    }
+//        wbSetCanDataBaudrate((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint64_t)wgFDBtRate->currentText().toLongLong(&o,10));
+
+    //canfd 数据段采样点配置
+    wbSetCanDataSamplePoint((const wb_int8_t *)curDevName.toLatin1().data(),
+                            (wb_uint64_t)wgFDBtRate->currentText().toLongLong(&o,10),
+                            (wb_float32_t)wgFDBtSpt->text().toFloat(),
+                            (wb_uint8_t) wgFDRatePdv->isChecked(),
+                            (wb_uint8_t)(uintptr_t) wgFDBtPrs->text().toUInt(&o,16),
+                            (wb_uint8_t)(uintptr_t) wgFDBtPs1->text().toUInt(&o,16),
+                            (wb_uint8_t)(uintptr_t) wgFDBtPs2->text().toUInt(&o,16),
+                            (wb_uint8_t)(uintptr_t) wgFDBtBrp->text().toUInt(&o,16),
+                            (wb_uint8_t)(uintptr_t) wgFDBtSjw->text().toUInt(&o,16));
 
     //终端电阻
     wbEnableCanResistance((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t)ui->terminalresistance->isChecked());
@@ -3773,16 +3791,7 @@ void DeviceConfig::feedbackCAN(int subBusId)
                         (wb_uint8_t)(uintptr_t) wgBtBrp->text().toUInt(&o,16),
                         (wb_uint8_t)(uintptr_t) wgBtSjw->text().toUInt(&o,16));
 
-    //canfd 数据段采样点配置
-    wbSetCanDataSamplePoint((const wb_int8_t *)curDevName.toLatin1().data(),
-                            (wb_uint64_t)wgFDBtRate->currentText().toLongLong(&o,10),
-                            (wb_float32_t)wgFDBtSpt->text().toFloat(),
-                            (wb_uint8_t) wgFDRatePdv->isChecked(),
-                            (wb_uint8_t)(uintptr_t) wgFDBtPrs->text().toUInt(&o,16),
-                            (wb_uint8_t)(uintptr_t) wgFDBtPs1->text().toUInt(&o,16),
-                            (wb_uint8_t)(uintptr_t) wgFDBtPs2->text().toUInt(&o,16),
-                            (wb_uint8_t)(uintptr_t) wgFDBtBrp->text().toUInt(&o,16),
-                            (wb_uint8_t)(uintptr_t) wgFDBtSjw->text().toUInt(&o,16));
+
 
 	// if we hasn't get all of the config from device, don't set
 //    if (!m_isFeedBackCanEnable[subBusId]) {
@@ -4827,7 +4836,7 @@ void DeviceConfig::feedbackConfig()
 
     if (curindex == 4)
     {
-        feedbackLIN(0, ui->groupBox_27, ui->linVersion1, ui->linSpeed1, ui->ckAutoCksum);
+        feedbackLIN(0, ui->LINsetting, ui->linVersion1, ui->linSpeed1, ui->ckAutoCksum);
         //feedbackLIN(1, ui->cbLIN2Enable, ui->leLIN2Version, ui->leLIN2Speed, ui->ckLIN2AutoCksum);
     }
 
@@ -5395,7 +5404,7 @@ void DeviceConfig::uploadCAN(int i, QString str, QCheckBox *en, QRadioButton *ht
 int DeviceConfig::uploadLIN1(QString str)
 {
 	QStringList list = str.split(',');
-    ui->groupBox_27->setChecked(((list[0] == "1") ? true:false));
+    ui->LINsetting->setChecked(((list[0] == "1") ? true:false));
 	ui->linVersion1->setCurrentIndex(list[1].toInt());
 	ui->linSpeed1->setText(list[2]);
 	ui->ckAutoCksum->setChecked((list[3] == "1")?true:false);
@@ -5723,7 +5732,7 @@ QString DeviceConfig::downloadLIN1()
 {
 	QString line = "";
 
-    line+=((ui->groupBox_27->isChecked()) ? "1,":"0,");
+    line+=((ui->LINsetting->isChecked()) ? "1,":"0,");
 	line+=QString::number(ui->linVersion1->currentIndex());
 	line+=",";
 	line+=ui->linSpeed1->text();

@@ -198,6 +198,23 @@ MainWindow::MainWindow(QWidget *parent)
     ui->projectStopBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->projectStopBtn->setIcon(QIcon(":/resource/mainwindow/stop.png"));
 
+    ui->actionExport_Project->setIcon(QIcon(":/resource/mainwindow/export.png"));
+    ui->actionImport_Project->setIcon(QIcon(":/resource/mainwindow/import.png"));
+    ui->actionNew_Project->setIcon(QIcon(":/resource/mainwindow/newproject.png"));
+    ui->actionOpen_Project->setIcon(QIcon(":/resource/mainwindow/openproject.png"));
+    ui->actionEnglish->setIcon(QIcon(":/resource/mainwindow/eng.png"));
+    ui->actionNew_Version->setIcon(QIcon(":/resource/mainwindow/new.png"));
+    ui->actionLog2Csv->setIcon(QIcon(":/resource/mainwindow/convert.png"));
+    ui->actionOpen_Recent->setIcon(QIcon(":/resource/mainwindow/recently.png"));
+    ui->actionSave->setIcon(QIcon(":/resource/mainwindow/save.png"));
+    ui->actionSave_As->setIcon(QIcon(":/resource/mainwindow/saveas.png"));
+    ui->actionabout->setIcon(QIcon(":/resource/mainwindow/about.png"));
+    ui->actionchinese->setIcon(QIcon(":/resource/mainwindow/chn.png"));
+    ui->actionMessage_Sender->setIcon(QIcon(":/resource/mainwindow/messagesender.png"));
+    ui->actionExit->setIcon(QIcon(":/resource/mainwindow/exit.png"));
+    ui->actionCAN_Db_Browser->setIcon(QIcon(":/resource/mainwindow/canlin.png"));
+    ui->actionLIN_LDF_Browser->setIcon(QIcon(":/resource/mainwindow/canlin.png"));
+
     ui->configureBtn->setForegroundColor(QColor(28,28,28));
     ui->configureBtn->setOverlayColor(QColor(238,180,34));
     ui->configureBtn->setBackgroundColor(QColor(238,180,34));
@@ -258,8 +275,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     //新建诊断按钮
     m_diagMenu=new QMenu(this); //创建弹出式菜单
-    QAction *m_diagSetting = new QAction("NewTask",m_diagMenu);
-
+    QAction *m_diagSetting = new QAction(tr("NewTask"),m_diagMenu);
     ui->newTaskWBtn->setPopupMode(QToolButton::MenuButtonPopup);
     ui->newTaskWBtn->setDefaultAction(m_diagSetting);//关联Action
 
@@ -289,7 +305,8 @@ MainWindow::MainWindow(QWidget *parent)
 
     m_mdiArea = new MyMdiArea();
     m_mdiArea->setBackground(Qt::NoBrush);
-    ui->tabWidget->addTab(m_mdiArea,"Page 1");
+    QString tabCHN = isChinese ? "页 1" : "Page 1";
+    ui->tabWidget->addTab(m_mdiArea,tabCHN);
     ui->tabWidget->setStyleSheet("QTabWidget::pane#tabWidget{border: 1px solid black;background:#587AA5;}");
     ui->leftWidget->setStyleSheet(".QWidget{background:#FFFFFF;}");
     ui->stackedWidget->setStyleSheet(".QStackWidget{background:#FFFFFF;}");
@@ -299,13 +316,15 @@ MainWindow::MainWindow(QWidget *parent)
 
     m_menu = new QMenu(this);
 
-    QAction *m_actionDel = new QAction("Delete",m_menu);
+    QString actionCHN = isChinese ? "删除":"Delete";
+    QAction *m_actionDel = new QAction(actionCHN,m_menu);
     connect(m_actionDel,&QAction::triggered,this,&MainWindow::slotDel);
 
     m_menu->addAction(m_actionDel);
     connect(ui->tabWidget->tabBar(),&QTabBar::customContextMenuRequested,this,&MainWindow::slotPopMenu);
 
-    m_addPagebtn = new QtMaterialFlatButton(tr("+ NewPage"), this);
+    QString addpageCHN = isChinese ? "+ 新建页":"+ NewPage";
+    m_addPagebtn = new QtMaterialFlatButton(addpageCHN, this);
     m_addPagebtn->setFixedSize(90,28);
     QFont font;
     font.setFamily("等线");
@@ -437,10 +456,11 @@ MainWindow::~MainWindow()
 void MainWindow::onAddPagebtnClicked()
 {
     bool ok = false;
+    QString newpageCHN = isChinese ? tr("页 %1").arg(m_tabNum) :tr("Page %1").arg(m_tabNum);
     QString tempName = QInputDialog::getText(NULL, "Input Dialog",
                                                 "Create a new working page",
                                                 QLineEdit::Normal,
-                                                tr("Page %1").arg(m_tabNum),
+                                                newpageCHN,
                                                 &ok,
                                                 Qt::WindowFlags(Qt::Drawer),
                                                 Qt::ImhHiddenText);
@@ -568,13 +588,15 @@ QMdiSubWindow * MainWindow::newDiagsession()
 {
 
     QString tempName = "Diagnostic Window";
+
     if(!isOpenPro)
     {
         bool isOK;
+        QString udsCHN = isChinese ? tr("诊断窗口 %1").arg(m_diagNameNum) : tr("Diagnostic Window %1").arg(m_diagNameNum);
         tempName  = QInputDialog::getText(NULL, "Diagnostic Window",
                                                     "Create a new diagnostic window",
                                                     QLineEdit::Normal,
-                                                    tr("Diagnostic Window %1").arg(m_diagNameNum),
+                                                    udsCHN,
                                                     &isOK,
                                                     Qt::WindowFlags(Qt::Drawer),
                                                     Qt::ImhHiddenText);
@@ -587,7 +609,7 @@ QMdiSubWindow * MainWindow::newDiagsession()
     }
     else
     {
-        tempName = tr("Diagnostic Window %1").arg(m_diagNameNum);
+        tempName = isChinese ? tr("诊断窗口 %1").arg(m_diagNameNum) : tr("Diagnostic Window %1").arg(m_diagNameNum);
     }
 
     m_diagNameNum +=1;
@@ -643,7 +665,8 @@ QMdiSubWindow * MainWindow::newDiagsession()
         }
 
     });
-    m_actmenu->addAction("delete",[=]()
+    QString  actCHN = isChinese ? "删除" : "delete";
+    m_actmenu->addAction(actCHN,[=]()
     {
         for (int i = 0;i<ui->tabWidget->count();i++)
         {
@@ -860,6 +883,10 @@ void MainWindow::on_actionMessage_Sender_triggered()
     m_msgsend->show();
 }
 
+
+/// @date: 2023.08.30 change by ly
+/// @brief:temporarily blocked in mainwindow
+///
 void MainWindow::on_actionCar_Config_Window_triggered()
 {
     if (m_carconfig == nullptr) {
@@ -884,7 +911,8 @@ void MainWindow::on_actionLog2Csv_triggered()
         m_Log2Csv = new Log2Csv(this);
     }
 
-    m_Log2Csv->setWindowTitle("LogToCsv Convertor");
+    QString logCHN = isChinese ? "CSV日志转换窗口" : "LogToCsv Convertor";
+    m_Log2Csv->setWindowTitle(logCHN);
 
     if (m_Log2Csv->exec() == QDialog::Rejected) {
         m_Log2Csv = nullptr;
@@ -1082,10 +1110,6 @@ void MainWindow::on_actionEnglish_triggered()
         info.exec();
     }
 }
-
-
-
-
 
 void MainWindow::on_actionNew_Version_triggered()
 {

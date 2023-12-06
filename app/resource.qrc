@@ -88,5 +88,20 @@
         <file>resource/trace/stop.png</file>
         <file>resource/busCN.qm</file>
         <file>resource/busEN.qm</file>
+        <file>resource/mainwindow/about.png</file>
+        <file>resource/mainwindow/chn.png</file>
+        <file>resource/mainwindow/convert.png</file>
+        <file>resource/mainwindow/eng.png</file>
+        <file>resource/mainwindow/exit.png</file>
+        <file>resource/mainwindow/export.png</file>
+        <file>resource/mainwindow/import.png</file>
+        <file>resource/mainwindow/messagesender.png</file>
+        <file>resource/mainwindow/new.png</file>
+        <file>resource/mainwindow/newproject.png</file>
+        <file>resource/mainwindow/openproject.png</file>
+        <file>resource/mainwindow/recently.png</file>
+        <file>resource/mainwindow/save.png</file>
+        <file>resource/mainwindow/saveas.png</file>
+        <file>resource/mainwindow/canlin.png</file>
     </qresource>
 </RCC>

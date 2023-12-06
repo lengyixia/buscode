@@ -579,6 +579,7 @@ void DiagnosticWindow::showUdsSettingDialog()
     ui->stackedWidget->widget(1)->setLayout(layout);
 
 
+
 //    m_settingDialog->show();
 }
 
@@ -2290,7 +2291,7 @@ void DiagnosticWindow::on_pbLoadAlgrthmScript0xFC_clicked()
 
 void DiagnosticWindow::setSecurityAccessScriptLoadStatus(int ret)
 {
-    QString message;
+    QString message = "";
     QString style;
     if (ret == 0){
         message = tr("Load Success");
@@ -2453,7 +2454,7 @@ void DiagnosticWindow::on_leScriptFileName0xFC_editingFinished()
         return;
     }
     int ret = service->setScriptFileName(fileName);
-    setSecurityAccessScriptLoadStatus(ret);
+    //setSecurityAccessScriptLoadStatus(ret);
 }
 
 void DiagnosticWindow::on_leGroupServicesDelay_editingFinished()
