@@ -125,7 +125,6 @@ HEADERS += \
     script/bscore.h \
     script/eventThread.h \
     script/jedi.h \
-    script/pycontainer.cpp.YWKYCV \
     script/pycontainer.h \
     script/pythonCodeTextedit.h \
     script/pythonConsoleWindow.h \
@@ -452,6 +451,8 @@ RESOURCES += \
 
 DISTFILES += \
     ../libqScintilla/scintilla/include/License.txt \
+    resource/SapaPyLib_Jedi/SapaPyLib.py \
+    resource/SapaPyLib_Jedi/sapa_jedi.py \
 
 TRANSLATIONS += resource/busCN.ts \
     resource/busEN.ts

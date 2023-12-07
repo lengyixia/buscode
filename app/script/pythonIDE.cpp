@@ -44,7 +44,7 @@ pythonIDE::pythonIDE(QWidget *parent) :
     /// @date: 2023.09.5 change by ly
     /// @brief:
     //QDir::currentPath() +
-    bool ok = QFile::copy(":/SapaPyLib_Jedi/SapaPyLib.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SapaPyLib.py");
+    bool ok = QFile::copy(":/resource/SapaPyLib_Jedi/SapaPyLib.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SapaPyLib.py");
 //    bool ok = QFile::copy("C:/Users/lai/Desktop/wizbus4/businisight_pro/app/src/app/resource/SapaPyLib.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SapaPyLib.py");
     if (!ok) {
         qInfo()<<"Copy file fail!";
@@ -96,49 +96,49 @@ pythonIDE::pythonIDE(QWidget *parent) :
     connect(openDemoButton, &QPushButton::clicked, this, &pythonIDE::openDemos);
     connect(this, &pythonIDE::setAction, this, &pythonIDE::changeActionStatus);
     connect(ui->lwImport, &QListWidget::itemDoubleClicked, this, &pythonIDE::handleItemClicked);
-//    ui->twCodeWindow->addTab(creatOneCodeEdit(), "new0.sapy");
+    ui->twCodeWindow->addTab(creatOneCodeEdit(), "new0.sapy");
 }
 
-//QsciScintilla *pythonIDE::creatOneCodeEdit()
-//{
-//    QsciScintilla *codeEdit = new QsciScintilla();
-//    //设置语法
-//    QsciLexerPython *textLexer = new QsciLexerPython;//创建一个词法分析器
-//    codeEdit->setLexer(textLexer);//给QsciScintilla设置词法分析器
+QsciScintilla *pythonIDE::creatOneCodeEdit()
+{
+    QsciScintilla *codeEdit = new QsciScintilla();
+    //设置语法
+    QsciLexerPython *textLexer = new QsciLexerPython;//创建一个词法分析器
+    codeEdit->setLexer(textLexer);//给QsciScintilla设置词法分析器
 
-//    //行号提示
-//    codeEdit->setMarginType(0, QsciScintilla::NumberMargin);//设置编号为0的页边显示行号。
-//    codeEdit->setMarginType(1, QsciScintilla::TextMargin);
-//    codeEdit->setMarginsFont(QFont("Courier New"));
-//    codeEdit->setMarginLineNumbers(0, true);//对该页边启用行号
-//    codeEdit->setMarginWidth(0, 15 + fontMetrics().width(QLatin1Char('9')));//设置页边宽度
+    //行号提示
+    codeEdit->setMarginType(0, QsciScintilla::NumberMargin);//设置编号为0的页边显示行号。
+    codeEdit->setMarginType(1, QsciScintilla::TextMargin);
+    codeEdit->setMarginsFont(QFont("Courier New"));
+    codeEdit->setMarginLineNumbers(0, true);//对该页边启用行号
+    codeEdit->setMarginWidth(0, 15 + fontMetrics().width(QLatin1Char('9')));//设置页边宽度
 
-//    QFont margin_font;
-//    margin_font.setFamily("SimSun");
-//    margin_font.setPointSize(11);
-//    codeEdit->setMarginsFont(margin_font);
-//    codeEdit->setFont(QFont("Courier New"));
-//    codeEdit->setAutoCompletionSource(QsciScintilla::AcsAll);   //设置源，自动补全所有地方出现的
-//    codeEdit->setAutoCompletionCaseSensitivity(false);   //设置自动补全大小写敏感
-//    codeEdit->setAutoCompletionThreshold(1);    //设置每输入一个字符就会出现自动补全的提示
-//    codeEdit->SendScintilla(QsciScintilla::SCI_SETCODEPAGE,QsciScintilla::SC_CP_UTF8);
-//    codeEdit->setFolding(QsciScintilla::CircledTreeFoldStyle);
-//    codeEdit->setFoldMarginColors(Qt::gray, Qt::lightGray);
-//    codeEdit->SendScintilla(QsciScintilla::SCI_SETTABWIDTH, 4);
-//    codeEdit->append("#coding = utf-8\n");
-//    //代码提示
-//    QsciAPIs *pythonApis = new QsciAPIs(textLexer);
+    QFont margin_font;
+    margin_font.setFamily("SimSun");
+    margin_font.setPointSize(11);
+    codeEdit->setMarginsFont(margin_font);
+    codeEdit->setFont(QFont("Courier New"));
+    codeEdit->setAutoCompletionSource(QsciScintilla::AcsAll);   //设置源，自动补全所有地方出现的
+    codeEdit->setAutoCompletionCaseSensitivity(false);   //设置自动补全大小写敏感
+    codeEdit->setAutoCompletionThreshold(1);    //设置每输入一个字符就会出现自动补全的提示
+    codeEdit->SendScintilla(QsciScintilla::SCI_SETCODEPAGE,QsciScintilla::SC_CP_UTF8);
+    codeEdit->setFolding(QsciScintilla::CircledTreeFoldStyle);
+    codeEdit->setFoldMarginColors(Qt::gray, Qt::lightGray);
+    codeEdit->SendScintilla(QsciScintilla::SCI_SETTABWIDTH, 4);
+    codeEdit->append("#coding = utf-8\n");
+    //代码提示
+    QsciAPIs *pythonApis = new QsciAPIs(textLexer);
 
-//    updateApisDatabase(pythonApis);
+    updateApisDatabase(pythonApis);
 
-//    connect(codeEdit, SIGNAL(linesChanged()), this, SLOT(updateLineNumberWidth()));
-////    connect(codeEdit, SIGNAL(modificationChanged(bool)), this, SLOT(textModified(bool)));
-//    connect(codeEdit, SIGNAL(textChanged()), this, SLOT(textModified()));
-////    connect(codeEdit, SIGNAL(cursorPositionChanged(int line, int index)), this, SLOT(handleCursorChanged(int line, int index)));
-////    connect(DataBaseManager::Instance(), &DataBaseManager::networkDbUpdated, this, &pythonIDE::handleDatabaseUpdated);
+    connect(codeEdit, SIGNAL(linesChanged()), this, SLOT(updateLineNumberWidth()));
+//    connect(codeEdit, SIGNAL(modificationChanged(bool)), this, SLOT(textModified(bool)));
+    connect(codeEdit, SIGNAL(textChanged()), this, SLOT(textModified()));
+//    connect(codeEdit, SIGNAL(cursorPositionChanged(int line, int index)), this, SLOT(handleCursorChanged(int line, int index)));
+//    connect(DataBaseManager::Instance(), &DataBaseManager::networkDbUpdated, this, &pythonIDE::handleDatabaseUpdated);
 
-//    return codeEdit;
-//}
+    return codeEdit;
+}
 
 QString pythonIDE::LoadFile(const QString &fileName)
 {
@@ -164,22 +164,22 @@ QString pythonIDE::LoadFile(const QString &fileName)
     return encodedString;
 }
 
-//bool pythonIDE::loadPythonFile(const QString &filePath, QsciAPIs *apis)
-//{
-//    QFile file(filePath);
-//    if (!file.open(QIODevice::ReadOnly)) {
-//        return false;
-//    }
-//    while (!file.atEnd()) {
-//        QByteArray line = file.readLine().simplified();
-//        if (line.startsWith("def")) {
-//           QString funcName = line.mid(line.indexOf("def") + 4, line.lastIndexOf(')') - 3);
-//           apis->add(funcName);
-//        }
-//    }
-//    file.close();
-//    return true;
-//}
+bool pythonIDE::loadPythonFile(const QString &filePath, QsciAPIs *apis)
+{
+    QFile file(filePath);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return false;
+    }
+    while (!file.atEnd()) {
+        QByteArray line = file.readLine().simplified();
+        if (line.startsWith("def")) {
+           QString funcName = line.mid(line.indexOf("def") + 4, line.lastIndexOf(')') - 3);
+           apis->add(funcName);
+        }
+    }
+    file.close();
+    return true;
+}
 
 QString pythonIDE::removeTempPy(const QString &fileName)
 {
@@ -190,42 +190,42 @@ QString pythonIDE::removeTempPy(const QString &fileName)
 
 void pythonIDE::setText(QString filePath)
 {
-//    QStringList filePathList = filePath.split('/');
-//    QString fileName = filePathList.at(filePathList.size() - 1);
-//    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
-//    for (int i = 0; i < ui->twCodeWindow->count(); i++) {
-//       QString tabText = ui->twCodeWindow->tabText(i);
-//        if (tabText.at(tabText.size() - 1) == '*') {
-//            tabText.chop(1);
-//        }
-//        if (tabText == fileName) {   //如果文件已经打开
-//            ui->twCodeWindow->setCurrentIndex(i);
-//            return;
-//        }
-//    }
-//    //设置文件标题
-//    if (codeEdit->text() == "#coding = utf-8\n")
-//    {
-//        ui->twCodeWindow->setTabText(ui->twCodeWindow->currentIndex(), fileName);
-//    } else {
-//        codeEdit = creatOneCodeEdit();
-//        int index = ui->twCodeWindow->addTab(codeEdit, fileName);
-//        ui->twCodeWindow->setCurrentIndex(index);
-//    }
-//    codeEdit->clear();
-//    codeEdit->setFilePath(filePath);
-//    QString text = LoadFile(filePath);
-//    if (!text.startsWith("#coding")) {
-//        codeEdit->append("#coding = utf-8\n");
-//    }
-//    codeEdit->append(text);
-//    if (fileName.endsWith(".py")) {
-//        codeEdit->SendScintilla(QsciScintilla::SCI_SETREADONLY, true);
-//    } else {
-//        bool isReadOnly = codeEdit->SendScintilla(QsciScintilla::SCI_GETREADONLY);
-//        if (isReadOnly)
-//            codeEdit->SendScintilla(QsciScintilla::SCI_SETREADONLY, false);
-//    }
+    QStringList filePathList = filePath.split('/');
+    QString fileName = filePathList.at(filePathList.size() - 1);
+    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
+    for (int i = 0; i < ui->twCodeWindow->count(); i++) {
+       QString tabText = ui->twCodeWindow->tabText(i);
+        if (tabText.at(tabText.size() - 1) == '*') {
+            tabText.chop(1);
+        }
+        if (tabText == fileName) {   //如果文件已经打开
+            ui->twCodeWindow->setCurrentIndex(i);
+            return;
+        }
+    }
+    //设置文件标题
+    if (codeEdit->text() == "#coding = utf-8\n")
+    {
+        ui->twCodeWindow->setTabText(ui->twCodeWindow->currentIndex(), fileName);
+    } else {
+        codeEdit = creatOneCodeEdit();
+        int index = ui->twCodeWindow->addTab(codeEdit, fileName);
+        ui->twCodeWindow->setCurrentIndex(index);
+    }
+    codeEdit->clear();
+    codeEdit->setFilePath(filePath);
+    QString text = LoadFile(filePath);
+    if (!text.startsWith("#coding")) {
+        codeEdit->append("#coding = utf-8\n");
+    }
+    codeEdit->append(text);
+    if (fileName.endsWith(".py")) {
+        codeEdit->SendScintilla(QsciScintilla::SCI_SETREADONLY, true);
+    } else {
+        bool isReadOnly = codeEdit->SendScintilla(QsciScintilla::SCI_GETREADONLY);
+        if (isReadOnly)
+            codeEdit->SendScintilla(QsciScintilla::SCI_SETREADONLY, false);
+    }
 }
 
 void pythonIDE::closeOneTabWidget(int index)
@@ -347,21 +347,21 @@ void pythonIDE::on_actionNew_File_triggered()
 //    int index = ui->twCodeWindow->addTab(codeEdit, "new" + QString::number(newFileCount) + ".py");
 //    qInfo()<<index;
 
-//    ui->twCodeWindow->addTab(creatOneCodeEdit(), "new" + QString::number(newFileCount) + ".sapy");
+    ui->twCodeWindow->addTab(creatOneCodeEdit(), "new" + QString::number(newFileCount) + ".sapy");
     newFileCount++;
 }
 
 void pythonIDE::updateLineNumberWidth()
 {
-//    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
-//    int digits = 1;
-//    int max = qMax(1, codeEdit->lines());
-//    while (max >= 10) {
-//        max /= 10;
-//        ++digits;
-//    }
-//    int space = 15 + fontMetrics().width(QLatin1Char('9')) * digits;
-//    codeEdit->setMarginWidth(0, space);
+    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
+    int digits = 1;
+    int max = qMax(1, codeEdit->lines());
+    while (max >= 10) {
+        max /= 10;
+        ++digits;
+    }
+    int space = 15 + fontMetrics().width(QLatin1Char('9')) * digits;
+    codeEdit->setMarginWidth(0, space);
 }
 
 void pythonIDE::textModified(/*bool isModified*/)
@@ -381,8 +381,8 @@ void pythonIDE::textModified(/*bool isModified*/)
 void pythonIDE::handleCursorChanged(int line, int index)
 {
     if (line == m_line) {
-//        QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
-//        codeEdit->markerDelete(line);
+        QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
+        codeEdit->markerDelete(line);
     }
 }
 
@@ -660,7 +660,7 @@ void pythonIDE::addImportFile()
         if (ui->lwImport->item(i)->toolTip() == filePath)
             return;
     }
-    QListWidgetItem *item = new QListWidgetItem(QIcon(":/images/tb_fileNew.png"), fileInfo.fileName(), ui->lwImport);
+    QListWidgetItem *item = new QListWidgetItem(QIcon(":/resource/python/tb_fileNew.png"), fileInfo.fileName(), ui->lwImport);
     item->setToolTip(filePath);
     QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
     item->setData(Qt::UserRole, pyPath);

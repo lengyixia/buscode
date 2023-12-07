@@ -19,6 +19,9 @@
 #include <QProxyStyle>
 #include "updatedialog.h"
 #include <QSharedPointer>
+#include "pythonConsoleWindow.h"
+#include "pythonIDE.h"
+
 class QButtonGroup;
 class CanReceiveThread;
 class LinReceiveThread;
@@ -164,6 +167,8 @@ private slots:
 
     void on_actionNew_Version_triggered();
 
+    void on_sapyide_clicked();
+    void on_pythonWBtn_clicked();
 
 private:
     Ui::MainWindow *ui;
@@ -209,6 +214,9 @@ private:
     MsgSenderDialog *m_msgsend = nullptr;
 
     QMenu *m_pMyMenu;
+
+    pythonConsoleWindow *consoleWindow = nullptr;
+    pythonIDE *sapyIDE = nullptr;
 
     //项目保存与加载
    // ProjectSaveHelper *m_projectSaveHelper = nullptr;

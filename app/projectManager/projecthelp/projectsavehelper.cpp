@@ -52,7 +52,7 @@ void ProjectSaveHelper::newProject()
     clearToolBtnAction(ui->panelWBtn);
     clearToolBtnAction(ui->replayWBtn);
     clearToolBtnAction(ui->newTaskWBtn);
-    clearToolBtnAction(ui->pythonWBtn);
+//    clearToolBtnAction(ui->pythonWBtn);
 
     //删除所有的sub窗口
     ui->tabWidget->clear();

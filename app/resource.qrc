@@ -122,5 +122,16 @@
         <file>resource/mainwindow/bs_start.png</file>
         <file>resource/mainwindow/bs_statistics.png</file>
         <file>resource/mainwindow/bs_stop.png</file>
+        <file>resource/SapaPyLib_Jedi/__pycache__/SapaPyLib.cpython-38.pyc</file>
+        <file>resource/SapaPyLib_Jedi/sapa_jedi.py</file>
+        <file>resource/SapaPyLib_Jedi/SapaPyLib.py</file>
+        <file>resource/python/compile.ico</file>
+        <file>resource/python/tb_clear.png</file>
+        <file>resource/python/tb_compile.png</file>
+        <file>resource/python/tb_fileNew.png</file>
+        <file>resource/python/tb_fileOpen.png</file>
+        <file>resource/python/tb_fileSave.png</file>
+        <file>resource/mainwindow/set1.png</file>
+        <file>resource/mainwindow/sta1.png</file>
     </qresource>
 </RCC>

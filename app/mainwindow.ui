@@ -175,7 +175,7 @@
             <enum>QFrame::Box</enum>
            </property>
            <property name="currentIndex">
-            <number>0</number>
+            <number>1</number>
            </property>
            <widget class="QWidget" name="page">
             <layout class="QGridLayout" name="gridLayout_4">
@@ -824,8 +824,8 @@
              <property name="bottomMargin">
               <number>0</number>
              </property>
-             <item row="0" column="0">
-              <widget class="QToolButton" name="pythonWBtn">
+             <item row="0" column="2">
+              <widget class="QtMaterialFlatButton" name="sapyide">
                <property name="minimumSize">
                 <size>
                  <width>100</width>
@@ -838,23 +838,12 @@
                  <height>45</height>
                 </size>
                </property>
-               <property name="font">
-                <font>
-                 <family>等线</family>
-                </font>
-               </property>
                <property name="text">
-                <string>Python</string>
-               </property>
-               <property name="popupMode">
-                <enum>QToolButton::MenuButtonPopup</enum>
-               </property>
-               <property name="toolButtonStyle">
-                <enum>Qt::ToolButtonTextUnderIcon</enum>
+                <string>SapyIDE</string>
                </property>
               </widget>
              </item>
-             <item row="0" column="2">
+             <item row="0" column="3">
               <spacer name="horizontalSpacer_6">
                <property name="orientation">
                 <enum>Qt::Horizontal</enum>
@@ -871,6 +860,25 @@
               <widget class="Line" name="line_18">
                <property name="orientation">
                 <enum>Qt::Vertical</enum>
+               </property>
+              </widget>
+             </item>
+             <item row="0" column="0">
+              <widget class="QtMaterialFlatButton" name="pythonWBtn">
+               <property name="minimumSize">
+                <size>
+                 <width>100</width>
+                 <height>45</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>100</width>
+                 <height>45</height>
+                </size>
+               </property>
+               <property name="text">
+                <string>Python</string>
                </property>
               </widget>
              </item>
@@ -1518,7 +1526,7 @@
      <rect>
       <x>410</x>
       <y>118</y>
-      <width>230</width>
+      <width>142</width>
       <height>94</height>
      </rect>
     </property>

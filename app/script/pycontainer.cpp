@@ -34,7 +34,7 @@ PyContainer::PyContainer(QObject *parent)
         //:/SapaPyLib_Jedi/sapa_jedi.py
         /// @date: 2023.09.5 change by ly
         /// @brief:
-        m_wrapperModule = PythonQt::self()->createModuleFromFile("SapaPyLib", ":/SapaPyLib_Jedi/SapaPyLib.py");
+        m_wrapperModule = PythonQt::self()->createModuleFromFile("SapaPyLib", ":/resource/SapaPyLib_Jedi/SapaPyLib.py");
 //        m_context = PythonQt::self()->createModuleFromFile("SapaPyLib", "SapaPyLib.py");
         m_context = PythonQt::self()->getMainModule();
         QString runPath = QDir::homePath() + "/AppData/Local/SapaProject/python/";

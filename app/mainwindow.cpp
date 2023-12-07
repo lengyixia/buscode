@@ -34,6 +34,8 @@
 #include "projectloadhelper.h"
 #include <QSettings>
 #include "SettingsManager.h"
+#include "bscore.h"
+#include "appmessagebox.h"
 
 
 extern bool isChinese;
@@ -100,8 +102,19 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QToolButton *btn,int &cu
     }
     else
     {
-        const QString titleStr = QString("Create %1 window").arg(windowTypeName);
-        const QString labelStr = QString("Please input a name for new %1 window").arg(windowTypeName);
+        QString titleStr;
+        QString labelStr;
+        if(isChinese)
+        {
+            titleStr = QString("创建 %1 窗口").arg(windowTypeName);
+            labelStr = QString("请输入新的 %1 window 名称").arg(windowTypeName);
+        }
+        else
+        {
+            titleStr = QString("Create %1 window").arg(windowTypeName);
+            labelStr = QString("Please input a name for new %1 window").arg(windowTypeName);
+        }
+
         QString textStr = QString("%1 Window %2").arg(windowTypeName).arg(curWindowCount);
         textStr.replace(0,1,textStr[0].toUpper());
         bool ok = false;
@@ -194,7 +207,7 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-
+    this->setWindowIcon(QIcon(":/resource/mainwindow/carToy_48x48.png"));
     //初始化左部按钮组
     m_leftBtnGroup = new QButtonGroup(this);
     m_leftBtnGroup->addButton(ui->configureBtn,0);
@@ -207,6 +220,12 @@ MainWindow::MainWindow(QWidget *parent)
     m_windowgroup = new QButtonGroup(this);
     m_windowgroup->addButton(ui->cascadeSubWindow,0);
     m_windowgroup->addButton(ui->tileSubWindow,1);
+
+    QFont font;
+    font.setFamily("等线");
+    font.setPointSize(9);
+    ui->pythonWBtn->setFont(font);
+    ui->sapyide->setFont(font);
 
     ui->projectStartBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->projectStartBtn->setIcon(QIcon(":/resource/mainwindow/start.png"));
@@ -359,7 +378,7 @@ MainWindow::MainWindow(QWidget *parent)
 //    QString addpageCHN = isChinese ? "+ 新建页":"+ NewPage";
     m_addPagebtn = new QtMaterialFlatButton("+ NewPage", this);
     m_addPagebtn->setFixedSize(90,28);
-    QFont font;
+
     font.setFamily("等线");
     font.setPointSize(8);
     m_addPagebtn->setFont(font);
@@ -434,6 +453,7 @@ MainWindow::MainWindow(QWidget *parent)
     initProjectHelper();
 
     ui->stackedWidget->setCurrentIndex(0);
+    PythonQt::self()->init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
 }
 
 void MainWindow::showCustomMenu()
@@ -497,11 +517,22 @@ void MainWindow::onAddPagebtnClicked()
 //                                                &ok,
 //                                                Qt::WindowFlags(Qt::Drawer),
 //                                                Qt::ImhHiddenText);
-
+    QString windowName;
+    QString info;
+    if (isChinese)
+    {
+        windowName = "创建工作区";
+        info = "请输入工作区的名称";
+    }
+    else
+    {
+        windowName = "Create Work Page";
+        info = "Please enter the name of the work window you want to create.";
+    }
 
     QString tempName = AppInputDialog::getText(this,
-                                               "Create Work Page",
-                                               "Please enter the name of the work window you want to create.",
+                                               windowName,
+                                               info,
                                                tr("Page %1").arg(m_tabNum),
                                                &ok);
     if (!ok) return;
@@ -523,6 +554,18 @@ void MainWindow::openRecentProject(QAction *action)
     QFileInfo info(path);
     if(!info.isFile())
     {
+        QString windowName;
+        QString info;
+        if (isChinese)
+        {
+            windowName = "加载错误";
+            info = "历史项目已被移除";
+        }
+        else
+        {
+            windowName = "Load Error";
+            info = "The historical project you selected has been removed.";
+        }
         AppMessageBox::critical(this,"Load Error","The historical project you selected has been removed.");
         AppSingleton<ProjectObject>::instance().removeHistoryPath(path);
         setRecentProjectAction();
@@ -534,27 +577,32 @@ void MainWindow::openRecentProject(QAction *action)
 
 void MainWindow::newTraceWindow()
 {
-    createWorkWidnow<TracePage>(m_traceMenu,ui->traceWBtn,m_traceNum,"","trace");
+    QString name = isChinese ? "监控" : "Trace";
+    createWorkWidnow<TracePage>(m_traceMenu,ui->traceWBtn,m_traceNum,"",name);
 }
 
 void MainWindow::newGraphicWindow()
 {
-    createWorkWidnow<GraphicPage>(m_graphicMenu,ui->graphicWBtn,m_graphicNum,"","graphic");
+    QString name = isChinese ? "绘图" : "Graphic";
+    createWorkWidnow<GraphicPage>(m_graphicMenu,ui->graphicWBtn,m_graphicNum,"",name);
 }
 
 void MainWindow::newDataWindow()
 {
-    createWorkWidnow<DataWindow>(m_dataMenu,ui->dataWBtn,m_dataNum,"","data");
+    QString name = isChinese ? "数据" : "Data";
+    createWorkWidnow<DataWindow>(m_dataMenu,ui->dataWBtn,m_dataNum,"",name);
 }
 
 void MainWindow::newBusLoadWindow()
 {
-    createWorkWidnow<BusLoadPage>(m_busLoadMenu,ui->busloadWBtn,m_busloadNum,"","statistics");
+    QString name = isChinese ? "统计" : "Statistics";
+    createWorkWidnow<BusLoadPage>(m_busLoadMenu,ui->busloadWBtn,m_busloadNum,"",name);
 }
 
 void MainWindow::newLogViewWindow()
 {
-    createWorkWidnow<LogViewWidget>(m_logViewMenu,ui->logviewWBtn,m_logviewNum,"","logging");
+    QString name = isChinese ? "日志" : "Logging";
+    createWorkWidnow<LogViewWidget>(m_logViewMenu,ui->logviewWBtn,m_logviewNum,"",name);
 }
 
 void MainWindow::newEcuWindow()
@@ -562,7 +610,8 @@ void MainWindow::newEcuWindow()
     QString type = getProtocolName();
     if(type == "CAN")
     {
-        createWorkWidnow<SimulationPage>(m_ecuMenu,ui->ecuWBtn,m_ecuNum,"","ECU nodes");
+        QString name = isChinese ? "仿真节点" : "ECU Nodes";
+        createWorkWidnow<SimulationPage>(m_ecuMenu,ui->ecuWBtn,m_ecuNum,"",name);
     }
 }
 
@@ -571,7 +620,8 @@ void MainWindow::newSendMsgWindow()
     QString type = getProtocolName();
     if(type == "CAN")
     {
-        createWorkWidnow<SendCanMsgWidget>(m_sendMsgMenu,ui->sendMsgWBtn,m_sendmsgNum,"","send CAN message");
+        QString name = isChinese ? "发送CAN消息" : "send CAN message";
+        createWorkWidnow<SendCanMsgWidget>(m_sendMsgMenu,ui->sendMsgWBtn,m_sendmsgNum,"",name);
     }
 }
 
@@ -581,7 +631,8 @@ void MainWindow::newReplayWindow()
     QString type = getProtocolName();
     if(type == "CAN")
     {
-        sub = createWorkWidnow<ReplayCanWidget>(m_replayMenu,ui->replayWBtn,m_replyNum,"","CAN replay");
+        QString name = isChinese ? "CAN回放" : "CAN replay";
+        sub = createWorkWidnow<ReplayCanWidget>(m_replayMenu,ui->replayWBtn,m_replyNum,"",name);
     }
     if(!sub) return;
 
@@ -599,7 +650,8 @@ void MainWindow::newPanelWindow()
     QString type = getProtocolName();
     if(type == "CAN")
     {
-        createWorkWidnow<CanPanelWidget>(m_panelMenu,ui->panelWBtn,m_panelNum,"","panel");
+        QString name = isChinese ? "面板" : "panel";
+        createWorkWidnow<CanPanelWidget>(m_panelMenu,ui->panelWBtn,m_panelNum,"",name);
     }
 }
 
@@ -619,18 +671,9 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
     {
         bool isOK;
         QString udsCHN = isChinese ? tr("诊断窗口 %1").arg(m_diagNameNum) : tr("Diagnostic Window %1").arg(m_diagNameNum);
-//        tempName  = QInputDialog::getText(NULL, "Diagnostic Window",
-//                                                    "Create a new diagnostic window",
-//                                                    QLineEdit::Normal,
-//                                                    udsCHN,
-//                                                    &isOK,
-//                                                    Qt::WindowFlags(Qt::Drawer),
-//                                                    Qt::ImhHiddenText);
-        tempName = AppInputDialog::getText(this,
-                                                   "Create Diagnostic Window",
-                                                   "Please enter the name of the diagnostic window you want to create.",
-                                                   udsCHN,
-                                                   &isOK);
+        QString winName = isChinese ? "创建诊断窗口" : "Create Diagnostic Window";
+        QString info = isChinese ? "请输入将要创建的诊断窗口名称" : "Please enter the name of the diagnostic window you want to create.";
+        tempName = AppInputDialog::getText(this,winName,info,udsCHN,&isOK);
         if (!isOK)
         {
             return nullptr;
@@ -911,6 +954,7 @@ void MainWindow::on_tileSubWindow_clicked()
 void MainWindow::on_actionMessage_Sender_triggered()
 {
     m_msgsend = new MsgSenderDialog(this);
+    m_msgsend->setWindowFlags(Qt::Drawer);
     m_msgsend->show();
 }
 
@@ -947,7 +991,7 @@ void MainWindow::on_actionLog2Csv_triggered()
     m_Log2Csv->setWindowTitle(logCHN);
     Qt::WindowFlags flags = m_Log2Csv->windowFlags();
     m_Log2Csv->setWindowFlags(flags & ~Qt::WindowContextHelpButtonHint);
-
+    m_Log2Csv->setWindowFlags(Qt::Drawer);
     if (m_Log2Csv->exec() == QDialog::Rejected) {
         m_Log2Csv = nullptr;
     }
@@ -964,7 +1008,15 @@ void MainWindow::on_projectStartBtn_clicked()
         const QString yesStr = tr("Yes");
         const QString noStr = tr("No");
         QStringList btnNames = { yesStr , noStr };
-        QString ret = AppMessageBox::question(this,"Please confirm start","Detected unbind ports in the project.Do you want to continue starting the project?",btnNames);
+        QString ret;
+        if (isChinese)
+        {
+            ret = AppMessageBox::question(this,"是否启动","检测到未绑定任何端口，是否继续？",btnNames);
+        }
+        else
+        {
+            ret = AppMessageBox::question(this,"Please confirm start","Detected unbind ports in the project.Do you want to continue starting the project?",btnNames);
+        }
         if(ret != yesStr) return;
     }
 
@@ -1021,7 +1073,8 @@ void MainWindow::on_actionSave_As_triggered()
 void MainWindow::on_actionExport_Project_triggered()
 {
     QString exeDir = QCoreApplication::applicationDirPath();
-    QString dir = QFileDialog::getExistingDirectory(this,"Export Project",exeDir);
+    QString name = isChinese ? "导出项目" : "Export Project";
+    QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
     if(dir.isEmpty()) return;
 
     QString projectName = QDir(dir).dirName();
@@ -1041,14 +1094,23 @@ void MainWindow::on_actionExport_Project_triggered()
 void MainWindow::on_actionImport_Project_triggered()
 {
     QString exeDir = QCoreApplication::applicationDirPath();
-    QString dir = QFileDialog::getExistingDirectory(this,"Export Project",exeDir);
+    QString name = isChinese ? "导入项目" : "Import Project";
+    QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
     if(dir.isEmpty()) return;
 
     QString projectName = QDir(dir).dirName();
     QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
     if(!QFileInfo(loadPath).isFile())
     {
-        AppMessageBox::critical(this,"Import project failed","There are no project files in this path.");
+        if (isChinese)
+        {
+            AppMessageBox::critical(this,"导入项目失败","未找到当前路径下的项目。");
+        }
+        else
+        {
+            AppMessageBox::critical(this,"Import project failed","There are no project files in this path.");
+        }
+
         return;
     }
     AppSingleton<ProjectSaveHelper>::instance().newProject();
@@ -1070,7 +1132,8 @@ void MainWindow::on_actionabout_triggered()
 void MainWindow::on_actionLIN_LDF_Browser_triggered()
 {
     QStringList paraList;
-    auto str=QFileDialog::getOpenFileName(this,"select LDF file");
+    QString name = isChinese ? "选择LDF文件" : "select LDF file";
+    auto str=QFileDialog::getOpenFileName(this,name);
     if(str.isEmpty())
         return;
     paraList<<str;
@@ -1082,7 +1145,8 @@ void MainWindow::on_actionLIN_LDF_Browser_triggered()
 void MainWindow::on_actionCAN_Db_Browser_triggered()
 {
     QStringList paraList;
-    auto str=QFileDialog::getOpenFileName(this,"select LDF file");
+    QString name = isChinese ? "选择LDF文件" : "select DBC file";
+    auto str=QFileDialog::getOpenFileName(this,name);
     if(str.isEmpty())
         return;
     paraList<<str;
@@ -1107,12 +1171,10 @@ void MainWindow::on_actionchinese_triggered()
 {
     if(!isChinese)
     {
-    QSettings *settings = SettingsManager::settings();
-    settings->setValue("languagesetting", QVariant(true));
-    QMessageBox info(QMessageBox::Information,"tips","new language will be used after reboot!");
-    info.setStandardButtons (QMessageBox::Ok );
-    info.button(QMessageBox::Ok)->setText(tr("Ok"));
-    info.exec();
+        QSettings *settings = SettingsManager::settings();
+        settings->setValue("languagesetting", QVariant(true));
+
+        AppMessageBox::information(this,"Attention","New language will be applied after reboot!");
     }
 
 }
@@ -1124,15 +1186,43 @@ void MainWindow::on_actionEnglish_triggered()
         QSettings *settings = SettingsManager::settings();
         settings->setValue("languagesetting", QVariant(false));
 
-        QMessageBox info(QMessageBox::Information,"提示","新语言将在软件重启后生效！");
-        info.setStandardButtons (QMessageBox::Ok );
-        info.button(QMessageBox::Ok)->setText(tr("确定"));
-        info.exec();
+        AppMessageBox::information(this,"注意","新语言将在软件重启后生效！");
     }
 }
 
 void MainWindow::on_actionNew_Version_triggered()
 {
     upgrade=new UpdateDialog(this);
+    upgrade->setWindowFlags(Qt::Drawer);
     upgrade->exec();
+}
+
+
+void MainWindow::on_sapyide_clicked()
+{
+    if (sapyIDE == nullptr)
+    {
+        sapyIDE = new pythonIDE();
+        sapyIDE->show();
+    }
+    else
+    {
+        sapyIDE->show();
+    }
+}
+
+
+void MainWindow::on_pythonWBtn_clicked()
+{
+    if (consoleWindow == nullptr)
+    {
+        BsCore &bscore = AppSingleton<BsCore>::instance();
+        PythonQtScriptingConsole *console = bscore.container()->createNewConsole(this, Qt::WindowMinMaxButtonsHint);
+        consoleWindow = new pythonConsoleWindow(console, this);
+        consoleWindow->show();
+    }
+    else
+    {
+        consoleWindow->show();
+    }
 }
