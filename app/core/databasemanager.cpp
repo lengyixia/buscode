@@ -87,3 +87,28 @@ bool DataBaseManager::isLoadDatabase(const Channel &chn)
 {
     return m_dbFileMap.contains(chn);
 }
+
+QList<quint32> DataBaseManager::getIdByDbNodeName(Vector::DBC::Network *network, const QString &dbNodeName)
+{
+    QList<quint32> idList;
+    if(!network) return idList;
+
+    for(const auto &message : network->messages)
+    {
+        bool isExist = false;
+        if(message.transmitter.isEmpty())
+        {
+            if(message.transmitters.contains(dbNodeName)) isExist = true;
+        }
+        else
+        {
+            if(message.transmitter == dbNodeName) isExist = true;
+        }
+
+        if(isExist)
+        {
+            idList.push_back(message.id);
+        }
+    }
+    return idList;
+}

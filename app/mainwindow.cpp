@@ -586,7 +586,12 @@ void MainWindow::newReplayWindow()
     if(!sub) return;
 
     sub->setWindowFlags(sub->windowFlags() & ~Qt::WindowMaximizeButtonHint);
-    sub->setFixedSize(634,423);
+    QTimer *timer = new QTimer(this);
+    connect(timer,&QTimer::timeout,[=](){
+        qDebug() << sub->geometry();
+    });
+    timer->start();
+    sub->setFixedSize(628,429);
 }
 
 void MainWindow::newPanelWindow()

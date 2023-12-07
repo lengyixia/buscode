@@ -11,6 +11,8 @@
 #include "replaythread.h"
 #include "wizbus_basic.h"
 #include "appmessagebox.h"
+#include "dbobjselectdialog.h"
+#include "databasemanager.h"
 
 ReplayCanWidget::ReplayCanWidget(QWidget *parent) :
     QWidget(parent),
@@ -23,8 +25,6 @@ ReplayCanWidget::ReplayCanWidget(QWidget *parent) :
     initFilterTableView();
 
     setBtnsEnable(true,false,false);
-    //没有做完
-    ui->pbSelectNodeFromDBC->setVisible(false);
 }
 
 ReplayCanWidget::~ReplayCanWidget()
@@ -235,7 +235,34 @@ void ReplayCanWidget::on_sliderMultiple_valueChanged(int value)
 //select node
 void ReplayCanWidget::on_pbSelectNodeFromDBC_clicked()
 {
+    AllDbNodeSelectDialog d(this);
+    if(!d.customExec()) return;
+    QList<QPair<QString,QString>> chnNodeList;
+    if(!d.getSelectedNodes(chnNodeList)) return;
 
+    bool hasRepeat = false;
+    for(const auto &chnNode : chnNodeList)
+    {
+        const QString chnName = chnNode.first;
+        const QString nodeName = chnNode.second;
+        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
+        QList<quint32> idList = DataBaseManager::getIdByDbNodeName(network,nodeName);
+        for(const auto &id : idList)
+        {
+            if(msgHasAddedAlready(id))
+            {
+                hasRepeat = true;
+                continue;
+            }
+            addMsgToFilterTableModel(nodeName,QString::number(id,16).prepend("0x"));
+            m_replayInfo.filterIdSet.insert(id);
+        }
+    }
+
+    if(hasRepeat)
+    {
+        AppMessageBox::information(this,"Tip","There are added id that have been ignored.");
+    }
 }
 
 //delete message
