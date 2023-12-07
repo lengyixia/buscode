@@ -41,9 +41,9 @@ quint64 getTimestampFromTSP(TSP tsp)
     quint64 sec = tsp.time_t;
     quint64 ms = tsp.millisecond;
     quint64 us = tsp.microsecond;
-    //quint64 timestamp =  sec * 1000000000 + ms * 1000000 + us * 1000;
+    quint64 timestamp =  sec * 1000000000 + ms * 1000000 + us * 1000;
     //目前us和ms是反的
-    quint64 timestamp =  sec * 1000000000 + us * 1000000 + ms * 1000;
+    //quint64 timestamp =  sec * 1000000000 + us * 1000000 + ms * 1000;
     return timestamp;
 }
 

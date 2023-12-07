@@ -2,10 +2,8 @@
 #include <QDebug>
 #include <QLabel>
 #include <QResizeEvent>
-#include <QMessageBox>
 
 #include "canpredefinednode.h"
-
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
 #include "appsingleton.h"

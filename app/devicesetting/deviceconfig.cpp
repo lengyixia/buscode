@@ -38,9 +38,10 @@
 #include <QStyleFactory>
 //#include "projectobject.h"
 #include <QtMath>
+#include "appmessagebox.h"
 
 
-
+extern bool isChinese;
 /// @date: 2023.08.30 change by name
 /// @brief:
 
@@ -519,7 +520,6 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum,int linnu
     {
         onUpdateChnList(linnums);
     }
-    connect(this,&DeviceConfig::showdatalen,this,&DeviceConfig::showDatalenError);
 
     connect(this,&DeviceConfig::sendCurname,&connObj,&ConnObject::curname);
 
@@ -2514,11 +2514,6 @@ void DeviceConfig::fillPeriodicMessageTable()
 
 }
 
-void DeviceConfig::showDatalenError()
-{
-    QMessageBox::warning(this,"Warnning","CANFD length error,please current item ,rebuild it",QMessageBox::Yes);
-}
-
 void DeviceConfig::feedBackFilterMessageTable()
 {
     QByteArray raw = QByteArray();
@@ -2684,7 +2679,14 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 //		confWrite.data.append(Utils::Base::hexString2ByteArray(dataStr));
         if(cb1->currentIndex() == 0 && m_data.size()>8)
         {
-            emit showdatalen();
+            if (isChinese)
+            {
+               AppMessageBox::warning(this,"长度错误","输入长度超过8字节");
+            }
+            else
+            {
+               AppMessageBox::warning(this,"Lenght Error","The data lenght is not valid while exceeding 8 bytes.");
+            }
             continue;
         }
         if(cb1->currentIndex() == 1 )
@@ -2694,7 +2696,14 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 
             if (!a.contains(m_dataLen))
             {
-                emit showdatalen();
+                if (isChinese)
+                {
+                   AppMessageBox::warning(this,"长度错误","输入长度不符合CAN FD标准。");
+                }
+                else
+                {
+                   AppMessageBox::warning(this,"Lenght Error","The data lenght is not valid while using CAN FD.");
+                }
                 continue;
             }
         }
@@ -5099,9 +5108,16 @@ void DeviceConfig::handle_tblLIN1SST_itemChanged(QTableWidgetItem *item)
         QRegExp rx_dec ("[1-3][a-fA-F0-9]{0,1}|[a-fA-F0-9]{0,1}");
         if(!rx_dec.exactMatch(item->text()))
         {
-           emit showdatalen();
-           item->setText("");
-           return;
+            if (isChinese)
+            {
+               AppMessageBox::warning(this,"输入类型错误","输入包含非法字符。");
+            }
+            else
+            {
+               AppMessageBox::warning(this,"Input Type Error","Input words have invalid character.");
+            }
+            item->setText("");
+            return;
         }
         ui->tblLIN1SST->blockSignals(true);
         QString text = item->text();
@@ -5123,7 +5139,14 @@ void DeviceConfig::handle_tblLIN1SST_itemChanged(QTableWidgetItem *item)
         {
             if(str.size()>18)
             {
-                emit showdatalen();
+                if (isChinese)
+                {
+                    AppMessageBox::warning(this,"长度错误","输入数据长度超过9字节，只保留前9字节。");
+                }
+                else
+                {
+                    AppMessageBox::warning(this,"Length Error","The data lenght is not valid while exceeding 9 bytes,the first 9 bytes will be preserved.");
+                }
                 str = str.mid(0,18);
             }
         }
@@ -5131,7 +5154,14 @@ void DeviceConfig::handle_tblLIN1SST_itemChanged(QTableWidgetItem *item)
         {
             if (str.size()>16)
             {
-                emit showdatalen();
+                if (isChinese)
+                {
+                    AppMessageBox::warning(this,"长度错误","输入数据长度超过8字节，只保留前8字节。");
+                }
+                else
+                {
+                    AppMessageBox::warning(this,"Length Error","The data lenght is not valid while exceeding 8 bytes,the first 8 bytes will be preserved.");
+                }
                 str = str.mid(0,16);
             }
         }
@@ -7402,9 +7432,16 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
                    "|655[0-2]\\d|6553[0-5])$");
         if(!rx.exactMatch(item->text()))
         {
-           emit showdatalen();
-           item->setText("");
-           return;
+            if (isChinese)
+            {
+               AppMessageBox::warning(this,"输入类型错误","输入包含非法字符。");
+            }
+            else
+            {
+               AppMessageBox::warning(this,"Input Type Error","Input words have invalid character.");
+            }
+            item->setText("");
+            return;
         }
     }
     if (item->column() == 5)
@@ -7413,9 +7450,16 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
         QRegExp rx_dec ("1[a-fA-F0-9]{0,7}|[a-fA-F0-9]{0,7}");
         if(!rx_dec.exactMatch(item->text()))
         {
-           emit showdatalen();
-           item->setText("");
-           return;
+            if (isChinese)
+            {
+                AppMessageBox::warning(this,"输入类型错误","输入字符应该在0-1FFFFFFF之间。");
+            }
+            else
+            {
+                AppMessageBox::warning(this,"Input Type Error","Input words should between 0-1FFFFFFF.");
+            }
+            item->setText("");
+            return;
         }
         ui->tblPeriodicMsg->blockSignals(true);
         QString text = item->text();
@@ -7430,6 +7474,8 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
     }
     if (item->column() == 6)
     {
+        ui->tblPeriodicMsg->resizeRowsToContents();
+        ui->tblPeriodicMsg->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
         if (item->text() =="")
         {
             return;
@@ -7438,17 +7484,53 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
 
         if(!dec.exactMatch(item->text()))
         {
-           emit showdatalen();
-           item->setText("");
-           return;
+            if (isChinese)
+            {
+               AppMessageBox::warning(this,"输入类型错误","输入包含非法字符。");
+            }
+            else
+            {
+               AppMessageBox::warning(this,"Input Type Error","Input words have invalid character.");
+            }
+            item->setText("");
+            return;
         }
         ui->tblPeriodicMsg->blockSignals(true);
         QString str = item->text();
-        if (str.size()>128)
+        int a = ui->tblPeriodicMsg->currentRow();
+        if (qobject_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(a,3))->currentIndex() ==0)//->children().at(0))->setEnabled(false);)
         {
-            emit showdatalen();
-            str = str.mid(0,128);
+            if (str.size()>16)
+            {
+                if (isChinese)
+                {
+                    AppMessageBox::warning(this,"长度错误","输入数据长度超过8字节，只保留前8字节。");
+                }
+                else
+                {
+                    AppMessageBox::warning(this,"Length Error","The data lenght is not valid while exceeding 8 bytes,the first 8 bytes will be preserved.");
+                }
+                str = str.mid(0,16);
+            }
+
         }
+        else
+        {
+            if (str.size()>128)
+            {
+                if (isChinese)
+                {
+                    AppMessageBox::warning(this,"长度错误","输入数据长度超过64字节，只保留前64字节。");
+                }
+                else
+                {
+                    AppMessageBox::warning(this,"Length Error","The data lenght is not valid while exceeding 64 bytes,the first 64 bytes will be preserved.");
+                }
+
+                str = str.mid(0,128);
+            }
+        }
+
         if (str.count()%2 != 0)
         {
             str = "0"+str;
@@ -7462,6 +7544,7 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
         item->setText(str);
     }
     ui->tblPeriodicMsg->blockSignals(false);
+
 }
 
 

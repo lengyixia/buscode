@@ -86,6 +86,10 @@
         <file>resource/trace/clone.png</file>
         <file>resource/trace/start.png</file>
         <file>resource/trace/stop.png</file>
+        <file>resource/simplecontrols/critical.png</file>
+        <file>resource/simplecontrols/infomation.png</file>
+        <file>resource/simplecontrols/question.png</file>
+        <file>resource/simplecontrols/warning.png</file>
         <file>resource/busCN.qm</file>
         <file>resource/busEN.qm</file>
         <file>resource/mainwindow/about.png</file>
@@ -103,5 +107,20 @@
         <file>resource/mainwindow/save.png</file>
         <file>resource/mainwindow/saveas.png</file>
         <file>resource/mainwindow/canlin.png</file>
+        <file>resource/mainwindow/bs_datawindow.png</file>
+        <file>resource/mainwindow/bs_device setting.png</file>
+        <file>resource/mainwindow/bs_Diagnostic Window.png</file>
+        <file>resource/mainwindow/bs_firmware upgrade.png</file>
+        <file>resource/mainwindow/bs_graphic window.png</file>
+        <file>resource/mainwindow/bs_Log Viewer.png</file>
+        <file>resource/mainwindow/bs_message.png</file>
+        <file>resource/mainwindow/bs_NewProject.png</file>
+        <file>resource/mainwindow/bs_OpenProject.png</file>
+        <file>resource/mainwindow/bs_Panel_editor.png</file>
+        <file>resource/mainwindow/bs_python.png</file>
+        <file>resource/mainwindow/bs_setting.png</file>
+        <file>resource/mainwindow/bs_start.png</file>
+        <file>resource/mainwindow/bs_statistics.png</file>
+        <file>resource/mainwindow/bs_stop.png</file>
     </qresource>
 </RCC>

@@ -341,13 +341,11 @@ signals:
     void emitQMessageBox(QString _title,QString _text);
     void sendMsgRaw(const QByteArray &);
     void senddata(QByteArray m_rdata);
-    void showdatalen();
     void sendCurname(QString name);
 
     void bustypeChanged(int row);
 		
 public slots:
-    void showDatalenError();
 //	void handleCmdResponse(const QByteArray &);
     void onManual_canBitTimingSelected(int subBusId);
 //    void handleCmdResponse1(const QByteArray &raw);

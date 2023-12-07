@@ -57,6 +57,15 @@ void CanConfigurationWidget::initMsgView(const Channel &chn,QList<PeriodicMessag
     {
         ui->msgTableView->setColumnWidth(i, 32);
     }
+
+    ui->msgTableView->setColumnWidth(CanPeriodicMessage::Id,75);
+    ui->msgTableView->setColumnWidth(CanPeriodicMessage::Chn,75);
+    ui->msgTableView->setColumnWidth(CanPeriodicMessage::Format,100);
+    ui->msgTableView->setColumnWidth(CanPeriodicMessage::DataLen,65);
+    ui->msgTableView->setColumnWidth(CanPeriodicMessage::Period,65);
+    ui->msgTableView->setColumnWidth(CanPeriodicMessage::Delay,65);
+    ui->msgTableView->setColumnWidth(CanPeriodicMessage::Times,65);
+
     ui->msgTableView->resizeColumnToContents(CanPeriodicMessage::Comment);
 }
 

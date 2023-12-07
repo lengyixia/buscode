@@ -18,6 +18,12 @@
   <property name="windowTitle">
    <string>Channel Mapping</string>
   </property>
+  <property name="styleSheet">
+   <string notr="true">QGroupBox 
+{ 
+	font-weight: bold; 
+}</string>
+  </property>
   <layout class="QVBoxLayout" name="verticalLayout_2">
    <property name="leftMargin">
     <number>0</number>
@@ -52,7 +58,7 @@
        <item>
         <widget class="QLabel" name="label_5">
          <property name="text">
-          <string>Please select the real CAN channel will be used respectively.</string>
+          <string>Please select the real channel will be used respectively.</string>
          </property>
         </widget>
        </item>
@@ -69,20 +75,6 @@
           <string>CAN/CAN FD</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_11">
-          <item>
-           <widget class="QLabel" name="label">
-            <property name="font">
-             <font>
-              <family>等线</family>
-              <weight>50</weight>
-              <bold>false</bold>
-             </font>
-            </property>
-            <property name="text">
-             <string>Please select the real CAN/CAN FD channel mapping to the application channel.</string>
-            </property>
-           </widget>
-          </item>
           <item>
            <layout class="QVBoxLayout" name="canLayout"/>
           </item>
@@ -103,20 +95,6 @@
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_12">
           <item>
-           <widget class="QLabel" name="label_2">
-            <property name="font">
-             <font>
-              <family>等线</family>
-              <weight>50</weight>
-              <bold>false</bold>
-             </font>
-            </property>
-            <property name="text">
-             <string>Please select the real LIN channel mapping to the application channel.</string>
-            </property>
-           </widget>
-          </item>
-          <item>
            <layout class="QVBoxLayout" name="linLayout"/>
           </item>
          </layout>
@@ -136,20 +114,6 @@
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_13">
           <item>
-           <widget class="QLabel" name="label_3">
-            <property name="font">
-             <font>
-              <family>等线</family>
-              <weight>50</weight>
-              <bold>false</bold>
-             </font>
-            </property>
-            <property name="text">
-             <string>Please select the real FlexRay channel mapping to the application channel.</string>
-            </property>
-           </widget>
-          </item>
-          <item>
            <layout class="QVBoxLayout" name="flexrayLayout"/>
           </item>
          </layout>
@@ -168,20 +132,6 @@
           <string>Ethernet</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_14">
-          <item>
-           <widget class="QLabel" name="label_4">
-            <property name="font">
-             <font>
-              <family>等线</family>
-              <weight>50</weight>
-              <bold>false</bold>
-             </font>
-            </property>
-            <property name="text">
-             <string>Please select the real Ethernet channel mapping to the application channel.</string>
-            </property>
-           </widget>
-          </item>
           <item>
            <layout class="QVBoxLayout" name="ethernetLayout"/>
           </item>

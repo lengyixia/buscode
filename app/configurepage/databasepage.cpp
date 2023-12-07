@@ -3,7 +3,7 @@
 #include "projectobject.h"
 #include "databaseloadrow.h"
 #include "databasemanager.h"
-#include <QMessageBox>
+#include "appmessagebox.h"
 
 DatabasePage::DatabasePage(QWidget *parent) :
     QDialog(parent),
@@ -69,7 +69,7 @@ void DatabasePage::on_buttonBox_accepted()
 
     if(!flag)
     {
-        QMessageBox::critical(this,"Critical","An error occurred while loading database");
+        AppMessageBox::critical(this,"Database Load Error","An error occurred while loading database.");
     }
 }
 

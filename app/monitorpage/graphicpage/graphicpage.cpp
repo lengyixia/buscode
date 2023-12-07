@@ -7,6 +7,7 @@
 #include "databasemanager.h"
 #include "globalconstants.h"
 #include "projectobject.h"
+#include "appmessagebox.h"
 
 #include "canobject.h"
 #include "connobject.h"
@@ -43,6 +44,11 @@ GraphicPage::GraphicPage(QWidget *parent)
     setupUi();
     connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&GraphicPage::onDataFrameReadyRead);
 
+    QTimer *test = new QTimer(this);
+    connect(test,&QTimer::timeout,[this](){
+        qDebug() << this->width() << "," << this->height();
+    });
+    test->start(1000);
 }
 
 GraphicPage::~GraphicPage()
@@ -89,7 +95,7 @@ void GraphicPage::addNewSignals(const QList<std::pair<QString, QString> > &sigLi
     }
     if(hasRepeat)
     {
-        QMessageBox::information(this,"Tip","There are added signals that have been ignored");
+        AppMessageBox::information(this,"Tip","There are added signals that have been ignored.");
     }
 }
 
@@ -295,22 +301,16 @@ void GraphicPage::setPause()
 
 void GraphicPage::setupUi()
 {
-    /// @date: 2023.03.24 change by laiyh
-    /// @brief:窗口位置大小调节
-    int w = 800;
-    int h = 500;
-    setGeometry(200, 50, w , h);
-
     setupToolBar();
 
     mainlayout->addWidget(createCoreWidget());
 
     QString blank = "  ";
-    QString begin = blank + "Begin: " + QString::number(m_plot->xAxis->range().lower, 'f') + " ms" + "\n";
-    QString end = blank + "End: " + QString::number(m_plot->xAxis->range().upper, 'f') + " ms" + "\n";
+    QString begin = blank + "Begin: " + QString::number(m_plot->xAxis->range().lower, 'f',3) + " ms" + "\n";
+    QString end = blank + "End: " + QString::number(m_plot->xAxis->range().upper, 'f',3) + " ms" + "\n";
 //    double divDoubel = (m_plot->xAxis->tickVector().at(1) - m_plot->xAxis->tickVector().at(0)) / m_plot->xAxis->ticker()->tickCount();
     m_divDouble = 0.2;
-    QString div = blank + "Div: " + QString::number(m_divDouble, 'f') + " ms";
+    QString div = blank + "Div: " + QString::number(m_divDouble,'f',3) + " ms";
     m_lbAxisInfo->setText(begin + end + div);
 
     menu = new QMenu(this);

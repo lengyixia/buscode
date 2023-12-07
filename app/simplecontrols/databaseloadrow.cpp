@@ -6,14 +6,13 @@
 #include <QHBoxLayout>
 #include <QFileDialog>
 #include "databasemanager.h"
-#include <QMessageBox>
 #include "appsingleton.h"
 
 DatabaseLoadRow::DatabaseLoadRow(const Channel &chn, QWidget *parent)
     : QWidget(parent)
     , m_channel(chn)
 {
-    m_nameLabel = new QLabel(chn.name + "：");
+    m_nameLabel = new QLabel(chn.name);
     m_nameLabel->setFixedWidth(66); //为了对齐
     m_pathLineEdit = new QLineEdit;
     m_pathLineEdit->setReadOnly(true);

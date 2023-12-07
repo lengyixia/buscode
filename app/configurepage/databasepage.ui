@@ -13,6 +13,12 @@
   <property name="windowTitle">
    <string>Load Database</string>
   </property>
+  <property name="styleSheet">
+   <string notr="true">QGroupBox 
+{ 
+	font-weight: bold; 
+}</string>
+  </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="spacing">
     <number>0</number>
@@ -42,8 +48,8 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>619</width>
-        <height>295</height>
+        <width>640</width>
+        <height>292</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_2">
@@ -68,20 +74,6 @@
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_11">
           <item>
-           <widget class="QLabel" name="label">
-            <property name="font">
-             <font>
-              <family>等线</family>
-              <weight>50</weight>
-              <bold>false</bold>
-             </font>
-            </property>
-            <property name="text">
-             <string>Please select the CAN/CAN FD database will be used in this project.</string>
-            </property>
-           </widget>
-          </item>
-          <item>
            <layout class="QVBoxLayout" name="canLayout"/>
           </item>
          </layout>
@@ -100,20 +92,6 @@
           <string>LIN</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_12">
-          <item>
-           <widget class="QLabel" name="label_2">
-            <property name="font">
-             <font>
-              <family>等线</family>
-              <weight>50</weight>
-              <bold>false</bold>
-             </font>
-            </property>
-            <property name="text">
-             <string>Please select the LIN database will be used in this project.</string>
-            </property>
-           </widget>
-          </item>
           <item>
            <layout class="QVBoxLayout" name="linLayout"/>
           </item>
@@ -134,20 +112,6 @@
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_13">
           <item>
-           <widget class="QLabel" name="label_3">
-            <property name="font">
-             <font>
-              <family>等线</family>
-              <weight>50</weight>
-              <bold>false</bold>
-             </font>
-            </property>
-            <property name="text">
-             <string>Please select the FlexRay database will be used in this project.</string>
-            </property>
-           </widget>
-          </item>
-          <item>
            <layout class="QVBoxLayout" name="flexrayLayout"/>
           </item>
          </layout>
@@ -166,20 +130,6 @@
           <string>Ethernet</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_14">
-          <item>
-           <widget class="QLabel" name="label_4">
-            <property name="font">
-             <font>
-              <family>等线</family>
-              <weight>50</weight>
-              <bold>false</bold>
-             </font>
-            </property>
-            <property name="text">
-             <string>Please select the Ethernet database will be used in this project.</string>
-            </property>
-           </widget>
-          </item>
           <item>
            <layout class="QVBoxLayout" name="ethernetLayout"/>
           </item>

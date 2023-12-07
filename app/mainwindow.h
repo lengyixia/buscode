@@ -18,6 +18,7 @@
 #include "Log2CsvConvertor/log2csv.h"
 #include <QProxyStyle>
 #include "updatedialog.h"
+#include <QSharedPointer>
 class QButtonGroup;
 class CanReceiveThread;
 class LinReceiveThread;
@@ -35,6 +36,7 @@ public:
     MyMdiArea(QWidget* parent=nullptr);
     QList<QWidget*> subWidgetList;
     QList<QWidget*> m_funcitonsession;
+    QMap<QSharedPointer<QWidget*>,QSharedPointer<QWidget*>> submap;
 //    void paintEvent(QPaintEvent *e);//重写方法
 //    ~MyMdiArea();
 
@@ -65,7 +67,8 @@ public:
     void slotPopMenu(const QPoint &pos);
     QMenu *m_menu = nullptr;
 
-    QMdiSubWindow * newDiagsession();
+    QMdiSubWindow * newDiagsession(QString titleName = "Diagnostic Window");
+    void newDefaultDiagsession();
     bool isOpenPro = false;
 
     void quickCreateGraphic();
@@ -86,7 +89,8 @@ private:
     int m_panelNum = 1;
 
 private:
-    template <typename T> QMdiSubWindow *createWorkWidnow(QWidget *parent,MyMdiArea *area,QMenu *menu,QToolButton *btn,QString defaultText = "",QString text = "",bool needInput = true);
+    QString getProtocolName();
+    template <typename T> QMdiSubWindow *createWorkWidnow(QMenu *menu,QToolButton *btn,int &curWindowCount,const QString &windowName,const QString &windowTypeName = "");
     void initProjectHelper();
     void addPage(int idx,const QString &name);
     void setRecentProjectAction();
@@ -169,7 +173,6 @@ private:
     CarConfigWindow *m_carconfig = nullptr;
     SScreenConfigDialog *m_sscreenConfigDialog = nullptr;
     Log2Csv *m_Log2Csv = nullptr;
-
 
     QMenu* m_diagMenu=nullptr;
     QMenu *m_traceMenu = nullptr;
