@@ -43,12 +43,6 @@ GraphicPage::GraphicPage(QWidget *parent)
     mpGraphIndexManager = new QCPGraphIndexManager(13);
     setupUi();
     connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&GraphicPage::onDataFrameReadyRead);
-
-    QTimer *test = new QTimer(this);
-    connect(test,&QTimer::timeout,[this](){
-        qDebug() << this->width() << "," << this->height();
-    });
-    test->start(1000);
 }
 
 GraphicPage::~GraphicPage()

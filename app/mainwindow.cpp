@@ -600,8 +600,11 @@ void MainWindow::newDataWindow()
 
 void MainWindow::newBusLoadWindow()
 {
+
     QString name = isChinese ? "数据统计" : "Statistics";
-    createWorkWidnow<BusLoadPage>(m_busLoadMenu,ui->busloadWBtn,m_busloadNum,"",name);
+    auto *sub = createWorkWidnow<BusLoadPage>(m_busLoadMenu,ui->busloadWBtn,m_busloadNum,"",name);
+    if(sub) sub->resize(1160,709);
+
 }
 
 void MainWindow::newLogViewWindow()
@@ -642,11 +645,6 @@ void MainWindow::newReplayWindow()
     if(!sub) return;
 
     sub->setWindowFlags(sub->windowFlags() & ~Qt::WindowMaximizeButtonHint);
-    QTimer *timer = new QTimer(this);
-    connect(timer,&QTimer::timeout,[=](){
-        qDebug() << sub->geometry();
-    });
-    timer->start();
     sub->setFixedSize(628,429);
 }
 
