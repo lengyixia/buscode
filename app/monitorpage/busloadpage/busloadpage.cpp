@@ -104,9 +104,9 @@ void BusLoadPage::onBindNewChannel(const QString &rname, const QString &vname)
     QByteArray tmp = rname.toLatin1();
     const wb_int8_t *chnName = tmp.data();
     qDebug() << "addchannel : " << wbSetCanBusloadCalOption(chnName,1);
-    qDebug() << "set callback : "<< wbSetCanRecvBusloadCallBackObj(chnName,std::bind(&BusLoadPage::busLoadCbHelp,this,std::placeholders::_1,
-                                                                                                                      std::placeholders::_2,
-                                                                                                                      std::placeholders::_3));
+//    qDebug() << "set callback : "<< wbSetCanRecvBusloadCallBackObj(chnName,std::bind(&BusLoadPage::busLoadCbHelp,this,std::placeholders::_1,
+//                                                                                                                      std::placeholders::_2,
+//                                                                                                                      std::placeholders::_3));
 }
 
 void BusLoadPage::onUpdateBusLoad(const QString &rname, double value)

@@ -23,8 +23,8 @@ private slots:
     void onFxrNumChange(int num);
     void onEthNumChange(int num);
 
-    void on_buttonBox_accepted();
-    void on_buttonBox_rejected();
+    void on_ok_clicked();
+    void on_cancel_clicked();
 
 private:
     void setControlRowNum(Channel::ChannelType type,QVBoxLayout *layout,const QString &prefix,int num);

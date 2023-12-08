@@ -367,9 +367,9 @@ private slots:
 	void on_radioTTypeHCAN2_clicked() {resetRadios(2, true, true, false, false, false);}
 	void on_radioTTypeFTCAN2_clicked() {resetRadios(2, true, false, true, false, false);}
 	void on_radioTTypeSCAN2_clicked() {resetRadios(2, true, false, true, true, true);}
-	void on_radioTTypeHCAN1_clicked(){resetRadios(1, true, true, false, false, false);}
-	void on_radioTTypeFTCAN1_clicked() {resetRadios(1, true, false, true, false, false);}
-	void on_radioTTypeSCAN1_clicked() {resetRadios(1, true, false, true, true, true);}
+//	void on_radioTTypeHCAN1_clicked(){resetRadios(1, true, true, false, false, false);}
+//	void on_radioTTypeFTCAN1_clicked() {resetRadios(1, true, false, true, false, false);}
+//	void on_radioTTypeSCAN1_clicked() {resetRadios(1, true, false, true, true, true);}
     void on_btnCancel_clicked();
     void on_btnApply_clicked();
     void on_btnSave_clicked();
@@ -676,6 +676,7 @@ private:
     void delcanChildeItem(QTreeWidgetItem *item);
 
     QMap<int, QComboBox*> map;
+    QMap<QString,int> totalChannel;
 
 };
 
