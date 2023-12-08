@@ -32,6 +32,7 @@ enum class ItemType {
 
 enum UDSTPType {
     UDSOverCan,
+    UDSOverLIN,
     UDSOverIP,
     UDSInvalid
 };

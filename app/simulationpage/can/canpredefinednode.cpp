@@ -88,47 +88,13 @@ void CanPredefinedNode::setMessageDatas(const QList<QString> &list)
 void CanPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
 {
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_chnName);
-    if(!network) return;
-    auto node = network->findNodeByName(dbNodeName);
-    if(!node) return;
+    QList<quint32> idList = DataBaseManager::getIdByDbNodeName(network,dbNodeName);
 
-    for(auto it = network->messages.cbegin();it!=network->messages.cend();++it)
+    for(const auto &id : idList)
     {
-        const Vector::DBC::Message pMsg = it.value();
-        int newfd = 0;
-        if(pMsg.transmitter.isEmpty())
-        {
-            if(pMsg.transmitters.contains(node->name)) newfd = 1;
-        }
-        else
-        {
-            if(pMsg.transmitter == node->name) newfd = 1;
-        }
-
-        if(newfd == 1)
-        {
-            //auto pMessage = network->findMsgByID(pMsg.id);
-
-            CanPeriodicMessage *cpm = new CanPeriodicMessage(m_chnName,this);
-            cpm->setDataFromDb(m_chnName,pMsg.id);
-//            cpm->setId(pMessage->id);
-//            cpm->setDataLen(pMessage->size);
-//            cpm->setIsFd(DBCHelper::isMessageForamtFD(pMessage, network));
-//            //通过每个信号获取对应位置的值
-//            QByteArray tmpdata(pMessage->size,'0');
-//            for(auto jt = pMessage->m_signals.constBegin();jt!=pMessage->m_signals.constEnd();++jt)
-//            {
-//                const Vector::DBC::Signal *pSignal = &jt.value();
-//                bool ok = false;
-//                double rawvalue = DBCHelper::getDefaultSignalValue(pSignal, network, &ok);
-//                pSignal->encode((uint8_t *)tmpdata.data(), rawvalue);
-//            }
-//            cpm->setData(tmpdata);
-//            cpm->setPeriod(DBCHelper::getMessageCycleTime(pMessage, network, (quint8 *)tmpdata.data()));
-//            cpm->setEnable(true);
-
-            m_periodicMessages.push_back(cpm);
-        }
+        CanPeriodicMessage *cpm = new CanPeriodicMessage(m_chnName,this);
+        cpm->setDataFromDb(m_chnName,id);
+        m_periodicMessages.push_back(cpm);
     }
 }
 

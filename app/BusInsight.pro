@@ -36,9 +36,10 @@ FORMS += \
     onboardapplication/sscreenmntitemdialog.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
-    #script/pythonConsoleWindow.ui \
-    #script/pythonIDE.ui \
+    simplecontrols/appinputdialog.ui \
+    simplecontrols/appmessagebox.ui \
     simplecontrols/dbobjselectdialog.ui \
+    simplecontrols/timecurve.ui \
     simulationpage/replaywidget/replaycanwidget.ui \
     simulationpage/simulationpage.ui \
     uds/diagnosticsettingdialog.ui \
@@ -84,6 +85,7 @@ HEADERS += \
     iproject.h \
     logformat.h \
 #    logwriter.h \
+    monitorpage/busloadpage/statisticsdata.h \
     monitorpage/logviewwindow/logviewthread.h \
     monitorpage/logviewwindow/logviewwidget.h \
     mainwindow.h \
@@ -120,21 +122,23 @@ HEADERS += \
     projectManager/projecthelp/projectsavehelper.h \
     projectManager/projectmanager.h \
     projectManager/xmodule.h \
-#    script/bscore.h \
-#    script/eventThread.h \
-#    script/jedi.h \
-#    script/pycontainer.cpp.YWKYCV \
-#    script/pycontainer.h \
-#    script/pythonCodeTextedit.h \
-#    script/pythonConsoleWindow.h \
-#    script/pythonIDE.h \
-#    script/scriptConstants.h \
+    script/bscore.h \
+    script/eventThread.h \
+    script/jedi.h \
+    script/pycontainer.h \
+    script/pythonCodeTextedit.h \
+    script/pythonConsoleWindow.h \
+    script/pythonIDE.h \
+    script/scriptConstants.h \
+    simplecontrols/appinputdialog.h \
+    simplecontrols/appmessagebox.h \
     simplecontrols/databaseloadrow.h \
     simplecontrols/dbobjselectdialog.h \
     simplecontrols/filtertreewidget.h \
     simplecontrols/mappingloadrow.h \
     simplecontrols/netwrokdisplaytree.h \
     simplecontrols/sizesigscrollarea.h \
+    simplecontrols/timecurve.h \
     simplecontrols/tristatebutton.h \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
@@ -256,19 +260,22 @@ SOURCES += \
     projectManager/projecthelp/projectsavehelper.cpp \
     projectManager/projectmanager.cpp \
     projectManager/xmodule.cpp \
-#    script/bscore.cpp \
-#    script/eventThread.cpp \
-#    script/jedi.cpp \
-#    script/pycontainer.cpp \
-#    script/pythonCodeTextedit.cpp \
-#    script/pythonConsoleWindow.cpp \
-#    script/pythonIDE.cpp \
+    script/bscore.cpp \
+    script/eventThread.cpp \
+    script/jedi.cpp \
+    script/pycontainer.cpp \
+    script/pythonCodeTextedit.cpp \
+    script/pythonConsoleWindow.cpp \
+    script/pythonIDE.cpp \
+    simplecontrols/appinputdialog.cpp \
+    simplecontrols/appmessagebox.cpp \
     simplecontrols/databaseloadrow.cpp \
     simplecontrols/dbobjselectdialog.cpp \
     simplecontrols/filtertreewidget.cpp \
     simplecontrols/mappingloadrow.cpp \
     simplecontrols/netwrokdisplaytree.cpp \
     simplecontrols/sizesigscrollarea.cpp \
+    simplecontrols/timecurve.cpp \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
     simulationpage/can/canpredefinednode.cpp \
@@ -372,6 +379,7 @@ INCLUDEPATH += $$PWD/libmaterial
 INCLUDEPATH += $$PWD/lib
 INCLUDEPATH += $$PWD/aboutdialog
 INCLUDEPATH += $$PWD/upgrade
+INCLUDEPATH += $$PWD/script
 
 
 TR_EXCLUDE += $$PWD/libqtfibex/*
@@ -429,13 +437,11 @@ RESOURCES += \
 
 DISTFILES += \
     ../libqScintilla/scintilla/include/License.txt \
+    resource/SapaPyLib_Jedi/SapaPyLib.py \
+    resource/SapaPyLib_Jedi/sapa_jedi.py \
 
-
-
-
-
-TRANSLATIONS += resource/trans_zh_CN.ts \
-    resource/trans_en_US.ts
+TRANSLATIONS += resource/busCN.ts \
+    resource/busEN.ts
 
 
 

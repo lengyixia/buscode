@@ -29,7 +29,6 @@ private:
     void fillReplayInfo();
 
     //filter
-    void alreadyExistsMessageBox(const QString & name);
     bool msgHasAddedAlready(quint32 id);
     void addMsgToFilterTableModel(const QString &name, const QString &id);
 

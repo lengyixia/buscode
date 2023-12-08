@@ -9,8 +9,10 @@
 #include <QStandardItemModel>
 #include <QFileDialog>
 #include "replaythread.h"
-#include  "wizbus_basic.h"
-#include <QMessageBox>
+#include "wizbus_basic.h"
+#include "appmessagebox.h"
+#include "dbobjselectdialog.h"
+#include "databasemanager.h"
 
 ReplayCanWidget::ReplayCanWidget(QWidget *parent) :
     QWidget(parent),
@@ -23,8 +25,6 @@ ReplayCanWidget::ReplayCanWidget(QWidget *parent) :
     initFilterTableView();
 
     setBtnsEnable(true,false,false);
-    //没有做完
-    ui->pbSelectNodeFromDBC->setVisible(false);
 }
 
 ReplayCanWidget::~ReplayCanWidget()
@@ -94,14 +94,6 @@ void ReplayCanWidget::fillReplayInfo()
     }
 
     m_replayInfo.isInclude = ui->rbIncludeReplay->isChecked();
-}
-
-void ReplayCanWidget::alreadyExistsMessageBox(const QString &name)
-{
-    QMessageBox::warning(this, QString("Warning Info:"), \
-                         QString("Message %1 in the node already Exists in the list,"
-                                 "the other same infos will not display!") \
-                         .arg(name));
 }
 
 bool ReplayCanWidget::msgHasAddedAlready(quint32 id)
@@ -243,7 +235,34 @@ void ReplayCanWidget::on_sliderMultiple_valueChanged(int value)
 //select node
 void ReplayCanWidget::on_pbSelectNodeFromDBC_clicked()
 {
+    AllDbNodeSelectDialog d(this);
+    if(!d.customExec()) return;
+    QList<QPair<QString,QString>> chnNodeList;
+    if(!d.getSelectedNodes(chnNodeList)) return;
 
+    bool hasRepeat = false;
+    for(const auto &chnNode : chnNodeList)
+    {
+        const QString chnName = chnNode.first;
+        const QString nodeName = chnNode.second;
+        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
+        QList<quint32> idList = DataBaseManager::getIdByDbNodeName(network,nodeName);
+        for(const auto &id : idList)
+        {
+            if(msgHasAddedAlready(id))
+            {
+                hasRepeat = true;
+                continue;
+            }
+            addMsgToFilterTableModel(nodeName,QString::number(id,16).prepend("0x"));
+            m_replayInfo.filterIdSet.insert(id);
+        }
+    }
+
+    if(hasRepeat)
+    {
+        AppMessageBox::information(this,"Tip","There are added id that have been ignored.");
+    }
 }
 
 //delete message
@@ -274,24 +293,24 @@ void ReplayCanWidget::on_pbAddSingleFilterMsg_clicked()
     idStr = idStr.trimmed().toLower();
     if(!idStr.startsWith("0x"))
     {
-        QMessageBox::information(this,"tip","Please enter the number in hexadecimal format as \"0x**\".");
+        AppMessageBox::information(this,"Input Error","Please enter the number in hexadecimal format as \"0x**\".");
         return;
     }
     bool ok = false;
     quint32 id = idStr.toUInt(&ok,16);
     if(!ok)
     {
-        QMessageBox::information(this,"tip","The format of the number input is incorrect.");
+        AppMessageBox::information(this,"Input Error","The format of the number input is incorrect.");
         return;
     }
     if(!id)
     {
-        QMessageBox::information(this,"tip","The number cannot be zero.");
+        AppMessageBox::information(this,"Input Error","The number cannot be zero.");
         return;
     }
     if(msgHasAddedAlready(id))
     {
-        alreadyExistsMessageBox(QString::number(id,16).prepend("0x"));
+        AppMessageBox::information(this,"Add Failed",QString("Message 0x%1 in the node already Exists in the list,the other same infos will not display!").arg(QString::number(id,16)));
         return;
     }
     addMsgToFilterTableModel("--",QString::number(id,16).prepend("0x"));

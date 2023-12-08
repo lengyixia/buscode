@@ -14,7 +14,7 @@
    <string>Sapy IDE</string>
   </property>
   <property name="windowIcon">
-   <iconset resource="../resource/app.qrc">
+   <iconset>
     <normaloff>:/images/IDE.jpeg</normaloff>:/images/IDE.jpeg</iconset>
   </property>
   <widget class="QWidget" name="centralwidget">
@@ -155,8 +155,8 @@
              <string/>
             </property>
             <property name="icon">
-             <iconset resource="../resource/app.qrc">
-              <normaloff>:/images/tb_clear.png</normaloff>:/images/tb_clear.png</iconset>
+             <iconset resource="../resource.qrc">
+              <normaloff>:/resource/python/tb_clear.png</normaloff>:/resource/python/tb_clear.png</iconset>
             </property>
             <property name="autoDefault">
              <bool>false</bool>
@@ -239,8 +239,8 @@
   </widget>
   <action name="actionSave">
    <property name="icon">
-    <iconset resource="../resource/app.qrc">
-     <normaloff>:/images/tb_fileSave.png</normaloff>:/images/tb_fileSave.png</iconset>
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/python/tb_fileSave.png</normaloff>:/resource/python/tb_fileSave.png</iconset>
    </property>
    <property name="text">
     <string>Save</string>
@@ -251,8 +251,8 @@
   </action>
   <action name="actionNew_File">
    <property name="icon">
-    <iconset resource="../resource/app.qrc">
-     <normaloff>:/images/tb_fileNew.png</normaloff>:/images/tb_fileNew.png</iconset>
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/python/tb_fileNew.png</normaloff>:/resource/python/tb_fileNew.png</iconset>
    </property>
    <property name="text">
     <string>New File</string>
@@ -263,8 +263,8 @@
   </action>
   <action name="actionOpen">
    <property name="icon">
-    <iconset resource="../resource/app.qrc">
-     <normaloff>:/images/tb_fileOpen.png</normaloff>:/images/tb_fileOpen.png</iconset>
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/python/tb_fileOpen.png</normaloff>:/resource/python/tb_fileOpen.png</iconset>
    </property>
    <property name="text">
     <string>Open</string>
@@ -275,8 +275,8 @@
   </action>
   <action name="actionTest_Run">
    <property name="icon">
-    <iconset resource="../resource/app.qrc">
-     <normaloff>:/images/tb_compile.png</normaloff>:/images/tb_compile.png</iconset>
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/python/tb_compile.png</normaloff>:/resource/python/tb_compile.png</iconset>
    </property>
    <property name="text">
     <string>Test Run</string>
@@ -290,8 +290,8 @@
   </action>
   <action name="actionTest_Run_All_Files">
    <property name="icon">
-    <iconset resource="../resource/app.qrc">
-     <normaloff>:/images/compile.ico</normaloff>:/images/compile.ico</iconset>
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/python/compile.ico</normaloff>:/resource/python/compile.ico</iconset>
    </property>
    <property name="text">
     <string>Test Run All Files</string>
@@ -305,7 +305,7 @@
   </action>
   <action name="actionSave_As">
    <property name="icon">
-    <iconset resource="../resource/app.qrc">
+    <iconset>
      <normaloff>:/images/tb_fileSaveAs.png</normaloff>:/images/tb_fileSaveAs.png</iconset>
    </property>
    <property name="text">
@@ -314,7 +314,7 @@
   </action>
  </widget>
  <resources>
-  <include location="../resource/app.qrc"/>
+  <include location="../resource.qrc"/>
  </resources>
  <connections/>
 </ui>

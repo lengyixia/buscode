@@ -38,9 +38,10 @@
 #include <QStyleFactory>
 //#include "projectobject.h"
 #include <QtMath>
+#include "appmessagebox.h"
 
 
-
+extern bool isChinese;
 /// @date: 2023.08.30 change by name
 /// @brief:
 
@@ -96,7 +97,7 @@ const char *DeviceConfig::freq = "freq";
 const char *DeviceConfig::freqraw = "freqraw";
 
 const char *DeviceConfig::version = "version";
-const char *DeviceConfig::titleName = "Device Settings";
+const char *DeviceConfig::titleName = isChinese ? "设备设置" : "Device Settings";
 const char *DeviceConfig::Interfaces = "Interfaces";
 
 //const char *DeviceConfig::dbcTitle = "Open DBC file";
@@ -429,6 +430,7 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum,int linnu
         item->setFont(0,font);
     }
     ui->treeWidget->setStyleSheet({"border: 1px solid;"});
+    ui->groupBox_2->setEnabled(false);
 //    ui->frame->setStyleSheet(".QFrame{border:0.5px solid;}");
 //    QFont font_1;
 //    font_1.setPointSize(10);
@@ -471,7 +473,15 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum,int linnu
     initSSTTable(0);
     //initSSTTable(1);
 //    initFR1ProtocolTable();
-	setWindowTitle(titleName);
+    if(isChinese)
+    {
+        setWindowTitle("设备设置");
+    }
+    else
+    {
+        setWindowTitle("Device Settings");
+    }
+
 	getHwAvailableInterface();
 //	fillInterfaceTableWidget();
 	fillInterfacesTree();
@@ -479,7 +489,10 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum,int linnu
 	//loadBlankProject();
 	//fillConfig();
 
-
+    ui->btnCan1BtList->hide();
+    ui->btnCan1Confirm->hide();
+    ui->btnCan1FDBtList->hide();
+    ui->btnCan1FDConfirm->hide();
 
 	QObject::connect(&timer, SIGNAL(timeout()), this, SLOT(applayFinish()));
     m_responseTimeoutTimer = new QTimer(this);
@@ -516,7 +529,6 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum,int linnu
     {
         onUpdateChnList(linnums);
     }
-    connect(this,&DeviceConfig::showdatalen,this,&DeviceConfig::showDatalenError);
 
     connect(this,&DeviceConfig::sendCurname,&connObj,&ConnObject::curname);
 
@@ -653,10 +665,6 @@ void DeviceConfig::presentDataInitialize()
 	// reload the config from device
 
 	queryDeviceConfig();
-
-//    QThread::sleep(100);
-//    QString mRequest = "08cb00";
-//    sendHexCmd(mRequest);
 }
 
 /*!
@@ -773,6 +781,7 @@ void DeviceConfig::initAndShow()
 
 //    ui->gpEthIPSettings->setEnabled(AppGlobals::instance().isEthernetCmdSupport());
     ui->gpEthIPSettings->setEnabled(true);
+    ui->linVersion1->setCurrentIndex(1);
 
 	presentDataInitialize();
 	this->show();
@@ -796,7 +805,7 @@ void DeviceConfig::on_availableDeviceChanged()
 
     wbGetLibVersion((wb_uint8_t *)softversion,length);
     unsigned short len = 1024;
-    char firmwareVersion[1024]= {'\0'};;
+    char firmwareVersion[1024]= {'\0'};
     wbGetDevFirmware((wb_int8_t *)curDevName.toUtf8().constData(),(wb_int8_t *)firmwareVersion,len);
 
     QByteArray curversion = QByteArray::fromRawData((char*)softversion, length);
@@ -878,8 +887,6 @@ void DeviceConfig::queryDeviceConfig()
     wbSetDevRawDataCallBackObj((const wb_int8_t *)curname.toLatin1().data(),std::bind(&DeviceConfig::handleCmdResponse5,this,std::placeholders::_1,std::placeholders::_2));
     }
 
-
-
     if(curindex == 1)
     {
 
@@ -955,9 +962,8 @@ void DeviceConfig::queryDeviceConfig()
         ui->fdDataFreq1->setCurrentIndex(m_canFDSpeedIndex);//重复操作
         ui->canFreq1->setCurrentIndex(m_canSpeedIndex);
 
-
         bool o = true;
-        if (curchn == "CAN Settings")//can位置默认显示can1
+        if (curchn == "CAN Settings"|| curchn == "CAN设置")//can位置默认显示can1
         {
             return;
         }
@@ -975,19 +981,33 @@ void DeviceConfig::queryDeviceConfig()
         fdEnable->setChecked(fdenable[0]);
         fdBrsEnable->setChecked(brsenable[0]);
 
+        /// @date: 2023.08.30 change by ly
+        /// @brief:
+        /// 该接口用于外部使用，只获取波特率，内部操作需要获取所有参数
+        ///
         //使用CANFD功能时，采用 brs时，设定数据段波特率 CanBaudrate 中定义的值
-        unsigned long long canfdbtrate = 0;
-        wbGetCanDataBaudrate((const wb_int8_t *)m_chnname.toLatin1().data(),&canfdbtrate);
+//        unsigned long long canfdbtrate = 0;
+//        wbGetCanDataBaudrate((const wb_int8_t *)m_chnname.toLatin1().data(),&canfdbtrate);
+//        QString mm = QString::number(canfdbtrate,10);
+//        wgFDBtRate->setCurrentText(QString::number(canfdbtrate,10));
 
-        QString mm = QString::number(canfdbtrate,10);
-        wgFDBtRate->setCurrentText(QString::number(canfdbtrate,10));
+        unsigned char transMode[1];
+        wbGetCanTranciverType((const wb_int8_t *)m_chnname.toLatin1().data(),transMode);
+        if (transMode[0])
+        {
+            ui->rbCan1FIFOMode->setChecked(true);
+
+        }
+        else
+        {
+            ui->rbCan1TurBoMode->setChecked(true);
+        }
 
 
         //终端电阻
         unsigned char terminalres[1];
         wbGetCanResistanceState((const wb_int8_t *)m_chnname.toLatin1().data(),terminalres);
         tresistance->setChecked(terminalres[0]);
-
 
         //获取当前采样点配置
         unsigned long long canrate = 0;
@@ -1017,18 +1037,6 @@ void DeviceConfig::queryDeviceConfig()
         wgBtSjw->setText(QString::number(sjw[0],16));
         wgBtBrp->setText(QString::number(brp[0],16));
 
-        //获取特定波特率采样点
-    //    wbGetDefaultCanSamplePoint(const wb_uint8_t *curname.toLatin1().data(),
-    //                                wb_uint64_t rate,
-    //                                wb_float32_t samplePoint,
-    //                                wb_uint8_t* option,
-    //                                wb_uint8_t* pro_seg,
-    //                                wb_uint8_t* phase_seg1,
-    //                                wb_uint8_t* phase_seg2,
-    //                                wb_uint8_t* preDivider,
-    //                                wb_uint8_t* rJumpwidth);
-
-
         //数据段波特率采样点
         unsigned long long fdcanrate = 0;  //重复使用上面的变量名
         float fdsmpoint[1];
@@ -1047,7 +1055,6 @@ void DeviceConfig::queryDeviceConfig()
                                     fdseg2,
                                     fdbrp,
                                     fdsjw);
-
 
         wgFDRatePdv->setChecked(fdpreandcus[0]);
         wgFDBtRate->setCurrentText(QString::number(fdcanrate,10));
@@ -1069,7 +1076,7 @@ void DeviceConfig::queryDeviceConfig()
             return;
         }
 
-        if (curchn == "LIN Settings")
+        if (curchn == "LIN Settings" || "LIN设置")
         {
             return;
         }
@@ -2208,7 +2215,7 @@ void DeviceConfig::initPMSGTable()
 //    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_BUS, 55);
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_FORMAT, 85);
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_BRS, 40);
-    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_ID, 60);
+    ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_ID, 70);
     ui->tblPeriodicMsg->setColumnWidth(PERIOD_CONF_ST::COL_DATA, 220);
     setTableStyle(ui->tblPeriodicMsg);
     QFont font;
@@ -2529,11 +2536,6 @@ void DeviceConfig::fillPeriodicMessageTable()
 
 }
 
-void DeviceConfig::showDatalenError()
-{
-    QMessageBox::warning(this,"Warnning","CANFD length error,please current item ,rebuild it",QMessageBox::Yes);
-}
-
 void DeviceConfig::feedBackFilterMessageTable()
 {
     QByteArray raw = QByteArray();
@@ -2699,7 +2701,14 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 //		confWrite.data.append(Utils::Base::hexString2ByteArray(dataStr));
         if(cb1->currentIndex() == 0 && m_data.size()>8)
         {
-            emit showdatalen();
+            if (isChinese)
+            {
+               AppMessageBox::warning(this,"长度错误","输入长度超过8字节",{"确定"});
+            }
+            else
+            {
+               AppMessageBox::warning(this,"Lenght Error","The data lenght is not valid while exceeding 8 bytes.");
+            }
             continue;
         }
         if(cb1->currentIndex() == 1 )
@@ -2709,7 +2718,14 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 
             if (!a.contains(m_dataLen))
             {
-                emit showdatalen();
+                if (isChinese)
+                {
+                   AppMessageBox::warning(this,"长度错误","输入长度不符合CAN FD标准。",{"确定"});
+                }
+                else
+                {
+                   AppMessageBox::warning(this,"Lenght Error","The data lenght is not valid while using CAN FD.");
+                }
                 continue;
             }
         }
@@ -2962,6 +2978,9 @@ void DeviceConfig::onUpdateChnList(int nums)
     //ui->stackedWidget->setCurrentIndex(0);
 
 //    QTreeWidgetItem *canItem = ui->treeWidget->topLevelItem(3);
+
+    totalChannel.insert("LIN",nums);
+
     QTreeWidgetItem *linItem = ui->treeWidget->topLevelItem(4);
     delAllChildeItem(linItem);
     QFont font;
@@ -2969,10 +2988,24 @@ void DeviceConfig::onUpdateChnList(int nums)
     font.setPointSize(8);
     ui->curchannel->setFont(font);
     ui->curchannel->clear();
+    if (totalChannel.contains("CAN"))
+    {
+        for (int i = 0;i<totalChannel.value("CAN");i++)
+        {
+            ui->curchannel->addItem(QString("CAN-%1").arg(i+1));
+        }
+    }
+    if (totalChannel.contains("LIN"))
+    {
+        for (int i = 0;i<totalChannel.value("LIN");i++)
+        {
+            ui->curchannel->addItem(QString("LIN-%1").arg(i+1));
+        }
+    }
     for(int i =0;i<nums;++i)
     {
         addChannel(i);
-        ui->curchannel->addItem(QString("LIN-%1").arg(i+1));
+//        ui->curchannel->addItem(QString("LIN-%1").arg(i+1));
 
         linItem->child(i)->setFont(0,font);
     }
@@ -3004,7 +3037,7 @@ void DeviceConfig::onUpdatecanChnList(int nums)
 {
     //ui->treeWidget->setCurrentIndex(QModelIndex());
     //ui->stackedWidget->setCurrentIndex(0);
-
+    totalChannel.insert("CAN",nums);
     QTreeWidgetItem *canItem = ui->treeWidget->topLevelItem(3);
     delcanChildeItem(canItem);
     QFont font;
@@ -3012,10 +3045,24 @@ void DeviceConfig::onUpdatecanChnList(int nums)
     font.setPointSize(8);
     ui->curchannel->setFont(font);
     ui->curchannel->clear();
+    if (totalChannel.contains("CAN"))
+    {
+        for (int i = 0;i<totalChannel.value("CAN");i++)
+        {
+            ui->curchannel->addItem(QString("CAN-%1").arg(i+1));
+        }
+    }
+    if (totalChannel.contains("LIN"))
+    {
+        for (int i = 0;i<totalChannel.value("LIN");i++)
+        {
+            ui->curchannel->addItem(QString("LIN-%1").arg(i+1));
+        }
+    }
+
     for(int i =0;i<nums;++i)
     {
         addcanChannel(i);
-        ui->curchannel->addItem(QString("CAN-%1").arg(i+1));
 
         canItem->child(i)->setFont(0,font);
     }
@@ -3486,10 +3533,12 @@ void DeviceConfig::on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeW
         if (inf == "设备信息")
         {
             ui->stackedWidget->setCurrentIndex(0);
+            curindex =0;
         }
         else if (inf == "IP设置")
         {
             ui->stackedWidget->setCurrentIndex(1);
+            curindex =1;
         }
 //        else if (inf == "过滤")
 //        {
@@ -3498,18 +3547,22 @@ void DeviceConfig::on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeW
         else if (inf == "周期性消息")
         {
             ui->stackedWidget->setCurrentIndex(2);
+            curindex =2;
         }
         else if (inf == "设备管理")
         {
             ui->stackedWidget->setCurrentIndex(5);
+            curindex =5;
         }
         else if (inf == "CAN设置")
         {
             ui->stackedWidget->setCurrentIndex(3);
+            curindex =3;
         }
         else if (inf == "LIN设置")
         {
             ui->stackedWidget->setCurrentIndex(4);
+            curindex =4;
         }
         else
         {
@@ -3536,6 +3589,17 @@ void DeviceConfig::on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeW
 //                pathLabel->setText(dbpath);
                 ui->stackedWidget->setCurrentIndex(pIndex);
                 curchn = text;
+                if (pIndex ==3)
+                {
+                    ui->CANsetting->setTitle("Enable "+text);
+                    ui->CANsetting->setEnabled(true);
+                }
+                if (pIndex == 4)
+                {
+                    ui->LINsetting->setTitle("Enable "+text);
+                    ui->LINsetting->setEnabled(true);
+                }
+
 //                if (pIndex == 3)
 //                {
 //                    ui->textEdit->setText(text);
@@ -3554,24 +3618,28 @@ void DeviceConfig::on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeW
 //                ui->textEdit_2->setText("LIN");
             }
 
-
-
-            if (curindex ==3 && text == "CAN Settings")
-            {
-                return;
-            }
-            else if(curindex ==4 && text == "LIN Settings")
-            {
-                return;
-            }
-            else
-            {
-                queryDeviceConfig();
-            }
+        }
+        const QString text = item->text(0);
+        if (curindex ==3 && text == "CAN Settings")
+        {
+            ui->CANsetting->setTitle("Enable");
+            ui->CANsetting->setEnabled(false);
+            return;
+        }
+        else if(curindex ==4 && text == "LIN Settings")
+        {
+            ui->LINsetting->setTitle("Enable");
+            ui->LINsetting->setEnabled(false);
+            return;
+        }
+        else
+        {
+            queryDeviceConfig();
+        }
 
 
 //            ui->stackedWidget->setCurrentIndex(stackWidgetHelp[inf]);
-        }
+
 //    }
 
 
@@ -3753,11 +3821,29 @@ void DeviceConfig::feedbackCAN(int subBusId)
     wbSetCanfdOption((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t)wgFdEnable->isChecked(),(wb_uint8_t)wgFdBrsEnable->isChecked());
     //wbGetCanfdOption((const wb_uint8_t *)curDevName.toLatin1().data(),(wb_uint8_t *)wgFdEnable->isChecked(),(wb_uint8_t *)wgFdBrsEnable->isChecked());
 
+    /// @date: 2023.08.30 change by ly
+    /// @brief:
+    /// 启用brs是否
+
     //canfd 波特率
-    if ((wgFdEnable->isChecked()))
-    {
-        wbSetCanDataBaudrate((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint64_t)wgFDBtRate->currentText().toLongLong(&o,10));
-    }
+//        wbSetCanDataBaudrate((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint64_t)wgFDBtRate->currentText().toLongLong(&o,10));
+
+    //canfd 数据段采样点配置
+    wbSetCanDataSamplePoint((const wb_int8_t *)curDevName.toLatin1().data(),
+                            (wb_uint64_t)wgFDBtRate->currentText().toLongLong(&o,10),
+                            (wb_float32_t)wgFDBtSpt->text().toFloat(),
+                            (wb_uint8_t) wgFDRatePdv->isChecked(),
+                            (wb_uint8_t)(uintptr_t) wgFDBtPrs->text().toUInt(&o,16),
+                            (wb_uint8_t)(uintptr_t) wgFDBtPs1->text().toUInt(&o,16),
+                            (wb_uint8_t)(uintptr_t) wgFDBtPs2->text().toUInt(&o,16),
+                            (wb_uint8_t)(uintptr_t) wgFDBtBrp->text().toUInt(&o,16),
+                            (wb_uint8_t)(uintptr_t) wgFDBtSjw->text().toUInt(&o,16));
+
+    //traffic mode
+    bool transmode = ui->rbCan1FIFOMode->isChecked();
+    wbSetCanTranciverType((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t)transmode);
+
+
 
     //终端电阻
     wbEnableCanResistance((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t)ui->terminalresistance->isChecked());
@@ -3773,16 +3859,7 @@ void DeviceConfig::feedbackCAN(int subBusId)
                         (wb_uint8_t)(uintptr_t) wgBtBrp->text().toUInt(&o,16),
                         (wb_uint8_t)(uintptr_t) wgBtSjw->text().toUInt(&o,16));
 
-    //canfd 数据段采样点配置
-    wbSetCanDataSamplePoint((const wb_int8_t *)curDevName.toLatin1().data(),
-                            (wb_uint64_t)wgFDBtRate->currentText().toLongLong(&o,10),
-                            (wb_float32_t)wgFDBtSpt->text().toFloat(),
-                            (wb_uint8_t) wgFDRatePdv->isChecked(),
-                            (wb_uint8_t)(uintptr_t) wgFDBtPrs->text().toUInt(&o,16),
-                            (wb_uint8_t)(uintptr_t) wgFDBtPs1->text().toUInt(&o,16),
-                            (wb_uint8_t)(uintptr_t) wgFDBtPs2->text().toUInt(&o,16),
-                            (wb_uint8_t)(uintptr_t) wgFDBtBrp->text().toUInt(&o,16),
-                            (wb_uint8_t)(uintptr_t) wgFDBtSjw->text().toUInt(&o,16));
+
 
 	// if we hasn't get all of the config from device, don't set
 //    if (!m_isFeedBackCanEnable[subBusId]) {
@@ -4827,7 +4904,7 @@ void DeviceConfig::feedbackConfig()
 
     if (curindex == 4)
     {
-        feedbackLIN(0, ui->groupBox_27, ui->linVersion1, ui->linSpeed1, ui->ckAutoCksum);
+        feedbackLIN(0, ui->LINsetting, ui->linVersion1, ui->linSpeed1, ui->ckAutoCksum);
         //feedbackLIN(1, ui->cbLIN2Enable, ui->leLIN2Version, ui->leLIN2Speed, ui->ckLIN2AutoCksum);
     }
 
@@ -5090,9 +5167,16 @@ void DeviceConfig::handle_tblLIN1SST_itemChanged(QTableWidgetItem *item)
         QRegExp rx_dec ("[1-3][a-fA-F0-9]{0,1}|[a-fA-F0-9]{0,1}");
         if(!rx_dec.exactMatch(item->text()))
         {
-           emit showdatalen();
-           item->setText("");
-           return;
+            if (isChinese)
+            {
+               AppMessageBox::warning(this,"输入类型错误","输入包含非法字符。",{"确定"});
+            }
+            else
+            {
+               AppMessageBox::warning(this,"Input Type Error","Input words have invalid character.");
+            }
+            item->setText("");
+            return;
         }
         ui->tblLIN1SST->blockSignals(true);
         QString text = item->text();
@@ -5114,7 +5198,14 @@ void DeviceConfig::handle_tblLIN1SST_itemChanged(QTableWidgetItem *item)
         {
             if(str.size()>18)
             {
-                emit showdatalen();
+                if (isChinese)
+                {
+                    AppMessageBox::warning(this,"长度错误","输入数据长度超过9字节，只保留前9字节。",{"确定"});
+                }
+                else
+                {
+                    AppMessageBox::warning(this,"Length Error","The data lenght is not valid while exceeding 9 bytes,the first 9 bytes will be preserved.");
+                }
                 str = str.mid(0,18);
             }
         }
@@ -5122,7 +5213,14 @@ void DeviceConfig::handle_tblLIN1SST_itemChanged(QTableWidgetItem *item)
         {
             if (str.size()>16)
             {
-                emit showdatalen();
+                if (isChinese)
+                {
+                    AppMessageBox::warning(this,"长度错误","输入数据长度超过8字节，只保留前8字节。",{"确定"});
+                }
+                else
+                {
+                    AppMessageBox::warning(this,"Length Error","The data lenght is not valid while exceeding 8 bytes,the first 8 bytes will be preserved.");
+                }
                 str = str.mid(0,16);
             }
         }
@@ -5395,7 +5493,7 @@ void DeviceConfig::uploadCAN(int i, QString str, QCheckBox *en, QRadioButton *ht
 int DeviceConfig::uploadLIN1(QString str)
 {
 	QStringList list = str.split(',');
-    ui->groupBox_27->setChecked(((list[0] == "1") ? true:false));
+    ui->LINsetting->setChecked(((list[0] == "1") ? true:false));
 	ui->linVersion1->setCurrentIndex(list[1].toInt());
 	ui->linSpeed1->setText(list[2]);
 	ui->ckAutoCksum->setChecked((list[3] == "1")?true:false);
@@ -5723,7 +5821,7 @@ QString DeviceConfig::downloadLIN1()
 {
 	QString line = "";
 
-    line+=((ui->groupBox_27->isChecked()) ? "1,":"0,");
+    line+=((ui->LINsetting->isChecked()) ? "1,":"0,");
 	line+=QString::number(ui->linVersion1->currentIndex());
 	line+=",";
 	line+=ui->linSpeed1->text();
@@ -7393,9 +7491,16 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
                    "|655[0-2]\\d|6553[0-5])$");
         if(!rx.exactMatch(item->text()))
         {
-           emit showdatalen();
-           item->setText("");
-           return;
+            if (isChinese)
+            {
+               AppMessageBox::warning(this,"输入类型错误","输入包含非法字符。",{"确定"});
+            }
+            else
+            {
+               AppMessageBox::warning(this,"Input Type Error","Input words have invalid character.");
+            }
+            item->setText("");
+            return;
         }
     }
     if (item->column() == 5)
@@ -7404,9 +7509,16 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
         QRegExp rx_dec ("1[a-fA-F0-9]{0,7}|[a-fA-F0-9]{0,7}");
         if(!rx_dec.exactMatch(item->text()))
         {
-           emit showdatalen();
-           item->setText("");
-           return;
+            if (isChinese)
+            {
+                AppMessageBox::warning(this,"输入类型错误","输入字符应该在0-1FFFFFFF之间。",{"确定"});
+            }
+            else
+            {
+                AppMessageBox::warning(this,"Input Type Error","Input words should between 0-1FFFFFFF.");
+            }
+            item->setText("");
+            return;
         }
         ui->tblPeriodicMsg->blockSignals(true);
         QString text = item->text();
@@ -7421,6 +7533,8 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
     }
     if (item->column() == 6)
     {
+        ui->tblPeriodicMsg->resizeRowsToContents();
+        ui->tblPeriodicMsg->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
         if (item->text() =="")
         {
             return;
@@ -7429,17 +7543,53 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
 
         if(!dec.exactMatch(item->text()))
         {
-           emit showdatalen();
-           item->setText("");
-           return;
+            if (isChinese)
+            {
+               AppMessageBox::warning(this,"输入类型错误","输入包含非法字符。",{"确定"});
+            }
+            else
+            {
+               AppMessageBox::warning(this,"Input Type Error","Input words have invalid character.");
+            }
+            item->setText("");
+            return;
         }
         ui->tblPeriodicMsg->blockSignals(true);
         QString str = item->text();
-        if (str.size()>128)
+        int a = ui->tblPeriodicMsg->currentRow();
+        if (qobject_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(a,3))->currentIndex() ==0)//->children().at(0))->setEnabled(false);)
         {
-            emit showdatalen();
-            str = str.mid(0,128);
+            if (str.size()>16)
+            {
+                if (isChinese)
+                {
+                    AppMessageBox::warning(this,"长度错误","输入数据长度超过8字节，只保留前8字节。",{"确定"});
+                }
+                else
+                {
+                    AppMessageBox::warning(this,"Length Error","The data lenght is not valid while exceeding 8 bytes,the first 8 bytes will be preserved.");
+                }
+                str = str.mid(0,16);
+            }
+
         }
+        else
+        {
+            if (str.size()>128)
+            {
+                if (isChinese)
+                {
+                    AppMessageBox::warning(this,"长度错误","输入数据长度超过64字节，只保留前64字节。",{"确定"});
+                }
+                else
+                {
+                    AppMessageBox::warning(this,"Length Error","The data lenght is not valid while exceeding 64 bytes,the first 64 bytes will be preserved.");
+                }
+
+                str = str.mid(0,128);
+            }
+        }
+
         if (str.count()%2 != 0)
         {
             str = "0"+str;
@@ -7453,6 +7603,7 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
         item->setText(str);
     }
     ui->tblPeriodicMsg->blockSignals(false);
+
 }
 
 
@@ -7469,4 +7620,16 @@ void DeviceConfig::onComboBoxIndexChanged(int index)
     }
 }
 
+
+void DeviceConfig::on_fdBrsEnable1_stateChanged(int state)
+{
+    if(state)
+    {
+        ui->groupBox_2->setEnabled(true);
+    }
+    else
+    {
+        ui->groupBox_2->setEnabled(false);
+    }
+}
 

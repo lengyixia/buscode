@@ -6,7 +6,7 @@
 #include "krecursivefilterproxymodel.h"
 #include "utils.h"
 #include "projectobject.h"
-#include <QMessageBox>
+#include "appmessagebox.h"
 
 DbObjSelectDialog::DbObjSelectDialog(const Channel &chn,QWidget *parent) :
     QDialog(parent),
@@ -16,16 +16,16 @@ DbObjSelectDialog::DbObjSelectDialog(const Channel &chn,QWidget *parent) :
     ui->setupUi(this);
     setWindowFlags((windowFlags() | Qt::Drawer) & ~Qt::WindowContextHelpButtonHint);
 
-    ui->m_treeView->setStyleSheet("::item {padding: 2px}");
-    ui->m_treeView->setIndentation(20);
-    ui->m_treeView->setUniformRowHeights(true);
-    ui->m_treeView->header()->setDefaultSectionSize(120);
-    ui->m_treeView->header()->setMinimumSectionSize(35);
-    ui->m_treeView->header()->setSortIndicator(0, Qt::AscendingOrder);
-    ui->m_treeView->setSelectionMode(QAbstractItemView::SingleSelection);
-    ui->m_treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
+    ui->treeView->setStyleSheet("::item {padding: 2px}");
+    ui->treeView->setIndentation(20);
+    ui->treeView->setUniformRowHeights(true);
+    ui->treeView->header()->setDefaultSectionSize(120);
+    ui->treeView->header()->setMinimumSectionSize(35);
+    ui->treeView->header()->setSortIndicator(0, Qt::AscendingOrder);
+    ui->treeView->setSelectionMode(QAbstractItemView::SingleSelection);
+    ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
 
-    m_model = new QStandardItemModel(ui->m_treeView);
+    m_model = new QStandardItemModel(ui->treeView);
     m_sortModel = new Utils::KRecursiveFilterProxyModel(this);
 
     ui->m_lineEdit->setPlaceholderText(tr("Filter"));
@@ -56,7 +56,7 @@ int DbObjSelectDialog::customExec()
 
     if(!buildModels())
     {
-        QMessageBox::information(this,"Tips","The database is not loaded.");
+        AppMessageBox::information(this,"Tip","Before using this feature, you should first add a database.");
         return QDialog::Rejected;
     }
     return exec();
@@ -65,86 +65,24 @@ int DbObjSelectDialog::customExec()
 void DbObjSelectDialog::setFilter(const QString &filter)
 {
     m_sortModel->setFilterFixedString(filter);
-    ui->m_treeView->expandAll();
+    ui->treeView->expandAll();
 }
 
-//can选择数据库节点使用-------------------------------------
-DbcNodeSelectDialog::DbcNodeSelectDialog(const Channel &chn,QWidget *parent)
-    : DbObjSelectDialog(chn,parent)
+void DbObjSelectDialog::on_treeView_doubleClicked(const QModelIndex &index)
 {
-    setWindowTitle("Nodes");
-}
-
-bool DbcNodeSelectDialog::getSelectedNode(QString &outputName)
-{
-    if (!ui->m_treeView->selectionModel())
-        return false;
-
-    QModelIndexList indexes = ui->m_treeView->selectionModel()->selection().indexes();
-
-    if (!indexes.count())
-        return false;
-
-    QModelIndex sourceIndex = m_sortModel->mapToSource(indexes.at(0));
-    if (!sourceIndex.isValid())
-        return false;
-
-    QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
-    if (!sourceIndexC0.isValid())
-        return false;
-
-    outputName = sourceIndexC0.data().toString();
-
-    QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
-    QVariant var = item->data(ROLE_DB_VALUE);
-    if (!var.isValid())
-        return false;
-
-    return true;
-}
-
-void DbObjSelectDialog::on_m_treeView_doubleClicked(const QModelIndex &index)
-{
+    if(index.column()!=0) return;
     if(index.isValid() && !index.child(0, 0).isValid()) accept();
-}
-
-bool DbcNodeSelectDialog::buildModels()
-{
-    Q_ASSERT(m_channel.type==Channel::CanChannel);
-    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_channel.name);
-    if(!network) return false;
-
-    m_model->setHorizontalHeaderLabels(QStringList()<<"Name"<<"Comment");
-    QStandardItem *itemNetwork = new QStandardItem(network->name);
-    m_model->appendRow(itemNetwork);
-    QStandardItem *itemNNode = new QStandardItem("Nodes");
-    itemNetwork->appendRow(itemNNode);
-
-    for(auto it = network->nodes.cbegin();it!=network->nodes.cend();++it)
-    {
-        QStandardItem *itemNode = new QStandardItem(it.value().name);
-        itemNode->setData(it.value().name,ROLE_DB_VALUE);
-        itemNNode->appendRow(itemNode);
-    }
-
-    m_sortModel->setSourceModel(m_model);
-    m_sortModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
-    m_sortModel->setFilterKeyColumn(-1);
-    ui->m_treeView->setModel(m_sortModel);
-    ui->m_treeView->expand(m_sortModel->index(0, 0));
-
-    QHeaderView *header = ui->m_treeView->header();
-    header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
-    return true;
 }
 
 void DbObjSelectDialog::addCanSignal(const QString &chnName)
 {
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
     if(!network) return;
+
     QStandardItem *itemNetwork = new QStandardItem(chnName);
     m_model->appendRow(itemNetwork);
     QStandardItem *itemSignals = new QStandardItem("Signals");
+    itemNetwork->appendRow(itemSignals);
     for(const auto &message : network->messages)
     {
         for(const auto &sig : message.m_signals)
@@ -176,11 +114,11 @@ void DbObjSelectDialog::addCanSignal(const QString &chnName)
     m_sortModel->setSourceModel(m_model);
     m_sortModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
     m_sortModel->setFilterKeyColumn(-1);
-    ui->m_treeView->setModel(m_sortModel);
-    ui->m_treeView->expand(m_sortModel->index(0, 0));
-    ui->m_treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    ui->treeView->setModel(m_sortModel);
+    //ui->m_treeView->expand(m_sortModel->index(0, 0));
+    ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
 
-    QHeaderView *header = ui->m_treeView->header();
+    QHeaderView *header = ui->treeView->header();
     if (header->count() > 2)
     {
         header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
@@ -193,7 +131,7 @@ void DbObjSelectDialog::addCanNode(const QString &chnName)
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
     if(!network) return;
 
-    QStandardItem *itemNetwork = new QStandardItem(network->name);
+    QStandardItem *itemNetwork = new QStandardItem(chnName);
     m_model->appendRow(itemNetwork);
     QStandardItem *itemNNode = new QStandardItem("Nodes");
     itemNetwork->appendRow(itemNNode);
@@ -208,47 +146,83 @@ void DbObjSelectDialog::addCanNode(const QString &chnName)
     m_sortModel->setSourceModel(m_model);
     m_sortModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
     m_sortModel->setFilterKeyColumn(-1);
-    ui->m_treeView->setModel(m_sortModel);
-    ui->m_treeView->expand(m_sortModel->index(0, 0));
+    ui->treeView->setModel(m_sortModel);
+    //ui->m_treeView->expand(m_sortModel->index(0, 0));
 
-    QHeaderView *header = ui->m_treeView->header();
+    QHeaderView *header = ui->treeView->header();
     header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+}
+
+//can选择数据库节点使用-------------------------------------
+DbcNodeSelectDialog::DbcNodeSelectDialog(const Channel &chn,QWidget *parent)
+    : DbObjSelectDialog(chn,parent)
+{
+    setWindowTitle("Nodes");
+}
+
+bool DbcNodeSelectDialog::getSelectedNode(QString &outputName)
+{
+    outputName.clear();
+    if (!ui->treeView->selectionModel()) return false;
+    QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
+    if (!indexes.count()) return false;
+
+    QModelIndex sourceIndex = m_sortModel->mapToSource(indexes.at(0));
+    if (!sourceIndex.isValid()) return false;
+
+    QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
+    if (!sourceIndexC0.isValid()) return false;
+
+    outputName = sourceIndexC0.data().toString();
+
+    QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
+    QVariant var = item->data(ROLE_DB_VALUE);
+    if (!var.isValid()) return false;
+
+    return true;
+}
+
+bool DbcNodeSelectDialog::buildModels()
+{
+    Q_ASSERT(m_channel.type==Channel::CanChannel);
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_channel.name);
+    if(!network) return false;
+
+    m_model->setHorizontalHeaderLabels(QStringList()<<"Name"<<"Comment");
+    addCanNode(m_channel.name);
+    return true;
 }
 
 DbcSignalSelectDialog::DbcSignalSelectDialog(const Channel &chn, QWidget *parent)
     : DbObjSelectDialog(chn,parent)
 {
     setWindowTitle("Signals");
-    ui->m_treeView->setSelectionMode(QAbstractItemView::SingleSelection);
-    ui->m_treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
+    ui->treeView->setSelectionMode(QAbstractItemView::SingleSelection);
+    ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
 }
 
 bool DbcSignalSelectDialog::getSelectSignal(QStringList &sigNameList, QList<quint32> &msgIdList)
 {
-    if (!ui->m_treeView->selectionModel())
+    if (!ui->treeView->selectionModel())
         return false;
 
-    QModelIndexList indexes = ui->m_treeView->selectionModel()->selection().indexes();
+    QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
 
     if (!indexes.count())
         return false;
-    for (auto index : indexes) {
-
-        if (index.column() != 0)
-            continue;
+    for (auto index : indexes)
+    {
+        if (index.column() != 0) continue;
 
         QModelIndex sourceIndex = m_sortModel->mapToSource(index);
-        if (!sourceIndex.isValid())
-            return false;
+        if (!sourceIndex.isValid()) return false;
 
         QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
-        if (!sourceIndexC0.isValid())
-            return false;
+        if (!sourceIndexC0.isValid()) return false;
 
         QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
         QVariant var = item->data(ROLE_DB_VALUE);
-        if (!var.isValid())
-            return false;
+        if (!var.isValid()) return false;
 
         sigNameList.append(sourceIndexC0.data().toString());
         msgIdList.append(var.value<quint32>());
@@ -269,11 +243,41 @@ bool DbcSignalSelectDialog::buildModels()
 AllDbNodeSelectDialog::AllDbNodeSelectDialog(QWidget *parent)
     : DbObjSelectDialog(Channel(),parent)
 {
+    setWindowTitle("Nodes");
 }
 
-bool AllDbNodeSelectDialog::getSelectedNodes(QStringList &outputNames)
+bool AllDbNodeSelectDialog::getSelectedNodes(QList<QPair<QString,QString>> &outputNames)
 {
+    outputNames.clear();
+    if(!ui->treeView->selectionModel()) return false;
+    QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
+    if (!indexes.count()) return false;
 
+    for (const auto &index : indexes)
+    {
+        QString vName;
+        QString nodeName;
+        if(index.column() != 0) continue;
+
+        QModelIndex sourceIndex = m_sortModel->mapToSource(index);
+        if (!sourceIndex.isValid()) continue;
+
+        QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
+        if (!sourceIndexC0.isValid()) continue;
+
+        QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
+        QVariant var = item->data(ROLE_DB_VALUE);
+        if (!var.isValid()) continue;
+
+        QStandardItem *p = item->parent();
+        while(p!=nullptr)
+        {
+            vName = p->text();
+            p = p->parent();
+        }
+        nodeName = sourceIndexC0.data().toString();
+        outputNames.append(qMakePair(vName,nodeName));
+    }
     return true;
 }
 
@@ -290,6 +294,7 @@ bool AllDbNodeSelectDialog::buildModels()
         addCanNode(vname);
         flag = true;
     }
+    ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
     return flag;
 }
 
@@ -297,16 +302,17 @@ bool AllDbNodeSelectDialog::buildModels()
 AllDbSignalSelectDialog::AllDbSignalSelectDialog(QWidget *parent)
     : DbObjSelectDialog(Channel(),parent)
 {
+    setWindowTitle("Signals");
 }
 
 bool AllDbSignalSelectDialog::getSelectSignal(QList<std::pair<QString, QString> > &sigList)
 {
     sigList.clear();
-    if (!ui->m_treeView->selectionModel()) return false;
-    QModelIndexList indexes = ui->m_treeView->selectionModel()->selection().indexes();
+    if (!ui->treeView->selectionModel()) return false;
+    QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
     if (!indexes.count()) return false;
 
-    for (auto index : indexes)
+    for (const auto &index : indexes)
     {
         QString vname;
         QString signame;
@@ -337,8 +343,8 @@ bool AllDbSignalSelectDialog::getSelectSignal(QList<std::pair<QString, QString> 
 bool AllDbSignalSelectDialog::getSelectSignal(QList<std::tuple<QString,QString,quint32>> &sigList)
 {
     sigList.clear();
-    if (!ui->m_treeView->selectionModel()) return false;
-    QModelIndexList indexes = ui->m_treeView->selectionModel()->selection().indexes();
+    if (!ui->treeView->selectionModel()) return false;
+    QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
     if (!indexes.count()) return false;
 
     for (auto index : indexes)

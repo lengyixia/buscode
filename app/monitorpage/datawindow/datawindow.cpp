@@ -10,7 +10,7 @@
 #include <QLayout>
 #include <QTimer>
 #include <QHeaderView>
-#include <QMessageBox>
+#include "appmessagebox.h"
 #include "canobject.h"
 #define  ROW_HEIGHT 30
 
@@ -127,7 +127,7 @@ void DataWindow::addNewSignals(const QList<std::pair<QString, QString> > &sigLis
     }
     if(hasRepeat)
     {
-        QMessageBox::information(this,"Tip","There are added signals that have been ignored");
+        AppMessageBox::information(this,"Tip","There are added signals that have been ignored.");
     }
 }
 

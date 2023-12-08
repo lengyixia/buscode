@@ -25,8 +25,8 @@ protected:
     void showEvent(QShowEvent *) override;
 
 private slots:
-    void on_buttonBox_accepted();
-    void on_buttonBox_rejected();
+    void on_ok_clicked();
+    void on_cancel_clicked();
 
 private:
     void initBusNumGroupBox();

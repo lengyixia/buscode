@@ -31,7 +31,7 @@
     </layout>
    </item>
    <item row="1" column="0">
-    <widget class="QTreeView" name="m_treeView">
+    <widget class="QTreeView" name="treeView">
      <property name="editTriggers">
       <set>QAbstractItemView::NoEditTriggers</set>
      </property>

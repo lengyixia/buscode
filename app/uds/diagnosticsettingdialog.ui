@@ -133,7 +133,7 @@
       </font>
      </property>
      <property name="currentIndex">
-      <number>1</number>
+      <number>0</number>
      </property>
      <widget class="QWidget" name="page">
       <layout class="QGridLayout" name="gridLayout_15">
@@ -167,12 +167,17 @@
          </property>
          <item>
           <property name="text">
-           <string>ISO15765(DoCAN)</string>
+           <string>ISO15765-2</string>
           </property>
          </item>
          <item>
           <property name="text">
-           <string>ISO13400(DoIP)</string>
+           <string>ISO17987-2</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>ISO13400-2</string>
           </property>
          </item>
         </widget>
@@ -421,7 +426,7 @@
         </widget>
        </item>
        <item row="0" column="1" colspan="2">
-        <widget class="QComboBox" name="comboBox">
+        <widget class="QComboBox" name="protocalBox">
          <property name="editable">
           <bool>false</bool>
          </property>
@@ -431,6 +436,16 @@
          <item>
           <property name="text">
            <string>CAN</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>LIN</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>Ethernet</string>
           </property>
          </item>
         </widget>
@@ -657,7 +672,13 @@
         </font>
        </property>
        <property name="title">
-        <string>CANFD</string>
+        <string>Enable CAN FD</string>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+       <property name="checked">
+        <bool>false</bool>
        </property>
        <layout class="QGridLayout" name="gridLayout_2">
         <item row="0" column="0">
@@ -793,7 +814,7 @@
         <enum>QFrame::Sunken</enum>
        </property>
        <property name="currentIndex">
-        <number>1</number>
+        <number>0</number>
        </property>
        <widget class="QWidget" name="page_4">
         <layout class="QGridLayout" name="gridLayout_8">
@@ -845,7 +866,7 @@
             <property name="geometry">
              <rect>
               <x>0</x>
-              <y>0</y>
+              <y>-37</y>
               <width>690</width>
               <height>514</height>
              </rect>
@@ -1633,7 +1654,7 @@
                    </font>
                   </property>
                   <property name="text">
-                   <string>Group IP:</string>
+                   <string>Multicast IP:</string>
                   </property>
                  </widget>
                 </item>
@@ -1760,7 +1781,7 @@
                    </font>
                   </property>
                   <property name="text">
-                   <string>Group Port:</string>
+                   <string>Multicst Port:</string>
                   </property>
                  </widget>
                 </item>
@@ -2193,6 +2214,143 @@
      </widget>
      <widget class="QWidget" name="page_3">
       <layout class="QGridLayout" name="gridLayout_14">
+       <item row="2" column="0">
+        <widget class="QGroupBox" name="groupBox_2">
+         <property name="font">
+          <font>
+           <family>等线</family>
+           <bold>true</bold>
+          </font>
+         </property>
+         <property name="title">
+          <string>SeedKey</string>
+         </property>
+         <layout class="QGridLayout" name="gridLayout_10">
+          <item row="0" column="0">
+           <layout class="QHBoxLayout" name="horizontalLayout_23">
+            <item>
+             <widget class="QLabel" name="label_5">
+              <property name="font">
+               <font>
+                <family>等线</family>
+                <bold>false</bold>
+               </font>
+              </property>
+              <property name="text">
+               <string>DLL:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="lineEdit_10">
+              <property name="font">
+               <font>
+                <family>等线</family>
+                <bold>false</bold>
+               </font>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item row="1" column="0">
+           <widget class="QCheckBox" name="checkBox">
+            <property name="font">
+             <font>
+              <family>等线</family>
+              <bold>false</bold>
+             </font>
+            </property>
+            <property name="text">
+             <string>SeedKey Code</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item row="3" column="0">
+        <widget class="QGroupBox" name="groupBox">
+         <property name="font">
+          <font>
+           <family>等线</family>
+           <bold>true</bold>
+          </font>
+         </property>
+         <property name="title">
+          <string>GroupBox</string>
+         </property>
+         <layout class="QGridLayout" name="gridLayout_3">
+          <item row="0" column="0">
+           <layout class="QHBoxLayout" name="horizontalLayout_24">
+            <item>
+             <widget class="QLabel" name="label_32">
+              <property name="font">
+               <font>
+                <family>等线</family>
+                <bold>false</bold>
+               </font>
+              </property>
+              <property name="text">
+               <string>P2 Timeout:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="lineEdit_12">
+              <property name="font">
+               <font>
+                <family>等线</family>
+                <bold>false</bold>
+               </font>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item row="1" column="0">
+           <layout class="QHBoxLayout" name="horizontalLayout_25">
+            <item>
+             <widget class="QLabel" name="label_33">
+              <property name="font">
+               <font>
+                <family>等线</family>
+                <bold>false</bold>
+               </font>
+              </property>
+              <property name="text">
+               <string>P2 Extended:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="lineEdit_13">
+              <property name="font">
+               <font>
+                <family>等线</family>
+                <bold>false</bold>
+               </font>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item row="2" column="0">
+           <spacer name="verticalSpacer_2">
+            <property name="orientation">
+             <enum>Qt::Vertical</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>40</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+         </layout>
+        </widget>
+       </item>
        <item row="0" column="0">
         <widget class="QGroupBox" name="gbTestPresentCyclic">
          <property name="enabled">
@@ -2400,141 +2558,17 @@
         </widget>
        </item>
        <item row="1" column="0">
-        <widget class="QGroupBox" name="groupBox_2">
-         <property name="font">
-          <font>
-           <family>等线</family>
-           <bold>true</bold>
-          </font>
+        <spacer name="verticalSpacer_3">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
          </property>
-         <property name="title">
-          <string>SeedKey</string>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
          </property>
-         <layout class="QGridLayout" name="gridLayout_10">
-          <item row="0" column="0">
-           <layout class="QHBoxLayout" name="horizontalLayout_23">
-            <item>
-             <widget class="QLabel" name="label_5">
-              <property name="font">
-               <font>
-                <family>等线</family>
-                <bold>false</bold>
-               </font>
-              </property>
-              <property name="text">
-               <string>DLL:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLineEdit" name="lineEdit_10">
-              <property name="font">
-               <font>
-                <family>等线</family>
-                <bold>false</bold>
-               </font>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item row="1" column="0">
-           <widget class="QCheckBox" name="checkBox">
-            <property name="font">
-             <font>
-              <family>等线</family>
-              <bold>false</bold>
-             </font>
-            </property>
-            <property name="text">
-             <string>SeedKey Code</string>
-            </property>
-           </widget>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <item row="2" column="0">
-        <widget class="QGroupBox" name="groupBox">
-         <property name="font">
-          <font>
-           <family>等线</family>
-           <bold>true</bold>
-          </font>
-         </property>
-         <property name="title">
-          <string>GroupBox</string>
-         </property>
-         <layout class="QGridLayout" name="gridLayout_3">
-          <item row="0" column="0">
-           <layout class="QHBoxLayout" name="horizontalLayout_24">
-            <item>
-             <widget class="QLabel" name="label_32">
-              <property name="font">
-               <font>
-                <family>等线</family>
-                <bold>false</bold>
-               </font>
-              </property>
-              <property name="text">
-               <string>P2 Timeout:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLineEdit" name="lineEdit_12">
-              <property name="font">
-               <font>
-                <family>等线</family>
-                <bold>false</bold>
-               </font>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item row="1" column="0">
-           <layout class="QHBoxLayout" name="horizontalLayout_25">
-            <item>
-             <widget class="QLabel" name="label_33">
-              <property name="font">
-               <font>
-                <family>等线</family>
-                <bold>false</bold>
-               </font>
-              </property>
-              <property name="text">
-               <string>P2 Extended:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLineEdit" name="lineEdit_13">
-              <property name="font">
-               <font>
-                <family>等线</family>
-                <bold>false</bold>
-               </font>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item row="2" column="0">
-           <spacer name="verticalSpacer_2">
-            <property name="orientation">
-             <enum>Qt::Vertical</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>20</width>
-              <height>40</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
-         </layout>
-        </widget>
+        </spacer>
        </item>
       </layout>
      </widget>

@@ -26,13 +26,14 @@
 #include "projectmanager.h"
 #include "projectobject.h"
 #include "connobject.h"
+#include "appmessagebox.h"
 
 
 /// @date: 2023.08.30 change by name
 /// @brief:
 
 #define INFO() qInfo() << __func__
-
+extern bool isChinese;
 DiagnosticWindow::DiagnosticWindow(QString name/*, IniNode &sectionConfig*//* IProject *p, int bus*/,int canNum ,QWidget *parent, UDSTPType type) :
 //    QMainWindow(parent),
     QWidget(parent),
@@ -577,6 +578,7 @@ void DiagnosticWindow::showUdsSettingDialog()
     layout->setContentsMargins(0,0,0,0);
     ui->stackedWidget->setCurrentIndex(1);
     ui->stackedWidget->widget(1)->setLayout(layout);
+
 
 
 //    m_settingDialog->show();
@@ -2033,7 +2035,20 @@ void DiagnosticWindow::initCanConnection()
 bool DiagnosticWindow::messageBoxInfoDevIsConnected()
 {
     if (!m_devIsConnected) {
-        QMessageBox::warning(this, QString("Connection Error:"), QString("Connection with device is lost, please check the connection!"));
+        QString name;
+        QString info;
+        if (isChinese)
+        {
+            name = "连接错误";
+            info = "请检查设备连接！";
+        }
+        else
+        {
+            name = "Connection Error";
+            info = "Connection with device is lost, please check the connection!";
+        }
+        AppMessageBox::warning(this,name,info,{"确定"});
+
         return false;
     }
     return true;
@@ -2290,7 +2305,7 @@ void DiagnosticWindow::on_pbLoadAlgrthmScript0xFC_clicked()
 
 void DiagnosticWindow::setSecurityAccessScriptLoadStatus(int ret)
 {
-    QString message;
+    QString message = "";
     QString style;
     if (ret == 0){
         message = tr("Load Success");
@@ -2453,7 +2468,7 @@ void DiagnosticWindow::on_leScriptFileName0xFC_editingFinished()
         return;
     }
     int ret = service->setScriptFileName(fileName);
-    setSecurityAccessScriptLoadStatus(ret);
+    //setSecurityAccessScriptLoadStatus(ret);
 }
 
 void DiagnosticWindow::on_leGroupServicesDelay_editingFinished()

@@ -3,7 +3,7 @@
 #include "projectobject.h"
 #include "databaseloadrow.h"
 #include "databasemanager.h"
-#include <QMessageBox>
+#include "appmessagebox.h"
 
 DatabasePage::DatabasePage(QWidget *parent) :
     QDialog(parent),
@@ -50,7 +50,7 @@ void DatabasePage::onEthNumChange(int num)
     setControlRowNum(Channel::EthChannel,ui->ethernetLayout,"Ethernet",num);
 }
 
-void DatabasePage::on_buttonBox_accepted()
+void DatabasePage::on_ok_clicked()
 {
     DataBaseManager &dbManager = AppSingleton<DataBaseManager>::instance();
     bool flag = true;
@@ -69,11 +69,11 @@ void DatabasePage::on_buttonBox_accepted()
 
     if(!flag)
     {
-        QMessageBox::critical(this,"Critical","An error occurred while loading database");
+        AppMessageBox::critical(this,"Database Load Error","An error occurred while loading database.");
     }
 }
 
-void DatabasePage::on_buttonBox_rejected()
+void DatabasePage::on_cancel_clicked()
 {
     close();
 }

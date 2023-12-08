@@ -1063,7 +1063,7 @@ void DiagnosticWindow::fillServiceData(ServiceObject *service1)
         QString scriptName = serviceFuncBlock->scriptFileName();
         ui->leScriptFileName0xFC->setText(scriptName);
         int ret = serviceFuncBlock->setScriptFileName(scriptName);
-        setSecurityAccessScriptLoadStatus(ret);
+//        setSecurityAccessScriptLoadStatus(ret);
 
         ui->ckSuppressPosRes0xFC->setChecked(service->getSuppressPosRspMsgIndicationBit());
 

@@ -17,7 +17,7 @@ void CanReceiveThread::stopReceive()
 
 void CanReceiveThread::run()
 {
-    const int MSGSIZE = 100;
+    const int MSGSIZE = 1000;
     wb_uint16_t msglen = MSGSIZE;
     PRxMsgVec rxMsgVec;
 

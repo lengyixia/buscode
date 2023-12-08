@@ -5,7 +5,7 @@
 #include "databasemanager.h"
 #include "periodicmessage.h"
 #include "panelsignalform.h"
-#include <QMessageBox>
+#include "appmessagebox.h"
 
 #define SHOWCOLUM 2
 #define MAXCOLUMWIDHT 400
@@ -157,7 +157,7 @@ void CanPanelWidget::onNeedDelete(const QString &name)
 {
     if(m_isRunning)
     {
-        QMessageBox::warning(this,"Warning","Please don't delete signal when running");
+        AppMessageBox::warning(this,"Delete Failed","Please don't delete signal when running.");
         return;
     }
 
@@ -207,7 +207,7 @@ void CanPanelWidget::on_addSigBtn_clicked()
     }
     if(hasRepeat)
     {
-        QMessageBox::information(this,"Tip","There are added signals that have been ignored");
+        AppMessageBox::information(this,"Tip","There are added signals that have been ignored.");
     }
 }
 

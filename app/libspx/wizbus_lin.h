@@ -23,7 +23,7 @@ WB_SHARED_EXPORT int  wbGetAvaliableLinChns(wb_int8_t *chns,
 //打开lin端口
 WB_SHARED_EXPORT int  wbOpenLinChn(const wb_int8_t *chnName, wb_uint16_t buffersize);
 //是否开启接收功能
-WB_SHARED_EXPORT int  wbLinChnEnablePolling(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int  wbLinChnEnableRecv(const wb_int8_t *chnName,
                                            wb_int8_t enable);
 WB_SHARED_EXPORT int  wbCloseLinChn(const wb_int8_t *chnName);
 //设置/读取lin波特率，lin波特率范围: [1K,20K]

@@ -341,13 +341,11 @@ signals:
     void emitQMessageBox(QString _title,QString _text);
     void sendMsgRaw(const QByteArray &);
     void senddata(QByteArray m_rdata);
-    void showdatalen();
     void sendCurname(QString name);
 
     void bustypeChanged(int row);
 		
 public slots:
-    void showDatalenError();
 //	void handleCmdResponse(const QByteArray &);
     void onManual_canBitTimingSelected(int subBusId);
 //    void handleCmdResponse1(const QByteArray &raw);
@@ -369,9 +367,9 @@ private slots:
 	void on_radioTTypeHCAN2_clicked() {resetRadios(2, true, true, false, false, false);}
 	void on_radioTTypeFTCAN2_clicked() {resetRadios(2, true, false, true, false, false);}
 	void on_radioTTypeSCAN2_clicked() {resetRadios(2, true, false, true, true, true);}
-	void on_radioTTypeHCAN1_clicked(){resetRadios(1, true, true, false, false, false);}
-	void on_radioTTypeFTCAN1_clicked() {resetRadios(1, true, false, true, false, false);}
-	void on_radioTTypeSCAN1_clicked() {resetRadios(1, true, false, true, true, true);}
+//	void on_radioTTypeHCAN1_clicked(){resetRadios(1, true, true, false, false, false);}
+//	void on_radioTTypeFTCAN1_clicked() {resetRadios(1, true, false, true, false, false);}
+//	void on_radioTTypeSCAN1_clicked() {resetRadios(1, true, false, true, true, true);}
     void on_btnCancel_clicked();
     void on_btnApply_clicked();
     void on_btnSave_clicked();
@@ -455,6 +453,8 @@ private slots:
 
     void on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item);
     void onComboBoxIndexChanged(int index);
+
+    void on_fdBrsEnable1_stateChanged(int state);
 
 private:
 	static const char *titleName;
@@ -678,6 +678,7 @@ private:
     void delcanChildeItem(QTreeWidgetItem *item);
 
     QMap<int, QComboBox*> map;
+    QMap<QString,int> totalChannel;
 
 };
 

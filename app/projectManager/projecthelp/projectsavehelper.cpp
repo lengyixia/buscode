@@ -52,7 +52,7 @@ void ProjectSaveHelper::newProject()
     clearToolBtnAction(ui->panelWBtn);
     clearToolBtnAction(ui->replayWBtn);
     clearToolBtnAction(ui->newTaskWBtn);
-    clearToolBtnAction(ui->pythonWBtn);
+//    clearToolBtnAction(ui->pythonWBtn);
 
     //删除所有的sub窗口
     ui->tabWidget->clear();
@@ -117,7 +117,10 @@ void ProjectSaveHelper::saveProject(const QString &path)
     ProjectManager *manager = ProjectManager::instance();
     manager->saveConfgiToFile(path);
     manager->clearAllModule();
-    AppSingleton<ProjectObject>::instance().setProjectPath(path);
+    ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+    proObj.setProjectPath(path);
+    proObj.addHistoryPath(path);
+    m_mainWindow->setRecentProjectAction();
 }
 
 void ProjectSaveHelper::addWidget(TracePage *w)
@@ -269,11 +272,6 @@ void ProjectSaveHelper::saveWorkArea()
 void ProjectSaveHelper::saveChannlWindow()
 {
     PModule module = ProjectManager::instance()->creatModule("Channel",NoTypeModule);
-
-//    PAttriArray windowArray = module->creatAttribudeArray("Window");
-//    windowArray->setAttribute("X",m_mainWindow.interfacepage->x());
-//    windowArray->setAttribute("Y",m_mainWindow.interfacepage->y());
-//    windowArray->setAttribute("Show",m_mainWindow.interfacepage->isHidden());
 
     PAttriArray countArray = module->creatAttribudeArray("Count");
     ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
@@ -433,10 +431,10 @@ void ProjectSaveHelper::saveNewTaskWindow()
     {
 //        for (int j =0;j<m_newtaskList.size();j++)
 //        {
-
-            PAttriArray countArray = module->creatAttribudeArray(m_newtaskList[i]->m_name);
+            const QString pageName = QString("Diagnostic Window %1").arg(i);
+            PAttriArray countArray = module->creatAttribudeArray(pageName);
     //        PModule module = ProjectManager::instance()->creatModule(m_newtaskList[i]->m_name,NoTypeModule);
-
+            countArray->setAttribute("Title",m_newtaskList[i]->m_name);
             DiagnosticWindow *m_diag = m_newtaskList[i];
             m_diag->feedbackUdsConfig(pGroupItemList,groupService,serviceId,requestId,responseId,rawData);
 

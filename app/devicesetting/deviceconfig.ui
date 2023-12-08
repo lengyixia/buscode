@@ -228,24 +228,24 @@
         <rect>
          <x>12</x>
          <y>12</y>
-         <width>771</width>
-         <height>222</height>
+         <width>761</width>
+         <height>181</height>
         </rect>
        </property>
        <property name="font">
         <font>
          <family>等线</family>
-         <pointsize>10</pointsize>
+         <pointsize>9</pointsize>
          <bold>true</bold>
         </font>
        </property>
        <property name="title">
         <string>Device Information</string>
        </property>
-       <layout class="QHBoxLayout" name="horizontalLayout_5">
+       <layout class="QHBoxLayout" name="horizontalLayout">
         <item>
-         <layout class="QVBoxLayout" name="verticalLayout_6">
-          <item>
+         <layout class="QGridLayout" name="gridLayout_55">
+          <item row="0" column="0">
            <widget class="QLabel" name="label">
             <property name="minimumSize">
              <size>
@@ -265,7 +265,7 @@
             </property>
            </widget>
           </item>
-          <item>
+          <item row="1" column="0">
            <widget class="QLabel" name="label_2">
             <property name="minimumSize">
              <size>
@@ -285,7 +285,7 @@
             </property>
            </widget>
           </item>
-          <item>
+          <item row="2" column="0">
            <widget class="QLabel" name="label_4">
             <property name="minimumSize">
              <size>
@@ -305,7 +305,7 @@
             </property>
            </widget>
           </item>
-          <item>
+          <item row="3" column="0">
            <widget class="QLabel" name="label_3">
             <property name="minimumSize">
              <size>
@@ -325,7 +325,7 @@
             </property>
            </widget>
           </item>
-          <item>
+          <item row="4" column="0">
            <widget class="QLabel" name="label_5">
             <property name="minimumSize">
              <size>
@@ -533,7 +533,7 @@
          <property name="font">
           <font>
            <family>等线</family>
-           <pointsize>10</pointsize>
+           <pointsize>9</pointsize>
            <bold>true</bold>
           </font>
          </property>
@@ -1500,10 +1500,10 @@
       <widget class="QScrollArea" name="scrollArea_3">
        <property name="geometry">
         <rect>
-         <x>11</x>
+         <x>1</x>
          <y>11</y>
-         <width>771</width>
-         <height>531</height>
+         <width>791</width>
+         <height>541</height>
         </rect>
        </property>
        <property name="sizePolicy">
@@ -1546,7 +1546,7 @@
         <property name="geometry">
          <rect>
           <x>0</x>
-          <y>-269</y>
+          <y>-259</y>
           <width>780</width>
           <height>800</height>
          </rect>
@@ -1580,7 +1580,7 @@
           <number>0</number>
          </property>
          <item row="0" column="0">
-          <widget class="QGroupBox" name="groupBox_26">
+          <widget class="QGroupBox" name="CANsetting">
            <property name="maximumSize">
             <size>
              <width>750</width>
@@ -1589,6 +1589,7 @@
            </property>
            <property name="font">
             <font>
+             <family>等线</family>
              <bold>true</bold>
             </font>
            </property>
@@ -1803,6 +1804,9 @@
                   </item>
                   <item row="0" column="5">
                    <widget class="QPushButton" name="btnCan1BtList">
+                    <property name="enabled">
+                     <bool>false</bool>
+                    </property>
                     <property name="font">
                      <font>
                       <family>等线</family>
@@ -2077,7 +2081,7 @@
                   <string>Data Phase Baudrate</string>
                  </property>
                  <layout class="QGridLayout" name="gridLayout_18">
-                  <item row="1" column="0" colspan="3">
+                  <item row="1" column="0" colspan="4">
                    <widget class="QGroupBox" name="gpCan1FDBtConfig">
                     <property name="enabled">
                      <bool>true</bool>
@@ -2249,6 +2253,9 @@
                      </item>
                      <item row="0" column="5">
                       <widget class="QPushButton" name="btnCan1FDBtList">
+                       <property name="enabled">
+                        <bool>false</bool>
+                       </property>
                        <property name="font">
                         <font>
                          <family>等线</family>
@@ -2321,7 +2328,7 @@
                      <item row="0" column="2">
                       <widget class="QLabel" name="label_43">
                        <property name="enabled">
-                        <bool>false</bool>
+                        <bool>true</bool>
                        </property>
                        <property name="minimumSize">
                         <size>
@@ -2385,7 +2392,7 @@
                     </property>
                     <property name="minimumSize">
                      <size>
-                      <width>0</width>
+                      <width>120</width>
                       <height>0</height>
                      </size>
                     </property>
@@ -2430,6 +2437,19 @@
                     </property>
                    </widget>
                   </item>
+                  <item row="0" column="3">
+                   <spacer name="horizontalSpacer_4">
+                    <property name="orientation">
+                     <enum>Qt::Horizontal</enum>
+                    </property>
+                    <property name="sizeHint" stdset="0">
+                     <size>
+                      <width>177</width>
+                      <height>20</height>
+                     </size>
+                    </property>
+                   </spacer>
+                  </item>
                  </layout>
                 </widget>
                </item>
@@ -2449,7 +2469,7 @@
                </font>
               </property>
               <property name="text">
-               <string>Enable Terminal Resistance</string>
+               <string>Enable Terminal Resistance(120Ω)</string>
               </property>
              </widget>
             </item>
@@ -2493,6 +2513,9 @@
                  <property name="text">
                   <string>Turbo Mode（Transmit as fast as possible）</string>
                  </property>
+                 <property name="checked">
+                  <bool>true</bool>
+                 </property>
                 </widget>
                </item>
                <item row="1" column="0">
@@ -2534,7 +2557,7 @@
      <widget class="QWidget" name="linDetail1">
       <layout class="QGridLayout" name="gridLayout_16">
        <item row="0" column="0">
-        <widget class="QGroupBox" name="groupBox_27">
+        <widget class="QGroupBox" name="LINsetting">
          <property name="font">
           <font>
            <family>等线</family>
@@ -2981,7 +3004,7 @@
                </font>
               </property>
               <property name="text">
-               <string>Download current Settings from device</string>
+               <string>Download current settings from device</string>
               </property>
              </widget>
             </item>

@@ -24,7 +24,7 @@ public:
 private slots:
     void setFilter(const QString &filter);
 
-    void on_m_treeView_doubleClicked(const QModelIndex &index);
+    void on_treeView_doubleClicked(const QModelIndex &index);
 
 protected:
     virtual bool buildModels() = 0;
@@ -70,7 +70,7 @@ class AllDbNodeSelectDialog : public DbObjSelectDialog
 public:
     explicit AllDbNodeSelectDialog(QWidget *parent = nullptr);
 
-    bool getSelectedNodes(QStringList &outputNames);
+    bool getSelectedNodes(QList<QPair<QString,QString>> &outputNames);
 
 protected:
     bool buildModels() override;

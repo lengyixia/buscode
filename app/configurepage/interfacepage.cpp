@@ -52,7 +52,7 @@ void InterfacePage::initBusNumGroupBox()
     }
 }
 
-void InterfacePage::on_buttonBox_accepted()
+void InterfacePage::on_ok_clicked()
 {
     int canNum = ui->canNumCmb->currentIndex();
     int linNum = ui->linNumCmb->currentIndex();
@@ -65,7 +65,7 @@ void InterfacePage::on_buttonBox_accepted()
     close();
 }
 
-void InterfacePage::on_buttonBox_rejected()
+void InterfacePage::on_cancel_clicked()
 {
     close();
 }
