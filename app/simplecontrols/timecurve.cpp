@@ -22,7 +22,7 @@ TimeCurve::TimeCurve(QWidget *parent) :
     timeTicker->setTimeFormat("%h:%m:%s");
     timeTicker->setTickCount(6);
     m_xAxis->setTicker(timeTicker);
-    m_yAxis->setRange(0,100);
+    m_yAxis->setRange(-1,100);
     m_yAxis->ticker()->setTickCount(4);
 
     layout->addElement(ui->customPlot->axisRectCount(),0,axisRect);

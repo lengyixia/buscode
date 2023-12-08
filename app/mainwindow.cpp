@@ -37,7 +37,6 @@
 #include "bscore.h"
 #include "appmessagebox.h"
 
-
 extern bool isChinese;
 Myproxystyle::Myproxystyle(const QString &titleName)
     : QProxyStyle(QStyleFactory::create("Fusion"))
