@@ -180,7 +180,7 @@
               </font>
              </property>
              <property name="currentIndex">
-              <number>2</number>
+              <number>30</number>
              </property>
              <widget class="QWidget" name="pgGroupSetting">
               <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -1561,8 +1561,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>575</width>
-                    <height>467</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_95">
@@ -2001,8 +2001,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>340</width>
-                    <height>335</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_97">
@@ -2251,8 +2251,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>338</width>
-                    <height>367</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_89">
@@ -4109,8 +4109,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>338</width>
-                    <height>324</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_13">
@@ -4346,8 +4346,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>468</width>
-                    <height>390</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_20">
@@ -4684,8 +4684,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>609</width>
-                    <height>424</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_64">
@@ -5060,8 +5060,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>338</width>
-                    <height>314</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_26">
@@ -5306,8 +5306,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>338</width>
-                    <height>367</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_60">
@@ -5545,8 +5545,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>338</width>
-                    <height>404</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_52">
@@ -8383,7 +8383,7 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>414</width>
+                    <width>709</width>
                     <height>585</height>
                    </rect>
                   </property>
@@ -8723,8 +8723,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>408</width>
-                    <height>473</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_68">
@@ -9038,8 +9038,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>338</width>
-                    <height>367</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_88">
@@ -9273,8 +9273,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>338</width>
-                    <height>374</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_117">
@@ -9528,8 +9528,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>338</width>
-                    <height>374</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_119">
@@ -9786,8 +9786,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>338</width>
-                    <height>367</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_143">
@@ -10021,8 +10021,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>174</width>
-                    <height>73</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QGridLayout" name="gridLayout_54">
@@ -10176,8 +10176,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>338</width>
-                    <height>478</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_145">
@@ -10435,8 +10435,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>594</width>
-                    <height>280</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_151">
@@ -10716,8 +10716,8 @@
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>343</width>
-                    <height>405</height>
+                    <width>726</width>
+                    <height>497</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_153">
@@ -10943,7 +10943,7 @@
                           <item>
                            <widget class="QLabel" name="label_180">
                             <property name="text">
-                             <string>Algorithm:  </string>
+                             <string>DLL:  </string>
                             </property>
                            </widget>
                           </item>
@@ -10968,7 +10968,7 @@
                                </sizepolicy>
                               </property>
                               <property name="text">
-                               <string>Load Script</string>
+                               <string>Load DLL</string>
                               </property>
                              </widget>
                             </item>

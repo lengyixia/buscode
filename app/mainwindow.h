@@ -18,6 +18,10 @@
 #include "Log2CsvConvertor/log2csv.h"
 #include <QProxyStyle>
 #include "updatedialog.h"
+#include <QSharedPointer>
+#include "pythonConsoleWindow.h"
+#include "pythonIDE.h"
+
 class QButtonGroup;
 class CanReceiveThread;
 class LinReceiveThread;
@@ -35,6 +39,7 @@ public:
     MyMdiArea(QWidget* parent=nullptr);
     QList<QWidget*> subWidgetList;
     QList<QWidget*> m_funcitonsession;
+    QMap<QSharedPointer<QWidget*>,QSharedPointer<QWidget*>> submap;
 //    void paintEvent(QPaintEvent *e);//重写方法
 //    ~MyMdiArea();
 
@@ -65,7 +70,8 @@ public:
     void slotPopMenu(const QPoint &pos);
     QMenu *m_menu = nullptr;
 
-    QMdiSubWindow * newDiagsession();
+    QMdiSubWindow * newDiagsession(QString titleName = "Diagnostic Window");
+    void newDefaultDiagsession();
     bool isOpenPro = false;
 
     void quickCreateGraphic();
@@ -161,6 +167,8 @@ private slots:
 
     void on_actionNew_Version_triggered();
 
+    void on_sapyide_clicked();
+    void on_pythonWBtn_clicked();
 
 private:
     Ui::MainWindow *ui;
@@ -206,6 +214,9 @@ private:
     MsgSenderDialog *m_msgsend = nullptr;
 
     QMenu *m_pMyMenu;
+
+    pythonConsoleWindow *consoleWindow = nullptr;
+    pythonIDE *sapyIDE = nullptr;
 
     //项目保存与加载
    // ProjectSaveHelper *m_projectSaveHelper = nullptr;

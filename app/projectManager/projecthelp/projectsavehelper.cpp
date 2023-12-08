@@ -52,7 +52,7 @@ void ProjectSaveHelper::newProject()
     clearToolBtnAction(ui->panelWBtn);
     clearToolBtnAction(ui->replayWBtn);
     clearToolBtnAction(ui->newTaskWBtn);
-    clearToolBtnAction(ui->pythonWBtn);
+//    clearToolBtnAction(ui->pythonWBtn);
 
     //删除所有的sub窗口
     ui->tabWidget->clear();
@@ -431,10 +431,10 @@ void ProjectSaveHelper::saveNewTaskWindow()
     {
 //        for (int j =0;j<m_newtaskList.size();j++)
 //        {
-
-            PAttriArray countArray = module->creatAttribudeArray(m_newtaskList[i]->m_name);
+            const QString pageName = QString("Diagnostic Window %1").arg(i);
+            PAttriArray countArray = module->creatAttribudeArray(pageName);
     //        PModule module = ProjectManager::instance()->creatModule(m_newtaskList[i]->m_name,NoTypeModule);
-
+            countArray->setAttribute("Title",m_newtaskList[i]->m_name);
             DiagnosticWindow *m_diag = m_newtaskList[i];
             m_diag->feedbackUdsConfig(pGroupItemList,groupService,serviceId,requestId,responseId,rawData);
 

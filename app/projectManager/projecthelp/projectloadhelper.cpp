@@ -358,12 +358,13 @@ void ProjectLoadHelper::loadNewTaskWindow()
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Diagnostic");
     for(int i =1;;++i)
     {
-        const QString pageName = QString("Diagnostic Window %1").arg(i);
+        const QString pageName = QString("Diagnostic Window %1").arg(i-1);
         PAttriArray pageArray = module->getAttribudeArray(pageName);
         if(!pageArray) return;
-
+        const QVariantMap &pageMap = pageArray->getAttriMap();
+        QString mtitleName = pageMap["Title"].toString();
         //创建Diagnostic页面
-        QMdiSubWindow *sub = m_mainWindow.newDiagsession();
+        QMdiSubWindow *sub = m_mainWindow.newDiagsession(mtitleName);
 
         DiagnosticWindow * m_diag = static_cast<DiagnosticWindow*>(sub->widget());
 

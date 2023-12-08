@@ -77,6 +77,7 @@ public slots:
 
 private slots:
     void onbustypeIndexChanged(int index);
+    void onprotocaltypeIndexChanged(int index);
     void showdata();
     void recedata();
     void callbackrecdata();

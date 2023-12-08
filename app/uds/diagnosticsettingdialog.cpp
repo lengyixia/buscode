@@ -124,6 +124,12 @@ DiagnosticSettingDialog::DiagnosticSettingDialog(QString name,IProject *pro, Ser
     connect(this,&DiagnosticSettingDialog::showbox,this,&DiagnosticSettingDialog::showwarn);
     connect(ui->bustype, QOverload<int>::of(&QComboBox::currentIndexChanged),
                     this, &DiagnosticSettingDialog::onbustypeIndexChanged);
+    connect(ui->protocalBox, QOverload<int>::of(&QComboBox::currentIndexChanged),
+                    this, &DiagnosticSettingDialog::onprotocaltypeIndexChanged);
+
+
+    ui->groupBox->setVisible(false);
+    ui->groupBox_2->setVisible(false);
 
     for (int i = 0;i<ui->listWidget->count();i++)
     {
@@ -873,6 +879,40 @@ void DiagnosticSettingDialog::onbustypeIndexChanged(int index)
     emit passbusname(m_truename);
 }
 
+void DiagnosticSettingDialog::onprotocaltypeIndexChanged(int index)
+{
+    QList<QString> canProtocal = {"ISO15765-2"};
+    QList<QString> ehernetProtocal = {"ISO13400-2"};
+    QList<QString> linProtocal = {"ISO17987-2"};
+
+    if (index ==0 )
+    {
+        ui->cmbTransportLayer->clear();
+        foreach(QString mProtocal,canProtocal)
+        {
+
+            ui->cmbTransportLayer->addItem(mProtocal);
+            ui->stkWidgetTransportLayer->setCurrentIndex(0);
+        }
+    }
+    else if (index == 1)
+    {
+        ui->cmbTransportLayer->clear();
+        foreach(QString mProtocal,linProtocal)
+        {
+            ui->cmbTransportLayer->addItem(mProtocal);
+        }
+    }
+    else
+    {
+        ui->cmbTransportLayer->clear();
+        foreach(QString mProtocal,ehernetProtocal)
+        {
+            ui->cmbTransportLayer->addItem(mProtocal);
+            ui->stkWidgetTransportLayer->setCurrentIndex(1);
+        }
+    }
+}
 
 void DiagnosticSettingDialog::onUpdateChnList(const QList<Channel> &chnList)
 {
