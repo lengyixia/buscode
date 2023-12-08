@@ -29,7 +29,7 @@ WB_SHARED_EXPORT int    wbGetAvaliableCanChns( wb_int8_t *chns,
 WB_SHARED_EXPORT int    wbOpenCanChn(const wb_int8_t *chnName,
                                              wb_uint16_t bufferSize);
 //是否开启接收功能
-WB_SHARED_EXPORT int    wbCanChnEnablePolling(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbCanChnEnableRecv(const wb_int8_t *chnName,
                                                     wb_int8_t enable);
 WB_SHARED_EXPORT int    wbCloseCanChn(const wb_int8_t *chnName);
 //设置波特率，波特率只能使用
@@ -90,6 +90,10 @@ WB_SHARED_EXPORT int    wbSetCanWorkMode(const wb_int8_t *chnName,
 WB_SHARED_EXPORT int    wbGetCanWorkMode(const wb_int8_t *chnName,
                                   wb_uint8_t* mode  //0：normal mode，1：listen only mode
                                   );
+//设定/获取CAN收发器工作模式，mode：0 turbo mode,1:fifo mode
+WB_SHARED_EXPORT int    wbSetCanTranciverType(const wb_int8_t *chnName,wb_uint8_t mode);
+WB_SHARED_EXPORT int    wbGetCanTranciverType(const wb_int8_t *chnName,wb_uint8_t *mode);
+
 //控制是否启用120Ω终端电阻
 WB_SHARED_EXPORT int    wbEnableCanResistance(const wb_int8_t *chnName,
                                   wb_uint8_t enable  //0：不启用，1：启用

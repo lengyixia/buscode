@@ -40,7 +40,7 @@ WB_SHARED_EXPORT int    wbOpenChannel(const wb_int8_t *chnName/*端口名字*/,
                                          wb_uint16_t queueSize/*该端口接收缓冲区大小,最大为5000,最小为1*/
                                     );
 //设定是否可以通过端口名接收数据
-WB_SHARED_EXPORT int    wbEnablePolling(const wb_int8_t *chnName,wb_int8_t value /*0:不接收，1：接收*/);
+WB_SHARED_EXPORT int    wbChnEnableRecv(const wb_int8_t *chnName,wb_int8_t value /*0:不接收，1：接收*/);
 //关闭端口
 WB_SHARED_EXPORT int    wbCloseChannel(const wb_int8_t *chnName); //关闭端口
 
@@ -58,7 +58,7 @@ WB_SHARED_EXPORT int    wbUpdateCycleMessage(const wb_int8_t *portname,
                                           wb_uint16_t cycle,//消息周期，ms，flexray消息此参数无用
                                           wb_uint16_t delay//消息延迟，ms，flexray消息此参数无用
                                           );
-//当index<0时，全部删除
+//当index<0 时删除所有，当 0-15为正常值，其他值返回错误
 WB_SHARED_EXPORT int    wbRemoveCycleMessage(const wb_int8_t *portname,
                                           wb_int16_t  index);
 WB_SHARED_EXPORT int    wbGetCycleMessage(const wb_int8_t *portname,

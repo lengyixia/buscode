@@ -499,7 +499,8 @@ void MainWindow::newDataWindow()
 
 void MainWindow::newBusLoadWindow()
 {
-    createWorkWidnow<BusLoadPage>(m_busLoadMenu,ui->busloadWBtn,m_busloadNum,"","statistics");
+    auto *sub = createWorkWidnow<BusLoadPage>(m_busLoadMenu,ui->busloadWBtn,m_busloadNum,"","statistics");
+    if(sub) sub->resize(1160,709);
 }
 
 void MainWindow::newLogViewWindow()
@@ -536,11 +537,6 @@ void MainWindow::newReplayWindow()
     if(!sub) return;
 
     sub->setWindowFlags(sub->windowFlags() & ~Qt::WindowMaximizeButtonHint);
-    QTimer *timer = new QTimer(this);
-    connect(timer,&QTimer::timeout,[=](){
-        qDebug() << sub->geometry();
-    });
-    timer->start();
     sub->setFixedSize(628,429);
 }
 

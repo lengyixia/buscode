@@ -39,9 +39,9 @@ typedef std::function<void(wb_uint8_t /*是否为发送的消息标志*/,
                            )> LIN_RECV_FUNCITON_OBJECT;
 
 //接收CAN总线负载率回调函数原型
-typedef std::function<void(float rate,double time,wb_int8_t* portName)> BUSLOAD_FUNCTION_OBJ;
+typedef std::function<void(float rate,TIMESTAMP time,wb_int8_t* portName)> BUSLOAD_FUNCTION_OBJ;
 //接收CAN错误帧回调函数原型
-typedef std::function<void(wb_uint8_t rxnum,wb_uint8_t txnum,wb_uint32_t lostNum,double time,wb_int8_t* portName)> BUS_ERROR_FUNCTION_OBJ;
+typedef std::function<void(wb_uint8_t rxnum,wb_uint8_t txnum,wb_uint32_t lostNum,TIMESTAMP time,wb_int8_t* portName)> BUS_ERROR_FUNCTION_OBJ;
 //接收DoCan数据回调函数C++形式
 typedef std::function<void(wb_uint8_t*/*数据*/,wb_uint16_t/*数据长度*/)> DOCANDATA_FUNCTION_OBJ;
 //接受DoLin数据回调函数C++形式

@@ -5,6 +5,7 @@
 
 namespace wizbus {
 typedef wb_uint32_t CANID;
+
 struct FLEXRAYID{
     wb_uint32_t slotId:16; //bit0-bit15 :slotid
     wb_uint32_t offset:8;     //bit16-bit23: offset
@@ -119,6 +120,7 @@ typedef struct ErrCode{
 }tagErrCode;
 
 #define MAX_PORTNAME_LEN 20  //端口名最长长度
+//整个结构体为8字节对齐方式
 struct RxDataMessage{
     //CAN\LIN\FR 消息序列定义：0-3字节为仲裁区（CAN 为CANID,LIN为LinId，Fr为slotId，repetition，offset），靠右对齐，
     MessageID m_Id;
@@ -168,31 +170,20 @@ struct wbMessageFilter {
 
     wb_uint32_t reserved[4]; //保留字节,扩展用
 };
+
+
+typedef void (*PortInfoCallBack)(const wb_int8_t*);
+typedef void (*DevRawDataCallBack)(const wb_uint8_t*,wb_int16_t len);
+typedef PortInfoCallBack DevInfoCallBack;
+//接收负载率的回调函数
+typedef void (*BusLoadCallBack)(float rate,TIMESTAMP time,char* portname);
+//读取错误帧的回调函数
+typedef void (*BusErrorCallBack)(wb_uint8_t rxnum,wb_uint8_t txnum,wb_uint32_t lostNum,TIMESTAMP time,char* portname);
+//接收连接状态的回调函数
+typedef void (*CommStateCallBack)(bool);
 }
 
-typedef void* WB_HANDLE;
 
-//CAN 波特率
-enum CanBaudrate:wb_uint64_t{
-    //仲裁段和数据段可设置的波特率
-    BAUDRATE_100000 =100000,   //100k
-    BAUDRATE_125000 =125000,   //125k
-    BAUDRATE_160000 =160000,   //160k
-    BAUDRATE_200000 =200000,   //200k
-    BAUDRATE_250000 =250000,   //250k
-    BAUDRATE_400000 =400000,   //400k
-    BAUDRATE_500000 =500000,   //500k
-    BAUDRATE_800000 =800000,   //800k
-    BAUDRATE_1000000 =1000000,   //1M
-
-    //以下为CANFD数据段可设置的波特率
-    BAUDRATE_1250000 =1250000,   //1.25M
-    BAUDRATE_1600000 =1600000,   //1.6M
-    BAUDRATE_2000000 =2000000,   //2.0M
-    BAUDRATE_2500000 =2500000,   //2.5M
-    BAUDRATE_4000000 =4000000,   //4.0M
-    BAUDRATE_5000000 =5000000,   //5.0M
-};
 
 
 #endif // MESSAGE_H

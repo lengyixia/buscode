@@ -41,6 +41,7 @@ FORMS += \
     simplecontrols/appinputdialog.ui \
     simplecontrols/appmessagebox.ui \
     simplecontrols/dbobjselectdialog.ui \
+    simplecontrols/timecurve.ui \
     simulationpage/replaywidget/replaycanwidget.ui \
     simulationpage/simulationpage.ui \
     uds/diagnosticsettingdialog.ui \
@@ -86,6 +87,7 @@ HEADERS += \
     iproject.h \
     logformat.h \
 #    logwriter.h \
+    monitorpage/busloadpage/statisticsdata.h \
     monitorpage/logviewwindow/logviewthread.h \
     monitorpage/logviewwindow/logviewwidget.h \
     mainwindow.h \
@@ -139,6 +141,7 @@ HEADERS += \
     simplecontrols/mappingloadrow.h \
     simplecontrols/netwrokdisplaytree.h \
     simplecontrols/sizesigscrollarea.h \
+    simplecontrols/timecurve.h \
     simplecontrols/tristatebutton.h \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
@@ -275,6 +278,7 @@ SOURCES += \
     simplecontrols/mappingloadrow.cpp \
     simplecontrols/netwrokdisplaytree.cpp \
     simplecontrols/sizesigscrollarea.cpp \
+    simplecontrols/timecurve.cpp \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
     simulationpage/can/canpredefinednode.cpp \
