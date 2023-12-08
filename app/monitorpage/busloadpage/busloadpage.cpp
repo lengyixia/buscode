@@ -192,6 +192,7 @@ void BusLoadPage::busLoadCbHelp(float rate, wizbus::TIMESTAMP timestamp, char *p
 {
     QDateTime dt = QDateTime::fromSecsSinceEpoch(timestamp.stamp.time_t);
     QTime time = dt.time();
+    //qDebug() << timestamp.stamp.time_t << time << dt;
     int t = time.hour()*3600 + time.minute()*60 + time.second();
     double r = static_cast<double>(rate);
     emit updateBusLoad(QString(portname),t,r);
