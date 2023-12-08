@@ -169,13 +169,13 @@ void ConnObject::onSpxThreadToUiThread(QList<Channel> chnList)
     CanObject &canObj = AppSingleton<CanObject>::instance();
     if(!canObj.m_recvHandle)
     {
-        int ret = wbCreatRecvHandle(&canObj.m_recvHandle,2000);
+        int ret = wbCreatRecvHandle(&canObj.m_recvHandle,5000);
         qDebug() << "wbCreatRecvHandle(CAN):" << ret;
     }
     LinObject &linObj = AppSingleton<LinObject>::instance();
     if(!linObj.m_recvHandle)
     {
-        int ret = wbCreatRecvHandle(&linObj.m_recvHandle,2000);
+        int ret = wbCreatRecvHandle(&linObj.m_recvHandle,5000);
         qDebug() << "wbCreatRecvHandle(LIN):" << ret;
     }
 }
