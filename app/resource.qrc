@@ -133,5 +133,8 @@
         <file>resource/python/tb_fileSave.png</file>
         <file>resource/mainwindow/set1.png</file>
         <file>resource/mainwindow/sta1.png</file>
+        <file>resource/mainwindow/ana1.png</file>
+        <file>resource/mainwindow/data1.png</file>
+        <file>resource/mainwindow/log1.png</file>
     </qresource>
 </RCC>

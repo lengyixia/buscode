@@ -52,6 +52,25 @@ DiagnosticSettingDialog::DiagnosticSettingDialog(QString name,IProject *pro, Ser
     //ui->listWidget->setFont(font);
 //    ui->listWidget->topLevelWidget()->setFont(font);
 
+    ui->label_13->setVisible(false);
+    ui->leRxFcId->setVisible(false);
+    ui->ckIsRxFcExtIdIncluded->setVisible(false);
+    ui->leRxFcExtId->setVisible(false);
+    ui->ckIsOverwriteRxFcStMin->setVisible(false);
+    ui->leStMinValue->setVisible(false);
+    ui->ckIsTxOnlyIsotpMsgDisplayed->setVisible(false);
+    ui->label_58->setVisible(false);
+    ui->leRxIdMask->setVisible(false);
+    ui->ckIsRxOnlyIsotpMsgDisplayed->setVisible(false);
+    ui->label_64->setVisible(false);
+    ui->leRxExtIdMask->setVisible(false);
+    ui->label_14->setVisible(false);
+    ui->leTxFcId->setVisible(false);
+    ui->ckIsTxFcExtIdIncluded->setVisible(false);
+    ui->leTxFcExtId->setVisible(false);
+    ui->rbTxFcFsValueCTS->setVisible(false);
+    ui->rbTxFcFsValueWT->setVisible(false);
+
     canfdpos = ui->canfdsetting->pos();
     propos = ui->stkWidgetTransportLayer->pos();
     //don't use cfg temporily
@@ -434,7 +453,7 @@ void DiagnosticSettingDialog::fillDoIPSettings()
         ui->leRxId->setText(QString("0x") + QString::number(m_doip->getSourceAddress(), 16));
 //        ui->cmbInterface->setCurrentIndex(m_doip->getInterfaceIndex());
         ui->cmbTransportLayer->setCurrentIndex(1);
-        on_cmbTransportLayer_currentIndexChanged(1);
+        on_protocalBox_currentIndexChanged(2);
 //        ui->cmbNetWorkInterfaces->setCurrentIndex(m_doip->getInterfaceIndex());
 //        on_cmbNetWorkInterfaces_currentIndexChanged(m_doip->getInterfaceIndex());
 }
@@ -1281,7 +1300,7 @@ bool DiagnosticSettingDialog::isValidInput(quint32 low, quint32 up, quint32 inpu
     return true;
 }
 
-void DiagnosticSettingDialog::on_cmbTransportLayer_currentIndexChanged(int index)
+void DiagnosticSettingDialog::on_protocalBox_currentIndexChanged(int index)
 {
     m_tplayerType = static_cast<UDSTPType>(index);
     if (m_tplayerType == UDSTPType::UDSOverCan) {

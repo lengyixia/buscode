@@ -71,7 +71,7 @@ void MappingLoadRow::onBindBtnClicked()
         if(m_channel.type != chnList[i].type) continue;
         itemList.push_back(chnList[i].name);
     }
-    const QString nochn = "No interfaces detected";
+    const QString nochn = isChinese ? "未检测到物理端口" :"No channel have been detected";
     if(itemList.size()==0) itemList << nochn;
     bool ok;
     QString rChnName = AppInputDialog::getItem(this,title,labText,itemList,&ok);

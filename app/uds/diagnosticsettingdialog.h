@@ -155,7 +155,7 @@ private slots:
 
     void on_rbTxFcFsValueWT_toggled(bool checked);
 
-    void on_cmbTransportLayer_currentIndexChanged(int index);
+    void on_protocalBox_currentIndexChanged(int index);
 
     void on_cmbInterface_currentIndexChanged(int index);
 
