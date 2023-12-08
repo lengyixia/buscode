@@ -6,13 +6,7 @@
 #include <QThread>
 #include <QStandardItemModel>
 #include <QSignalMapper>
-//#include "simulationwindow.h"
-//#include "simulationview.h"
-//#include "iconfig.h"
-//#include "xblock.h"
-//#include "projectconfigdialog.h"
-//#include "connectdialog.h"
-//#include "hal.h"
+
 #include "project.h"
 
 
