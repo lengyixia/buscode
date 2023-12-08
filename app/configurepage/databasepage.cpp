@@ -50,7 +50,7 @@ void DatabasePage::onEthNumChange(int num)
     setControlRowNum(Channel::EthChannel,ui->ethernetLayout,"Ethernet",num);
 }
 
-void DatabasePage::on_buttonBox_accepted()
+void DatabasePage::on_ok_clicked()
 {
     DataBaseManager &dbManager = AppSingleton<DataBaseManager>::instance();
     bool flag = true;
@@ -73,7 +73,7 @@ void DatabasePage::on_buttonBox_accepted()
     }
 }
 
-void DatabasePage::on_buttonBox_rejected()
+void DatabasePage::on_cancel_clicked()
 {
     close();
 }

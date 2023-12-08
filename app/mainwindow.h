@@ -227,5 +227,6 @@ private:
     UpdateDialog* upgrade=nullptr;
 
     QSettings *settings = NULL;
+
 };
 #endif // MAINWINDOW_H

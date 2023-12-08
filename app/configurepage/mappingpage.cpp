@@ -6,6 +6,7 @@
 #include "appmessagebox.h"
 #include <QSet>
 
+extern bool isChinese;
 MappingPage::MappingPage(QWidget *parent) :
     QDialog(parent),
     ui(new Ui::MappingPage)
@@ -24,6 +25,7 @@ MappingPage::MappingPage(QWidget *parent) :
     onLinNumChange(obj.getChannelNum(Channel::LinChannel));
     onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
     onEthNumChange(obj.getChannelNum(Channel::EthChannel));
+
 }
 
 MappingPage::~MappingPage()
@@ -51,7 +53,7 @@ void MappingPage::onEthNumChange(int num)
     setControlRowNum(Channel::EthChannel,ui->ethernetLayout,"Ethernet",num);
 }
 
-void MappingPage::on_buttonBox_accepted()
+void MappingPage::on_Ok_clicked()
 {
     ConnObject &obj = AppSingleton<ConnObject>::instance();
     QList<QPair<QString,QString>> pairList;
@@ -64,11 +66,13 @@ void MappingPage::on_buttonBox_accepted()
 
     if(!flag)
     {
-        AppMessageBox::critical(this,"Bind Error","An error occurred while binding hardware.");
+        QString name = isChinese ? "绑定错误" : "Bind Error";
+        QString info = isChinese ? "绑定时出现错误。" : "An error occurred while binding hardware.";
+        AppMessageBox::critical(this,name,info);
     }
 }
 
-void MappingPage::on_buttonBox_rejected()
+void MappingPage::on_Cancel_clicked()
 {
     close();
 }

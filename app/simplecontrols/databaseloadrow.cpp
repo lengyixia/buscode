@@ -8,6 +8,7 @@
 #include "databasemanager.h"
 #include "appsingleton.h"
 
+extern bool isChinese;
 DatabaseLoadRow::DatabaseLoadRow(const Channel &chn, QWidget *parent)
     : QWidget(parent)
     , m_channel(chn)
@@ -16,8 +17,17 @@ DatabaseLoadRow::DatabaseLoadRow(const Channel &chn, QWidget *parent)
     m_nameLabel->setFixedWidth(66); //为了对齐
     m_pathLineEdit = new QLineEdit;
     m_pathLineEdit->setReadOnly(true);
-    m_loadBtn = new QPushButton("Load");
-    m_unloadBtn = new QPushButton("Unload");
+    if (isChinese)
+    {
+        m_loadBtn = new QPushButton("加载");
+        m_unloadBtn = new QPushButton("卸载");
+    }
+    else
+    {
+        m_loadBtn = new QPushButton("Load");
+        m_unloadBtn = new QPushButton("Unload");
+    }
+
 
     QHBoxLayout *mainLayout = new QHBoxLayout(this);
     mainLayout->setContentsMargins(0,0,0,0);

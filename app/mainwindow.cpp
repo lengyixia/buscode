@@ -86,7 +86,9 @@ QString MainWindow::getProtocolName()
 {
     bool ok = false;
     QStringList pnList = {"CAN"};
-    QString pn = AppInputDialog::getItem(this,"Select Type","Please select the protocol type you want to create.",pnList,&ok);
+    QString name = isChinese ? "选择总线类型" : "Select Type";
+    QString info = isChinese ? "请选择将要创建的总线类型。" : "Please select the protocol type you want to create.";
+    QString pn = AppInputDialog::getItem(this,name,info,pnList,&ok);
     if(!ok) return QString();
     return pn;
 }
@@ -105,8 +107,8 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QToolButton *btn,int &cu
         QString labelStr;
         if(isChinese)
         {
-            titleStr = QString("创建 %1 窗口").arg(windowTypeName);
-            labelStr = QString("请输入新的 %1 window 名称").arg(windowTypeName);
+            titleStr = QString("创建%1窗口").arg(windowTypeName);
+            labelStr = QString("请输入新的%1窗口名称").arg(windowTypeName);
         }
         else
         {
@@ -114,7 +116,7 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QToolButton *btn,int &cu
             labelStr = QString("Please input a name for new %1 window").arg(windowTypeName);
         }
 
-        QString textStr = QString("%1 Window %2").arg(windowTypeName).arg(curWindowCount);
+        QString textStr = isChinese ? QString("%1窗口%2").arg(windowTypeName).arg(curWindowCount):QString("%1 Window %2").arg(windowTypeName).arg(curWindowCount);
         textStr.replace(0,1,textStr[0].toUpper());
         bool ok = false;
         inputName = AppInputDialog::getText(this,titleStr,labelStr,textStr,&ok);
@@ -555,17 +557,20 @@ void MainWindow::openRecentProject(QAction *action)
     {
         QString windowName;
         QString info;
+        QStringList btn;
         if (isChinese)
         {
             windowName = "加载错误";
             info = "历史项目已被移除";
+            btn <<"确定";
         }
         else
         {
             windowName = "Load Error";
             info = "The historical project you selected has been removed.";
+            btn <<"OK";
         }
-        AppMessageBox::critical(this,"Load Error","The historical project you selected has been removed.");
+        AppMessageBox::critical(this,windowName,info,btn);
         AppSingleton<ProjectObject>::instance().removeHistoryPath(path);
         setRecentProjectAction();
         return;
@@ -576,32 +581,34 @@ void MainWindow::openRecentProject(QAction *action)
 
 void MainWindow::newTraceWindow()
 {
-    QString name = isChinese ? "监控" : "Trace";
+    QString name = isChinese ? "消息监控" : "Trace";
     createWorkWidnow<TracePage>(m_traceMenu,ui->traceWBtn,m_traceNum,"",name);
 }
 
 void MainWindow::newGraphicWindow()
 {
-    QString name = isChinese ? "绘图" : "Graphic";
+    QString name = isChinese ? "信号图表" : "Graphic";
     createWorkWidnow<GraphicPage>(m_graphicMenu,ui->graphicWBtn,m_graphicNum,"",name);
 }
 
 void MainWindow::newDataWindow()
 {
-    QString name = isChinese ? "数据" : "Data";
+    QString name = isChinese ? "信号数据" : "Data";
     createWorkWidnow<DataWindow>(m_dataMenu,ui->dataWBtn,m_dataNum,"",name);
 }
 
 void MainWindow::newBusLoadWindow()
 {
-    QString name = isChinese ? "统计" : "Statistics";
+
+    QString name = isChinese ? "数据统计" : "Statistics";
     auto *sub = createWorkWidnow<BusLoadPage>(m_busLoadMenu,ui->busloadWBtn,m_busloadNum,"",name);
     if(sub) sub->resize(1160,709);
+
 }
 
 void MainWindow::newLogViewWindow()
 {
-    QString name = isChinese ? "日志" : "Logging";
+    QString name = isChinese ? "日志查看" : "Log View";
     createWorkWidnow<LogViewWidget>(m_logViewMenu,ui->logviewWBtn,m_logviewNum,"",name);
 }
 
@@ -865,7 +872,9 @@ void MainWindow::saveRectOpenProject()
     }
 }
 
-//获取通道数
+/// @date: 2023.08.30 change by ly
+/// @brief:
+/// 初始化页面时，获取默认的通道配置数
 void MainWindow::getCANnum(int num)
 {
     cannums = num;
@@ -1006,11 +1015,11 @@ void MainWindow::on_projectStartBtn_clicked()
         QString ret;
         if (isChinese)
         {
-            ret = AppMessageBox::question(this,"是否启动","检测到未绑定任何端口，是否继续？",btnNames);
+            ret = AppMessageBox::question(this,"提示","检测到未绑定任何端口，是否继续？",{"是","否"});
         }
         else
         {
-            ret = AppMessageBox::question(this,"Please confirm start","Detected unbind ports in the project.Do you want to continue starting the project?",btnNames);
+            ret = AppMessageBox::question(this,"Please confirm start","Detected unbind ports in the project.Do you want to continue starting the project?",{"Yes","No"});
         }
         if(ret != yesStr) return;
     }
@@ -1099,11 +1108,11 @@ void MainWindow::on_actionImport_Project_triggered()
     {
         if (isChinese)
         {
-            AppMessageBox::critical(this,"导入项目失败","未找到当前路径下的项目。");
+            AppMessageBox::critical(this,"导入项目失败","未找到当前路径下的项目。",{"确定"});
         }
         else
         {
-            AppMessageBox::critical(this,"Import project failed","There are no project files in this path.");
+            AppMessageBox::critical(this,"Import project failed","There are no project files in this path.",{"Yes"});
         }
 
         return;
@@ -1120,6 +1129,7 @@ void MainWindow::on_actionExit_triggered()
 void MainWindow::on_actionabout_triggered()
 {
     AboutDialog dialog(this);
+    dialog.setWindowFlags(Qt::Drawer);
     dialog.exec();
 }
 
@@ -1140,7 +1150,7 @@ void MainWindow::on_actionLIN_LDF_Browser_triggered()
 void MainWindow::on_actionCAN_Db_Browser_triggered()
 {
     QStringList paraList;
-    QString name = isChinese ? "选择LDF文件" : "select DBC file";
+    QString name = isChinese ? "选择DBC文件" : "select DBC file";
     auto str=QFileDialog::getOpenFileName(this,name);
     if(str.isEmpty())
         return;
@@ -1169,7 +1179,7 @@ void MainWindow::on_actionchinese_triggered()
         QSettings *settings = SettingsManager::settings();
         settings->setValue("languagesetting", QVariant(true));
 
-        AppMessageBox::information(this,"Attention","New language will be applied after reboot!");
+        AppMessageBox::information(this,"Attention","New language will be applied after reboot!",{"Ok"});
     }
 
 }
@@ -1181,7 +1191,7 @@ void MainWindow::on_actionEnglish_triggered()
         QSettings *settings = SettingsManager::settings();
         settings->setValue("languagesetting", QVariant(false));
 
-        AppMessageBox::information(this,"注意","新语言将在软件重启后生效！");
+        AppMessageBox::information(this,"注意","新语言将在软件重启后生效！",{"确定"});
     }
 }
 
