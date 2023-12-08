@@ -454,6 +454,8 @@ private slots:
     void on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item);
     void onComboBoxIndexChanged(int index);
 
+    void on_fdBrsEnable1_stateChanged(int state);
+
 private:
 	static const char *titleName;
 	static const char *dbcTitle;

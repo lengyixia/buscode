@@ -220,7 +220,7 @@
       </size>
      </property>
      <property name="currentIndex">
-      <number>4</number>
+      <number>3</number>
      </property>
      <widget class="QWidget" name="page">
       <widget class="QGroupBox" name="canG1_3">
@@ -1546,7 +1546,7 @@
         <property name="geometry">
          <rect>
           <x>0</x>
-          <y>0</y>
+          <y>-259</y>
           <width>780</width>
           <height>800</height>
          </rect>
@@ -2513,6 +2513,9 @@
                  <property name="text">
                   <string>Turbo Mode（Transmit as fast as possible）</string>
                  </property>
+                 <property name="checked">
+                  <bool>true</bool>
+                 </property>
                 </widget>
                </item>
                <item row="1" column="0">
@@ -2574,7 +2577,7 @@
           <item row="0" column="0">
            <widget class="QGroupBox" name="linvs1">
             <property name="enabled">
-             <bool>true</bool>
+             <bool>false</bool>
             </property>
             <property name="font">
              <font>
@@ -2723,7 +2726,7 @@
           <item row="1" column="0">
            <widget class="QGroupBox" name="groupBox_3">
             <property name="enabled">
-             <bool>true</bool>
+             <bool>false</bool>
             </property>
             <property name="font">
              <font>

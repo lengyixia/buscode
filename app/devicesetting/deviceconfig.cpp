@@ -430,6 +430,7 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum,int linnu
         item->setFont(0,font);
     }
     ui->treeWidget->setStyleSheet({"border: 1px solid;"});
+    ui->groupBox_2->setEnabled(false);
 //    ui->frame->setStyleSheet(".QFrame{border:0.5px solid;}");
 //    QFont font_1;
 //    font_1.setPointSize(10);
@@ -7619,4 +7620,16 @@ void DeviceConfig::onComboBoxIndexChanged(int index)
     }
 }
 
+
+void DeviceConfig::on_fdBrsEnable1_stateChanged(int state)
+{
+    if(state)
+    {
+        ui->groupBox_2->setEnabled(true);
+    }
+    else
+    {
+        ui->groupBox_2->setEnabled(false);
+    }
+}
 
