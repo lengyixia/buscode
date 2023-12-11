@@ -60,17 +60,24 @@ protected:
     QByteArray m_data;
 };
 
+enum class CanMsgColumn
+{
+    Name,Id,Chn,Format,Brs,DataLen,Enable,Period,Delay,Times,
+    Bit0,Bit1,Bit2,Bit3,Bit4,Bit5,Bit6,Bit7,
+    Add,
+    Comment,
+};
+
+enum class CanSigColumn
+{
+    Name,RawValue,PhyValue,Unit,Comment,
+};
+
 //can周期性消息
 class CanPeriodicMessage : public PeriodicMessage
 {
     Q_OBJECT
 public:
-    enum CanColums {
-        Name,Id,Chn,Format,Brs,DataLen,Enable,Period,Delay,Times,
-        Bit0,Bit1,Bit2,Bit3,Bit4,Bit5,Bit6,Bit7,
-        Add,Comment,
-        End
-    };
     CanPeriodicMessage(const QString &chnName,QObject *parent = nullptr);
     ~CanPeriodicMessage();
 

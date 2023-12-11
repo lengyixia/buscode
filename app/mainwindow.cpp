@@ -454,7 +454,7 @@ MainWindow::MainWindow(QWidget *parent)
     initProjectHelper();
 
     ui->stackedWidget->setCurrentIndex(0);
-    PythonQt::self()->init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
+    //PythonQt::self()->init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
 }
 
 void MainWindow::showCustomMenu()

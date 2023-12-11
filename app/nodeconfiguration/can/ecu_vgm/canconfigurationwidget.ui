@@ -180,6 +180,11 @@ QTableView::item
    </item>
    <item>
     <widget class="QTableView" name="msgTableView">
+     <property name="font">
+      <font>
+       <family>等线</family>
+      </font>
+     </property>
      <property name="selectionMode">
       <enum>QAbstractItemView::SingleSelection</enum>
      </property>
@@ -199,6 +204,11 @@ QTableView::item
    </item>
    <item>
     <widget class="QTableView" name="sigTableView">
+     <property name="font">
+      <font>
+       <family>等线</family>
+      </font>
+     </property>
      <property name="selectionMode">
       <enum>QAbstractItemView::SingleSelection</enum>
      </property>

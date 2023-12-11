@@ -59,8 +59,8 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>387</width>
-        <height>204</height>
+        <width>400</width>
+        <height>197</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_2">
@@ -81,6 +81,7 @@
          <property name="font">
           <font>
            <family>等线</family>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -97,6 +98,7 @@
          <property name="font">
           <font>
            <family>等线</family>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -117,6 +119,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -136,6 +139,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -169,6 +173,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -188,6 +193,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -221,6 +227,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -240,6 +247,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -273,6 +281,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -292,6 +301,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -356,7 +366,7 @@
      <item>
       <widget class="QPushButton" name="ok">
        <property name="text">
-        <string>Ok</string>
+        <string>OK</string>
        </property>
       </widget>
      </item>
