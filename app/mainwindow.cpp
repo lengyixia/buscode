@@ -1198,7 +1198,11 @@ void MainWindow::on_actionEnglish_triggered()
 void MainWindow::on_actionNew_Version_triggered()
 {
     upgrade=new UpdateDialog(this);
+<<<<<<< HEAD
+    connect(upgrade,&QDialog::finished,upgrade,&QObject::deleteLater);
+=======
     upgrade->setWindowFlags(Qt::Drawer);
+>>>>>>> d7be30e05dda6b79e96ecdb40b1db241bd9aa28d
     upgrade->exec();
 }
 
