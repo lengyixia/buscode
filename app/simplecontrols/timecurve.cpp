@@ -47,12 +47,12 @@ void TimeCurve::setYAxisText(const QString &text)
 
 void TimeCurve::addData(double x, double y)
 {
-    if(x < lastX)
+    if(m_vx.size()>=3600 || m_lastX > x)
     {
         m_vx.clear();
         m_vy.clear();
     }
-    lastX = x;
+    m_lastX = x;
 
     m_vx.push_back(x);
     m_vy.push_back(y);

@@ -36,6 +36,7 @@ private:
 
     QPair<QString,int> parseVirtualName(const QString &vname);
     void resetCurveNum(int num);
+    void updateRowData(int row);
 
     bool setBusLoadCallback(const QString &rname);
     bool setDiscardFrameCallback(const QString &rname);
@@ -55,6 +56,7 @@ private slots:
     void onUpdateDiscardFrame(const QString &rname,int discardNum);
 
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+    void onRealChnNumChange();
 
 private:
     Ui::BusLoadPage *ui;

@@ -599,11 +599,9 @@ void MainWindow::newDataWindow()
 
 void MainWindow::newBusLoadWindow()
 {
-
     QString name = isChinese ? "数据统计" : "Statistics";
     auto *sub = createWorkWidnow<BusLoadPage>(m_busLoadMenu,ui->busloadWBtn,m_busloadNum,"",name);
-    if(sub) sub->resize(1160,709);
-
+    if(sub) sub->resize(1409,709);
 }
 
 void MainWindow::newLogViewWindow()
@@ -1202,7 +1200,6 @@ void MainWindow::on_actionNew_Version_triggered()
     upgrade->setWindowFlags(Qt::Drawer);
     upgrade->exec();
 }
-
 
 void MainWindow::on_sapyide_clicked()
 {

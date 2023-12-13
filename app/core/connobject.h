@@ -29,6 +29,7 @@ public:
     QString cur_devname;
 
 signals:
+    void realChnNumChange();
     //用于从libspx的线程中取得数据
     void spxThreadToUiThread(QList<Channel> chnList);
     void devConnectStateChanged(bool isConnected);

@@ -7,6 +7,7 @@
 #include "busloadrow.h"
 #include <QTimer>
 #include <QCheckBox>
+#include <QPushButton>
 #include "appmessagebox.h"
 #include "busdataframe.h"
 #include "timecurve.h"
@@ -37,6 +38,7 @@ BusLoadPage::BusLoadPage(QWidget *parent) :
     onCanNumChange(canNum);
 
     connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&BusLoadPage::onDataFrameReadyRead);
+    connect(&AppSingleton<ConnObject>::instance(),&ConnObject::realChnNumChange,this,&BusLoadPage::onRealChnNumChange);
 }
 
 BusLoadPage::~BusLoadPage()
@@ -49,11 +51,19 @@ void BusLoadPage::addRowControl(int row)
 {
     const QString vname = QString("CAN-%1").arg(row+1);
     ui->tableWidget->setCellWidget(row,0,createChannelCheckBox(vname));
-    for(int i =1;i<ui->tableWidget->columnCount();++i)
+    const int columnCount = ui->tableWidget->columnCount();
+    for(int i =1;i<columnCount-1;++i)
     {
         QTableWidgetItem *item = createTextItem("0");
         ui->tableWidget->setItem(row,i,item);
     }
+
+    QPushButton *resetBtn = new QPushButton(tr("Reset"));
+    connect(resetBtn,&QPushButton::clicked,[this,row](){
+         m_canDataVec[row] = CanStatisticsData();
+         updateRowData(row);
+    });
+    ui->tableWidget->setCellWidget(row,columnCount-1,resetBtn);
 }
 
 QCheckBox *BusLoadPage::createChannelCheckBox(const QString &text)
@@ -139,6 +149,20 @@ void BusLoadPage::resetCurveNum(int num)
             m_busLoadCurveVec.push_back(tc);
         }
     }
+}
+
+void BusLoadPage::updateRowData(int row)
+{
+    if(row<0 || row>=m_canDataVec.size()) return;
+    ui->tableWidget->item(row,1)->setText(QString::number(m_canDataVec[row].busLoad));
+    ui->tableWidget->item(row,2)->setText(QString::number(m_canDataVec[row].allSendCount));
+    ui->tableWidget->item(row,3)->setText(QString::number(m_canDataVec[row].allRecvCount));
+    ui->tableWidget->item(row,4)->setText(QString::number(m_canDataVec[row].stdFrameCount));
+    ui->tableWidget->item(row,5)->setText(QString::number(m_canDataVec[row].fdFrmaeCount));
+    ui->tableWidget->item(row,6)->setText(QString::number(m_canDataVec[row].standardFrameCount));
+    ui->tableWidget->item(row,7)->setText(QString::number(m_canDataVec[row].extendedFrameCount));
+    ui->tableWidget->item(row,8)->setText(QString::number(m_canDataVec[row].errorFrameCount));
+    ui->tableWidget->item(row,9)->setText(QString::number(m_canDataVec[row].discardFrameCount));
 }
 
 bool BusLoadPage::setBusLoadCallback(const QString &rname)
@@ -237,15 +261,7 @@ void BusLoadPage::onUpdateTimerTimeout()
 {
     for(int i =0;i<m_canDataVec.size();++i)
     {
-        ui->tableWidget->item(i,1)->setText(QString::number(m_canDataVec[i].busLoad));
-        ui->tableWidget->item(i,2)->setText(QString::number(m_canDataVec[i].allSendCount));
-        ui->tableWidget->item(i,3)->setText(QString::number(m_canDataVec[i].allRecvCount));
-        ui->tableWidget->item(i,4)->setText(QString::number(m_canDataVec[i].stdFrameCount));
-        ui->tableWidget->item(i,5)->setText(QString::number(m_canDataVec[i].fdFrmaeCount));
-        ui->tableWidget->item(i,6)->setText(QString::number(m_canDataVec[i].standardFrameCount));
-        ui->tableWidget->item(i,7)->setText(QString::number(m_canDataVec[i].extendedFrameCount));
-        ui->tableWidget->item(i,8)->setText(QString::number(m_canDataVec[i].errorFrameCount));
-        ui->tableWidget->item(i,9)->setText(QString::number(m_canDataVec[i].discardFrameCount));
+        updateRowData(i);
     }
 }
 
@@ -293,6 +309,19 @@ void BusLoadPage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusData
             frame->iscanfd ? ++d.fdFrmaeCount : ++d.stdFrameCount;
             (frame->id & 0x1FFFF800U) ? ++d.extendedFrameCount : ++d.standardFrameCount;
             if(frame->info != "Success") ++d.errorFrameCount;
+        }
+    }
+}
+
+void BusLoadPage::onRealChnNumChange()
+{
+    QList<Channel> realChnList = AppSingleton<ConnObject>::instance().getAvilChnList();
+    for(const auto &realChn : realChnList)
+    {
+        QString vName = AppSingleton<ConnObject>::instance().getVirualName(realChn.name);
+        if(m_startBoxMap.contains(vName) && m_startBoxMap[vName]->isChecked())
+        {
+            emit m_startBoxMap[vName]->toggled(true);
         }
     }
 }
