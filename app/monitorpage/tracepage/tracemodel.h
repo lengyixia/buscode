@@ -33,6 +33,14 @@ public:
     void collapsed(const QModelIndex &index);
     void expanded(const QModelIndex &index);
 
+//关于搜索
+    QModelIndex searchText(const QString &text,bool findNext);
+private:
+    void recursivelySearching(QAbstractItemModel* model, const QModelIndex& parent,const QString& text,QModelIndexList &result);
+    QString m_lastSearchText;   //展开，收缩，添加，删除，时应该更新为空
+    QModelIndexList m_modelIndexList;
+    int m_curShowIndex = -1;
+
 protected:
     bool m_hasLimit = false;
     QTreeView *m_view = nullptr;

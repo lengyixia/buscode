@@ -34,6 +34,8 @@ private:
     void addsignalselect(const QString& winName,const QString& signalName,const QString& chnname);
     void addsignalDataWindow(const QString& winName,const QString& signalName,const QString& chnname);
 
+    void searchText(bool findNext);
+
 private slots:
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
     void onFilterDataChange();
@@ -54,6 +56,12 @@ private slots:
     void on_settingBtn_clicked();
 
     void on_treeView_customContextMenuRequested(const QPoint &pos);
+
+    void on_prevBtn_clicked();
+
+    void on_nextBtn_clicked();
+
+    void on_searchLineEdit_returnPressed();
 
 private:
     Ui::TracePage *ui;

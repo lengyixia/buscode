@@ -148,6 +148,7 @@ void TraceModel::setMaxRow(int row)
 
 void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 {
+    m_lastSearchText.clear();
     m_rootItem->appendChild(new TraceItem(1,dataframe,m_rootItem));
 
     int count = m_rootItem->childCount();
@@ -159,6 +160,7 @@ void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 
 void TraceModel::removeAllData()
 {
+    m_lastSearchText.clear();
     m_rootItem->removeChilds();
 }
 
@@ -171,6 +173,7 @@ void TraceModel::updateUi()
 
 void TraceModel::collapsed(const QModelIndex &index)
 {
+    m_lastSearchText.clear();
     //获取该行
     TraceItem *curItem = static_cast<TraceItem*>(index.internalPointer());
     if(curItem->getLevel() != 1) return;
@@ -182,6 +185,7 @@ void TraceModel::collapsed(const QModelIndex &index)
 
 void TraceModel::expanded(const QModelIndex &index)
 {
+    m_lastSearchText.clear();
     //获取该行
     TraceItem *curItem = static_cast<TraceItem*>(index.internalPointer());
     if(curItem->getLevel() != 1) return;
@@ -227,4 +231,56 @@ void TraceModel::expanded(const QModelIndex &index)
         curItem->appendChild(sig);
     }
     endInsertRows();
+}
+
+QModelIndex TraceModel::searchText(const QString &text,bool findNext)
+{
+    if(text.isEmpty()) return QModelIndex();
+    if(text != m_lastSearchText)
+    {
+        m_lastSearchText = text;
+        m_modelIndexList.clear();
+        m_curShowIndex = -1;
+        qDebug() << "recursivelySearching";
+        recursivelySearching(this,this->index(0,0).parent(),text,m_modelIndexList);
+    }
+    if(m_curShowIndex==-1) findNext = true;
+    if(findNext)
+    {
+        if(m_curShowIndex + 1 < m_modelIndexList.size())
+        {
+            ++m_curShowIndex;
+        }
+    }
+    else
+    {
+        if(m_curShowIndex - 1 >= 0)
+        {
+            --m_curShowIndex;
+        }
+    }
+
+    if(m_curShowIndex>=0 && m_curShowIndex<m_modelIndexList.size())
+    {
+        return m_modelIndexList[m_curShowIndex];
+    }
+    return QModelIndex();
+}
+
+void TraceModel::recursivelySearching(QAbstractItemModel *model, const QModelIndex &parent, const QString &text, QModelIndexList &result)
+{
+    int rowCount = model->rowCount(parent);
+    int colCount = model->columnCount(parent);
+    for (int row = 0; row < rowCount; ++row)
+    {
+        for (int col = 0; col < colCount; ++col)
+        {
+            QModelIndex index = model->index(row, col, parent);
+            if (model->data(index).toString().contains(text, Qt::CaseInsensitive))
+            {
+                result.push_back(index);
+            }
+            recursivelySearching(model, index, text,result); // Recurse on the child items
+        }
+    }
 }

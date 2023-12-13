@@ -11,6 +11,7 @@
 #include <QDebug>
 #include "conversion.h"
 #include "busdataframe.h"
+#include "appmessagebox.h"
 
 LogViewWidget::LogViewWidget(QWidget *parent) :
     QWidget(parent),
@@ -68,10 +69,11 @@ void LogViewWidget::initDataView()
 {
     //设置view
     ui->treeView->setSelectionBehavior(QTreeView::SelectRows);
-    ui->treeView->setFocusPolicy(Qt::NoFocus);
+    //ui->treeView->setFocusPolicy(Qt::NoFocus);
+    ui->treeView->setUniformRowHeights(true);
+    ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
     ui->treeView->setAlternatingRowColors(true);
     ui->treeView->setStyleSheet("alternate-background-color:#81E98B;");
-
     ui->treeView->header()->setStretchLastSection(true);
 
     //添加模型
@@ -135,6 +137,23 @@ void LogViewWidget::setCurPageIdx(int idx)
 
     m_logViewThread->setStartPageIdx(m_LogPageIdx);
     m_logViewThread->start();
+}
+
+void LogViewWidget::searchText(bool findNext)
+{
+    if(m_loadTimer->isActive())
+    {
+        AppMessageBox::information(this,"Tip","Please wait for the log to load before conducting a search.");
+        return;
+    }
+
+    const QString text = ui->searchLineEdit->text();
+    QModelIndex index = m_logViewModel->searchText(text,findNext);
+    if(index.isValid())
+    {
+        ui->treeView->setFocus();
+        ui->treeView->setCurrentIndex(m_proxyModel->mapFromSource(index));
+    }
 }
 
 void LogViewWidget::onGetLogPage(int page)
@@ -235,4 +254,19 @@ void LogViewWidget::on_treeView_collapsed(const QModelIndex &index)
 void LogViewWidget::on_treeView_expanded(const QModelIndex &index)
 {
     m_logViewModel->expanded(m_proxyModel->mapToSource(index));
+}
+
+void LogViewWidget::on_prevBtn_clicked()
+{
+    searchText(false);
+}
+
+void LogViewWidget::on_nextBtn_clicked()
+{
+    searchText(true);
+}
+
+void LogViewWidget::on_searchLineEdit_returnPressed()
+{
+    searchText(true);
 }

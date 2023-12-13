@@ -22,6 +22,7 @@
 #include "projectsavehelper.h"
 #include "graphicpage.h"
 #include "datawindow.h"
+#include "appmessagebox.h"
 
 TracePage::TracePage(QWidget *parent) :
     QWidget(parent),
@@ -65,7 +66,7 @@ void TracePage::initTraceMVD()
 
     //view
     ui->treeView->setSelectionBehavior(QTreeView::SelectRows);
-    ui->treeView->setFocusPolicy(Qt::NoFocus);
+    //ui->treeView->setFocusPolicy(Qt::NoFocus);
     ui->treeView->setUniformRowHeights(true);
     ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
     ui->treeView->setAlternatingRowColors(true);
@@ -146,6 +147,23 @@ void TracePage::addsignalDataWindow(const QString &winName, const QString &signa
     }
 }
 
+void TracePage::searchText(bool findNext)
+{
+    if(!ui->stopBtn->isChecked())
+    {
+        AppMessageBox::information(this,"Tip","The search function only supports use in pause mode.");
+        return;
+    }
+
+    const QString text = ui->searchLineEdit->text();
+    QModelIndex index = getCurModel()->searchText(text,findNext);
+    if(index.isValid())
+    {
+        ui->treeView->setFocus();
+        ui->treeView->setCurrentIndex(getCurProxyModel()->mapFromSource(index));
+    }
+}
+
 void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
 {
     if(ui->stopBtn->isChecked()) return;
@@ -204,14 +222,11 @@ void TracePage::onUpdateTimerTimeout()
 void TracePage::on_clearBtn_clicked()
 {
     m_unfoldModel->removeAllData();
+    m_unfoldModel->updateUi();
     m_foldModel->removeAllData();
+    m_foldModel->updateUi();
     m_filterTreeWidget->removeAllData();
-
-    if(ui->stopBtn->isChecked())
-    {
-        getCurModel()->updateUi();
-        m_filterTreeWidget->updateUi();
-    }
+    m_filterTreeWidget->updateUi();
     m_needUpdate = true;
 }
 
@@ -363,4 +378,19 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
 
     // 显示菜单栏
     contextMenu.exec(ui->treeView->viewport()->mapToGlobal(pos));
+}
+
+void TracePage::on_prevBtn_clicked()
+{
+    searchText(false);
+}
+
+void TracePage::on_nextBtn_clicked()
+{
+    searchText(true);
+}
+
+void TracePage::on_searchLineEdit_returnPressed()
+{
+    searchText(true);
 }
