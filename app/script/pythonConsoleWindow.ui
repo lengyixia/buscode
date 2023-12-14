@@ -14,7 +14,7 @@
    <string>Python Console</string>
   </property>
   <property name="windowIcon">
-   <iconset resource="../resource/app.qrc">
+   <iconset>
     <normaloff>:/images/pyConsole.png</normaloff>:/images/pyConsole.png</iconset>
   </property>
   <widget class="QWidget" name="centralwidget"/>
@@ -44,8 +44,8 @@
   </widget>
   <action name="actionClear">
    <property name="icon">
-    <iconset resource="../resource/app.qrc">
-     <normaloff>:/images/tb_clear.png</normaloff>:/images/tb_clear.png</iconset>
+    <iconset>
+     <normaloff>../resource/python/tb_clear.png</normaloff>../resource/python/tb_clear.png</iconset>
    </property>
    <property name="text">
     <string>Clear</string>
@@ -55,8 +55,6 @@
    </property>
   </action>
  </widget>
- <resources>
-  <include location="../resource/app.qrc"/>
- </resources>
+ <resources/>
  <connections/>
 </ui>

@@ -76,6 +76,7 @@ HEADERS += \
     core/projectobject.h \
     core/replaythread.h \
     core/settingsmanager.h \
+    customaction.h \
     devicesetting/deviceconfig.h \
     devicesetting/msgsenderdialog.h \
     devicesetting/tprogressdialog.h \
@@ -218,6 +219,7 @@ SOURCES += \
     core/projectobject.cpp \
     core/replaythread.cpp \
     core/settingsmanager.cpp \
+    customaction.cpp \
     devicesetting/deviceconfig.cpp \
     devicesetting/msgsenderdialog.cpp \
     globalconstants.cpp \
@@ -381,30 +383,7 @@ INCLUDEPATH += $$PWD/aboutdialog
 INCLUDEPATH += $$PWD/upgrade
 INCLUDEPATH += $$PWD/script
 
-
-TR_EXCLUDE += $$PWD/libqtfibex/*
-TR_EXCLUDE += $$PWD/script/*
-TR_EXCLUDE += $$PWD/libqScintilla/*
-TR_EXCLUDE += $$PWD/libqScintilla//*
-TR_EXCLUDE += $$PWD/libqtfibex/*
-TR_EXCLUDE += $$PWD/libqtfibex/*
-TR_EXCLUDE += $$PWD/xbase/*
-TR_EXCLUDE += $$PWD/libqtdbc/*
-TR_EXCLUDE += $$PWD/libqtdbc/*
-TR_EXCLUDE += $$PWD/libqtdbc/*
-TR_EXCLUDE += $$PWD/libqtldf/*
-TR_EXCLUDE += $$PWD/libqtldf/*
-TR_EXCLUDE += $$PWD/libqScintilla/*
-TR_EXCLUDE += $$PWD/libqScintilla/*
-TR_EXCLUDE += $$PWD/carConfig/*
-TR_EXCLUDE += $$PWD/onboardapplication/*
-TR_EXCLUDE += $$PWD/Log2CsvConvertor/*
-TR_EXCLUDE += $$PWD/libmaterial/*
-TR_EXCLUDE += $$PWD/lib/*
-
-
 INCLUDEPATH += $$PWD/libbinlog/include
-TR_EXCLUDE += $$PWD/libbinlog/include/*
 
 DEPENDPATH += $$PWD/libbinlog/include
 
@@ -414,8 +393,8 @@ include($$PWD/libqtdbc/libqtdbc.pri)
 include($$PWD/libbinlog/libbinlog.pri)
 include($$PWD/libqcustomplot/libqcustomplot.pri)
 include($$PWD/qtcsv/qtcsv.pri)
-include($$PWD/pythonqt/build/common.prf)
-include($$PWD/pythonqt/build/python.prf)
+include($$PWD/libpythonqt/build/common.prf)
+include($$PWD/libpythonqt/build/python.prf)
 include($$PWD/libpythonqt/libpythonqt.pri)
 include($$PWD/utils/utils.pri)
 include($$PWD/libqtfibex/libQtFibex.pri)
@@ -425,7 +404,6 @@ include($$PWD/libmaterial/libmaterial.pri)
 
 #include($$PWD/libqt)
 INCLUDEPATH += $$(BOOST)
-TR_EXCLUDE += $$(BOOST)/*
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
@@ -439,9 +417,11 @@ DISTFILES += \
     ../libqScintilla/scintilla/include/License.txt \
     resource/SapaPyLib_Jedi/SapaPyLib.py \
     resource/SapaPyLib_Jedi/sapa_jedi.py \
+    script/src/src.pri
 
 TRANSLATIONS += resource/busCN.ts \
     resource/busEN.ts
+
 
 
 

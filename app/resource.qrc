@@ -1,21 +1,17 @@
 <RCC>
     <qresource prefix="/">
-        <file>resource/mainwindow/company_logo.png</file>
-        <file>resource/mainwindow/leftbtn_checked.png</file>
-        <file>resource/mainwindow/leftbtn_normal.png</file>
-        <file>resource/mainwindow/topbtn_checked.png</file>
-        <file>resource/mainwindow/topbtn_normal.png</file>
-        <file>resource/simulation/addnode.png</file>
-        <file>resource/simulation/realnode.png</file>
-        <file>resource/simulation/rootnode.png</file>
-        <file>resource/simulation/virtualnode.png</file>
-        <file>resource/simulation/virtualnode_disable.png</file>
-        <file>resource/simulation/btn_graphic.png</file>
-        <file>resource/simulation/btn_pause.png</file>
-        <file>resource/simulation/btn_play.png</file>
-        <file>resource/simulation/btn_stop.png</file>
-        <file>resource/simulation/lab_errconn.png</file>
-        <file>resource/simulation/lab_norconn.png</file>
+        <file>resource/trace/add.png</file>
+        <file>resource/trace/delete.png</file>
+        <file>resource/trace/disableAll.png</file>
+        <file>resource/trace/enableAll.png</file>
+        <file>resource/trace/clone.png</file>
+        <file>resource/trace/start.png</file>
+        <file>resource/trace/stop.png</file>
+        <file>resource/busCN.qm</file>
+        <file>resource/busEN.qm</file>
+        <file>resource/SapaPyLib_Jedi/__pycache__/SapaPyLib.cpython-38.pyc</file>
+        <file>resource/SapaPyLib_Jedi/sapa_jedi.py</file>
+        <file>resource/SapaPyLib_Jedi/SapaPyLib.py</file>
         <file>resource/monitorpage/circle.png</file>
         <file>resource/monitorpage/cross.png</file>
         <file>resource/monitorpage/diamond.png</file>
@@ -27,86 +23,53 @@
         <file>resource/monitorpage/lamp_red.png</file>
         <file>resource/monitorpage/line.png</file>
         <file>resource/monitorpage/measurement_cursor.png</file>
+        <file>resource/monitorpage/nextpage.png</file>
         <file>resource/monitorpage/no_cursor.png</file>
         <file>resource/monitorpage/none.png</file>
+        <file>resource/monitorpage/openfile.png</file>
         <file>resource/monitorpage/plus.png</file>
+        <file>resource/monitorpage/prevpage.png</file>
         <file>resource/monitorpage/seperate_axis_mode.png</file>
+        <file>resource/monitorpage/setting.png</file>
         <file>resource/monitorpage/single_axis_mode.png</file>
         <file>resource/monitorpage/square.png</file>
         <file>resource/monitorpage/stepCenter.png</file>
         <file>resource/monitorpage/stepLeft.png</file>
         <file>resource/monitorpage/stepRight.png</file>
-        <file>resource/monitorpage/tb_pause.png</file>
-        <file>resource/monitorpage/triangle.png</file>
-        <file>resource/mainwindow/carToy_96x96.png</file>
-        <file>resource/mainwindow/carToy_48x48.png</file>
-        <file>resource/mainwindow/project.png</file>
-        <file>resource/mainwindow/cascades.png</file>
-        <file>resource/mainwindow/database.png</file>
-        <file>resource/mainwindow/interface.png</file>
-        <file>resource/mainwindow/mapping.png</file>
-        <file>resource/mainwindow/setting.png</file>
-        <file>resource/mainwindow/tiled.png</file>
-        <file>resource/mainwindow/bus.png</file>
-        <file>resource/mainwindow/datafill.png</file>
-        <file>resource/mainwindow/diagsession.png</file>
-        <file>resource/mainwindow/graphic.png</file>
-        <file>resource/mainwindow/List.png</file>
-        <file>resource/mainwindow/log.png</file>
-        <file>resource/mainwindow/company_logo2.png</file>
-        <file>resource/mainwindow/monitor.png</file>
-        <file>resource/mainwindow/simulate.png</file>
-        <file>resource/mainwindow/diagnoses.png</file>
-        <file>resource/mainwindow/collapse.png</file>
-        <file>resource/mainwindow/expand.png</file>
-        <file>resource/mainwindow/expanded.png</file>
         <file>resource/monitorpage/tb_clear.png</file>
         <file>resource/monitorpage/tb_filter.png</file>
+        <file>resource/monitorpage/tb_pause.png</file>
         <file>resource/monitorpage/tb_searchXminus.png</file>
         <file>resource/monitorpage/tb_searchXplus.png</file>
         <file>resource/monitorpage/tb_toggleDisplayMode.png</file>
         <file>resource/monitorpage/tb_toggleTime.png</file>
         <file>resource/monitorpage/tb_traceLog.png</file>
-        <file>resource/monitorpage/openfile.png</file>
-        <file>resource/monitorpage/nextpage.png</file>
-        <file>resource/monitorpage/prevpage.png</file>
-        <file>resource/mainwindow/start.png</file>
-        <file>resource/mainwindow/stop.png</file>
-        <file>resource/mainwindow/auto.png</file>
-        <file>resource/mainwindow/ecu.png</file>
-        <file>resource/mainwindow/panel.png</file>
-        <file>resource/mainwindow/replay.png</file>
-        <file>resource/mainwindow/SMS.png</file>
-        <file>resource/mainwindow/Python2.png</file>
-        <file>resource/trace/add.png</file>
-        <file>resource/trace/delete.png</file>
-        <file>resource/trace/disableAll.png</file>
-        <file>resource/trace/enableAll.png</file>
-        <file>resource/monitorpage/setting.png</file>
-        <file>resource/trace/clone.png</file>
-        <file>resource/trace/start.png</file>
-        <file>resource/trace/stop.png</file>
+        <file>resource/monitorpage/triangle.png</file>
         <file>resource/simplecontrols/critical.png</file>
         <file>resource/simplecontrols/infomation.png</file>
         <file>resource/simplecontrols/question.png</file>
         <file>resource/simplecontrols/warning.png</file>
-        <file>resource/busCN.qm</file>
-        <file>resource/busEN.qm</file>
+        <file>resource/simulation/addnode.png</file>
+        <file>resource/simulation/btn_graphic.png</file>
+        <file>resource/simulation/btn_pause.png</file>
+        <file>resource/simulation/btn_play.png</file>
+        <file>resource/simulation/btn_stop.png</file>
+        <file>resource/simulation/lab_errconn.png</file>
+        <file>resource/simulation/lab_norconn.png</file>
+        <file>resource/simulation/realnode.png</file>
+        <file>resource/simulation/rootnode.png</file>
+        <file>resource/simulation/virtualnode.png</file>
+        <file>resource/simulation/virtualnode_disable.png</file>
+        <file>resource/python/compile.ico</file>
+        <file>resource/python/compile.png</file>
+        <file>resource/python/tb_clear.png</file>
+        <file>resource/python/tb_compile.png</file>
+        <file>resource/python/tb_fileNew.png</file>
+        <file>resource/python/tb_fileOpen.png</file>
+        <file>resource/python/tb_fileSave.png</file>
         <file>resource/mainwindow/about.png</file>
-        <file>resource/mainwindow/chn.png</file>
-        <file>resource/mainwindow/convert.png</file>
-        <file>resource/mainwindow/eng.png</file>
-        <file>resource/mainwindow/exit.png</file>
-        <file>resource/mainwindow/export.png</file>
-        <file>resource/mainwindow/import.png</file>
-        <file>resource/mainwindow/messagesender.png</file>
-        <file>resource/mainwindow/new.png</file>
-        <file>resource/mainwindow/newproject.png</file>
-        <file>resource/mainwindow/openproject.png</file>
-        <file>resource/mainwindow/recently.png</file>
-        <file>resource/mainwindow/save.png</file>
-        <file>resource/mainwindow/saveas.png</file>
-        <file>resource/mainwindow/canlin.png</file>
+        <file>resource/mainwindow/auto.png</file>
+        <file>resource/mainwindow/bs_car config window.png</file>
         <file>resource/mainwindow/bs_datawindow.png</file>
         <file>resource/mainwindow/bs_device setting.png</file>
         <file>resource/mainwindow/bs_Diagnostic Window.png</file>
@@ -122,19 +85,58 @@
         <file>resource/mainwindow/bs_start.png</file>
         <file>resource/mainwindow/bs_statistics.png</file>
         <file>resource/mainwindow/bs_stop.png</file>
-        <file>resource/SapaPyLib_Jedi/__pycache__/SapaPyLib.cpython-38.pyc</file>
-        <file>resource/SapaPyLib_Jedi/sapa_jedi.py</file>
-        <file>resource/SapaPyLib_Jedi/SapaPyLib.py</file>
-        <file>resource/python/compile.ico</file>
-        <file>resource/python/tb_clear.png</file>
-        <file>resource/python/tb_compile.png</file>
-        <file>resource/python/tb_fileNew.png</file>
-        <file>resource/python/tb_fileOpen.png</file>
-        <file>resource/python/tb_fileSave.png</file>
-        <file>resource/mainwindow/set1.png</file>
-        <file>resource/mainwindow/sta1.png</file>
-        <file>resource/mainwindow/ana1.png</file>
+        <file>resource/mainwindow/bus.png</file>
+        <file>resource/mainwindow/canlin.png</file>
+        <file>resource/mainwindow/carToy_48x48.png</file>
+        <file>resource/mainwindow/carToy_96x96.png</file>
+        <file>resource/mainwindow/cascades.png</file>
+        <file>resource/mainwindow/chn.png</file>
+        <file>resource/mainwindow/collapse.png</file>
+        <file>resource/mainwindow/company_logo.png</file>
+        <file>resource/mainwindow/company_logo2.png</file>
+        <file>resource/mainwindow/convert.png</file>
         <file>resource/mainwindow/data1.png</file>
+        <file>resource/mainwindow/database.png</file>
+        <file>resource/mainwindow/datafill.png</file>
+        <file>resource/mainwindow/diagnoses.png</file>
+        <file>resource/mainwindow/diagsession.png</file>
+        <file>resource/mainwindow/ecu.png</file>
+        <file>resource/mainwindow/eng.png</file>
+        <file>resource/mainwindow/exit.png</file>
+        <file>resource/mainwindow/expand.png</file>
+        <file>resource/mainwindow/expanded.png</file>
+        <file>resource/mainwindow/export.png</file>
+        <file>resource/mainwindow/graphic.png</file>
+        <file>resource/mainwindow/import.png</file>
+        <file>resource/mainwindow/interface.png</file>
+        <file>resource/mainwindow/leftbtn_checked.png</file>
+        <file>resource/mainwindow/leftbtn_normal.png</file>
+        <file>resource/mainwindow/List.png</file>
+        <file>resource/mainwindow/log.png</file>
         <file>resource/mainwindow/log1.png</file>
+        <file>resource/mainwindow/mapping.png</file>
+        <file>resource/mainwindow/messagesender.png</file>
+        <file>resource/mainwindow/new.png</file>
+        <file>resource/mainwindow/newproject.png</file>
+        <file>resource/mainwindow/openproject.png</file>
+        <file>resource/mainwindow/panel.png</file>
+        <file>resource/mainwindow/project.png</file>
+        <file>resource/mainwindow/Python2.png</file>
+        <file>resource/mainwindow/recently.png</file>
+        <file>resource/mainwindow/replay.png</file>
+        <file>resource/mainwindow/save.png</file>
+        <file>resource/mainwindow/saveas.png</file>
+        <file>resource/mainwindow/set1.png</file>
+        <file>resource/mainwindow/setting.png</file>
+        <file>resource/mainwindow/simulate.png</file>
+        <file>resource/mainwindow/SMS.png</file>
+        <file>resource/mainwindow/sta1.png</file>
+        <file>resource/mainwindow/start.png</file>
+        <file>resource/mainwindow/stop.png</file>
+        <file>resource/mainwindow/tiled.png</file>
+        <file>resource/mainwindow/topbtn_checked.png</file>
+        <file>resource/mainwindow/topbtn_normal.png</file>
+        <file>resource/mainwindow/monitor.png</file>
+        <file>resource/mainwindow/tb_clear.png</file>
     </qresource>
 </RCC>
