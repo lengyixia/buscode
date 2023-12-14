@@ -92,7 +92,7 @@ private:
     int m_panelNum = 1;
 
 private:
-    QString getProtocolName();
+    QString getProtocolName(const QStringList &protocolList);
     template <typename T> QMdiSubWindow *createWorkWidnow(QMenu *menu,QToolButton *btn,int &curWindowCount,const QString &windowName,const QString &windowTypeName = "");
     void initProjectHelper();
     void addPage(int idx,const QString &name);
