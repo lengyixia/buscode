@@ -1,9 +1,10 @@
 #ifndef DATABASEMANAGER_H
 #define DATABASEMANAGER_H
 
-#include "inc/File.h"
 #include "channel.h"
 #include "appsingleton.h"
+#include "File.h"
+#include "LdfFile.h"
 
 /// @date: 2023.10.16 change by whm
 /// @brief:管理加载数据库的类，该对象使用AppSingleton实现单例
@@ -15,7 +16,6 @@ public:
 
     Vector::DBC::File *getDbcHandle(const QString &chnName);
     Vector::DBC::Network *getDbcNetwork(const QString &chnName);
-
     Vector::DBC::Message getDbcMessage(const QString &chnName,quint32 id,bool &ok);
 
     bool loadDatabase(const Channel &chn,const QString &dbName);

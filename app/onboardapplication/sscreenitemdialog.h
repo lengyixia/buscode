@@ -4,7 +4,7 @@
 #include <QDialog>
 #include <QList>
 
-#include "libqtdbc/inc/DBC.h"
+#include "DBC.h"
 
 namespace Ui {
 class SScreenItemDialog;

@@ -57,12 +57,27 @@ void DatabasePage::on_ok_clicked()
     for(int i =0;i<m_dbLoadRowList.size();++i)
     {
         QPair<QString,QString> rd = m_dbLoadRowList[i]->getRowData();
-        const QString chnName = rd.first;
-        const QString path = rd.second;
-        if(chnName.contains("CAN"))
+        const QString &chnName = rd.first;
+        const QString &path = rd.second;
+
+        if(dbManager.getDbFilePath(chnName)==path) continue;
+        Channel::ChannelType type;
+        if(chnName.startsWith("CAN"))
         {
-            if(dbManager.getDbFilePath(chnName)==path) continue;
-            flag = flag && dbManager.loadDatabase(Channel(Channel::CanChannel,chnName),path);
+            type = Channel::CanChannel;
+        }
+        else if(chnName.startsWith("LIN"))
+        {
+            type = Channel::LinChannel;
+        }
+        else
+        {
+            Q_ASSERT(false);
+        }
+
+        if(!dbManager.loadDatabase(Channel(type,chnName),path))
+        {
+            flag = false;
         }
     }
     close();

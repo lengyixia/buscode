@@ -2,7 +2,7 @@
 #define SSCREENCONFIGDIALOG_H
 
 #include <QDialog>
-#include "libqtdbc/inc/DBC.h"
+#include "DBC.h"
 
 #define SSWIDGET_HOTKEY_MAXNUM  20
 #define SSWIDGET_CHKBOX_MAXNUM  21

@@ -3,7 +3,7 @@
 
 #include <QDialog>
 
-#include "libqtdbc/inc/DBC.h"
+#include "DBC.h"
 
 class SScreenConfigDialog;
 class ScMonitorItem;
