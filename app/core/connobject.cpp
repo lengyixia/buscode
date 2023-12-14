@@ -165,6 +165,8 @@ void ConnObject::onSpxThreadToUiThread(QList<Channel> chnList)
         qDebug() << chnList.at(i).name;
     m_avilChnList = chnList;
 
+    emit realChnNumChange();
+
     //创建接收数据的handle
     CanObject &canObj = AppSingleton<CanObject>::instance();
     if(!canObj.m_recvHandle)

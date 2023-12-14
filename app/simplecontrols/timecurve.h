@@ -26,7 +26,6 @@ private:
 
 private:
     Ui::TimeCurve *ui;
-    //static const int maxSave = 5000;  一小时会清空，不需要这个
 
     QCPAxis *m_xAxis = nullptr;
     QCPAxis *m_yAxis = nullptr;
@@ -34,7 +33,7 @@ private:
     QVector<double> m_vx;
     QVector<double> m_vy;
 
-    double lastX = 0.0; //记录最后一次插入的时间
+    double m_lastX = 0.0; //记录最后一次插入的时间
 };
 
 #endif // TIMECURVE_H

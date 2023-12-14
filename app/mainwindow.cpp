@@ -457,21 +457,7 @@ MainWindow::MainWindow(QWidget *parent)
     initProjectHelper();
 
     ui->stackedWidget->setCurrentIndex(0);
-//    PythonQt::self()->init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
 }
-
-//void MainWindow::onAddCanWindow()
-//{
-//    static int ii = 0;
-//    QString name = QString("窗口%1").arg(++ii);
-//    QDialog *dialog = new QDialog(this);
-//    dialog->setModal(false);
-//    CustomAction *windowAction = new CustomAction(name,dialog,SLOT(show()),dialog,SLOT(deleteLater()));
-//    m_menu->addAction(windowAction);
-
-//    dialog->resize(400,300);
-//    dialog->show();
-//}
 
 void MainWindow::on_newtask_clicked()
 {
@@ -613,11 +599,9 @@ void MainWindow::newDataWindow()
 
 void MainWindow::newBusLoadWindow()
 {
-
     QString name = isChinese ? "数据统计" : "Statistics";
     auto *sub = createWorkWidnow<BusLoadPage>(m_busLoadMenu,ui->busloadWBtn,m_busloadNum,"",name);
-    if(sub) sub->resize(1160,709);
-
+    if(sub) sub->resize(1409,709);
 }
 
 void MainWindow::newLogViewWindow()
@@ -1266,10 +1250,10 @@ void MainWindow::on_actionEnglish_triggered()
 void MainWindow::on_actionNew_Version_triggered()
 {
     upgrade=new UpdateDialog(this);
+    connect(upgrade,&QDialog::finished,upgrade,&QObject::deleteLater);
     upgrade->setWindowFlags(Qt::Drawer);
     upgrade->exec();
 }
-
 
 void MainWindow::on_sapyide_clicked()
 {

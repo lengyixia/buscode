@@ -28,7 +28,6 @@ DatabaseLoadRow::DatabaseLoadRow(const Channel &chn, QWidget *parent)
         m_unloadBtn = new QPushButton("Unload");
     }
 
-
     QHBoxLayout *mainLayout = new QHBoxLayout(this);
     mainLayout->setContentsMargins(0,0,0,0);
     mainLayout->addWidget(m_nameLabel);
@@ -54,20 +53,32 @@ QPair<QString, QString> DatabaseLoadRow::getRowData()
 
 void DatabaseLoadRow::onLoadBtnClicked()
 {
+    QString caption;
+    QString dir;
+    QString filter;
+
     if(m_channel.type == Channel::CanChannel)
     {
-        QString caption = "Open DBC file";
-        QString dir = "./";
-        QString filter = "Database files (*.dbc);;Database files (*.arxml);;All files(*.*)";
-        QString filepath = QFileDialog::getOpenFileName(this,caption,dir,filter);
-        if(!filepath.isEmpty()) m_pathLineEdit->setText(filepath);
+        caption = "Open DBC File";
+        dir = "./";
+        //filter = "Database files (*.dbc);;Database files (*.arxml);;All files(*.*)";
+        filter = "Database files (*.dbc)";
     }
-    return;
+    else
+    {
+        caption = "Open LDF File";
+        dir = "./";
+        //filter = "Database files (*.ldf);;All files(*.*)";
+        filter = "Database files (*.ldf)";
+    }
+
+    if(caption.isEmpty()) return;
+    QString filepath = QFileDialog::getOpenFileName(this,caption,dir,filter);
+    if(!filepath.isEmpty()) m_pathLineEdit->setText(filepath);
 }
 
 void DatabaseLoadRow::onUnloadBtnClicked()
 {
-    //AppSingleton<DataBaseManager>::instance().unLoadDatabase(m_channel);
     m_pathLineEdit->clear();
 }
 

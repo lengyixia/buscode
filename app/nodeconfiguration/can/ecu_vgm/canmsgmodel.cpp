@@ -18,7 +18,7 @@ int CanMsgModel::rowCount(const QModelIndex &parent) const
 
 int CanMsgModel::columnCount(const QModelIndex &parent) const
 {
-    return CanPeriodicMessage::End;
+    return 20;
 }
 
 QVariant CanMsgModel::data(const QModelIndex &index, int role) const
@@ -43,15 +43,16 @@ QVariant CanMsgModel::data(const QModelIndex &index, int role) const
     if (m_periodicMessages.size() <= row) return QVariant();
     //std::shared_ptr<TxDataMessage> msgdata = m_periodicMessages[row]->getData();
     CanPeriodicMessage *msgdata = static_cast<CanPeriodicMessage*>(m_periodicMessages[row]);
+    CanMsgColumn canMsgCol = CanMsgColumn(col);
     switch (role)
     {
         case Qt::TextAlignmentRole:
             return QVariant(Qt::AlignLeft | Qt::AlignVCenter);
         case Qt::DisplayRole:
         {
-            switch (col)
+            switch (canMsgCol)
             {
-                case CanPeriodicMessage::Name:
+                case CanMsgColumn::Name:
                 {
                     quint32 id = msgdata->getId();
                     bool ok = false;
@@ -59,37 +60,37 @@ QVariant CanMsgModel::data(const QModelIndex &index, int role) const
                     if(ok) return message.name;
                     return Utils::Base::formatHexNum(id);
                 }
-                case CanPeriodicMessage::Id:
+                case CanMsgColumn::Id:
                     return Utils::Base::formatHexNum(msgdata->getId());
-                case CanPeriodicMessage::Chn:
+                case CanMsgColumn::Chn:
                     return msgdata->getChnName();
-                case CanPeriodicMessage::Format:
+                case CanMsgColumn::Format:
                     return (msgdata->getIsFd() ? "CAN FD" : "CAN STD");
-                case CanPeriodicMessage::DataLen:
+                case CanMsgColumn::DataLen:
                     return msgdata->getDataLen();
-                case CanPeriodicMessage::Period:
+                case CanMsgColumn::Period:
                     return m_periodicMessages[row]->getPeriod();
-                case CanPeriodicMessage::Delay:
+                case CanMsgColumn::Delay:
                     return m_periodicMessages[row]->getDelay();
-                case CanPeriodicMessage::Times:
+                case CanMsgColumn::Times:
                     return m_periodicMessages[row]->getTimes();
-                case CanPeriodicMessage::Bit0:
-                case CanPeriodicMessage::Bit1:
-                case CanPeriodicMessage::Bit2:
-                case CanPeriodicMessage::Bit3:
-                case CanPeriodicMessage::Bit4:
-                case CanPeriodicMessage::Bit5:
-                case CanPeriodicMessage::Bit6:
-                case CanPeriodicMessage::Bit7:
+                case CanMsgColumn::Bit0:
+                case CanMsgColumn::Bit1:
+                case CanMsgColumn::Bit2:
+                case CanMsgColumn::Bit3:
+                case CanMsgColumn::Bit4:
+                case CanMsgColumn::Bit5:
+                case CanMsgColumn::Bit6:
+                case CanMsgColumn::Bit7:
                 {
-                    int idx = col - CanPeriodicMessage::Bit0;
+                    int idx = col - static_cast<int>(CanMsgColumn::Bit0);
                     if(msgdata->getDataLen() > idx) return Utils::Base::formatHexNumber(msgdata->getData(idx)&0xFF);
                     return QVariant();
                 }
-                case CanPeriodicMessage::Add:
+                case CanMsgColumn::Add:
                     if(msgdata->getDataLen() > 8) return "...";
                     return QVariant();
-                case CanPeriodicMessage::Comment:
+                case CanMsgColumn::Comment:
                     return QVariant();
                 default:
                     break;
@@ -98,11 +99,11 @@ QVariant CanMsgModel::data(const QModelIndex &index, int role) const
         }
         case Qt::CheckStateRole:
         {
-            switch (col)
+            switch (canMsgCol)
             {
-                case CanPeriodicMessage::Brs:
+                case CanMsgColumn::Brs:
                     return (msgdata->getIsBrs() ? Qt::Checked : Qt::Unchecked);
-                case CanPeriodicMessage::Enable:
+                case CanMsgColumn::Enable:
                     return (m_periodicMessages[row]->getEnable() ? Qt::Checked : Qt::Unchecked);
                 default:
                     break;
@@ -124,18 +125,18 @@ Qt::ItemFlags CanMsgModel::flags(const QModelIndex &index) const
         return flags;
     }
 
-    switch (index.column())
+    switch (CanMsgColumn(index.column()))
     {
-        case CanPeriodicMessage::Name:
+        case CanMsgColumn::Name:
             flags &= (~Qt::ItemIsEditable);
             break;
-        case CanPeriodicMessage::Brs:
+        case CanMsgColumn::Brs:
             flags |= (Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
             break;
-        case CanPeriodicMessage::Enable:
+        case CanMsgColumn::Enable:
             flags |= (Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
             break;
-        case CanPeriodicMessage::Add:
+        case CanMsgColumn::Add:
             flags &= (~Qt::ItemIsEditable);
             break;
         default:
@@ -154,13 +155,14 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
 
     if(m_periodicMessages.size() <= row) return false;
     CanPeriodicMessage *msgdata = static_cast<CanPeriodicMessage*>(m_periodicMessages[row]);
+    CanMsgColumn canMsgCol = CanMsgColumn(col);
     switch (role)
     {
         case Qt::EditRole:
         {
-            switch (col)
+            switch (canMsgCol)
             {
-                case CanPeriodicMessage::Id:
+                case CanMsgColumn::Id:
                 {
                     quint32 id = value.toString().toLongLong(nullptr,16);
                     if(msgdata->getId() != id)
@@ -170,13 +172,13 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                     }
                     break;
                 }
-                case CanPeriodicMessage::Chn:
+                case CanMsgColumn::Chn:
                 {
                     msgdata->setChnName(value.toString());
                     emit dataChanged(index,index);
                     break;
                 }
-                case CanPeriodicMessage::Format:
+                case CanMsgColumn::Format:
                 {
                     if(value.toString()=="CAN STD")
                     {
@@ -188,48 +190,48 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                     emit dataChanged(index, index);
                     return true;
                 }
-                case CanPeriodicMessage::DataLen:
+                case CanMsgColumn::DataLen:
                 {
                     msgdata->setDataLen(value.toInt());
                     emit dataChanged(index, index);
                     return true;
                 }
-                case CanPeriodicMessage::Period:
+                case CanMsgColumn::Period:
                 {
                     int period = value.toInt();
                     msgdata->setPeriod(period);
                     emit dataChanged(index, index);
                     return true;
                 }
-                case CanPeriodicMessage::Delay:
+                case CanMsgColumn::Delay:
                 {
                     quint32 t = value.toUInt();
                     msgdata->setDelay(t);
                     emit dataChanged(index,index);
                     break;
                 }
-                case CanPeriodicMessage::Times:
+                case CanMsgColumn::Times:
                 {
                     quint32 t = value.toUInt();
                     msgdata->setTimes(t);
                     emit dataChanged(index,index);
                     return true;
                 }
-                case CanPeriodicMessage::Bit0:
-                case CanPeriodicMessage::Bit1:
-                case CanPeriodicMessage::Bit2:
-                case CanPeriodicMessage::Bit3:
-                case CanPeriodicMessage::Bit4:
-                case CanPeriodicMessage::Bit5:
-                case CanPeriodicMessage::Bit6:
-                case CanPeriodicMessage::Bit7:
+                case CanMsgColumn::Bit0:
+                case CanMsgColumn::Bit1:
+                case CanMsgColumn::Bit2:
+                case CanMsgColumn::Bit3:
+                case CanMsgColumn::Bit4:
+                case CanMsgColumn::Bit5:
+                case CanMsgColumn::Bit6:
+                case CanMsgColumn::Bit7:
                 {
-                    int idx = col - CanPeriodicMessage::Bit0;
+                    int idx = col - static_cast<int>(CanMsgColumn::Bit0);
                     msgdata->setData(idx,(quint8)value.toString().toInt(nullptr,16));
                     emit dataChanged(index, index);
                     return true;
                 }
-                case CanPeriodicMessage::Comment:
+                case CanMsgColumn::Comment:
                 {
                     return true;
                 }
@@ -239,16 +241,16 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
         }
         case Qt::CheckStateRole:
         {
-            switch (col)
+            switch (canMsgCol)
             {
-                case CanPeriodicMessage::Brs:
+                case CanMsgColumn::Brs:
                 {
                     if(!msgdata->getIsFd()) return false;
                     msgdata->setIsBrs(value.toInt()==Qt::Checked);
                     emit dataChanged(index, index);
                     return true;
                 }
-                case CanPeriodicMessage::Enable:
+                case CanMsgColumn::Enable:
                 {
                     msgdata->setEnable(value.toInt()==Qt::Checked);
                     emit dataChanged(index, index);

@@ -1,7 +1,7 @@
 ﻿#include "cansigmodel.h"
 #include "periodicmessage.h"
 #include <math.h>
-#include "inc/DBCHelper.h"
+#include "DBCHelper.h"
 #include "appsingleton.h"
 
 CanSigModel::CanSigModel(const Channel &chn, QList<PeriodicMessage *> &periodicMessages, QObject *parent)
@@ -59,20 +59,20 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
             return QVariant(Qt::AlignLeft | Qt::AlignVCenter);
         case Qt::DisplayRole:
         {
-            switch (CanSigCol(col))
+            switch (CanSigColumn(col))
             {
-                case CanSigCol::Name:
+                case CanSigColumn::Name:
                 {
                     return it->name;
                 }
-                case CanSigCol::RawValue:
+                case CanSigColumn::RawValue:
                 {
                     double p = 0;
                     it->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getData().data(),p);
                     double r = it->physicalToRawValue(p);
                     return static_cast<quint64>(llround(r));
                 }
-                case CanSigCol::PhyValue:
+                case CanSigColumn::PhyValue:
                 {
                     double p = 0;
                     it->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getData().data(),p);
@@ -80,7 +80,7 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
                     if(s.isEmpty()) return p;
                     return s;
                 }
-                case CanSigCol::Unit:
+                case CanSigColumn::Unit:
                 {
                     QString unit = it->unit;
                     if(unit.size() == 3) {
@@ -96,7 +96,7 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
                     }
                     return unit;
                 }
-                case CanSigCol::Commont:
+                case CanSigColumn::Comment:
                 {
                     QString s = QString("Value Range: %1 ~ %2").arg(it->minimumPhyValue()).arg(it->maximumPhyValue());
                     return s;
@@ -119,17 +119,11 @@ Qt::ItemFlags CanSigModel::flags(const QModelIndex &index) const
     QString s = index.sibling(index.row(), 0).data().toString();
     flag = ((s.isEmpty()) ? (flag & (~Qt::ItemIsEditable)) : (flag | Qt::ItemIsEditable));
 
-    switch (CanSigCol(index.column())) {
-        case CanSigCol::Name:
-        case CanSigCol::Define:
-        case CanSigCol::Unit:
+    switch (CanSigColumn(index.column())) {
+        case CanSigColumn::Name:
+        case CanSigColumn::Unit:
+        case CanSigColumn::Comment:
         {
-            flag &= (~Qt::ItemIsEditable);
-            break;
-        }
-        case CanSigCol::Enable:
-        {
-            //flag |= Qt::ItemIsUserCheckable;
             flag &= (~Qt::ItemIsEditable);
             break;
         }
@@ -155,9 +149,9 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     if(sigmap.count()<=row) return false;
 
     auto it = sigmap.begin() + row;
-    switch (CanSigCol(col))
+    switch (CanSigColumn(col))
     {
-    case CanSigCol::RawValue:
+    case CanSigColumn::RawValue:
     {
         bool ok;
         double r = value.toDouble(&ok);
@@ -166,17 +160,12 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
         emit dataChanged(index,index);
         return true;
     }
-    case CanSigCol::PhyValue:
+    case CanSigColumn::PhyValue:
     {
-//        it->m_phyValue = value.toDouble();
-//        it->m_rawValue = it->physicalToRawValue(it->m_phyValue);
+        double rawValue;
+        if(!it->getValueDescriptionValue(value.toString(),rawValue)) return false;
 
-        //test
-        bool ok;
-        double p = value.toDouble(&ok);
-        if(!ok) return false;
-        double r = it->physicalToRawValue(p);
-        it->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getDataRef().data(),r);
+        it->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getDataRef().data(),rawValue);
         emit dataChanged(index, index);
         return true;
     }
@@ -200,6 +189,11 @@ void CanSigModel::setActivedMsgIdx(int idx)
     beginResetModel();
     m_activedMsgIdx = idx;
     endResetModel();
+}
+
+int CanSigModel::getActivedMsgIdx() const
+{
+    return m_activedMsgIdx;
 }
 
 void CanSigModel::fillHeaderModel(QStandardItemModel &headerModel)

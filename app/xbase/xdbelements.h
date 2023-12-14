@@ -1,9 +1,8 @@
 #ifndef XDBELEMENTS_H
 #define XDBELEMENTS_H
-/// @date: 2023.08.30 change by name
-/// @brief:
+
 #include "xcommdefine.h"
-#include "libqtdbc/inc/DBC.h"
+#include "DBC.h"
 #include "libqtfibex/inc/FibexFile.h"
 #include "libqtldf/inc/LdfFile.h"
 

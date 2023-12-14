@@ -11,10 +11,6 @@ class CanSigModel : public QAbstractTableModel
 {
     Q_OBJECT
 public:
-    enum class CanSigCol {
-        Name,RawValue,PhyValue,Unit,Commont,Dec,PhyStep,
-        Inc,Enable,WfType,Define
-    };
     CanSigModel(const Channel &chn,QList<PeriodicMessage*> &periodicMessages,QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
@@ -25,6 +21,7 @@ public:
     QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
 
     void setActivedMsgIdx(int idx);
+    int getActivedMsgIdx() const;
 
 private:
     void fillHeaderModel(QStandardItemModel &headerModel);

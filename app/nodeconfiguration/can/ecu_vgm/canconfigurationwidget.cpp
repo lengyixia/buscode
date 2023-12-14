@@ -4,6 +4,7 @@
 #include "canmsgmodel.h"
 #include "canmsgdelegate.h"
 #include "cansigmodel.h"
+#include "cansigdelegate.h"
 #include "hierarchicalheaderview.h"
 #include "periodicmessage.h"
 #include "hexeditdialog.h"
@@ -23,6 +24,9 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<Periodic
     ui->setupUi(this);
     initMsgView(chn,periodicMessages);
     initSigView(chn,periodicMessages);
+
+    connect(m_msgmodel,&CanMsgModel::dataChanged,this,&CanConfigurationWidget::onCanMsgModelDataChanged);
+    connect(m_sigmodel,&CanSigModel::dataChanged,this,&CanConfigurationWidget::onCanSigModelDataChanged);
 }
 
 CanConfigurationWidget::~CanConfigurationWidget()
@@ -43,30 +47,27 @@ void CanConfigurationWidget::initMsgView(const Channel &chn,QList<PeriodicMessag
     m_msgdelegate = new CanMsgDelegate(periodicMessages,m_canSetChannel,this);
     ui->msgTableView->setItemDelegate(m_msgdelegate);
 
-    //CanSigModel
-
     //设置列宽
     ui->msgTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
     ui->msgTableView->verticalHeader()->setDefaultSectionSize(24);
     ui->msgTableView->horizontalHeader()->setStretchLastSection(true);
 
-    ui->msgTableView->resizeColumnToContents(CanPeriodicMessage::Name);
-    ui->msgTableView->resizeColumnToContents(CanPeriodicMessage::Brs);
-    ui->msgTableView->resizeColumnToContents(CanPeriodicMessage::Enable);
-    for(int i =CanPeriodicMessage::Bit0;i<=CanPeriodicMessage::Add;++i)
+    QVector<int> msgTableWidths = {
+        111,69,87,91,29,63,53,61,61,61
+    };
+
+    const int num = static_cast<int>(CanMsgColumn::Add);
+    for(int i =0;i<=num;++i)
     {
-        ui->msgTableView->setColumnWidth(i, 32);
+        if(i<msgTableWidths.size())
+        {
+            ui->msgTableView->setColumnWidth(i,msgTableWidths[i]);
+        }
+        else
+        {
+            ui->msgTableView->setColumnWidth(i,29);
+        }
     }
-
-    ui->msgTableView->setColumnWidth(CanPeriodicMessage::Id,75);
-    ui->msgTableView->setColumnWidth(CanPeriodicMessage::Chn,75);
-    ui->msgTableView->setColumnWidth(CanPeriodicMessage::Format,100);
-    ui->msgTableView->setColumnWidth(CanPeriodicMessage::DataLen,65);
-    ui->msgTableView->setColumnWidth(CanPeriodicMessage::Period,65);
-    ui->msgTableView->setColumnWidth(CanPeriodicMessage::Delay,65);
-    ui->msgTableView->setColumnWidth(CanPeriodicMessage::Times,65);
-
-    ui->msgTableView->resizeColumnToContents(CanPeriodicMessage::Comment);
 }
 
 void CanConfigurationWidget::initSigView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages)
@@ -76,11 +77,10 @@ void CanConfigurationWidget::initSigView(const Channel &chn,QList<PeriodicMessag
     hvSignal->setSectionsClickable(true);
     ui->sigTableView->setHorizontalHeader(hvSignal);
 
-    m_sigmodel = new CanSigModel(chn,periodicMessages);
+    m_sigmodel = new CanSigModel(chn,periodicMessages,this);
     ui->sigTableView->setModel(m_sigmodel);
-//    m_sigdelegate = new CanMsgDelegate(periodicMessages);
-//    ui->sigTableView->setItemDelegate(m_sigdelegate);
-
+    m_sigdelegate = new CanSigDelegate(periodicMessages,this);
+    ui->sigTableView->setItemDelegate(m_sigdelegate);
     ui->sigTableView->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(ui->sigTableView, &QTableView::customContextMenuRequested, this, &CanConfigurationWidget::onContextMenuRequested);
 
@@ -88,10 +88,14 @@ void CanConfigurationWidget::initSigView(const Channel &chn,QList<PeriodicMessag
     ui->sigTableView->verticalHeader()->setDefaultSectionSize(24);
     ui->sigTableView->horizontalHeader()->setStretchLastSection(true);
 
-    ui->sigTableView->setColumnWidth(static_cast<int>(CanSigModel::CanSigCol::Dec), 25);
-    ui->sigTableView->setColumnWidth(static_cast<int>(CanSigModel::CanSigCol::Inc), 25);
-    ui->sigTableView->setColumnWidth(static_cast<int>(CanSigModel::CanSigCol::Enable), 48);
-    ui->sigTableView->resizeColumnToContents(static_cast<int>(CanSigModel::CanSigCol::Enable));
+    QVector<int> sigTableWidths = {
+        147,78,182,36
+    };
+
+    for(int i =0;i<sigTableWidths.size();++i)
+    {
+        ui->sigTableView->setColumnWidth(i,sigTableWidths[i]);
+    }
 }
 
 void CanConfigurationWidget::addsignalselect(const QString &winName, const QString &signalName)
@@ -145,6 +149,20 @@ void CanConfigurationWidget::addsignalDataWindow(const QString &winName, const Q
     }
 }
 
+void CanConfigurationWidget::onCanMsgModelDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight)
+{
+    //qDebug() << __LINE__ << topLeft << bottomRight;
+    if(topLeft!=bottomRight || !topLeft.isValid()) return;
+    m_sigmodel->setActivedMsgIdx(topLeft.row());
+}
+
+void CanConfigurationWidget::onCanSigModelDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight)
+{
+    //qDebug() << __LINE__ << topLeft << bottomRight;
+    if(topLeft!=bottomRight || !topLeft.isValid()) return;
+    m_msgmodel->refresh();
+}
+
 void CanConfigurationWidget::setMessageFromDb()
 {
     DbcSignalSelectDialog d(m_channel,this);
@@ -166,21 +184,22 @@ void CanConfigurationWidget::setMessageFromDb()
 
 void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &index)
 {
-    switch (index.column())
+    CanMsgColumn canMsgCol = CanMsgColumn(index.column());
+    switch (canMsgCol)
     {
-        case CanPeriodicMessage::Name:
+        case CanMsgColumn::Name:
         {
             if(m_canSetChannel) return;    //true表示是sendwidget窗口
             if(m_periodicMessages.count() < index.row()) return;
             setMessageFromDb();
             break;
         }
-        case CanPeriodicMessage::Id:
+        case CanMsgColumn::Id:
         {
             m_msgmodel->addNewRow(index.row());
             break;
         }
-        case CanPeriodicMessage::Add:
+        case CanMsgColumn::Add:
         {
             if(m_periodicMessages.count() <= index.row()) return;
             HexEditDialog dialog(&m_periodicMessages[index.row()]->getDataRef(), this);

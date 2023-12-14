@@ -1,12 +1,11 @@
 ﻿#include "xtrigger.h"
 #include "utils.h"
-#include "libqtdbc/inc/DBC.h"
+#include "DBC.h"
 #include "libqtfibex/inc/FibexFile.h"
 #include "databasemanager.h"
 #include <QDebug>
 #include "framedata.h"
-/// @date: 2023.08.30 change by name
-/// @brief:
+
 using namespace Vector::DBC;
 
 

@@ -1,4 +1,6 @@
 #include "databasemanager.h"
+#include "File.h"
+#include "LdfFile.h"
 
 QMap<QString, QString> DataBaseManager::getDbFilePathMap()
 {
@@ -48,9 +50,15 @@ bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
         if(file->load(dbName)==Vector::DBC::Status::Ok) m_dbFileMap[chn] = (void*)file;
         else { delete file; return false; }
     }
+    else if(chn.type == Channel::LinChannel)
+    {
+        ASAM::LDF::File *file = new ASAM::LDF::File;
+        if(file->load(dbName)) m_dbFileMap[chn] = (void*)file;
+        else { delete file; return false; }
+    }
     else
     {
-        Q_ASSERT(false);
+        return false;
     }
 
     m_dbFilePathMap.insert(chn.name,dbName);
@@ -63,6 +71,12 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
     if(chn.type==Channel::CanChannel)
     {
         Vector::DBC::File *file = (Vector::DBC::File *)m_dbFileMap[chn];
+        m_dbFileMap[chn] = nullptr;
+        delete file;
+    }
+    else if(chn.type==Channel::LinChannel)
+    {
+        ASAM::LDF::File *file = new ASAM::LDF::File;
         m_dbFileMap[chn] = nullptr;
         delete file;
     }

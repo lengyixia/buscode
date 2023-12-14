@@ -29,6 +29,9 @@ private:
     void addsignalDataWindow(const QString& winName,const QString& signalName);
 
 private slots:
+    void onCanMsgModelDataChanged(const QModelIndex &topLeft,const QModelIndex &bottomRight);
+    void onCanSigModelDataChanged(const QModelIndex &topLeft,const QModelIndex &bottomRight);
+
     void on_msgTableView_doubleClicked(const QModelIndex &index);
 
     void on_msgTableView_clicked(const QModelIndex &index);

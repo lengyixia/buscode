@@ -20,15 +20,16 @@ CanMsgDelegate::CanMsgDelegate(QList<PeriodicMessage *> &periodicMessages,bool c
 QWidget *CanMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
     QWidget *editor = nullptr;
-    switch (index.column())
+    CanMsgColumn canMsgCol = CanMsgColumn(index.column());
+    switch (canMsgCol)
     {
-        case CanPeriodicMessage::Name:
-        case CanPeriodicMessage::Id:
+        case CanMsgColumn::Name:
+        case CanMsgColumn::Id:
         {
             editor = new QLineEdit(parent);
             break;
         }
-        case CanPeriodicMessage::Chn:
+        case CanMsgColumn::Chn:
         {
             QComboBox *cb = new QComboBox(parent);
             QStringList showList;
@@ -38,28 +39,28 @@ QWidget *CanMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
                 for(int i =1;i<=num;++i) showList << QString("CAN-%1").arg(i);
             }
             if(showList.isEmpty())
-                showList << index.sibling(index.row(),CanPeriodicMessage::Chn).data().toString();
+                showList << index.sibling(index.row(),static_cast<int>(CanMsgColumn::Chn)).data().toString();
             cb->addItems(showList);
             editor = cb;
             break;
         }
-        case CanPeriodicMessage::Format:
+        case CanMsgColumn::Format:
         {
             QComboBox *cb = new QComboBox(parent);
             cb->addItems(QStringList() << "CAN STD" << "CAN FD");
             editor = cb;
             break;
         }
-        case CanPeriodicMessage::DataLen:
+        case CanMsgColumn::DataLen:
         {
             QComboBox *cb = new QComboBox(parent);
             QStringList texts;
-            QString format = index.sibling(index.row(),CanPeriodicMessage::Format).data().toString();
+            QString format = index.sibling(index.row(),static_cast<int>(CanMsgColumn::Format)).data().toString();
             cb->addItems(format == "CAN STD" ? StdDataLengthList : FdDataLengthList);
             editor = cb;
             break;
         }
-        case CanPeriodicMessage::Period:
+        case CanMsgColumn::Period:
         {
             QSpinBox *sb = new QSpinBox(parent);
             sb->setRange(0,100000);
@@ -67,7 +68,7 @@ QWidget *CanMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             editor = sb;
             break;
         }
-        case CanPeriodicMessage::Delay:
+        case CanMsgColumn::Delay:
         {
             QSpinBox *sb = new QSpinBox(parent);
             sb->setRange(0,100000);
@@ -75,7 +76,7 @@ QWidget *CanMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             editor = sb;
             break;
         }
-        case CanPeriodicMessage::Times:
+        case CanMsgColumn::Times:
         {
             QSpinBox *sb = new QSpinBox(parent);
             sb->setRange(0, 100000000);
@@ -83,14 +84,14 @@ QWidget *CanMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             editor = sb;
             break;
         }
-        case CanPeriodicMessage::Bit0:
-        case CanPeriodicMessage::Bit1:
-        case CanPeriodicMessage::Bit2:
-        case CanPeriodicMessage::Bit3:
-        case CanPeriodicMessage::Bit4:
-        case CanPeriodicMessage::Bit5:
-        case CanPeriodicMessage::Bit6:
-        case CanPeriodicMessage::Bit7:
+        case CanMsgColumn::Bit0:
+        case CanMsgColumn::Bit1:
+        case CanMsgColumn::Bit2:
+        case CanMsgColumn::Bit3:
+        case CanMsgColumn::Bit4:
+        case CanMsgColumn::Bit5:
+        case CanMsgColumn::Bit6:
+        case CanMsgColumn::Bit7:
         {
             QLineEdit *le = new QLineEdit(parent);
             QRegExp regExp("^[0-9a-fA-F]{1,2}$");
@@ -98,12 +99,12 @@ QWidget *CanMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             editor = le;
             break;
         }
-        case CanPeriodicMessage::Add:
+        case CanMsgColumn::Add:
         {
             editor = new QLineEdit(parent);
             break;
         }
-        case CanPeriodicMessage::Comment:
+        case CanMsgColumn::Comment:
         {
             editor = new QPlainTextEdit(parent);
             break;
@@ -118,26 +119,27 @@ QWidget *CanMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
 void CanMsgDelegate::setEditorData(QWidget *editor, const QModelIndex &index) const
 {
     QVariant value = index.model()->data(index,Qt::DisplayRole);
-    switch (index.column())
+    CanMsgColumn canMsgCol = CanMsgColumn(index.column());
+    switch (canMsgCol)
     {
-        case CanPeriodicMessage::Name:
-        case CanPeriodicMessage::Id:
-        case CanPeriodicMessage::Bit0:
-        case CanPeriodicMessage::Bit1:
-        case CanPeriodicMessage::Bit2:
-        case CanPeriodicMessage::Bit3:
-        case CanPeriodicMessage::Bit4:
-        case CanPeriodicMessage::Bit5:
-        case CanPeriodicMessage::Bit6:
-        case CanPeriodicMessage::Bit7:
+        case CanMsgColumn::Name:
+        case CanMsgColumn::Id:
+        case CanMsgColumn::Bit0:
+        case CanMsgColumn::Bit1:
+        case CanMsgColumn::Bit2:
+        case CanMsgColumn::Bit3:
+        case CanMsgColumn::Bit4:
+        case CanMsgColumn::Bit5:
+        case CanMsgColumn::Bit6:
+        case CanMsgColumn::Bit7:
         {
             QLineEdit *le = static_cast<QLineEdit *>(editor);
             le->setText(value.toString());
             break;
         }
-        case CanPeriodicMessage::Chn:
-        case CanPeriodicMessage::Format:
-        case CanPeriodicMessage::DataLen:
+        case CanMsgColumn::Chn:
+        case CanMsgColumn::Format:
+        case CanMsgColumn::DataLen:
         {
             QComboBox *cb = static_cast<QComboBox *>(editor);
             int idx = cb->findText(value.toString());
@@ -145,9 +147,9 @@ void CanMsgDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
             cb->setCurrentIndex(idx);
             break;
         }
-        case CanPeriodicMessage::Period:
-        case CanPeriodicMessage::Delay:
-        case CanPeriodicMessage::Times:
+        case CanMsgColumn::Period:
+        case CanMsgColumn::Delay:
+        case CanMsgColumn::Times:
         {
             QSpinBox *sb = static_cast<QSpinBox *>(editor);
             sb->setValue(value.toInt());
@@ -164,51 +166,52 @@ void CanMsgDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
 void CanMsgDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
 {
     QVariant value;
-    switch (index.column())
+    CanMsgColumn canMsgCol = CanMsgColumn(index.column());
+    switch (canMsgCol)
     {
-        case CanPeriodicMessage::Name:
+        case CanMsgColumn::Name:
         {
             value = static_cast<QLineEdit *>(editor)->text();
             break;
         }
-        case CanPeriodicMessage::Id:
+        case CanMsgColumn::Id:
         {
             value = static_cast<QLineEdit *>(editor)->text();
             break;
         }
-        case CanPeriodicMessage::Chn:
+        case CanMsgColumn::Chn:
         {
             value = static_cast<QComboBox *>(editor)->currentText();
             break;
         }
-        case CanPeriodicMessage::Format:
+        case CanMsgColumn::Format:
         {
             value = static_cast<QComboBox *>(editor)->currentText();
             break;
         }
-        case CanPeriodicMessage::DataLen:
+        case CanMsgColumn::DataLen:
         {
             value = static_cast<QComboBox *>(editor)->currentText();
             break;
         }
-        case CanPeriodicMessage::Period:
+        case CanMsgColumn::Period:
         {
             value = static_cast<QSpinBox *>(editor)->value();
             break;
         }
-        case CanPeriodicMessage::Bit0:
-        case CanPeriodicMessage::Bit1:
-        case CanPeriodicMessage::Bit2:
-        case CanPeriodicMessage::Bit3:
-        case CanPeriodicMessage::Bit4:
-        case CanPeriodicMessage::Bit5:
-        case CanPeriodicMessage::Bit6:
-        case CanPeriodicMessage::Bit7:
+        case CanMsgColumn::Bit0:
+        case CanMsgColumn::Bit1:
+        case CanMsgColumn::Bit2:
+        case CanMsgColumn::Bit3:
+        case CanMsgColumn::Bit4:
+        case CanMsgColumn::Bit5:
+        case CanMsgColumn::Bit6:
+        case CanMsgColumn::Bit7:
         {
             value = static_cast<QLineEdit *>(editor)->text();
             break;
         }
-        case CanPeriodicMessage::Comment:
+        case CanMsgColumn::Comment:
         {
             value = static_cast<QPlainTextEdit *>(editor)->toPlainText();
             break;

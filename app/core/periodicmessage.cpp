@@ -15,6 +15,7 @@ PeriodicMessage::PeriodicMessage(const QString &chnName,QObject *parent)
     , m_data(8,0)
 {
     m_timer = new QTimer(this);
+    m_timer->setTimerType(Qt::TimerType::PreciseTimer);
     this->setPeriod(0);
     connect(m_timer,&QTimer::timeout,this,&PeriodicMessage::onTimeout);
     m_allCycleMessage.push_back(this);

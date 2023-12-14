@@ -107,6 +107,7 @@ HEADERS += \
     nodeconfiguration/can/ecu_vgm/canconfigurationwidget.h \
     nodeconfiguration/can/ecu_vgm/canmsgdelegate.h \
     nodeconfiguration/can/ecu_vgm/canmsgmodel.h \
+    nodeconfiguration/can/ecu_vgm/cansigdelegate.h \
     nodeconfiguration/can/ecu_vgm/cansigmodel.h \
     nodeconfiguration/can/panel/canpanelwidget.h \
     nodeconfiguration/can/panel/doubleslider.h \
@@ -246,6 +247,7 @@ SOURCES += \
     nodeconfiguration/can/ecu_vgm/canconfigurationwidget.cpp \
     nodeconfiguration/can/ecu_vgm/canmsgdelegate.cpp \
     nodeconfiguration/can/ecu_vgm/canmsgmodel.cpp \
+    nodeconfiguration/can/ecu_vgm/cansigdelegate.cpp \
     nodeconfiguration/can/ecu_vgm/cansigmodel.cpp \
     nodeconfiguration/can/panel/canpanelwidget.cpp \
     nodeconfiguration/can/panel/doubleslider.cpp \

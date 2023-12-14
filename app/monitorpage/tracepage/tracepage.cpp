@@ -22,6 +22,7 @@
 #include "projectsavehelper.h"
 #include "graphicpage.h"
 #include "datawindow.h"
+#include "appmessagebox.h"
 
 TracePage::TracePage(QWidget *parent) :
     QWidget(parent),
@@ -65,7 +66,7 @@ void TracePage::initTraceMVD()
 
     //view
     ui->treeView->setSelectionBehavior(QTreeView::SelectRows);
-    ui->treeView->setFocusPolicy(Qt::NoFocus);
+    //ui->treeView->setFocusPolicy(Qt::NoFocus);
     ui->treeView->setUniformRowHeights(true);
     ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
     ui->treeView->setAlternatingRowColors(true);
@@ -146,6 +147,23 @@ void TracePage::addsignalDataWindow(const QString &winName, const QString &signa
     }
 }
 
+void TracePage::searchText(bool findNext)
+{
+    if(!ui->stopBtn->isChecked())
+    {
+        AppMessageBox::information(this,"Tip","The search function only supports use in pause mode.");
+        return;
+    }
+
+    const QString text = ui->searchLineEdit->text();
+    QModelIndex index = getCurModel()->searchText(text,findNext);
+    if(index.isValid())
+    {
+        ui->treeView->setFocus();
+        ui->treeView->setCurrentIndex(getCurProxyModel()->mapFromSource(index));
+    }
+}
+
 void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
 {
     if(ui->stopBtn->isChecked()) return;
@@ -201,149 +219,14 @@ void TracePage::onUpdateTimerTimeout()
     m_needUpdate = false;
 }
 
-//void TracePage::initMonitorView()
-//{
-//    //设置view
-//    ui->treeView->setSelectionBehavior(QTreeView::SelectRows);
-//    ui->treeView->setFocusPolicy(Qt::NoFocus);
-//    ui->treeView->setUniformRowHeights(true);
-//    ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
-//    ui->treeView->setAlternatingRowColors(true);
-//    ui->treeView->setStyleSheet("alternate-background-color:#81E98B;");
-
-//    ui->treeView->header()->setStretchLastSection(true);
-//    //ui->treeView->header()->setSectionsClickable(true);
-//    //connect(ui->treeView->header(),&QHeaderView::sectionClicked,this,&MonitorPage::onSectionClicked);
-
-//    //添加模型
-//    m_showModel = new TraceModel(ui->treeView,this,true);
-//    m_proxyModel = new TraceProxyModel(m_filterData,this);
-//    m_proxyModel->setSourceModel(m_showModel);
-//    ui->treeView->setModel(m_proxyModel);
-//    m_showModel->setViewColumnWidth();
-//}
-
-//void TracePage::onCanMsgReadyRead(const std::vector<std::shared_ptr<wizbus::RxDataMessage>> &msgs)
-//{
-//    if(m_stat != TraceStat::Running) return;
-//    //只负责插入数据
-//    for(int i =0;i<msgs.size();++i)
-//    {
-//        QList<QVariant> data = getCanRowFromRx(msgs[i]);
-//        m_showModel->appendData(data);
-//        m_filterTreeWidget->appendData(data);
-//    }
-//    m_hasNewData = true;
-//}
-
-//void TracePage::onUpdateTimerTimeOut()
-//{
-//    if(!m_hasNewData) return;
-
-//    m_showModel->updateUi();        //刷新treeview
-//    m_filterTreeWidget->updateUi(); //刷新treewidget
-
-//    m_hasNewData = false;
-//}
-
-//void TracePage::onFilterDataChange()
-//{
-//    if(m_stat == TraceStat::Running)
-//    {
-//        m_hasNewData = true;
-//        return;
-//    }
-//    m_showModel->updateUi();
-//}
-
-//void TracePage::on_startMonitorBtn_clicked()
-//{
-//    m_stat = TraceStat::Running;
-//    m_updateUiTimer->start(200);
-//}
-
-//void TracePage::on_endMonitorBtn_clicked()
-//{
-//    m_updateUiTimer->stop();
-//    m_stat = TraceStat::Stop;
-//}
-
-//void TracePage::on_filterBtn_clicked()
-//{
-//    QList<int> l;
-//    if (ui->splitter->sizes().at(1))
-//    {
-//        l << 1 << 0;
-//    }
-//    else
-//    {
-//        l << this->width()*3/4 << this->width()/4;
-//    }
-//    ui->splitter->setSizes(l);
-//}
-
-////记录日志
-//void TracePage::on_startRecordBtn_clicked()
-//{
-////#ifdef QT_NO_DEBUG
-//    QString fileName = QFileDialog::getSaveFileName(this,"Save","./","BusInsight Log Files (*.blf)");
-//    qDebug() << fileName;
-////#else
-////    QString fileName = "C:/Users/dingyu/Desktop/123.blf";
-////#endif
-
-//    m_blfLogger = new BlfLogWritter(fileName,this);
-//    if(!m_blfLogger->startLog())
-//    {
-//        m_blfLogger->deleteLater();
-//        m_blfLogger = nullptr;
-//        //提示失败
-//    }
-//}
-
-////完成记录
-//void TracePage::on_stopRecordBtn_clicked()
-//{
-//    m_blfLogger->deleteLater();
-//    m_blfLogger = nullptr;
-//}
-
-////暂停
-//void TracePage::on_stopMonitorBtn_clicked()
-//{
-//    if(m_stat == TraceStat::Running)
-//    {
-//        m_stat = TraceStat::Pause;
-//        m_updateUiTimer->stop();
-//    }
-//    else if(m_stat == TraceStat::Pause)
-//    {
-//        m_stat = TraceStat::Running;
-//        m_updateUiTimer->start();
-//    }
-//}
-
-////清空数据
-//void TracePage::on_clearDataBtn_clicked()
-//{
-//    m_showModel->removeAllData();
-//    if(m_stat != TraceStat::Running)
-//    {
-//        m_showModel->updateUi();
-//    }
-//}
-
 void TracePage::on_clearBtn_clicked()
 {
     m_unfoldModel->removeAllData();
+    m_unfoldModel->updateUi();
     m_foldModel->removeAllData();
+    m_foldModel->updateUi();
     m_filterTreeWidget->removeAllData();
-
-    if(ui->stopBtn->isChecked())
-    {
-        getCurModel()->updateUi();
-        m_filterTreeWidget->updateUi();
-    }
+    m_filterTreeWidget->updateUi();
     m_needUpdate = true;
 }
 
@@ -495,7 +378,19 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
 
     // 显示菜单栏
     contextMenu.exec(ui->treeView->viewport()->mapToGlobal(pos));
-
 }
 
+void TracePage::on_prevBtn_clicked()
+{
+    searchText(false);
+}
 
+void TracePage::on_nextBtn_clicked()
+{
+    searchText(true);
+}
+
+void TracePage::on_searchLineEdit_returnPressed()
+{
+    searchText(true);
+}

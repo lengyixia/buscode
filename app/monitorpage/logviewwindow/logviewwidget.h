@@ -34,6 +34,7 @@ private:
 
     void setPageControl();
     void setCurPageIdx(int idx);
+    void searchText(bool findNext);
 
 private slots:
     void onGetLogPage(int page);
@@ -54,6 +55,12 @@ private slots:
     void on_treeView_collapsed(const QModelIndex &index);
 
     void on_treeView_expanded(const QModelIndex &index);
+
+    void on_prevBtn_clicked();
+
+    void on_nextBtn_clicked();
+
+    void on_searchLineEdit_returnPressed();
 
 private:
     Ui::LogViewWidget *ui;
