@@ -4,7 +4,6 @@
 #include <QButtonGroup>
 
 #include "projectobject.h"
-#include "simulationpage.h"
 #include "logviewwidget.h"
 #include "tracepage.h"
 #include "graphicpage.h"
@@ -12,7 +11,8 @@
 #include "sendcanmsgwidget.h"
 #include "replaycanwidget.h"
 #include "canpanelwidget.h"
-#include "simulationpage.h"
+#include "cansimulationpage.h"
+#include "linsimulationpage.h"
 #include "busloadpage.h"
 #include "canobject.h"
 #include "linobject.h"
@@ -82,13 +82,12 @@ CustomAction* initToolBtn(QPushButton *btn,QMenu **menu,QWidget *w)
     return act;
 }
 
-QString MainWindow::getProtocolName()
+QString MainWindow::getProtocolName(const QStringList &protocolList)
 {
     bool ok = false;
-    QStringList pnList = {"CAN"};
     QString name = isChinese ? "选择总线类型" : "Select Type";
     QString info = isChinese ? "请选择将要创建的总线类型。" : "Please select the protocol type you want to create.";
-    QString pn = AppInputDialog::getItem(this,name,info,pnList,&ok);
+    QString pn = AppInputDialog::getItem(this,name,info,protocolList,&ok);
     if(!ok) return QString();
     return pn;
 }
@@ -683,17 +682,21 @@ void MainWindow::newLogViewWindow()
 
 void MainWindow::newEcuWindow()
 {
-    QString type = getProtocolName();
+    QString type = getProtocolName(QStringList()<<"CAN"<<"LIN");
+    QString name = isChinese ? "仿真节点" : "ECU Nodes";
     if(type == "CAN")
     {
-        QString name = isChinese ? "仿真节点" : "ECU Nodes";
-        createWorkWidnow<SimulationPage>(m_ecuMenu,ui->ecuWBtn,m_ecuNum,"",name);
+        createWorkWidnow<CanSimulationPage>(m_ecuMenu,ui->ecuWBtn,m_canEcuNum,"",name);
+    }
+    else if(type == "LIN")
+    {
+        createWorkWidnow<LinSimulationPage>(m_ecuMenu,ui->ecuWBtn,m_linEcuNum,"",name);
     }
 }
 
 void MainWindow::newSendMsgWindow()
 {
-    QString type = getProtocolName();
+    QString type = getProtocolName(QStringList()<<"CAN");
     if(type == "CAN")
     {
         QString name = isChinese ? "发送CAN消息" : "send CAN message";
@@ -704,7 +707,7 @@ void MainWindow::newSendMsgWindow()
 void MainWindow::newReplayWindow()
 {
     QMdiSubWindow *sub = nullptr;
-    QString type = getProtocolName();
+    QString type = getProtocolName(QStringList()<<"CAN");
     if(type == "CAN")
     {
         QString name = isChinese ? "CAN回放" : "CAN replay";
@@ -718,7 +721,7 @@ void MainWindow::newReplayWindow()
 
 void MainWindow::newPanelWindow()
 {
-    QString type = getProtocolName();
+    QString type = getProtocolName(QStringList()<<"CAN");
     if(type == "CAN")
     {
         QString name = isChinese ? "面板" : "panel";
@@ -843,7 +846,8 @@ void MainWindow::initAllWinNum()
     m_dataNum = 1;
     m_busloadNum = 1;
     m_logviewNum = 1;
-    m_ecuNum = 1;
+    m_canEcuNum = 1;
+    m_linEcuNum = 1;
     m_sendmsgNum = 1;
     m_replyNum = 1;
     m_panelNum = 1;

@@ -10,10 +10,13 @@ class NetWrokDisplayTree : public QTreeWidget
 {
     Q_OBJECT
 public:
-    explicit NetWrokDisplayTree(QWidget *parent = nullptr);
+    explicit NetWrokDisplayTree(Channel::ChannelType type,QWidget *parent = nullptr);
 
 signals:
-    void customItemClicked(Channel::ChannelType type,int row);
+    void customItemClicked(int row);
+
+private:
+    void setRowItemCount(int count,const QString &prefix);
 
 private slots:
     void onItemClicked(QTreeWidgetItem *item, int column);
@@ -21,10 +24,7 @@ private slots:
     void onLinNumChange(int num);
 
 private:
-    QTreeWidgetItem *m_canItem = nullptr;
-    QTreeWidgetItem *m_linItem = nullptr;
-    //QTreeWidgetItem *m_flxItem = nullptr;
-    //QTreeWidgetItem *m_ethItem = nullptr;
+    QTreeWidgetItem *m_rootItem = nullptr;
 };
 
 #endif // NETWROKDISPLAYTREE_H

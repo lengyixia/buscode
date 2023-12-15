@@ -89,13 +89,14 @@ private:
     int m_dataNum = 1;
     int m_busloadNum = 1;
     int m_logviewNum = 1;
-    int m_ecuNum = 1;
+    int m_canEcuNum = 1;
+    int m_linEcuNum = 1;
     int m_sendmsgNum = 1;
     int m_replyNum = 1;
     int m_panelNum = 1;
 
 private:
-    QString getProtocolName();
+    QString getProtocolName(const QStringList &protocolList);
     template <typename T> QMdiSubWindow *createWorkWidnow(QMenu *menu,QPushButton *btn,int &curWindowCount,const QString &windowName,const QString &windowTypeName = "");
     void initProjectHelper();
     void addPage(int idx,const QString &name);

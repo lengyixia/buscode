@@ -253,7 +253,7 @@
             <enum>QFrame::Box</enum>
            </property>
            <property name="currentIndex">
-            <number>2</number>
+            <number>1</number>
            </property>
            <widget class="QWidget" name="page">
             <layout class="QGridLayout" name="gridLayout_4">
@@ -936,6 +936,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -991,6 +992,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1125,6 +1127,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1180,6 +1183,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1260,6 +1264,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1336,7 +1341,7 @@
      <x>0</x>
      <y>0</y>
      <width>1153</width>
-     <height>28</height>
+     <height>29</height>
     </rect>
    </property>
    <property name="font">
@@ -1380,8 +1385,8 @@
      <rect>
       <x>410</x>
       <y>118</y>
-      <width>142</width>
-      <height>94</height>
+      <width>147</width>
+      <height>102</height>
      </rect>
     </property>
     <property name="minimumSize">

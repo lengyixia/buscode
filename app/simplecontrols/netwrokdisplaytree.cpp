@@ -3,27 +3,54 @@
 #include <QDebug>
 #include <QHeaderView>
 
-NetWrokDisplayTree::NetWrokDisplayTree(QWidget *parent)
+NetWrokDisplayTree::NetWrokDisplayTree(Channel::ChannelType type,QWidget *parent)
     : QTreeWidget(parent)
 {
     setMaximumWidth(200);
-
-    //创建节点
-    m_canItem = new QTreeWidgetItem(this,QStringList()<<"CAN NetWorks");
-    //m_linItem = new QTreeWidgetItem(this);
-    //m_flxItem = new QTreeWidgetItem(this);
-    //m_ethItem = new QTreeWidgetItem(this);
-
-    this->header()->hide();
-    this->setRootIsDecorated(false);
-
-    connect(this,&NetWrokDisplayTree::itemClicked,this,&NetWrokDisplayTree::onItemClicked);
+    header()->hide();
+    setRootIsDecorated(false);
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
-    connect(&obj,&ProjectObject::canNumChange,this,&NetWrokDisplayTree::onCanNumChange);
+    if(type == Channel::CanChannel)
+    {
+        m_rootItem = new QTreeWidgetItem(this,QStringList()<<"CAN NetWorks");
+        connect(&obj,&ProjectObject::canNumChange,this,&NetWrokDisplayTree::onCanNumChange);
+        onCanNumChange(obj.getChannelNum(Channel::CanChannel));
+    }
+    else if(type == Channel::LinChannel)
+    {
+        m_rootItem = new QTreeWidgetItem(this,QStringList()<<"LIN NetWorks");
+        connect(&obj,&ProjectObject::linNumChange,this,&NetWrokDisplayTree::onLinNumChange);
+        onLinNumChange(obj.getChannelNum(Channel::LinChannel));
+    }
+    else
+    {
+        Q_ASSERT(false);
+    }
+    connect(this,&NetWrokDisplayTree::itemClicked,this,&NetWrokDisplayTree::onItemClicked);
+}
 
-    //初始化数量
-    onCanNumChange(obj.getChannelNum(Channel::CanChannel));
+void NetWrokDisplayTree::setRowItemCount(int count, const QString &prefix)
+{
+    int row = m_rootItem->childCount();
+    if(count >= row)
+    {
+        for(int i =row;i<count;++i)
+        {
+            QString itemname = QString("%1-%2").arg(prefix).arg(i+1);
+            new QTreeWidgetItem(m_rootItem,QStringList()<<itemname);
+        }
+    }
+    else
+    {
+        while((row = m_rootItem->childCount()) != count)
+        {
+            QTreeWidgetItem *childitem = m_rootItem->takeChild(row-1);
+            m_rootItem->removeChild(childitem);
+            delete  childitem;
+        }
+    }
+    this->expandAll();
 }
 
 void NetWrokDisplayTree::onItemClicked(QTreeWidgetItem *item, int column)
@@ -31,37 +58,17 @@ void NetWrokDisplayTree::onItemClicked(QTreeWidgetItem *item, int column)
     if(column!=0) return;
     if(item->parent())
     {
-        int idx = indexOfTopLevelItem(item->parent());
         int row = item->text(0).split("-").at(1).toInt() - 1;
-        emit customItemClicked(Channel::ChannelType(idx),row);
+        emit customItemClicked(row);
     }
 }
 
 void NetWrokDisplayTree::onCanNumChange(int num)
 {
-    int row = m_canItem->childCount();
-    if(num >= row)
-    {
-        for(int i =row;i<num;++i)
-        {
-            QString itemname = QString("CAN-%1").arg(i+1);
-            new QTreeWidgetItem(m_canItem,QStringList()<<itemname);
-        }
-    }
-    else
-    {
-        while((row = m_canItem->childCount()) != num)
-        {
-            QTreeWidgetItem *childitem = m_canItem->takeChild(row-1);
-            m_canItem->removeChild(childitem);
-            delete  childitem;
-        }
-    }
-
-    this->expandAll();
+    setRowItemCount(num,"CAN");
 }
 
 void NetWrokDisplayTree::onLinNumChange(int num)
 {
-
+    setRowItemCount(num,"LIN");
 }
