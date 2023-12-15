@@ -145,7 +145,7 @@ HEADERS += \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
     simulationpage/can/canpredefinednode.h \
-    simulationpage/can/canrootnode.h \
+    simulationpage/rootnode.h \
     simulationpage/can/cansimulationpage.h \
     simulationpage/lin/linsimulationpage.h \
     simulationpage/nodedisplaywidget.h \
@@ -284,7 +284,7 @@ SOURCES += \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
     simulationpage/can/canpredefinednode.cpp \
-    simulationpage/can/canrootnode.cpp \
+    simulationpage/rootnode.cpp \
     simulationpage/can/cansimulationpage.cpp \
     simulationpage/lin/linsimulationpage.cpp \
     simulationpage/nodedisplaywidget.cpp \

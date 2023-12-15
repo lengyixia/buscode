@@ -1,13 +1,13 @@
-#ifndef CANROOTNODE_H
-#define CANROOTNODE_H
+#ifndef ROOTNODE_H
+#define ROOTNODE_H
 
 #include "busnode.h"
 class QMenu;
 
-class CanRootNode : public BusNode
+class RootNode : public BusNode
 {
 public:
-    CanRootNode(const QString &chnName,QWidget *parent = nullptr);
+    RootNode(const QString &chnName,QWidget *parent = nullptr);
 
 private:
     void initUi();
@@ -23,4 +23,4 @@ private:
     QLabel *m_connectLabel = nullptr;
 };
 
-#endif // CANROOTNODE_H
+#endif // ROOTNODE_H

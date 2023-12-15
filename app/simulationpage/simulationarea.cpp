@@ -3,6 +3,7 @@
 #include <QLabel>
 #include <QResizeEvent>
 
+#include "addnode.h"
 #include "canpredefinednode.h"
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
@@ -31,11 +32,10 @@ SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     m_lineLabel->setFixedSize(lineWidth,m_lineHeight);
     m_lineLabel->setFixedWidth(lineWidth);
     m_lineLabel->setStyleSheet("background-color:\"blue\"");
-    m_rootNode = new CanRootNode(m_channel.name,m_centerWidget);
+    m_rootNode = new RootNode(m_channel.name,m_centerWidget);
     AddNode *addNode = new AddNode(m_centerWidget);
     connect(addNode,&AddNode::addEcuNode,this,&SimulationArea::onAddEcuNode);
     m_virtualNodeList.push_back(addNode);
-
 }
 
 CanPredefinedNode *SimulationArea::addEmptyCanEcuNode(const QString &name)
@@ -157,13 +157,10 @@ void SimulationArea::updateCenterWidget()
 QString SimulationArea::getDbNodeName()
 {
     QString pickname;
-    if(!dbcNodeSelDialog)
+    DbcNodeSelectDialog dbcNodeSelDialog(m_channel,this);
+    if(dbcNodeSelDialog.customExec())
     {
-        dbcNodeSelDialog = new DbcNodeSelectDialog(m_channel,this);
-    }
-    if(dbcNodeSelDialog->customExec())
-    {
-        dbcNodeSelDialog->getSelectedNode(pickname);
+        dbcNodeSelDialog.getSelectedNode(pickname);
     }
     return pickname;
 }

@@ -1,10 +1,10 @@
-#include "canrootnode.h"
+#include "rootnode.h"
 #include <QDebug>
 #include <QLabel>
 #include "projectobject.h"
 #include "connobject.h"
 
-CanRootNode::CanRootNode(const QString &chnName, QWidget *parent)
+RootNode::RootNode(const QString &chnName, QWidget *parent)
     : BusNode(BusNode::RootNode,parent)
     , m_chnName(chnName)
 {
@@ -12,7 +12,7 @@ CanRootNode::CanRootNode(const QString &chnName, QWidget *parent)
     initUi();
 }
 
-void CanRootNode::initUi()
+void RootNode::initUi()
 {
     //连接的图标
     QLabel *connbk = new QLabel(this);
@@ -28,22 +28,22 @@ void CanRootNode::initUi()
     setConnStatus(!rname.isEmpty());
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
-    connect(&obj,&ProjectObject::bindNewChannel,this,&CanRootNode::onBindNewChannel);
-    connect(&obj,&ProjectObject::unbindNewChannel,this,&CanRootNode::onUnbindNewChannel);
+    connect(&obj,&ProjectObject::bindNewChannel,this,&RootNode::onBindNewChannel);
+    connect(&obj,&ProjectObject::unbindNewChannel,this,&RootNode::onUnbindNewChannel);
 }
 
-void CanRootNode::setConnStatus(bool isconn)
+void RootNode::setConnStatus(bool isconn)
 {
     if(isconn) m_connectLabel->setPixmap(QPixmap(":/resource/simulation/lab_norconn.png").scaled(m_connlabSize));
     else m_connectLabel->setPixmap(QPixmap(":/resource/simulation/lab_errconn.png").scaled(m_connlabSize));
 }
 
-void CanRootNode::onBindNewChannel(const QString &rname, const QString &vname)
+void RootNode::onBindNewChannel(const QString &rname, const QString &vname)
 {
     if(vname == m_chnName) setConnStatus(true);
 }
 
-void CanRootNode::onUnbindNewChannel(const QString &rname, const QString &vname)
+void RootNode::onUnbindNewChannel(const QString &rname, const QString &vname)
 {
     if(vname == m_chnName) setConnStatus(false);
 }

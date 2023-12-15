@@ -74,15 +74,12 @@ void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOpti
     return QProxyStyle::drawComplexControl(cc,opt,p,w);
 }
 
-void initToolBtn(QPushButton *btn,QMenu **menu,QWidget *w, const char *member)
+CustomAction* initToolBtn(QPushButton *btn,QMenu **menu,QWidget *w)
 {
     *menu = new QMenu(w);
     CustomAction *act = new CustomAction(btn->text(),false);
-//    connect(act,&CustomAction::labelClick,[=](){newDefaultDiagsession();});
-//    btn->setDefaultAction(act);
     (*menu)->addAction(act);
-
-//    QObject::connect(act,SIGNAL(triggered(bool)),w,member);
+    return act;
 }
 
 QString MainWindow::getProtocolName(const QStringList &protocolList)
@@ -149,55 +146,60 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QPushButton *btn,int &cu
         mdi->m_funcitonsession.append(subwidget);
     }
 
-    QMenu *m_actmenu=new QMenu(inputName);
-    QAction *option = new QAction(inputName,menu);
+    CustomAction *option = new CustomAction(inputName,true);
+//    QMenu *m_actmenu=new QMenu(inputName);
+//    QAction *option = new QAction(inputName,menu);
+//    menu->addAction(option);
+//    option->setMenu(m_actmenu);
+    connect(option,&CustomAction::labelClick,[=]()
+                                {
+                //    m_actmenu->addAction(inputName,[=]()
+                //    {
+
+                                    auto temp_mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+                                    if (dynamic_cast<MyMdiArea *>(sub->mdiArea()) != temp_mdi)
+                                    {
+                            //            QMdiSubWindow *s = new QMdiSubWindow(dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget()));
+                            //            s->setStyle(new Myproxystyle(inputName));
+                            //            s->setWidget(subwidget);
+                                        temp_mdi->addSubWindow(sub);
+                                        sub->show();
+                                        sub->widget()->show();
+                                        temp_mdi->activeSubWindow();
+                                    }
+                                    else
+                                    {
+                                        sub->show();
+                                        sub->widget()->show();
+                                    }
+                                    if(!temp_mdi->subWidgetList.contains(sub))
+                                    {
+                                        temp_mdi->subWidgetList.append(sub);
+                                        temp_mdi->m_funcitonsession.append(subwidget);
+                                    }
+
+                                });
+    connect(option,&CustomAction::delClick,[=]()
+                                {
+//    m_actmenu->addAction("delete",[=]()
+//    {
+                                    for (int i = 0;i<ui->tabWidget->count();i++)
+                                    {
+                                        auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
+                                        if(mdi->m_funcitonsession.contains(subwidget))
+                                        {
+                                            mdi->removeSubWindow(sub);
+                                            mdi->subWidgetList.removeOne(sub);
+                                            mdi->m_funcitonsession.removeOne(subwidget);
+                                        }
+                                    }
+                                    delete subwidget;
+                                    delete sub;
+                                    menu->removeAction(option);
+                                });
+
+//    btn->setMenu(menu);
     menu->addAction(option);
-    option->setMenu(m_actmenu);
-
-    m_actmenu->addAction(inputName,[=]()
-    {
-
-        auto temp_mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
-        if (dynamic_cast<MyMdiArea *>(sub->mdiArea()) != temp_mdi)
-        {
-//            QMdiSubWindow *s = new QMdiSubWindow(dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget()));
-//            s->setStyle(new Myproxystyle(inputName));
-//            s->setWidget(subwidget);
-            temp_mdi->addSubWindow(sub);
-            sub->show();
-            sub->widget()->show();
-            temp_mdi->activeSubWindow();
-        }
-        else
-        {
-            sub->show();
-            sub->widget()->show();
-        }
-        if(!temp_mdi->subWidgetList.contains(sub))
-        {
-            temp_mdi->subWidgetList.append(sub);
-            temp_mdi->m_funcitonsession.append(subwidget);
-        }
-
-    });
-    m_actmenu->addAction("delete",[=]()
-    {
-        for (int i = 0;i<ui->tabWidget->count();i++)
-        {
-            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
-            if(mdi->m_funcitonsession.contains(subwidget))
-            {
-                mdi->removeSubWindow(sub);
-                mdi->subWidgetList.removeOne(sub);
-                mdi->m_funcitonsession.removeOne(subwidget);
-            }
-        }
-        delete subwidget;
-        delete sub;
-        menu->removeAction(option);
-    });
-
-    btn->setMenu(menu);
 
     sub->move(0,0);
     sub->show();
@@ -232,20 +234,15 @@ MainWindow::MainWindow(QWidget *parent)
 
     ui->projectStartBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->projectStartBtn->setIcon(QIcon(":/resource/mainwindow/start.png"));
-//    ui->projectStartBtn->setIcon(QIcon(":/resource/mainwindow/bs_start.png"));
     ui->projectStopBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->projectStopBtn->setIcon(QIcon(":/resource/mainwindow/stop.png"));
-//    ui->projectStopBtn->setIcon(QIcon(":/resource/mainwindow/bs_stop.png"));
 
     ui->actionExport_Project->setIcon(QIcon(":/resource/mainwindow/export.png"));
     ui->actionImport_Project->setIcon(QIcon(":/resource/mainwindow/import.png"));
     ui->actionNew_Project->setIcon(QIcon(":/resource/mainwindow/newproject.png"));
     ui->actionOpen_Project->setIcon(QIcon(":/resource/mainwindow/openproject.png"));
-//    ui->actionNew_Project->setIcon(QIcon(":/resource/mainwindow/bs_NewProject.png"));
-//    ui->actionOpen_Project->setIcon(QIcon(":/resource/mainwindow/bs_OpenProject.png"));
     ui->actionEnglish->setIcon(QIcon(":/resource/mainwindow/eng.png"));
     ui->actionNew_Version->setIcon(QIcon(":/resource/mainwindow/new.png"));
-//    ui->actionNew_Version->setIcon(QIcon(":/resource/mainwindow/bs_firmware upgrade.png"));
     ui->actionLog2Csv->setIcon(QIcon(":/resource/mainwindow/convert.png"));
     ui->actionOpen_Recent->setIcon(QIcon(":/resource/mainwindow/recently.png"));
     ui->actionSave->setIcon(QIcon(":/resource/mainwindow/save.png"));
@@ -285,72 +282,68 @@ MainWindow::MainWindow(QWidget *parent)
     ui->tileSubWindow->setForegroundColor(QColor(28,28,28));
     ui->tileSubWindow->setOverlayColor(QColor(238,180,34));
     ui->tileSubWindow->setBackgroundColor(QColor(238,180,34));
-    ui->hardwareBtn->setForegroundColor(QColor(28,28,28));
-    ui->hardwareBtn->setOverlayColor(QColor(238,180,34));
-    ui->hardwareBtn->setBackgroundColor(QColor(238,180,34));
-    ui->mappingBtn->setForegroundColor(QColor(28,28,28));
-    ui->mappingBtn->setOverlayColor(QColor(238,180,34));
-    ui->mappingBtn->setBackgroundColor(QColor(238,180,34));
-    ui->loadDatabaseBtn->setForegroundColor(QColor(28,28,28));
-    ui->loadDatabaseBtn->setOverlayColor(QColor(238,180,34));
-    ui->loadDatabaseBtn->setBackgroundColor(QColor(238,180,34));
-    ui->interfaceBtn->setForegroundColor(QColor(28,28,28));
-    ui->interfaceBtn->setOverlayColor(QColor(238,180,34));
-    ui->interfaceBtn->setBackgroundColor(QColor(238,180,34));
+//    ui->hardwareBtn->setForegroundColor(QColor(28,28,28));
+//    ui->hardwareBtn->setOverlayColor(QColor(238,180,34));
+//    ui->hardwareBtn->setBackgroundColor(QColor(238,180,34));
+//    ui->mappingBtn->setForegroundColor(QColor(28,28,28));
+//    ui->mappingBtn->setOverlayColor(QColor(238,180,34));
+//    ui->mappingBtn->setBackgroundColor(QColor(238,180,34));
+//    ui->loadDatabaseBtn->setForegroundColor(QColor(28,28,28));
+//    ui->loadDatabaseBtn->setOverlayColor(QColor(238,180,34));
+//    ui->loadDatabaseBtn->setBackgroundColor(QColor(238,180,34));
+//    ui->interfaceBtn->setForegroundColor(QColor(28,28,28));
+//    ui->interfaceBtn->setOverlayColor(QColor(238,180,34));
+//    ui->interfaceBtn->setBackgroundColor(QColor(238,180,34));
 
     ui->cascadeSubWindow->setIcon(QIcon(":/resource/mainwindow/cascades.png"));
     ui->tileSubWindow->setIcon(QIcon(":/resource/mainwindow/tiled.png"));
     ui->hardwareBtn->setIcon(QIcon(":/resource/mainwindow/setting.png"));
-//    ui->hardwareBtn->setIcon(QIcon(":/resource/mainwindow/bs_device setting.png"));
     ui->mappingBtn->setIcon(QIcon(":/resource/mainwindow/mapping.png"));
     ui->loadDatabaseBtn->setIcon(QIcon(":/resource/mainwindow/database.png"));
     ui->interfaceBtn->setIcon(QIcon(":/resource/mainwindow/interface.png"));
 
     ui->cascadeSubWindow->setTextAlignment(Qt::AlignLeft);
     ui->tileSubWindow->setTextAlignment(Qt::AlignLeft);
-    ui->hardwareBtn->setTextAlignment(Qt::AlignLeft);
-    ui->mappingBtn->setTextAlignment(Qt::AlignLeft);
-    ui->loadDatabaseBtn->setTextAlignment(Qt::AlignLeft);
-    ui->interfaceBtn->setTextAlignment(Qt::AlignLeft);
+//    ui->hardwareBtn->setTextAlignment(Qt::AlignLeft);
+//    ui->mappingBtn->setTextAlignment(Qt::AlignLeft);
+//    ui->loadDatabaseBtn->setTextAlignment(Qt::AlignLeft);
+//    ui->interfaceBtn->setTextAlignment(Qt::AlignLeft);
 
     ui->frame->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;}");
     ui->frame_2->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;}");
 
     //新建诊断按钮
-//    m_diagMenu=new QMenu(this); //创建弹出式菜单
-//    QAction *m_diagSetting = new QAction(tr("NewTask"),m_diagMenu);
-//    ui->newTaskWBtn->setPopupMode(QToolButton::MenuButtonPopup);
-//    ui->newTaskWBtn->setDefaultAction(m_diagSetting);//关联Action
+    initbutton();
 
-    m_diagMenu = new QMenu(this);
-    CustomAction *canAction = new CustomAction("new task",false);
-    connect(canAction,&CustomAction::labelClick,[=](){newDefaultDiagsession();});
-    m_diagMenu->addAction(canAction);
+    ui->hardwareBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
+    ui->mappingBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
+    ui->loadDatabaseBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
+    ui->interfaceBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
 
-
-//    connect(m_diagSetting,&QAction::triggered,this,&MainWindow::newDefaultDiagsession);
-
-    initToolBtn(ui->traceWBtn,&m_traceMenu,this,SLOT(newTraceWindow()));
-    initToolBtn(ui->graphicWBtn,&m_graphicMenu,this,SLOT(newGraphicWindow()));
-    initToolBtn(ui->dataWBtn,&m_dataMenu,this,SLOT(newDataWindow()));
-    initToolBtn(ui->busloadWBtn,&m_busLoadMenu,this,SLOT(newBusLoadWindow()));
-    initToolBtn(ui->logviewWBtn,&m_logViewMenu,this,SLOT(newLogViewWindow()));
-    initToolBtn(ui->ecuWBtn,&m_ecuMenu,this,SLOT(newEcuWindow()));
-    initToolBtn(ui->sendMsgWBtn,&m_sendMsgMenu,this,SLOT(newSendMsgWindow()));
-    initToolBtn(ui->replayWBtn,&m_replayMenu,this,SLOT(newReplayWindow()));
-    initToolBtn(ui->panelWBtn,&m_panelMenu,this,SLOT(newPanelWindow()));
-
+    ui->sapyide->setIcon(QIcon(":/resource/mainwindow/Python2.png"));
+    ui->sapyide->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->traceWBtn->setIcon(QIcon(":/resource/mainwindow/List.png"));
+    ui->traceWBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->graphicWBtn->setIcon(QIcon(":/resource/mainwindow/graphic.png"));
+    ui->graphicWBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->dataWBtn->setIcon(QIcon(":/resource/mainwindow/datafill.png"));
+    ui->dataWBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->busloadWBtn->setIcon(QIcon(":/resource/mainwindow/bus.png"));
+    ui->busloadWBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->logviewWBtn->setIcon(QIcon(":/resource/mainwindow/log.png"));
-//    ui->newTaskWBtn->setIcon(QIcon(":/resource/mainwindow/diagsession.png"));
+    ui->logviewWBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
+    ui->newtask->setIcon(QIcon(":/resource/mainwindow/diagsession.png"));
+    ui->newtask->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->pythonWBtn->setIcon(QIcon(":/resource/mainwindow/Python2.png"));
+    ui->pythonWBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->ecuWBtn->setIcon(QIcon(":/resource/mainwindow/ecu.png"));
+    ui->ecuWBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->sendMsgWBtn->setIcon(QIcon(":/resource/mainwindow/SMS.png"));
+    ui->sendMsgWBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->replayWBtn->setIcon(QIcon(":/resource/mainwindow/replay.png"));
+    ui->replayWBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->panelWBtn->setIcon(QIcon(":/resource/mainwindow/panel.png"));
+    ui->panelWBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
 
     m_mdiArea = new MyMdiArea();
     m_mdiArea->setBackground(Qt::NoBrush);
@@ -359,7 +352,6 @@ MainWindow::MainWindow(QWidget *parent)
     ui->tabWidget->setStyleSheet("QTabWidget::pane#tabWidget{border: 1px solid black;background:#587AA5;}");
     ui->leftWidget->setStyleSheet(".QWidget{background:#FFFFFF;}");
     ui->stackedWidget->setStyleSheet(".QStackWidget{background:#FFFFFF;}");
-//    ui->tabWidget->currentWidget()->setStyleSheet(".QTabWidget{background-color:#FFFAFA;}");
 
     ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
 
@@ -452,6 +444,37 @@ MainWindow::MainWindow(QWidget *parent)
     ui->stackedWidget->setCurrentIndex(0);
 }
 
+/// @date: 2023-12-15  13:52 change by ly
+/// @brief:初始化所有按键的触发创建窗口
+void MainWindow::initbutton()
+{
+    m_diagMenu = new QMenu(this);
+    CustomAction *canAction = new CustomAction(ui->newtask->text(),false);
+    connect(canAction,&CustomAction::labelClick,[=](){newDefaultDiagsession();});
+    m_diagMenu->addAction(canAction);
+
+    canAction = initToolBtn(ui->traceWBtn,&m_traceMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newTraceWindow();});
+    canAction =initToolBtn(ui->graphicWBtn,&m_graphicMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newGraphicWindow();});
+    canAction =initToolBtn(ui->dataWBtn,&m_dataMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newDataWindow();});
+    canAction =initToolBtn(ui->busloadWBtn,&m_busLoadMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newBusLoadWindow();});
+    canAction =initToolBtn(ui->logviewWBtn,&m_logViewMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newLogViewWindow();});
+    canAction =initToolBtn(ui->ecuWBtn,&m_ecuMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newEcuWindow();});
+    canAction =initToolBtn(ui->sendMsgWBtn,&m_sendMsgMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newSendMsgWindow();});
+    canAction =initToolBtn(ui->replayWBtn,&m_replayMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newReplayWindow();});
+    canAction =initToolBtn(ui->panelWBtn,&m_panelMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newPanelWindow();});
+}
+
+/// @date: 2023-12-15  13:52 change by ly
+/// @brief:主界面按钮显示menu
 void MainWindow::on_newtask_clicked()
 {
     m_diagMenu->move(ui->newtask->mapToGlobal(QPoint(0,ui->newtask->height())));
@@ -745,7 +768,6 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
 
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
     obj.addWidget(m_diag);
-    //m_projectSaveHelper->addWidget(m_diag);
 
     m_mdiwindow->setWidget(m_diag);
     m_mdiwindow->setGeometry(0,0,1000,800);
@@ -758,8 +780,6 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
         mdi->subWidgetList.append(m_mdiwindow);
         mdi->m_funcitonsession.append(m_diag);
     }
-
-//    QMenu *m_actmenu=new QMenu(tempName);
     CustomAction *option = new CustomAction(tempName,true);
     connect(option,&CustomAction::labelClick,[=]()
                 {
@@ -803,68 +823,9 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
                     delete m_mdiwindow;
                     m_diagMenu->removeAction(option);
                 });
-//    QAction *option = new QAction(tempName,m_diagMenu);
     m_diagMenu->addAction(option);
-//    option->setMenu(m_actmenu);
-
-//    m_diagMenu->addAction(tempName,[=]()
-//    {
-//        auto temp_mdi = dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget());
-
-//        if (dynamic_cast<MyMdiArea *>(m_mdiwindow->mdiArea()) != temp_mdi)
-//        {
-//            temp_mdi->addSubWindow(m_mdiwindow);
-//            m_mdiwindow->show();
-//            m_mdiwindow->widget()->show();
-//            temp_mdi->activeSubWindow();
-
-//        }
-//        else
-//        {
-//            m_mdiwindow->show();
-//            m_mdiwindow->widget()->show();
-
-//        }
-//        if(!temp_mdi->m_funcitonsession.contains(m_diag))
-//        {
-//            temp_mdi->subWidgetList.append(m_mdiwindow);
-//            temp_mdi->m_funcitonsession.append(m_diag);
-//        }
-
-//    });
-//    QString  actCHN = isChinese ? "删除" : "delete";
-//    m_diagMenu->addAction(actCHN,[=]()
-//    {
-//        for (int i = 0;i<ui->tabWidget->count();i++)
-//        {
-//            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
-//            if(mdi->m_funcitonsession.contains(m_diag))
-//            {
-//                mdi->removeSubWindow(m_mdiwindow);
-//                mdi->subWidgetList.removeOne(m_mdiwindow);
-//                mdi->m_funcitonsession.removeOne(m_diag);
-
-//            }
-//        }
-//        delete m_mdiwindow;
-//        m_diagMenu->removeAction(option);
-//    });
-
-//    ui->newTaskWBtn->setMenu(m_diagMenu); //设置下拉菜单
-
     return m_mdiwindow;
 }
-
-void MainWindow::diagshow()
-{
-
-}
-
-void MainWindow::diagdelete()
-{
-
-}
-
 
 void MainWindow::quickCreateGraphic()
 {

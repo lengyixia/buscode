@@ -108,7 +108,6 @@
         <file>resource/mainwindow/export.png</file>
         <file>resource/mainwindow/graphic.png</file>
         <file>resource/mainwindow/import.png</file>
-        <file>resource/mainwindow/interface.png</file>
         <file>resource/mainwindow/leftbtn_checked.png</file>
         <file>resource/mainwindow/leftbtn_normal.png</file>
         <file>resource/mainwindow/List.png</file>
@@ -138,5 +137,6 @@
         <file>resource/mainwindow/topbtn_normal.png</file>
         <file>resource/mainwindow/monitor.png</file>
         <file>resource/mainwindow/tb_clear.png</file>
+        <file>resource/mainwindow/interface.png</file>
     </qresource>
 </RCC>

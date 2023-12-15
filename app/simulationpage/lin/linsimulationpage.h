@@ -3,6 +3,7 @@
 
 #include <QWidget>
 class QStackedWidget;
+class SimulationArea;
 
 class LinSimulationPage : public QWidget
 {
@@ -16,7 +17,7 @@ private slots:
 
 private:
     QStackedWidget *m_stackedWidget  = nullptr;
-    //QList<LinSimulationPage>
+    QList<SimulationArea*> m_linSimulationPages;
 };
 
 #endif // LINSIMULATIONPAGE_H
