@@ -253,7 +253,7 @@
             <enum>QFrame::Box</enum>
            </property>
            <property name="currentIndex">
-            <number>2</number>
+            <number>3</number>
            </property>
            <widget class="QWidget" name="page">
             <layout class="QGridLayout" name="gridLayout_4">
@@ -604,39 +604,25 @@
               </widget>
              </item>
              <item row="1" column="0">
-              <widget class="QToolButton" name="newTaskWBtn">
+              <widget class="QPushButton" name="newtask">
                <property name="minimumSize">
                 <size>
-                 <width>120</width>
+                 <width>100</width>
                  <height>45</height>
                 </size>
                </property>
                <property name="maximumSize">
                 <size>
-                 <width>120</width>
+                 <width>100</width>
                  <height>45</height>
                 </size>
-               </property>
-               <property name="font">
-                <font>
-                 <family>等线</family>
-                </font>
                </property>
                <property name="text">
                 <string>NewTask</string>
                </property>
-               <property name="popupMode">
-                <enum>QToolButton::MenuButtonPopup</enum>
-               </property>
-               <property name="toolButtonStyle">
-                <enum>Qt::ToolButtonTextUnderIcon</enum>
-               </property>
-               <property name="arrowType">
-                <enum>Qt::NoArrow</enum>
-               </property>
               </widget>
              </item>
-             <item row="1" column="2">
+             <item row="1" column="4">
               <spacer name="horizontalSpacer_5">
                <property name="orientation">
                 <enum>Qt::Horizontal</enum>
@@ -648,13 +634,6 @@
                 </size>
                </property>
               </spacer>
-             </item>
-             <item row="0" column="0">
-              <widget class="QPushButton" name="newtask">
-               <property name="text">
-                <string>PushButton</string>
-               </property>
-              </widget>
              </item>
             </layout>
            </widget>

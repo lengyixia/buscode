@@ -178,6 +178,15 @@ private slots:
     void on_pythonWBtn_clicked();
 
     void on_newtask_clicked();
+    void on_traceWBtn_clicked();
+    void on_graphicWBtn_clicked();
+    void on_dataWBtn_clicked();
+    void on_busloadWBtn_clicked();
+    void on_logviewWBtn_clicked();
+    void on_ecuWBtn_clicked();
+    void on_sendMsgWBtn_clicked();
+    void on_replayWBtn_clicked();
+    void on_panelWBtn_clicked();
 
 private:
     Ui::MainWindow *ui;

@@ -73,21 +73,15 @@ void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOpti
     return QProxyStyle::drawComplexControl(cc,opt,p,w);
 }
 
-//void initbutton(QMenu *menu,QWidget *w,QString name,const char *member)
-//{
-//    menu = new QMenu(w);
-
-//    CustomAction *canAction = new CustomAction(name,w,member);
-//    menu->addAction(canAction);
-//}
-
 void initToolBtn(QPushButton *btn,QMenu **menu,QWidget *w, const char *member)
 {
     *menu = new QMenu(w);
-    QAction *act = new QAction(btn->text(),*menu);
+    CustomAction *act = new CustomAction(btn->text(),false);
+//    connect(act,&CustomAction::labelClick,[=](){newDefaultDiagsession();});
 //    btn->setDefaultAction(act);
+    (*menu)->addAction(act);
 
-    QObject::connect(act,SIGNAL(triggered(bool)),w,member);
+//    QObject::connect(act,SIGNAL(triggered(bool)),w,member);
 }
 
 QString MainWindow::getProtocolName(const QStringList &protocolList)
@@ -322,10 +316,10 @@ MainWindow::MainWindow(QWidget *parent)
     ui->frame_2->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;}");
 
     //新建诊断按钮
-    m_diagMenu=new QMenu(this); //创建弹出式菜单
-    QAction *m_diagSetting = new QAction(tr("NewTask"),m_diagMenu);
-    ui->newTaskWBtn->setPopupMode(QToolButton::MenuButtonPopup);
-    ui->newTaskWBtn->setDefaultAction(m_diagSetting);//关联Action
+//    m_diagMenu=new QMenu(this); //创建弹出式菜单
+//    QAction *m_diagSetting = new QAction(tr("NewTask"),m_diagMenu);
+//    ui->newTaskWBtn->setPopupMode(QToolButton::MenuButtonPopup);
+//    ui->newTaskWBtn->setDefaultAction(m_diagSetting);//关联Action
 
     m_diagMenu = new QMenu(this);
     CustomAction *canAction = new CustomAction("new task",false);
@@ -333,7 +327,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_diagMenu->addAction(canAction);
 
 
-    connect(m_diagSetting,&QAction::triggered,this,&MainWindow::newDefaultDiagsession);
+//    connect(m_diagSetting,&QAction::triggered,this,&MainWindow::newDefaultDiagsession);
 
     initToolBtn(ui->traceWBtn,&m_traceMenu,this,SLOT(newTraceWindow()));
     initToolBtn(ui->graphicWBtn,&m_graphicMenu,this,SLOT(newGraphicWindow()));
@@ -350,7 +344,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->dataWBtn->setIcon(QIcon(":/resource/mainwindow/datafill.png"));
     ui->busloadWBtn->setIcon(QIcon(":/resource/mainwindow/bus.png"));
     ui->logviewWBtn->setIcon(QIcon(":/resource/mainwindow/log.png"));
-    ui->newTaskWBtn->setIcon(QIcon(":/resource/mainwindow/diagsession.png"));
+//    ui->newTaskWBtn->setIcon(QIcon(":/resource/mainwindow/diagsession.png"));
     ui->pythonWBtn->setIcon(QIcon(":/resource/mainwindow/Python2.png"));
     ui->ecuWBtn->setIcon(QIcon(":/resource/mainwindow/ecu.png"));
     ui->sendMsgWBtn->setIcon(QIcon(":/resource/mainwindow/SMS.png"));
@@ -461,6 +455,60 @@ void MainWindow::on_newtask_clicked()
 {
     m_diagMenu->move(ui->newtask->mapToGlobal(QPoint(0,ui->newtask->height())));
     m_diagMenu->exec();
+}
+
+void MainWindow::on_traceWBtn_clicked()
+{
+    m_traceMenu->move(ui->traceWBtn->mapToGlobal(QPoint(0,ui->traceWBtn->height())));
+    m_traceMenu->exec();
+}
+
+void MainWindow::on_graphicWBtn_clicked()
+{
+    m_graphicMenu->move(ui->graphicWBtn->mapToGlobal(QPoint(0,ui->graphicWBtn->height())));
+    m_graphicMenu->exec();
+}
+
+void MainWindow::on_dataWBtn_clicked()
+{
+    m_dataMenu->move(ui->dataWBtn->mapToGlobal(QPoint(0,ui->dataWBtn->height())));
+    m_dataMenu->exec();
+}
+
+void MainWindow::on_busloadWBtn_clicked()
+{
+    m_busLoadMenu->move(ui->busloadWBtn->mapToGlobal(QPoint(0,ui->busloadWBtn->height())));
+    m_busLoadMenu->exec();
+}
+
+void MainWindow::on_logviewWBtn_clicked()
+{
+    m_logViewMenu->move(ui->logviewWBtn->mapToGlobal(QPoint(0,ui->logviewWBtn->height())));
+    m_logViewMenu->exec();
+}
+
+void MainWindow::on_ecuWBtn_clicked()
+{
+    m_ecuMenu->move(ui->ecuWBtn->mapToGlobal(QPoint(0,ui->ecuWBtn->height())));
+    m_ecuMenu->exec();
+}
+
+void MainWindow::on_sendMsgWBtn_clicked()
+{
+    m_sendMsgMenu->move(ui->sendMsgWBtn->mapToGlobal(QPoint(0,ui->sendMsgWBtn->height())));
+    m_sendMsgMenu->exec();
+}
+
+void MainWindow::on_replayWBtn_clicked()
+{
+    m_replayMenu->move(ui->replayWBtn->mapToGlobal(QPoint(0,ui->replayWBtn->height())));
+    m_replayMenu->exec();
+}
+
+void MainWindow::on_panelWBtn_clicked()
+{
+    m_panelMenu->move(ui->panelWBtn->mapToGlobal(QPoint(0,ui->panelWBtn->height())));
+    m_panelMenu->exec();
 }
 
 void MainWindow::showCustomMenu()
@@ -801,7 +849,7 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
 //        m_diagMenu->removeAction(option);
 //    });
 
-    ui->newTaskWBtn->setMenu(m_diagMenu); //设置下拉菜单
+//    ui->newTaskWBtn->setMenu(m_diagMenu); //设置下拉菜单
 
     return m_mdiwindow;
 }
