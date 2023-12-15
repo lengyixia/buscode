@@ -2,6 +2,8 @@ DEFINES +=  PYTHONQT_EXPORTS
 
 INCLUDEPATH += $$PWD
 
+message($$PWD)
+
 CONFIG += c++11
 #!no_warn:gcc: QMAKE_CXXFLAGS += -Werror
 #QMAKE_CXXFLAGS += -Werror=deprecated-declarations

@@ -18,6 +18,8 @@
 #include <QVBoxLayout>
 #include "appsingleton.h"
 #include "qsciscintilla.h"
+#include "appmessagebox.h"
+
 #pragma execution_character_set("utf-8")
 /// @date: 2023.08.30 change by name
 /// @brief:
@@ -63,8 +65,6 @@ pythonIDE::pythonIDE(QWidget *parent) :
     m_testConsole = bscore.container()->createNewConsole(this, Qt::WindowMinMaxButtonsHint);
     m_testConsole->setReadOnly(true);
 //    bscore.container()->addBsCore(this);
-
-
     ui->gbConsole->layout()->addWidget(m_testConsole);
     ui->spCode->setStretchFactor(0, 1);
     ui->spCode->setStretchFactor(1, 4);
@@ -80,14 +80,14 @@ pythonIDE::pythonIDE(QWidget *parent) :
     empty1->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 
     QPushButton *openDemoButton = new QPushButton(this);
-//    if (isChinese)
-//    {
-//        openDemoButton->setText(QString("打开范例"));
-//    }
-//    else
-//    {
+    if (isChinese)
+    {
+        openDemoButton->setText(QString("打开范例"));
+    }
+    else
+    {
         openDemoButton->setText("Open Demos");
-//    }
+    }
 
     ui->toolBar->addWidget(empty1);
     QAction *openDemoAction = ui->toolBar->addWidget(openDemoButton);
@@ -190,6 +190,11 @@ QString pythonIDE::removeTempPy(const QString &fileName)
 
 void pythonIDE::setText(QString filePath)
 {
+
+    /// @date: 2023-12-13  14:04 change by ly
+    /// @brief:使用utf-8编解码
+    QTextCodec *codec = QTextCodec::codecForName("UTF-8");//或者"GBK",不分大小写
+    QTextCodec::setCodecForLocale(codec);
     QStringList filePathList = filePath.split('/');
     QString fileName = filePathList.at(filePathList.size() - 1);
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
@@ -230,6 +235,8 @@ void pythonIDE::setText(QString filePath)
 
 void pythonIDE::closeOneTabWidget(int index)
 {
+
+    saveFile(ui->twCodeWindow->currentIndex());
     if (ui->twCodeWindow->tabBar()->count() == 1) {
         QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
         codeEdit->clear();
@@ -449,6 +456,14 @@ void pythonIDE::on_actionOpen_triggered()
    appconfig.m_pythonFilePath = filePath;
 //   qInfo()<<filePath;
    setText(filePath);
+   QFileInfo fileInfo(filePath);
+   QListWidgetItem *item = new QListWidgetItem(QIcon(":/resource/python/tb_fileNew.png"), fileInfo.fileName(), ui->lwImport);
+   item->setToolTip(filePath);
+   QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+   item->setData(Qt::UserRole, pyPath);
+   if (pyPath.isEmpty())
+       return;
+   ui->lwImport->addItem(item);
 }
 
 void pythonIDE::testRunSapy(int tabIndex)
@@ -517,12 +532,17 @@ void pythonIDE::saveFile(int tabIndex)
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex));
     QString filePath = codeEdit->getFilePath();
     QString tabName = ui->twCodeWindow->tabText(tabIndex);
-    if (filePath.isEmpty()) {
-        ui->twCodeWindow->setCurrentIndex(tabIndex);
-        filePath =  QFileDialog::getSaveFileName(this, "Save file", QDir::currentPath(), tr("File(*.sapy)"));
-        codeEdit->setFilePath(filePath);
+    QString resultName;
+    if (isChinese)
+    {
+        resultName = AppMessageBox::question(this,"文件保存","是否保存当前文件？",{"是","否"});
     }
-    if (tabName.endsWith('*')) {
+    else
+    {
+        resultName = AppMessageBox::question(this,"Save File","Will you save the current file?",{"Yes","No"});
+    }
+    if (resultName == "Yes" || resultName == "是")
+    {
         QFile file(filePath);
         if (!file.open(QFile::WriteOnly)) {
             qInfo()<<"文件打开失败";
@@ -534,6 +554,23 @@ void pythonIDE::saveFile(int tabIndex)
         QStringList list = filePath.split("/");
         ui->twCodeWindow->setTabText(tabIndex, list.at(list.size() - 1));
     }
+    else
+    {
+        return;
+    }
+    if (filePath.isEmpty()) {
+        ui->twCodeWindow->setCurrentIndex(tabIndex);
+        filePath =  QFileDialog::getSaveFileName(this, "Save file", QDir::currentPath(), tr("File(*.sapy)"));
+        codeEdit->setFilePath(filePath);
+    }
+//    if (tabName.endsWith('*')) {
+//        QFile file(filePath);
+//        if (!file.open(QFile::WriteOnly)) {
+//            qInfo()<<"文件打开失败";
+//            return;
+//        }
+
+//    }
 //    QFileInfo fileInfo(filePath);
 //    QString dir = fileInfo.absolutePath();
 //    appsk::utils::copyDir(dir, appsk::utils::execPyDir);
@@ -622,6 +659,14 @@ void pythonIDE::openDemos()
     if (filePath.isEmpty())
         return;
     setText(filePath);
+    QFileInfo fileInfo(filePath);
+    QListWidgetItem *item = new QListWidgetItem(QIcon(":/resource/python/tb_fileNew.png"), fileInfo.fileName(), ui->lwImport);
+    item->setToolTip(filePath);
+    QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+    item->setData(Qt::UserRole, pyPath);
+    if (pyPath.isEmpty())
+        return;
+    ui->lwImport->addItem(item);
 }
 
 

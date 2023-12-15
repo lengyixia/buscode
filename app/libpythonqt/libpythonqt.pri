@@ -10,12 +10,15 @@ isEmpty(SKELETON_BUILD_TREE) {
 }
 
 SKELETON_APP_PATH = $$SKELETON_BUILD_TREE/bin
-DESTDIR =SKELETON_APP_PATH
+DESTDIR = SKELETON_APP_PATH
 
-LIB_SRCPATH = $$PWD/../pythonqt/src/
+LIB_SRCPATH = $$PWD/src/
+
+message($$PWD/src/)
 PROJECT_LIBDIR = $$DESTDIR
 PROJECT_BINDIR = $$DESTDIR
 
+include ( $$LIB_SRCPATH/src.pri )
 #message($$PROJECT_BINDIR)
 
 #TEMPLATE += fakelib
@@ -24,12 +27,14 @@ LIB_NAME = libpythonqt
 #TEMPLATE -= fakelib
 message(LIB_NAME:$$LIB_NAME)
 
-!pythonqt-buildlib{
-    INCLUDEPATH += $$LIB_SRCPATH
+LIBS += -L$$PWD -l$$LIB_NAME
 
-    #DEFINES += LOG4QT_IMPORTS
-    LIBS +=  -L$$PWD -l$$LIB_NAME
-}else{
+#!pythonqt-buildlib{
+#    INCLUDEPATH += $$LIB_SRCPATH
+
+#    #DEFINES += LOG4QT_IMPORTS
+#    LIBS +=  -L$$PWD -l$$LIB_NAME
+#}else{
     CONFIG += qt
     CONFIG -= flat
 
@@ -50,13 +55,14 @@ message(LIB_NAME:$$LIB_NAME)
 
     INCLUDEPATH += $$LIB_SRCPATH
 
-    include ( $$LIB_SRCPATH/../build/common.prf )
-    include ( $$LIB_SRCPATH/../build/python.prf )
+
+    include ( $$PWD/build/common.prf )
+    include ( $$PWD/build/python.prf )
     TARGET = $$replace(TARGET, PythonXY, Python$${PYTHON_VERSION})
     TARGET = $$replace(TARGET, QtXY, Qt$${QT_MAJOR_VERSION}$${QT_MINOR_VERSION})
 
 
-    include ( $$LIB_SRCPATH/src.pri )
+
 
     include($${PYTHONQT_GENERATED_PATH}/com_trolltech_qt_core_builtin/com_trolltech_qt_core_builtin.pri)
     include($${PYTHONQT_GENERATED_PATH}/com_trolltech_qt_gui_builtin/com_trolltech_qt_gui_builtin.pri)
@@ -80,4 +86,4 @@ message(LIB_NAME:$$LIB_NAME)
 
     INSTALLS += target headers
 
-}
+#}

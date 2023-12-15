@@ -39,7 +39,9 @@ public:
     MyMdiArea(QWidget* parent=nullptr);
     QList<QWidget*> subWidgetList;
     QList<QWidget*> m_funcitonsession;
-    QMap<QSharedPointer<QWidget*>,QSharedPointer<QWidget*>> submap;
+    QMap<QWidget*,QWidget*> submap;
+    QMap<int,QMap<QWidget*,QWidget*>> subfunction;
+    int functionNum = 0;
 //    void paintEvent(QPaintEvent *e);//重写方法
 //    ~MyMdiArea();
 
@@ -71,7 +73,7 @@ public:
     QMenu *m_menu = nullptr;
 
     QMdiSubWindow * newDiagsession(QString titleName = "Diagnostic Window");
-    void newDefaultDiagsession();
+
     bool isOpenPro = false;
 
     void quickCreateGraphic();
@@ -93,13 +95,18 @@ private:
 
 private:
     QString getProtocolName(const QStringList &protocolList);
-    template <typename T> QMdiSubWindow *createWorkWidnow(QMenu *menu,QToolButton *btn,int &curWindowCount,const QString &windowName,const QString &windowTypeName = "");
+    template <typename T> QMdiSubWindow *createWorkWidnow(QMenu *menu,QPushButton *btn,int &curWindowCount,const QString &windowName,const QString &windowTypeName = "");
     void initProjectHelper();
     void addPage(int idx,const QString &name);
     void setRecentProjectAction();
     void loadRectOpenProject();
     void saveRectOpenProject();
 
+
+public slots:
+    void newDefaultDiagsession();
+    void diagshow();
+    void diagdelete();
 private slots:
     void onLeftBtnsClicked(int idx);
     void openRecentProject(QAction *action);
@@ -170,6 +177,8 @@ private slots:
     void on_sapyide_clicked();
     void on_pythonWBtn_clicked();
 
+    void on_newtask_clicked();
+
 private:
     Ui::MainWindow *ui;
     QButtonGroup *m_windowgroup = nullptr;
@@ -227,6 +236,7 @@ private:
     UpdateDialog* upgrade=nullptr;
 
     QSettings *settings = NULL;
+
 
 };
 #endif // MAINWINDOW_H

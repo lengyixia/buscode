@@ -79,7 +79,7 @@ private:
     MainWindow *m_mainWindow = nullptr;
 
 private:
-    void clearToolBtnAction(QToolButton *btn);
+    void clearToolBtnAction(QPushButton *btn);
     void closeDialog(QDialog *d);
     //名字以界面看到的文字命名
     QList<TracePage*> m_traceList;

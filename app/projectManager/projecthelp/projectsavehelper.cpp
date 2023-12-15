@@ -51,7 +51,7 @@ void ProjectSaveHelper::newProject()
     clearToolBtnAction(ui->sendMsgWBtn);
     clearToolBtnAction(ui->panelWBtn);
     clearToolBtnAction(ui->replayWBtn);
-    clearToolBtnAction(ui->newTaskWBtn);
+//    clearToolBtnAction(ui->newTaskWBtn);
 //    clearToolBtnAction(ui->pythonWBtn);
 
     //删除所有的sub窗口
@@ -491,7 +491,7 @@ void ProjectSaveHelper::saveNewTaskWindow()
     }
 }
 
-void ProjectSaveHelper::clearToolBtnAction(QToolButton *btn)
+void ProjectSaveHelper::clearToolBtnAction(QPushButton *btn)
 {
     if(btn->menu()) btn->menu()->clear();
 }

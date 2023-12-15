@@ -35,6 +35,7 @@
 #include "SettingsManager.h"
 #include "bscore.h"
 #include "appmessagebox.h"
+#include "customaction.h"
 
 extern bool isChinese;
 Myproxystyle::Myproxystyle(const QString &titleName)
@@ -72,11 +73,19 @@ void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOpti
     return QProxyStyle::drawComplexControl(cc,opt,p,w);
 }
 
-void initToolBtn(QToolButton *btn,QMenu **menu,QWidget *w, const char *member)
+//void initbutton(QMenu *menu,QWidget *w,QString name,const char *member)
+//{
+//    menu = new QMenu(w);
+
+//    CustomAction *canAction = new CustomAction(name,w,member);
+//    menu->addAction(canAction);
+//}
+
+void initToolBtn(QPushButton *btn,QMenu **menu,QWidget *w, const char *member)
 {
     *menu = new QMenu(w);
     QAction *act = new QAction(btn->text(),*menu);
-    btn->setDefaultAction(act);
+//    btn->setDefaultAction(act);
 
     QObject::connect(act,SIGNAL(triggered(bool)),w,member);
 }
@@ -92,7 +101,7 @@ QString MainWindow::getProtocolName(const QStringList &protocolList)
 }
 
 template <typename T>
-QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QToolButton *btn,int &curWindowCount,const QString &windowName,const QString &windowTypeName)
+QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QPushButton *btn,int &curWindowCount,const QString &windowName,const QString &windowTypeName)
 {
     QString inputName;
     if(windowTypeName.isEmpty())
@@ -318,6 +327,12 @@ MainWindow::MainWindow(QWidget *parent)
     ui->newTaskWBtn->setPopupMode(QToolButton::MenuButtonPopup);
     ui->newTaskWBtn->setDefaultAction(m_diagSetting);//关联Action
 
+    m_diagMenu = new QMenu(this);
+    CustomAction *canAction = new CustomAction("new task",false);
+    connect(canAction,&CustomAction::labelClick,[=](){newDefaultDiagsession();});
+    m_diagMenu->addAction(canAction);
+
+
     connect(m_diagSetting,&QAction::triggered,this,&MainWindow::newDefaultDiagsession);
 
     initToolBtn(ui->traceWBtn,&m_traceMenu,this,SLOT(newTraceWindow()));
@@ -341,18 +356,6 @@ MainWindow::MainWindow(QWidget *parent)
     ui->sendMsgWBtn->setIcon(QIcon(":/resource/mainwindow/SMS.png"));
     ui->replayWBtn->setIcon(QIcon(":/resource/mainwindow/replay.png"));
     ui->panelWBtn->setIcon(QIcon(":/resource/mainwindow/panel.png"));
-
-//    ui->traceWBtn->setIcon(QIcon(":/resource/mainwindow/List.png"));
-//    ui->graphicWBtn->setIcon(QIcon(":/resource/mainwindow/bs_graphic window.png"));
-//    ui->dataWBtn->setIcon(QIcon(":/resource/mainwindow/bs_datawindow.png"));
-//    ui->busloadWBtn->setIcon(QIcon(":/resource/mainwindow/bus.png"));
-//    ui->logviewWBtn->setIcon(QIcon(":/resource/mainwindow/bs_Log Viewer.png"));
-//    ui->newTaskWBtn->setIcon(QIcon(":/resource/mainwindow/bs_Diagnostic Window.png"));
-//    ui->pythonWBtn->setIcon(QIcon(":/resource/mainwindow/bs_python.png"));
-//    ui->ecuWBtn->setIcon(QIcon(":/resource/mainwindow/ecu.png"));
-//    ui->sendMsgWBtn->setIcon(QIcon(":/resource/mainwindow/bs_message.png"));
-//    ui->replayWBtn->setIcon(QIcon(":/resource/mainwindow/replay.png"));
-//    ui->panelWBtn->setIcon(QIcon(":/resource/mainwindow/bs_Panel_editor.png"));
 
     m_mdiArea = new MyMdiArea();
     m_mdiArea->setBackground(Qt::NoBrush);
@@ -452,7 +455,12 @@ MainWindow::MainWindow(QWidget *parent)
     initProjectHelper();
 
     ui->stackedWidget->setCurrentIndex(0);
-    //PythonQt::self()->init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
+}
+
+void MainWindow::on_newtask_clicked()
+{
+    m_diagMenu->move(ui->newtask->mapToGlobal(QPoint(0,ui->newtask->height())));
+    m_diagMenu->exec();
 }
 
 void MainWindow::showCustomMenu()
@@ -508,14 +516,6 @@ MainWindow::~MainWindow()
 void MainWindow::onAddPagebtnClicked()
 {
     bool ok = false;
-//    QString newpageCHN = isChinese ? tr("页 %1").arg(m_tabNum) :tr("Page %1").arg(m_tabNum);
-//    QString tempName = QInputDialog::getText(NULL, "Input Dialog",
-//                                                "Create a new working page",
-//                                                QLineEdit::Normal,
-//                                                newpageCHN,
-//                                                &ok,
-//                                                Qt::WindowFlags(Qt::Drawer),
-//                                                Qt::ImhHiddenText);
     QString windowName;
     QString info;
     if (isChinese)
@@ -710,58 +710,112 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
         mdi->m_funcitonsession.append(m_diag);
     }
 
-    QMenu *m_actmenu=new QMenu(tempName);
-    QAction *option = new QAction(tempName,m_diagMenu);
+//    QMenu *m_actmenu=new QMenu(tempName);
+    CustomAction *option = new CustomAction(tempName,true);
+    connect(option,&CustomAction::labelClick,[=]()
+                {
+                    auto temp_mdi = dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget());
+
+                    if (dynamic_cast<MyMdiArea *>(m_mdiwindow->mdiArea()) != temp_mdi)
+                    {
+                        temp_mdi->addSubWindow(m_mdiwindow);
+                        m_mdiwindow->show();
+                        m_mdiwindow->widget()->show();
+                        temp_mdi->activeSubWindow();
+
+                    }
+                    else
+                    {
+                        m_mdiwindow->show();
+                        m_mdiwindow->widget()->show();
+
+                    }
+                    if(!temp_mdi->m_funcitonsession.contains(m_diag))
+                    {
+                        temp_mdi->subWidgetList.append(m_mdiwindow);
+                        temp_mdi->m_funcitonsession.append(m_diag);
+                    }
+
+                });
+
+    connect(option,&CustomAction::delClick,[=]()
+                {
+                    for (int i = 0;i<ui->tabWidget->count();i++)
+                    {
+                        auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
+                        if(mdi->m_funcitonsession.contains(m_diag))
+                        {
+                            mdi->removeSubWindow(m_mdiwindow);
+                            mdi->subWidgetList.removeOne(m_mdiwindow);
+                            mdi->m_funcitonsession.removeOne(m_diag);
+
+                        }
+                    }
+                    delete m_mdiwindow;
+                    m_diagMenu->removeAction(option);
+                });
+//    QAction *option = new QAction(tempName,m_diagMenu);
     m_diagMenu->addAction(option);
-    option->setMenu(m_actmenu);
+//    option->setMenu(m_actmenu);
 
-    m_actmenu->addAction(tempName,[=]()
-    {
-        auto temp_mdi = dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget());
+//    m_diagMenu->addAction(tempName,[=]()
+//    {
+//        auto temp_mdi = dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget());
 
-        if (dynamic_cast<MyMdiArea *>(m_mdiwindow->mdiArea()) != temp_mdi)
-        {
-            temp_mdi->addSubWindow(m_mdiwindow);
-            m_mdiwindow->show();
-            m_mdiwindow->widget()->show();
-            temp_mdi->activeSubWindow();
+//        if (dynamic_cast<MyMdiArea *>(m_mdiwindow->mdiArea()) != temp_mdi)
+//        {
+//            temp_mdi->addSubWindow(m_mdiwindow);
+//            m_mdiwindow->show();
+//            m_mdiwindow->widget()->show();
+//            temp_mdi->activeSubWindow();
 
-        }
-        else
-        {
-            m_mdiwindow->show();
-            m_mdiwindow->widget()->show();
+//        }
+//        else
+//        {
+//            m_mdiwindow->show();
+//            m_mdiwindow->widget()->show();
 
-        }
-        if(!temp_mdi->m_funcitonsession.contains(m_diag))
-        {
-            temp_mdi->subWidgetList.append(m_mdiwindow);
-            temp_mdi->m_funcitonsession.append(m_diag);
-        }
+//        }
+//        if(!temp_mdi->m_funcitonsession.contains(m_diag))
+//        {
+//            temp_mdi->subWidgetList.append(m_mdiwindow);
+//            temp_mdi->m_funcitonsession.append(m_diag);
+//        }
 
-    });
-    QString  actCHN = isChinese ? "删除" : "delete";
-    m_actmenu->addAction(actCHN,[=]()
-    {
-        for (int i = 0;i<ui->tabWidget->count();i++)
-        {
-            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
-            if(mdi->m_funcitonsession.contains(m_diag))
-            {
-                mdi->removeSubWindow(m_mdiwindow);
-                mdi->subWidgetList.removeOne(m_mdiwindow);
-                mdi->m_funcitonsession.removeOne(m_diag);
+//    });
+//    QString  actCHN = isChinese ? "删除" : "delete";
+//    m_diagMenu->addAction(actCHN,[=]()
+//    {
+//        for (int i = 0;i<ui->tabWidget->count();i++)
+//        {
+//            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
+//            if(mdi->m_funcitonsession.contains(m_diag))
+//            {
+//                mdi->removeSubWindow(m_mdiwindow);
+//                mdi->subWidgetList.removeOne(m_mdiwindow);
+//                mdi->m_funcitonsession.removeOne(m_diag);
 
-            }
-        }
-        delete m_mdiwindow;
-        m_diagMenu->removeAction(option);
-    });
+//            }
+//        }
+//        delete m_mdiwindow;
+//        m_diagMenu->removeAction(option);
+//    });
 
     ui->newTaskWBtn->setMenu(m_diagMenu); //设置下拉菜单
 
     return m_mdiwindow;
 }
+
+void MainWindow::diagshow()
+{
+
+}
+
+void MainWindow::diagdelete()
+{
+
+}
+
 
 void MainWindow::quickCreateGraphic()
 {

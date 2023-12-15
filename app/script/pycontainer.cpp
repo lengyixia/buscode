@@ -20,7 +20,7 @@ PyContainer::PyContainer(QObject *parent)
     : QObject(parent)
     , m_console(nullptr)
 {
-//    PythonQt::init();
+    PythonQt::init();
 //    PythonQt::init(/*PythonQt::IgnoreSiteModule|*/PythonQt::RedirectStdOut);
 //    auto connection1 = QObject::connect(PythonQt::self(), &PythonQt::pythonStdOut, [&](const QString &s){
 //        qInfo() << "pyStdout:" << s;
