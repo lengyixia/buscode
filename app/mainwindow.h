@@ -88,7 +88,8 @@ private:
     int m_dataNum = 1;
     int m_busloadNum = 1;
     int m_logviewNum = 1;
-    int m_ecuNum = 1;
+    int m_canEcuNum = 1;
+    int m_linEcuNum = 1;
     int m_sendmsgNum = 1;
     int m_replyNum = 1;
     int m_panelNum = 1;

@@ -6,7 +6,7 @@
 #include "graphicpage.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
-#include "simulationpage.h"
+#include "cansimulationpage.h"
 #include "simulationarea.h"
 #include "canpredefinednode.h"
 #include "canpanelwidget.h"
@@ -88,7 +88,7 @@ void ProjectSaveHelper::newProject()
     m_dataList.clear();
     m_statisticsList.clear();
     m_loggingList.clear();
-    m_ecuList.clear();
+    m_canEcuList.clear();
     m_messagesList.clear();
     m_canPanelList.clear();
     m_replayList.clear();
@@ -148,9 +148,14 @@ void ProjectSaveHelper::addWidget(LogViewWidget *w)
     m_loggingList.push_back(w);
 }
 
-void ProjectSaveHelper::addWidget(SimulationPage *w)
+void ProjectSaveHelper::addWidget(CanSimulationPage *w)
 {
-    m_ecuList.push_back(w);
+    m_canEcuList.push_back(w);
+}
+
+void ProjectSaveHelper::addWidget(LinSimulationPage *w)
+{
+    m_linEcuList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(SendCanMsgWidget *w)
@@ -199,9 +204,14 @@ void ProjectSaveHelper::removeWidget(LogViewWidget *w)
     m_loggingList.removeOne(w);
 }
 
-void ProjectSaveHelper::removeWidget(SimulationPage *w)
+void ProjectSaveHelper::removeWidget(CanSimulationPage *w)
 {
-    m_ecuList.removeOne(w);
+    m_canEcuList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(LinSimulationPage *w)
+{
+    m_linEcuList.removeOne(w);
 }
 
 void ProjectSaveHelper::removeWidget(SendCanMsgWidget *w)
@@ -361,12 +371,12 @@ void ProjectSaveHelper::saveEcuWindow()
 {
     PModule module = ProjectManager::instance()->creatModule("Ecu",NoTypeModule);
 
-    for(int i =0;i<m_ecuList.size();++i)
+    for(int i =0;i<m_canEcuList.size();++i)
     {
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
-        pageArray->setAttribute("Title",m_ecuList[i]->windowTitle());
+        pageArray->setAttribute("Title",m_canEcuList[i]->windowTitle());
         //保存can
-        QList<SimulationArea*> canAreaList = m_ecuList[i]->getAllCanSimulationPages();
+        QList<SimulationArea*> canAreaList = m_canEcuList[i]->getAllCanSimulationPages();
         for(int j=0;j<canAreaList.size();++j)
         {
             PAttriArray indexArray = pageArray->addChild(QString("Index%1").arg(j));

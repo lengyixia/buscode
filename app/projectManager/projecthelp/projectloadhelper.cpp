@@ -8,7 +8,7 @@
 #include "graphicpage.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
-#include "simulationpage.h"
+#include "cansimulationpage.h"
 #include "simulationarea.h"
 #include "canpredefinednode.h"
 #include "canpanelwidget.h"
@@ -251,14 +251,14 @@ void ProjectLoadHelper::loadEcuWindow()
         const QString windowTitle = pageMap["Title"].toString();
 
         //创建Ecu页面
-        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<SimulationPage>(
+        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<CanSimulationPage>(
                                                    m_mainWindow.m_ecuMenu,
                                                    m_mainWindow.ui->ecuWBtn,
-                                                   m_mainWindow.m_ecuNum,
+                                                   m_mainWindow.m_canEcuNum,
                                                    windowTitle);
         sub->hide();
 
-        SimulationPage *simulationPage = static_cast<SimulationPage*>(sub->widget());
+        CanSimulationPage *simulationPage = static_cast<CanSimulationPage*>(sub->widget());
         QList<SimulationArea*> areaList = simulationPage->getAllCanSimulationPages();
         for(int j=0;;++j)
         {

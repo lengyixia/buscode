@@ -11,7 +11,8 @@
 #include "sendcanmsgwidget.h"
 #include "replaycanwidget.h"
 #include "canpanelwidget.h"
-#include "simulationpage.h"
+#include "cansimulationpage.h"
+#include "linsimulationpage.h"
 #include "busloadpage.h"
 #include "canobject.h"
 #include "linobject.h"
@@ -662,11 +663,11 @@ void MainWindow::newEcuWindow()
     QString name = isChinese ? "仿真节点" : "ECU Nodes";
     if(type == "CAN")
     {
-        createWorkWidnow<SimulationPage>(m_ecuMenu,ui->ecuWBtn,m_ecuNum,"",name);
+        createWorkWidnow<CanSimulationPage>(m_ecuMenu,ui->ecuWBtn,m_canEcuNum,"",name);
     }
     else if(type == "LIN")
     {
-        //createWorkWidnow<>
+        createWorkWidnow<LinSimulationPage>(m_ecuMenu,ui->ecuWBtn,m_linEcuNum,"",name);
     }
 }
 
@@ -884,7 +885,8 @@ void MainWindow::initAllWinNum()
     m_dataNum = 1;
     m_busloadNum = 1;
     m_logviewNum = 1;
-    m_ecuNum = 1;
+    m_canEcuNum = 1;
+    m_linEcuNum = 1;
     m_sendmsgNum = 1;
     m_replyNum = 1;
     m_panelNum = 1;
