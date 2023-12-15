@@ -312,7 +312,7 @@
   <action name="actionTest_Run_All_Files">
    <property name="icon">
     <iconset resource="../resource.qrc">
-     <normaloff>:/resource/python/compile.ico</normaloff>:/resource/python/compile.ico</iconset>
+     <normaloff>:/resource/python/compiled.png</normaloff>:/resource/python/compiled.png</iconset>
    </property>
    <property name="text">
     <string>Test Run All Files</string>

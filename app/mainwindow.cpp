@@ -320,7 +320,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->loadDatabaseBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->interfaceBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
 
-    ui->sapyide->setIcon(QIcon(":/resource/mainwindow/Python2.png"));
+    ui->sapyide->setIcon(QIcon(":/resource/mainwindow/python3.png"));
     ui->sapyide->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->traceWBtn->setIcon(QIcon(":/resource/mainwindow/List.png"));
     ui->traceWBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
