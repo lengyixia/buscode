@@ -42,17 +42,17 @@ void ProjectSaveHelper::newProject()
     ui->projectStopBtn->click();
 
     //删除所有按钮上的action
-    clearToolBtnAction(ui->traceWBtn);
-    clearToolBtnAction(ui->graphicWBtn);
-    clearToolBtnAction(ui->dataWBtn);
-    clearToolBtnAction(ui->busloadWBtn);
-    clearToolBtnAction(ui->logviewWBtn);
-    clearToolBtnAction(ui->ecuWBtn);
-    clearToolBtnAction(ui->sendMsgWBtn);
-    clearToolBtnAction(ui->panelWBtn);
-    clearToolBtnAction(ui->replayWBtn);
-//    clearToolBtnAction(ui->newTaskWBtn);
-//    clearToolBtnAction(ui->pythonWBtn);
+    clearToolBtnAction(m_mainWindow->m_diagMenu);
+    clearToolBtnAction(m_mainWindow->m_traceMenu);
+    clearToolBtnAction(m_mainWindow->m_graphicMenu);
+    clearToolBtnAction(m_mainWindow->m_dataMenu);
+    clearToolBtnAction(m_mainWindow->m_panelMenu);
+    clearToolBtnAction(m_mainWindow->m_busLoadMenu);
+    clearToolBtnAction(m_mainWindow->m_logViewMenu);
+    clearToolBtnAction(m_mainWindow->m_ecuMenu);
+    clearToolBtnAction(m_mainWindow->m_sendMsgMenu);
+    clearToolBtnAction(m_mainWindow->m_replayMenu);
+    m_mainWindow->initbutton();
 
     //删除所有的sub窗口
     ui->tabWidget->clear();
@@ -491,9 +491,9 @@ void ProjectSaveHelper::saveNewTaskWindow()
     }
 }
 
-void ProjectSaveHelper::clearToolBtnAction(QPushButton *btn)
+void ProjectSaveHelper::clearToolBtnAction(QMenu *menu)
 {
-    if(btn->menu()) btn->menu()->clear();
+    if(menu) menu->clear();
 }
 
 void ProjectSaveHelper::closeDialog(QDialog *d)

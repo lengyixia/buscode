@@ -78,6 +78,7 @@ public:
 
     void quickCreateGraphic();
     void quickCreateData();
+    void initbutton();
 
 private:
     void initAllWinNum();
@@ -105,8 +106,7 @@ private:
 
 public slots:
     void newDefaultDiagsession();
-    void diagshow();
-    void diagdelete();
+
 private slots:
     void onLeftBtnsClicked(int idx);
     void openRecentProject(QAction *action);
