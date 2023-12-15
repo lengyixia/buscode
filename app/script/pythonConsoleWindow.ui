@@ -44,8 +44,8 @@
   </widget>
   <action name="actionClear">
    <property name="icon">
-    <iconset>
-     <normaloff>../resource/python/tb_clear.png</normaloff>../resource/python/tb_clear.png</iconset>
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/python/tb_clear.png</normaloff>:/resource/python/tb_clear.png</iconset>
    </property>
    <property name="text">
     <string>Clear</string>
@@ -55,6 +55,8 @@
    </property>
   </action>
  </widget>
- <resources/>
+ <resources>
+  <include location="../resource.qrc"/>
+ </resources>
  <connections/>
 </ui>

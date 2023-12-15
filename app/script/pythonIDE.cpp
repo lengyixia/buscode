@@ -33,7 +33,8 @@ pythonIDE::pythonIDE(QWidget *parent) :
     /// @date: 2023.04.23 change by laiyh
     /// @brief:设定固定的字体大小
     QFont font;
-    font.setPixelSize(16);
+    font.setFamily("等线");
+    font.setPointSize(9);
     qApp->setFont(font);
 
     QString rootPath = QDir::homePath() + "/AppData/Local/SapaProject/python/";

@@ -1,12 +1,5 @@
 <RCC>
     <qresource prefix="/">
-        <file>resource/trace/add.png</file>
-        <file>resource/trace/delete.png</file>
-        <file>resource/trace/disableAll.png</file>
-        <file>resource/trace/enableAll.png</file>
-        <file>resource/trace/clone.png</file>
-        <file>resource/trace/start.png</file>
-        <file>resource/trace/stop.png</file>
         <file>resource/busCN.qm</file>
         <file>resource/busEN.qm</file>
         <file>resource/SapaPyLib_Jedi/__pycache__/SapaPyLib.cpython-38.pyc</file>
@@ -69,22 +62,6 @@
         <file>resource/python/tb_fileSave.png</file>
         <file>resource/mainwindow/about.png</file>
         <file>resource/mainwindow/auto.png</file>
-        <file>resource/mainwindow/bs_car config window.png</file>
-        <file>resource/mainwindow/bs_datawindow.png</file>
-        <file>resource/mainwindow/bs_device setting.png</file>
-        <file>resource/mainwindow/bs_Diagnostic Window.png</file>
-        <file>resource/mainwindow/bs_firmware upgrade.png</file>
-        <file>resource/mainwindow/bs_graphic window.png</file>
-        <file>resource/mainwindow/bs_Log Viewer.png</file>
-        <file>resource/mainwindow/bs_message.png</file>
-        <file>resource/mainwindow/bs_NewProject.png</file>
-        <file>resource/mainwindow/bs_OpenProject.png</file>
-        <file>resource/mainwindow/bs_Panel_editor.png</file>
-        <file>resource/mainwindow/bs_python.png</file>
-        <file>resource/mainwindow/bs_setting.png</file>
-        <file>resource/mainwindow/bs_start.png</file>
-        <file>resource/mainwindow/bs_statistics.png</file>
-        <file>resource/mainwindow/bs_stop.png</file>
         <file>resource/mainwindow/bus.png</file>
         <file>resource/mainwindow/canlin.png</file>
         <file>resource/mainwindow/carToy_48x48.png</file>
@@ -104,17 +81,16 @@
         <file>resource/mainwindow/eng.png</file>
         <file>resource/mainwindow/exit.png</file>
         <file>resource/mainwindow/expand.png</file>
-        <file>resource/mainwindow/expanded.png</file>
         <file>resource/mainwindow/export.png</file>
         <file>resource/mainwindow/graphic.png</file>
         <file>resource/mainwindow/import.png</file>
-        <file>resource/mainwindow/leftbtn_checked.png</file>
-        <file>resource/mainwindow/leftbtn_normal.png</file>
+        <file>resource/mainwindow/interface.png</file>
         <file>resource/mainwindow/List.png</file>
         <file>resource/mainwindow/log.png</file>
         <file>resource/mainwindow/log1.png</file>
         <file>resource/mainwindow/mapping.png</file>
         <file>resource/mainwindow/messagesender.png</file>
+        <file>resource/mainwindow/monitor.png</file>
         <file>resource/mainwindow/new.png</file>
         <file>resource/mainwindow/newproject.png</file>
         <file>resource/mainwindow/openproject.png</file>
@@ -125,18 +101,19 @@
         <file>resource/mainwindow/replay.png</file>
         <file>resource/mainwindow/save.png</file>
         <file>resource/mainwindow/saveas.png</file>
-        <file>resource/mainwindow/set1.png</file>
         <file>resource/mainwindow/setting.png</file>
         <file>resource/mainwindow/simulate.png</file>
         <file>resource/mainwindow/SMS.png</file>
-        <file>resource/mainwindow/sta1.png</file>
         <file>resource/mainwindow/start.png</file>
         <file>resource/mainwindow/stop.png</file>
-        <file>resource/mainwindow/tiled.png</file>
-        <file>resource/mainwindow/topbtn_checked.png</file>
-        <file>resource/mainwindow/topbtn_normal.png</file>
-        <file>resource/mainwindow/monitor.png</file>
         <file>resource/mainwindow/tb_clear.png</file>
-        <file>resource/mainwindow/interface.png</file>
+        <file>resource/mainwindow/tiled.png</file>
+        <file>resource/trace/add.png</file>
+        <file>resource/trace/clone.png</file>
+        <file>resource/trace/delete.png</file>
+        <file>resource/trace/disableAll.png</file>
+        <file>resource/trace/enableAll.png</file>
+        <file>resource/trace/start.png</file>
+        <file>resource/trace/stop.png</file>
     </qresource>
 </RCC>
