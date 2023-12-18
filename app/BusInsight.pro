@@ -143,7 +143,8 @@ HEADERS += \
     simplecontrols/tristatebutton.h \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
-    simulationpage/can/canpredefinednode.h \
+    simulationpage/predefinednode/canpredefinednode.h \
+    simulationpage/predefinednode/linpredefinednode.h \
     simulationpage/rootnode.h \
     simulationpage/nodedisplaywidget.h \
     simulationpage/replaywidget/replaycanwidget.h \
@@ -281,7 +282,8 @@ SOURCES += \
     simplecontrols/timecurve.cpp \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
-    simulationpage/can/canpredefinednode.cpp \
+    simulationpage/predefinednode/canpredefinednode.cpp \
+    simulationpage/predefinednode/linpredefinednode.cpp \
     simulationpage/rootnode.cpp \
     simulationpage/nodedisplaywidget.cpp \
     simulationpage/replaywidget/replaycanwidget.cpp \
@@ -351,7 +353,7 @@ INCLUDEPATH += $$PWD/monitorpage/busloadpage
 INCLUDEPATH += $$PWD/simulationpage
 INCLUDEPATH += $$PWD/simulationpage/sendmsgwidget
 INCLUDEPATH += $$PWD/simulationpage/replaywidget
-INCLUDEPATH += $$PWD/simulationpage/can
+INCLUDEPATH += $$PWD/simulationpage/predefinednode
 INCLUDEPATH += $$PWD/simulationpage/lin
 INCLUDEPATH += $$PWD/monitorpage/logviewwindow
 INCLUDEPATH += $$PWD/nodeconfiguration

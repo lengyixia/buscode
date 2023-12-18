@@ -147,10 +147,8 @@ void ProjectLoadHelper::loadDatabaseWindow(const QString &proPath)
             flag = false;
             continue;
         }
-        if(chnName.contains("CAN"))
-        {
-            flag = flag && obj.loadDatabase(Channel(Channel::CanChannel,chnName),dbName);
-        }
+
+        flag = obj.loadDatabase(Channel(Channel::getTypeByStr(chnName),chnName),dbName) && flag;
     }
 
     if(!flag)

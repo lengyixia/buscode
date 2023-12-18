@@ -235,7 +235,7 @@ void ReplayCanWidget::on_sliderMultiple_valueChanged(int value)
 //select node
 void ReplayCanWidget::on_pbSelectNodeFromDBC_clicked()
 {
-    AllDbNodeSelectDialog d(this);
+    AllDbcNodeSelectDialog d(this);
     if(!d.customExec()) return;
     QList<QPair<QString,QString>> chnNodeList;
     if(!d.getSelectedNodes(chnNodeList)) return;

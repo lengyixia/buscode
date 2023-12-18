@@ -145,7 +145,7 @@ void DataWindow::addSignal()
 {
     if(!m_sigSelectDialog)
     {
-        m_sigSelectDialog = new AllDbSignalSelectDialog(this);
+        m_sigSelectDialog = new AllDbcSignalSelectDialog(this);
     }
     if(!m_sigSelectDialog->customExec()) return;
 

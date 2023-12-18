@@ -30,6 +30,7 @@ protected:
 private:
     void updateNodePos(const QSize &size);
     void updateCenterWidget();
+
     QString getDbNodeName();
 
 private:

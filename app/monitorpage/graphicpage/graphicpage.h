@@ -7,7 +7,7 @@
 #include "wizbus_basic.h"
 #include "busdataframe.h"
 
-class AllDbSignalSelectDialog;
+class AllDbcSignalSelectDialog;
 
 enum GraphicWindowMode {
     eSingleMode,
@@ -264,7 +264,7 @@ private:
     QToolBar *m_toolBar = NULL;
     QVBoxLayout *mainlayout;
     QMenu *menu;
-    AllDbSignalSelectDialog *m_sigSelectDialog = nullptr;
+    AllDbcSignalSelectDialog *m_sigSelectDialog = nullptr;
 };
 
 #endif // GRAPHICPAGE_H

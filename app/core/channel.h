@@ -30,8 +30,8 @@ public:
 
     static ChannelType getTypeByStr(const QString &str)
     {
-        if(str=="CAN") return CanChannel;
-        else if(str=="LIN") return LinChannel;
+        if(str.startsWith("CAN")) return CanChannel;
+        else if(str.startsWith("LIN")) return LinChannel;
         else Q_ASSERT(false);
 
         return ChannelType(0);

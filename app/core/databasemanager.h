@@ -18,6 +18,9 @@ public:
     Vector::DBC::Network *getDbcNetwork(const QString &chnName);
     Vector::DBC::Message getDbcMessage(const QString &chnName,quint32 id,bool &ok);
 
+    ASAM::LDF::File *getLdfHandle(const QString &chnName);
+    ASAM::LDF::LdfNetwork *getLdfNetwork(const QString &chnName);
+
     bool loadDatabase(const Channel &chn,const QString &dbName);
     void unLoadDatabase(const Channel &chn);
     void unLoadAllDatabases();
