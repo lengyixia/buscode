@@ -91,7 +91,7 @@ private:
     DiagnosticWindow *m_diagnosticWindow = nullptr;
     pythonConsoleWindow *m_consoleWindow = nullptr;
     UpdateDialog *m_updateDialog = nullptr;
-    pythonIDE *sapyIDE = nullptr;
+//    pythonIDE *sapyIDE = nullptr;
     CarConfigWindow *m_carConfigWindow = nullptr;
     Remote *m_remote = nullptr;
     QString m_devVersion;

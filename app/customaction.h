@@ -37,7 +37,7 @@ class CustomAction : public QWidgetAction
 {
     Q_OBJECT
 public:
-    CustomAction(const QString &text,bool, QObject *parent = nullptr);
+    CustomAction(const QString &text,bool,bool, QObject *parent = nullptr);
 
 private:
     QHBoxLayout *initWidget();

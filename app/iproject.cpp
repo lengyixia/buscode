@@ -818,7 +818,7 @@ void IProject::setAction(int s, int type)
 //        m_dispatcher->rxTimeBaseReset();
         emit sigActionStart();
     }
-    if (sapyIDE != nullptr)
+//    if (sapyIDE != nullptr)
 //        emit sapyIDE->setAction(s);
     if(type == 1 && s == 0 && old == 1)
         nextAuto = 1;

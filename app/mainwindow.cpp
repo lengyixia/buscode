@@ -76,7 +76,7 @@ void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOpti
 CustomAction* initToolBtn(QPushButton *btn,QMenu **menu,QWidget *w)
 {
     *menu = new QMenu(w);
-    CustomAction *act = new CustomAction(btn->text(),false);
+    CustomAction *act = new CustomAction(btn->text(),false,isChinese);
     (*menu)->addAction(act);
     return act;
 }
@@ -131,8 +131,7 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QS
         mdi->subWidgetList.append(sub);
         mdi->m_funcitonsession.append(widget);
     }
-
-    CustomAction *option = new CustomAction(windowName,true);
+    CustomAction *option = new CustomAction(windowName,true,isChinese);
 //    QMenu *m_actmenu=new QMenu(inputName);
 //    QAction *option = new QAction(inputName,menu);
 //    menu->addAction(option);
@@ -315,7 +314,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->loadDatabaseBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->interfaceBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
 
-    ui->sapyide->setIcon(QIcon(":/resource/mainwindow/Python2.png"));
+    ui->sapyide->setIcon(QIcon(":/resource/mainwindow/python3.png"));
     ui->sapyide->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
     ui->traceWBtn->setIcon(QIcon(":/resource/mainwindow/List.png"));
     ui->traceWBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
@@ -444,7 +443,7 @@ MainWindow::MainWindow(QWidget *parent)
 void MainWindow::initbutton()
 {
     m_diagMenu = new QMenu(this);
-    CustomAction *canAction = new CustomAction(ui->newtask->text(),false);
+    CustomAction *canAction = new CustomAction(ui->newtask->text(),false,isChinese);
     connect(canAction,&CustomAction::labelClick,[=](){newDefaultDiagsession();});
     m_diagMenu->addAction(canAction);
 
@@ -812,7 +811,7 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
         mdi->subWidgetList.append(m_mdiwindow);
         mdi->m_funcitonsession.append(m_diag);
     }
-    CustomAction *option = new CustomAction(tempName,true);
+    CustomAction *option = new CustomAction(tempName,true,isChinese);
     connect(option,&CustomAction::labelClick,[=]()
                 {
                     auto temp_mdi = dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget());
@@ -1301,14 +1300,15 @@ void MainWindow::on_actionNew_Version_triggered()
 
 void MainWindow::on_sapyide_clicked()
 {
-    if (sapyIDE == nullptr)
+    if (msapyIDE == nullptr)
     {
-        sapyIDE = new pythonIDE();
-        sapyIDE->show();
+        msapyIDE = new pythonIDE(this);
+        msapyIDE->setWindowFlags(Qt::Drawer);
+        msapyIDE->show();
     }
     else
     {
-        sapyIDE->show();
+        msapyIDE->show();
     }
 }
 
@@ -1320,6 +1320,7 @@ void MainWindow::on_pythonWBtn_clicked()
         BsCore &bscore = AppSingleton<BsCore>::instance();
         PythonQtScriptingConsole *console = bscore.container()->createNewConsole(this, Qt::WindowMinMaxButtonsHint);
         consoleWindow = new pythonConsoleWindow(console, this);
+        consoleWindow->setWindowFlags(Qt::Drawer);
         consoleWindow->show();
     }
     else

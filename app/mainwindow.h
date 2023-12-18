@@ -236,7 +236,7 @@ private:
     QMenu *m_pMyMenu;
 
     pythonConsoleWindow *consoleWindow = nullptr;
-    pythonIDE *sapyIDE = nullptr;
+    pythonIDE *msapyIDE = nullptr;
 
     //项目保存与加载
    // ProjectSaveHelper *m_projectSaveHelper = nullptr;

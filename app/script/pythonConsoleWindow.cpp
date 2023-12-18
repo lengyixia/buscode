@@ -14,7 +14,8 @@ pythonConsoleWindow::pythonConsoleWindow(PythonQtScriptingConsole *console, QWid
     /// @date: 2023.04.23 change by laiyh
     /// @brief:设定固定的字体大小
     QFont font;
-    font.setPixelSize(16);
+    font.setFamily("等线");
+    font.setPointSize(9);
     qApp->setFont(font);
 
     QHBoxLayout *hlayout = new QHBoxLayout();
