@@ -41,7 +41,6 @@ FORMS += \
     simplecontrols/dbobjselectdialog.ui \
     simplecontrols/timecurve.ui \
     simulationpage/replaywidget/replaycanwidget.ui \
-    simulationpage/simulationpage.ui \
     uds/diagnosticsettingdialog.ui \
     uds/diagnosticwindow.ui \
     uds/udstestdialog.ui \
@@ -146,13 +145,12 @@ HEADERS += \
     simulationpage/busnode.h \
     simulationpage/can/canpredefinednode.h \
     simulationpage/rootnode.h \
-    simulationpage/can/cansimulationpage.h \
-    simulationpage/lin/linsimulationpage.h \
     simulationpage/nodedisplaywidget.h \
     simulationpage/replaywidget/replaycanwidget.h \
     simulationpage/replaywidget/replayinfo.h \
     simulationpage/sendmsgwidget/sendcanmsgwidget.h \
     simulationpage/simulationarea.h \
+    simulationpage/simulationpage.h \
     simulationpage/virtualnode.h \
     totalmessage.h \
     uds/ServiceTreeItem.h \
@@ -285,12 +283,11 @@ SOURCES += \
     simulationpage/busnode.cpp \
     simulationpage/can/canpredefinednode.cpp \
     simulationpage/rootnode.cpp \
-    simulationpage/can/cansimulationpage.cpp \
-    simulationpage/lin/linsimulationpage.cpp \
     simulationpage/nodedisplaywidget.cpp \
     simulationpage/replaywidget/replaycanwidget.cpp \
     simulationpage/sendmsgwidget/sendcanmsgwidget.cpp \
     simulationpage/simulationarea.cpp \
+    simulationpage/simulationpage.cpp \
     simulationpage/virtualnode.cpp \
     totalmessage.cpp \
     uds/ServiceTreeItem.cpp \

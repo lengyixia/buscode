@@ -89,6 +89,10 @@ void SimulationArea::onAddEcuNode()
             vnode = new CanPredefinedNode(m_channel.name,dbnodename,m_centerWidget);
             break;
         }
+//        case Channel::LinChannel:
+//        {
+
+//        }
         default:
         {
             break;
