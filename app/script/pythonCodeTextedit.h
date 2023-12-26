@@ -8,8 +8,7 @@
 #include <QTextBlock>
 #include <QApplication>
 //#include <jedi.h>
-/// @date: 2023.08.30 change by name
-/// @brief:
+
 class QPaintEvent;
 class QResizeEvent;
 class QSize;

@@ -91,14 +91,14 @@
            <widget class="QPushButton" name="projectStartBtn">
             <property name="minimumSize">
              <size>
-              <width>70</width>
-              <height>55</height>
+              <width>72</width>
+              <height>53</height>
              </size>
             </property>
             <property name="maximumSize">
              <size>
-              <width>70</width>
-              <height>55</height>
+              <width>72</width>
+              <height>53</height>
              </size>
             </property>
             <property name="font">
@@ -121,14 +121,14 @@
             </property>
             <property name="minimumSize">
              <size>
-              <width>70</width>
-              <height>55</height>
+              <width>72</width>
+              <height>53</height>
              </size>
             </property>
             <property name="maximumSize">
              <size>
-              <width>70</width>
-              <height>55</height>
+              <width>72</width>
+              <height>53</height>
              </size>
             </property>
             <property name="font">
@@ -253,7 +253,7 @@
             <enum>QFrame::Box</enum>
            </property>
            <property name="currentIndex">
-            <number>0</number>
+            <number>1</number>
            </property>
            <widget class="QWidget" name="page">
             <layout class="QGridLayout" name="gridLayout_4">
@@ -359,6 +359,9 @@
                </property>
                <property name="focusPolicy">
                 <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="styleSheet">
+                <string notr="true"/>
                </property>
                <property name="text">
                 <string>Channel Usage</string>

@@ -2,8 +2,7 @@
 #include "ui_pythonConsoleWindow.h"
 #include "gui/PythonQtScriptingConsole.h"
 #include <QHBoxLayout>
-/// @date: 2023.08.30 change by name
-/// @brief:
+
 pythonConsoleWindow::pythonConsoleWindow(PythonQtScriptingConsole *console, QWidget *parent) :
     QMainWindow(parent),
     m_console(console),

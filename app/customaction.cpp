@@ -8,7 +8,7 @@
 CustomAction::CustomAction(const QString &text, bool b, bool c,QObject *parent)
     : QWidgetAction(parent)
 {
-    QString name = c ? "新建 " : "create new ";
+    QString name = c ? "新建 " : "Create New ";
     QSizePolicy sizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     TestLabel *lab = new TestLabel("");
     if(!b)

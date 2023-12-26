@@ -10,7 +10,7 @@
 #define SHOWCOLUM 2
 #define MAXCOLUMWIDHT 400
 #define MINCOLUMWIDHT 300
-
+extern bool isChinese;
 CanPanelWidget::CanPanelWidget(QWidget *parent) :
     QWidget(parent),
     ui(new Ui::CanPanelWidget)
@@ -155,15 +155,31 @@ void CanPanelWidget::UpdateSigValue(quint32 msgId,const QString &vName,const QSt
 
 void CanPanelWidget::onNeedDelete(const QString &name)
 {
-    if(m_isRunning)
+    QString curresult;
+    if (isChinese)
     {
-        AppMessageBox::warning(this,"Delete Failed","Please don't delete signal when running.");
+        curresult = AppMessageBox::warning(this,"删除","信号将删除，是否继续？",{"确定","取消"});
+    }
+    else
+    {
+        curresult = AppMessageBox::warning(this,"Delete Signal","Signal will be deleted.Continue?",{"Yes","Cancel"});
+    }
+    if (curresult == "取消" || curresult == "Cancel")
+    {
         return;
     }
+    else
+    {
+        if(m_isRunning)
+        {
+            AppMessageBox::warning(this,"Delete Failed","Please don't delete signal when running.");
+            return;
+        }
 
-    auto psf = m_formTable[name];
-    m_formTable.remove(name);
-    psf->deleteLater();
+        auto psf = m_formTable[name];
+        m_formTable.remove(name);
+        psf->deleteLater();
+    }
 }
 
 void CanPanelWidget::addItem(PanelSignalForm *psf)

@@ -1,11 +1,10 @@
-﻿#ifndef PYCONTAINER_H
+#ifndef PYCONTAINER_H
 #define PYCONTAINER_H
 
 #include "PythonQt.h"
 #include <QObject>
 #include <QFuture>
-/// @date: 2023.08.30 change by name
-/// @brief:
+
 class BsCore;
 class PythonQtScriptingConsole;
 
@@ -27,7 +26,6 @@ public:
     PythonQtObjectPtr &context() {return m_context;}
     void addObject(const QString &name, QObject *object);
     void addBsCore(BsCore* bscore);
-//    void addBsCore();
     void evalFileByModuleName(const QString &filePath, const QString &moduleName);
     QVariant callByModuleName(const QString &moduleName,
                               const QString& callable,

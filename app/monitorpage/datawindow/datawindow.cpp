@@ -14,6 +14,8 @@
 #include "canobject.h"
 #define  ROW_HEIGHT 30
 
+
+extern bool isChinese;
 Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,grey,(QPixmap(":/resource/monitorpage/lamp_grey.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)));
 Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,green,(QPixmap(":/resource/monitorpage/lamp_green.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)));
 Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,red,(QPixmap(":/resource/monitorpage/lamp_red.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)));
@@ -58,7 +60,7 @@ DataWindow::DataWindow(QWidget *parent)
 
     menu = new QMenu(this);
     add = menu->addAction(tr("Add Signal"));
-    remove = menu->addAction(tr("Remove Signal"));
+    remove = menu->addAction(tr("Delete Signal"));
     connect(add, &QAction::triggered, this, &DataWindow::addSignal);
     connect(remove, &QAction::triggered, this, &DataWindow::removeSignal);
 
@@ -187,21 +189,37 @@ void DataWindow::addSignal()
 
 void DataWindow::removeSignal()
 {
-    int row = tableWidget->currentRow();
-    const QString chnName = tableWidget->item(row,0)->text();
-    const QString sigName = tableWidget->item(row,1)->text();
-    const QString realName = chnName + ":" + sigName;
-    tableWidget->removeRow(row);
-    delayTimeMap.remove(realName);
-
-    //重新建立映射
-    signalRowMap.clear();
-    for(int i=0;i<tableWidget->rowCount();i++)
+    QString curresult;
+    if (isChinese)
     {
-        const QString cn = tableWidget->item(i,0)->text();
-        const QString sn = tableWidget->item(i,1)->text();
-        const QString rn = cn + ":" + sn;
-        signalRowMap.insert(rn,i);
+        curresult = AppMessageBox::warning(this,"删除","信号将删除，是否继续？",{"确定","取消"});
+    }
+    else
+    {
+        curresult = AppMessageBox::warning(this,"Delete Signal","Signal will be deleted.Continue?",{"Yes","Cancel"});
+    }
+    if (curresult == "取消" || curresult == "Cancel")
+    {
+        return;
+    }
+    else
+    {
+        int row = tableWidget->currentRow();
+        const QString chnName = tableWidget->item(row,0)->text();
+        const QString sigName = tableWidget->item(row,1)->text();
+        const QString realName = chnName + ":" + sigName;
+        tableWidget->removeRow(row);
+        delayTimeMap.remove(realName);
+
+        //重新建立映射
+        signalRowMap.clear();
+        for(int i=0;i<tableWidget->rowCount();i++)
+        {
+            const QString cn = tableWidget->item(i,0)->text();
+            const QString sn = tableWidget->item(i,1)->text();
+            const QString rn = cn + ":" + sn;
+            signalRowMap.insert(rn,i);
+        }
     }
 }
 

@@ -204,6 +204,14 @@ HEADERS += \
     xbase/xmessage.h \
     xbase/xnetwork.h \
     xbase/xsimulator.h \
+#    xblock/replayfilter.h \
+    xblock/saveconfiginterface.h \
+#    xblock/simulationframe.h \
+#    xblock/simulationview.h \
+    xblock/xblock.h \
+#    xblock/xbusframe.h \
+#    xblock/xreplayworker.h \
+#    xblock/xsendworker_win.h \
     xbusframe.h \
     xtrigger.h
 
@@ -353,6 +361,14 @@ SOURCES += \
     xbase/xmessage.cpp \
     xbase/xnetwork.cpp \
     xbase/xsimulator.cpp \
+#    xblock/replayfilter.cpp \
+    xblock/saveconfiginterface.cpp \
+#    xblock/simulationframe.cpp \
+#    xblock/simulationview.cpp \
+    xblock/xblock.cpp \
+#    xblock/xbusframe.cpp \
+#    xblock/xreplayworker.cpp \
+#    xblock/xsendworker_win.cpp \
     xbusframe.cpp \
     xcmdframe.cpp \
     xcommdefine.cpp \
@@ -411,6 +427,8 @@ INCLUDEPATH += $$PWD/lib
 INCLUDEPATH += $$PWD/aboutdialog
 INCLUDEPATH += $$PWD/upgrade
 INCLUDEPATH += $$PWD/script
+INCLUDEPATH += $$PWD/libpythonqt/src
+INCLUDEPATH += $$PWD/libpythonqt/src/gui
 
 INCLUDEPATH += $$PWD/libbinlog/include
 

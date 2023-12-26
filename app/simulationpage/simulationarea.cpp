@@ -13,7 +13,9 @@
 #include "appsingleton.h"
 #include "canconfigurationwidget.h"
 #include "projectobject.h"
+#include "appmessagebox.h"
 
+extern bool isChinese;
 SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     : QScrollArea(parent)
     , m_channel(channel)
@@ -66,13 +68,29 @@ void SimulationArea::addVirtualNode(BusNode *virtualNode)
 
 void SimulationArea::delVirtualNode(BusNode *virtualNode)
 {
-    m_virtualNodeList.removeOne(virtualNode);
-    virtualNode->deleteLater();
+    QString curresult;
+    if (isChinese)
+    {
+        curresult = AppMessageBox::warning(this,"删除","节点将删除，是否继续？",{"确定","取消"});
+    }
+    else
+    {
+        curresult = AppMessageBox::warning(this,"Delete Node","Node will be deleted.Continue?",{"Yes","Cancel"});
+    }
+    if (curresult == "取消" || curresult == "Cancel")
+    {
+        return;
+    }
+    else
+    {
+        m_virtualNodeList.removeOne(virtualNode);
+        virtualNode->deleteLater();
 
-    int dellen = BusNode::m_normNodeSize.width() + m_nodeMargin;
-    m_lineLabel->setFixedWidth(m_lineLabel->width() - dellen);
-    m_needSize -= QSize(dellen,0);
-    updateNodePos(this->size());
+        int dellen = BusNode::m_normNodeSize.width() + m_nodeMargin;
+        m_lineLabel->setFixedWidth(m_lineLabel->width() - dellen);
+        m_needSize -= QSize(dellen,0);
+        updateNodePos(this->size());
+    }
 }
 
 void SimulationArea::addRealNode(BusNode *realNode)

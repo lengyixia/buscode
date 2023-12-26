@@ -103,7 +103,7 @@ private:
     void setRecentProjectAction();
     void loadRectOpenProject();
     void saveRectOpenProject();
-
+    void keyPressEvent(QKeyEvent *event);
 
 public slots:
     void newDefaultDiagsession();

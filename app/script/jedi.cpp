@@ -2,8 +2,7 @@
 #include "cmath"
 #include "Python.h"
 #include "jedi.h"
-/// @date: 2023.08.30 change by name
-/// @brief:
+
 Jedi::Jedi(QObject* parent) : QObject(parent) {
 }
 
