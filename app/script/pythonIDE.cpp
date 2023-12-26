@@ -1,4 +1,4 @@
-﻿#include "pythonIDE.h"
+#include "pythonIDE.h"
 #include "ui_pythonIDE.h"
 #include "pythonCodeTextedit.h"
 #include "Qsci/qsciscintilla.h"
@@ -19,13 +19,14 @@
 #include "appsingleton.h"
 #include "qsciscintilla.h"
 #include "appmessagebox.h"
+#include <QFontMetrics>
 
-#pragma execution_character_set("utf-8")
-/// @date: 2023.08.30 change by name
-/// @brief:
+
 extern bool isChinese;
-pythonIDE::pythonIDE(QWidget *parent) :
+pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum) :
     QMainWindow(parent),
+    CANNums(cannum),
+    LINNums(linnum),
     ui(new Ui::pythonIDE)
 {
     ui->setupUi(this);
@@ -33,8 +34,7 @@ pythonIDE::pythonIDE(QWidget *parent) :
     /// @date: 2023.04.23 change by laiyh
     /// @brief:设定固定的字体大小
     QFont font;
-    font.setFamily("等线");
-    font.setPointSize(9);
+    font.setPixelSize(16);
     qApp->setFont(font);
 
     QString rootPath = QDir::homePath() + "/AppData/Local/SapaProject/python/";
@@ -43,12 +43,7 @@ pythonIDE::pythonIDE(QWidget *parent) :
         dir.mkpath(rootPath);
     }
 
-    qInfo()<<QDir::currentPath();
-    /// @date: 2023.09.5 change by ly
-    /// @brief:
-    //QDir::currentPath() +
-    bool ok = QFile::copy(":/resource/SapaPyLib_Jedi/SapaPyLib.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SapaPyLib.py");
-//    bool ok = QFile::copy("C:/Users/lai/Desktop/wizbus4/businisight_pro/app/src/app/resource/SapaPyLib.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SapaPyLib.py");
+    bool ok = QFile::copy(QDir::currentPath()+"/SapaPyLib.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SapaPyLib.py");
     if (!ok) {
         qInfo()<<"Copy file fail!";
     }
@@ -65,7 +60,7 @@ pythonIDE::pythonIDE(QWidget *parent) :
     BsCore &bscore = AppSingleton<BsCore>::instance();
     m_testConsole = bscore.container()->createNewConsole(this, Qt::WindowMinMaxButtonsHint);
     m_testConsole->setReadOnly(true);
-//    bscore.container()->addBsCore(this);
+
     ui->gbConsole->layout()->addWidget(m_testConsole);
     ui->spCode->setStretchFactor(0, 1);
     ui->spCode->setStretchFactor(1, 4);
@@ -90,14 +85,57 @@ pythonIDE::pythonIDE(QWidget *parent) :
         openDemoButton->setText("Open Demos");
     }
 
+    cmb = new QComboBox(this);
+    cmb->clear();
+    for (int i = 0;i<CANNums;i++)
+    {
+        cmb->addItem(QString("CAN-%1").arg(i+1));
+    }
+    for (int i = 0;i<LINNums;i++)
+    {
+        cmb->addItem(QString("LIN-%1").arg(i+1));
+    }
+
     ui->toolBar->addWidget(empty1);
+    QAction *cmba = ui->toolBar->addWidget(cmb);
     QAction *openDemoAction = ui->toolBar->addWidget(openDemoButton);
+
     connect(m_testConsole, &PythonQtScriptingConsole::error, this, &pythonIDE::notifyErrorLine);
     connect(ui->twCodeWindow, &QTabWidget::tabCloseRequested, this, &pythonIDE::closeOneTabWidget);
     connect(openDemoButton, &QPushButton::clicked, this, &pythonIDE::openDemos);
     connect(this, &pythonIDE::setAction, this, &pythonIDE::changeActionStatus);
     connect(ui->lwImport, &QListWidget::itemDoubleClicked, this, &pythonIDE::handleItemClicked);
     ui->twCodeWindow->addTab(creatOneCodeEdit(), "new0.sapy");
+
+    connect(cmb,&QComboBox::currentTextChanged,&bscore,&BsCore::getCurChannel);
+}
+
+void pythonIDE::updateCAN(int nums)
+{
+    CANNums = nums;
+    cmb->clear();
+    for (int i = 0;i<CANNums;i++)
+    {
+        cmb->addItem(QString("CAN-%1").arg(i+1));
+    }
+    for (int i = 0;i<LINNums;i++)
+    {
+        cmb->addItem(QString("LIN-%1").arg(i+1));
+    }
+}
+
+void pythonIDE::updateLIN(int nums)
+{
+    LINNums = nums;
+    cmb->clear();
+    for (int i = 0;i<CANNums;i++)
+    {
+        cmb->addItem(QString("CAN-%1").arg(i+1));
+    }
+    for (int i = 0;i<LINNums;i++)
+    {
+        cmb->addItem(QString("LIN-%1").arg(i+1));
+    }
 }
 
 QsciScintilla *pythonIDE::creatOneCodeEdit()
@@ -106,6 +144,16 @@ QsciScintilla *pythonIDE::creatOneCodeEdit()
     //设置语法
     QsciLexerPython *textLexer = new QsciLexerPython;//创建一个词法分析器
     codeEdit->setLexer(textLexer);//给QsciScintilla设置词法分析器
+    codeEdit->setShortcutEnabled(QKeySequence::Copy,true);
+    codeEdit->setShortcutEnabled(QKeySequence::Paste,true);
+    codeEdit->setShortcutEnabled(QKeySequence::Save,true);
+    codeEdit->setShortcutEnabled(QKeySequence::Cut,true);
+    codeEdit->setShortcutEnabled(QKeySequence::Undo,true);
+    codeEdit->setShortcutEnabled(QKeySequence::Redo,true);
+    codeEdit->setShortcutEnabled(QKeySequence::ZoomIn,true);
+    codeEdit->setShortcutEnabled(QKeySequence::ZoomOut,true);
+    codeEdit->setShortcutEnabled(QKeySequence::Find,true);
+    codeEdit->setShortcutEnabled(QKeySequence::SelectAll,true);
 
     //行号提示
     codeEdit->setMarginType(0, QsciScintilla::NumberMargin);//设置编号为0的页边显示行号。
@@ -129,14 +177,15 @@ QsciScintilla *pythonIDE::creatOneCodeEdit()
     codeEdit->append("#coding = utf-8\n");
     //代码提示
     QsciAPIs *pythonApis = new QsciAPIs(textLexer);
-
+    pythonApis->load("C:/Users/lai/Desktop/businsight4/app/libqScintilla/api/python/Python-3.8.api");
+    pythonApis->prepare();
     updateApisDatabase(pythonApis);
 
     connect(codeEdit, SIGNAL(linesChanged()), this, SLOT(updateLineNumberWidth()));
 //    connect(codeEdit, SIGNAL(modificationChanged(bool)), this, SLOT(textModified(bool)));
     connect(codeEdit, SIGNAL(textChanged()), this, SLOT(textModified()));
 //    connect(codeEdit, SIGNAL(cursorPositionChanged(int line, int index)), this, SLOT(handleCursorChanged(int line, int index)));
-//    connect(DataBaseManager::Instance(), &DataBaseManager::networkDbUpdated, this, &pythonIDE::handleDatabaseUpdated);
+    connect(&AppSingleton<DataBaseManager>::instance(), &DataBaseManager::networkDbUpdated, this, &pythonIDE::handleDatabaseUpdated);
 
     return codeEdit;
 }
@@ -187,6 +236,7 @@ QString pythonIDE::removeTempPy(const QString &fileName)
     QFileInfo fileInfo(fileName);
     if (fileInfo.isFile())
         QFile::remove(fileName);
+    return "";
 }
 
 void pythonIDE::setText(QString filePath)
@@ -318,13 +368,13 @@ void pythonIDE::loadCompleteFile(QString filePath)
 
 bool pythonIDE::isNodeName(QString name, Vector::DBC::Node &node)
 {
-//    Vector::DBC::Network *DBCNetwork = DataBaseManager::Instance()->getDbcNetwork(0);
-//    for (auto nodeElem : DBCNetwork->nodes) {
-//        if (nodeElem.name == name) {
-//            node = nodeElem;
-//            return true;
-//        }
-//    }
+    Vector::DBC::Network *DBCNetwork = AppSingleton<DataBaseManager>::instance().getDbcNetwork("CAN-1");//DataBaseManager::Instance()->getDbcNetwork(0);
+    for (auto nodeElem : DBCNetwork->nodes) {
+        if (nodeElem.name == name) {
+            node = nodeElem;
+            return true;
+        }
+    }
     return false;
 }
 
@@ -381,7 +431,7 @@ void pythonIDE::textModified(/*bool isModified*/)
         int currentIndex = ui->twCodeWindow->currentIndex();
         ui->twCodeWindow->setTabText(currentIndex, currentText + "*");
     }
-//    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
+    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
 //    codeEdit->SendScintilla()
 
 }
@@ -399,49 +449,60 @@ void pythonIDE::handleItemClicked(QListWidgetItem *item)
     setText(item->toolTip());
 }
 
-void pythonIDE::handleDatabaseUpdated(void *file, int bus)
+void pythonIDE::handleDatabaseUpdated(void *file,const Channel & chn)
 {
     if (file == nullptr)
         return;
-//    qInfo()<<"解析触发";
-//    if (IS_BUS_CAN(bus)) {
-//        Vector::DBC::File *dbcFile = reinterpret_cast<Vector::DBC::File *>(file);
+    qInfo()<<"解析触发";
+    if (chn.type == Channel::CanChannel)
+    {
+        Vector::DBC::File *dbcFile = reinterpret_cast<Vector::DBC::File *>(file);
+        Vector::DBC::Network *canNet = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chn.name);
 //        Vector::DBC::Network *canNet = DataBaseManager::Instance()->getDbcNetwork(bus);
-//        QMap<QString, Vector::DBC::Node> nodes = canNet->nodes;
-//        for(auto nodeIter = nodes.cbegin(); nodeIter != nodes.cend(); nodeIter++) {
-//            QMap<unsigned int, Vector::DBC::Message> messages = nodeIter.value().messages;
-//            for(auto msgIter = messages.cbegin(); msgIter != messages.cend(); msgIter++) {
-//                Vector::DBC::Message *msg = canNet->findMsgByID(msgIter.key());
-//                if (msg == nullptr)
-//                    continue;
-//                QMap<QString, Vector::DBC::Signal> sig = msg->m_signals;
-//                for(auto sigIter = sig.cbegin(); sigIter != sig.cend(); sigIter++)  {
-//                    m_database[nodeIter.key()][msgIter.value().name].append(sigIter.value().name);
-//                }
-//            }
-//        }
-//    }
-//    else if (IS_BUS_FLEXRAY(bus)) {  //wj 下面的程序有问题**************************
+        QMap<QString, Vector::DBC::Node> nodes = canNet->nodes;
+        for(auto nodeIter = nodes.cbegin(); nodeIter != nodes.cend(); nodeIter++)
+        {
+            QMap<unsigned int, Vector::DBC::Message> messages = nodeIter.value().messages;
+            for(auto msgIter = messages.cbegin(); msgIter != messages.cend(); msgIter++)
+            {
+                Vector::DBC::Message *msg = canNet->findMsgByID(msgIter.key());
+                if (msg == nullptr)
+                    continue;
+                QMap<QString, Vector::DBC::Signal> sig = msg->m_signals;
+                for(auto sigIter = sig.cbegin(); sigIter != sig.cend(); sigIter++)
+                {
+                    m_database[nodeIter.key()][msgIter.value().name].append(sigIter.value().name);
+                }
+            }
+        }
+    }
+//    else if (IS_BUS_FLEXRAY(bus))
+//    {  //wj 下面的程序有问题**************************
 //        ASAM::FIBEX::Fibex *frNet = DataBaseManager::Instance()->getFibexNetwork(bus);
 //        QHash<QString, ASAM::FIBEX::FBChannel*> channels = frNet->m_channels;
-//        for (auto channel : channels) {
-//        QHash<QString, ASAM::FIBEX::FBEcu*> nodes = channel->m_ecus;
-//        for(auto nodeIter = nodes.cbegin(); nodeIter != nodes.cend(); nodeIter++) {
-//            QHash<QString, ASAM::FIBEX::FBFrame*> messages= nodeIter.value()->m_outputFrames;
-//            for(auto msgIter = messages.cbegin(); msgIter != messages.cend(); msgIter++) {
-//                ASAM::FIBEX::FBFrame* msg = msgIter.value();
-//                if (msg == nullptr)
-//                    continue;
-//                QHash<QString, ASAM::FIBEX::FBSignal*> sig = msg->m_signals;
-//                if (sig.size() == 0) {
-//                    m_database[nodeIter.value()->name()][msg->name()].append("");
-//                    continue;
-//                }
-//                for(auto sigIter = sig.cbegin(); sigIter != sig.cend(); sigIter++)  {
-//                    m_database[nodeIter.value()->name()][msg->name()].append(sigIter.value()->name());
+//        for (auto channel : channels)
+//        {
+//            QHash<QString, ASAM::FIBEX::FBEcu*> nodes = channel->m_ecus;
+//            for(auto nodeIter = nodes.cbegin(); nodeIter != nodes.cend(); nodeIter++)
+//            {
+//                QHash<QString, ASAM::FIBEX::FBFrame*> messages= nodeIter.value()->m_outputFrames;
+//                for(auto msgIter = messages.cbegin(); msgIter != messages.cend(); msgIter++)
+//                {
+//                    ASAM::FIBEX::FBFrame* msg = msgIter.value();
+//                    if (msg == nullptr)
+//                        continue;
+//                    QHash<QString, ASAM::FIBEX::FBSignal*> sig = msg->m_signals;
+//                    if (sig.size() == 0)
+//                    {
+//                        m_database[nodeIter.value()->name()][msg->name()].append("");
+//                        continue;
+//                    }
+//                    for(auto sigIter = sig.cbegin(); sigIter != sig.cend(); sigIter++)
+//                    {
+//                        m_database[nodeIter.value()->name()][msg->name()].append(sigIter.value()->name());
+//                    }
 //                }
 //            }
-//        }
 //        }
 //    }
     for (int i = 0; i < ui->twCodeWindow->count(); i++)
@@ -486,9 +547,7 @@ void pythonIDE::testRunSapy(int tabIndex)
     if (pyPath.isEmpty())
         return;
     bsCore.addNodeFile(pyPath, "sapyTestModule");
-    bsCore.container()->deleteModule("sapyTestModule");
-//    bsCore.addNodeFile(pyPath, "m_wrapperModule");
-//    bsCore.container()->deleteModule("m_wrapperModule");
+//    bsCore.container()->deleteModule("sapyTestModule");
 }
 
 

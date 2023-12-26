@@ -1,4 +1,4 @@
-﻿#include "eventThread.h"
+#include "eventThread.h"
 #include "bscore.h"
 #include "appsingleton.h"
 /// @date: 2023.08.30 change by name

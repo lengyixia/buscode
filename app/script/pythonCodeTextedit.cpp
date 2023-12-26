@@ -3,8 +3,7 @@
 #include <QDebug>
 #include <QStringListModel>
 //#include <QFontMetrics>
-/// @date: 2023.08.30 change by name
-/// @brief:
+
 pythonCodeTextEdit::pythonCodeTextEdit(/*QCompleter *completer, */QWidget *parent)
     :QPlainTextEdit(parent)
 //    m_completer(completer)

@@ -18,7 +18,7 @@ IndexAllocater GraphicPage::m_indexAllocater;
 const uint32_t signalMaxNum = 500000;
 static const int gTopMargin = 10;
 static const int gBottomMargin = 35;
-
+extern bool isChinese;
 static QColor getColor(int pos)
 {
     static QList<QColor> colorList = {
@@ -309,7 +309,7 @@ void GraphicPage::setupUi()
 
     menu = new QMenu(this);
     QAction *pAddSignal = menu->addAction(tr("Add Signal"));
-    QAction *pDelSignal = menu->addAction(tr("Remove Signal"));
+    QAction *pDelSignal = menu->addAction(tr("Delete Signal"));
     QAction *pChangeSignal = menu->addAction(tr("Change Value"));
     QMenu *lineStyleMenu = menu->addMenu("Line Style");
     addLineStyleAction(lineStyleMenu);
@@ -480,69 +480,85 @@ void GraphicPage::signalValueChange()
 
 void GraphicPage::removeSignal()
 {
-    qInfo()<<"!!!!!!remove signal!";
-    if (m_isMainWidget) {
-        for (int i = m_signalList->rowCount() - 1; i >= 0; i--) {
-            QTableWidgetItem *item = m_signalList->item(i, 2);
-            if (item == nullptr) {
-                continue;
-            }
-            if (item->isSelected()) {
-               // QString sigName = item->text();
-                QString realSigName = getRealSignalName(i);
-                m_plot->removeGraph(m_graphs[realSigName]);
-                m_graphMaxValue.remove(m_graphs[realSigName]);
-//                m_sigCount[realSigName.split("%").first()]--;
-                m_tracers.remove(m_graphs[realSigName]);
-                m_coordTexts.remove(m_graphs[realSigName]);
-                m_graphs.remove(realSigName);
-                mpGraphIndexManager->removeIndex(realSigName);
-                m_signalValueChangeAttri.removeAt(i);
-                QString itemData = item->data(ROLE_DB_VALUE).toString();
-//                if(m_valueChangedDialogMap.contains(itemData)) {
-//                    delete m_valueChangedDialogMap[itemData];
-//                    m_valueChangedDialogMap.remove(itemData);
-//                }
-
-                deleteAxisRect(realSigName);
-
-                m_signalChecked.removeAt(i);
-
-                m_signalList->removeRow(i);
-
-                if (m_mode == eSingleMode && !m_signalChecked.empty() && m_signalChecked[m_signalList->rowCount() - 1]) {
-                    clearPlot();
-
-                    if(!m_axisRects.contains(realSigName)) continue;
-                    QCPAxisRect *axisRect = m_axisRects[realSigName];
-                    axisRect->setMargins(QMargins(0, gTopMargin, 0, gBottomMargin));
-                    axisRect->axis(QCPAxis::atBottom)->setTickLabels(true);
-                    axisRect->setVisible(true);
-                    //connect(axisRect, SIGNAL(mousePressEvent(QMouseEvent *, const QVariant &)), this, SLOT(showToolTip(QMouseEvent *, const QVariant &)));
-                    m_plot->plotLayout()->addElement(0, 0, m_axisRects[realSigName]);
-                }
-                changeLineAxis(m_plot->axisRect(0));
-
-                break;
-            }
-        }
-    } else {
-        if(m_axisRect) {
-            QList<QCPGraph*> selectGraphs = m_plot->selectedGraphs();
-            for (auto graph : selectGraphs) {
-                QList<QTableWidgetItem*> items = m_signalList->findItems(graph->name(), Qt::MatchCaseSensitive);
-                for (auto item : items) {
-                    m_signalList->removeRow(item->row());
-                }
-                m_signalList->update();
-                mpGraphIndexManager->removeIndex(graph->name());
-                m_graphs.remove(graph->name());
-                m_plot->removeGraph(graph);
-            }
-        }
+    QString curresult;
+    if (isChinese)
+    {
+        curresult = AppMessageBox::warning(this,"删除","信号将删除，是否继续？",{"确定","取消"});
     }
-    m_graphicArea->widget()->setMinimumSize(m_plot->plotLayout()->minimumOuterSizeHint());
-    m_plot->replot();
+    else
+    {
+        curresult = AppMessageBox::warning(this,"Delete Signal","Signal will be deleted.Continue?",{"Yes","Cancel"});
+    }
+    if (curresult == "取消" || curresult == "Cancel")
+    {
+        return;
+    }
+    else
+    {
+        qInfo()<<"!!!!!!remove signal!";
+        if (m_isMainWidget) {
+            for (int i = m_signalList->rowCount() - 1; i >= 0; i--) {
+                QTableWidgetItem *item = m_signalList->item(i, 2);
+                if (item == nullptr) {
+                    continue;
+                }
+                if (item->isSelected()) {
+                   // QString sigName = item->text();
+                    QString realSigName = getRealSignalName(i);
+                    m_plot->removeGraph(m_graphs[realSigName]);
+                    m_graphMaxValue.remove(m_graphs[realSigName]);
+    //                m_sigCount[realSigName.split("%").first()]--;
+                    m_tracers.remove(m_graphs[realSigName]);
+                    m_coordTexts.remove(m_graphs[realSigName]);
+                    m_graphs.remove(realSigName);
+                    mpGraphIndexManager->removeIndex(realSigName);
+                    m_signalValueChangeAttri.removeAt(i);
+                    QString itemData = item->data(ROLE_DB_VALUE).toString();
+    //                if(m_valueChangedDialogMap.contains(itemData)) {
+    //                    delete m_valueChangedDialogMap[itemData];
+    //                    m_valueChangedDialogMap.remove(itemData);
+    //                }
+
+                    deleteAxisRect(realSigName);
+
+                    m_signalChecked.removeAt(i);
+
+                    m_signalList->removeRow(i);
+
+                    if (m_mode == eSingleMode && !m_signalChecked.empty() && m_signalChecked[m_signalList->rowCount() - 1]) {
+                        clearPlot();
+
+                        if(!m_axisRects.contains(realSigName)) continue;
+                        QCPAxisRect *axisRect = m_axisRects[realSigName];
+                        axisRect->setMargins(QMargins(0, gTopMargin, 0, gBottomMargin));
+                        axisRect->axis(QCPAxis::atBottom)->setTickLabels(true);
+                        axisRect->setVisible(true);
+                        //connect(axisRect, SIGNAL(mousePressEvent(QMouseEvent *, const QVariant &)), this, SLOT(showToolTip(QMouseEvent *, const QVariant &)));
+                        m_plot->plotLayout()->addElement(0, 0, m_axisRects[realSigName]);
+                    }
+                    changeLineAxis(m_plot->axisRect(0));
+
+                    break;
+                }
+            }
+        } else {
+            if(m_axisRect) {
+                QList<QCPGraph*> selectGraphs = m_plot->selectedGraphs();
+                for (auto graph : selectGraphs) {
+                    QList<QTableWidgetItem*> items = m_signalList->findItems(graph->name(), Qt::MatchCaseSensitive);
+                    for (auto item : items) {
+                        m_signalList->removeRow(item->row());
+                    }
+                    m_signalList->update();
+                    mpGraphIndexManager->removeIndex(graph->name());
+                    m_graphs.remove(graph->name());
+                    m_plot->removeGraph(graph);
+                }
+            }
+        }
+        m_graphicArea->widget()->setMinimumSize(m_plot->plotLayout()->minimumOuterSizeHint());
+        m_plot->replot();
+    }
 }
 
 void GraphicPage::addTableWidgetItem(const QString &vname, const QString &signame, const QColor &col)

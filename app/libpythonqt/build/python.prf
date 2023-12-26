@@ -104,7 +104,7 @@ macx {
   PYTHON_LIB = $$(PYTHON_LIB)
 message($${PYTHON_PATH})
 #  win32: LIBS += -L$${PYTHON_PATH}\libs\ -lpython38
-  win32:INCLUDEPATH += $${PYTHON_PATH}/PC $${PYTHON_PATH}/include
+  win32:INCLUDEPATH += $${PYTHON_PATH} $${PYTHON_PATH}\include
   win32-msvc* {
     LIBS += $${PYTHON_LIB}/python$${PYTHON_VERSION}$${DEBUG_EXT}.lib
   } else {

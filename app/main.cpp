@@ -19,6 +19,7 @@ void registerAll()
 {
     qRegisterMetaType<std::vector<std::shared_ptr<wizbus::RxDataMessage>>>("std::vector<std::shared_ptr<wizbus::RxDataMessage>>");
     qRegisterMetaType<QList<Channel>>("QList<Channel>");
+    qRegisterMetaType<Channel>("Channel");
     qRegisterMetaType<std::vector<std::shared_ptr<BusDataFrame>>>("std::vector<std::shared_ptr<BusDataFrame>>");
 }
 

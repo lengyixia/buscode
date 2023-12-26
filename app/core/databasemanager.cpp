@@ -2,6 +2,7 @@
 #include "File.h"
 #include "LdfFile.h"
 
+
 QMap<QString, QString> DataBaseManager::getDbFilePathMap()
 {
     return m_dbFilePathMap;
@@ -47,7 +48,11 @@ bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
     if(chn.type == Channel::CanChannel)
     {
         Vector::DBC::File *file = new Vector::DBC::File;
-        if(file->load(dbName)==Vector::DBC::Status::Ok) m_dbFileMap[chn] = (void*)file;
+        if(file->load(dbName)==Vector::DBC::Status::Ok)
+        {
+            m_dbFileMap[chn] = (void*)file;
+            emit networkDbUpdated(file,chn);
+        }
         else { delete file; return false; }
     }
     else if(chn.type == Channel::LinChannel)

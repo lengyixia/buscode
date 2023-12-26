@@ -1,7 +1,6 @@
 #ifndef EVENTTHREAD_H
 #define EVENTTHREAD_H
-/// @date: 2023.08.30 change by name
-/// @brief:
+
 #include <QThread>
 #include "pycontainer.h"
 

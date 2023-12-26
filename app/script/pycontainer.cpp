@@ -1,4 +1,4 @@
-﻿#include "pycontainer.h"
+#include "pycontainer.h"
 #include "PythonQt.h"
 #include "gui/PythonQtScriptingConsole.h"
 #include "bscore.h"
@@ -14,13 +14,11 @@
 #undef PYTHONQT_GIL_SCOPE
 #define PYTHONQT_GIL_SCOPE
 #endif
-/// @date: 2023.08.30 change by name
-/// @brief:
+
 PyContainer::PyContainer(QObject *parent)
     : QObject(parent)
     , m_console(nullptr)
 {
-    PythonQt::init();
 //    PythonQt::init(/*PythonQt::IgnoreSiteModule|*/PythonQt::RedirectStdOut);
 //    auto connection1 = QObject::connect(PythonQt::self(), &PythonQt::pythonStdOut, [&](const QString &s){
 //        qInfo() << "pyStdout:" << s;
@@ -30,15 +28,9 @@ PyContainer::PyContainer(QObject *parent)
 //    });
 
     {
-//        m_wrapperModule = PythonQt::self()->getMainModule();
-        //:/SapaPyLib_Jedi/sapa_jedi.py
-        /// @date: 2023.09.5 change by ly
-        /// @brief:
-        m_wrapperModule = PythonQt::self()->createModuleFromFile("SapaPyLib", ":/resource/SapaPyLib_Jedi/SapaPyLib.py");
-//        m_context = PythonQt::self()->createModuleFromFile("SapaPyLib", "SapaPyLib.py");
+        m_wrapperModule = PythonQt::self()->createModuleFromFile("SapaPyLib", "SapaPyLib.py");
         m_context = PythonQt::self()->getMainModule();
         QString runPath = QDir::homePath() + "/AppData/Local/SapaProject/python/";
-//        QString runPath = "C:/Users/lai/Desktop/wizbus4/businisight_pro/app/src/app/resource/";
         QString code = "import sys\nif \'" + runPath + "\' not in sys.path:\n    sys.path.append(\'" + runPath +"\')";
         m_context.evalScript(code);
     }
@@ -61,7 +53,6 @@ void PyContainer::evalFile(const QString &filePath)
 {
     PYTHONQT_GIL_SCOPE;
     m_context.evalFile(filePath);
-//    m_wrapperModule.evalFile(filePath);
 }
 
 QVariant PyContainer::evalScript(const QString &script, int start)
@@ -117,9 +108,7 @@ void PyContainer::addObject(const QString &name, QObject *object)
 void PyContainer::addBsCore(BsCore *bscore)
 {
     PYTHONQT_GIL_SCOPE;
-//    BsCore &bscore = AppSingleton<BsCore>::instance();
     m_wrapperModule.addObject("m_bscore", bscore);
-//    m_context.addObject("m_bscore", bscore);
 }
 
 void PyContainer::evalFileByModuleName(const QString &filePath, const QString &moduleName)
