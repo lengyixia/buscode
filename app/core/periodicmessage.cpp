@@ -213,7 +213,7 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
 
 void CanPeriodicMessage::sendMessageOnce()
 {
-    if(!AppSingleton<ProjectObject>::instance().getRunning()) return;
+    if(!AppSingleton<ProjectObject>::instance().isRunning()) return;
     TxDataMessage message;
     message.m_Id.canId = m_id;
     message.dataLeng = m_data.count();

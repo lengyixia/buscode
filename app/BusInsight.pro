@@ -27,10 +27,12 @@ FORMS += \
     monitorpage/logviewwindow/logviewwidget.ui \
     monitorpage/tracepage/tracepage.ui \
     monitorpage/tracepage/tracesettingdialog.ui \
-    nodeconfiguration/can/ecu_vgm/canconfigurationwidget.ui \
+    nodeconfiguration/can/ecu/canconfigurationwidget.ui \
     nodeconfiguration/can/panel/canpanelwidget.ui \
     nodeconfiguration/can/panel/panelsignalform.ui \
     nodeconfiguration/hexeditdialog.ui \
+    nodeconfiguration/lin/ecu/linconfigurationwidget.ui \
+    nodeconfiguration/lin/schedule/linscheduledialog.ui \
     onboardapplication/sscreenconfigdialog.ui \
     onboardapplication/sscreenitemdialog.ui \
     onboardapplication/sscreenmntitemdialog.ui \
@@ -103,11 +105,11 @@ HEADERS += \
     monitorpage/tracepage/traceproxymodel.h \
     monitorpage/tracepage/tracesettingdialog.h \
     msgfilter.h \
-    nodeconfiguration/can/ecu_vgm/canconfigurationwidget.h \
-    nodeconfiguration/can/ecu_vgm/canmsgdelegate.h \
-    nodeconfiguration/can/ecu_vgm/canmsgmodel.h \
-    nodeconfiguration/can/ecu_vgm/cansigdelegate.h \
-    nodeconfiguration/can/ecu_vgm/cansigmodel.h \
+    nodeconfiguration/can/ecu/canconfigurationwidget.h \
+    nodeconfiguration/can/ecu/canmsgdelegate.h \
+    nodeconfiguration/can/ecu/canmsgmodel.h \
+    nodeconfiguration/can/ecu/cansigdelegate.h \
+    nodeconfiguration/can/ecu/cansigmodel.h \
     nodeconfiguration/can/panel/canpanelwidget.h \
     nodeconfiguration/can/panel/doubleslider.h \
     nodeconfiguration/can/panel/panelsignalform.h \
@@ -115,9 +117,17 @@ HEADERS += \
     nodeconfiguration/hexitemmodel.h \
     nodeconfiguration/hextableview.h \
     nodeconfiguration/hierarchicalheaderview.h \
+    nodeconfiguration/lin/ecu/linconfigurationwidget.h \
+    nodeconfiguration/lin/ecu/linmsgdelegate.h \
+    nodeconfiguration/lin/ecu/linmsgmodel.h \
+    nodeconfiguration/lin/ecu/linsigdelegate.h \
+    nodeconfiguration/lin/ecu/linsigmodel.h \
+    nodeconfiguration/lin/ecu/lintransmitter.h \
+    nodeconfiguration/lin/schedule/linscheduledialog.h \
     onboardapplication/sscreenconfigdialog.h \
     onboardapplication/sscreenitemdialog.h \
     onboardapplication/sscreenmntitemdialog.h \
+    periodicmessage/linperiodicmessage.h \
     project.h \
     projectManager/projecthelp/projectloadhelper.h \
     projectManager/projecthelp/projectsavehelper.h \
@@ -143,14 +153,16 @@ HEADERS += \
     simplecontrols/tristatebutton.h \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
-    simulationpage/predefinednode/canpredefinednode.h \
-    simulationpage/predefinednode/linpredefinednode.h \
+    simulationpage/simulationnode/canpredefinednode.h \
+    simulationpage/simulationnode/linpredefinednode.h \
     simulationpage/rootnode.h \
     simulationpage/nodedisplaywidget.h \
     simulationpage/replaywidget/replaycanwidget.h \
     simulationpage/replaywidget/replayinfo.h \
     simulationpage/sendmsgwidget/sendcanmsgwidget.h \
+    simulationpage/sendmsgwidget/sendlinmsgwidget.h \
     simulationpage/simulationarea.h \
+    simulationpage/simulationnode/linschedulenode.h \
     simulationpage/simulationpage.h \
     simulationpage/virtualnode.h \
     totalmessage.h \
@@ -244,11 +256,11 @@ SOURCES += \
     monitorpage/tracepage/traceproxymodel.cpp \
     monitorpage/tracepage/tracesettingdialog.cpp \
     msgfilter.cpp \
-    nodeconfiguration/can/ecu_vgm/canconfigurationwidget.cpp \
-    nodeconfiguration/can/ecu_vgm/canmsgdelegate.cpp \
-    nodeconfiguration/can/ecu_vgm/canmsgmodel.cpp \
-    nodeconfiguration/can/ecu_vgm/cansigdelegate.cpp \
-    nodeconfiguration/can/ecu_vgm/cansigmodel.cpp \
+    nodeconfiguration/can/ecu/canconfigurationwidget.cpp \
+    nodeconfiguration/can/ecu/canmsgdelegate.cpp \
+    nodeconfiguration/can/ecu/canmsgmodel.cpp \
+    nodeconfiguration/can/ecu/cansigdelegate.cpp \
+    nodeconfiguration/can/ecu/cansigmodel.cpp \
     nodeconfiguration/can/panel/canpanelwidget.cpp \
     nodeconfiguration/can/panel/doubleslider.cpp \
     nodeconfiguration/can/panel/panelsignalform.cpp \
@@ -256,9 +268,17 @@ SOURCES += \
     nodeconfiguration/hexitemmodel.cpp \
     nodeconfiguration/hextableview.cpp \
     nodeconfiguration/hierarchicalheaderview.cpp \
+    nodeconfiguration/lin/ecu/linconfigurationwidget.cpp \
+    nodeconfiguration/lin/ecu/linmsgdelegate.cpp \
+    nodeconfiguration/lin/ecu/linmsgmodel.cpp \
+    nodeconfiguration/lin/ecu/linsigdelegate.cpp \
+    nodeconfiguration/lin/ecu/linsigmodel.cpp \
+    nodeconfiguration/lin/ecu/lintransmitter.cpp \
+    nodeconfiguration/lin/schedule/linscheduledialog.cpp \
     onboardapplication/sscreenconfigdialog.cpp \
     onboardapplication/sscreenitemdialog.cpp \
     onboardapplication/sscreenmntitemdialog.cpp \
+    periodicmessage/linperiodicmessage.cpp \
     project.cpp \
     projectManager/projecthelp/projectloadhelper.cpp \
     projectManager/projecthelp/projectsavehelper.cpp \
@@ -282,13 +302,15 @@ SOURCES += \
     simplecontrols/timecurve.cpp \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
-    simulationpage/predefinednode/canpredefinednode.cpp \
-    simulationpage/predefinednode/linpredefinednode.cpp \
+    simulationpage/simulationnode/canpredefinednode.cpp \
+    simulationpage/simulationnode/linpredefinednode.cpp \
     simulationpage/rootnode.cpp \
     simulationpage/nodedisplaywidget.cpp \
     simulationpage/replaywidget/replaycanwidget.cpp \
     simulationpage/sendmsgwidget/sendcanmsgwidget.cpp \
+    simulationpage/sendmsgwidget/sendlinmsgwidget.cpp \
     simulationpage/simulationarea.cpp \
+    simulationpage/simulationnode/linschedulenode.cpp \
     simulationpage/simulationpage.cpp \
     simulationpage/virtualnode.cpp \
     totalmessage.cpp \
@@ -353,12 +375,15 @@ INCLUDEPATH += $$PWD/monitorpage/busloadpage
 INCLUDEPATH += $$PWD/simulationpage
 INCLUDEPATH += $$PWD/simulationpage/sendmsgwidget
 INCLUDEPATH += $$PWD/simulationpage/replaywidget
-INCLUDEPATH += $$PWD/simulationpage/predefinednode
+INCLUDEPATH += $$PWD/simulationpage/simulationnode
 INCLUDEPATH += $$PWD/simulationpage/lin
 INCLUDEPATH += $$PWD/monitorpage/logviewwindow
 INCLUDEPATH += $$PWD/nodeconfiguration
-INCLUDEPATH += $$PWD/nodeconfiguration/can/ecu_vgm
+INCLUDEPATH += $$PWD/nodeconfiguration/can/ecu
 INCLUDEPATH += $$PWD/nodeconfiguration/can/panel
+INCLUDEPATH += $$PWD/nodeconfiguration/lin/ecu
+INCLUDEPATH += $$PWD/nodeconfiguration/lin/schedule
+INCLUDEPATH += $$PWD/periodicmessage
 INCLUDEPATH += $$PWD/uds
 INCLUDEPATH += $$PWD/projectManager
 INCLUDEPATH += $$PWD/projectManager/projecthelp

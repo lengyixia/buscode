@@ -2,14 +2,16 @@
 #include <QDebug>
 #include <QLabel>
 #include <QResizeEvent>
+#include <QMenu>
 
 #include "addnode.h"
 #include "canpredefinednode.h"
 #include "linpredefinednode.h"
+#include "linschedulenode.h"
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
 #include "appsingleton.h"
-#include "can/ecu_vgm/canconfigurationwidget.h"
+#include "canconfigurationwidget.h"
 #include "projectobject.h"
 
 SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
@@ -35,7 +37,7 @@ SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     m_lineLabel->setStyleSheet("background-color:\"blue\"");
     m_rootNode = new RootNode(m_channel.name,m_centerWidget);
     AddNode *addNode = new AddNode(m_centerWidget);
-    connect(addNode,&AddNode::addEcuNode,this,&SimulationArea::onAddEcuNode);
+    connect(addNode,&AddNode::addNodeClicked,this,&SimulationArea::onAddNodeClicked);
     m_virtualNodeList.push_back(addNode);
 }
 
@@ -78,23 +80,19 @@ void SimulationArea::addRealNode(BusNode *realNode)
 
 }
 
-void SimulationArea::onAddEcuNode()
+void SimulationArea::onAddNodeClicked()
 {
     VirtualNode *vnode = nullptr;
-    QString dbNodeName = getDbNodeName();
-    if(dbNodeName.isEmpty()) return;
     switch(m_channel.type)
     {
         case Channel::CanChannel:
         {
-
-            vnode = new CanPredefinedNode(m_channel.name,dbNodeName,m_centerWidget);
+            vnode = createCanNode();
             break;
         }
         case Channel::LinChannel:
         {
-            if(dbNodeName.isEmpty()) return;
-            vnode = new LinPredefinedNode(m_channel.name,dbNodeName,m_centerWidget);
+            vnode = createLinNode();
             break;
         }
         default:
@@ -102,7 +100,7 @@ void SimulationArea::onAddEcuNode()
             break;
         }
     }
-    Q_ASSERT(vnode);
+    if(!vnode) return;
     vnode->initDisplayBtn();
     connect(vnode,&VirtualNode::removeThisNode,[this,vnode](){
         delVirtualNode(vnode);
@@ -160,6 +158,33 @@ void SimulationArea::updateCenterWidget()
         m_realNodeList.at(i)->move(x,y);
         x += BusNode::m_normNodeSize.width() + m_nodeMargin;
     }
+}
+
+VirtualNode *SimulationArea::createCanNode()
+{
+    QString dbNodeName = getDbNodeName();
+    if(dbNodeName.isEmpty()) return nullptr;
+    return new CanPredefinedNode(m_channel.name,dbNodeName,m_centerWidget);
+}
+
+VirtualNode *SimulationArea::createLinNode()
+{
+    QMenu menu(this);
+    QAction *ecuAct =  menu.addAction("New Ecu Node");
+    QAction *tabAct =  menu.addAction("New Schedule Table Node");
+    QAction *choose = menu.exec(QCursor::pos());
+    qDebug() << choose;
+    if(choose == ecuAct)
+    {
+        QString dbNodeName = getDbNodeName();
+        if(dbNodeName.isEmpty()) return nullptr;
+        return new LinPredefinedNode(m_channel.name,dbNodeName,m_centerWidget);
+    }
+    else if(choose == tabAct)
+    {
+        return new LinScheduleNode(m_channel.name,m_centerWidget);
+    }
+    return nullptr;
 }
 
 QString SimulationArea::getDbNodeName()

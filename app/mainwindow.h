@@ -98,7 +98,6 @@ private:
     QString getProtocolName(const QStringList &protocolList);
     QPair<QString,bool> getNewWindowName(const QString &windowTypeName,int curWindowCount);
     QMdiSubWindow *createWorkWidnow(QMenu *menu,QWidget *widget,const QString &windowName,int &curWindowCount);
-    template<typename T> void addWindowToSaveHelper(T *w);
     void initProjectHelper();
     void addPage(int idx,const QString &name);
     void setRecentProjectAction();

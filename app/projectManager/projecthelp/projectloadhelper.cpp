@@ -19,6 +19,7 @@
 #include "diagnosticwindow.h"
 #include "cdddata.h"
 #include "appmessagebox.h"
+#include "projectsavehelper.h"
 
 using namespace WizbusPorject;
 
@@ -192,7 +193,7 @@ void ProjectLoadHelper::loadGraphicWindow()
                                       g,
                                       windowTitle,
                                       m_mainWindow.m_graphicNum);
-        m_mainWindow.addWindowToSaveHelper(g);
+        AppSingleton<ProjectSaveHelper>::instance().addWidget(g);
     }
 }
 
@@ -221,7 +222,7 @@ void ProjectLoadHelper::loadDataWindow()
                                       d,
                                       windowTitle,
                                       m_mainWindow.m_dataNum);
-        m_mainWindow.addWindowToSaveHelper(d);
+        AppSingleton<ProjectSaveHelper>::instance().addWidget(d);
     }
 }
 
@@ -284,7 +285,7 @@ void ProjectLoadHelper::loadEcuWindow()
                                       s,
                                       windowTitle,
                                       m_mainWindow.m_ecuNum);
-        m_mainWindow.addWindowToSaveHelper(s);
+        AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
     }
 }
 
@@ -314,7 +315,7 @@ void ProjectLoadHelper::loadMessagesWindow()
                                       s,
                                       windowTitle,
                                       m_mainWindow.m_sendmsgNum);
-        m_mainWindow.addWindowToSaveHelper(s);
+        AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
     }
 }
 
@@ -342,7 +343,7 @@ void ProjectLoadHelper::loadCanPanelWindow()
                                       c,
                                       windowTitle,
                                       m_mainWindow.m_panelNum);
-        m_mainWindow.addWindowToSaveHelper(c);
+        AppSingleton<ProjectSaveHelper>::instance().addWidget(c);
     }
 }
 

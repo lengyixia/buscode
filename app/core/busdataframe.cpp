@@ -5,11 +5,18 @@
 #include "projectobject.h"
 #include "databasemanager.h"
 
-static QMap<quint8,QString> canErrorMap {
+static QMap<quint8,QString> errorMap {
     {0x00,"Success"},
+    //can
     {0x22,"ACK Error"},{0x23,"Bit0 Error"},{0x24,"Stuff Error"},{0x25,"Form Error"},{0x26,"CRC Error"},
     {0x41,"Data Bit Error"},{0x42,"Data Stuff Error"},{0x43,"Data Form Error"},{0x44,"Data CRC Error"},
-    {0x61,"Time Out"}
+    {0x61,"Time Out"},
+    //lin
+    {0x5A,"Get Wrong Pid"},{0x5B,"Wrong Frame Format"},{0x5C,"Wrong Checksum"},{0x5D,"No Response"},
+};
+
+static QMap<quint8,QString> linErrorMap {
+    {0x00,"Success"},
 };
 
 BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<RxDataMessage> &msg)
@@ -19,9 +26,9 @@ BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<Rx
     const QString rname = QString(msg->PortName);
     vname = AppSingleton<ConnObject>::instance().getVirualName(rname);
 
+    DataBaseManager &dbobj = AppSingleton<DataBaseManager>::instance();
     if(type == FrameType::Can)
     {
-        DataBaseManager &dbobj = AppSingleton<DataBaseManager>::instance();
         Vector::DBC::Message *dbmsg = nullptr;
         auto network = dbobj.getDbcNetwork(vname);
         if(network) dbmsg = network->findMsgByID(msg->m_Id.canId);
@@ -32,9 +39,16 @@ BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<Rx
         iscanfd = msg->option.CanOption.option & 0x80;
         isbrs = msg->option.CanOption.option & 0x40;
     }
+    else if(type == FrameType::Lin)
+    {
+        //从数据库导入名字
+
+        id = msg->m_Id.linId.linId;
+        frametype = FrameType::Lin;
+    }
 
     istx = msg->isTx;
-    info = canErrorMap.contains(msg->m_errCode.errCode) ? canErrorMap[msg->m_errCode.errCode] : "Other Error";
+    info = errorMap.contains(msg->m_errCode.errCode) ? errorMap[msg->m_errCode.errCode] : "Other Error";
     datalen = msg->dataLeng;
     data = QByteArray((char*)msg->data,msg->dataLeng);
     showTime = AppSingleton<ProjectObject>::instance().getRelativeTime(time);
@@ -49,6 +63,10 @@ QString BusDataFrame::getFrameTypeStr()
     {
         if(iscanfd) typestr = "CAN FD";
         else typestr = "CAN STD";
+    }
+    else if(frametype == FrameType::Lin)
+    {
+        typestr = "LIN STD";
     }
     return typestr;
 }

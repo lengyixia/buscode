@@ -12,9 +12,8 @@ void LinObject::onRecvNewMsg(const std::vector<std::shared_ptr<wizbus::RxDataMes
     std::vector<std::shared_ptr<BusDataFrame>> dataframes;
     for(int i =0;i<msgs.size();++i)
     {
-//        std::shared_ptr<BusDataFrame> frame(new BusDataFrame(BusDataFrame::FrameType::Can,msgs[i]));
-//        dataframes.push_back(frame);
-        qDebug() << msgs[i]->m_Id.linId.linId;
+        std::shared_ptr<BusDataFrame> frame(new BusDataFrame(BusDataFrame::FrameType::Lin,msgs[i]));
+        dataframes.push_back(frame);
     }
-//    emit readyRead(dataframes);
+    emit readyRead(dataframes);
 }

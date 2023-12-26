@@ -62,7 +62,7 @@ protected:
 
 enum class CanMsgColumn
 {
-    Name,Id,Chn,Format,Brs,DataLen,Enable,Period,Delay,Times,
+    Name,Id,Channel,Format,Brs,DataLen,Enable,Period,Delay,Times,
     Bit0,Bit1,Bit2,Bit3,Bit4,Bit5,Bit6,Bit7,
     Add,
     Comment,

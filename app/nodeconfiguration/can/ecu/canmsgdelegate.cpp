@@ -29,7 +29,7 @@ QWidget *CanMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             editor = new QLineEdit(parent);
             break;
         }
-        case CanMsgColumn::Chn:
+        case CanMsgColumn::Channel:
         {
             QComboBox *cb = new QComboBox(parent);
             QStringList showList;
@@ -39,7 +39,7 @@ QWidget *CanMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
                 for(int i =1;i<=num;++i) showList << QString("CAN-%1").arg(i);
             }
             if(showList.isEmpty())
-                showList << index.sibling(index.row(),static_cast<int>(CanMsgColumn::Chn)).data().toString();
+                showList << index.sibling(index.row(),static_cast<int>(CanMsgColumn::Channel)).data().toString();
             cb->addItems(showList);
             editor = cb;
             break;
@@ -137,7 +137,7 @@ void CanMsgDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
             le->setText(value.toString());
             break;
         }
-        case CanMsgColumn::Chn:
+        case CanMsgColumn::Channel:
         case CanMsgColumn::Format:
         case CanMsgColumn::DataLen:
         {
@@ -179,7 +179,7 @@ void CanMsgDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
             value = static_cast<QLineEdit *>(editor)->text();
             break;
         }
-        case CanMsgColumn::Chn:
+        case CanMsgColumn::Channel:
         {
             value = static_cast<QComboBox *>(editor)->currentText();
             break;

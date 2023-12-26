@@ -4,7 +4,8 @@
 #include <QAbstractTableModel>
 #include "channel.h"
 #include <QStandardItemModel>
-#include "databasemanager.h"
+#include "SignalDbc.h"
+#include "Network.h"
 class PeriodicMessage;
 
 class CanSigModel : public QAbstractTableModel
@@ -25,7 +26,7 @@ public:
 
 private:
     void fillHeaderModel(QStandardItemModel &headerModel);
-    QMap<QString,Vector::DBC::Signal> getDbcSignalRef(Vector::DBC::Network *network) const;
+    QMap<QString,Vector::DBC::Signal> getDbcSignalMap(Vector::DBC::Network *network) const;
 
     int m_activedMsgIdx = -1;
     QStandardItemModel m_horizontalHeaderModel;

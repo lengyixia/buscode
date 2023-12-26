@@ -56,8 +56,8 @@ void CanConfigurationWidget::initMsgView(const Channel &chn,QList<PeriodicMessag
         111,69,87,91,29,63,53,61,61,61
     };
 
-    const int num = static_cast<int>(CanMsgColumn::Add);
-    for(int i =0;i<=num;++i)
+    const int num = static_cast<int>(CanMsgColumn::Comment);
+    for(int i =0;i<num;++i)
     {
         if(i<msgTableWidths.size())
         {

@@ -62,7 +62,7 @@ QVariant CanMsgModel::data(const QModelIndex &index, int role) const
                 }
                 case CanMsgColumn::Id:
                     return Utils::Base::formatHexNum(msgdata->getId());
-                case CanMsgColumn::Chn:
+                case CanMsgColumn::Channel:
                     return msgdata->getChnName();
                 case CanMsgColumn::Format:
                     return (msgdata->getIsFd() ? "CAN FD" : "CAN STD");
@@ -170,13 +170,13 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                         msgdata->setId(id);
                         emit dataChanged(index,index);
                     }
-                    break;
+                    return true;
                 }
-                case CanMsgColumn::Chn:
+                case CanMsgColumn::Channel:
                 {
                     msgdata->setChnName(value.toString());
                     emit dataChanged(index,index);
-                    break;
+                    return true;
                 }
                 case CanMsgColumn::Format:
                 {
@@ -208,7 +208,7 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                     quint32 t = value.toUInt();
                     msgdata->setDelay(t);
                     emit dataChanged(index,index);
-                    break;
+                    return true;
                 }
                 case CanMsgColumn::Times:
                 {
@@ -238,6 +238,7 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                 default:
                     break;
             }
+            break;
         }
         case Qt::CheckStateRole:
         {

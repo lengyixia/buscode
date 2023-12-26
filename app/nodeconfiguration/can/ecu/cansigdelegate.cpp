@@ -5,12 +5,12 @@
 #include <QLineEdit>
 #include <QComboBox>
 #include "DBCHelper.h"
+#include "databasemanager.h"
 
 CanSigDelegate::CanSigDelegate(QList<PeriodicMessage *> &periodicMessages, QObject *parent)
     : QStyledItemDelegate(parent)
     , m_periodicMessages(periodicMessages)
 {
-
 }
 
 QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const

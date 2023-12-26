@@ -17,19 +17,21 @@ public:
     void fillSigInfo();
 
     quint64 time;
-    QString vname;
+    double showTime = 0.0; //显示时间
     QString msgname;
+    QString vname;
     quint32 id;
     FrameType frametype;
-    bool iscanfd;
-    bool isbrs;
     bool istx;
-    QString info;
     int datalen;
     QByteArray data;
+    QString info;
 
-    double showTime = 0.0; //显示时间
     QMap<QString,SigValueInfo> sigmap;
+
+    //can独有
+    bool iscanfd;
+    bool isbrs;
 
 private:
     void fillCanSigInfo();

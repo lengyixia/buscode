@@ -3,6 +3,7 @@
 #include <math.h>
 #include "DBCHelper.h"
 #include "appsingleton.h"
+#include "databasemanager.h"
 
 CanSigModel::CanSigModel(const Channel &chn, QList<PeriodicMessage *> &periodicMessages, QObject *parent)
     : QAbstractTableModel(parent)
@@ -17,7 +18,7 @@ int CanSigModel::rowCount(const QModelIndex &parent) const
     if(m_activedMsgIdx == -1 || m_periodicMessages.size() <= m_activedMsgIdx) return 0;
     DataBaseManager &obj = AppSingleton<DataBaseManager>::instance();
     auto network = obj.getDbcNetwork(m_channel.name);
-    return network ? getDbcSignalRef(network).count() : 0;
+    return network ? getDbcSignalMap(network).count() : 0;
 }
 
 int CanSigModel::columnCount(const QModelIndex &parent) const
@@ -49,7 +50,7 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
     int row = index.row();
     int col = index.column();
 
-    QMap<QString,Vector::DBC::Signal> sigmap = getDbcSignalRef(network);
+    QMap<QString,Vector::DBC::Signal> sigmap = getDbcSignalMap(network);
     if(sigmap.count() <= row) return QVariant();
     //sigmap.first().name;
     auto it = sigmap.begin() + row;
@@ -143,7 +144,7 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     if(!network) return false;
     if(m_activedMsgIdx==-1 || m_periodicMessages.count()<=m_activedMsgIdx) return false;
 
-    QMap<QString,Vector::DBC::Signal> sigmap = getDbcSignalRef(network);
+    QMap<QString,Vector::DBC::Signal> sigmap = getDbcSignalMap(network);
     int row = index.row();
     int col = index.column();
     if(sigmap.count()<=row) return false;
@@ -223,7 +224,7 @@ void CanSigModel::fillHeaderModel(QStandardItemModel &headerModel)
     headerModel.setItem(0, 2, rootItem);
 }
 
-QMap<QString,Vector::DBC::Signal> CanSigModel::getDbcSignalRef(Vector::DBC::Network *network) const
+QMap<QString,Vector::DBC::Signal> CanSigModel::getDbcSignalMap(Vector::DBC::Network *network) const
 {
     quint32 id = m_periodicMessages.at(m_activedMsgIdx)->getId();
     Vector::DBC::Message *pMessage = network->findMsgByID(id);
