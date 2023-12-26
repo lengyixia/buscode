@@ -202,7 +202,7 @@ void CanPanelWidget::addItem(PanelSignalForm *psf)
 
 void CanPanelWidget::on_addSigBtn_clicked()
 {
-    AllDbSignalSelectDialog d;
+    AllDbcSignalSelectDialog d;
     if(!d.customExec()) return;
 
     QList<std::tuple<QString,QString,quint32>> sigList;

@@ -8,7 +8,7 @@
 #include "graphicpage.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
-#include "cansimulationpage.h"
+#include "simulationpage.h"
 #include "simulationarea.h"
 #include "canpredefinednode.h"
 #include "canpanelwidget.h"
@@ -147,10 +147,8 @@ void ProjectLoadHelper::loadDatabaseWindow(const QString &proPath)
             flag = false;
             continue;
         }
-        if(chnName.contains("CAN"))
-        {
-            flag = flag && obj.loadDatabase(Channel(Channel::CanChannel,chnName),dbName);
-        }
+
+        flag = obj.loadDatabase(Channel(Channel::getTypeByStr(chnName),chnName),dbName) && flag;
     }
 
     if(!flag)
@@ -186,16 +184,15 @@ void ProjectLoadHelper::loadGraphicWindow()
             const QStringList list = pageMap[rowName].toString().split(":");
             vrList.push_back(std::make_pair(list[0],list[1]));
         }
-
         const QString windowTitle = pageMap["Title"].toString();
-        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<GraphicPage>(
-                                                   m_mainWindow.m_graphicMenu,
-                                                   m_mainWindow.ui->graphicWBtn,
-                                                   m_mainWindow.m_graphicNum,
-                                                   windowTitle);
-        sub->hide();
-        GraphicPage *graphicPage = static_cast<GraphicPage*>(sub->widget());
-        graphicPage->addNewSignals(vrList);
+
+        GraphicPage *g = new GraphicPage;
+        g->addNewSignals(vrList);
+        m_mainWindow.createWorkWidnow(m_mainWindow.m_graphicMenu,
+                                      g,
+                                      windowTitle,
+                                      m_mainWindow.m_graphicNum);
+        m_mainWindow.addWindowToSaveHelper(g);
     }
 }
 
@@ -218,14 +215,13 @@ void ProjectLoadHelper::loadDataWindow()
         }
 
         const QString windowTitle = pageMap["Title"].toString();
-        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<DataWindow>(
-                                                   m_mainWindow.m_dataMenu,
-                                                   m_mainWindow.ui->dataWBtn,
-                                                   m_mainWindow.m_dataNum,
-                                                   windowTitle);
-        sub->hide();
-        DataWindow *dataWindow = static_cast<DataWindow*>(sub->widget());
-        dataWindow->addNewSignals(vrList);
+        DataWindow *d = new DataWindow;
+        d->addNewSignals(vrList);
+        m_mainWindow.createWorkWidnow(m_mainWindow.m_dataMenu,
+                                      d,
+                                      windowTitle,
+                                      m_mainWindow.m_dataNum);
+        m_mainWindow.addWindowToSaveHelper(d);
     }
 }
 
@@ -249,42 +245,46 @@ void ProjectLoadHelper::loadEcuWindow()
         if(!pageArray) return;
         const QVariantMap &pageMap = pageArray->getAttriMap();
         const QString windowTitle = pageMap["Title"].toString();
+        const Channel::ChannelType chnType = Channel::getTypeByStr(pageMap["ChannelType"].toString());
 
         //创建Ecu页面
-        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<CanSimulationPage>(
-                                                   m_mainWindow.m_ecuMenu,
-                                                   m_mainWindow.ui->ecuWBtn,
-                                                   m_mainWindow.m_canEcuNum,
-                                                   windowTitle);
-        sub->hide();
+        SimulationPage *s = new SimulationPage(chnType);
 
-        CanSimulationPage *simulationPage = static_cast<CanSimulationPage*>(sub->widget());
-        QList<SimulationArea*> areaList = simulationPage->getAllCanSimulationPages();
-        for(int j=0;;++j)
+        if(chnType == Channel::CanChannel)
         {
-            const QString indexName = QString("Index%1").arg(j);
-            PAttriArray indexArray = pageArray->getChild(indexName);
-            if(!indexArray) break;
-
-            SimulationArea *curArea = areaList[j];
-            for(int k=0;;++k)
+            QList<SimulationArea*> areaList = s->getAllCanSimulationPages();
+            //添加节点
+            for(int j=0;;++j)
             {
-                const QString posName = QString("Pos%1").arg(k);
-                PAttriArray posArray = indexArray->getChild(posName);
-                if(!posArray) break;
-                const QVariantMap &posMap = posArray->getAttriMap();
-                CanPredefinedNode *canNode = curArea->addEmptyCanEcuNode(posMap["Name"].toString());
+                const QString indexName = QString("Index%1").arg(j);
+                PAttriArray indexArray = pageArray->getChild(indexName);
+                if(!indexArray) break;
 
-                QList<QString> dataStrList;
-                for(int l=0;;++l)
+                SimulationArea *curArea = areaList[j];
+                for(int k=0;;++k)
                 {
-                    const QString rowName = QString("Row%1").arg(l);
-                    if(!posMap.contains(rowName)) break;
-                    dataStrList.append(posMap[rowName].toString());
+                    const QString posName = QString("Pos%1").arg(k);
+                    PAttriArray posArray = indexArray->getChild(posName);
+                    if(!posArray) break;
+                    const QVariantMap &posMap = posArray->getAttriMap();
+                    CanPredefinedNode *canNode = curArea->addEmptyCanEcuNode(posMap["Name"].toString());
+
+                    QList<QString> dataStrList;
+                    for(int l=0;;++l)
+                    {
+                        const QString rowName = QString("Row%1").arg(l);
+                        if(!posMap.contains(rowName)) break;
+                        dataStrList.append(posMap[rowName].toString());
+                    }
+                    canNode->setMessageDatas(dataStrList);
                 }
-                canNode->setMessageDatas(dataStrList);
             }
         }
+        m_mainWindow.createWorkWidnow(m_mainWindow.m_ecuMenu,
+                                      s,
+                                      windowTitle,
+                                      m_mainWindow.m_ecuNum);
+        m_mainWindow.addWindowToSaveHelper(s);
     }
 }
 
@@ -308,14 +308,13 @@ void ProjectLoadHelper::loadMessagesWindow()
         if(dataList.size()==0) continue;
 
         const QString windowTitle = pageMap["Title"].toString();
-        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<SendCanMsgWidget>(
-                                                                m_mainWindow.m_sendMsgMenu,
-                                                                m_mainWindow.ui->sendMsgWBtn,
-                                                                m_mainWindow.m_sendmsgNum,
-                                                                windowTitle);
-        sub->hide();
-        SendCanMsgWidget *sendWidget = static_cast<SendCanMsgWidget*>(sub->widget());
-        sendWidget->addNewPeriodicMessage(dataList);
+        SendCanMsgWidget *s = new SendCanMsgWidget;
+        s->addNewPeriodicMessage(dataList);
+        m_mainWindow.createWorkWidnow(m_mainWindow.m_sendMsgMenu,
+                                      s,
+                                      windowTitle,
+                                      m_mainWindow.m_sendmsgNum);
+        m_mainWindow.addWindowToSaveHelper(s);
     }
 }
 
@@ -337,14 +336,13 @@ void ProjectLoadHelper::loadCanPanelWindow()
         }
 
         const QString windowTitle = pageMap["Title"].toString();
-        QMdiSubWindow *sub = m_mainWindow.createWorkWidnow<CanPanelWidget>(
-                                                                m_mainWindow.m_panelMenu,
-                                                                m_mainWindow.ui->panelWBtn,
-                                                                m_mainWindow.m_panelNum,
-                                                                windowTitle);
-        sub->hide();
-        CanPanelWidget *pw = static_cast<CanPanelWidget*>(sub->widget());
-        pw->addNewSignals(pageData);
+        CanPanelWidget *c = new CanPanelWidget;
+        c->addNewSignals(pageData);
+        m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
+                                      c,
+                                      windowTitle,
+                                      m_mainWindow.m_panelNum);
+        m_mainWindow.addWindowToSaveHelper(c);
     }
 }
 

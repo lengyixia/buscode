@@ -16,6 +16,7 @@ public:
     QList<BusNode*> getVirtualNode() {return m_virtualNodeList;}
     CanPredefinedNode *addEmptyCanEcuNode(const QString &name);
 
+
     void addVirtualNode(BusNode *virtualNode);
     void delVirtualNode(BusNode *virtualNode);
     void addRealNode(BusNode *realNode);
@@ -29,6 +30,7 @@ protected:
 private:
     void updateNodePos(const QSize &size);
     void updateCenterWidget();
+
     QString getDbNodeName();
 
 private:

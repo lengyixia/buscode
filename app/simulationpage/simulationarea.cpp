@@ -5,6 +5,7 @@
 
 #include "addnode.h"
 #include "canpredefinednode.h"
+#include "linpredefinednode.h"
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
 #include "appsingleton.h"
@@ -98,13 +99,20 @@ void SimulationArea::addRealNode(BusNode *realNode)
 void SimulationArea::onAddEcuNode()
 {
     VirtualNode *vnode = nullptr;
+    QString dbNodeName = getDbNodeName();
+    if(dbNodeName.isEmpty()) return;
     switch(m_channel.type)
     {
         case Channel::CanChannel:
         {
-            QString dbnodename = getDbNodeName();
-            if(dbnodename.isEmpty()) return;
-            vnode = new CanPredefinedNode(m_channel.name,dbnodename,m_centerWidget);
+
+            vnode = new CanPredefinedNode(m_channel.name,dbNodeName,m_centerWidget);
+            break;
+        }
+        case Channel::LinChannel:
+        {
+            if(dbNodeName.isEmpty()) return;
+            vnode = new LinPredefinedNode(m_channel.name,dbNodeName,m_centerWidget);
             break;
         }
         default:
@@ -175,10 +183,10 @@ void SimulationArea::updateCenterWidget()
 QString SimulationArea::getDbNodeName()
 {
     QString pickname;
-    DbcNodeSelectDialog dbcNodeSelDialog(m_channel,this);
-    if(dbcNodeSelDialog.customExec())
+    DbNodeSelectDialog dbNodeSelDialog(m_channel,this);
+    if(dbNodeSelDialog.customExec())
     {
-        dbcNodeSelDialog.getSelectedNode(pickname);
+        dbNodeSelDialog.getSelectedNode(pickname);
     }
     return pickname;
 }

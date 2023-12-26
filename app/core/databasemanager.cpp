@@ -17,13 +17,13 @@ QString DataBaseManager::getDbFilePath(const QString &chnName)
 Vector::DBC::File *DataBaseManager::getDbcHandle(const QString &chnName)
 {
     Channel chn(Channel::CanChannel,chnName);
-    return m_dbFileMap.contains(chn) ? (Vector::DBC::File*)m_dbFileMap[chn] : nullptr;
+    return m_dbFileMap.contains(chn) ? static_cast<Vector::DBC::File*>(m_dbFileMap[chn]) : nullptr;
 }
 
 Vector::DBC::Network *DataBaseManager::getDbcNetwork(const QString &chnName)
 {
     Channel chn(Channel::CanChannel,chnName);
-    if(m_dbFileMap.contains(chn)) return ((Vector::DBC::File*)m_dbFileMap[chn])->network();
+    if(m_dbFileMap.contains(chn)) return static_cast<Vector::DBC::File*>(m_dbFileMap[chn])->network();
     return nullptr;
 }
 
@@ -38,6 +38,19 @@ Vector::DBC::Message DataBaseManager::getDbcMessage(const QString &chnName,quint
     }
     ok = true;
     return network->messages[id];
+}
+
+ASAM::LDF::File *DataBaseManager::getLdfHandle(const QString &chnName)
+{
+    Channel chn(Channel::LinChannel,chnName);
+    return m_dbFileMap.contains(chn) ? static_cast<ASAM::LDF::File*>(m_dbFileMap[chn]) : nullptr;
+}
+
+ASAM::LDF::LdfNetwork *DataBaseManager::getLdfNetwork(const QString &chnName)
+{
+    Channel chn(Channel::LinChannel,chnName);
+    if(m_dbFileMap.contains(chn)) return static_cast<ASAM::LDF::File*>(m_dbFileMap[chn])->network();
+    return nullptr;
 }
 
 bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)

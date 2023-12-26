@@ -153,14 +153,40 @@ void DbObjSelectDialog::addCanNode(const QString &chnName)
     header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
 }
 
+void DbObjSelectDialog::addLinNode(const QString &chnName)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnName);
+    if(!network) return;
+
+    QStandardItem *itemNetwork = new QStandardItem(chnName);
+    m_model->appendRow(itemNetwork);
+    QStandardItem *itemNNode = new QStandardItem("Nodes");
+    itemNetwork->appendRow(itemNNode);
+
+    for(const auto &node : network->nodes())
+    {
+        QStandardItem *itemNode = new QStandardItem(node->name());
+        itemNode->setData(node->name(),ROLE_DB_VALUE);
+        itemNNode->appendRow(itemNode);
+    }
+
+    m_sortModel->setSourceModel(m_model);
+    m_sortModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
+    m_sortModel->setFilterKeyColumn(-1);
+    ui->treeView->setModel(m_sortModel);
+
+    QHeaderView *header = ui->treeView->header();
+    header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+}
+
 //can选择数据库节点使用-------------------------------------
-DbcNodeSelectDialog::DbcNodeSelectDialog(const Channel &chn,QWidget *parent)
+DbNodeSelectDialog::DbNodeSelectDialog(const Channel &chn,QWidget *parent)
     : DbObjSelectDialog(chn,parent)
 {
     setWindowTitle("Nodes");
 }
 
-bool DbcNodeSelectDialog::getSelectedNode(QString &outputName)
+bool DbNodeSelectDialog::getSelectedNode(QString &outputName)
 {
     outputName.clear();
     if (!ui->treeView->selectionModel()) return false;
@@ -182,17 +208,26 @@ bool DbcNodeSelectDialog::getSelectedNode(QString &outputName)
     return true;
 }
 
-bool DbcNodeSelectDialog::buildModels()
+bool DbNodeSelectDialog::buildModels()
 {
-    Q_ASSERT(m_channel.type==Channel::CanChannel);
-    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_channel.name);
-    if(!network) return false;
-
+    if(!AppSingleton<DataBaseManager>::instance().isLoadDatabase(m_channel)) return false;
     m_model->setHorizontalHeaderLabels(QStringList()<<"Name"<<"Comment");
-    addCanNode(m_channel.name);
+
+    switch (m_channel.type)
+    {
+        case Channel::CanChannel:
+            addCanNode(m_channel.name);
+            break;
+        case Channel::LinChannel:
+            addLinNode(m_channel.name);
+            break;
+        default:
+            Q_ASSERT(false);
+    }
     return true;
 }
 
+//can选择数据库信号使用-------------------------------------
 DbcSignalSelectDialog::DbcSignalSelectDialog(const Channel &chn, QWidget *parent)
     : DbObjSelectDialog(chn,parent)
 {
@@ -239,14 +274,14 @@ bool DbcSignalSelectDialog::buildModels()
     return true;
 }
 
-//选择所有数据库的节点-------------------------------------
-AllDbNodeSelectDialog::AllDbNodeSelectDialog(QWidget *parent)
+//选择所有CAN数据库的节点-------------------------------------
+AllDbcNodeSelectDialog::AllDbcNodeSelectDialog(QWidget *parent)
     : DbObjSelectDialog(Channel(),parent)
 {
     setWindowTitle("Nodes");
 }
 
-bool AllDbNodeSelectDialog::getSelectedNodes(QList<QPair<QString,QString>> &outputNames)
+bool AllDbcNodeSelectDialog::getSelectedNodes(QList<QPair<QString,QString>> &outputNames)
 {
     outputNames.clear();
     if(!ui->treeView->selectionModel()) return false;
@@ -281,7 +316,7 @@ bool AllDbNodeSelectDialog::getSelectedNodes(QList<QPair<QString,QString>> &outp
     return true;
 }
 
-bool AllDbNodeSelectDialog::buildModels()
+bool AllDbcNodeSelectDialog::buildModels()
 {
     m_model->setHorizontalHeaderLabels(QStringList()<<"Name"<<"Comment");
 
@@ -298,14 +333,14 @@ bool AllDbNodeSelectDialog::buildModels()
     return flag;
 }
 
-//选择所有数据库的信号-------------------------------------
-AllDbSignalSelectDialog::AllDbSignalSelectDialog(QWidget *parent)
+//选择所有CAN数据库的信号-------------------------------------
+AllDbcSignalSelectDialog::AllDbcSignalSelectDialog(QWidget *parent)
     : DbObjSelectDialog(Channel(),parent)
 {
     setWindowTitle("Signals");
 }
 
-bool AllDbSignalSelectDialog::getSelectSignal(QList<std::pair<QString, QString> > &sigList)
+bool AllDbcSignalSelectDialog::getSelectSignal(QList<std::pair<QString, QString> > &sigList)
 {
     sigList.clear();
     if (!ui->treeView->selectionModel()) return false;
@@ -340,7 +375,7 @@ bool AllDbSignalSelectDialog::getSelectSignal(QList<std::pair<QString, QString> 
     return true;
 }
 
-bool AllDbSignalSelectDialog::getSelectSignal(QList<std::tuple<QString,QString,quint32>> &sigList)
+bool AllDbcSignalSelectDialog::getSelectSignal(QList<std::tuple<QString,QString,quint32>> &sigList)
 {
     sigList.clear();
     if (!ui->treeView->selectionModel()) return false;
@@ -377,7 +412,7 @@ bool AllDbSignalSelectDialog::getSelectSignal(QList<std::tuple<QString,QString,q
     return true;
 }
 
-bool AllDbSignalSelectDialog::buildModels()
+bool AllDbcSignalSelectDialog::buildModels()
 {
     m_model->setHorizontalHeaderLabels(QStringList()<<"Name"<<"Tx Node"<<"Id"<<"Comment");
 

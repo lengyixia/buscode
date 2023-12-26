@@ -4,16 +4,15 @@
 #include <QButtonGroup>
 
 #include "projectobject.h"
-#include "logviewwidget.h"
 #include "tracepage.h"
 #include "graphicpage.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
 #include "replaycanwidget.h"
 #include "canpanelwidget.h"
-#include "cansimulationpage.h"
-#include "linsimulationpage.h"
 #include "busloadpage.h"
+#include "logviewwidget.h"
+#include "simulationpage.h"
 #include "canobject.h"
 #include "linobject.h"
 #include "canreceivethread.h"
@@ -92,49 +91,36 @@ QString MainWindow::getProtocolName(const QStringList &protocolList)
     return pn;
 }
 
-template <typename T>
-QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QPushButton *btn,int &curWindowCount,const QString &windowName,const QString &windowTypeName)
+QPair<QString,bool> MainWindow::getNewWindowName(const QString &windowTypeName,int curWindowCount)
 {
-    QString inputName;
-    if(windowTypeName.isEmpty())
+    QString titleStr;
+    QString labelStr;
+    if(isChinese)
     {
-        inputName = windowName;
+        titleStr = QString("创建%1窗口").arg(windowTypeName);
+        labelStr = QString("请输入新的%1窗口名称").arg(windowTypeName);
     }
     else
     {
-        QString titleStr;
-        QString labelStr;
-        if(isChinese)
-        {
-            titleStr = QString("创建%1窗口").arg(windowTypeName);
-            labelStr = QString("请输入新的%1窗口名称").arg(windowTypeName);
-        }
-        else
-        {
-            titleStr = QString("Create %1 window").arg(windowTypeName);
-            labelStr = QString("Please input a name for new %1 window").arg(windowTypeName);
-        }
-
-        QString textStr = isChinese ? QString("%1窗口%2").arg(windowTypeName).arg(curWindowCount):QString("%1 Window %2").arg(windowTypeName).arg(curWindowCount);
-        textStr.replace(0,1,textStr[0].toUpper());
-        bool ok = false;
-        inputName = AppInputDialog::getText(this,titleStr,labelStr,textStr,&ok);
-        if(!ok) return nullptr;
+        titleStr = QString("Create %1 window").arg(windowTypeName);
+        labelStr = QString("Please input a name for new %1 window").arg(windowTypeName);
     }
+
+    QString textStr = isChinese ? QString("%1窗口%2").arg(windowTypeName).arg(curWindowCount):QString("%1 Window %2").arg(windowTypeName).arg(curWindowCount);
+    textStr.replace(0,1,textStr[0].toUpper());
+    bool ok = false;
+    QString inputName = AppInputDialog::getText(this,titleStr,labelStr,textStr,&ok);
+    return qMakePair(inputName,ok);
+}
+
+QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QString &windowName,int &curWindowCount)
+{
     ++curWindowCount;
 
+    widget->setWindowTitle(windowName);  //为了保存时后可以保存窗口名字
     QMdiSubWindow *sub = new QMdiSubWindow(dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget()));
-    sub->setStyle(new Myproxystyle(inputName));
-    T *subwidget = new T;
-    subwidget->setWindowTitle(inputName);  //为了保存时后可以保存窗口名字
-
-    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    obj.addWidget(subwidget);
-    connect(subwidget,&QObject::destroyed,[subwidget](){
-        ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-        obj.removeWidget(subwidget);
-    });
-    sub->setWidget(subwidget);
+    sub->setStyle(new Myproxystyle(windowName));
+    sub->setWidget(widget);
     sub->resize(1000,700);
     sub->show();
     sub->widget()->show();
@@ -143,10 +129,9 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QPushButton *btn,int &cu
     if(!mdi->subWidgetList.contains(sub))
     {
         mdi->subWidgetList.append(sub);
-        mdi->m_funcitonsession.append(subwidget);
+        mdi->m_funcitonsession.append(widget);
     }
-
-    CustomAction *option = new CustomAction(inputName,true,isChinese);
+    CustomAction *option = new CustomAction(windowName,true,isChinese);
 //    QMenu *m_actmenu=new QMenu(inputName);
 //    QAction *option = new QAction(inputName,menu);
 //    menu->addAction(option);
@@ -175,7 +160,7 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QPushButton *btn,int &cu
                                     if(!temp_mdi->subWidgetList.contains(sub))
                                     {
                                         temp_mdi->subWidgetList.append(sub);
-                                        temp_mdi->m_funcitonsession.append(subwidget);
+                                        temp_mdi->m_funcitonsession.append(widget);
                                     }
 
                                 });
@@ -186,14 +171,14 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QPushButton *btn,int &cu
                                     for (int i = 0;i<ui->tabWidget->count();i++)
                                     {
                                         auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
-                                        if(mdi->m_funcitonsession.contains(subwidget))
+                                        if(mdi->m_funcitonsession.contains(widget))
                                         {
                                             mdi->removeSubWindow(sub);
                                             mdi->subWidgetList.removeOne(sub);
-                                            mdi->m_funcitonsession.removeOne(subwidget);
+                                            mdi->m_funcitonsession.removeOne(widget);
                                         }
                                     }
-                                    delete subwidget;
+                                    delete widget;
                                     delete sub;
                                     menu->removeAction(option);
                                 });
@@ -204,6 +189,15 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QPushButton *btn,int &cu
     sub->move(0,0);
     sub->show();
     return sub;
+}
+
+template<typename T>
+void MainWindow::addWindowToSaveHelper(T *w)
+{
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(w);
+    connect(w,&QObject::destroyed,[w](){
+         AppSingleton<ProjectSaveHelper>::instance().removeWidget(w);
+    });
 }
 
 int m_udsResult;
@@ -699,81 +693,119 @@ void MainWindow::openRecentProject(QAction *action)
 void MainWindow::newTraceWindow()
 {
     QString name = isChinese ? "消息监控" : "Trace";
-    createWorkWidnow<TracePage>(m_traceMenu,ui->traceWBtn,m_traceNum,"",name);
+    auto [windowName,ok] = getNewWindowName(name,m_traceNum);
+    if(!ok) return;
+
+    TracePage *t = new TracePage;
+    addWindowToSaveHelper(t);
+    createWorkWidnow(m_traceMenu,t,windowName,m_traceNum);
 }
 
 void MainWindow::newGraphicWindow()
 {
     QString name = isChinese ? "信号图表" : "Graphic";
-    createWorkWidnow<GraphicPage>(m_graphicMenu,ui->graphicWBtn,m_graphicNum,"",name);
+    auto [windowName,ok] = getNewWindowName(name,m_graphicNum);
+    if(!ok) return;
+
+    GraphicPage *g = new GraphicPage;
+    addWindowToSaveHelper(g);
+    createWorkWidnow(m_graphicMenu,g,windowName,m_graphicNum);
 }
 
 void MainWindow::newDataWindow()
 {
     QString name = isChinese ? "信号数据" : "Data";
-    createWorkWidnow<DataWindow>(m_dataMenu,ui->dataWBtn,m_dataNum,"",name);
+    auto [windowName,ok] = getNewWindowName(name,m_dataNum);
+    if(!ok) return;
+
+    DataWindow *d = new DataWindow;
+    addWindowToSaveHelper(d);
+    createWorkWidnow(m_dataMenu,d,windowName,m_dataNum);
 }
 
 void MainWindow::newBusLoadWindow()
 {
     QString name = isChinese ? "数据统计" : "Statistics";
-    auto *sub = createWorkWidnow<BusLoadPage>(m_busLoadMenu,ui->busloadWBtn,m_busloadNum,"",name);
-    if(sub) sub->resize(1409,709);
+    auto [windowName,ok] = getNewWindowName(name,m_busloadNum);
+    if(!ok) return;
+
+    BusLoadPage *b = new BusLoadPage;
+    addWindowToSaveHelper(b);
+    createWorkWidnow(m_busLoadMenu,b,windowName,m_busloadNum);
 }
 
 void MainWindow::newLogViewWindow()
 {
     QString name = isChinese ? "日志查看" : "Log View";
-    createWorkWidnow<LogViewWidget>(m_logViewMenu,ui->logviewWBtn,m_logviewNum,"",name);
+    auto [windowName,ok] = getNewWindowName(name,m_logviewNum);
+    if(!ok) return;
+
+    LogViewWidget *l = new LogViewWidget;
+    addWindowToSaveHelper(l);
+    createWorkWidnow(m_logViewMenu,l,windowName,m_logviewNum);
 }
 
 void MainWindow::newEcuWindow()
 {
-    QString type = getProtocolName(QStringList()<<"CAN"<<"LIN");
+    QString typeStr = getProtocolName(QStringList()<<"CAN"<<"LIN");
     QString name = isChinese ? "仿真节点" : "ECU Nodes";
-    if(type == "CAN")
-    {
-        createWorkWidnow<CanSimulationPage>(m_ecuMenu,ui->ecuWBtn,m_canEcuNum,"",name);
-    }
-    else if(type == "LIN")
-    {
-        createWorkWidnow<LinSimulationPage>(m_ecuMenu,ui->ecuWBtn,m_linEcuNum,"",name);
-    }
+    auto [windowName,ok] = getNewWindowName(name,m_ecuNum);
+    if(!ok) return;
+
+    Channel::ChannelType type = Channel::getTypeByStr(typeStr);
+    SimulationPage *s = new SimulationPage(type);
+    addWindowToSaveHelper(s);
+    createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
 }
 
 void MainWindow::newSendMsgWindow()
 {
-    QString type = getProtocolName(QStringList()<<"CAN");
-    if(type == "CAN")
-    {
-        QString name = isChinese ? "发送CAN消息" : "send CAN message";
-        createWorkWidnow<SendCanMsgWidget>(m_sendMsgMenu,ui->sendMsgWBtn,m_sendmsgNum,"",name);
-    }
+    QString typeStr = getProtocolName(QStringList()<<"CAN");
+    QString name = isChinese ? "发送CAN消息" : "send CAN message";
+    auto [windowName,ok] = getNewWindowName(name,m_sendmsgNum);
+    if(!ok) return;
+
+    Channel::ChannelType type = Channel::getTypeByStr(typeStr);
+    //暂时只有can
+    Q_ASSERT(type==Channel::CanChannel);
+
+    SendCanMsgWidget *s = new SendCanMsgWidget;
+    addWindowToSaveHelper(s);
+    createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendmsgNum);
 }
 
 void MainWindow::newReplayWindow()
 {
-    QMdiSubWindow *sub = nullptr;
-    QString type = getProtocolName(QStringList()<<"CAN");
-    if(type == "CAN")
-    {
-        QString name = isChinese ? "CAN回放" : "CAN replay";
-        sub = createWorkWidnow<ReplayCanWidget>(m_replayMenu,ui->replayWBtn,m_replyNum,"",name);
-    }
-    if(!sub) return;
+    QString typeStr = getProtocolName(QStringList()<<"CAN");
+    QString name = isChinese ? "CAN回放" : "CAN replay";
+    auto [windowName,ok] = getNewWindowName(name,m_replyNum);
+    if(!ok) return;
 
+    Channel::ChannelType type = Channel::getTypeByStr(typeStr);
+    //暂时只有can
+    Q_ASSERT(type==Channel::CanChannel);
+
+    ReplayCanWidget *r = new ReplayCanWidget;
+    addWindowToSaveHelper(r);
+    QMdiSubWindow *sub = createWorkWidnow(m_replayMenu,r,windowName,m_replyNum);
     sub->setWindowFlags(sub->windowFlags() & ~Qt::WindowMaximizeButtonHint);
     sub->setFixedSize(628,429);
 }
 
 void MainWindow::newPanelWindow()
 {
-    QString type = getProtocolName(QStringList()<<"CAN");
-    if(type == "CAN")
-    {
-        QString name = isChinese ? "面板" : "panel";
-        createWorkWidnow<CanPanelWidget>(m_panelMenu,ui->panelWBtn,m_panelNum,"",name);
-    }
+    QString typeStr = getProtocolName(QStringList()<<"CAN");
+    QString name = isChinese ? "面板" : "panel";
+    auto [windowName,ok] = getNewWindowName(name,m_panelNum);
+    if(!ok) return;
+
+    Channel::ChannelType type = Channel::getTypeByStr(typeStr);
+    //暂时只有can
+    Q_ASSERT(type==Channel::CanChannel);
+
+    CanPanelWidget *c = new CanPanelWidget;
+    addWindowToSaveHelper(c);
+    createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
 }
 
 //新建诊断会话
@@ -781,7 +813,6 @@ void MainWindow::newDefaultDiagsession()
 {
     newDiagsession();
 }
-
 
 QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
 {
@@ -893,8 +924,7 @@ void MainWindow::initAllWinNum()
     m_dataNum = 1;
     m_busloadNum = 1;
     m_logviewNum = 1;
-    m_canEcuNum = 1;
-    m_linEcuNum = 1;
+    m_ecuNum = 1;
     m_sendmsgNum = 1;
     m_replyNum = 1;
     m_panelNum = 1;
