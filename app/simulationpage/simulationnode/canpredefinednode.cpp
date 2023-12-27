@@ -1,7 +1,7 @@
 ﻿#include "canpredefinednode.h"
 #include <QDebug>
 #include "databasemanager.h"
-#include "periodicmessage.h"
+#include "canperiodicmessage.h"
 #include <QScrollArea>
 #include "canconfigurationwidget.h"
 #include "appsingleton.h"
@@ -28,22 +28,22 @@ QList<QString> CanPredefinedNode::getMessageData()
     QList<QString> msgList;
     for(int i =0;i<m_periodicMessages.size();++i)
     {
-        CanPeriodicMessage *msg = static_cast<CanPeriodicMessage*>(m_periodicMessages[i]);
+        CanPeriodicMessage *msg = m_periodicMessages[i];
         QString msgStr;
 
         msgStr += QString("%1,").arg(msg->getId());
         msgStr += QString("%1,").arg(msg->getChnName());
-        msgStr += QString("%1,").arg(msg->getIsFd());
-        msgStr += QString("%1,").arg(msg->getIsBrs());
-        msgStr += QString("%1,").arg(msg->getDataLen());
-        msgStr += QString("%1,").arg(msg->getEnable());
+        msgStr += QString("%1,").arg(msg->isFd());
+        msgStr += QString("%1,").arg(msg->isBrs());
+        msgStr += QString("%1,").arg(msg->getMessageLen());
+        msgStr += QString("%1,").arg(msg->isEnable());
         msgStr += QString("%1,").arg(msg->getPeriod());
         msgStr += QString("%1,").arg(msg->getDelay());
         msgStr += QString("%1,").arg(msg->getTimes());
-        QByteArray rowData = msg->getData();
+        QByteArray rowData = msg->getMessage();
         for(int i =0;i<rowData.size();++i)
         {
-            msgStr += QString("%1").arg(msg->getData(i));
+            msgStr += QString("%1").arg(rowData[i]);
             if(i+1!=rowData.size()) msgStr += ",";
         }
 
@@ -71,16 +71,13 @@ void CanPredefinedNode::setMessageDatas(const QList<QString> &list)
             data.push_back(rawDataList[j].toInt());
         }
 
-        CanPeriodicMessage *msg = new CanPeriodicMessage(chnName);
+        CanPeriodicMessage *msg = new CanPeriodicMessage(id,chnName,isFd);
         m_periodicMessages.push_back(msg);
-        msg->setId(id);
-        msg->setChnName(chnName);
-        msg->setIsFd(isFd);
-        msg->setIsBrs(isBrs);
+        msg->setBrs(isBrs);
         msg->setPeriod(period);
         msg->setDelay(delay);
         msg->setTimes(times);
-        msg->setData(data);
+        msg->setMessage(data);
         msg->setEnable(enable);
     }
 }
@@ -92,7 +89,7 @@ void CanPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
 
     for(const auto &id : idList)
     {
-        CanPeriodicMessage *cpm = new CanPeriodicMessage(m_chnName,this);
+        CanPeriodicMessage *cpm = new CanPeriodicMessage;
         cpm->setDataFromDb(m_chnName,id);
         m_periodicMessages.push_back(cpm);
     }

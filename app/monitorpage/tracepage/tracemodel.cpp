@@ -43,10 +43,6 @@ QVariant TraceModel::headerData(int section, Qt::Orientation orientation, int ro
         {
             return m_headerList.at(section);
         }
-        else if(role == Qt::TextAlignmentRole)
-        {
-            return QVariant(Qt::AlignHCenter | Qt::AlignVCenter);
-        }
     }
     return QVariant();
 }

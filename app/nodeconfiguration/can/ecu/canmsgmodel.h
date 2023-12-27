@@ -1,17 +1,16 @@
-#ifndef CANSIGMODEL_H
-#define CANSIGMODEL_H
+#ifndef CANMSGMODEL_H
+#define CANMSGMODEL_H
 
 #include <QAbstractTableModel>
 #include "channel.h"
 #include <QStandardItemModel>
-#include "databasemanager.h"
-class PeriodicMessage;
+class CanPeriodicMessage;
 
-class CanSigModel : public QAbstractTableModel
+class CanMsgModel : public QAbstractTableModel
 {
     Q_OBJECT
 public:
-    CanSigModel(const Channel &chn,QList<PeriodicMessage*> &periodicMessages,QObject *parent = nullptr);
+    CanMsgModel(const QString &chnName,QList<CanPeriodicMessage*> &periodicMessages,QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     int columnCount(const QModelIndex &parent = QModelIndex()) const override;
@@ -20,18 +19,19 @@ public:
     bool setData(const QModelIndex &index, const QVariant &value, int role) override;
     QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
 
-    void setActivedMsgIdx(int idx);
-    int getActivedMsgIdx() const;
+    void addNewRow(int row);
+    void copyRow(int row,const QModelIndex &parent = QModelIndex());
+
+public slots:
+    void refresh();
 
 private:
     void fillHeaderModel(QStandardItemModel &headerModel);
-    QMap<QString,Vector::DBC::Signal> getDbcSignalRef(Vector::DBC::Network *network) const;
 
-    int m_activedMsgIdx = -1;
     QStandardItemModel m_horizontalHeaderModel;
     QStandardItemModel m_verticalHeaderModel;
-    Channel m_channel;
-    QList<PeriodicMessage*> &m_periodicMessages;
+    QString m_chnName;
+    QList<CanPeriodicMessage*> &m_periodicMessages;
 };
 
-#endif // CANSIGMODEL_H
+#endif // CANMSGMODEL_H

@@ -53,6 +53,13 @@ ASAM::LDF::LdfNetwork *DataBaseManager::getLdfNetwork(const QString &chnName)
     return nullptr;
 }
 
+ASAM::LDF::LdfFrame *DataBaseManager::getLdfFrame(const QString &chnName, quint8 id)
+{
+    auto network = getLdfNetwork(chnName);
+    if(!network) return nullptr;
+    return network->getFrameById(id);
+}
+
 bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
 {
     unLoadDatabase(chn);    //如果传入空路径，相当于解除绑定，返回true
@@ -141,6 +148,22 @@ QList<quint32> DataBaseManager::getIdByDbNodeName(Vector::DBC::Network *network,
         {
             idList.push_back(message.id);
         }
+    }
+    return idList;
+}
+
+QList<quint32> DataBaseManager::getIdByDbNodeName(ASAM::LDF::LdfNetwork *network, const QString &dbNodeName)
+{
+    QList<quint32> idList;
+    if(!network) return idList;
+
+    auto *ldfNode = network->getNodeByName(dbNodeName);
+    if(!ldfNode) return idList;
+
+    auto txFrames = network->getTxFramesForNode(ldfNode->name());
+    for(const auto &frame : txFrames)
+    {
+        idList.push_back(frame->id());
     }
     return idList;
 }

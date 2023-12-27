@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>CanConfigurationWidget</class>
- <widget class="QWidget" name="CanConfigurationWidget">
+ <class>LinConfigurationWidget</class>
+ <widget class="QWidget" name="LinConfigurationWidget">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -95,7 +95,7 @@ QTableView::item
       <item>
        <widget class="QPushButton" name="copyBtn">
         <property name="toolTip">
-         <string>copyBtn</string>
+         <string>Clone Message</string>
         </property>
         <property name="text">
          <string/>

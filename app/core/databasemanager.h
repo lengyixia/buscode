@@ -22,6 +22,7 @@ public:
 
     ASAM::LDF::File *getLdfHandle(const QString &chnName);
     ASAM::LDF::LdfNetwork *getLdfNetwork(const QString &chnName);
+    ASAM::LDF::LdfFrame *getLdfFrame(const QString &chnName,quint8 id);
 
     bool loadDatabase(const Channel &chn,const QString &dbName);
     void unLoadDatabase(const Channel &chn);
@@ -29,6 +30,7 @@ public:
     bool isLoadDatabase(const Channel &chn);
 
     static QList<quint32> getIdByDbNodeName(Vector::DBC::Network *network,const QString &dbNodeName);
+    static QList<quint32> getIdByDbNodeName(ASAM::LDF::LdfNetwork *network,const QString &dbNodeName);
 
 signals:
     void networkDbUpdated(void *,const Channel &);

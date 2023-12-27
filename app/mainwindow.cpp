@@ -8,6 +8,7 @@
 #include "graphicpage.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
+#include "sendlinmsgwidget.h"
 #include "replaycanwidget.h"
 #include "canpanelwidget.h"
 #include "busloadpage.h"
@@ -189,15 +190,6 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QS
     sub->move(0,0);
     sub->show();
     return sub;
-}
-
-template<typename T>
-void MainWindow::addWindowToSaveHelper(T *w)
-{
-    AppSingleton<ProjectSaveHelper>::instance().addWidget(w);
-    connect(w,&QObject::destroyed,[w](){
-         AppSingleton<ProjectSaveHelper>::instance().removeWidget(w);
-    });
 }
 
 int m_udsResult;
@@ -697,7 +689,7 @@ void MainWindow::newTraceWindow()
     if(!ok) return;
 
     TracePage *t = new TracePage;
-    addWindowToSaveHelper(t);
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(t);
     createWorkWidnow(m_traceMenu,t,windowName,m_traceNum);
 }
 
@@ -708,7 +700,7 @@ void MainWindow::newGraphicWindow()
     if(!ok) return;
 
     GraphicPage *g = new GraphicPage;
-    addWindowToSaveHelper(g);
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(g);
     createWorkWidnow(m_graphicMenu,g,windowName,m_graphicNum);
 }
 
@@ -719,7 +711,7 @@ void MainWindow::newDataWindow()
     if(!ok) return;
 
     DataWindow *d = new DataWindow;
-    addWindowToSaveHelper(d);
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(d);
     createWorkWidnow(m_dataMenu,d,windowName,m_dataNum);
 }
 
@@ -730,7 +722,7 @@ void MainWindow::newBusLoadWindow()
     if(!ok) return;
 
     BusLoadPage *b = new BusLoadPage;
-    addWindowToSaveHelper(b);
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(b);
     createWorkWidnow(m_busLoadMenu,b,windowName,m_busloadNum);
 }
 
@@ -741,42 +733,55 @@ void MainWindow::newLogViewWindow()
     if(!ok) return;
 
     LogViewWidget *l = new LogViewWidget;
-    addWindowToSaveHelper(l);
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(l);
     createWorkWidnow(m_logViewMenu,l,windowName,m_logviewNum);
 }
 
 void MainWindow::newEcuWindow()
 {
     QString typeStr = getProtocolName(QStringList()<<"CAN"<<"LIN");
+    if(typeStr.isEmpty()) return;
+
     QString name = isChinese ? "仿真节点" : "ECU Nodes";
     auto [windowName,ok] = getNewWindowName(name,m_ecuNum);
     if(!ok) return;
 
     Channel::ChannelType type = Channel::getTypeByStr(typeStr);
     SimulationPage *s = new SimulationPage(type);
-    addWindowToSaveHelper(s);
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
     createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
 }
 
 void MainWindow::newSendMsgWindow()
 {
-    QString typeStr = getProtocolName(QStringList()<<"CAN");
-    QString name = isChinese ? "发送CAN消息" : "send CAN message";
+    QString typeStr = getProtocolName(QStringList()<<"CAN"<<"LIN");
+    if(typeStr.isEmpty()) return;
+
+    QString name = isChinese ? "发送%1消息" : "send %1 message";
+    name = name.arg(typeStr);
     auto [windowName,ok] = getNewWindowName(name,m_sendmsgNum);
     if(!ok) return;
 
     Channel::ChannelType type = Channel::getTypeByStr(typeStr);
-    //暂时只有can
-    Q_ASSERT(type==Channel::CanChannel);
-
-    SendCanMsgWidget *s = new SendCanMsgWidget;
-    addWindowToSaveHelper(s);
-    createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendmsgNum);
+    if(type == Channel::CanChannel)
+    {
+        SendCanMsgWidget *s = new SendCanMsgWidget;
+        AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
+        createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendmsgNum);
+    }
+    else
+    {
+        SendLinMsgWidget *s = new SendLinMsgWidget;
+        AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
+        createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendmsgNum);
+    }
 }
 
 void MainWindow::newReplayWindow()
 {
     QString typeStr = getProtocolName(QStringList()<<"CAN");
+    if(typeStr.isEmpty()) return;
+
     QString name = isChinese ? "CAN回放" : "CAN replay";
     auto [windowName,ok] = getNewWindowName(name,m_replyNum);
     if(!ok) return;
@@ -786,7 +791,7 @@ void MainWindow::newReplayWindow()
     Q_ASSERT(type==Channel::CanChannel);
 
     ReplayCanWidget *r = new ReplayCanWidget;
-    addWindowToSaveHelper(r);
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(r);
     QMdiSubWindow *sub = createWorkWidnow(m_replayMenu,r,windowName,m_replyNum);
     sub->setWindowFlags(sub->windowFlags() & ~Qt::WindowMaximizeButtonHint);
     sub->setFixedSize(628,429);
@@ -795,6 +800,8 @@ void MainWindow::newReplayWindow()
 void MainWindow::newPanelWindow()
 {
     QString typeStr = getProtocolName(QStringList()<<"CAN");
+    if(typeStr.isEmpty()) return;
+
     QString name = isChinese ? "面板" : "panel";
     auto [windowName,ok] = getNewWindowName(name,m_panelNum);
     if(!ok) return;
@@ -804,7 +811,7 @@ void MainWindow::newPanelWindow()
     Q_ASSERT(type==Channel::CanChannel);
 
     CanPanelWidget *c = new CanPanelWidget;
-    addWindowToSaveHelper(c);
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(c);
     createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
 }
 

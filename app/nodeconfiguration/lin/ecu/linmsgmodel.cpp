@@ -1,0 +1,325 @@
+#include "linmsgmodel.h"
+#include "linpredefinednode.h"
+#include "databasemanager.h"
+#include "utils.h"
+
+LinMsgModel::LinMsgModel(const QString &chnName, QList<LinPeriodicMessage *> &linPeriodicMsgs, QObject *parent)
+    : QAbstractTableModel(parent)
+    , m_chnName(chnName)
+    , m_linPeriodicMsgs(linPeriodicMsgs)
+{
+    fillHeaderModel(m_horizontalHeaderModel);
+}
+
+int LinMsgModel::rowCount(const QModelIndex &parent) const
+{
+    return 256;
+}
+
+int LinMsgModel::columnCount(const QModelIndex &parent) const
+{
+    return 15;
+}
+
+QVariant LinMsgModel::data(const QModelIndex &index, int role) const
+{
+    if(role == Qt::UserRole)
+    {
+        QVariant v;
+        v.setValue((QObject*)&m_horizontalHeaderModel);
+        return v;
+    }
+    if(role == Qt::UserRole + 1)
+    {
+        QVariant v;
+        v.setValue((QObject*)&m_verticalHeaderModel);
+        return v;
+    }
+    if(!index.isValid()) return QVariant();
+
+    const int curRow = index.row();
+    const int curCol = index.column();
+    if(m_linPeriodicMsgs.size()<=curRow) return QVariant();
+    LinPeriodicMessage *linMsg = m_linPeriodicMsgs[curRow];
+    const LinMsgColumn enumCol = LinMsgColumn(curCol);
+    switch(role)
+    {
+        case Qt::TextAlignmentRole:
+        {
+            return QVariant(Qt::AlignLeft | Qt::AlignVCenter);
+        }
+        case Qt::DisplayRole:
+        {
+            switch (enumCol)
+            {
+                case LinMsgColumn::Name:
+                {
+                    quint8 id = linMsg->getId();
+                    auto message = AppSingleton<DataBaseManager>::instance().getLdfFrame(linMsg->getChnName(),id);
+                    if(message) return message->name();
+                    return Utils::Base::formatHexNum(id);
+                }
+                case LinMsgColumn::Id:
+                {
+                    return Utils::Base::formatHexNum(linMsg->getId());
+                }
+                case LinMsgColumn::Channel:
+                {
+                    return linMsg->getChnName();
+                }
+                case LinMsgColumn::DataLen:
+                {
+                    return linMsg->getMessageLen();
+                }
+                case LinMsgColumn::Delay:
+                {
+                    return linMsg->getDelay();
+                }
+                case LinMsgColumn::Bit0:
+                case LinMsgColumn::Bit1:
+                case LinMsgColumn::Bit2:
+                case LinMsgColumn::Bit3:
+                case LinMsgColumn::Bit4:
+                case LinMsgColumn::Bit5:
+                case LinMsgColumn::Bit6:
+                case LinMsgColumn::Bit7:
+                {
+                    int idx = curCol - static_cast<int>(LinMsgColumn::Bit0);
+                    if(linMsg->getMessageLen() > idx) return Utils::Base::formatHexNumber(linMsg->getBitData(idx)&0xFF);
+                    return QVariant();
+                }
+                default:
+                {
+                    break;
+                }
+            }
+            break;
+        }
+        case Qt::CheckStateRole:
+        {
+            if(enumCol == LinMsgColumn::Enable)
+            {
+                return linMsg->isEnable() ? Qt::Checked : Qt::Unchecked;
+            }
+        }
+        default:
+        {
+            break;
+        }
+    }
+    return QVariant();
+}
+
+Qt::ItemFlags LinMsgModel::flags(const QModelIndex &index) const
+{
+    Qt::ItemFlags flags = QAbstractItemModel::flags(index);
+    if(!index.isValid()) return flags;
+    const int curRow = index.row();
+    const int curCol = index.column();
+
+    QString id = index.sibling(curRow,static_cast<int>(LinMsgColumn::Id)).data().toString();
+    if(id.isEmpty() && m_linPeriodicMsgs.size()<=curRow)
+    {
+        flags &= (~Qt::ItemIsEditable);
+        return flags;
+    }
+
+    switch (LinMsgColumn(curCol))
+    {
+        case LinMsgColumn::Name:
+            flags &= (~Qt::ItemIsEditable);
+            break;
+        case LinMsgColumn::Enable:
+            flags |= (Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
+            break;
+        default:
+            flags |= (Qt::ItemIsEnabled | Qt::ItemIsEditable);
+            break;
+    }
+    return flags;
+}
+
+bool LinMsgModel::setData(const QModelIndex &index, const QVariant &value, int role)
+{
+    if(!index.isValid()) return false;
+
+    const int curRow = index.row();
+    const int curCol = index.column();
+
+    if(m_linPeriodicMsgs.size() <= curRow) return false;
+    LinPeriodicMessage *linMsg = m_linPeriodicMsgs[curRow];
+    const LinMsgColumn enumCol = LinMsgColumn(curCol);
+    switch (role)
+    {
+        case Qt::EditRole:
+        {
+            switch (enumCol)
+            {
+                case LinMsgColumn::Id:
+                {
+                    quint8 id = (quint8)value.toString().toInt(nullptr,16);
+                    if(linMsg->isMaster())
+                    {
+                        linMsg->setId(id);
+                    }
+                    else
+                    {
+                        linMsg->removeSlaveMessage();
+                        linMsg->setId(id);
+                        linMsg->configureSlaveMessage();
+                    }
+                    emit dataChanged(index,index);
+                    return true;
+                }
+                case LinMsgColumn::Channel:
+                {
+                    if(linMsg->isMaster())
+                    {
+                        linMsg->setChnName(value.toString());
+                    }
+                    else
+                    {
+                        linMsg->removeSlaveMessage();
+                        linMsg->setChnName(value.toString());
+                        linMsg->configureSlaveMessage();
+                    }
+                    emit dataChanged(index,index);
+                    return true;
+                }
+                case LinMsgColumn::DataLen:
+                {
+                    linMsg->setMessageLen(value.toInt());
+                    if(!linMsg->isMaster())
+                    {
+                        linMsg->configureSlaveMessage();
+                    }
+                    emit dataChanged(index,index);
+                    return true;
+                }
+                case LinMsgColumn::Delay:
+                {
+                    linMsg->setDelay(value.toInt());
+                    emit dataChanged(index,index);
+                    return true;
+                }
+                case LinMsgColumn::Bit0:
+                case LinMsgColumn::Bit1:
+                case LinMsgColumn::Bit2:
+                case LinMsgColumn::Bit3:
+                case LinMsgColumn::Bit4:
+                case LinMsgColumn::Bit5:
+                case LinMsgColumn::Bit6:
+                case LinMsgColumn::Bit7:
+                {
+                    int idx = curCol - static_cast<int>(LinMsgColumn::Bit0);
+                    linMsg->setBitData(idx,(quint8)value.toString().toInt(nullptr,16));
+                    if(!linMsg->isMaster())
+                    {
+                        linMsg->configureSlaveMessage();
+                    }
+                    emit dataChanged(index,index);
+                    return true;
+                }
+                default:
+                {
+                    break;
+                }
+            }
+            break;
+        }
+        case Qt::CheckStateRole:
+        {
+            if(enumCol == LinMsgColumn::Enable)
+            {
+                bool enable = (value.toInt()==Qt::Checked);
+                linMsg->setEnable(enable);
+                if(linMsg->isMaster()) return true;
+
+                enable ? linMsg->configureSlaveMessage() : linMsg->removeSlaveMessage();
+                emit dataChanged(index,index);
+                return true;
+            }
+        }
+        default:
+        {
+            break;
+        }
+    }
+    return false;
+}
+
+QVariant LinMsgModel::headerData(int section, Qt::Orientation orientation, int role) const
+{
+    if((orientation == Qt::Vertical) && (role == Qt::DisplayRole))
+    {
+        return (section < m_linPeriodicMsgs.size() ? QString::number(section+1) : "");
+    }
+    return QAbstractItemModel::headerData(section,orientation,role);
+}
+
+void LinMsgModel::addNewRow(int row)
+{
+    if(row != m_linPeriodicMsgs.size()) return;
+
+    LinPeriodicMessage *linMsg = new LinPeriodicMessage(true,0,m_chnName);
+    m_linPeriodicMsgs.append(linMsg);
+    emit dataChanged(index(row,0,QModelIndex()),index(row,columnCount()-1,QModelIndex()));
+}
+
+void LinMsgModel::copyRow(int row)
+{
+    if(row<0 || row>=m_linPeriodicMsgs.size()) return;
+
+    beginInsertRows(QModelIndex(),row,row);
+    LinPeriodicMessage *lpm = new LinPeriodicMessage(*m_linPeriodicMsgs[row]);
+    m_linPeriodicMsgs.insert(row,lpm);
+    endInsertRows();
+}
+
+void LinMsgModel::refresh()
+{
+    beginResetModel();
+    endResetModel();
+}
+
+void LinMsgModel::fillHeaderModel(QStandardItemModel &headerModel)
+{
+    QList<QStandardItem*> l;
+    QStandardItem *rootItem = nullptr;
+
+    rootItem = new QStandardItem("Message Name");
+    headerModel.setItem(0,0,rootItem);
+
+    rootItem = new QStandardItem("Message Parameters");
+    l.clear();
+    l.push_back(new QStandardItem("Identifier"));
+    rootItem->appendColumn(l);
+    l.clear();
+    l.push_back(new QStandardItem("Channel"));
+    rootItem->appendColumn(l);
+    l.clear();
+    l.push_back(new QStandardItem("DataLen"));
+    rootItem->appendColumn(l);
+    headerModel.setItem(0,1,rootItem);
+
+    rootItem = new QStandardItem("Triggering");
+    l.clear();
+    l.push_back(new QStandardItem("Enable"));
+    rootItem->appendColumn(l);
+    l.clear();
+    l.push_back(new QStandardItem("Delay"));
+    rootItem->appendColumn(l);
+    headerModel.setItem(0,2,rootItem);
+
+    rootItem =new QStandardItem("Data Field");
+    for(int i =0;i<8;++i)
+    {
+        l.clear();
+        l.push_back(new QStandardItem(QString::number(i)));
+        rootItem->appendColumn(l);
+    }
+    headerModel.setItem(0,3,rootItem);
+
+    rootItem = new QStandardItem("Comment");
+    headerModel.setItem(0,4,rootItem);
+}

@@ -1,8 +1,10 @@
 #include "rootnode.h"
 #include <QDebug>
 #include <QLabel>
+#include <QComboBox>
 #include "projectobject.h"
 #include "connobject.h"
+#include <QTimer>
 
 RootNode::RootNode(const QString &chnName, QWidget *parent)
     : BusNode(BusNode::RootNode,parent)

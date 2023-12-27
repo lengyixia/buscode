@@ -1,13 +1,14 @@
-#ifndef CANSIGDELEGATE_H
-#define CANSIGDELEGATE_H
+#ifndef LINMSGDELEGATE_H
+#define LINMSGDELEGATE_H
 
 #include <QStyledItemDelegate>
-class PeriodicMessage;
+class LinPeriodicMessage;
 
-class CanSigDelegate : public QStyledItemDelegate
+class LinMsgDelegate : public QStyledItemDelegate
 {
+    Q_OBJECT
 public:
-    CanSigDelegate(QList<PeriodicMessage*> &periodicMessages,QObject *parent = nullptr);
+    LinMsgDelegate(QList<LinPeriodicMessage*> &linPeriodicMsgs,bool canSetChn,QObject *parent = nullptr);
 
     QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
     void setEditorData(QWidget *editor, const QModelIndex &index) const override;
@@ -15,7 +16,8 @@ public:
     void updateEditorGeometry(QWidget *editor, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
 
 private:
-    QList<PeriodicMessage*> &m_periodicMessages;
+    QList<LinPeriodicMessage*> &m_linPeriodicMsgs;
+    bool m_canSetChannel;
 };
 
-#endif // CANSIGDELEGATE_H
+#endif // LINMSGDELEGATE_H

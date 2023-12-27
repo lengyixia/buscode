@@ -3,9 +3,11 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
+#include <functional>
 #include "graphicpage.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
+#include "sendlinmsgwidget.h"
 #include "simulationpage.h"
 #include "simulationarea.h"
 #include "canpredefinednode.h"
@@ -89,7 +91,8 @@ void ProjectSaveHelper::newProject()
     m_statisticsList.clear();
     m_loggingList.clear();
     m_ecuList.clear();
-    m_messagesList.clear();
+    m_sendCanMsgList.clear();
+    m_sendLinMsgList.clear();
     m_canPanelList.clear();
     m_replayList.clear();
     m_newtaskList.clear();
@@ -155,7 +158,12 @@ void ProjectSaveHelper::addWidget(SimulationPage *w)
 
 void ProjectSaveHelper::addWidget(SendCanMsgWidget *w)
 {
-    m_messagesList.push_back(w);
+    m_sendCanMsgList.push_back(w);
+}
+
+void ProjectSaveHelper::addWidget(SendLinMsgWidget *w)
+{
+    m_sendLinMsgList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(CanPanelWidget *w)
@@ -172,6 +180,9 @@ void ProjectSaveHelper::addWidget(ReplayCanWidget *w)
 void ProjectSaveHelper::addWidget(DiagnosticWindow *w)
 {
     m_newtaskList.push_back(w);
+    QObject::connect(w,&QObject::destroyed,[this,w](){
+        removeWidget(w);
+    });
 }
 
 void ProjectSaveHelper::removeWidget(TracePage *w)
@@ -206,7 +217,12 @@ void ProjectSaveHelper::removeWidget(SimulationPage *w)
 
 void ProjectSaveHelper::removeWidget(SendCanMsgWidget *w)
 {
-    m_messagesList.removeOne(w);
+    m_sendCanMsgList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(SendLinMsgWidget *w)
+{
+    m_sendLinMsgList.removeOne(w);
 }
 
 void ProjectSaveHelper::removeWidget(CanPanelWidget *w)
@@ -399,11 +415,11 @@ void ProjectSaveHelper::saveMessagesWindow()
 {
     PModule module = ProjectManager::instance()->creatModule("Messages",NoTypeModule);
 
-    for(int i =0;i<m_messagesList.size();++i)
+    for(int i =0;i<m_sendCanMsgList.size();++i)
     {
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
-        QList<QString> msgList = m_messagesList[i]->getMessageData();
-        pageArray->setAttribute("Title",m_messagesList[i]->windowTitle());
+        QList<QString> msgList = m_sendCanMsgList[i]->getMessageData();
+        pageArray->setAttribute("Title",m_sendCanMsgList[i]->windowTitle());
         for(int j=0;j<msgList.size();++j)
         {
             pageArray->setAttribute(QString("Row%1").arg(j),msgList[j]);

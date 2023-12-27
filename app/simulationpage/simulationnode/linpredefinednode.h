@@ -2,6 +2,8 @@
 #define LINPREDEFINEDNODE_H
 
 #include "virtualnode.h"
+#include "linperiodicmessage.h"
+class LinConfigurationWidget;
 
 class LinPredefinedNode : public VirtualNode
 {
@@ -12,6 +14,13 @@ public:
 
     void initDisplayBtn() override {}
     void addPeriodicMessageFromDb(const QString &dbNodeName);
+
+protected:
+    void onLeftButtonDoubleClicked() override;
+
+private:
+    QList<LinPeriodicMessage*> m_linperiodicMsgs;
+    LinConfigurationWidget *m_nodeConfigureWidget = nullptr;
 };
 
 #endif // LINPREDEFINEDNODE_H

@@ -2,7 +2,7 @@
 #define CANPREDEFINEDNODE_H
 
 #include "virtualnode.h"
-class PeriodicMessage;
+class CanPeriodicMessage;
 class CanConfigurationWidget;
 
 //can预定义节点
@@ -24,7 +24,7 @@ protected:
     void onLeftButtonDoubleClicked() override;
 
 private:
-    QList<PeriodicMessage*> m_periodicMessages;
+    QList<CanPeriodicMessage*> m_periodicMessages;
     CanConfigurationWidget *m_nodeConfigureWidget = nullptr;
 };
 

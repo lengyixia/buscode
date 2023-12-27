@@ -12,8 +12,13 @@
 #include <memory>
 using namespace  wizbus ;
 
-
+/*!
+ *  使用RxDataMessage结构体接收消息回调函数原型
+ * \param RxDataMessage 指针
+ * \return 无
+ * */
 typedef std::function<void(RxDataMessage*)> RECV_FUNCITON_OBJECT;
+
 typedef std::function<void(wb_uint8_t ,        /*flag：bit7：canfd指示，
                                                         bit6: 是否为可变波特率
                                                         bit5：远程帧指示，

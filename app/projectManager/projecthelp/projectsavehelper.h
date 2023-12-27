@@ -16,6 +16,7 @@ class BusLoadPage;
 class LogViewWidget;
 class SimulationPage;
 class SendCanMsgWidget;
+class SendLinMsgWidget;
 class ReplayCanWidget;
 class CanPanelWidget;
 class DiagnosticWindow;
@@ -37,6 +38,7 @@ public:
     void addWidget(LogViewWidget *w);
     void addWidget(SimulationPage *w);
     void addWidget(SendCanMsgWidget *w);
+    void addWidget(SendLinMsgWidget *w);
     void addWidget(CanPanelWidget *w);
     void addWidget(ReplayCanWidget *w);
     void addWidget(DiagnosticWindow *w);
@@ -48,6 +50,7 @@ public:
     void removeWidget(LogViewWidget *w);
     void removeWidget(SimulationPage *w);
     void removeWidget(SendCanMsgWidget *w);
+    void removeWidget(SendLinMsgWidget *w);
     void removeWidget(CanPanelWidget *w);
     void removeWidget(ReplayCanWidget *w);
     void removeWidget(DiagnosticWindow *w);
@@ -88,7 +91,8 @@ private:
     QList<BusLoadPage*> m_statisticsList;
     QList<LogViewWidget*> m_loggingList;
     QList<SimulationPage*> m_ecuList;
-    QList<SendCanMsgWidget*> m_messagesList;
+    QList<SendCanMsgWidget*> m_sendCanMsgList;
+    QList<SendLinMsgWidget*> m_sendLinMsgList;
     QList<CanPanelWidget*> m_canPanelList;
     QList<ReplayCanWidget*> m_replayList;
     QList<DiagnosticWindow*> m_newtaskList;

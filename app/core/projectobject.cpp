@@ -34,12 +34,11 @@ QStringList ProjectObject::getHistoryPath()
 
 void ProjectObject::setRunning(bool running)
 {
-    if(m_running == running) return;
     m_running = running;
-    if(m_running == false) m_startTime = 0;
+    if(m_running) m_startTime = 0;
 }
 
-bool ProjectObject::getRunning()
+bool ProjectObject::isRunning()
 {
     return m_running;
 }
