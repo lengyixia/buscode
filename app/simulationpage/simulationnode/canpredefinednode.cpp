@@ -71,14 +71,8 @@ void CanPredefinedNode::setMessageDatas(const QList<QString> &list)
             data.push_back(rawDataList[j].toInt());
         }
 
-        CanPeriodicMessage *msg = new CanPeriodicMessage(id,chnName,isFd);
+        CanPeriodicMessage *msg = new CanPeriodicMessage(id,chnName,isFd,isBrs,data,enable,period,delay,times);
         m_periodicMessages.push_back(msg);
-        msg->setBrs(isBrs);
-        msg->setPeriod(period);
-        msg->setDelay(delay);
-        msg->setTimes(times);
-        msg->setMessage(data);
-        msg->setEnable(enable);
     }
 }
 

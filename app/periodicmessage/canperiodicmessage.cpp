@@ -6,18 +6,19 @@
 
 QList<CanPeriodicMessage*> CanPeriodicMessage::m_allCycleMessage;
 
-CanPeriodicMessage::CanPeriodicMessage(quint32 id, const QString &chnName,bool fd)
+CanPeriodicMessage::CanPeriodicMessage(quint32 id, const QString &chnName, bool fd, bool brs, const QByteArray &message, bool enable, int period, int delay, int times, const QString &comment)
     : m_id(id)
     , m_chnName(chnName)
-    , m_enable(false)
-    , m_period(0)
-    , m_delay(0)
-    , m_times(0)
+    , m_enable(enable)
+    , m_period(period)
+    , m_delay(delay)
+    , m_times(times)
     , m_finishTimes(0)
-    , m_message(8,0)
+    , m_message(message)
+    , m_comment(comment)
     , m_elapsed(0)
     , m_fd(fd)
-    , m_brs(false)
+    , m_brs(brs)
 {
     CanTransmitter::appendMsgToTransmitter(this);
     m_allCycleMessage.push_back(this);
