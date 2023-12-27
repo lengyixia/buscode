@@ -27,7 +27,7 @@ public:
 
     void setId(quint32 id) { m_id = id; }
     void setChnName(const QString &chnName) { m_chnName = chnName; }
-    void setEnable(bool enable) { m_enable = enable; m_elapsed = 0; }
+    void setEnable(bool enable) { m_enable = enable; m_finishTimes = 0; }
     void setPeriod(int period) { m_period = period; }
     void setDelay(int delay) { m_delay = delay; }
     void setTimes(int times) { m_times = times; }
