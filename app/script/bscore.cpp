@@ -156,7 +156,7 @@ int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
     message.option.CanOption.option = 0;
 //    if(m_isFd) message.option.CanOption.option |= 1<<7;
 //    if(m_isBrs) message.option.CanOption.option |= 1<<6;
-    wbSendMessage(realChannel.toLatin1().data(),&message);
+    wbSendMsg(realChannel.toLatin1().data(),&message);
     if (bus == -1)
         return -1;
     if (m_pro != nullptr) {

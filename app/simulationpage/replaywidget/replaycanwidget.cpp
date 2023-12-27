@@ -147,7 +147,7 @@ void ReplayCanWidget::onLogDataReadyRead(const std::vector<std::shared_ptr<BusDa
             if(frame->iscanfd) message.option.CanOption.option |= 1<<7;
             if(frame->isbrs) message.option.CanOption.option |= 1<<6;
             QString realChannel = AppSingleton<ConnObject>::instance().getRealName(frame->vname);
-            wbSendMessage(realChannel.toLatin1().data(),&message);
+            wbSendMsg(realChannel.toLatin1().data(),&message);
         }
     }
     else
