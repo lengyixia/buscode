@@ -2,12 +2,12 @@
 #define CANSIGDELEGATE_H
 
 #include <QStyledItemDelegate>
-class PeriodicMessage;
+class CanPeriodicMessage;
 
 class CanSigDelegate : public QStyledItemDelegate
 {
 public:
-    CanSigDelegate(QList<PeriodicMessage*> &periodicMessages,QObject *parent = nullptr);
+    CanSigDelegate(QList<CanPeriodicMessage*> &periodicMessages,QObject *parent = nullptr);
 
     QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
     void setEditorData(QWidget *editor, const QModelIndex &index) const override;
@@ -15,7 +15,7 @@ public:
     void updateEditorGeometry(QWidget *editor, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
 
 private:
-    QList<PeriodicMessage*> &m_periodicMessages;
+    QList<CanPeriodicMessage*> &m_periodicMessages;
 };
 
 #endif // CANSIGDELEGATE_H

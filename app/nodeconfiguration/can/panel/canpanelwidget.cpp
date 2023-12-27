@@ -3,7 +3,7 @@
 #include <QDebug>
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
-#include "periodicmessage.h"
+#include "canperiodicmessage.h"
 #include "panelsignalform.h"
 #include "appmessagebox.h"
 
@@ -144,11 +144,11 @@ void CanPanelWidget::UpdateSigValue(quint32 msgId,const QString &vName,const QSt
         sig->getValueDescriptionValue(sigValue,rawValue);
     }
 
-    for(const auto &pmsg : PeriodicMessage::m_allCycleMessage)
+    for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)
     {
         if(pmsg->getChnName() == vName && pmsg->getId() == msgId)
         {
-            sig->encode((uint8_t*)pmsg->getDataRef().data(),rawValue);
+            sig->encode((uint8_t*)pmsg->getMessageRef().data(),rawValue);
         }
     }
 }

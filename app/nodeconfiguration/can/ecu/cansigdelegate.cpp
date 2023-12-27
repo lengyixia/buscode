@@ -1,5 +1,5 @@
 #include "cansigdelegate.h"
-#include "periodicmessage.h"
+#include "canperiodicmessage.h"
 #include "cansigmodel.h"
 #include <QDebug>
 #include <QLineEdit>
@@ -7,7 +7,7 @@
 #include "DBCHelper.h"
 #include "databasemanager.h"
 
-CanSigDelegate::CanSigDelegate(QList<PeriodicMessage *> &periodicMessages, QObject *parent)
+CanSigDelegate::CanSigDelegate(QList<CanPeriodicMessage*> &periodicMessages, QObject *parent)
     : QStyledItemDelegate(parent)
     , m_periodicMessages(periodicMessages)
 {
@@ -20,7 +20,7 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     int msgIdx = model->getActivedMsgIdx();
     if(msgIdx<0 || msgIdx>=m_periodicMessages.size()) return nullptr;
 
-    CanPeriodicMessage *msgdata = static_cast<CanPeriodicMessage*>(m_periodicMessages[msgIdx]);
+    CanPeriodicMessage *msgdata = m_periodicMessages[msgIdx];
     DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
     bool ok = false;
     auto message = dbObj.getDbcMessage(msgdata->getChnName(),msgdata->getId(),ok);

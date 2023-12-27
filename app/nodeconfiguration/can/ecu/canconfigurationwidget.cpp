@@ -6,7 +6,7 @@
 #include "cansigmodel.h"
 #include "cansigdelegate.h"
 #include "hierarchicalheaderview.h"
-#include "periodicmessage.h"
+#include "canperiodicmessage.h"
 #include "hexeditdialog.h"
 #include "projectsavehelper.h"
 #include "graphicpage.h"
@@ -14,7 +14,7 @@
 #include "datawindow.h"
 #include <QMenu>
 
-CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<PeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent)
+CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::CanConfigurationWidget)
     , m_periodicMessages(periodicMessages)
@@ -35,7 +35,7 @@ CanConfigurationWidget::~CanConfigurationWidget()
     delete ui;
 }
 
-void CanConfigurationWidget::initMsgView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages)
+void CanConfigurationWidget::initMsgView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages)
 {
     HierarchicalHeaderView *hv = new HierarchicalHeaderView(Qt::Horizontal, ui->msgTableView);
     hv->setHighlightSections(true);
@@ -70,7 +70,7 @@ void CanConfigurationWidget::initMsgView(const Channel &chn,QList<PeriodicMessag
     }
 }
 
-void CanConfigurationWidget::initSigView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages)
+void CanConfigurationWidget::initSigView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages)
 {
     HierarchicalHeaderView *hvSignal = new HierarchicalHeaderView(Qt::Horizontal, ui->sigTableView);
     hvSignal->setHighlightSections(true);
@@ -178,8 +178,7 @@ void CanConfigurationWidget::setMessageFromDb()
         m_msgmodel->addNewRow(m_periodicMessages.size());
     }
     //修改数据内容
-    CanPeriodicMessage *cpm = static_cast<CanPeriodicMessage*>(m_periodicMessages[row]);
-    cpm->setDataFromDb(m_channel.name,msgdbcKeyList[0]);
+    m_periodicMessages[row]->setDataFromDb(m_channel.name,msgdbcKeyList[0]);
 }
 
 void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &index)
@@ -202,7 +201,7 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
         case CanMsgColumn::Add:
         {
             if(m_periodicMessages.count() <= index.row()) return;
-            HexEditDialog dialog(&m_periodicMessages[index.row()]->getDataRef(), this);
+            HexEditDialog dialog(&m_periodicMessages[index.row()]->getMessageRef(), this);
             dialog.exec();
             break;
         }
@@ -237,7 +236,7 @@ void CanConfigurationWidget::on_delBtn_clicked()
     int r = idx.row();
     if(r<0 || r>=m_periodicMessages.size()) return;
 
-    PeriodicMessage *m = m_periodicMessages[r];
+    CanPeriodicMessage *m = m_periodicMessages[r];
     m_periodicMessages.removeAt(r);
     delete m;
     m_msgmodel->refresh();

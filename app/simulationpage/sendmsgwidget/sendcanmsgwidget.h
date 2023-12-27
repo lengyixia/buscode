@@ -3,7 +3,7 @@
 
 #include <QWidget>
 class CanConfigurationWidget;
-class PeriodicMessage;
+class CanPeriodicMessage;
 
 class SendCanMsgWidget : public QWidget
 {
@@ -15,7 +15,7 @@ public:
     void addNewPeriodicMessage(const QList<QString> &list);
 
 private:
-    QList<PeriodicMessage*> m_periodicMessages;
+    QList<CanPeriodicMessage*> m_periodicMessages;
     CanConfigurationWidget *m_configWidget = nullptr;
 };
 

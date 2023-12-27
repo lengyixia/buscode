@@ -73,7 +73,6 @@ HEADERS += \
     core/databasemanager.h \
     core/linobject.h \
     core/linreceivethread.h \
-    core/periodicmessage.h \
     core/projectobject.h \
     core/replaythread.h \
     core/settingsmanager.h \
@@ -122,12 +121,14 @@ HEADERS += \
     nodeconfiguration/lin/ecu/linmsgmodel.h \
     nodeconfiguration/lin/ecu/linsigdelegate.h \
     nodeconfiguration/lin/ecu/linsigmodel.h \
-    nodeconfiguration/lin/ecu/lintransmitter.h \
     nodeconfiguration/lin/schedule/linscheduledialog.h \
     onboardapplication/sscreenconfigdialog.h \
     onboardapplication/sscreenitemdialog.h \
     onboardapplication/sscreenmntitemdialog.h \
+    periodicmessage/canperiodicmessage.h \
+    periodicmessage/cantransmitter.h \
     periodicmessage/linperiodicmessage.h \
+    periodicmessage/lintransmitter.h \
     project.h \
     projectManager/projecthelp/projectloadhelper.h \
     projectManager/projecthelp/projectsavehelper.h \
@@ -236,7 +237,6 @@ SOURCES += \
     core/databasemanager.cpp \
     core/linobject.cpp \
     core/linreceivethread.cpp \
-    core/periodicmessage.cpp \
     core/projectobject.cpp \
     core/replaythread.cpp \
     core/settingsmanager.cpp \
@@ -281,12 +281,14 @@ SOURCES += \
     nodeconfiguration/lin/ecu/linmsgmodel.cpp \
     nodeconfiguration/lin/ecu/linsigdelegate.cpp \
     nodeconfiguration/lin/ecu/linsigmodel.cpp \
-    nodeconfiguration/lin/ecu/lintransmitter.cpp \
     nodeconfiguration/lin/schedule/linscheduledialog.cpp \
     onboardapplication/sscreenconfigdialog.cpp \
     onboardapplication/sscreenitemdialog.cpp \
     onboardapplication/sscreenmntitemdialog.cpp \
+    periodicmessage/canperiodicmessage.cpp \
+    periodicmessage/cantransmitter.cpp \
     periodicmessage/linperiodicmessage.cpp \
+    periodicmessage/lintransmitter.cpp \
     project.cpp \
     projectManager/projecthelp/projectloadhelper.cpp \
     projectManager/projecthelp/projectsavehelper.cpp \

@@ -5,7 +5,6 @@
 #include <QDateTime>
 #include "linperiodicmessage.h"
 #include "projectobject.h"
-#include "connobject.h"
 
 static QMap<QString,LinTransmitter*> linTransmitterMap;
 
@@ -38,27 +37,13 @@ void LinTransmitter::removeMsgFromTransmitter(LinPeriodicMessage *msg)
 LinTransmitter::LinTransmitter(const QString &chnName,QObject *parent)
     : QObject(parent)
     , m_chnName(chnName)
+    , m_lastTime(QDateTime::currentMSecsSinceEpoch())
     , m_curIdx(0)
 {
-    m_lastTime = QDateTime::currentMSecsSinceEpoch();
     m_timer = new QTimer(this);
+    m_timer->setTimerType(Qt::PreciseTimer);
     connect(m_timer,&QTimer::timeout,this,&LinTransmitter::onTimeOut);
     m_timer->start(1);
-}
-
-int LinTransmitter::getMessageCount()
-{
-    return m_allMessages.size();
-}
-
-void LinTransmitter::appendMessage(LinPeriodicMessage *msg)
-{
-    m_allMessages.append(msg);
-}
-
-void LinTransmitter::removeMessage(LinPeriodicMessage *msg)
-{
-    m_allMessages.removeOne(msg);
 }
 
 void LinTransmitter::onTimeOut()

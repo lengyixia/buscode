@@ -6,13 +6,13 @@
 #include <QStandardItemModel>
 #include "SignalDbc.h"
 #include "Network.h"
-class PeriodicMessage;
+class CanPeriodicMessage;
 
 class CanSigModel : public QAbstractTableModel
 {
     Q_OBJECT
 public:
-    CanSigModel(const Channel &chn,QList<PeriodicMessage*> &periodicMessages,QObject *parent = nullptr);
+    CanSigModel(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     int columnCount(const QModelIndex &parent = QModelIndex()) const override;
@@ -32,7 +32,7 @@ private:
     QStandardItemModel m_horizontalHeaderModel;
     QStandardItemModel m_verticalHeaderModel;
     Channel m_channel;
-    QList<PeriodicMessage*> &m_periodicMessages;
+    QList<CanPeriodicMessage*> &m_periodicMessages;
 };
 
 #endif // CANSIGMODEL_H

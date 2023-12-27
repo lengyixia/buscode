@@ -1,11 +1,11 @@
 ﻿#include "cansigmodel.h"
-#include "periodicmessage.h"
+#include "canperiodicmessage.h"
 #include <math.h>
 #include "DBCHelper.h"
 #include "appsingleton.h"
 #include "databasemanager.h"
 
-CanSigModel::CanSigModel(const Channel &chn, QList<PeriodicMessage *> &periodicMessages, QObject *parent)
+CanSigModel::CanSigModel(const Channel &chn, QList<CanPeriodicMessage*> &periodicMessages, QObject *parent)
     : QAbstractTableModel(parent)
     , m_channel(chn)
     , m_periodicMessages(periodicMessages)
@@ -69,14 +69,14 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
                 case CanSigColumn::RawValue:
                 {
                     double p = 0;
-                    it->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getData().data(),p);
+                    it->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
                     double r = it->physicalToRawValue(p);
                     return static_cast<quint64>(llround(r));
                 }
                 case CanSigColumn::PhyValue:
                 {
                     double p = 0;
-                    it->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getData().data(),p);
+                    it->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
                     QString s = DBCHelper::getSignalDescriptionValue(&(it.value()),p);
                     if(s.isEmpty()) return p;
                     return s;
@@ -157,7 +157,7 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
         bool ok;
         double r = value.toDouble(&ok);
         if(!ok) return false;
-        it->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getDataRef().data(),r);
+        it->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),r);
         emit dataChanged(index,index);
         return true;
     }
@@ -166,7 +166,7 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
         double rawValue;
         if(!it->getValueDescriptionValue(value.toString(),rawValue)) return false;
 
-        it->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getDataRef().data(),rawValue);
+        it->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),rawValue);
         emit dataChanged(index, index);
         return true;
     }

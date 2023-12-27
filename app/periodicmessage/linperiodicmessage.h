@@ -37,8 +37,8 @@ public:
     bool isEnable() const { return m_enable; }
     int getDelay() const { return m_delay; }
     QByteArray getMessage() const { return m_message; }
-    int getMessageLen() { return m_message.size(); }
-    quint8 getBitData(int column) { return m_message[column]; }
+    int getMessageLen() const { return m_message.size(); }
+    quint8 getBitData(int column) const { return m_message[column]; }
     QByteArray &getMessageRef() { return m_message; }
     QString getComment() const { return m_comment; }
 

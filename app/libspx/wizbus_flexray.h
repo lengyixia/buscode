@@ -6,81 +6,161 @@
 
 using namespace wizbus;
 
+enum FR_CONTROLLER_STATE{
+    HALT =0x0 ,  //停止
+    RUN,
+    WUP,
+    ALLOW_COLDSTART,
+    STARTUP
+};
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 //can读取回调函数原型
-typedef void (*FrReadCallBack)(wb_uint8_t,     /*slotid*/
+typedef void (*FrRecvCallBack)(
+                                    wb_uint8_t,    /*option: bit0:tx/rx指示*/
+                                    wb_uint16_t,     /*slotid*/
                                     wb_uint8_t,     /*offset*/
                                     wb_uint8_t,     /*repetition*/
                                     wb_uint8_t,     /*数据长度*/
                                     wb_uint8_t*,    /*数据指针*/
-                                    wb_uint8_t,    /*option: bit0:tx/rx指示*/
                                     wb_uint64_t,    /*消息时间*/
-                                    wb_uint16_t     /*错误码*/
+                                    wb_uint16_t,     /*错误码*/
+                                    wb_int8_t*     /*端口名字*/
+
                                 );
 //获取总线上所有flexray接口
-WB_SHARED_EXPORT int  wbGetAllFrPortOnline(wb_int8_t *portinfo, wb_uint16_t len);
+WB_SHARED_EXPORT int  wbGetAvaliableFrChns(wb_int8_t *portinfo, wb_uint16_t len);
 //打开/关闭flexray断口
-WB_SHARED_EXPORT int  wbOpenFrPort(const wb_int8_t *portname/*端口名字*/, wb_uint16_t buffersize/*端口接收缓冲区大小*/);
-WB_SHARED_EXPORT int  wbCloseFrPort(const wb_int8_t *portname);
+WB_SHARED_EXPORT int  wbOpenFrChn(const wb_int8_t *portname/*端口名字*/, wb_uint16_t buffersize/*端口接收缓冲区大小*/);
+WB_SHARED_EXPORT int  wbCloseFrChn(const wb_int8_t *portname);
 
-//从配置文件中读取 flexray 配置参数并导入下位机flexray控制器
-WB_SHARED_EXPORT int   wbSetFrControllerOption(const wb_int8_t *portname,
-                                               const wb_int8_t* configFilePath,
-                                                     wb_int8_t toSlave //0：设定主机参数，1：设定从机参数
-                                                               );
+//发送设定fr端口设定数据
+WB_SHARED_EXPORT int  wbSendSetFrOptionCmd(const wb_int8_t *portname,const wb_uint8_t* cmd,wb_uint16_t len);
 
-//获取下位机Flexray控制器配置，并保存在指定路径的文件
-WB_SHARED_EXPORT int   wbGetFrControllerOption(const wb_int8_t *portname,
-                                             const wb_int8_t* saveFileName,
-                                             wb_int8_t fromSlave //0：设定主机参数，1：设定从机参数
-                                             );
+//端口接收使能
+WB_SHARED_EXPORT int  wbFrChnEnableRecv(const wb_int8_t *chnName,
+                                       wb_int8_t enable);
 
-
-WB_SHARED_EXPORT int   wbSendFrMessage(const wb_int8_t *portname,
-                                            const TxDataMessage* message
-                                             );
-
-
+//设定Flexray控制器状态
+WB_SHARED_EXPORT int  wbSetFrControllerState(const wb_int8_t *chnName,wb_int8_t state);
 
 //发送一次自定义消息
-WB_SHARED_EXPORT int  wbSendFlexrayMessage(const wb_int8_t *portname,
-                                             wb_uint8_t slotid,
+WB_SHARED_EXPORT int  wbSendFrMsg(const wb_int8_t *portname,
+                                                 wb_uint8_t  option,  //其他选项
+                                                 wb_uint16_t slotid,
+                                                 wb_uint8_t offset,
+                                                 wb_uint8_t repetition,
+                                                 wb_uint8_t* data,
+                                                 wb_uint8_t datalen
+                                             );
+
+WB_SHARED_EXPORT int  wbSetFrTimeTriggerMsg(const wb_int8_t *portname,
+                                                    wb_uint8_t  option,  //其他选项
+                                                    wb_uint16_t slotid,
+                                                    wb_uint8_t offset,
+                                                    wb_uint8_t repetition,
+                                                    wb_uint8_t* data,
+                                                    wb_uint8_t datalen,
+                                                    wb_uint8_t flowNumber=0 //流编号，默认为0，用于设定一组消息
+                                             );
+WB_SHARED_EXPORT int wbEnableFrTimeTriggerMsg(const wb_int8_t *portname,
+                                                wb_uint16_t slotid,
+                                                wb_uint8_t offset,
+                                                wb_uint8_t repetition,
+                                                wb_uint8_t enable     //1：使能:1：禁用
+                                                );
+
+WB_SHARED_EXPORT int wbDelFrTimeTriggerMsg(const wb_int8_t *portname,
+                                             wb_uint16_t slotid,
                                              wb_uint8_t offset,
-                                             wb_uint8_t repetition,
-                                             wb_uint8_t* data,
-                                             wb_uint8_t datalen);
+                                             wb_uint8_t repetition);
+WB_SHARED_EXPORT int wbDelAllFrTimeTriggerMsg(const wb_int8_t *portname);
 
-WB_SHARED_EXPORT int  wbAddFlexrayCycleMessage(const wb_int8_t *portname,
-                                               wb_uint8_t slotid,
-                                               wb_uint8_t offset,
-                                               wb_uint8_t repetition,
-                                               wb_uint8_t* data,
-                                               wb_uint8_t datalen);
+//获取当前已经使用的index 和对应的消息id
 
-WB_SHARED_EXPORT int wbRemoveFlexrayCycleMessage(const wb_int8_t *portname,                                                wb_uint8_t slotid,
-                                                        wb_uint8_t id,
-                                                        wb_uint8_t offset,
-                                                        wb_uint8_t repetition
-                                                  );
+//清空该端口的消息缓冲区
+WB_SHARED_EXPORT int    wbClearFrRecvBuffer(const wb_int8_t *portname);
 
-//读取一条CAN消息
-WB_SHARED_EXPORT int wbRecvFlexrayMessage(const wb_int8_t *portname,
-                                       wb_uint8_t* id, //can消息Id
-                                       wb_uint8_t* offset, //can消息Id
-                                       wb_uint8_t* repetition, //can消息Id
+//设置Filter
+WB_SHARED_EXPORT int    wbSetFrRecvFilter(const wb_int8_t *chnName,
+                                        const wbMessageFilter *filter
+                                        );
+WB_SHARED_EXPORT int    wbSetFrRecvFilterEx(const wb_int8_t *chnName,
+                                          wb_uint8_t direction,
+                                          wb_uint8_t filterType,
+                                          wb_uint8_t filterMode,
+                                          MessageID* filterPara1,
+                                          wb_uint32_t filterPara2,
+                                          wb_uint8_t protocol
+                                          );
+WB_SHARED_EXPORT int    wbGetFrRecvFilter(const wb_int8_t *chnName,
+                                        wbMessageFilter *filter
+                                        );
+WB_SHARED_EXPORT int    wbClearFrRecvFilter(const wb_int8_t *chnName); //清除过滤
+//读取一条Flexray消息
+WB_SHARED_EXPORT int    wbRecvFrMsg(const wb_int8_t *portname,
+                                       wb_uint8_t* option,  //bit0:指示是否为接收消息
+                                       wb_uint16_t* id, //flexray消息Id
+                                       wb_uint8_t* offset, //flexray消息offset，当该路没加载数据库时，且为接收消息时，值为0
+                                       wb_uint8_t* repetition, //flexray消息repitetion，当该路没加载数据库时，且为接收消息时，值为 cyclecount
                                        wb_uint8_t* dataptr,//接收数据的数组
-                                       wb_uint8_t* readDataLen, //本帧接收到的数据长度
-                                       wb_uint8_t* option,  //bit3:指示是否为接收消息
-                                       wb_uint64_t*timeinfo , //消息时间
+                                       wb_uint8_t* readDataLen, //本帧接收到的数据长度                                       
+                                       wb_uint64_t* timeinfo , //消息时间
                                        wb_uint16_t* errcode , //错误码
                                        wb_uint32_t maxWaitTime  //最长读取时间 ms
                                        );
 //设置/清除读取数据的回调函数
-WB_SHARED_EXPORT int wbSetFlexrayReadCallBack(const wb_int8_t *portname,
-                                               FrReadCallBack);
-WB_SHARED_EXPORT int wbClearFlexrayReadCallBack(const wb_int8_t *portname);
+WB_SHARED_EXPORT int wbSetFrRecvCallBack(const wb_int8_t *portname,
+                                               FrRecvCallBack);
+WB_SHARED_EXPORT int wbClearFrReadCallBack(const wb_int8_t *portname);
+
+//创建一个handle读取fr消息，一个handle可以同时读取多路fr消息
+WB_SHARED_EXPORT int  wbCreatFrRecvHandle(WB_HANDLE* phandle,wb_uint16_t bufferSize);
+//销毁handle
+WB_SHARED_EXPORT int  wbDestroyFrRecvHandle(WB_HANDLE handle);
+//添加/删除收听的端口
+WB_SHARED_EXPORT int  wbAddChnToFrHandle(const WB_HANDLE handle,const wb_int8_t *chnName);
+WB_SHARED_EXPORT int  wbRemoveChnFromFrHandle(const WB_HANDLE handle,const wb_int8_t *chnName);
+
+//设置/清除filter
+WB_SHARED_EXPORT int  wbSetRecvFilterToFrHandle(const WB_HANDLE handle,
+                                                const wbMessageFilter *filter
+                                                );
+WB_SHARED_EXPORT int  wbSetRecvFilterToFrHandleEx(const WB_HANDLE handle,
+                                                     wb_uint8_t direction,
+                                                     wb_uint8_t filterType,
+                                                     wb_uint8_t filterMode,
+                                                     MessageID* filterPara1,
+                                                     wb_uint32_t filterPara2,
+                                                     wb_uint8_t protocol
+                                                     );
+WB_SHARED_EXPORT int  wbClearRecvFilterFromFrHandle(const WB_HANDLE handle);
+
+//清除handle中当前缓冲区
+WB_SHARED_EXPORT int  wbClearRecvBufferByFrHandle(const WB_HANDLE handle);
+
+//注册handle接收消息回调函数
+WB_SHARED_EXPORT int  wbSetRecvCallBackToFrHandle(const WB_HANDLE handle,
+                                                  FrRecvCallBack callback);
+WB_SHARED_EXPORT int  wbClearRecvCallBackFromFrHandle(const WB_HANDLE handle);
+
+//接收Handle消息
+WB_SHARED_EXPORT int  wbRecvMsgByFrHandle(const WB_HANDLE handle,
+                                                wb_uint8_t* option,  //bit0:指示是否为接收消息
+                                                wb_uint16_t* id, //flexray消息Id
+                                                wb_uint8_t* offset, //flexray消息offset，当该路没加载数据库时，且为接收消息时，值为0
+                                                wb_uint8_t* repetition, //flexray消息repitetion，当该路没加载数据库时，且为接收消息时，值为 cyclecount
+                                                wb_uint8_t* dataptr,//接收数据的数组
+                                                wb_uint8_t* readDataLen, //本帧接收到的数据长度
+                                                wb_uint64_t* timeinfo , //消息时间
+                                                wb_uint16_t* errcode , //错误码
+                                                wb_uint32_t maxWaitTime, //最长读取时间 ms
+                                                wb_int8_t portName[20]   // 此消息的端口名
+                                              );
+
+
 
 #ifdef __cplusplus
 }

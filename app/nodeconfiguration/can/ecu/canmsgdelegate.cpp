@@ -4,13 +4,13 @@
 #include <QLineEdit>
 #include <QSpinBox>
 #include <QPlainTextEdit>
-#include "periodicmessage.h"
+#include "canperiodicmessage.h"
 #include "projectobject.h"
 
 static QStringList StdDataLengthList = QString("0,1,2,3,4,5,6,7,8").split(",");
 static QStringList FdDataLengthList = QString("0,1,2,3,4,5,6,7,8,12,16,20,24,32,48,64").split(",");
 
-CanMsgDelegate::CanMsgDelegate(QList<PeriodicMessage *> &periodicMessages,bool canSetChn, QObject *parent)
+CanMsgDelegate::CanMsgDelegate(QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn, QObject *parent)
     : QStyledItemDelegate(parent)
     , m_periodicMessages(periodicMessages)
     , m_canSetChannel(canSetChn)

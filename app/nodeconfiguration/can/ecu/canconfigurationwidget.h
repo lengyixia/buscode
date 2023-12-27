@@ -3,7 +3,7 @@
 
 #include <QWidget>
 #include "channel.h"
-class PeriodicMessage;
+class CanPeriodicMessage;
 class CanMsgModel;
 class CanMsgDelegate;
 class CanSigModel;
@@ -18,12 +18,12 @@ class CanConfigurationWidget : public QWidget
     Q_OBJECT
     friend class SendCanMsgWidget;
 public:
-    explicit CanConfigurationWidget(const Channel &chn,QList<PeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent = nullptr);
+    explicit CanConfigurationWidget(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent = nullptr);
     ~CanConfigurationWidget();
 
 private:
-    void initMsgView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages);
-    void initSigView(const Channel &chn,QList<PeriodicMessage*> &periodicMessages);
+    void initMsgView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages);
+    void initSigView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages);
     void addsignalselect(const QString& winName,const QString& signalName);
     void setMessageFromDb();
     void addsignalDataWindow(const QString& winName,const QString& signalName);
@@ -53,7 +53,7 @@ signals:
 
 protected:
     Ui::CanConfigurationWidget *ui;
-    QList<PeriodicMessage*> &m_periodicMessages;
+    QList<CanPeriodicMessage*> &m_periodicMessages;
 
     CanMsgModel *m_msgmodel = nullptr;
     CanMsgDelegate *m_msgdelegate = nullptr;

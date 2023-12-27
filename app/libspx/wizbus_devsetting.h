@@ -22,11 +22,11 @@ WB_SHARED_EXPORT int    wbSendRawDataToDev(const wb_int8_t *devName,
                                         );
 //向下位机发送字符串形式的原始数据，cmd形式为字符串，如 "af80c5"
 WB_SHARED_EXPORT int    wbSendRawDataStrToDev(const wb_int8_t *devName,
-                                           wb_uint8_t* rawdata
+                                                    wb_uint8_t* rawdata
                                            );
 //注册//清除接收下位机原始数据消息的回调函数,所有该下位机上传的数据都可以通过此回调函数读取到
 WB_SHARED_EXPORT int    wbSetRecvDevRawDataCallBack(const wb_int8_t *devName,
-                                                 DevRawDataCallBack cb
+                                                          DevRawDataCallBack cb
                                                  );
 WB_SHARED_EXPORT int    wbClearRecvDevRawDataCallBack(const wb_int8_t *devName
                                                    );

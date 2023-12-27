@@ -1,7 +1,7 @@
 #ifndef LINTRANSMITTER_H
 #define LINTRANSMITTER_H
 
-#include "QObject"
+#include <QObject>
 class LinPeriodicMessage;
 class QTimer;
 
@@ -12,10 +12,10 @@ public:
     static void appendMsgToTransmitter(LinPeriodicMessage *msg);
     static void removeMsgFromTransmitter(LinPeriodicMessage *msg);
 
-    explicit LinTransmitter(const QString &chnName,QObject *parent = nullptr);
-    int getMessageCount();
-    void appendMessage(LinPeriodicMessage* msg);
-    void removeMessage(LinPeriodicMessage* msg);
+    LinTransmitter(const QString &chnName,QObject *parent = nullptr);
+    int getMessageCount() const { return m_allMessages.size(); }
+    void appendMessage(LinPeriodicMessage *msg) { m_allMessages.append(msg); }
+    void removeMessage(LinPeriodicMessage *msg) { m_allMessages.removeOne(msg); }
 
 private slots:
     void onTimeOut();
@@ -23,8 +23,8 @@ private slots:
 private:
     QList<LinPeriodicMessage*> m_allMessages;
     QString m_chnName;
-    QTimer *m_timer = nullptr;
-    quint64 m_lastTime = 0;
+    QTimer *m_timer;
+    quint64 m_lastTime;
     int m_curIdx;
 };
 

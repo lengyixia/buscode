@@ -4,13 +4,13 @@
 #include <QAbstractTableModel>
 #include "channel.h"
 #include <QStandardItemModel>
-class PeriodicMessage;
+class CanPeriodicMessage;
 
 class CanMsgModel : public QAbstractTableModel
 {
     Q_OBJECT
 public:
-    CanMsgModel(const QString &chnName,QList<PeriodicMessage*> &periodicMessages,QObject *parent = nullptr);
+    CanMsgModel(const QString &chnName,QList<CanPeriodicMessage*> &periodicMessages,QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     int columnCount(const QModelIndex &parent = QModelIndex()) const override;
@@ -31,7 +31,7 @@ private:
     QStandardItemModel m_horizontalHeaderModel;
     QStandardItemModel m_verticalHeaderModel;
     QString m_chnName;
-    QList<PeriodicMessage*> &m_periodicMessages;
+    QList<CanPeriodicMessage*> &m_periodicMessages;
 };
 
 #endif // CANMSGMODEL_H
