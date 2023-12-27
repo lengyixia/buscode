@@ -289,7 +289,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     /// @date: 2023-12-25  13:31 change by ly
     /// @brief:修改背景颜色
-    ui->menubar->setStyleSheet("background-color:##FFCA58;");
+    ui->menubar->setStyleSheet("background-color:#FFCA58;");
 //    ui->frame->setStyleSheet("QFrame{background-color:#d3d7dd;}");
 //    ui->frame_2->setStyleSheet("QFrame{background-color:#d3d7dd;}");
     ui->stackedWidget->setStyleSheet(".QStackedWidget{background:#FFFFFF;background-color:#FFFFFF;}");
@@ -389,7 +389,7 @@ MainWindow::MainWindow(QWidget *parent)
     font.setPointSize(8);
     m_addPagebtn->setFont(font);
 
-    m_addPagebtn->setStyleSheet("background-color:#2F7AFF");
+    m_addPagebtn->setStyleSheet("QPushButton{background-color:#2F7AFF;}");
     ui->tabWidget->setCornerWidget(m_addPagebtn,Qt::BottomLeftCorner);
     connect(m_addPagebtn,SIGNAL(clicked()),this,SLOT(onAddPagebtnClicked()));
     connect(ui->tabWidget, &QTabWidget::tabBarClicked, this, [=](int index)

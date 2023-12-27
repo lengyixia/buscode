@@ -87,7 +87,7 @@ void CanPeriodicMessage::sendMessage()
     if(m_fd) message.option.CanOption.option |= 1<<7;
     if(m_brs) message.option.CanOption.option |= 1<<6;
     QString realChannel = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
-    wbSendMessage(realChannel.toLatin1().data(),&message);
+    wbSendMsg(realChannel.toLatin1().data(),&message);
     ++m_finishTimes;
 }
 

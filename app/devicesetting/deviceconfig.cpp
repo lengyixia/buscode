@@ -2420,14 +2420,14 @@ void DeviceConfig::fillPeriodicMessageTable()
 
     for (int row = 0; row < PERIOD_MSG_NUM; row++)
     {
-        int m_result = wbGetCycleMessage((const wb_int8_t *)m_curChannel.toUtf8().constData(),
+        int m_result = wbGetSaveAbleMsg((const wb_int8_t *)m_curChannel.toUtf8().constData(),
                                 row,
 //                                &m_curProtocal,
 //                                &m_curchannel,
-                                &m_rxData,
                                 &m_enable,
                                 &m_cycle,
-                                &m_delay
+                                &m_delay,
+                                &m_rxData
                                 );
         if (m_result != 0)
         {
@@ -2746,17 +2746,18 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 
 
         //设定周期性消息
-        wbUpdateCycleMessage(m_curChannel.toUtf8().constData(),
-                                &m_message,//消息内容
+        wbSetSaveAbleMsg(m_curChannel.toUtf8().constData(),
+
 //                                m_protocol, //协议
 //                                m_curChannel,//消息发送通道
                                 row,  //index
                                 m_cycle,//消息周期，ms，flexray消息此参数无用
-                                m_delay//消息延迟，ms，flexray消息此参数无用
-                                );
+                                m_delay,//消息延迟，ms，flexray消息此参数无用
+                                &m_message//消息内容
+                             );
 
         //使能周期性消息
-        wbEnableCycleMessage(m_curChannel.toUtf8().constData(),
+        wbEnableSaveAbleMsg(m_curChannel.toUtf8().constData(),
                             row,
                             m_bool
                             );
@@ -4887,7 +4888,7 @@ void DeviceConfig::feedbackConfig()
             QString m_chnname = conobject.getRealName(ui->curchannel->currentText());//同步修改
 //            QString curDevName = ui->availableDevice->currentText();
             //移除周期性消息
-            wbRemoveCycleMessage(m_chnname.toUtf8().constData(),m_index);
+            wbDelSaveAbleMsg(m_chnname.toUtf8().constData(),m_index);
             m_index =0;
 
         }
