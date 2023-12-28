@@ -52,6 +52,7 @@ void CanPeriodicMessage::setBitData(int column, quint8 data)
 
 bool CanPeriodicMessage::addElapsed(int elapsed)
 {
+    if(!m_enable) return false;
     if(m_times != 0 && m_finishTimes >= m_times) return false;
 
     if(m_delay != 0)
