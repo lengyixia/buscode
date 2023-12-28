@@ -289,14 +289,17 @@ MainWindow::MainWindow(QWidget *parent)
 
     /// @date: 2023-12-25  13:31 change by ly
     /// @brief:修改背景颜色
-    ui->menubar->setStyleSheet("background-color:#FFCA58;");
-//    ui->frame->setStyleSheet("QFrame{background-color:#d3d7dd;}");
-//    ui->frame_2->setStyleSheet("QFrame{background-color:#d3d7dd;}");
-    ui->stackedWidget->setStyleSheet(".QStackedWidget{background:#FFFFFF;background-color:#FFFFFF;}");
+//    ui->menubar->setStyleSheet("background-color:#FFCA58;");
+    ui->menubar->setStyleSheet("background-color:#FFFFFF;");
 
-    ui->frame->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;background-color:#FFFFFF;}");
-    ui->frame_2->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;background-color:#FFFFFF;}");
-    ui->leftWidget->setStyleSheet("background-color:#FFFFFF;");
+//    ui->stackedWidget->setStyleSheet(".QStackedWidget{background:#FFFFFF;background-color:#FFFFFF;}");
+//    ui->frame->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;background-color:#FFFFFF;}");
+//    ui->frame_2->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;background-color:#FFFFFF;}");
+
+    ui->stackedWidget->setStyleSheet(".QStackedWidget{background:#FFFFFF;background-color:#d3d7dd;}");
+    ui->frame->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;background-color:#d3d7dd;}");
+    ui->frame_2->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;background-color:#d3d7dd;}");
+    ui->leftWidget->setStyleSheet("background-color:#464e5a;");
     //新建诊断按钮
     initbutton();
 
@@ -368,7 +371,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->tabWidget->addTab(m_mdiArea,"Page 1");
     ui->tabWidget->setStyleSheet("QTabWidget::pane#tabWidget{border: 1px solid black;background:#F2F2F2;}");
 //    ui->leftWidget->setStyleSheet(".QWidget{background:#FFFFFF;}");
-    ui->stackedWidget->setStyleSheet(".QStackWidget{background:#FFFFFF;}");
+//    ui->stackedWidget->setStyleSheet(".QStackWidget{background:#FFFFFF;}");
 
     ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
 
