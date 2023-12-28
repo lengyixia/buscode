@@ -77,7 +77,7 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
                     it->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
                     QString s = DBCHelper::getSignalDescriptionValue(&(it.value()),p);
                     if(s.isEmpty()) return p;
-                    return s;
+                    return QString("[")+QString::number(it->physicalToRawValue(p))+QString("]")+s;
                 }
                 case CanSigColumn::Unit:
                 {
