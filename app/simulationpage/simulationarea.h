@@ -5,6 +5,7 @@
 #include "channel.h"
 #include "rootnode.h"
 class CanPredefinedNode;
+class VirtualNode;
 
 //扩充时需要修改名字了，该类为CanSimulationArea,继承SimulationArea
 class SimulationArea : public QScrollArea
@@ -16,12 +17,13 @@ public:
     QList<BusNode*> getVirtualNode() {return m_virtualNodeList;}
     CanPredefinedNode *addEmptyCanEcuNode(const QString &name);
 
+
     void addVirtualNode(BusNode *virtualNode);
     void delVirtualNode(BusNode *virtualNode);
     void addRealNode(BusNode *realNode);
 
 private slots:
-    void onAddEcuNode();
+    void onAddNodeClicked();
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
@@ -29,6 +31,9 @@ protected:
 private:
     void updateNodePos(const QSize &size);
     void updateCenterWidget();
+    VirtualNode *createCanNode();
+    VirtualNode *createLinNode();
+
     QString getDbNodeName();
 
 private:

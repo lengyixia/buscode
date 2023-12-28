@@ -78,7 +78,6 @@ uint64_t LdfFrame::decode(const uint8_t *raw, const QString &sigName) const
         ++dstBit;
         --size;
     }
-
     return retVal;
 }
 

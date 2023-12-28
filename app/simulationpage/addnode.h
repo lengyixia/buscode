@@ -15,7 +15,7 @@ protected:
     void onLeftButtonClicked() override;
 
 signals:
-    void addEcuNode();
+    void addNodeClicked();
 };
 
 #endif // ADDNODE_H

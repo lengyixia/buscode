@@ -11,6 +11,6 @@ AddNode::AddNode(QWidget *parent)
 
 void AddNode::onLeftButtonClicked()
 {
-    emit addEcuNode();
+    emit addNodeClicked();
 }
 

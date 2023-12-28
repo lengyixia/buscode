@@ -1,7 +1,6 @@
-﻿#ifndef PYTHONIDE_H
+#ifndef PYTHONIDE_H
 #define PYTHONIDE_H
-/// @date: 2023.08.30 change by name
-/// @brief:
+
 #include <QMainWindow>
 #include <QSplitter>
 #include <QMap>
@@ -9,6 +8,8 @@
 #include "databasemanager.h"
 #include "utils/misc.h"
 #include "QListWidgetItem"
+#include "channel.h"
+#include <QComboBox>
 
 class pythonCodeTextEdit;
 class QsciScintilla;
@@ -24,7 +25,7 @@ class pythonIDE : public QMainWindow
     Q_OBJECT
 
 public:
-    explicit pythonIDE(QWidget *parent = nullptr);
+    explicit pythonIDE(QWidget *parent = nullptr,int cannum = 0,int linnum = 0);
     QsciScintilla *creatOneCodeEdit();
     void setText(QString filePath);
     ~pythonIDE();
@@ -34,7 +35,9 @@ signals:
     void saveCurFile(QString filePath);
     void setAction(int action);
 public slots:
-    void handleDatabaseUpdated(void *, int);
+    void handleDatabaseUpdated(void *,const Channel &);
+    void updateCAN(int nums);
+    void updateLIN(int nums);
 
 private slots:
     void closeOneTabWidget(int index);
@@ -78,6 +81,9 @@ private:
     void saveFile(int tabIndex);
     void updateTabDatabase(int index);
     void updateApisDatabase(QsciAPIs *apis);
+    int CANNums;
+    int LINNums;
+    QComboBox *cmb;
 
 private:
     Ui::pythonIDE *ui;

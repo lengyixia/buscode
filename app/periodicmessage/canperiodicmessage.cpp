@@ -1,0 +1,115 @@
+#include "canperiodicmessage.h"
+#include "wizbus_basic.h"
+#include "connobject.h"
+#include "cantransmitter.h"
+#include "databasemanager.h"
+
+QList<CanPeriodicMessage*> CanPeriodicMessage::m_allCycleMessage;
+
+CanPeriodicMessage::CanPeriodicMessage(quint32 id, const QString &chnName, bool fd, bool brs, const QByteArray &message, bool enable, int period, int delay, int times, const QString &comment)
+    : m_id(id)
+    , m_chnName(chnName)
+    , m_enable(enable)
+    , m_period(period)
+    , m_delay(delay)
+    , m_times(times)
+    , m_finishTimes(0)
+    , m_message(message)
+    , m_comment(comment)
+    , m_elapsed(0)
+    , m_fd(fd)
+    , m_brs(brs)
+{
+    CanTransmitter::appendMsgToTransmitter(this);
+    m_allCycleMessage.push_back(this);
+}
+
+CanPeriodicMessage::~CanPeriodicMessage()
+{
+    CanTransmitter::removeMsgFromTransmitter(this);
+    m_allCycleMessage.removeOne(this);
+}
+
+void CanPeriodicMessage::setMessageLen(int len)
+{
+    const int msgSize = m_message.size();
+    if(len > msgSize)
+    {
+        QByteArray tmp(len - msgSize,0);
+        m_message.append(tmp);
+    }
+    else
+    {
+        m_message.truncate(len);
+    }
+}
+
+void CanPeriodicMessage::setBitData(int column, quint8 data)
+{
+    if(m_message.size()<=column || column<0) return;
+    m_message[column] = data;
+}
+
+bool CanPeriodicMessage::addElapsed(int elapsed)
+{
+    if(m_times != 0 && m_finishTimes >= m_times) return false;
+
+    if(m_delay != 0)
+    {
+        m_delay -= elapsed;
+        if(m_delay > 0)
+        {
+            return false;
+        }
+        else
+        {
+            elapsed = -m_delay;
+            m_delay = 0;
+        }
+    }
+
+    m_elapsed += elapsed;
+    if(m_elapsed >= m_period)
+    {
+        m_elapsed = 0;
+        return true;
+    }
+    return false;
+}
+
+void CanPeriodicMessage::sendMessage()
+{
+    TxDataMessage message;
+    message.m_Id.canId = m_id;
+    message.dataLeng = m_message.count();
+    message.data = (wb_uint8_t*)m_message.data();
+    message.option.CanOption.option = 0;
+    if(m_fd) message.option.CanOption.option |= 1<<7;
+    if(m_brs) message.option.CanOption.option |= 1<<6;
+    QString realChannel = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
+    wbSendMsg(realChannel.toLatin1().data(),&message);
+    ++m_finishTimes;
+}
+
+void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
+    if(!network) return;
+    auto msg = network->findMsgByID(id);
+    if(!msg) return;
+
+    this->m_id = msg->id;
+    this->m_fd = DBCHelper::isMessageForamtFD(msg, network);
+    //通过每个信号获取对应位置的值
+    QByteArray tmpdata(msg->size,'0');
+    for(auto it = msg->m_signals.constBegin();it!=msg->m_signals.constEnd();++it)
+    {
+        const Vector::DBC::Signal *pSignal = &it.value();
+        bool ok = false;
+        double rawvalue = DBCHelper::getDefaultSignalValue(pSignal, network, &ok);
+        pSignal->encode((uint8_t *)tmpdata.data(), rawvalue);
+    }
+    this->m_message = tmpdata;
+    this->setPeriod(DBCHelper::getMessageCycleTime(msg, network, (quint8 *)tmpdata.data()));
+    this->setEnable(true);
+}

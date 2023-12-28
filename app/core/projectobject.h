@@ -22,7 +22,7 @@ public:
     void removeHistoryPath(const QString &path);
     QStringList getHistoryPath();
     void setRunning(bool running);
-    bool getRunning();
+    bool isRunning();
     double getRelativeTime(quint64 time);
 
     int getAllProjectChnNum();
@@ -38,11 +38,11 @@ signals:
     void ethNumChange(int num);
 
 private:
-    QString m_projectPath;          //项目路径
-    QStringList m_historyPath;      //最近访问的项目路径
-    bool m_running = false;         //项目是否start
-    QMap<int,int> m_channelNumMap;  //保存每种类型chn的数量
-    quint64 m_startTime = 0;        //项目开始的(微秒)时间戳
+    QString m_projectPath;              //项目路径
+    QStringList m_historyPath;          //最近访问的项目路径
+    bool m_running = false;             //项目是否start
+    QMap<int,int> m_channelNumMap;      //保存每种类型chn的数量
+    quint64 m_startTime = 0;            //项目开始的(微秒)时间戳
 };
 
 #endif // PROJECTOBJECT_H

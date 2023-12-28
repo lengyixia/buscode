@@ -10,7 +10,7 @@
 #include "busdataframe.h"
 #include <boost/logic/tribool.hpp>
 
-class AllDbSignalSelectDialog;
+class AllDbcSignalSelectDialog;
 class QVBoxLayout;
 
 /// @date: 2023.03.06 change by mahg
@@ -85,7 +85,7 @@ private:
 
     QVBoxLayout *mainlayout = nullptr;
     QMenu *menu = nullptr;
-    AllDbSignalSelectDialog *m_sigSelectDialog = nullptr;
+    AllDbcSignalSelectDialog *m_sigSelectDialog = nullptr;
 };
 
 #endif // DATAWINDOW_H

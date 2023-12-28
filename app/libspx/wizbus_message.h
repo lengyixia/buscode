@@ -48,7 +48,7 @@ struct LinMsgOption{
 };
 
 struct FlexrayMsgOption{
-   wb_uint8_t reserved1;
+   wb_uint8_t frOption;
    wb_uint8_t reserved2;
 };
 

@@ -25,13 +25,16 @@ TraceItem::~TraceItem()
 
 void TraceItem::setDataList(const std::shared_ptr<BusDataFrame> &dataFrame)
 {
+    QString brsText = dataFrame->frametype == BusDataFrame::FrameType::Can ?
+                     (dataFrame->isbrs ? "Yes" : "No") : "";
+
     m_data.clear();
     m_data << QString::number(dataFrame->showTime,'f',3)
            << dataFrame->msgname
            << dataFrame->vname
            << Utils::Base::formatHexNum(dataFrame->id)
            << dataFrame->getFrameTypeStr()
-           << (dataFrame->isbrs ? "Yes" : "No")
+           << brsText
            << (dataFrame->istx ? "Tx" : "Rx")
            << dataFrame->datalen
            << dataFrame->info

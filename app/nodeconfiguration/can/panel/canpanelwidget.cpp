@@ -3,14 +3,14 @@
 #include <QDebug>
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
-#include "periodicmessage.h"
+#include "canperiodicmessage.h"
 #include "panelsignalform.h"
 #include "appmessagebox.h"
 
 #define SHOWCOLUM 2
 #define MAXCOLUMWIDHT 400
 #define MINCOLUMWIDHT 300
-
+extern bool isChinese;
 CanPanelWidget::CanPanelWidget(QWidget *parent) :
     QWidget(parent),
     ui(new Ui::CanPanelWidget)
@@ -144,26 +144,42 @@ void CanPanelWidget::UpdateSigValue(quint32 msgId,const QString &vName,const QSt
         sig->getValueDescriptionValue(sigValue,rawValue);
     }
 
-    for(const auto &pmsg : PeriodicMessage::m_allCycleMessage)
+    for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)
     {
         if(pmsg->getChnName() == vName && pmsg->getId() == msgId)
         {
-            sig->encode((uint8_t*)pmsg->getDataRef().data(),rawValue);
+            sig->encode((uint8_t*)pmsg->getMessageRef().data(),rawValue);
         }
     }
 }
 
 void CanPanelWidget::onNeedDelete(const QString &name)
 {
-    if(m_isRunning)
+    QString curresult;
+    if (isChinese)
     {
-        AppMessageBox::warning(this,"Delete Failed","Please don't delete signal when running.");
+        curresult = AppMessageBox::warning(this,"删除","信号将删除，是否继续？",{"确定","取消"});
+    }
+    else
+    {
+        curresult = AppMessageBox::warning(this,"Delete Signal","Signal will be deleted.Continue?",{"Yes","Cancel"});
+    }
+    if (curresult == "取消" || curresult == "Cancel")
+    {
         return;
     }
+    else
+    {
+        if(m_isRunning)
+        {
+            AppMessageBox::warning(this,"Delete Failed","Please don't delete signal when running.");
+            return;
+        }
 
-    auto psf = m_formTable[name];
-    m_formTable.remove(name);
-    psf->deleteLater();
+        auto psf = m_formTable[name];
+        m_formTable.remove(name);
+        psf->deleteLater();
+    }
 }
 
 void CanPanelWidget::addItem(PanelSignalForm *psf)
@@ -186,7 +202,7 @@ void CanPanelWidget::addItem(PanelSignalForm *psf)
 
 void CanPanelWidget::on_addSigBtn_clicked()
 {
-    AllDbSignalSelectDialog d;
+    AllDbcSignalSelectDialog d;
     if(!d.customExec()) return;
 
     QList<std::tuple<QString,QString,quint32>> sigList;

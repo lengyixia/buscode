@@ -2420,14 +2420,14 @@ void DeviceConfig::fillPeriodicMessageTable()
 
     for (int row = 0; row < PERIOD_MSG_NUM; row++)
     {
-        int m_result = wbGetCycleMessage((const wb_int8_t *)m_curChannel.toUtf8().constData(),
+        int m_result = wbGetSaveAbleMsg((const wb_int8_t *)m_curChannel.toUtf8().constData(),
                                 row,
 //                                &m_curProtocal,
 //                                &m_curchannel,
-                                &m_rxData,
                                 &m_enable,
                                 &m_cycle,
-                                &m_delay
+                                &m_delay,
+                                &m_rxData
                                 );
         if (m_result != 0)
         {
@@ -2746,17 +2746,18 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 
 
         //设定周期性消息
-        wbUpdateCycleMessage(m_curChannel.toUtf8().constData(),
-                                &m_message,//消息内容
+        wbSetSaveAbleMsg(m_curChannel.toUtf8().constData(),
+
 //                                m_protocol, //协议
 //                                m_curChannel,//消息发送通道
                                 row,  //index
                                 m_cycle,//消息周期，ms，flexray消息此参数无用
-                                m_delay//消息延迟，ms，flexray消息此参数无用
-                                );
+                                m_delay,//消息延迟，ms，flexray消息此参数无用
+                                &m_message//消息内容
+                             );
 
         //使能周期性消息
-        wbEnableCycleMessage(m_curChannel.toUtf8().constData(),
+        wbEnableSaveAbleMsg(m_curChannel.toUtf8().constData(),
                             row,
                             m_bool
                             );
@@ -4887,7 +4888,7 @@ void DeviceConfig::feedbackConfig()
             QString m_chnname = conobject.getRealName(ui->curchannel->currentText());//同步修改
 //            QString curDevName = ui->availableDevice->currentText();
             //移除周期性消息
-            wbRemoveCycleMessage(m_chnname.toUtf8().constData(),m_index);
+            wbDelSaveAbleMsg(m_chnname.toUtf8().constData(),m_index);
             m_index =0;
 
         }
@@ -5034,63 +5035,80 @@ void DeviceConfig::on_btnRefresh_clicked()
 
 void DeviceConfig::on_btnPmTblClear_clicked()
 {
-    for(int i=0;i<PERIOD_MSG_NUM ;i++)
+    QString curresult;
+    if (isChinese)
     {
-        setTableCheckBoxStatus(i, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg, false);
-//        QComboBox* box=qobject_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,PERIOD_CONF_ST::COL_BUS));
-//        if(box)
-//            box->setCurrentIndex(0);
-        ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_ID)->setText("");
-        ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_DELAY)->setText("0");
-        ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_PERIOD)->setText("0");
-        ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_FORMAT)->setText("");
-        ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_DATA)->setText("");
-
-//        QByteArray raw;
-//        raw = XCmdFrame::buildCfgCmdPeriodicMessageDelete(i);
-//        pro->sendMsgRaw(raw);
+        curresult = AppMessageBox::warning(this,"全部删除","消息将全部删除，是否继续？",{"确定","取消"});
     }
+    else
+    {
+        curresult = AppMessageBox::warning(this,"Delete All","All messages will be deleted.Continue?",{"Yes","Cancel"});
+    }
+    if (curresult == "取消" || curresult == "Cancel")
+    {
+        return;
+    }
+    else
+    {
+        for(int i=0;i<PERIOD_MSG_NUM ;i++)
+        {
+            setTableCheckBoxStatus(i, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg, false);
+    //        QComboBox* box=qobject_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,PERIOD_CONF_ST::COL_BUS));
+    //        if(box)
+    //            box->setCurrentIndex(0);
+            ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_ID)->setText("");
+            ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_DELAY)->setText("0");
+            ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_PERIOD)->setText("0");
+            ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_FORMAT)->setText("");
+            ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_DATA)->setText("");
 
-    m_index = -1;
+    //        QByteArray raw;
+    //        raw = XCmdFrame::buildCfgCmdPeriodicMessageDelete(i);
+    //        pro->sendMsgRaw(raw);
+        }
+
+        m_index = -1;
 
 
 
-//    QList<QTableWidgetItem *> items = ui->tblPeriodicMsg->selectedItems();
+    //    QList<QTableWidgetItem *> items = ui->tblPeriodicMsg->selectedItems();
 
-//    if (items.count() <= 0)
-//        return;
+    //    if (items.count() <= 0)
+    //        return;
 
-//    for (int i = 0; i < items.count(); i++) {
-//        QTableWidgetItem *item = items[i];
-//        int col = item->column();
-//        switch (col) {
-//            case PERIOD_CONF_ST_t::COL_ENABLE:
-////				item->setCheckState(Qt::Unchecked);
-//                setTableCheckBoxStatus(item->row(), col, ui->tblPeriodicMsg, false);
-//                break;
-//            case PERIOD_CONF_ST_t::COL_PERIOD:
-//            case PERIOD_CONF_ST_t::COL_DELAY:
-//                item->setText(QStringLiteral("0"));
-//                break;
-//            case PERIOD_CONF_ST_t::COL_BUS:
-//                {
-//                    QComboBox *cb = qobject_cast<QComboBox *>(ui->tblPeriodicMsg->cellWidget(item->row(), col));
-//                    cb->setCurrentIndex(0);
-//                    break;
-//                }
-//            case PERIOD_CONF_ST_t::COL_ID:
-//                item->setText("");
-//                break;
-//            case PERIOD_CONF_ST_t::COL_DATA:
-//                item->setText("");
-//                break;
-//            default:
-//                break;
-//        }
-//        QByteArray raw;
-//        raw = XCmdFrame::buildCfgCmdPeriodicMessageDelete(i);
-//        pro->sendMsgRaw(raw);
-//    }
+    //    for (int i = 0; i < items.count(); i++) {
+    //        QTableWidgetItem *item = items[i];
+    //        int col = item->column();
+    //        switch (col) {
+    //            case PERIOD_CONF_ST_t::COL_ENABLE:
+    ////				item->setCheckState(Qt::Unchecked);
+    //                setTableCheckBoxStatus(item->row(), col, ui->tblPeriodicMsg, false);
+    //                break;
+    //            case PERIOD_CONF_ST_t::COL_PERIOD:
+    //            case PERIOD_CONF_ST_t::COL_DELAY:
+    //                item->setText(QStringLiteral("0"));
+    //                break;
+    //            case PERIOD_CONF_ST_t::COL_BUS:
+    //                {
+    //                    QComboBox *cb = qobject_cast<QComboBox *>(ui->tblPeriodicMsg->cellWidget(item->row(), col));
+    //                    cb->setCurrentIndex(0);
+    //                    break;
+    //                }
+    //            case PERIOD_CONF_ST_t::COL_ID:
+    //                item->setText("");
+    //                break;
+    //            case PERIOD_CONF_ST_t::COL_DATA:
+    //                item->setText("");
+    //                break;
+    //            default:
+    //                break;
+    //        }
+    //        QByteArray raw;
+    //        raw = XCmdFrame::buildCfgCmdPeriodicMessageDelete(i);
+    //        pro->sendMsgRaw(raw);
+    //    }
+
+    }
 
 }
 
@@ -5142,11 +5160,27 @@ void DeviceConfig::handle_pbSSTDelete_clicked(int busIndex)
 {
     /// @date: 2023.09.19 change by ly
     /// @brief:wizbus4 function changed
-    QTableWidget *tableWidget = ui->tblLIN1SST;//busIndex?ui->tblLIN2SST:ui->tblLIN1SST;
+    QString curresult;
+    if (isChinese)
+    {
+        curresult = AppMessageBox::warning(this,"删除","消息将删除，是否继续？",{"确定","取消"});
+    }
+    else
+    {
+        curresult = AppMessageBox::warning(this,"Delete Message","Messages will be deleted.Continue?",{"Yes","Cancel"});
+    }
+    if (curresult == "取消" || curresult == "Cancel")
+    {
+        return;
+    }
+    else
+    {
+        QTableWidget *tableWidget = ui->tblLIN1SST;//busIndex?ui->tblLIN2SST:ui->tblLIN1SST;
 
-    int rowIndex = tableWidget->currentRow();
-    if (rowIndex != -1) {
-        tableWidget->removeRow(rowIndex);
+        int rowIndex = tableWidget->currentRow();
+        if (rowIndex != -1) {
+            tableWidget->removeRow(rowIndex);
+        }
     }
 }
 

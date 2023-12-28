@@ -1,5 +1,5 @@
 #include "sendcanmsgwidget.h"
-#include "periodicmessage.h"
+#include "canperiodicmessage.h"
 #include "canmsgmodel.h"
 #include <QHBoxLayout>
 #include "canconfigurationwidget.h"
@@ -20,22 +20,22 @@ QList<QString> SendCanMsgWidget::getMessageData()
     QList<QString> msgList;
     for(int i =0;i<m_periodicMessages.size();++i)
     {
-        CanPeriodicMessage *msg = static_cast<CanPeriodicMessage*>(m_periodicMessages[i]);
+        CanPeriodicMessage *msg = m_periodicMessages[i];
         QString msgStr;
 
         msgStr += QString("%1,").arg(msg->getId());
         msgStr += QString("%1,").arg(msg->getChnName());
-        msgStr += QString("%1,").arg(msg->getIsFd());
-        msgStr += QString("%1,").arg(msg->getIsBrs());
-        msgStr += QString("%1,").arg(msg->getDataLen());
-        msgStr += QString("%1,").arg(msg->getEnable());
+        msgStr += QString("%1,").arg(msg->isFd());
+        msgStr += QString("%1,").arg(msg->isBrs());
+        msgStr += QString("%1,").arg(msg->getMessageLen());
+        msgStr += QString("%1,").arg(msg->isEnable());
         msgStr += QString("%1,").arg(msg->getPeriod());
         msgStr += QString("%1,").arg(msg->getDelay());
         msgStr += QString("%1,").arg(msg->getTimes());
-        QByteArray rowData = msg->getData();
+        QByteArray rowData = msg->getMessage();
         for(int i =0;i<rowData.size();++i)
         {
-            msgStr += QString("%1").arg(msg->getData(i));
+            msgStr += QString("%1").arg(rowData[i]);
             if(i+1!=rowData.size()) msgStr += ",";
         }
 
@@ -65,15 +65,15 @@ void SendCanMsgWidget::addNewPeriodicMessage(const QList<QString> &list)
             data.push_back(rawDataList[j].toInt());
         }
 
-        CanPeriodicMessage *msg = static_cast<CanPeriodicMessage*>(m_periodicMessages[i]);
+        CanPeriodicMessage *msg = m_periodicMessages[i];
         msg->setId(id);
         msg->setChnName(chnName);
-        msg->setIsFd(isFd);
-        msg->setIsBrs(isBrs);
+        msg->setFd(isFd);
+        msg->setBrs(isBrs);
         msg->setPeriod(period);
         msg->setDelay(delay);
         msg->setTimes(times);
-        msg->setData(data);
+        msg->setMessage(data);
         msg->setEnable(enable);
     }
 }

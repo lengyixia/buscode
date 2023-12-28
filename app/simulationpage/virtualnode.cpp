@@ -10,7 +10,7 @@ VirtualNode::VirtualNode(const QString &chnName, QWidget *parent)
     m_menu = new QMenu(this);
     m_menu->addAction("Configure",this,&VirtualNode::onLeftButtonDoubleClicked);
     //m_menu->addAction("Rename",this,&VirtualNode::onRenameTriggered);
-    m_menu->addAction("Remove",this,&VirtualNode::onRemoveTriggered);
+    m_menu->addAction("Delete",this,&VirtualNode::onRemoveTriggered);
 }
 
 void VirtualNode::onRightBUttonClicked()

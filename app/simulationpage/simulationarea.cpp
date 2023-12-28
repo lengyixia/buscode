@@ -2,15 +2,20 @@
 #include <QDebug>
 #include <QLabel>
 #include <QResizeEvent>
+#include <QMenu>
 
 #include "addnode.h"
 #include "canpredefinednode.h"
+#include "linpredefinednode.h"
+#include "linschedulenode.h"
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
 #include "appsingleton.h"
-#include "can/ecu_vgm/canconfigurationwidget.h"
+#include "canconfigurationwidget.h"
 #include "projectobject.h"
+#include "appmessagebox.h"
 
+extern bool isChinese;
 SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     : QScrollArea(parent)
     , m_channel(channel)
@@ -34,7 +39,7 @@ SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     m_lineLabel->setStyleSheet("background-color:\"blue\"");
     m_rootNode = new RootNode(m_channel.name,m_centerWidget);
     AddNode *addNode = new AddNode(m_centerWidget);
-    connect(addNode,&AddNode::addEcuNode,this,&SimulationArea::onAddEcuNode);
+    connect(addNode,&AddNode::addNodeClicked,this,&SimulationArea::onAddNodeClicked);
     m_virtualNodeList.push_back(addNode);
 }
 
@@ -63,13 +68,29 @@ void SimulationArea::addVirtualNode(BusNode *virtualNode)
 
 void SimulationArea::delVirtualNode(BusNode *virtualNode)
 {
-    m_virtualNodeList.removeOne(virtualNode);
-    virtualNode->deleteLater();
+    QString curresult;
+    if (isChinese)
+    {
+        curresult = AppMessageBox::warning(this,"删除","节点将删除，是否继续？",{"确定","取消"});
+    }
+    else
+    {
+        curresult = AppMessageBox::warning(this,"Delete Node","Node will be deleted.Continue?",{"Yes","Cancel"});
+    }
+    if (curresult == "取消" || curresult == "Cancel")
+    {
+        return;
+    }
+    else
+    {
+        m_virtualNodeList.removeOne(virtualNode);
+        virtualNode->deleteLater();
 
-    int dellen = BusNode::m_normNodeSize.width() + m_nodeMargin;
-    m_lineLabel->setFixedWidth(m_lineLabel->width() - dellen);
-    m_needSize -= QSize(dellen,0);
-    updateNodePos(this->size());
+        int dellen = BusNode::m_normNodeSize.width() + m_nodeMargin;
+        m_lineLabel->setFixedWidth(m_lineLabel->width() - dellen);
+        m_needSize -= QSize(dellen,0);
+        updateNodePos(this->size());
+    }
 }
 
 void SimulationArea::addRealNode(BusNode *realNode)
@@ -77,16 +98,19 @@ void SimulationArea::addRealNode(BusNode *realNode)
 
 }
 
-void SimulationArea::onAddEcuNode()
+void SimulationArea::onAddNodeClicked()
 {
     VirtualNode *vnode = nullptr;
     switch(m_channel.type)
     {
         case Channel::CanChannel:
         {
-            QString dbnodename = getDbNodeName();
-            if(dbnodename.isEmpty()) return;
-            vnode = new CanPredefinedNode(m_channel.name,dbnodename,m_centerWidget);
+            vnode = createCanNode();
+            break;
+        }
+        case Channel::LinChannel:
+        {
+            vnode = createLinNode();
             break;
         }
         default:
@@ -94,7 +118,7 @@ void SimulationArea::onAddEcuNode()
             break;
         }
     }
-    Q_ASSERT(vnode);
+    if(!vnode) return;
     vnode->initDisplayBtn();
     connect(vnode,&VirtualNode::removeThisNode,[this,vnode](){
         delVirtualNode(vnode);
@@ -154,13 +178,40 @@ void SimulationArea::updateCenterWidget()
     }
 }
 
+VirtualNode *SimulationArea::createCanNode()
+{
+    QString dbNodeName = getDbNodeName();
+    if(dbNodeName.isEmpty()) return nullptr;
+    return new CanPredefinedNode(m_channel.name,dbNodeName,m_centerWidget);
+}
+
+VirtualNode *SimulationArea::createLinNode()
+{
+    QMenu menu(this);
+    QAction *ecuAct =  menu.addAction("New Ecu Node");
+    QAction *tabAct =  menu.addAction("New Schedule Table Node");
+    QAction *choose = menu.exec(QCursor::pos());
+    qDebug() << choose;
+    if(choose == ecuAct)
+    {
+        QString dbNodeName = getDbNodeName();
+        if(dbNodeName.isEmpty()) return nullptr;
+        return new LinPredefinedNode(m_channel.name,dbNodeName,m_centerWidget);
+    }
+    else if(choose == tabAct)
+    {
+        return new LinScheduleNode(m_channel.name,m_centerWidget);
+    }
+    return nullptr;
+}
+
 QString SimulationArea::getDbNodeName()
 {
     QString pickname;
-    DbcNodeSelectDialog dbcNodeSelDialog(m_channel,this);
-    if(dbcNodeSelDialog.customExec())
+    DbNodeSelectDialog dbNodeSelDialog(m_channel,this);
+    if(dbNodeSelDialog.customExec())
     {
-        dbcNodeSelDialog.getSelectedNode(pickname);
+        dbNodeSelDialog.getSelectedNode(pickname);
     }
     return pickname;
 }

@@ -3,10 +3,12 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
+#include <functional>
 #include "graphicpage.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
-#include "cansimulationpage.h"
+#include "sendlinmsgwidget.h"
+#include "simulationpage.h"
 #include "simulationarea.h"
 #include "canpredefinednode.h"
 #include "canpanelwidget.h"
@@ -88,8 +90,9 @@ void ProjectSaveHelper::newProject()
     m_dataList.clear();
     m_statisticsList.clear();
     m_loggingList.clear();
-    m_canEcuList.clear();
-    m_messagesList.clear();
+    m_ecuList.clear();
+    m_sendCanMsgList.clear();
+    m_sendLinMsgList.clear();
     m_canPanelList.clear();
     m_replayList.clear();
     m_newtaskList.clear();
@@ -148,19 +151,19 @@ void ProjectSaveHelper::addWidget(LogViewWidget *w)
     m_loggingList.push_back(w);
 }
 
-void ProjectSaveHelper::addWidget(CanSimulationPage *w)
+void ProjectSaveHelper::addWidget(SimulationPage *w)
 {
-    m_canEcuList.push_back(w);
-}
-
-void ProjectSaveHelper::addWidget(LinSimulationPage *w)
-{
-    m_linEcuList.push_back(w);
+    m_ecuList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(SendCanMsgWidget *w)
 {
-    m_messagesList.push_back(w);
+    m_sendCanMsgList.push_back(w);
+}
+
+void ProjectSaveHelper::addWidget(SendLinMsgWidget *w)
+{
+    m_sendLinMsgList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(CanPanelWidget *w)
@@ -177,6 +180,9 @@ void ProjectSaveHelper::addWidget(ReplayCanWidget *w)
 void ProjectSaveHelper::addWidget(DiagnosticWindow *w)
 {
     m_newtaskList.push_back(w);
+    QObject::connect(w,&QObject::destroyed,[this,w](){
+        removeWidget(w);
+    });
 }
 
 void ProjectSaveHelper::removeWidget(TracePage *w)
@@ -204,19 +210,19 @@ void ProjectSaveHelper::removeWidget(LogViewWidget *w)
     m_loggingList.removeOne(w);
 }
 
-void ProjectSaveHelper::removeWidget(CanSimulationPage *w)
+void ProjectSaveHelper::removeWidget(SimulationPage *w)
 {
-    m_canEcuList.removeOne(w);
-}
-
-void ProjectSaveHelper::removeWidget(LinSimulationPage *w)
-{
-    m_linEcuList.removeOne(w);
+    m_ecuList.removeOne(w);
 }
 
 void ProjectSaveHelper::removeWidget(SendCanMsgWidget *w)
 {
-    m_messagesList.removeOne(w);
+    m_sendCanMsgList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(SendLinMsgWidget *w)
+{
+    m_sendLinMsgList.removeOne(w);
 }
 
 void ProjectSaveHelper::removeWidget(CanPanelWidget *w)
@@ -371,28 +377,36 @@ void ProjectSaveHelper::saveEcuWindow()
 {
     PModule module = ProjectManager::instance()->creatModule("Ecu",NoTypeModule);
 
-    for(int i =0;i<m_canEcuList.size();++i)
+    for(int i =0;i<m_ecuList.size();++i)
     {
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
-        pageArray->setAttribute("Title",m_canEcuList[i]->windowTitle());
-        //保存can
-        QList<SimulationArea*> canAreaList = m_canEcuList[i]->getAllCanSimulationPages();
-        for(int j=0;j<canAreaList.size();++j)
+        pageArray->setAttribute("Title",m_ecuList[i]->windowTitle());
+        Channel::ChannelType type = m_ecuList[i]->getChannelType();
+        if(type==Channel::CanChannel)
         {
-            PAttriArray indexArray = pageArray->addChild(QString("Index%1").arg(j));
-            QList<BusNode*> canNodeList = canAreaList[j]->getVirtualNode();
-            canNodeList.pop_back(); //删除掉添加节点
-            for(int k =0;k<canNodeList.size();++k)
+            pageArray->setAttribute("ChannelType","CAN");
+            QList<SimulationArea*> canAreaList = m_ecuList[i]->getAllCanSimulationPages();
+            for(int j=0;j<canAreaList.size();++j)
             {
-                PAttriArray posArray = indexArray->addChild(QString("Pos%1").arg(k));
-                CanPredefinedNode *node = static_cast<CanPredefinedNode*>(canNodeList[k]);
-                QList<QString> msgList = node->getMessageData();
-                posArray->setAttribute("Name",node->getName());
-                for(int l=0;l<msgList.size();++l)
+                PAttriArray indexArray = pageArray->addChild(QString("Index%1").arg(j));
+                QList<BusNode*> canNodeList = canAreaList[j]->getVirtualNode();
+                canNodeList.pop_back(); //删除掉添加节点
+                for(int k =0;k<canNodeList.size();++k)
                 {
-                    posArray->setAttribute(QString("Row%1").arg(l),msgList[l]);
+                    PAttriArray posArray = indexArray->addChild(QString("Pos%1").arg(k));
+                    CanPredefinedNode *node = static_cast<CanPredefinedNode*>(canNodeList[k]);
+                    QList<QString> msgList = node->getMessageData();
+                    posArray->setAttribute("Name",node->getName());
+                    for(int l=0;l<msgList.size();++l)
+                    {
+                        posArray->setAttribute(QString("Row%1").arg(l),msgList[l]);
+                    }
                 }
             }
+        }
+        else if(type == Channel::LinChannel)
+        {
+            pageArray->setAttribute("ChannelType","LIN");
         }
     }
 }
@@ -401,11 +415,11 @@ void ProjectSaveHelper::saveMessagesWindow()
 {
     PModule module = ProjectManager::instance()->creatModule("Messages",NoTypeModule);
 
-    for(int i =0;i<m_messagesList.size();++i)
+    for(int i =0;i<m_sendCanMsgList.size();++i)
     {
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
-        QList<QString> msgList = m_messagesList[i]->getMessageData();
-        pageArray->setAttribute("Title",m_messagesList[i]->windowTitle());
+        QList<QString> msgList = m_sendCanMsgList[i]->getMessageData();
+        pageArray->setAttribute("Title",m_sendCanMsgList[i]->windowTitle());
         for(int j=0;j<msgList.size();++j)
         {
             pageArray->setAttribute(QString("Row%1").arg(j),msgList[j]);

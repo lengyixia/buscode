@@ -463,10 +463,10 @@ void DiagnosticWindow::handleUdsServiceTreeViewCustomContextMenu(const QPoint &p
     disableAction = m_serviceContexMenu->addAction(tr("&Disable"));
     connect(disableAction, &QAction::triggered, this, &DiagnosticWindow::handleServiceIsAble);
 
-    m_remove = m_serviceContexMenu->addAction("Remove Service");
+    m_remove = m_serviceContexMenu->addAction("Delete Service");
     connect(m_remove, &QAction::triggered, this, &DiagnosticWindow::removeService);
 
-    m_clear = m_serviceContexMenu->addAction("Remove All");
+    m_clear = m_serviceContexMenu->addAction("Delete All");
     connect(m_clear, &QAction::triggered, this, &DiagnosticWindow::removeAllServices);
 
     m_addMenu = new UdsAddServiceMenu(this);
@@ -814,21 +814,53 @@ void DiagnosticWindow::addNewDisplayGroupItem(QString groupName, quint32 interva
 
 void DiagnosticWindow::removeAllServices(bool toggled)
 {
-    QMessageBox::StandardButton button = QMessageBox::information(this, "Notification", "Are you sure to remove all services?", QMessageBox::Yes, QMessageBox::No);
-    if (button == QMessageBox::No) {
+//    QMessageBox::StandardButton button = QMessageBox::information(this, "Notification", "Are you sure to remove all services?", QMessageBox::Yes, QMessageBox::No);
+//    if (button == QMessageBox::No) {
+//        return;
+//    }
+    QString curresult;
+    if (isChinese)
+    {
+        curresult = AppMessageBox::warning(this,"删除服务","全部服务将删除，是否继续？",{"确定","取消"});
+    }
+    else
+    {
+        curresult = AppMessageBox::warning(this,"Delete All","Services will be deleted.Continue?",{"Yes","Cancel"});
+    }
+    if (curresult == "取消" || curresult == "Cancel")
+    {
         return;
     }
-    for (int i = m_curGroupItem->childItems().size() - 2; i >= 0; i--) {
-        m_model->removeServiceItem(m_curGroupItem->childItems().at(i));
+    else
+    {
+        for (int i = m_curGroupItem->childItems().size() - 2; i >= 0; i--) {
+            m_model->removeServiceItem(m_curGroupItem->childItems().at(i));
+        }
+        ui->udsServiceManageTreeView->expandAll();
     }
-    ui->udsServiceManageTreeView->expandAll();
 }
 
 void DiagnosticWindow::removeService(bool toggled)
 {
-    m_model->removeServiceItem(m_curItem);
-    m_curItem = nullptr;
-    ui->udsServiceManageTreeView->expandAll();
+    QString curresult;
+    if (isChinese)
+    {
+        curresult = AppMessageBox::warning(this,"删除服务","服务将删除，是否继续？",{"确定","取消"});
+    }
+    else
+    {
+        curresult = AppMessageBox::warning(this,"Delete Service","Service will be deleted.Continue?",{"Yes","Cancel"});
+    }
+    if (curresult == "取消" || curresult == "Cancel")
+    {
+        return;
+    }
+    else
+    {
+        m_model->removeServiceItem(m_curItem);
+        m_curItem = nullptr;
+        ui->udsServiceManageTreeView->expandAll();
+    }
 }
 
 void DiagnosticWindow::updateDoIPSettings()

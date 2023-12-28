@@ -3,6 +3,7 @@
 #include <QDebug>
 #include <QMenu>
 #include "canobject.h"
+#include "linobject.h"
 
 #include "traceitem.h"
 #include "tracemodel.h"
@@ -46,6 +47,7 @@ TracePage::TracePage(QWidget *parent) :
 
     //连接接收到数据的信号
     connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&TracePage::onDataFrameReadyRead);
+    connect(&AppSingleton<LinObject>::instance(),&LinObject::readyRead,this,&TracePage::onDataFrameReadyRead);
 }
 
 TracePage::~TracePage()

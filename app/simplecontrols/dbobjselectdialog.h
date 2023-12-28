@@ -30,6 +30,7 @@ protected:
     virtual bool buildModels() = 0;
     void addCanSignal(const QString &chnName);
     void addCanNode(const QString &chnName);
+    void addLinNode(const QString &chnName);
 
     Ui::DbObjSelectDialog *ui;
     Channel m_channel;
@@ -37,12 +38,12 @@ protected:
     QSortFilterProxyModel *m_sortModel = nullptr;
 };
 
-//can选择数据库节点使用
-class DbcNodeSelectDialog : public DbObjSelectDialog
+//数据库节点使用
+class DbNodeSelectDialog : public DbObjSelectDialog
 {
     Q_OBJECT
 public:
-    explicit DbcNodeSelectDialog(const Channel &chn,QWidget *parent = nullptr);
+    explicit DbNodeSelectDialog(const Channel &chn,QWidget *parent = nullptr);
 
     bool getSelectedNode(QString &outputName);
 
@@ -63,12 +64,12 @@ protected:
     bool buildModels() override;
 };
 
-//选择所有数据库的节点
-class AllDbNodeSelectDialog : public DbObjSelectDialog
+//选择所有CAN数据库的节点
+class AllDbcNodeSelectDialog : public DbObjSelectDialog
 {
     Q_OBJECT
 public:
-    explicit AllDbNodeSelectDialog(QWidget *parent = nullptr);
+    explicit AllDbcNodeSelectDialog(QWidget *parent = nullptr);
 
     bool getSelectedNodes(QList<QPair<QString,QString>> &outputNames);
 
@@ -76,12 +77,12 @@ protected:
     bool buildModels() override;
 };
 
-//选择所有数据库的信号
-class AllDbSignalSelectDialog : public DbObjSelectDialog
+//选择所有CAN数据库的信号
+class AllDbcSignalSelectDialog : public DbObjSelectDialog
 {
     Q_OBJECT
 public:
-    explicit AllDbSignalSelectDialog(QWidget *parent = nullptr);
+    explicit AllDbcSignalSelectDialog(QWidget *parent = nullptr);
 
     //返回<vanem,signame>
     bool getSelectSignal(QList<std::pair<QString,QString>> &sigList);

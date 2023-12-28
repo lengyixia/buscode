@@ -1,0 +1,68 @@
+#ifndef CANCONFIGURATIONWIDGET_H
+#define CANCONFIGURATIONWIDGET_H
+
+#include <QWidget>
+#include "channel.h"
+class CanPeriodicMessage;
+class CanMsgModel;
+class CanMsgDelegate;
+class CanSigModel;
+class CanSigDelegate;
+
+namespace Ui {
+class CanConfigurationWidget;
+}
+
+class CanConfigurationWidget : public QWidget
+{
+    Q_OBJECT
+    friend class SendCanMsgWidget;
+public:
+    explicit CanConfigurationWidget(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent = nullptr);
+    ~CanConfigurationWidget();
+
+private:
+    void initMsgView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages);
+    void initSigView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages);
+    void addsignalselect(const QString& winName,const QString& signalName);
+    void setMessageFromDb();
+    void addsignalDataWindow(const QString& winName,const QString& signalName);
+
+private slots:
+    void onCanMsgModelDataChanged(const QModelIndex &topLeft,const QModelIndex &bottomRight);
+    void onCanSigModelDataChanged(const QModelIndex &topLeft,const QModelIndex &bottomRight);
+
+    void on_msgTableView_doubleClicked(const QModelIndex &index);
+
+    void on_msgTableView_clicked(const QModelIndex &index);
+
+    void on_copyBtn_clicked();
+
+    void on_addBtn_clicked();
+
+    void on_delBtn_clicked();
+
+    void on_enablebtn_clicked();
+
+    void on_disableBtn_clicked();
+
+    void onContextMenuRequested(const QPoint &pos);
+
+signals:
+    void signalSelect(const QString& winName,const QString& signalName);
+
+protected:
+    Ui::CanConfigurationWidget *ui;
+    QList<CanPeriodicMessage*> &m_periodicMessages;
+
+    CanMsgModel *m_msgmodel = nullptr;
+    CanMsgDelegate *m_msgdelegate = nullptr;
+
+    CanSigModel *m_sigmodel = nullptr;
+    CanSigDelegate *m_sigdelegate = nullptr;
+
+    Channel m_channel;
+    bool m_canSetChannel;
+};
+
+#endif // CANCONFIGURATIONWIDGET_H

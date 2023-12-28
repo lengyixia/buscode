@@ -28,12 +28,22 @@ public:
             return name < c.name;
     }
 
-    static ChannelType getTypeByStr(const QString &type)
+    static ChannelType getTypeByStr(const QString &str)
     {
-        if(type=="CAN") return CanChannel;
+        if(str.startsWith("CAN")) return CanChannel;
+        else if(str.startsWith("LIN")) return LinChannel;
         else Q_ASSERT(false);
 
         return ChannelType(0);
+    }
+
+    static QString getStrByType(ChannelType type)
+    {
+        if(type==CanChannel) return "CAN";
+        else if(type==LinChannel) return "LIN";
+        else Q_ASSERT(false);
+
+        return QString();
     }
 
     ChannelType type;

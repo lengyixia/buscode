@@ -7,13 +7,21 @@
 #  define Q_DECL_IMPORT     __declspec(dllimport)
 #endif
 
-#if defined(SPXLIB_LIBRARY)
+#if defined(WIZBUS_LIBRARY)
 #  define WB_SHARED_EXPORT Q_DECL_EXPORT
 #else
 #  define WB_SHARED_EXPORT Q_DECL_EXPORT
 #endif
 
-#define SET_BIT(data, bit) 			(data) = (data)|(1<<(bit))
+#define IS_BIT_SET(data, bit)           (((data)>>(bit))&0x1)
+#define SET_BIT(data, bit)              (data) = (data)|(1<<(bit))
+#define CLEAR_BIT(data, bit)            (data) = (data)&(~(1<<(bit)))
+
+#define EXTENTED_ID_BIT                 31
+#define EXTENTED_ID_MASK                0x7FFFFFFFUL
+#define IS_EXTENDED(id)                 ((id & 0x1FFFF800U)?1:0)  //((id > 0x7FF)?1:0)
+
+#define ARRAY_SIZE(x)                   sizeof((x))/sizeof((x)[0])
 
 //协议类型定义
 typedef enum PROTOCOL:unsigned char

@@ -2,6 +2,7 @@
 #include "File.h"
 #include "LdfFile.h"
 
+
 QMap<QString, QString> DataBaseManager::getDbFilePathMap()
 {
     return m_dbFilePathMap;
@@ -16,13 +17,13 @@ QString DataBaseManager::getDbFilePath(const QString &chnName)
 Vector::DBC::File *DataBaseManager::getDbcHandle(const QString &chnName)
 {
     Channel chn(Channel::CanChannel,chnName);
-    return m_dbFileMap.contains(chn) ? (Vector::DBC::File*)m_dbFileMap[chn] : nullptr;
+    return m_dbFileMap.contains(chn) ? static_cast<Vector::DBC::File*>(m_dbFileMap[chn]) : nullptr;
 }
 
 Vector::DBC::Network *DataBaseManager::getDbcNetwork(const QString &chnName)
 {
     Channel chn(Channel::CanChannel,chnName);
-    if(m_dbFileMap.contains(chn)) return ((Vector::DBC::File*)m_dbFileMap[chn])->network();
+    if(m_dbFileMap.contains(chn)) return static_cast<Vector::DBC::File*>(m_dbFileMap[chn])->network();
     return nullptr;
 }
 
@@ -39,6 +40,26 @@ Vector::DBC::Message DataBaseManager::getDbcMessage(const QString &chnName,quint
     return network->messages[id];
 }
 
+ASAM::LDF::File *DataBaseManager::getLdfHandle(const QString &chnName)
+{
+    Channel chn(Channel::LinChannel,chnName);
+    return m_dbFileMap.contains(chn) ? static_cast<ASAM::LDF::File*>(m_dbFileMap[chn]) : nullptr;
+}
+
+ASAM::LDF::LdfNetwork *DataBaseManager::getLdfNetwork(const QString &chnName)
+{
+    Channel chn(Channel::LinChannel,chnName);
+    if(m_dbFileMap.contains(chn)) return static_cast<ASAM::LDF::File*>(m_dbFileMap[chn])->network();
+    return nullptr;
+}
+
+ASAM::LDF::LdfFrame *DataBaseManager::getLdfFrame(const QString &chnName, quint8 id)
+{
+    auto network = getLdfNetwork(chnName);
+    if(!network) return nullptr;
+    return network->getFrameById(id);
+}
+
 bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
 {
     unLoadDatabase(chn);    //如果传入空路径，相当于解除绑定，返回true
@@ -47,7 +68,11 @@ bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
     if(chn.type == Channel::CanChannel)
     {
         Vector::DBC::File *file = new Vector::DBC::File;
-        if(file->load(dbName)==Vector::DBC::Status::Ok) m_dbFileMap[chn] = (void*)file;
+        if(file->load(dbName)==Vector::DBC::Status::Ok)
+        {
+            m_dbFileMap[chn] = (void*)file;
+            emit networkDbUpdated(file,chn);
+        }
         else { delete file; return false; }
     }
     else if(chn.type == Channel::LinChannel)
@@ -123,6 +148,22 @@ QList<quint32> DataBaseManager::getIdByDbNodeName(Vector::DBC::Network *network,
         {
             idList.push_back(message.id);
         }
+    }
+    return idList;
+}
+
+QList<quint32> DataBaseManager::getIdByDbNodeName(ASAM::LDF::LdfNetwork *network, const QString &dbNodeName)
+{
+    QList<quint32> idList;
+    if(!network) return idList;
+
+    auto *ldfNode = network->getNodeByName(dbNodeName);
+    if(!ldfNode) return idList;
+
+    auto txFrames = network->getTxFramesForNode(ldfNode->name());
+    for(const auto &frame : txFrames)
+    {
+        idList.push_back(frame->id());
     }
     return idList;
 }

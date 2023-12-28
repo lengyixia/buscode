@@ -1,7 +1,6 @@
-﻿#ifndef BSCORE_H
+#ifndef BSCORE_H
 #define BSCORE_H
-/// @date: 2023.08.30 change by name
-/// @brief:
+
 //#include "netframe.h"
 #include "pycontainer.h"
 #include "udsserviceobject.h"
@@ -142,6 +141,7 @@ public:
     void deleteModule(QString moduleName);
     void setIProject(IProject *pro);
     PyContainer *container() const;
+    QString curChannel = "CAN-1";
 
 public slots:
     void log(const QString &msg);
@@ -171,7 +171,7 @@ public slots:
     bool isArrayDifferent(QByteArray newArray, QByteArray oldArray);
 
     //diagnostic fuctions
-//    QVariantList syncDiaRequest(const QString &serviceName, int timeout = 3000);
+    QVariantList syncDiaRequest(const QString &serviceName, int timeout = 3000);
     int setServiceDataDirectly(const QString &serviceName, const QByteArray &rawData);
 
     // log interface
@@ -241,6 +241,11 @@ public slots:
             l.append(arg);
         }
         return l;
+    }
+
+    void getCurChannel(const QString &name)
+    {
+        curChannel = name;
     }
 
 signals:

@@ -1,7 +1,6 @@
 #ifndef SCRIPTCONSTANTS_H
 #define SCRIPTCONSTANTS_H
-/// @date: 2023.08.30 change by name
-/// @brief:
+
 #include <qnamespace.h>
 #include <QMap>
 #include <QVector>

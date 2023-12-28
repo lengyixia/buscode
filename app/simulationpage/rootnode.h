@@ -6,6 +6,7 @@ class QMenu;
 
 class RootNode : public BusNode
 {
+    Q_OBJECT
 public:
     RootNode(const QString &chnName,QWidget *parent = nullptr);
 
