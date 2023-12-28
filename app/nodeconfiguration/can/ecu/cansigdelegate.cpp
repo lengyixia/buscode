@@ -68,8 +68,18 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             }
             else
             {
+                double p = 0;
+
+//                it->processAsDouble((uint8_t*)m_periodicMessages.at(msgIdx)->getMessageRef().data(),p);
                 QComboBox *cb = new QComboBox(parent);
-                cb->addItems(valueList);
+
+                for (int i = 0;i<valueList.count();i++)
+                {
+                    it->getValueDescriptionValue(valueList.at(i),p);
+                    QString pre = QString("[")+QString::number(it->physicalToRawValue(p))+QString("]");
+                    cb->addItem(pre+valueList.at(i));
+                }
+//                cb->addItems(valueList);
                 editor = cb;
             }
             break;
@@ -96,14 +106,16 @@ void CanSigDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
         }
         case CanSigColumn::PhyValue:
         {
+            int j = value.toString().indexOf("]");
+            QString temp = value.toString().mid(j+1,-1);
             if(QLineEdit *le = qobject_cast<QLineEdit*>(editor))
             {
-                le->setText(value.toString());
+                le->setText(temp);
             }
             else
             {
                 QComboBox *cb = qobject_cast<QComboBox *>(editor);
-                cb->setCurrentText(value.toString());
+                cb->setCurrentText(temp);
             }
             return;
         }
