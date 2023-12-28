@@ -56,8 +56,6 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
     auto it = sigmap.begin() + row;
     switch (role)
     {
-        case Qt::TextAlignmentRole:
-            return QVariant(Qt::AlignLeft | Qt::AlignVCenter);
         case Qt::DisplayRole:
         {
             switch (CanSigColumn(col))
@@ -179,7 +177,7 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
 QVariant CanSigModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
     if ((orientation == Qt::Vertical) && (role == Qt::DisplayRole)) {
-        return (section < m_periodicMessages.size() ? QString::number(section+1) : "");
+        return (section < rowCount() ? QString::number(section+1) : "");
     }
 
     return QAbstractItemModel::headerData(section, orientation, role);
@@ -195,6 +193,24 @@ void CanSigModel::setActivedMsgIdx(int idx)
 int CanSigModel::getActivedMsgIdx() const
 {
     return m_activedMsgIdx;
+}
+
+int CanSigModel::getCurrentIdxBySigName(const QString &sigName)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_channel.name);
+    if(!network) return -1;
+
+    auto sigMap = getDbcSignalMap(network);
+    int i = 0;
+    for(auto it = sigMap.cbegin();it!=sigMap.cend();++it,++i)
+    {
+        if(it.key()==sigName)
+        {
+            return i;
+            break;
+        }
+    }
+    return -1;
 }
 
 void CanSigModel::fillHeaderModel(QStandardItemModel &headerModel)

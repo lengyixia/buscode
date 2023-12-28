@@ -23,6 +23,7 @@ public:
 
     void setActivedMsgIdx(int idx);
     int getActivedMsgIdx() const;
+    int getCurrentIdxBySigName(const QString &sigName);
 
 private:
     void fillHeaderModel(QStandardItemModel &headerModel);
