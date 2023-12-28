@@ -458,14 +458,13 @@ MainWindow::MainWindow(QWidget *parent)
     //设置默认接口数量
     interfacepage = new InterfacePage(this);
     interfacepage->setModal(false);
+    interfacepage->resize(410,237);
     AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
     initProjectHelper();
-
     ui->stackedWidget->setCurrentIndex(0);
 
 
     PythonQt::self()->init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
-
     BsCore &bscore = AppSingleton<BsCore>::instance();
     PythonQtScriptingConsole *console = bscore.container()->createNewConsole(this, Qt::WindowMinMaxButtonsHint);
     consoleWindow = new pythonConsoleWindow(console, this);
@@ -477,7 +476,6 @@ MainWindow::MainWindow(QWidget *parent)
     connect(&obj,&ProjectObject::linNumChange,msapyIDE,&pythonIDE::updateLIN);
     msapyIDE->setWindowFlags(Qt::Drawer);
     msapyIDE->hide();
-
 }
 
 /// @date: 2023-12-15  13:52 change by ly

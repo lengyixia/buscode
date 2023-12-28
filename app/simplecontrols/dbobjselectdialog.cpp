@@ -268,7 +268,6 @@ bool DbcSignalSelectDialog::getSelectSignal(QStringList &sigNameList, QList<quin
 bool DbcSignalSelectDialog::buildModels()
 {
     if(!AppSingleton<DataBaseManager>::instance().isLoadDatabase(m_channel)) return false;
-    Q_ASSERT(m_channel.type==Channel::CanChannel);
     m_model->setHorizontalHeaderLabels(QStringList()<<"Name"<<"Tx Node"<<"Id"<<"Comment");
     addCanSignal(m_channel.name);
     return true;

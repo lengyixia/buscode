@@ -13,6 +13,7 @@
 #include "dbobjselectdialog.h"
 #include "datawindow.h"
 #include <QMenu>
+#include "appmessagebox.h"
 
 CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent)
     : QWidget(parent)
@@ -337,4 +338,43 @@ void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
 
     // 显示菜单栏
     contextMenu.exec(ui->sigTableView->viewport()->mapToGlobal(pos));
+}
+
+void CanConfigurationWidget::on_findBtn_clicked()
+{
+    DbcSignalSelectDialog d(m_channel);
+    d.customExec();
+    QStringList sigNameList;
+    QList<quint32> msgIdList;
+    if(!d.getSelectSignal(sigNameList,msgIdList)) return;
+
+    quint32 id = msgIdList.last();
+    QString sigName = sigNameList.last();
+
+    //先选择对应信号的消息
+    int msgIdx = -1;
+    for(int i =0;i<m_periodicMessages.size();++i)
+    {
+        if(m_periodicMessages[i]->getId()==id)
+        {
+            msgIdx = i;
+            break;
+        }
+    }
+    if(msgIdx==-1)
+    {
+        AppMessageBox::information(this,"Find failed",QString("There is no signal for %1").arg(sigName));
+        return;
+    }
+    m_sigmodel->setActivedMsgIdx(msgIdx);
+
+    //选择对应信号
+    int sigIdx = m_sigmodel->getCurrentIdxBySigName(sigName);
+    qDebug() << sigIdx;
+    if(sigIdx != -1)
+    {
+        QModelIndex modelIdx = ui->sigTableView->model()->index(sigIdx,0);
+        ui->sigTableView->setCurrentIndex(modelIdx);
+        ui->sigTableView->scrollTo(modelIdx);
+    }
 }
