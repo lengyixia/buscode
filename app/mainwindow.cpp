@@ -679,7 +679,7 @@ void MainWindow::openRecentProject(QAction *action)
         setRecentProjectAction();
         return;
     }
-    AppSingleton<ProjectSaveHelper>::instance().newProject();
+    if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
     m_projectLoadHelper->loadProject(path);
 }
 
@@ -1192,7 +1192,7 @@ void MainWindow::on_projectStopBtn_clicked()
 
 void MainWindow::on_actionNew_Project_triggered()
 {
-    AppSingleton<ProjectSaveHelper>::instance().newProject();
+    if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
     setWindowTitle("BusInsight: New Project");
 }
 
@@ -1201,7 +1201,7 @@ void MainWindow::on_actionOpen_Project_triggered()
     isOpenPro = true;
     QString fileName = QFileDialog::getOpenFileName(this,"Open Project","./","(*.xml)");
     if(fileName.isEmpty()) return;
-    AppSingleton<ProjectSaveHelper>::instance().newProject();
+    if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
     m_projectLoadHelper->loadProject(fileName);
     isOpenPro = false;
 }
@@ -1271,7 +1271,7 @@ void MainWindow::on_actionImport_Project_triggered()
 
         return;
     }
-    AppSingleton<ProjectSaveHelper>::instance().newProject();
+    if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
     m_projectLoadHelper->loadProject(loadPath);
 }
 

@@ -27,7 +27,7 @@ class ProjectSaveHelper
 public:
 //    ProjectSaveHelper(MainWindow &mainWindow);
 
-    void newProject();
+    bool newProject();
     void saveProject(const QString &path);
 
     //将创建的QMdiSubWindow中的widget都进行保存
@@ -79,11 +79,12 @@ private:
     void saveNewTaskWindow();
 
 private:
-    MainWindow *m_mainWindow = nullptr;
-
-private:
     void clearToolBtnAction(QMenu *menu);
     void closeDialog(QDialog *d);
+    bool confirmCloseProject();
+
+private:
+    MainWindow *m_mainWindow = nullptr;
     //名字以界面看到的文字命名
     QList<TracePage*> m_traceList;
     QList<GraphicPage*> m_graphicList;

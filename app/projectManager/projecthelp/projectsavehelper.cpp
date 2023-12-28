@@ -16,6 +16,7 @@
 #include "projectobject.h"
 #include "connobject.h"
 #include "databasemanager.h"
+#include "appmessagebox.h"
 
 
 using namespace WizbusPorject;
@@ -37,8 +38,11 @@ static void setWindowAttribut(const PAttriArray &windowArray,const QRect &geomet
 //}
 
 //将程序初始化为刚打开时的状态
-void ProjectSaveHelper::newProject()
+bool ProjectSaveHelper::newProject()
 {
+    //提示保存
+    if(!confirmCloseProject()) return false;
+
     auto ui = m_mainWindow->ui;
     //停止项目
     ui->projectStopBtn->click();
@@ -96,6 +100,8 @@ void ProjectSaveHelper::newProject()
     m_canPanelList.clear();
     m_replayList.clear();
     m_newtaskList.clear();
+
+    return true;
 }
 
 //读取各个模块内容，最后保存到文件
@@ -523,4 +529,22 @@ void ProjectSaveHelper::clearToolBtnAction(QMenu *menu)
 void ProjectSaveHelper::closeDialog(QDialog *d)
 {
     if(d) d->close();
+}
+
+bool ProjectSaveHelper::confirmCloseProject()
+{
+    const QString saveStr = "Save";
+    const QString noSaveStr = "No save";
+    const QString cancelStr = "Cancel";
+    QString ret = AppMessageBox::information(m_mainWindow,"Do you want to save the project?","The current project is about to close. Do you need to save it",QStringList()<<saveStr<<noSaveStr<<cancelStr);
+    if(ret == saveStr)
+    {
+        m_mainWindow->on_actionSave_As_triggered();
+        return true;
+    }
+    else if(ret == noSaveStr)
+    {
+        return true;
+    }
+    return false;
 }
