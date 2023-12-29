@@ -38,6 +38,11 @@ QTableView::item
 	border-left-color: rgb(255, 255, 255);
 	border-right-color: rgb(128, 128, 128);
 	background-color: rgb(220, 220, 220);
+}
+
+QTableView::item:selected#sigTableView
+{
+	color: #E0671F;
 }</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
@@ -163,6 +168,13 @@ QTableView::item
        </widget>
       </item>
       <item>
+       <widget class="QPushButton" name="findBtn">
+        <property name="text">
+         <string/>
+        </property>
+       </widget>
+      </item>
+      <item>
        <spacer name="horizontalSpacer">
         <property name="orientation">
          <enum>Qt::Horizontal</enum>
@@ -211,6 +223,9 @@ QTableView::item
      </property>
      <property name="selectionMode">
       <enum>QAbstractItemView::SingleSelection</enum>
+     </property>
+     <property name="selectionBehavior">
+      <enum>QAbstractItemView::SelectRows</enum>
      </property>
      <attribute name="horizontalHeaderMinimumSectionSize">
       <number>45</number>

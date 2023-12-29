@@ -289,14 +289,17 @@ MainWindow::MainWindow(QWidget *parent)
 
     /// @date: 2023-12-25  13:31 change by ly
     /// @brief:修改背景颜色
-    ui->menubar->setStyleSheet("background-color:#FFCA58;");
-//    ui->frame->setStyleSheet("QFrame{background-color:#d3d7dd;}");
-//    ui->frame_2->setStyleSheet("QFrame{background-color:#d3d7dd;}");
-    ui->stackedWidget->setStyleSheet(".QStackedWidget{background:#FFFFFF;background-color:#FFFFFF;}");
+//    ui->menubar->setStyleSheet("background-color:#FFCA58;");
+    ui->menubar->setStyleSheet("background-color:#FFFFFF;");
 
-    ui->frame->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;background-color:#FFFFFF;}");
-    ui->frame_2->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;background-color:#FFFFFF;}");
-    ui->leftWidget->setStyleSheet("background-color:#FFFFFF;");
+//    ui->stackedWidget->setStyleSheet(".QStackedWidget{background:#FFFFFF;background-color:#FFFFFF;}");
+//    ui->frame->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;background-color:#FFFFFF;}");
+//    ui->frame_2->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;background-color:#FFFFFF;}");
+
+    ui->stackedWidget->setStyleSheet(".QStackedWidget{background:#FFFFFF;background-color:#d3d7dd;}");
+    ui->frame->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;background-color:#d3d7dd;}");
+    ui->frame_2->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;background-color:#d3d7dd;}");
+    ui->leftWidget->setStyleSheet("background-color:#464e5a;");
     //新建诊断按钮
     initbutton();
 
@@ -368,7 +371,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->tabWidget->addTab(m_mdiArea,"Page 1");
     ui->tabWidget->setStyleSheet("QTabWidget::pane#tabWidget{border: 1px solid black;background:#F2F2F2;}");
 //    ui->leftWidget->setStyleSheet(".QWidget{background:#FFFFFF;}");
-    ui->stackedWidget->setStyleSheet(".QStackWidget{background:#FFFFFF;}");
+//    ui->stackedWidget->setStyleSheet(".QStackWidget{background:#FFFFFF;}");
 
     ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
 
@@ -455,14 +458,13 @@ MainWindow::MainWindow(QWidget *parent)
     //设置默认接口数量
     interfacepage = new InterfacePage(this);
     interfacepage->setModal(false);
+    interfacepage->resize(410,237);
     AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
     initProjectHelper();
-
     ui->stackedWidget->setCurrentIndex(0);
 
 
     PythonQt::self()->init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
-
     BsCore &bscore = AppSingleton<BsCore>::instance();
     PythonQtScriptingConsole *console = bscore.container()->createNewConsole(this, Qt::WindowMinMaxButtonsHint);
     consoleWindow = new pythonConsoleWindow(console, this);
@@ -474,7 +476,6 @@ MainWindow::MainWindow(QWidget *parent)
     connect(&obj,&ProjectObject::linNumChange,msapyIDE,&pythonIDE::updateLIN);
     msapyIDE->setWindowFlags(Qt::Drawer);
     msapyIDE->hide();
-
 }
 
 /// @date: 2023-12-15  13:52 change by ly
@@ -678,7 +679,7 @@ void MainWindow::openRecentProject(QAction *action)
         setRecentProjectAction();
         return;
     }
-    AppSingleton<ProjectSaveHelper>::instance().newProject();
+    if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
     m_projectLoadHelper->loadProject(path);
 }
 
@@ -1191,7 +1192,7 @@ void MainWindow::on_projectStopBtn_clicked()
 
 void MainWindow::on_actionNew_Project_triggered()
 {
-    AppSingleton<ProjectSaveHelper>::instance().newProject();
+    if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
     setWindowTitle("BusInsight: New Project");
 }
 
@@ -1200,7 +1201,7 @@ void MainWindow::on_actionOpen_Project_triggered()
     isOpenPro = true;
     QString fileName = QFileDialog::getOpenFileName(this,"Open Project","./","(*.xml)");
     if(fileName.isEmpty()) return;
-    AppSingleton<ProjectSaveHelper>::instance().newProject();
+    if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
     m_projectLoadHelper->loadProject(fileName);
     isOpenPro = false;
 }
@@ -1270,7 +1271,7 @@ void MainWindow::on_actionImport_Project_triggered()
 
         return;
     }
-    AppSingleton<ProjectSaveHelper>::instance().newProject();
+    if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
     m_projectLoadHelper->loadProject(loadPath);
 }
 

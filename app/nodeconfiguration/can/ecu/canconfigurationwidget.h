@@ -48,6 +48,8 @@ private slots:
 
     void onContextMenuRequested(const QPoint &pos);
 
+    void on_findBtn_clicked();
+
 signals:
     void signalSelect(const QString& winName,const QString& signalName);
 

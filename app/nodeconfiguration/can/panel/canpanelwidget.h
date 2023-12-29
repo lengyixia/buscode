@@ -3,7 +3,6 @@
 
 #include <QWidget>
 #include "channel.h"
-class DbcSignalSelectDialog;
 class PanelSignalForm;
 
 namespace Ui {
@@ -33,7 +32,6 @@ private slots:
 private:
     Ui::CanPanelWidget *ui;
     QList<QWidget*> m_widgets;  //以前项目的vWidget
-    DbcSignalSelectDialog *m_dbcSigSelDialog = nullptr;
     QHash<QString, PanelSignalForm*> m_formTable;
     bool m_isRunning = false;
 };
