@@ -13,7 +13,7 @@
 
 bool isChinese = false;
 //注册自定义类型的信号
-static const char ICITS_ENGINE_NAME[] = "iEngine.exe";
+static const char ICITS_ENGINE_NAME[] = "iEngine_Pro.exe";
 void registerAll()
 {
     qRegisterMetaType<std::vector<std::shared_ptr<wizbus::RxDataMessage>>>("std::vector<std::shared_ptr<wizbus::RxDataMessage>>");

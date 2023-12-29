@@ -471,7 +471,7 @@ DISTFILES += \
 TRANSLATIONS += resource/busCN.ts \
     resource/busEN.ts
 
-
+RC_FILE = app.rc
 
 
 
