@@ -1,5 +1,4 @@
 ﻿#include "mainwindow.h"
-
 #include <QApplication>
 #include "wizbus_basic.h"
 #include "channel.h"
@@ -66,10 +65,8 @@ bool openBusEngine(){
         return true;
     }
 
-    QString path1 = "C:\\Program Files\\busInsight\\";
-    QString path2 = "C:\\Program Files (x86)\\busInsight\\";
-    if (executeFile(path1 + ICITS_ENGINE_NAME) ||
-        executeFile(path2 + ICITS_ENGINE_NAME)) {
+    QString appPath=qApp->applicationDirPath();  //IENGINE 和businsight 放在同一个目录下
+    if (executeFile(appPath + ICITS_ENGINE_NAME)) {
         return true;
     }
 
@@ -90,6 +87,7 @@ static inline QString getConfigPath()
     return configPath;
 }
 
+typedef void (WINAPI *PGNSI)(PCWSTR);
 
 int main(int argc, char *argv[])
 {

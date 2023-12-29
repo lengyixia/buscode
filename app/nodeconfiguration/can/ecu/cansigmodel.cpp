@@ -163,7 +163,9 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     case CanSigColumn::PhyValue:
     {
         double rawValue;
-        if(!it->getValueDescriptionValue(value.toString(),rawValue)) return false;
+        int i = value.toString().indexOf("]");
+        QString temp = value.toString().mid(i+1,-1);
+        if(!it->getValueDescriptionValue(temp,rawValue)) return false;
 
         it->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),rawValue);
         emit dataChanged(index, index);
