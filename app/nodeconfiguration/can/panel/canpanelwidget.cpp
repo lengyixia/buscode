@@ -264,3 +264,17 @@ void CanPanelWidget::on_runningBtn_clicked()
         }
     }
 }
+
+void CanPanelWidget::on_findBtn_clicked()
+{
+//    AllDbcSignalSelectDialog d;
+//    if(!d.customExec()) return;
+
+//    QList<std::tuple<QString,QString,quint32>> sigList;
+//    d.getSelectSignal(sigList);
+
+//    auto &last = sigList.last();
+//    QString vanme
+//    quint32 id = msgIdList.last();
+//    QString sigName = sigNameList.last();
+}

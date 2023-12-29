@@ -28,6 +28,7 @@ private slots:
     void on_addSigBtn_clicked();
     void on_deleteAllBtn_clicked();
     void on_runningBtn_clicked();
+    void on_findBtn_clicked();
 
 private:
     Ui::CanPanelWidget *ui;

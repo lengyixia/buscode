@@ -883,7 +883,6 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
                     {
                         m_mdiwindow->show();
                         m_mdiwindow->widget()->show();
-
                     }
                     if(!temp_mdi->m_funcitonsession.contains(m_diag))
                     {
