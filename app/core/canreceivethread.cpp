@@ -26,7 +26,7 @@ void CanReceiveThread::run()
         rxMsgVec.clear();
         msglen = MSGSIZE;
         int ret = wbRecvHandleMsg(AppSingleton<CanObject>::instance().m_recvHandle,rxMsgVec,&msglen,10);
-        if(ret == WIZBUS_NO_ERROR)
+        if(ret == SUCCESS)
         {
             emit recvNewMsg(rxMsgVec);
         }

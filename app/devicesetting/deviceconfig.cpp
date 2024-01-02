@@ -2697,7 +2697,7 @@ void DeviceConfig::feedbackPeriodicMessageTable()
         m_message.data = (unsigned char*)(dataStr.data());
         QString m_data = QString((char *)m_message.data);// 重复
 
-        m_message.dataLeng = dataStr.size();
+        m_message.dataLen = dataStr.size();
 //		confWrite.data.append(Utils::Base::hexString2ByteArray(dataStr));
         if(cb1->currentIndex() == 0 && m_data.size()>8)
         {

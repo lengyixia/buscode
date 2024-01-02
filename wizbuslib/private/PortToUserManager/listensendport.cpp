@@ -1,0 +1,149 @@
+#include "listensendport.h"
+#include "icommunication.h"
+#include "wizbus_error.h"
+#include "global/factoryglobal.h"
+
+
+ListenSendPort::ListenSendPort(const std::string &portName, const PortOption & option, int maxbuffer):
+    PortBasic(maxbuffer,false),m_portName(portName)
+    ,DeviceDiagnoseData(maxbuffer),portOption(option)
+{
+
+}
+
+ListenSendPort::~ListenSendPort()
+{
+    if(m_enablePolling)
+        CommInstance->removeListenPort(m_portName);
+}
+
+int ListenSendPort::sendData(TxDataMessage *message, bool isDiagnose)
+{
+    if(!CommInstance->isPortNameValid(m_portName))
+        return NO_PORT_FOUND;
+    TxDataArray tx(new wbByteArray);
+    tx->reserve(1024);
+    packSendData(message,isDiagnose,*tx);
+    int ret=CommInstance->addDataToTxList(tx);
+    return ret;
+}
+
+int ListenSendPort::sendCommand(const wbByteArray &message,bool isDiagnose)
+{
+    if(!CommInstance->isPortNameValid(m_portName))
+        return NO_PORT_FOUND;
+    SPData data(new wbByteArray);
+    packSendCommand(message,isDiagnose,*data);
+    return CommInstance->addDataToTxList(data);
+}
+
+int ListenSendPort::sendCommandWaitAnswer(const wbByteArray &command, bool isDiagnose, wbByteArray &answer,
+                                     uint32_t waittime)
+{
+    if(!CommInstance->isPortNameValid(m_portName))
+        return NO_PORT_FOUND;
+    SPData data(new wbByteArray);
+    auto head= packSendCommand(command,isDiagnose,*data);
+    int state=CommInstance->addDataToTxList(data);
+    if(state)
+        return state;
+    bool ret=false;
+
+    /// @date: 2023.09.25 change by mahg
+    /// @brief:同一时间只能有一个线程请求配置数据
+    std::unique_lock <std::mutex> lck(m_mutex);
+    auto func=FactoryGlobal::makeResponseFunction(answer,head,&ret,&cv);
+    portCommadRequestFunction=func; //添加回调函数
+
+    cv.wait_for(lck,std::chrono::milliseconds(waittime));
+    {
+        std::unique_lock<std::mutex> funcLock(funcExecMutex);
+        portCommadRequestFunction=nullptr;
+    }
+    return ret?SUCCESS:ERR_DEVICE_RESPONSE_TIMEOUT;
+}
+
+
+int ListenSendPort::readOneDiagnoseMessages(wbByteArray &msg, int waitTime)
+{
+    std::vector<PPortNameData> data;
+    data.resize(1);
+    if(DeviceDiagnoseData.wait_dequeue_bulk_timed(data.begin(),1,std::chrono::milliseconds(waitTime))!=0){
+        data[0]->second->swap(msg);
+        return SUCCESS;
+    }
+    return NO_MESSAGE_RECIEVED;
+}
+
+void ListenSendPort::recieveCommanAnswer(const SPData &answer)
+{
+    std::unique_lock<std::mutex> funcLock(funcExecMutex);
+    if(portCommadRequestFunction)
+        portCommadRequestFunction(answer);
+}
+
+void ListenSendPort::setEnalbePolling(bool v)
+{
+    if(v&&!m_enablePolling)
+        CommInstance->addListenPort(m_portName);
+    if(m_enablePolling&&!v)
+        CommInstance->removeListenPort(m_portName);
+    PortBasic::setEnalbePolling(v);
+}
+
+void ListenSendPort::clearRxBuffer()
+{
+    std::vector<PPortNameData> throwaway;
+    throwaway.resize(1000);
+    clearRawDataBufer(throwaway);
+    clearDiagnoseDataBufer(throwaway);
+}
+
+void ListenSendPort::updatePortOption()
+{
+    CommInstance->getPortOption(m_portName,portOption);
+    portOptionChangFlag=true;
+}
+
+std::string ListenSendPort::getDeviceName() const
+{
+    return std::get<2>(nowUsedPortOption);
+}
+
+char ListenSendPort::getPortInstance()
+{
+    return std::get<1>(portOption);
+}
+
+void ListenSendPort::packSendData(const TxDataMessage *message, bool diag, wbByteArray &dest)
+{
+    packDataHead(dest);
+    packDataFrame(message,diag,dest);
+}
+
+void ListenSendPort::packDataHead(wbByteArray &dest)
+{
+    dest.emplace_back(ToDevice);//第一字节0，代表后边为设备名，1为端口名，2为iengine
+    if(portOptionChangFlag)
+    {
+        nowUsedPortOption=portOption;
+        portOptionChangFlag=false;
+    }
+    dest.insert(dest.end(),std::get<2>(nowUsedPortOption).begin(),std::get<2>(nowUsedPortOption).end());
+    dest.emplace_back('\0');
+}
+
+void ListenSendPort::packInstance(bool isCommand, wbByteArray &dest)
+{
+    dest.emplace_back((isCommand?0x80:0x40)|std::get<1>(nowUsedPortOption)); //协议实例
+}
+
+void ListenSendPort::clearRawDataBufer(std::vector<PPortNameData> &throwAway)
+{
+    while(DeviceRawData.try_dequeue_bulk(throwAway.begin(),throwAway.size())!=0);
+}
+
+void ListenSendPort::clearDiagnoseDataBufer(std::vector<PPortNameData> &throwAway)
+{
+   while(DeviceDiagnoseData.try_dequeue_bulk(throwAway.begin(),throwAway.size())!=0);
+}

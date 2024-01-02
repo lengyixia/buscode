@@ -1,0 +1,28 @@
+#ifndef LINPORT_H
+#define LINPORT_H
+
+
+#include "listensendport.h"
+#include "GlobalDefine.h"
+
+enum LIN_VERSION{
+    LIN1_3 =0,
+    LIN2_0
+};
+
+class LinPort : public ListenSendPort
+{
+public:
+    LinPort(const std::string &portname,const PortOption& op,uint16_t maxbuffer);
+    ~LinPort();
+    virtual bool protocolMatch(WizbusProtocol type)override;
+    void recvDiagnoseMessage(const SPData& data) override;
+    void setDoLinRecvFunction(DOLINDATA_FUNCTION_OBJ obj);
+    void clearDoLinRecvFunction();
+private:
+    virtual void packDataFrame(const TxDataMessage* message,bool isDiagnose,wbByteArray& dest)override;
+    virtual wbByteArray packSendCommand(const wbByteArray& command,bool isDiagnose,wbByteArray& dest)override;
+    DOLINDATA_FUNCTION_OBJ doLinRecvCallBack;
+};
+
+#endif // LINPORT_H

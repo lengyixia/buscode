@@ -86,7 +86,6 @@ HEADERS += \
     iconfig.h \
     iproject.h \
     logformat.h \
-#    logwriter.h \
     monitorpage/busloadpage/statisticsdata.h \
     monitorpage/graphicpage/graphicvaluechangedialog.h \
     monitorpage/logviewwindow/logviewthread.h \
@@ -207,14 +206,8 @@ HEADERS += \
     xbase/xmessage.h \
     xbase/xnetwork.h \
     xbase/xsimulator.h \
-#    xblock/replayfilter.h \
     xblock/saveconfiginterface.h \
-#    xblock/simulationframe.h \
-#    xblock/simulationview.h \
     xblock/xblock.h \
-#    xblock/xbusframe.h \
-#    xblock/xreplayworker.h \
-#    xblock/xsendworker_win.h \
     xbusframe.h \
     xtrigger.h
 
@@ -366,19 +359,12 @@ SOURCES += \
     xbase/xmessage.cpp \
     xbase/xnetwork.cpp \
     xbase/xsimulator.cpp \
-#    xblock/replayfilter.cpp \
     xblock/saveconfiginterface.cpp \
-#    xblock/simulationframe.cpp \
-#    xblock/simulationview.cpp \
     xblock/xblock.cpp \
-#    xblock/xbusframe.cpp \
-#    xblock/xreplayworker.cpp \
-#    xblock/xsendworker_win.cpp \
     xbusframe.cpp \
     xcmdframe.cpp \
     xcommdefine.cpp \
     xtrigger.cpp
-
 
 
 # You can also make your code fail to compile if it uses deprecated APIs.
@@ -409,52 +395,56 @@ INCLUDEPATH += $$PWD/uds
 INCLUDEPATH += $$PWD/projectManager
 INCLUDEPATH += $$PWD/projectManager/projecthelp
 INCLUDEPATH += $$PWD/devicesetting
-INCLUDEPATH += $$PWD/libqtfibex
 INCLUDEPATH += $$PWD/script
-INCLUDEPATH += $$PWD/libqScintilla
-INCLUDEPATH += $$PWD/libqScintilla/src/Qsci
-INCLUDEPATH += $$PWD/libqtfibex/inc
-INCLUDEPATH += $$PWD/libqtfibex/src
 INCLUDEPATH += $$PWD/xbase
-INCLUDEPATH += $$PWD/libqtdbc
-INCLUDEPATH += $$PWD/libqtdbc/inc
-INCLUDEPATH += $$PWD/libqtdbc/src
-INCLUDEPATH += $$PWD/libqtldf/inc
-INCLUDEPATH += $$PWD/libqtldf
-INCLUDEPATH += $$PWD/libqScintilla
-INCLUDEPATH += $$PWD/libqScintilla/src/Qsci
 INCLUDEPATH += $$PWD/carConfig
 INCLUDEPATH += $$PWD/onboardapplication
 INCLUDEPATH += $$PWD/Log2CsvConvertor
-DEPENDPATH += $$PWD/libqScintilla/src/Qsci
-INCLUDEPATH += $$PWD/libmaterial
-INCLUDEPATH += $$PWD/lib
 INCLUDEPATH += $$PWD/aboutdialog
 INCLUDEPATH += $$PWD/upgrade
 INCLUDEPATH += $$PWD/script
+INCLUDEPATH += $$PWD/include/binlog
+INCLUDEPATH += $$PWD/include/matiteral
+INCLUDEPATH += $$PWD/libqcustomplot
+
+#pythonqt
 INCLUDEPATH += $$PWD/libpythonqt/src
 INCLUDEPATH += $$PWD/libpythonqt/src/gui
-
-INCLUDEPATH += $$PWD/libbinlog/include
-
-DEPENDPATH += $$PWD/libbinlog/include
-
-include($$PWD/libspx/libspx.pri)
-include($$PWD/libqxtbase/libqxtbase.pri)
-include($$PWD/libqtdbc/libqtdbc.pri)
-include($$PWD/libbinlog/libbinlog.pri)
-include($$PWD/libqcustomplot/libqcustomplot.pri)
-include($$PWD/qtcsv/qtcsv.pri)
 include($$PWD/libpythonqt/build/common.prf)
 include($$PWD/libpythonqt/build/python.prf)
 include($$PWD/libpythonqt/libpythonqt.pri)
-include($$PWD/utils/utils.pri)
-include($$PWD/libqtfibex/libQtFibex.pri)
-include($$PWD/libqtldf/libqtldf.pri)
-include($$PWD/libqScintilla/libqScintilla.pri)
-include($$PWD/libmaterial/libmaterial.pri)
 
-#include($$PWD/libqt)
+
+#动态库头文件
+INCLUDEPATH += $$PWD/../libqtdbc/inc
+INCLUDEPATH += $$PWD/../libqScintilla/src/Qsci
+INCLUDEPATH += $$PWD/../libqtfibex/inc
+INCLUDEPATH += $$PWD/../libqtldf/inc
+INCLUDEPATH += $$PWD/../libqxtbase
+INCLUDEPATH += $$PWD/../qtcsv/include/qtcsv
+INCLUDEPATH += $$PWD/../wizbuslib/publicheader
+
+
+
+
+include($$PWD/../common.pri)
+
+LIBS += -L$$lib_out_dir \
+        -llibqtdbc      \
+        -llibqtfibex    \
+        -llibQtLdf      \
+        -llibqxtbase    \
+        -lqscintilla2_qt5    \
+        -lwizbus_lib    \
+
+
+LIBS += -L$$PWD/lib  \
+        -lbinlog \
+        -llibcomponents \
+        -llibpythonqt \
+
+
+
 INCLUDEPATH += $$(BOOST)
 
 # Default rules for deployment.
@@ -466,7 +456,6 @@ RESOURCES += \
     resource.qrc
 
 DISTFILES += \
-    ../libqScintilla/scintilla/include/License.txt \
     resource/SapaPyLib_Jedi/SapaPyLib.py \
     resource/SapaPyLib_Jedi/sapa_jedi.py \
     script/src/src.pri

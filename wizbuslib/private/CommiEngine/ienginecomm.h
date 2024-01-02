@@ -1,0 +1,58 @@
+#ifndef IENGINECOMM_H
+#define IENGINECOMM_H
+
+#include <vector>
+#include <string>
+#include <thread>
+#include <atomic>
+#include <chrono>
+#include <WinSock2.h>
+#include <Windows.h>
+#include <condition_variable>
+#include <mutex>
+#include <GlobalDefine.h>
+
+#define  RXHEADERSIZE 1024
+#define  RXBODYSIZE   1024*16
+
+//和engine建立连接并通信
+namespace wizbus {
+class ICommunication;
+
+class IEngineConnect
+{
+public:
+    IEngineConnect(ICommunication* parent);
+    ~IEngineConnect();
+
+    void disconnectToServer();
+    bool getIsConnect()const{return isConnnect;}
+    void startRead();
+    int  writeData(const wbByteArray& data);
+    std::pair<uint16_t,bool> getPortAndState()const;
+
+    void stopRead();
+
+private:
+    ICommunication* m_parent;
+    void readTask();
+    void closeIengineSocket();
+    void closeSocketWhenQuit();
+    void connectEngineWhenStart();
+    void reconnectIengine();
+    SOCKET m_socket = INVALID_SOCKET;
+    std::string m_serverIp;
+    uint16_t m_serverPort;
+    bool isConnnect=false;
+    std::thread readThread;
+    bool readEnable=true;
+    std::vector<uint8_t> rxVector;
+    std::vector<uint8_t> lastTimeLeft; //上次处理剩下的数据
+    bool readPortFromFile(uint16_t& port); //从文件读取
+    bool readPortFromShanm(uint16_t& port);//从共享内存读取
+    std::thread connthreadWhenStart;
+};
+
+}
+
+#endif // IENGINECOMM_H
