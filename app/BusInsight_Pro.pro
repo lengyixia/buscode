@@ -24,6 +24,7 @@ FORMS += \
     devicesetting/msgsenderdialog.ui \
     mainwindow.ui \
     monitorpage/busloadpage/busloadpage.ui \
+    monitorpage/graphicpage/graphicvaluechangedialog.ui \
     monitorpage/logviewwindow/logviewwidget.ui \
     monitorpage/tracepage/tracepage.ui \
     monitorpage/tracepage/tracesettingdialog.ui \
@@ -87,6 +88,7 @@ HEADERS += \
     logformat.h \
 #    logwriter.h \
     monitorpage/busloadpage/statisticsdata.h \
+    monitorpage/graphicpage/graphicvaluechangedialog.h \
     monitorpage/logviewwindow/logviewthread.h \
     monitorpage/logviewwindow/logviewwidget.h \
     mainwindow.h \
@@ -247,6 +249,7 @@ SOURCES += \
     iconfig.cpp \
     iproject.cpp \
 #    logwriter.cpp \
+    monitorpage/graphicpage/graphicvaluechangedialog.cpp \
     monitorpage/logviewwindow/logviewthread.cpp \
     monitorpage/logviewwindow/logviewwidget.cpp \
     main.cpp \
