@@ -94,6 +94,16 @@ void CanPanelWidget::addNewPanelSignalForm(quint32 id,const QString &vName,const
     sigInfo.m_minPhyValue = sig->minimumPhysicalValue;
     sigInfo.m_maxPhyValue = sig->maximumPhysicalValue;
     defaultValue = sig->rawToPhysicalValue(0);
+    bool ok = false;
+    DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
+    auto it = dbObj.getDbcMessage(vName,id,ok).m_signals.cbegin();
+    double p =0;
+    for (int i =0;i< sigInfo.m_valueList.count();i++)
+    {
+        it->getValueDescriptionValue(sigInfo.m_valueList.at(i),p);
+        QString pre = QString("[")+QString::number(it->physicalToRawValue(p))+QString("]");
+        sigInfo.m_valueList.replace(i,pre+sigInfo.m_valueList.at(i));
+    }
     if(sigInfo.m_valueList.empty())
     {
         QString tmp = sigValue.isEmpty() ? QString::number(defaultValue,'f',6)
@@ -125,11 +135,21 @@ void CanPanelWidget::addNewPanelSignalForm(quint32 id,const QString &vName,const
 
 void CanPanelWidget::UpdateSigValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue)
 {
-    qDebug() << QString("msgId:%1,vName:%2,sigName:%3,sigValue:%4").arg(msgId).arg(vName,sigName,sigValue);
+
+//    DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
+//    bool ok =false;
+//    auto it = dbObj.getDbcMessage(vName,msgId,ok).m_signals.cbegin();
+//    double p =0;
+//    it->getValueDescriptionValue(sigName,p);
+
+    int j = sigName.indexOf("]");
+    QString temp = sigName.mid(j+1,-1);
+
+    qDebug() <<QString("msgId:%1,vName:%2,sigName:%3,sigValue:%4").arg(msgId).arg(vName,sigName,sigValue);
     if(!m_isRunning) return;
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vName);
     if(!network) return;
-    auto sig = network->findSignalByName(sigName);
+    auto sig = network->findSignalByName(temp);
     if(!sig) return;
 
     bool ok;

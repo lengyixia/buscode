@@ -11,6 +11,7 @@
 
 #include "canobject.h"
 #include "connobject.h"
+#include "graphicvaluechangedialog.h"
 
 const QString GraphicPage::graphicPage = "GraphicPage";
 IndexAllocater GraphicPage::m_indexAllocater;
@@ -67,12 +68,46 @@ QList<QPair<QString, QString> > GraphicPage::getChannelAndSignals()
 }
 
 void GraphicPage::addNewSignals(const QList<std::pair<QString, QString> > &sigList)
+//void GraphicPage::addNewSignals(const QList<std::tuple<QString,QString,quint32>> &sigList)
 {
     bool hasRepeat = false;
     for(int i =0;i<sigList.size();++i)
     {
-        const QString chnname = sigList[i].first;
-        const QString signame = sigList[i].second;
+//        const QString chnname = sigList[i].first;
+//        const QString signame = sigList[i].second;
+
+//        quint32 id = std::get<2>(sigList[i]);
+        QString chnname = std::get<0>(sigList[i]);
+        QString signame = std::get<1>(sigList[i]);
+
+//        AllDbcSignalSelectDialog d;
+//        if(!d.customExec()) return;
+
+//        QList<std::tuple<QString,QString,quint32>> sigList1;
+//        m_sigSelectDialog->getSelectSignal(sigList1);
+//        quint32 id = std::get<2>(sigList1[i]);
+////        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnname);
+////        if(!network) return;
+////        auto msg = network->findMsgByName(signame);
+//        bool ok = false;
+////        quint32 id = msg->id;
+
+
+//        DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
+////        auto message = dbObj.getDbcMessage(msgdata->getChnName(),msgdata->getId(),ok);
+////        if(!ok) return nullptr;
+
+////        auto it = message.m_signals.cbegin();
+//        auto it = dbObj.getDbcMessage(chnname,id,ok).m_signals.cbegin();
+//        QStringList valueList = DBCHelper::getSignalDescriptionValues(&(it.value()));
+//        double p =0;
+//        for (int j = 0;j<valueList.count();j++)
+//        {
+//            it->getValueDescriptionValue(valueList[j],p);
+//            QString pre = QString("[")+QString::number(it->physicalToRawValue(p))+QString("]");
+//            signame.prepend(pre);
+//        }
+
         const QString realName = QString("%1:%2").arg(chnname).arg(signame);
         if(m_axisRects.contains(realName))
         {
@@ -421,6 +456,7 @@ void GraphicPage::addSignal()
     if(!m_sigSelectDialog->customExec()) return;
 
     QList<std::pair<QString,QString>> sigList;
+//    QList<std::tuple<QString,QString,quint32>> sigList;
     if(!m_sigSelectDialog->getSelectSignal(sigList)) return;
 
     addNewSignals(sigList);
@@ -428,6 +464,7 @@ void GraphicPage::addSignal()
 
 void GraphicPage::addselectSignal(QString chnname,QString signalName)
 {
+//    QList<std::tuple<QString,QString,quint32>> sigList;
     QList<std::pair<QString,QString>> sigList;
     std::pair<QString,QString> pair;
     pair.first = chnname;
@@ -450,32 +487,32 @@ void GraphicPage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusData
 
 void GraphicPage::signalValueChange()
 {
-//    GraphicValueChangeDialog *graphicValueChangeDialog;
-//    int column;
+    GraphicValueChangeDialog *graphicValueChangeDialog;
+    int column=2;
 //    if (IS_BUS_ALL(m_bus)) {
 //        column = 4;
 //    } else {
 //        column = 2;
 //    }
-//    for (int index = m_signalList->rowCount() - 1; index >= 0; index--) {
-//        QTableWidgetItem *item = m_signalList->item(index, column);
-//        if (item == nullptr) {
-//            continue;
-//        }
-//        if (item->isSelected()) {
-//            QString itemData = item->data(ROLE_DB_VALUE).toString();
-//            if (m_valueChangedDialogMap.contains(itemData)) {
-//                m_valueChangedDialogMap[itemData]->show();
-//            } else {
-//                graphicValueChangeDialog = new GraphicValueChangeDialog(m_signalValueChangeAttri[index], pro,
-//                                                    m_graphs.value(item->data(ROLE_DB_VALUE).toString().split("::").last())->pen().color(), this);
-//                m_valueChangedDialogMap.insert(itemData, graphicValueChangeDialog);
-//                graphicValueChangeDialog->setWindowTitle("Change Value");
-//                graphicValueChangeDialog->show();
-//            }
-//            break;
-//        }
-//    }
+    for (int index = m_signalList->rowCount() - 1; index >= 0; index--) {
+        QTableWidgetItem *item = m_signalList->item(index, column);
+        if (item == nullptr) {
+            continue;
+        }
+        if (item->isSelected()) {
+            QString itemData = item->data(ROLE_DB_VALUE).toString();
+            if (m_valueChangedDialogMap.contains(itemData)) {
+                m_valueChangedDialogMap[itemData]->show();
+            } else {
+                graphicValueChangeDialog = new GraphicValueChangeDialog(m_signalValueChangeAttri[index],/* pro,*/
+                                                    m_graphs.value(item->data(ROLE_DB_VALUE).toString().split("::").last())->pen().color(), this);
+                m_valueChangedDialogMap.insert(itemData, graphicValueChangeDialog);
+                graphicValueChangeDialog->setWindowTitle("Change Value");
+                graphicValueChangeDialog->show();
+            }
+            break;
+        }
+    }
 }
 
 void GraphicPage::removeSignal()
@@ -1399,7 +1436,7 @@ void GraphicPage::getTicks(const QString &chnName, const QString &sigName, QMap<
             if(!sig) return;
             for(auto it = sig->valueDescriptions.constBegin();it!=sig->valueDescriptions.constEnd();++it)
             {
-                ticks.insert(static_cast<double>(it.key()),it.value());
+                ticks.insert(static_cast<double>(it.key()),it.value()+QString("[")+QString::number(static_cast<double>(it.key()))+QString("]"));
             }
             break;
         }

@@ -410,7 +410,7 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum,int linnu
     for (int i = 0;i<ui->treeWidget->topLevelItemCount();i++)
     {
         QTreeWidgetItem *item = ui->treeWidget->topLevelItem(i);
-        item->setIcon(0,QIcon(":/resource/mainwindow/expanded.png"));
+        item->setIcon(0,QIcon(":/resource/mainwindow/expand.png"));
         ui->treeWidget->setIconSize(QSize(16,16));
 //        item->setexpandedicon
 
