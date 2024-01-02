@@ -429,7 +429,7 @@ QWidget* DataWindow::createTopWidget()
 
     hLayout->addWidget(addBtn);
     hLayout->addWidget(findBtn);
-    hLayout->addItem(new QSpacerItem(20, 20, QSizePolicy::Expanding, QSizePolicy::Minimum));
+    hLayout->addItem(new QSpacerItem(20,20, QSizePolicy::Expanding, QSizePolicy::Minimum));
     return topWidget;
 }
 
