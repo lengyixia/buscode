@@ -15,7 +15,7 @@
 
 # for all debug builds, add "_d" extension to target
 CONFIG(debug, debug|release) {
-  TARGET = $${TARGET}_d
+  TARGET = $${TARGET}
   message(TARGET:$$TARGET)
 }
 
@@ -34,12 +34,12 @@ PYTHONQT_GENERATED_PATH = $$PWD/../generated_cpp
       else:contains( QT_MINOR_VERSION, 11 ) { 
         PYTHONQT_GENERATED_PATH = $$PWD/../generated_cpp_511
       }
-#      else:contains( QT_MINOR_VERSION, 12 ) {
-#        PYTHONQT_GENERATED_PATH = $$PWD/../generated_cpp_512
-#      }
-#      else:contains( QT_MINOR_VERSION, 14 ) {
-#        PYTHONQT_GENERATED_PATH = $$PWD/../generated_cpp_512
-#      }
+     else:contains( QT_MINOR_VERSION, 12 ) {
+       PYTHONQT_GENERATED_PATH = $$PWD/../generated_cpp_512
+     }
+     else:contains( QT_MINOR_VERSION, 14 ) {
+       PYTHONQT_GENERATED_PATH = $$PWD/../generated_cpp_512
+     }
       else:contains( QT_MINOR_VERSION, 1 ) {
         PYTHONQT_GENERATED_PATH = $$PWD/../generated_cpp_50
       }
