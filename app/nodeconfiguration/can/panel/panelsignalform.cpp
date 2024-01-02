@@ -26,7 +26,7 @@ PanelSignalForm::PanelSignalForm(SignalType type,
     ui->commentEdit->setPlaceholderText(rname);
     ui->commentEdit->setText(rname);
     ui->commentEdit->setContextMenuPolicy(Qt::NoContextMenu);
-    ui->commentEdit->setStyleSheet("background-color:rgb(240,240,240);border:0px solid black");
+    ui->commentEdit->setStyleSheet("background-color:rgb(240,240,240);border:0px solid black;");
 //    ui->lbSignalName->setText(m_signalInfo.m_sigName);
     m_signalInfo.m_unit = m_signalInfo.m_unit == "Unitless" ? "" : m_signalInfo.m_unit;
     if (m_signalInfo.m_unit == "Unitless"){
@@ -196,8 +196,10 @@ void PanelSignalForm::CreateContextMenu()
 {
     m_deleteSelf = new QAction("Delete",this);
     m_renameAct = new QAction("Rename",this);
+    m_uncheckAct = new QAction("UnCheck",this);
     m_menu.addAction(m_deleteSelf);
     m_menu.addAction(m_renameAct);
+    m_menu.addAction(m_uncheckAct);
 }
 
 void PanelSignalForm::contextMenuEvent(QContextMenuEvent* event)
@@ -212,6 +214,13 @@ void PanelSignalForm::setCanMove(bool canMove)
     m_canMove = canMove;
 }
 
+void PanelSignalForm::setSelected(bool selected)
+{
+    QString qssStr = QString("background-color:rgb(240,240,240);border:0px solid black;");
+    if(selected) qssStr += "color:#E0671F";
+    ui->commentEdit->setStyleSheet(qssStr);
+}
+
 void PanelSignalForm::DoContext(QAction *selectedAction)
 {
     if (selectedAction == m_deleteSelf)
@@ -223,6 +232,10 @@ void PanelSignalForm::DoContext(QAction *selectedAction)
         QString text = AppInputDialog::getText(this,"Rename","Please input new signal name.",ui->commentEdit->text());
         if(text.isEmpty()) return;
         ui->commentEdit->setText(text);
+    }
+    else if(selectedAction == m_uncheckAct)
+    {
+        setSelected(false);
     }
 }
 

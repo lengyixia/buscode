@@ -62,7 +62,7 @@ private slots:
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
 
 private:
-    int m_bus;
+    //int m_bus;
     static const QStringList headerLabel;
     QTableWidget *tableWidget;
 
@@ -76,6 +76,7 @@ private:
     QMap<QString,Witem> delayTimeMap;
     void addSignal();
     void removeSignal();
+    void findSignal();
 
     QWidget* createTopWidget();
     QWidget* createCoreWidget();

@@ -8,6 +8,7 @@
 static QMap<quint8,QString> errorMap {
     {0x00,"Success"},
     //can
+    {0x1C,"Wrong Length"},
     {0x22,"ACK Error"},{0x23,"Bit0 Error"},{0x24,"Stuff Error"},{0x25,"Form Error"},{0x26,"CRC Error"},
     {0x41,"Data Bit Error"},{0x42,"Data Stuff Error"},{0x43,"Data Form Error"},{0x44,"Data CRC Error"},
     {0x61,"Time Out"},

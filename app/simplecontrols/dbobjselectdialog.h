@@ -84,6 +84,8 @@ class AllDbcSignalSelectDialog : public DbObjSelectDialog
 public:
     explicit AllDbcSignalSelectDialog(QWidget *parent = nullptr);
 
+    //返回格式,例：CAN-1:DriverSBR
+    static QString getRealSigName();
     //返回<vanem,signame>
     bool getSelectSignal(QList<std::pair<QString,QString>> &sigList);
     //返回<vname,signame,id>

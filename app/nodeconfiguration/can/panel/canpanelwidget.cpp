@@ -267,14 +267,25 @@ void CanPanelWidget::on_runningBtn_clicked()
 
 void CanPanelWidget::on_findBtn_clicked()
 {
-//    AllDbcSignalSelectDialog d;
-//    if(!d.customExec()) return;
+    const QString rName = AllDbcSignalSelectDialog::getRealSigName();
+    if(rName.isEmpty()) return;
 
-//    QList<std::tuple<QString,QString,quint32>> sigList;
-//    d.getSelectSignal(sigList);
+    PanelSignalForm *panel = nullptr;
+    for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)
+    {
+        if(it.key() == rName)
+        {
+            panel = it.value();
+            break;
+        }
+    }
 
-//    auto &last = sigList.last();
-//    QString vanme
-//    quint32 id = msgIdList.last();
-//    QString sigName = sigNameList.last();
+    if(!panel)
+    {
+        AppMessageBox::information(this,"Find failed",QString("There is no signal for %1").arg(rName));
+        return;
+    }
+
+    panel->setSelected(true);
+    ui->panelScrollAera->ensureWidgetVisible(panel);
 }

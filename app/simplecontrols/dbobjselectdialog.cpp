@@ -339,6 +339,20 @@ AllDbcSignalSelectDialog::AllDbcSignalSelectDialog(QWidget *parent)
     setWindowTitle("Signals");
 }
 
+QString AllDbcSignalSelectDialog::getRealSigName()
+{
+    AllDbcSignalSelectDialog d;
+    if(!d.customExec()) return QString();
+
+    QList<std::pair<QString,QString>> sigList;
+    d.getSelectSignal(sigList);
+
+    const auto &last = sigList.last();
+    const QString vName = last.first;
+    const QString sigName = last.second;
+    return vName + ":" + sigName;
+}
+
 bool AllDbcSignalSelectDialog::getSelectSignal(QList<std::pair<QString, QString> > &sigList)
 {
     sigList.clear();

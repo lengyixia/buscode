@@ -223,7 +223,24 @@ void DataWindow::removeSignal()
     }
 }
 
+void DataWindow::findSignal()
+{
+    const QString rName = AllDbcSignalSelectDialog::getRealSigName();
+    if(rName.isEmpty()) return;
 
+    for(int i =0;i<tableWidget->rowCount();++i)
+    {
+        const QString chnName = tableWidget->item(i,0)->text();
+        const QString sigName = tableWidget->item(i,1)->text();
+        if(chnName + ":" + sigName == rName)
+        {
+            QModelIndex modelIdx = tableWidget->model()->index(i,0);
+            tableWidget->scrollTo(modelIdx);
+            tableWidget->setCurrentIndex(modelIdx);
+            break;
+        }
+    }
+}
 
 //void DataWindow::addSignalName(QString str, bool CheckState, QString sigFamily)
 //{
@@ -406,7 +423,12 @@ QWidget* DataWindow::createTopWidget()
     addBtn->setToolTip("Add Signal");
     connect(addBtn,&QPushButton::clicked,this,&DataWindow::addSignal);
 
+    QPushButton *findBtn = new QPushButton(topWidget);
+    addBtn->setToolTip("Search Signals");
+    connect(findBtn,&QPushButton::clicked,this,&DataWindow::findSignal);
+
     hLayout->addWidget(addBtn);
+    hLayout->addWidget(findBtn);
     hLayout->addItem(new QSpacerItem(20, 20, QSizePolicy::Expanding, QSizePolicy::Minimum));
     return topWidget;
 }
@@ -415,6 +437,7 @@ QWidget* DataWindow::createCoreWidget()
 {
     tableWidget = new QTableWidget(this);
     tableWidget->setInputMethodHints(Qt::ImhHiddenText);
+    tableWidget->setSelectionBehavior(QAbstractItemView::SelectRows);
 
     if (tableWidget->columnCount() < 6)
         tableWidget->setColumnCount(6);
@@ -433,7 +456,7 @@ QWidget* DataWindow::createCoreWidget()
 
     tableWidget->setObjectName(QStringLiteral("tableWidget"));
     tableWidget->setContextMenuPolicy(Qt::CustomContextMenu );
-    tableWidget->setStyleSheet("QHeaderView::section{background:#FFFFFF;}");
+    //tableWidget->setStyleSheet("QHeaderView::section{background:#F4F4F4;}");
     connect(tableWidget, SIGNAL(customContextMenuRequested(QPoint)), this, SLOT(customMenuRequested(QPoint)));
     return tableWidget;
 }
