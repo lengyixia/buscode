@@ -1,4 +1,4 @@
-
+#include "icommunication.h"
 #include "portbasic.h"
 #include "wizbus_error.h"
 #include "global/factoryglobal.h"

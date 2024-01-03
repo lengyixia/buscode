@@ -4,6 +4,7 @@
 #include "multilistenport.h"
 #include "canport.h"
 #include "linport.h"
+#include "icommunication.h"
 
 using namespace  std ;
 

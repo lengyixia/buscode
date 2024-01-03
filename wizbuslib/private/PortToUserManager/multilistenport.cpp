@@ -1,6 +1,6 @@
 #include "multilistenport.h"
 #include "global/factoryglobal.h"
-
+#include "icommunication.h"
 MultiListenPort::MultiListenPort(wb_uint16_t maxBuffer):PortBasic(maxBuffer,true)
 {
 

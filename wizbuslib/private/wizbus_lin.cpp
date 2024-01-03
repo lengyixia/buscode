@@ -182,6 +182,7 @@ int wbSetLinSlaveData(const wb_int8_t *chnName, wb_uint8_t id, wb_uint8_t *data,
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x10};
     arr.emplace_back(id);
+    arr.emplace_back(saveFlag);
     arr.emplace_back(autoCheckSum);
     arr.insert(arr.end(),data,data+length);
     int ret=sendLinSetCommandCheckOk(chnName,arr,false);
@@ -196,12 +197,13 @@ int wbEnableLinSlaveData(const wb_int8_t *chnName, wb_uint8_t id, wb_uint8_t ena
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x12};
     arr.emplace_back(id);
+    arr.emplace_back(saveFlag);
     arr.emplace_back(enable);
     int ret=sendLinSetCommandCheckOk(chnName,arr,false);
     return ret;
 }
 
-int wbClearLinSlaveData(const wb_int8_t *chnName, wb_uint8_t id)
+int wbClearLinSlaveData(const wb_int8_t *chnName, wb_uint8_t id,wb_uint8_t saveFlag)
 {
     std::string port(chnName);
     auto protocol=CommInstance->getPortProtocol(port);
@@ -209,17 +211,19 @@ int wbClearLinSlaveData(const wb_int8_t *chnName, wb_uint8_t id)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x11};
     arr.emplace_back(id);
+    arr.emplace_back(saveFlag);
     int ret=sendLinSetCommandCheckOk(chnName,arr,false);
     return ret;
 }
 
-int wbGetSlaveIds(const wb_int8_t *chnName, wb_uint8_t *ids, wb_uint8_t *idNum)
+int wbGetSlaveIds(const wb_int8_t *chnName, wb_uint8_t *ids, wb_uint8_t *idNum,wb_uint8_t saveFlag)
 {
     std::string port(chnName);
     auto protocol=CommInstance->getPortProtocol(port);
     if(WizbusLIN!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr{0x14};
+    arr.emplace_back(saveFlag);
     wbByteArray response;
     int ret=sendLinSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
@@ -233,7 +237,7 @@ int wbGetSlaveIds(const wb_int8_t *chnName, wb_uint8_t *ids, wb_uint8_t *idNum)
     return ret;
 }
 
-int wbGetSlaveDataById(const wb_int8_t *chnName, wb_uint8_t id, wb_uint8_t *enable, wb_uint8_t *autoCheckSum, wb_uint8_t *data, wb_uint8_t *dataLen)
+int wbGetSlaveDataById(const wb_int8_t *chnName, wb_uint8_t id, wb_uint8_t *enable, wb_uint8_t *autoCheckSum, wb_uint8_t *data, wb_uint8_t *dataLen,wb_uint8_t saveFlag)
 {
     std::string port(chnName);
     auto protocol=CommInstance->getPortProtocol(port);
@@ -241,17 +245,18 @@ int wbGetSlaveDataById(const wb_int8_t *chnName, wb_uint8_t id, wb_uint8_t *enab
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr{0x13};
     arr.emplace_back(id);
+    arr.emplace_back(saveFlag);
     wbByteArray response;
     int ret=sendLinSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
       if(response.size()<=1)
             return ERR_PARA_NOT_CONFIGURED;
-      if(response.size()<=3)
+      if(response.size()<=4)
             return ERR_DEVICE_RESPONSE_INVALID;
-      *enable=response.at(1);
-      *autoCheckSum=response.at(2);
-      response.erase(response.begin(),response.begin()+3);
+      *enable=response.at(2);
+      *autoCheckSum=response.at(3);
+      response.erase(response.begin(),response.begin()+4);
       if(*dataLen<response.size())
             return ERR_NO_ENOUGH_SPACE;
       memcpy(data,response.data(),response.size());

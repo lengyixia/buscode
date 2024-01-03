@@ -5,6 +5,7 @@
 #include "wizbus_docan.h"
 #include "factoryglobal.h"
 #include "usermanager.h"
+#include "icommunication.h"
 
 std::map<CanBaudrate,wb_uint8_t> CanRateMap{
     {BAUDRATE_100000,14},

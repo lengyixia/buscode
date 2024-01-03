@@ -14,13 +14,7 @@
 #include "wizbus_basic_c++.h"
 #include <shared_mutex>
 
-
-typedef std::shared_ptr<wbByteArray> TxDataArray;
-//端口的详细信息
-typedef std::tuple<WizbusProtocol/*协议*/,char/*通道号*/,std::string/*所属设备*/> PortOption;
-typedef std::map<std::string/*端口名*/,PortOption> PortInfoMap;
 namespace wizbus {
-
 
 class UserManager;
 //与iengine通信创建和协议解析

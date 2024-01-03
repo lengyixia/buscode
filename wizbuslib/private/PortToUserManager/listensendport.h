@@ -3,6 +3,7 @@
 
 #include "portbasic.h"
 #include "GlobalDefine.h"
+
 using namespace wizbus;
 typedef std::function<bool(const SPData&)> RESPONSE_FUNCTION;
 class ListenSendPort : public PortBasic

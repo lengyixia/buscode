@@ -2,7 +2,7 @@
 #define USERTOPORT_H
 #include "wizbus_basic_c++.h"
 #include "blockingconcurrentqueue.h"
-#include "icommunication.h"
+#include "GlobalDefine.h"
 using namespace wizbus;
 
 enum FilterType:unsigned char{

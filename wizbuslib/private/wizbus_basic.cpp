@@ -188,7 +188,7 @@ int wbRecvMsgByHandle(const WB_HANDLE handle,
 
 
 
-int wbGetProtocolByChnName(wb_int8_t *chnName, wb_uint8_t *protocol)
+int wbGetProtocolByChnName(const wb_int8_t *chnName, wb_uint8_t *protocol)
 {
  std::string port(chnName);
  auto porto=CommInstance->getPortProtocol(port);

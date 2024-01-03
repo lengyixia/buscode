@@ -1,6 +1,5 @@
 #ifndef FROPERATOR_H
 #define FROPERATOR_H
-#include "singleton.h"
 #include "totalmessages.h"
 #include "FBFrame.h"
 #include "FBSignal.h"
@@ -18,8 +17,7 @@ static inline QByteArray generateData(ASAM::FIBEX::FBFrame *fbFrame)
     QByteArray data(fbFrame->byteLength(), 0);
     double value;
     for(auto pSignal : fbFrame->m_signals) {
-        pSignal->getDefaultValue(value);
-        pSignal->m_rawValue = value;
+        pSignal->getSigCurRawValue(value);
         pSignal->encode(reinterpret_cast<uint8_t *>(data.data()), static_cast<uint64_t>(value));
     }
     return data;
@@ -36,7 +34,7 @@ static inline void convertFBFrameToXlFrMsg(ASAM::FIBEX::FBFrame *fbFrame, TxData
     // msg->name = (xl_int8_t *)malloc(sizeof(xl_int8_t) * fbFrame->name().size() + 1);
     // memset(msg->name, 0, fbFrame->name().size() + 1);
     // memcpy(msg->name, fbFrame->name().toUtf8().data(), fbFrame->name().size());
-    msg->dataLeng = fbFrame->byteLength();
+    msg->dataLen = fbFrame->byteLength();
     QByteArray dataTemp = generateData(fbFrame);
     msg->data = (wb_uint8_t *)malloc(sizeof(wb_uint8_t) * dataTemp.size() + 1);
     memset(msg->data, 0, dataTemp.size() + 1);

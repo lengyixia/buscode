@@ -2,9 +2,8 @@
 #include <list>
 #include <string>
 #include "wizbus_error.h"
-#include "factoryglobal.h"
 #include "usermanager.h"
-
+#include "icommunication.h"
 
 static int sendFrSetCommandCheckOk(const wb_int8_t *portname,const wbByteArray& command,bool isDiagnose)
 {
@@ -26,16 +25,8 @@ static int sendFrSetCommandCheckOk(const wb_int8_t *portname,const wbByteArray& 
     }
     return SUCCESS;
 }
-static int sendFrSetCommand(const wb_int8_t *portname,const wbByteArray& command,bool isDiagnose)
-{
-    std::string port(portname);
-    auto protocol=CommInstance->getPortProtocol(port);
-    if(WizbusFLEXRAY!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    int ret=Usermanager->sendChnSetCommand(port,command,isDiagnose);
-    return ret;
 
-}
+
 
 int wbGetAvaliableFrChns(wb_int8_t *portinfo, wb_uint16_t len)
 {
@@ -413,10 +404,4 @@ int wbRecvMsgByFrHandle(const WB_HANDLE handle,
     *errcode=rxMess.m_errCode.moduleName<<8|rxMess.m_errCode.errCode;
     strncpy(portName,rxMess.PortName,MAX_PORTNAME_LEN);
     return SUCCESS;
-}
-
-int wbSetFrProtocolParamit(const wb_int8_t *portname, const wb_uint8_t *cmd, wb_uint16_t len)
-{
-    wbByteArray cmddata(cmd,cmd+len);
-    return sendFrSetCommand(portname,cmddata,false);
 }

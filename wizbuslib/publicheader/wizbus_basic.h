@@ -101,7 +101,7 @@ WB_SHARED_EXPORT int    wbClearChnsChangeCallBack();
  * \param protocol：协议输出
  * \return 函数执行结果，见wizbus_error.h中定义
  * */
-WB_SHARED_EXPORT int    wbGetProtocolByChnName(wb_int8_t *chnName, wb_uint8_t* protocol);
+WB_SHARED_EXPORT int    wbGetProtocolByChnName(const wb_int8_t *chnName, wb_uint8_t* protocol);
 
 
 /*!

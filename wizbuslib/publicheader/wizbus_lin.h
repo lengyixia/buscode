@@ -169,7 +169,8 @@ WB_SHARED_EXPORT int  wbGetSlaveDataById(const wb_int8_t *chnName,
                                         wb_uint8_t* enable,
                                         wb_uint8_t* autoCheckSum,
                                         wb_uint8_t* data,
-                                        wb_uint8_t* dataLen);
+                                        wb_uint8_t* dataLen,
+                                        wb_uint8_t saveFlag=0);
 
 /*!
  *  设定该LIN端口接收消息时的滤波参数，一个端口同时只能设定一个filter，后设定的覆盖先设定的

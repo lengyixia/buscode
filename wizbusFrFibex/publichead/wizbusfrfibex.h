@@ -2,7 +2,7 @@
 #define WIZBUSFRFIBEX_H
 
 #include "wizbus_flexray.h"
-#include "fbframes.h"
+#include "FrFixbexType.h"
 
 typedef void* PFibex;
 /*!
@@ -13,11 +13,9 @@ typedef void* PFibex;
 #ifdef __cplusplus
 extern "C" {
 #endif
-//wbOpenFibexFile->wbLoadFibexFile
-WB_SHARED_EXPORT int   wbOpenFibexFile(const char* chnName,const char* fibexPath);
+WB_SHARED_EXPORT int   wbLoadFibexFile(const char* chnName,const char* fibexPath);
 
-//wbCloseFibexFile->wbUnLoadFibexFile
-WB_SHARED_EXPORT int   wbCloseFibexFile(const char* chnName);
+WB_SHARED_EXPORT int   wbUnloadFibexFile(const char* chnName);
 
 /*!
  *  获取该端口已经打开的 febex 数据库的句柄
@@ -41,12 +39,11 @@ WB_SHARED_EXPORT int   wbGetFibexEcuList(const char* chnName,
  * \param filePath 导出的文件路径
  * \return 命令执行结果：-1：未载入数据库，-2：xml数据库错误，-3：ecu节点名错误（未找到）；0：无错误
  * */
-//wbExportControllerOptiontToFile->ControllerOptiont:EcuPara
-WB_SHARED_EXPORT int   wbExportControllerOptiontToFile(const char* chnName,
+WB_SHARED_EXPORT int   wbExportEcuParaToFile(const char* chnName,
                                                        const char* ecuName,
                                                        const char* filePath);
-WB_SHARED_EXPORT int   wbImportControllerOptiontToFile(const char* chnName,
-                                                     const char* filePath);
+WB_SHARED_EXPORT int   wbImportEcuParaFromFile(const char* chnName,
+                                                       const char* filePath);
 
 /*!
  * 配置wizbus flexray 通讯参数
@@ -56,8 +53,7 @@ WB_SHARED_EXPORT int   wbImportControllerOptiontToFile(const char* chnName,
  * 对于5252，内部只有1个 flexray，该参数设为false
  * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
  * */
-//wbSetFrControllerOption->wbSetFrProtocolPara
-WB_SHARED_EXPORT int   wbSetFrControllerOption(       const char *chnName,
+WB_SHARED_EXPORT int   wbSetFrProtocolPara(       const char *chnName,
                                                       const char* ecuName,
                                                       wb_uint8_t toSlave //0：设定主机参数，1：设定从机参数
                                                       );

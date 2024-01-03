@@ -1,10 +1,12 @@
 #ifndef USERMANAGER_H
 #define USERMANAGER_H
-#include "listensendport.h"
+
 #include "wizbus_message.h"
 #include "GlobalDefine.h"
-#include <map>
 #include <functional>
+#include <memory>
+#include "listensendport.h"
+#include <shared_mutex>
 
 #define MAX_HANDLE_NUM 16
 typedef std::shared_ptr<ListenSendPort> ListenAndSendPort;

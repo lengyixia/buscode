@@ -35,10 +35,6 @@ WB_SHARED_EXPORT int  wbGetAvaliableFrChns(wb_int8_t *portinfo, wb_uint16_t len)
 WB_SHARED_EXPORT int  wbOpenFrChn(const wb_int8_t *chnName/*端口名字*/, wb_uint16_t rxQueueSize/*端口接收缓冲区大小*/);
 WB_SHARED_EXPORT int  wbCloseFrChn(const wb_int8_t *chnName);
 
-//发送设定fr端口设定数据
-WB_SHARED_EXPORT int  wbSetFrProtocolParamit(const wb_int8_t *chnName,
-                                           const wb_uint8_t* para,
-                                           wb_uint16_t len);
 
 //端口接收使能
 WB_SHARED_EXPORT int  wbEnableRecvByFrChn(const wb_int8_t *chnName,

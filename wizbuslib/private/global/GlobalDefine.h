@@ -3,8 +3,12 @@
 #include <string>
 #include <vector>
 #include <list>
+#include <memory>
+#include <map>
+#include <condition_variable>
 
 typedef std::vector<uint8_t> wbByteArray;
+typedef std::shared_ptr<wbByteArray> TxDataArray;
 
 #define DEBUG(x)  std::cout<<x<<std::endl
 
@@ -28,5 +32,7 @@ enum Function{
     ToPort =1,
     OnlyToIengine
 };
-
+//端口的详细信息
+typedef std::tuple<WizbusProtocol/*协议*/,char/*通道号*/,std::string/*所属设备*/> PortOption;
+typedef std::map<std::string/*端口名*/,PortOption> PortInfoMap;
 #endif // GLOBALDEFINE_H

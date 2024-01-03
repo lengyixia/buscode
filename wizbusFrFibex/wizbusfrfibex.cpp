@@ -1,10 +1,15 @@
 #include "wizbusfrfibex.h"
-
 #include <QTextStream>
 #include <QDomDocument>
 #include <QtXml>
 #include "utils.h"
 #include <QPair>
+#include "FibexFile.h"
+#include "fbframes.h"
+#include "usermanager.h"
+#include "wizbus_basic.h"
+#include "wizbus_types.h"
+#include "wizbus_error.h"
 typedef QSharedPointer<ASAM::FIBEX::File> pFile;
 typedef QSharedPointer<FBFrames> pFbFrames;
 typedef QPair<pFile,pFbFrames> fPair;
@@ -33,7 +38,7 @@ int wbGetFibexEcuList(const char *chnName, char *ecuname, wb_uint16_t length)
     return 0;
 }
 
-int wbExportControllerOptiontToFile(const char *chnName, const char *ecuname, const char *filePath)
+int wbExportEcuParaToFile(const char *chnName, const char *ecuname, const char *filePath)
 {
     QString name(chnName);
     if(!ChnFibex.contains(name))
@@ -513,7 +518,19 @@ std::vector<uint8_t> buildFlexRayCmdSetParam(quint8 category, quint8 id, quint64
     return raw;
 }
 
-int wbSetFrControllerOption(const char *portname, const char *ecuname, wb_uint8_t toSlave)
+static int sendFrSetCommand(const wb_int8_t *portname,const wbByteArray& command,bool isDiagnose)
+{
+    std::string port(portname);
+    uint8 protocol=0;
+    wbGetProtocolByChnName(portname,&protocol);
+    if(BusFLEXRAY!=protocol)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    int ret=Usermanager->sendChnSetCommand(port,command,isDiagnose);
+    return ret;
+
+}
+
+int wbSetFrProtocolPara(const char *portname, const char *ecuname, wb_uint8_t toSlave)
 {
     QString name(portname);
     if(!ChnFibex.contains(name))
@@ -526,80 +543,80 @@ int wbSetFrControllerOption(const char *portname, const char *ecuname, wb_uint8_
         return -2;
     auto frCluster=cluster->m_frCluster;
 
-    std::vector<uint8_t> cmd;
+    wbByteArray cmd;
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gColdstartAttempts,frCluster->m_coldStartAttempts,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdActionPointOffset,frCluster->m_actionPointOffset,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdCASRxLowMax,frCluster->m_casRxLowMax,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdDynamicSlotIdlePhase,frCluster->m_dynamicSlotIdlePhase,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdMinislot,frCluster->m_miniSlot,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdMinislotActionPointOffset,frCluster->m_minislotActionPointOffset,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdStaticSlot,frCluster->m_staticSlot,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdSymbolWindow,frCluster->m_symbolWindow,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdTSSTransmitter,frCluster->m_TSSTransmitter,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdWakeupSymbolRxIdle,frCluster->m_wakeUp?frCluster->m_wakeUp->m_wakeUpSymbolRxIdle:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdWakeupSymbolRxLow,frCluster->m_wakeUp?frCluster->m_wakeUp->m_wakeUpSymbolRxLow:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdWakeupSymbolRxWindow,frCluster->m_wakeUp?frCluster->m_wakeUp->m_wakeUpSymbolRxWindow:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     uint64_t tt=frCluster->m_wakeUp?(frCluster->m_wakeUp->m_wakeUpSymbolTxIdle?(*frCluster->m_wakeUp->m_wakeUpSymbolTxIdle):0):0;
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdWakeupSymbolTxIdle,tt,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     tt=frCluster->m_wakeUp?(frCluster->m_wakeUp->m_wakeUpSymbolTxLow?(*frCluster->m_wakeUp->m_wakeUpSymbolTxLow):0):0;
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdWakeupSymbolTxLow,tt,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gListenNoise,frCluster->m_listenNoise,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gMacroPerCycle,frCluster->m_macroPerCycle,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gMaxWithoutClockCorrectionFatal,frCluster->m_maxWithoutClockCorrectionFatal,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gMaxWithoutClockCorrectionPassive,frCluster->m_maxWithoutClockCorrectionPassive,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gNumberOfMinislots,frCluster->m_numberOfMinislots,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gNumberOfStaticSlots,frCluster->m_numberOfStaticSlots,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gOffsetCorrectionStart,frCluster->m_offsetCorrectionStart,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gPayloadLengthStatic,frCluster->m_payloadLengthStatic,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gSyncNodeMax,frCluster->m_syncNodeMax,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gNetworkManagementVectorLength,frCluster->m_networkManagementVectorLength,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     auto channel=file->fibex()->getChannelByName();
     QMap<QString,ASAM::FIBEX::FBEcu *> ecuNameList;
@@ -618,89 +635,89 @@ int wbSetFrControllerOption(const char *portname, const char *ecuname, wb_uint8_
     ASAM::FIBEX::FRControllerType * controller=fxEcu->m_controllers.begin().value();
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pAllowHaltDueToClock,controller?controller->m_allowHaltDueToClock:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pAllowPassiveToActive,controller?controller->m_allowPassiveToActive:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pdAcceptedStartupRange,controller?controller->m_acceptedStartupRange:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pClusterDriftDamping,controller?controller->m_clusterDriftDamping:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pDecodingCorrection,controller?controller->m_decodingCorrection:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pDelayCompensation_A,controller?controller->m_delayCompensationA:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pDelayCompensation_B,controller?controller->m_delayCompensationB:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pdListenTimeout,controller?controller->m_listenTimeout:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pExternOffsetCorrection,controller?controller->m_externOffsetCorrection:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pExternRateCorrection,controller?controller->m_externRateCorrection:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pKeySlotId,controller?controller->m_keySlotUsage.m_keySlotId:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pKeySlotUsedForStartup,controller?(controller->m_keySlotUsage.m_keySlotUsage==ASAM::FIBEX::FibexTypes::FRKeySlotUsageSt::STARTUP_SYNC?1:0):0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     tt=controller?(controller->m_keySlotUsage.m_keySlotUsage != ASAM::FIBEX::FibexTypes::FRKeySlotUsageSt::NONE?1:0):0;
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pKeySlotUsedForSync,tt,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pLatestTx,controller?controller->m_latestTx:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pMacroInitialOffset_A,controller?controller->m_macroInitialOffsetA:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pMacroInitialOffset_B,controller?controller->m_macroInitialOffsetB:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pMicroInitialOffset_A,controller?controller->m_microInitialOffsetA:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pMicroInitialOffset_B,controller?controller->m_microInitialOffsetB:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pMicroPerCycle,controller?controller->m_microPerCycle:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pOffsetCorrectionOut,controller?controller->m_offsetCorrectionOut:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pRateCorrectionOut,controller?controller->m_rateCorrectionOut:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pSingleSlotEnabled,controller?controller->m_singleSlotEnabled:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     if(ecu->m_fxEcu->m_connectors.isEmpty())
         return -6;
     ASAM::FIBEX::FRConnectorType *frConnector=ecu->m_fxEcu->m_connectors.constBegin().value();
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pWakeupChannel,frConnector?frConnector->m_wakeUpChannel:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pWakeupPattern,controller?controller->m_wakeUpPattern:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pPayloadLengthDynMax,controller?controller->m_maxDynamicPayloadLength:0,toSlave);
-    wbSendSetFrOptionCmd(portname,cmd.data(),cmd.size());
+    sendFrSetCommand(portname,cmd,false);
 
     return 0;
 }
 
-int wbOpenFibexFile(const char *chnName, const char *fibexPath)
+int wbLoadFibexFile(const char *chnName, const char *fibexPath)
 {
     ASAM::FIBEX::File *file = new ASAM::FIBEX::File;
     file->lockFibex();
@@ -726,7 +743,7 @@ int wbOpenFibexFile(const char *chnName, const char *fibexPath)
     return 0;
 }
 
-int wbCloseFibexFile(const char *chnName)
+int wbUnloadFibexFile(const char *chnName)
 {
     ChnFibex.remove(QString(chnName)) ;
     return 0;
@@ -734,7 +751,6 @@ int wbCloseFibexFile(const char *chnName)
 
 int wdChangeFrFignalRawValue(const char *chnName, const char *frame_name, const char *signal_name, wb_uint64_t raw_value)
 {
-    SPDLOG_DEBUG("LOG ********change raw value {}  {} {}", std::string(frame_name), std::string(signal_name), raw_value);
     xl_msg_fr *frMsg = getFrameByName(device, QString(frame_name));
     if (frMsg == nullptr) {
         SPDLOG_DEBUG("LOG can not get fr msg");

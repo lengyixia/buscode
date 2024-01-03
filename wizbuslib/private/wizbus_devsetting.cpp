@@ -3,8 +3,7 @@
 #include "utils.h"
 #include "factoryglobal.h"
 #include "usermanager.h"
-
-
+#include "icommunication.h"
 
 
 //发送命令并验证执行结果
