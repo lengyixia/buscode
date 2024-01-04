@@ -9,8 +9,6 @@
 quint8 dataSize2Dlc(quint8 datasize);
 quint8 dlc2DataSize(quint8 dlc);
 
-quint64 getTimestampFromTSP(TSP tsp);
-
-QList<QVariant> getCanRowFromRx(const std::shared_ptr<RxDataMessage> &msg);
+qint64 getTimestampFromTSP(TSP tsp);
 
 #endif // CONVERSION_H

@@ -19,22 +19,28 @@ public:
     void addNewSignals(const QStringList &sigList);
 
 private:
+    void initToolBar();
     void addNewPanelSignalForm(quint32 id,const QString &vname,const QString &sigName,const QString &sigValue = "",const QString &customName = "");
 
 private slots:
     void UpdateSigValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
     void onNeedDelete(const QString &name);
     void addItem(PanelSignalForm* psf);
-    void on_addSigBtn_clicked();
-    void on_deleteAllBtn_clicked();
-    void on_runningBtn_clicked();
-    void on_findBtn_clicked();
+
+    void onRunActTriggered();
+    void onAddActTriggered();
+    void onDelActTriggered();
+    void onFindActTriggered();
 
 private:
     Ui::CanPanelWidget *ui;
     QList<QWidget*> m_widgets;  //以前项目的vWidget
     QHash<QString, PanelSignalForm*> m_formTable;
     bool m_isRunning = false;
+
+    QAction *m_runAct = nullptr;
+    QAction *m_addAct = nullptr;
+    QAction *m_delAct = nullptr;
 };
 
 #endif // CANPANELWIDGET_H

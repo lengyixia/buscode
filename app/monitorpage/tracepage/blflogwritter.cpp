@@ -44,7 +44,8 @@ bool BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
     {
         if(frame->iscanfd)//canfd
         {
-            m_canFdFrm.mHeader.mObjectTimeStamp = frame->showTime * 1000000000;
+            m_canFdFrm.mHeader.mObjectTimeStamp = frame->absolutTime * 1000000;
+            m_canFdFrm.mHeader.mOriginalTimeStamp = frame->currentTime * 1000000;
             m_canFdFrm.mChannel = chnnum;
             m_canFdFrm.mDLC = dataSize2Dlc(frame->datalen);
             m_canFdFrm.mID = frame->id;
@@ -56,7 +57,8 @@ bool BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
         }
         else//canstd
         {
-            m_canFrm.mHeader.mObjectTimeStamp = frame->showTime * 1000000000;
+            m_canFrm.mHeader.mObjectTimeStamp = frame->absolutTime * 1000000;
+            m_canFrm.mHeader.mOriginalTimeStamp = frame->currentTime * 1000000;
             m_canFrm.mChannel = chnnum;
             m_canFrm.mDLC = frame->datalen;
             memcpy(m_canFrm.mData, frame->data.data(), m_canFrm.mDLC);
@@ -72,6 +74,7 @@ bool BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
     {
         closeFile();
     }
+    return true;
 }
 
 bool BlfLogWritter::initCanHead()
@@ -83,16 +86,16 @@ bool BlfLogWritter::initCanHead()
     memset(&m_canFrm, 0, sizeof(VBLCANMessage2));
     m_canFrm.mHeader.mBase.mSignature = BL_OBJ_SIGNATURE;
     m_canFrm.mHeader.mBase.mHeaderSize = sizeof(m_canFrm.mHeader);
-    m_canFrm.mHeader.mBase.mHeaderVersion = 1;
+    m_canFrm.mHeader.mBase.mHeaderVersion = 2;
     m_canFrm.mHeader.mBase.mObjectType = BL_OBJ_TYPE_CAN_MESSAGE;
     m_canFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
     m_canFrm.mHeader.mBase.mObjectSize = sizeof(VBLCANMessage2);
     m_canFdFrm.mHeader.mBase.mSignature = BL_OBJ_SIGNATURE;
     m_canFdFrm.mHeader.mBase.mHeaderSize = sizeof(m_canFrm.mHeader);
-    m_canFdFrm.mHeader.mBase.mHeaderVersion = 1;
+    m_canFdFrm.mHeader.mBase.mHeaderVersion = 2;
     m_canFdFrm.mHeader.mBase.mObjectType = BL_OBJ_TYPE_CAN_FD_MESSAGE_64;
     m_canFdFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
-    m_canFdFrm.mHeader.mBase.mObjectSize = sizeof(VBLCANFDMessage64);
+    m_canFdFrm.mHeader.mBase.mObjectSize = sizeof(VBLCANFDMessage64_2);
 
     return true;
 }

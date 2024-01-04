@@ -13,6 +13,7 @@ class BusDataFrame;
 
 class FilterTreeWidget;
 class BlfLogWritter;
+class QLineEdit;
 
 namespace Ui {
 class TracePage;
@@ -26,6 +27,7 @@ public:
     ~TracePage();
 
 private:
+    void initToolBar();
     void initTraceMVD();
     TraceModel *getCurModel();
     TraceProxyModel *getCurProxyModel();
@@ -37,31 +39,25 @@ private:
     void searchText(bool findNext);
 
 private slots:
+    void onProjectStart();
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
     void onFilterDataChange();
     void onUpdateTimerTimeout();
 
-    void on_clearBtn_clicked();
-
-    void on_foldBtn_clicked();
-
-    void on_filterBtn_clicked();
-
-    void on_logBtn_clicked();
+    void onFoldActTriggered(bool checked);
+    void onClearActTriggered();
+    void onSearchLineEditReturnPressed();
+    void onPrevActTriggered();
+    void onNextActTriggered();
+    void onSettingActTriggered();
+    void onLogActTriggered();
+    void onFilterActTriggered();
 
     void on_treeView_collapsed(const QModelIndex &index);
 
     void on_treeView_expanded(const QModelIndex &index);
 
-    void on_settingBtn_clicked();
-
     void on_treeView_customContextMenuRequested(const QPoint &pos);
-
-    void on_prevBtn_clicked();
-
-    void on_nextBtn_clicked();
-
-    void on_searchLineEdit_returnPressed();
 
 private:
     Ui::TracePage *ui;
@@ -77,7 +73,13 @@ private:
     FilterTreeWidget *m_filterTreeWidget = nullptr;
     BlfLogWritter *m_blfLogger = nullptr;
 
-    QMap<QString,double> m_lastRecvTimeMap;
+    //QMap<QString,double> m_lastRecvTimeMap;
+
+    //toolbar
+    QAction *m_foldAct = nullptr;
+    QAction *m_pauseAct = nullptr;
+    QLineEdit *m_searchLineEdit = nullptr;
+    QAction *m_logAct = nullptr;
 
     //限制性数据
     int m_maxLogFileNumber = 1; //日志个数（存满一个文件就往下一个文件存）

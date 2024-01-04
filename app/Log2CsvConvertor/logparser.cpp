@@ -575,7 +575,7 @@ BLFLogParser::~BLFLogParser()
 }
 
 //将 BLF 日志文件中的 CAN 或 CANFD 数据解析为 XFrameData 对象。
-bool BLFLogParser::parseObjectToCanFrame(bool IsCAN, VBLCANMessage2 &canMsg, VBLCANFDMessage64 &canFdMsg, XFrameData *frame)
+bool BLFLogParser::parseObjectToCanFrame(bool IsCAN, VBLCANMessage2 &canMsg, VBLCANFDMessage64_2 &canFdMsg, XFrameData *frame)
 {
     BUS_TYPE bus;
     int protocol;
@@ -750,7 +750,7 @@ bool BLFLogParser::parseFileToList()
     BOOL bSuccess = true;
     VBLFLEXRAYVFrReceiveMsgEx flexrayFrm;
     VBLCANMessage2 canFrm;
-    VBLCANFDMessage64 canFdFrm;
+    VBLCANFDMessage64_2 canFdFrm;
     VBLLINMessage2 linFrm;
     VBLObjectHeaderBase base;
     m_parseState = ParseRunning;

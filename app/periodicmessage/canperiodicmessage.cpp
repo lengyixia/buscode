@@ -3,6 +3,7 @@
 #include "connobject.h"
 #include "cantransmitter.h"
 #include "databasemanager.h"
+#include "projectobject.h"
 
 QList<CanPeriodicMessage*> CanPeriodicMessage::m_allCycleMessage;
 
@@ -30,6 +31,26 @@ CanPeriodicMessage::~CanPeriodicMessage()
     m_allCycleMessage.removeOne(this);
 }
 
+void CanPeriodicMessage::setChnName(const QString &chnName)
+{
+    CanTransmitter::removeMsgFromTransmitter(this);
+    m_chnName = chnName;
+    CanTransmitter::appendMsgToTransmitter(this);
+}
+
+void CanPeriodicMessage::setEnable(bool enable)
+{
+    m_enable = enable;
+    m_finishTimes = 0;
+}
+
+void CanPeriodicMessage::setPeriod(int period)
+{
+    if(period == 0) m_times = 1;
+    if(m_period == 0 && period != 0) m_times = 0;   //零 -> 非零
+    m_period = period;
+}
+
 void CanPeriodicMessage::setMessageLen(int len)
 {
     const int msgSize = m_message.size();
@@ -53,7 +74,6 @@ void CanPeriodicMessage::setBitData(int column, quint8 data)
 bool CanPeriodicMessage::addElapsed(int elapsed)
 {
     if(!m_enable) return false;
-    if(m_times != 0 && m_finishTimes >= m_times) return false;
 
     if(m_delay != 0)
     {
@@ -89,7 +109,12 @@ void CanPeriodicMessage::sendMessage()
     if(m_brs) message.option.CanOption.option |= 1<<6;
     QString realChannel = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
     wbSendMsg(realChannel.toLatin1().data(),&message);
-    ++m_finishTimes;
+
+    if(m_times != 0 && ++m_finishTimes >= m_times)
+    {
+        setEnable(false);
+        AppSingleton<ProjectObject>::instance().canMsgSendOver(this);
+    }
 }
 
 void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
@@ -111,6 +136,7 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
         pSignal->encode((uint8_t *)tmpdata.data(), rawvalue);
     }
     this->m_message = tmpdata;
-    this->setPeriod(DBCHelper::getMessageCycleTime(msg, network, (quint8 *)tmpdata.data()));
-    this->setEnable(true);
+    setPeriod(DBCHelper::getMessageCycleTime(msg, network, (quint8 *)tmpdata.data()));
+    setDelay(qMax(0,DBCHelper::getMessageDelayTime(msg,network)));
+    if(getPeriod()!=0) setEnable(true);
 }

@@ -4,6 +4,7 @@
 #include "utils.h"
 
 #include <QMenu>
+#include <QToolBar>
 #include <QPushButton>
 #include <QApplication>
 #include "databasemanager.h"
@@ -48,11 +49,10 @@ IndexAllocater DataWindow::m_indexAllocater;
 DataWindow::DataWindow(QWidget *parent)
     : QWidget(parent)
 {
-    setStyleSheet("/**/");
     mainlayout = new QVBoxLayout(this);
     mainlayout->setMargin(0);
     mainlayout->setSpacing(0);
-    mainlayout->addWidget(createTopWidget());
+    mainlayout->addWidget(createToolBar());
     mainlayout->addWidget(createCoreWidget());
     /// @date: 2023.03.24 change by laiyh
     /// @brief:窗口初始大小位置调节
@@ -236,10 +236,12 @@ void DataWindow::findSignal()
         {
             QModelIndex modelIdx = tableWidget->model()->index(i,0);
             tableWidget->scrollTo(modelIdx);
-            tableWidget->setCurrentIndex(modelIdx);
-            break;
+            tableWidget->selectRow(i);
+            return;
         }
     }
+
+    AppMessageBox::information(this,"Find failed",QString("There is no signal for %1").arg(rName));
 }
 
 //void DataWindow::addSignalName(QString str, bool CheckState, QString sigFamily)
@@ -404,33 +406,20 @@ void DataWindow::findSignal()
 //    }
 //}
 
-QWidget* DataWindow::createTopWidget()
+QWidget* DataWindow::createToolBar()
 {
-//    const int size = qApp->style()->pixelMetric(QStyle::PM_SmallIconSize);
-//    QToolBar *toolbar = new QToolBar(this);
-//    toolbar->setToolButtonStyle(Qt::ToolButtonIconOnly);
-//    toolbar->setIconSize(QSize(size, size));
-    QWidget *topWidget = new QWidget(this);
-    topWidget->setFixedHeight(35);
+    const int size = qApp->style()->pixelMetric(QStyle::PM_SmallIconSize);
+    QToolBar *toolBar = new QToolBar(this);
+    toolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    toolBar->setIconSize(QSize(size, size));
 
-    QHBoxLayout *hLayout = new QHBoxLayout(topWidget);
-    hLayout->setSpacing(0);
-    hLayout->setMargin(0);
+    QAction *addAct = toolBar->addAction(QIcon(":/resource/trace/add.png"),"Add Signal");
+    connect(addAct,&QAction::triggered,this,&DataWindow::addSignal);
 
-    QPushButton *addBtn = new QPushButton(topWidget);
-    addBtn->setIcon(QIcon(":/resource/trace/add.png"));
-    addBtn->setIconSize(QSize(16,16));
-    addBtn->setToolTip("Add Signal");
-    connect(addBtn,&QPushButton::clicked,this,&DataWindow::addSignal);
+    QAction *findAct = toolBar->addAction(QIcon(":/resource/monitorpage/find.png"),"Search Signals");
+    connect(findAct,&QAction::triggered,this,&DataWindow::findSignal);
 
-    QPushButton *findBtn = new QPushButton(topWidget);
-    addBtn->setToolTip("Search Signals");
-    connect(findBtn,&QPushButton::clicked,this,&DataWindow::findSignal);
-
-    hLayout->addWidget(addBtn);
-    hLayout->addWidget(findBtn);
-    hLayout->addItem(new QSpacerItem(20,20, QSizePolicy::Expanding, QSizePolicy::Minimum));
-    return topWidget;
+    return toolBar;
 }
 
 QWidget* DataWindow::createCoreWidget()
@@ -438,6 +427,7 @@ QWidget* DataWindow::createCoreWidget()
     tableWidget = new QTableWidget(this);
     tableWidget->setInputMethodHints(Qt::ImhHiddenText);
     tableWidget->setSelectionBehavior(QAbstractItemView::SelectRows);
+    tableWidget->setStyleSheet("selection-background-color:#0078D7");
 
     if (tableWidget->columnCount() < 6)
         tableWidget->setColumnCount(6);
@@ -456,7 +446,6 @@ QWidget* DataWindow::createCoreWidget()
 
     tableWidget->setObjectName(QStringLiteral("tableWidget"));
     tableWidget->setContextMenuPolicy(Qt::CustomContextMenu );
-    //tableWidget->setStyleSheet("QHeaderView::section{background:#F4F4F4;}");
     connect(tableWidget, SIGNAL(customContextMenuRequested(QPoint)), this, SLOT(customMenuRequested(QPoint)));
     return tableWidget;
 }

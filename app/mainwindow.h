@@ -101,8 +101,8 @@ private:
     void initProjectHelper();
     void addPage(int idx,const QString &name);
     void setRecentProjectAction();
-    void loadRectOpenProject();
-    void saveRectOpenProject();
+    void loadRecentOpenProject();
+    void saveRecentOpenProject();
     void keyPressEvent(QKeyEvent *event);
 
 public slots:

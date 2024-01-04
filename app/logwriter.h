@@ -133,7 +133,7 @@ public:
     void closeFile();
 private:
     VBLCANMessage2 m_canFrm;
-    VBLCANFDMessage64 m_canFdFrm;
+    VBLCANFDMessage64_2 m_canFdFrm;
 };
 
 class BINLogWriter : public LogWriter
@@ -208,7 +208,7 @@ public:
     void closeFile();
 private:
     VBLCANMessage2 m_canFrm;
-    VBLCANFDMessage64 m_canFdFrm;
+    VBLCANFDMessage64_2 m_canFdFrm;
     VBLFLEXRAYVFrReceiveMsgEx m_flexrayFrm;
 };
 

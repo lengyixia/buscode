@@ -157,6 +157,7 @@ private:
     QTableWidget *m_signalList = nullptr;
     QLabel *m_lbAxisInfo = nullptr;
     QToolButton *lineStyleToolButton = nullptr;
+    QToolButton *modeToolButton = nullptr;
 
     //用于限制图表的高度
     static const int m_minimumHeight = 300;
@@ -198,7 +199,6 @@ private:
     QMap<QString, QCPGraph *> m_graphs;
     QMap<QString, QCPAxisRect *> m_axisRects;
     QMap<QString, QCPAxis *> m_axes;
-    QToolButton *modeToolButton = nullptr;
     double begin = 0;
     quint64 beginGridPosition = 0;
     int elementCount = 0;
@@ -228,6 +228,7 @@ private:
 
     void addSignal();
     void removeSignal();
+    void findSignal();
 
     void addTableWidgetItem(const QString &vname,const QString &signame,const QColor &col);
     void addCurve(const QString &vname,const QString &signame,const QColor &col);

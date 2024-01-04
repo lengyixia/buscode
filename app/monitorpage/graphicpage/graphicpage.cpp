@@ -166,9 +166,9 @@ QWidget* GraphicPage::createCoreWidget()
     m_signalList->verticalHeader()->setVisible(false);
 
     m_signalList->setColumnCount(4);
-    m_signalList->setColumnWidth(0, 45);
-    m_signalList->setColumnWidth(1, 45);
-    m_signalList->setColumnWidth(2, 62);
+    m_signalList->setColumnWidth(0, 47);
+    m_signalList->setColumnWidth(1, 46);
+    m_signalList->setColumnWidth(2, 65);
     m_signalList->setColumnWidth(3, 58);
     m_signalList->setHorizontalHeaderItem(0, new QTableWidgetItem("Show"));
     m_signalList->setHorizontalHeaderItem(1, new QTableWidgetItem("Color"));
@@ -178,7 +178,7 @@ QWidget* GraphicPage::createCoreWidget()
     m_signalList->horizontalHeader()->setStretchLastSection(true);
     m_signalList->setFocusPolicy(Qt::FocusPolicy::StrongFocus);
     m_signalList->setSelectionBehavior(QAbstractItemView::SelectRows);
-
+    m_signalList->setStyleSheet("selection-background-color:#0078D7");
     connect(m_signalList, &QTableWidget::clicked, this, &GraphicPage::singleSignalSelected);
 
     m_plot->axisRect(0)->axis(QCPAxis::atBottom)->setLabel("Time(ms)");
@@ -316,6 +316,9 @@ void GraphicPage::setupToolBar()
     modeToolButton->setToolTip("Set Mode");
     m_toolBar->addWidget(modeToolButton);
     //m_toolBar->addSeparator();
+
+    QAction *findAction = m_toolBar->addAction(QIcon(":/resource/monitorpage/find.png"),"Find Signal");
+    connect(findAction,&QAction::triggered,this,&GraphicPage::findSignal);
 }
 
 void GraphicPage::setPause()
@@ -596,6 +599,27 @@ void GraphicPage::removeSignal()
         m_graphicArea->widget()->setMinimumSize(m_plot->plotLayout()->minimumOuterSizeHint());
         m_plot->replot();
     }
+}
+
+void GraphicPage::findSignal()
+{
+    const QString rName = AllDbcSignalSelectDialog::getRealSigName();
+    if(rName.isEmpty()) return;
+
+    for(int i =0;i<m_signalList->rowCount();++i)
+    {
+        const QString chnName = m_signalList->item(i,2)->text();
+        const QString sigName = m_signalList->item(i,3)->text();
+        if(chnName + ":" + sigName == rName)
+        {
+            QModelIndex modelIdx = m_signalList->model()->index(i,0);
+            m_signalList->scrollTo(modelIdx);
+            m_signalList->selectRow(i);
+            return;
+        }
+    }
+
+    AppMessageBox::information(this,"Find failed",QString("There is no signal for %1").arg(rName));
 }
 
 void GraphicPage::addTableWidgetItem(const QString &vname, const QString &signame, const QColor &col)

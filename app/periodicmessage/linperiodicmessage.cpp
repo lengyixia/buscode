@@ -42,9 +42,9 @@ LinPeriodicMessage::~LinPeriodicMessage()
 
 void LinPeriodicMessage::setChnName(const QString &chnName)
 {
-    m_chnName = chnName;
     m_elapsed = 0;
     LinTransmitter::removeMsgFromTransmitter(this);
+    m_chnName = chnName;
     LinTransmitter::appendMsgToTransmitter(this);
 }
 

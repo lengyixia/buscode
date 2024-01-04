@@ -109,7 +109,7 @@ class BLFLogParser : public LogParser
   public:
     BLFLogParser(IProject *pro, const QString &fileName, QObject *parent = nullptr);
     virtual ~BLFLogParser();
-    static bool parseObjectToCanFrame(bool IsCAN, VBLCANMessage2 &canMsg, VBLCANFDMessage64 &canFdMsg, XFrameData *frame);
+    static bool parseObjectToCanFrame(bool IsCAN, VBLCANMessage2 &canMsg, VBLCANFDMessage64_2 &canFdMsg, XFrameData *frame);
     static bool parseObjectToFlexRayFrame(VBLFLEXRAYVFrReceiveMsgEx &flexRayMsg, XFrameData *frame);
     static bool parseObjectToLinFrame(VBLLINMessage2 &linMsg, XFrameData *frame);
     bool parseFileToList() override;

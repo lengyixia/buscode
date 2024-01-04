@@ -31,8 +31,8 @@ TracePage::TracePage(QWidget *parent) :
 {
     ui->setupUi(this);
 
-    //初始化mvd
     initTraceMVD();
+    initToolBar();      //初始化化时会用到model的header，应该晚于mvd的初始化
 
     //添加过滤的窗口
     m_filterTreeWidget = new FilterTreeWidget(m_filterData,this);
@@ -43,16 +43,118 @@ TracePage::TracePage(QWidget *parent) :
     //初始化刷新窗口的timer
     m_updateUiTimer = new QTimer(this);
     connect(m_updateUiTimer,&QTimer::timeout,this,&TracePage::onUpdateTimerTimeout);
-    m_updateUiTimer->start(250);
+    m_updateUiTimer->start(100);
 
     //连接接收到数据的信号
     connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&TracePage::onDataFrameReadyRead);
     connect(&AppSingleton<LinObject>::instance(),&LinObject::readyRead,this,&TracePage::onDataFrameReadyRead);
+
+    //连接项目开始的状态
+    connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::projectStart,this,&TracePage::onProjectStart);
 }
 
 TracePage::~TracePage()
 {
     delete ui;
+}
+
+void TracePage::initToolBar()
+{
+    const int size = qApp->style()->pixelMetric(QStyle::PM_SmallIconSize);
+    QToolBar *toolBar = new QToolBar(this);
+    toolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    toolBar->setIconSize(QSize(size, size));
+    ui->verticalLayout->insertWidget(0,toolBar);
+
+    //控制折叠模式
+    m_foldAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_toggleDisplayMode.png"),"Toggle Display Mode");
+    m_foldAct->setCheckable(true);
+    connect(m_foldAct,&QAction::triggered,this,&TracePage::onFoldActTriggered);
+
+    //控制显示的时间格式
+    QToolButton *timeBtn = new QToolButton(this);
+    timeBtn->setPopupMode(QToolButton::InstantPopup);
+    timeBtn->setIcon(QIcon(":/resource/monitorpage/tb_toggleTime.png"));
+    timeBtn->setToolTip("Toggle Time Absolute/Relative");
+    QMenu *timeMenu = new QMenu(this);
+    timeBtn->setMenu(timeMenu);
+    toolBar->addWidget(timeBtn);
+
+    QStringList timeModeList = {"Absolute","Relative","Currently"};
+    QActionGroup *timeActGroup = new QActionGroup(timeMenu);
+    for(int i = 0;i < timeModeList.size();++i)
+    {
+        QAction *act = timeMenu->addAction(QString("Toggle Time ").append(timeModeList[i]));
+        act->setCheckable(true);
+        act->setChecked(i==0);
+        timeActGroup->addAction(act);
+
+        connect(act,&QAction::triggered,[this,i](){
+            TraceTimeMode mode = TraceTimeMode(i);
+            m_unfoldModel->setTimeMode(mode);
+            m_foldModel->setTimeMode(mode);
+        });
+    }
+
+    //清除数据
+    QAction *clearAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_clear.png"),"Clear All");
+    connect(clearAct,&QAction::triggered,this,&TracePage::onClearActTriggered);
+
+    //暂停
+    m_pauseAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_pause.png"),"Pause/Resume");
+    m_pauseAct->setCheckable(true);
+
+    toolBar->addSeparator();
+
+    //查询数据
+    m_searchLineEdit = new QLineEdit(this);
+    m_searchLineEdit->setFixedWidth(260);
+    toolBar->addWidget(m_searchLineEdit);
+    connect(m_searchLineEdit,&QLineEdit::returnPressed,this,&TracePage::onSearchLineEditReturnPressed);
+
+    //前一个
+    QAction *prevAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_searchXminus.png"),"Search Prev");
+    connect(prevAct,&QAction::triggered,this,&TracePage::onPrevActTriggered);
+
+    //下一个
+    QAction *nextAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_searchXplus.png"),"Search Next");
+    connect(nextAct,&QAction::triggered,this,&TracePage::onNextActTriggered);
+
+    toolBar->addSeparator();
+
+    //设置
+    QAction *settingAct = toolBar->addAction(QIcon(":/resource/monitorpage/setting.png"),"Trace Setting");
+    connect(settingAct,&QAction::triggered,this,&TracePage::onSettingActTriggered);
+
+    //日志
+    m_logAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_traceLog.png"),"Log Message To File");
+    m_logAct->setCheckable(true);
+    connect(m_logAct,&QAction::triggered,this,&TracePage::onLogActTriggered);
+
+    //显示过滤栏
+    QAction *filterAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_filter.png"),"Filter/Statistics");
+    connect(filterAct,&QAction::triggered,this,&TracePage::onFilterActTriggered);
+
+    //选择需要显示的列
+    QToolButton *showColumnBtn = new QToolButton(this);
+    showColumnBtn->setPopupMode(QToolButton::InstantPopup);
+    showColumnBtn->setIcon(QIcon(":/resource/monitorpage/showColumn.png"));
+    showColumnBtn->setToolTip("Show Column");
+    QMenu *showColumnMenu = new QMenu(this);
+    showColumnBtn->setMenu(showColumnMenu);
+    toolBar->addWidget(showColumnBtn);
+
+    QHeaderView *header = ui->treeView->header();
+    for(int i =0;i<header->count();++i)
+    {
+        QAction *act = showColumnMenu->addAction(header->model()->headerData(i, header->orientation()).toString());
+        act->setCheckable(true);
+        act->setChecked(true);
+
+        connect(act,&QAction::triggered,[i,header](bool checked){
+            header->setSectionHidden(i,!checked);
+        });
+    }
 }
 
 void TracePage::initTraceMVD()
@@ -83,12 +185,12 @@ void TracePage::initTraceMVD()
 
 TraceModel *TracePage::getCurModel()
 {
-    return ui->foldBtn->isChecked() ? m_foldModel : m_unfoldModel;
+    return m_foldAct->isChecked() ? m_foldModel : m_unfoldModel;
 }
 
 TraceProxyModel *TracePage::getCurProxyModel()
 {
-    return ui->foldBtn->isChecked() ? m_foldProxyModel : m_unfoldProxyModel;
+    return m_foldAct->isChecked() ? m_foldProxyModel : m_unfoldProxyModel;
 }
 
 void TracePage::stopRecording()
@@ -97,7 +199,7 @@ void TracePage::stopRecording()
     {
         m_blfLogger->deleteLater();
         m_blfLogger = nullptr;
-        ui->logBtn->setChecked(false);
+        m_logAct->setChecked(false);
     }
 }
 
@@ -151,13 +253,13 @@ void TracePage::addsignalDataWindow(const QString &winName, const QString &signa
 
 void TracePage::searchText(bool findNext)
 {
-    if(!ui->stopBtn->isChecked())
+    if(!m_pauseAct->isChecked())
     {
         AppMessageBox::information(this,"Tip","The search function only supports use in pause mode.");
         return;
     }
 
-    const QString text = ui->searchLineEdit->text();
+    const QString text = m_searchLineEdit->text();
     QModelIndex index = getCurModel()->searchText(text,findNext);
     if(index.isValid())
     {
@@ -166,28 +268,25 @@ void TracePage::searchText(bool findNext)
     }
 }
 
+void TracePage::onProjectStart()
+{
+    onClearActTriggered();
+    m_pauseAct->setChecked(false);
+}
+
 void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
 {
-    if(ui->stopBtn->isChecked()) return;
+    if(m_pauseAct->isChecked()) return;
     for(int i =0;i<dataframes.size();++i)
     {
+        //如果该数据被过滤了，仅仅修改统计页面的值
         if(!m_filterData.isNeedShow(dataframes[i]))
         {
             m_filterTreeWidget->appendData(dataframes[i],true);
             continue;
         }
 
-        double thistime = dataframes[i]->showTime;
-        if(thistime == 0.0) thistime = AppSingleton<ProjectObject>::instance().getRelativeTime(dataframes[i]->time);
-        double pre = 0.0;
-        if(ui->timeBtn->isChecked())//间隔时间
-        {
-            const QString framename = QString("%1:%2").arg(dataframes[i]->vname).arg(dataframes[i]->id);
-            pre = m_lastRecvTimeMap[framename];
-            m_lastRecvTimeMap[framename] = thistime;
-        }
-        dataframes[i]->showTime = thistime - pre;
-
+        //添加到模型、统计、日志
         getCurModel()->appendData(dataframes[i]);
         m_filterTreeWidget->appendData(dataframes[i]);
         if(m_blfLogger)
@@ -203,7 +302,7 @@ void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFr
 
 void TracePage::onFilterDataChange()
 {
-    if(!ui->stopBtn->isChecked())
+    if(!m_pauseAct->isChecked())
     {
         getCurModel()->updateUi();
     }
@@ -221,7 +320,12 @@ void TracePage::onUpdateTimerTimeout()
     m_needUpdate = false;
 }
 
-void TracePage::on_clearBtn_clicked()
+void TracePage::onFoldActTriggered(bool checked)
+{
+    ui->treeView->setModel(checked ? m_foldProxyModel : m_unfoldProxyModel);
+}
+
+void TracePage::onClearActTriggered()
 {
     m_unfoldModel->removeAllData();
     m_unfoldModel->updateUi();
@@ -232,12 +336,50 @@ void TracePage::on_clearBtn_clicked()
     m_needUpdate = true;
 }
 
-void TracePage::on_foldBtn_clicked()
+void TracePage::onSearchLineEditReturnPressed()
 {
-    ui->treeView->setModel(ui->foldBtn->isChecked() ? m_foldProxyModel : m_unfoldProxyModel);
+    searchText(true);
 }
 
-void TracePage::on_filterBtn_clicked()
+void TracePage::onPrevActTriggered()
+{
+    searchText(false);
+}
+
+void TracePage::onNextActTriggered()
+{
+    searchText(true);
+}
+
+void TracePage::onSettingActTriggered()
+{
+    TraceSettingDialog t = TraceSettingDialog(m_maxLogFileNumber,m_maxLogFileSize,m_maxShowRow,this);
+    if(t.exec() != QDialog::Accepted) return;
+
+    m_unfoldModel->setMaxRow(m_maxShowRow);
+    m_foldModel->setMaxRow(m_maxShowRow);
+}
+
+void TracePage::onLogActTriggered()
+{
+    if(m_logAct->isChecked()) //开始记录
+    {
+        QString fileName = QFileDialog::getSaveFileName(this,"Save",QString("./log_%1").arg(Utils::Base::getDateTimeFormat1()),"BusInsight Log Files (*.blf)");
+        if(fileName.isEmpty())
+        {
+            m_logAct->setChecked(false);
+            return;
+        }
+
+        m_blfLogger = new BlfLogWritter(fileName,m_maxLogFileNumber,m_maxLogFileSize,this);
+    }
+    else //停止记录
+    {
+        stopRecording();
+    }
+}
+
+void TracePage::onFilterActTriggered()
 {
     QList<int> l;
     if (ui->splitter->sizes().at(1))
@@ -249,25 +391,6 @@ void TracePage::on_filterBtn_clicked()
         l << this->width()*3/4 << this->width()/4;
     }
     ui->splitter->setSizes(l);
-}
-
-void TracePage::on_logBtn_clicked()
-{
-    if(ui->logBtn->isChecked()) //开始记录
-    {
-        QString fileName = QFileDialog::getSaveFileName(this,"Save",QString("./log_%1").arg(Utils::Base::getDateTimeFormat1()),"BusInsight Log Files (*.blf)");
-        if(fileName.isEmpty())
-        {
-            ui->logBtn->setChecked(false);
-            return;
-        }
-
-        m_blfLogger = new BlfLogWritter(fileName,m_maxLogFileNumber,m_maxLogFileSize,this);
-    }
-    else //停止记录
-    {
-        stopRecording();
-    }
 }
 
 //收起
@@ -284,15 +407,6 @@ void TracePage::on_treeView_expanded(const QModelIndex &index)
     TraceModel *srcModel = getCurModel();
     TraceProxyModel *prxModel = getCurProxyModel();
     srcModel->expanded(prxModel->mapToSource(index));
-}
-
-void TracePage::on_settingBtn_clicked()
-{
-    TraceSettingDialog t = TraceSettingDialog(m_maxLogFileNumber,m_maxLogFileSize,m_maxShowRow,this);
-    if(t.exec() != QDialog::Accepted) return;
-
-    m_unfoldModel->setMaxRow(m_maxShowRow);
-    m_foldModel->setMaxRow(m_maxShowRow);
 }
 
 void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
@@ -380,19 +494,4 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
 
     // 显示菜单栏
     contextMenu.exec(ui->treeView->viewport()->mapToGlobal(pos));
-}
-
-void TracePage::on_prevBtn_clicked()
-{
-    searchText(false);
-}
-
-void TracePage::on_nextBtn_clicked()
-{
-    searchText(true);
-}
-
-void TracePage::on_searchLineEdit_returnPressed()
-{
-    searchText(true);
 }

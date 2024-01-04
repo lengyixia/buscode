@@ -435,14 +435,11 @@ INCLUDEPATH += $$PWD/script
 INCLUDEPATH += $$PWD/libpythonqt/src
 INCLUDEPATH += $$PWD/libpythonqt/src/gui
 
-INCLUDEPATH += $$PWD/libbinlog/include
-
-DEPENDPATH += $$PWD/libbinlog/include
-
 include($$PWD/libspx/libspx.pri)
 include($$PWD/libqxtbase/libqxtbase.pri)
-include($$PWD/libqtdbc/libqtdbc.pri)
 include($$PWD/libbinlog/libbinlog.pri)
+include($$PWD/libqtdbc/libqtdbc.pri)
+include($$PWD/libqtldf/libqtldf.pri)
 include($$PWD/libqcustomplot/libqcustomplot.pri)
 include($$PWD/qtcsv/qtcsv.pri)
 include($$PWD/libpythonqt/build/common.prf)
@@ -450,7 +447,6 @@ include($$PWD/libpythonqt/build/python.prf)
 include($$PWD/libpythonqt/libpythonqt.pri)
 include($$PWD/utils/utils.pri)
 include($$PWD/libqtfibex/libQtFibex.pri)
-include($$PWD/libqtldf/libqtldf.pri)
 include($$PWD/libqScintilla/libqScintilla.pri)
 include($$PWD/libmaterial/libmaterial.pri)
 

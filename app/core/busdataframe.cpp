@@ -2,8 +2,10 @@
 #include "conversion.h"
 
 #include "connobject.h"
-#include "projectobject.h"
 #include "databasemanager.h"
+
+qint64 BusDataFrame::m_startTime = 0;
+QMap<QString,qint64> BusDataFrame::m_lastTime;
 
 static QMap<quint8,QString> errorMap {
     {0x00,"Success"},
@@ -22,8 +24,6 @@ static QMap<quint8,QString> linErrorMap {
 
 BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<RxDataMessage> &msg)
 {
-    time = getTimestampFromTSP(msg->m_timestamp.stamp);
-
     const QString rname = QString(msg->PortName);
     vname = AppSingleton<ConnObject>::instance().getVirualName(rname);
 
@@ -48,11 +48,14 @@ BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<Rx
         frametype = FrameType::Lin;
     }
 
+    currentTime = getTimestampFromTSP(msg->m_timestamp.stamp);
+    absolutTime = calAbsoluteTime();
+    relativeTime = calRelativeTime();
+
     istx = msg->isTx;
     info = errorMap.contains(msg->m_errCode.errCode) ? errorMap[msg->m_errCode.errCode] : "Other Error";
     datalen = msg->dataLeng;
     data = QByteArray((char*)msg->data,msg->dataLeng);
-    showTime = AppSingleton<ProjectObject>::instance().getRelativeTime(time);
 
     fillSigInfo();
 }
@@ -101,4 +104,27 @@ void BusDataFrame::fillCanSigInfo()
             if(ret) sigmap.insert(sig.name,info);
         }
     }
+}
+
+qint64 BusDataFrame::calAbsoluteTime()
+{
+    if(m_startTime == 0)
+    {
+        m_startTime = currentTime;
+        return 0;
+    }
+    return currentTime - m_startTime;
+}
+
+qint64 BusDataFrame::calRelativeTime()
+{
+    const QString key = vname + ":" + QString::number(id);
+    qint16 ret = 0;
+    if(m_lastTime.contains(key))
+    {
+        qint64 pre = m_lastTime[key];
+        ret = currentTime - pre;
+    }
+    m_lastTime[key] = currentTime;
+    return ret;
 }

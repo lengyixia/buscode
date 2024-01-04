@@ -3,6 +3,7 @@
 #include <QDateTime>
 #include "canperiodicmessage.h"
 #include "projectobject.h"
+#include <QDebug>
 
 static QMap<QString,CanTransmitter*> canTransmitterMap;
 
