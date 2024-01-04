@@ -3,7 +3,7 @@
 TEMPLATE = lib
 CONFIG += libqScintilla-buildlib
 
-include(src/qscintilla.pri)
+include($$PWD/libqScintilla.pri)
 include($$PWD/../common.pri)
 
 CONFIG += debug_and_release build_all

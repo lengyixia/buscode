@@ -10,7 +10,7 @@
 #if defined(WIZBUS_LIBRARY)
 #  define WB_SHARED_EXPORT Q_DECL_EXPORT
 #else
-#  define WB_SHARED_EXPORT Q_DECL_EXPORT
+#  define WB_SHARED_EXPORT Q_DECL_IMPORT
 #endif
 
 #define IS_BIT_SET(data, bit)           (((data)>>(bit))&0x1)

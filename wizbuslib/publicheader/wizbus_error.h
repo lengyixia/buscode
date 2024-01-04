@@ -13,14 +13,15 @@
 //ERROR
 #define ERR_OPERATE_NOT_MATCH_PROTOCOL      -100              //打开（或操作）端口时，端口和协议不匹配
 #define ERR_FUNCTION_WRONG_PARAMIT          -101             //函数参数输入错误,如数据超范围，野指针等
-#define ERR_NO_ENOUGH_SPACE                 -102              //函数需要传出数据时，用户预分配空间不足
-#define ERR_NO_ENOUGH_MEMORY                -103              //内存不足（系统内存不足，申请内存失败）
+#define ERR_NO_ENOUGH_SPACE                 -102             //函数需要传出数据时，用户预分配空间不足
+#define ERR_NO_ENOUGH_MEMORY                -103             //内存不足（系统内存不足，申请内存失败）
 #define ERR_DEVICE_RESPONSE_TIMEOUT         -104             //发送命令给下位机时，命令应答超时
 #define ERR_DEVICE_EXEC_COMMAND_FAIL        -105             //下位机执行命令出错
 #define ERR_DEVICE_RESPONSE_INVALID         -106             //下位机回复的数据格式错误
 #define ERR_PARA_NOT_CONFIGURED             -107             //参数未配置
 #define ERR_INVALID_HANDLE                  -108            //无效的HANDEL
 #define ERR_TOO_MANY_HANDLE_CREATED         -109            //HANDLE 数量过多,最多允许同时创建16个handle
+#define ERR_TOO_MANY_FR_MSG                 -110            //当一个Fr端口fr消息数量超过最大时，返回此错误
 
 
 #endif // WIZBUS_ERROR_H

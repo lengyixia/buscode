@@ -22,6 +22,38 @@ void FlexrayPort::recvDiagnoseMessage(const SPData &data)
 
 }
 
+int FlexrayPort::requestMsgIndex(const MessageID &id, bool willDelete)
+{
+    int msgid=id.flexrayId.slotId<<16|id.flexrayId.offset<<8|id.flexrayId.repetition;
+    int index=-1;
+    if(IdToIndex.find(msgid)!=IdToIndex.end())
+    {
+        index=IdToIndex.at(msgid);
+        if(willDelete)
+        {
+            IdToIndex.erase(msgid);
+            indexUsed[index]=false;
+        }
+    }
+    else
+    {
+        for(int i=0;i<MAXINDEX;i++)
+        {
+            if(!indexUsed[i])
+            {
+                index=i;
+                if(!willDelete)
+                {
+                    indexUsed[i]=true;
+                    IdToIndex[msgid]=index;
+                }
+                break;
+            }
+        }
+    }
+    return index;
+}
+
 void FlexrayPort::packDataFrame(const TxDataMessage *message, bool isDiagnose, wbByteArray &dest)
 {
     packDataHead(dest);
@@ -35,43 +67,15 @@ void FlexrayPort::packDataFrame(const TxDataMessage *message, bool isDiagnose, w
 }
 
 wbByteArray FlexrayPort::packSendCommand(const wbByteArray &command, bool isDiagnose, wbByteArray &dest)
-{
+{    
     packDataHead(dest);
     int size=dest.size();
-    if(isDiagnose&0x1)
+    if(isDiagnose)
         dest.emplace_back(WizbusGLOBAL);
     else
         dest.emplace_back(WizbusFLEXRAY);
-    packInstance(true, dest);
-     //Flexray对于 0x10命令需特殊处理，需计算并插入index
-    dest.emplace_back(command.at(0));
-    if(command.at(0)==0x10)
-    {
-        if(command.size()<=3) //不是配置的数据
-        {
 
-        }
-        //获取消息身份
-        int id=((command.at(3)&0x03)<<8|command.at(4))<<16|command.at(6)|command.at(7);
-        char index=0;
-        if(IdToIndex.find(id)!=IdToIndex.end())
-        {
-            index=IdToIndex.at(id);
-        }
-        else
-        {
-            for(int i=0;i<MAXINDEX;i++)
-            {
-                if(!indexUsed[i])
-                {
-                    index=i;
-                    break;
-                }
-            }
-        }
-        dest.emplace_back(0x01);
-        dest.emplace_back(index);
-    }
-    dest.insert(dest.end(),command.begin()+1,command.end());
+    packInstance(true, dest);
+    dest.insert(dest.end(),command.begin(),command.end());
     return wbByteArray(dest.begin()+size,dest.begin()+size+3);
 }

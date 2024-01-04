@@ -1,6 +1,4 @@
 INCLUDEPATH += $$PWD
-INCLUDEPATH += $$PWD/third-party/include
-INCLUDEPATH += $$PWD/third-party/include/fibexinclude
 INCLUDEPATH += $$PWD/third-party/concurrentqueue
 DEPENDPATH  += $$PWD
 
@@ -26,13 +24,6 @@ SOURCES += \
     $$PWD/private/wizbus_devsetting.cpp \
     $$PWD/private/wizbus_flexray.cpp \
     $$PWD/private/wizbus_lin.cpp \
-    $$PWD/third-party/e2ecrc/Crc.c \
-    $$PWD/third-party/e2ecrc/Crc_8.c \
-    $$PWD/third-party/e2ecrc/Crc_16.c \
-    $$PWD/third-party/e2ecrc/Crc_32.c \
-    $$PWD/third-party/e2ecrc/E2E.c \
-    $$PWD/third-party/e2ecrc/E2E_P01.c \
-    $$PWD/third-party/e2ecrc/E2E_P02.c
 
 HEADERS += \
     $$PWD/private/CommiEngine/ienginecomm.h \
@@ -63,15 +54,6 @@ HEADERS += \
     $$PWD/publicheader/wizbus_lin.h \
     $$PWD/publicheader/wizbus_message.h \
     $$PWD/publicheader/wizbus_types.h \
-    $$PWD/third-party/e2ecrc/Crc.h \
-    $$PWD/third-party/e2ecrc/Crc_Cfg.h \
-    $$PWD/third-party/e2ecrc/E2E.h \
-    $$PWD/third-party/e2ecrc/E2E_P01.h \
-    $$PWD/third-party/e2ecrc/E2E_P02.h \
-    $$PWD/third-party/e2ecrc/MemMap.h \
-    $$PWD/third-party/e2ecrc/Modules.h \
-    $$PWD/third-party/e2ecrc/Platform_Types.h \
-    $$PWD/third-party/e2ecrc/Std_Types.h
 
 
 LIBS += -lws2_32 -lshell32

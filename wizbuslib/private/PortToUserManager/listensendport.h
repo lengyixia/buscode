@@ -12,9 +12,6 @@ public:
     ListenSendPort(const std::string& portName,const PortOption&,int maxbuffer);
     virtual ~ListenSendPort();
     void setWizbusProtocol(WIZBUS_PROTOCOL_VERSION ver);
-    /// @date: 2023.09.25 change by mahg
-    /// @brief:发送诊断消息时，也不等返回
-//    int sendData(TxDataMessage* message, bool isDiagnose, wbByteArray *resp);
     int sendData(TxDataMessage* message, bool isDiagnose);
     //每一个端口都可以发送本端口的配置命令或设备配置命令
     int sendCommand(const wbByteArray &message, bool isDiagnose);//发送配置信息
