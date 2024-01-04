@@ -2,7 +2,7 @@
 #define XSIMULATOR_H
 /// @date: 2023.08.30 change by name
 /// @brief:
-#include "libqtfibex/inc/FibexKey.h"
+#include "FibexKey.h"
 
 #include <QObject>
 #include <QTimer>

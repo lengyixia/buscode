@@ -14,9 +14,9 @@
 #include "udsclient.h"
 #include "utils.h"
 //#include "logwriter.h"
-#include "qtcsv/writer.h"
-#include "qtcsv/stringdata.h"
-#include "qtcsv/notifier.h"
+#include "writer.h"
+#include "stringdata.h"
+#include "notifier.h"
 
 #include "servicemodel.h"
 #include "wizbus_types.h"

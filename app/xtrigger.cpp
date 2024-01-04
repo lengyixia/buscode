@@ -1,7 +1,7 @@
 ﻿#include "xtrigger.h"
 #include "utils.h"
 #include "DBC.h"
-#include "libqtfibex/inc/FibexFile.h"
+#include "FibexFile.h"
 #include "databasemanager.h"
 #include <QDebug>
 #include "framedata.h"
@@ -346,7 +346,7 @@ XFrameData::XFrameData(const FibexFrameKey &frameKey, ASAM::FIBEX::Fibex *pNetwo
             modifier.m_xDbSignal = XDbSignal(pSignal);
             modifier.m_step = ((1<<pSignal->m_bitSize)-1)/20;
             double value = 0;
-            pSignal->getDefaultValue(value);
+            pSignal->getSigCurRawValue(value);
             modifier.m_rawValue = value;
             modifier.m_phyValue = pSignal->rawToPhysicalValue(modifier.m_rawValue);
             m_modifiers.append(modifier);
@@ -435,7 +435,7 @@ XFrameData::XFrameData(quint16 flags,
             modifier.m_xDbSignal = XDbSignal(pSignal);
             modifier.m_step = ((1<<pSignal->m_bitSize)-1)/20;
             double value = 0;
-            pSignal->getDefaultValue(value);
+            pSignal->getSigCurRawValue(value);
             modifier.m_rawValue = value;
             modifier.m_phyValue = pSignal->rawToPhysicalValue(modifier.m_rawValue);
             m_modifiers.append(modifier);

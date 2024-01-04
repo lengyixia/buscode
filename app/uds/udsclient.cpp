@@ -185,7 +185,7 @@ UDSReply *UDSClient::sendRequest(quint32 id, const QByteArray &pdu, int timeout)
         wb_uint8_t m = 0 ;
         QString nmame = nn_name.split('.').at(0);
 
-        wbOpenChannel((wb_int8_t*)nmame.toUtf8().constData(),m_len);
+        wbOpenChn((wb_int8_t*)nmame.toUtf8().constData(),m_len);
         wbEnableDoCanByChn((wb_int8_t*)nmame.toUtf8().constData(),true);
         bool o =true;
         quint32 id1 = reqid.toUInt(&o,16);

@@ -102,7 +102,7 @@ void CanPeriodicMessage::sendMessage()
 {
     TxDataMessage message;
     message.m_Id.canId = m_id;
-    message.dataLeng = m_message.count();
+    message.dataLen = m_message.count();
     message.data = (wb_uint8_t*)m_message.data();
     message.option.CanOption.option = 0;
     if(m_fd) message.option.CanOption.option |= 1<<7;

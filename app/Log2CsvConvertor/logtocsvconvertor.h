@@ -4,9 +4,9 @@
 #include <QObject>
 #include <QMetaType>
 #include "xtrigger.h"
-#include "qtcsv/writer.h"
-#include "qtcsv/stringdata.h"
-#include "qtcsv/notifier.h"
+#include "writer.h"
+#include "stringdata.h"
+#include "notifier.h"
 #include "logparser.h"
 #include "iproject.h"
 

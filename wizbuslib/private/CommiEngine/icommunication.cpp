@@ -1,0 +1,508 @@
+#include "icommunication.h"
+#include "ienginecommprotocol.h"
+#include "wizbus_error.h"
+#include "GlobalDefine.h"
+
+#include <iostream>
+#include "factoryglobal.h"
+#include <shlobj.h>
+
+
+#define OneTimeSendCount 20
+PROTOCOL_T getLineNumFromProtocolType(WizbusProtocol pType)
+{
+    switch (pType) {
+    case WizbusCAN:
+    case WizbusISO15765:
+        return BusCAN;
+        break;
+    case WizbusLIN:
+    case WizbusDOLIN:
+        return BusLIN;
+        break;
+    case WizbusFLEXRAY:
+        return BusFLEXRAY;
+        break;
+    case WizbusETHERNET:
+        return BusETHERNET;
+        break;
+    default:
+        return BusOTHER;
+        break;
+    }
+}
+
+namespace wizbus {
+std::shared_ptr<ICommunication> CommInstance=nullptr;
+#define LOG_FILE_SIZE       (64*1024*1024)
+#define LOG_FILE_NUMBER     16
+
+namespace Constants {
+const char CONFIG_FILESUBDIR[]          = "log";
+const char APP_SETTINGSVARIANT_STR[]    = "SapaProject";
+const char LOG_FILE_NAME[]              = "spxlibLog.txt";
+const char LOG_FILE_PREFIX[]            = "spxlibLog";
+const char LOG_FILE_EXT[]               = "txt";
+}
+
+static std::string getLogFilePath()
+{
+    int csidl = CSIDL_LOCAL_APPDATA;
+    char path[MAX_PATH];
+    if (!SHGetSpecialFolderPathA(0, path, csidl, false)) {
+        return Constants::LOG_FILE_NAME;
+    }
+
+    std::stringstream ss;
+    ss << path
+       << "/"
+       << Constants::APP_SETTINGSVARIANT_STR
+       << "/"
+       << Constants::CONFIG_FILESUBDIR
+       << "/"
+       << Constants::LOG_FILE_PREFIX
+       << "_" << _getpid()
+       << "_" << static_cast<size_t>(::GetCurrentThreadId())
+       << "."
+       << Constants::LOG_FILE_EXT;
+    return ss.str();
+}
+
+void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLen, wbByteArray &left)
+{
+    std::vector<SMessage> msgArr;
+    IengineCommProtocol::unpackDataFromEngine(buffer,start,dataLen,msgArr,left);
+    for(auto& arr:msgArr)
+    {
+        if(arr->size()<2)
+            continue;
+        Function funct=Function(arr->at(0));
+        switch (funct) {
+        case OnlyToIengine:
+        {
+            IEngFunction ifunc=IEngFunction(arr->at(1));
+            switch (ifunc) {
+            case RequestPort:
+            {
+                arr->erase(arr->begin(),arr->begin()+2);
+                std::string str((char*)arr->data(),arr->size());
+                std::vector<std::string> list;
+                PortInfoMap mPortmap;
+                Stringsplit(str,"**!!##**",list);
+                for(size_t i=0;i<list.size();i++)
+                {
+                    std::vector<std::string> devinfo;
+                    Stringsplit(list[i],":",devinfo);
+                    if(devinfo.size()<2)
+                        continue;
+                    auto devname=devinfo.at(0);
+                    std::vector<std::string> portlist;
+                    Stringsplit(devinfo[1],";",portlist);
+                    for(auto& p:portlist)
+                    {
+                        std::vector<std::string> pinfo;
+                        Stringsplit(p,"=",pinfo);
+                        if(pinfo.size()<2)
+                            continue;
+                        auto protocol=pinfo.at(0)=="can"?WizbusProtocol::WizbusCAN:(pinfo.at(0)=="lin"?WizbusProtocol::WizbusLIN:WizbusProtocol::WizbusFLEXRAY);
+                        std::vector<std::string> plist;
+                        Stringsplit(pinfo[1],",",plist);
+                        for(auto& pp:plist)
+                        {
+                            std::vector<std::string> portIndex;
+                            Stringsplit(pp,"@",portIndex);
+                            if(portIndex.size()<2)
+                            {
+                                continue;
+                            }
+                            mPortmap.emplace(std::make_pair(portIndex.at(0),std::make_tuple(protocol,atoi(portIndex.at(1).c_str()),devname)));
+                        }
+                    }
+                }
+
+                {
+                    std::unique_lock<std::shared_mutex> lock(portMapMutex);
+                    m_PortMap.swap(mPortmap);
+                }
+                Usermanager->updatePortsInfo();
+                std::string portString;
+                for(auto& p:m_PortMap)
+                {
+                    if(!portString.empty())
+                        portString.push_back(',');
+                    portString.append(p.first);
+                }
+                if(portCallback)
+                    portCallback(portString.c_str());
+                getPortInfoCv.notify_all();
+            }
+
+                break;
+            case RequestDevice:
+            {
+                arr->erase(arr->begin(),arr->begin()+2);
+                std::string str((char*)arr->data(),arr->size());
+                std::vector<std::string> list;
+                std::string devs;
+                Stringsplit(str,";",list);
+                std::map<std::string,std::string> nameMap;
+                for(auto &dev:list)
+                {
+                  std::vector<std::string> devIfo;
+                  Stringsplit(dev,",",devIfo);
+                  if(!devIfo.empty()&&devIfo.size()<2)
+                        nameMap[devIfo[0]]="-";
+                  else
+                        nameMap[devIfo[0]]=devIfo[1];
+
+                  if(!devs.empty())
+                        devs.append(",");
+                  devs.append(devIfo[0]);
+
+                }
+                m_deviceList.swap(nameMap);
+                getDeviceInfoCv.notify_all();
+                if(devCallBack)
+                {
+                    devCallBack(devs.c_str());
+                }
+            }
+                break;
+            default:
+                break;
+            }
+        }
+        break;
+        case ToDevice:
+        case ToPort:
+        {
+          Usermanager->messageFromDev(arr);
+        }
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+void ICommunication::startReAddNowPort()
+{
+    for(auto& li:portListended)
+    {
+        TxDataArray data(new wbByteArray);
+        makeIengineFuncData(AddListenPort,data,li.first);
+        addDataToTxList(data);
+    }
+}
+
+void ICommunication::makeIengineFuncData(IEngFunction func,TxDataArray &dest, const std::string &name)
+{
+    dest->emplace_back(OnlyToIengine);
+    dest->emplace_back(func);
+    if(!name.empty())
+        dest->insert(dest->end(),name.begin(),name.end());
+}
+
+int ICommunication::getAllPorts(WizbusProtocol type, std::list<std::string> &list)
+{
+    if(!isConnectToServer())
+    {
+        return IENGINE_NOT_CONNECT;
+    }
+    getAllDevices();
+    TxDataArray txarr(new wbByteArray());
+    makeIengineFuncData(RequestPort,txarr);
+    addDataToTxList(txarr);
+    // std::cout << "start:" << std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count() << std::endl;
+    std::unique_lock<std::mutex> lock(getInfoMutex);
+    getPortInfoCv.wait_for(lock,std::chrono::milliseconds(1000));
+    std::shared_lock<std::shared_mutex> mlock(portMapMutex);
+    // std::cout << "end:" << std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count() << std::endl;
+    if(m_PortMap.empty())
+        return NO_PORT_FOUND;
+    if(type==WizbusUNKNOWN)
+    {
+        for(auto& pp:m_PortMap)
+            list.push_back(pp.first);
+        return SUCCESS;
+    }
+    else
+    {
+        for(auto iter=m_PortMap.begin();iter!=m_PortMap.end();iter++)
+        {
+            if(std::get<0>(iter->second)==type)
+                list.push_back(iter->first);
+        }
+        return SUCCESS;
+    }
+}
+
+int ICommunication::getAllDevices(std::list<std::string> &list)
+{
+    if(!isConnectToServer())
+    {
+        return IENGINE_NOT_CONNECT;
+    }
+    getAllDevices();
+    std::unique_lock<std::mutex> lock(getInfoMutex);
+    getDeviceInfoCv.wait_for(lock,std::chrono::milliseconds(1000));
+    if(m_deviceList.empty())
+        return NO_DEVICE_FOUND;
+    for(auto& dev:m_deviceList)
+    {
+        list.push_back(dev.first);
+    }
+    return SUCCESS;
+}
+
+std::string ICommunication::getDevFirmware(const std::string &name)
+{
+    return m_deviceList[name];
+}
+
+void ICommunication::getAllDevices()
+{
+    TxDataArray txarr(new wbByteArray());
+    makeIengineFuncData(RequestDevice,txarr);
+    addDataToTxList(txarr);
+}
+
+int ICommunication::addDataToTxList(TxDataArray data)
+{
+    if(!m_EngConnect->getIsConnect())
+        return IENGINE_NOT_CONNECT;
+    moodycamel::ProducerToken ptok(dataToTxDev);
+    dataToTxDev.enqueue(ptok,data);
+    writeCv.notify_all();
+    return SUCCESS;
+}
+
+
+bool ICommunication::getPortOption(const std::string &name, PortOption & option)
+{
+    std::shared_lock<std::shared_mutex> mlock(portMapMutex);
+    for(auto iter=m_PortMap.begin();iter!=m_PortMap.end();iter++)
+    {
+        if(iter->first==name)
+        {
+            option= iter->second;
+            return true;
+        }
+    }
+    return false;
+}
+
+WizbusProtocol ICommunication::getPortProtocol(const std::string &name)
+{
+    std::shared_lock<std::shared_mutex> mlock(portMapMutex);
+    for(auto iter=m_PortMap.begin();iter!=m_PortMap.end();iter++)
+    {
+        if(iter->first==name)
+            return std::get<0>(iter->second);
+    }
+    return WizbusUNKNOWN;
+}
+
+bool ICommunication::isPortNameValid(const std::string &portname) const
+{
+    std::shared_lock<std::shared_mutex> mlock(portMapMutex);
+    return m_PortMap.find(portname)!=m_PortMap.end();
+}
+
+int ICommunication::getConnectPortState(wb_uint16_t &port, bool & state) const
+{
+    auto ret= m_EngConnect->getPortAndState();
+    port=ret.first;
+    state=ret.second;
+    return SUCCESS;
+}
+
+int ICommunication::setPortInfoChangedCallback(PortInfoCallbackObj callback)
+{
+    portCallback=callback;
+    std::string portString;
+    std::shared_lock<std::shared_mutex> mlock(portMapMutex);
+
+    for(auto& p:m_PortMap)
+    {
+        if(!portString.empty())
+            portString.push_back(',');
+        portString.append(p.first);
+
+    }
+    portCallback(portString.c_str());
+    return SUCCESS;
+}
+
+int ICommunication::clearPortInfoChangedCallback()
+{
+    portCallback=nullptr;
+    return SUCCESS;
+}
+
+int ICommunication::setDevInfoChangedCallback(PortInfoCallbackObj callback)
+{
+    devCallBack=callback;
+    return SUCCESS;
+}
+
+int ICommunication::clearDevInfoChangedCallback()
+{
+    devCallBack=nullptr;
+    return SUCCESS;
+}
+
+void ICommunication::doSomethingWhendFirstConn()
+{
+    std::unique_lock<std::mutex> lock(initMutex);
+    if(!SendEnable) //在非堵塞线程中已经执行了软件关闭动作了
+        return;
+    m_EngConnect->startRead();
+    startSend();
+}
+
+int ICommunication::setCommStateCallBack(CommStateCallBackObj callback)
+{
+    commStateCallBack=callback;
+    return SUCCESS;
+}
+
+int ICommunication::clearCommStateCallBack()
+{
+    commStateCallBack=nullptr;
+    return SUCCESS;
+}
+
+void ICommunication::noticefyCommStateChange(bool b)
+{
+    if(commStateCallBack)
+        commStateCallBack(b);
+}
+
+
+ICommunication::ICommunication(UserManager * mna):dataToTxDev(1000),m_usermanager(mna)
+{
+    std::cout<<"icommunication start!"<<std::endl;
+    m_EngConnect=new IEngineConnect(this);
+    dataToTx.resize(OneTimeSendCount);
+    //转移到doSomethingWhendFirstConn 中
+    // if(m_EngConnect->getIsConnect())
+    //     startReAddNowPort();
+    // m_EngConnect->startRead();
+    // startSend();
+    std::cout<<"icommunication start over!"<<std::endl;
+}
+
+int ICommunication::sendDataToIengine(const TxDataArray &data)
+{
+    wbByteArray arr;
+    arr.reserve(1024);
+    IengineCommProtocol::packDataToEngine(*data,arr);
+
+    txBytes+= m_EngConnect->writeData(arr);
+//    coutVectorData(arr,"tx to iengine:");
+    return SUCCESS;
+}
+
+int ICommunication::sendDataToIengine(const std::vector<TxDataArray> &data, int count)
+{
+    wbByteArray arr;
+    arr.reserve(1024);
+    for(int i=0;i<count;i++)
+        IengineCommProtocol::packDataToEngine(*(data[i]),arr);
+    txBytes+= m_EngConnect->writeData(arr);
+    return SUCCESS;
+}
+
+ICommunication::~ICommunication()
+{
+    std::cout<<"ICommunication end"<<std::endl;
+    m_usermanager=nullptr;
+    delete m_EngConnect;
+    m_EngConnect=nullptr;
+    m_PortMap.clear();
+    m_deviceList.clear();
+    dataToTx.clear();
+    std::cout<<"ICommunication over"<<std::endl;
+}
+
+void ICommunication::closeIengineComm()
+{
+    std::unique_lock<std::mutex> lock(initMutex);
+    SendEnable=false;
+    writeCv.notify_all();
+    if(sendthread.joinable()) //停止发送线程
+      sendthread.join();
+    //把发送缓冲区数据都发送出去
+    TxDataArray data;
+    moodycamel::ConsumerToken ctok(dataToTxDev);
+    while(dataToTxDev.try_dequeue(ctok,data))
+    {
+      sendDataToIengine(data);
+    }
+    m_EngConnect->stopRead();
+}
+
+void ICommunication::init()
+{
+    //do nothing
+}
+
+void ICommunication::SendData()
+{
+    moodycamel::ConsumerToken ctok(dataToTxDev);
+    while(true)
+    {
+        if(!SendEnable)
+        {
+            break;
+        }
+        if((dequeNum=dataToTxDev.try_dequeue_bulk(ctok,dataToTx.begin(),OneTimeSendCount))>0)
+        {
+            sendDataToIengine(dataToTx,dequeNum);
+            continue;
+        }
+        std::unique_lock<std::mutex> lock(writeMutex);
+        writeCv.wait(lock);
+    }
+}
+
+void ICommunication::startSend()
+{
+    sendthread=std::thread(&ICommunication::SendData,this);
+}
+
+void ICommunication::addListenPort(const std::string &name)
+{
+    std::unique_lock<std::mutex> lock(portListenMutex);
+    if(portListended.find(name)!=portListended.end())
+    {
+        portListended[name]++; //已经有句柄收听此端口，次数+1
+    }
+    else
+    {
+        portListended[name]=1;
+        TxDataArray txarr(new wbByteArray());
+        makeIengineFuncData(AddListenPort,txarr,name);
+        addDataToTxList(txarr);
+    }
+    return;
+}
+
+void ICommunication::removeListenPort(const std::string &name)
+{   
+   std::unique_lock<std::mutex> lock(portListenMutex);
+   if(portListended.find(name)!=portListended.end())
+   {
+       if((portListended[name]--)==0)
+       {
+           TxDataArray txarr(new wbByteArray());
+           makeIengineFuncData(RmListenPort,txarr,name);
+           addDataToTxList(txarr);
+           portListended.erase(name);
+       }
+   }
+   return;
+}
+
+}

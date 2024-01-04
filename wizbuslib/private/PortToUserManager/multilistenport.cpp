@@ -1,0 +1,112 @@
+#include "multilistenport.h"
+#include "global/factoryglobal.h"
+#include "icommunication.h"
+MultiListenPort::MultiListenPort(wb_uint16_t maxBuffer):PortBasic(maxBuffer,true)
+{
+
+}
+
+MultiListenPort::~MultiListenPort()
+{
+    for(auto& port : portListenList)
+        CommInstance->removeListenPort(port);
+}
+
+void MultiListenPort::clearRxBuffer()
+{
+    std::vector<PPortNameData> throwaway;
+    throwaway.resize(1000);
+    while(DeviceRawData.try_dequeue_bulk(throwaway.begin(),1000)!=0);
+}
+
+void MultiListenPort::addListenPort(const std::string &str)
+{
+    portListenList.emplace_back(str);
+    CommInstance->addListenPort(str);
+}
+
+void MultiListenPort::removeListenPort(const std::string &str)
+{
+    auto iter=std::find(portListenList.begin(),portListenList.end(),str);
+    if(iter!=portListenList.end())
+    {
+        portListenList.erase(iter);
+        CommInstance->removeListenPort(str);
+    }
+}
+
+bool MultiListenPort::ifMessageMatchFilter(const SPData &data)
+{
+    std::unique_lock<std::mutex> lock(filterMutex);
+    if(!messageFilter)
+        return true;
+    bool istx=data->at(1)&0x40;
+    switch (messageFilter->directionFilter) {
+    case 0:
+        if(istx)
+            return false;
+        break;
+    case 1:
+        if(!istx)
+            return false;
+        break;
+    default:
+        break;
+    }
+
+   //当为CAN协议时区分CAN和CANFD
+    if(data->at(0)==WizbusProtocol_T::WizbusCAN)
+    {
+        switch(messageFilter->protocol)
+        {
+        case 1:
+            if(data->at(2)&0x80) //canfd
+                return false;
+            break;
+        case 2:
+            if((data->at(2)&0x80)==0) //can
+                return false;
+            break;
+        default:;
+        }
+    }
+
+    wb_uint32_t id;
+    memcpy(&id,data->data()+3,sizeof(MessageID));
+    id=changeEndian(id);
+    switch (messageFilter->filterType) {
+    case 0:
+        if(messageFilter->filterMode==0)
+            return (id>=messageFilter->idList[0])&&(id<=messageFilter->idList[1]);
+        else
+            return !((id>=messageFilter->idList[0])&&(id<=messageFilter->idList[1]));
+        break;
+    case 1:
+    {
+        uint32_t fil=  (messageFilter->idList[0])&messageFilter->idList[1];
+        uint32_t recf=id&messageFilter->idList[1];
+        if(messageFilter->filterMode==0)
+            return fil==recf;
+        else
+            return fil!=recf;
+    }
+    break;
+    case 2: //按用户定义列表过滤
+    {
+        if(messageFilter->filterMode==0)
+            return contains(messageFilter->idList,id);
+        else
+            return !contains(messageFilter->idList,id);
+
+        break;
+    }
+    default:
+        break;
+    }
+    return false;
+}
+
+bool MultiListenPort::ifPortListened(const std::string &str)
+{
+    return m_enablePolling&&contains(portListenList,str);
+}

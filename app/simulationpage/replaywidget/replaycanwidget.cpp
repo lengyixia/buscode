@@ -141,7 +141,7 @@ void ReplayCanWidget::onLogDataReadyRead(const std::vector<std::shared_ptr<BusDa
         {
             TxDataMessage message;
             message.m_Id.canId = frame->id;
-            message.dataLeng = frame->datalen;
+            message.dataLen = frame->datalen;
             message.data = (wb_uint8_t*)frame->data.data();
             message.option.CanOption.option = 0;
             if(frame->iscanfd) message.option.CanOption.option |= 1<<7;

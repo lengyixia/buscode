@@ -3,8 +3,8 @@
 
 #include "xcommdefine.h"
 #include "DBC.h"
-#include "libqtfibex/inc/FibexFile.h"
-#include "libqtldf/inc/LdfFile.h"
+#include "FibexFile.h"
+#include "LdfFile.h"
 
 class XDbFile
 {

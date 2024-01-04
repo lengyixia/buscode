@@ -860,7 +860,7 @@ void DiagnosticSettingDialog::on_buttonBox_accepted()
     QString mn = m_channelName;
     QString mn1 = mn.split('.').at(0);
     wb_uint16_t m_len =1000;
-    wbOpenChannel((wb_int8_t*)mn1.toUtf8().constData(),m_len);
+    wbOpenChn((wb_int8_t*)mn1.toUtf8().constData(),m_len);
     wbEnableDoCanByChn((wb_int8_t*)mn1.toUtf8().constData(),true);
     QString reqid1= ui->leTxReqId->text();
     quint32 reqid11 = reqid1.mid(2,-1).toUInt(&o,16);
@@ -949,7 +949,7 @@ void DiagnosticSettingDialog::on_buttonBox_clicked(QAbstractButton *button)
 
         QString mn1 = mn.split('.').at(0);
         wb_uint16_t m_len =1000;
-        wbOpenChannel((wb_int8_t*)mn1.toUtf8().constData(),m_len);
+        wbOpenChn((wb_int8_t*)mn1.toUtf8().constData(),m_len);
         wbEnableDoCanByChn((wb_int8_t*)mn1.toUtf8().constData(),true);
         QString reqid1= ui->leTxReqId->text();
         bool o =true;
