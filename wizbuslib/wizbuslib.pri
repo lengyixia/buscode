@@ -58,13 +58,7 @@ HEADERS += \
 
 LIBS += -lws2_32 -lshell32
 
-contains(QT_ARCH, i386) {
-    LIBS += -L$$PWD/third-party/lib/x86/ -lbinlog
-    message("x86");
-} else {
-    LIBS += -L$$PWD/third-party/lib/x64/ -lbinlog
-    message("x64");
-}
+
 INCLUDEPATH += $$PWD/private
 INCLUDEPATH += $$PWD/private/CommiEngine
 INCLUDEPATH += $$PWD/private/CommVersionManager

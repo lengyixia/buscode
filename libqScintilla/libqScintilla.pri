@@ -74,9 +74,9 @@ win32: LIBS += -L$${PYTHON_PATH}\libs\ -lpython38
 win32: INCLUDEPATH += $${PYTHON_PATH}\include
 win32: DEPENDPATH += $${PYTHON_PATH}\include
 
-win32: LIBS += -L$$PWD\..\app\lib -llibpythonqt
-win32: INCLUDEPATH += $$PWD\..\app\include\pythonqt
-win32: DEPENDPATH +=  $$PWD\..\app\include\pythonqt
+win32: LIBS += -L$$PWD\..\BusInsight_Pro\lib -llibpythonqt
+win32: INCLUDEPATH += $$PWD\..\BusInsight_Pro\include\pythonqt
+win32: DEPENDPATH +=  $$PWD\..\BusInsight_Pro\include\pythonqt
 
 # Comment this in if you want the internal Scintilla classes to be placed in a
 # Scintilla namespace rather than pollute the global namespace.
