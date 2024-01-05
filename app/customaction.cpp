@@ -44,6 +44,7 @@ CustomAction::CustomAction(const QString &text, bool b, bool c,QObject *parent)
 QHBoxLayout *CustomAction::initWidget()
 {
     QWidget *w = new QWidget;
+    w->setStyleSheet(".QWidget{background-color:#ff0000;color:#ffffff;border-radius:4px;}");
 //    w->setFixedWidth(50);
     QHBoxLayout *layout = new QHBoxLayout(w);
     layout->setSpacing(5);

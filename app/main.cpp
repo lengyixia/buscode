@@ -91,11 +91,12 @@ typedef void (WINAPI *PGNSI)(PCWSTR);
 
 int main(int argc, char *argv[])
 {
+    QApplication a(argc, argv);
     openBusEngine();
 
     registerAll();
     wbLibInit();
-    QApplication a(argc, argv);
+
     a.setFont(QFont("等线",9));
 
     QSettings *settings = new QSettings(getConfigPath()+QLatin1Char('/')+Constants::CONFIG_FILENAME,
