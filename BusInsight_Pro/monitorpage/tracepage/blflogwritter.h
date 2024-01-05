@@ -1,0 +1,36 @@
+#ifndef BLFLOGWRITTER_H
+#define BLFLOGWRITTER_H
+
+#include <QObject>
+#include <vector>
+#include <memory>
+#include "busdataframe.h"
+#include "binlog.h"
+
+class BlfLogWritter : public QObject
+{
+    Q_OBJECT
+public:
+    BlfLogWritter(const QString &fileName,int maxLogFileNumber,int maxLogFileSize,QObject *parent = nullptr);
+    ~BlfLogWritter();
+
+    bool appendNewFrame(const std::shared_ptr<BusDataFrame> &frame);
+
+private:
+    bool initCanHead();
+    bool openFile();
+    void closeFile();
+
+private:
+    QString m_fileName;
+    int m_maxLogFileNumber; //日志个数（存满一个文件就往下一个文件存）
+    int m_maxLogFileSize;   //每个日志文件的大小（单位：k）
+    int m_curLogFileNumber = 0;
+
+    bool m_bSuccess = true;
+    HANDLE m_blfFile = INVALID_HANDLE_VALUE;
+    VBLCANMessage2 m_canFrm;
+    VBLCANFDMessage64_2 m_canFdFrm;
+};
+
+#endif // BLFLOGWRITTER_H

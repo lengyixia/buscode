@@ -1,0 +1,316 @@
+#include "tracemodel.h"
+#include "traceitem.h"
+#include <QDebug>
+#include <QTreeView>
+#include <QTimer>
+#include "busdataframe.h"
+#include "utils.h"
+#include <QtMath>
+
+static inline QString buildValueStringStr(const SigValueInfo& info)
+{
+    if (!info.valueDescription.isEmpty()) {
+        return info.valueDescription;
+    }
+
+    if (info.unit == '-') {
+        return info.valueString;
+    } else {
+        return info.valueString + " " + info.unit;
+    }
+}
+
+TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
+    : QAbstractItemModel(parent)
+    , m_hasLimit(hasLimit)
+    , m_view(view)
+    , m_timeMode(TraceTimeMode::Absoule)
+{
+    m_headerList << "Time" << "Name" << "Chn" << "ID" << "Frame Type"
+                 << "Brs" << "Dir"  << "Data Len" << "Info" << "Data";
+    m_rootItem = new TraceItem(0,QList<QVariant>(),nullptr);
+}
+
+TraceModel::~TraceModel()
+{
+    delete m_rootItem;
+}
+
+QVariant TraceModel::headerData(int section, Qt::Orientation orientation, int role) const
+{
+    if (orientation == Qt::Horizontal)
+    {
+        if(role == Qt::DisplayRole && section >= 0 && section < m_headerList.size())
+        {
+            return m_headerList.at(section);
+        }
+    }
+    return QVariant();
+}
+
+QVariant TraceModel::data(const QModelIndex &index, int role) const
+{
+    if (!index.isValid())
+        return QVariant();
+
+    TraceItem *item = static_cast<TraceItem*>(index.internalPointer());
+    if (role == Qt::DisplayRole)
+    {
+        const int col = index.column();
+        if(col == TraceColumn::TIME_COL && item->getLevel() == 1)
+        {
+            return getTimeStamp(item);
+        }
+        return item->data(col);
+    }
+    return QVariant();
+}
+
+QModelIndex TraceModel::index(int row, int column, const QModelIndex &parent) const
+{
+    if (!hasIndex(row, column, parent))
+        return QModelIndex();
+
+    TraceItem *parentItem;
+
+    if (!parent.isValid())
+        parentItem = m_rootItem;
+    else
+        parentItem = static_cast<TraceItem*>(parent.internalPointer());
+
+    TraceItem *childItem = parentItem->child(row);
+    if (childItem)
+        return createIndex(row, column, childItem);
+    else
+        return QModelIndex();
+}
+
+QModelIndex TraceModel::parent(const QModelIndex &index) const
+{
+    if (!index.isValid())
+        return QModelIndex();
+
+    TraceItem *childItem = static_cast<TraceItem*>(index.internalPointer());
+    TraceItem *parentItem = childItem->parentItem();
+
+    if (parentItem == m_rootItem || parentItem == nullptr)
+        return QModelIndex();
+
+    return createIndex(parentItem->row(), 0, parentItem);
+}
+
+int TraceModel::rowCount(const QModelIndex &parent) const
+{
+    TraceItem *parentItem;
+    if (parent.column() > 0)
+        return 0;
+
+    if (!parent.isValid())
+        parentItem = m_rootItem;
+    else
+        parentItem = static_cast<TraceItem*>(parent.internalPointer());
+
+    return parentItem->childCount();
+}
+
+int TraceModel::columnCount(const QModelIndex &parent) const
+{
+    Q_UNUSED(parent);
+    return m_headerList.size();
+}
+
+bool TraceModel::hasChildren(const QModelIndex &parent) const
+{
+    if(!parent.isValid()) return true;
+
+    TraceItem *item = static_cast<TraceItem*>(parent.internalPointer());
+    return item->getLevel() == 1 || item->childCount() > 0;
+}
+
+//设置模型后使用
+void TraceModel::setViewColumnWidth()
+{
+    //设置列宽
+    m_view->setColumnWidth(0,100);
+    m_view->setColumnWidth(1,70);
+    m_view->setColumnWidth(2,80);
+    m_view->setColumnWidth(3,65);
+    m_view->setColumnWidth(4,110);
+    m_view->setColumnWidth(5,50);
+    m_view->setColumnWidth(6,40);
+    m_view->setColumnWidth(7,75);
+    m_view->setColumnWidth(8,80);
+
+}
+
+void TraceModel::setMaxRow(int row)
+{
+    m_maxRow = row;
+}
+
+void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
+{
+    m_lastSearchText.clear();
+    m_rootItem->appendChild(new TraceItem(1,dataframe,m_rootItem));
+
+    int count = m_rootItem->childCount();
+    if(count>m_maxRow)
+    {
+        m_rootItem->removeChilds(0,count-m_maxRow);
+    }
+}
+
+void TraceModel::removeAllData()
+{
+    m_lastSearchText.clear();
+    m_rootItem->removeChilds();
+}
+
+void TraceModel::updateUi()
+{
+    beginResetModel();
+    endResetModel();
+    m_view->scrollToBottom();
+}
+
+void TraceModel::collapsed(const QModelIndex &index)
+{
+    m_lastSearchText.clear();
+    //获取该行
+    TraceItem *curItem = static_cast<TraceItem*>(index.internalPointer());
+    if(curItem->getLevel() != 1) return;
+
+    beginRemoveRows(index,0,curItem->childCount()-1);
+    curItem->removeChilds();
+    endRemoveRows();
+}
+
+void TraceModel::expanded(const QModelIndex &index)
+{
+    m_lastSearchText.clear();
+    //获取该行
+    TraceItem *curItem = static_cast<TraceItem*>(index.internalPointer());
+    if(curItem->getLevel() != 1) return;
+    if(curItem->childCount()!=0) return;
+    auto dataframe = curItem->getDataFrame();
+
+    //添加长度行
+    QList<QVariant> lengthdata;
+    lengthdata << QString("RAW DATA: length = %1").arg(dataframe->datalen);
+    beginInsertRows(index,0,0);
+    TraceItem *lengthitem = new TraceItem(2,lengthdata,curItem);
+    curItem->appendChild(lengthitem);
+    endInsertRows();
+
+    //添加详细数据行
+    const QModelIndex &lengthItemIdx = this->index(0,0,index);
+    int detailRowCount = qCeil(static_cast<double>(dataframe->datalen) / 16);
+    beginInsertRows(lengthItemIdx,0,detailRowCount-1);
+    for(int i =0;i<detailRowCount;++i)
+    {
+        int startIdx = i * 16;
+        int len = qMin(16,dataframe->datalen-startIdx);
+        QByteArray trunk = dataframe->data.mid(startIdx,len);
+        QList<QVariant> detaildata;
+        detaildata << QString("0x%1: %2").arg(startIdx/16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk));
+        lengthitem->appendChild(new TraceItem(3,detaildata,lengthitem));
+    }
+    endInsertRows();
+
+    //添加信号行
+    int sigRowCount = dataframe->sigmap.size();
+    if(sigRowCount<=0) return;
+    beginInsertRows(index,1,sigRowCount);
+    for(auto it = dataframe->sigmap.constBegin();it!=dataframe->sigmap.constEnd();++it)
+    {
+        QList<QVariant> sigdata;
+        QString phyDataStr = buildValueStringStr(it.value());
+        QString rawDataStr = Utils::Base::formatNumber(static_cast<quint64>(it->rawValue)) + " " + it->description;
+        sigdata << it.key() << phyDataStr << rawDataStr;
+
+        TraceItem *sig = new TraceItem(2,sigdata,curItem);
+        sig->setType(TraceItem::ItemType::eSignal);
+        curItem->appendChild(sig);
+    }
+    endInsertRows();
+}
+
+QVariant TraceModel::getTimeStamp(TraceItem *item) const
+{
+    auto frame = item->getDataFrame();
+    qint64 showTime = -1;
+    if(m_timeMode == TraceTimeMode::Absoule)
+    {
+        showTime = frame->absolutTime;
+    }
+    else if(m_timeMode == TraceTimeMode::Relative)
+    {
+        showTime = frame->relativeTime;
+    }
+
+    if(showTime != -1)
+    {
+        return QString("%1.%2").arg(showTime/1000).arg(showTime%1000,3,10,QChar('0'));
+    }
+
+    //读取v1版本日志的数据，没有存系统时间，不显示该字段
+    if(frame->currentTime==0)
+    {
+        return QVariant();
+    }
+
+    QDateTime curTime = QDateTime::fromMSecsSinceEpoch(frame->currentTime);
+    return curTime.toString("yyyy-MM-dd hh:mm:ss.zzz");
+}
+
+QModelIndex TraceModel::searchText(const QString &text,bool findNext)
+{
+    if(text.isEmpty()) return QModelIndex();
+    if(text != m_lastSearchText)
+    {
+        m_lastSearchText = text;
+        m_modelIndexList.clear();
+        m_curShowIndex = -1;
+        qDebug() << "recursivelySearching";
+        recursivelySearching(this,this->index(0,0).parent(),text,m_modelIndexList);
+    }
+    if(m_curShowIndex==-1) findNext = true;
+    if(findNext)
+    {
+        if(m_curShowIndex + 1 < m_modelIndexList.size())
+        {
+            ++m_curShowIndex;
+        }
+    }
+    else
+    {
+        if(m_curShowIndex - 1 >= 0)
+        {
+            --m_curShowIndex;
+        }
+    }
+
+    if(m_curShowIndex>=0 && m_curShowIndex<m_modelIndexList.size())
+    {
+        return m_modelIndexList[m_curShowIndex];
+    }
+    return QModelIndex();
+}
+
+void TraceModel::recursivelySearching(QAbstractItemModel *model, const QModelIndex &parent, const QString &text, QModelIndexList &result)
+{
+    int rowCount = model->rowCount(parent);
+    int colCount = model->columnCount(parent);
+    for (int row = 0; row < rowCount; ++row)
+    {
+        for (int col = 0; col < colCount; ++col)
+        {
+            QModelIndex index = model->index(row, col, parent);
+            if (model->data(index).toString().contains(text, Qt::CaseInsensitive))
+            {
+                result.push_back(index);
+            }
+            recursivelySearching(model, index, text,result); // Recurse on the child items
+        }
+    }
+}

@@ -1,0 +1,51 @@
+#include "processmanager.h"
+#include <string>
+#include <windows.h>
+#include <tlhelp32.h>
+#include <stdio.h>
+
+bool launch_iEngine(const char *iEnginePath) {
+    bool res = false;
+    std::string processName(iEnginePath);
+    HANDLE hToolHelp32Snapshot;
+    hToolHelp32Snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    PROCESSENTRY32 pe = { sizeof(PROCESSENTRY32) };
+    BOOL  isSuccess = Process32First(hToolHelp32Snapshot, &pe);
+    while (isSuccess)
+    {
+        size_t len = WideCharToMultiByte(CP_ACP, 0, pe.szExeFile, wcslen(pe.szExeFile), NULL, 0, NULL, NULL);
+        char *des = (char *)malloc(sizeof(char) * (len + 1));
+        WideCharToMultiByte(CP_ACP, 0, pe.szExeFile, wcslen(pe.szExeFile), des, len, NULL, NULL);
+        des[len] = '\0';
+        if (!strcmp(des, processName.c_str()))
+        {
+            res = true;
+            free(des);
+            break;
+        }
+        free(des);
+        isSuccess = Process32Next(hToolHelp32Snapshot, &pe);
+    }
+    CloseHandle(hToolHelp32Snapshot);
+    if (!res) {
+        STARTUPINFO si = { sizeof(si) };
+        PROCESS_INFORMATION pi;
+
+        si.dwFlags = STARTF_USESHOWWINDOW;	// 指定wShowWindow成员有效
+        si.wShowWindow = TRUE;			// 此成员设为TRUE的话则显示新建进程的主窗口，
+        std::wstring wstr(processName.begin(),processName.end());
+        bool ret=::CreateProcess(wstr.c_str(),
+                                   NULL,
+                                   NULL,
+                                   NULL,
+                                   false,
+                                   DETACHED_PROCESS,
+                                   NULL,
+                                   NULL,
+                                   &si,
+                                   &pi
+                                   );
+        return ret;
+    }
+    return res;
+}

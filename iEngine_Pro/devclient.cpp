@@ -1,0 +1,597 @@
+
+#include "devclient.h"
+#include <QThread>
+#include "canconnfactory.h"
+#include "QsLog.h"
+#include "userclientmanager.h"
+
+DevClient::DevClient(QString _name, CANCon::Connect_Type _type,QObject* parent)
+    : QObject(parent),m_Name(_name),
+    m_ConnectType(_type),dogTimer(nullptr)
+{
+    if(_type==CANCon::Connect_Type::NET_UDP||_type==CANCon::Connect_Type::NET_ALL)
+        startWatchDog();
+    //创建连接
+    connection.reset(CANConnFactory::create(_type,_name,this));
+    connect(connection.data(),&CANConnection::recievedFrameData,this,&DevClient::recDevData);
+    connect(connection.data(),&CANConnection::CommError,this,&DevClient::dealDevCommError);
+}
+
+DevClient::DevClient(QString _name, CANCon::Connect_Type _type, const QString &address, int port, QObject *parent):
+     QObject(parent),m_Name(_name),m_ConnectType(_type),udpAddress(address),udpPort(port),dogTimer(nullptr)
+{
+    if(_type==CANCon::Connect_Type::NET_UDP||_type==CANCon::Connect_Type::NET_ALL)
+        startWatchDog();
+    //创建连接
+    connection.reset(CANConnFactory::create(_type,_name,this,address,udpPort));
+    connect(connection.data(),&CANConnection::recievedFrameData,this,&DevClient::recDevData);
+    connect(connection.data(),&CANConnection::CommError,this,&DevClient::dealDevCommError);
+}
+
+DevClient::DevClient(libusb_device *dev, const QString &number, CANCon::Connect_Type ctype, QObject *parent)
+    : QObject(parent),m_Name(number),m_ConnectType(ctype)
+{
+    connection.reset(CANConnFactory::creat(number,dev,this));
+    connect(connection.data(),&CANConnection::recievedFrameData,this,&DevClient::recDevData);
+    connect(connection.data(),&CANConnection::CommError,this,&DevClient::dealDevCommError);
+}
+
+DevClient::~DevClient()
+{
+
+}
+
+bool DevClient::setAlias(BusType protocol, int channel, const QString &alis)
+{
+    if(alis.isEmpty())
+        return false;
+    if(!ProtocolChannel_AliasList.contains(protocol))
+        return false;
+    if(ProtocolChannel_AliasList[protocol].size()<=channel)
+        return false;
+
+    QMutexLocker lock(&chanelMutex);
+    ProtocolChannel_AliasList[protocol].replace(channel,alis);
+
+    //写入下位机
+    auto keys=ProtocolChannel_AliasList.keys();
+    QString txstr("WIZBUS4:");
+    for(auto& key:keys){
+        QString str;
+        switch (key) {
+        case BUS_CAN:
+            str="CAN";
+            break;
+        case BUS_LIN:
+            str="LIN";
+            break;
+        case BUS_ETHERNET:
+            str="ETHERNET";
+            break;
+        case BUS_FLEXRAY:
+            str="FR";
+            break;
+        default:
+            str="UNKNOWN";
+            break;
+        }
+        str.append("=").append(ProtocolChannel_AliasList.value(key).join(",")).append(";");
+        txstr.append(str);
+    }
+
+    PByteArr tearr;
+    if(!USERMANAGER->tryGetPraw(tearr))
+        tearr=std::make_shared<QByteArray>("\xAF\x80\xFC");
+    else
+        *tearr="\xAF\x80\xFC";
+    tearr->append(txstr.toLatin1());
+    connection->PackDataAndSendToDev(tearr,0);
+
+
+    PByteArr tearr2;
+    if(!USERMANAGER->tryGetPraw(tearr2))
+    {
+        tearr2=std::make_shared<QByteArray>("\xAF\x80\xC0");
+    }
+    else
+        *tearr2="\xAF\x80\xC0";
+    connection->PackDataAndSendToDev(tearr2,0);
+    emit channelInfoChange();
+    return true;
+}
+
+void DevClient::startWatchDog()
+{
+    if(dogTimer)
+        return;
+    dogTimer=new QTimer(this);
+    dogTimer->start(2000);
+    connect(dogTimer,&QTimer::timeout,this,&DevClient::feedDogOverTime);
+}
+
+void DevClient::stopWatchDog()
+{
+    if(dogTimer)
+    {
+        dogTimer->stop();
+        dogTimer->deleteLater();
+        dogTimer=nullptr;
+    }
+}
+
+void DevClient::feedDog()
+{
+    if(dogTimer)
+    {
+        dogTimer->start();
+    }
+}
+
+void DevClient::updateValidPort(QStringList &mlist)
+{
+    ValidPortList.clear();
+    if(!m_isEnable) //设为不可用时，没有ValidPort
+        return;
+    foreach(auto& list,ProtocolChannel_AliasList.values())
+    {
+        foreach(auto& str,list)
+        {
+            if(!mlist.contains(str))
+            {
+                ValidPortList<<str;
+                mlist<<str;
+            }
+        }
+    }
+}
+
+void DevClient::changeEnable()
+{
+    m_isEnable=!m_isEnable;
+    connection->setEnable(m_isEnable);
+    emit channelInfoChange();
+    PByteArr tearr;
+    if(!USERMANAGER->tryGetPraw(tearr))
+        tearr=std::make_shared<QByteArray>("\xAF\x80\xA2");
+    else
+        *tearr="\xAF\x80\xA2";
+    tearr->append(m_isEnable?0x0C:0x1F);
+    connection->PackDataAndSendToDev(tearr,0);
+}
+
+std::pair<BusType, int> DevClient::getAliasInfo(const QString & alais)
+{
+    QMutexLocker lock(&chanelMutex);
+    auto keys=ProtocolChannel_AliasList.keys();
+    for(auto& key:keys)
+    {
+        if(ProtocolChannel_AliasList[key].contains(alais))
+        {
+            return std::make_pair(key,ProtocolChannel_AliasList[key].indexOf(alais));
+        }
+    }
+    return std::make_pair(BusType::BUS_UNKNWON,-1);
+}
+
+
+void DevClient::disConnectWizbus()
+{
+    connection->close();
+    QLOG_INFO()<<QString("[device %1] has been closed").arg(m_Name);
+}
+
+int DevClient::connectToWizbus()
+{
+    bool ret= connection->open();
+    return ret;
+}
+
+void DevClient::analysisCommandAnswer(QString& string, PByteArr &arr)
+{
+    for(int i=0;i<functionList.size();i++)
+    {
+        int ret=functionList[i](string,arr);
+        if(ret==-1)
+        {
+            functionList.removeAt(i);
+            i--;
+            continue;
+        }
+        if(ret==1)
+        {
+          functionList.removeAt(i);
+          break;
+        }
+    }
+}
+
+QString DevClient::getChannelNameByRec(const QByteArray &arr) const
+{
+    if(arr.size()<2)
+        return "";
+    char por=arr.at(0)&0xf;
+    BusType type=BUS_UNKNWON;
+    switch(por){
+    case 0:
+    case 1:
+    case 2:
+        type=BUS_CAN;
+        break;
+    case 3:
+    case 6: //dolin
+        type=BUS_LIN;
+        break;
+    case 4:
+        type=BUS_ETHERNET;
+        break;
+    case 5:
+        type=BUS_FLEXRAY;
+        break;
+    default:
+        QLOG_ERROR()<<QString("[dev %1 error:]unrecognise protocol! data:%2").arg(m_Name,QString(arr.toHex(',')));
+        return "";
+    }
+
+    char ch=arr.at(1)&0x1f;
+    if(ch>=ProtocolChannel_AliasList[type].size())
+    {
+        QLOG_ERROR()<<QString("[dev %1 error:]data channel out of channel num! data:%2").arg(m_Name,QString(arr.toHex(',')));
+        return "";
+    }
+    return  ProtocolChannel_AliasList[type][ch];
+}
+
+int DevClient::checkUnswerFunction(int userId, QByteArray head, QDateTime settime,QString& name, PByteArr &rec)
+{
+    if(settime.secsTo(QDateTime::currentDateTime())>=3)//消息超过3秒没回复
+    {
+        qDebug()<<"function overtime!";
+        return -1;
+    }
+    if(!rec->startsWith(head))
+    {
+        qDebug()<<"function not match!";
+        return 0;
+    }
+    else
+    {
+        if(name.isEmpty()) //af 设定回复时没有设备名
+        {
+          PChMessage mes;
+          if(!USERMANAGER->tryGetMsg(mes))
+          {
+                mes=std::make_shared<ChMessage>(userId,m_Name,std::move(rec));
+                mes->isPortData=0;
+          }
+          else
+          {
+                mes->userid= userId;
+                mes->name=m_Name;
+                mes->data=std::move(rec);
+                mes->isPortData=0;
+          }
+          emit recievedChannelSetMessage(std::move(mes));
+          return 1;
+        }
+        else
+        {
+           PChMessage mes;
+           if(!USERMANAGER->tryGetMsg(mes)){
+                mes=std::make_shared<ChMessage>(userId,std::move(name),std::move(rec));
+                mes->isPortData=true;
+             }
+                else
+                {
+                    mes->userid= userId;
+                    mes->name=std::move(name);
+                    mes->data=std::move(rec);
+                    mes->isPortData=true;
+                }
+                emit recievedChannelSetMessage(std::move(mes));
+              return 1;
+          }
+
+    }
+}
+
+
+bool DevClient::ifMatchProtocolAlias(BusType type, const QString &name)
+{
+    return ProtocolChannel_AliasList[type].contains(name);
+}
+
+bool DevClient::ifIsMe(QString &name, CANCon::Connect_Type ctype)
+{
+    return m_Name==name&&m_ConnectType==ctype;
+}
+
+bool DevClient::ifHasPort(const QString &portname, BusType &proto, int &index)
+{
+    if(!m_isEnable)
+        return false;
+    //这里算法效率较低，可能需要优化
+    auto keys=ProtocolChannel_AliasList.keys();
+    for(auto& key:keys)
+    {
+        if(ProtocolChannel_AliasList[key].contains(portname))
+        {
+          proto=key;
+          index=ProtocolChannel_AliasList[key].indexOf(portname);
+          return true;
+        }
+    }
+    return false;
+}
+
+bool DevClient::ifHasPort(const QString &portname)
+{
+    if(!m_isEnable)
+        return false;
+    auto values=ProtocolChannel_AliasList.values();
+    for(auto& v:values)
+    {
+        if(v.contains(portname))
+          return true;
+    }
+    return false;
+}
+
+void DevClient::setIsUpgrade(bool toValue)
+{
+    isUpgrading=toValue;
+}
+
+bool DevClient::getPortIsValid(const QString &portname)
+{
+    return ValidPortList.contains(portname);
+}
+
+
+void DevClient::stopWork()
+{
+    if(!is_Valid)
+        return;
+    is_Valid=false;
+    disConnectWizbus();
+    stopWatchDog();
+    QLOG_INFO()<<QString("[Thread:%2,finish work:] device %1,will finish work,will removed").arg(m_Name)
+                       .arg(int(QThread::currentThreadId()));
+    emit finishedWork();
+}
+
+void DevClient::sendUserDataToDev(int userid, PByteArr arr)
+{
+    if(!m_isEnable)
+        return;
+    if(arr->size()<2)
+        return;
+
+    if(arr->at(1)&0x80) //下发的命令
+    {
+        QByteArray left=arr->left(3);
+        auto  func=std::bind(&DevClient::checkUnswerFunction,this,userid,left,
+                              QDateTime::currentDateTime(),std::placeholders::_1,std::placeholders::_2);
+        functionList.append(func);
+    }
+    connection->PackDataAndSendToDev(arr,0);
+}
+
+void DevClient::sendUpdateDataToDev(PByteArr upgradedata)
+{
+    connection->write(upgradedata);
+}
+
+int DevClient::startWork()
+{
+    int ret=  connectToWizbus();
+    if(ret<0)
+        return ret;
+    is_Valid=true;
+    connection->requestDeviceInfo();
+    connection->startWriteThread();
+    return ret;
+}
+
+void DevClient::pauseWork()
+{
+    disConnectWizbus();
+}
+
+void DevClient::recDevData(PBList list)
+{
+    feedDog();
+    PLPChMessage msgList(new LPChMessage);
+    for(auto& data:*list)
+    {
+        if(data->size()<4)
+        {
+          QLOG_ERROR()<<QString("recieve err message:%1").arg(QString(data->toHex(',')));
+          continue;
+        }
+        uchar high=(data->at(0)>>4)&0xf;
+        uchar low=data->at(0)&0xf;
+        uchar byte1=data->at(1);
+        bool iscommand=bool(byte1&0x80);
+        uchar command=data->at(2);
+
+        if(high==0xa) //v2版本协议
+        {
+          switch (low) {
+          case 0xf: //global set
+          {
+              QByteArray arr=data->right(data->size()-3);
+              if(iscommand&&command==0xfc) //获取系统能力集回复
+              {   //下位机回复的信息最后10个字节是故障码和时间错，移除
+                  if(arr.size()<10)
+                      continue;
+                  arr.remove(arr.size()-10,10);
+                  analisisCapabilityData(arr);
+                  continue;
+              }
+              if(iscommand&&command==0x92)
+              {
+                  if(arr.size()<10)
+                      continue;
+                  arr.remove(arr.size()-10,10);
+                  wizbusVersion=QString(arr);
+                  connection->getFiremVersionResult=true;
+                  emit channelInfoChange();
+                  continue;
+              }
+              if(iscommand&&command==0xa5)
+              {
+                  if(arr.size()<10)
+                      continue;
+                  arr.remove(arr.size()-10,10);
+                  if(!arr.isEmpty()&&!connection->getDevnameResult)
+                  {
+                      m_Name=QString(arr).toLatin1();
+                      connection->getDevnameResult=true;
+                      connection->setDevName(m_Name);
+                      emit channelInfoChange();
+                  }
+                  continue;
+              }
+              if(iscommand&&command==0xa1) //下位机错误上报
+              {
+                  emit recvDeviceErrorCode(m_Name,data);
+                  continue;
+              }
+              QString dname="";
+              analysisCommandAnswer(dname,data);
+              continue;
+          }
+          case 0xe: //更新软件回复
+              if(iscommand) //更新过程的应答
+              {
+                  analisisUpgradeRespData(data);
+              }
+              continue;
+          default:
+              QString portname=getChannelNameByRec(data->left(2));
+              if(!(getPortIsValid(portname)&&
+                    UserClientManager::instance()->getPortIsListen(portname)))
+                  continue;
+              if(iscommand)
+              {
+                  analysisCommandAnswer(portname,data);
+              }
+              else //数据
+              {
+
+                  PChMessage msg;
+                  if(USERMANAGER->tryGetMsg(msg))
+                  {
+                      msg->name=std::move(portname);
+                      msg->data=data;
+                      msg->isPortData=true;
+                  }
+                  else
+                  {
+                      msg=std::make_shared<ChMessage>(std::move(portname),std::move(data));
+                      msg->isPortData=true;
+                  }
+                  msgList->append(msg);
+
+              }
+          }
+        }
+        else  //v1版本协议--待完善
+        {
+
+        }
+    }
+    if(!msgList->isEmpty())
+    {
+      emit recievedChannelMessage(msgList);
+#ifdef TEST_USB_PERFERMENCE
+      qDebug()<<"all recv frames:"<<(allRecvFrames+=msgList->size());
+#endif
+    }
+}
+
+void DevClient::analisisCapabilityData(const QByteArray &data)
+{
+    QString channelStr(data);
+    QLOG_INFO()<<QString("[Thread:%3] device %1,recv port info: %2").arg(m_Name,channelStr)
+                       .arg(int(QThread::currentThreadId()));
+    if(!channelStr.startsWith("WIZBUS4:"))
+        return;
+    channelStr.remove("WIZBUS4:");
+    auto list=channelStr.split(";",Qt::SkipEmptyParts);
+    QMutexLocker lock(&chanelMutex);
+    foreach(auto& li,list)
+    {
+        auto ch=li.split("=");
+        if(ch.size()<2)
+            continue;
+        if(ch.at(0).compare("Can",Qt::CaseInsensitive)==0)
+        {
+            ProtocolChannel_AliasList[BusType::BUS_CAN]=ch.at(1).split(",",Qt::SkipEmptyParts);
+        }
+        else
+            if(ch.at(0).compare("Lin",Qt::CaseInsensitive)==0)
+            {
+                ProtocolChannel_AliasList[BusType::BUS_LIN]=ch.at(1).split(",",Qt::SkipEmptyParts);
+            }
+            else
+                if(ch.at(0).compare("Fr",Qt::CaseInsensitive)==0)
+                {
+                    ProtocolChannel_AliasList[BusType::BUS_FLEXRAY]=ch.at(1).split(",",Qt::SkipEmptyParts);
+                }
+            else
+                 if(ch.at(0).compare("Ethernet",Qt::CaseInsensitive)==0)
+            {
+                ProtocolChannel_AliasList[BUS_ETHERNET]= ch.at(1).split(",",Qt::SkipEmptyParts);
+            }
+    }
+    connection->getDevPortListResult=true;
+    emit channelInfoChange();
+}
+
+void DevClient::analisisUpgradeRespData(const PByteArr& arr)
+{
+    if(arr->size()<3)
+       return;
+    UPGRADESTEP func((UPGRADESTEP)arr->at(2));
+
+    switch (func) {
+    case UPGRADESTEP::HANDSHAKE :
+    case UPGRADESTEP::MD5CHECK :
+    {
+       quint8 code=arr->at(arr->size()-1);
+       emit recieveUpdateUnswer(func,code);
+    }
+       break;
+    case UPGRADESTEP::WRITEPROGRESS :
+    {
+       quint8 code=arr->at(5);
+       emit recieveUpdateUnswer(func,code);
+    }
+      break;
+    default:
+      break;
+    }
+}
+
+void DevClient::dealDevCommError(int errorcode,bool tx)
+{
+    if(tx)
+        QLOG_ERROR()<<QString("Dev %1 Comm tx error,device type:%2,errorcode:%3").arg(m_Name).arg(m_ConnectType).arg(errorcode);
+    else
+        QLOG_ERROR()<<QString("Dev %1 Comm rx error,device type:%2,errorcode:%3").arg(m_Name).arg(m_ConnectType).arg(errorcode);
+    /// @date: 2023.07.19 change by mahg
+    /// @brief:当为IO故障时，此故障无法恢复，删除设备
+    switch(m_ConnectType)
+    {
+      case CANCon::Connect_Type::XILINX_ZYNQ_USB:
+          stopWork();
+           break;
+
+    default:;  //其他协议错误看情况处理
+
+    }
+    emit devCommError(errorcode,tx);
+}
+
+

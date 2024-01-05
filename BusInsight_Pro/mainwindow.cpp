@@ -1,0 +1,1518 @@
+﻿#include "mainwindow.h"
+#include "ui_mainwindow.h"
+#include <QDebug>
+#include <QButtonGroup>
+
+#include "projectobject.h"
+#include "tracepage.h"
+#include "graphicpage.h"
+#include "datawindow.h"
+#include "sendcanmsgwidget.h"
+#include "sendlinmsgwidget.h"
+#include "replaycanwidget.h"
+#include "canpanelwidget.h"
+#include "busloadpage.h"
+#include "logviewwidget.h"
+#include "simulationpage.h"
+#include "canobject.h"
+#include "linobject.h"
+#include "canreceivethread.h"
+#include "linreceivethread.h"
+#include "connobject.h"
+#include <QMdiArea>
+#include "aboutdialog.h"
+#include "databasemanager.h"
+
+#include <QTabBar>
+#include <QMap>
+#include <QAction>
+#include "qtmaterialflatbutton.h"
+#include "appmessagebox.h"
+#include "appinputdialog.h"
+
+#include "projectsavehelper.h"
+#include "projectloadhelper.h"
+#include <QSettings>
+#include "SettingsManager.h"
+#include "bscore.h"
+#include "appmessagebox.h"
+#include "customaction.h"
+
+extern bool isChinese;
+Myproxystyle::Myproxystyle(const QString &titleName)
+    : QProxyStyle(QStyleFactory::create("Fusion"))
+    , m_titleName(titleName)
+{
+}
+
+void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOptionComplex *opt,QPainter *p, const QWidget *w) const
+{
+    if(cc == QStyle::CC_TitleBar)
+    {
+        const QStyleOptionTitleBar* styleOpt = qstyleoption_cast<const QStyleOptionTitleBar*>(opt);
+        QStyleOptionTitleBar editOpt = *styleOpt;
+        QPixmap ico = QPixmap(3,3);
+        ico.fill(QColor("transparent"));
+        editOpt.icon = QIcon(ico);
+        //取出自定义属性值
+        //QColor newColor = QColor(w->property("_titleBackColor").toString());
+        //窗口激活中
+        editOpt.palette.setBrush(QPalette::Active,QPalette::Highlight,QBrush(QColor("#FFCC66")));//newColor
+
+
+        //按钮背景颜色
+        editOpt.palette.setBrush(QPalette::Active,QPalette::Button,QBrush(QColor("#FFFFFF")));
+
+        editOpt.palette.setBrush(QPalette::Active,QPalette::Base,QBrush(QColor("transparent")));
+
+        editOpt.titleBarFlags.setFlag(Qt::FramelessWindowHint,true);
+        editOpt.text = m_titleName;
+
+
+        return QProxyStyle::drawComplexControl(cc,&editOpt,p,w);
+    }
+    return QProxyStyle::drawComplexControl(cc,opt,p,w);
+}
+
+CustomAction* initToolBtn(QPushButton *btn,QMenu **menu,QWidget *w)
+{
+    *menu = new QMenu(w);
+    CustomAction *act = new CustomAction(btn->text(),false,isChinese);
+    (*menu)->addAction(act);
+    return act;
+}
+
+QString MainWindow::getProtocolName(const QStringList &protocolList)
+{
+    bool ok = false;
+    QString name = isChinese ? "选择总线类型" : "Select Type";
+    QString info = isChinese ? "请选择将要创建的总线类型。" : "Please select the protocol type you want to create.";
+    QString pn = AppInputDialog::getItem(this,name,info,protocolList,&ok);
+    if(!ok) return QString();
+    return pn;
+}
+
+QPair<QString,bool> MainWindow::getNewWindowName(const QString &windowTypeName,int curWindowCount)
+{
+    QString titleStr;
+    QString labelStr;
+    if(isChinese)
+    {
+        titleStr = QString("创建%1窗口").arg(windowTypeName);
+        labelStr = QString("请输入新的%1窗口名称").arg(windowTypeName);
+    }
+    else
+    {
+        titleStr = QString("Create %1 window").arg(windowTypeName);
+        labelStr = QString("Please input a name for new %1 window").arg(windowTypeName);
+    }
+
+    QString textStr = isChinese ? QString("%1窗口%2").arg(windowTypeName).arg(curWindowCount):QString("%1 Window %2").arg(windowTypeName).arg(curWindowCount);
+    textStr.replace(0,1,textStr[0].toUpper());
+    bool ok = false;
+    QString inputName = AppInputDialog::getText(this,titleStr,labelStr,textStr,&ok);
+    return qMakePair(inputName,ok);
+}
+
+QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QString &windowName,int &curWindowCount)
+{
+    ++curWindowCount;
+
+    widget->setWindowTitle(windowName);  //为了保存时后可以保存窗口名字
+    QMdiSubWindow *sub = new QMdiSubWindow(dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget()));
+    sub->setStyle(new Myproxystyle(windowName));
+    sub->setWidget(widget);
+    sub->resize(1000,700);
+    sub->show();
+    sub->widget()->show();
+
+    auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+    if(!mdi->subWidgetList.contains(sub))
+    {
+        mdi->subWidgetList.append(sub);
+        mdi->m_funcitonsession.append(widget);
+    }
+    CustomAction *option = new CustomAction(windowName,true,isChinese);
+//    QMenu *m_actmenu=new QMenu(inputName);
+//    QAction *option = new QAction(inputName,menu);
+//    menu->addAction(option);
+//    option->setMenu(m_actmenu);
+    connect(option,&CustomAction::labelClick,[=]()
+                                {
+                //    m_actmenu->addAction(inputName,[=]()
+                //    {
+
+                                    auto temp_mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+                                    if (dynamic_cast<MyMdiArea *>(sub->mdiArea()) != temp_mdi)
+                                    {
+                            //            QMdiSubWindow *s = new QMdiSubWindow(dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget()));
+                            //            s->setStyle(new Myproxystyle(inputName));
+                            //            s->setWidget(subwidget);
+                                        temp_mdi->addSubWindow(sub);
+                                        sub->showNormal();
+                                        sub->widget()->show();
+                                        temp_mdi->activeSubWindow();
+                                    }
+                                    else
+                                    {
+                                        sub->showNormal();
+                                        sub->widget()->show();
+                                    }
+                                    if(!temp_mdi->subWidgetList.contains(sub))
+                                    {
+                                        temp_mdi->subWidgetList.append(sub);
+                                        temp_mdi->m_funcitonsession.append(widget);
+                                    }
+
+                                });
+    connect(option,&CustomAction::delClick,[=]()
+                                {
+//    m_actmenu->addAction("delete",[=]()
+//    {
+                                    for (int i = 0;i<ui->tabWidget->count();i++)
+                                    {
+                                        auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
+                                        if(mdi->m_funcitonsession.contains(widget))
+                                        {
+                                            mdi->removeSubWindow(sub);
+                                            mdi->subWidgetList.removeOne(sub);
+                                            mdi->m_funcitonsession.removeOne(widget);
+                                        }
+                                    }
+                                    delete widget;
+                                    delete sub;
+                                    menu->removeAction(option);
+                                });
+
+//    btn->setMenu(menu);
+    menu->addAction(option);
+
+    sub->move(0,0);
+    sub->show();
+    return sub;
+}
+
+int m_udsResult;
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent)
+    , ui(new Ui::MainWindow)
+{
+    ui->setupUi(this);
+    this->setWindowIcon(QIcon(":/resource/mainwindow/carToy_48x48.png"));
+    //初始化左部按钮组
+    m_leftBtnGroup = new QButtonGroup(this);
+    m_leftBtnGroup->addButton(ui->configureBtn,0);
+    m_leftBtnGroup->addButton(ui->monitorBtn,1);
+    m_leftBtnGroup->addButton(ui->simulationBtn,2);
+    m_leftBtnGroup->addButton(ui->diagnosisBtn,3);
+    m_leftBtnGroup->addButton(ui->dataBtn,4);
+    connect(m_leftBtnGroup,QOverload<int>::of(&QButtonGroup::buttonClicked),this,&MainWindow::onLeftBtnsClicked);
+
+    m_windowgroup = new QButtonGroup(this);
+    m_windowgroup->addButton(ui->cascadeSubWindow,0);
+    m_windowgroup->addButton(ui->tileSubWindow,1);
+
+    QFont font;
+    font.setFamily("等线");
+    font.setPointSize(9);
+    ui->pythonWBtn->setFont(font);
+    ui->sapyide->setFont(font);
+
+//    ui->projectStartBtn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}"
+//                                       "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#FAEBD7;}"
+//                                       "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+    ui->projectStartBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/start.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:25px}"
+                                       "QPushButton{border-radius: 10px;border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#D90429;color:#FFFFFF;}"
+                                       "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#D90429;}"
+                                       "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+//    ui->projectStartBtn->setIcon(QIcon(":/resource/mainwindow/start.png"));
+
+//    ui->projectStopBtn->setStyleSheet("QPushButton{border-radius: 20px;border: 0px solid #ffffff;border-width:0px;}"
+//                                      "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#2F7AFF;}"
+//                                      "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+//    ui->projectStopBtn->setIcon(QIcon(":/resource/mainwindow/stop.png"));
+
+    ui->actionExport_Project->setIcon(QIcon(":/resource/mainwindow/export.png"));
+    ui->actionImport_Project->setIcon(QIcon(":/resource/mainwindow/import.png"));
+    ui->actionNew_Project->setIcon(QIcon(":/resource/mainwindow/newproject.png"));
+    ui->actionOpen_Project->setIcon(QIcon(":/resource/mainwindow/openproject.png"));
+    ui->actionEnglish->setIcon(QIcon(":/resource/mainwindow/eng.png"));
+    ui->actionNew_Version->setIcon(QIcon(":/resource/mainwindow/new.png"));
+    ui->actionLog2Csv->setIcon(QIcon(":/resource/mainwindow/convert.png"));
+    ui->actionOpen_Recent->setIcon(QIcon(":/resource/mainwindow/recently.png"));
+    ui->actionSave->setIcon(QIcon(":/resource/mainwindow/save.png"));
+    ui->actionSave_As->setIcon(QIcon(":/resource/mainwindow/saveas.png"));
+    ui->actionabout->setIcon(QIcon(":/resource/mainwindow/about.png"));
+    ui->actionchinese->setIcon(QIcon(":/resource/mainwindow/chn.png"));
+    ui->actionMessage_Sender->setIcon(QIcon(":/resource/mainwindow/messagesender.png"));
+    ui->actionExit->setIcon(QIcon(":/resource/mainwindow/exit.png"));
+    ui->actionCAN_Db_Browser->setIcon(QIcon(":/resource/mainwindow/canlin.png"));
+    ui->actionLIN_LDF_Browser->setIcon(QIcon(":/resource/mainwindow/canlin.png"));
+
+
+    ui->cascadeSubWindow->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/cascades.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                                        "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                                   "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                                   "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+    ui->tileSubWindow->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/tiled.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                                     "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                                   "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                                   "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->hardwareBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/setting.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                                   "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                                   "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                                   "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+    ui->mappingBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/mapping.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                                  "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                                  "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                                  "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+    ui->loadDatabaseBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/database.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                                       "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                                       "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                                       "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+    ui->interfaceBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/interface.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                                    "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                                    "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                                    "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->sapyide->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/python3.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                               "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                               "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                               "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->traceWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/List.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                                 "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                                 "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                                 "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->graphicWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/graphic.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                                   "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                                   "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                                   "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->dataWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/datafill.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                                "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                                "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                                "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->busloadWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bus.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                                   "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                                   "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                                   "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->logviewWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/log.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                                   "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                                   "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                                   "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->newtask->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/diagsession.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                               "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                               "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                               "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->pythonWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/Python2.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                                  "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                                  "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                                  "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->ecuWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/ecu.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                               "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                               "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                               "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->sendMsgWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/SMS.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                                   "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                                   "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                                   "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->replayWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/replay.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                                  "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                                  "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                                  "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->panelWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/panel.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
+                                 "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
+                                 "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
+                                 "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->configureBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/project.png);background-position: left;background-origin:content;padding-left:5px;background-repeat: no-repeat;text-align: right;padding-right:10px}"
+                                    "QPushButton{border-radius: 5px;border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#DEDEDE;color:#000000;}"
+                                    "QPushButton:hover{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#F9A726;}"
+                                    "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->monitorBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/monitor.png);background-position: left;background-origin:content;padding-left:5px;background-repeat: no-repeat;text-align: right;padding-right:10px}"
+                                  "QPushButton{border-radius: 5px;border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#DEDEDE;color:#000000;}"
+                                    "QPushButton:hover{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#F9A726;}"
+                                    "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->simulationBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/simulate.png);background-position: left;background-origin:content;padding-left:5px;background-repeat: no-repeat;text-align: right;padding-right:10px}"
+                                     "QPushButton{border-radius: 5px;border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#DEDEDE;color:#000000;}"
+                                    "QPushButton:hover{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#F9A726;}"
+                                    "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->diagnosisBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/diagnoses.png);background-position: left;background-origin:content;padding-left:5px;background-repeat: no-repeat;text-align: right;padding-right:10px}"
+                                    "QPushButton{border-radius: 5px;border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#DEDEDE;color:#000000;}"
+                                    "QPushButton:hover{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#F9A726;}"
+                                    "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+    ui->dataBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/auto.png);background-position: left;background-origin:content;padding-left:5px;background-repeat: no-repeat;text-align: right;padding-right:10px}"
+                               "QPushButton{border-radius: 5px;border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#DEDEDE;color:#000000;}"
+                                    "QPushButton:hover{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#F9A726;}"
+                                    "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+
+//    ui->configureBtn->setPath(":/resource/mainwindow/project.png");
+//    ui->monitorBtn->setPath(":/resource/mainwindow/monitor.png");
+//    ui->simulationBtn->setPath(":/resource/mainwindow/simulate.png");
+//    ui->diagnosisBtn->setPath(":/resource/mainwindow/diagnoses.png");
+//    ui->dataBtn->setPath(":/resource/mainwindow/auto.png");
+
+//    ui->configureBtn->changeType(false);
+//    ui->monitorBtn->changeType(false);
+//    ui->simulationBtn->changeType(false);
+//    ui->diagnosisBtn->changeType(false);
+//    ui->dataBtn->changeType(false);
+
+
+//    ui->monitorBtn->setForegroundColor(QColor(249,167,38));
+//    ui->monitorBtn->setOverlayColor(QColor(238,180,34));
+//    ui->monitorBtn->setBackgroundColor(QColor(238,180,34));
+
+//    ui->simulationBtn->setForegroundColor(QColor(28,28,28));
+//    ui->simulationBtn->setOverlayColor(QColor(238,180,34));
+//    ui->simulationBtn->setBackgroundColor(QColor(238,180,34));
+
+//    ui->diagnosisBtn->setForegroundColor(QColor(28,28,28));
+//    ui->diagnosisBtn->setOverlayColor(QColor(238,180,34));
+//    ui->diagnosisBtn->setBackgroundColor(QColor(238,180,34));
+
+//    ui->dataBtn->setForegroundColor(QColor(28,28,28));
+//    ui->dataBtn->setOverlayColor(QColor(238,180,34));
+//    ui->dataBtn->setBackgroundColor(QColor(238,180,34));
+
+////    ui->configureBtn->setTextAlignment(Qt::AlignLeft);
+//    ui->monitorBtn->setTextAlignment(Qt::AlignLeft);
+//    ui->simulationBtn->setTextAlignment(Qt::AlignLeft);
+//    ui->diagnosisBtn->setTextAlignment(Qt::AlignLeft);
+//    ui->dataBtn->setTextAlignment(Qt::AlignLeft);
+
+//    ui->cascadeSubWindow->setForegroundColor(QColor(28,28,28));
+//    ui->cascadeSubWindow->setOverlayColor(QColor(238,180,34));
+//    ui->cascadeSubWindow->setBackgroundColor(QColor(238,180,34));
+//    ui->tileSubWindow->setForegroundColor(QColor(28,28,28));
+//    ui->tileSubWindow->setOverlayColor(QColor(238,180,34));
+//    ui->tileSubWindow->setBackgroundColor(QColor(238,180,34));
+
+
+
+
+//    ui->cascadeSubWindow->setTextAlignment(Qt::AlignLeft);
+//    ui->tileSubWindow->setTextAlignment(Qt::AlignLeft);
+
+    /// @date: 2023-12-25  13:31 change by ly
+    /// @brief:修改背景颜色
+//    ui->menubar->setStyleSheet("background-color:#FFCA58;");
+    ui->menubar->setStyleSheet("background-color:#F2F2F2;");
+
+//    ui->stackedWidget->setStyleSheet(".QStackedWidget{background:#FFFFFF;background-color:#FFFFFF;}");
+//    ui->frame->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;background-color:#FFFFFF;}");
+//    ui->frame_2->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;background-color:#FFFFFF;}");
+
+
+//    ui->centralwidget->setStyleSheet(".QWidget{background-color:transparent;}");
+//    ui->widget->setStyleSheet("background-color:transparent;");
+//    ui->stackedWidget->setStyleSheet(".QStackedWidget{background:#FFFFFF;background-color:#FFFFFF;}");
+//    ui->frame->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;background-color:#FFFFFF;}");
+//    ui->frame_2->setStyleSheet(".QFrame{border-width: 1px;border-style:solid;background:#FFFFFF;background-color:#FFFFFF;}");
+//    ui->leftWidget->setStyleSheet("background-color:#008080;");
+
+    ui->frame->setStyleSheet("QFrame#frame{border: 3px solid #8A8D90;border-width:3px;border-color: #8A8D90;background-color:#008080;}");
+//    ui->frame->setStyleSheet("background-color:#FFFFFF;");
+    ui->frame_3->setStyleSheet("QFrame#frame_3{border: 3px solid #8A8D90;border-width:3px;border-color: #8A8D90;background-color:#008080;}");
+    //创建阴影//设置偏移//设置模糊 //设置颜色
+    QGraphicsDropShadowEffect * effect = new QGraphicsDropShadowEffect(this);    
+    effect->setOffset(3);   
+    effect->setBlurRadius(20);  
+    effect->setColor(QColor("#444440"));
+    ui->frame_3->setGraphicsEffect(effect);   
+    QGraphicsDropShadowEffect * effect1 = new QGraphicsDropShadowEffect(this);   
+    effect1->setOffset(3);
+    effect1->setBlurRadius(20);
+    effect1->setColor(QColor("#444440"));
+    ui->leftWidget->setGraphicsEffect(effect1);
+    //新建诊断按钮
+    initbutton();
+
+    ui->line->setStyleSheet("QFrame#line{background-color:#8A8D90;color:#8A8D90;}");
+    ui->line_2->setStyleSheet("QFrame#line_2{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_3->setStyleSheet("QFrame#line_3{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_4->setStyleSheet("QFrame#line_4{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_5->setStyleSheet("QFrame#line_5{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_6->setStyleSheet("QFrame#line_6{background-color:#8A8D90;color:#8A8D90}");
+
+//    ui->cascadeSubWindow->setIcon(QIcon(":/resource/mainwindow/cascades.png"));
+//    ui->tileSubWindow->setIcon(QIcon(":/resource/mainwindow/tiled.png"));
+//    ui->hardwareBtn->setIcon(QIcon(":/resource/mainwindow/setting.png"));
+//    ui->mappingBtn->setIcon(QIcon(":/resource/mainwindow/mapping.png"));
+//    ui->loadDatabaseBtn->setIcon(QIcon(":/resource/mainwindow/database.png"));
+//    ui->interfaceBtn->setIcon(QIcon(":/resource/mainwindow/interface.png"));
+
+//    ui->cascadeSubWindow->setPath(":/resource/mainwindow/cascades.png");
+//    ui->tileSubWindow->setPath(":/resource/mainwindow/tiled.png");
+//    ui->hardwareBtn->setPath(":/resource/mainwindow/setting.png");
+//    ui->mappingBtn->setPath(":/resource/mainwindow/mapping.png");
+//    ui->loadDatabaseBtn->setPath(":/resource/mainwindow/database.png");
+//    ui->interfaceBtn->setPath(":/resource/mainwindow/interface.png");
+//    ui->sapyide->setPath(":/resource/mainwindow/python3.png");
+//    ui->traceWBtn->setPath(":/resource/mainwindow/List.png");
+//    ui->graphicWBtn->setPath(":/resource/mainwindow/graphic.png");
+//    ui->dataWBtn->setPath(":/resource/mainwindow/datafill.png");
+//    ui->busloadWBtn->setPath(":/resource/mainwindow/bus.png");
+//    ui->logviewWBtn->setPath(":/resource/mainwindow/log.png");
+//    ui->newtask->setPath(":/resource/mainwindow/diagsession.png");
+//    ui->pythonWBtn->setPath(":/resource/mainwindow/Python2.png");
+//    ui->ecuWBtn->setPath(":/resource/mainwindow/ecu.png");
+//    ui->sendMsgWBtn->setPath(":/resource/mainwindow/SMS.png");
+//    ui->replayWBtn->setPath(":/resource/mainwindow/replay.png");
+//    ui->panelWBtn->setPath(":/resource/mainwindow/panel.png");
+
+
+
+
+
+    m_mdiArea = new MyMdiArea();
+    m_mdiArea->setBackground(Qt::NoBrush);
+//    QString tabCHN = isChinese ? "页 1" : "Page 1";
+    ui->tabWidget->addTab(m_mdiArea,"Page 1");
+    ui->tabWidget->setStyleSheet("QTabWidget::pane#tabWidget{border: 1px solid #D2DEE7;background:#F2F2F2;}");
+//    ui->leftWidget->setStyleSheet(".QWidget{background:#FFFFFF;}");
+//    ui->stackedWidget->setStyleSheet(".QStackWidget{background:#FFFFFF;}");
+
+    ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
+
+    m_menu = new QMenu(this);
+
+    QString actionCHN = isChinese ? "删除":"Delete";
+    QAction *m_actionDel = new QAction(actionCHN,m_menu);
+    connect(m_actionDel,&QAction::triggered,this,&MainWindow::slotDel);
+
+    m_menu->addAction(m_actionDel);
+    connect(ui->tabWidget->tabBar(),&QTabBar::customContextMenuRequested,this,&MainWindow::slotPopMenu);
+
+//    QString addpageCHN = isChinese ? "+ 新建页":"+ NewPage";
+    m_addPagebtn = new QtMaterialFlatButton("+ NewPage", this);
+    m_addPagebtn->setFixedSize(90,28);
+
+    font.setFamily("等线");
+    font.setPointSize(8);
+    m_addPagebtn->setFont(font);
+
+    m_addPagebtn->setStyleSheet("QPushButton{background-color:#2F7AFF;}");
+    ui->tabWidget->setCornerWidget(m_addPagebtn,Qt::BottomLeftCorner);
+    connect(m_addPagebtn,SIGNAL(clicked()),this,SLOT(onAddPagebtnClicked()));
+    connect(ui->tabWidget, &QTabWidget::tabBarClicked, this, [=](int index)
+        {
+            ui->tabWidget->setCurrentIndex(index);
+        });
+
+    connect(ui->tabWidget, &QTabWidget::currentChanged, this, [=](int index)
+        {
+            if(index<0) return;
+            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+
+            int i = 0;
+            mdi->closeAllSubWindows();
+            foreach (auto m_mdiwindow, mdi->subWidgetList)
+            {
+                mdi->addSubWindow(dynamic_cast<QMdiSubWindow*>(m_mdiwindow));
+                dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->setWidget(mdi->m_funcitonsession[i]);
+                i +=1;
+                m_mdiwindow->show();
+                dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->widget()->show();
+                mdi->activeSubWindow();
+            }
+        });
+
+    //样式表，设置tab宽度间
+    ui->tabWidget->tabBar()->setStyleSheet(
+                                           "QTabBar::tab { color: black; "
+                                           "font-family:等线;"
+                                           "font-size:8pt;"
+                                           "background-color: #EEE5DE;"
+                                           "height: 28px; width: 90px; "
+                                           "border:1px solid #333333;"
+                                           "border-radius:5px;"
+                                           " margin-right: 1px; }");
+    ui->tabWidget->tabBar()->setMovable(true);
+    ui->tabWidget->setTabShape(QTabWidget::Triangular);
+
+    //增加默认页，否则界面有拖影
+    QWidget *tempw = new QWidget;
+    QMdiSubWindow *tempsub = m_mdiArea->addSubWindow(tempw);
+    tempsub->show();// 可删除
+    tempsub->hide();
+
+    //读取历史使用的项目
+    loadRecentOpenProject();
+
+    //开启接收数据的线程
+    m_canRecvThread = new CanReceiveThread(this);
+    m_canRecvThread->start(QThread::HighPriority);
+    connect(m_canRecvThread,&CanReceiveThread::recvNewMsg,&AppSingleton<CanObject>::instance(),&CanObject::onRecvNewMsg,Qt::QueuedConnection);
+    m_linRecvThread = new LinReceiveThread(this);
+    m_linRecvThread->start(QThread::HighPriority);
+    connect(m_linRecvThread,&LinReceiveThread::recvNewMsg,&AppSingleton<LinObject>::instance(),&LinObject::onRecvNewMsg,Qt::QueuedConnection);
+
+    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
+    connect(&obj,&ProjectObject::canNumChange,this,&MainWindow::getCANnum);
+    connect(&obj,&ProjectObject::linNumChange,this,&MainWindow::getLINnum);
+
+    //实例化ConnObject
+    AppSingleton<ConnObject>::instance();
+
+    //设置默认接口数量
+    interfacepage = new InterfacePage(this);
+    interfacepage->setModal(false);
+    interfacepage->resize(410,237);
+    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
+    initProjectHelper();
+    ui->stackedWidget->setCurrentIndex(0);
+
+
+    PythonQt::self()->init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
+    BsCore &bscore = AppSingleton<BsCore>::instance();
+    PythonQtScriptingConsole *console = bscore.container()->createNewConsole(this, Qt::WindowMinMaxButtonsHint);
+    consoleWindow = new pythonConsoleWindow(console, this);
+    consoleWindow->setWindowFlags(Qt::Drawer);
+    consoleWindow->setHidden(true);
+
+    msapyIDE = new pythonIDE(this,cannums,linnums);
+    connect(&obj,&ProjectObject::canNumChange,msapyIDE,&pythonIDE::updateCAN);
+    connect(&obj,&ProjectObject::linNumChange,msapyIDE,&pythonIDE::updateLIN);
+    msapyIDE->setWindowFlags(Qt::Drawer);
+    msapyIDE->hide();
+
+    ui->configureBtn->setFocus();
+    qInfo()<<"start";
+}
+
+/// @date: 2023-12-15  13:52 change by ly
+/// @brief:初始化所有按键的触发创建窗口
+void MainWindow::initbutton()
+{
+    m_diagMenu = new QMenu(this);
+    CustomAction *canAction = new CustomAction(ui->newtask->text(),false,isChinese);
+    connect(canAction,&CustomAction::labelClick,[=](){newDefaultDiagsession();});
+    m_diagMenu->addAction(canAction);
+
+    canAction = initToolBtn(ui->traceWBtn,&m_traceMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newTraceWindow();});
+    canAction =initToolBtn(ui->graphicWBtn,&m_graphicMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newGraphicWindow();});
+    canAction =initToolBtn(ui->dataWBtn,&m_dataMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newDataWindow();});
+    canAction =initToolBtn(ui->busloadWBtn,&m_busLoadMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newBusLoadWindow();});
+    canAction =initToolBtn(ui->logviewWBtn,&m_logViewMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newLogViewWindow();});
+    canAction =initToolBtn(ui->ecuWBtn,&m_ecuMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newEcuWindow();});
+    canAction =initToolBtn(ui->sendMsgWBtn,&m_sendMsgMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newSendMsgWindow();});
+    canAction =initToolBtn(ui->replayWBtn,&m_replayMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newReplayWindow();});
+    canAction =initToolBtn(ui->panelWBtn,&m_panelMenu,this);
+    connect(canAction,&CustomAction::labelClick,[=](){newPanelWindow();});
+}
+
+/// @date: 2023-12-15  13:52 change by ly
+/// @brief:主界面按钮显示menu
+void MainWindow::on_newtask_clicked()
+{
+    m_diagMenu->move(ui->newtask->mapToGlobal(QPoint(0,ui->newtask->height())));
+    m_diagMenu->exec();
+}
+
+void MainWindow::on_traceWBtn_clicked()
+{
+    m_traceMenu->move(ui->traceWBtn->mapToGlobal(QPoint(0,ui->traceWBtn->height())));
+    m_traceMenu->exec();
+}
+
+void MainWindow::on_graphicWBtn_clicked()
+{
+    m_graphicMenu->move(ui->graphicWBtn->mapToGlobal(QPoint(0,ui->graphicWBtn->height())));
+    m_graphicMenu->exec();
+}
+
+void MainWindow::on_dataWBtn_clicked()
+{
+    m_dataMenu->move(ui->dataWBtn->mapToGlobal(QPoint(0,ui->dataWBtn->height())));
+    m_dataMenu->exec();
+}
+
+void MainWindow::on_busloadWBtn_clicked()
+{
+    m_busLoadMenu->move(ui->busloadWBtn->mapToGlobal(QPoint(0,ui->busloadWBtn->height())));
+    m_busLoadMenu->exec();
+}
+
+void MainWindow::on_logviewWBtn_clicked()
+{
+    m_logViewMenu->move(ui->logviewWBtn->mapToGlobal(QPoint(0,ui->logviewWBtn->height())));
+    m_logViewMenu->exec();
+}
+
+void MainWindow::on_ecuWBtn_clicked()
+{
+    m_ecuMenu->move(ui->ecuWBtn->mapToGlobal(QPoint(0,ui->ecuWBtn->height())));
+    m_ecuMenu->exec();
+}
+
+void MainWindow::on_sendMsgWBtn_clicked()
+{
+    m_sendMsgMenu->move(ui->sendMsgWBtn->mapToGlobal(QPoint(0,ui->sendMsgWBtn->height())));
+    m_sendMsgMenu->exec();
+}
+
+void MainWindow::on_replayWBtn_clicked()
+{
+    m_replayMenu->move(ui->replayWBtn->mapToGlobal(QPoint(0,ui->replayWBtn->height())));
+    m_replayMenu->exec();
+}
+
+void MainWindow::on_panelWBtn_clicked()
+{
+    m_panelMenu->move(ui->panelWBtn->mapToGlobal(QPoint(0,ui->panelWBtn->height())));
+    m_panelMenu->exec();
+}
+
+void MainWindow::showCustomMenu()
+{
+    //Q_UNUSED(pos);
+    QWidget *pWindow = this->window();
+    int x=pWindow->geometry().x()+this->geometry().x();
+    int y=pWindow->geometry().y()+this->height()+3;
+    QPoint pos(x,y);
+    m_pMyMenu->exec(pos);
+}
+
+
+void MainWindow::slotDel()
+{
+    if (ui->tabWidget->currentIndex() != 0)
+    {
+        ui->tabWidget->removeTab(ui->tabWidget->currentIndex());
+    }
+}
+
+void MainWindow::slotPopMenu(const QPoint &pos)
+{
+    m_menu->exec(mapFromGlobal(QCursor::pos()));
+}
+
+void MainWindow::closeTab(const int& index)
+{
+    if (index == -1 || index == 0) {
+        return;
+    }
+    // Removes the tab at position index from this stack of widgets.
+    // The page widget itself is not deleted.
+    ui->tabWidget->removeTab(index);//会内存泄露 删除页面   移除subwindow
+}
+
+MainWindow::~MainWindow()
+{
+    delete ui;
+    if(m_canRecvThread)
+    {
+        m_canRecvThread->stopReceive();
+        m_canRecvThread->wait();
+    }
+    if(m_linRecvThread)
+    {
+        m_linRecvThread->stopReceive();
+        m_linRecvThread->wait();
+    }
+    saveRecentOpenProject();
+}
+
+void MainWindow::onAddPagebtnClicked()
+{
+    bool ok = false;
+    QString windowName;
+    QString info;
+    if (isChinese)
+    {
+        windowName = "创建工作区";
+        info = "请输入工作区的名称";
+    }
+    else
+    {
+        windowName = "Create Work Page";
+        info = "Please enter the name of the work window you want to create.";
+    }
+
+    QString tempName = AppInputDialog::getText(this,
+                                               windowName,
+                                               info,
+                                               tr("Page %1").arg(m_tabNum),
+                                               &ok);
+    if (!ok) return;
+    addPage(ui->tabWidget->count(),tempName);
+    m_tabNum += 1;
+}
+
+
+void MainWindow::onLeftBtnsClicked(int idx)
+{
+    ui->stackedWidget->setCurrentIndex(idx);
+}
+
+void MainWindow::openRecentProject(QAction *action)
+{
+    QMenu *menu = static_cast<QMenu*>(sender());
+    int idx = menu->actions().indexOf(action);
+    QString path = AppSingleton<ProjectObject>::instance().getHistoryPath()[idx];
+    QFileInfo info(path);
+    if(!info.isFile())
+    {
+        QString windowName;
+        QString info;
+        QStringList btn;
+        if (isChinese)
+        {
+            windowName = "加载错误";
+            info = "历史项目已被移除";
+            btn <<"确定";
+        }
+        else
+        {
+            windowName = "Load Error";
+            info = "The historical project you selected has been removed.";
+            btn <<"OK";
+        }
+        AppMessageBox::critical(this,windowName,info,btn);
+        AppSingleton<ProjectObject>::instance().removeHistoryPath(path);
+        setRecentProjectAction();
+        return;
+    }
+    if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
+    m_projectLoadHelper->loadProject(path);
+}
+
+void MainWindow::newTraceWindow()
+{
+    QString name = isChinese ? "消息监控" : "Trace";
+    auto [windowName,ok] = getNewWindowName(name,m_traceNum);
+    if(!ok) return;
+
+    TracePage *t = new TracePage;
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(t);
+    createWorkWidnow(m_traceMenu,t,windowName,m_traceNum);
+}
+
+void MainWindow::newGraphicWindow()
+{
+    QString name = isChinese ? "信号图表" : "Graphic";
+    auto [windowName,ok] = getNewWindowName(name,m_graphicNum);
+    if(!ok) return;
+
+    GraphicPage *g = new GraphicPage;
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(g);
+    createWorkWidnow(m_graphicMenu,g,windowName,m_graphicNum);
+}
+
+void MainWindow::newDataWindow()
+{
+    QString name = isChinese ? "信号数据" : "Data";
+    auto [windowName,ok] = getNewWindowName(name,m_dataNum);
+    if(!ok) return;
+
+    DataWindow *d = new DataWindow;
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(d);
+    createWorkWidnow(m_dataMenu,d,windowName,m_dataNum);
+}
+
+void MainWindow::newBusLoadWindow()
+{
+    QString name = isChinese ? "数据统计" : "Statistics";
+    auto [windowName,ok] = getNewWindowName(name,m_busloadNum);
+    if(!ok) return;
+
+    BusLoadPage *b = new BusLoadPage;
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(b);
+    createWorkWidnow(m_busLoadMenu,b,windowName,m_busloadNum);
+}
+
+void MainWindow::newLogViewWindow()
+{
+    QString name = isChinese ? "日志查看" : "Log View";
+    auto [windowName,ok] = getNewWindowName(name,m_logviewNum);
+    if(!ok) return;
+
+    LogViewWidget *l = new LogViewWidget;
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(l);
+    createWorkWidnow(m_logViewMenu,l,windowName,m_logviewNum);
+}
+
+void MainWindow::newEcuWindow()
+{
+    QString typeStr = getProtocolName(QStringList()<<"CAN"<<"LIN");
+    if(typeStr.isEmpty()) return;
+
+    QString name = isChinese ? "仿真节点" : "ECU Nodes";
+    auto [windowName,ok] = getNewWindowName(name,m_ecuNum);
+    if(!ok) return;
+
+    Channel::ChannelType type = Channel::getTypeByStr(typeStr);
+    SimulationPage *s = new SimulationPage(type);
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
+    createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
+}
+
+void MainWindow::newSendMsgWindow()
+{
+    QString typeStr = getProtocolName(QStringList()<<"CAN"<<"LIN");
+    if(typeStr.isEmpty()) return;
+
+    QString name = isChinese ? "发送%1消息" : "send %1 message";
+    name = name.arg(typeStr);
+    auto [windowName,ok] = getNewWindowName(name,m_sendmsgNum);
+    if(!ok) return;
+
+    Channel::ChannelType type = Channel::getTypeByStr(typeStr);
+    if(type == Channel::CanChannel)
+    {
+        SendCanMsgWidget *s = new SendCanMsgWidget;
+        AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
+        createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendmsgNum);
+    }
+    else
+    {
+        SendLinMsgWidget *s = new SendLinMsgWidget;
+        AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
+        createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendmsgNum);
+    }
+}
+
+void MainWindow::newReplayWindow()
+{
+    QString typeStr = getProtocolName(QStringList()<<"CAN");
+    if(typeStr.isEmpty()) return;
+
+    QString name = isChinese ? "CAN回放" : "CAN replay";
+    auto [windowName,ok] = getNewWindowName(name,m_replyNum);
+    if(!ok) return;
+
+    Channel::ChannelType type = Channel::getTypeByStr(typeStr);
+    //暂时只有can
+    Q_ASSERT(type==Channel::CanChannel);
+
+    ReplayCanWidget *r = new ReplayCanWidget;
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(r);
+    QMdiSubWindow *sub = createWorkWidnow(m_replayMenu,r,windowName,m_replyNum);
+    sub->setWindowFlags(sub->windowFlags() & ~Qt::WindowMaximizeButtonHint);
+    sub->setFixedSize(628,429);
+}
+
+void MainWindow::newPanelWindow()
+{
+    QString typeStr = getProtocolName(QStringList()<<"CAN");
+    if(typeStr.isEmpty()) return;
+
+    QString name = isChinese ? "面板" : "panel";
+    auto [windowName,ok] = getNewWindowName(name,m_panelNum);
+    if(!ok) return;
+
+    Channel::ChannelType type = Channel::getTypeByStr(typeStr);
+    //暂时只有can
+    Q_ASSERT(type==Channel::CanChannel);
+
+    CanPanelWidget *c = new CanPanelWidget;
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(c);
+    createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
+}
+
+//新建诊断会话
+void MainWindow::newDefaultDiagsession()
+{
+    newDiagsession();
+}
+
+QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
+{
+
+    QString tempName = "Diagnostic Window";
+
+    if(!isOpenPro)
+    {
+        bool isOK;
+        QString udsCHN = isChinese ? tr("诊断窗口 %1").arg(m_diagNameNum) : tr("Diagnostic Window %1").arg(m_diagNameNum);
+        QString winName = isChinese ? "创建诊断窗口" : "Create Diagnostic Window";
+        QString info = isChinese ? "请输入将要创建的诊断窗口名称" : "Please enter the name of the diagnostic window you want to create.";
+        tempName = AppInputDialog::getText(this,winName,info,udsCHN,&isOK);
+        if (!isOK)
+        {
+            return nullptr;
+        }
+        if(tempName.isEmpty()) return nullptr;
+    }
+    else
+    {
+        tempName = titleName;
+    }
+
+    m_diagNameNum +=1;
+
+    QMdiSubWindow *m_mdiwindow = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
+
+    m_mdiwindow->setStyle(new Myproxystyle(tempName));
+    auto m_diag = new DiagnosticWindow(tempName,cannums);
+
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.addWidget(m_diag);
+
+    m_mdiwindow->setWidget(m_diag);
+    m_mdiwindow->setGeometry(0,0,1000,800);
+    m_mdiwindow->show();
+    m_mdiwindow->widget()->show();
+
+    auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+    if(!mdi->subWidgetList.contains(m_mdiwindow))
+    {
+        mdi->subWidgetList.append(m_mdiwindow);
+        mdi->m_funcitonsession.append(m_diag);
+    }
+    CustomAction *option = new CustomAction(tempName,true,isChinese);
+    connect(option,&CustomAction::labelClick,[=]()
+                {
+                    auto temp_mdi = dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget());
+
+                    if (dynamic_cast<MyMdiArea *>(m_mdiwindow->mdiArea()) != temp_mdi)
+                    {
+                        temp_mdi->addSubWindow(m_mdiwindow);
+                        m_mdiwindow->show();
+                        m_mdiwindow->widget()->show();
+                        temp_mdi->activeSubWindow();
+
+                    }
+                    else
+                    {
+                        m_mdiwindow->show();
+                        m_mdiwindow->widget()->show();
+                    }
+                    if(!temp_mdi->m_funcitonsession.contains(m_diag))
+                    {
+                        temp_mdi->subWidgetList.append(m_mdiwindow);
+                        temp_mdi->m_funcitonsession.append(m_diag);
+                    }
+
+                });
+
+    connect(option,&CustomAction::delClick,[=]()
+                {
+                    for (int i = 0;i<ui->tabWidget->count();i++)
+                    {
+                        auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
+                        if(mdi->m_funcitonsession.contains(m_diag))
+                        {
+                            mdi->removeSubWindow(m_mdiwindow);
+                            mdi->subWidgetList.removeOne(m_mdiwindow);
+                            mdi->m_funcitonsession.removeOne(m_diag);
+
+                        }
+                    }
+                    delete m_mdiwindow;
+                    m_diagMenu->removeAction(option);
+                });
+    m_diagMenu->addAction(option);
+    return m_mdiwindow;
+}
+
+void MainWindow::quickCreateGraphic()
+{
+    newGraphicWindow();
+}
+
+void MainWindow::quickCreateData()
+{
+    newDataWindow();
+}
+
+void MainWindow::initAllWinNum()
+{
+    m_diagNameNum = 1;
+    m_tabNum = 2;
+    m_traceNum = 1;
+    m_graphicNum = 1;
+    m_dataNum = 1;
+    m_busloadNum = 1;
+    m_logviewNum = 1;
+    m_ecuNum = 1;
+    m_sendmsgNum = 1;
+    m_replyNum = 1;
+    m_panelNum = 1;
+}
+
+void MainWindow::initProjectHelper()
+{
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.setMainwindow(*this);
+
+    //m_projectSaveHelper = new ProjectSaveHelper(*this); //改成单例类
+    m_projectLoadHelper = new ProjectLoadHelper(*this);
+}
+
+void MainWindow::addPage(int idx, const QString &name)
+{
+//    QWidget *w = new QWidget(ui->tabWidget);
+    MyMdiArea *area = new MyMdiArea(ui->tabWidget);
+
+//    QMdiSubWindow *sub = area->addSubWindow(w);
+//    //去掉拖影
+//    sub->show();
+//    sub->hide();
+
+    area->setBackground(Qt::NoBrush);
+    ui->tabWidget->insertTab(idx,area,name);
+    //    ui->tabWidget->currentWidget()->setStyleSheet("background-color:#FFFAFA;");
+}
+
+void MainWindow::setRecentProjectAction()
+{
+    QStringList hp = AppSingleton<ProjectObject>::instance().getHistoryPath();
+    if(ui->actionOpen_Recent->menu())
+    {
+        delete ui->actionOpen_Recent->menu();
+    }
+
+    //如果没有历史项目，就不要显示Open_Recent
+    if(hp.size()==0)
+    {
+        ui->actionOpen_Recent->setVisible(false);
+        return;
+    }
+    else
+    {
+        ui->actionOpen_Recent->setVisible(true);
+    }
+
+    QMenu *menu = new QMenu(this);
+    for(int i =0;i<hp.size();++i)
+    {
+        QString projectName = m_projectLoadHelper->filePathToProjectName(hp[i]);
+        menu->addAction(projectName);
+    }
+    ui->actionOpen_Recent->setMenu(menu);
+    connect(menu,&QMenu::triggered,this,&MainWindow::openRecentProject);
+}
+
+void MainWindow::loadRecentOpenProject()
+{
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/historyProject";
+    QFile file(fileName);
+    QStringList pathList;
+    if(file.open(QIODevice::ReadOnly))
+    {
+        for(int i =0;i<5;++i)
+        {
+            QString path = file.readLine().trimmed();
+            if(path.isEmpty()) break;
+            pathList.push_front(path);//
+        }
+        file.close();
+    }
+
+    const int size = pathList.size();
+    for(int i =0;i<size;++i)
+    {
+        QFileInfo info(pathList[i]);
+        qDebug() << pathList;
+        if(info.isFile()) AppSingleton<ProjectObject>::instance().addHistoryPath(pathList[i]);
+    }
+    setRecentProjectAction();
+}
+
+void MainWindow::saveRecentOpenProject()
+{
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/historyProject";
+    QFile file(fileName);
+    if(file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    {
+        QStringList list = AppSingleton<ProjectObject>::instance().getHistoryPath();
+        for(int i =0;i<list.size();++i)
+        {
+            file.write(list[i].toUtf8() + "\n");
+        }
+        file.close();
+    }
+}
+
+/// @date: 2023.08.30 change by ly
+/// @brief:
+/// 初始化页面时，获取默认的通道配置数
+void MainWindow::getCANnum(int num)
+{
+    cannums = num;
+}
+
+void MainWindow::getLINnum(int num)
+{
+    linnums = num;
+}
+
+void MainWindow::on_interfaceBtn_clicked()
+{
+    interfacepage->show();
+}
+
+void MainWindow::on_mappingBtn_clicked()
+{
+    if (mappingpage == nullptr)
+    {
+        mappingpage = new MappingPage(this);
+        mappingpage->setModal(false);
+        mappingpage->resize(590,400);
+    }
+    mappingpage->show();
+}
+
+void MainWindow::on_loadDatabaseBtn_clicked()
+{
+    if (databasepage == nullptr)
+    {
+        databasepage = new DatabasePage(this);
+        databasepage->setModal(false);
+        databasepage->resize(630,395);
+    }
+    databasepage->show();
+}
+
+void MainWindow::on_hardwareBtn_clicked()
+{
+    if (m_devConfig == nullptr)
+    {
+
+        m_devConfig = new DeviceConfig(this,cannums,linnums);
+        m_devConfig->setModal(false);
+        ProjectObject &obj = AppSingleton<ProjectObject>::instance();
+        connect(&obj,&ProjectObject::canNumChange,m_devConfig,&DeviceConfig::onUpdatecanChnList);
+        connect(&obj,&ProjectObject::linNumChange,m_devConfig,&DeviceConfig::onUpdateChnList);
+        m_devConfig->initAndShow();
+    }
+    else
+    {
+        m_devConfig->initAndShow();
+    }
+    m_devConfig->resize(920,620);
+}
+
+MyMdiArea::MyMdiArea(QWidget *parent):QMdiArea(parent)
+{
+
+}
+
+void MainWindow::on_cascadeSubWindow_clicked()
+{
+    MyMdiArea *mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+    mdi->cascadeSubWindows();
+    foreach (auto m_mdi,mdi->subWidgetList)
+    {
+        dynamic_cast<QMdiSubWindow*>(m_mdi)->resize(500,500);
+    }
+}
+
+void MainWindow::on_tileSubWindow_clicked()
+{
+    MyMdiArea *mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+    dynamic_cast<QAbstractScrollArea *>(mdi)->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    mdi->tileSubWindows();
+    this->showFullScreen();
+    this->showMaximized();
+}
+
+void MainWindow::on_actionMessage_Sender_triggered()
+{
+    m_msgsend = new MsgSenderDialog(this);
+    m_msgsend->setWindowFlags(Qt::Drawer);
+    m_msgsend->show();
+}
+
+
+/// @date: 2023.08.30 change by ly
+/// @brief:temporarily blocked in mainwindow
+///
+void MainWindow::on_actionCar_Config_Window_triggered()
+{
+    if (m_carconfig == nullptr) {
+        m_carconfig = new CarConfigWindow(this);
+    }
+    m_carconfig->showNormal();
+}
+
+void MainWindow::on_actionOn_board_Application_triggered()
+{
+    if (!m_sscreenConfigDialog) {
+        m_sscreenConfigDialog = new SScreenConfigDialog(this);
+        m_sscreenConfigDialog->setModal(false);
+    }
+
+    m_sscreenConfigDialog->initAndShow();
+}
+
+void MainWindow::on_actionLog2Csv_triggered()
+{
+    if (m_Log2Csv == nullptr) {
+        m_Log2Csv = new Log2Csv(this);
+    }
+
+    QString logCHN = isChinese ? "CSV日志转换窗口" : "LogToCsv Convertor";
+//    m_Log2Csv->setWindowTitle(logCHN);
+    m_Log2Csv->setWindowTitle(logCHN);
+    Qt::WindowFlags flags = m_Log2Csv->windowFlags();
+    m_Log2Csv->setWindowFlags(flags & ~Qt::WindowContextHelpButtonHint);
+    m_Log2Csv->setWindowFlags(Qt::Drawer);
+    if (m_Log2Csv->exec() == QDialog::Rejected) {
+        m_Log2Csv = nullptr;
+    }
+}
+
+
+
+void MainWindow::on_projectStartBtn_clicked()
+{
+    //如果绑定的channel数量不等于项目的channel数量，需要提示
+    ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+    if(proObj.getAllProjectChnNum() != AppSingleton<ConnObject>::instance().getUsedRealChnNum())
+    {
+        const QString yesStr = tr("Yes");
+        const QString noStr = tr("No");
+        QStringList btnNames = { yesStr , noStr };
+        QString ret;
+        if (isChinese)
+        {
+            ret = AppMessageBox::question(this,"提示","检测到未绑定任何端口，是否继续？",{"是","否"});
+        }
+        else
+        {
+            ret = AppMessageBox::question(this,"Please confirm start","Detected unbind ports in the project.Do you want to continue starting the project?",{"Yes","No"});
+        }
+        if(ret != yesStr) return;
+    }
+
+    ui->projectStartBtn->setEnabled(false);
+//    ui->projectStopBtn->setEnabled(true);
+    proObj.setRunning(true);
+    BsCore &bscore = AppSingleton<BsCore>::instance();
+    emit bscore.eventTrigger(BsCore::eStart, QVariant("default"));
+}
+
+void MainWindow::on_projectStopBtn_clicked()
+{
+    ui->projectStartBtn->setEnabled(true);
+//    ui->projectStopBtn->setEnabled(false);
+    AppSingleton<ProjectObject>::instance().setRunning(false);
+    BsCore &bscore = AppSingleton<BsCore>::instance();
+    emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
+}
+
+void MainWindow::on_actionNew_Project_triggered()
+{
+    if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
+    setWindowTitle("BusInsight: New Project");
+}
+
+void MainWindow::on_actionOpen_Project_triggered()
+{
+    isOpenPro = true;
+    QString fileName = QFileDialog::getOpenFileName(this,"Open Project","./","(*.xml)");
+    if(fileName.isEmpty()) return;
+    if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
+    m_projectLoadHelper->loadProject(fileName);
+    isOpenPro = false;
+}
+
+void MainWindow::on_actionSave_triggered()
+{
+    const QString curProPath = AppSingleton<ProjectObject>::instance().getProjectPath();
+    if(curProPath.isEmpty())
+    {
+        on_actionSave_As_triggered();
+    }
+    else
+    {
+        AppSingleton<ProjectSaveHelper>::instance().saveProject(curProPath);
+    }
+}
+
+void MainWindow::on_actionSave_As_triggered()
+{
+    QString dir = AppSingleton<ProjectObject>::instance().getProjectPath();
+    if(dir.isEmpty()) dir = QString("%1/New Project.xml").arg(QCoreApplication::applicationDirPath());
+    QString fileName = QFileDialog::getSaveFileName(this,"Save Project",dir,"(*.xml)");
+    if(fileName.isEmpty()) return;
+    AppSingleton<ProjectSaveHelper>::instance().saveProject(fileName);
+}
+
+void MainWindow::on_actionExport_Project_triggered()
+{
+    QString exeDir = QCoreApplication::applicationDirPath();
+    QString name = isChinese ? "导出项目" : "Export Project";
+    QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
+    if(dir.isEmpty()) return;
+
+    QString projectName = QDir(dir).dirName();
+    QString savePath = QString("%1/%2.xml").arg(dir,projectName);
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    obj.saveProject(savePath);
+    //使用到的数据库也都移动过去
+    auto pathMap = AppSingleton<DataBaseManager>::instance().getDbFilePathMap();
+    for(auto it = pathMap.begin();it!=pathMap.end();++it)
+    {
+        QFileInfo info(it.value());
+        const QString newName = QString("%1/%2").arg(dir,info.fileName());
+        QFile::copy(it.value(),newName);
+    }
+}
+
+void MainWindow::on_actionImport_Project_triggered()
+{
+    QString exeDir = QCoreApplication::applicationDirPath();
+    QString name = isChinese ? "导入项目" : "Import Project";
+    QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
+    if(dir.isEmpty()) return;
+
+    QString projectName = QDir(dir).dirName();
+    QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
+    if(!QFileInfo(loadPath).isFile())
+    {
+        if (isChinese)
+        {
+            AppMessageBox::critical(this,"导入项目失败","未找到当前路径下的项目。",{"确定"});
+        }
+        else
+        {
+            AppMessageBox::critical(this,"Import project failed","There are no project files in this path.",{"Yes"});
+        }
+
+        return;
+    }
+    if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
+    m_projectLoadHelper->loadProject(loadPath);
+}
+
+void MainWindow::on_actionExit_triggered()
+{
+    close();
+}
+
+void MainWindow::on_actionabout_triggered()
+{
+    AboutDialog dialog(this);
+    dialog.setWindowFlags(Qt::Drawer);
+    dialog.exec();
+}
+
+
+void MainWindow::on_actionLIN_LDF_Browser_triggered()
+{
+    QStringList paraList;
+    QString name = isChinese ? "选择LDF文件" : "select LDF file";
+    auto str=QFileDialog::getOpenFileName(this,name);
+    if(str.isEmpty())
+        return;
+    paraList<<str;
+    QProcess process(this);
+    process.startDetached("LDF_Browser.exe", paraList );
+}
+
+
+void MainWindow::on_actionCAN_Db_Browser_triggered()
+{
+    QStringList paraList;
+    QString name = isChinese ? "选择DBC文件" : "select DBC file";
+    auto str=QFileDialog::getOpenFileName(this,name);
+    if(str.isEmpty())
+        return;
+    paraList<<str;
+    QProcess process(this); //启动外部程序
+    qInfo()<<process.startDetached("dbc_browser.exe", paraList);
+}
+
+void MainWindow::creatUpgradeWindow()
+{
+    upgrade = new UpdateDialog(this);
+    connect(upgrade, &UpdateDialog::newVersionNotify, this, &MainWindow::noticefyNewVersion);
+    upgrade->hide();
+    upgrade->checkForUpdates();
+}
+
+void MainWindow::noticefyNewVersion()
+{
+
+}
+
+void MainWindow::on_actionchinese_triggered()
+{
+    if(!isChinese)
+    {
+        QSettings *settings = SettingsManager::settings();
+        settings->setValue("languagesetting", QVariant(true));
+
+        AppMessageBox::information(this,"Attention","New language will be applied after reboot!",{"Ok"});
+    }
+
+}
+
+void MainWindow::on_actionEnglish_triggered()
+{
+    if(isChinese)
+    {
+        QSettings *settings = SettingsManager::settings();
+        settings->setValue("languagesetting", QVariant(false));
+
+        AppMessageBox::information(this,"注意","新语言将在软件重启后生效！",{"确定"});
+    }
+}
+
+void MainWindow::on_actionNew_Version_triggered()
+{
+    upgrade=new UpdateDialog(this);
+    connect(upgrade,&QDialog::finished,upgrade,&QObject::deleteLater);
+    upgrade->setWindowFlags(Qt::Drawer);
+    upgrade->exec();
+}
+
+void MainWindow::on_sapyide_clicked()
+{
+//    if (msapyIDE == nullptr)
+//    {
+//        msapyIDE = new pythonIDE(this);
+//        msapyIDE->setWindowFlags(Qt::Drawer);
+//        msapyIDE->show();
+//    }
+//    else
+//    {
+    msapyIDE->show();
+//    }
+}
+
+
+void MainWindow::on_pythonWBtn_clicked()
+{
+    if (consoleWindow == nullptr)
+    {
+        return;
+    }
+    else
+    {
+        consoleWindow->show();
+    }
+}
+
+void MainWindow::keyPressEvent(QKeyEvent *event)
+{
+    BsCore &bscore = AppSingleton<BsCore>::instance();
+    emit bscore.eventTrigger(BsCore::eKey, QString::number(event->key(),16));
+}

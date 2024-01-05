@@ -1,0 +1,398 @@
+#include "canconfigurationwidget.h"
+#include "ui_canconfigurationwidget.h"
+#include <QDebug>
+#include <QMenu>
+#include "canmsgmodel.h"
+#include "canmsgdelegate.h"
+#include "cansigmodel.h"
+#include "cansigdelegate.h"
+#include "hierarchicalheaderview.h"
+#include "canperiodicmessage.h"
+#include "hexeditdialog.h"
+#include "projectsavehelper.h"
+#include "graphicpage.h"
+#include "dbobjselectdialog.h"
+#include "datawindow.h"
+#include "appmessagebox.h"
+#include "projectobject.h"
+
+CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent)
+    : QWidget(parent)
+    , ui(new Ui::CanConfigurationWidget)
+    , m_periodicMessages(periodicMessages)
+    , m_channel(chn)
+    , m_canSetChannel(canSetChn)
+{
+    ui->setupUi(this);
+    initMsgView(chn,periodicMessages);
+    initSigView(chn,periodicMessages);
+
+    connect(m_msgmodel,&CanMsgModel::dataChanged,this,&CanConfigurationWidget::onCanMsgModelDataChanged);
+    connect(m_sigmodel,&CanSigModel::dataChanged,this,&CanConfigurationWidget::onCanSigModelDataChanged);
+
+    connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::canMsgSendOver,this,&CanConfigurationWidget::onCanMsgSendOver);
+}
+
+CanConfigurationWidget::~CanConfigurationWidget()
+{
+    qDebug() << __func__;
+    delete ui;
+}
+
+void CanConfigurationWidget::initMsgView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages)
+{
+    HierarchicalHeaderView *hv = new HierarchicalHeaderView(Qt::Horizontal, ui->msgTableView);
+    hv->setHighlightSections(true);
+    hv->setSectionsClickable(true);
+    ui->msgTableView->setHorizontalHeader(hv);
+
+    m_msgmodel = new CanMsgModel(chn.name,periodicMessages,this);
+    ui->msgTableView->setModel(m_msgmodel);
+    m_msgdelegate = new CanMsgDelegate(periodicMessages,m_canSetChannel,this);
+    ui->msgTableView->setItemDelegate(m_msgdelegate);
+
+    //设置列宽
+    ui->msgTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+    ui->msgTableView->verticalHeader()->setDefaultSectionSize(24);
+    ui->msgTableView->horizontalHeader()->setStretchLastSection(true);
+
+    QVector<int> msgTableWidths = {
+        111,69,87,91,29,63,53,61,61,61
+    };
+
+    const int num = static_cast<int>(CanMsgColumn::Comment);
+    for(int i =0;i<num;++i)
+    {
+        if(i<msgTableWidths.size())
+        {
+            ui->msgTableView->setColumnWidth(i,msgTableWidths[i]);
+        }
+        else
+        {
+            ui->msgTableView->setColumnWidth(i,29);
+        }
+    }
+}
+
+void CanConfigurationWidget::initSigView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages)
+{
+    HierarchicalHeaderView *hvSignal = new HierarchicalHeaderView(Qt::Horizontal, ui->sigTableView);
+    hvSignal->setHighlightSections(true);
+    hvSignal->setSectionsClickable(true);
+    ui->sigTableView->setHorizontalHeader(hvSignal);
+
+    m_sigmodel = new CanSigModel(chn,periodicMessages,this);
+    ui->sigTableView->setModel(m_sigmodel);
+    m_sigdelegate = new CanSigDelegate(periodicMessages,this);
+    ui->sigTableView->setItemDelegate(m_sigdelegate);
+    ui->sigTableView->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(ui->sigTableView, &QTableView::customContextMenuRequested, this, &CanConfigurationWidget::onContextMenuRequested);
+
+    ui->sigTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+    ui->sigTableView->verticalHeader()->setDefaultSectionSize(24);
+    ui->sigTableView->horizontalHeader()->setStretchLastSection(true);
+
+    QVector<int> sigTableWidths = {
+        147,78,182,36
+    };
+
+    for(int i =0;i<sigTableWidths.size();++i)
+    {
+        ui->sigTableView->setColumnWidth(i,sigTableWidths[i]);
+    }
+}
+
+void CanConfigurationWidget::addsignalselect(const QString &winName, const QString &signalName)
+{
+    QString chnname = m_channel.name;
+
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();   
+    if(winName == ""){
+        obj.getMainwindow()->quickCreateGraphic();
+        QList<GraphicPage *> graphiclist = obj.getGraphicList();
+
+        GraphicPage *latestPage = graphiclist.last();
+        latestPage->addselectSignal(chnname,signalName);
+        latestPage->show();
+
+    }else {
+        QList<GraphicPage *> graphiclist = obj.getGraphicList();
+        for (GraphicPage *page : graphiclist)
+        {
+            if (page->windowTitle() == winName)
+            {
+                page->addselectSignal(chnname,signalName);
+                break;
+            }
+        }
+    }
+}
+
+void CanConfigurationWidget::addsignalDataWindow(const QString &winName, const QString &signalName)
+{
+    QString chnname = m_channel.name;
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    if(winName == ""){
+        obj.getMainwindow()->quickCreateData();
+        QList<DataWindow *> datalist = obj.getDataWindowList();
+
+        DataWindow *latestPage = datalist.last();
+        latestPage->addselectSignal(chnname,signalName);
+        latestPage->show();
+
+    }else {
+        QList<DataWindow *> datalist = obj.getDataWindowList();
+        for (DataWindow *page : datalist)
+        {
+            if (page->windowTitle() == winName)
+            {
+                page->addselectSignal(chnname,signalName);
+                break;
+            }
+        }
+    }
+}
+
+void CanConfigurationWidget::onCanMsgModelDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight)
+{
+    //qDebug() << __LINE__ << topLeft << bottomRight;
+    if(topLeft!=bottomRight || !topLeft.isValid()) return;
+    m_sigmodel->setActivedMsgIdx(topLeft.row());
+}
+
+void CanConfigurationWidget::onCanSigModelDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight)
+{
+    //qDebug() << __LINE__ << topLeft << bottomRight;
+    if(topLeft!=bottomRight || !topLeft.isValid()) return;
+    m_msgmodel->refresh();
+}
+
+void CanConfigurationWidget::onCanMsgSendOver(CanPeriodicMessage *msg)
+{
+    bool flag = false;
+    for(int i =0;i<m_periodicMessages.size();++i)
+    {
+        if(m_periodicMessages[i]==msg)
+        {
+            flag = true;
+            break;
+        }
+    }
+
+    if(flag) m_msgmodel->refresh();
+}
+
+void CanConfigurationWidget::setMessageFromDb()
+{
+    DbcSignalSelectDialog d(m_channel,this);
+    QStringList sigNameList;
+    QList<quint32> msgdbcKeyList;
+    if(!d.customExec()) return;
+    if(!d.getSelectSignal(sigNameList, msgdbcKeyList)) return;
+    if(msgdbcKeyList.size()<=0) return;
+
+    int row = ui->msgTableView->currentIndex().row();
+    if(row == m_periodicMessages.size())//创建
+    {
+        m_msgmodel->addNewRow(m_periodicMessages.size());
+    }
+    //修改数据内容
+    m_periodicMessages[row]->setDataFromDb(m_channel.name,msgdbcKeyList[0]);
+}
+
+void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &index)
+{
+    CanMsgColumn canMsgCol = CanMsgColumn(index.column());
+    switch (canMsgCol)
+    {
+        case CanMsgColumn::Name:
+        {
+            if(m_canSetChannel) return;    //true表示是sendwidget窗口
+            if(m_periodicMessages.count() < index.row()) return;
+            setMessageFromDb();
+            break;
+        }
+        case CanMsgColumn::Id:
+        {
+            m_msgmodel->addNewRow(index.row());
+            break;
+        }
+        case CanMsgColumn::Add:
+        {
+            if(m_periodicMessages.count() <= index.row()) return;
+            HexEditDialog dialog(&m_periodicMessages[index.row()]->getMessageRef(), this);
+            dialog.exec();
+            break;
+        }
+        default:
+        {
+            break;
+        }
+    }
+}
+
+void CanConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)
+{
+    m_sigmodel->setActivedMsgIdx(index.row());
+}
+
+void CanConfigurationWidget::on_copyBtn_clicked()
+{
+    int row = ui->msgTableView->currentIndex().row();
+    m_msgmodel->copyRow(row);
+}
+
+void CanConfigurationWidget::on_addBtn_clicked()
+{
+    m_msgmodel->addNewRow(m_periodicMessages.size());
+}
+
+void CanConfigurationWidget::on_delBtn_clicked()
+{
+    QModelIndex idx = ui->msgTableView->currentIndex();
+    if(!idx.isValid()) return;
+
+    int r = idx.row();
+    if(r<0 || r>=m_periodicMessages.size()) return;
+
+    CanPeriodicMessage *m = m_periodicMessages[r];
+    m_periodicMessages.removeAt(r);
+    delete m;
+    m_msgmodel->refresh();
+}
+
+void CanConfigurationWidget::on_enablebtn_clicked()
+{
+    for(int i =0;i<m_periodicMessages.size();++i)
+    {
+        m_periodicMessages[i]->setEnable(true);
+    }
+    m_msgmodel->refresh();
+}
+
+void CanConfigurationWidget::on_disableBtn_clicked()
+{
+    for(int i =0;i<m_periodicMessages.size();++i)
+    {
+        m_periodicMessages[i]->setEnable(false);
+    }
+    m_msgmodel->refresh();
+}
+
+void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
+{
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    QList<GraphicPage *> graphiclist = obj.getGraphicList();
+    QList<DataWindow *> datawindowlist = obj.getDataWindowList();
+
+    QStringList list;
+    for (GraphicPage *page : graphiclist)
+    {
+        list.append(page->windowTitle());
+    }
+
+    QStringList list_2;
+    for (DataWindow *page_2 : datawindowlist)
+    {
+        list_2.append(page_2->windowTitle());
+    }
+
+    // 创建菜单栏
+    QMenu contextMenu(this);
+    QMenu graphicMenu;
+    QMenu dataMenu;
+    contextMenu.addAction(graphicMenu.menuAction());
+    contextMenu.addAction(dataMenu.menuAction());
+    graphicMenu.setTitle("Add to Graphic Windows");
+    dataMenu.setTitle("Add to Data Windows");
+    //dataMenu.setIcon(iconData);
+    //graphicMenu.setIcon(iconGraphic);
+    // 添加菜单项
+//    QAction *action1 = graphicMenu.addAction(iconGraphic,"New Graphic Window");
+//    QAction *action3 = dataMenu.addAction(iconData,"New Data Window");
+    QAction *action1 = graphicMenu.addAction("New Graphic Window");
+    QAction *action3 = dataMenu.addAction("New Data Window");
+    // 连接菜单项的信号和槽函数
+    connect(action1, &QAction::triggered, this,[=](){
+        QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
+        QModelIndex index = ui->sigTableView->indexAt(pos);
+        QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
+        QString name = model->data(index1).toString();
+        qDebug()<<"name"<<name;
+        addsignalselect("",name);
+    });
+    graphicMenu.addSeparator();
+    for(auto& str:list)
+    {
+       QAction *action2 = graphicMenu.addAction(str);
+       connect(action2, &QAction::triggered, this,[=](){
+           QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
+           QModelIndex index = ui->sigTableView->indexAt(pos);
+           QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
+           QString name = model->data(index1).toString();
+           addsignalselect(str,name);
+       });
+    }
+//==========================================================
+    connect(action3, &QAction::triggered, this,[=](){
+        QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
+        QModelIndex index = ui->sigTableView->indexAt(pos);
+        QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
+        QString name = model->data(index1).toString();
+        addsignalDataWindow("",name);
+    });
+    dataMenu.addSeparator();
+    for(auto& str:list_2)
+    {
+        QAction *action4 = dataMenu.addAction(str);
+        connect(action4, &QAction::triggered, this,[=](){
+            QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
+            QModelIndex index = ui->sigTableView->indexAt(pos);
+            QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
+            QString name = model->data(index1).toString();
+            addsignalDataWindow(str,name);
+        });
+    }
+
+    // 显示菜单栏
+    contextMenu.exec(ui->sigTableView->viewport()->mapToGlobal(pos));
+}
+
+void CanConfigurationWidget::on_findBtn_clicked()
+{
+    DbcSignalSelectDialog d(m_channel);
+    d.customExec();
+    QStringList sigNameList;
+    QList<quint32> msgIdList;
+    if(!d.getSelectSignal(sigNameList,msgIdList)) return;
+
+    quint32 id = msgIdList.last();
+    QString sigName = sigNameList.last();
+
+    //先选择对应信号的消息
+    int msgIdx = -1;
+    for(int i =0;i<m_periodicMessages.size();++i)
+    {
+        if(m_periodicMessages[i]->getId()==id)
+        {
+            msgIdx = i;
+            break;
+        }
+    }
+    if(msgIdx==-1)
+    {
+        AppMessageBox::information(this,"Find failed",QString("There is no signal for %1").arg(sigName));
+        return;
+    }
+    m_sigmodel->setActivedMsgIdx(msgIdx);
+
+    //选择对应信号
+    int sigIdx = m_sigmodel->getCurrentIdxBySigName(sigName);
+    qDebug() << sigIdx;
+    if(sigIdx != -1)
+    {
+        QModelIndex modelIdx = ui->sigTableView->model()->index(sigIdx,0);
+        ui->sigTableView->setCurrentIndex(modelIdx);
+        ui->sigTableView->scrollTo(modelIdx);
+    }
+}

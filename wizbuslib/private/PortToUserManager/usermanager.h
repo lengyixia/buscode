@@ -1,0 +1,126 @@
+#ifndef USERMANAGER_H
+#define USERMANAGER_H
+
+#include "wizbus_message.h"
+#include "GlobalDefine.h"
+#include <functional>
+#include <memory>
+#include "listensendport.h"
+#include <shared_mutex>
+
+#define MAX_HANDLE_NUM 16
+typedef std::shared_ptr<ListenSendPort> ListenAndSendPort;
+typedef std::shared_ptr<PortBasic> OnlyListenPort;
+typedef std::shared_ptr<wbByteArray> SMessage;
+
+typedef std::function<bool(const std::string&,TxDataArray&)> GlobalResponseFunction;
+//User manager
+//用户数据管理：主要管理该客户端连接下位机哪些端口
+namespace wizbus {
+
+class UserManager
+{
+public:
+    UserManager();
+    ~UserManager();
+    void init();
+
+    int sendMessage(const std::string& port, TxDataMessage* message, bool isDiagnose);//向某个端口发送数据
+    int readMessage(const std::string& port, RxDataMessage* message, wb_uint16_t* realread, int maxtime);
+    int readMessage(const std::string& port, PRxMsgVec& vec, wb_uint16_t* realread, int maxtime);
+    int readOneDiagnoseMessage(const std::string& port, wbByteArray& message, int maxtime);
+
+    //发送端口配置数据
+    WB_SHARED_EXPORT int sendChnSetCommand(const std::string& port,const wbByteArray& command,bool isDiagnose);
+    int sendChnSetCommandWaitAnswer(const std::string& devName, const wbByteArray& command,bool isDiagnose, wbByteArray& answer, uint32_t maxwaittime);
+
+    //发送设备全局配置数据
+    int sendDevSettingCommand(const std::string& devName, const wbByteArray &command);
+    int sendDevSettingCommandWaitAnswer(const std::string& devName, const wbByteArray& command, wbByteArray& answer, uint32_t maxwaittime);
+
+    void messageFromDev(SMessage);
+
+    int OpenPort(const std::string& port, uint16_t buffernum);
+    int ClosePort(const std::string& port);
+
+    int setEnablePolling(const std::string& port,bool enalbe);
+
+    int addmessageFilter(const std::string& port, const wbMessageFilter *);
+    int getmessageFilter(const std::string& port, wbMessageFilter*filter);
+    int clearMessageFilter(const std::string&);
+
+    int setRxMessageCallBack(const std::string&,RECV_FUNCITON_OBJECT);
+    int clearRxMessageCallBack(const std::string&);
+    int clearRxMessageBuffer(const std::string& portname);
+
+    wbByteArray getLastDeviceErrorCode()const{return lastDeviceErrorCode;}
+    int setRecvBusLoadCallback(const std::string&,BUSLOAD_FUNCTION_OBJ);
+    int clearRecvBusLoadCallback(const std::string&);
+    int readCurrentBusLoad(const std::string&,wb_uint16_t* percent,wb_uint64_t* time);
+
+    //CAN错误帧
+    int readCanErrors(const std::string&,wb_uint8_t* rxnum,wb_uint8_t* txnum,wb_uint32_t* lost,wb_uint64_t* time);
+    int setRecvErrCallback(const std::string&,BUS_ERROR_FUNCTION_OBJ);
+    int clearRecvErrCallback(const std::string&);
+    //通过Handel接收数据
+    int creatRecvHandel(WB_HANDLE*,uint16_t maxbuffer);
+    void removeRecvHandle(WB_HANDLE handle);
+    void clearRecvHandle();
+    int addListenPort(WB_HANDLE,const std::string& portname);
+    int removeListenPort(WB_HANDLE,const std::string& portname);
+    int setHandleMessageFilter(WB_HANDLE, const wbMessageFilter *filter);
+    int getHandleMessageFilter(WB_HANDLE,wbMessageFilter*filter);
+    int clearHandleMessageFilter(WB_HANDLE);
+    int clearHandleRxBuffer(WB_HANDLE);
+    int setHandleRxCallBack(WB_HANDLE,RECV_FUNCITON_OBJECT);
+    int clearHandleRxCallBack(WB_HANDLE);
+    int readMessage(WB_HANDLE handle, RxDataMessage* message, wb_uint16_t *realread, int maxtime);
+    int readMessage(WB_HANDLE handle, PRxMsgVec& vec,wb_uint16_t *realread,int maxtime);
+    int setHandleRecvBusLoadCallback(WB_HANDLE handle,BUSLOAD_FUNCTION_OBJ);
+    int clearHandleRecvBusLoadCallback(WB_HANDLE handle);
+
+    //读取设备原始数据
+    int setDevRawDataRecvCallBack(const std::string&,DevRawDataRecvCallBackObj callboj);
+    int clearDevRawDataRecvCallBack(const std::string& devname);
+
+    //ISOTP设定读取回调
+    int setDoCanRecvCallBack(const std::string&,DOCANDATA_FUNCTION_OBJ);
+    int clearDoCanRecvCallBack(const std::string&);
+
+    //DOLIN 设定读取回调
+    int setDoLinRecvCallBack(const std::string&,DOLINDATA_FUNCTION_OBJ);
+    int clearDoLinRecvCallBack(const std::string&);
+    void setLastErrorCode(const wbByteArray& code);
+    void updatePortsInfo();   //当下位机端口表变化时，更新User 的一些信息
+
+    int packDataMessage(const std::string&,TxDataMessage* msg,bool isDiagnose,std::vector<wb_uint8_t>& ret);
+
+   WB_SHARED_EXPORT  void registerFrIdCalcFunc(const std::string&,const FrIdCalcFunc&);
+   WB_SHARED_EXPORT void delFrIdCalcFunc(const std::string&);
+
+   WB_SHARED_EXPORT int requestFrMsgIndex(const std::string&, const MessageID& id, int &index,bool willDel=false);
+private:
+
+    //接收到的所有消息列表
+    std::shared_mutex portMutex;
+    typedef std::shared_ptr<PortBasic> ShPortBasic;
+    std::unordered_map<std::string,ListenAndSendPort> userPortMap;
+    std::unordered_map<PortBasic*,ShPortBasic> RecvHandleMap;
+    wbByteArray lastDeviceErrorCode;
+
+    std::shared_mutex funcmutex;
+    std::atomic_int32_t funcnumber=0;
+    std::unordered_map<int,GlobalResponseFunction> m_GlobalResponseFunc;
+
+    void recvGlobalCommandResponse(const std::string&,SPData& data);
+
+    std::shared_mutex devDataCbMutex;
+    std::unordered_map<std::string,DevRawDataRecvCallBackObj> devRawDataCallBackMap;
+
+    void packSendDeviceCmd(const std::string& devNmae,const wbByteArray& data,wbByteArray& ret);
+
+};
+WB_SHARED_EXPORT extern std::shared_ptr<UserManager> Usermanager;
+}
+
+#endif // USERMANAGER_H

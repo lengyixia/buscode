@@ -1,0 +1,97 @@
+#ifndef ICOMMUNICATION_H
+#define ICOMMUNICATION_H
+
+#include "ienginecomm.h"
+#include "wizbus_types.h"
+#include "concurrentqueue.h"
+#include <list>
+#include <tuple>
+#include <condition_variable>
+#include <mutex>
+#include <map>
+#include "GlobalDefine.h"
+#include <functional>
+#include "wizbus_basic_c++.h"
+#include <shared_mutex>
+
+namespace wizbus {
+
+class UserManager;
+//与iengine通信创建和协议解析
+class ICommunication
+{
+public:
+    enum IEngFunction{
+        RequestPort = 0,
+        RequestDevice ,
+        AddListenPort,
+        RmListenPort
+    };
+    ICommunication(UserManager*);
+    ~ICommunication();
+   //处理iEngine（下位机）上传上来的数据
+    void closeIengineComm();
+    void init();
+    void addListenPort(const std::string& name);
+    void removeListenPort(const std::string& name);
+    bool isConnectToServer()const{return m_EngConnect->getIsConnect();}
+    int getAllPorts(WizbusProtocol type,std::list<std::string>& list);
+    int getAllDevices(std::list<std::string>& list);
+    std::string getDevFirmware(const std::string& name);
+    int addDataToTxList(TxDataArray data);
+    bool getPortOption(const std::string& name,PortOption&);
+    WizbusProtocol getPortProtocol(const std::string& name);
+    bool isPortNameValid(const std::string & portname)const;
+    int getConnectPortState(wb_uint16_t& port,bool&)const;
+    int setPortInfoChangedCallback(PortInfoCallbackObj callback);
+    int clearPortInfoChangedCallback();
+    int setDevInfoChangedCallback(PortInfoCallbackObj callback);
+    int clearDevInfoChangedCallback();
+    void doSomethingWhendFirstConn();
+    int setCommStateCallBack(CommStateCallBackObj callback);
+    int clearCommStateCallBack();
+
+    void noticefyCommStateChange(bool b);
+
+private:
+    IEngineConnect* m_EngConnect=nullptr;
+    PortInfoMap m_PortMap;
+    std::map<std::string/*设备名*/,std::string/*固件版本*/>m_deviceList;
+    moodycamel::ConcurrentQueue<TxDataArray> dataToTxDev;
+    mutable std::shared_mutex portMapMutex;
+    //发送数据到 iengine,参数分别为 操作名字，数据,是否只发送给 iengine
+    int sendDataToIengine(const TxDataArray &data);
+    int sendDataToIengine(const std::vector<TxDataArray> &data,int count);
+    bool SendEnable=true;
+    void SendData();
+    uint64_t txBytes=0;
+    void startSend();
+    std::thread sendthread;
+    void dealRecievedData(wbByteArray& data,int start,int dataLen,wbByteArray& left);
+    //当iengine重启，sdk的应用程序每重启时，连接上iengine后通知iengine当前监听的端口
+    void startReAddNowPort();
+    void getAllDevices();
+    friend class IEngineConnect;
+
+    std::mutex getInfoMutex;
+    std::condition_variable getPortInfoCv;
+    std::condition_variable getDeviceInfoCv;
+    std::condition_variable writeCv;
+    std::mutex writeMutex;
+
+    PortInfoCallbackObj portCallback=nullptr;
+    DevInfoCallBackObj devCallBack=nullptr;
+
+    CommStateCallBackObj commStateCallBack=nullptr;
+    std::vector<TxDataArray> dataToTx;
+    int dequeNum=0;
+    UserManager* m_usermanager;
+    void makeIengineFuncData(IEngFunction, TxDataArray& dest, const std::string& name="");
+
+    std::map<std::string /*端口名*/,int/*打开的次数*/> portListended;
+    std::mutex portListenMutex;
+    std::mutex initMutex;
+};
+extern std::shared_ptr<ICommunication> CommInstance;
+}
+#endif // COMMUNICATION_H

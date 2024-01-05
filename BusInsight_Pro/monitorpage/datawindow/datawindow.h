@@ -1,0 +1,92 @@
+#ifndef DATAWINDOW_H
+#define DATAWINDOW_H
+
+#include <QLabel>
+#include <QTableWidget>
+#include <QProgressBar>
+#include <QElapsedTimer>
+
+#include "indexallocater.h"
+#include "busdataframe.h"
+#include <boost/logic/tribool.hpp>
+
+class AllDbcSignalSelectDialog;
+class QVBoxLayout;
+
+/// @date: 2023.03.06 change by mahg
+/// @brief:添加2个类，解决在值不变时也不停刷新页面，导致卡顿问题
+class MLabel:public QLabel
+{
+    Q_OBJECT
+public:
+    MLabel(QWidget* parent=nullptr);
+    void setState(boost::tribool tribool);
+private:
+    boost::tribool value;
+};
+
+class MProgress:public QProgressBar
+{
+    Q_OBJECT
+public:
+    MProgress(QWidget* parent=nullptr);
+    void setEnable(bool isenable);
+    void setMinimum(int min);
+    void setMaximum(int max);
+    void setValue(int toValue);
+private:
+    int currentVlaue = -1;;
+    bool isEnable=false;
+    int m_min=0,m_max=100;
+    int range=100;
+};
+//-----------------------------------
+
+
+class DataWindow : public QWidget
+{
+    Q_OBJECT
+public:
+    explicit DataWindow(QWidget *parent = nullptr);
+    ~DataWindow();
+    static const char *dataWindow;
+    static IndexAllocater m_indexAllocater;
+    QList<QPair<QString,QString>> getChannelAndSignals();
+    void addNewSignals(const QList<std::pair<QString,QString>> &sigList);
+
+public slots:
+    void addselectSignal(QString,QString);
+
+private slots:
+    void customMenuRequested(QPoint pos);
+    void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+
+private:
+    //int m_bus;
+    static const QStringList headerLabel;
+    QTableWidget *tableWidget;
+
+    QAction *add = NULL, *remove = NULL;
+
+    QTimer* time;
+
+    typedef QSharedPointer<QElapsedTimer> QSTime;
+    typedef QPair<QSTime,QWidget*> Witem;
+
+    QMap<QString,Witem> delayTimeMap;
+    void addSignal();
+    void removeSignal();
+    void findSignal();
+
+    QWidget* createToolBar();
+    QWidget* createCoreWidget();
+    void addTableWidgetItem(const QString &vname, const QString &signame);
+    void appendOneSignal(const QString &sigAncestor, const SigValueInfo &sigInfo);
+    QMap<QString,int> signalRowMap;
+
+    QVBoxLayout *mainlayout = nullptr;
+    QMenu *menu = nullptr;
+    AllDbcSignalSelectDialog *m_sigSelectDialog = nullptr;
+};
+
+#endif // DATAWINDOW_H
