@@ -6,8 +6,6 @@
 #include <QTextCodec>
 #include "qtcsv_global.h"
 
-#define SAPA_SUPPORT
-
 class QIODevice;
 
 namespace QtCSV

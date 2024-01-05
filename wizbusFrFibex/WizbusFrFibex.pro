@@ -38,13 +38,6 @@ INCLUDEPATH += $$PWD/../libqtfibex/inc \
                $$PWD/../wizbuslib/third-party/concurrentqueue \
 
 
-
-# Default rules for deployment.
-unix {
-    target.path = /usr/lib
-}
-!isEmpty(target.path): INSTALLS += target
-
 LIBS += -L$$lib_out_dir \
         -lwizbus_lib    \
         -llibqtfibex   \

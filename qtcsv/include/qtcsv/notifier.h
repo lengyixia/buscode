@@ -16,8 +16,8 @@ public:
     Notifier(QObject *parent = nullptr);
     void setMaxCount(int c) {m_maxCount = c;}
     int maxCount() const {return m_maxCount;}
-    void setCanceled(bool isTrue) {m_isCanceled.store(isTrue?1:0);}
-    bool isCanceled() {return m_isCanceled.load()?true:false;}
+    void setCanceled(bool isTrue) {m_isCanceled.storeRelaxed(isTrue?1:0);}
+    bool isCanceled() {return m_isCanceled.loadRelaxed()?true:false;}
 
 signals:
     /*!

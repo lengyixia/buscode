@@ -1,0 +1,153 @@
+#-------------------------------------------------
+#
+# Project created by QtCreator 2018-06-20T16:26:52
+#
+#-------------------------------------------------
+
+include(../../appenv.pri)
+
+QT       += core gui network serialport
+
+greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
+
+TARGET = iEngine_Pro
+TEMPLATE = app
+
+CONFIG += c++17
+
+APPLICATION_VERSION = 2.0.11
+
+# The following define makes your compiler emit warnings if you use
+# any feature of Qt which has been marked as deprecated (the exact warnings
+# depend on your compiler). Please consult the documentation of the
+# deprecated API in order to know how to port your code away from it.
+DEFINES += QT_DEPRECATED_WARNINGS
+
+# You can also make your code fail to compile if you use deprecated APIs.
+# In order to do so, uncomment the following line.
+# You can also select to disable deprecated APIs only up to a certain version of Qt.
+#DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
+
+DEFINES += QT_MESSAGELOGCONTEXT
+#DEFINES += F_ENABLE_TRACEFILE
+DEFINES += SERIAL_SUPPORT
+DEFINES += CLIENT_INF_FILTER
+DEFINES += VPIPE_SUPPORT
+
+#DEFINES += TEST_USB_PERFERMENCE
+
+#DEFINES += F_NO_DEBUG
+CONFIG(release, debug|release): {
+    #DEFINES += F_NO_DEBUG
+    #DEFINES += F_ENABLE_TRACEFILE
+    # We add debug info in release f/w so that we can get dig crash issues
+    # the release bin should be stripped after "objdump -S"
+#    QMAKE_CXXFLAGS_RELEASE += -g
+    # prevent from linker strip(no '-s')
+    QMAKE_LFLAGS_RELEASE =
+}
+
+CONFIG(debug, debug|release): {
+    DEFINES += F_DISABLE_CRASHDUMP
+    DEFINES += QT_MODE_DEBUG
+}
+
+SOURCES += \
+    WbChnMessage.cpp \
+    busnessdatapacket.cpp \
+    devclient.cpp \
+    iEngineCommprotocol.cpp \
+    main.cpp \
+    mainwindow.cpp \
+    canconnmanager.cpp \
+    canconnection.cpp \
+    ftusbbackend.cpp \
+    canconnfactory.cpp \
+    staserver.cpp \
+    staclient.cpp \
+    updatedevdialog.cpp \
+    userclientmanager.cpp \
+    utils.cpp \
+    aboutdialog.cpp \
+    serialbackend.cpp \
+    settingsmanager.cpp \
+    settingsdialog.cpp \
+    udpbackend.cpp \
+    aliasdialog.cpp \
+    ccrashstack.cpp \
+    xilinxusbbackend.cpp
+
+HEADERS += \
+    GlobalDefine.h \
+    WbChnMessage.h \
+    busnessdatapacket.h \
+    devclient.h \
+    iEngineCommprotocol.h \
+    mainwindow.h \
+    canconnmanager.h \
+    canconnection.h \
+    ftusbbackend.h \
+    ftusbbackend_p.h \
+    canconnfactory.h \
+    staserver.h \
+    staclient.h \
+    updatedevdialog.h \
+    userclientmanager.h \
+    utils.h \
+    staclient_p.h \
+    aboutdialog.h \
+    serialbackend.h \
+    serialbackend_p.h \
+    globalconstants.h \
+    settingsmanager.h \
+    settingsdialog.h \
+    udpbackend.h \
+    aliasdialog.h \
+    xcommdefine.h \
+    ccrashstack.h \
+    xilinxusbbackend.h
+
+FORMS += \
+    mainwindow.ui \
+    settingsdialog.ui \
+    aliasdialog.ui \
+    updatedevdialog.ui
+
+DESTDIR = $$TOPBUILDDIR/output
+
+LIBFTDI = $${TOPSRCDIR}/src/libs/3rdparty/ftdi
+LIBQTSIGNLEAPP = $${TOPSRCDIR}/src/libs/3rdparty/qtsingleapplication/src
+LIBCONCURRENTQ = $${TOPSRCDIR}/src/libs/3rdparty/concurrentqueue
+INCLUDEPATH += $$LIBFTDI $$LIBQTSIGNLEAPP $$LIBCONCURRENTQ
+win32: LIBS += -L$$DESTDIR $${LIBFTDI}/ftd2xx.lib -lwinmm #-lQt5Solutions_SingleApplication-head
+
+RESOURCES += \
+    app.qrc
+
+RC_FILE = app.rc
+
+DISTFILES += \
+    app_version.h.in
+
+QMAKE_SUBSTITUTES += app_version.h.in
+
+include(../libs/3rdparty/qtsingleapplication/src/qtsingleapplication.pri)
+include(../libs/3rdparty/QsLog/QsLog.pri)
+
+
+win32: LIBS += -lws2_32
+
+INCLUDEPATH += $$PWD/libs/libusb
+DEPENDPATH += $$PWD/libs/libusb
+INCLUDEPATH += $$(BOOST)
+
+win32-msvc*: {
+    QMAKE_CFLAGS *= /utf-8
+    QMAKE_CXXFLAGS *= /utf-8
+    LIBS += -L$$PWD/libs/libusb/libusb_msvc -llibusb-1.0
+}
+else{
+    LIBS += -L$$PWD/libs/libusb/libusb_gnu -llibusb-1.0
+}
+
+win32:DEFINES+= _WINSOCKAPI_

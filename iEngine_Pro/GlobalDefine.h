@@ -1,0 +1,76 @@
+#ifndef GLOBALDEFINE_H
+#define GLOBALDEFINE_H
+#include <QSharedPointer>
+#include <QByteArray>
+#include "concurrentqueue.h"
+enum BusType:unsigned char{
+    BUS_CAN = 0,
+    BUS_LIN,
+    BUS_FLEXRAY,
+    BUS_ETHERNET,
+    BUS_UNKNWON=0XFF
+};
+Q_DECLARE_METATYPE(BusType);
+
+typedef enum WizbusProtocol:unsigned char{
+    WizbusCAN=0xA0,
+    WizbusISO15765 =0xA2, //CAN诊断
+    WizbusLIN=0xA3,
+    WizbusETHERNET=0xA4,
+    WizbusFLEXRAY=0xa5,
+    WizbusDOLIN=0xa6,   //LIN诊断
+    WizbusGLOBAL=0xAF,
+    WizbusUNKNOWN=0Xff
+}WizbusProtocol_T;
+
+enum Function{
+    ToDevice = 0,
+    ToPort =1,
+    OnlyToIengine
+};
+
+enum IEngFunction{
+    RequestPort = 0,
+    RequestDevice ,
+    AddListenPort,
+    RmListenPort
+};
+namespace CANCon {
+
+/**
+     * @brief The status enum
+     */
+enum Status
+{
+    NOT_CONNECTED,  /*!< device is not connected */
+    CONNECTED       /*!< device is connected */
+};
+
+enum Connect_Type
+{
+    FTDI_USB,  //FTDI公司USB
+    FTDI_SERIAL,
+    NET_UDP,
+    NET_ALL,
+#ifdef VPIPE_SUPPORT
+    VIRTUAL_PIPE_END,
+#endif
+    XILINX_ZYNQ_USB, // XILINX_ZYNQ 7000系列
+    UNKNOWN
+};
+}
+
+typedef std::shared_ptr<QByteArray> PByteArr;
+typedef moodycamel::ConcurrentQueue<PByteArr> PBConcurrentQue;
+const QByteArray endTagV1 = QByteArrayLiteral("\xFF\x00");
+const int endTagV1Size=endTagV1.size();
+#define ICITS_VENDOR_ID         0x0630UL
+#define SAINT_VENDOR_ID         0x0E46UL
+
+#define WIZBUS4_XILINX_ZYNQ_USB_VID         0x0D7DUL
+#define WIZBUS4_XILINX_ZYNQ_USB_PID         0x1234UL
+#define g_isVendorSupport(v)    (((v) == ICITS_VENDOR_ID) || ((v) == SAINT_VENDOR_ID))
+#define g_isWizbus4_Usb(v,p) ((v)==WIZBUS4_XILINX_ZYNQ_USB_VID&&(p)==WIZBUS4_XILINX_ZYNQ_USB_PID)
+
+
+#endif // GLOBALDEFINE_H

@@ -1,0 +1,93 @@
+#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
+
+#include <QMainWindow>
+#include <QSystemTrayIcon>
+#include <QCloseEvent>
+#include <QTableView>
+#include "userclientmanager.h"
+#include <QSharedMemory>
+#include <QStandardItemModel>
+
+
+class CANConnManager;
+class StaServer;
+class AliasDialog;
+
+
+
+namespace Ui {
+class MainWindow;
+}
+
+class MainWindow : public QMainWindow
+{
+    Q_OBJECT
+
+public:
+    explicit MainWindow(QWidget *parent = 0);
+    ~MainWindow();
+
+public slots:
+    void qsaMessageReceived(const QString &msg);
+
+signals:
+    void ftdi_usbDevRemoved();
+    void ftdi_usbDevPlugged();
+
+protected:
+    void changeEvent(QEvent *event);
+    void closeEvent(QCloseEvent *event);
+    //捕获操作系统消息
+    bool nativeEvent(const QByteArray &eventType, void *message, long *result);
+	
+private slots:
+    void errorSetAlias(const QString&);
+    void tvCustomContextMenu(const QPoint &point);
+    void onSystemTrayIconClicked(QSystemTrayIcon::ActivationReason reason);
+    void on_actionQuit_triggered();
+    void on_actionAbout_triggered();
+    void on_actionSettings_triggered();
+
+    void showUpdateDevRomWindow(const QString& devname,CANCon::Connect_Type ctype);
+
+    void refreshDeviceDisplay(PDeviceChannelInfo info);
+    void refreshDisplay();
+
+    void setLocolTcpPort(int port);
+
+    void setLogPara(int level,int dest);
+
+
+
+private:
+	void initializeTrayIcon();
+    void registerWinEvent();
+
+    Ui::MainWindow *ui;
+	QSystemTrayIcon *m_trayIcon;
+    QMenu *m_trayIconMenu;
+    QMenu *m_devMenu;
+    QMenu *m_contexMenu;
+    QAction *m_multiFuncAction; //多功能动作
+    QAction *m_enableAction;
+    CANConnManager *m_connMgr;
+    UserClientManager* m_userManager;
+    StaServer *m_staServer;
+
+    QStandardItemModel* model;
+
+    AliasDialog *m_aliasDialog;
+    PDeviceChannelInfo deviceInfo=nullptr;
+
+    HANDLE hMap=nullptr;
+    void* pMemBuffer=nullptr;
+
+    void creatMMapWritePort(int port);
+
+    StaServer* creatServer(int port,bool chooseOther);
+
+    void readLogSettings();
+};
+
+#endif // MAINWINDOW_H
