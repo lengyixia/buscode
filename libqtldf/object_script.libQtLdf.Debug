@@ -1,0 +1,10 @@
+../../make-out/x86/mid/libqtldf/debug/LdfHandle.o
+../../make-out/x86/mid/libqtldf/debug/LdfFile.o
+../../make-out/x86/mid/libqtldf/debug/LdfFrame.o
+../../make-out/x86/mid/libqtldf/debug/LdfNetwork.o
+../../make-out/x86/mid/libqtldf/debug/LdfNode.o
+../../make-out/x86/mid/libqtldf/debug/LdfSigEncodingRule.o
+../../make-out/x86/mid/libqtldf/debug/LdfSignal.o
+../../make-out/x86/mid/libqtldf/debug/LdfConstants.o
+../../make-out/x86/mid/libqtldf/debug/MyUtility.o
+../../make-out/x86/mid/libqtldf/debug/LdfScheduleTable.o
