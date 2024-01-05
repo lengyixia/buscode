@@ -149,13 +149,13 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QS
                             //            s->setStyle(new Myproxystyle(inputName));
                             //            s->setWidget(subwidget);
                                         temp_mdi->addSubWindow(sub);
-                                        sub->show();
+                                        sub->showNormal();
                                         sub->widget()->show();
                                         temp_mdi->activeSubWindow();
                                     }
                                     else
                                     {
-                                        sub->show();
+                                        sub->showNormal();
                                         sub->widget()->show();
                                     }
                                     if(!temp_mdi->subWidgetList.contains(sub))
@@ -464,7 +464,7 @@ MainWindow::MainWindow(QWidget *parent)
     tempsub->hide();
 
     //读取历史使用的项目
-    loadRectOpenProject();
+    loadRecentOpenProject();
 
     //开启接收数据的线程
     m_canRecvThread = new CanReceiveThread(this);
@@ -644,7 +644,7 @@ MainWindow::~MainWindow()
         m_linRecvThread->stopReceive();
         m_linRecvThread->wait();
     }
-    saveRectOpenProject();
+    saveRecentOpenProject();
 }
 
 void MainWindow::onAddPagebtnClicked()
@@ -996,7 +996,18 @@ void MainWindow::setRecentProjectAction()
     {
         delete ui->actionOpen_Recent->menu();
     }
-    if(hp.size()==0) return;
+
+    //如果没有历史项目，就不要显示Open_Recent
+    if(hp.size()==0)
+    {
+        ui->actionOpen_Recent->setVisible(false);
+        return;
+    }
+    else
+    {
+        ui->actionOpen_Recent->setVisible(true);
+    }
+
     QMenu *menu = new QMenu(this);
     for(int i =0;i<hp.size();++i)
     {
@@ -1007,9 +1018,9 @@ void MainWindow::setRecentProjectAction()
     connect(menu,&QMenu::triggered,this,&MainWindow::openRecentProject);
 }
 
-void MainWindow::loadRectOpenProject()
+void MainWindow::loadRecentOpenProject()
 {
-    const QString fileName = QString("%1/HistoryProject").arg(QCoreApplication::applicationDirPath());
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/historyProject";
     QFile file(fileName);
     QStringList pathList;
     if(file.open(QIODevice::ReadOnly))
@@ -1022,9 +1033,8 @@ void MainWindow::loadRectOpenProject()
         }
         file.close();
     }
-    const int size = pathList.size();
-    if(size == 0) return;
 
+    const int size = pathList.size();
     for(int i =0;i<size;++i)
     {
         QFileInfo info(pathList[i]);
@@ -1034,9 +1044,9 @@ void MainWindow::loadRectOpenProject()
     setRecentProjectAction();
 }
 
-void MainWindow::saveRectOpenProject()
+void MainWindow::saveRecentOpenProject()
 {
-    const QString fileName = QString("%1/HistoryProject").arg(QCoreApplication::applicationDirPath());
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/historyProject";
     QFile file(fileName);
     if(file.open(QIODevice::WriteOnly | QIODevice::Truncate))
     {

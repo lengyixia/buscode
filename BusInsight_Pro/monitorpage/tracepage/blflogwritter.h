@@ -30,7 +30,7 @@ private:
     bool m_bSuccess = true;
     HANDLE m_blfFile = INVALID_HANDLE_VALUE;
     VBLCANMessage2 m_canFrm;
-    VBLCANFDMessage64 m_canFdFrm;
+    VBLCANFDMessage64_2 m_canFdFrm;
 };
 
 #endif // BLFLOGWRITTER_H

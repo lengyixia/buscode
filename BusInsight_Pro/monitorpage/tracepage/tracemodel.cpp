@@ -24,6 +24,7 @@ TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
     : QAbstractItemModel(parent)
     , m_hasLimit(hasLimit)
     , m_view(view)
+    , m_timeMode(TraceTimeMode::Absoule)
 {
     m_headerList << "Time" << "Name" << "Chn" << "ID" << "Frame Type"
                  << "Brs" << "Dir"  << "Data Len" << "Info" << "Data";
@@ -55,7 +56,12 @@ QVariant TraceModel::data(const QModelIndex &index, int role) const
     TraceItem *item = static_cast<TraceItem*>(index.internalPointer());
     if (role == Qt::DisplayRole)
     {
-        return item->data(index.column());
+        const int col = index.column();
+        if(col == TraceColumn::TIME_COL && item->getLevel() == 1)
+        {
+            return getTimeStamp(item);
+        }
+        return item->data(col);
     }
     return QVariant();
 }
@@ -87,7 +93,7 @@ QModelIndex TraceModel::parent(const QModelIndex &index) const
     TraceItem *childItem = static_cast<TraceItem*>(index.internalPointer());
     TraceItem *parentItem = childItem->parentItem();
 
-    if (parentItem == m_rootItem)
+    if (parentItem == m_rootItem || parentItem == nullptr)
         return QModelIndex();
 
     return createIndex(parentItem->row(), 0, parentItem);
@@ -227,6 +233,34 @@ void TraceModel::expanded(const QModelIndex &index)
         curItem->appendChild(sig);
     }
     endInsertRows();
+}
+
+QVariant TraceModel::getTimeStamp(TraceItem *item) const
+{
+    auto frame = item->getDataFrame();
+    qint64 showTime = -1;
+    if(m_timeMode == TraceTimeMode::Absoule)
+    {
+        showTime = frame->absolutTime;
+    }
+    else if(m_timeMode == TraceTimeMode::Relative)
+    {
+        showTime = frame->relativeTime;
+    }
+
+    if(showTime != -1)
+    {
+        return QString("%1.%2").arg(showTime/1000).arg(showTime%1000,3,10,QChar('0'));
+    }
+
+    //读取v1版本日志的数据，没有存系统时间，不显示该字段
+    if(frame->currentTime==0)
+    {
+        return QVariant();
+    }
+
+    QDateTime curTime = QDateTime::fromMSecsSinceEpoch(frame->currentTime);
+    return curTime.toString("yyyy-MM-dd hh:mm:ss.zzz");
 }
 
 QModelIndex TraceModel::searchText(const QString &text,bool findNext)

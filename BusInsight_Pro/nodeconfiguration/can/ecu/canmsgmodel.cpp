@@ -2,6 +2,7 @@
 #include "canperiodicmessage.h"
 #include "utils.h"
 #include "databasemanager.h"
+#include "appmessagebox.h"
 
 CanMsgModel::CanMsgModel(const QString &chnName, QList<CanPeriodicMessage*> &periodicMessages, QObject *parent)
     : QAbstractTableModel(parent)
@@ -213,6 +214,11 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                 case CanMsgColumn::Times:
                 {
                     quint32 t = value.toUInt();
+                    if(msgdata->getPeriod()==0)
+                    {
+                        AppMessageBox::information(nullptr,"Setting Failed","If period set as zero,the times must be one.");
+                        return false;
+                    }
                     msgdata->setTimes(t);
                     emit dataChanged(index,index);
                     return true;
@@ -253,7 +259,13 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                 }
                 case CanMsgColumn::Enable:
                 {
-                    msgdata->setEnable(value.toInt()==Qt::Checked);
+                    bool enable = value.toInt()==Qt::Checked;
+                    if(enable && msgdata->getPeriod()==0)
+                    {
+                        msgdata->sendMessage();
+                        return false;
+                    }
+                    msgdata->setEnable(enable);
                     emit dataChanged(index, index);
                     return true;
                 }

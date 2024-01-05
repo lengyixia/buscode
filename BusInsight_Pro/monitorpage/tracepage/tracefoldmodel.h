@@ -15,7 +15,7 @@ public:
     void removeAllData() override;
 
 private:
-    QMap<QString,TraceItem*> m_itemMap;//<newitem,olditem>
+    QMap<QString,TraceItem*> m_itemMap;//<newitem,row>
 };
 
 #endif // TRACEFOLDMODEL_H

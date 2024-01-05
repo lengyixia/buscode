@@ -31,8 +31,10 @@ private:
     void closeLogFile();
     bool needParse(bool isTx,const QString &vname,quint32 id);
     void appendDataToQueue();
+    void parseObjectToCanFrame(const VBLCANMessage1 &canMsg);
     void parseObjectToCanFrame(const VBLCANMessage2 &canMsg);
-    void parseObjectToCanFdFrame(const VBLCANFDMessage64 &canFdMsg);
+    void parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFdMsg);
+    void parseObjectToCanFdFrame(const VBLCANFDMessage64_2 &canFdMsg);
 
 private:
     QMutex &m_mutex;

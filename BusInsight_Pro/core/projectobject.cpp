@@ -1,4 +1,5 @@
 #include "projectobject.h"
+#include "busdataframe.h"
 
 ProjectObject::ProjectObject(QObject *parent)
     : QObject(parent)
@@ -35,22 +36,16 @@ QStringList ProjectObject::getHistoryPath()
 void ProjectObject::setRunning(bool running)
 {
     m_running = running;
-    if(m_running) m_startTime = 0;
+    if(m_running)
+    {
+        BusDataFrame::clearLastTime();
+        emit projectStart();
+    }
 }
 
 bool ProjectObject::isRunning()
 {
     return m_running;
-}
-
-double ProjectObject::getRelativeTime(quint64 time)
-{
-    if(m_startTime == 0)
-    {
-        m_startTime = time;
-        return 0;
-    }
-    return static_cast<double>(time - m_startTime) / 1000000000;
 }
 
 int ProjectObject::getAllProjectChnNum()

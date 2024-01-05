@@ -42,9 +42,9 @@ LinPeriodicMessage::~LinPeriodicMessage()
 
 void LinPeriodicMessage::setChnName(const QString &chnName)
 {
-    m_chnName = chnName;
     m_elapsed = 0;
     LinTransmitter::removeMsgFromTransmitter(this);
+    m_chnName = chnName;
     LinTransmitter::appendMsgToTransmitter(this);
 }
 
@@ -87,16 +87,16 @@ void LinPeriodicMessage::sendMasterMessage()
     const int size = m_message.size();
     if(size==0)
     {
-        wbSendLinHead(realName.toLatin1().data(),
-                      m_id);
+        wbLinMasterSendHead(realName.toLatin1().data(),
+                            m_id);
     }
     else
     {
-        wbSendLinHeadWithData(realName.toLatin1().data(),
-                              m_id,
-                              reinterpret_cast<wb_uint8_t*>(m_message.data()),
-                              size,
-                              1);
+        wbLinMasterSendHeadWithData(realName.toLatin1().data(),
+                                    m_id,
+                                    reinterpret_cast<wb_uint8_t*>(m_message.data()),
+                                    size,
+                                    1);
     }
 }
 
@@ -133,7 +133,7 @@ void LinPeriodicMessage::removeSlaveMessage()
     if(m_isMaster) return;
     QString realName = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
     if(realName.isEmpty()) return;
-    wbRemoveLinSlaveData(realName.toLatin1().data(),m_id);
+    wbClearLinSlaveData(realName.toLatin1().data(),m_id);
 }
 
 void LinPeriodicMessage::setDataFromDb(const QString &chnName, quint8 id)

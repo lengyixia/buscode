@@ -60,8 +60,8 @@ void ConnObject::unbindChnName(const QString &vname)
     //关闭端口，并移除handle
     auto btychnname = rname.toLatin1();
     auto channelname = btychnname.data();
-    wbRemoveChnFromHandle(getHandleByVname(vname),channelname);
-    wbCloseChannel(channelname);
+    wbUnbindChnFromHandle(getHandleByVname(vname),channelname);
+    wbCloseChn(channelname);
 
     m_rTovMap.remove(rname);
     m_vTorMap.remove(vname);
@@ -82,8 +82,8 @@ bool ConnObject::bindChannels(const QList<QPair<QString, QString> > &pairList)
         const QString rname = it.key();
         QByteArray btychnname = rname.toLatin1();
         char *channelname = btychnname.data();
-        wbRemoveChnFromHandle(getHandleByVname(vname),channelname);
-        wbCloseChannel(channelname);
+        wbUnbindChnFromHandle(getHandleByVname(vname),channelname);
+        wbCloseChn(channelname);
 
         //通知其他窗口
         emit AppSingleton<ProjectObject>::instance().unbindNewChannel(rname,vname);
@@ -107,17 +107,17 @@ bool ConnObject::bindChannels(const QList<QPair<QString, QString> > &pairList)
         QByteArray btychnname = rname.toLatin1();
         char *channelname = btychnname.data();
         int ret = 0;
-        ret = wbOpenChannel(channelname,10);
-        if(ret != WIZBUS_NO_ERROR)
+        ret = wbOpenChn(channelname,10);
+        if(ret != SUCCESS)
         {
             flag = false;
             continue;
         }
-        ret = wbAddChnToHandle(getHandleByVname(vname),channelname);
-        if(ret != WIZBUS_NO_ERROR)
+        ret = wbBindChnToHandle(getHandleByVname(vname),channelname);
+        if(ret != SUCCESS)
         {
             flag = false;
-            wbCloseChannel(channelname);
+            wbCloseChn(channelname);
             continue;
         }
 
@@ -171,13 +171,13 @@ void ConnObject::onSpxThreadToUiThread(QList<Channel> chnList)
     CanObject &canObj = AppSingleton<CanObject>::instance();
     if(!canObj.m_recvHandle)
     {
-        int ret = wbCreatRecvHandle(&canObj.m_recvHandle,5000);
+        int ret = wbCreateRecvHandle(&canObj.m_recvHandle,5000);
         qDebug() << "wbCreatRecvHandle(CAN):" << ret;
     }
     LinObject &linObj = AppSingleton<LinObject>::instance();
     if(!linObj.m_recvHandle)
     {
-        int ret = wbCreatRecvHandle(&linObj.m_recvHandle,5000);
+        int ret = wbCreateRecvHandle(&linObj.m_recvHandle,5000);
         qDebug() << "wbCreatRecvHandle(LIN):" << ret;
     }
 }
@@ -189,7 +189,7 @@ void ConnObject::chnsChangeCbHelp(const char *nameList)
     for(int i =0;i<tmpList.size();++i)
     {
         wb_uint8_t protocol;
-        wbGetProtocolByChn(tmpList.at(i).toLatin1().data(),&protocol);
+        wbGetProtocolByChnName(tmpList.at(i).toLatin1().data(),&protocol);
         if(protocol!=PROTOCOL::BusCAN && protocol!=PROTOCOL::BusLIN) continue;
         chnList.push_back(Channel(protocol==PROTOCOL::BusCAN?Channel::CanChannel:Channel::LinChannel,tmpList.at(i)));
     }

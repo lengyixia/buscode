@@ -27,7 +27,7 @@ protected:
 private:
     int getLogCount();
     bool parseObjectToCanData(const VBLCANMessage2 &canMsg,std::shared_ptr<BusDataFrame> &dataframe);
-    bool parseObjectToCanFdData(const VBLCANFDMessage64 &canFdMsg,std::shared_ptr<BusDataFrame> &dataframe);
+    bool parseObjectToCanFdData(const VBLCANFDMessage64_2 &canFdMsg,std::shared_ptr<BusDataFrame> &dataframe);
 
 private:
     bool m_running = true;

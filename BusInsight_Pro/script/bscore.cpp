@@ -151,7 +151,7 @@ int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
     QString realChannel = AppSingleton<ConnObject>::instance().getRealName(curChannel);
     TxDataMessage message;
     message.m_Id.canId = slotID;
-    message.dataLeng = data.count();
+    message.dataLen = data.count();
     message.data = (wb_uint8_t*)data.data();
     message.option.CanOption.option = 0;
 //    if(m_isFd) message.option.CanOption.option |= 1<<7;

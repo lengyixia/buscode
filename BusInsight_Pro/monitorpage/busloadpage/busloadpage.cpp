@@ -170,14 +170,14 @@ bool BusLoadPage::setBusLoadCallback(const QString &rname)
     QByteArray tmp = rname.toLatin1();
     const wb_int8_t *chnName = tmp.data();
     int ret = 0;
-    ret = wbSetCanBusloadCalOption(chnName,1);
+    ret = wbEnableCanBusloadCal(chnName,1);
     qDebug() << __func__ << __LINE__ << ret << rname;
-    if(ret!=WIZBUS_NO_ERROR) return false;
+    if(ret!=SUCCESS) return false;
     ret = wbSetCanRecvBusloadCallBackObj(chnName,std::bind(&BusLoadPage::busLoadCbHelp,this,std::placeholders::_1,
                                                                                             std::placeholders::_2,
                                                                                             std::placeholders::_3));
     qDebug() << __func__ << __LINE__ << ret;
-    if(ret!=WIZBUS_NO_ERROR) return false;
+    if(ret!=SUCCESS) return false;
     return true;
 }
 
@@ -192,7 +192,7 @@ bool BusLoadPage::setDiscardFrameCallback(const QString &rname)
                                                                                            std::placeholders::_4,
                                                                                            std::placeholders::_5));
     qDebug() << __func__ << __LINE__ << ret;
-    if(ret!=WIZBUS_NO_ERROR) return false;
+    if(ret!=SUCCESS) return false;
     return true;
 }
 
@@ -200,7 +200,7 @@ void BusLoadPage::unsetBusLoadCallback(const QString &rname)
 {
     QByteArray tmp = rname.toLatin1();
     const wb_int8_t *chnName = tmp.data();
-    wbSetCanBusloadCalOption(chnName,0);
+    wbEnableCanBusloadCal(chnName,0);
     wbSetCanRecvBusloadCallBackObj(chnName,nullptr);
 }
 

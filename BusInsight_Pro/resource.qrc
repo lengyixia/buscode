@@ -118,5 +118,7 @@
         <file>resource/python/compiled.png</file>
         <file>resource/monitorpage/seperate_axis_mode.png</file>
         <file>resource/mainwindow/logo.png</file>
+        <file>resource/monitorpage/find.png</file>
+        <file>resource/monitorpage/showColumn.png</file>
     </qresource>
 </RCC>

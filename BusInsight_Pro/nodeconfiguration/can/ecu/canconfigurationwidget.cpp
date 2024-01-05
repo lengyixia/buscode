@@ -1,6 +1,7 @@
 #include "canconfigurationwidget.h"
 #include "ui_canconfigurationwidget.h"
 #include <QDebug>
+#include <QMenu>
 #include "canmsgmodel.h"
 #include "canmsgdelegate.h"
 #include "cansigmodel.h"
@@ -12,8 +13,8 @@
 #include "graphicpage.h"
 #include "dbobjselectdialog.h"
 #include "datawindow.h"
-#include <QMenu>
 #include "appmessagebox.h"
+#include "projectobject.h"
 
 CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent)
     : QWidget(parent)
@@ -28,6 +29,8 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPerio
 
     connect(m_msgmodel,&CanMsgModel::dataChanged,this,&CanConfigurationWidget::onCanMsgModelDataChanged);
     connect(m_sigmodel,&CanSigModel::dataChanged,this,&CanConfigurationWidget::onCanSigModelDataChanged);
+
+    connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::canMsgSendOver,this,&CanConfigurationWidget::onCanMsgSendOver);
 }
 
 CanConfigurationWidget::~CanConfigurationWidget()
@@ -162,6 +165,21 @@ void CanConfigurationWidget::onCanSigModelDataChanged(const QModelIndex &topLeft
     //qDebug() << __LINE__ << topLeft << bottomRight;
     if(topLeft!=bottomRight || !topLeft.isValid()) return;
     m_msgmodel->refresh();
+}
+
+void CanConfigurationWidget::onCanMsgSendOver(CanPeriodicMessage *msg)
+{
+    bool flag = false;
+    for(int i =0;i<m_periodicMessages.size();++i)
+    {
+        if(m_periodicMessages[i]==msg)
+        {
+            flag = true;
+            break;
+        }
+    }
+
+    if(flag) m_msgmodel->refresh();
 }
 
 void CanConfigurationWidget::setMessageFromDb()

@@ -439,7 +439,7 @@ typedef struct VBLCANDriverHwSync_t
 -----------------------------------------------------------------------------*/
 
 /* HINT: This structure might be extended in future versions! */
-typedef struct VBLCANMessage2_t
+typedef struct VBLCANMessage1_t
 {
   VBLObjectHeader mHeader;                     /* object header */
   WORD            mChannel;                    /* application channel */
@@ -451,11 +451,21 @@ typedef struct VBLCANMessage2_t
   BYTE            mBitCount;                   /* complete message length in bits */
   BYTE            mReserved1;                  /* reserved */
   WORD            mReserved2;                  /* reserved */
+} VBLCANMessage1;
+
+typedef struct VBLCANMessage2_t
+{
+  VBLObjectHeader2 mHeader;                     /* object header */
+  WORD             mChannel;                    /* application channel */
+  BYTE             mFlags;                      /* CAN dir & rtr */
+  BYTE             mDLC;                        /* CAN dlc */
+  DWORD            mID;                         /* CAN ID */
+  BYTE             mData[8];                    /* CAN data */
+  DWORD            mFrameLength;                /* message length in ns - without 3 Interframe Space bits and by Rx-message also without 1 End-Of-Frame bit */
+  BYTE             mBitCount;                   /* complete message length in bits */
+  BYTE             mReserved1;                  /* reserved */
+  WORD             mReserved2;                  /* reserved */
 } VBLCANMessage2;
-
-
-
-
 
 /*----------------------------------------------------------------------------
 |
@@ -495,7 +505,7 @@ typedef struct VBLCANFDExtFrameData_t{
 #define BLHasExtFrameData(b) (((b)->mExtDataOffset != 0) && ((b)->mHeader.mBase.mObjectSize >= ((b)->mExtDataOffset + sizeof(VBLCANFDExtFrameData))))
 #define BLExtFrameDataPtr(b) ((VBLCANFDExtFrameData*)((BYTE*)(b) + (b)->mExtDataOffset))
 
-typedef struct VBLCANFDMessage64_t
+typedef struct VBLCANFDMessage64_1_t
 {
   VBLObjectHeader mHeader;                     /* object header */
   BYTE            mChannel;                    /* application channel */
@@ -516,7 +526,30 @@ typedef struct VBLCANFDMessage64_t
   DWORD           mCRC;                        /* CRC for CAN */
   BYTE            mData[64];                   /* CAN FD data */
   VBLCANFDExtFrameData mExtFrameData;
-} VBLCANFDMessage64;
+} VBLCANFDMessage64_1;
+
+typedef struct VBLCANFDMessage64_2_t
+{
+  VBLObjectHeader2 mHeader;                     /* object header */
+  BYTE             mChannel;                    /* application channel */
+  BYTE             mDLC;                        /* CAN dlc */
+  BYTE             mValidDataBytes;             /* Valid payload length of mData */
+  BYTE             mTxCount;                    /* TXRequiredCount (4 bits), TxReqCount (4 Bits) */
+  DWORD            mID;                         /* CAN ID */
+  DWORD            mFrameLength;                /* message length in ns - without 3 inter frame space bits */
+                                               /* and by Rx-message also without 1 End-Of-Frame bit */
+  DWORD            mFlags;                      /* flags */
+  DWORD            mBtrCfgArb;                  /* bit rate used in arbitration phase */
+  DWORD            mBtrCfgData;                 /* bit rate used in data phase */
+  DWORD            mTimeOffsetBrsNs;            /* time offset of brs field */
+  DWORD            mTimeOffsetCrcDelNs;         /* time offset of crc delimiter field */
+  WORD             mBitCount;                   /* complete message length in bits */
+  BYTE             mDir;
+  BYTE             mExtDataOffset;
+  DWORD            mCRC;                        /* CRC for CAN */
+  BYTE             mData[64];                   /* CAN FD data */
+  VBLCANFDExtFrameData mExtFrameData;
+} VBLCANFDMessage64_2;
 
 
 typedef struct VBLCANSettingsChanged_t

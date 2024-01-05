@@ -8,6 +8,13 @@ class BusDataFrame;
 class TraceItem;
 class QTreeView;
 
+enum class TraceTimeMode
+{
+    Absoule,
+    Relative,
+    Currently
+};
+
 class TraceModel : public QAbstractItemModel
 {
     Q_OBJECT
@@ -33,8 +40,10 @@ public:
     void collapsed(const QModelIndex &index);
     void expanded(const QModelIndex &index);
 
-//关于搜索
+    void setTimeMode(TraceTimeMode mode) { m_timeMode = mode; }
+    QVariant getTimeStamp(TraceItem *item) const;
     QModelIndex searchText(const QString &text,bool findNext);
+
 private:
     void recursivelySearching(QAbstractItemModel* model, const QModelIndex& parent,const QString& text,QModelIndexList &result);
     QString m_lastSearchText;   //展开，收缩，添加，删除，时应该更新为空
@@ -44,7 +53,8 @@ private:
 protected:
     bool m_hasLimit = false;
     QTreeView *m_view = nullptr;
-    //TraceView *m_view = nullptr;
+
+    TraceTimeMode m_timeMode;
     QStringList m_headerList;
     TraceItem *m_rootItem = nullptr;
     int m_maxRow = 1000;

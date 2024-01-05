@@ -78,7 +78,7 @@ private:
     void removeSignal();
     void findSignal();
 
-    QWidget* createTopWidget();
+    QWidget* createToolBar();
     QWidget* createCoreWidget();
     void addTableWidgetItem(const QString &vname, const QString &signame);
     void appendOneSignal(const QString &sigAncestor, const SigValueInfo &sigInfo);

@@ -1,6 +1,8 @@
 #include "canpanelwidget.h"
 #include "ui_canpanelwidget.h"
 #include <QDebug>
+#include <QStyle>
+#include <QToolBar>
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
 #include "canperiodicmessage.h"
@@ -16,6 +18,7 @@ CanPanelWidget::CanPanelWidget(QWidget *parent) :
     ui(new Ui::CanPanelWidget)
 {
     ui->setupUi(this);
+    initToolBar();
 
     for(int i=0;i<SHOWCOLUM;i++)
     {
@@ -71,6 +74,27 @@ void CanPanelWidget::addNewSignals(const QStringList &sigList)
         const QString value = lineData[4];
         addNewPanelSignalForm(id,vName,sigName,value,customname);
     }
+}
+
+void CanPanelWidget::initToolBar()
+{
+    const int size = qApp->style()->pixelMetric(QStyle::PM_SmallIconSize);
+    QToolBar *toolBar = new QToolBar(this);
+    toolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    toolBar->setIconSize(QSize(size, size));
+    ui->verticalLayout->insertWidget(0,toolBar);
+
+    m_runAct = toolBar->addAction(QIcon(":/resource/trace/start.png"),"Start");
+    connect(m_runAct,&QAction::triggered,this,&CanPanelWidget::onRunActTriggered);
+
+    m_addAct = toolBar->addAction(QIcon(":/resource/trace/add.png"),"Add Signal");
+    connect(m_addAct,&QAction::triggered,this,&CanPanelWidget::onAddActTriggered);
+
+    m_delAct = toolBar->addAction(QIcon(":/resource/trace/delete.png"),"Delete All Signals");
+    connect(m_delAct,&QAction::triggered,this,&CanPanelWidget::onDelActTriggered);
+
+    QAction *findAct = toolBar->addAction(QIcon(":/resource/monitorpage/find.png"),"Find Signal");
+    connect(findAct,&QAction::triggered,this,&CanPanelWidget::onFindActTriggered);
 }
 
 void CanPanelWidget::addNewPanelSignalForm(quint32 id,const QString &vName,const QString &sigName,const QString &sigValue,const QString &customName)
@@ -220,7 +244,36 @@ void CanPanelWidget::addItem(PanelSignalForm *psf)
     lay->insertWidget(pos,psf);
 }
 
-void CanPanelWidget::on_addSigBtn_clicked()
+void CanPanelWidget::onRunActTriggered()
+{
+    m_isRunning = !m_isRunning;
+
+    if(m_isRunning)
+    {
+        m_runAct->setToolTip("Stop");
+        m_runAct->setIcon(QIcon(":/resource/trace/stop.png"));
+        m_addAct->setEnabled(false);
+        m_delAct->setEnabled(false);
+
+        //启动时先发送一遍信号
+        for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)
+        {
+            UpdateSigValue(it.value()->msgId(),
+                           it.value()->vName(),
+                           it.value()->sigName(),
+                           it.value()->value());
+        }
+    }
+    else
+    {
+        m_runAct->setToolTip("Start");
+        m_runAct->setIcon(QIcon(":/resource/trace/start.png"));
+        m_addAct->setEnabled(true);
+        m_delAct->setEnabled(true);
+    }
+}
+
+void CanPanelWidget::onAddActTriggered()
 {
     AllDbcSignalSelectDialog d;
     if(!d.customExec()) return;
@@ -247,7 +300,7 @@ void CanPanelWidget::on_addSigBtn_clicked()
     }
 }
 
-void CanPanelWidget::on_deleteAllBtn_clicked()
+void CanPanelWidget::onDelActTriggered()
 {
     for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)
     {
@@ -256,36 +309,7 @@ void CanPanelWidget::on_deleteAllBtn_clicked()
     m_formTable.clear();
 }
 
-void CanPanelWidget::on_runningBtn_clicked()
-{
-    m_isRunning = !m_isRunning;
-    QString tip = "start";
-    QString iconPath = ":/resource/trace/start.png";
-    if(m_isRunning)
-    {
-        tip = "stop";
-        iconPath = ":/resource/trace/stop.png";
-    }
-
-    ui->runningBtn->setToolTip(tip);
-    ui->runningBtn->setIcon(QIcon(iconPath));
-    ui->addSigBtn->setEnabled(!m_isRunning);
-    ui->deleteAllBtn->setEnabled(!m_isRunning);
-
-    //如果是运行，需要发送一遍信号
-    if(m_isRunning)
-    {
-        for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)
-        {
-            UpdateSigValue(it.value()->msgId(),
-                           it.value()->vName(),
-                           it.value()->sigName(),
-                           it.value()->value());
-        }
-    }
-}
-
-void CanPanelWidget::on_findBtn_clicked()
+void CanPanelWidget::onFindActTriggered()
 {
     const QString rName = AllDbcSignalSelectDialog::getRealSigName();
     if(rName.isEmpty()) return;

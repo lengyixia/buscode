@@ -37,6 +37,7 @@ public:
 
     void setDataList(const std::shared_ptr<BusDataFrame> &dataFrame);
     void appendChild(TraceItem *child);
+    void insertChild(TraceItem *child,int row);
     void removeChilds();
     void removeChilds(int position,int count);
 

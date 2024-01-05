@@ -19,6 +19,7 @@ CONFIG(staticlib): DEFINES += QTCSV_STATIC_LIB
 DEFINES += QTCSV_LIBRARY
 
 include(qtcsv.pri)
+include($$PWD/../common.pri)
 
 # Uncomment this settings if you want to manually set destination directory for
 # compiled library

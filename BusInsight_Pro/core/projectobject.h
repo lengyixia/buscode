@@ -5,6 +5,7 @@
 #include <QMap>
 #include "appsingleton.h"
 #include "channel.h"
+class CanPeriodicMessage;
 
 /// @date: 2023.09.28 change by whm
 /// @brief:该对象使用AppSingleton实现单例
@@ -23,13 +24,13 @@ public:
     QStringList getHistoryPath();
     void setRunning(bool running);
     bool isRunning();
-    double getRelativeTime(quint64 time);
 
     int getAllProjectChnNum();
     int getChannelNum(Channel::ChannelType type);
     void resetChannelNum(Channel::ChannelType type,int num);
 
 signals:
+    void projectStart();
     void bindNewChannel(const QString &rname,const QString &vname);
     void unbindNewChannel(const QString &rname,const QString &vname);
     void canNumChange(int num);
@@ -37,12 +38,13 @@ signals:
     void fxrNumChange(int num);
     void ethNumChange(int num);
 
+    void canMsgSendOver(CanPeriodicMessage*);
+
 private:
     QString m_projectPath;              //项目路径
     QStringList m_historyPath;          //最近访问的项目路径
     bool m_running = false;             //项目是否start
     QMap<int,int> m_channelNumMap;      //保存每种类型chn的数量
-    quint64 m_startTime = 0;            //项目开始的(微秒)时间戳
 };
 
 #endif // PROJECTOBJECT_H

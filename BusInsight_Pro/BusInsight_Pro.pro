@@ -410,9 +410,21 @@ INCLUDEPATH += $$PWD/libqcustomplot
 #pythonqt
 INCLUDEPATH += $$PWD/libpythonqt/src
 INCLUDEPATH += $$PWD/libpythonqt/src/gui
+
+include($$PWD/libspx/libspx.pri)
+include($$PWD/libqxtbase/libqxtbase.pri)
+include($$PWD/libbinlog/libbinlog.pri)
+include($$PWD/libqtdbc/libqtdbc.pri)
+include($$PWD/libqtldf/libqtldf.pri)
+include($$PWD/libqcustomplot/libqcustomplot.pri)
+include($$PWD/qtcsv/qtcsv.pri)
 include($$PWD/libpythonqt/build/common.prf)
 include($$PWD/libpythonqt/build/python.prf)
 include($$PWD/libpythonqt/libpythonqt.pri)
+include($$PWD/utils/utils.pri)
+include($$PWD/libqtfibex/libQtFibex.pri)
+include($$PWD/libqScintilla/libqScintilla.pri)
+include($$PWD/libmaterial/libmaterial.pri)
 
 
 #动态库头文件
@@ -424,9 +436,6 @@ INCLUDEPATH += $$PWD/../libqxtbase
 INCLUDEPATH += $$PWD/../qtcsv/include/qtcsv
 INCLUDEPATH += $$PWD/../wizbuslib/publicheader
 
-
-
-
 include($$PWD/../common.pri)
 
 LIBS += -L$$lib_out_dir \
@@ -434,7 +443,8 @@ LIBS += -L$$lib_out_dir \
         -llibqtfibex    \
         -llibQtLdf      \
         -llibqxtbase    \
-        -lqscintilla2_qt5    \
+        -llibqScintilla    \
+        -lqtcsv    \
         -lwizbus_lib    \
 
 
@@ -442,8 +452,6 @@ LIBS += -L$$PWD/lib  \
         -lbinlog \
         -llibcomponents \
         -llibpythonqt \
-
-
 
 INCLUDEPATH += $$(BOOST)
 
@@ -464,6 +472,3 @@ TRANSLATIONS += resource/busCN.ts \
     resource/busEN.ts
 
 RC_FILE = app.rc
-
-
-

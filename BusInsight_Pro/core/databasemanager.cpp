@@ -2,7 +2,6 @@
 #include "File.h"
 #include "LdfFile.h"
 
-
 QMap<QString, QString> DataBaseManager::getDbFilePathMap()
 {
     return m_dbFilePathMap;

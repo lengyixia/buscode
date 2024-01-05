@@ -992,7 +992,7 @@ void DeviceConfig::queryDeviceConfig()
 //        wgFDBtRate->setCurrentText(QString::number(canfdbtrate,10));
 
         unsigned char transMode[1];
-        wbGetCanTranciverType((const wb_int8_t *)m_chnname.toLatin1().data(),transMode);
+        wbGetCanTxQueueType((const wb_int8_t *)m_chnname.toLatin1().data(),transMode);
         if (transMode[0])
         {
             ui->rbCan1FIFOMode->setChecked(true);
@@ -1006,7 +1006,7 @@ void DeviceConfig::queryDeviceConfig()
 
         //终端电阻
         unsigned char terminalres[1];
-        wbGetCanResistanceState((const wb_int8_t *)m_chnname.toLatin1().data(),terminalres);
+        wbGetCanResistorState((const wb_int8_t *)m_chnname.toLatin1().data(),terminalres);
         tresistance->setChecked(terminalres[0]);
 
         //获取当前采样点配置
@@ -1019,7 +1019,7 @@ void DeviceConfig::queryDeviceConfig()
         unsigned char brp[1];
         unsigned char sjw[1];
 
-        wbGetUserCanSamplePoint((const wb_int8_t *)m_chnname.toLatin1().data(),
+        wbGetCanSamplePoint((const wb_int8_t *)m_chnname.toLatin1().data(),
                                 &canrate,
                                 smpoint,
                                 preandcus,
@@ -1046,7 +1046,7 @@ void DeviceConfig::queryDeviceConfig()
         unsigned char fdseg2[1];
         unsigned char fdbrp[1];
         unsigned char fdsjw[1];
-        wbGetCanDataUserSamplePoint((const wb_int8_t *)m_chnname.toLatin1().data(),
+        wbGetCanDataSamplePoint((const wb_int8_t *)m_chnname.toLatin1().data(),
                                     &fdcanrate,
                                     fdsmpoint,
                                     fdpreandcus,
@@ -1109,7 +1109,7 @@ void DeviceConfig::queryDeviceConfig()
                 addRow1(tableWidget,LIN_SST_ST::COL_COUNT);
                 resetSSTTableRow(0,i);
             }
-            int c = wbGetSlaveDataInfoById((const wb_int8_t *)m_chnname1.toLatin1().data(),
+            int c = wbGetSlaveDataById((const wb_int8_t *)m_chnname1.toLatin1().data(),
                                     linid[i],
                                     &linenable,
                                     &linckm,
@@ -2420,7 +2420,7 @@ void DeviceConfig::fillPeriodicMessageTable()
 
     for (int row = 0; row < PERIOD_MSG_NUM; row++)
     {
-        int m_result = wbGetSaveAbleMsg((const wb_int8_t *)m_curChannel.toUtf8().constData(),
+        int m_result = wbGetCycleMsgInHw((const wb_int8_t *)m_curChannel.toUtf8().constData(),
                                 row,
 //                                &m_curProtocal,
 //                                &m_curchannel,
@@ -2746,7 +2746,7 @@ void DeviceConfig::feedbackPeriodicMessageTable()
 
 
         //设定周期性消息
-        wbSetSaveAbleMsg(m_curChannel.toUtf8().constData(),
+        wbSetCycleMsgInHw(m_curChannel.toUtf8().constData(),
 
 //                                m_protocol, //协议
 //                                m_curChannel,//消息发送通道
@@ -2757,7 +2757,7 @@ void DeviceConfig::feedbackPeriodicMessageTable()
                              );
 
         //使能周期性消息
-        wbEnableSaveAbleMsg(m_curChannel.toUtf8().constData(),
+        wbEnableCycleMsgInHw(m_curChannel.toUtf8().constData(),
                             row,
                             m_bool
                             );
@@ -3842,12 +3842,12 @@ void DeviceConfig::feedbackCAN(int subBusId)
 
     //traffic mode
     bool transmode = ui->rbCan1FIFOMode->isChecked();
-    wbSetCanTranciverType((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t)transmode);
+    wbSetCanTxQueueType((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t)transmode);
 
 
 
     //终端电阻
-    wbEnableCanResistance((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t)ui->terminalresistance->isChecked());
+    wbEnableCanResistor((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t)ui->terminalresistance->isChecked());
 
     //采样点配置
     wbSetCanSamplePoint((const wb_int8_t *)curDevName.toLatin1().data(),
@@ -4888,7 +4888,7 @@ void DeviceConfig::feedbackConfig()
             QString m_chnname = conobject.getRealName(ui->curchannel->currentText());//同步修改
 //            QString curDevName = ui->availableDevice->currentText();
             //移除周期性消息
-            wbDelSaveAbleMsg(m_chnname.toUtf8().constData(),m_index);
+            wbDelCycleMsgInHw(m_chnname.toUtf8().constData(),m_index);
             m_index =0;
 
         }
@@ -5440,7 +5440,7 @@ void DeviceConfig::on_btnRestore_clicked()
 void DeviceConfig::on_btnReboot_clicked()
 {
     QString curDevName = ui->availableDevice->currentText();
-    wbResetDevice((char*)curDevName.toUtf8().constData());
+    wbRebootDevice((char*)curDevName.toUtf8().constData());
     QByteArray raw = XCmdFrame::buildCfgCmdReset();
 //    pro->sendMsgRaw(raw);
 

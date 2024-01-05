@@ -29,7 +29,7 @@ void TraceItem::setDataList(const std::shared_ptr<BusDataFrame> &dataFrame)
                      (dataFrame->isbrs ? "Yes" : "No") : "";
 
     m_data.clear();
-    m_data << QString::number(dataFrame->showTime,'f',3)
+    m_data << ""                //第一个是时间,外部会根据模式取时间，这里仅占位
            << dataFrame->msgname
            << dataFrame->vname
            << Utils::Base::formatHexNum(dataFrame->id)
@@ -45,6 +45,12 @@ void TraceItem::appendChild(TraceItem *child)
 {
     child->m_row  = m_childItems.size();
     m_childItems.append(child);
+}
+
+void TraceItem::insertChild(TraceItem *child, int row)
+{
+    child->m_row = row;
+    m_childItems.insert(row,child);
 }
 
 void TraceItem::removeChilds()
@@ -67,5 +73,10 @@ QVariant TraceItem::data(int column)
 
 void TraceItem::changeText(int row, const std::shared_ptr<BusDataFrame> &dataframe)
 {
-    m_childItems[row]->setDataList(dataframe);
+    TraceItem *cItem = m_childItems[row];
+    cItem->setDataList(dataframe);
+    auto frame = cItem->m_dataFrame;
+    frame->absolutTime = dataframe->absolutTime;
+    frame->relativeTime = dataframe->relativeTime;
+    frame->currentTime = dataframe->currentTime;
 }

@@ -1,9 +1,11 @@
 #ifndef LOGTOCSVCONVERTOR_H
 #define LOGTOCSVCONVERTOR_H
 
+#define SAPA_SUPPORT
 #include <QObject>
 #include <QMetaType>
 #include "xtrigger.h"
+
 #include "writer.h"
 #include "stringdata.h"
 #include "notifier.h"

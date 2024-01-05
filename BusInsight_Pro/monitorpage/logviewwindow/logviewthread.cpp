@@ -59,7 +59,7 @@ void LogViewThread::run()
 
     bool bSuccess = true;
     VBLCANMessage2 canFrm;
-    VBLCANFDMessage64 canFdFrm;
+    VBLCANFDMessage64_2 canFdFrm;
 
     for(int i =0;i<CountPerPage;++i)
     {
@@ -121,16 +121,6 @@ int LogViewThread::getLogCount()
 bool LogViewThread::parseObjectToCanData(const VBLCANMessage2 &canMsg,std::shared_ptr<BusDataFrame> &dataframe)
 {
     if(canMsg.mDLC>8) return false;
-//    //quint64 time = canMsg.mHeader.mObjectTimeStamp;//精确到纳秒
-//    QString signame;
-//    //QString chnName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
-//    QString id = Utils::Base::formatHexNum(canMsg.mID);
-//    QString frametype = "CAN STD";
-//    QString isBrs = "No";
-//    QString dir = (CAN_MSG_DIR(canMsg.mFlags) ? "Tx" : "Rx");
-//    int datalen = dlc2DataSize(canMsg.mDLC);
-//    QString info = "success";
-//    QByteArray raw = QByteArray((char*)canMsg.mData,datalen).toHex(' ');
 
     dataframe.reset(new BusDataFrame);
     dataframe->vname = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
@@ -142,12 +132,11 @@ bool LogViewThread::parseObjectToCanData(const VBLCANMessage2 &canMsg,std::share
     dataframe->info = QString("success");
     dataframe->datalen = dlc2DataSize(canMsg.mDLC);
     dataframe->data = QByteArray((char*)canMsg.mData,dataframe->datalen);
-    dataframe->showTime = static_cast<double>(canMsg.mHeader.mObjectTimeStamp) / 1000000000;
-
+    dataframe->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000000; //纳秒->毫秒
     return true;
 }
 
-bool LogViewThread::parseObjectToCanFdData(const VBLCANFDMessage64 &canFdMsg,std::shared_ptr<BusDataFrame> &dataframe)
+bool LogViewThread::parseObjectToCanFdData(const VBLCANFDMessage64_2 &canFdMsg,std::shared_ptr<BusDataFrame> &dataframe)
 {
     if(canFdMsg.mDLC>15) return false;
 
@@ -161,7 +150,6 @@ bool LogViewThread::parseObjectToCanFdData(const VBLCANFDMessage64 &canFdMsg,std
     dataframe->info = QString("success");
     dataframe->datalen = dlc2DataSize(canFdMsg.mDLC);
     dataframe->data = QByteArray((char*)canFdMsg.mData,dataframe->datalen);
-    dataframe->showTime = static_cast<double>(canFdMsg.mHeader.mObjectTimeStamp) / 1000000000;
-
+    dataframe->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000000;
     return true;
 }
