@@ -7,9 +7,10 @@ namespace wizbus {
 typedef wb_uint32_t CANID;
 
 struct FLEXRAYID{
-    wb_uint32_t slotId:16; //bit0-bit15 :slotid
+    wb_uint32_t cycleCount:8; //bit0-7： cyclecount
+    wb_uint32_t repetition:8; //bit8-15： repetition
     wb_uint32_t offset:8;     //bit16-bit23: offset
-    wb_uint32_t repetition:8; //bit24-bit31： repetition
+    wb_uint32_t slotId:8; //bit24-bit31 :slotid
 };
 
 struct LINID

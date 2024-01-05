@@ -31,7 +31,7 @@ public:
     int readOneDiagnoseMessage(const std::string& port, wbByteArray& message, int maxtime);
 
     //发送端口配置数据
-    int sendChnSetCommand(const std::string& port,const wbByteArray& command,bool isDiagnose);
+    WB_SHARED_EXPORT int sendChnSetCommand(const std::string& port,const wbByteArray& command,bool isDiagnose);
     int sendChnSetCommandWaitAnswer(const std::string& devName, const wbByteArray& command,bool isDiagnose, wbByteArray& answer, uint32_t maxwaittime);
 
     //发送设备全局配置数据
@@ -94,6 +94,11 @@ public:
     void updatePortsInfo();   //当下位机端口表变化时，更新User 的一些信息
 
     int packDataMessage(const std::string&,TxDataMessage* msg,bool isDiagnose,std::vector<wb_uint8_t>& ret);
+
+   WB_SHARED_EXPORT  void registerFrIdCalcFunc(const std::string&,const FrIdCalcFunc&);
+   WB_SHARED_EXPORT void delFrIdCalcFunc(const std::string&);
+
+   WB_SHARED_EXPORT int requestFrMsgIndex(const std::string&, const MessageID& id, int &index,bool willDel=false);
 private:
 
     //接收到的所有消息列表
@@ -115,7 +120,7 @@ private:
     void packSendDeviceCmd(const std::string& devNmae,const wbByteArray& data,wbByteArray& ret);
 
 };
-extern std::shared_ptr<UserManager> Usermanager;
+WB_SHARED_EXPORT extern std::shared_ptr<UserManager> Usermanager;
 }
 
 #endif // USERMANAGER_H

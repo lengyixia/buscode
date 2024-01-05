@@ -97,26 +97,6 @@ int wbSendFrMsg(const wb_int8_t *portname, wb_uint8_t option, wb_uint16_t slotid
     return Usermanager->sendMessage(std::string((char*)portname),&txmess,false);
 }
 
-int wbSetTimeTriggerMsg(const wb_int8_t *portname, wb_uint8_t option, wb_uint8_t slotid, wb_uint8_t offset, wb_uint8_t repetition, wb_uint8_t *data, wb_uint8_t datalen, wb_uint8_t flowNumber)
-{
-    return 0;
-}
-
-int wbEnableTimeTriggerMsg(const wb_int8_t *portname, wb_uint8_t slotid, wb_uint8_t offset, wb_uint8_t repetition, wb_uint8_t enable)
-{
-    return 0;
-}
-
-int wbDelFrTimeTriggerMsg(const wb_int8_t *portname, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition)
-{
-    return 0;
-}
-
-int wbDelAllFrTimeTriggerMsg(const wb_int8_t *portname)
-{
-    return 0;
-}
-
 static void analysisFrdata(FrRecvCallBack callback,RxDataMessage* messag)
 {
     wb_uint8_t ff=0;
@@ -137,68 +117,38 @@ int wbSetFrRecvCallBack(const wb_int8_t *portname, FrRecvCallBack cb)
     return Usermanager->setRxMessageCallBack(port,func);
 }
 
-int wbSetFrTimeTriggerMsg(const wb_int8_t *portname, wb_uint8_t option,wb_uint8_t  flag, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition, wb_uint8_t *data, wb_uint8_t datalen, wb_uint8_t counter)
-{
-    std::string port(portname);
-    auto protocol=CommInstance->getPortProtocol(port);
-    if(WizbusFLEXRAY!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    wbByteArray cmd{0x10};
-    //flexray设定的index字段在 flexray port类中添加
-    cmd.emplace_back(counter);
-    // [3]: 操作编码:
-    //  - 0x00: Turn message XX XX ON
-    //  - 0x01: Turn message XX XX OFF
-    //  - 0x10: Delete message XX XX OFF
-    //  - 0x30: Delete all messsages
-    //  - 0xA0: Save all Time-Triggered messages
-
-    cmd.emplace_back(0x00);//操作编码
-    // [4]:
-    //- bit7: Reserved
-    //- bit6: Payload Preamble Indicator
-    //- bit5: Null Frame Indicator: 0: Null Frame; 1: Data Frame; ref: FR spec V2.1 4.2.3
-    //- bit4: Sync Frame Indicator
-    //- bit3: Startup Frame Indicator
-    //- [2..0]: Frame_ID[10:8]
-
-    char op=0;
-    SET_BIT(op,5);
-    op|=((slotid>>8)&0x03);
-    cmd.emplace_back(op);
-    // BYTE5[5]: Frame_ID[ 7:0]
-    cmd.emplace_back(slotid);
-    // BYTE[6]:
-    // - [7..3]: Reserved
-    //- bit2: Tx Flag: 0: Event Triggered, 1: Time Triggered
-    //- bit1: Channel A
-    //- bit0: Channel B
-    char fg=0;
-    if(flag&0x01)
-    {
-        SET_BIT(fg,2);
-    }
-    SET_BIT(fg,1);
-    cmd.emplace_back(fg);
-    // BYTE[7]: Base Cycle
-    cmd.emplace_back(offset);
-    // BYTE[8]: Repetition
-    cmd.emplace_back(repetition);
-
-    //BYTE[9-N]:数据
-    cmd.insert(cmd.end(),data,data+datalen);
-    return Usermanager->sendChnSetCommand(portname,cmd,false);
-}
-
 int wbEnableFrTimeTriggerMsg(const wb_int8_t *portname, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition, wb_uint8_t enable)
 {
     std::string port(portname);
     auto protocol=CommInstance->getPortProtocol(port);
     if(WizbusFLEXRAY!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    MessageID id;
+    id.flexrayId.slotId=slotid;
+    id.flexrayId.offset=offset;
+    id.flexrayId.repetition=repetition;
+    int idex=-1;
+    int ret=Usermanager->requestFrMsgIndex(port,id,idex,false);
+    if(ret)
+        return ret;
+    if(idex==-1)
+        return  ERR_TOO_MANY_FR_MSG;
     wbByteArray cmd{0x10};
-    //flexray设定的index字段在 flexray port类中添加
-    cmd.emplace_back(0x00);
+    //flexray设定的index字段
+    cmd.emplace_back(0x01);
+    cmd.emplace_back(idex);
+
+    //counter 字段
+    cmd.emplace_back(0);
+
+    // [3]: 操作编码:
+    //  - 0x00: Turn message XX XX ON
+    //  - 0x01: Turn message XX XX OFF
+    //  - 0x10: Delete message XX XX OFF
+    //  - 0x30: Delete all messsages
+    //  - 0xA0: Save all Time-Triggered messages
+    cmd.emplace_back(enable?0x00:0x01);//操作编码
+    return Usermanager->sendChnSetCommand(portname,cmd,false);
 }
 
 int wbRecvFrMsg(const wb_int8_t *portname,
@@ -404,4 +354,128 @@ int wbRecvMsgByFrHandle(const WB_HANDLE handle,
     *errcode=rxMess.m_errCode.moduleName<<8|rxMess.m_errCode.errCode;
     strncpy(portName,rxMess.PortName,MAX_PORTNAME_LEN);
     return SUCCESS;
+}
+
+int wbSetFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint8_t option, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition, wb_uint8_t *data, wb_uint8_t datalen)
+{
+    std::string port(chnName);
+    auto protocol=CommInstance->getPortProtocol(port);
+    if(WizbusFLEXRAY!=protocol)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    MessageID id;
+    id.flexrayId.slotId=slotid;
+    id.flexrayId.offset=offset;
+    id.flexrayId.repetition=repetition;
+    int idex=-1;
+    int ret=Usermanager->requestFrMsgIndex(port,id,idex,false);
+    if(ret)
+        return ret;
+    if(idex==-1)
+        return  ERR_TOO_MANY_FR_MSG;
+    wbByteArray cmd{0x10};
+    //flexray设定的index字段
+    cmd.emplace_back(0x01);
+    cmd.emplace_back(idex);
+
+    //counter 字段
+    cmd.emplace_back(0);
+
+    // [3]: 操作编码:
+    //  - 0x00: Turn message XX XX ON
+    //  - 0x01: Turn message XX XX OFF
+    //  - 0x10: Delete message XX XX OFF
+    //  - 0x30: Delete all messsages
+    //  - 0xA0: Save all Time-Triggered messages
+    cmd.emplace_back(0x00);//操作编码
+
+    // [4]:
+    //- bit7: Reserved
+    //- bit6: Payload Preamble Indicator
+    //- bit5: Null Frame Indicator: 0: Null Frame; 1: Data Frame; ref: FR spec V2.1 4.2.3
+    //- bit4: Sync Frame Indicator
+    //- bit3: Startup Frame Indicator
+    //- [2..0]: Frame_ID[10:8]
+
+    char op=0;
+    SET_BIT(op,5);
+    op|=((slotid>>8)&0x03);
+    cmd.emplace_back(op);
+    // BYTE5[5]: Frame_ID[ 7:0]
+    cmd.emplace_back(slotid);
+    // BYTE[6]:
+    // - [7..3]: Reserved
+    //- bit2: Tx Flag: 0: Event Triggered, 1: Time Triggered
+    //- bit1: Channel A
+    //- bit0: Channel B
+    char fg=0;
+    SET_BIT(fg,2);
+    SET_BIT(fg,1);
+    cmd.emplace_back(fg);
+    // BYTE[7]: Base Cycle
+    cmd.emplace_back(offset);
+    // BYTE[8]: Repetition
+    cmd.emplace_back(repetition);
+
+    //BYTE[9-N]:数据
+    cmd.insert(cmd.end(),data,data+datalen);
+    return Usermanager->sendChnSetCommand(port,cmd,false);
+}
+
+int wbDelFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition)
+{
+    std::string port(chnName);
+    auto protocol=CommInstance->getPortProtocol(port);
+    if(WizbusFLEXRAY!=protocol)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    MessageID id;
+    id.flexrayId.slotId=slotid;
+    id.flexrayId.offset=offset;
+    id.flexrayId.repetition=repetition;
+    int idex=-1;
+    int ret=Usermanager->requestFrMsgIndex(port,id,idex,false);
+    if(ret)
+        return ret;
+    if(idex==-1)
+        return  ERR_TOO_MANY_FR_MSG;
+    wbByteArray cmd{0x10};
+    //flexray设定的index字段
+    cmd.emplace_back(0x01);
+    cmd.emplace_back(idex);
+
+    //counter 字段
+    cmd.emplace_back(0);
+
+    // [3]: 操作编码:
+    //  - 0x00: Turn message XX XX ON
+    //  - 0x01: Turn message XX XX OFF
+    //  - 0x10: Delete message XX XX OFF
+    //  - 0x30: Delete all messsages
+    //  - 0xA0: Save all Time-Triggered messages
+    cmd.emplace_back(0x10);//操作编码
+    return Usermanager->sendChnSetCommand(port,cmd,false);
+}
+
+int wbDelAllFrTimeTriggerMsg(const wb_int8_t *chnName)
+{
+    std::string port(chnName);
+    auto protocol=CommInstance->getPortProtocol(port);
+    if(WizbusFLEXRAY!=protocol)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+
+    wbByteArray cmd{0x10};
+    //flexray设定的index字段
+    cmd.emplace_back(0x01);
+    cmd.emplace_back(0x00);
+
+    //counter 字段
+    cmd.emplace_back(0);
+
+    // [3]: 操作编码:
+    //  - 0x00: Turn message XX XX ON
+    //  - 0x01: Turn message XX XX OFF
+    //  - 0x10: Delete message XX XX OFF
+    //  - 0x30: Delete all messsages
+    //  - 0xA0: Save all Time-Triggered messages
+    cmd.emplace_back(0x30);//操作编码
+    return Usermanager->sendChnSetCommand(port,cmd,false);
 }

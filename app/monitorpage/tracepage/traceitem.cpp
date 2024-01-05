@@ -47,6 +47,12 @@ void TraceItem::appendChild(TraceItem *child)
     m_childItems.append(child);
 }
 
+void TraceItem::insertChild(TraceItem *child, int row)
+{
+    child->m_row = row;
+    m_childItems.insert(row,child);
+}
+
 void TraceItem::removeChilds()
 {
     qDeleteAll(m_childItems);
@@ -67,5 +73,10 @@ QVariant TraceItem::data(int column)
 
 void TraceItem::changeText(int row, const std::shared_ptr<BusDataFrame> &dataframe)
 {
-    m_childItems[row]->setDataList(dataframe);
+    TraceItem *cItem = m_childItems[row];
+    cItem->setDataList(dataframe);
+    auto frame = cItem->m_dataFrame;
+    frame->absolutTime = dataframe->absolutTime;
+    frame->relativeTime = dataframe->relativeTime;
+    frame->currentTime = dataframe->currentTime;
 }

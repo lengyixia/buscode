@@ -1,8 +1,18 @@
 #ifndef WIZBUSFRFIBEX_H
 #define WIZBUSFRFIBEX_H
 
-#include "wizbus_flexray.h"
 #include "FrFixbexType.h"
+
+#ifndef Q_DECL_EXPORT
+#  define Q_DECL_EXPORT     __declspec(dllexport)
+#  define Q_DECL_IMPORT     __declspec(dllimport)
+#endif
+
+#if defined(WIZBUS_LIBRARY)
+#  define WB_SHARED_EXPORT Q_DECL_EXPORT
+#else
+#  define WB_SHARED_EXPORT Q_DECL_IMPORT
+#endif
 
 typedef void* PFibex;
 /*!
@@ -31,7 +41,7 @@ WB_SHARED_EXPORT int   wbGetFibexByChn(const char* chnName,PFibex* pfibex);
  * */
 WB_SHARED_EXPORT int   wbGetFibexEcuList(const char* chnName,
                                          char* ecuName,
-                                         wb_uint16_t length);
+                                         uint16 length);
 
 /*!
  * 把数据库中节点配置信息导出到文件
@@ -54,8 +64,8 @@ WB_SHARED_EXPORT int   wbImportEcuParaFromFile(const char* chnName,
  * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
  * */
 WB_SHARED_EXPORT int   wbSetFrProtocolPara(       const char *chnName,
-                                                      const char* ecuName,
-                                                      wb_uint8_t toSlave //0：设定主机参数，1：设定从机参数
+                                                  const char* ecuName,
+                                                  uint8 toSlave //0：设定主机参数，1：设定从机参数
                                                       );
 
 /*!
@@ -65,15 +75,11 @@ WB_SHARED_EXPORT int   wbSetFrProtocolPara(       const char *chnName,
  * \param signal_name 数据库该帧中信号的的名字
  * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
  * */
-//保留1个
+
 WB_SHARED_EXPORT int   wbChangeFrSignalRawValue(const char* chnName,
                                               const char *frameName,
                                               const char *signalName,
-                                              wb_uint64_t rawValue);
-WB_SHARED_EXPORT int   wbChangeFrSignalSignedRawValue(const char* chnName,
-                                              const char *frameName,
-                                              const char *signalName,
-                                              wb_int64_t rawValue);
+                                              int64 rawValue);
 
 /*!
  * 修改一个信号的phy 值，如果之前信号已经配置到下位机，会更新下位机中信号的值
@@ -94,7 +100,7 @@ WB_SHARED_EXPORT int   wbChangeFrSignalPhyValue(const char* chnName,
  * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
  * */
 WB_SHARED_EXPORT int  wbStartSendFrFrame(const char* chnName,
-                                      const char *frameName);
+                                         const char *frameName);
 /*!
  * 从下位机中删除此帧，下位机将停止发送此帧数据
  * \param portname 要配置的Fr端口
@@ -118,7 +124,7 @@ WB_SHARED_EXPORT int  wbSaveFrFrameToDevice(const char* chnName,
  * \param frame_name 数据库中帧的名字
  * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
  * */
-WB_SHARED_EXPORT int  wbDelSavedFrFrameFromDevice(const char* chnName,
+WB_SHARED_EXPORT int  wbDelFrFrameFromDevice(const char* chnName,
                                          const char *frameName);
 /*!
  * 删除下位机中所有的已经保存的数据
@@ -139,7 +145,7 @@ WB_SHARED_EXPORT int  wbDelAllSavedFrFrameFromDevice(const char* chnName
 WB_SHARED_EXPORT int  wbGetFrSignalRawValue(const char* chnName,
                                            const char *frameName,
                                            const char *signalName,
-                                           wb_uint64_t* rawValue);
+                                           uint64* rawValue);
 /*!
  * 读取一个信号的phy值
  * \param portname 要配置的Fr端口

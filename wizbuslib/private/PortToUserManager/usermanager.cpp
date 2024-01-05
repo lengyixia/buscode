@@ -4,13 +4,14 @@
 #include "multilistenport.h"
 #include "canport.h"
 #include "linport.h"
+#include "flexrayport.h"
 #include "icommunication.h"
 
 using namespace  std ;
 
 namespace wizbus{
 
-std::shared_ptr<UserManager> Usermanager=nullptr;
+WB_SHARED_EXPORT std::shared_ptr<UserManager> Usermanager=nullptr;
 
 UserManager::~UserManager()
 {
@@ -557,6 +558,30 @@ int UserManager::packDataMessage(const std::string & port, TxDataMessage *msg, b
     if(!p)
         return PORT_NOT_OPEN;
     p->packDataFrame(msg,isDiagnose,ret);
+    return SUCCESS;
+}
+
+void UserManager::registerFrIdCalcFunc(const std::string & name, const FrIdCalcFunc & func)
+{
+    PortBasic::registerFrIdCalcFunc(name,func);
+}
+
+void UserManager::delFrIdCalcFunc(const std::string &name)
+{
+    PortBasic::delFrIdCalcFunc(name);
+}
+
+int UserManager::requestFrMsgIndex(const std::string & port, const MessageID &id, int& index, bool willDel)
+{
+    ListenAndSendPort p=nullptr;
+    {
+        std::shared_lock<std::shared_mutex> lock(portMutex);
+        p=userPortMap[port];
+    }
+    auto fr=dynamic_pointer_cast<FlexrayPort>(p);
+    if(!fr)
+        return PORT_NOT_OPEN;
+    index=fr->requestMsgIndex(id,willDel);
     return SUCCESS;
 }
 

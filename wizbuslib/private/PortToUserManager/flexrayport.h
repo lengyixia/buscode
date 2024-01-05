@@ -12,6 +12,7 @@ public:
     ~FlexrayPort();
     virtual bool protocolMatch(WizbusProtocol type)override;
     void recvDiagnoseMessage(const SPData& data)override;
+    int requestMsgIndex(const MessageID& id,bool willDelete); //申请一个 frmsg 的index,或者返回已有的index
 private:
     virtual void packDataFrame(const TxDataMessage* message,bool isDiagnose,wbByteArray& dest)override;
     virtual wbByteArray packSendCommand(const wbByteArray& command,bool isDiagnose,wbByteArray& dest)override;

@@ -53,10 +53,9 @@ WB_SHARED_EXPORT int  wbSendFrMsg(const wb_int8_t *chnName,
                                                  wb_uint8_t* data,
                                                  wb_uint8_t datalen
                                              );
-//counter
-WB_SHARED_EXPORT int   wbSetFrTimeTriggerMsg(const wb_int8_t *chnName,
+//设定一个周期性发送的消息，该消息会定时发送
+WB_SHARED_EXPORT int    wbSetFrTimeTriggerMsg(const wb_int8_t *chnName,
                                                     wb_uint8_t  option,  //其他选项
-                                                    wb_uint8_t  triggerMode,  //0：event,1:timetrigger
                                                     wb_uint16_t slotid,
                                                     wb_uint8_t offset,
                                                     wb_uint8_t repetition,

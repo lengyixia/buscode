@@ -443,7 +443,8 @@ LIBS += -L$$lib_out_dir \
         -llibqtfibex    \
         -llibQtLdf      \
         -llibqxtbase    \
-        -lqscintilla2_qt5    \
+        -llibqScintilla    \
+        -lqtcsv    \
         -lwizbus_lib    \
 
 
