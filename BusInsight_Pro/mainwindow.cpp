@@ -1282,23 +1282,44 @@ void MainWindow::on_actionLog2Csv_triggered()
 
 void MainWindow::on_projectStartBtn_clicked()
 {
-    //如果绑定的channel数量不等于项目的channel数量，需要提示
     ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
-    if(proObj.getAllProjectChnNum() != AppSingleton<ConnObject>::instance().getUsedRealChnNum())
+    //如果绑定的channel数量不等于项目的channel数量，需要提示
+    if(ui->projectStartBtn->text() == "Start")
     {
-        const QString yesStr = tr("Yes");
-        const QString noStr = tr("No");
-        QStringList btnNames = { yesStr , noStr };
-        QString ret;
-        if (isChinese)
+        ui->projectStartBtn->setText("Stop");
+
+        if(proObj.getAllProjectChnNum() != AppSingleton<ConnObject>::instance().getUsedRealChnNum())
         {
-            ret = AppMessageBox::question(this,"提示","检测到未绑定任何端口，是否继续？",{"是","否"});
+            const QString yesStr = tr("Yes");
+            const QString noStr = tr("No");
+            QStringList btnNames = { yesStr , noStr };
+            QString ret;
+            if (isChinese)
+            {
+                ret = AppMessageBox::question(this,"提示","检测到未绑定任何端口，是否继续？",{"是","否"});
+            }
+            else
+            {
+                ret = AppMessageBox::question(this,"Please confirm start","Detected unbind ports in the project.Do you want to continue starting the project?",{"Yes","No"});
+            }
+            if(ret != yesStr) return;
         }
-        else
-        {
-            ret = AppMessageBox::question(this,"Please confirm start","Detected unbind ports in the project.Do you want to continue starting the project?",{"Yes","No"});
-        }
-        if(ret != yesStr) return;
+
+    //    ui->projectStartBtn->setEnabled(false);
+    //    ui->projectStopBtn->setEnabled(true);
+        proObj.setRunning(true);
+        BsCore &bscore = AppSingleton<BsCore>::instance();
+        emit bscore.eventTrigger(BsCore::eStart, QVariant("default"));
+
+    }
+    else if(ui->projectStartBtn->text() == "Stop")
+    {
+        ui->projectStartBtn->setText("Start");
+//        ui->projectStartBtn->setEnabled(true);
+    //    ui->projectStopBtn->setEnabled(false);
+        AppSingleton<ProjectObject>::instance().setRunning(false);
+        BsCore &bscore = AppSingleton<BsCore>::instance();
+        emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
     }
 
     ui->projectStartBtn->setEnabled(false);
