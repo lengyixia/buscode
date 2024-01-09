@@ -45,7 +45,7 @@ bool ProjectSaveHelper::newProject()
 
     auto ui = m_mainWindow->ui;
     //停止项目
-    ui->projectStopBtn->click();
+//    ui->projectStopBtn->click();
 
     //删除所有按钮上的action
     clearToolBtnAction(m_mainWindow->m_diagMenu);
