@@ -20,6 +20,28 @@ CanPeriodicMessage::CanPeriodicMessage(quint32 id, const QString &chnName, bool 
     , m_elapsed(0)
     , m_fd(fd)
     , m_brs(brs)
+    , m_completeDelay(false)
+    , m_delayProgress(0)
+{
+    CanTransmitter::appendMsgToTransmitter(this);
+    m_allCycleMessage.push_back(this);
+}
+
+CanPeriodicMessage::CanPeriodicMessage(const CanPeriodicMessage &msg)
+    : m_id(msg.m_id)
+    , m_chnName(msg.m_chnName)
+    , m_enable(msg.m_enable)
+    , m_period(msg.m_period)
+    , m_delay(msg.m_delay)
+    , m_times(msg.m_times)
+    , m_finishTimes(msg.m_finishTimes)
+    , m_message(msg.m_message)
+    , m_comment(msg.m_comment)
+    , m_elapsed(msg.m_elapsed)
+    , m_fd(msg.m_fd)
+    , m_brs(msg.m_brs)
+    , m_completeDelay(msg.m_completeDelay)
+    , m_delayProgress(msg.m_delayProgress)
 {
     CanTransmitter::appendMsgToTransmitter(this);
     m_allCycleMessage.push_back(this);
@@ -41,7 +63,10 @@ void CanPeriodicMessage::setChnName(const QString &chnName)
 void CanPeriodicMessage::setEnable(bool enable)
 {
     m_enable = enable;
+
     m_finishTimes = 0;
+    m_completeDelay = false;
+    m_delayProgress = 0;
 }
 
 void CanPeriodicMessage::setPeriod(int period)
@@ -75,17 +100,18 @@ bool CanPeriodicMessage::addElapsed(int elapsed)
 {
     if(!m_enable) return false;
 
-    if(m_delay != 0)
+    //处理延迟
+    if(!m_completeDelay)
     {
-        m_delay -= elapsed;
-        if(m_delay > 0)
+        m_delayProgress += elapsed;
+        if(m_delayProgress >= m_delay)
         {
-            return false;
+            elapsed = m_delayProgress - m_elapsed;
+            m_completeDelay = true;
         }
         else
         {
-            elapsed = -m_delay;
-            m_delay = 0;
+            return false;
         }
     }
 
@@ -125,6 +151,7 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
     if(!msg) return;
 
     this->m_id = msg->id;
+    this->m_chnName = chnName;
     this->m_fd = DBCHelper::isMessageForamtFD(msg, network);
     //通过每个信号获取对应位置的值
     QByteArray tmpdata(msg->size,'0');

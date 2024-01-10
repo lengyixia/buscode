@@ -10,6 +10,8 @@
 #include "qcustomplot.h"
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
+#include "canobject.h"
+#include "busdataframe.h"
 
 static const QString deleteSignalStr = "Delete Signal";
 static const QString changeValueStr = "Change Value";
@@ -116,7 +118,6 @@ GraphicWidget::GraphicWidget(QWidget *parent)
         m_tableWidget->setHorizontalHeaderItem(i,new QTableWidgetItem(textVec[i]));
         m_tableWidget->setColumnWidth(i,widthVec[i]);
     }
-
     connect(m_tableWidget,&QTreeWidget::clicked,this,&GraphicWidget::onTableWidgetClicked);
 
     //3.初始化plot
@@ -160,6 +161,9 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     m_menu->addAction(changeValueStr);
     m_tableWidget->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_tableWidget,&QTreeWidget::customContextMenuRequested,this,&GraphicWidget::onTableWidgetCustomContextMenu);
+
+    //连接接收数据的信号
+    connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&GraphicWidget::onDataFrameReadyRead);
 }
 
 void GraphicWidget::addSignal(const QString &chnName, const QString &sigName)
@@ -195,7 +199,9 @@ void GraphicWidget::removeSignal(int row)
     //删除table行
     m_tableWidget->removeRow(row);
 
-    //删除图像
+    //删除图像和坐标
+    m_customPlot->removeGraph(m_graphMap[rName]);
+    m_graphMap.remove(rName);
     if(visable)
     {
         auto plotLayout = m_customPlot->plotLayout();
@@ -209,6 +215,17 @@ void GraphicWidget::removeSignal(int row)
 
     if(m_multiaxisMode) resetAxisRectToMultiaxis();
     else resetAxisRectToUniaxial();
+}
+
+void GraphicWidget::addCoordinatePoint(const QString realName, const SigValueInfo &sigInfo, double timeStamp)
+{
+    for(auto it = m_axisRectMap.cbegin();it!=m_axisRectMap.cend();++it)
+    {
+        if(it.key() != realName) continue;
+        auto axisRect = it.value();
+        //axisRect->
+    }
+
 }
 
 void GraphicWidget::addTableRow(int row,const QColor &color,const QString &chnName,const QString sigName,const QString &minStr,const QString &maxStr)
@@ -271,12 +288,17 @@ void GraphicWidget::addTableRow(int row,const QColor &color,const QString &chnNa
 
 void GraphicWidget::addAxisRect(int row,const QColor &color,const QString &chnName,const QString sigName,const QMap<int,QString> &sigMap)
 {
+    const QString rName = chnName + ":" + sigName;
     QCPAxisRect *axisRect = new QCPAxisRect(m_customPlot);
     axisRect->axis(QCPAxis::atLeft)->setBasePen(color);
     axisRect->axis(QCPAxis::atLeft)->setTickPen(color);
     axisRect->axis(QCPAxis::atLeft)->setTickLabelColor(color);
     axisRect->setMinimumMargins(QMargins(6,6,6,6));
     axisRect->setMinimumSize(150, 150);
+
+    //创建图像
+    QCPGraph *graph = m_customPlot->addGraph(axisRect->axis(QCPAxis::atBottom), axisRect->axis(QCPAxis::atLeft));
+    m_graphMap.insert(rName,graph);
 
     //设置y轴内容,格式:[数值]描述
     QMap<double, QString> ticks;
@@ -299,7 +321,6 @@ void GraphicWidget::addAxisRect(int row,const QColor &color,const QString &chnNa
     connect(axisRect->axis(QCPAxis::atBottom),QOverload<const QCPRange&>::of(&QCPAxis::rangeChanged),this,&GraphicWidget::xAxisSync);
     //以文本最长的坐标系对其
     axisRect->setMarginGroup(QCP::msLeft | QCP::MarginSide::msRight, m_marginGroup);
-    const QString rName = chnName + ":" + sigName;
     m_axisRectMap.insert(rName,axisRect);
 
     //添加至plot
@@ -469,4 +490,15 @@ void GraphicWidget::onTableWidgetClicked(const QModelIndex &index)
     m_customPlot->plotLayout()->addElement(0,0,axisRect);
     axisRect->setVisible(true);
     updatePlot();
+}
+
+void GraphicWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
+{
+    for(const auto &frame : dataframes)
+    {
+        for(auto it = frame->sigmap.cbegin();it!=frame->sigmap.cend();++it)
+        {
+            addCoordinatePoint(QString("%1:%2").arg(frame->vname).arg(it.key()),it.value(),frame->relativeTime);
+        }
+    }
 }

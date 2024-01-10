@@ -92,7 +92,7 @@ QVariant CanMsgModel::data(const QModelIndex &index, int role) const
                     if(msgdata->getMessageLen() > 8) return "...";
                     return QVariant();
                 case CanMsgColumn::Comment:
-                    return QVariant();
+                    return msgdata->getComment();
                 default:
                     break;
             }
@@ -216,6 +216,7 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                     quint32 t = value.toUInt();
                     if(msgdata->getPeriod()==0)
                     {
+                        if(t==1) return false;
                         AppMessageBox::information(nullptr,"Setting Failed","If period set as zero,the times must be one.");
                         return false;
                     }
@@ -239,6 +240,7 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                 }
                 case CanMsgColumn::Comment:
                 {
+                    msgdata->setComment(value.toString());
                     return true;
                 }
                 default:

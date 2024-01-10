@@ -155,6 +155,12 @@ void CanMsgDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
             sb->setValue(value.toInt());
             break;
         }
+        case CanMsgColumn::Comment:
+        {
+            QPlainTextEdit *pte = static_cast<QPlainTextEdit*>(editor);
+            pte->setPlainText(value.toString());
+            break;
+        }
         default:
         {
             QStyledItemDelegate::setEditorData(editor, index);

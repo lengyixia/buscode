@@ -819,7 +819,7 @@ void MainWindow::newGraphicWindow()
 
     GraphicPage *g = new GraphicPage;
     AppSingleton<ProjectSaveHelper>::instance().addWidget(g);
-    //GraphicWidget *g = new GraphicWidget; 正在修改，企图使用这个重写的类
+//    GraphicWidget *g = new GraphicWidget; //正在修改，企图使用这个重写的类
     createWorkWidnow(m_graphicMenu,g,windowName,m_graphicNum);
 }
 
