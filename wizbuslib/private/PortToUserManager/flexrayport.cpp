@@ -54,6 +54,17 @@ int FlexrayPort::requestMsgIndex(const MessageID &id, bool willDelete)
     return index;
 }
 
+int FlexrayPort::getMsgIndex(const MessageID &id)
+{
+    int msgid=id.flexrayId.slotId<<16|id.flexrayId.offset<<8|id.flexrayId.repetition;
+    int index=-1;
+    if(IdToIndex.find(msgid)!=IdToIndex.end())
+    {
+        index=IdToIndex.at(msgid);
+    }
+    return index;
+}
+
 void FlexrayPort::packDataFrame(const TxDataMessage *message, bool isDiagnose, wbByteArray &dest)
 {
     packDataHead(dest);

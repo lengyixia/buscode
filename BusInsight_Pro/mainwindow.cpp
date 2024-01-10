@@ -6,6 +6,7 @@
 #include "projectobject.h"
 #include "tracepage.h"
 #include "graphicpage.h"
+#include "graphicwidget.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
 #include "sendlinmsgwidget.h"
@@ -149,15 +150,13 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QS
                             //            s->setStyle(new Myproxystyle(inputName));
                             //            s->setWidget(subwidget);
                                         temp_mdi->addSubWindow(sub);
-                                        sub->showNormal();
-                                        sub->widget()->show();
+
                                         temp_mdi->activeSubWindow();
                                     }
-                                    else
-                                    {
-                                        sub->showNormal();
-                                        sub->widget()->show();
-                                    }
+                                    sub->showNormal();
+                                    sub->widget()->show();
+                                    temp_mdi->setActiveSubWindow(sub);
+
                                     if(!temp_mdi->subWidgetList.contains(sub))
                                     {
                                         temp_mdi->subWidgetList.append(sub);
@@ -826,6 +825,7 @@ void MainWindow::newGraphicWindow()
 
     GraphicPage *g = new GraphicPage;
     AppSingleton<ProjectSaveHelper>::instance().addWidget(g);
+//    GraphicWidget *g = new GraphicWidget; //正在修改，企图使用这个重写的类
     createWorkWidnow(m_graphicMenu,g,windowName,m_graphicNum);
 }
 
@@ -1288,11 +1288,10 @@ void MainWindow::on_actionLog2Csv_triggered()
 
 void MainWindow::on_projectStartBtn_clicked()
 {
-    //如果绑定的channel数量不等于项目的channel数量，需要提示
+    ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
     if(ui->projectStartBtn->text() == "Start")
     {
-        ui->projectStartBtn->setText("Stop");
-        ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+        //如果绑定的channel数量不等于项目的channel数量，需要提示
         if(proObj.getAllProjectChnNum() != AppSingleton<ConnObject>::instance().getUsedRealChnNum())
         {
             const QString yesStr = tr("Yes");
@@ -1305,34 +1304,31 @@ void MainWindow::on_projectStartBtn_clicked()
             }
             else
             {
-                ret = AppMessageBox::question(this,"Please confirm start","Detected unbind ports in the project.Do you want to continue starting the project?",{"Yes","No"});
+                ret = AppMessageBox::question(this,"Please confirm start","Detected unbind ports in the project.Do you want to continue starting the project?",btnNames);
             }
             if(ret != yesStr) return;
         }
-
-    //    ui->projectStartBtn->setEnabled(false);
-    //    ui->projectStopBtn->setEnabled(true);
         proObj.setRunning(true);
         BsCore &bscore = AppSingleton<BsCore>::instance();
         emit bscore.eventTrigger(BsCore::eStart, QVariant("default"));
-
+        ui->projectStartBtn->setText("Stop");
     }
     else if(ui->projectStartBtn->text() == "Stop")
     {
-        ui->projectStartBtn->setText("Start");
-//        ui->projectStartBtn->setEnabled(true);
-    //    ui->projectStopBtn->setEnabled(false);
         AppSingleton<ProjectObject>::instance().setRunning(false);
         BsCore &bscore = AppSingleton<BsCore>::instance();
         emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
+        ui->projectStartBtn->setText("Start");
     }
-
-
 }
 
 void MainWindow::on_projectStopBtn_clicked()
 {
-
+    ui->projectStartBtn->setEnabled(true);
+//    ui->projectStopBtn->setEnabled(false);
+    AppSingleton<ProjectObject>::instance().setRunning(false);
+    BsCore &bscore = AppSingleton<BsCore>::instance();
+    emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
 }
 
 void MainWindow::on_actionNew_Project_triggered()

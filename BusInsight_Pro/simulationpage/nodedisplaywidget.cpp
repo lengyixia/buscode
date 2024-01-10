@@ -1,4 +1,5 @@
 #include "nodedisplaywidget.h"
+#include <QDebug>
 #include <QEvent>
 #include <QMouseEvent>
 #include <QPainter>
@@ -29,7 +30,7 @@ bool NodeDisplayWidget::eventFilter(QObject *watched, QEvent *event)
                 return true;
             }
         }
-        else if(event->type() == QEvent::MouseButtonPress)
+        else if(event->type() == QEvent::MouseButtonRelease)
         {
             if(me->button() == Qt::LeftButton)
             {

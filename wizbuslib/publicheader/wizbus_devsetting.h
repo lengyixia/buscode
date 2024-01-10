@@ -96,7 +96,7 @@ WB_SHARED_EXPORT int  wbGetDeviceTime(const wb_int8_t *devName,
                                      wb_uint8_t* time,
                                      wb_uint8_t  len
                                      );
-//设置当前系统时间到设备
+//设置当前系统时间到设备,时间精确到微秒
 WB_SHARED_EXPORT int  wbSetLocalTimeToDevice(const wb_int8_t *devName
                                             );
 //设置用户指定的时间到设备 ，时间格式必须为 yyyy.MM.dd hh:mm:ss 格式

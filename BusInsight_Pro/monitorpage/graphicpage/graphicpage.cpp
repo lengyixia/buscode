@@ -1336,6 +1336,8 @@ inline void GraphicPage::setNoCursorText()
 
 inline void GraphicPage::changeLineAxis(QCPAxisRect *rect)
 {
+    if(m_mode == eSingleMode) return;
+
     if(m_line1V) {
         m_line1V->point1->setAxisRect(rect);
         m_line1V->point2->setAxisRect(rect);

@@ -56,7 +56,7 @@ int DbObjSelectDialog::customExec()
 
     if(!buildModels())
     {
-        AppMessageBox::information(this,"Tip","Before using this feature, you should first add a database.");
+        AppMessageBox::information(this,"Tip","You should load a database before using this feature.");
         return QDialog::Rejected;
     }
     return exec();

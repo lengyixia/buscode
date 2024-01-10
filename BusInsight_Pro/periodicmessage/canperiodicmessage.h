@@ -23,6 +23,7 @@ public:
 
     CanPeriodicMessage(quint32 id = 0,const QString &chnName = "CAN-1",bool fd = false,bool brs = false,const QByteArray &message = QByteArray(8,0),
                        bool enable = false,int period = 0,int delay = 0,int times = 1,const QString &comment = "");
+    CanPeriodicMessage(const CanPeriodicMessage &msg);
     ~CanPeriodicMessage();
 
     void setId(quint32 id) { m_id = id; }
@@ -71,6 +72,9 @@ private:
 
     bool m_fd;
     bool m_brs;
+
+    bool m_completeDelay;   //是否延迟过了
+    int m_delayProgress;    //已经延迟的时间
 };
 
 #endif // CANPERIODICMESSAGE_H

@@ -58,7 +58,6 @@ HEADERS += \
 
 LIBS += -lws2_32 -lshell32
 
-
 INCLUDEPATH += $$PWD/private
 INCLUDEPATH += $$PWD/private/CommiEngine
 INCLUDEPATH += $$PWD/private/CommVersionManager

@@ -7,11 +7,6 @@
 #include "QsLogDest.h"
 #include "QsLogDestConsole.h"
 #include "WinSock2.h"
-#ifdef QDEBUG_BREAKPOINT_ENABLE
-#include "QAppLogging.h"
-#endif
-
-//#include <QApplication>
 #include <QMessageBox>
 #include <QDebug>
 

@@ -295,11 +295,13 @@ int wbSetLocalTimeToDevice(const wb_int8_t *devName)
     wbByteArray arr{0xaf,0x80,0xfe};
     wbByteArray response;
     std::string ports(devName);
-    std::chrono::seconds ss = std::chrono::duration_cast< std::chrono::seconds >(
+    std::chrono::microseconds ss = std::chrono::duration_cast< std::chrono::microseconds >(
         std::chrono::system_clock::now().time_since_epoch()
         );
-    uint32_t timet=ss.count();
+    uint64_t timet=ss.count();
+    std::cout<<"set time t:"<<timet<<std::endl;
     timet=changeEndian(timet);
+
     arr.insert(arr.end(),(char*)(&timet),(char*)(&timet)+sizeof(timet));
     int ret= Usermanager->sendDevSettingCommandWaitAnswer(ports,arr,response,MAX_RESPONSE_TIME);
     return ret;
@@ -321,7 +323,7 @@ int wbSetUserTimeToDevice(const wb_int8_t *devName, wb_uint8_t *time)
     tm_.tm_min   = minute;
     tm_.tm_sec   = second;
     tm_.tm_isdst = 0;
-    time_t t_=mktime(&tm_);
+    uint64_t t_=mktime(&tm_)*1000*1000;
     t_=changeEndian(t_);
 
     arr.insert(arr.end(),(char*)(&t_),(char*)(&t_)+sizeof(t_));

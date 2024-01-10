@@ -3,7 +3,7 @@ QT += xml
 
 TEMPLATE = lib
 DEFINES += WIZBUS_LIBRARY
-TARGET = wizbu_frfibex_lib
+TARGET = wizbus_frfibex_lib
 
 CONFIG += c++17
 include($$PWD/../common.pri)
@@ -19,14 +19,12 @@ INCLUDEPATH += $$PWD   \
 
 SOURCES += \
     private/fbframes.cpp \
-    private/totalmessages.cpp \
     private/utils.cpp \
     wizbusfrfibex.cpp
 
 HEADERS += \
     private/fbframes.h \
     private/froperator.h \
-    private/totalmessages.h \
     private/utils.h \
     publichead/FrFixbexType.h \
     publichead/wizbusfrfibex.h

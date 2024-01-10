@@ -585,6 +585,19 @@ int UserManager::requestFrMsgIndex(const std::string & port, const MessageID &id
     return SUCCESS;
 }
 
+int UserManager::getFrMsgIndex(const std::string & port, const MessageID &id, int &index)
+{
+    ListenAndSendPort p=nullptr;
+    {
+        std::shared_lock<std::shared_mutex> lock(portMutex);
+        p=userPortMap[port];
+    }
+    auto fr=dynamic_pointer_cast<FlexrayPort>(p);
+    if(!fr)
+        return PORT_NOT_OPEN;
+
+}
+
 int UserManager::ClosePort(const std::string &port)
 {
   {

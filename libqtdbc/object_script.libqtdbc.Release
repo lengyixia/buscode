@@ -1,0 +1,13 @@
+../../make-out/x86/mid/libqtdbc/release/DbcHandle.o
+../../make-out/x86/mid/libqtdbc/release/File.o
+../../make-out/x86/mid/libqtdbc/release/Network.o
+../../make-out/x86/mid/libqtdbc/release/Node.o
+../../make-out/x86/mid/libqtdbc/release/Message.o
+../../make-out/x86/mid/libqtdbc/release/Signal.o
+../../make-out/x86/mid/libqtdbc/release/AttributeDefinition.o
+../../make-out/x86/mid/libqtdbc/release/Attribute.o
+../../make-out/x86/mid/libqtdbc/release/SignalGroup.o
+../../make-out/x86/mid/libqtdbc/release/Utility.o
+../../make-out/x86/mid/libqtdbc/release/DBCHelper.o
+../../make-out/x86/mid/libqtdbc/release/ArxmlParser.o
+../../make-out/x86/mid/libqtdbc/release/pdu.o

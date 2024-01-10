@@ -23,7 +23,9 @@
 #include <QMessageBox>
 #include <QThread>
 
+#ifdef Q_CC_MSVC
 #pragma comment(lib,"user32.lib")
+#endif
 
 #define MAX_DEVDETECT_TIME      5
 #define INIT_LISTEN_PORT      52226
@@ -71,7 +73,8 @@ MainWindow::MainWindow(QWidget *parent) :
     qRegisterMetaType<PByteArr>("PByteArr&");
     qRegisterMetaType<PChMessage>("PChMessage");
 
-
+    //初始化log
+    readLogSettings();
     //初始化服务器端
     int port =INIT_LISTEN_PORT;
     m_staServer= creatServer(port,true);

@@ -56,9 +56,9 @@ void XilinxUsbBackend::recvAndDealData()
     case LIBUSB_ERROR_TIMEOUT: //读超时
         if(realRecieveNum)
         {
-            QLOG_TRACE()<<QString("Thread:%3,xinlix %1 recv data:%2")
+            QLOG_TRACE()<<QString("xinlix %1 recv data:%2")
                                 .arg(connectName,QString(QByteArray(rxBufferArray.data()+RXBUFFERHEAD,realRecieveNum).toHex(' ')))
-                                .arg((int)QThread::currentThreadId());
+                                ;
 #ifdef TEST_USB_PERFERMENCE
             qDebug()<<"all recv size:"<<(allSize+=realRecieveNum);
 #endif
@@ -94,7 +94,7 @@ void XilinxUsbBackend::setDeviceTime()
     else
         arr=std::make_shared<QByteArray>("\xaf\x80\xfe");
 
-    std::chrono::milliseconds ss = std::chrono::duration_cast< std::chrono::milliseconds >(
+    std::chrono::microseconds ss = std::chrono::duration_cast< std::chrono::microseconds >(
         std::chrono::system_clock::now().time_since_epoch()
         );
     uint64_t timet_us=ss.count();
@@ -198,7 +198,7 @@ int XilinxUsbBackend::write(PByteArr arr)
       int ret=libusb_bulk_transfer(handle,endpoint_out,(uchar*)arr->data()+allsendsize,arr->size()-allsendsize,&sendsize,10);
       switch (ret) {
       case LIBUSB_SUCCESS:
-          QLOG_TRACE()<<QString("Thread:%3,write data to xilinx %1:%2").arg(connectName,QString((*arr).toHex(' '))).arg((int)QThread::currentThreadId());
+          QLOG_TRACE()<<QString("write data to xilinx %1:%2").arg(connectName,QString((*arr).toHex(' ')));
          allsendsize+=sendsize;
          break;
       case LIBUSB_ERROR_TIMEOUT:

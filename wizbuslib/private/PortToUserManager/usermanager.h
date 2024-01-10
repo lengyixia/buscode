@@ -98,7 +98,8 @@ public:
    WB_SHARED_EXPORT  void registerFrIdCalcFunc(const std::string&,const FrIdCalcFunc&);
    WB_SHARED_EXPORT void delFrIdCalcFunc(const std::string&);
 
-   WB_SHARED_EXPORT int requestFrMsgIndex(const std::string&, const MessageID& id, int &index,bool willDel=false);
+   WB_SHARED_EXPORT int requestFrMsgIndex(const std::string&, const MessageID& id, int &index,bool willDel=false);//申请一个index
+   WB_SHARED_EXPORT int getFrMsgIndex(const std::string&, const MessageID& id, int &index);//查询一个index
 private:
 
     //接收到的所有消息列表
