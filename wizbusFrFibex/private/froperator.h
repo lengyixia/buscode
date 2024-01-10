@@ -1,6 +1,5 @@
 #ifndef FROPERATOR_H
 #define FROPERATOR_H
-#include "totalmessages.h"
 #include "FBFrame.h"
 #include "FBSignal.h"
 #include "fbframes.h"
@@ -53,44 +52,5 @@ static inline ASAM::FIBEX::FBSignal *getSignalFromFrame(const ASAM::FIBEX::FBFra
     return nullptr;
 }
 
-// static inline xl_msg_fr_t *getFrameByName(const xl_device_t *device, const QString frameName)
-// {
-//     xl_msg_fr_t *frMsg = nullptr;
-//     if (totalMessages::isContain(device, frameName)) {
-//         SPDLOG_DEBUG("totalMessage in");
-//         frMsg = totalMessages::getFrame(device, frameName);
-//     } else {
-//         if (FBFrames::FBFramesInfoMap.contains(frameName)) {
-//             SPDLOG_DEBUG("FBFramesInfo in");
-//             SPDLOG_DEBUG("sizeof {}",sizeof (xl_msg_fr_t));
-//             frMsg = (xl_msg_fr_t *)malloc(sizeof (xl_msg_fr_t));
-//             frMsg->index = FRMSG_INVALID_INDEX;
-// //            frMsg->channel = 2; // channel A:2  channel B:1  channel AB:3
-//             convertFBFrameToXlFrMsg(FBFrames::FBFramesInfoMap[frameName], frMsg);
-//             totalMessages::addFrameToTotalMessage(device, frameName, frMsg);
-//         }
-//     }
-//     return frMsg;
-// }
 
-// static inline bool addFrRxFrameInfo(xl_msg_fr_t &frame)
-// {
-//     if (FBFrames::FBFramesInfoMap.isEmpty()) {
-//         return false;
-//     }
-//     for (auto fbFrame : FBFrames::FBFramesInfoMap) {
-//         if (frame.slotId == fbFrame->m_slotId &&
-//             frame.cycleCount % fbFrame->m_cycleRepetition == fbFrame->m_baseCycle) {
-//             frame.nameLength = fbFrame->name().size();
-//             memset(frmName, 0, sizeof(char) * fbFrame->name().size() + 1);
-//             memcpy(frmName, fbFrame->name().toLatin1().data(), fbFrame->name().size());
-//             frame.name = frmName;
-//             frame.repetition = fbFrame->m_cycleRepetition;
-//             frame.offset = fbFrame->m_baseCycle;
-//             frame.txMode = fbFrame->m_isTimeTriggered;
-//             return true;
-//         }
-//     }
-//     return false;
-// }
 #endif // FROPERATOR_H

@@ -174,7 +174,7 @@ void CANConnManager::addXinlixUsb(libusb_device *dev, const QString &serNum)
     auto ptr=getClientBySeriesNumber(serNum); //已经存在该设备
     if(ptr)
         return;
-    QLOG_INFO()<<QString("[Thread:%2,new Xinlix device:] device %1 is added ").arg(serNum).arg(int(QThread::currentThreadId()));
+    QLOG_INFO()<<QString("[new Xinlix device:] device %1 is added ").arg(serNum);
     manageDev(dev,serNum);
 }
 

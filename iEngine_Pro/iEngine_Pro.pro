@@ -43,13 +43,9 @@ CONFIG(release, debug|release): {
     # the release bin should be stripped after "objdump -S"
 #    QMAKE_CXXFLAGS_RELEASE += -g
     # prevent from linker strip(no '-s')
-    QMAKE_LFLAGS_RELEASE =
+    # QMAKE_LFLAGS_RELEASE =
 }
 
-CONFIG(debug, debug|release): {
-    DEFINES += F_DISABLE_CRASHDUMP
-    DEFINES += QT_MODE_DEBUG
-}
 
 SOURCES += \
     WbChnMessage.cpp \
@@ -139,15 +135,19 @@ INCLUDEPATH += $$PWD/libs/libusb
 DEPENDPATH += $$PWD/libs/libusb
 INCLUDEPATH += $$(BOOST)
 
+USBLIBOPTION= static
+# USBLIBOPTION= dynamic
+
 win32-msvc*: {
     QMAKE_CFLAGS *= /utf-8
     QMAKE_CXXFLAGS *= /utf-8
-    LIBS += -L$$PWD/libs/libusb/libusb_msvc -llibusb-1.0
+    DEFINES+= _WINSOCKAPI_
+    LIBS += -L$$PWD/libs/libusb/$${USBLIBOPTION}/libusb_msvc -llibusb-1.0
+    message(msvc)
 }
 else{
-    LIBS += -L$$PWD/libs/libusb/libusb_gnu -llibusb-1.0
+    LIBS += -L$$PWD/libs/libusb/$${USBLIBOPTION}/libusb_gnu -llibusb-1.0
+    message(mingw)
 }
-
-win32:DEFINES+= _WINSOCKAPI_
 
 include($$PWD/../common.pri)

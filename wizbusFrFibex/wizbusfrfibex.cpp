@@ -781,9 +781,15 @@ int wbChangeFrSignalRawValue(const char *chnName, const char *frameName, const c
     pSignal->setSigRawValue(rawValue);
     pSignal->setSigPhyValue(pSignal->rawToPhysicalValue(rawValue));
 
-    // pSignal->encode(frMsg->data, rawValue);
-    // pSignal->setFrameUpdateBit(reinterpret_cast<char*>(frMsg->data));
+    MessageID id;
+    id.flexrayId.slotId=fbFrame->m_slotId;
+    id.flexrayId.cycleCount=fbFrame->m_baseCycle;
+    id.flexrayId.repetition=fbFrame->m_cycleRepetition;
 
+    int index=-1;
+    int ret=Usermanager->getFrMsgIndex(chnName,id,index);
+    if(ret==SUCCESS&&index!=-1)
+        wbStartSendFrFrame(chnName,frameName);
     return 0;
 }
 
@@ -804,8 +810,15 @@ int wbChangeFrSignalPhyValue(const char *chnName, const char *frameName, const c
     pSignal->setSigRawValue(raw_value);
     pSignal->setSigPhyValue(pSignal->rawToPhysicalValue(raw_value));
 
-    // pSignal->encode(frMsg->data, raw_value);
-    // pSignal->setFrameUpdateBit(reinterpret_cast<char*>(frMsg->data));
+    MessageID id;
+    id.flexrayId.slotId=fbFrame->m_slotId;
+    id.flexrayId.cycleCount=fbFrame->m_baseCycle;
+    id.flexrayId.repetition=fbFrame->m_cycleRepetition;
+
+    int index=-1;
+    int ret=Usermanager->getFrMsgIndex(chnName,id,index);
+    if(ret==SUCCESS&&index!=-1)
+        wbStartSendFrFrame(chnName,frameName);
     return 0;
 }
 
