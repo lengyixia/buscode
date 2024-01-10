@@ -27,6 +27,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/iconfig.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/iproject.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/graphicvaluechangedialog.o
+../../make-out/x86/mid/BusInsight_Pro/debug/graphicwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/logviewthread.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/logviewwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/main.o
@@ -178,6 +179,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_tprogressdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_iproject.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_graphicvaluechangedialog.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_graphicwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_logviewthread.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_logviewwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_mainwindow.o

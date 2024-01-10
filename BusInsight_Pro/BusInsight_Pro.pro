@@ -88,6 +88,7 @@ HEADERS += \
     logformat.h \
     monitorpage/busloadpage/statisticsdata.h \
     monitorpage/graphicpage/graphicvaluechangedialog.h \
+    monitorpage/graphicpage/graphicwidget.h \
     monitorpage/logviewwindow/logviewthread.h \
     monitorpage/logviewwindow/logviewwidget.h \
     mainwindow.h \
@@ -243,6 +244,7 @@ SOURCES += \
     iproject.cpp \
 #    logwriter.cpp \
     monitorpage/graphicpage/graphicvaluechangedialog.cpp \
+    monitorpage/graphicpage/graphicwidget.cpp \
     monitorpage/logviewwindow/logviewthread.cpp \
     monitorpage/logviewwindow/logviewwidget.cpp \
     main.cpp \
