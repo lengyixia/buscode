@@ -12,8 +12,6 @@ class PyContainer : public QObject
 {
     Q_OBJECT
 public:
-
-
     explicit PyContainer(QObject *parent = nullptr);
     ~PyContainer();
     void evalFile(const QString &filePath);

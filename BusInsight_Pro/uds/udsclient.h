@@ -299,8 +299,8 @@ public:
                 bool isSuppressPositiveResponse = false, int timeout = UDS_P2_STAR_TIMER_INTERVAL);
 
     void setTpLayer(UDSTPLayerBase *tpLayer);
-    QString nn_name;
-
+    QString chnname;
+    int curtype = 0;
 signals:
     void replyFinished();
     void negativePendingReceived(const QByteArray &adu);
@@ -308,6 +308,7 @@ signals:
 public slots:
     void handleResponse(const NetworkNotification_t &notify);
     void processQueue();
+    void curservicetype(int index);
 
 private:
     UDSTPLayerBase *m_tpLayer;

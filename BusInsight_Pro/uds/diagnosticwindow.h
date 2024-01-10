@@ -55,7 +55,7 @@ class DiagnosticWindow : public QWidget//QMainWindow
 {
     Q_OBJECT
 public:
-    explicit DiagnosticWindow(QString name, /*IniNode &sectionConfig, *//*IProject *p, int bus*/int canNum, QWidget *parent = nullptr, UDSTPType type = UDSOverCan);
+    explicit DiagnosticWindow(QString name, /*IniNode &sectionConfig, *//*IProject *p, int bus*/int canNum,int linNum, QWidget *parent = nullptr, UDSTPType type = UDSOverCan);
     ~DiagnosticWindow();
     void fillConfig();
     void feedbackConfig(int idx, int seqNumber);
@@ -79,6 +79,7 @@ public:
     void updateServiceInfo();
     void updateCustomizeddata(QString displayData);
     int m_cannums = 0;
+    int m_linnums = 0;
     QString m_busname = "CAN-1";
     ServiceModel *m_model; //显示custom group 的model
 
@@ -473,6 +474,7 @@ private:
     UDSClient *m_udsClient = nullptr;
 
     DoIPClient *m_doip = nullptr;
+    DoLIN *m_dolin = nullptr;
     /// @date: 2023.05.31 change by mahg
     /// @brief:Not used
 //    UdsServiceObject *m_preService = nullptr;

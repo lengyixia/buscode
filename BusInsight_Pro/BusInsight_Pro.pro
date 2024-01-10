@@ -178,6 +178,7 @@ HEADERS += \
     uds/isotpsetting.h \
     uds/prot_iso13400.h \
     uds/prot_iso15765.h \
+    uds/prot_iso17987.h \
     uds/prot_tplayer.h \
     uds/securityaccess.h \
     uds/securityaccess_global.h \
@@ -334,6 +335,7 @@ SOURCES += \
     uds/isotpsetting.cpp \
     uds/prot_iso13400.cpp \
     uds/prot_iso15765.cpp \
+    uds/prot_iso17987.cpp \
     uds/prot_tplayer.cpp \
     uds/serviceinfo.cpp \
     uds/servicemodel.cpp \

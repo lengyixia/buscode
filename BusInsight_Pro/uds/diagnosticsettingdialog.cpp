@@ -23,6 +23,9 @@
 #include "prot_iso13400.h"
 #include "wizbus_basic.h"
 #include "xcommdefine.h"
+#include <QProgressDialog>
+#include "wizbus_dolin.h"
+
 
 extern bool isChinese;
 DiagnosticSettingDialog::DiagnosticSettingDialog(QString name,IProject *pro, ServiceModel *model, QWidget *parent)
@@ -87,13 +90,6 @@ DiagnosticSettingDialog::DiagnosticSettingDialog(QString name,IProject *pro, Ser
 
     on_pbISOTPAdvancedSetting_clicked(false);
 
-//    QList<int> size;
-//    size.append(this->width() / 4);
-//    size.append(this->width() * 3 / 4);
-//    ui->splitter->setSizes(size);
-//    ui->splitter->setStretchFactor(0, 0);
-//    ui->splitter->setStretchFactor(1, 1);
-
     m_cddData = CddData::instance();
     connect(ui->pbLoadCdd, &QPushButton::clicked, this, &DiagnosticSettingDialog::loadCddClicked);
     initUiDefaultValue();
@@ -133,11 +129,7 @@ DiagnosticSettingDialog::DiagnosticSettingDialog(QString name,IProject *pro, Ser
     ui->label_19->hide();
     ui->lineEdit->hide();
     connect(ui->buttonGroup,SIGNAL(buttonClicked(int)),this,SLOT(rdbtclicked(int)));
-//    if (isChinese)
-//    {
-//        ui->buttonBox->button(QDialogButtonBox::Ok)->setText("确定");
-//        ui->buttonBox->button(QDialogButtonBox::Cancel)->setText("取消");
-//    }
+
     ConnObject &connObj =  AppSingleton<ConnObject>::instance();
 //    connect(&connObj,&ConnObject::updateChnList,this,&DiagnosticSettingDialog::onUpdateChnList);
     connect(this,&DiagnosticSettingDialog::showbox,this,&DiagnosticSettingDialog::showwarn);
@@ -145,7 +137,6 @@ DiagnosticSettingDialog::DiagnosticSettingDialog(QString name,IProject *pro, Ser
                     this, &DiagnosticSettingDialog::onbustypeIndexChanged);
     connect(ui->protocalBox, QOverload<int>::of(&QComboBox::currentIndexChanged),
                     this, &DiagnosticSettingDialog::onprotocaltypeIndexChanged);
-
 
     ui->groupBox->setVisible(false);
     ui->groupBox_2->setVisible(false);
@@ -155,7 +146,45 @@ DiagnosticSettingDialog::DiagnosticSettingDialog(QString name,IProject *pro, Ser
         QListWidgetItem *item = ui->listWidget->item(i);
         item->setIcon(QIcon(":/resource/mainwindow/expanded.png"));
         ui->listWidget->setIconSize(QSize(16,16));
+    }
+    ui->nad->setEnabled(false);
+    ui->padding->setEnabled(false);
+    ui->p2time->setEnabled(false);
+    ui->servicetype->setEnabled(false);
+    ui->stmin->setEnabled(false);
+    connect(ui->linenable,&QCheckBox::clicked,this,&DiagnosticSettingDialog::linInfo);
+    connect(ui->servicetype,QOverload<int>::of(&QComboBox::currentIndexChanged),this,&DiagnosticSettingDialog::p2timeshow);
 
+}
+
+void DiagnosticSettingDialog::p2timeshow(int index)
+{
+    if(index == 2)
+    {
+        ui->p2time->setEnabled(true);
+    }
+    else
+    {
+        ui->p2time->setEnabled(false);
+    }
+    emit servicetypechange(index);
+}
+
+void DiagnosticSettingDialog::linInfo()
+{
+    if (ui->linenable->isChecked())
+    {
+        ui->nad->setEnabled(true);
+        ui->padding->setEnabled(true);
+        ui->servicetype->setEnabled(true);
+        ui->stmin->setEnabled(true);
+    }
+    else
+    {
+        ui->nad->setEnabled(false);
+        ui->padding->setEnabled(false);
+        ui->servicetype->setEnabled(false);
+        ui->stmin->setEnabled(false);
     }
 }
 
@@ -168,6 +197,7 @@ void DiagnosticSettingDialog::initTransportLayer()
 {
     m_iso15765 = new class ISO15765(m_pro, m_bus);
     m_doip = new DoIPClient(m_pro, m_bus);
+    m_dolin = new DoLIN(m_pro, m_bus);
     connect(m_doip, &DoIPClient::sigGotUdpAnnounceMents, this, &DiagnosticSettingDialog::updateDoIPSettings);
     connect(m_doip, &DoIPClient::sigEntityIsReady, this, &DiagnosticSettingDialog::doipEntityRoutineActivationChanged);
     connect(this, &DiagnosticSettingDialog::sigSendRequestVehicleId, m_doip, &DoIPClient::sendVehicleIdentificationRequest);
@@ -176,11 +206,19 @@ void DiagnosticSettingDialog::initTransportLayer()
     //    connect(this, &DiagnosticSettingDialog::sigCloseDoiPConnection, m_doip, &DoIPClient::closeConnection);
     doipEntityRoutineActivationChanged(false);
     initIPv4Interfaces();
-    if (m_tplayerType == UDSTPType::UDSOverCan) {
+    if (m_tplayerType == UDSTPType::UDSOverCan)
+    {
         m_tpLayer = m_iso15765;
         ui->canfdsetting->show();
-    } else if (m_tplayerType == UDSTPType::UDSOverIP) {
+    }
+    else if (m_tplayerType == UDSTPType::UDSOverIP)
+    {
         m_tpLayer = m_doip;
+        ui->canfdsetting->hide();
+    }
+    else if(m_tplayerType == UDSOverLIN)
+    {
+        m_tpLayer = m_dolin;
         ui->canfdsetting->hide();
     }
 }
@@ -703,6 +741,11 @@ DoIPClient *DiagnosticSettingDialog::getDoip() const
     return m_doip;
 }
 
+DoLIN *DiagnosticSettingDialog::getDolin() const
+{
+    return m_dolin;
+}
+
 ISO15765Settings *DiagnosticSettingDialog::getIsotpSettings() const
 {
     return m_isotpSettings;
@@ -792,7 +835,7 @@ void DiagnosticSettingDialog::updateOvercan()
 {
     bool o =true;
     //发送选项
-    QString mn = m_channelName;
+    QString mn = m_truename;
     QString mn1 = mn.split('.').at(0);
     QString reqsetextid = ui->leTxExtId->text().mid(2,-1);
     QString reqsetpad = ui->leTxPaddingValue->text().mid(2,-1);
@@ -801,13 +844,13 @@ void DiagnosticSettingDialog::updateOvercan()
     //wbSetDoCanFlowControlRecvId(const wb_uint8_t *chnName,wb_uint32_t fcId,bool enable);
     //wbSetDoCanFlowControlId(const wb_uint8_t *chnName,wb_uint32_t fcid,bool enable);      //流控帧ID
     //wbSetDoCanFlowControlExtId(const wb_uint8_t *chnName,wb_uint8_t fcExtId,wb_uint8_t enable);   //流控帧扩展ID
-    int b1 = wbSetDoCanReqExtId((wb_int8_t *)mn1.toUtf8().constData(),(wb_uint8_t)reqsetextid.toUInt(&o,16),(wb_uint8_t)extischecked);  //扩展ID
-    int b2 = wbSetDoCanReqPaddingData((wb_int8_t *)mn1.toUtf8().constData(),(wb_uint8_t)reqsetpad.toUInt(&o,16),framepadchecked);
+    wbSetDoCanReqExtId((wb_int8_t *)mn1.toUtf8().constData(),(wb_uint8_t)reqsetextid.toUInt(&o,16),(wb_uint8_t)extischecked);  //扩展ID
+    wbSetDoCanReqPaddingData((wb_int8_t *)mn1.toUtf8().constData(),(wb_uint8_t)reqsetpad.toUInt(&o,16),framepadchecked);
 
     //回复选项
     QString recextid = ui->leRxExtId->text().mid(2,-1);
     char recischecked = ui->ckIsRxExtIdIncluded->isChecked();
-    int b3 = wbSetDoCanRespExtId((wb_int8_t *)mn1.toUtf8().constData(),(wb_uint8_t)recextid.toUInt(&o,16),(wb_uint8_t)recischecked);
+    wbSetDoCanRespExtId((wb_int8_t *)mn1.toUtf8().constData(),(wb_uint8_t)recextid.toUInt(&o,16),(wb_uint8_t)recischecked);
 
     //流控帧选项
     QString flpad = ui->leTxFcPaddingValue->text().mid(2,-1);
@@ -834,21 +877,68 @@ void DiagnosticSettingDialog::updateOvercan()
     char recflischecked = ui->ckIsTxFcPadding->isChecked();
     //wbSetDoCanFlowControlId(const wb_uint8_t *chnName,wb_uint32_t fcid,bool enable);
     //wbSetDoCanFlowControlExtId(const wb_uint8_t *chnName,wb_uint8_t fcExtId,wb_uint8_t enable);
-    int b4 = wbSetDoCanFlowControlPaddingData((wb_int8_t *)mn1.toUtf8().constData(),(wb_uint8_t)flpad.toUInt(&o,16),(wb_uint8_t)recflischecked);
-    int b5 = wbSetDoCanFlowControlBlockSize((wb_int8_t *)mn1.toUtf8().constData(),(wb_uint8_t)flblock.toUInt(&o,16));
-    int b6 = wbSetDoCanFlowControlSTmin((wb_int8_t *)mn1.toUtf8().constData(),(wb_uint8_t)flstmin.toUInt(&o,16));
+    wbSetDoCanFlowControlPaddingData((wb_int8_t *)mn1.toUtf8().constData(),(wb_uint8_t)flpad.toUInt(&o,16),(wb_uint8_t)recflischecked);
+    wbSetDoCanFlowControlBlockSize((wb_int8_t *)mn1.toUtf8().constData(),(wb_uint8_t)flblock.toUInt(&o,16));
+    wbSetDoCanFlowControlSTmin((wb_int8_t *)mn1.toUtf8().constData(),(wb_uint8_t)flstmin.toUInt(&o,16));
 
     //CANFD DLC setting
     char canfdischecked = ui->canfdDlc->isChecked();
     QString canfddlclen = ui->canfdDlcSet->currentText();
-    int bb = wbEnableDoCanCanfd((wb_int8_t *)mn1.toUtf8().constData(),(wb_uint8_t)canfdischecked,(wb_uint8_t)canfddlclen.toInt());
+    wbEnableDoCanCanfd((wb_int8_t *)mn1.toUtf8().constData(),(wb_uint8_t)canfdischecked,(wb_uint8_t)canfddlclen.toInt());
+
+}
+
+void DiagnosticSettingDialog::updateOverLIN()
+{
+    /// @date: 2024-01-10  14:44 change by ly
+    /// @brief:update lin configuration
+//    ConnObject &con = AppSingleton<ConnObject>::instance();
+    QString channelname = m_truename;
+
+    ui->padding->text();
+    ui->p2time->text();
+    ui->servicetype->currentIndex();
+    ui->stmin->text();
+    wbEnableDoLin((wb_int8_t*)channelname.toUtf8().constData(),ui->linenable->checkState());
+    if (ui->linenable->isChecked())
+    {
+        wbSetDoLinMode((wb_int8_t*)channelname.toUtf8().constData(),ui->master->isChecked());
+        if(ui->master->isChecked())
+        {
+            wbSetDoLinMasterNad((wb_int8_t*)channelname.toUtf8().constData(),*ui->nad->text().toUtf8().data());
+        }
+        else
+        {
+            wbSetDoLinSlaveNad((wb_int8_t*)channelname.toUtf8().constData(),*ui->nad->text().toUtf8().data());
+        }
+        if(ui->padding2->isChecked())
+        {
+            wbSetDoLinPadding((wb_int8_t*)channelname.toUtf8().constData(),ui->padding2->checkState(),*ui->padding->text().toUtf8().data());
+        }
+        wbSetDoLinStMin((wb_int8_t*)channelname.toUtf8().constData(),*ui->stmin->text().toUtf8().data());
+
+    }
 
 }
 
 
-void DiagnosticSettingDialog::on_buttonBox_accepted()
+void DiagnosticSettingDialog::on_applybtn_clicked()
 {
+    /// @date: 2024-01-10  13:41 change by ly
+    /// @brief:This code is only for hints, it does not take effect on the program.
+    dialog = new QProgressDialog(tr("Downling"), tr("Cancel"), 0,0,this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose, true);
+    dialog->setWindowTitle(tr("Processing"));
+    dialog->setWindowModality(Qt::NonModal);
+    dialog->resize(250,150);
+    dialog->show();
+    QTimer *timer = new QTimer(this);
+    timer->start(1000);
+    timer->setSingleShot(true);
+    connect(timer,&QTimer::timeout,dialog,&QProgressDialog::cancel);
+
     updateOvercan();
+    updateOverLIN();
 
     m_reqandresID mreqres;
     mreqres.reqid = ui->leTxReqId->text().mid(2,-1);
@@ -857,7 +947,8 @@ void DiagnosticSettingDialog::on_buttonBox_accepted()
     emit passdata(mreqres);
 
     bool o =true;
-    QString mn = m_channelName;
+
+    QString mn = m_truename;
     QString mn1 = mn.split('.').at(0);
     wb_uint16_t m_len =1000;
     wbOpenChn((wb_int8_t*)mn1.toUtf8().constData(),m_len);
@@ -870,13 +961,27 @@ void DiagnosticSettingDialog::on_buttonBox_accepted()
     emit reqIdAndRespIdChanged();
     QString mm =ui->lineEdit->text();
     emit displayData(mm);
-//    this->close();
 
 }
 
 void DiagnosticSettingDialog::on_buttonBox_rejected()
 {
 //    this->close();
+}
+
+void DiagnosticSettingDialog::linNumchange(int nums)
+{
+    m_linnums = nums;
+
+    ui->bustype->clear();
+    for (int i= 0; i<m_cannums;i++)
+    {
+        ui->bustype->addItem(QString("CAN-%1").arg(i+1));
+    }
+    for (int i= 0; i<m_linnums;i++)
+    {
+        ui->bustype->addItem(QString("LIN-%1").arg(i+1));
+    }
 }
 
 void DiagnosticSettingDialog::canNumchange(int nums)
@@ -888,12 +993,16 @@ void DiagnosticSettingDialog::canNumchange(int nums)
     {
         ui->bustype->addItem(QString("CAN-%1").arg(i+1));
     }
+    for (int i= 0; i<m_linnums;i++)
+    {
+        ui->bustype->addItem(QString("LIN-%1").arg(i+1));
+    }
 }
 
 void DiagnosticSettingDialog::onbustypeIndexChanged(int index)
 {
     ConnObject &connObj =  AppSingleton<ConnObject>::instance();
-    QString m_virtualname = QString("CAN-%1").arg(index+1);
+    QString m_virtualname = ui->bustype->currentText();
     m_truename = connObj.getRealName(m_virtualname);
     emit passbusname(m_truename);
 }
@@ -920,6 +1029,7 @@ void DiagnosticSettingDialog::onprotocaltypeIndexChanged(int index)
         foreach(QString mProtocal,linProtocal)
         {
             ui->cmbTransportLayer->addItem(mProtocal);
+            ui->stkWidgetTransportLayer->setCurrentIndex(1);
         }
     }
     else
@@ -928,7 +1038,7 @@ void DiagnosticSettingDialog::onprotocaltypeIndexChanged(int index)
         foreach(QString mProtocal,ehernetProtocal)
         {
             ui->cmbTransportLayer->addItem(mProtocal);
-            ui->stkWidgetTransportLayer->setCurrentIndex(1);
+            ui->stkWidgetTransportLayer->setCurrentIndex(2);
         }
     }
 }
@@ -942,21 +1052,22 @@ void DiagnosticSettingDialog::onUpdateChnList(const QList<Channel> &chnList)
 void DiagnosticSettingDialog::on_buttonBox_clicked(QAbstractButton *button)
 {
 
-    if(button == ui->buttonBox->button(QDialogButtonBox::Apply))
-    {
+    /// @date: 2024-01-10  10:02 change by ly
+    /// @brief:add LIN configuration
+    /// Decide whether to issue a configuration based on the current page
         updateOvercan();
-        QString mn = m_channelName;
+        QString channelname = m_channelName;
 
-        QString mn1 = mn.split('.').at(0);
+        QString tchannelname = channelname.split('.').at(0);
         wb_uint16_t m_len =1000;
-        wbOpenChn((wb_int8_t*)mn1.toUtf8().constData(),m_len);
-        wbEnableDoCanByChn((wb_int8_t*)mn1.toUtf8().constData(),true);
+        wbOpenChn((wb_int8_t*)tchannelname.toUtf8().constData(),m_len);
+        wbEnableDoCanByChn((wb_int8_t*)tchannelname.toUtf8().constData(),true);
         QString reqid1= ui->leTxReqId->text();
         bool o =true;
         quint32 reqid = reqid1.mid(2,-1).toUInt(&o,16);
         QString reid1= ui->leRxId->text();
         quint32 reid = reid1.mid(2,-1).toUInt(&o,16);
-        wbSetDoCanIds((wb_int8_t*)mn1.toUtf8().constData(),(wb_uint32_t)reqid,(wb_uint32_t)reid);
+        wbSetDoCanIds((wb_int8_t*)tchannelname.toUtf8().constData(),(wb_uint32_t)reqid,(wb_uint32_t)reid);
         QString mm =ui->lineEdit->text();
 
         if (mm == NULL)
@@ -965,13 +1076,11 @@ void DiagnosticSettingDialog::on_buttonBox_clicked(QAbstractButton *button)
             return;
         }
         emit displayData(mm);
-//        QString mm ="A2800101";
         int ll  =mm.length();
         wb_uint8_t m = ui->canfdbrs->isChecked();
-        wbSendDoCanData((wb_int8_t*)mn1.toUtf8().constData(),(wb_uint8_t*)mm.toUtf8().constData(),(wb_uint16_t)ll,m);
+        wbSendDoCanData((wb_int8_t*)tchannelname.toUtf8().constData(),(wb_uint8_t*)mm.toUtf8().constData(),(wb_uint16_t)ll,m);
         emit reqIdAndRespIdChanged();
 
-    }
 }
 
 
@@ -1303,15 +1412,25 @@ bool DiagnosticSettingDialog::isValidInput(quint32 low, quint32 up, quint32 inpu
 void DiagnosticSettingDialog::on_protocalBox_currentIndexChanged(int index)
 {
     m_tplayerType = static_cast<UDSTPType>(index);
-    if (m_tplayerType == UDSTPType::UDSOverCan) {
+    if (m_tplayerType == UDSTPType::UDSOverCan)
+    {
         m_tpLayer = m_iso15765;
         ui->canfdsetting->show();
         ui->pbISOTPAdvancedSetting->setVisible(true);
         ui->canfdsetting->move(canfdpos);
         ui->stkWidgetTransportLayer->move(propos);
 
-    } else if (m_tplayerType == UDSTPType::UDSOverIP) {
+    }
+    else if (m_tplayerType == UDSTPType::UDSOverIP)
+    {
         m_tpLayer = m_doip;
+        ui->pbISOTPAdvancedSetting->setVisible(false);
+        ui->canfdsetting->hide();
+        ui->stkWidgetTransportLayer->move(canfdpos);
+    }
+    else if (m_tplayerType == UDSTPType::UDSOverLIN)
+    {
+//        m_tpLayer = m_lin;
         ui->pbISOTPAdvancedSetting->setVisible(false);
         ui->canfdsetting->hide();
         ui->stkWidgetTransportLayer->move(canfdpos);
