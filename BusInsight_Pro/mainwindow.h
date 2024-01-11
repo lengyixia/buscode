@@ -79,6 +79,8 @@ public:
     void quickCreateGraphic();
     void quickCreateData();
     void initbutton();
+    pythonIDE *mgetSapyIDE() const;
+    pythonConsoleWindow *mconsoleWindow() const;
 
 private:
     void initAllWinNum();

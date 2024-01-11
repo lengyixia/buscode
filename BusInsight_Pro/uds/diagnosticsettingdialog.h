@@ -5,7 +5,9 @@
 #include <QDialog>
 #include "prot_iso13400.h"
 #include "prot_iso15765.h"
+#include "prot_iso17987.h"
 #include "prot_tplayer.h"
+#include "qprogressdialog.h"
 #include "servicemodel.h"
 #include <QSettings>
 //#include "iconfig.h"
@@ -39,6 +41,7 @@ public:
     ISO15765Settings *getIsotpSettings() const;
 
     DoIPClient *getDoip() const;
+    DoLIN *getDolin() const;
 //    ConnectDialog *m_connectDialog = nullptr;
     class ISO15765 *getIso15765() const;
 
@@ -53,11 +56,14 @@ public:
     void updateISO15765WidgetSettings();
 
     void updateOvercan();
+    void updateOverLIN();
     void showwarn();
     QString displaydata;
 
     QString m_truename;
     int m_cannums = 0;
+    int m_linnums = 0;
+    QProgressDialog *dialog = nullptr;
 signals:
     void displayData(QString data);
     void showbox();
@@ -72,8 +78,13 @@ signals:
     void sigshow();
     void passdata(m_reqandresID &mreqres);
     void passbusname(QString &m_busname);
+    void servicetypechange(int index);
+
 public slots:
     void canNumchange(int nums);
+    void linNumchange(int nums);
+    void linInfo();
+    void p2timeshow(int index);
 
 private slots:
     void onbustypeIndexChanged(int index);
@@ -97,7 +108,7 @@ private slots:
 
     void on_cmbNetWorkInterfaces_currentIndexChanged(int index);    
 
-    void on_buttonBox_accepted();
+    void on_applybtn_clicked();
 
     void on_buttonBox_rejected();
 
@@ -226,7 +237,7 @@ private:
     UdsTesterPresentCyclic *m_testerPresentSettings = nullptr;
 
     ISO15765Settings *m_isotpSettings = nullptr;
-
+    DoLIN *m_dolin = nullptr;
     UDSTPLayerBase *m_tpLayer = nullptr;
 
     DoIPClient *m_doip = nullptr;

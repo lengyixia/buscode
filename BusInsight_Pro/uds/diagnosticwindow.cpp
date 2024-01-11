@@ -34,11 +34,12 @@
 
 #define INFO() qInfo() << __func__
 extern bool isChinese;
-DiagnosticWindow::DiagnosticWindow(QString name/*, IniNode &sectionConfig*//* IProject *p, int bus*/,int canNum ,QWidget *parent, UDSTPType type) :
+DiagnosticWindow::DiagnosticWindow(QString name/*, IniNode &sectionConfig*//* IProject *p, int bus*/,int canNum ,int linNum,QWidget *parent, UDSTPType type) :
 //    QMainWindow(parent),
     QWidget(parent),
     m_name(name),
     m_cannums(canNum),
+    m_linnums(linNum),
     ui(new Ui::DiagnosticWindow),
 //    m_pro(p),
 //    m_sectionConfig(sectionConfig),
@@ -115,7 +116,7 @@ DiagnosticWindow::DiagnosticWindow(QString name/*, IniNode &sectionConfig*//* IP
     ui->stackedWidget->setCurrentIndex(1);
     connect(this,&DiagnosticWindow::showdatalen,this,&DiagnosticWindow::showDatalenError);
 
-
+    connect(m_settingDialog,&DiagnosticSettingDialog::servicetypechange,m_udsClient,&UDSClient::curservicetype);
     ui->load->hide();
     ui->groupBox->hide();
 }
@@ -150,9 +151,12 @@ void DiagnosticWindow::initDiagnosticSettingDialog()
     if (m_settingDialog == nullptr) {
         m_settingDialog = new DiagnosticSettingDialog(m_name,m_pro, m_model, nullptr);
         m_settingDialog->canNumchange(m_cannums);
+        m_settingDialog->linNumchange(m_linnums);
         ProjectObject &obj = AppSingleton<ProjectObject>::instance();
         connect(&obj,&ProjectObject::canNumChange,m_settingDialog,&DiagnosticSettingDialog::canNumchange);
+        connect(&obj,&ProjectObject::linNumChange,m_settingDialog,&DiagnosticSettingDialog::linNumchange);
         connect(m_settingDialog,&DiagnosticSettingDialog::passbusname,this,&DiagnosticWindow::updatebusname);
+
 //        m_settingDialog->mmname = mname;
         m_isotpSettings = m_settingDialog->getIsotpSettings();
         m_doip = m_settingDialog->getDoip();
@@ -167,6 +171,8 @@ void DiagnosticWindow::initDiagnosticSettingDialog()
         connect(m_settingDialog,&DiagnosticSettingDialog::passdata,this,&DiagnosticWindow::passdata);
         connect(m_settingDialog,&DiagnosticSettingDialog::passdata,this,&DiagnosticWindow::passid);
         connect(m_settingDialog,&DiagnosticSettingDialog::displayData,this,&DiagnosticWindow::updateCustomizeddata);
+
+        m_dolin = m_settingDialog->getDolin();
     }
 }
 
@@ -373,7 +379,7 @@ void DiagnosticWindow::initServiceListTreeView()
     ui->udsServiceManageTreeView->header()->setHidden(true);
     ui->udsServiceManageTreeView->expandAll();
 
-    m_udsClient = new UDSClient(m_tplayer, this,m_name,m_tplayerType);
+    m_udsClient = new UDSClient(m_tplayer, this,m_busname,m_tplayerType);
     connect(this,&DiagnosticWindow::passid,m_udsClient,&UDSClient::passid);
     connect(this,&DiagnosticWindow::passRecdata,m_udsClient,&UDSClient::revData,Qt::QueuedConnection);
     connect(this,&DiagnosticWindow::transtptype,m_udsClient,&UDSClient::updatetptype);
