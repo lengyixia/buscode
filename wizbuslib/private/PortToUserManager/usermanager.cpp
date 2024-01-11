@@ -11,7 +11,7 @@ using namespace  std ;
 
 namespace wizbus{
 
-WB_SHARED_EXPORT std::shared_ptr<UserManager> Usermanager=nullptr;
+std::shared_ptr<UserManager> Usermanager=nullptr;
 
 UserManager::~UserManager()
 {
@@ -19,6 +19,12 @@ UserManager::~UserManager()
     userPortMap.clear();
     devRawDataCallBackMap.clear();
     lastDeviceErrorCode.clear();
+
+
+    if(WizbusFibexHandle)
+    {
+        gdl_Close(WizbusFibexHandle);
+    }
     std::cout<<"user manager end!"<<std::endl;
 }
 
@@ -595,6 +601,26 @@ int UserManager::getFrMsgIndex(const std::string & port, const MessageID &id, in
     auto fr=dynamic_pointer_cast<FlexrayPort>(p);
     if(!fr)
         return PORT_NOT_OPEN;
+    index=fr->getMsgIndex(id);
+    return SUCCESS;
+
+}
+
+
+void *UserManager::getFibexFuncAddr(const char *name)
+{
+    if(!WizbusFibexHandle)
+    {
+        WizbusFibexHandle=gdl_Open("wizbus_frfibex_lib.dll");
+        if(!WizbusFibexHandle)
+        {
+            return nullptr;
+        }
+
+        return gdl_GetProc(WizbusFibexHandle,name);
+    }
+
+    return gdl_GetProc(WizbusFibexHandle,name);
 
 }
 
@@ -766,6 +792,72 @@ void UserManager::packSendDeviceCmd(const std::string &devNmae, const wbByteArra
   ret.emplace_back('\0');
   ret.insert(ret.end(),data.begin(),data.end());
 }
+
+MODULE_HANDLE UserManager::gdl_Open(const string &dllName)
+{
+#if defined(WIN32)
+    return LoadLibraryA (dllName.c_str());
+#endif
+
+#if defined(__linux__)
+    return dlopen( dllName.c_str(), RTLD_NOW|RTLD_GLOBAL);
+#endif
+
+}
+
+MODULE_HANDLE UserManager::gdl_Open(const std::wstring &gdPath)
+{
+#if defined(WIN32)
+    return LoadLibraryW (gdPath.c_str());
+#endif
+
+#if defined(__linux__)
+    return dlopen( dllName.c_str(), RTLD_NOW|RTLD_GLOBAL);
+#endif
+}
+
+void UserManager::gdl_Close(MODULE_HANDLE h)
+{
+    if(h)
+    {
+#if defined(WIN32)
+        FreeLibrary(h);
+#endif
+#if defined(__linux__)
+        dlclose (h);
+#endif
+    }
+}
+
+void *UserManager::gdl_GetProc(MODULE_HANDLE h, const string &funcName)
+{
+    if(h)
+    {
+#if defined(WIN32)
+        return (void *)GetProcAddress(h, funcName.c_str());
+#endif
+
+#if defined(__linux__)
+        return dlsym(h,funcName.c_str());
+#endif
+    }
+    return nullptr;
+}
+
+char *UserManager::gdl_GetLastError()
+{
+
+#if defined(WIN32)
+    return (char*)::GetLastError();
+#endif
+
+#if defined(__linux__)
+    return dlerror();
+#endif
+
+}
+
+
 
 }//namespace wizbus
 

@@ -6,8 +6,8 @@
 #include <memory>
 #include <map>
 #include <condition_variable>
+#include "wizbus_types.h"
 
-typedef std::vector<uint8_t> wbByteArray;
 typedef std::shared_ptr<wbByteArray> TxDataArray;
 
 #define DEBUG(x)  std::cout<<x<<std::endl

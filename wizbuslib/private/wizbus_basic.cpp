@@ -70,12 +70,12 @@ int wbClearMsgRecvCallBack(const wb_int8_t *portname)
     return Usermanager->clearRxMessageCallBack(port);
 }
 
-int wbGetLibVersion(wb_uint8_t *version, wb_uint16_t length)
+int wbGetLibVersion(wb_int8_t *version, wb_uint16_t length)
 {
     if(length<strlen(Core::Constants::APP_VERSION_LONG)+1)
         return ERR_NO_ENOUGH_SPACE;
 
-    strncpy((char*)version,Core::Constants::APP_VERSION_LONG,length);
+    strncpy(version,Core::Constants::APP_VERSION_LONG,length);
     return SUCCESS;
 }
 

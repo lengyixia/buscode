@@ -6,355 +6,14 @@
 #include <QPair>
 #include "FibexFile.h"
 #include "fbframes.h"
-#include "usermanager.h"
-#include "wizbus_basic.h"
 #include "wizbus_types.h"
 #include "wizbus_error.h"
-#include "wizbus_flexray.h"
 
 
 typedef QSharedPointer<ChnFibex> pFbFrames;
 
 QMap<QString,pFbFrames> ChnFibexMap;
 
-int wbGetFibexEcuList(const char *chnName, char *ecuname, wb_uint16_t length)
-{
-    QString name(chnName);
-    if(!ChnFibexMap.contains(name))
-        return -2;
-    auto file =ChnFibexMap[name]->getFibex() ;
-    if(file->filename().isEmpty())
-        return -1;
-    auto channel=file->fibex()->getChannelByName();
-    if(!channel)
-        return -2;
-    QStringList list;
-    for(auto ecu:channel->m_ecus)
-    {
-        list<<ecu->name();
-    }
-    QString ecustr=list.join(",");
-    if(length<ecustr.size()+1)
-        return -3;
-    strcpy(ecuname,ecustr.toLatin1().data());
-    return 0;
-}
-
-int wbExportEcuParaToFile(const char *chnName, const char *ecuname, const char *filePath)
-{
-    QString name(chnName);
-    if(!ChnFibexMap.contains(name))
-        return -2;
-    auto file =ChnFibexMap[name]->getFibex() ;
-    if(file->fibex()==nullptr)
-        return -1;
-    auto cluster=file->fibex()->getFirstCluster();
-    if(!cluster||!cluster->m_frCluster)
-        return -2;
-
-    auto channel=file->fibex()->getChannelByName();
-    QMap<QString,ASAM::FIBEX::FBEcu *> ecuNameList;
-    for(auto ecu:channel->m_ecus)
-    {
-        ecuNameList.insert(ecu->name(),ecu);
-    }
-    QString NodeName(ecuname);
-    if(!ecuNameList.contains(NodeName))
-        return -3;
-
-    QString path(filePath);
-    if(!path.endsWith(".xml"))
-        path+=".xml";
-
-    QFile xmlfile(path);
-    if(!xmlfile.open(QIODevice::WriteOnly | QIODevice::Truncate))
-    {
-        return -4;
-    }
-    QTextStream out(&xmlfile);
-    QDomDocument doc;
-
-    QDomProcessingInstruction instruction = doc.createProcessingInstruction("xml", "version = \'1.0\' encoding = \'UTF-8\'");
-    doc.appendChild(instruction);
-    QDomElement RootNode=doc.createElement("WizbusFlexrayConfig"); //根节点
-    doc.appendChild(RootNode);
-
-    QDomElement Nodes=doc.createElement("Node");
-    RootNode.appendChild(Nodes);
-    Nodes.setAttribute("NodeName",NodeName);
-
-    auto element=doc.createElement("ClusterInfo");
-    Nodes.appendChild(element);
-
-    auto frCluster=cluster->m_frCluster;
-
-    auto info=doc.createElement("m_coldStartAttempts");
-    auto text=doc.createTextNode(QString::number(frCluster->m_coldStartAttempts));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_actionPointOffset");
-    text=doc.createTextNode(QString::number(frCluster->m_actionPointOffset));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_casRxLowMax");
-    text=doc.createTextNode(QString::number(frCluster->m_casRxLowMax));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_dynamicSlotIdlePhase");
-    text=doc.createTextNode(QString::number(frCluster->m_dynamicSlotIdlePhase));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_miniSlot");
-    text=doc.createTextNode(QString::number(frCluster->m_miniSlot));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_minislotActionPointOffset");
-    text=doc.createTextNode(QString::number(frCluster->m_minislotActionPointOffset));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_staticSlot");
-    text=doc.createTextNode(QString::number(frCluster->m_staticSlot));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_symbolWindow");
-    text=doc.createTextNode(QString::number(frCluster->m_symbolWindow));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_TSSTransmitter");
-    text=doc.createTextNode(QString::number(frCluster->m_TSSTransmitter));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_wakeUpSymbolRxIdle");
-    text=doc.createTextNode(QString::number(frCluster->m_wakeUp?frCluster->m_wakeUp->m_wakeUpSymbolRxIdle:0));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_wakeUpSymbolRxLow");
-    text=doc.createTextNode(QString::number(frCluster->m_wakeUp?frCluster->m_wakeUp->m_wakeUpSymbolRxIdle:0));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_wakeUpSymbolRxWindow");
-    text=doc.createTextNode(QString::number(frCluster->m_wakeUp?frCluster->m_wakeUp->m_wakeUpSymbolRxWindow:0));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    uint64_t tt=frCluster->m_wakeUp?(frCluster->m_wakeUp->m_wakeUpSymbolTxIdle?(*frCluster->m_wakeUp->m_wakeUpSymbolTxIdle):0):0;
-    info=doc.createElement("m_wakeUpSymbolTxIdle");
-    text=doc.createTextNode(QString::number(tt));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    tt=frCluster->m_wakeUp?(frCluster->m_wakeUp->m_wakeUpSymbolTxLow?(*frCluster->m_wakeUp->m_wakeUpSymbolTxLow):0):0;
-    info=doc.createElement("m_wakeUpSymbolTxLow");
-    text=doc.createTextNode(QString::number(tt));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_listenNoise");
-    text=doc.createTextNode(QString::number(frCluster->m_listenNoise));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_macroPerCycle");
-    text=doc.createTextNode(QString::number(frCluster->m_macroPerCycle));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_maxWithoutClockCorrectionFatal");
-    text=doc.createTextNode(QString::number(frCluster->m_maxWithoutClockCorrectionFatal));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_maxWithoutClockCorrectionPassive");
-    text=doc.createTextNode(QString::number(frCluster->m_maxWithoutClockCorrectionPassive));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_numberOfMinislots");
-    text=doc.createTextNode(QString::number(frCluster->m_numberOfMinislots));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_numberOfStaticSlots");
-    text=doc.createTextNode(QString::number(frCluster->m_numberOfStaticSlots));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_offsetCorrectionStart");
-    text=doc.createTextNode(QString::number(frCluster->m_offsetCorrectionStart));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_payloadLengthStatic");
-    text=doc.createTextNode(QString::number(frCluster->m_payloadLengthStatic));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_syncNodeMax");
-    text=doc.createTextNode(QString::number(frCluster->m_syncNodeMax));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    info=doc.createElement("m_networkManagementVectorLength");
-    text=doc.createTextNode(QString::number(frCluster->m_networkManagementVectorLength));
-    info.appendChild(text);
-    element.appendChild(info);
-
-    auto ecu=ecuNameList.value(QString(ecuname));
-    ASAM::FIBEX::FRControllerType * controller=ecu->m_fxEcu->m_controllers.begin().value();
-
-    auto controllerinfo=doc.createElement("ControllerInfo");
-    Nodes.appendChild(element);
-
-    info=doc.createElement("m_allowHaltDueToClock");
-    text=doc.createTextNode(QString::number(controller?controller->m_allowHaltDueToClock:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_allowPassiveToActive");
-    text=doc.createTextNode(QString::number(controller?controller->m_allowPassiveToActive:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_acceptedStartupRange");
-    text=doc.createTextNode(QString::number(controller?controller->m_acceptedStartupRange:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_clusterDriftDamping");
-    text=doc.createTextNode(QString::number(controller?controller->m_clusterDriftDamping:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_decodingCorrection");
-    text=doc.createTextNode(QString::number(controller?controller->m_decodingCorrection:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_delayCompensationA");
-    text=doc.createTextNode(QString::number(controller?controller->m_delayCompensationA:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_delayCompensationB");
-    text=doc.createTextNode(QString::number(controller?controller->m_delayCompensationB:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_listenTimeout");
-    text=doc.createTextNode(QString::number(controller?controller->m_listenTimeout:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_externOffsetCorrection");
-    text=doc.createTextNode(QString::number(controller?controller->m_externOffsetCorrection:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_externRateCorrection");
-    text=doc.createTextNode(QString::number(controller?controller->m_externRateCorrection:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_keySlotId");
-    text=doc.createTextNode(QString::number(controller?controller->m_keySlotUsage.m_keySlotId:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("pKeySlotUsedForStartup");
-    text=doc.createTextNode(QString::number(controller?(controller->m_keySlotUsage.m_keySlotUsage == ASAM::FIBEX::FibexTypes::FRKeySlotUsageSt::STARTUP_SYNC?1:0):0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("pKeySlotUsedForSync");
-    text=doc.createTextNode(QString::number(controller?(controller->m_keySlotUsage.m_keySlotUsage != ASAM::FIBEX::FibexTypes::FRKeySlotUsageSt::NONE?1:0):0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_latestTx");
-    text=doc.createTextNode(QString::number(controller?controller->m_latestTx:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_macroInitialOffsetA");
-    text=doc.createTextNode(QString::number(controller?controller->m_macroInitialOffsetA:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_macroInitialOffsetB");
-    text=doc.createTextNode(QString::number(controller?controller->m_macroInitialOffsetB:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_microInitialOffsetA");
-    text=doc.createTextNode(QString::number(controller?controller->m_microInitialOffsetA:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_microInitialOffsetB");
-    text=doc.createTextNode(QString::number(controller?controller->m_microInitialOffsetB:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_microPerCycle");
-    text=doc.createTextNode(QString::number(controller?controller->m_microPerCycle:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_offsetCorrectionOut");
-    text=doc.createTextNode(QString::number(controller?controller->m_offsetCorrectionOut:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_rateCorrectionOut");
-    text=doc.createTextNode(QString::number(controller?controller->m_rateCorrectionOut:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_singleSlotEnabled");
-    text=doc.createTextNode(QString::number(controller?controller->m_singleSlotEnabled:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_singleSlotEnabled");
-    text=doc.createTextNode(QString::number(controller?controller->m_singleSlotEnabled:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    ASAM::FIBEX::FRConnectorType *frConnector=ecu->m_fxEcu->m_connectors.constBegin().value();
-
-
-    info=doc.createElement("m_wakeUpChannel");
-    text=doc.createTextNode(QString::number(frConnector?frConnector->m_wakeUpChannel:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_wakeUpPattern");
-    text=doc.createTextNode(QString::number(controller?controller->m_wakeUpPattern:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    info=doc.createElement("m_maxDynamicPayloadLength");
-    text=doc.createTextNode(QString::number(controller?controller->m_maxDynamicPayloadLength:0));
-    info.appendChild(text);
-    controllerinfo.appendChild(info);
-
-    //存储
-    doc.save(out,2);
-    xmlfile.close();
-
-    return 0;
-}
 
 enum FlexRayParamCategory {
     eFrPcCluster    = 0,
@@ -520,105 +179,489 @@ std::vector<uint8_t> buildFlexRayCmdSetParam(quint8 category, quint8 id, quint64
     return raw;
 }
 
-static int sendFrSetCommand(const wb_int8_t *portname,const wbByteArray& command,bool isDiagnose)
-{
-    std::string port(portname);
-    uint8 protocol=0;
-    wbGetProtocolByChnName(portname,&protocol);
-    if(BusFLEXRAY!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    int ret=Usermanager->sendChnSetCommand(port,command,isDiagnose);
-    return ret;
 
+
+static inline ASAM::FIBEX::FBSignal *getSignalFromFrame(const ASAM::FIBEX::FBFrame *pFrame, const std::string &sigName)
+{
+    if (pFrame == nullptr || sigName.empty()) return nullptr;
+
+    for (auto iter = pFrame->m_signals.begin(); iter != pFrame->m_signals.end(); iter++) {
+        if (iter.value()->name().toStdString() == sigName) {
+            return iter.value();
+        }
+    }
+    return nullptr;
 }
 
-int wbSetFrProtocolPara(const char *portname, const char *ecuname, wb_uint8_t toSlave)
+
+
+int LoadFibexFile(const char *chnName, const char *fibexPath)
+{
+    QString name(chnName);
+    if(ChnFibexMap.contains(name))
+        return FIBEX_ALREADY_LOADED;
+    pFbFrames frame(new ChnFibex(chnName));
+
+    auto ret=frame->loadFibex(fibexPath);
+    if(!ret)
+        ChnFibexMap[QString(chnName)]=frame;
+    return ret;
+}
+
+int getChnCalcIdFunc(const char *chnName,std::function<void (wizbus::MessageID &id, std::string &framename)>& func)
+{
+    QString name(chnName);
+    if(!ChnFibexMap.contains(name))
+        return FIBEX_NOT_LOADED;
+    func= ChnFibexMap[name]->getCalcIdFunc();
+    return SUCCESS;
+}
+
+int UnloadFibexFile(const char *chnName)
+{
+    ChnFibexMap.remove(QString(chnName)) ;
+    return 0;
+}
+
+int GetFibexByChn(const char *chnName, PFibex *pfibex)
+{
+    if(!ChnFibexMap.contains(chnName))
+        return -1;
+    *pfibex= ChnFibexMap[chnName]->getFibex().data();
+    return 0;
+}
+
+int GetFibexEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
+{
+    QString name(chnName);
+    if(!ChnFibexMap.contains(name))
+        return FIBEX_NOT_LOADED;
+    auto file =ChnFibexMap[name]->getFibex() ;
+    if(file->filename().isEmpty())
+        return OPEN_FIBEX_FILE_FAIL;
+    auto channel=file->fibex()->getChannelByName();
+    if(!channel)
+        return OPEN_FIBEX_FILE_FAIL;
+    QStringList list;
+    for(auto ecu:channel->m_ecus)
+    {
+        list<<ecu->name();
+    }
+    QString ecustr=list.join(",");
+    if(length<ecustr.size()+1)
+        return ERR_NO_ENOUGH_SPACE;
+    strcpy(ecuName,ecustr.toLatin1().data());
+    return SUCCESS;
+}
+
+int ExportEcuParaToFile(const char *chnName, const char *ecuName, const char *filePath)
+{
+    QString name(chnName);
+    if(!ChnFibexMap.contains(name))
+        return FIBEX_NOT_LOADED;
+    auto file =ChnFibexMap[name]->getFibex() ;
+    if(file->fibex()==nullptr)
+        return OPEN_FIBEX_FILE_FAIL;
+    auto cluster=file->fibex()->getFirstCluster();
+    if(!cluster||!cluster->m_frCluster)
+        return OPEN_FIBEX_FILE_FAIL;
+
+    auto channel=file->fibex()->getChannelByName();
+    QMap<QString,ASAM::FIBEX::FBEcu *> ecuNameList;
+    for(auto ecu:channel->m_ecus)
+    {
+        ecuNameList.insert(ecu->name(),ecu);
+    }
+    QString NodeName(ecuName);
+    if(!ecuNameList.contains(NodeName))
+        return NAME_NOT_FOUND_IN_FIBEX;
+
+    QString path(filePath);
+    if(!path.endsWith(".xml"))
+        path+=".xml";
+
+    QFile xmlfile(path);
+    if(!xmlfile.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    {
+        return WRITE_FILE_FAIL;
+    }
+    QTextStream out(&xmlfile);
+    QDomDocument doc;
+
+    QDomProcessingInstruction instruction = doc.createProcessingInstruction("xml", "version = \'1.0\' encoding = \'UTF-8\'");
+    doc.appendChild(instruction);
+    QDomElement RootNode=doc.createElement("WizbusFlexrayConfig"); //根节点
+    doc.appendChild(RootNode);
+
+    QDomElement Nodes=doc.createElement("Node");
+    RootNode.appendChild(Nodes);
+    Nodes.setAttribute("NodeName",NodeName);
+
+    auto element=doc.createElement("ClusterInfo");
+    Nodes.appendChild(element);
+
+    auto frCluster=cluster->m_frCluster;
+
+    auto info=doc.createElement("m_coldStartAttempts");
+    auto text=doc.createTextNode(QString::number(frCluster->m_coldStartAttempts));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_actionPointOffset");
+    text=doc.createTextNode(QString::number(frCluster->m_actionPointOffset));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_casRxLowMax");
+    text=doc.createTextNode(QString::number(frCluster->m_casRxLowMax));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_dynamicSlotIdlePhase");
+    text=doc.createTextNode(QString::number(frCluster->m_dynamicSlotIdlePhase));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_miniSlot");
+    text=doc.createTextNode(QString::number(frCluster->m_miniSlot));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_minislotActionPointOffset");
+    text=doc.createTextNode(QString::number(frCluster->m_minislotActionPointOffset));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_staticSlot");
+    text=doc.createTextNode(QString::number(frCluster->m_staticSlot));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_symbolWindow");
+    text=doc.createTextNode(QString::number(frCluster->m_symbolWindow));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_TSSTransmitter");
+    text=doc.createTextNode(QString::number(frCluster->m_TSSTransmitter));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_wakeUpSymbolRxIdle");
+    text=doc.createTextNode(QString::number(frCluster->m_wakeUp?frCluster->m_wakeUp->m_wakeUpSymbolRxIdle:0));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_wakeUpSymbolRxLow");
+    text=doc.createTextNode(QString::number(frCluster->m_wakeUp?frCluster->m_wakeUp->m_wakeUpSymbolRxIdle:0));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_wakeUpSymbolRxWindow");
+    text=doc.createTextNode(QString::number(frCluster->m_wakeUp?frCluster->m_wakeUp->m_wakeUpSymbolRxWindow:0));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    uint64_t tt=frCluster->m_wakeUp?(frCluster->m_wakeUp->m_wakeUpSymbolTxIdle?(*frCluster->m_wakeUp->m_wakeUpSymbolTxIdle):0):0;
+    info=doc.createElement("m_wakeUpSymbolTxIdle");
+    text=doc.createTextNode(QString::number(tt));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    tt=frCluster->m_wakeUp?(frCluster->m_wakeUp->m_wakeUpSymbolTxLow?(*frCluster->m_wakeUp->m_wakeUpSymbolTxLow):0):0;
+    info=doc.createElement("m_wakeUpSymbolTxLow");
+    text=doc.createTextNode(QString::number(tt));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_listenNoise");
+    text=doc.createTextNode(QString::number(frCluster->m_listenNoise));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_macroPerCycle");
+    text=doc.createTextNode(QString::number(frCluster->m_macroPerCycle));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_maxWithoutClockCorrectionFatal");
+    text=doc.createTextNode(QString::number(frCluster->m_maxWithoutClockCorrectionFatal));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_maxWithoutClockCorrectionPassive");
+    text=doc.createTextNode(QString::number(frCluster->m_maxWithoutClockCorrectionPassive));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_numberOfMinislots");
+    text=doc.createTextNode(QString::number(frCluster->m_numberOfMinislots));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_numberOfStaticSlots");
+    text=doc.createTextNode(QString::number(frCluster->m_numberOfStaticSlots));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_offsetCorrectionStart");
+    text=doc.createTextNode(QString::number(frCluster->m_offsetCorrectionStart));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_payloadLengthStatic");
+    text=doc.createTextNode(QString::number(frCluster->m_payloadLengthStatic));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_syncNodeMax");
+    text=doc.createTextNode(QString::number(frCluster->m_syncNodeMax));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    info=doc.createElement("m_networkManagementVectorLength");
+    text=doc.createTextNode(QString::number(frCluster->m_networkManagementVectorLength));
+    info.appendChild(text);
+    element.appendChild(info);
+
+    auto ecu=ecuNameList.value(QString(ecuName));
+    ASAM::FIBEX::FRControllerType * controller=ecu->m_fxEcu->m_controllers.begin().value();
+
+    auto controllerinfo=doc.createElement("ControllerInfo");
+    Nodes.appendChild(element);
+
+    info=doc.createElement("m_allowHaltDueToClock");
+    text=doc.createTextNode(QString::number(controller?controller->m_allowHaltDueToClock:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_allowPassiveToActive");
+    text=doc.createTextNode(QString::number(controller?controller->m_allowPassiveToActive:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_acceptedStartupRange");
+    text=doc.createTextNode(QString::number(controller?controller->m_acceptedStartupRange:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_clusterDriftDamping");
+    text=doc.createTextNode(QString::number(controller?controller->m_clusterDriftDamping:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_decodingCorrection");
+    text=doc.createTextNode(QString::number(controller?controller->m_decodingCorrection:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_delayCompensationA");
+    text=doc.createTextNode(QString::number(controller?controller->m_delayCompensationA:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_delayCompensationB");
+    text=doc.createTextNode(QString::number(controller?controller->m_delayCompensationB:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_listenTimeout");
+    text=doc.createTextNode(QString::number(controller?controller->m_listenTimeout:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_externOffsetCorrection");
+    text=doc.createTextNode(QString::number(controller?controller->m_externOffsetCorrection:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_externRateCorrection");
+    text=doc.createTextNode(QString::number(controller?controller->m_externRateCorrection:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_keySlotId");
+    text=doc.createTextNode(QString::number(controller?controller->m_keySlotUsage.m_keySlotId:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("pKeySlotUsedForStartup");
+    text=doc.createTextNode(QString::number(controller?(controller->m_keySlotUsage.m_keySlotUsage == ASAM::FIBEX::FibexTypes::FRKeySlotUsageSt::STARTUP_SYNC?1:0):0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("pKeySlotUsedForSync");
+    text=doc.createTextNode(QString::number(controller?(controller->m_keySlotUsage.m_keySlotUsage != ASAM::FIBEX::FibexTypes::FRKeySlotUsageSt::NONE?1:0):0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_latestTx");
+    text=doc.createTextNode(QString::number(controller?controller->m_latestTx:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_macroInitialOffsetA");
+    text=doc.createTextNode(QString::number(controller?controller->m_macroInitialOffsetA:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_macroInitialOffsetB");
+    text=doc.createTextNode(QString::number(controller?controller->m_macroInitialOffsetB:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_microInitialOffsetA");
+    text=doc.createTextNode(QString::number(controller?controller->m_microInitialOffsetA:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_microInitialOffsetB");
+    text=doc.createTextNode(QString::number(controller?controller->m_microInitialOffsetB:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_microPerCycle");
+    text=doc.createTextNode(QString::number(controller?controller->m_microPerCycle:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_offsetCorrectionOut");
+    text=doc.createTextNode(QString::number(controller?controller->m_offsetCorrectionOut:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_rateCorrectionOut");
+    text=doc.createTextNode(QString::number(controller?controller->m_rateCorrectionOut:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_singleSlotEnabled");
+    text=doc.createTextNode(QString::number(controller?controller->m_singleSlotEnabled:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_singleSlotEnabled");
+    text=doc.createTextNode(QString::number(controller?controller->m_singleSlotEnabled:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    ASAM::FIBEX::FRConnectorType *frConnector=ecu->m_fxEcu->m_connectors.constBegin().value();
+
+
+    info=doc.createElement("m_wakeUpChannel");
+    text=doc.createTextNode(QString::number(frConnector?frConnector->m_wakeUpChannel:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_wakeUpPattern");
+    text=doc.createTextNode(QString::number(controller?controller->m_wakeUpPattern:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    info=doc.createElement("m_maxDynamicPayloadLength");
+    text=doc.createTextNode(QString::number(controller?controller->m_maxDynamicPayloadLength:0));
+    info.appendChild(text);
+    controllerinfo.appendChild(info);
+
+    //存储
+    doc.save(out,2);
+    xmlfile.close();
+
+    return SUCCESS;
+}
+
+int ImportEcuParaFromFile(const char *chnName, const char *filePath)
+{
+    return 0;
+}
+
+int mkSetFrProtocolParaCmd(const char *portname, const char *ecuname, wb_uint8_t toSlave,std::vector<wbByteArray>& cmdlist)
 {
     QString name(portname);
     if(!ChnFibexMap.contains(name))
-        return -2;
+        return FIBEX_NOT_LOADED;
     auto file =ChnFibexMap[name]->getFibex() ;
     if(file->filename().isEmpty())
-        return -1;
+        return OPEN_FIBEX_FILE_FAIL;
     auto cluster=file->fibex()->getFirstCluster();
     if(!cluster||!cluster->m_frCluster)
-        return -2;
+        return FIBEX_PARSE_FAIL;
     auto frCluster=cluster->m_frCluster;
 
     wbByteArray cmd;
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gColdstartAttempts,frCluster->m_coldStartAttempts,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdActionPointOffset,frCluster->m_actionPointOffset,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdCASRxLowMax,frCluster->m_casRxLowMax,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdDynamicSlotIdlePhase,frCluster->m_dynamicSlotIdlePhase,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdMinislot,frCluster->m_miniSlot,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdMinislotActionPointOffset,frCluster->m_minislotActionPointOffset,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdStaticSlot,frCluster->m_staticSlot,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdSymbolWindow,frCluster->m_symbolWindow,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdTSSTransmitter,frCluster->m_TSSTransmitter,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdWakeupSymbolRxIdle,frCluster->m_wakeUp?frCluster->m_wakeUp->m_wakeUpSymbolRxIdle:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdWakeupSymbolRxLow,frCluster->m_wakeUp?frCluster->m_wakeUp->m_wakeUpSymbolRxLow:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdWakeupSymbolRxWindow,frCluster->m_wakeUp?frCluster->m_wakeUp->m_wakeUpSymbolRxWindow:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     uint64_t tt=frCluster->m_wakeUp?(frCluster->m_wakeUp->m_wakeUpSymbolTxIdle?(*frCluster->m_wakeUp->m_wakeUpSymbolTxIdle):0):0;
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdWakeupSymbolTxIdle,tt,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     tt=frCluster->m_wakeUp?(frCluster->m_wakeUp->m_wakeUpSymbolTxLow?(*frCluster->m_wakeUp->m_wakeUpSymbolTxLow):0):0;
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gdWakeupSymbolTxLow,tt,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gListenNoise,frCluster->m_listenNoise,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gMacroPerCycle,frCluster->m_macroPerCycle,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gMaxWithoutClockCorrectionFatal,frCluster->m_maxWithoutClockCorrectionFatal,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gMaxWithoutClockCorrectionPassive,frCluster->m_maxWithoutClockCorrectionPassive,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gNumberOfMinislots,frCluster->m_numberOfMinislots,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gNumberOfStaticSlots,frCluster->m_numberOfStaticSlots,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gOffsetCorrectionStart,frCluster->m_offsetCorrectionStart,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gPayloadLengthStatic,frCluster->m_payloadLengthStatic,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gSyncNodeMax,frCluster->m_syncNodeMax,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gNetworkManagementVectorLength,frCluster->m_networkManagementVectorLength,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     auto channel=file->fibex()->getChannelByName();
     QMap<QString,ASAM::FIBEX::FBEcu *> ecuNameList;
@@ -637,268 +680,175 @@ int wbSetFrProtocolPara(const char *portname, const char *ecuname, wb_uint8_t to
     ASAM::FIBEX::FRControllerType * controller=fxEcu->m_controllers.begin().value();
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pAllowHaltDueToClock,controller?controller->m_allowHaltDueToClock:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pAllowPassiveToActive,controller?controller->m_allowPassiveToActive:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pdAcceptedStartupRange,controller?controller->m_acceptedStartupRange:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pClusterDriftDamping,controller?controller->m_clusterDriftDamping:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pDecodingCorrection,controller?controller->m_decodingCorrection:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pDelayCompensation_A,controller?controller->m_delayCompensationA:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pDelayCompensation_B,controller?controller->m_delayCompensationB:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pdListenTimeout,controller?controller->m_listenTimeout:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pExternOffsetCorrection,controller?controller->m_externOffsetCorrection:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pExternRateCorrection,controller?controller->m_externRateCorrection:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pKeySlotId,controller?controller->m_keySlotUsage.m_keySlotId:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pKeySlotUsedForStartup,controller?(controller->m_keySlotUsage.m_keySlotUsage==ASAM::FIBEX::FibexTypes::FRKeySlotUsageSt::STARTUP_SYNC?1:0):0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     tt=controller?(controller->m_keySlotUsage.m_keySlotUsage != ASAM::FIBEX::FibexTypes::FRKeySlotUsageSt::NONE?1:0):0;
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pKeySlotUsedForSync,tt,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pLatestTx,controller?controller->m_latestTx:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pMacroInitialOffset_A,controller?controller->m_macroInitialOffsetA:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pMacroInitialOffset_B,controller?controller->m_macroInitialOffsetB:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pMicroInitialOffset_A,controller?controller->m_microInitialOffsetA:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pMicroInitialOffset_B,controller?controller->m_microInitialOffsetB:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pMicroPerCycle,controller?controller->m_microPerCycle:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pOffsetCorrectionOut,controller?controller->m_offsetCorrectionOut:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pRateCorrectionOut,controller?controller->m_rateCorrectionOut:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pSingleSlotEnabled,controller?controller->m_singleSlotEnabled:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     if(ecu->m_fxEcu->m_connectors.isEmpty())
         return -6;
     ASAM::FIBEX::FRConnectorType *frConnector=ecu->m_fxEcu->m_connectors.constBegin().value();
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pWakeupChannel,frConnector?frConnector->m_wakeUpChannel:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pWakeupPattern,controller?controller->m_wakeUpPattern:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     cmd=buildFlexRayCmdSetParam(eFrPcNode,eFrNp_pPayloadLengthDynMax,controller?controller->m_maxDynamicPayloadLength:0,toSlave);
-    sendFrSetCommand(portname,cmd,false);
+    cmdlist.emplace_back(cmd);
 
     return 0;
 }
 
-int wbLoadFibexFile(const char *chnName, const char *fibexPath)
-{
-    QString name(chnName);
-    if(ChnFibexMap.contains(name))
-        return -2;
-    pFbFrames frame(new ChnFibex(chnName));
-    if(!frame->loadFibex(fibexPath))
-        return -1;
-
-    ChnFibexMap[QString(chnName)]=frame;
-    return 0;
-}
-
-int wbUnloadFibexFile(const char *chnName)
-{
-    ChnFibexMap.remove(QString(chnName)) ;
-    return 0;
-}
-
-
-int wbGetFibexByChn(const char *chnName, PFibex *pfibex)
-{
-    if(!ChnFibexMap.contains(chnName))
-        return -1;
-    *pfibex= ChnFibexMap[chnName]->getFibex().data();
-    return 0;
-}
-
-int wbImportEcuParaFromFile(const char *chnName, const char *filePath)
-{
-    return 0;
-}
-
-static inline ASAM::FIBEX::FBSignal *getSignalFromFrame(const ASAM::FIBEX::FBFrame *pFrame, const std::string &sigName)
-{
-    if (pFrame == nullptr || sigName.empty()) return nullptr;
-
-    for (auto iter = pFrame->m_signals.begin(); iter != pFrame->m_signals.end(); iter++) {
-        if (iter.value()->name().toStdString() == sigName) {
-            return iter.value();
-        }
-    }
-    return nullptr;
-}
-
-int wbChangeFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, int64 raw_Value)
+int ChangeFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_int64_t raw_Value)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
-        return -1;
+        return FIBEX_NOT_LOADED;
     ASAM::FIBEX::FBFrame *fbFrame = pf->FBFramesInfoMap[QString(frameName)];
     ASAM::FIBEX::FBSignal *pSignal;
     pSignal = getSignalFromFrame(fbFrame, signalName);
     if (pSignal == nullptr) {
-        return -2;
+        return NAME_NOT_FOUND_IN_FIBEX;
     }
     double rawValue = static_cast<double>(raw_Value);
     if (rawValue < pSignal->minimumRawValue() || rawValue > pSignal->maximumRawValue())
-        return -1;
+        return VALUE_OVER_RANGE;
     pSignal->setSigRawValue(rawValue);
     pSignal->setSigPhyValue(pSignal->rawToPhysicalValue(rawValue));
 
-    MessageID id;
-    id.flexrayId.slotId=fbFrame->m_slotId;
-    id.flexrayId.cycleCount=fbFrame->m_baseCycle;
-    id.flexrayId.repetition=fbFrame->m_cycleRepetition;
-
-    int index=-1;
-    int ret=Usermanager->getFrMsgIndex(chnName,id,index);
-    if(ret==SUCCESS&&index!=-1)
-        wbStartSendFrFrame(chnName,frameName);
     return 0;
 }
 
-int wbChangeFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phy_Nalue)
+int ChangeFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phy_Nalue)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
-        return -1;
+        return FIBEX_NOT_LOADED;
     ASAM::FIBEX::FBFrame *fbFrame = pf->FBFramesInfoMap[QString(frameName)];
     ASAM::FIBEX::FBSignal *pSignal;
     pSignal = getSignalFromFrame(fbFrame, signalName);
     if (pSignal == nullptr) {
-        return -2;
+        return NAME_NOT_FOUND_IN_FIBEX;
     }
     double raw_value = pSignal->physicalToRawValue(phy_Nalue);
     if (raw_value < pSignal->minimumRawValue() || raw_value > pSignal->maximumRawValue())
-        return -1;
+        return VALUE_OVER_RANGE;
     pSignal->setSigRawValue(raw_value);
     pSignal->setSigPhyValue(pSignal->rawToPhysicalValue(raw_value));
 
-    MessageID id;
-    id.flexrayId.slotId=fbFrame->m_slotId;
-    id.flexrayId.cycleCount=fbFrame->m_baseCycle;
-    id.flexrayId.repetition=fbFrame->m_cycleRepetition;
-
-    int index=-1;
-    int ret=Usermanager->getFrMsgIndex(chnName,id,index);
-    if(ret==SUCCESS&&index!=-1)
-        wbStartSendFrFrame(chnName,frameName);
-    return 0;
+    return SUCCESS;
 }
 
-int wbStartSendFrFrame(const char *chnName, const char *frameName)
+int mkStartSendFrFrameCmd(const char *chnName, const char *frameName, int index, std::vector<wbByteArray> &cmdList)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
-        return -1;
-    return pf->startSendFrame(frameName);
+        return FIBEX_NOT_LOADED;
+    return pf->mkSendFrameCmd(frameName,index,cmdList);
 }
 
-int wbStopSendFrFrame(const char *chnName, const char *frameName)
+int GetFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_uint64_t *rawValue)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
-        return -1;
-    return pf->stopSendFrame(frameName);
-}
-
-int wbSaveFrFrameToDevice(const char *chnName, const char *frameName)
-{
-    auto pf=ChnFibexMap.value(QString(chnName));
-    if(!pf)
-        return -1;
-    return pf->saveFrame(frameName);
-}
-
-int wbDelFrFrameFromDevice(const char *chnName, const char *frameName)
-{
-    auto pf=ChnFibexMap.value(QString(chnName));
-    if(!pf)
-        return -1;
-    return pf->delFrame(frameName);
-}
-
-
-int wbGetFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, uint64 *rawValue)
-{
-    auto pf=ChnFibexMap.value(QString(chnName));
-    if(!pf)
-        return -1;
+        return FIBEX_NOT_LOADED;
     ASAM::FIBEX::FBFrame *fbFrame = pf->FBFramesInfoMap[QString(frameName)];
     ASAM::FIBEX::FBSignal *pSignal;
     pSignal = getSignalFromFrame(fbFrame, signalName);
     if (pSignal == nullptr) {
-        return -2;
+        return NAME_NOT_FOUND_IN_FIBEX;
     }
     double raw;
     pSignal->getSigCurRawValue(raw);
     *rawValue=raw;
-    return 0;
+    return SUCCESS;
 }
 
-int wbGetFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
+int GetFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
-        return -1;
+        return FIBEX_NOT_LOADED;
     ASAM::FIBEX::FBFrame *fbFrame = pf->FBFramesInfoMap[QString(frameName)];
     ASAM::FIBEX::FBSignal *pSignal;
     pSignal = getSignalFromFrame(fbFrame, signalName);
     if (pSignal == nullptr) {
-        return -2;
+        return NAME_NOT_FOUND_IN_FIBEX;
     }
     double raw;
     pSignal->getSigCurRawValue(raw);
     *phyValue=pSignal->getSigCurPhyValue();
-    return 0;
+    return SUCCESS;
 }
 
-int wbDelAllSavedFrFrameFromDevice(const char *chnName)
-{
-    return wbDelAllFrTimeTriggerMsg(chnName);
-}
-
-int wbGetAllFrFrameNames(const char *chnName, char msgsName[][FRAMENAME_LEN], int *length)
+int GetAllFrFrameNames(const char *chnName, char msgsName[][FRAMENAME_LEN], int *length)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
-        return -1;
+        return FIBEX_NOT_LOADED;
     memset(msgsName, 0, FRAMENAME_LEN* *length);
     int i = 0;
     for (auto& FBFrame : pf->FBFramesInfoMap) {
@@ -908,55 +858,54 @@ int wbGetAllFrFrameNames(const char *chnName, char msgsName[][FRAMENAME_LEN], in
         i++;
     }
     *length = i;
-    return 0;
+    return SUCCESS;
 }
 
-int wbGetAllFrSignalNames(const char *chnName, char sigsName[][SIGNAME_LEN], int *length)
+int GetAllFrSignalNames(const char *chnName, char signalNames[][SIGNAME_LEN], int *length)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
-        return -1;
-    memset(sigsName, 0, SIGNAME_LEN**length);
+        return FIBEX_NOT_LOADED;
+    memset(signalNames, 0, SIGNAME_LEN**length);
     int i = 0;
-    for (auto FBFrame : pf->FBFramesInfoMap) {
-        for (auto FBSig : FBFrame->m_signals) {
+    for (auto& FBFrame : pf->FBFramesInfoMap) {
+        for (auto& FBSig : FBFrame->m_signals) {
             if(i>=*length)
                 return ERR_NO_ENOUGH_SPACE;
-            memcpy(sigsName[i], FBSig->name().toUtf8().data(), FBSig->name().size() + 1);
+            memcpy(signalNames[i], FBSig->name().toUtf8().data(), FBSig->name().size() + 1);
             i++;
         }
     }
     *length = i;
-    return 0;
+    return SUCCESS;
 }
 
-int wbGetFrSignalsInFrame(const char *chnName, const char *frameName, char sigsName[][SIGNAME_LEN], int *length)
+int GetFrSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][SIGNAME_LEN], int *length)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
-        return -1;
+        return FIBEX_NOT_LOADED;
     auto f=pf->FBFramesInfoMap.value(frameName);
     if(!f)
-        return -2;
-    memset(sigsName, 0, SIGNAME_LEN**length);
+        return NAME_NOT_FOUND_IN_FIBEX;
+    memset(signalNames, 0, SIGNAME_LEN**length);
     int i=0;
     for (auto& FBSig : f->m_signals) {
         if(i>=*length)
             return ERR_NO_ENOUGH_SPACE;
-        memcpy(sigsName[i], FBSig->name().toUtf8().data(), FBSig->name().size() + 1);
+        memcpy(signalNames[i], FBSig->name().toUtf8().data(), FBSig->name().size() + 1);
         i++;
     }
 
     *length = i;
-    return 0;
-
+    return SUCCESS;
 }
 
-int wbGetFrFrameInfo(const char *chnName, const char *frameName, FibexFrameInfo *msgInfo)
+int GetFrFrameInfo(const char *chnName, const char *frameName, FibexFrameInfo *msgInfo)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
-        return -1;
+        return FIBEX_NOT_LOADED;
     bool isInOneNode = false;
     quint8 i = 0;
     for (auto iter = pf->FBFrmsInNodeMap.cbegin(); iter != pf->FBFrmsInNodeMap.cend(); iter++) {
@@ -1061,15 +1010,15 @@ int wbGetFrFrameInfo(const char *chnName, const char *frameName, FibexFrameInfo 
             msgInfo->signalsNum = signalNum;
         }
     }
-    return 0;
+    return SUCCESS;
 }
 
-int wbGetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalInfo *sigInfo)
+int GetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalInfo *sigInfo)
 {
     quint8 k = 0;
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
-        return -1;
+        return FIBEX_NOT_LOADED;
     for (auto iter = pf->FBFrmsInNodeMap.cbegin(); iter != pf->FBFrmsInNodeMap.cend(); iter++) {
         for (auto pFrame : iter.value().outputFrames) {
             for (auto& pSignal : pFrame->m_signals) {
@@ -1111,5 +1060,23 @@ int wbGetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalIn
         }
     }
     sigInfo->receiversNum = k;
-    return 0;
+    return SUCCESS;
 }
+
+int getMsgIdByName(const char *chnName, const char *frameName, wizbus::MessageID &id)
+{
+    auto pf=ChnFibexMap.value(QString(chnName));
+    if(!pf)
+        return FIBEX_NOT_LOADED;
+    ASAM::FIBEX::FBFrame *fbFrame = pf->FBFramesInfoMap[QString(frameName)];
+    if (fbFrame == nullptr) {
+        return NAME_NOT_FOUND_IN_FIBEX;
+    }
+
+    id.flexrayId.slotId=fbFrame->m_slotId;
+    id.flexrayId.offset=fbFrame->m_baseCycle;
+    id.flexrayId.repetition=fbFrame->m_cycleRepetition;
+
+    return SUCCESS;
+}
+

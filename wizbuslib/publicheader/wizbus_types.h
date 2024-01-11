@@ -1,7 +1,6 @@
 #ifndef WIZBUS_TYPES_H
 #define WIZBUS_TYPES_H
-
-//#include <QtCore/qglobal.h>
+#include <vector>
 #ifndef Q_DECL_EXPORT
 #  define Q_DECL_EXPORT     __declspec(dllexport)
 #  define Q_DECL_IMPORT     __declspec(dllimport)
@@ -45,7 +44,7 @@ typedef unsigned long long wb_uint64_t;
 typedef float wb_float32_t;
 typedef void* WB_HANDLE;
 
-
+typedef std::vector<wb_uint8_t> wbByteArray;
 //CAN 波特率定义
 enum CanBaudrate:wb_uint64_t{
     //仲裁段和数据段可设置的波特率

@@ -44,8 +44,5 @@ INCLUDEPATH += $$TOPBUILDDIR
 
 include(wizbuslib.pri)
 
-HEADERS +=
-
-SOURCES +=
 
 include($$PWD/../common.pri)

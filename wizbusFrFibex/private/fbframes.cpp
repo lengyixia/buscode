@@ -1,10 +1,18 @@
 #include "fbframes.h"
-#include "./froperator.h"
-#include "usermanager.h"
-
+#include "wizbus_error.h"
 using namespace ASAM::FIBEX;
 
+static inline ASAM::FIBEX::FBSignal *getSignalFromFrame(const ASAM::FIBEX::FBFrame *pFrame, const std::string &sigName)
+{
+    if (pFrame == nullptr || sigName.empty()) return nullptr;
 
+    for (auto iter = pFrame->m_signals.begin(); iter != pFrame->m_signals.end(); iter++) {
+        if (iter.value()->name().toStdString() == sigName) {
+            return iter.value();
+        }
+    }
+    return nullptr;
+}
 
 uint8_t CalculateCRC8(const uint8_t* buf, uint8_t len,uint8_t start,uint8_t poly)
 {
@@ -42,7 +50,6 @@ ChnFibex::ChnFibex(const std::string &chname):m_ChnName(chname)
 
 ChnFibex::~ChnFibex()
 {
-    Usermanager->delFrIdCalcFunc(m_ChnName);
 }
 
 bool ChnFibex::loadFibex(const char *fibexPath)
@@ -64,11 +71,15 @@ bool ChnFibex::loadFibex(const char *fibexPath)
         for (auto& pFrame : fibexFile->fibex()->m_frames) {
             FBFramesInfoMap.insert(pFrame->name(), pFrame);
         }
+        return true;
     }
 
-    auto func=std::bind(&ChnFibex::CalcFrMesageId,this,std::placeholders::_1,std::placeholders::_2);
-    Usermanager->registerFrIdCalcFunc(m_ChnName,func);
-    return res;
+    return false;
+}
+
+std::function<void (wizbus::MessageID &, std::string &)> ChnFibex::getCalcIdFunc()
+{
+    return std::bind(&ChnFibex::CalcFrMesageId,this,std::placeholders::_1,std::placeholders::_2);
 }
 
 uint64_t ChnFibex::getSignalRawValue(const QString frameName, const QString sigName, const uint8_t *data)
@@ -92,143 +103,11 @@ QSharedPointer<ASAM::FIBEX::File> ChnFibex::getFibex() const
     return fibexFile;
 }
 
-int ChnFibex::startSendFrame(const QString &frameName)
-{
-    auto cmdvec=makeSendFrMsgCmd(frameName);
-
-    for(auto& cmd:cmdvec)
-        Usermanager->sendChnSetCommand(m_ChnName,cmd,false);
-    return 0;
-}
-
-int ChnFibex::stopSendFrame(const QString &frameName)
+int ChnFibex::mkSendFrameCmd(const QString &frameName, int index, std::vector<wbByteArray>& cmdList)
 {
     ASAM::FIBEX::FBFrame *fbFrame =FBFramesInfoMap[QString(frameName)];
     if(!fbFrame)
-        return -1;
-    int index=requesetMsgIndex(fbFrame);
-    if(index==-1)
-        return -2;
-    wbByteArray cmd{0x10};
-    //flexray设定的index字段
-    cmd.emplace_back(0x01);
-    cmd.emplace_back(index);
-
-    //counter 字段
-    cmd.emplace_back(0);
-
-    // [3]: 操作编码:
-    //  - 0x00: Turn message XX XX ON
-    //  - 0x01: Turn message XX XX OFF
-    //  - 0x10: Delete message XX XX OFF
-    //  - 0x30: Delete all messsages
-    //  - 0xA0: Save all Time-Triggered messages
-    cmd.emplace_back(0x01);//操作编码
-    return Usermanager->sendChnSetCommand(m_ChnName,cmd,false);
-}
-
-int ChnFibex::delFrame(const QString &frameName)
-{
-    ASAM::FIBEX::FBFrame *fbFrame =FBFramesInfoMap[QString(frameName)];
-    if(!fbFrame)
-        return -1;
-    int index=requesetMsgIndex(fbFrame,true);
-    if(index==-1)
-        return -2;
-    wbByteArray cmd{0x10};
-    //flexray设定的index字段
-    cmd.emplace_back(0x01);
-    cmd.emplace_back(index);
-
-    //counter 字段
-    cmd.emplace_back(0);
-
-    // [3]: 操作编码:
-    //  - 0x00: Turn message XX XX ON
-    //  - 0x01: Turn message XX XX OFF
-    //  - 0x10: Delete message XX XX OFF
-    //  - 0x30: Delete all messsages
-    //  - 0xA0: Save all Time-Triggered messages
-    cmd.emplace_back(0x10);//操作编码
-    return Usermanager->sendChnSetCommand(m_ChnName,cmd,false);
-}
-
-int ChnFibex::saveFrame(const QString &frameName)
-{
-    ASAM::FIBEX::FBFrame *fbFrame =FBFramesInfoMap[QString(frameName)];
-    if(!fbFrame)
-        return -1;
-    int index=requesetMsgIndex(fbFrame,false);
-    if(index==-1)
-        return -2;
-    wbByteArray cmd{0x10};
-    //flexray设定的index字段
-    cmd.emplace_back(0x01);
-    cmd.emplace_back(index);
-
-    //counter 字段
-    cmd.emplace_back(0);
-
-    // [3]: 操作编码:
-    //  - 0x00: Turn message XX XX ON
-    //  - 0x01: Turn message XX XX OFF
-    //  - 0x10: Delete message XX XX OFF
-    //  - 0x30: Delete all messsages
-    //  - 0xA0: Save all Time-Triggered messages
-    cmd.emplace_back(0xA0);//操作编码
-    return Usermanager->sendChnSetCommand(m_ChnName,cmd,false);
-}
-
-void ChnFibex::CalcFrMesageId(wizbus::MessageID &id, std::string &framename)
-{
-    if(fibexFile->filename().isEmpty()) //没加载数据库
-    {
-        return;
-    }
-    else
-    {
-        auto fibex=fibexFile->fibex();
-        if(fibex->m_channels.isEmpty())
-        {
-            return;
-        }
-        else
-        {
-            auto chn=fibex->m_channels.begin().value();
-            QList<ASAM::FIBEX::FBFrame*> matchedFrames = chn->m_slotFrames.values(id.flexrayId.slotId);
-            ASAM::FIBEX::FBFrame *fbFrame = NULL;
-            for (auto f : matchedFrames) {
-                if (!((id.flexrayId.cycleCount - f->m_baseCycle) % (f->m_cycleRepetition))
-                    ) {
-                    fbFrame = f;
-                    break;
-                }
-            }
-            if(!fbFrame)
-            {
-                framename="";
-                id.flexrayId.offset=0;
-                id.flexrayId.repetition=0;
-            }
-            else
-            {
-                id.flexrayId.offset= fbFrame->m_baseCycle;
-                id.flexrayId.repetition=fbFrame->m_cycleRepetition;
-                framename=fbFrame->name().toStdString();
-            }
-        }
-    }
-}
-
-std::vector<std::vector<uint8_t> > ChnFibex::makeSendFrMsgCmd(const QString &frameName)
-{
-    std::vector<std::vector<uint8_t>> cmdVector;
-    ASAM::FIBEX::FBFrame *fbFrame =FBFramesInfoMap[QString(frameName)];
-    if(!fbFrame)
-        return cmdVector;
-    int index=requesetMsgIndex(fbFrame);
-    if(index==-1)
-        return cmdVector;
+        return NAME_NOT_FOUND_IN_FIBEX;
     std::list<ASAM::FIBEX::FBSignal *> aliveCounterSignals;
     std::list<ASAM::FIBEX::FBSignal *> checksumSignals;
     for (auto& pSignal : fbFrame->m_signals) {
@@ -239,7 +118,7 @@ std::vector<std::vector<uint8_t> > ChnFibex::makeSendFrMsgCmd(const QString &fra
         }
     }
     if (aliveCounterSignals.empty()) {
-        cmdVector.push_back(mkNoCounterMsgCmd(fbFrame,index));
+        cmdList.push_back(mkNoCounterMsgCmd(fbFrame,index));
     } else {
         auto data = generateData(fbFrame);
         for (int counter = 0; counter <= 0x0E; counter++) {
@@ -312,30 +191,54 @@ std::vector<std::vector<uint8_t> > ChnFibex::makeSendFrMsgCmd(const QString &fra
 
                 pSignal->encode(reinterpret_cast<uint8_t *>(data.data()), crc);
             }
-            cmdVector.emplace_back(mkCounterMsgCmd(fbFrame,index,counter,data));
+            cmdList.emplace_back(mkCounterMsgCmd(fbFrame,index,counter,data));
         }
     }
-    return cmdVector;
+    return SUCCESS;
 }
 
-int ChnFibex::requesetMsgIndex(FBFrame *fbFrame, bool willdel)
+
+void ChnFibex::CalcFrMesageId(wizbus::MessageID &id, std::string &framename)
 {
-    MessageID id;
-    id.flexrayId.slotId=fbFrame->m_slotId;
-    id.flexrayId.offset=fbFrame->m_baseCycle;
-    id.flexrayId.repetition=fbFrame->m_cycleRepetition;
-
-    int index=-1;
-    Usermanager->requestFrMsgIndex(m_ChnName,id,index,willdel);
-    return index;
+    if(fibexFile->filename().isEmpty()) //没加载数据库
+    {
+        return;
+    }
+    else
+    {
+        auto fibex=fibexFile->fibex();
+        if(fibex->m_channels.isEmpty())
+        {
+            return;
+        }
+        else
+        {
+            auto chn=fibex->m_channels.begin().value();
+            QList<ASAM::FIBEX::FBFrame*> matchedFrames = chn->m_slotFrames.values(id.flexrayId.slotId);
+            ASAM::FIBEX::FBFrame *fbFrame = NULL;
+            for (auto f : matchedFrames) {
+                if (!((id.flexrayId.cycleCount - f->m_baseCycle) % (f->m_cycleRepetition))
+                    ) {
+                    fbFrame = f;
+                    break;
+                }
+            }
+            if(!fbFrame)
+            {
+                framename="";
+                id.flexrayId.offset=0;
+                id.flexrayId.repetition=0;
+            }
+            else
+            {
+                id.flexrayId.offset= fbFrame->m_baseCycle;
+                id.flexrayId.repetition=fbFrame->m_cycleRepetition;
+                framename=fbFrame->name().toStdString();
+            }
+        }
+    }
 }
 
-int ChnFibex::requesetMsgIndex(const wizbus::MessageID &id, bool willdel)
-{
-    int index=-1;
-    Usermanager->requestFrMsgIndex(m_ChnName,id,index,willdel);
-    return index;
-}
 
 std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index)
 {
