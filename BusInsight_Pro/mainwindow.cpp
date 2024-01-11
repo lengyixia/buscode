@@ -5,7 +5,6 @@
 
 #include "projectobject.h"
 #include "tracepage.h"
-#include "graphicpage.h"
 #include "graphicwidget.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
@@ -817,9 +816,8 @@ void MainWindow::newGraphicWindow()
     auto [windowName,ok] = getNewWindowName(name,m_graphicNum);
     if(!ok) return;
 
-    GraphicPage *g = new GraphicPage;
+    GraphicWidget *g = new GraphicWidget;
     AppSingleton<ProjectSaveHelper>::instance().addWidget(g);
-//    GraphicWidget *g = new GraphicWidget; //正在修改，企图使用这个重写的类
     createWorkWidnow(m_graphicMenu,g,windowName,m_graphicNum);
 }
 

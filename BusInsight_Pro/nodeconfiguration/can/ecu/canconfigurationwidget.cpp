@@ -10,7 +10,7 @@
 #include "canperiodicmessage.h"
 #include "hexeditdialog.h"
 #include "projectsavehelper.h"
-#include "graphicpage.h"
+#include "graphicwidget.h"
 #include "dbobjselectdialog.h"
 #include "datawindow.h"
 #include "appmessagebox.h"
@@ -109,19 +109,19 @@ void CanConfigurationWidget::addsignalselect(const QString &winName, const QStri
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();   
     if(winName == ""){
         obj.getMainwindow()->quickCreateGraphic();
-        QList<GraphicPage *> graphiclist = obj.getGraphicList();
+        QList<GraphicWidget *> graphiclist = obj.getGraphicList();
 
-        GraphicPage *latestPage = graphiclist.last();
-        latestPage->addselectSignal(chnname,signalName);
+        GraphicWidget *latestPage = graphiclist.last();
+        latestPage->addSignal(chnname,signalName);
         latestPage->show();
 
     }else {
-        QList<GraphicPage *> graphiclist = obj.getGraphicList();
-        for (GraphicPage *page : graphiclist)
+        QList<GraphicWidget *> graphiclist = obj.getGraphicList();
+        for (GraphicWidget *page : graphiclist)
         {
             if (page->windowTitle() == winName)
             {
-                page->addselectSignal(chnname,signalName);
+                page->addSignal(chnname,signalName);
                 break;
             }
         }
@@ -282,11 +282,11 @@ void CanConfigurationWidget::on_disableBtn_clicked()
 void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
 {
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    QList<GraphicPage *> graphiclist = obj.getGraphicList();
+    QList<GraphicWidget *> graphiclist = obj.getGraphicList();
     QList<DataWindow *> datawindowlist = obj.getDataWindowList();
 
     QStringList list;
-    for (GraphicPage *page : graphiclist)
+    for (GraphicWidget *page : graphiclist)
     {
         list.append(page->windowTitle());
     }

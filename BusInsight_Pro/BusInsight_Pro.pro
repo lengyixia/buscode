@@ -87,7 +87,6 @@ HEADERS += \
     iproject.h \
     logformat.h \
     monitorpage/busloadpage/statisticsdata.h \
-    monitorpage/graphicpage/graphicvaluechangedialog.h \
     monitorpage/graphicpage/graphicwidget.h \
     monitorpage/logviewwindow/logviewthread.h \
     monitorpage/logviewwindow/logviewwidget.h \
@@ -95,7 +94,6 @@ HEADERS += \
     monitorpage/busloadpage/busloadpage.h \
     monitorpage/busloadpage/busloadrow.h \
     monitorpage/datawindow/datawindow.h \
-    monitorpage/graphicpage/graphicpage.h \
     monitorpage/graphicpage/indexallocater.h \
     monitorpage/tracepage/blflogwritter.h \
     monitorpage/tracepage/tracefilterdata.h \
@@ -243,7 +241,6 @@ SOURCES += \
     iconfig.cpp \
     iproject.cpp \
 #    logwriter.cpp \
-    monitorpage/graphicpage/graphicvaluechangedialog.cpp \
     monitorpage/graphicpage/graphicwidget.cpp \
     monitorpage/logviewwindow/logviewthread.cpp \
     monitorpage/logviewwindow/logviewwidget.cpp \
@@ -252,7 +249,6 @@ SOURCES += \
     monitorpage/busloadpage/busloadpage.cpp \
     monitorpage/busloadpage/busloadrow.cpp \
     monitorpage/datawindow/datawindow.cpp \
-    monitorpage/graphicpage/graphicpage.cpp \
     monitorpage/graphicpage/indexallocater.cpp \
     monitorpage/tracepage/blflogwritter.cpp \
     monitorpage/tracepage/tracefoldmodel.cpp \

@@ -5,7 +5,7 @@
 #include <QVariantMap>
 #include <QFileInfo>
 
-#include "graphicpage.h"
+#include "graphicWidget.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
 #include "simulationpage.h"
@@ -177,18 +177,16 @@ void ProjectLoadHelper::loadGraphicWindow()
         PAttriArray pageArray = module->getAttribudeArray(pageName);
         if(!pageArray) return;
         const QVariantMap &pageMap = pageArray->getAttriMap();
-        QList<std::pair<QString,QString>> vrList;//<vname,signame>
+
+        GraphicWidget *g = new GraphicWidget;
         for(int j=0;;++j)
         {
             const QString rowName = QString("Row%1").arg(j);
             if(!pageMap.contains(rowName)) break;
             const QStringList list = pageMap[rowName].toString().split(":");
-            vrList.push_back(std::make_pair(list[0],list[1]));
+            g->addSignal(list[0],list[1]);
         }
         const QString windowTitle = pageMap["Title"].toString();
-
-        GraphicPage *g = new GraphicPage;
-        g->addNewSignals(vrList);
         m_mainWindow.createWorkWidnow(m_mainWindow.m_graphicMenu,
                                       g,
                                       windowTitle,

@@ -22,7 +22,7 @@ void CanTransmitter::removeMsgFromTransmitter(CanPeriodicMessage *msg)
     const QString chnName = msg->getChnName();
     if(!canTransmitterMap.contains(chnName)) return;
 
-    auto &transmitter = canTransmitterMap[chnName];
+    auto transmitter = canTransmitterMap[chnName];
     transmitter->removeMessage(msg);
     if(transmitter->getMessageCount()==0)
     {
