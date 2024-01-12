@@ -811,7 +811,7 @@ int    wbClearCanRecvQueue(wb_int8_t *portname)
     return Usermanager->clearRxMessageBuffer(port);
 }
 
-static void analysisCandata(CanRecvCallBack callback,RxDataMessage* messag)
+static void analysisCandata(CanRecvCallBack callback,PRxMsg messag)
 {
     wb_uint8_t ff=0;
     ff=messag->option.CanOption.option;

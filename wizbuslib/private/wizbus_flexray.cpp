@@ -98,7 +98,7 @@ int wbSendFrMsg(const wb_int8_t *portname, wb_uint8_t option, wb_uint16_t slotid
     return Usermanager->sendMessage(std::string((char*)portname),&txmess,false);
 }
 
-static void analysisFrdata(FrRecvCallBack callback,RxDataMessage* messag)
+static void analysisFrdata(FrRecvCallBack callback,PRxMsg&& messag)
 {
     wb_uint8_t ff=0;
     ff=messag->option.CanOption.option;
@@ -129,7 +129,7 @@ int wbEnableFrTimeTriggerMsg(const wb_int8_t *portname, wb_uint16_t slotid, wb_u
     id.flexrayId.offset=offset;
     id.flexrayId.repetition=repetition;
     int idex=-1;
-    int ret=Usermanager->requestFrMsgIndex(port,id,idex,false);
+    int ret=Usermanager->getFrMsgIndex(port,id,idex);
     if(ret)
         return ret;
     if(idex==-1)
@@ -491,12 +491,14 @@ int wbLoadFibexFile(const char *chnName, const char *fibexPath)
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,fibexPath);
-    if(ret)
-        return ret;
+    if(!ret)
+        return FIBEX_PARSE_FAIL;
 
     typedef int(*FUNC2)(const char*,std::function<void (wizbus::MessageID &, std::string &)>& func);
     FUNC2 fun2=(FUNC2)Usermanager->getFibexFuncAddr("getChnCalcIdFunc");
-    std::function<void (wizbus::MessageID &id, std::string &framename)> funccallback;
+    std::function<void (wizbus::MessageID &id, std::string &framename)> funccallback=nullptr;
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
     ret=fun2(chnName,funccallback);
     if(ret==SUCCESS)
     Usermanager->registerFrIdCalcFunc(chnName,funccallback);
@@ -658,7 +660,7 @@ int wbStartSendFrFrame(const char *chnName, const char *frameName)
     if(!ret)
     {
         int index=-1;
-        ret=Usermanager->getFrMsgIndex(chnName,id,index);
+        ret=Usermanager->requestFrMsgIndex(chnName,id,index);
         if(!ret&&index!=-1){
             typedef int(*FUNC3)(const char*,const char*,int,std::vector<wbByteArray>&);
             FUNC3 fun3= (FUNC3)Usermanager->getFibexFuncAddr("mkStartSendFrFrameCmd");
@@ -779,7 +781,7 @@ int wbGetFrSignalPhyValue(const char *chnName, const char *frameName, const char
 int wbGetAllFrFrameNames(const char *chnName, char msgsName[][FRAMENAME_LEN], int *number)
 {
     typedef int(*FUNC2)(const char*,char msgsName[][FRAMENAME_LEN],int*);
-    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("wbGetAllFrFrameNames");
+    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("GetAllFrFrameNames");
     if(!fun2)
         return GET_DLL_FUNC_ERROR;
     return fun2(chnName,msgsName,number);

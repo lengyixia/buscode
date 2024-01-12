@@ -79,15 +79,17 @@ enum FlexRayNodeParamIndex {
 std::vector<uint8_t> buildFlexRayCmdSetParam(quint8 category, quint8 id, quint64 value,bool toSlave)
 {
     std::vector<uint8_t> raw;
-    char action = 0x03;
 
     if(toSlave)
     {
+        raw.emplace_back(0xEE);
         raw.emplace_back(0xe4);
-        raw.emplace_back(0xee);
+        raw.emplace_back(0x03);
+    }
+    else{
+        raw.emplace_back(0x03);
     }
 
-    raw.emplace_back(action);
     raw.emplace_back(category);
     raw.emplace_back(id);
 
@@ -203,7 +205,7 @@ int LoadFibexFile(const char *chnName, const char *fibexPath)
     pFbFrames frame(new ChnFibex(chnName));
 
     auto ret=frame->loadFibex(fibexPath);
-    if(!ret)
+    if(ret)
         ChnFibexMap[QString(chnName)]=frame;
     return ret;
 }

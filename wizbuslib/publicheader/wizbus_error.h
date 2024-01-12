@@ -32,6 +32,6 @@
 #define WRITE_FILE_FAIL                     -125             //参数未配置
 #define FIBEX_PARSE_FAIL                    -126             //参数未配置
 #define VALUE_OVER_RANGE                    -127             //参数未配置
-#define FIBEX_ALREADY_LOADED             -128             //参数未配置
+#define FIBEX_ALREADY_LOADED             -128                //参数未配置
 
 #endif // WIZBUS_ERROR_H

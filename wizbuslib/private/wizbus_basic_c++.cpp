@@ -4,7 +4,7 @@
 #include "usermanager.h"
 
 //static  function
-static void analysisCandataObj(CAN_RECV_FUNCITON_OBJECT obj,RxDataMessage* messag)
+static void analysisCandataObj(CAN_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
 {
     wb_uint8_t ff=0;
     ff=messag->option.CanOption.option;
@@ -14,7 +14,7 @@ static void analysisCandataObj(CAN_RECV_FUNCITON_OBJECT obj,RxDataMessage* messa
         ,messag->m_timestamp.alltime,ecode,messag->PortName);
 }
 
-static void analysisLindataObj(LIN_RECV_FUNCITON_OBJECT obj,RxDataMessage* messag)
+static void analysisLindataObj(LIN_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
 {
     wb_uint8_t ff=0;
     ff=messag->option.LinOption.needAddChecksum;

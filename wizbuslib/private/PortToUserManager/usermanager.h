@@ -51,7 +51,6 @@ public:
 
     int OpenPort(const std::string& port, uint16_t buffernum);
     int ClosePort(const std::string& port);
-
     int setEnablePolling(const std::string& port,bool enalbe);
 
     int addmessageFilter(const std::string& port, const wbMessageFilter *);
@@ -110,8 +109,6 @@ public:
    int requestFrMsgIndex(const std::string&, const MessageID& id, int &index,bool willDel=false);//申请一个index
    int getFrMsgIndex(const std::string&, const MessageID& id, int &index);//查询一个index
 
-   int getPWizbusFibex(MODULE_HANDLE& p);
-
    void* getFibexFuncAddr(const char *name);
 private:
 
@@ -132,6 +129,7 @@ private:
     std::unordered_map<std::string,DevRawDataRecvCallBackObj> devRawDataCallBackMap;
 
     void packSendDeviceCmd(const std::string& devNmae,const wbByteArray& data,wbByteArray& ret);
+
     MODULE_HANDLE WizbusFibexHandle=nullptr;
 //动态加载dll
     MODULE_HANDLE gdl_Open(const std::string &dllName);//接受dll名字

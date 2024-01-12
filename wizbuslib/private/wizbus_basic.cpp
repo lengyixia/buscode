@@ -57,10 +57,14 @@ int wbSendMsg(const wb_int8_t *portname, TxDataMessage* mess)
     return Usermanager->sendMessage(port,mess,false);
 }
 
+static void dealMsgRecvCallBakc(FUNCTIONCALLBACK callback,PRxMsg&& msg){
+    callback(msg.get());
+}
+
 int wbSetMsgRecvCallBack(const wb_int8_t *chnName, FUNCTIONCALLBACK callback)
 {
     std::string port(chnName);
-    RECV_FUNCITON_OBJECT obj=std::bind(callback,std::placeholders::_1);
+    RECV_FUNCITON_OBJECT obj=std::bind(dealMsgRecvCallBakc,callback,std::placeholders::_1);
     return Usermanager->setRxMessageCallBack(port,obj);
 }
 
@@ -169,7 +173,8 @@ int wbClearRecvQueueByHandle(const WB_HANDLE handle)
 int wbSetRecvCallBackToHandle(const WB_HANDLE handle,
                             FUNCTIONCALLBACK callback)
 {
-   return Usermanager->setHandleRxCallBack(handle,callback);
+    auto cb=std::bind(dealMsgRecvCallBakc,callback,std::placeholders::_1);
+   return Usermanager->setHandleRxCallBack(handle,cb);
 }
 
 int wbClearRecvCallBackFromHandle(const WB_HANDLE handle)

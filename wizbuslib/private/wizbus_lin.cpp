@@ -309,7 +309,7 @@ int wbRecvLinMsg(const wb_int8_t *chnName, wb_uint8_t *flag, wb_uint8_t *id, wb_
     return SUCCESS;
 }
 
-static void analysisLindata(LinRecvCallBack callback,RxDataMessage* messag)
+static void analysisLindata(LinRecvCallBack callback,PRxMsg&& messag)
 {
     wb_uint8_t ff=0;
     messag->isTx?SET_BIT(ff,0):ff;

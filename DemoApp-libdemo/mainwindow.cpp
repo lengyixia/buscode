@@ -18,7 +18,6 @@
 #include <QMessageBox>
 
 #include "wizbus_flexray.h"
-#include "wizbusfrfibex.h"
 #include <QFileDialog>
 
 #define PORTNAME ui->comboBox->currentText().toLatin1().data()
@@ -119,7 +118,7 @@ void MainWindow::on_pushButton_2_clicked()
 
 void MainWindow::on_pushButton_3_clicked()
 {
-    uchar versin[1024];
+    char versin[1024];
     int ret=wbGetLibVersion(versin,1024);
     if(ret==SUCCESS)
     {
@@ -1737,7 +1736,7 @@ void MainWindow::on_pushButton_111_clicked()
 
 void MainWindow::on_pushButton_112_clicked()
 {
-    int ret=wbSetFrProtocolPara(FRCHANEL,ui->comboBox_20->currentText().toLatin1().data(),false);
+    int ret=wbSetFrProtocolPara(FRCHANEL,ui->comboBox_20->currentText().toLatin1().data(),ui->checkBox_6->isChecked());
     qDebug()<<"ret:"<<ret;
 }
 

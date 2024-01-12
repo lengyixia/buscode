@@ -30,11 +30,8 @@ include($$PWD/../common.pri)
 
 LIBS += -L$${lib_out_dir}/ \
        -lwizbus_lib  \
-       -lwizbus_frfibex_lib \
 
 
 INCLUDEPATH += $$PWD/../wizbuslib/publicheader
 DEPENDPATH += $$PWD/../wizbuslib/publicheader
 
-INCLUDEPATH += $$PWD/../wizbusFrFibex/publichead
-DEPENDPATH += $$PWD/../wizbusFrFibex/publichead

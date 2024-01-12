@@ -43,7 +43,7 @@ WB_SHARED_EXPORT int  wbEnableRecvByFrChn(const wb_int8_t *chnName,
 
 //设定Flexray控制器状态
 WB_SHARED_EXPORT int  wbSetFrControllerState(const wb_int8_t *chnName,
-                                            wb_int8_t state);
+                                                   wb_int8_t state);
 
 //发送一次自定义消息
 WB_SHARED_EXPORT int  wbSendFrMsg(const wb_int8_t *chnName,
