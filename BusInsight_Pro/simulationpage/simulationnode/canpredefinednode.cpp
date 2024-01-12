@@ -21,6 +21,7 @@ CanPredefinedNode::~CanPredefinedNode()
     {
         delete m_nodeConfigureWidget;
     }
+    qDeleteAll(m_periodicMessages);
 }
 
 QList<QString> CanPredefinedNode::getMessageData()

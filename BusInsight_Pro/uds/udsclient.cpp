@@ -4,6 +4,7 @@
 #include <QTimer>
 #include <QDebug>
 #include <QEventLoop>
+#include "wizbus_dolin.h"
 #include "xbusframe.h"
 //#include "diagnosticsettingdialog.h"
 
@@ -12,7 +13,7 @@
 extern int m_udsResult;
 UDSClient::UDSClient(UDSTPLayerBase *tpLayer, QObject *parent,QString name,UDSTPType m_tplayertype)
     : QObject(parent)
-    , nn_name(name),
+    , chnname(name),
       m_tpLayer(tpLayer),
     m_tplayertype(m_tplayertype)
 {
@@ -176,21 +177,44 @@ void UDSClient::setTpLayer(UDSTPLayerBase *tpLayer)
     connect(m_tpLayer, &UDSTPLayerBase::indication, this, &UDSClient::handleResponse);
 }
 
+void UDSClient::curservicetype(int index)
+{
+    curtype = index;
+}
+
 UDSReply *UDSClient::sendRequest(quint32 id, const QByteArray &pdu, int timeout)
 {
+    int ll  = pdu.length();
     if (m_tplayertype == UDSTPType::UDSOverCan)
     {
-        wb_uint16_t m_len =1000;
-        int ll  = pdu.length();
+        wb_uint16_t m_len =1000;        
         wb_uint8_t m = 0 ;
-        QString nmame = nn_name.split('.').at(0);
+//        QString nmame = chnname;
 
-        wbOpenChn((wb_int8_t*)nmame.toUtf8().constData(),m_len);
-        wbEnableDoCanByChn((wb_int8_t*)nmame.toUtf8().constData(),true);
+        wbOpenChn((wb_int8_t*)chnname.toUtf8().constData(),m_len);
+        wbEnableDoCanByChn((wb_int8_t*)chnname.toUtf8().constData(),true);
         bool o =true;
         quint32 id1 = reqid.toUInt(&o,16);
-        wbSetDoCanIds((wb_int8_t*)nmame.toUtf8().constData(),(wb_uint32_t)reqid.toUInt(&o,16),(wb_uint32_t)resid.toUInt(&o,16));
-        wbSendDoCanData((wb_int8_t*)nmame.toUtf8().constData(),(wb_uint8_t*)pdu.data(),(wb_uint16_t)ll,m);
+        wbSetDoCanIds((wb_int8_t*)chnname.toUtf8().constData(),(wb_uint32_t)reqid.toUInt(&o,16),(wb_uint32_t)resid.toUInt(&o,16));
+        wbSendDoCanData((wb_int8_t*)chnname.toUtf8().constData(),(wb_uint8_t*)pdu.data(),(wb_uint16_t)ll,m);
+    }
+    else if (m_tplayertype == UDSTPType::UDSOverLIN)
+    {
+        if (curtype == 0)
+        {
+            wbSendDoLinData((wb_int8_t*)chnname.toUtf8().constData(),(wb_uint8_t*)pdu.data(),(wb_uint16_t)ll);
+        }
+        else if (curtype == 1)
+        {
+            unsigned char data = '\0';
+            int len = 0;
+            wbSendDoLinData((wb_int8_t*)chnname.toUtf8().constData(),(wb_uint8_t*)&data,(wb_uint16_t)len);
+        }
+        else
+        {
+
+        }
+
     }
 
 

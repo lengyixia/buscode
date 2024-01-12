@@ -87,14 +87,13 @@ HEADERS += \
     iproject.h \
     logformat.h \
     monitorpage/busloadpage/statisticsdata.h \
-    monitorpage/graphicpage/graphicvaluechangedialog.h \
+    monitorpage/graphicpage/graphicwidget.h \
     monitorpage/logviewwindow/logviewthread.h \
     monitorpage/logviewwindow/logviewwidget.h \
     mainwindow.h \
     monitorpage/busloadpage/busloadpage.h \
     monitorpage/busloadpage/busloadrow.h \
     monitorpage/datawindow/datawindow.h \
-    monitorpage/graphicpage/graphicpage.h \
     monitorpage/graphicpage/indexallocater.h \
     monitorpage/tracepage/blflogwritter.h \
     monitorpage/tracepage/tracefilterdata.h \
@@ -127,6 +126,7 @@ HEADERS += \
     onboardapplication/sscreenitemdialog.h \
     onboardapplication/sscreenmntitemdialog.h \
     periodicmessage/canperiodicmessage.h \
+    periodicmessage/cansendthread.h \
     periodicmessage/cantransmitter.h \
     periodicmessage/linperiodicmessage.h \
     periodicmessage/lintransmitter.h \
@@ -178,6 +178,7 @@ HEADERS += \
     uds/isotpsetting.h \
     uds/prot_iso13400.h \
     uds/prot_iso15765.h \
+    uds/prot_iso17987.h \
     uds/prot_tplayer.h \
     uds/securityaccess.h \
     uds/securityaccess_global.h \
@@ -242,7 +243,7 @@ SOURCES += \
     iconfig.cpp \
     iproject.cpp \
 #    logwriter.cpp \
-    monitorpage/graphicpage/graphicvaluechangedialog.cpp \
+    monitorpage/graphicpage/graphicwidget.cpp \
     monitorpage/logviewwindow/logviewthread.cpp \
     monitorpage/logviewwindow/logviewwidget.cpp \
     main.cpp \
@@ -250,7 +251,6 @@ SOURCES += \
     monitorpage/busloadpage/busloadpage.cpp \
     monitorpage/busloadpage/busloadrow.cpp \
     monitorpage/datawindow/datawindow.cpp \
-    monitorpage/graphicpage/graphicpage.cpp \
     monitorpage/graphicpage/indexallocater.cpp \
     monitorpage/tracepage/blflogwritter.cpp \
     monitorpage/tracepage/tracefoldmodel.cpp \
@@ -282,6 +282,7 @@ SOURCES += \
     onboardapplication/sscreenitemdialog.cpp \
     onboardapplication/sscreenmntitemdialog.cpp \
     periodicmessage/canperiodicmessage.cpp \
+    periodicmessage/cansendthread.cpp \
     periodicmessage/cantransmitter.cpp \
     periodicmessage/linperiodicmessage.cpp \
     periodicmessage/lintransmitter.cpp \
@@ -334,6 +335,7 @@ SOURCES += \
     uds/isotpsetting.cpp \
     uds/prot_iso13400.cpp \
     uds/prot_iso15765.cpp \
+    uds/prot_iso17987.cpp \
     uds/prot_tplayer.cpp \
     uds/serviceinfo.cpp \
     uds/servicemodel.cpp \
