@@ -85,6 +85,9 @@ extern "C" {
 
     int getMsgIdByName(const char* chnName,const char* frameName,wizbus::MessageID& id);
 
+    int getFrameRawData(const char* chnName,
+                        const char *frameName,wbByteArray& data);
+
 #ifdef __cplusplus
     } // extern "C"
 #endif

@@ -24,6 +24,7 @@ typedef void (*FrRecvCallBack)(
                                     wb_uint16_t,     /*slotid*/
                                     wb_uint8_t,     /*offset*/
                                     wb_uint8_t,     /*repetition*/
+                                    wb_uint8_t,     /*cyclecount*/
                                     wb_uint8_t,     /*数据长度*/
                                     wb_uint8_t*,    /*数据指针*/
                                     wb_uint64_t,    /*消息时间*/
@@ -108,10 +109,11 @@ WB_SHARED_EXPORT int    wbRecvFrMsg(const wb_int8_t *chnName,
                                        wb_uint8_t* option,  //bit0:指示是否为接收消息
                                        wb_uint16_t* id, //flexray消息Id
                                        wb_uint8_t* offset, //flexray消息offset，当该路没加载数据库时，且为接收消息时，值为0
-                                       wb_uint8_t* repetition, //flexray消息repitetion，当该路没加载数据库时，且为接收消息时，值为 cyclecount
+                                       wb_uint8_t* repetition, //flexray消息repitetion
+                                       wb_uint8_t* cycleCount, //flexray消息的cycle count
                                        wb_uint8_t* dataptr,//接收数据的数组
-                                       wb_uint8_t* readDataLen, //本帧接收到的数据长度                                       
-                                       wb_uint64_t* timeinfo , //消息时间
+                                       wb_uint8_t* dataLen, //本帧接收到的数据长度
+                                       wb_uint64_t* timeStamp , //消息时间
                                        wb_uint16_t* errcode , //错误码
                                        wb_uint32_t maxWaitTime  //最长读取时间 ms
                                        );
@@ -156,12 +158,13 @@ WB_SHARED_EXPORT int  wbRecvMsgByFrHandle(const WB_HANDLE handle,
                                                 wb_uint16_t* id, //flexray消息Id
                                                 wb_uint8_t* offset, //flexray消息offset，当该路没加载数据库时，且为接收消息时，值为0
                                                 wb_uint8_t* repetition, //flexray消息repitetion，当该路没加载数据库时，且为接收消息时，值为 cyclecount
+                                                wb_uint8_t* cycleCount, //flexray消息cyclecount
                                                 wb_uint8_t* dataptr,//接收数据的数组
                                                 wb_uint8_t* readDataLen, //本帧接收到的数据长度
                                                 wb_uint64_t* timeinfo , //消息时间
                                                 wb_uint16_t* errcode , //错误码
                                                 wb_uint32_t maxWaitTime, //最长读取时间 ms
-                                                wb_int8_t portName[20]   // 此消息的端口名
+                                                wb_int8_t chnName[20]   // 此消息的端口名
                                               );
 
 
@@ -210,7 +213,7 @@ WB_SHARED_EXPORT int   wbSetFrProtocolPara( const char *chnName,
  * \param portname 要配置的Fr端口
  * \param frame_name 数据库中帧的名字
  * \param signal_name 数据库该帧中信号的的名字
- * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
+ * \return 命令执行结果：
  * */
 
 WB_SHARED_EXPORT int   wbChangeFrSignalRawValue(const char* chnName,
@@ -229,6 +232,15 @@ WB_SHARED_EXPORT int   wbChangeFrSignalPhyValue(const char* chnName,
                                               const char *frameName,
                                               const char *signalName,
                                               double phyNalue);
+
+/*!
+ * 发送一帧数据一次
+ * \param portname 要配置的Fr端口
+ * \param frame_name 数据库中帧的名字
+ * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
+ * */
+WB_SHARED_EXPORT int  wbSendFrFrameOnce(const char* chnName,
+                                        const char *frameName);
 
 /*!
  * 把一帧数据配置到下位机，下位机将开始发送此帧数据

@@ -1082,3 +1082,15 @@ int getMsgIdByName(const char *chnName, const char *frameName, wizbus::MessageID
     return SUCCESS;
 }
 
+
+int getFrameRawData(const char *chnName, const char *frameName, wbByteArray &data)
+{
+    auto pf=ChnFibexMap.value(QString(chnName));
+    if(!pf)
+        return FIBEX_NOT_LOADED;
+    ASAM::FIBEX::FBFrame *fbFrame = pf->FBFramesInfoMap[QString(frameName)];
+    if(!fbFrame)
+        return NAME_NOT_FOUND_IN_FIBEX;
+    data=pf->generateData(fbFrame);
+    return SUCCESS;
+}

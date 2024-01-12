@@ -104,7 +104,7 @@ static void analysisFrdata(FrRecvCallBack callback,PRxMsg&& messag)
     ff=messag->option.CanOption.option;
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.moduleName<<8|messag->m_errCode.errCode;
-    callback(ff,messag->m_Id.flexrayId.slotId,messag->m_Id.flexrayId.offset,messag->m_Id.flexrayId.repetition,messag->dataLeng,messag->data
+    callback(ff,messag->m_Id.flexrayId.slotId,messag->m_Id.flexrayId.offset,messag->m_Id.flexrayId.repetition,messag->m_Id.flexrayId.cycleCount,messag->dataLeng,messag->data
              ,messag->m_timestamp.alltime,ecode,messag->PortName);
 }
 
@@ -157,6 +157,7 @@ int wbRecvFrMsg(const wb_int8_t *portname,
                      wb_uint16_t *id,
                      wb_uint8_t *offset,
                      wb_uint8_t *repetition,
+                     wb_uint8_t* cycleCount, //flexray消息的cycle count
                      wb_uint8_t *dataptr,
                      wb_uint8_t *readDataLen,
                      wb_uint64_t *timeinfo,
@@ -184,7 +185,7 @@ int wbRecvFrMsg(const wb_int8_t *portname,
     * id=rxMess.m_Id.flexrayId.slotId;
     * offset=rxMess.m_Id.flexrayId.offset;
     * repetition=rxMess.m_Id.flexrayId.repetition;
-
+    * cycleCount=rxMess.m_Id.flexrayId.cycleCount;
     memcpy(dataptr,rxMess.data,rxMess.dataLeng);
     * readDataLen=rxMess.dataLeng;
 
@@ -326,12 +327,13 @@ int wbRecvMsgByFrHandle(const WB_HANDLE handle,
                             wb_uint16_t *id,
                             wb_uint8_t *offset,
                             wb_uint8_t *repetition,
+                            wb_uint8_t* cycleCount, //flexray消息cyclecount
                             wb_uint8_t *dataptr,
                             wb_uint8_t *readDataLen,
                             wb_uint64_t *timeinfo,
                             wb_uint16_t *errcode,
                             wb_uint32_t maxWaitTime,
-                            wb_int8_t portName[])
+                            wb_int8_t chnName[])
 {
     RxDataMessage rxMess;
     wb_uint16_t leng=1;
@@ -347,13 +349,14 @@ int wbRecvMsgByFrHandle(const WB_HANDLE handle,
     * id=rxMess.m_Id.flexrayId.slotId;
     * offset=rxMess.m_Id.flexrayId.offset;
     * repetition=rxMess.m_Id.flexrayId.repetition;
+    * cycleCount=rxMess.m_Id.flexrayId.cycleCount;
 
     memcpy(dataptr,rxMess.data,rxMess.dataLeng);
     * readDataLen=rxMess.dataLeng;
 
     memcpy(timeinfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
     *errcode=rxMess.m_errCode.moduleName<<8|rxMess.m_errCode.errCode;
-    strncpy(portName,rxMess.PortName,MAX_PORTNAME_LEN);
+    strncpy(chnName,rxMess.PortName,MAX_PORTNAME_LEN);
     return SUCCESS;
 }
 
@@ -743,11 +746,12 @@ int wbSaveFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint16_t slotid, wb_uint
 int  wbDelFrFrameFromDevice(const char* chnName,
                            const char *frameName)
 {
-    MessageID id;
+
     typedef int(*FUNC2)(const char*,const char*,MessageID&);
     FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("getMsgIdByName");
     if(!fun2)
         return GET_DLL_FUNC_ERROR;
+     MessageID id;
     int ret=fun2(chnName,frameName,id);
     if(!ret)
     {
@@ -827,4 +831,29 @@ int wbGetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalIn
     if(!fun2)
         return GET_DLL_FUNC_ERROR;
     return fun2(chnName,signalName,signalInfo);
+}
+
+int wbSendFrFrameOnce(const char *chnName, const char *frameName)
+{
+    typedef int(*FUNC2)(const char*,const char*,MessageID&);
+    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("getMsgIdByName");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    MessageID id;
+    int ret=fun2(chnName,frameName,id);
+    if(ret)
+        return ret;
+
+    typedef int(*FUNC3)(const char*,const char*,wbByteArray&);
+    FUNC3 fun3=(FUNC3)Usermanager->getFibexFuncAddr("getFrameRawData");
+    if(!fun3)
+        return GET_DLL_FUNC_ERROR;
+    wbByteArray data;
+
+    ret=fun3(chnName,frameName,data);
+    if(ret==SUCCESS)
+    {
+        return wbSendFrMsg(chnName,0,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition,data.data(),data.size());
+    }
+    return ret;
 }
