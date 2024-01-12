@@ -65,6 +65,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/sscreenitemdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/sscreenmntitemdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/canperiodicmessage.o
+../../make-out/x86/mid/BusInsight_Pro/release/cansendthread.o
 ../../make-out/x86/mid/BusInsight_Pro/release/cantransmitter.o
 ../../make-out/x86/mid/BusInsight_Pro/release/linperiodicmessage.o
 ../../make-out/x86/mid/BusInsight_Pro/release/lintransmitter.o
@@ -117,6 +118,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/isotpsetting.o
 ../../make-out/x86/mid/BusInsight_Pro/release/prot_iso13400.o
 ../../make-out/x86/mid/BusInsight_Pro/release/prot_iso15765.o
+../../make-out/x86/mid/BusInsight_Pro/release/prot_iso17987.o
 ../../make-out/x86/mid/BusInsight_Pro/release/prot_tplayer.o
 ../../make-out/x86/mid/BusInsight_Pro/release/serviceinfo.o
 ../../make-out/x86/mid/BusInsight_Pro/release/servicemodel.o
@@ -204,7 +206,6 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_sscreenconfigdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_sscreenitemdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_sscreenmntitemdialog.o
-../../make-out/x86/mid/BusInsight_Pro/release/moc_cantransmitter.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_lintransmitter.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_project.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_projectmanager.o
@@ -243,6 +244,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_isotpsetting.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_prot_iso13400.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_prot_iso15765.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_prot_iso17987.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_prot_tplayer.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_servicemodel.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_udsaddservicemenu.o

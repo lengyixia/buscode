@@ -30,7 +30,7 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPerio
     connect(m_msgmodel,&CanMsgModel::dataChanged,this,&CanConfigurationWidget::onCanMsgModelDataChanged);
     connect(m_sigmodel,&CanSigModel::dataChanged,this,&CanConfigurationWidget::onCanSigModelDataChanged);
 
-    connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::canMsgSendOver,this,&CanConfigurationWidget::onCanMsgSendOver);
+    connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::canMsgSendOver,this,&CanConfigurationWidget::onCanMsgSendOver,Qt::QueuedConnection);
 }
 
 CanConfigurationWidget::~CanConfigurationWidget()

@@ -126,6 +126,7 @@ HEADERS += \
     onboardapplication/sscreenitemdialog.h \
     onboardapplication/sscreenmntitemdialog.h \
     periodicmessage/canperiodicmessage.h \
+    periodicmessage/cansendthread.h \
     periodicmessage/cantransmitter.h \
     periodicmessage/linperiodicmessage.h \
     periodicmessage/lintransmitter.h \
@@ -281,6 +282,7 @@ SOURCES += \
     onboardapplication/sscreenitemdialog.cpp \
     onboardapplication/sscreenmntitemdialog.cpp \
     periodicmessage/canperiodicmessage.cpp \
+    periodicmessage/cansendthread.cpp \
     periodicmessage/cantransmitter.cpp \
     periodicmessage/linperiodicmessage.cpp \
     periodicmessage/lintransmitter.cpp \

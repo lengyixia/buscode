@@ -16,6 +16,7 @@
 #include "simulationpage.h"
 #include "canobject.h"
 #include "linobject.h"
+#include "cansendthread.h"
 #include "canreceivethread.h"
 #include "linreceivethread.h"
 #include "connobject.h"
@@ -559,13 +560,17 @@ MainWindow::MainWindow(QWidget *parent)
     //读取历史使用的项目
     loadRecentOpenProject();
 
+    //开启发送数据的线程
+    m_canSendThread = new CanSendThread(this);
+    m_canSendThread->start(QThread::HighPriority);
+
     //开启接收数据的线程
     m_canRecvThread = new CanReceiveThread(this);
-    m_canRecvThread->start(QThread::HighPriority);
     connect(m_canRecvThread,&CanReceiveThread::recvNewMsg,&AppSingleton<CanObject>::instance(),&CanObject::onRecvNewMsg,Qt::QueuedConnection);
+    m_canRecvThread->start(QThread::HighPriority);
     m_linRecvThread = new LinReceiveThread(this);
-    m_linRecvThread->start(QThread::HighPriority);
     connect(m_linRecvThread,&LinReceiveThread::recvNewMsg,&AppSingleton<LinObject>::instance(),&LinObject::onRecvNewMsg,Qt::QueuedConnection);
+    m_linRecvThread->start(QThread::HighPriority);
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&MainWindow::getCANnum);
@@ -728,16 +733,15 @@ void MainWindow::closeTab(const int& index)
 MainWindow::~MainWindow()
 {
     delete ui;
-    if(m_canRecvThread)
-    {
-        m_canRecvThread->stopReceive();
-        m_canRecvThread->wait();
-    }
-    if(m_linRecvThread)
-    {
-        m_linRecvThread->stopReceive();
-        m_linRecvThread->wait();
-    }
+
+    m_canSendThread->stopSend();
+    m_canSendThread->wait();
+
+    m_canRecvThread->stopReceive();
+    m_canRecvThread->wait();
+    m_linRecvThread->stopReceive();
+    m_linRecvThread->wait();
+
     saveRecentOpenProject();
 }
 

@@ -188,6 +188,7 @@ void CanPanelWidget::UpdateSigValue(quint32 msgId,const QString &vName,const QSt
         sig->getValueDescriptionValue(sigValue,rawValue);
     }
 
+    QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
     for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)
     {
         if(pmsg->getChnName() == vName && pmsg->getId() == msgId)
