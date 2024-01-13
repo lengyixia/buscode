@@ -7,12 +7,8 @@
 
 LinReceiveThread::LinReceiveThread(QObject *parent)
     : QThread(parent)
+    , m_running(true)
 {
-}
-
-void LinReceiveThread::stopReceive()
-{
-    m_isRunning = false;
 }
 
 void LinReceiveThread::run()
@@ -21,7 +17,7 @@ void LinReceiveThread::run()
     wb_uint16_t msglen = MSGSIZE;
     PRxMsgVec rxMsgVec;
 
-    while(m_isRunning)
+    while(m_running)
     {
         rxMsgVec.clear();
         msglen = MSGSIZE;

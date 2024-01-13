@@ -163,7 +163,6 @@ void ReplayParseThread::parseObjectToCanFdFrame(const VBLCANFDMessage64_2 &canFd
 void ReplayParseThread::run()
 {
     if(!openLogFile(false)) m_running = false;
-
     BOOL bSuccess = true;
     VBLCANMessage1 canFrm1;
     VBLCANMessage2 canFrm2;

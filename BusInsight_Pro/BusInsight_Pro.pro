@@ -126,10 +126,9 @@ HEADERS += \
     onboardapplication/sscreenitemdialog.h \
     onboardapplication/sscreenmntitemdialog.h \
     periodicmessage/canperiodicmessage.h \
-    periodicmessage/cansendthread.h \
-    periodicmessage/cantransmitter.h \
     periodicmessage/linperiodicmessage.h \
     periodicmessage/lintransmitter.h \
+    periodicmessage/sendcanmsgtask.h \
     project.h \
     projectManager/projecthelp/projectloadhelper.h \
     projectManager/projecthelp/projectsavehelper.h \
@@ -282,10 +281,9 @@ SOURCES += \
     onboardapplication/sscreenitemdialog.cpp \
     onboardapplication/sscreenmntitemdialog.cpp \
     periodicmessage/canperiodicmessage.cpp \
-    periodicmessage/cansendthread.cpp \
-    periodicmessage/cantransmitter.cpp \
     periodicmessage/linperiodicmessage.cpp \
     periodicmessage/lintransmitter.cpp \
+    periodicmessage/sendcanmsgtask.cpp \
     project.cpp \
     projectManager/projecthelp/projectloadhelper.cpp \
     projectManager/projecthelp/projectsavehelper.cpp \
@@ -406,7 +404,6 @@ INCLUDEPATH += $$PWD/aboutdialog
 INCLUDEPATH += $$PWD/upgrade
 INCLUDEPATH += $$PWD/script
 INCLUDEPATH += $$PWD/include/binlog
-INCLUDEPATH += $$PWD/include/matiteral
 INCLUDEPATH += $$PWD/libqcustomplot
 
 #pythonqt
@@ -445,15 +442,14 @@ LIBS += -L$$lib_out_dir \
         -llibqtfibex    \
         -llibQtLdf      \
         -llibqxtbase    \
-        -llibqScintilla    \
-        -lqtcsv    \
+        -llibqScintilla \
+        -lqtcsv         \
         -lwizbus_lib    \
 
 
-LIBS += -L$$PWD/lib  \
-        -lbinlog \
-        -llibcomponents \
-        -llibpythonqt \
+LIBS += -L$$PWD/lib     \
+        -lbinlog        \
+        -llibpythonqt   \
 
 INCLUDEPATH += $$(BOOST)
 

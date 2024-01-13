@@ -16,7 +16,7 @@
 #include "simulationpage.h"
 #include "canobject.h"
 #include "linobject.h"
-#include "cansendthread.h"
+#include "sendcanmsgtask.h"
 #include "canreceivethread.h"
 #include "linreceivethread.h"
 #include "connobject.h"
@@ -27,7 +27,6 @@
 #include <QTabBar>
 #include <QMap>
 #include <QAction>
-#include "qtmaterialflatbutton.h"
 #include "appmessagebox.h"
 #include "appinputdialog.h"
 
@@ -435,12 +434,12 @@ MainWindow::MainWindow(QWidget *parent)
 //    ui->frame->setStyleSheet("background-color:#FFFFFF;");
     ui->frame_3->setStyleSheet("QFrame#frame_3{border: 3px solid #8A8D90;border-width:3px;border-color: #8A8D90;background-color:#008080;}");
     //创建阴影//设置偏移//设置模糊 //设置颜色
-    QGraphicsDropShadowEffect * effect = new QGraphicsDropShadowEffect(this);    
-    effect->setOffset(3);   
-    effect->setBlurRadius(20);  
+    QGraphicsDropShadowEffect * effect = new QGraphicsDropShadowEffect(this);
+    effect->setOffset(3);
+    effect->setBlurRadius(20);
     effect->setColor(QColor("#444440"));
-    ui->frame_3->setGraphicsEffect(effect);   
-    QGraphicsDropShadowEffect * effect1 = new QGraphicsDropShadowEffect(this);   
+    ui->frame_3->setGraphicsEffect(effect);
+    QGraphicsDropShadowEffect * effect1 = new QGraphicsDropShadowEffect(this);
     effect1->setOffset(3);
     effect1->setBlurRadius(20);
     effect1->setColor(QColor("#444440"));
@@ -505,7 +504,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->tabWidget->tabBar(),&QTabBar::customContextMenuRequested,this,&MainWindow::slotPopMenu);
 
 //    QString addpageCHN = isChinese ? "+ 新建页":"+ NewPage";
-    m_addPagebtn = new QtMaterialFlatButton("+ NewPage", this);
+    m_addPagebtn = new QPushButton("+ NewPage", this);
     m_addPagebtn->setFixedSize(90,28);
 
     font.setFamily("等线");
@@ -560,21 +559,25 @@ MainWindow::MainWindow(QWidget *parent)
     //读取历史使用的项目
     loadRecentOpenProject();
 
-    //开启发送数据的线程
-    m_canSendThread = new CanSendThread(this);
-    m_canSendThread->start(QThread::HighPriority);
+    //初始化默认接口数量
+    ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+    connect(&proObj,&ProjectObject::canNumChange,this,&MainWindow::getCANnum);
+    connect(&proObj,&ProjectObject::linNumChange,this,&MainWindow::getLINnum);
 
-    //开启接收数据的线程
+    //初始化发送线程
+    m_canSendThread = new QThread(this);
+    SendCanMsgTask *sendCanMsgTask = new SendCanMsgTask;
+    sendCanMsgTask->moveToThread(m_canSendThread);
+    connect(m_canSendThread,&QThread::started,sendCanMsgTask,&SendCanMsgTask::run);
+    connect(m_canSendThread,&QThread::finished,sendCanMsgTask,&QObject::deleteLater);
+    connect(&proObj,&ProjectObject::proStatusChange,sendCanMsgTask,&SendCanMsgTask::onProStatusChange,Qt::QueuedConnection);
+    m_canSendThread->start();
+
+    //初始化接收线程
     m_canRecvThread = new CanReceiveThread(this);
     connect(m_canRecvThread,&CanReceiveThread::recvNewMsg,&AppSingleton<CanObject>::instance(),&CanObject::onRecvNewMsg,Qt::QueuedConnection);
-    m_canRecvThread->start(QThread::HighPriority);
     m_linRecvThread = new LinReceiveThread(this);
     connect(m_linRecvThread,&LinReceiveThread::recvNewMsg,&AppSingleton<LinObject>::instance(),&LinObject::onRecvNewMsg,Qt::QueuedConnection);
-    m_linRecvThread->start(QThread::HighPriority);
-
-    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
-    connect(&obj,&ProjectObject::canNumChange,this,&MainWindow::getCANnum);
-    connect(&obj,&ProjectObject::linNumChange,this,&MainWindow::getLINnum);
 
     //实例化ConnObject
     AppSingleton<ConnObject>::instance();
@@ -596,8 +599,8 @@ MainWindow::MainWindow(QWidget *parent)
     consoleWindow->setHidden(true);
 
     msapyIDE = new pythonIDE(this,cannums,linnums);
-    connect(&obj,&ProjectObject::canNumChange,msapyIDE,&pythonIDE::updateCAN);
-    connect(&obj,&ProjectObject::linNumChange,msapyIDE,&pythonIDE::updateLIN);
+    connect(&proObj,&ProjectObject::canNumChange,msapyIDE,&pythonIDE::updateCAN);
+    connect(&proObj,&ProjectObject::linNumChange,msapyIDE,&pythonIDE::updateLIN);
     msapyIDE->setWindowFlags(Qt::Drawer);
     msapyIDE->hide();
 
@@ -734,14 +737,12 @@ MainWindow::~MainWindow()
 {
     delete ui;
 
-    m_canSendThread->stopSend();
+    m_canSendThread->quit();
     m_canSendThread->wait();
-
-    m_canRecvThread->stopReceive();
+    m_canRecvThread->setRunning(false);
     m_canRecvThread->wait();
-    m_linRecvThread->stopReceive();
+    m_linRecvThread->setRunning(false);
     m_linRecvThread->wait();
-
     saveRecentOpenProject();
 }
 
@@ -1291,36 +1292,41 @@ void MainWindow::on_actionLog2Csv_triggered()
 void MainWindow::on_projectStartBtn_clicked()
 {
     ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
-    if(ui->projectStartBtn->text() == "Start")
+    if(proObj.isRunning()) //停止项目
+    {
+        proObj.setRunning(false);
+        m_canRecvThread->setRunning(false);
+        m_linRecvThread->setRunning(false);
+        BsCore &bscore = AppSingleton<BsCore>::instance();
+        emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
+        ui->projectStartBtn->setText(isChinese ? "开始" : "Start");
+    }
+    else //开始项目
     {
         //如果绑定的channel数量不等于项目的channel数量，需要提示
         if(proObj.getAllProjectChnNum() != AppSingleton<ConnObject>::instance().getUsedRealChnNum())
         {
-            const QString yesStr = tr("Yes");
-            const QString noStr = tr("No");
-            QStringList btnNames = { yesStr , noStr };
-            QString ret;
-            if (isChinese)
+            QString title = "Please confirm start";
+            QString content = "Detected unbind ports in the project,do you want to continue starting the project?";
+            QString yesStr = "Yes";
+            QString noStr = "No";
+            if(isChinese)
             {
-                ret = AppMessageBox::question(this,"提示","检测到未绑定任何端口，是否继续？",{"是","否"});
+                title = "请确认运行项目";
+                content = "检测到有未绑定的端口,您需要继续启动该项目吗？";
+                yesStr = "是";
+                noStr = "否";
             }
-            else
-            {
-                ret = AppMessageBox::question(this,"Please confirm start","Detected unbind ports in the project.Do you want to continue starting the project?",btnNames);
-            }
+            QString ret = AppMessageBox::question(this,title,content,{yesStr,noStr});
             if(ret != yesStr) return;
         }
         proObj.setRunning(true);
-        BsCore &bscore = AppSingleton<BsCore>::instance();
-        emit bscore.eventTrigger(BsCore::eStart, QVariant("default"));
-        ui->projectStartBtn->setText("Stop");
-    }
-    else if(ui->projectStartBtn->text() == "Stop")
-    {
-        AppSingleton<ProjectObject>::instance().setRunning(false);
-        BsCore &bscore = AppSingleton<BsCore>::instance();
-        emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
-        ui->projectStartBtn->setText("Start");
+        m_canRecvThread->setRunning(true);
+        m_canRecvThread->start();
+        m_linRecvThread->setRunning(true);
+        m_linRecvThread->start();
+        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eStart, QVariant("default"));
+        ui->projectStartBtn->setText(isChinese ? "停止" : "Stop");
     }
 }
 
