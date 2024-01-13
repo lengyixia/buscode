@@ -26,6 +26,7 @@ public:
      QSharedPointer<ASAM::FIBEX::File> getFibex()const;
 
      int  mkSendFrameCmd(const QString& frameName,int index,std::vector<wbByteArray>& cmdList);
+     std::vector<uint8_t> generateData(ASAM::FIBEX::FBFrame *fbFrame);
 
  private:
      void CalcFrMesageId(wizbus::MessageID& id,std::string& framename);
@@ -36,7 +37,7 @@ public:
      std::vector<uint8_t> mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame,int index);
      std::vector<uint8_t> mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame,int index,int counter,const std::vector<uint8_t>& data);
 
-     std::vector<uint8_t> generateData(ASAM::FIBEX::FBFrame *fbFrame);
+
 };
 
 #endif // FBFRAMES_H

@@ -347,7 +347,7 @@ std::vector<uint8_t> ChnFibex::generateData(ASAM::FIBEX::FBFrame *fbFrame)
 {
     std::vector<uint8_t> data(fbFrame->byteLength(), 0);
     double value;
-    for(auto pSignal : fbFrame->m_signals) {
+    for(auto& pSignal : fbFrame->m_signals) {
         pSignal->getSigCurRawValue(value);
         pSignal->encode(reinterpret_cast<uint8_t *>(data.data()), static_cast<uint64_t>(value));
     }
