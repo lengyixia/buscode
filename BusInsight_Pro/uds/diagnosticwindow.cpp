@@ -146,6 +146,15 @@ void DiagnosticWindow::updatedata(wb_uint8_t *datalen,wb_uint16_t dll)
 //    emit updaterecdata();
 }
 
+void DiagnosticWindow::updateLINdata(wb_uint8_t linId,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t datalen)
+{
+    unsigned char mlinid = linId;
+    unsigned char mnad = nad;
+    int len = int(datalen);
+    m_lindata = QByteArray(reinterpret_cast<char*>(data), len);
+}
+
+
 void DiagnosticWindow::initDiagnosticSettingDialog()
 {
     if (m_settingDialog == nullptr) {
@@ -179,6 +188,8 @@ void DiagnosticWindow::initDiagnosticSettingDialog()
 void DiagnosticWindow::updatebusname(QString &m_busName)
 {
     m_busname = m_busName;
+
+//    wbSetDoCanRecvDataCallBackObj((const wb_int8_t *)m_busname.toLatin1().data(),std::bind(&DiagnosticWindow::updatedata,this,std::placeholders::_1,std::placeholders::_2));
 }
 
 void DiagnosticWindow::updateTransportLayer(int i)

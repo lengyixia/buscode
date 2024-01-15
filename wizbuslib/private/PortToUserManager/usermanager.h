@@ -53,6 +53,9 @@ public:
     int ClosePort(const std::string& port);
     int setEnablePolling(const std::string& port,bool enalbe);
 
+    bool isPortOpen(const std::string& port)const;
+    WizbusProtocol_T getPortProtol(const std::string& port);
+
     int addmessageFilter(const std::string& port, const wbMessageFilter *);
     int getmessageFilter(const std::string& port, wbMessageFilter*filter);
     int clearMessageFilter(const std::string&);
@@ -115,7 +118,8 @@ private:
     //接收到的所有消息列表
     std::shared_mutex portMutex;
     typedef std::shared_ptr<PortBasic> ShPortBasic;
-    std::unordered_map<std::string,ListenAndSendPort> userPortMap;
+    typedef std::pair<WizbusProtocol_T,ListenAndSendPort> ProPortl;
+    std::unordered_map<std::string,ProPortl> userPortMap;
     std::unordered_map<PortBasic*,ShPortBasic> RecvHandleMap;
     wbByteArray lastDeviceErrorCode;
 
