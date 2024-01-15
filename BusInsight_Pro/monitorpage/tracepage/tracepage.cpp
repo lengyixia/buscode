@@ -52,7 +52,7 @@ TracePage::TracePage(QWidget *parent) :
     connect(&AppSingleton<LinObject>::instance(),&LinObject::readyRead,this,&TracePage::onDataFrameReadyRead);
 
     //连接项目开始的状态
-    connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::projectStart,this,&TracePage::onProjectStart);
+    connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::proStatusChange,this,&TracePage::onProStatusChange);
 }
 
 TracePage::~TracePage()
@@ -270,10 +270,13 @@ void TracePage::searchText(bool findNext)
     }
 }
 
-void TracePage::onProjectStart()
+void TracePage::onProStatusChange(bool isRunning)
 {
-    onClearActTriggered();
-    m_pauseAct->setChecked(false);
+    if(isRunning)
+    {
+        onClearActTriggered();
+        m_pauseAct->setChecked(false);
+    }
 }
 
 void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)

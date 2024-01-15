@@ -802,8 +802,7 @@ void DeviceConfig::on_availableDeviceChanged()
 {
     QString curDevName = ui->availableDevice->currentText();
 
-
-    wbGetLibVersion((wb_uint8_t *)softversion,length);
+    wbGetLibVersion(softversion,length);
     unsigned short len = 1024;
     char firmwareVersion[1024]= {'\0'};
     wbGetDevFirmware((wb_int8_t *)curDevName.toUtf8().constData(),(wb_int8_t *)firmwareVersion,len);
