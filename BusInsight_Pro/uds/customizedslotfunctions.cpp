@@ -1,6 +1,7 @@
 ﻿#include "diagnosticwindow.h"
 #include "ui_diagnosticWindow.h"
 #include "wizbus_basic_c++.h"
+#include "wizbus_dolin.h"
 
 #include <QClipboard>
 /// @date: 2023.08.30 change by name
@@ -301,6 +302,9 @@ void DiagnosticWindow::handleLaunchService()
     if (!m_busname.isEmpty())
     {
         m_udsResult = wbSetDoCanRecvDataCallBackObj((const wb_int8_t *)m_busname.toLatin1().data(),std::bind(&DiagnosticWindow::updatedata,this,std::placeholders::_1,std::placeholders::_2));
+        wbSetDoLinRecvDataCallBackObj((const wb_int8_t *)m_busname.toLatin1().data(),
+                                   std::bind(&DiagnosticWindow::updateLINdata,this,
+                                   std::placeholders::_1,std::placeholders::_2,std::placeholders::_3,std::placeholders::_4));
     }
     else
     {

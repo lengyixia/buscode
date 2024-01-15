@@ -120,5 +120,16 @@
         <file>resource/mainwindow/logo.png</file>
         <file>resource/monitorpage/find.png</file>
         <file>resource/monitorpage/showColumn.png</file>
+        <file>resource/mainwindow/bs_datawindow.png</file>
+        <file>resource/mainwindow/bs_device setting.png</file>
+        <file>resource/mainwindow/bs_Diagnostic Window.png</file>
+        <file>resource/mainwindow/bs_graphic window.png</file>
+        <file>resource/mainwindow/bs_Log Viewer.png</file>
+        <file>resource/mainwindow/bs_message.png</file>
+        <file>resource/mainwindow/bs_NewProject.png</file>
+        <file>resource/mainwindow/bs_Panel_editor.png</file>
+        <file>resource/mainwindow/bs_python.png</file>
+        <file>resource/mainwindow/bs_setting.png</file>
+        <file>resource/mainwindow/bs_statistics.png</file>
     </qresource>
 </RCC>

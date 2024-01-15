@@ -71,8 +71,10 @@ public:
     };
     QString m_name;
     void updatedata(wb_uint8_t *datalen,wb_uint16_t dll);
+    void updateLINdata(wb_uint8_t linId,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t datalen);
 
     QByteArray m_rrdata;
+    QByteArray m_lindata;
     void passdata(m_reqandresID &mreqres);
     QString qid;
     QString pid;
