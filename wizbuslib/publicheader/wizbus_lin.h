@@ -241,7 +241,7 @@ WB_SHARED_EXPORT int  wbRecvLinMsg(const wb_int8_t *chnName,
  * \param callback：接收消息的回调函数指针
  * \return 函数执行结果，见wizbus_error.h中定义
  * */
-WB_SHARED_EXPORT int  wbSetLinRecvCallBack(const wb_int8_t *chnName,LinRecvCallBack);
+WB_SHARED_EXPORT int  wbSetLinRecvCallBack(const wb_int8_t *chnName,LinRecvCallBack callback);
 WB_SHARED_EXPORT int  wbClearLinRecvCallBack(const wb_int8_t *chnName);
 
 
@@ -337,7 +337,7 @@ WB_SHARED_EXPORT int  wbRecvMsgByLinHandle(const WB_HANDLE handle,
                                               wb_uint64_t* timeStamp, //消息时间
                                               wb_uint16_t* errCode , //错误码
                                               wb_uint32_t maxWaitTime , //最长读取时间 ms
-                                              wb_int8_t portName[MAX_PORTNAME_LEN]   // 此消息的端口名
+                                              wb_int8_t chnName[MAX_PORTNAME_LEN]   // 此消息的端口名
                                               );
 #ifdef __cplusplus
 }

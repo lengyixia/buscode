@@ -62,7 +62,7 @@ WB_SHARED_EXPORT int    wbSetLogLevel(wb_uint8_t level);
  * \param len ：接收区长度
  * \return 函数执行结果，见wizbus_error.h中定义
  * */
-WB_SHARED_EXPORT int    wbGetLibVersion(wb_uint8_t *version, wb_uint16_t len);//获取Lib版本
+WB_SHARED_EXPORT int    wbGetLibVersion(wb_int8_t *version, wb_uint16_t len);//获取Lib版本
 
 /*!
  *  获取下位机执行命令时最后一个错误，当Command返回 DEVICE_EXEC_COMMAND_ERROR 错误时，可以通过此函数查看具体错误信息

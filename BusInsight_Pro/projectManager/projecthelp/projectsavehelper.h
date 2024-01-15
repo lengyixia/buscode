@@ -10,7 +10,7 @@
 #include <QList>
 class MainWindow;
 class TracePage;
-class GraphicPage;
+class GraphicWidget;
 class DataWindow;
 class BusLoadPage;
 class LogViewWidget;
@@ -32,7 +32,7 @@ public:
 
     //将创建的QMdiSubWindow中的widget都进行保存
     void addWidget(TracePage *w);
-    void addWidget(GraphicPage *w);
+    void addWidget(GraphicWidget *w);
     void addWidget(DataWindow *w);
     void addWidget(BusLoadPage *w);
     void addWidget(LogViewWidget *w);
@@ -44,7 +44,7 @@ public:
     void addWidget(DiagnosticWindow *w);
 
     void removeWidget(TracePage *w);
-    void removeWidget(GraphicPage *w);
+    void removeWidget(GraphicWidget *w);
     void removeWidget(DataWindow *w);
     void removeWidget(BusLoadPage *w);
     void removeWidget(LogViewWidget *w);
@@ -57,7 +57,7 @@ public:
 
     void setMainwindow(MainWindow &mainWindow);
     MainWindow *getMainwindow();
-    QList<GraphicPage*> getGraphicList();
+    QList<GraphicWidget*> getGraphicList();
     QList<DataWindow*> getDataWindowList();
 
 private:
@@ -87,7 +87,7 @@ private:
     MainWindow *m_mainWindow = nullptr;
     //名字以界面看到的文字命名
     QList<TracePage*> m_traceList;
-    QList<GraphicPage*> m_graphicList;
+    QList<GraphicWidget*> m_graphicList;
     QList<DataWindow*> m_dataList;
     QList<BusLoadPage*> m_statisticsList;
     QList<LogViewWidget*> m_loggingList;

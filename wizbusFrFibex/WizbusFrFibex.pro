@@ -2,7 +2,7 @@ QT -= gui
 QT += xml
 
 TEMPLATE = lib
-DEFINES += WIZBUS_LIBRARY
+DEFINES += WIZBUS_FRFIBEX_LIBRARY
 TARGET = wizbus_frfibex_lib
 
 CONFIG += c++17
@@ -24,20 +24,14 @@ SOURCES += \
 
 HEADERS += \
     private/fbframes.h \
-    private/froperator.h \
     private/utils.h \
-    publichead/FrFixbexType.h \
     publichead/wizbusfrfibex.h
 
 INCLUDEPATH += $$PWD/../libqtfibex/inc \
                $$PWD/../wizbuslib/publicheader \
-               $$PWD/../wizbuslib/private/PortToUserManager \
-               $$PWD/../wizbuslib/private/global \
-               $$PWD/../wizbuslib/third-party/concurrentqueue \
 
 
 LIBS += -L$$lib_out_dir \
-        -lwizbus_lib    \
         -llibqtfibex   \
 
 

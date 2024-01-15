@@ -113,7 +113,6 @@ int main(int argc, char *argv[])
     {
         MainWindow w;
         w.showMaximized();
-        w.show();
         ret = a.exec();
     }
     wbLibExit();

@@ -141,7 +141,6 @@ void ConvertorWorker::cancelConvert()
 
 void ConvertorWorker::run()
 {
-
 }
 
 void ConvertorWorker::setInputLogName(const QString& logName)

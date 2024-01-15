@@ -87,7 +87,6 @@ HEADERS += \
     iproject.h \
     logformat.h \
     monitorpage/busloadpage/statisticsdata.h \
-    monitorpage/graphicpage/graphicvaluechangedialog.h \
     monitorpage/graphicpage/graphicwidget.h \
     monitorpage/logviewwindow/logviewthread.h \
     monitorpage/logviewwindow/logviewwidget.h \
@@ -95,7 +94,6 @@ HEADERS += \
     monitorpage/busloadpage/busloadpage.h \
     monitorpage/busloadpage/busloadrow.h \
     monitorpage/datawindow/datawindow.h \
-    monitorpage/graphicpage/graphicpage.h \
     monitorpage/graphicpage/indexallocater.h \
     monitorpage/tracepage/blflogwritter.h \
     monitorpage/tracepage/tracefilterdata.h \
@@ -128,9 +126,9 @@ HEADERS += \
     onboardapplication/sscreenitemdialog.h \
     onboardapplication/sscreenmntitemdialog.h \
     periodicmessage/canperiodicmessage.h \
-    periodicmessage/cantransmitter.h \
     periodicmessage/linperiodicmessage.h \
     periodicmessage/lintransmitter.h \
+    periodicmessage/sendcanmsgtask.h \
     project.h \
     projectManager/projecthelp/projectloadhelper.h \
     projectManager/projecthelp/projectsavehelper.h \
@@ -244,7 +242,6 @@ SOURCES += \
     iconfig.cpp \
     iproject.cpp \
 #    logwriter.cpp \
-    monitorpage/graphicpage/graphicvaluechangedialog.cpp \
     monitorpage/graphicpage/graphicwidget.cpp \
     monitorpage/logviewwindow/logviewthread.cpp \
     monitorpage/logviewwindow/logviewwidget.cpp \
@@ -253,7 +250,6 @@ SOURCES += \
     monitorpage/busloadpage/busloadpage.cpp \
     monitorpage/busloadpage/busloadrow.cpp \
     monitorpage/datawindow/datawindow.cpp \
-    monitorpage/graphicpage/graphicpage.cpp \
     monitorpage/graphicpage/indexallocater.cpp \
     monitorpage/tracepage/blflogwritter.cpp \
     monitorpage/tracepage/tracefoldmodel.cpp \
@@ -285,9 +281,9 @@ SOURCES += \
     onboardapplication/sscreenitemdialog.cpp \
     onboardapplication/sscreenmntitemdialog.cpp \
     periodicmessage/canperiodicmessage.cpp \
-    periodicmessage/cantransmitter.cpp \
     periodicmessage/linperiodicmessage.cpp \
     periodicmessage/lintransmitter.cpp \
+    periodicmessage/sendcanmsgtask.cpp \
     project.cpp \
     projectManager/projecthelp/projectloadhelper.cpp \
     projectManager/projecthelp/projectsavehelper.cpp \
@@ -408,7 +404,6 @@ INCLUDEPATH += $$PWD/aboutdialog
 INCLUDEPATH += $$PWD/upgrade
 INCLUDEPATH += $$PWD/script
 INCLUDEPATH += $$PWD/include/binlog
-INCLUDEPATH += $$PWD/include/matiteral
 INCLUDEPATH += $$PWD/libqcustomplot
 
 #pythonqt
@@ -447,15 +442,14 @@ LIBS += -L$$lib_out_dir \
         -llibqtfibex    \
         -llibQtLdf      \
         -llibqxtbase    \
-        -llibqScintilla    \
-        -lqtcsv    \
+        -llibqScintilla \
+        -lqtcsv         \
         -lwizbus_lib    \
 
 
-LIBS += -L$$PWD/lib  \
-        -lbinlog \
-        -llibcomponents \
-        -llibpythonqt \
+LIBS += -L$$PWD/lib     \
+        -lbinlog        \
+        -llibpythonqt   \
 
 INCLUDEPATH += $$(BOOST)
 

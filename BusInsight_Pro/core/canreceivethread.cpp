@@ -7,12 +7,8 @@
 
 CanReceiveThread::CanReceiveThread(QObject *parent)
     : QThread(parent)
+    , m_running(true)
 {
-}
-
-void CanReceiveThread::stopReceive()
-{
-    m_isRunning = false;
 }
 
 void CanReceiveThread::run()
@@ -21,7 +17,7 @@ void CanReceiveThread::run()
     wb_uint16_t msglen = MSGSIZE;
     PRxMsgVec rxMsgVec;
 
-    while(m_isRunning)
+    while(m_running)
     {
         rxMsgVec.clear();
         msglen = MSGSIZE;

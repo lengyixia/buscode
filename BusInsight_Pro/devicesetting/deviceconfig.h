@@ -666,7 +666,7 @@ private:
     char chnNameList[1024] = {'\0'};
     char chnName[1024] ={'\0'};
     wb_uint16_t length =1024;
-    unsigned char softversion[1024] ={'\0'};
+    char softversion[1024] ={'\0'};
     QStringList m_devname;
 
 

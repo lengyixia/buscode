@@ -30,7 +30,7 @@ public:
     void resetChannelNum(Channel::ChannelType type,int num);
 
 signals:
-    void projectStart();
+    void proStatusChange(bool isRunning);
     void bindNewChannel(const QString &rname,const QString &vname);
     void unbindNewChannel(const QString &rname,const QString &vname);
     void canNumChange(int num);

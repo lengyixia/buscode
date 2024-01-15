@@ -2,26 +2,28 @@
 #include "ui_tracepage.h"
 #include <QDebug>
 #include <QMenu>
+#include <QCheckBox>
+#include <QTimer>
+#include <QButtonGroup>
+#include <QToolBar>
+#include <QFileDialog>
+#include <QLineEdit>
+
 #include "canobject.h"
 #include "linobject.h"
-
 #include "traceitem.h"
 #include "tracemodel.h"
 #include "traceproxymodel.h"
 #include "tracefoldmodel.h"
 #include "filtertreewidget.h"
-#include <QCheckBox>
-#include <QTimer>
 #include "connobject.h"
 #include "projectobject.h"
-#include <QButtonGroup>
-#include <QFileDialog>
 #include "blflogwritter.h"
 #include "conversion.h"
 #include "busdataframe.h"
 #include "tracesettingdialog.h"
 #include "projectsavehelper.h"
-#include "graphicpage.h"
+#include "graphicwidget.h"
 #include "datawindow.h"
 #include "appmessagebox.h"
 
@@ -50,7 +52,7 @@ TracePage::TracePage(QWidget *parent) :
     connect(&AppSingleton<LinObject>::instance(),&LinObject::readyRead,this,&TracePage::onDataFrameReadyRead);
 
     //连接项目开始的状态
-    connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::projectStart,this,&TracePage::onProjectStart);
+    connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::proStatusChange,this,&TracePage::onProStatusChange);
 }
 
 TracePage::~TracePage()
@@ -208,19 +210,19 @@ void TracePage::addsignalselect(const QString &winName, const QString &signalNam
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
     if(winName == ""){
         obj.getMainwindow()->quickCreateGraphic();
-        QList<GraphicPage *> graphiclist = obj.getGraphicList();
+        QList<GraphicWidget *> graphiclist = obj.getGraphicList();
 
-        GraphicPage *latestPage = graphiclist.last();
-        latestPage->addselectSignal(chnname,signalName);
+        GraphicWidget *latestPage = graphiclist.last();
+        latestPage->addSignal(chnname,signalName);
         latestPage->show();
 
     }else {
-        QList<GraphicPage *> graphiclist = obj.getGraphicList();
-        for (GraphicPage *page : graphiclist)
+        QList<GraphicWidget *> graphiclist = obj.getGraphicList();
+        for (GraphicWidget *page : graphiclist)
         {
             if (page->windowTitle() == winName)
             {
-                page->addselectSignal(chnname,signalName);
+                page->addSignal(chnname,signalName);
                 break;
             }
         }
@@ -268,10 +270,13 @@ void TracePage::searchText(bool findNext)
     }
 }
 
-void TracePage::onProjectStart()
+void TracePage::onProStatusChange(bool isRunning)
 {
-    onClearActTriggered();
-    m_pauseAct->setChecked(false);
+    if(isRunning)
+    {
+        onClearActTriggered();
+        m_pauseAct->setChecked(false);
+    }
 }
 
 void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
@@ -412,11 +417,11 @@ void TracePage::on_treeView_expanded(const QModelIndex &index)
 void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
 {
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    QList<GraphicPage *> graphiclist = obj.getGraphicList();
+    QList<GraphicWidget *> graphiclist = obj.getGraphicList();
     QList<DataWindow *> datawindowlist = obj.getDataWindowList();
 
     QStringList list;
-    for (GraphicPage *page : graphiclist)
+    for (GraphicWidget *page : graphiclist)
     {
         list.append(page->windowTitle());
     }

@@ -1,6 +1,6 @@
 #ifndef FRFEXBEXTYPE_H
 #define FRFEXBEXTYPE_H
-
+#include "wizbus_types.h"
 
 #define SIGNAME_LEN      120
 #define SIGDESP_LEN      500
@@ -14,11 +14,6 @@
 #define FRAMESIG_NUM     500
 #define FRAMERCV_NUM     30
 
-typedef unsigned char uint8;
-typedef unsigned long uint32;
-typedef unsigned long long uint64;
-typedef long long int64;
-typedef unsigned short uint16;
 
 struct FibexSignalInfo
 {
@@ -26,7 +21,7 @@ struct FibexSignalInfo
     char description[SIGDESP_LEN];
     double defaultValue;
     char valueRange[SIGVALRANGE_NUM][SIGVALUE_LEN];
-    uint8 valueRangeNum;
+    wb_uint8_t valueRangeNum;
     double minPhyValue;
     double maxPhyValue;
     char unit[SIGUNIT_LEN];
@@ -34,22 +29,22 @@ struct FibexSignalInfo
     double offset;
     char transmitter[SIGNNODE_LEN];
     char receivers[FRAMERCV_NUM][SIGNNODE_LEN];
-    uint8 receiversNum;
+    wb_uint8_t receiversNum;
 };
 
 struct FibexFrameInfo
 {
-    uint32 slotId;
-    uint16 baseCycle;
-    uint16 cycleRepetition;
-    uint16 cycleCounter;
-    uint32 cycleTime;
+    wb_uint32_t slotId;
+    wb_uint16_t baseCycle;
+    wb_uint16_t cycleRepetition;
+    wb_uint16_t cycleCounter;
+    wb_uint32_t cycleTime;
     bool isTimeTriggered;
     char name[FRAMENAME_LEN];
     char transmitter[FRAMENODE_LEN];
     char receivers[FRAMERCV_NUM][FRAMENODE_LEN];
-    uint8 receiverNum;
+    wb_uint8_t receiverNum;
     FibexSignalInfo signalsList[FRAMESIG_NUM];
-    uint8 signalsNum;
+    wb_uint8_t signalsNum;
 };
 #endif // FRFEXBEXTYPE_H

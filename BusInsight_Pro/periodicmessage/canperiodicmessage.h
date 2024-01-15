@@ -2,7 +2,7 @@
 #define CANPERIODICMESSAGE_H
 
 #include <QString>
-
+#include <QMutex>
 enum class CanMsgColumn
 {
     Name,Id,Channel,Format,Brs,DataLen,Enable,Period,Delay,Times,
@@ -19,6 +19,7 @@ enum class CanSigColumn
 class CanPeriodicMessage
 {
 public:
+    static QMutex m_allMsgMutex;
     static QList<CanPeriodicMessage*> m_allCycleMessage;
 
     CanPeriodicMessage(quint32 id = 0,const QString &chnName = "CAN-1",bool fd = false,bool brs = false,const QByteArray &message = QByteArray(8,0),

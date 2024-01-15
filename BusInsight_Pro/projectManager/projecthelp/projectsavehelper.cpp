@@ -4,7 +4,7 @@
 #include "ui_mainwindow.h"
 
 #include <functional>
-#include "graphicpage.h"
+#include "graphicwidget.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
 #include "sendlinmsgwidget.h"
@@ -137,7 +137,7 @@ void ProjectSaveHelper::addWidget(TracePage *w)
     m_traceList.push_back(w);
 }
 
-void ProjectSaveHelper::addWidget(GraphicPage *w)
+void ProjectSaveHelper::addWidget(GraphicWidget *w)
 {
     m_graphicList.push_back(w);
 }
@@ -196,7 +196,7 @@ void ProjectSaveHelper::removeWidget(TracePage *w)
     m_traceList.removeOne(w);
 }
 
-void ProjectSaveHelper::removeWidget(GraphicPage *w)
+void ProjectSaveHelper::removeWidget(GraphicWidget *w)
 {
     m_graphicList.removeOne(w);
 }
@@ -257,7 +257,7 @@ MainWindow *ProjectSaveHelper::getMainwindow()
     return m_mainWindow;
 }
 
-QList<GraphicPage *> ProjectSaveHelper::getGraphicList()
+QList<GraphicWidget *> ProjectSaveHelper::getGraphicList()
 {
     return m_graphicList;
 }

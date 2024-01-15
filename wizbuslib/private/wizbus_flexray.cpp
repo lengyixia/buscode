@@ -4,15 +4,12 @@
 #include "wizbus_error.h"
 #include "usermanager.h"
 #include "icommunication.h"
+#include "wizbusfrfibex.h"
 
-static int sendFrSetCommandCheckOk(const wb_int8_t *portname,const wbByteArray& command,bool isDiagnose)
+static int sendFrSetCommandCheckOk(const std::string &portname,const wbByteArray& command,bool isDiagnose)
 {
-    std::string port(portname);
-    auto protocol=CommInstance->getPortProtocol(port);
-    if(WizbusFLEXRAY!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray response;
-    int ret=Usermanager->sendChnSetCommandWaitAnswer(port,command,isDiagnose,response,MAX_RESPONSE_TIME);
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,command,isDiagnose,response,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(response.size()<13)
@@ -25,7 +22,6 @@ static int sendFrSetCommandCheckOk(const wb_int8_t *portname,const wbByteArray& 
     }
     return SUCCESS;
 }
-
 
 
 int wbGetAvaliableFrChns(wb_int8_t *portinfo, wb_uint16_t len)
@@ -47,10 +43,12 @@ int wbGetAvaliableFrChns(wb_int8_t *portinfo, wb_uint16_t len)
     return SUCCESS;
 }
 
-
 int wbOpenFrChn(const wb_int8_t *portname, wb_uint16_t buffersize)
 {
+
     std::string port(portname);
+    if(Usermanager->isPortOpen(port))
+        return SUCCESS;
     if(!CommInstance->isPortNameValid(port))
         return NO_PORT_FOUND;
     auto protocol=CommInstance->getPortProtocol(port);
@@ -62,7 +60,9 @@ int wbOpenFrChn(const wb_int8_t *portname, wb_uint16_t buffersize)
 int wbEnableRecvByFrChn(const wb_int8_t *chnName, wb_int8_t enable)
 {
     std::string port(chnName);
-    auto protocol=CommInstance->getPortProtocol(port);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
     if(WizbusFLEXRAY!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->setEnablePolling(port,enable);
@@ -71,7 +71,7 @@ int wbEnableRecvByFrChn(const wb_int8_t *chnName, wb_int8_t enable)
 int wbCloseFrChn(const wb_int8_t *portname)
 {
     std::string port(portname);
-    auto protocol=CommInstance->getPortProtocol(port);
+    auto protocol=Usermanager->getPortProtol(port);
     if(WizbusFLEXRAY!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->ClosePort(port);
@@ -79,14 +79,26 @@ int wbCloseFrChn(const wb_int8_t *portname)
 
 int wbSetFrControllerState(const wb_int8_t *chnName, wb_int8_t state)
 {
+    std::string port(chnName);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
+    if(WizbusFLEXRAY!=protocol)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr{0x01};
     arr.emplace_back(state);
 
-    return sendFrSetCommandCheckOk(chnName,arr,false);
+    return sendFrSetCommandCheckOk(port,arr,false);
 }
 
 int wbSendFrMsg(const wb_int8_t *portname, wb_uint8_t option, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition, wb_uint8_t *data, wb_uint8_t datalen)
 {
+    std::string port(portname);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
+    if(WizbusFLEXRAY!=protocol)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     TxDataMessage txmess;
     txmess.m_Id.flexrayId.slotId=slotid;
     txmess.m_Id.flexrayId.offset=offset;
@@ -94,23 +106,25 @@ int wbSendFrMsg(const wb_int8_t *portname, wb_uint8_t option, wb_uint16_t slotid
     txmess.data=data;
     txmess.dataLen=datalen;
     txmess.option.FrOption.frOption=option;
-    return Usermanager->sendMessage(std::string((char*)portname),&txmess,false);
+    return Usermanager->sendMessage(port,&txmess,false);
 }
 
-static void analysisFrdata(FrRecvCallBack callback,RxDataMessage* messag)
+static void analysisFrdata(FrRecvCallBack callback,PRxMsg&& messag)
 {
     wb_uint8_t ff=0;
     ff=messag->option.CanOption.option;
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.moduleName<<8|messag->m_errCode.errCode;
-    callback(ff,messag->m_Id.flexrayId.slotId,messag->m_Id.flexrayId.offset,messag->m_Id.flexrayId.repetition,messag->dataLeng,messag->data
+    callback(ff,messag->m_Id.flexrayId.slotId,messag->m_Id.flexrayId.offset,messag->m_Id.flexrayId.repetition,messag->m_Id.flexrayId.cycleCount,messag->dataLeng,messag->data
              ,messag->m_timestamp.alltime,ecode,messag->PortName);
 }
 
 int wbSetFrRecvCallBack(const wb_int8_t *portname, FrRecvCallBack cb)
 {
     std::string port(portname);
-    auto protocol=CommInstance->getPortProtocol(port);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
     if(WizbusFLEXRAY!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     auto func=std::bind(analysisFrdata,cb,std::placeholders::_1);
@@ -120,7 +134,9 @@ int wbSetFrRecvCallBack(const wb_int8_t *portname, FrRecvCallBack cb)
 int wbEnableFrTimeTriggerMsg(const wb_int8_t *portname, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition, wb_uint8_t enable)
 {
     std::string port(portname);
-    auto protocol=CommInstance->getPortProtocol(port);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
     if(WizbusFLEXRAY!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     MessageID id;
@@ -128,7 +144,7 @@ int wbEnableFrTimeTriggerMsg(const wb_int8_t *portname, wb_uint16_t slotid, wb_u
     id.flexrayId.offset=offset;
     id.flexrayId.repetition=repetition;
     int idex=-1;
-    int ret=Usermanager->requestFrMsgIndex(port,id,idex,false);
+    int ret=Usermanager->getFrMsgIndex(port,id,idex);
     if(ret)
         return ret;
     if(idex==-1)
@@ -156,6 +172,7 @@ int wbRecvFrMsg(const wb_int8_t *portname,
                      wb_uint16_t *id,
                      wb_uint8_t *offset,
                      wb_uint8_t *repetition,
+                     wb_uint8_t* cycleCount, //flexray消息的cycle count
                      wb_uint8_t *dataptr,
                      wb_uint8_t *readDataLen,
                      wb_uint64_t *timeinfo,
@@ -163,7 +180,9 @@ int wbRecvFrMsg(const wb_int8_t *portname,
                      wb_uint32_t maxWaitTime)
 {
     std::string port(portname);
-    auto protocol=CommInstance->getPortProtocol(port);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
     if(WizbusFLEXRAY!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     RxDataMessage rxMess;
@@ -183,7 +202,7 @@ int wbRecvFrMsg(const wb_int8_t *portname,
     * id=rxMess.m_Id.flexrayId.slotId;
     * offset=rxMess.m_Id.flexrayId.offset;
     * repetition=rxMess.m_Id.flexrayId.repetition;
-
+    * cycleCount=rxMess.m_Id.flexrayId.cycleCount;
     memcpy(dataptr,rxMess.data,rxMess.dataLeng);
     * readDataLen=rxMess.dataLeng;
 
@@ -195,7 +214,9 @@ int wbRecvFrMsg(const wb_int8_t *portname,
 int wbClearFrRecvQueue(const wb_int8_t *portname)
 {
     std::string port(portname);
-    auto protocol=CommInstance->getPortProtocol(port);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
     if(WizbusFLEXRAY!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->clearRxMessageBuffer(port);
@@ -204,7 +225,9 @@ int wbClearFrRecvQueue(const wb_int8_t *portname)
 int wbClearFrReadCallBack(const wb_int8_t *portname)
 {
     std::string port(portname);
-    auto protocol=CommInstance->getPortProtocol(port);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
     if(WizbusFLEXRAY!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->clearRxMessageCallBack(port);
@@ -213,7 +236,9 @@ int wbClearFrReadCallBack(const wb_int8_t *portname)
 int wbSetFrRecvFilter(const wb_int8_t *chnName, const wbMessageFilter *filter)
 {
     std::string port(chnName);
-    auto protocol=CommInstance->getPortProtocol(port);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
     if(WizbusFLEXRAY!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->addmessageFilter(port,filter);
@@ -222,8 +247,10 @@ int wbSetFrRecvFilter(const wb_int8_t *chnName, const wbMessageFilter *filter)
 int wbSetFrRecvFilterParamit(const wb_int8_t *chnName, wb_uint8_t direction, wb_uint8_t filterType, wb_uint8_t filterMode, MessageID *filterPara1, wb_uint32_t filterPara2, wb_uint8_t protocol)
 {
     std::string port(chnName);
-    auto protocold=CommInstance->getPortProtocol(port);
-    if(WizbusFLEXRAY!=protocold)
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protoocol=Usermanager->getPortProtol(port);
+    if(WizbusFLEXRAY!=protoocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbMessageFilter filter;
     filter.directionFilter=direction;
@@ -238,8 +265,10 @@ int wbSetFrRecvFilterParamit(const wb_int8_t *chnName, wb_uint8_t direction, wb_
 int wbGetFrRecvFilter(const wb_int8_t *chnName, wbMessageFilter *filter)
 {
     std::string port(chnName);
-    auto protocol=CommInstance->getPortProtocol(port);
-    if(WizbusFLEXRAY!=protocol)
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protoocol=Usermanager->getPortProtol(port);
+    if(WizbusFLEXRAY!=protoocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->getmessageFilter(port,filter);
 }
@@ -247,8 +276,10 @@ int wbGetFrRecvFilter(const wb_int8_t *chnName, wbMessageFilter *filter)
 int wbClearFrRecvFilter(const wb_int8_t *chnName)
 {
     std::string port(chnName);
-    auto protocol=CommInstance->getPortProtocol(port);
-    if(WizbusFLEXRAY!=protocol)
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protoocol=Usermanager->getPortProtol(port);
+    if(WizbusFLEXRAY!=protoocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->clearMessageFilter(port);
 }
@@ -325,12 +356,13 @@ int wbRecvMsgByFrHandle(const WB_HANDLE handle,
                             wb_uint16_t *id,
                             wb_uint8_t *offset,
                             wb_uint8_t *repetition,
+                            wb_uint8_t* cycleCount, //flexray消息cyclecount
                             wb_uint8_t *dataptr,
                             wb_uint8_t *readDataLen,
                             wb_uint64_t *timeinfo,
                             wb_uint16_t *errcode,
                             wb_uint32_t maxWaitTime,
-                            wb_int8_t portName[])
+                            wb_int8_t* chnName)
 {
     RxDataMessage rxMess;
     wb_uint16_t leng=1;
@@ -346,21 +378,24 @@ int wbRecvMsgByFrHandle(const WB_HANDLE handle,
     * id=rxMess.m_Id.flexrayId.slotId;
     * offset=rxMess.m_Id.flexrayId.offset;
     * repetition=rxMess.m_Id.flexrayId.repetition;
+    * cycleCount=rxMess.m_Id.flexrayId.cycleCount;
 
     memcpy(dataptr,rxMess.data,rxMess.dataLeng);
     * readDataLen=rxMess.dataLeng;
 
     memcpy(timeinfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
     *errcode=rxMess.m_errCode.moduleName<<8|rxMess.m_errCode.errCode;
-    strncpy(portName,rxMess.PortName,MAX_PORTNAME_LEN);
+    strncpy(chnName,rxMess.PortName,MAX_PORTNAME_LEN);
     return SUCCESS;
 }
 
 int wbSetFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint8_t option, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition, wb_uint8_t *data, wb_uint8_t datalen)
 {
     std::string port(chnName);
-    auto protocol=CommInstance->getPortProtocol(port);
-    if(WizbusFLEXRAY!=protocol)
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protoocol=Usermanager->getPortProtol(port);
+    if(WizbusFLEXRAY!=protoocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     MessageID id;
     id.flexrayId.slotId=slotid;
@@ -424,8 +459,10 @@ int wbSetFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint8_t option, wb_uint16
 int wbDelFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition)
 {
     std::string port(chnName);
-    auto protocol=CommInstance->getPortProtocol(port);
-    if(WizbusFLEXRAY!=protocol)
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protoocol=Usermanager->getPortProtol(port);
+    if(WizbusFLEXRAY!=protoocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     MessageID id;
     id.flexrayId.slotId=slotid;
@@ -458,8 +495,10 @@ int wbDelFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint16_t slotid, wb_uint8
 int wbDelAllFrTimeTriggerMsg(const wb_int8_t *chnName)
 {
     std::string port(chnName);
-    auto protocol=CommInstance->getPortProtocol(port);
-    if(WizbusFLEXRAY!=protocol)
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protoocol=Usermanager->getPortProtol(port);
+    if(WizbusFLEXRAY!=protoocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
 
     wbByteArray cmd{0x10};
@@ -478,4 +517,396 @@ int wbDelAllFrTimeTriggerMsg(const wb_int8_t *chnName)
     //  - 0xA0: Save all Time-Triggered messages
     cmd.emplace_back(0x30);//操作编码
     return Usermanager->sendChnSetCommand(port,cmd,false);
+}
+
+int wbLoadFibexFile(const char *chnName, const char *fibexPath)
+{
+    if(!CommInstance->isPortNameValid(chnName))
+        return NO_PORT_FOUND;
+    typedef int(*FUNC)(const char*,const char*);
+
+    FUNC func=(FUNC)Usermanager->getFibexFuncAddr("LoadFibexFile");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,fibexPath);
+    if(!ret)
+        return FIBEX_PARSE_FAIL;
+
+    typedef int(*FUNC2)(const char*,std::function<void (wizbus::MessageID &, std::string &)>& func);
+    FUNC2 fun2=(FUNC2)Usermanager->getFibexFuncAddr("getChnCalcIdFunc");
+    std::function<void (wizbus::MessageID &id, std::string &framename)> funccallback=nullptr;
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    ret=fun2(chnName,funccallback);
+    if(ret==SUCCESS)
+    Usermanager->registerFrIdCalcFunc(chnName,funccallback);
+    return ret;
+}
+
+int wbUnloadFibexFile(const char *chnName)
+{
+    typedef int(*FUNC)(const char*);
+    FUNC func=(FUNC)Usermanager->getFibexFuncAddr("UnloadFibexFile");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    Usermanager->delFrIdCalcFunc(chnName);
+    int ret=func(chnName);
+    return ret;
+}
+
+int wbGetFibexEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
+{
+    typedef int(*FUNC)(const char*,char*,wb_uint16_t);
+    FUNC func=(FUNC)Usermanager->getFibexFuncAddr("GetFibexEcuList");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+
+   return  func(chnName,ecuName,length);
+}
+
+int wbExportEcuParaToFile(const char *chnName, const char *ecuName, const char *filePath)
+{
+    typedef int(*FUNC)(const char*,const char*,const char*);
+    FUNC func=(FUNC)Usermanager->getFibexFuncAddr("ExportEcuParaToFile");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+
+    return  func(chnName,ecuName,filePath);
+}
+
+int wbImportEcuParaFromFile(const char *chnName, const char *filePath)
+{
+    typedef int(*FUNC)(const char*,const char*);
+    FUNC func=(FUNC)Usermanager->getFibexFuncAddr("ImportEcuParaFromFile");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+
+    return  func(chnName,filePath);
+}
+int   wbSetFrProtocolPara( const char *chnName,
+                        const char* ecuName,
+                        wb_uint8_t toSlave //0：设定主机参数，1：设定从机参数
+                        )
+{
+    std::string port(chnName);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protoocol=Usermanager->getPortProtol(port);
+    if(WizbusFLEXRAY!=protoocol)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    typedef int(*FUNC)(const char*,const char*,wb_uint8_t,std::vector<wbByteArray>&);
+    FUNC func=(FUNC)Usermanager->getFibexFuncAddr("mkSetFrProtocolParaCmd");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    std::vector<wbByteArray> cmdlist;
+    int ret=  func(chnName,ecuName,toSlave,cmdlist);
+    if(!ret)
+    {
+        for(auto& cmd:cmdlist)
+        {
+           ret= Usermanager->sendChnSetCommand(port,cmd,false);
+           if(ret)
+               return ret;
+        }
+    }
+    return ret;
+
+}
+
+int wbChangeFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_int64_t rawValue)
+{
+    typedef int(*FUNC)(const char*,const char*,const char*,wb_int64_t);
+    FUNC func=(FUNC)Usermanager->getFibexFuncAddr("ChangeFrSignalRawValue");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalName,rawValue);
+    if(!ret)
+    {
+     MessageID id;
+     typedef int(*FUNC2)(const char*,const char*,MessageID&);
+     FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("getMsgIdByName");
+     if(!fun2)
+         return GET_DLL_FUNC_ERROR;
+     ret=fun2(chnName,frameName,id);
+     if(!ret)
+     {
+         int index=-1;
+         ret=Usermanager->getFrMsgIndex(chnName,id,index);
+         if(!ret&&index!=-1){
+             typedef int(*FUNC3)(const char*,const char*,int,std::vector<wbByteArray>&);
+             FUNC3 fun3= (FUNC3)Usermanager->getFibexFuncAddr("mkStartSendFrFrameCmd");
+             if(fun3)
+             {
+                 std::vector<wbByteArray> cmdList;
+                 ret=fun3(chnName,frameName,index,cmdList);
+
+                 for(auto& cmd:cmdList)
+                 {
+                     ret=Usermanager->sendChnSetCommand(chnName,cmd,false);
+                     if(ret)
+                         return ret;
+                 }
+             }
+         }
+     }
+    }
+    return ret;
+}
+
+int wbChangeFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
+{
+    typedef int(*FUNC)(const char*,const char*,const char*,double);
+    FUNC func=(FUNC)Usermanager->getFibexFuncAddr("ChangeFrSignalPhyValue");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalName,phyNalue);
+    if(!ret)
+    {
+        MessageID id;
+        typedef int(*FUNC2)(const char*,const char*,MessageID&);
+        FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("getMsgIdByName");
+        if(!fun2)
+            return GET_DLL_FUNC_ERROR;
+        ret=fun2(chnName,frameName,id);
+        if(!ret)
+        {
+            int index=-1;
+            ret=Usermanager->getFrMsgIndex(chnName,id,index);
+            if(!ret&&index!=-1){
+                typedef int(*FUNC3)(const char*,const char*,int,std::vector<wbByteArray>&);
+                FUNC3 fun3= (FUNC3)Usermanager->getFibexFuncAddr("mkStartSendFrFrameCmd");
+                if(fun3)
+                {
+                    std::vector<wbByteArray> cmdList;
+                    ret=fun3(chnName,frameName,index,cmdList);
+
+                    for(auto& cmd:cmdList)
+                    {
+                        ret=Usermanager->sendChnSetCommand(chnName,cmd,false);
+                        if(ret)
+                            return ret;
+                    }
+                }
+            }
+        }
+    }
+    return ret;
+}
+
+int wbStartSendFrFrame(const char *chnName, const char *frameName)
+{
+    std::string port(chnName);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protoocol=Usermanager->getPortProtol(port);
+    if(WizbusFLEXRAY!=protoocol)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    MessageID id;
+    typedef int(*FUNC2)(const char*,const char*,MessageID&);
+    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("getMsgIdByName");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    int ret=fun2(chnName,frameName,id);
+    if(!ret)
+    {
+        int index=-1;
+        ret=Usermanager->requestFrMsgIndex(port,id,index);
+        if(!ret&&index!=-1){
+            typedef int(*FUNC3)(const char*,const char*,int,std::vector<wbByteArray>&);
+            FUNC3 fun3= (FUNC3)Usermanager->getFibexFuncAddr("mkStartSendFrFrameCmd");
+            if(fun3)
+            {
+                std::vector<wbByteArray> cmdList;
+                fun3(chnName,frameName,index,cmdList);
+                for(auto& cmd:cmdList)
+                {
+                    ret=Usermanager->sendChnSetCommand(port,cmd,false);
+                    if(ret)
+                        return ret;
+                }
+            }
+        }
+    }
+    return ret;
+}
+
+int wbStopSendFrFrame(const char *chnName, const char *frameName)
+{
+    MessageID id;
+    typedef int(*FUNC2)(const char*,const char*,MessageID&);
+    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("getMsgIdByName");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    int ret=fun2(chnName,frameName,id);
+    if(!ret)
+    {
+        ret=wbEnableFrTimeTriggerMsg(chnName,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition,false);
+    }
+    return ret;
+}
+
+int wbSaveFrFrameToDevice(const char *chnName, const char *frameName)
+{
+    MessageID id;
+    typedef int(*FUNC2)(const char*,const char*,MessageID&);
+    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("getMsgIdByName");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    int ret=fun2(chnName,frameName,id);
+    if(!ret)
+    {
+        ret=wbSaveFrTimeTriggerMsg(chnName,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition);
+    }
+    return ret;
+}
+
+int wbSaveFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition)
+{
+    std::string port(chnName);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protoocol=Usermanager->getPortProtol(port);
+    if(WizbusFLEXRAY!=protoocol)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    wbByteArray cmd{0x10};
+    //flexray设定的index字段
+    cmd.emplace_back(0x01);
+    MessageID id;
+    id.flexrayId.slotId=slotid;
+    id.flexrayId.offset=offset;
+    id.flexrayId.repetition=repetition;
+    int index=-1;
+    int ret=Usermanager->getFrMsgIndex(port,id,index);
+    if(!ret)
+        return ret;
+    if(index==-1)
+        return ERR_PARA_NOT_CONFIGURED;
+    cmd.emplace_back(index);
+
+    //counter 字段
+    cmd.emplace_back(0);
+
+    // [3]: 操作编码:
+    //  - 0x00: Turn message XX XX ON
+    //  - 0x01: Turn message XX XX OFF
+    //  - 0x10: Delete message XX XX OFF
+    //  - 0x30: Delete all messsages
+    //  - 0xA0: Save all Time-Triggered messages
+    cmd.emplace_back(0xA0);//操作编码
+    return Usermanager->sendChnSetCommand(port,cmd,false);
+}
+
+int  wbDelFrFrameFromDevice(const char* chnName,
+                           const char *frameName)
+{
+
+    typedef int(*FUNC2)(const char*,const char*,MessageID&);
+    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("getMsgIdByName");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+     MessageID id;
+    int ret=fun2(chnName,frameName,id);
+    if(!ret)
+    {
+        ret=wbDelFrTimeTriggerMsg(chnName,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition);
+    }
+    return ret;
+}
+
+int  wbGetFrSignalRawValue(const char* chnName,
+                          const char *frameName,
+                          const char *signalName,
+                          wb_uint64_t* rawValue)
+{
+    typedef int(*FUNC2)(const char*,const char*,const char*,wb_uint64_t*);
+    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("GetFrSignalRawValue");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    return fun2(chnName,frameName,signalName,rawValue);
+
+}
+
+int wbGetFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
+{
+    typedef int(*FUNC2)(const char*,const char*,const char*,double*);
+    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("GetFrSignalPhyValue");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    return fun2(chnName,frameName,signalName,phyValue);
+}
+
+int wbGetAllFrFrameNames(const char *chnName, char msgsName[][FRAMENAME_LEN], int *number)
+{
+    typedef int(*FUNC2)(const char*,char msgsName[][FRAMENAME_LEN],int*);
+    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("GetAllFrFrameNames");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    return fun2(chnName,msgsName,number);
+}
+
+int wbGetAllFrSignalNames(const char *chnName, char signalNames[][FRAMENAME_LEN], int *number)
+{
+    typedef int(*FUNC2)(const char*,char msgsName[][FRAMENAME_LEN],int*);
+    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("GetAllFrSignalNames");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    return fun2(chnName,signalNames,number);
+}
+
+int wbGetFrSignalsInFrame(const char* chnName,
+                        const char* frameName,
+                        char signalNames[][120],
+                        int *length)
+{
+    typedef int(*FUNC2)(const char*,const char*,char msgsName[][FRAMENAME_LEN],int*);
+    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("GetFrSignalsInFrame");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    return fun2(chnName,frameName,signalNames,length);
+}
+
+
+
+int wbGetFrFrameInfo(const char *chnName, const char *frameName, FibexFrameInfo *msgInfo)
+{
+    typedef int(*FUNC2)(const char*,const char*,FibexFrameInfo*);
+    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("GetFrFrameInfo");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    return fun2(chnName,frameName,msgInfo);
+
+}
+
+int wbGetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalInfo *signalInfo)
+{
+    typedef int(*FUNC2)(const char*,const char*,FibexSignalInfo*);
+    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("GetFrSignalInfo");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    return fun2(chnName,signalName,signalInfo);
+}
+
+int wbSendFrFrameOnce(const char *chnName, const char *frameName)
+{
+    typedef int(*FUNC2)(const char*,const char*,MessageID&);
+    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("getMsgIdByName");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    MessageID id;
+    int ret=fun2(chnName,frameName,id);
+    if(ret)
+        return ret;
+
+    typedef int(*FUNC3)(const char*,const char*,wbByteArray&);
+    FUNC3 fun3=(FUNC3)Usermanager->getFibexFuncAddr("getFrameRawData");
+    if(!fun3)
+        return GET_DLL_FUNC_ERROR;
+    wbByteArray data;
+
+    ret=fun3(chnName,frameName,data);
+    if(ret==SUCCESS)
+    {
+        return wbSendFrMsg(chnName,0,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition,data.data(),data.size());
+    }
+    return ret;
 }

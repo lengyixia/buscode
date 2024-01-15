@@ -39,7 +39,7 @@ private:
     void searchText(bool findNext);
 
 private slots:
-    void onProjectStart();
+    void onProStatusChange(bool isRunning);
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
     void onFilterDataChange();
     void onUpdateTimerTimeout();

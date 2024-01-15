@@ -4,7 +4,7 @@
 #include "usermanager.h"
 
 //static  function
-static void analysisCandataObj(CAN_RECV_FUNCITON_OBJECT obj,RxDataMessage* messag)
+static void analysisCandataObj(CAN_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
 {
     wb_uint8_t ff=0;
     ff=messag->option.CanOption.option;
@@ -14,7 +14,7 @@ static void analysisCandataObj(CAN_RECV_FUNCITON_OBJECT obj,RxDataMessage* messa
         ,messag->m_timestamp.alltime,ecode,messag->PortName);
 }
 
-static void analysisLindataObj(LIN_RECV_FUNCITON_OBJECT obj,RxDataMessage* messag)
+static void analysisLindataObj(LIN_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
 {
     wb_uint8_t ff=0;
     ff=messag->option.LinOption.needAddChecksum;
@@ -40,7 +40,9 @@ static void analysisLindataObj(LIN_RECV_FUNCITON_OBJECT obj,RxDataMessage* messa
 int wbSetCanRecvCallBackObj(const wb_int8_t *portname, CAN_RECV_FUNCITON_OBJECT obj)
 {
     std::string port(portname);
-    auto protocol=CommInstance->getPortProtocol(port);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
     if(WizbusCAN!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     auto func=std::bind(analysisCandataObj,obj,std::placeholders::_1);
@@ -50,13 +52,17 @@ int wbSetCanRecvCallBackObj(const wb_int8_t *portname, CAN_RECV_FUNCITON_OBJECT 
 int wbSetRecvCallBackObj(const wb_int8_t *portname, RECV_FUNCITON_OBJECT obj)
 {
     std::string port(portname);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
     return Usermanager->setRxMessageCallBack(port,obj);
 }
 
 int wbSetDoCanRecvDataCallBackObj(const wb_int8_t *portname, DOCANDATA_FUNCTION_OBJ obj)
 {
     std::string port(portname);
-    auto protocol=CommInstance->getPortProtocol(port);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
     if(WizbusCAN!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->setDoCanRecvCallBack(port,obj);
@@ -82,7 +88,9 @@ int wbSetDevRawDataCallBackObj(const wb_int8_t *portName, DevRawDataRecvCallBack
 int wbSetCanErrorCallBackObj(const wb_int8_t *portName, BUS_ERROR_FUNCTION_OBJ obj)
 {
     std::string port(portName);
-    auto protocol=CommInstance->getPortProtocol(port);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
     if(WizbusCAN!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->setRecvErrCallback(port,obj);
@@ -91,7 +99,9 @@ int wbSetCanErrorCallBackObj(const wb_int8_t *portName, BUS_ERROR_FUNCTION_OBJ o
 int wbSetCanRecvBusloadCallBackObj(const wb_int8_t *portname, BUSLOAD_FUNCTION_OBJ obj)
 {
     std::string port(portname);
-    auto protocol=CommInstance->getPortProtocol(port);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
     if(WizbusCAN!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->setRecvBusLoadCallback(port,obj);
@@ -100,6 +110,8 @@ int wbSetCanRecvBusloadCallBackObj(const wb_int8_t *portname, BUSLOAD_FUNCTION_O
 int wbSetRecvBusLoadCallBackObj(const wb_int8_t *portname, BUSLOAD_FUNCTION_OBJ obj)
 {
     std::string port(portname);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
     return Usermanager->setRecvBusLoadCallback(port,obj);
 }
 
@@ -138,13 +150,17 @@ int wbRecvHandleMsg(WB_HANDLE handle, PRxMsgVec& vec, wb_uint16_t* readNum, wb_u
 int wbReadPortMsg(const wb_int8_t *portName, PRxMsgVec& vec, wb_uint16_t* readNum, wb_uint16_t maxwaittime)
 {
     std::string port(portName);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
     return Usermanager->readMessage(port,vec,readNum,maxwaittime);
 }
 
 int wbSetLinRecvCallBackObj(const wb_int8_t *chnName, LIN_RECV_FUNCITON_OBJECT obj)
 {
     std::string port(chnName);
-    auto protocol=CommInstance->getPortProtocol(port);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
     if(WizbusLIN!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     auto func=std::bind(analysisLindataObj,obj,std::placeholders::_1);
@@ -160,5 +176,10 @@ int wbSetLinHandleRecvCallBackObj(WB_HANDLE handle, LIN_RECV_FUNCITON_OBJECT obj
 int wbSetDoLinRecvDataCallBackObj(const wb_int8_t *portName, DOLINDATA_FUNCTION_OBJ obj)
 {
     std::string port(portName);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
+    if(WizbusLIN!=protocol)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->setDoLinRecvCallBack(port,obj);
 }

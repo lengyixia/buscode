@@ -17,7 +17,10 @@ using namespace  wizbus ;
  * \param RxDataMessage 指针
  * \return 无
  * */
-typedef std::function<void(RxDataMessage*)> RECV_FUNCITON_OBJECT;
+typedef std::shared_ptr<RxDataMessage> PRxMsg;
+typedef std::vector<PRxMsg> PRxMsgVec;
+
+typedef std::function<void(PRxMsg&&)> RECV_FUNCITON_OBJECT;
 
 typedef std::function<void(wb_uint8_t ,        /*flag：bit7：canfd指示，
                                                         bit6: 是否为可变波特率

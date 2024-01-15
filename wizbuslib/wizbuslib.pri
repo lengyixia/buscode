@@ -43,6 +43,7 @@ HEADERS += \
     $$PWD/private/utils.h \
     $$PWD/private/app_version.h \
     $$PWD/private/CommiEngine/icommunication.h \
+    $$PWD/publicheader/wizbus_FixbexType.h \
     $$PWD/publicheader/wizbus_basic.h \
     $$PWD/publicheader/wizbus_basic_c++.h \
     $$PWD/publicheader/wizbus_can.h \
@@ -64,4 +65,6 @@ INCLUDEPATH += $$PWD/private/CommVersionManager
 INCLUDEPATH += $$PWD/publicheader
 INCLUDEPATH += $$PWD/private/PortToUserManager
 INCLUDEPATH += $$PWD/private/global
+
+INCLUDEPATH += $$PWD/../wizbusFrFibex/publichead
 

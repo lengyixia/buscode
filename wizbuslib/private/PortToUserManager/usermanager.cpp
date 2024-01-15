@@ -11,7 +11,7 @@ using namespace  std ;
 
 namespace wizbus{
 
-WB_SHARED_EXPORT std::shared_ptr<UserManager> Usermanager=nullptr;
+std::shared_ptr<UserManager> Usermanager=nullptr;
 
 UserManager::~UserManager()
 {
@@ -19,6 +19,12 @@ UserManager::~UserManager()
     userPortMap.clear();
     devRawDataCallBackMap.clear();
     lastDeviceErrorCode.clear();
+
+
+    if(WizbusFibexHandle)
+    {
+        gdl_Close(WizbusFibexHandle);
+    }
     std::cout<<"user manager end!"<<std::endl;
 }
 
@@ -36,10 +42,8 @@ int UserManager::sendMessage(const std::string &port, TxDataMessage *message, bo
   ListenAndSendPort p=nullptr;
   {
       std::shared_lock<std::shared_mutex> lock(portMutex);
-      p=userPortMap[port];
+      p=userPortMap[port].second;
   }
-  if(!p)
-        return PORT_NOT_OPEN;
   int ret= p->sendData(message,isDiagnose);
   return ret;
 }
@@ -51,10 +55,8 @@ int UserManager::readMessage(const std::string &port, RxDataMessage *message, wb
   ListenAndSendPort p=nullptr;
   {
         std::shared_lock<std::shared_mutex> lock(portMutex);
-        p=userPortMap[port];
+        p=userPortMap[port].second;
   }
-  if(!p)
-        return PORT_NOT_OPEN;
   return p->readDataMessages(message,realread,maxtime*1000);
 }
 
@@ -63,10 +65,8 @@ int UserManager::readMessage(const std::string &port, PRxMsgVec &vec, wb_uint16_
   ListenAndSendPort p=nullptr;
   {
         std::shared_lock<std::shared_mutex> lock(portMutex);
-        p=userPortMap[port];
+        p=userPortMap[port].second;
   }
-  if(!p)
-        return PORT_NOT_OPEN;
   return p->readDataMessages(vec,realread,maxtime*1000);
 }
 
@@ -75,10 +75,8 @@ int UserManager::readOneDiagnoseMessage(const std::string &port, wbByteArray &me
   ListenAndSendPort p=nullptr;
   {
         std::shared_lock<std::shared_mutex> lock(portMutex);
-        p=userPortMap[port];
+        p=userPortMap[port].second;
   }
-  if(!p)
-        return PORT_NOT_OPEN;
   return p->readOneDiagnoseMessages(message,maxtime);
 }
 
@@ -87,10 +85,8 @@ int UserManager::sendChnSetCommand(const std::string &port, const wbByteArray &c
   ListenAndSendPort p=nullptr;
   {
         std::shared_lock<std::shared_mutex> lock(portMutex);
-        p=userPortMap[port];
+        p=userPortMap[port].second;
   }
-  if(!p)
-        return PORT_NOT_OPEN;
   return p->sendCommand(command,isDiagnose);
 }
 
@@ -134,12 +130,12 @@ void UserManager::messageFromDev(SMessage mess)
             case WizbusProtocol::WizbusISO15765:
             case WizbusProtocol::WizbusDOLIN:
             {
+                if(!isPortOpen(name))
+                    break;
                 ListenAndSendPort p=nullptr;
                 {
                     std::shared_lock<std::shared_mutex> lock(portMutex);
-                    p=userPortMap[name];
-                    if(!p)
-                        break;
+                    p=userPortMap[name].second;
                 }
                 if(mess->at(1)&0x80)  //端口配置数据
                     p->recieveCommanAnswer(mess);
@@ -150,23 +146,24 @@ void UserManager::messageFromDev(SMessage mess)
             default:
                 if(mess->at(1)&0x80)  //端口配置数据
                 {
+                    if(!isPortOpen(name))
+                        break;
                     ListenAndSendPort p=nullptr;
                     {
                         std::shared_lock<std::shared_mutex> lock(portMutex);
-                        p=userPortMap[name];
-                        if(!p)
-                            break;
+                        p=userPortMap[name].second;
                     }
                     p->recieveCommanAnswer(mess);
                 }
                 else
                 {
+                    if(!isPortOpen(name))
+                        break;
                     ListenAndSendPort p=nullptr;
                     {
                         std::shared_lock<std::shared_mutex> lock(portMutex);
-                        p=userPortMap[name];
+                        p=userPortMap[name].second;
                     }
-                    if(p)
                         p->recvDataMessage(mess,name);
                     for(auto& handle:RecvHandleMap)
                         handle.first->recvDataMessage(mess,name);
@@ -199,11 +196,6 @@ void UserManager::messageFromDev(SMessage mess)
 
 int UserManager::OpenPort(const std::string &port,uint16_t buffernum)
 {
-    {
-        std::shared_lock<std::shared_mutex> lock(portMutex);
-        if(userPortMap[port])//端口已经打开，直接返回
-            return SUCCESS;
-    }
 
   PortOption portinfo;
   if(!CommInstance->getPortOption(port,portinfo))
@@ -217,7 +209,7 @@ int UserManager::OpenPort(const std::string &port,uint16_t buffernum)
   try{
         ListenAndSendPort ptr(CreatPort(port,portinfo,buffernum));
         std::unique_lock<std::shared_mutex> lock(portMutex);
-        userPortMap[port]=ptr;
+        userPortMap[port]=std::make_pair(std::get<0>(portinfo),ptr);
   }
   catch(std::bad_alloc)
   {
@@ -232,10 +224,8 @@ int UserManager::setRecvBusLoadCallback(const std::string & port, BUSLOAD_FUNCTI
   ListenAndSendPort p=nullptr;
   {
     std::shared_lock<std::shared_mutex> lock(portMutex);
-    p=userPortMap[port];
+    p=userPortMap[port].second;
   }
-  if(!p)
-    return PORT_NOT_OPEN;
   p->regestBusLoadCallBack(func);
   return SUCCESS;
 }
@@ -245,10 +235,8 @@ int UserManager::clearRecvBusLoadCallback(const std::string & port)
   ListenAndSendPort p=nullptr;
   {
     std::shared_lock<std::shared_mutex> lock(portMutex);
-    p=userPortMap[port];
+    p=userPortMap[port].second;
   }
-  if(!p)
-    return PORT_NOT_OPEN;
   p->clearBusLoadCallBack();
   return SUCCESS;
 }
@@ -258,10 +246,8 @@ int UserManager::readCurrentBusLoad(const std::string & port, wb_uint16_t *perce
   ListenAndSendPort p=nullptr;
   {
     std::shared_lock<std::shared_mutex> lock(portMutex);
-    p=userPortMap[port];
+    p=userPortMap[port].second;
   }
-  if(!p)
-    return PORT_NOT_OPEN;
   p->readBusLoad(time,percent);
   return SUCCESS;
 }
@@ -271,10 +257,8 @@ int UserManager::readCanErrors(const std::string& port,wb_uint8_t* rxnum,wb_uint
   ListenAndSendPort p=nullptr;
   {
     std::shared_lock<std::shared_mutex> lock(portMutex);
-    p=userPortMap[port];
+    p=userPortMap[port].second;
   }
-  if(!p)
-    return PORT_NOT_OPEN;
   p->readBusError(time,rxnum,txnum,lost);
   return SUCCESS;
 }
@@ -284,10 +268,8 @@ int UserManager::setRecvErrCallback(const std::string & port, BUS_ERROR_FUNCTION
   ListenAndSendPort p=nullptr;
   {
     std::shared_lock<std::shared_mutex> lock(portMutex);
-    p=userPortMap[port];
+    p=userPortMap[port].second;
   }
-  if(!p)
-    return PORT_NOT_OPEN;
   p->regestBusEffCallBack(obj);
   return SUCCESS;
 }
@@ -297,10 +279,8 @@ int UserManager::clearRecvErrCallback(const std::string & port)
   ListenAndSendPort p=nullptr;
   {
     std::shared_lock<std::shared_mutex> lock(portMutex);
-    p=userPortMap[port];
+    p=userPortMap[port].second;
   }
-  if(!p)
-    return PORT_NOT_OPEN;
   p->clearBusEffCallBack();
   return SUCCESS;
 }
@@ -479,11 +459,9 @@ int UserManager::setDoCanRecvCallBack(const std::string & port, DOCANDATA_FUNCTI
   ListenAndSendPort p=nullptr;
   {
     std::shared_lock<std::shared_mutex> lock(portMutex);
-    p=userPortMap[port];
+    p=userPortMap[port].second;
   }
   auto can=dynamic_pointer_cast<CanPort>(p);
-  if(!can)
-    return PORT_NOT_OPEN;
   can->setDoCanRecvFunc(func);
   return SUCCESS;
 }
@@ -493,11 +471,9 @@ int UserManager::clearDoCanRecvCallBack(const std::string & port)
   ListenAndSendPort p=nullptr;
   {
     std::shared_lock<std::shared_mutex> lock(portMutex);
-    p=userPortMap[port];
+    p=userPortMap[port].second;
   }
   auto can=dynamic_pointer_cast<CanPort>(p);
-  if(!can)
-    return PORT_NOT_OPEN;
   can->clearDoCanRecvFunc();
   return SUCCESS;
 }
@@ -507,11 +483,9 @@ int UserManager::setDoLinRecvCallBack(const std::string & port, DOLINDATA_FUNCTI
   ListenAndSendPort p=nullptr;
   {
     std::shared_lock<std::shared_mutex> lock(portMutex);
-    p=userPortMap[port];
+    p=userPortMap[port].second;
   }
   auto lin=dynamic_pointer_cast<LinPort>(p);
-  if(!lin)
-    return PORT_NOT_OPEN;
   lin->setDoLinRecvFunction(func);
   return SUCCESS;
 }
@@ -521,11 +495,9 @@ int UserManager::clearDoLinRecvCallBack(const string & port)
   ListenAndSendPort p=nullptr;
   {
     std::shared_lock<std::shared_mutex> lock(portMutex);
-    p=userPortMap[port];
+    p=userPortMap[port].second;
   }
   auto lin=dynamic_pointer_cast<LinPort>(p);
-  if(!lin)
-    return PORT_NOT_OPEN;
   lin->clearDoLinRecvFunction();
   return SUCCESS;
 }
@@ -540,8 +512,8 @@ void UserManager::updatePortsInfo()
   std::shared_lock<std::shared_mutex> lock(portMutex);
   for(auto& p:userPortMap)
   {
-    if(p.second)
-        p.second->updatePortOption();
+    if(p.second.second)
+        p.second.second->updatePortOption();
   }
 }
 
@@ -553,10 +525,8 @@ int UserManager::packDataMessage(const std::string & port, TxDataMessage *msg, b
     ListenAndSendPort p=nullptr;
     {
         std::shared_lock<std::shared_mutex> lock(portMutex);
-        p=userPortMap[port];
+        p=userPortMap[port].second;
     }
-    if(!p)
-        return PORT_NOT_OPEN;
     p->packDataFrame(msg,isDiagnose,ret);
     return SUCCESS;
 }
@@ -576,11 +546,9 @@ int UserManager::requestFrMsgIndex(const std::string & port, const MessageID &id
     ListenAndSendPort p=nullptr;
     {
         std::shared_lock<std::shared_mutex> lock(portMutex);
-        p=userPortMap[port];
+        p=userPortMap[port].second;
     }
     auto fr=dynamic_pointer_cast<FlexrayPort>(p);
-    if(!fr)
-        return PORT_NOT_OPEN;
     index=fr->requestMsgIndex(id,willDel);
     return SUCCESS;
 }
@@ -590,11 +558,29 @@ int UserManager::getFrMsgIndex(const std::string & port, const MessageID &id, in
     ListenAndSendPort p=nullptr;
     {
         std::shared_lock<std::shared_mutex> lock(portMutex);
-        p=userPortMap[port];
+        p=userPortMap[port].second;
     }
     auto fr=dynamic_pointer_cast<FlexrayPort>(p);
-    if(!fr)
-        return PORT_NOT_OPEN;
+    index=fr->getMsgIndex(id);
+    return SUCCESS;
+
+}
+
+
+void *UserManager::getFibexFuncAddr(const char *name)
+{
+    if(!WizbusFibexHandle)
+    {
+        WizbusFibexHandle=gdl_Open("wizbus_frfibex_lib.dll");
+        if(!WizbusFibexHandle)
+        {
+            return nullptr;
+        }
+
+        return gdl_GetProc(WizbusFibexHandle,name);
+    }
+
+    return gdl_GetProc(WizbusFibexHandle,name);
 
 }
 
@@ -612,12 +598,20 @@ int UserManager::setEnablePolling(const std::string &port, bool enalbe)
   ListenAndSendPort p=nullptr;
   {
     std::shared_lock<std::shared_mutex> lock(portMutex);
-    p=userPortMap[port];
+    p=userPortMap[port].second;
   }
-  if(!p)
-    return PORT_NOT_OPEN;
   p->setEnalbePolling(enalbe);
   return SUCCESS;
+}
+
+bool UserManager::isPortOpen(const std::string &port)const
+{
+    return userPortMap.find(port)!=userPortMap.end();
+}
+
+WizbusProtocol_T UserManager::getPortProtol(const string &port)
+{
+    return  userPortMap[port].first;
 }
 
 int UserManager::addmessageFilter(const std::string &port, const wbMessageFilter * filter)
@@ -625,10 +619,8 @@ int UserManager::addmessageFilter(const std::string &port, const wbMessageFilter
   ListenAndSendPort p=nullptr;
   {
     std::shared_lock<std::shared_mutex> lock(portMutex);
-    p=userPortMap[port];
+    p=userPortMap[port].second;
   }
-  if(!p)
-    return PORT_NOT_OPEN;
   p->addMessageFilter(filter);
   return SUCCESS;
 }
@@ -638,10 +630,8 @@ int UserManager::getmessageFilter(const std::string &port, wbMessageFilter * fil
   ListenAndSendPort p=nullptr;
   {
     std::shared_lock<std::shared_mutex> lock(portMutex);
-    p=userPortMap[port];
+    p=userPortMap[port].second;
   }
-  if(!p)
-    return PORT_NOT_OPEN;
   bool ret=p->getMessageFilter(filter);
   return ret?SUCCESS:ERR_PARA_NOT_CONFIGURED;
 }
@@ -651,10 +641,8 @@ int UserManager::clearMessageFilter(const std::string &name)
   ListenAndSendPort p=nullptr;
   {
     std::shared_lock<std::shared_mutex> lock(portMutex);
-    p=userPortMap[name];
+    p=userPortMap[name].second;
   }
-  if(!p)
-        return PORT_NOT_OPEN;
   p->clearFilter();
   return SUCCESS;
 }
@@ -665,10 +653,8 @@ int UserManager::setRxMessageCallBack(const std::string &name, RECV_FUNCITON_OBJ
   ListenAndSendPort p=nullptr;
   {
         std::shared_lock<std::shared_mutex> lock(portMutex);
-        p=userPortMap[name];
+        p=userPortMap[name].second;
   }
-  if(!p)
-        return PORT_NOT_OPEN;
   p->regesterRecvCallBack(obj);
   return SUCCESS;
 }
@@ -678,10 +664,8 @@ int UserManager::clearRxMessageCallBack(const std::string &name)
   ListenAndSendPort p=nullptr;
   {
         std::shared_lock<std::shared_mutex> lock(portMutex);
-        p=userPortMap[name];
+        p=userPortMap[name].second;
   }
-  if(!p)
-        return PORT_NOT_OPEN;
   p->clearRecvCallBack();
   return  SUCCESS;
 }
@@ -691,10 +675,8 @@ int UserManager::clearRxMessageBuffer(const std::string &portname)
   ListenAndSendPort p=nullptr;
   {
         std::shared_lock<std::shared_mutex> lock(portMutex);
-        p=userPortMap[portname];
+        p=userPortMap[portname].second;
   }
-  if(!p)
-        return PORT_NOT_OPEN;
   p->clearRxBuffer();
   return SUCCESS;
 }
@@ -704,10 +686,8 @@ int UserManager::sendChnSetCommandWaitAnswer(const std::string &portname, const 
   ListenAndSendPort p=nullptr;
   {
   std::shared_lock<std::shared_mutex> lock(portMutex);
-  p=userPortMap[portname];
+  p=userPortMap[portname].second;
   }
-  if(!p)
-        return PORT_NOT_OPEN;
   wbByteArray mans;
   int result=p->sendCommandWaitAnswer(command,isDiagnose,mans,maxwaittime);
   if(!result)
@@ -766,6 +746,72 @@ void UserManager::packSendDeviceCmd(const std::string &devNmae, const wbByteArra
   ret.emplace_back('\0');
   ret.insert(ret.end(),data.begin(),data.end());
 }
+
+MODULE_HANDLE UserManager::gdl_Open(const string &dllName)
+{
+#if defined(WIN32)
+    return LoadLibraryA (dllName.c_str());
+#endif
+
+#if defined(__linux__)
+    return dlopen( dllName.c_str(), RTLD_NOW|RTLD_GLOBAL);
+#endif
+
+}
+
+MODULE_HANDLE UserManager::gdl_Open(const std::wstring &gdPath)
+{
+#if defined(WIN32)
+    return LoadLibraryW (gdPath.c_str());
+#endif
+
+#if defined(__linux__)
+    return dlopen( dllName.c_str(), RTLD_NOW|RTLD_GLOBAL);
+#endif
+}
+
+void UserManager::gdl_Close(MODULE_HANDLE h)
+{
+    if(h)
+    {
+#if defined(WIN32)
+        FreeLibrary(h);
+#endif
+#if defined(__linux__)
+        dlclose (h);
+#endif
+    }
+}
+
+void *UserManager::gdl_GetProc(MODULE_HANDLE h, const string &funcName)
+{
+    if(h)
+    {
+#if defined(WIN32)
+        return (void *)GetProcAddress(h, funcName.c_str());
+#endif
+
+#if defined(__linux__)
+        return dlsym(h,funcName.c_str());
+#endif
+    }
+    return nullptr;
+}
+
+char *UserManager::gdl_GetLastError()
+{
+
+#if defined(WIN32)
+    return (char*)::GetLastError();
+#endif
+
+#if defined(__linux__)
+    return dlerror();
+#endif
+
+}
+
+
 
 }//namespace wizbus
 

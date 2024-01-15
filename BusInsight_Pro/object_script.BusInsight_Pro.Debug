@@ -26,7 +26,6 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/globalconstants.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/iconfig.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/iproject.o
-../../make-out/x86/mid/BusInsight_Pro/debug/graphicvaluechangedialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/graphicwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/logviewthread.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/logviewwidget.o
@@ -35,7 +34,6 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/busloadpage.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/busloadrow.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/datawindow.o
-../../make-out/x86/mid/BusInsight_Pro/debug/graphicpage.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/indexallocater.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/blflogwritter.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/tracefoldmodel.o
@@ -67,6 +65,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/sscreenitemdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/sscreenmntitemdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/canperiodicmessage.o
+../../make-out/x86/mid/BusInsight_Pro/debug/cansendthread.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/cantransmitter.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/linperiodicmessage.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/lintransmitter.o
@@ -119,6 +118,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/isotpsetting.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/prot_iso13400.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/prot_iso15765.o
+../../make-out/x86/mid/BusInsight_Pro/debug/prot_iso17987.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/prot_tplayer.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/serviceinfo.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/servicemodel.o
@@ -178,14 +178,12 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_msgsenderdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_tprogressdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_iproject.o
-../../make-out/x86/mid/BusInsight_Pro/debug/moc_graphicvaluechangedialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_graphicwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_logviewthread.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_logviewwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_mainwindow.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_busloadpage.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_datawindow.o
-../../make-out/x86/mid/BusInsight_Pro/debug/moc_graphicpage.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_blflogwritter.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_tracefoldmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_tracemodel.o
@@ -208,7 +206,6 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_sscreenconfigdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_sscreenitemdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_sscreenmntitemdialog.o
-../../make-out/x86/mid/BusInsight_Pro/debug/moc_cantransmitter.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_lintransmitter.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_project.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_projectmanager.o
@@ -247,6 +244,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_isotpsetting.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_prot_iso13400.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_prot_iso15765.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_prot_iso17987.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_prot_tplayer.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_servicemodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_udsaddservicemenu.o

@@ -14,21 +14,29 @@ class QCPRange;
 class QCPMarginGroup;
 class QCPAxisRect;
 class QCPGraph;
+class QCPItemStraightLine;
 class BusDataFrame;
 class SigValueInfo;
 
 class GraphicWidget : public QWidget
 {
     Q_OBJECT
+    enum CursorType {
+        NoCursor,
+        MeasurementCursor,
+        DifferenceCursor
+    };
+
 public:
     GraphicWidget(QWidget *parent = nullptr);
 
-    void addSignal(const QString &chnName,const QString &sigName);
-    void removeSignal(int row);
-
-    void addCoordinatePoint(const QString realName,const SigValueInfo &sigInfo,double timeStamp);
+    QList<QPair<QString,QString>> getChannelAndSignals();
+    bool addSignal(const QString &chnName,const QString &sigName);
 
 private:
+    void removeSignal(int row);
+    void addCoordinatePoint(const QString realName,const SigValueInfo &sigInfo,double timeStamp);
+
     void addTableRow(int row,const QColor &color,const QString &chnName,const QString sigName,const QString &minStr,const QString &maxStr);
     void addAxisRect(int row,const QColor &color,const QString &chnName,const QString sigName,const QMap<int,QString> &sigMap);
 
@@ -36,15 +44,26 @@ private:
     void updatePlot();
     void resetAxisRectToMultiaxis();
     void resetAxisRectToUniaxial();
+    void displayLatestData(int currentX);
+
+    void createCursorItem(QCPItemStraightLine* &line,QCustomPlot *plot,const QColor &color);
+    void removeCursorItem(QCPItemStraightLine* &line);
+    void setCursorCoords(QCPItemStraightLine *line,double value);
+    void updateCursor();
 
 private slots:
     void onAddActTriggered();
-    void onStopActTriggered(bool checked);
+    void onFindActTriggered();
 
     void onUniaxialActTriggered();
     void onMultiaxisActActTriggered();
 
     void xAxisSync(const QCPRange &range);
+    void switchCursorType();
+
+    void onPlotMousePress(QMouseEvent*);
+    void onPlotMouseRelease(QMouseEvent*);
+    void onPlotMouseMove(QMouseEvent *);
 
     void onTableWidgetCustomContextMenu(const QPoint &pos);
     void onTableWidgetClicked(const QModelIndex &index);
@@ -53,19 +72,28 @@ private slots:
 
 private:
     QTableWidget *m_tableWidget;
+    QCustomPlot *m_displayPlot;
     QCustomPlot *m_customPlot;
     QCPMarginGroup *m_marginGroup;
 
     QScrollArea *m_scrollArea;
     QStackedWidget *m_stackedWidget;
 
+    QAction *m_stopAct;
+    QToolButton *m_cursorBtn;
     QToolButton *m_axisBtn;
 
-    bool m_pause;
+    int m_lastX;
     bool m_multiaxisMode;
     QMenu *m_menu;
     QMap<QString,QCPAxisRect*> m_axisRectMap;
     QMap<QString,QCPGraph*> m_graphMap;
+    QMap<QString,double> m_valueMap;
+
+    //游标
+    CursorType m_cursorType;
+    QCPItemStraightLine *m_line1V;
+    QCPItemStraightLine *m_line2V;
 };
 
 #endif // GRAPHICWIDGET_H

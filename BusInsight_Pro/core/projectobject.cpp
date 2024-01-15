@@ -39,8 +39,8 @@ void ProjectObject::setRunning(bool running)
     if(m_running)
     {
         BusDataFrame::clearLastTime();
-        emit projectStart();
     }
+    emit proStatusChange(running);
 }
 
 bool ProjectObject::isRunning()

@@ -92,31 +92,31 @@ void PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
         return;
     if(callBackFunction!=nullptr)
     {
-        RxDataMessage msg;
-        memcpy(&(msg.m_Id),data->data()+3,sizeof(MessageID));
-        msg.m_Id.canId=changeEndian(msg.m_Id.canId);
-        msg.m_timestamp.stamp.time_t=time_Us/1000000;
-        msg.m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
-        msg.m_timestamp.stamp.microsecond=time_Us%1000;
+        PRxMsg msg(new RxDataMessage);
+        memcpy(&(msg->m_Id),data->data()+3,sizeof(MessageID));
+        msg->m_Id.canId=changeEndian(msg->m_Id.canId);
+        msg->m_timestamp.stamp.time_t=time_Us/1000000;
+        msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
+        msg->m_timestamp.stamp.microsecond=time_Us%1000;
 
-        msg.m_errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
-        msg.m_errCode.errCode=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
-        msg.isTx=data->at(1)&0x40;
-        if(!msg.isTx&&!FrIdCalcFuncMap.empty()) //接收且注册了Fr解析ID的回调函数
+        msg->m_errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
+        msg->m_errCode.errCode=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
+        msg->isTx=data->at(1)&0x40;
+        if(!msg->isTx&&!FrIdCalcFuncMap.empty()) //接收且注册了Fr解析ID的回调函数
         {
             std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
             if(FrIdCalcFuncMap[portName])
             {
                 std::string msgName;
-                FrIdCalcFuncMap[portName](msg.m_Id,msgName);
+                FrIdCalcFuncMap[portName](msg->m_Id,msgName);
             }
         }
-        msg.option.CanOption.option=data->at(2);
+        msg->option.CanOption.option=data->at(2);
         int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
-        msg.dataLeng=dataleng;
-        memcpy(msg.data,data->data()+sizeof(MessageID)+3,dataleng);
-        strncpy((char*)msg.PortName,portName.c_str(),MAX_PORTNAME_LEN);
-        callBackFunction(&msg);
+        msg->dataLeng=dataleng;
+        memcpy(msg->data,data->data()+sizeof(MessageID)+3,dataleng);
+        strncpy((char*)msg->PortName,portName.c_str(),MAX_PORTNAME_LEN);
+        callBackFunction(std::move(msg));
         return;
     }
     PPortNameData dt(std::make_shared<PortNameData>(portName,data));

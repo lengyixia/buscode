@@ -8,6 +8,15 @@
 #include "listensendport.h"
 #include <shared_mutex>
 
+#if defined(WIN32)
+#include <windows.h>
+typedef HMODULE  MODULE_HANDLE;
+#endif
+
+#if defined(__linux__)
+typedef void *  MODULE_HANDLE;
+#endif
+
 #define MAX_HANDLE_NUM 16
 typedef std::shared_ptr<ListenSendPort> ListenAndSendPort;
 typedef std::shared_ptr<PortBasic> OnlyListenPort;
@@ -42,8 +51,10 @@ public:
 
     int OpenPort(const std::string& port, uint16_t buffernum);
     int ClosePort(const std::string& port);
-
     int setEnablePolling(const std::string& port,bool enalbe);
+
+    bool isPortOpen(const std::string& port)const;
+    WizbusProtocol_T getPortProtol(const std::string& port);
 
     int addmessageFilter(const std::string& port, const wbMessageFilter *);
     int getmessageFilter(const std::string& port, wbMessageFilter*filter);
@@ -95,17 +106,20 @@ public:
 
     int packDataMessage(const std::string&,TxDataMessage* msg,bool isDiagnose,std::vector<wb_uint8_t>& ret);
 
-   WB_SHARED_EXPORT  void registerFrIdCalcFunc(const std::string&,const FrIdCalcFunc&);
-   WB_SHARED_EXPORT void delFrIdCalcFunc(const std::string&);
+   void registerFrIdCalcFunc(const std::string&,const FrIdCalcFunc&);
+   void delFrIdCalcFunc(const std::string&);
 
-   WB_SHARED_EXPORT int requestFrMsgIndex(const std::string&, const MessageID& id, int &index,bool willDel=false);//申请一个index
-   WB_SHARED_EXPORT int getFrMsgIndex(const std::string&, const MessageID& id, int &index);//查询一个index
+   int requestFrMsgIndex(const std::string&, const MessageID& id, int &index,bool willDel=false);//申请一个index
+   int getFrMsgIndex(const std::string&, const MessageID& id, int &index);//查询一个index
+
+   void* getFibexFuncAddr(const char *name);
 private:
 
     //接收到的所有消息列表
     std::shared_mutex portMutex;
     typedef std::shared_ptr<PortBasic> ShPortBasic;
-    std::unordered_map<std::string,ListenAndSendPort> userPortMap;
+    typedef std::pair<WizbusProtocol_T,ListenAndSendPort> ProPortl;
+    std::unordered_map<std::string,ProPortl> userPortMap;
     std::unordered_map<PortBasic*,ShPortBasic> RecvHandleMap;
     wbByteArray lastDeviceErrorCode;
 
@@ -120,8 +134,16 @@ private:
 
     void packSendDeviceCmd(const std::string& devNmae,const wbByteArray& data,wbByteArray& ret);
 
+    MODULE_HANDLE WizbusFibexHandle=nullptr;
+//动态加载dll
+    MODULE_HANDLE gdl_Open(const std::string &dllName);//接受dll名字
+    MODULE_HANDLE gdl_Open(const std::wstring &gdPath);//接受dll 完整路径
+    void gdl_Close(MODULE_HANDLE h);
+    void *gdl_GetProc(MODULE_HANDLE h, const std::string &funcName);
+    char* gdl_GetLastError();
+
 };
-WB_SHARED_EXPORT extern std::shared_ptr<UserManager> Usermanager;
+extern std::shared_ptr<UserManager> Usermanager;
 }
 
 #endif // USERMANAGER_H

@@ -1,10 +1,10 @@
 #include "canperiodicmessage.h"
 #include "wizbus_basic.h"
 #include "connobject.h"
-#include "cantransmitter.h"
 #include "databasemanager.h"
 #include "projectobject.h"
 
+QMutex CanPeriodicMessage::m_allMsgMutex;
 QList<CanPeriodicMessage*> CanPeriodicMessage::m_allCycleMessage;
 
 CanPeriodicMessage::CanPeriodicMessage(quint32 id, const QString &chnName, bool fd, bool brs, const QByteArray &message, bool enable, int period, int delay, int times, const QString &comment)
@@ -23,7 +23,7 @@ CanPeriodicMessage::CanPeriodicMessage(quint32 id, const QString &chnName, bool 
     , m_completeDelay(false)
     , m_delayProgress(0)
 {
-    CanTransmitter::appendMsgToTransmitter(this);
+    QMutexLocker locker(&m_allMsgMutex);
     m_allCycleMessage.push_back(this);
 }
 
@@ -43,21 +43,20 @@ CanPeriodicMessage::CanPeriodicMessage(const CanPeriodicMessage &msg)
     , m_completeDelay(msg.m_completeDelay)
     , m_delayProgress(msg.m_delayProgress)
 {
-    CanTransmitter::appendMsgToTransmitter(this);
+    QMutexLocker locker(&m_allMsgMutex);
     m_allCycleMessage.push_back(this);
 }
 
 CanPeriodicMessage::~CanPeriodicMessage()
 {
-    CanTransmitter::removeMsgFromTransmitter(this);
+    m_allMsgMutex.lock();
     m_allCycleMessage.removeOne(this);
+    m_allMsgMutex.unlock();
 }
 
 void CanPeriodicMessage::setChnName(const QString &chnName)
 {
-    CanTransmitter::removeMsgFromTransmitter(this);
     m_chnName = chnName;
-    CanTransmitter::appendMsgToTransmitter(this);
 }
 
 void CanPeriodicMessage::setEnable(bool enable)
