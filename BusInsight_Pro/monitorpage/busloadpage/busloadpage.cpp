@@ -24,7 +24,6 @@ BusLoadPage::BusLoadPage(QWidget *parent) :
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&BusLoadPage::onCanNumChange);
-//    connect(&obj,&ProjectObject::bindNewChannel,this,&BusLoadPage::onBindNewChannel);
 
     connect(this,&BusLoadPage::updateBusLoad,this,&BusLoadPage::onUpdateBusLoad,Qt::QueuedConnection);
     connect(this,&BusLoadPage::updateDiscardFrame,this,&BusLoadPage::onUpdateDiscardFrame,Qt::QueuedConnection);
@@ -39,6 +38,12 @@ BusLoadPage::BusLoadPage(QWidget *parent) :
 
     connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&BusLoadPage::onDataFrameReadyRead);
     connect(&AppSingleton<ConnObject>::instance(),&ConnObject::realChnNumChange,this,&BusLoadPage::onRealChnNumChange);
+
+    QVector<int> colWidthVec = {76,76,87,97,113,103,125,128,95,117,94};
+    for(int i =0;i<colWidthVec.size();++i)
+    {
+        ui->tableWidget->setColumnWidth(i,colWidthVec[i]);
+    }
 }
 
 BusLoadPage::~BusLoadPage()
@@ -215,15 +220,17 @@ void BusLoadPage::unsetBusLoadCallback(const QString &rname)
     int ret = 0;
     ret = wbEnableCanBusloadCal(chnName,0);
     qDebug() << __LINE__ << QString("wbEnableCanBusloadCal(%1,0) = %2").arg(chnName).arg(ret);
-    ret = wbSetCanRecvBusloadCallBackObj(chnName,nullptr);
-    qDebug() << __LINE__ << QString("wbSetCanRecvBusloadCallBackObj(%1,nullptr) = %2").arg(chnName).arg(ret);
+    ret = wbClearCanBusloadCallback(chnName);
+    qDebug() << __LINE__ << QString("wbClearCanBusloadCallback(%1) = %2").arg(chnName).arg(ret);
 }
 
 void BusLoadPage::unsetDiscardFrameCallback(const QString &rname)
 {
     QByteArray tmp = rname.toLatin1();
     const wb_int8_t *chnName = tmp.data();
-    wbSetCanErrorCallBackObj(chnName,nullptr);
+    int ret = 0;
+    ret = wbClearCanErrorCallback(chnName);
+    qDebug() << __LINE__ << QString("wbClearCanErrorCallback(%1) = %2").arg(chnName).arg(ret);
 }
 
 //回调函数，仅用于在sdk线程中发出信号给ui线程
