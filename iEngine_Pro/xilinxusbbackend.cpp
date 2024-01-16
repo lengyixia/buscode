@@ -295,7 +295,6 @@ void XilinxUsbBackend::stopAutoRead()
 
 void XilinxUsbBackend::requestDeviceInfo()
 {
-    setDeviceTime();//同步下位机时间
     requestDeviceName();//获取设备名
     requestDevInfoTime=new QTimer(this);
     requestDevInfoTime->callOnTimeout(this,
@@ -321,4 +320,5 @@ void XilinxUsbBackend::requestDeviceInfo()
        requestDeviceName();//获取设备名, 作为心跳使用
     });
     requestDevNameTime->start(5000);
+    setDeviceTime();//同步下位机时间
 }

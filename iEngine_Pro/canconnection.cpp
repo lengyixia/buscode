@@ -363,5 +363,10 @@ void CANConnection::requestDeviceFirmWare()
     write(arr);
 }
 
+void CANConnection::setDeviceTime()
+{
+    return;
+}
+
 
 

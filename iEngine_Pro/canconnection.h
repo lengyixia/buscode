@@ -53,6 +53,8 @@ public slots:
     virtual void requestPowerList(); //请求下位机能力列表
     virtual void requestDeviceFirmWare(); //请求下位机软件版本
 
+    virtual void setDeviceTime();
+
 protected:
     virtual void procRXChar(const QByteArray& data, size_t start, size_t dtleng, QByteArray& left);
     void procRXChar(const QByteArray& data,size_t start,size_t dtleng, QList<PByteArr> &ret,QByteArray& left);
