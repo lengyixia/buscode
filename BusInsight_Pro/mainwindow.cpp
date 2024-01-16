@@ -850,7 +850,8 @@ void MainWindow::newBusLoadWindow()
 
     BusLoadPage *b = new BusLoadPage;
     AppSingleton<ProjectSaveHelper>::instance().addWidget(b);
-    createWorkWidnow(m_busLoadMenu,b,windowName,m_busloadNum);
+    auto *sub = createWorkWidnow(m_busLoadMenu,b,windowName,m_busloadNum);
+    sub->resize(1145,700);
 }
 
 void MainWindow::newLogViewWindow()

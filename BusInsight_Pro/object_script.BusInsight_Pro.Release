@@ -65,10 +65,9 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/sscreenitemdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/sscreenmntitemdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/canperiodicmessage.o
-../../make-out/x86/mid/BusInsight_Pro/release/cansendthread.o
-../../make-out/x86/mid/BusInsight_Pro/release/cantransmitter.o
 ../../make-out/x86/mid/BusInsight_Pro/release/linperiodicmessage.o
 ../../make-out/x86/mid/BusInsight_Pro/release/lintransmitter.o
+../../make-out/x86/mid/BusInsight_Pro/release/sendcanmsgtask.o
 ../../make-out/x86/mid/BusInsight_Pro/release/project.o
 ../../make-out/x86/mid/BusInsight_Pro/release/projectloadhelper.o
 ../../make-out/x86/mid/BusInsight_Pro/release/projectsavehelper.o
@@ -207,6 +206,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_sscreenitemdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_sscreenmntitemdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_lintransmitter.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_sendcanmsgtask.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_project.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_projectmanager.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_bscore.o

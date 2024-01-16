@@ -12,6 +12,7 @@ public:
     enum class FrameType {Can,Lin,Fxr,Eth};
     BusDataFrame() = default;
     BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<RxDataMessage> &msg);
+    ~BusDataFrame() {qDebug() << __func__;}
 
     static void clearLastTime() { m_startTime = 0; m_lastTime.clear(); }
     QString getFrameTypeStr();

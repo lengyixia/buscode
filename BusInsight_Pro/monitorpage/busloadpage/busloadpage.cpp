@@ -24,7 +24,6 @@ BusLoadPage::BusLoadPage(QWidget *parent) :
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&BusLoadPage::onCanNumChange);
-//    connect(&obj,&ProjectObject::bindNewChannel,this,&BusLoadPage::onBindNewChannel);
 
     connect(this,&BusLoadPage::updateBusLoad,this,&BusLoadPage::onUpdateBusLoad,Qt::QueuedConnection);
     connect(this,&BusLoadPage::updateDiscardFrame,this,&BusLoadPage::onUpdateDiscardFrame,Qt::QueuedConnection);
@@ -39,6 +38,12 @@ BusLoadPage::BusLoadPage(QWidget *parent) :
 
     connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&BusLoadPage::onDataFrameReadyRead);
     connect(&AppSingleton<ConnObject>::instance(),&ConnObject::realChnNumChange,this,&BusLoadPage::onRealChnNumChange);
+
+    QVector<int> colWidthVec = {76,76,87,97,113,103,125,128,95,117,94};
+    for(int i =0;i<colWidthVec.size();++i)
+    {
+        ui->tableWidget->setColumnWidth(i,colWidthVec[i]);
+    }
 }
 
 BusLoadPage::~BusLoadPage()
@@ -171,13 +176,21 @@ bool BusLoadPage::setBusLoadCallback(const QString &rname)
     const wb_int8_t *chnName = tmp.data();
     int ret = 0;
     ret = wbEnableCanBusloadCal(chnName,1);
-    qDebug() << __func__ << __LINE__ << ret << rname;
-    if(ret!=SUCCESS) return false;
+    if(ret!=SUCCESS)
+    {
+        //QString log = QString("wbEnableCanBusloadCal(%1,%2) = %3").arg(chnName).arg(1).arg(ret);
+        //ui->plainTextEdit->appendPlainText(log);
+        return false;
+    }
     ret = wbSetCanRecvBusloadCallBackObj(chnName,std::bind(&BusLoadPage::busLoadCbHelp,this,std::placeholders::_1,
                                                                                             std::placeholders::_2,
                                                                                             std::placeholders::_3));
-    qDebug() << __func__ << __LINE__ << ret;
-    if(ret!=SUCCESS) return false;
+    if(ret!=SUCCESS)
+    {
+        //QString log = QString("wbSetCanRecvBusloadCallBackObj(%1,...) = %2").arg(chnName).arg(ret);
+        //ui->plainTextEdit->appendPlainText(log);
+        return false;
+    }
     return true;
 }
 
@@ -191,8 +204,12 @@ bool BusLoadPage::setDiscardFrameCallback(const QString &rname)
                                                                                            std::placeholders::_3,
                                                                                            std::placeholders::_4,
                                                                                            std::placeholders::_5));
-    qDebug() << __func__ << __LINE__ << ret;
-    if(ret!=SUCCESS) return false;
+    if(ret!=SUCCESS)
+    {
+        //QString log = QString("wbSetCanRecvBusloadCallBackObj(%1,...) = %2").arg(chnName).arg(ret);
+        //ui->plainTextEdit->appendPlainText(log);
+        return false;
+    }
     return true;
 }
 
@@ -200,15 +217,20 @@ void BusLoadPage::unsetBusLoadCallback(const QString &rname)
 {
     QByteArray tmp = rname.toLatin1();
     const wb_int8_t *chnName = tmp.data();
-    wbEnableCanBusloadCal(chnName,0);
-    wbSetCanRecvBusloadCallBackObj(chnName,nullptr);
+    int ret = 0;
+    ret = wbEnableCanBusloadCal(chnName,0);
+    qDebug() << __LINE__ << QString("wbEnableCanBusloadCal(%1,0) = %2").arg(chnName).arg(ret);
+    ret = wbClearCanBusloadCallback(chnName);
+    qDebug() << __LINE__ << QString("wbClearCanBusloadCallback(%1) = %2").arg(chnName).arg(ret);
 }
 
 void BusLoadPage::unsetDiscardFrameCallback(const QString &rname)
 {
     QByteArray tmp = rname.toLatin1();
     const wb_int8_t *chnName = tmp.data();
-    wbSetCanErrorCallBackObj(chnName,nullptr);
+    int ret = 0;
+    ret = wbClearCanErrorCallback(chnName);
+    qDebug() << __LINE__ << QString("wbClearCanErrorCallback(%1) = %2").arg(chnName).arg(ret);
 }
 
 //回调函数，仅用于在sdk线程中发出信号给ui线程
@@ -229,6 +251,7 @@ void BusLoadPage::discardFrameCbHelp(quint8 rxnum, quint8 txnum, quint32 lostNum
 
 void BusLoadPage::onCheckBoxToggled(bool checked)
 {
+    qDebug() << __func__ << checked;
     QCheckBox *box = static_cast<QCheckBox*>(sender());
     const QString vname = box->text();
     if(checked)
@@ -315,13 +338,50 @@ void BusLoadPage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusData
 
 void BusLoadPage::onRealChnNumChange()
 {
+//    QList<Channel> realChnList = AppSingleton<ConnObject>::instance().getAvilChnList();
+//    for(const auto &realChn : realChnList)
+//    {
+//        QString vName = AppSingleton<ConnObject>::instance().getVirualName(realChn.name);
+//        if(m_startBoxMap.contains(vName) && m_startBoxMap[vName]->isChecked())
+//        {
+//            emit m_startBoxMap[vName]->toggled(true);
+//        }
+//    }
+//    int canNum = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::CanChannel);
+//    for(int i =0;i<canNum;++i)
+//    {
+//        const QString vName = QString("CAN-%1").arg(i+1);
+//        const QString rName = AppSingleton<ConnObject>::instance().getRealName(vName);
+//        if(rName.isEmpty())
+//        {
+//            QCheckBox *box = m_startBoxMap[vName];
+//            box->setChecked(false);
+//        }
+//    }
     QList<Channel> realChnList = AppSingleton<ConnObject>::instance().getAvilChnList();
-    for(const auto &realChn : realChnList)
+    for(auto it = m_startBoxMap.begin();it!=m_startBoxMap.end();++it)
     {
-        QString vName = AppSingleton<ConnObject>::instance().getVirualName(realChn.name);
-        if(m_startBoxMap.contains(vName) && m_startBoxMap[vName]->isChecked())
+        QString vName = it.key();
+        QCheckBox *box = it.value();
+
+        if(box->isChecked())
         {
-            emit m_startBoxMap[vName]->toggled(true);
+            QString rName = AppSingleton<ConnObject>::instance().getRealName(vName);
+            bool isConnect = false;
+            for(int i =0; i<realChnList.size();++i)
+            {
+                if(Channel(Channel::CanChannel,rName) == realChnList[i])
+                {
+                    isConnect = true;
+                    break;
+                }
+            }
+
+            //处理选中但设备被拔的情况
+            if(!isConnect)
+            {
+                box->setChecked(false); //触发onCheckBoxToggled(false)
+            }
         }
     }
 }
