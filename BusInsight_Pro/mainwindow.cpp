@@ -601,17 +601,7 @@ MainWindow::MainWindow(QWidget *parent)
 
 
     PythonQt::self()->init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
-    BsCore &bscore = AppSingleton<BsCore>::instance();
-    PythonQtScriptingConsole *console = bscore.container()->createNewConsole(this, Qt::WindowMinMaxButtonsHint);
-    consoleWindow = new pythonConsoleWindow(console, this);
-    consoleWindow->setWindowFlags(Qt::Drawer);
-    consoleWindow->setHidden(true);
 
-    msapyIDE = new pythonIDE(this,cannums,linnums);
-    connect(&proObj,&ProjectObject::canNumChange,msapyIDE,&pythonIDE::updateCAN);
-    connect(&proObj,&ProjectObject::linNumChange,msapyIDE,&pythonIDE::updateLIN);
-    msapyIDE->setWindowFlags(Qt::Drawer);
-    msapyIDE->hide();
 
     ui->configureBtn->setFocus();
     qInfo()<<"start";
@@ -1518,16 +1508,20 @@ void MainWindow::on_actionNew_Version_triggered()
 
 void MainWindow::on_sapyide_clicked()
 {
-//    if (msapyIDE == nullptr)
-//    {
-//        msapyIDE = new pythonIDE(this);
-//        msapyIDE->setWindowFlags(Qt::Drawer);
-//        msapyIDE->show();
-//    }
-//    else
-//    {
-    msapyIDE->show();
-//    }
+    if (msapyIDE == nullptr)
+    {
+        msapyIDE = new pythonIDE(this,cannums,linnums);
+        ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+        connect(&proObj,&ProjectObject::canNumChange,msapyIDE,&pythonIDE::updateCAN);
+        connect(&proObj,&ProjectObject::linNumChange,msapyIDE,&pythonIDE::updateLIN);
+        msapyIDE->setWindowFlags(Qt::Drawer);
+        msapyIDE->show();
+//        msapyIDE->hide();
+    }
+    else
+    {
+        msapyIDE->show();
+    }
 }
 
 
@@ -1535,7 +1529,12 @@ void MainWindow::on_pythonWBtn_clicked()
 {
     if (consoleWindow == nullptr)
     {
-        return;
+        BsCore &bscore = AppSingleton<BsCore>::instance();
+        PythonQtScriptingConsole *console = bscore.container()->createNewConsole(this, Qt::WindowMinMaxButtonsHint);
+        consoleWindow = new pythonConsoleWindow(console, this);
+        consoleWindow->setWindowFlags(Qt::Drawer);
+        consoleWindow->show();
+//        consoleWindow->setHidden(true);
     }
     else
     {
