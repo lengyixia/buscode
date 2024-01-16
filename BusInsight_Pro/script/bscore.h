@@ -133,6 +133,7 @@ public:
     };
 
     BsCore(QObject *parent = nullptr);
+    ~BsCore();
     bool getRegisterFuc(const QString &moduleName, eventType type, QVariant para, QString &fucName);
     bool getRegisterFucByModule(const QString &moduleName, eventType type, QVariant para, QString &fucName);
     void addNodeFile(const QString &filePath, QVariant parent);
@@ -263,7 +264,7 @@ private:
 private:
     QByteArray m_byteArrayData{QByteArrayLiteral("\x11\x22\x00\x44\x55\x00")};
     QHash<QString, ModuleInfo> m_modulesInfo;
-    PyContainer *m_container;
+    PyContainer *m_container=nullptr;
     QString m_currentModuleName = "";
     QHash<eventType, std::function<void(int, const QString &, const QString &)>> m_registerFucMap;
     QHash<eventType, std::function<void(const QString &, BsCore::eventType , const QVariant &)>> m_eventOperationMap;
