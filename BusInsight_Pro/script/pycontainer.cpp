@@ -40,9 +40,8 @@ PyContainer::PyContainer(QObject *parent)
 
 PyContainer::~PyContainer()
 {
-    if ((nullptr != m_console)
-        && (nullptr == m_console->parent())
-            ) {
+    if ((nullptr != m_console)&& (nullptr == m_console->parent()))
+    {
         delete m_console;
     }
 //    delete m_bsCore;
