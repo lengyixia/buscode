@@ -73,6 +73,7 @@ public slots:
     void detectXinlixUsb();
     void updateFtDevices();
     void setUdpDetectPort(int port);
+    void syncAllDevTime();
 private:
     explicit CANConnManager(QObject *parent = nullptr);
     QList<DevClient *> m_AllDev;

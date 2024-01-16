@@ -38,8 +38,8 @@ WB_SHARED_EXPORT int wbSendDoLinData(const wb_int8_t *chnName,
 WB_SHARED_EXPORT int wbRecvDoLinData(const wb_int8_t *chnName,
                                      wb_uint8_t* linId,
                                      wb_uint8_t* nad,
-                                     wb_uint8_t* recBuffer,
-                                     wb_uint16_t* leng,
+                                     wb_uint8_t* data,
+                                     wb_uint16_t* dataLen,
                                      wb_uint16_t maxWaitTime //最长读取时间
                                      );
 //设置接受lin诊断数据的回调函数

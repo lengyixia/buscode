@@ -721,4 +721,11 @@ void CANConnManager::setUdpDetectPort(int port)
     m_UdpDetectPort=port;
 }
 
+void CANConnManager::syncAllDevTime()
+{
+    foreach (auto dev, m_AllDev) {
+        dev->synvcDeviceTime();
+    }
+}
+
 
