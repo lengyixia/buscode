@@ -119,8 +119,10 @@ private slots:
     void newDataWindow();
     void newBusLoadWindow();
     void newLogViewWindow();
-    void newEcuWindow();
-    void newSendMsgWindow();
+    void newCanEcuWindow();
+    void newLinEcuWindow();
+    void newCanMsgWindow();
+    void newLinMsgWindow();
     void newReplayWindow();
     void newPanelWindow();
 

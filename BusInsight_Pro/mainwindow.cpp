@@ -74,13 +74,13 @@ void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOpti
     return QProxyStyle::drawComplexControl(cc,opt,p,w);
 }
 
-CustomAction* initToolBtn(QPushButton *btn,QMenu **menu,QWidget *w)
-{
-    *menu = new QMenu(w);
-    CustomAction *act = new CustomAction(btn->text(),false,isChinese);
-    (*menu)->addAction(act);
-    return act;
-}
+//CustomAction* initToolBtn(QPushButton *btn,QMenu **menu,QWidget *w)
+//{
+//    *menu = new QMenu(w);
+//    CustomAction *act = new CustomAction(btn->text(),false,isChinese);
+//    (*menu)->addAction(act);
+//    return act;
+//}
 
 QString MainWindow::getProtocolName(const QStringList &protocolList)
 {
@@ -132,7 +132,7 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QS
         mdi->subWidgetList.append(sub);
         mdi->m_funcitonsession.append(widget);
     }
-    CustomAction *option = new CustomAction(windowName,true,isChinese);
+    CustomAction *option = new CustomAction(windowName,true);
 //    QMenu *m_actmenu=new QMenu(inputName);
 //    QAction *option = new QAction(inputName,menu);
 //    menu->addAction(option);
@@ -662,29 +662,92 @@ MainWindow::MainWindow(QWidget *parent)
 /// @brief:初始化所有按键的触发创建窗口
 void MainWindow::initbutton()
 {
-    m_diagMenu = new QMenu(this);
-    CustomAction *canAction = new CustomAction(ui->newtask->text(),false,isChinese);
-    connect(canAction,&CustomAction::labelClick,[=](){newDefaultDiagsession();});
-    m_diagMenu->addAction(canAction);
+    CustomAction *pAct = nullptr;
 
-    canAction = initToolBtn(ui->traceWBtn,&m_traceMenu,this);
-    connect(canAction,&CustomAction::labelClick,[=](){newTraceWindow();});
-    canAction =initToolBtn(ui->graphicWBtn,&m_graphicMenu,this);
-    connect(canAction,&CustomAction::labelClick,[=](){newGraphicWindow();});
-    canAction =initToolBtn(ui->dataWBtn,&m_dataMenu,this);
-    connect(canAction,&CustomAction::labelClick,[=](){newDataWindow();});
-    canAction =initToolBtn(ui->busloadWBtn,&m_busLoadMenu,this);
-    connect(canAction,&CustomAction::labelClick,[=](){newBusLoadWindow();});
-    canAction =initToolBtn(ui->logviewWBtn,&m_logViewMenu,this);
-    connect(canAction,&CustomAction::labelClick,[=](){newLogViewWindow();});
-    canAction =initToolBtn(ui->ecuWBtn,&m_ecuMenu,this);
-    connect(canAction,&CustomAction::labelClick,[=](){newEcuWindow();});
-    canAction =initToolBtn(ui->sendMsgWBtn,&m_sendMsgMenu,this);
-    connect(canAction,&CustomAction::labelClick,[=](){newSendMsgWindow();});
-    canAction =initToolBtn(ui->replayWBtn,&m_replayMenu,this);
-    connect(canAction,&CustomAction::labelClick,[=](){newReplayWindow();});
-    canAction =initToolBtn(ui->panelWBtn,&m_panelMenu,this);
-    connect(canAction,&CustomAction::labelClick,[=](){newPanelWindow();});
+    //diag
+    if(!m_diagMenu) m_diagMenu = new QMenu(this);
+    pAct = new CustomAction(tr("Create DiagTask Window"));
+    connect(pAct,&CustomAction::labelClick,[=](){newDefaultDiagsession();});
+    m_diagMenu->addAction(pAct);
+
+    //trace
+    if(!m_traceMenu) m_traceMenu = new QMenu(this);
+    pAct = new CustomAction(tr("Create Trace Window"));
+    connect(pAct,&CustomAction::labelClick,[=](){newTraceWindow();});
+    m_traceMenu->addAction(pAct);
+
+    //graphic
+    if(!m_graphicMenu) m_graphicMenu = new QMenu(this);
+    pAct = new CustomAction(tr("Create Graphic Window"));
+    connect(pAct,&CustomAction::labelClick,[=](){newGraphicWindow();});
+    m_graphicMenu->addAction(pAct);
+
+    //data
+    if(!m_dataMenu) m_dataMenu = new QMenu(this);
+    pAct = new CustomAction(tr("Create Data Window"));
+    connect(pAct,&CustomAction::labelClick,[=](){newDataWindow();});
+    m_dataMenu->addAction(pAct);
+
+    //statistics
+    if(!m_busLoadMenu) m_busLoadMenu = new QMenu(this);
+    pAct = new CustomAction(tr("Create Statistics Window"));
+    connect(pAct,&CustomAction::labelClick,[=](){newBusLoadWindow();});
+    m_busLoadMenu->addAction(pAct);
+
+    //logging
+    if(!m_logViewMenu) m_logViewMenu = new QMenu(this);
+    pAct = new CustomAction(tr("Create Logging Window"));
+    connect(pAct,&CustomAction::labelClick,[=](){newLogViewWindow();});
+    m_logViewMenu->addAction(pAct);
+
+    //ecu nodes [can,lin]
+    if(!m_ecuMenu) m_ecuMenu = new QMenu(this);
+    pAct = new CustomAction(tr("Create CAN ECU Window"));
+    connect(pAct,&CustomAction::labelClick,[=](){newCanEcuWindow();});
+    m_ecuMenu->addAction(pAct);
+    pAct = new CustomAction(tr("Create LIN ECU Window"));
+    connect(pAct,&CustomAction::labelClick,[=](){newLinEcuWindow();});
+    m_ecuMenu->addAction(pAct);
+
+    //sendmessage   [can,lin]
+    if(!m_sendMsgMenu) m_sendMsgMenu = new QMenu(this);
+    pAct = new CustomAction(tr("Create CAN Message Window"));
+    connect(pAct,&CustomAction::labelClick,[=](){newCanMsgWindow();});
+    m_sendMsgMenu->addAction(pAct);
+    pAct = new CustomAction(tr("Create LIN Message Window"));
+    connect(pAct,&CustomAction::labelClick,[=](){newLinMsgWindow();});
+    m_sendMsgMenu->addAction(pAct);
+
+    //panel
+    if(!m_panelMenu) m_panelMenu = new QMenu(this);
+    pAct = new CustomAction(tr("Create Panel Window"));
+    connect(pAct,&CustomAction::labelClick,[=](){newPanelWindow();});
+    m_panelMenu->addAction(pAct);
+
+    //replay
+    if(!m_replayMenu) m_replayMenu = new QMenu(this);
+    pAct = new CustomAction(tr("Create Replay Window"));
+    connect(pAct,&CustomAction::labelClick,[=](){newReplayWindow();});
+    m_replayMenu->addAction(pAct);
+
+//    canAction = initToolBtn(ui->traceWBtn,&m_traceMenu,this);
+//    connect(canAction,&CustomAction::labelClick,[=](){newTraceWindow();});
+//    canAction =initToolBtn(ui->graphicWBtn,&m_graphicMenu,this);
+//    connect(canAction,&CustomAction::labelClick,[=](){newGraphicWindow();});
+//    canAction =initToolBtn(ui->dataWBtn,&m_dataMenu,this);
+//    connect(canAction,&CustomAction::labelClick,[=](){newDataWindow();});
+//    canAction =initToolBtn(ui->busloadWBtn,&m_busLoadMenu,this);
+//    connect(canAction,&CustomAction::labelClick,[=](){newBusLoadWindow();});
+//    canAction =initToolBtn(ui->logviewWBtn,&m_logViewMenu,this);
+//    connect(canAction,&CustomAction::labelClick,[=](){newLogViewWindow();});
+//    canAction =initToolBtn(ui->ecuWBtn,&m_ecuMenu,this);
+//    connect(canAction,&CustomAction::labelClick,[=](){newEcuWindow();});
+//    canAction =initToolBtn(ui->sendMsgWBtn,&m_sendMsgMenu,this);
+//    connect(canAction,&CustomAction::labelClick,[=](){newSendMsgWindow();});
+//    canAction =initToolBtn(ui->replayWBtn,&m_replayMenu,this);
+//    connect(canAction,&CustomAction::labelClick,[=](){newReplayWindow();});
+//    canAction =initToolBtn(ui->panelWBtn,&m_panelMenu,this);
+//    connect(canAction,&CustomAction::labelClick,[=](){newPanelWindow();});
 }
 
 /// @date: 2023-12-15  13:52 change by ly
@@ -862,10 +925,7 @@ void MainWindow::openRecentProject(QAction *action)
 
 void MainWindow::newTraceWindow()
 {
-    QString name = isChinese ? "消息监控" : "Trace";
-    auto [windowName,ok] = getNewWindowName(name,m_traceNum);
-    if(!ok) return;
-
+    QString windowName = tr("Trace Window %1").arg(m_traceNum);
     TracePage *t = new TracePage;
     AppSingleton<ProjectSaveHelper>::instance().addWidget(t);
     createWorkWidnow(m_traceMenu,t,windowName,m_traceNum);
@@ -873,10 +933,7 @@ void MainWindow::newTraceWindow()
 
 void MainWindow::newGraphicWindow()
 {
-    QString name = isChinese ? "信号图表" : "Graphic";
-    auto [windowName,ok] = getNewWindowName(name,m_graphicNum);
-    if(!ok) return;
-
+    QString windowName = tr("Graphic Window %1").arg(m_graphicNum);
     GraphicWidget *g = new GraphicWidget;
     AppSingleton<ProjectSaveHelper>::instance().addWidget(g);
     createWorkWidnow(m_graphicMenu,g,windowName,m_graphicNum);
@@ -884,10 +941,7 @@ void MainWindow::newGraphicWindow()
 
 void MainWindow::newDataWindow()
 {
-    QString name = isChinese ? "信号数据" : "Data";
-    auto [windowName,ok] = getNewWindowName(name,m_dataNum);
-    if(!ok) return;
-
+    QString windowName = tr("Data Window %1").arg(m_dataNum);
     DataWindow *d = new DataWindow;
     AppSingleton<ProjectSaveHelper>::instance().addWidget(d);
     createWorkWidnow(m_dataMenu,d,windowName,m_dataNum);
@@ -895,10 +949,7 @@ void MainWindow::newDataWindow()
 
 void MainWindow::newBusLoadWindow()
 {
-    QString name = isChinese ? "数据统计" : "Statistics";
-    auto [windowName,ok] = getNewWindowName(name,m_busloadNum);
-    if(!ok) return;
-
+    QString windowName = tr("Statistics Window %1").arg(m_busloadNum);
     BusLoadPage *b = new BusLoadPage;
     AppSingleton<ProjectSaveHelper>::instance().addWidget(b);
     auto *sub = createWorkWidnow(m_busLoadMenu,b,windowName,m_busloadNum);
@@ -907,68 +958,47 @@ void MainWindow::newBusLoadWindow()
 
 void MainWindow::newLogViewWindow()
 {
-    QString name = isChinese ? "日志查看" : "Log View";
-    auto [windowName,ok] = getNewWindowName(name,m_logviewNum);
-    if(!ok) return;
-
+    QString windowName = tr("Logging Window %1").arg(m_logviewNum);
     LogViewWidget *l = new LogViewWidget;
     AppSingleton<ProjectSaveHelper>::instance().addWidget(l);
     createWorkWidnow(m_logViewMenu,l,windowName,m_logviewNum);
 }
 
-void MainWindow::newEcuWindow()
+void MainWindow::newCanEcuWindow()
 {
-    QString typeStr = getProtocolName(QStringList()<<"CAN"<<"LIN");
-    if(typeStr.isEmpty()) return;
-
-    QString name = isChinese ? "仿真节点" : "ECU Nodes";
-    auto [windowName,ok] = getNewWindowName(name,m_ecuNum);
-    if(!ok) return;
-
-    Channel::ChannelType type = Channel::getTypeByStr(typeStr);
-    SimulationPage *s = new SimulationPage(type);
+    QString windowName = tr("CAN ECU Window %1").arg(m_ecuNum);
+    SimulationPage *s = new SimulationPage(Channel::CanChannel);
     AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
     createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
 }
 
-void MainWindow::newSendMsgWindow()
+void MainWindow::newLinEcuWindow()
 {
-    QString typeStr = getProtocolName(QStringList()<<"CAN"<<"LIN");
-    if(typeStr.isEmpty()) return;
+    QString windowName = tr("LIN ECU Window %1").arg(m_ecuNum);
+    SimulationPage *s = new SimulationPage(Channel::LinChannel);
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
+    createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
+}
 
-    QString name = isChinese ? "发送%1消息" : "send %1 message";
-    name = name.arg(typeStr);
-    auto [windowName,ok] = getNewWindowName(name,m_sendmsgNum);
-    if(!ok) return;
+void MainWindow::newCanMsgWindow()
+{
+    QString windowName = tr("Send CAN Message Window %1").arg(m_sendmsgNum);
+    SendCanMsgWidget *s = new SendCanMsgWidget;
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
+    createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendmsgNum);
+}
 
-    Channel::ChannelType type = Channel::getTypeByStr(typeStr);
-    if(type == Channel::CanChannel)
-    {
-        SendCanMsgWidget *s = new SendCanMsgWidget;
-        AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
-        createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendmsgNum);
-    }
-    else
-    {
-        SendLinMsgWidget *s = new SendLinMsgWidget;
-        AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
-        createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendmsgNum);
-    }
+void MainWindow::newLinMsgWindow()
+{
+    QString windowName = tr("Send LIN Message Window %1").arg(m_sendmsgNum);
+    SendCanMsgWidget *s = new SendCanMsgWidget;
+    AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
+    createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendmsgNum);
 }
 
 void MainWindow::newReplayWindow()
 {
-    QString typeStr = getProtocolName(QStringList()<<"CAN");
-    if(typeStr.isEmpty()) return;
-
-    QString name = isChinese ? "CAN回放" : "CAN replay";
-    auto [windowName,ok] = getNewWindowName(name,m_replyNum);
-    if(!ok) return;
-
-    Channel::ChannelType type = Channel::getTypeByStr(typeStr);
-    //暂时只有can
-    Q_ASSERT(type==Channel::CanChannel);
-
+    QString windowName = tr("Replay Window %1").arg(m_replyNum);
     ReplayCanWidget *r = new ReplayCanWidget;
     AppSingleton<ProjectSaveHelper>::instance().addWidget(r);
     QMdiSubWindow *sub = createWorkWidnow(m_replayMenu,r,windowName,m_replyNum);
@@ -978,17 +1008,7 @@ void MainWindow::newReplayWindow()
 
 void MainWindow::newPanelWindow()
 {
-    QString typeStr = getProtocolName(QStringList()<<"CAN");
-    if(typeStr.isEmpty()) return;
-
-    QString name = isChinese ? "面板" : "panel";
-    auto [windowName,ok] = getNewWindowName(name,m_panelNum);
-    if(!ok) return;
-
-    Channel::ChannelType type = Channel::getTypeByStr(typeStr);
-    //暂时只有can
-    Q_ASSERT(type==Channel::CanChannel);
-
+    QString windowName = tr("Panel Window %1").arg(m_panelNum);
     CanPanelWidget *c = new CanPanelWidget;
     AppSingleton<ProjectSaveHelper>::instance().addWidget(c);
     createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
@@ -1045,7 +1065,7 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
         mdi->subWidgetList.append(m_mdiwindow);
         mdi->m_funcitonsession.append(m_diag);
     }
-    CustomAction *option = new CustomAction(tempName,true,isChinese);
+    CustomAction *option = new CustomAction(tempName,true);
     connect(option,&CustomAction::labelClick,[=]()
                 {
                     auto temp_mdi = dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget());
