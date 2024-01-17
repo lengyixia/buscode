@@ -64,6 +64,7 @@ QTreeView::branch:open:has-children:has-siblings  {
      <string>File</string>
     </property>
     <addaction name="actionSettings"/>
+    <addaction name="actionsync_device_Time"/>
    </widget>
    <widget class="QMenu" name="menuHelp">
     <property name="title">
@@ -95,12 +96,17 @@ QTreeView::branch:open:has-children:has-siblings  {
   </action>
   <action name="actionSettings">
    <property name="text">
-    <string>Settings</string>
+    <string>Local Settings</string>
    </property>
   </action>
   <action name="actionTraffic_Monitor">
    <property name="text">
     <string>Load Monitor</string>
+   </property>
+  </action>
+  <action name="actionsync_device_Time">
+   <property name="text">
+    <string>Sync Device Time</string>
    </property>
   </action>
  </widget>

@@ -16,6 +16,7 @@ public:
     XilinxUsbBackend(QString name,libusb_device*,QObject* parent);
     ~XilinxUsbBackend();
     void setEnable(bool b) override;
+
 public slots:
     int open()override;
     int close()override;
@@ -25,6 +26,8 @@ public slots:
     void startAutoRead()override;
     void stopAutoRead()override;
     void requestDeviceInfo()override;
+
+    void setDeviceTime()override;
 signals:
     void newDataCome();
 
@@ -44,7 +47,7 @@ private:
     QTimer* requestDevNameTime=nullptr; //获取设备名称，一直获取
     const QByteArray rxBufferArray;
     QByteArray lastLeft;
-    void setDeviceTime();
+
 
 #ifdef TEST_USB_PERFERMENCE
     int allSize=0;

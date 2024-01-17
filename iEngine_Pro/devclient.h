@@ -64,6 +64,8 @@ public:
     bool ifHasPort(const QString& portname);
     bool getIsEnable()const{return m_isEnable;}
 
+    void synvcDeviceTime();
+
 signals:
     void feedDogOverTime();
     void recievedChannelMessage(PLPChMessage channelMessage);

@@ -137,8 +137,8 @@ public:
     void showCanStatisticsDialog();
     void execChannelSelDialog(int page,QString &chnName);
     void createUpdateWindow(MainWindow *w);
-    void createSapyIDE(MainWindow *w);
-    void createConsoleWindow(MainWindow *w);
+//    void createSapyIDE(MainWindow *w);
+//    void createConsoleWindow(MainWindow *w);
     int saveConf(bool isLocationTobeIndicated = false);
     int showSaveBox();
     void exportProject(const QString &dirName);
@@ -200,8 +200,8 @@ public:
     void updateDevVersion(QString);
     void updateCurrentSN(QString);
 
-    pythonIDE *getSapyIDE() const;
-    pythonConsoleWindow *consoleWindow() const;
+//    pythonIDE *getSapyIDE() const;
+//    pythonConsoleWindow *consoleWindow() const;
 
     //diagnostic window interfaces, used by bscore now
     UDSClient* getUDSClient();

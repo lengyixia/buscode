@@ -725,6 +725,10 @@ void MainWindow::setLogPara(int level, int dest)
     }
 }
 
+void MainWindow::on_actionsync_device_Time_triggered()
+{
+    QMetaObject::invokeMethod(m_connMgr,"syncAllDevTime");
 
-
+    QMessageBox::information(this,"info","Sync all device time success!");
+}
 
