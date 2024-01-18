@@ -40,7 +40,7 @@ public:
     int readOneDiagnoseMessage(const std::string& port, wbByteArray& message, int maxtime);
 
     //发送端口配置数据
-    WB_SHARED_EXPORT int sendChnSetCommand(const std::string& port,const wbByteArray& command,bool isDiagnose);
+    int sendChnSetCommand(const std::string& port,const wbByteArray& command,bool isDiagnose);
     int sendChnSetCommandWaitAnswer(const std::string& devName, const wbByteArray& command,bool isDiagnose, wbByteArray& answer, uint32_t maxwaittime);
 
     //发送设备全局配置数据
@@ -116,7 +116,7 @@ public:
 private:
 
     //接收到的所有消息列表
-    std::shared_mutex portMutex;
+    mutable std::shared_mutex portMutex;
     typedef std::shared_ptr<PortBasic> ShPortBasic;
     typedef std::pair<WizbusProtocol_T,ListenAndSendPort> ProPortl;
     std::unordered_map<std::string,ProPortl> userPortMap;

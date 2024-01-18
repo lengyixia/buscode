@@ -28,7 +28,7 @@ typedef std::tuple<std::atomic_uint64_t,
                    std::atomic_uint32_t
                    > BusError;
 
-typedef std::function<void(MessageID&,std::string& msgName)> FrIdCalcFunc;
+typedef std::function<void(int/*cycylecount*/,MessageID&,std::string& msgName)> FrIdCalcFunc;
 
 class Filter
 {

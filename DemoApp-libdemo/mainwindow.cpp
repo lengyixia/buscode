@@ -468,6 +468,7 @@ void MainWindow::runread2()
 }
 
 
+
 void MainWindow::on_pushButton_28_clicked()
 {
    qDebug()<<sending.size();
@@ -623,7 +624,7 @@ void MainWindow::on_checkBox_4_toggled(bool checked)
 
   qDebug()<<"set rret:"<<ret;
   auto func=std::bind(&MainWindow::getbuslod,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3);
-  wbSetCanRecvBusloadCallBackObj(ui->comboBox_2->currentText().toLatin1().data(),func);
+  wbSetRecvBusLoadCallBackObj(ui->comboBox_2->currentText().toLatin1().data(),func);
 }
 
 void MainWindow::getbuslod(float rate, wizbus::TIMESTAMP time, char *portname)
@@ -1255,8 +1256,8 @@ void MainWindow::SlaveRecv(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t *data, wb_u
 
 void MainWindow::on_pushButton_75_clicked()
 {
-    u_char id[100];
-    u_char num[1];
+    wb_uint8_t id[100];
+    wb_uint8_t num[1];
     int ret=wbGetSlaveIds(LINSLAVECHN,id,num);
     qDebug()<<ret;
 }
@@ -1773,5 +1774,43 @@ void MainWindow::on_pushButton_115_clicked()
     int ret=wbStopSendFrFrame(FRCHANEL,ui->comboBox_22->currentText().toLatin1().data());
     if(ret==SUCCESS)
         ui->comboBox_22->removeItem(ui->comboBox_22->currentIndex());
+}
+
+
+void MainWindow::on_pushButton_116_clicked()
+{
+    wbEnableRecvByFrChn(FRCHANEL,true);
+}
+
+void MainWindow::recvFrMsg()
+{
+    RxDataMessage msg[100];
+    while(readfr) {
+         wb_uint16_t num=100;
+        int ret=wbRecvMsg(FRCHANEL,msg,&num,100);
+        if(ret==SUCCESS)
+        {
+            for(int i=0;i<num;i++)
+            {
+                qDebug()<<"frame name:"<<QString(msg[i].frameName);
+                qDebug()<<"slotid:"<<msg[i].m_Id.flexrayId.slotId<<msg[i].m_Id.flexrayId.offset<<msg[i].m_Id.flexrayId.repetition;
+            }
+        }
+        else
+            qDebug()<<"read err:"<<ret;
+    }
+}
+
+void MainWindow::on_pushButton_117_clicked()
+{
+    readfr=true;
+    auto t=QThread::create(&MainWindow::recvFrMsg,this);
+    t->start();
+}
+
+
+void MainWindow::on_pushButton_118_clicked()
+{
+    readfr=false;
 }
 

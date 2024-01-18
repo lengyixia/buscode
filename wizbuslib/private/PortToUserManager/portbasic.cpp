@@ -4,8 +4,9 @@
 #include <string.h>
 std::unordered_map<std::string,FrIdCalcFunc> PortBasic::FrIdCalcFuncMap;
 std::shared_mutex PortBasic::FrIdCalcFuncMapMutex;
+#define MAX_OVER_BUFFER 1000
 PortBasic::PortBasic(uint16_t maxbuffer, bool enablePolling):
-    maxDataBufferLen(maxbuffer),m_enablePolling(enablePolling)
+    maxDataBufferLen(maxbuffer+MAX_OVER_BUFFER),m_enablePolling(enablePolling)
 {
 
 }
@@ -47,7 +48,55 @@ void PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
     //下位机上传值为时间戳的微秒值
     wb_uint64_t time_Us;
     time_Us=changeEndian(*(wb_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
+    if(data->at(0)==WizbusFLEXRAY)
+    {
+        if(!ifPortListened(portName))
+            return;
+        if(!ifMessageMatchFilter(data))
+            return;
+        if(callBackFunction!=nullptr)
+        {
+            PRxMsg msg(new RxDataMessage);
+            msg->m_timestamp.stamp.time_t=time_Us/1000000;
+            msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
+            msg->m_timestamp.stamp.microsecond=time_Us%1000;
 
+            msg->m_errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
+            msg->m_errCode.errCode=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
+            msg->isTx=data->at(1)&0x40;
+            msg->m_Id.flexrayId.slotId=changeEndian(*(wb_uint16_t*)(data->data()+2));
+            if(msg->isTx) //接收且注册了Fr解析ID的回调函数
+            {
+                msg->option.FrOption.frOption= data->at(4);
+                msg->m_Id.flexrayId.offset=data->at(5);
+                msg->m_Id.flexrayId.repetition=data->at(6);
+                msg->option.FrOption.cycleCount=0;
+            }
+            else
+            {
+                std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
+                if(FrIdCalcFuncMap[portName])
+                {
+                    std::string msgName;
+                    msg->option.FrOption.cycleCount=data->at(5);
+                    FrIdCalcFuncMap[portName](msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+                    strncpy(msg->frameName,msgName.c_str(),120);
+                }
+            }
+            int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
+            msg->dataLeng=dataleng;
+            memcpy(msg->data,data->data()+sizeof(MessageID)+3,dataleng);
+            strncpy((char*)msg->PortName,portName.c_str(),MAX_PORTNAME_LEN);
+            callBackFunction(std::move(msg));
+            return;
+        }
+        PPortNameData dt(std::make_shared<PortNameData>(portName,data));
+        DeviceRawData.enqueue(std::move(dt));
+        checkRxBufferSize();
+        return;
+    }
+
+    //非flexray数据
     if(data->at(2)&0x01)//负载率数据
     {
         wb_uint16_t busload=*(wb_uint16_t*)(data->data()+7);
@@ -102,15 +151,6 @@ void PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
         msg->m_errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
         msg->m_errCode.errCode=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
         msg->isTx=data->at(1)&0x40;
-        if(!msg->isTx&&!FrIdCalcFuncMap.empty()) //接收且注册了Fr解析ID的回调函数
-        {
-            std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
-            if(FrIdCalcFuncMap[portName])
-            {
-                std::string msgName;
-                FrIdCalcFuncMap[portName](msg->m_Id,msgName);
-            }
-        }
         msg->option.CanOption.option=data->at(2);
         int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
         msg->dataLeng=dataleng;
@@ -140,26 +180,41 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64
         {
             wb_uint64_t time_Us;
             time_Us=changeEndian(*(wb_uint64_t*)(data[i]->second->data()+data[i]->second->size()-sizeof(TIMESTAMP)));
-
-            strncpy((char*)msg[i].PortName,data[i]->first.c_str(),MAX_PORTNAME_LEN);
-            memcpy(&(msg[i].m_Id.canId),data[i]->second->data()+3,sizeof(MessageID));
-            msg[i].m_Id.canId=changeEndian(msg[i].m_Id.canId);
+            msg[i].isTx=data[i]->second->at(1)&0x40;
+            if(data[i]->second->at(0)==WizbusFLEXRAY)
+            {
+                msg[i].m_Id.flexrayId.slotId=changeEndian(*(wb_uint16_t*)(data[i]->second->data()+2));
+                if(msg[i].isTx)
+                {
+                    msg[i].option.FrOption.frOption= data[i]->second->at(4);
+                    msg[i].m_Id.flexrayId.offset=data[i]->second->at(5);
+                    msg[i].m_Id.flexrayId.repetition=data[i]->second->at(6);
+                    msg[i].option.FrOption.cycleCount=0;
+                }
+                else
+                {
+                    std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
+                    if(FrIdCalcFuncMap[data[i]->first])
+                     {
+                         msg[i].option.FrOption.cycleCount=data[i]->second->at(5);
+                         std::string msgName;
+                         FrIdCalcFuncMap[data[i]->first](msg[i].option.FrOption.cycleCount,msg[i].m_Id,msgName);
+                         strncpy(msg->frameName,msgName.c_str(),120);
+                      }
+                }
+            }
+            else
+            {
+             memcpy(&(msg[i].m_Id.canId),data[i]->second->data()+3,sizeof(MessageID));
+             msg[i].m_Id.canId=changeEndian(msg[i].m_Id.canId);
+             msg[i].option.CanOption.option=data[i]->second->at(2);
+            }
+            strncpy((char*)msg[i].PortName,data[i]->first.c_str(),MAX_PORTNAME_LEN);                     
             msg[i].m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
             msg[i].m_timestamp.stamp.time_t=time_Us/1000000;
             msg[i].m_timestamp.stamp.microsecond=time_Us%1000;
             msg[i].m_errCode.moduleName=(emModuleName)data[i]->second->at(data[i]->second->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
             msg[i].m_errCode.errCode=(emErrorCode)data[i]->second->at(data[i]->second->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
-            msg[i].isTx=data[i]->second->at(1)&0x40;
-            if(!msg[i].isTx&&!FrIdCalcFuncMap.empty()) //接收且注册了Fr解析ID的回调函数
-            {
-                std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
-                if(FrIdCalcFuncMap[data[i]->first])
-                {
-                    std::string msgName;
-                    FrIdCalcFuncMap[data[i]->first](msg[i].m_Id,msgName);
-                }
-            }
-            msg[i].option.CanOption.option=data[i]->second->at(2);
             int dataleng=data[i]->second->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
             msg[i].dataLeng=dataleng;
             memcpy(msg[i].data,data[i]->second->data()+sizeof(MessageID)+3,dataleng);
@@ -192,26 +247,43 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t w
             }
             wb_uint64_t time_Us;
             time_Us=changeEndian(*(wb_uint64_t*)(data[i]->second->data()+data[i]->second->size()-sizeof(TIMESTAMP)));
-
-            strncpy((char*)msg->PortName,data[i]->first.c_str(),MAX_PORTNAME_LEN);
-            memcpy(&(msg->m_Id.canId),data[i]->second->data()+3,sizeof(MessageID));
-            msg->m_Id.canId=changeEndian(msg->m_Id.canId);
-            msg->m_timestamp.stamp.time_t=time_Us/1000000;
-            msg->m_timestamp.stamp.microsecond=time_Us%1000;
-            msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
-            msg->m_errCode.moduleName=(emModuleName)data[i]->second->at(data[i]->second->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
-            msg->m_errCode.errCode=(emErrorCode)data[i]->second->at(data[i]->second->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
             msg->isTx=data[i]->second->at(1)&0x40;
-            if(!msg->isTx&&!FrIdCalcFuncMap.empty()) //接收且注册了Fr解析ID的回调函数
+            if(data[i]->second->at(0)==WizbusFLEXRAY)
             {
-                std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
-                if(FrIdCalcFuncMap[data[i]->first])
+                msg->m_Id.flexrayId.slotId=changeEndian(*(wb_uint16_t*)(data[i]->second->data()+2));
+                if(msg->isTx)
                 {
-                    std::string msgName;
-                    FrIdCalcFuncMap[data[i]->first](msg->m_Id,msgName);
+                    msg->option.FrOption.frOption= data[i]->second->at(4);
+                    msg->m_Id.flexrayId.offset=data[i]->second->at(5);
+                    msg->m_Id.flexrayId.repetition=data[i]->second->at(6);
+                    msg->option.FrOption.cycleCount=0;
+                }
+                else
+                {
+                    std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
+                    if(FrIdCalcFuncMap[data[i]->first])
+                    {
+                        msg->option.FrOption.cycleCount=data[i]->second->at(5);
+                        std::string msgName;
+                        FrIdCalcFuncMap[data[i]->first](msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+
+                        strncpy(msg->frameName,msgName.c_str(),120);
+                    }
                 }
             }
-            msg->option.CanOption.option=data[i]->second->at(2);
+            else
+            {
+                memcpy(&(msg->m_Id.canId),data[i]->second->data()+3,sizeof(MessageID));
+                msg->m_Id.canId=changeEndian(msg->m_Id.canId);
+                msg->option.CanOption.option=data[i]->second->at(2);
+            }
+            strncpy(msg->PortName,data[i]->first.c_str(),MAX_PORTNAME_LEN);
+
+            msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
+            msg->m_timestamp.stamp.time_t=time_Us/1000000;
+            msg->m_timestamp.stamp.microsecond=time_Us%1000;
+            msg->m_errCode.moduleName=(emModuleName)data[i]->second->at(data[i]->second->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
+            msg->m_errCode.errCode=(emErrorCode)data[i]->second->at(data[i]->second->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
             int dataleng=data[i]->second->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
             msg->dataLeng=dataleng;
             memcpy(msg->data,data[i]->second->data()+sizeof(MessageID)+3,dataleng);
@@ -337,6 +409,8 @@ void PortBasic::removeListenPort(const std::string &str)
 
 void PortBasic::registerFrIdCalcFunc(const std::string & name, const FrIdCalcFunc & func)
 {
+    if(func==nullptr)
+        return;
     using namespace std;
     unique_lock<shared_mutex> lock(FrIdCalcFuncMapMutex);
     FrIdCalcFuncMap[name]=func;
@@ -351,12 +425,11 @@ void PortBasic::delFrIdCalcFunc(const std::string & name)
 
 void PortBasic::checkRxBufferSize()
 {
-    int size=DeviceRawData.size_approx()-maxDataBufferLen;
-    if(size<=1000)  //一次清理掉1000个
+    if(DeviceRawData.size_approx()<=maxDataBufferLen)
             return;
     std::vector<PPortNameData> vectThowAway;
-    vectThowAway.resize(size);
-    int ret=DeviceRawData.try_dequeue_bulk(vectThowAway.begin(),size);
+    vectThowAway.resize(MAX_OVER_BUFFER);
+    int ret=DeviceRawData.try_dequeue_bulk(vectThowAway.begin(),MAX_OVER_BUFFER);
 
     std::cout<<"buffer is full,throw away: "<<ret<<" frames,all thow:"<<(allThrowAway+=ret)<<std::endl;
 }

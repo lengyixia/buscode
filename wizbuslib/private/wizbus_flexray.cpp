@@ -115,7 +115,7 @@ static void analysisFrdata(FrRecvCallBack callback,PRxMsg&& messag)
     ff=messag->option.CanOption.option;
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.moduleName<<8|messag->m_errCode.errCode;
-    callback(ff,messag->m_Id.flexrayId.slotId,messag->m_Id.flexrayId.offset,messag->m_Id.flexrayId.repetition,messag->m_Id.flexrayId.cycleCount,messag->dataLeng,messag->data
+    callback(ff,messag->m_Id.flexrayId.slotId,messag->m_Id.flexrayId.offset,messag->m_Id.flexrayId.repetition,messag->option.FrOption.cycleCount,messag->dataLeng,messag->data
              ,messag->m_timestamp.alltime,ecode,messag->PortName);
 }
 
@@ -202,7 +202,7 @@ int wbRecvFrMsg(const wb_int8_t *portname,
     * id=rxMess.m_Id.flexrayId.slotId;
     * offset=rxMess.m_Id.flexrayId.offset;
     * repetition=rxMess.m_Id.flexrayId.repetition;
-    * cycleCount=rxMess.m_Id.flexrayId.cycleCount;
+    * cycleCount=rxMess.option.FrOption.cycleCount;
     memcpy(dataptr,rxMess.data,rxMess.dataLeng);
     * readDataLen=rxMess.dataLeng;
 
@@ -378,7 +378,7 @@ int wbRecvMsgByFrHandle(const WB_HANDLE handle,
     * id=rxMess.m_Id.flexrayId.slotId;
     * offset=rxMess.m_Id.flexrayId.offset;
     * repetition=rxMess.m_Id.flexrayId.repetition;
-    * cycleCount=rxMess.m_Id.flexrayId.cycleCount;
+    * cycleCount=rxMess.option.FrOption.cycleCount;
 
     memcpy(dataptr,rxMess.data,rxMess.dataLeng);
     * readDataLen=rxMess.dataLeng;
@@ -532,9 +532,9 @@ int wbLoadFibexFile(const char *chnName, const char *fibexPath)
     if(!ret)
         return FIBEX_PARSE_FAIL;
 
-    typedef int(*FUNC2)(const char*,std::function<void (wizbus::MessageID &, std::string &)>& func);
+    typedef int(*FUNC2)(const char*,std::function<void (int,wizbus::MessageID &,std::string &)>& func);
     FUNC2 fun2=(FUNC2)Usermanager->getFibexFuncAddr("getChnCalcIdFunc");
-    std::function<void (wizbus::MessageID &id, std::string &framename)> funccallback=nullptr;
+    std::function<void (int,wizbus::MessageID &id,std::string &framename)> funccallback=nullptr;
     if(!fun2)
         return GET_DLL_FUNC_ERROR;
     ret=fun2(chnName,funccallback);

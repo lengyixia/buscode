@@ -1,67 +1,155 @@
 #ifndef WIZBUS_DOCAN_H
 #define WIZBUS_DOCAN_H
 #include "wizbus_types.h"
+
+/*
+ * The package includes some interfaces for diagnostic development and settings using CAN interfaces,
+ * and you may need to cooperate with interfaces in The wizbus_can.h (such as opening a port before operation),
+ * Interfaces in this file have undergone certain protocol checks.
+ * The interface in this file is designed based on some parameters specified in the ISO 15765 protocol file
+ */
+
 typedef void (*DOCANRECVFUNC)(wb_uint8_t* data,wb_uint16_t datalen);
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-//启用DoCan功能,在启动 Docan功能前需打开该端口
+/*!
+ *  Enable/Disable docan for a channel.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in enable ：1:enable,0:disable.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbEnableDoCanByChn(const wb_int8_t *chnName,
-                                      wb_uint8_t enable);
-//清除之前DoCan设定
+                                                 wb_uint8_t enable);
+
+/*!
+ *  Clear docan settings in a channel.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbClearDoCanConfig(const wb_int8_t *chnName);
 
-//是否使用canfd功能,enable:0:不启用，1 ：启用
-//参数dlc：设定诊断时canfd一帧的数据长度：有效值为8、12、16、20、24、32、48、64
+
+/*!
+ *  Set whether to use the canfd in DOCAN
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in enable：1:enable，0：disable
+ * \param@in dlc：one frame data len in CANFD,the value must be 8、12、16、20、24、32、48、64
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbEnableDoCanCanfd(const wb_int8_t *chnName,
                                            wb_uint8_t enable,
                                            wb_uint8_t dlc
                                            );
 
-//设定发送请求和回复的ID
+/*!
+ *  Set req ID and resp ID
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in reqId：the ID in use when Wizbus send DOCAN data.
+ * \param@in resId：the ID in use when Wizbus recieve DOCAN data.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSetDoCanIds(const wb_int8_t *chnName,
                                              wb_uint32_t reqId, //请求的ID
                                              wb_uint32_t resId  //应答的ID
                                             );
-//设定发送请求时是否添加扩展ID
+/*!
+ *  Set req ext ID
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in reqExtId：the ext ID in use when Wizbus send DOCAN data.
+ * \param@in enable：1:use,0:not use.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSetDoCanReqExtId(const wb_int8_t *chnName,
                                            wb_uint8_t reqExtId,
                                            wb_uint8_t enable
                                            );
-//设定发送请求时，不足一帧部分填充的值,当为canfd诊断时，不设定默认填充0，当为 can时，默认不填充
+
+/*!
+ *  When setting a request to be sent, the value filled in less than one frame is not set to 0
+ *  by default when using CANFD diagnosis,
+ *  and not filled by default when using CAN diagnosis
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in padding：the padding value to be set.
+ * \param@in enable：1:use,0:not use.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSetDoCanReqPaddingData(const wb_int8_t *chnName,
                                                  wb_uint8_t padding,
                                                  bool enable
                                                  );
 
+/*!
+ *  Set resp ext ID
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in respExtId：the resp ext ID in use when Wizbus recieve DOCAN data.
+ * \param@in enable：1:use,0:not use.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSetDoCanRespExtId(const wb_int8_t *chnName,
                                            wb_uint8_t respExtId,
                                            wb_uint8_t enable
                                            );
 
-//设置发送Flow control时最小间隔时间字段填充的值, 设定发送方发送连续帧的最小时间间隔
+/*!
+ *  Set the value to fill in the minimum interval time field when sending Flow control,
+ *  and set the minimum time interval for the sender to send consecutive frames
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in stmin：the stmin value to be set.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSetDoCanFlowControlSTmin(const wb_int8_t *chnName,
                                                          wb_uint8_t stmin
                                                      );
-//设置发送Flow control时，blocksize值，当 blocksize为0时，告诉对方没有流控帧了，可以无限制发送
+
+/*!
+ *  When setting the send Flow control, the blocksize value is set to 0.
+ *   When the blocksize is 0, it tells the other party that there are no flow control frames left
+ *   and that unlimited sending can be allowed
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in blocksize：the blocksize value to be set.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSetDoCanFlowControlBlockSize(const wb_int8_t *chnName,
                                                              wb_uint8_t blocksize
                                                         );
-//设置发送Flow control时，不足8字节部分填充的数据
+/*!
+ *  Set filling data with less than 8 bytes of data when sending Flow control.
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in padding：the padding value to be set.
+ * \param@in enable：1:use,0:not use.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSetDoCanFlowControlPaddingData(const wb_int8_t *chnName,
                                                            wb_uint8_t padding,
                                                            wb_uint8_t enable
                                                     );
 
-//发送诊断数据，该函数为非阻塞函数
+/*!
+ *  Send a DOCAN diagnose data.
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in data：a pionter of the data bo be send.
+ * \param@in dataLen：length of the data to be send.
+ * \param@in option：1:use brs when CANFD,0:not use.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSendDoCanData(const wb_int8_t *chnName,
                                              wb_uint8_t* data,  //诊断数据
                                              wb_uint16_t dataLen, //诊断数据长度
                                              wb_uint8_t option  //选项：bit0：当使用canfd时是否使用brs
                                         );
-/*接收诊断数据，注意：当先发送诊断请求，再调用此函数接收对方的回复时，
-maxWaitTime需设定一个足够长的时间（最长时间可设为1s），等待下位机的回复传送完成 */
+/*!
+ *  Receive diagnostic data,
+ *  note that when sending a diagnostic request first and then calling this function to receive the other party's response,
+ *  MaxWaitTime needs to be set for a sufficiently long time (the longest time can be set to 1 second),
+ *  waiting for the response from the lower computer to complete the transmission
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in data：a pointer of a uchar array and function will put the readed data in it
+ * \param@in dataLen：length of the data to be send.
+ * \param@in option：1:use brs when CANFD,0:not use.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbRecvDoCanData(const wb_int8_t *chnName,
                                         wb_uint8_t* data,  //数据
                                         wb_uint16_t* dataLen, //数据长度

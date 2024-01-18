@@ -70,10 +70,13 @@ void FlexrayPort::packDataFrame(const TxDataMessage *message, bool isDiagnose, w
     packDataHead(dest);
     dest.emplace_back(WizbusFLEXRAY);
     packInstance(false, dest);
-    dest.emplace_back(char(0x0));
+    wb_uint16_t slotid=message->m_Id.flexrayId.slotId;
     wbByteArray id;
-    changeEndian(message->m_Id.msgid,id);
+    changeEndian(slotid,id);
     dest.insert(dest.end(),id.begin(),id.end());
+    dest.emplace_back(message->option.FrOption.frOption);//flag
+    dest.emplace_back(message->m_Id.flexrayId.offset);
+    dest.emplace_back(message->m_Id.flexrayId.repetition);
     dest.insert(dest.end(),message->data,message->data+message->dataLen);
 }
 

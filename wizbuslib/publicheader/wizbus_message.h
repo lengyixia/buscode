@@ -1,22 +1,21 @@
 #ifndef MESSAGE_H
 #define MESSAGE_H
 #include "wizbus_types.h"
-#include <cstddef>
 
 namespace wizbus {
-typedef wb_uint32_t CANID;
+
+typedef wb_uint32_t  CANID;
 
 struct FLEXRAYID{
-    wb_uint32_t cycleCount:8; //bit0-7： cyclecount
     wb_uint32_t repetition:8; //bit8-15： repetition
     wb_uint32_t offset:8;     //bit16-bit23: offset
-    wb_uint32_t slotId:8; //bit24-bit31 :slotid
+    wb_uint32_t slotId:16; //bit24-bit31 :slotid
 };
 
 struct LINID
 {
     wb_uint32_t linId:8; //bit0-bit7 :linid
-    wb_uint32_t reserved:24; //bit8-bit31: reserved
+    wb_uint32_t reserved1:24; //bit8-bit31: reserved
 };
 
 struct TSP{
@@ -27,8 +26,8 @@ struct TSP{
 
 union MessageID{
     CANID canId;
-    FLEXRAYID flexrayId;
     LINID     linId;
+    FLEXRAYID flexrayId;
     wb_uint32_t msgid;
 };
 
@@ -50,7 +49,7 @@ struct LinMsgOption{
 
 struct FlexrayMsgOption{
    wb_uint8_t frOption;
-   wb_uint8_t reserved2;
+   wb_uint8_t cycleCount;  //在接收flexray数据时用来存储 cyclecount
 };
 
 union OPTION{
@@ -124,7 +123,7 @@ typedef struct ErrCode{
 //整个结构体为8字节对齐方式
 struct RxDataMessage{
     //CAN\LIN\FR 消息序列定义：0-3字节为仲裁区（CAN 为CANID,LIN为LinId，Fr为slotId，repetition，offset），靠右对齐，
-    MessageID m_Id;
+    MessageID m_Id;   //8byte
     //数据长度，指示data中有效字节长度
     wb_uint16_t dataLeng;
     wb_uint8_t data[256];  //实际传输消息内容,如果为 LIN协议数据，最后一字节为校验和
@@ -134,7 +133,8 @@ struct RxDataMessage{
     //****************
     //是否是接收到的消息
     wb_uint8_t isTx; //0:rx,1:tx
-    wb_int8_t PortName[MAX_PORTNAME_LEN]; //接收到这条消息的端口名
+    wb_int8_t PortName[MAX_PORTNAME_LEN]; //接收到这条消息的端口名  
+    wb_int8_t frameName[120];  //消息名称
 };
 
 typedef void (*FUNCTIONCALLBACK)(RxDataMessage*);
