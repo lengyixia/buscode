@@ -332,7 +332,6 @@ int wbSetUserTimeToDevice(const wb_int8_t *devName, wb_uint8_t *time)
 }
 
 
-
 int wbSetDevChangeCallBack(DevInfoCallBack cb)
 {
     auto func=std::bind(cb,std::placeholders::_1);

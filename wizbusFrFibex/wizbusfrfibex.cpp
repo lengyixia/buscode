@@ -210,7 +210,7 @@ int LoadFibexFile(const char *chnName, const char *fibexPath)
     return ret;
 }
 
-int getChnCalcIdFunc(const char *chnName,std::function<void (wizbus::MessageID &id, std::string &framename)>& func)
+int getChnCalcIdFunc(const char *chnName,std::function<void (int,wizbus::MessageID &id, std::string &framename)>& func)
 {
     QString name(chnName);
     if(!ChnFibexMap.contains(name))

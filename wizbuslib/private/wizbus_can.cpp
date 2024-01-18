@@ -982,7 +982,7 @@ static void analysisCandata(CanRecvCallBack callback,PRxMsg messag)
              ,messag->m_timestamp.alltime,ecode,messag->PortName);
 }
 
-int    wbReadCanBusLoad(const wb_int8_t *chnName, wb_uint16_t* percent, wb_uint64_t *time)
+int   wbReadCanBusLoad(const wb_int8_t *chnName, wb_uint16_t* percent, wb_uint64_t *time)
 {
     std::string port(chnName);
     if(!Usermanager->isPortOpen(port))

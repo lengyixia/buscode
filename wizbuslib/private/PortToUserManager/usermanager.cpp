@@ -92,13 +92,6 @@ int UserManager::sendChnSetCommand(const std::string &port, const wbByteArray &c
 
 void UserManager::messageFromDev(SMessage mess)
 {
-    /*
-  Function func=Function(mess->at(0));
-  mess->erase(mess->begin());
-  std::string name((char*)mess->data());//名称
-  int  sz=name.size();
-  mess->erase(mess->begin(),mess->begin()+sz+1);
-*/
     //改为：
     Function func=Function(mess->at(0));
     std::string name((char*)mess->data()+1);//名称
@@ -113,15 +106,6 @@ void UserManager::messageFromDev(SMessage mess)
         break;
         case ToPort:
         {
-            /// @date: 2023.12.06 change by mahg
-            /// @brief:handle 添加接收端口可以不先打开端口了
-            // ListenAndSendPort p=nullptr;
-            // {
-            //     std::shared_lock<std::shared_mutex> lock(portMutex);
-            //     p=userPortMap[name];
-            // }
-            // if(!p||mess->empty())
-            //     break;
             //改为
             if(mess->empty())
                 break;
@@ -606,12 +590,18 @@ int UserManager::setEnablePolling(const std::string &port, bool enalbe)
 
 bool UserManager::isPortOpen(const std::string &port)const
 {
-    return userPortMap.find(port)!=userPortMap.end();
+    {
+        std::shared_lock<std::shared_mutex> lock(portMutex);
+        return userPortMap.find(port)!=userPortMap.end();
+    }
 }
 
 WizbusProtocol_T UserManager::getPortProtol(const string &port)
 {
-    return  userPortMap[port].first;
+    {
+        std::shared_lock<std::shared_mutex> lock(portMutex);
+        return  userPortMap[port].first;
+    }
 }
 
 int UserManager::addmessageFilter(const std::string &port, const wbMessageFilter * filter)
