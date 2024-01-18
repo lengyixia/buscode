@@ -225,7 +225,7 @@
       </size>
      </property>
      <property name="currentIndex">
-      <number>3</number>
+      <number>2</number>
      </property>
      <widget class="QWidget" name="page">
       <widget class="QGroupBox" name="canG1_3">
@@ -1551,7 +1551,7 @@
         <property name="geometry">
          <rect>
           <x>0</x>
-          <y>-259</y>
+          <y>0</y>
           <width>780</width>
           <height>800</height>
          </rect>
@@ -1602,7 +1602,7 @@
             <string>Enable</string>
            </property>
            <property name="checkable">
-            <bool>true</bool>
+            <bool>false</bool>
            </property>
            <property name="checked">
             <bool>false</bool>
@@ -2022,7 +2022,7 @@
             <item row="4" column="0">
              <widget class="QGroupBox" name="gpFdEnable1">
               <property name="enabled">
-               <bool>false</bool>
+               <bool>true</bool>
               </property>
               <property name="minimumSize">
                <size>
@@ -2056,7 +2056,7 @@
                <item row="0" column="0">
                 <widget class="QCheckBox" name="fdBrsEnable1">
                  <property name="enabled">
-                  <bool>false</bool>
+                  <bool>true</bool>
                  </property>
                  <property name="font">
                   <font>
@@ -2481,7 +2481,7 @@
             <item row="5" column="0">
              <widget class="QGroupBox" name="gbTrafficControlCAN1">
               <property name="enabled">
-               <bool>false</bool>
+               <bool>true</bool>
               </property>
               <property name="maximumSize">
                <size>
@@ -2573,7 +2573,7 @@
           <string>Enable</string>
          </property>
          <property name="checkable">
-          <bool>true</bool>
+          <bool>false</bool>
          </property>
          <property name="checked">
           <bool>false</bool>
