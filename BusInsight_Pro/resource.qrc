@@ -131,5 +131,10 @@
         <file>resource/mainwindow/bs_python.png</file>
         <file>resource/mainwindow/bs_setting.png</file>
         <file>resource/mainwindow/bs_statistics.png</file>
+        <file>resource/mainwindow/btnAutotest.png</file>
+        <file>resource/mainwindow/btnCAN.png</file>
+        <file>resource/mainwindow/btnDatabase.png</file>
+        <file>resource/mainwindow/btnDataWindowd.png</file>
+        <file>resource/mainwindow/btnStatistics.png</file>
     </qresource>
 </RCC>

@@ -3739,25 +3739,25 @@
         <location filename="../mainwindow.ui" line="216"/>
         <source>Channel
 Setting </source>
-        <translation>通道 设置 </translation>
+        <translation>通道设置</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="245"/>
         <source>Channel  
 Mapping</source>
-        <translation>通道 映射</translation>
+        <translation>通道映射</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="273"/>
         <source>Database
 Loadding</source>
-        <translation>数据库 设定</translation>
+        <translation>数据库设定</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="301"/>
         <source>Hardware
 Setting   </source>
-        <translation>硬件 设置   </translation>
+        <translation>硬件设置</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="480"/>
@@ -3796,12 +3796,12 @@ Setting   </source>
     <message>
         <location filename="../mainwindow.ui" line="110"/>
         <source>Cascade</source>
-        <translation>折叠窗口排列</translation>
+        <translation>层叠</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="140"/>
         <source>Tile</source>
-        <translation>平铺窗口排列</translation>
+        <translation>平铺</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="846"/>

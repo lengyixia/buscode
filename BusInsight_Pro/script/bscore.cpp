@@ -41,13 +41,20 @@ BsCore::BsCore(QObject *parent)
     qRegisterMetaType<BsCore::eventType>("BsCore::eventType");
     connect(this, &BsCore::eventTrigger, this, &BsCore::eventOperation);
     connect(this, &BsCore::eventTriggerByModule, this, &BsCore::eventOperationByModule);
-    m_container = new PyContainer(this);
+    m_container = new PyContainer();
     m_container->addBsCore(this);
     qRegisterMetaType<BsMessage>("BsMessage");
     qRegisterMetaType<BsMessage*>("BsMessage*");
     qRegisterMetaType<QList<BsMessage>>("QList<BsMessage>");
     initFucMap();
-//    qRegisterMetaType<TestMessage>("TestMessage");
+    //    qRegisterMetaType<TestMessage>("TestMessage");
+}
+
+BsCore::~BsCore()
+{
+    if(m_container)
+        m_container->deleteLater();
+
 }
 
 void BsCore::log(const QString &msg)

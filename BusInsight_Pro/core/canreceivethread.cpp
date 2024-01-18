@@ -16,12 +16,13 @@ void CanReceiveThread::run()
     const int MSGSIZE = 1000;
     wb_uint16_t msglen = MSGSIZE;
     PRxMsgVec rxMsgVec;
+    int ret = 0;
 
     while(m_running)
     {
         rxMsgVec.clear();
         msglen = MSGSIZE;
-        int ret = wbRecvHandleMsg(AppSingleton<CanObject>::instance().m_recvHandle,rxMsgVec,&msglen,10);
+        ret = wbRecvHandleMsg(AppSingleton<CanObject>::instance().m_recvHandle,rxMsgVec,&msglen,10);
         if(ret == SUCCESS)
         {
             emit recvNewMsg(rxMsgVec);

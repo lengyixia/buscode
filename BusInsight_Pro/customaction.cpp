@@ -5,26 +5,18 @@
 #include <QToolTip>
 #include <QSizePolicy>
 
-CustomAction::CustomAction(const QString &text, bool b, bool c,QObject *parent)
+CustomAction::CustomAction(const QString &text, bool hasBtn,QObject *parent)
     : QWidgetAction(parent)
 {
-    QString name = c ? "新建 " : "Create New ";
     QSizePolicy sizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     TestLabel *lab = new TestLabel("");
-    if(!b)
-    {
-        lab->setText(name+text);
-    }
-    else
-    {
-        lab->setText(text);
-    }
+    lab->setText(text);
     lab->setFixedHeight(25);
     lab->setSizePolicy(sizePolicy);
     connect(lab,SIGNAL(clicked()),this,SIGNAL(labelClick()));
     QHBoxLayout *layout = initWidget();
     layout->addWidget(lab);
-    if(b)
+    if(hasBtn)
     {
         QPushButton *btn = new QPushButton();
         btn->setIcon(QIcon((":/resource/mainwindow/tb_clear.png")));

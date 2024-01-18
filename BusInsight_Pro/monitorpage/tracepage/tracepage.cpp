@@ -171,6 +171,7 @@ void TracePage::initTraceMVD()
     m_foldProxyModel->setSourceModel(m_foldModel);
 
     //view
+    ui->treeView->header()->setSectionsMovable(false);
     ui->treeView->setSelectionBehavior(QTreeView::SelectRows);
     //ui->treeView->setFocusPolicy(Qt::NoFocus);
     ui->treeView->setUniformRowHeights(true);
