@@ -358,7 +358,8 @@ public slots:
     //void onCAN1BitTimingSelected();
     void handleCmdResponse5(wb_uint8_t *datalen,wb_uint16_t dll);
 
-	
+    void on_datarefresh_clicked();
+    void on_canfdrefresh_clicked();
     void onUpdatecanChnList(int nums);
 private slots:
     void recshowdata(QByteArray m_rdata);
@@ -382,9 +383,9 @@ private slots:
     void on_tblLIN1SST_itemChanged(QTableWidgetItem *item);
     void on_btnRestore_clicked();
     void on_btnReboot_clicked();
-    void on_cbCAN1Enable_toggled(bool checked);
+//    void on_cbCAN1Enable_toggled(bool checked);
     void on_cbCAN2Enable_toggled(bool checked);
-    void on_cbLIN1Enable_toggled(bool checked);
+//    void on_cbLIN1Enable_toggled(bool checked);
 
     void on_btnLoadConfig_clicked();
     void on_btnSaveConfig_clicked();	

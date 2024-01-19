@@ -1403,14 +1403,14 @@ void MainWindow::on_projectStartBtn_clicked()
     }
 }
 
-void MainWindow::on_projectStopBtn_clicked()
-{
-    ui->projectStartBtn->setEnabled(true);
-//    ui->projectStopBtn->setEnabled(false);
-    AppSingleton<ProjectObject>::instance().setRunning(false);
-    BsCore &bscore = AppSingleton<BsCore>::instance();
-    emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
-}
+//void MainWindow::on_projectStopBtn_clicked()
+//{
+//    ui->projectStartBtn->setEnabled(true);
+////    ui->projectStopBtn->setEnabled(false);
+//    AppSingleton<ProjectObject>::instance().setRunning(false);
+//    BsCore &bscore = AppSingleton<BsCore>::instance();
+//    emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
+//}
 
 void MainWindow::on_actionNew_Project_triggered()
 {

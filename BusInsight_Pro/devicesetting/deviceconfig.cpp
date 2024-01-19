@@ -873,17 +873,10 @@ void DeviceConfig::queryDeviceConfig()
     if(curindex == 0)
     {
         int a = wbGetDevNames((wb_int8_t *)chnNameList,length);
-//        wbGetAvaliableChns((wb_uint8_t *)chnName,length);
         if (a != 0)
         {
             return;
         }
-//        QByteArray m_nameList(chnNameList);
-////        for(int i=0;i<strlen((char*)chnNameList);i++)
-////        {
-////            qq.append(chnNameList[i]);
-////        }
-//        QString res=QString::fromUtf8(m_nameList);
         m_devname = QString(chnNameList).split(",",Qt::SkipEmptyParts);
         ui->availableDevice->clear();
 
@@ -897,8 +890,6 @@ void DeviceConfig::queryDeviceConfig()
 
     if(curindex == 1)
     {
-
-        bool o = true;//去除
         wb_uint32_t m_ip;
         wb_uint32_t m_mask;
         wb_uint32_t m_gatework;
@@ -970,7 +961,6 @@ void DeviceConfig::queryDeviceConfig()
         ui->fdDataFreq1->setCurrentIndex(m_canFDSpeedIndex);//重复操作
         ui->canFreq1->setCurrentIndex(m_canSpeedIndex);
 
-        bool o = true;
         if (curchn == "CAN Settings"|| curchn == "CAN设置")//can位置默认显示can1
         {
             return;
@@ -1084,7 +1074,7 @@ void DeviceConfig::queryDeviceConfig()
             return;
         }
 
-        if (curchn == "LIN Settings" || "LIN设置")
+        if (curchn == "LIN Settings" ||curchn ==  "LIN设置")
         {
             return;
         }
@@ -1101,7 +1091,8 @@ void DeviceConfig::queryDeviceConfig()
         //获取已配置的slave消息的ID
         unsigned char linid[100] = {0};
         unsigned char linidnums = 64;
-        int a = wbGetSlaveIds((const wb_int8_t *)m_chnname1.toLatin1().constData(),linid,&linidnums);
+        int a = wbGetSlaveIds((const wb_int8_t *)m_chnname1.toLatin1().constData(),linid,&linidnums,1);
+        qInfo()<<"results"<<a;
 
         //根据ID获取已配置slave消息的具体参数
 //        int nums = static_cast<int>(linidnums);
@@ -1122,7 +1113,8 @@ void DeviceConfig::queryDeviceConfig()
                                     &linenable,
                                     &linckm,
                                     lindata,
-                                    &linlen);
+                                    &linlen,
+                                       1);
             setTableCheckBoxStatus(i, 0, tableWidget,static_cast<bool>(linenable));//多余代码删除
             //tableWidget->item(i,0)->setCheckState()     //setText(reinterpret_cast<char *>(linenable));
             QString tempp = QString(linid[i]);
@@ -1146,90 +1138,6 @@ void DeviceConfig::queryDeviceConfig()
     {
         fillPeriodicMessageTable();
     }
-
-//删除
-//	QByteArray raw;
-
-//    m_responseTimeoutTimer->stop();
-//	isQueryResponseTimeout = false;
-
-//	raw = XCmdFrame::buildCfgCmdGetSSBusProtocols();
-//	pro->sendMsgRaw(raw);
-
-//	raw = XCmdFrame::buildCfgCmdGetVersion();
-//	pro->sendMsgRaw(raw);
-
-//	raw = XCmdFrame::buildCfgCmdGetSerialNumber();
-//	pro->sendMsgRaw(raw);
-
-//	raw = XCmdFrame::buildCfgCmdPeriodicMessageDelayGetAll();
-//	pro->sendMsgRaw(raw);
-
-//	raw = XCmdFrame::buildCfgCmdPeriodicMessageGetAll();
-//	pro->sendMsgRaw(raw);
-
-//    for (int i = 0; i < FILTER_MSG_NUM; i++) {
-//        raw = XCmdFrame::buildCfgCmdFilterMessageGetIndex(i);
-//        pro->sendMsgRaw(raw);
-//    }
-
-//    // saint doesn't support following commands
-//    if (!AppGlobals::instance().isSapaDevice())
-//		return;
-
-//    for (int i = BUS_CAN_START; i <= BUS_CAN_END; i++) {
-//        raw = XCmdFrame::buildCanCmdGetFrequency(i);
-//        pro->sendMsgRaw(raw);
-//        raw = XCmdFrame::buildCanCmdGetCanTransceiverCtl(i);
-//        pro->sendMsgRaw(raw);
-//        raw = XCmdFrame::buildCanCmdGetFdOptions(i);
-//        pro->sendMsgRaw(raw);
-//        raw = XCmdFrame::buildCanCmdGetFdEnable(i);
-//        pro->sendMsgRaw(raw);
-//        raw = XCmdFrame::buildCanCmdGetBitTimingStd(i);
-//        pro->sendMsgRaw(raw);
-//        raw = XCmdFrame::buildCanCmdGetBitTimingFD(i);
-//        pro->sendMsgRaw(raw);
-//        raw = XCmdFrame::buildCfgCmdGetCANTrafficMode(i);
-//        pro->sendMsgRaw(raw);
-//    }
-
-//    for (int i = 0; i < BUS_LIN_NUMBER; i++) {
-//        raw = XCmdFrame::buildLinCmdGetVersion(i);
-//        pro->sendMsgRaw(raw);
-//        raw = XCmdFrame::buildLinCmdGetBaudrate(i);
-//        pro->sendMsgRaw(raw);
-//        raw = XCmdFrame::buildLinCmdGetAutoChecksum(i);
-//        pro->sendMsgRaw(raw);
-//    }
-
-//    raw = XCmdFrame::buildFlexRayCmdGetParamAll(XCmdFrame::eFrPcCluster);
-//    pro->sendMsgRaw(raw);
-//    raw = XCmdFrame::buildFlexRayCmdGetParamAll(XCmdFrame::eFrPcNode);
-//    pro->sendMsgRaw(raw);
-
-//    if (AppGlobals::instance().isEthernetCmdSupport()) {
-//        //get ip, submask, getway, dhcp
-//        raw = XCmdFrame::buildCfgCmdGetEthIpSettings();
-//        pro->sendMsgRaw(raw);
-
-//        //get port
-//        raw = XCmdFrame::buildCfgCmdGetEthPortSettings();
-//        pro->sendMsgRaw(raw);
-//    }
-	
-//#ifndef F_NO_DEBUG
-//    qDebug() << "query the interface infos";
-//#endif
-//    // interface setting infos should response in short time
-//	QTimer::singleShot(100, this, [=](){
-//            fillInterfaceInfo();
-//			});
-
-//    // other settings can be processed later
-//    querySSTReportConfig(0);
-//    querySSTReportConfig(1);
-//    m_responseTimeoutTimer->start(2000);
 }
 
 void DeviceConfig::fillInterfaceInfo()
@@ -1255,26 +1163,6 @@ void DeviceConfig::fillInterfaceInfo()
     m_isFeedBackLinEnable[1] = true;
     m_isFeedBackEthernetEnable = true;
 
-#if 0
-    if (canConfReadOptions[0] & CanReadOptionAll) {
-        fillCANPageData(1, blockInterfaces["CAN 1"]);
-        //ui->stackedWidget->widget(WGTIDX_CAN1)->setEnabled(true);
-        canConfReadOptions[0] = CanReadOptionNone;
-        m_isFeedBackCanEnable[0] = true;
-    }
-    if (canConfReadOptions[1] & CanReadOptionAll) {
-        fillCANPageData(2, blockInterfaces["CAN 2"]);
-        //ui->stackedWidget->widget(WGTIDX_CAN2)->setEnabled(true);
-        canConfReadOptions[1] = CanReadOptionNone;
-        m_isFeedBackCanEnable[1] = true;
-    }
-    if (linConfReadOptions == LinReadOptionAll) {
-        fillLINPageData(1, blockInterfaces["LIN 1"]);
-        //ui->stackedWidget->widget(WGTIDX_LIN1)->setEnabled(true);
-        linConfReadOptions = LinReadOptionNone;
-        m_isFeedBackLinEnable = true;
-    }
-#endif
 }
 
 LIN_SST_ST *DeviceConfig::sstGetFirstNullEntry(int busIndex)
@@ -2836,6 +2724,11 @@ void DeviceConfig::initSSTTable(int busIndex)
     ui->tblLIN1SST->setColumnWidth(LIN_SST_ST::COL_CKSUM, 90);
     ui->tblLIN1SST->setColumnWidth(LIN_SST_ST::COL_DATA, 220);
     setTableStyle(tableWidget);
+    for (int i =0;i<16;i++)
+    {
+        addRow1(tableWidget,LIN_SST_ST::COL_COUNT);
+    }
+
 }
 
 void DeviceConfig::resetSSTTableRow(int busIndex, int row)
@@ -3758,6 +3651,136 @@ void DeviceConfig::canFdOptionsCmdSet(int bus, quint8 enable, quint8 brs, quint8
 //    pro->sendMsgRaw(raw);
 }
 
+void DeviceConfig::on_datarefresh_clicked()
+{
+    QRadioButton *radioTurboMode      = ui->rbCan1TurBoMode;     //((idx == 1) ? ui->rbCan1TurBoMode : ui->rbCan2TurBoMode);
+    QRadioButton *radioFIFOMode       = ui->rbCan1FIFOMode;      //((idx == 1) ? ui->rbCan1FIFOMode : ui->rbCan2FIFOMode);
+    QComboBox *canSpeed               = ui->canFreq1;            //((idx == 1) ? ui->canFreq1 : ui->canFreq2);
+//    QCheckBox *canEnable              = ui->cbCAN1Enable;        //((idx == 1) ? ui->cbCAN1Enable : ui->cbCAN2Enable);
+    QGroupBox *fdEnable               = ui->gpFdEnable1;         //((idx == 1) ? ui->gpFdEnable1 : ui->gpFdEnable2);
+    QCheckBox *fdBrsEnable            = ui->fdBrsEnable1;        //((idx == 1) ? ui->fdBrsEnable1 : ui->fdBrsEnable2);
+    QComboBox *fdDataSpeed            = ui->fdDataFreq1;         //((idx == 1) ? ui->fdDataFreq1 : ui->fdDataFreq2);
+    QRadioButton *wgStdRateCtv        = ui->rbCan1StdRateCtv;    //((idx == 1) ? ui->rbCan1StdRateCtv : ui->rbCan2StdRateCtv);
+    QRadioButton *wgStdRatePdv        = ui->rbCan1StdRatePdv;    //((idx == 1) ? ui->rbCan1StdRatePdv : ui->rbCan2StdRatePdv);
+    QRadioButton *wgFDRateCtv         = ui->rbCan1FDRateCtv;     //((idx == 1) ? ui->rbCan1FDRateCtv : ui->rbCan2FDRateCtv);
+    QRadioButton *wgFDRatePdv         = ui->rbCan1FDRatePdv;     //((idx == 1) ? ui->rbCan1FDRatePdv : ui->rbCan2FDRatePdv);
+    QComboBox *wgBtRate               = ui->cbCan1BtRate;        //((idx == 1) ? ui->cbCan1BtRate : ui->cbCan2BtRate);
+    QLineEdit *wgBtSpt                = ui->leCan1BtSpt;         //((idx == 1) ? ui->leCan1BtSpt : ui->leCan2BtSpt);
+    QLineEdit *wgBtPrs                = ui->leCan1BtPrs;         //((idx == 1) ? ui->leCan1BtPrs : ui->leCan2BtPrs);
+    QLineEdit *wgBtPs1                = ui->leCan1BtPs1;         //((idx == 1) ? ui->leCan1BtPs1 : ui->leCan2BtPs1);
+    QLineEdit *wgBtPs2                = ui->leCan1BtPs2;         //((idx == 1) ? ui->leCan1BtPs2 : ui->leCan2BtPs2);
+    QLineEdit *wgBtSjw                = ui->leCan1BtSjw;         //((idx == 1) ? ui->leCan1BtSjw : ui->leCan2BtSjw);
+    QLineEdit *wgBtBrp                = ui->leCan1BtBrp;         //((idx == 1) ? ui->leCan1BtBrp : ui->leCan2BtBrp);
+    QLineEdit *wgBtDiv8               = ui->leCan1BtDiv8;        //((idx == 1) ? ui->leCan1BtDiv8 : ui->leCan2BtDiv8);
+    QComboBox *wgFDBtRate             = ui->cbCan1FDBtRate;      //((idx == 1) ? ui->cbCan1FDBtRate : ui->cbCan2FDBtRate);
+    QLineEdit *wgFDBtSpt              = ui->leCan1FDBtSpt;       //((idx == 1) ? ui->leCan1FDBtSpt : ui->leCan2FDBtSpt);
+    QLineEdit *wgFDBtPrs              = ui->leCan1FDBtPrs;       //((idx == 1) ? ui->leCan1FDBtPrs : ui->leCan2FDBtPrs);
+    QLineEdit *wgFDBtPs1              = ui->leCan1FDBtPs1;       //((idx == 1) ? ui->leCan1FDBtPs1 : ui->leCan2FDBtPs1);
+    QLineEdit *wgFDBtPs2              = ui->leCan1FDBtPs2;       //((idx == 1) ? ui->leCan1FDBtPs2 : ui->leCan2FDBtPs2);
+    QLineEdit *wgFDBtSjw              = ui->leCan1FDBtSjw;       //((idx == 1) ? ui->leCan1FDBtSjw : ui->leCan2FDBtSjw);
+    QLineEdit *wgFDBtBrp              = ui->leCan1FDBtBrp;       //((idx == 1) ? ui->leCan1FDBtBrp : ui->leCan2FDBtBrp);
+    QCheckBox *tresistance            = ui->terminalresistance;
+
+    ConnObject &conobject= AppSingleton<ConnObject>::instance();
+
+    QString curDevName = conobject.getRealName(curchn);//curchn;
+
+    unsigned long long canrate = wgBtRate->currentText().toFloat();
+    float smpoint = wgBtSpt->text().toFloat();
+    unsigned char preandcus[1];
+    unsigned char seg[1];
+    unsigned char seg1[1];
+    unsigned char seg2[1];
+    unsigned char brp[1];
+    unsigned char sjw[1];
+
+    int a = wbGetDefaultCanSamplePoint((const wb_int8_t *)curDevName.toLatin1().data(),
+                               canrate,
+                               smpoint,
+                               preandcus,
+                               seg,
+                               seg1,
+                               seg2,
+                               brp,
+                               sjw);
+
+    qInfo()<<"result "<<a;
+//    wgStdRatePdv->setChecked(preandcus[0]);
+//    wgBtRate->setCurrentText(QString::number(canrate,10));
+//    wgBtSpt->setText(QString::number(smpoint[0],'f',1));
+    wgBtPrs->setText(QString::number(seg[0],16));
+    wgBtPs1->setText(QString::number(seg1[0],16));
+    wgBtPs2->setText(QString::number(seg2[0],16));
+    wgBtSjw->setText(QString::number(sjw[0],16));
+    wgBtBrp->setText(QString::number(brp[0],16));
+}
+
+void DeviceConfig::on_canfdrefresh_clicked()
+{
+    ConnObject &conobject= AppSingleton<ConnObject>::instance();
+
+    QString curDevName = conobject.getRealName(curchn);//curchn;
+    QRadioButton *radioTurboMode      = ui->rbCan1TurBoMode;     //((idx == 1) ? ui->rbCan1TurBoMode : ui->rbCan2TurBoMode);
+    QRadioButton *radioFIFOMode       = ui->rbCan1FIFOMode;      //((idx == 1) ? ui->rbCan1FIFOMode : ui->rbCan2FIFOMode);
+    QComboBox *canSpeed               = ui->canFreq1;            //((idx == 1) ? ui->canFreq1 : ui->canFreq2);
+//    QCheckBox *canEnable              = ui->cbCAN1Enable;        //((idx == 1) ? ui->cbCAN1Enable : ui->cbCAN2Enable);
+    QGroupBox *fdEnable               = ui->gpFdEnable1;         //((idx == 1) ? ui->gpFdEnable1 : ui->gpFdEnable2);
+    QCheckBox *fdBrsEnable            = ui->fdBrsEnable1;        //((idx == 1) ? ui->fdBrsEnable1 : ui->fdBrsEnable2);
+    QComboBox *fdDataSpeed            = ui->fdDataFreq1;         //((idx == 1) ? ui->fdDataFreq1 : ui->fdDataFreq2);
+    QRadioButton *wgStdRateCtv        = ui->rbCan1StdRateCtv;    //((idx == 1) ? ui->rbCan1StdRateCtv : ui->rbCan2StdRateCtv);
+    QRadioButton *wgStdRatePdv        = ui->rbCan1StdRatePdv;    //((idx == 1) ? ui->rbCan1StdRatePdv : ui->rbCan2StdRatePdv);
+    QRadioButton *wgFDRateCtv         = ui->rbCan1FDRateCtv;     //((idx == 1) ? ui->rbCan1FDRateCtv : ui->rbCan2FDRateCtv);
+    QRadioButton *wgFDRatePdv         = ui->rbCan1FDRatePdv;     //((idx == 1) ? ui->rbCan1FDRatePdv : ui->rbCan2FDRatePdv);
+    QComboBox *wgBtRate               = ui->cbCan1BtRate;        //((idx == 1) ? ui->cbCan1BtRate : ui->cbCan2BtRate);
+    QLineEdit *wgBtSpt                = ui->leCan1BtSpt;         //((idx == 1) ? ui->leCan1BtSpt : ui->leCan2BtSpt);
+    QLineEdit *wgBtPrs                = ui->leCan1BtPrs;         //((idx == 1) ? ui->leCan1BtPrs : ui->leCan2BtPrs);
+    QLineEdit *wgBtPs1                = ui->leCan1BtPs1;         //((idx == 1) ? ui->leCan1BtPs1 : ui->leCan2BtPs1);
+    QLineEdit *wgBtPs2                = ui->leCan1BtPs2;         //((idx == 1) ? ui->leCan1BtPs2 : ui->leCan2BtPs2);
+    QLineEdit *wgBtSjw                = ui->leCan1BtSjw;         //((idx == 1) ? ui->leCan1BtSjw : ui->leCan2BtSjw);
+    QLineEdit *wgBtBrp                = ui->leCan1BtBrp;         //((idx == 1) ? ui->leCan1BtBrp : ui->leCan2BtBrp);
+    QLineEdit *wgBtDiv8               = ui->leCan1BtDiv8;        //((idx == 1) ? ui->leCan1BtDiv8 : ui->leCan2BtDiv8);
+    QComboBox *wgFDBtRate             = ui->cbCan1FDBtRate;      //((idx == 1) ? ui->cbCan1FDBtRate : ui->cbCan2FDBtRate);
+    QLineEdit *wgFDBtSpt              = ui->leCan1FDBtSpt;       //((idx == 1) ? ui->leCan1FDBtSpt : ui->leCan2FDBtSpt);
+    QLineEdit *wgFDBtPrs              = ui->leCan1FDBtPrs;       //((idx == 1) ? ui->leCan1FDBtPrs : ui->leCan2FDBtPrs);
+    QLineEdit *wgFDBtPs1              = ui->leCan1FDBtPs1;       //((idx == 1) ? ui->leCan1FDBtPs1 : ui->leCan2FDBtPs1);
+    QLineEdit *wgFDBtPs2              = ui->leCan1FDBtPs2;       //((idx == 1) ? ui->leCan1FDBtPs2 : ui->leCan2FDBtPs2);
+    QLineEdit *wgFDBtSjw              = ui->leCan1FDBtSjw;       //((idx == 1) ? ui->leCan1FDBtSjw : ui->leCan2FDBtSjw);
+    QLineEdit *wgFDBtBrp              = ui->leCan1FDBtBrp;       //((idx == 1) ? ui->leCan1FDBtBrp : ui->leCan2FDBtBrp);
+    QCheckBox *tresistance            = ui->terminalresistance;
+
+    bool o = true;
+    unsigned long long fdcanrate = wgFDBtRate->currentText().toFloat();  //重复使用上面的变量名
+    float fdsmpoint = wgFDBtSpt->text().toFloat();
+    unsigned char fdpreandcus[1];
+    unsigned char fdseg[1];
+    unsigned char fdseg1[1];
+    unsigned char fdseg2[1];
+    unsigned char fdbrp[1];
+    unsigned char fdsjw[1];
+
+//    wbSetCanfdOption((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t)wgFdEnable->isChecked(),(wb_uint8_t)wgFdBrsEnable->isChecked());
+
+    int b = wbGetCanDataDefaultSamplePoint((const wb_int8_t *)curDevName.toLatin1().data(),
+                                   fdcanrate,
+                                   fdsmpoint,
+                                   fdpreandcus,
+                                   fdseg,
+                                   fdseg1,
+                                   fdseg2,
+                                   fdbrp,
+                                   fdsjw);
+
+   qInfo()<<"result11 "<<b;
+//       wgFDRatePdv->setChecked(fdpreandcus[0]);
+//       wgFDBtRate->setCurrentText(QString::number(fdcanrate,10));
+//       wgFDBtSpt->setText(QString::number(fdsmpoint[0],'f',1));
+    wgFDBtPrs->setText(QString::number(fdseg[0],16));
+    wgFDBtPs1->setText(QString::number(fdseg1[0],16));
+    wgFDBtPs2->setText(QString::number(fdseg2[0],16));
+    wgFDBtSjw->setText(QString::number(fdsjw[0],16));
+    wgFDBtBrp->setText(QString::number(fdbrp[0],16));
+}
+
 void DeviceConfig::feedbackCAN(int subBusId)
 {
     /// @date: 2023.09.19 change by ly
@@ -4110,12 +4133,14 @@ void DeviceConfig::feedbackLIN(int subBusId, QGroupBox *linEnable, QComboBox *lv
                             (wb_uint8_t) m_id.toUInt(&o,16) /*ID范围为 0x00-0x3f*/,
                             m_data,
                             (wb_uint8_t)Bytesize,
-                            (wb_uint8_t)m_ckm);
+                            (wb_uint8_t)m_ckm,
+                                  1);
         unsigned char temp = m_id.toUInt(&o,16);
 //        unsigned char temp1 = m_data.toUInt(&o,16);
         int d = wbEnableLinSlaveData((const wb_int8_t *)curDevName.toLatin1().data(),
                             (wb_uint8_t)m_id.toUInt(&o,16), /*当id==0xff时，操作所有已配置消息，id在[0x00,0x3f]之间时，操作单个id*/
-                            (wb_uint8_t)enable);
+                            (wb_uint8_t)enable,
+                                     1);
 
     }
 
@@ -5173,10 +5198,16 @@ void DeviceConfig::handle_pbSSTDelete_clicked(int busIndex)
     else
     {
         QTableWidget *tableWidget = ui->tblLIN1SST;//busIndex?ui->tblLIN2SST:ui->tblLIN1SST;
-
+        ConnObject &con = AppSingleton<ConnObject>::instance();
+        QString curDevName = con.getRealName(curchn);
         int rowIndex = tableWidget->currentRow();
+        QString curId = tableWidget->item(rowIndex,0)->text();
+        bool o = true;
         if (rowIndex != -1) {
+            int cc = wbClearLinSlaveData(curDevName.toUtf8().constData(),(unsigned char)curId.toUtf8().toUInt(&o,16),1 );
             tableWidget->removeRow(rowIndex);
+            qInfo()<<"outr"<< cc;
+
         }
     }
 }
@@ -5292,14 +5323,14 @@ void DeviceConfig::handle_tblLIN1SST_itemChanged(QTableWidgetItem *item)
 
 }
 
-void DeviceConfig::on_cbLIN1Enable_toggled(bool checked)
-{
+//void DeviceConfig::on_cbLIN1Enable_toggled(bool checked)
+//{
 //    if (checked) {
 //        ui->widgetLIN1->setEnabled(true);
 //    } else {
 //        ui->widgetLIN1->setEnabled(false);
 //    }
-}
+//}
 
 
 void DeviceConfig::on_pbLIN1SSTAdd_clicked()
@@ -5449,18 +5480,18 @@ void DeviceConfig::on_btnReboot_clicked()
             });
 }
 
-void DeviceConfig::on_cbCAN1Enable_toggled(bool checked)
-{
-#ifndef F_NO_DEBUG
-	qDebug() << tr("on_cbCAN1Enable_toggled checked = %1").arg(checked);
-#endif
+//void DeviceConfig::on_cbCAN1Enable_toggled(bool checked)
+//{
+//#ifndef F_NO_DEBUG
+//	qDebug() << tr("on_cbCAN1Enable_toggled checked = %1").arg(checked);
+//#endif
 
 //	if (checked) {
 //		ui->widgetCAN1->setEnabled(true);
 //	} else {
 //		ui->widgetCAN1->setEnabled(false);
 //	}
-}
+//}
 
 void DeviceConfig::on_cbCAN2Enable_toggled(bool checked)
 {

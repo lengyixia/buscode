@@ -151,7 +151,7 @@ private slots:
 
     void on_projectStartBtn_clicked();
 
-    void on_projectStopBtn_clicked();
+//    void on_projectStopBtn_clicked();
 
     void on_actionNew_Project_triggered();
     void on_actionOpen_Project_triggered();
