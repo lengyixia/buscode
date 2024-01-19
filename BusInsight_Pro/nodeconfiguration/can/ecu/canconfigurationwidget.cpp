@@ -130,7 +130,10 @@ void CanConfigurationWidget::addsignalselect(const QString &winName, const QStri
         {
             if (page->windowTitle() == winName)
             {
-                page->addSignal(chnname,signalName);
+                if(!page->addSignal(chnname,signalName))
+                {
+                    AppMessageBox::information(this,"Tip","There are added signals that have been ignored.");
+                }
                 break;
             }
         }
