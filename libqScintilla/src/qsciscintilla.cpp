@@ -41,7 +41,9 @@
 #include "Qsci/qscistyle.h"
 #include "Qsci/qscistyledtext.h"
 #include <QDebug>
+#undef slots
 #include "Python.h"
+#define slots Q_SLOTS
 
 
 // Make sure these match the values in Scintilla.h.  We don't #include that
