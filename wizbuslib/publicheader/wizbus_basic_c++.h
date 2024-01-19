@@ -106,7 +106,7 @@ extern "C" {
  *  Set a universal message read callback function that is equivalent to wbSetRecvCallBack wbSetHandleRecvCallBack
  * \param@in portName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return none
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbSetRecvCallBackObj(const wb_int8_t *portName, RECV_FUNCITON_OBJECT obj);
 WB_SHARED_EXPORT int wbSetHandleRecvCallBackObj(WB_HANDLE handle, RECV_FUNCITON_OBJECT obj);
@@ -116,7 +116,7 @@ WB_SHARED_EXPORT int wbSetHandleRecvCallBackObj(WB_HANDLE handle, RECV_FUNCITON_
  *  Set the bus load rate read callback function obj, which has the same effect as wbSetCanRecvBusLoadCallBack
  * \param@in portName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return none
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbSetRecvBusLoadCallBackObj(const wb_int8_t *portName, BUSLOAD_FUNCTION_OBJ obj);
 WB_SHARED_EXPORT int wbSetHandleRecvBusLoadCallBackObj(WB_HANDLE handle, BUSLOAD_FUNCTION_OBJ obj);
@@ -125,7 +125,7 @@ WB_SHARED_EXPORT int wbSetHandleRecvBusLoadCallBackObj(WB_HANDLE handle, BUSLOAD
  *  Set the callback function for reading CAN data, which is equivalent to wbSetCanRecvCallBack or wbSetCanHandleRecvCallBack
  * \param@in portName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return none
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbSetCanRecvCallBackObj(const wb_int8_t *portName, CAN_RECV_FUNCITON_OBJECT obj);
 WB_SHARED_EXPORT int wbSetCanHandleRecvCallBackObj(WB_HANDLE handle, CAN_RECV_FUNCITON_OBJECT obj);
@@ -134,7 +134,7 @@ WB_SHARED_EXPORT int wbSetCanHandleRecvCallBackObj(WB_HANDLE handle, CAN_RECV_FU
  *  Set CAN error frame statistics callback function
  * \param@in portName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return none
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbSetCanErrorCallBackObj(const wb_int8_t *portName, BUS_ERROR_FUNCTION_OBJ obj);
 WB_SHARED_EXPORT int wbSetCanHandleErrorCallBackObj(WB_HANDLE handle, BUS_ERROR_FUNCTION_OBJ obj);
@@ -143,21 +143,21 @@ WB_SHARED_EXPORT int wbSetCanHandleErrorCallBackObj(WB_HANDLE handle, BUS_ERROR_
  *  Set the callback function for reading device raw data
  * \param@in devname: the dest device to operate
  * \param@in obj: a callback obj
- * \return none
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbSetDevRawDataCallBackObj(const wb_int8_t *devname,DevRawDataRecvCallBackObj cb);
 /*!
  *  Set the callback function for reading DOCAN data
  * \param@in devname: the dest device to operate
  * \param@in obj: a callback obj
- * \return none
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbSetDoCanRecvDataCallBackObj(const wb_int8_t *portName, DOCANDATA_FUNCTION_OBJ obj);
 /*!
  *  Set the callback function for reading DOLIN data
  * \param@in devname: the dest device to operate
  * \param@in obj: a callback obj
- * \return none
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbSetDoLinRecvDataCallBackObj(const wb_int8_t *portName,DOLINDATA_FUNCTION_OBJ obj);
 
@@ -165,7 +165,7 @@ WB_SHARED_EXPORT int wbSetDoLinRecvDataCallBackObj(const wb_int8_t *portName,DOL
  *  Set the callback function for reading LIN data , which is equivalent to wbSetCanRecvCallBack or wbSetCanHandleRecvCallBack
  * \param@in portName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return none
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbSetLinRecvCallBackObj(const wb_int8_t *portName, LIN_RECV_FUNCITON_OBJECT obj);
 WB_SHARED_EXPORT int wbSetLinHandleRecvCallBackObj(WB_HANDLE handle, LIN_RECV_FUNCITON_OBJECT obj);
@@ -173,7 +173,7 @@ WB_SHARED_EXPORT int wbSetLinHandleRecvCallBackObj(WB_HANDLE handle, LIN_RECV_FU
 /*!
  *  Set the callback function for detection port change or device change
  * \param@in obj: a callback obj
- * \return none
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbSetChnsChangeCallBackOBj(PortInfoCallbackObj obj);
 WB_SHARED_EXPORT int wbSetDevChangeCallBackOBj(DevInfoCallBackObj obj);
@@ -181,7 +181,7 @@ WB_SHARED_EXPORT int wbSetDevChangeCallBackOBj(DevInfoCallBackObj obj);
 /*!
  *  Set the callback function for detection connection state change
  * \param@in obj: a callback obj
- * \return none
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbSetCommStateChangeCallBackObj(CommStateCallBackObj obj);
 

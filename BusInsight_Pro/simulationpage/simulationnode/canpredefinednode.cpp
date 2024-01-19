@@ -46,10 +46,9 @@ QList<QString> CanPredefinedNode::getMessageData()
         QByteArray rowData = msg->getMessage();
         for(int i =0;i<rowData.size();++i)
         {
-            msgStr += QString("%1").arg(rowData[i]);
+            msgStr += QString::number((unsigned char)rowData.at(i));
             if(i+1!=rowData.size()) msgStr += ",";
         }
-
         msgList.append(msgStr);
     }
     return msgList;

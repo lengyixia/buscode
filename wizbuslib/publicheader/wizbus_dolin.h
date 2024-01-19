@@ -5,36 +5,86 @@ typedef void (*DOLINRECVFUNC)(wb_uint8_t linId,wb_uint8_t nad,wb_uint8_t* data,w
 #ifdef __cplusplus
 extern "C" {
 #endif
-//启用下位机 dolin功能，并设定 工作模式
+/*!
+ *  Enable/Disable dolin(diagnose by lin) for a channel.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in enable ：1:enable,0:disable.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int wbEnableDoLin(const wb_int8_t *chnName,
                                          wb_uint8_t enable
                                         );
+
+/*!
+ *  Set the wizbus lin mode in DOLIN.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in enable ：1:slave mode,0:master mode(default).
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int wbSetDoLinMode(const wb_int8_t *chnName,
                                         wb_uint8_t mode
                                         );
-//设定在数据不满时的padding数据
+/*!
+ *  Set the data filled in dolin when data is less than one frame .
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in padding：the padding value to be set.
+ * \param@in enable：1:use,0:not use.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int wbSetDoLinPadding(const wb_int8_t *chnName,
                                         wb_uint8_t enable,
                                         wb_uint8_t padding  //
                                         );
-//设定St Min 值
+/*!
+ *  Set the stmin used in dolin.
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in stValue：the stmin value to be set.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int wbSetDoLinStMin(const wb_int8_t *chnName,
                                        wb_uint8_t stValue  //
                                        );
-//master 发送 nad
+/*!
+ *  Set the nadvalue used in dolin when in master mode.
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in nadValue：the nad value to be set.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int wbSetDoLinMasterNad(const wb_int8_t *chnName,
                                         wb_uint8_t nadValue
                                         );
-//工作在 slave时设定下位机 nad
+/*!
+ *  Set the nadvalue used in dolin when in slave mode.
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in nadValue：the nad value to be set.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int wbSetDoLinSlaveNad(const wb_int8_t *chnName,
                                           wb_uint8_t nadValue  //
                                           );
-//
+/*!
+ *  When in master mode,send 3C+data，when dataLen is bigger than 0,or send 3D when dataLen is 0.
+ *  When user send a request and need response,you may need to call this function twice,first time to send 3C+data,
+ *  second to send 3D
+ *  When in slave mode,send response data .
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in data：the data array value to be set.
+ * \param@in dataLen：the data array's size.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int wbSendDoLinData(const wb_int8_t *chnName,
                                         wb_uint8_t*  data,
-                                        wb_uint16_t  dataLeng
+                                        wb_uint16_t  dataLen
                                         );
 
+/*!
+ *  when in master mode,use this function to recv the slave's response data.
+ *  when in slave mode,use this fucntion to recv the master's request
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in data：the data array value to be set.
+ * \param@in dataLen：the data array's size.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int wbRecvDoLinData(const wb_int8_t *chnName,
                                      wb_uint8_t* linId,
                                      wb_uint8_t* nad,
