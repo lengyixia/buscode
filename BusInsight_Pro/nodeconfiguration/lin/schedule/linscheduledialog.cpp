@@ -25,6 +25,14 @@ LinScheduleDialog::~LinScheduleDialog()
     qDeleteAll(m_linperiodicMsgs);
 }
 
+void LinScheduleDialog::setActive(bool active)
+{
+    for(auto *msg : m_linperiodicMsgs)
+    {
+        msg->setActive(active);
+    }
+}
+
 void LinScheduleDialog::onTreeWidgetItemClicked(QTreeWidgetItem *item, int column)
 {
     //只处理子项的第三列（enable）点击事件

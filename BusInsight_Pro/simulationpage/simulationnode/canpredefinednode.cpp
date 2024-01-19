@@ -12,15 +12,17 @@ CanPredefinedNode::CanPredefinedNode(const QString &chnName, const QString &dbNo
 {
     setName(dbNodeName);
     if(!dbNodeName.isEmpty()) addPeriodicMessageFromDb(dbNodeName);
+
+    m_nodeConfigureWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,m_chnName),m_periodicMessages,false,this);
+    m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
+    m_nodeConfigureWidget->resize(1000,700);
+    m_nodeConfigureWidget->setWindowTitle(getName());
 }
 
 CanPredefinedNode::~CanPredefinedNode()
 {
-    qDebug() << __func__;
-    if(m_nodeConfigureWidget)
-    {
-        delete m_nodeConfigureWidget;
-    }
+    //需要提前释放该窗口
+    delete m_nodeConfigureWidget;
     qDeleteAll(m_periodicMessages);
 }
 
@@ -97,13 +99,11 @@ CanConfigurationWidget *CanPredefinedNode::getCanConfigurationWidget()
 
 void CanPredefinedNode::onLeftButtonDoubleClicked()
 {
-    if(!m_nodeConfigureWidget)
-    {
-        m_nodeConfigureWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,m_chnName),m_periodicMessages,false,this);
-        m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
-        m_nodeConfigureWidget->resize(1000,700);
-    }
-    m_nodeConfigureWidget->setWindowTitle(this->getName());
     m_nodeConfigureWidget->close(); //为了双击出现
     m_nodeConfigureWidget->show();
+}
+
+void CanPredefinedNode::setActiveState(bool active)
+{
+    m_nodeConfigureWidget->setActive(active);
 }

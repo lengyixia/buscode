@@ -65,6 +65,7 @@
       <font>
        <family>等线</family>
        <pointsize>9</pointsize>
+       <weight>50</weight>
        <italic>false</italic>
        <bold>false</bold>
       </font>
@@ -146,6 +147,7 @@
        <font>
         <family>等线</family>
         <pointsize>9</pointsize>
+        <weight>50</weight>
         <bold>false</bold>
        </font>
       </property>
@@ -158,6 +160,7 @@
        <font>
         <family>等线</family>
         <pointsize>9</pointsize>
+        <weight>50</weight>
         <bold>false</bold>
        </font>
       </property>
@@ -170,6 +173,7 @@
        <font>
         <family>等线</family>
         <pointsize>9</pointsize>
+        <weight>50</weight>
         <bold>false</bold>
        </font>
       </property>
@@ -181,6 +185,7 @@
       <property name="font">
        <font>
         <family>等线</family>
+        <weight>50</weight>
         <bold>false</bold>
        </font>
       </property>
@@ -192,6 +197,7 @@
       <property name="font">
        <font>
         <family>等线</family>
+        <weight>50</weight>
         <bold>false</bold>
        </font>
       </property>
@@ -204,6 +210,7 @@
        <font>
         <family>等线</family>
         <pointsize>9</pointsize>
+        <weight>50</weight>
         <bold>false</bold>
        </font>
       </property>
@@ -241,6 +248,7 @@
         <font>
          <family>等线</family>
          <pointsize>9</pointsize>
+         <weight>75</weight>
          <bold>true</bold>
         </font>
        </property>
@@ -262,6 +270,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -282,6 +291,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -302,6 +312,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -322,6 +333,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -342,6 +354,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -372,6 +385,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -389,6 +403,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -409,6 +424,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -429,6 +445,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -449,6 +466,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -539,6 +557,7 @@
           <font>
            <family>等线</family>
            <pointsize>9</pointsize>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -554,6 +573,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -568,6 +588,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -582,6 +603,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -596,6 +618,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -610,6 +633,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -630,6 +654,7 @@
                  <font>
                   <family>等线</family>
                   <pointsize>9</pointsize>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -664,6 +689,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -690,6 +716,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -716,6 +743,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -807,6 +835,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -833,6 +862,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -859,6 +889,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -950,6 +981,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -976,6 +1008,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1002,6 +1035,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1093,6 +1127,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1119,6 +1154,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1145,6 +1181,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1175,6 +1212,7 @@
                  <font>
                   <family>等线</family>
                   <pointsize>9</pointsize>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -1208,6 +1246,7 @@
          <property name="font">
           <font>
            <pointsize>9</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -1232,6 +1271,7 @@
           <font>
            <family>等线</family>
            <pointsize>9</pointsize>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -1257,6 +1297,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -1283,6 +1324,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -1309,6 +1351,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -1337,6 +1380,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -1351,6 +1395,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -1390,6 +1435,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -1426,6 +1472,7 @@
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -1436,6 +1483,7 @@
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -1446,6 +1494,7 @@
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -1456,6 +1505,7 @@
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -1466,6 +1516,7 @@
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -1476,6 +1527,7 @@
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -1488,6 +1540,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -1595,6 +1648,7 @@
            <property name="font">
             <font>
              <family>等线</family>
+             <weight>75</weight>
              <bold>true</bold>
             </font>
            </property>
@@ -1623,6 +1677,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -1632,10 +1687,14 @@
               <layout class="QGridLayout" name="gridLayout_3">
                <item row="0" column="0">
                 <widget class="QRadioButton" name="rbCan1StdRatePdv">
+                 <property name="enabled">
+                  <bool>false</bool>
+                 </property>
                  <property name="font">
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -1662,6 +1721,7 @@
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -1682,6 +1742,7 @@
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -1712,6 +1773,7 @@
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>75</weight>
                    <bold>true</bold>
                   </font>
                  </property>
@@ -1737,6 +1799,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1751,6 +1814,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1771,6 +1835,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1785,6 +1850,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1799,6 +1865,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1816,6 +1883,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1836,6 +1904,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1850,6 +1919,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1867,6 +1937,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1881,6 +1952,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1898,6 +1970,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1912,6 +1985,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1929,6 +2003,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1943,6 +2018,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1960,6 +2036,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1974,6 +2051,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1991,6 +2069,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2005,6 +2084,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2040,6 +2120,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -2062,6 +2143,7 @@
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -2079,6 +2161,7 @@
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>75</weight>
                    <bold>true</bold>
                   </font>
                  </property>
@@ -2113,6 +2196,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2133,6 +2217,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2147,6 +2232,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2161,6 +2247,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2175,6 +2262,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2189,6 +2277,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2200,6 +2289,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2217,6 +2307,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2237,6 +2328,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2251,6 +2343,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2265,6 +2358,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2285,6 +2379,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2302,6 +2397,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2322,6 +2418,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2345,6 +2442,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2359,6 +2457,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2382,6 +2481,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2411,6 +2511,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2434,6 +2535,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2464,12 +2566,13 @@
             <item row="0" column="0" colspan="2">
              <widget class="QCheckBox" name="terminalresistance">
               <property name="enabled">
-               <bool>false</bool>
+               <bool>true</bool>
               </property>
               <property name="font">
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -2493,6 +2596,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -2512,6 +2616,7 @@
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -2541,6 +2646,7 @@
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -2566,6 +2672,7 @@
          <property name="font">
           <font>
            <family>等线</family>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -2588,6 +2695,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>75</weight>
               <bold>true</bold>
              </font>
             </property>
@@ -2607,6 +2715,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>9</pointsize>
+                 <weight>50</weight>
                  <bold>false</bold>
                 </font>
                </property>
@@ -2621,6 +2730,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>9</pointsize>
+                 <weight>50</weight>
                  <bold>false</bold>
                 </font>
                </property>
@@ -2644,6 +2754,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>9</pointsize>
+                 <weight>50</weight>
                  <bold>false</bold>
                 </font>
                </property>
@@ -2664,6 +2775,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>9</pointsize>
+                 <weight>50</weight>
                  <bold>false</bold>
                 </font>
                </property>
@@ -2691,6 +2803,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>9</pointsize>
+                 <weight>50</weight>
                  <bold>false</bold>
                 </font>
                </property>
@@ -2737,6 +2850,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>75</weight>
               <bold>true</bold>
              </font>
             </property>
@@ -2775,6 +2889,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>9</pointsize>
+                 <weight>50</weight>
                  <bold>false</bold>
                 </font>
                </property>
@@ -2801,6 +2916,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>9</pointsize>
+                 <weight>50</weight>
                  <bold>false</bold>
                 </font>
                </property>
@@ -2821,6 +2937,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>9</pointsize>
+                 <weight>50</weight>
                  <bold>false</bold>
                 </font>
                </property>
@@ -2848,6 +2965,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -2858,6 +2976,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -2868,6 +2987,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -2878,6 +2998,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -2900,6 +3021,7 @@
           <font>
            <family>等线</family>
            <pointsize>9</pointsize>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -2927,6 +3049,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -2953,6 +3076,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -2979,6 +3103,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -3005,6 +3130,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -3031,6 +3157,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -3061,6 +3188,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -3087,6 +3215,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -3113,6 +3242,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -3139,6 +3269,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -3165,6 +3296,7 @@
                <font>
                 <family>等线</family>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -3208,6 +3340,7 @@
           <widget class="QGroupBox" name="groupBox_53">
            <property name="font">
             <font>
+             <weight>75</weight>
              <bold>true</bold>
             </font>
            </property>
@@ -3251,6 +3384,7 @@
           <widget class="QGroupBox" name="groupBox_54">
            <property name="font">
             <font>
+             <weight>75</weight>
              <bold>true</bold>
             </font>
            </property>
@@ -3306,6 +3440,7 @@
           <widget class="QGroupBox" name="groupBox_55">
            <property name="font">
             <font>
+             <weight>75</weight>
              <bold>true</bold>
             </font>
            </property>
@@ -3355,6 +3490,7 @@
          <property name="font">
           <font>
            <pointsize>10</pointsize>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -3370,6 +3506,7 @@
             <property name="font">
              <font>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -3449,6 +3586,7 @@
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -3459,6 +3597,7 @@
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -3584,8 +3723,8 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>765</width>
-            <height>676</height>
+            <width>599</width>
+            <height>692</height>
            </rect>
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_10">
@@ -3594,6 +3733,7 @@
              <property name="font">
               <font>
                <pointsize>10</pointsize>
+               <weight>75</weight>
                <bold>true</bold>
               </font>
              </property>
@@ -3622,6 +3762,7 @@
                 <property name="font">
                  <font>
                   <pointsize>10</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -3640,6 +3781,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -3659,6 +3801,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -3691,6 +3834,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -3720,6 +3864,7 @@
                 <property name="font">
                  <font>
                   <pointsize>10</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -3757,6 +3902,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -3776,6 +3922,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -3808,6 +3955,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -3827,6 +3975,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -3859,6 +4008,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -3888,6 +4038,7 @@
                 <property name="font">
                  <font>
                   <pointsize>10</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -3900,6 +4051,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -3913,6 +4065,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -3929,6 +4082,7 @@
                 <property name="font">
                  <font>
                   <pointsize>10</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -3941,6 +4095,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -3960,6 +4115,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>75</weight>
                      <bold>true</bold>
                     </font>
                    </property>
@@ -3979,6 +4135,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -3992,6 +4149,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>75</weight>
                      <bold>true</bold>
                     </font>
                    </property>
@@ -4016,6 +4174,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4035,6 +4194,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4048,6 +4208,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4064,6 +4225,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4083,6 +4245,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4096,6 +4259,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4112,6 +4276,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4125,6 +4290,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4141,6 +4307,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4160,6 +4327,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4173,6 +4341,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4186,6 +4355,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4205,6 +4375,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4218,6 +4389,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4228,6 +4400,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4238,6 +4411,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4248,6 +4422,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4261,6 +4436,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4283,6 +4459,7 @@
              <property name="font">
               <font>
                <pointsize>10</pointsize>
+               <weight>75</weight>
                <bold>true</bold>
               </font>
              </property>
@@ -4301,6 +4478,7 @@
                 <property name="font">
                  <font>
                   <pointsize>9</pointsize>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -4314,6 +4492,7 @@
                 <property name="font">
                  <font>
                   <pointsize>9</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -4332,6 +4511,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -4345,6 +4525,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -4364,6 +4545,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -4389,6 +4571,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4405,6 +4588,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4424,6 +4608,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4437,6 +4622,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4450,6 +4636,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4460,6 +4647,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4479,6 +4667,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4498,6 +4687,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4517,6 +4707,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4530,6 +4721,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4546,6 +4738,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4559,6 +4752,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4575,6 +4769,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4588,6 +4783,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4611,6 +4807,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4634,6 +4831,7 @@
                       <property name="font">
                        <font>
                         <pointsize>9</pointsize>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -4694,8 +4892,8 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>343</width>
-            <height>301</height>
+            <width>359</width>
+            <height>325</height>
            </rect>
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_42">
@@ -4704,6 +4902,7 @@
              <property name="font">
               <font>
                <pointsize>10</pointsize>
+               <weight>75</weight>
                <bold>true</bold>
               </font>
              </property>
@@ -4732,6 +4931,7 @@
                 <property name="font">
                  <font>
                   <pointsize>10</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -4750,6 +4950,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -4763,6 +4964,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -4785,6 +4987,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -4804,6 +5007,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -4830,6 +5034,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -4882,6 +5087,7 @@
                 <property name="font">
                  <font>
                   <pointsize>10</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -4907,6 +5113,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -4928,6 +5135,7 @@
                     </property>
                     <property name="font">
                      <font>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -4938,6 +5146,7 @@
                     </property>
                     <property name="font">
                      <font>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -4948,6 +5157,7 @@
                     </property>
                     <property name="font">
                      <font>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -4958,6 +5168,7 @@
                     </property>
                     <property name="font">
                      <font>
+                      <weight>50</weight>
                       <bold>false</bold>
                       <kerning>true</kerning>
                      </font>
@@ -4970,6 +5181,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -4983,6 +5195,7 @@
                    <property name="font">
                     <font>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -5031,8 +5244,8 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>386</width>
-            <height>221</height>
+            <width>451</width>
+            <height>239</height>
            </rect>
           </property>
           <layout class="QGridLayout" name="gridLayout_52">
@@ -5041,6 +5254,7 @@
              <property name="font">
               <font>
                <pointsize>10</pointsize>
+               <weight>75</weight>
                <bold>true</bold>
               </font>
              </property>
@@ -5054,6 +5268,7 @@
              <property name="font">
               <font>
                <pointsize>10</pointsize>
+               <weight>75</weight>
                <bold>true</bold>
               </font>
              </property>
@@ -5072,6 +5287,7 @@
                 <property name="font">
                  <font>
                   <pointsize>9</pointsize>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -5095,6 +5311,7 @@
                 <property name="font">
                  <font>
                   <pointsize>9</pointsize>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -5114,6 +5331,7 @@
                 <property name="font">
                  <font>
                   <pointsize>9</pointsize>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -5133,6 +5351,7 @@
                 <property name="font">
                  <font>
                   <pointsize>9</pointsize>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -5146,6 +5365,7 @@
                 <property name="font">
                  <font>
                   <pointsize>9</pointsize>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -5181,6 +5401,7 @@
                 <property name="font">
                  <font>
                   <pointsize>9</pointsize>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -5218,6 +5439,7 @@
          <property name="font">
           <font>
            <pointsize>10</pointsize>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -5238,6 +5460,7 @@
               <property name="font">
                <font>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -5270,6 +5493,7 @@
               <property name="font">
                <font>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -5305,6 +5529,7 @@
               <property name="font">
                <font>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -5326,6 +5551,7 @@
             <property name="font">
              <font>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -5350,6 +5576,7 @@
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -5360,6 +5587,7 @@
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -5370,6 +5598,7 @@
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -5380,6 +5609,7 @@
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
                <kerning>true</kerning>
               </font>
@@ -5407,6 +5637,7 @@
               <property name="font">
                <font>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -5420,6 +5651,7 @@
               <property name="font">
                <font>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -5433,6 +5665,7 @@
               <property name="font">
                <font>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -5474,6 +5707,7 @@
          <property name="font">
           <font>
            <pointsize>10</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -5508,8 +5742,8 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>65</width>
-            <height>16</height>
+            <width>100</width>
+            <height>30</height>
            </rect>
           </property>
           <widget class="QCheckBox" name="cb_Isotp2">
@@ -5524,6 +5758,7 @@
            <property name="font">
             <font>
              <pointsize>10</pointsize>
+             <weight>75</weight>
              <bold>true</bold>
             </font>
            </property>
@@ -5546,6 +5781,7 @@
            <property name="font">
             <font>
              <pointsize>10</pointsize>
+             <weight>75</weight>
              <bold>true</bold>
             </font>
            </property>
@@ -5576,6 +5812,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5604,6 +5841,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5626,6 +5864,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5642,6 +5881,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5661,6 +5901,7 @@
               <property name="font">
                <font>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -5679,6 +5920,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5704,6 +5946,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5714,6 +5957,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5742,6 +5986,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5752,6 +5997,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5765,6 +6011,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5790,6 +6037,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5812,6 +6060,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5822,6 +6071,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5859,6 +6109,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5869,6 +6120,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5897,6 +6149,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5907,6 +6160,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5923,6 +6177,7 @@
               <property name="font">
                <font>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -5935,6 +6190,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5951,6 +6207,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5973,6 +6230,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -5992,6 +6250,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6039,6 +6298,7 @@
            <property name="font">
             <font>
              <pointsize>10</pointsize>
+             <weight>75</weight>
              <bold>true</bold>
             </font>
            </property>
@@ -6051,6 +6311,7 @@
               <property name="font">
                <font>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -6063,6 +6324,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6088,6 +6350,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6098,6 +6361,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6165,6 +6429,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6175,6 +6440,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6203,6 +6469,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6216,6 +6483,7 @@
               <property name="font">
                <font>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -6231,6 +6499,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6244,6 +6513,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6260,6 +6530,7 @@
               <property name="font">
                <font>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -6294,6 +6565,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6323,6 +6595,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6378,8 +6651,8 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>65</width>
-            <height>16</height>
+            <width>100</width>
+            <height>30</height>
            </rect>
           </property>
           <widget class="QGroupBox" name="grb_Isotp1_Rx">
@@ -6397,6 +6670,7 @@
            <property name="font">
             <font>
              <pointsize>10</pointsize>
+             <weight>75</weight>
              <bold>true</bold>
             </font>
            </property>
@@ -6415,6 +6689,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6434,6 +6709,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6469,6 +6745,7 @@
               <property name="font">
                <font>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -6493,6 +6770,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6503,6 +6781,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6528,6 +6807,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6553,6 +6833,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6575,6 +6856,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6585,6 +6867,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6598,6 +6881,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6617,6 +6901,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6630,6 +6915,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6679,6 +6965,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6704,6 +6991,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6714,6 +7002,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6727,6 +7016,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6755,6 +7045,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6783,6 +7074,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6811,6 +7103,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6833,6 +7126,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6852,6 +7146,7 @@
               <property name="font">
                <font>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -6870,6 +7165,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6886,6 +7182,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6914,6 +7211,7 @@
            <property name="font">
             <font>
              <pointsize>10</pointsize>
+             <weight>75</weight>
              <bold>true</bold>
             </font>
            </property>
@@ -6926,6 +7224,7 @@
               <property name="font">
                <font>
                 <pointsize>9</pointsize>
+                <weight>75</weight>
                 <bold>true</bold>
                </font>
               </property>
@@ -6950,6 +7249,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -6960,6 +7260,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -7014,6 +7315,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -7039,6 +7341,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -7049,6 +7352,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -7062,6 +7366,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -7091,6 +7396,7 @@
               <property name="font">
                <font>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -7132,6 +7438,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -7148,6 +7455,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -7177,6 +7485,7 @@
               <property name="font">
                <font>
                 <pointsize>9</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -7192,6 +7501,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -7205,6 +7515,7 @@
                  <property name="font">
                   <font>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -7230,6 +7541,7 @@
            <property name="font">
             <font>
              <pointsize>10</pointsize>
+             <weight>75</weight>
              <bold>true</bold>
             </font>
            </property>

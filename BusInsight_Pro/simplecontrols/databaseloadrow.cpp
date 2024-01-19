@@ -9,6 +9,8 @@
 #include "appsingleton.h"
 
 extern bool isChinese;
+static QString lastPath = "./";
+
 DatabaseLoadRow::DatabaseLoadRow(const Channel &chn, QWidget *parent)
     : QWidget(parent)
     , m_channel(chn)
@@ -54,27 +56,28 @@ QPair<QString, QString> DatabaseLoadRow::getRowData()
 void DatabaseLoadRow::onLoadBtnClicked()
 {
     QString caption;
-    QString dir;
     QString filter;
 
     if(m_channel.type == Channel::CanChannel)
     {
         caption = "Open DBC File";
-        dir = "./";
         //filter = "Database files (*.dbc);;Database files (*.arxml);;All files(*.*)";
         filter = "Database files (*.dbc)";
     }
     else
     {
         caption = "Open LDF File";
-        dir = "./";
         //filter = "Database files (*.ldf);;All files(*.*)";
         filter = "Database files (*.ldf)";
     }
 
     if(caption.isEmpty()) return;
-    QString filepath = QFileDialog::getOpenFileName(this,caption,dir,filter);
-    if(!filepath.isEmpty()) m_pathLineEdit->setText(filepath);
+    QString filepath = QFileDialog::getOpenFileName(this,caption,lastPath,filter);
+    if(!filepath.isEmpty())
+    {
+        m_pathLineEdit->setText(filepath);
+        lastPath = QFileInfo(filepath).path();
+    }
 }
 
 void DatabaseLoadRow::onUnloadBtnClicked()

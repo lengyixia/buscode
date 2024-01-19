@@ -10,6 +10,7 @@ class SendCanMsgWidget : public QWidget
     Q_OBJECT
 public:
     explicit SendCanMsgWidget(QWidget *parent = nullptr);
+    ~SendCanMsgWidget();
 
     QList<QString> getMessageData();
     void addNewPeriodicMessage(const QList<QString> &list);

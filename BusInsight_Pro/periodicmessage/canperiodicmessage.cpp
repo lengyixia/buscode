@@ -22,6 +22,7 @@ CanPeriodicMessage::CanPeriodicMessage(quint32 id, const QString &chnName, bool 
     , m_brs(brs)
     , m_completeDelay(false)
     , m_delayProgress(0)
+    , m_active(true)
 {
     QMutexLocker locker(&m_allMsgMutex);
     m_allCycleMessage.push_back(this);
@@ -42,6 +43,7 @@ CanPeriodicMessage::CanPeriodicMessage(const CanPeriodicMessage &msg)
     , m_brs(msg.m_brs)
     , m_completeDelay(msg.m_completeDelay)
     , m_delayProgress(msg.m_delayProgress)
+    , m_active(msg.m_active)
 {
     QMutexLocker locker(&m_allMsgMutex);
     m_allCycleMessage.push_back(this);
@@ -49,6 +51,7 @@ CanPeriodicMessage::CanPeriodicMessage(const CanPeriodicMessage &msg)
 
 CanPeriodicMessage::~CanPeriodicMessage()
 {
+    qDebug() << __func__;
     m_allMsgMutex.lock();
     m_allCycleMessage.removeOne(this);
     m_allMsgMutex.unlock();
@@ -97,7 +100,7 @@ void CanPeriodicMessage::setBitData(int column, quint8 data)
 
 bool CanPeriodicMessage::addElapsed(int elapsed)
 {
-    if(!m_enable) return false;
+    if(!m_enable || !m_active) return false;
 
     //处理延迟
     if(!m_completeDelay)
@@ -138,7 +141,7 @@ void CanPeriodicMessage::sendMessage()
     if(m_times != 0 && ++m_finishTimes >= m_times)
     {
         setEnable(false);
-        AppSingleton<ProjectObject>::instance().canMsgSendOver(this);
+        emit AppSingleton<ProjectObject>::instance().canMsgSendOver(this);
     }
 }
 

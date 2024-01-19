@@ -36,6 +36,8 @@ private:
     void parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFdMsg);
     void parseObjectToCanFdFrame(const VBLCANFDMessage64_2 &canFdMsg);
 
+    qint64 calRelativeTime(qint64 cur);
+
 private:
     QMutex &m_mutex;
     QQueue<std::shared_ptr<BusDataFrame>> &m_dataQueue;
@@ -44,6 +46,7 @@ private:
     bool m_running = false;
     HANDLE m_blfFile = INVALID_HANDLE_VALUE;
     QList<std::shared_ptr<BusDataFrame>> m_cacheList;
+    qint64 m_lastTime = 0;  //记录上一次的时间，用于计算间隔时间
 };
 
 //日志发送线程

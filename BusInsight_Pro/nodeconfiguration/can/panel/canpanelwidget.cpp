@@ -8,6 +8,7 @@
 #include "canperiodicmessage.h"
 #include "panelsignalform.h"
 #include "appmessagebox.h"
+#include "projectobject.h"
 
 #define SHOWCOLUM 2
 #define MAXCOLUMWIDHT 400
@@ -169,7 +170,7 @@ void CanPanelWidget::UpdateSigValue(quint32 msgId,const QString &vName,const QSt
     int j = sigName.indexOf("]");
     QString temp = sigName.mid(j+1,-1);
 
-    qDebug() <<QString("msgId:%1,vName:%2,sigName:%3,sigValue:%4").arg(msgId).arg(vName,sigName,sigValue);
+    //qDebug() <<QString("msgId:%1,vName:%2,sigName:%3,sigValue:%4").arg(msgId).arg(vName,sigName,sigValue);
     if(!m_isRunning) return;
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vName);
     if(!network) return;
@@ -185,7 +186,14 @@ void CanPanelWidget::UpdateSigValue(quint32 msgId,const QString &vName,const QSt
     }
     else //下拉框
     {
-        sig->getValueDescriptionValue(sigValue,rawValue);
+        /// @date: 2024.01.18 change by whm
+        /// @brief:格式改为了:[值]信号描述，如[9]Reserve.
+        /// 所以要去掉sigValue前面的[值]
+        QString sigText = sigValue;
+        int pos = sigText.indexOf(']');
+        if(pos != -1) sigText = sigText.mid(pos+1);
+        qDebug() << sigText;
+        sig->getValueDescriptionValue(sigText,rawValue);
     }
 
     QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
@@ -194,6 +202,8 @@ void CanPanelWidget::UpdateSigValue(quint32 msgId,const QString &vName,const QSt
         if(pmsg->getChnName() == vName && pmsg->getId() == msgId)
         {
             sig->encode((uint8_t*)pmsg->getMessageRef().data(),rawValue);
+            //为了刷新对应的界面
+            emit AppSingleton<ProjectObject>::instance().canMsgSendOver(pmsg);
         }
     }
 }

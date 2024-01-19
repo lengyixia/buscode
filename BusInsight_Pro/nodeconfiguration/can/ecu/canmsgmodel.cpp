@@ -30,7 +30,7 @@ QVariant CanMsgModel::data(const QModelIndex &index, int role) const
         v.setValue((QObject*)&m_horizontalHeaderModel);
         return v;
     }
-    if(role == Qt::UserRole+1)
+    else if(role == Qt::UserRole+1)
     {
         QVariant v;
         v.setValue((QObject*)&m_verticalHeaderModel);
@@ -38,7 +38,6 @@ QVariant CanMsgModel::data(const QModelIndex &index, int role) const
     }
 
     if (!index.isValid()) return QVariant();
-
     int row = index.row();
     int col = index.column();
     if (m_periodicMessages.size() <= row) return QVariant();
@@ -264,7 +263,7 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                     bool enable = value.toInt()==Qt::Checked;
                     if(enable && msgdata->getPeriod()==0)
                     {
-                        msgdata->sendMessage();
+                        if(msgdata->isActive()) msgdata->sendMessage();
                         return false;
                     }
                     msgdata->setEnable(enable);
@@ -288,11 +287,12 @@ QVariant CanMsgModel::headerData(int section, Qt::Orientation orientation, int r
     return QAbstractItemModel::headerData(section, orientation, role);
 }
 
-void CanMsgModel::addNewRow(int row)
+void CanMsgModel::addNewRow(int row,bool active)
 {
     if(row != m_periodicMessages.size()) return;
 
     CanPeriodicMessage *cpm = new CanPeriodicMessage;
+    cpm->setActive(active);
     m_periodicMessages.append(cpm);
     emit dataChanged(index(row,0,QModelIndex()),index(row,columnCount()-1,QModelIndex()));
 
