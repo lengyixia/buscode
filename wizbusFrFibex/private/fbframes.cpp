@@ -77,9 +77,9 @@ bool ChnFibex::loadFibex(const char *fibexPath)
     return false;
 }
 
-std::function<void (wizbus::MessageID &, std::string &)> ChnFibex::getCalcIdFunc()
+std::function<void (int,wizbus::MessageID &, std::string &)> ChnFibex::getCalcIdFunc()
 {
-    return std::bind(&ChnFibex::CalcFrMesageId,this,std::placeholders::_1,std::placeholders::_2);
+    return std::bind(&ChnFibex::CalcFrMesageId,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3);
 }
 
 uint64_t ChnFibex::getSignalRawValue(const QString frameName, const QString sigName, const uint8_t *data)
@@ -198,7 +198,7 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName, int index, std::vector<wb
 }
 
 
-void ChnFibex::CalcFrMesageId(wizbus::MessageID &id, std::string &framename)
+void ChnFibex::CalcFrMesageId(int cyclecount, wizbus::MessageID &id, std::string &framename)
 {
     if(fibexFile->filename().isEmpty()) //没加载数据库
     {
@@ -217,7 +217,7 @@ void ChnFibex::CalcFrMesageId(wizbus::MessageID &id, std::string &framename)
             QList<ASAM::FIBEX::FBFrame*> matchedFrames = chn->m_slotFrames.values(id.flexrayId.slotId);
             ASAM::FIBEX::FBFrame *fbFrame = NULL;
             for (auto f : matchedFrames) {
-                if (!((id.flexrayId.cycleCount - f->m_baseCycle) % (f->m_cycleRepetition))
+                if (!((cyclecount - f->m_baseCycle) % (f->m_cycleRepetition))
                     ) {
                     fbFrame = f;
                     break;

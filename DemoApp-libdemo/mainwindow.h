@@ -288,6 +288,12 @@ private slots:
 
     void on_pushButton_115_clicked();
 
+    void on_pushButton_116_clicked();
+
+    void on_pushButton_117_clicked();
+
+    void on_pushButton_118_clicked();
+
 signals:
     void stopTestLin();
     void stopTestRecvLin();
@@ -332,6 +338,10 @@ private:
     QMap<SlaveDataKey,QByteArray> slaveDataMap;
     QList<SlaveDataKey>    slaveMsgList;
     WB_HANDLE linslaveHandle=nullptr;
+
+    void recvFrMsg();
+
+    bool readfr=false;
 
 //    QList<long long> recvNum;
 };

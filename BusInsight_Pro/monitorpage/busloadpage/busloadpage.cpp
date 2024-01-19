@@ -182,7 +182,7 @@ bool BusLoadPage::setBusLoadCallback(const QString &rname)
         //ui->plainTextEdit->appendPlainText(log);
         return false;
     }
-    ret = wbSetCanRecvBusloadCallBackObj(chnName,std::bind(&BusLoadPage::busLoadCbHelp,this,std::placeholders::_1,
+    ret = wbSetRecvBusLoadCallBackObj(chnName,std::bind(&BusLoadPage::busLoadCbHelp,this,std::placeholders::_1,
                                                                                             std::placeholders::_2,
                                                                                             std::placeholders::_3));
     if(ret!=SUCCESS)

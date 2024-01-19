@@ -28,7 +28,7 @@ extern "C" {
 #endif
 
     int   LoadFibexFile(const char* chnName,const char* fibexPath);
-    int   getChnCalcIdFunc(const char* chnName,std::function<void (wizbus::MessageID &id, std::string &framename)>& func);
+    int   getChnCalcIdFunc(const char* chnName, std::function<void (int, wizbus::MessageID &, std::string &)> &func);
     int   UnloadFibexFile(const char* chnName);
     int   GetFibexByChn(const char* chnName,PFibex* pfibex);
     int   GetFibexEcuList(const char* chnName,

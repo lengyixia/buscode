@@ -453,6 +453,7 @@ private slots:
 
     void on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item);
     void onComboBoxIndexChanged(int index);
+    void oncurchannelTextChanged(QString curchn);
 
     void on_fdBrsEnable1_stateChanged(int state);
 

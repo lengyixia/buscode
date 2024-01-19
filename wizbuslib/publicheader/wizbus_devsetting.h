@@ -3,28 +3,68 @@
 #include "wizbus_types.h"
 #include "wizbus_message.h"
 
+/*
+ *The package includes interfaces for setting common parameters of Wizbus devices.
+ *
+ */
 using namespace wizbus;
 #ifdef __cplusplus
 extern "C" {
 #endif
-/*下位机全局配置相关，下位机的全局配置根据下位机名字操作*/
-//获取所有下位机名字，名字中间以逗号分隔
+
+/*!
+ *  Retrieve all devices connectting,
+ *  and the list of port names returned is a comma separated string, such as "dev1,dev2".
+ *  The application layer parses each device name
+ * \param@in/out Chns: user input a pointer of a wb_int8_t array and function will put the result \Chns here.
+ * \param@in len: the size of the array.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbGetDevNames(wb_int8_t *nameList, wb_uint16_t len);
-//获取下位机固件版本
+
+/*!
+ * Obtain the firmware version of the wizbus
+ * \param@in devname: the device's name to be operate
+ * \param@in/out version: user input a pointer of a wb_int8_t array and function will put the result \version in it.
+ * \param@in len: the size of the array.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbGetDevFirmware(wb_int8_t *devname, wb_int8_t*version,wb_uint16_t len);
-//设置获取下位机变化时的回调函数
+/*!
+ *  Set/Clear the callback function for detection device change
+ * \param@in obj: a callback obj
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSetDevChangeCallBack(DevInfoCallBack cb);
 WB_SHARED_EXPORT int    wbClearDevChangeCallBack();
-//向下位机发送原始数据 ,cmd形式为16进制字节数组，如 0xaf,0x80,0xc5
+
+/*!
+ *  Send raw data to the lower computer in cmd format as a byte array, such as 0xaf, 0x80, 0xc5
+ * \param@in devName: the device's name to be operate
+ * \param@in rawdata: a pointer to a byte array
+ * \param@in len: byte array's size
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSendRawDataToDev(const wb_int8_t *devName,
-                                        wb_uint8_t* rawdata, /*数据指针*/
-                                        wb_uint16_t len  /*长度*/
+                                        wb_uint8_t* rawdata,
+                                        wb_uint16_t len
                                         );
-//向下位机发送字符串形式的原始数据，cmd形式为字符串，如 "af80c5"
+/*!
+ *  Send raw data to the lower computer in cmd format as a string, such as "af80c5"
+ * \param@in devName: the device's name to be operate
+ * \param@in rawdata: a pointer to a C string
+ * \param@in len: byte array's size
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSendRawDataStrToDev(const wb_int8_t *devName,
                                                     wb_uint8_t* rawdata
                                            );
-//注册//清除接收下位机原始数据消息的回调函数,所有该下位机上传的数据都可以通过此回调函数读取到
+/*!
+ *  Set/clear the callback function for reading device raw data
+ * \param@in devname: the dest device to operate
+ * \param@in obj: a callback obj
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSetRecvDevRawDataCallBack(const wb_int8_t *devName,
                                                           DevRawDataCallBack cb
                                                  );
@@ -32,74 +72,201 @@ WB_SHARED_EXPORT int    wbClearRecvDevRawDataCallBack(const wb_int8_t *devName
                                                    );
 
 
-//向下位机发送配置的命令，并等待回复 ,cmd形式为16进制字节数组，如 0xaf,0x80,0xc5
+/*!
+ *  Send raw data to the lower computer and wait for response. The cmd's format is a byte array, such as 0xaf, 0x80, 0xc5
+ * \param@in devName: the device's name to be operate
+ * \param@in rawdata: a pointer to a byte array
+ * \param@in cmdLen: byte array's size
+ * \param@in/out resp: a pointer of a byte array and function will put the response in it.
+ * \param@in/out respLen: resp byte array's size
+ * \param@in maxWaitTime: max waiting for response's time
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSendCommandWaitResponse(const wb_int8_t *devName,
-                                               const wb_uint8_t* cmd,   //命令数据指针
-                                               wb_uint16_t cmdLen, //命令长度
-                                               wb_uint8_t* resp, //接收response的缓冲区
-                                               wb_uint16_t* respLen, // 接收response缓冲区的长度，并返回实际接收的长度
-                                               wb_uint32_t maxWaitTime //最长等待时间 ms
+                                               const wb_uint8_t* cmd,
+                                               wb_uint16_t cmdLen,
+                                               wb_uint8_t* resp,
+                                               wb_uint16_t* respLen,
+                                               wb_uint32_t maxWaitTime
                                                );
 
-//向下位机发送配置的命令，并等待回复 ,cmd形式为字符串，如 "af80c5"
+
+/*!
+ *  Send raw data to the lower computer and wait for response. The cmd's format is a string, such as "af80c5"
+ * \param@in devName: the device's name to be operate
+ * \param@in rawdata: a pointer to a byte array
+ * \param@in cmdLen: byte array's size
+ * \param@in/out resp: a pointer of a byte array and function will put the response in it.
+ * \param@in/out respLen: resp byte array's size
+ * \param@in maxWaitTime: max waiting for response's time
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSendCommandStrWaitResponse(const wb_int8_t *devName,
-                                                  const wb_int8_t* cmd,   //命令数据指针
-                                                  wb_uint8_t* resp, //接收response的缓冲区
-                                                  wb_uint16_t* respLen, // 接收response缓冲区的长度，并返回实际接收的长度
-                                                  wb_uint32_t maxWaitTime //最长等待时间 ms
+                                                  const wb_int8_t* cmd,
+                                                  wb_uint8_t* resp,
+                                                  wb_uint16_t* respLen,
+                                                  wb_uint32_t maxWaitTime
                                                   );
-
-
-/* 以下为系统配置相关函数，使用端口名操作，配置后可能会影响同一个设备的其他端口*/
-
+/*!
+ *  Set the EmbeddedEmulation of a device.
+ * \param@in devName: the device's name to be operate
+ * \param@in enable: 1:enable,0:diable
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbEnableEmbeddedEmulation(const wb_int8_t *devName,wb_uint8_t enable);
+
+/*!
+ *  Get the EmbeddedEmulation of a device.
+ * \param@in devName: the device's name to be operate
+ * \param@in/out enable: 1:enable,0:diable
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbGetEmbeddedEmulationState(const wb_int8_t *devName,wb_uint8_t* enable);
-WB_SHARED_EXPORT int  wbGetSdCardCrc(const wb_int8_t *devName,wb_uint8_t* crc,wb_uint8_t* leng);
+
+/*!
+ *  Get the sdcard CRC of a device.
+ * \param@in devName: the device's name to be operate
+ * \param@in/out crc: a pointer of a byte array and function will put the CRC in it.
+ * \param@in/out leng: input the array size and output the real CRC size.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbGetSdCardCrc(const wb_int8_t *devName,wb_uint8_t* crc,wb_uint8_t* len);
+
+/*!
+ *  Reboot the device.
+ * \param@in devName: the device's name to be operate
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbRebootDevice(const wb_int8_t *devName);
 
-//下位机 使能/关闭某个端口，默认为全部使能
+/*!
+ *  Get the chn state of a device.
+ * \param@in devName: the device's name to be operate
+ * \param@in/out crc: a pointer of a byte array and function will put the state in it.
+ * \param@in/out leng: input the array size and output the real state size.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbGetDevChnState(const wb_int8_t *devName,wb_uint8_t* state,wb_uint8_t* len);
-//控制DO输出/关闭 ,为1时有输出
+
+/*!
+ *  Drv the DO of a device.
+ * \param@in devName: the device's name to be operate
+ * \param@in high: 1:hihg,0:low
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbTriggerOut(const wb_int8_t *devName,wb_uint8_t high);
-//读取mac地址
+
+/*!
+ *  Get MAC address of a device.
+ * \param@in devName: the device's name to be operate
+ * \param@in/out addr: a pointer of a byte array and function will put the addr in it.
+ * \param@in/out len: input the array size and output the real addr size.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbGetMacAddr(const wb_int8_t *devName,wb_uint8_t* addr,wb_uint8_t* len);
-//读取modlename
+
+/*!
+ *  Get Model name of a device.
+ * \param@in devName: the device's name to be operate
+ * \param@in/out modelName: a pointer of a byte array and function will put the modelName in it.
+ * \param@in/out len: input the array size and output the real modelName size.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbGetModelName(const wb_int8_t *devName, wb_uint8_t* modelName, wb_uint8_t* len);
+
+/*!
+ *  Get Custom name of a device.
+ * \param@in devName: the device's name to be operate
+ * \param@in/out modelName: a pointer of a byte array and function will put the customName in it.
+ * \param@in/out len: input the array size and output the real customName size.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbGetCustomName(const wb_int8_t *devName, wb_uint8_t* customName, wb_uint8_t* len);
-//存储配置到下位机的rom
+
+/*!
+ *  Tell the device to save config.
+ * \param@in devName: the device's name to be operate
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbSaveUserConfig(const wb_int8_t *devName);
-//恢复出厂设置
+
+/*!
+ *  Tell the device to restore to default.
+ * \param@in devName: the device's name to be operate
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbRestoreToDefault(const wb_int8_t *devName);
 
-//获取/设置下位机以太网地址和端口
+/*!
+ *  Get the IPv4 address of a device.
+ * \param@in devName: the device's name to be operate
+ * \param@in/out ip: a pointer of a interger and function will put the ip in it.
+ * \param@in/out mask: a pointer of a interger and function will put the mask in it.
+ * \param@in/out gateway: a pointer of a interger and function will put the gateway in it.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbGetIpSettings(const wb_int8_t *devName,
                                      wb_uint32_t* ip,
                                      wb_uint32_t* mask,
                                      wb_uint32_t* gateway
                                      );
+
+/*!
+ *  Set the IPv4 address of a device.
+ * \param@in devName: the device's name to be operate
+ * \param@in ip: ip to be set.
+ * \param@in mask: mask to be set.
+ * \param@in gateway: gateway to be set.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbSetIpAddress(const wb_int8_t *devName,
                                     wb_uint32_t ip,
                                     wb_uint32_t mask,
                                     wb_uint32_t gateway
                                     );
-//获取/设定下位机UDP通信的端口
+/*!
+ *  Get the UDP port of a device.
+ * \param@in devName: the device's name to be operate
+ * \param@in/out port: a pointer of a interger and function will put the ip in it.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbGetUdpPort(const wb_int8_t *devName,
                                   wb_uint16_t* port
                                   );
-
+/*!
+ *  Set the UDP port of a device.
+ * \param@in devName: the device's name to be operate
+ * \param@in port: port to be set.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbSetUdpPort(const wb_int8_t *devName,
                                   wb_uint16_t port
                                   );
-//获取/设置下位机时间
-//获取时间： 返回 yyyy.MM.dd hh:mm:ss 格式的字符串,精确到秒
+/*!
+ *  Get/Set Lower Computer Time,Return yyyy.MM.dd hh:mm:ss format string, accurate to seconds
+ * \param@in devName: the device's name to be operate
+ * \param@in/out time: a pointer of a byte array and function will put the time in it
+ * \param@in len: the byte array's len
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbGetDeviceTime(const wb_int8_t *devName,
                                      wb_uint8_t* time,
                                      wb_uint8_t  len
                                      );
-//设置当前系统时间到设备,时间精确到微秒
+/*!
+ *  Set the current system time to the device, accurate to microseconds
+ * \param@in devName: the device's name to be operate
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbSetLocalTimeToDevice(const wb_int8_t *devName
                                             );
-//设置用户指定的时间到设备 ，时间格式必须为 yyyy.MM.dd hh:mm:ss 格式
+
+/*!
+ *  Set user time to the device,the time format must be "yyyy.MM.dd hh:mm:ss"
+ * \param@in devName: the device's name to be operate
+ * \param@in time: input time string
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbSetUserTimeToDevice(const wb_int8_t *devName,
                                            wb_uint8_t* time
                                            );

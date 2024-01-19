@@ -427,6 +427,7 @@ include($$PWD/utils/utils.pri)
 
 
 #动态库头文件
+INCLUDEPATH += $$PWD/../libqScintilla
 INCLUDEPATH += $$PWD/../libqtdbc/inc
 INCLUDEPATH += $$PWD/../libqScintilla/src/Qsci
 INCLUDEPATH += $$PWD/../libqtfibex/inc
@@ -434,6 +435,8 @@ INCLUDEPATH += $$PWD/../libqtldf/inc
 INCLUDEPATH += $$PWD/../libqxtbase
 INCLUDEPATH += $$PWD/../qtcsv/include/qtcsv
 INCLUDEPATH += $$PWD/../wizbuslib/publicheader
+
+DEPENDPATH += $$PWD/../libqScintilla/src/Qsci
 
 include($$PWD/../common.pri)
 

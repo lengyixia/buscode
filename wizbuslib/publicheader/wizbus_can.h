@@ -4,147 +4,161 @@
 #include "wizbus_types.h"
 #include "wizbus_message.h"
 
+/*@author:
+ *This file contains interfaces for CAN data transmission and CAN bus settings.
+ *The interfaces in this file have undergone certain protocol checks.
+ *If you use the interfaces in this file to operate the LIN interface, the function will return an error.
+ *If you only need to develop a programme of the CAN bus,
+ *using the interfaces in this file can basically meet your development needs.
+ *Of course, you can also use interfaces in wizbus_basic.h.
+ */
+
 using namespace wizbus;
 #ifdef __cplusplus
 extern "C" {
 #endif
 /*!
- *  接收can消息详细信息回调函数原型，用于不适合使用RxDataMessage 结构体接收的场合
- * \param  见参数注释
- * \return 无
+ *  Prototype of callback function for receiving detailed information of CAN messages,
+ *  used in situations where RxDataMessage structure is not suitable for receiving
+ * \param  set the paramitor notes
+ * \return none
  * */
 typedef void (*CanRecvCallBack)(
-                            wb_uint8_t ,        /*flag：bit7：canfd指示，
-                                                        bit6: 是否为可变波特率
-                                                        bit5：远程帧指示，
-                                                        bit0：tx/rx指示
+                            wb_uint8_t ,        /*flag：bit7：canfd indicator，
+                                                        bit6: brs indicator
+                                                        bit5：remote frame indicator ，
+                                                        bit0：tx/rx indicator
                                                         */
+
                             wb_uint32_t ,       /*id*/
-                            wb_uint8_t ,        /*数据长度*/
-                            wb_uint8_t* ,       /*数据指针*/
-                            wb_uint64_t,        /*消息时间*/
-                            wb_uint16_t,         /*错误码*/
-                            wb_int8_t*         //端口名字
+                            wb_uint8_t ,        /*data len*/
+                            wb_uint8_t* ,       /*data ptr*/
+                            wb_uint64_t,        /*time stamp*/
+                            wb_uint16_t,         /*error code */
+                            wb_int8_t*         /*channel name */
                             );
 
 /*!
- *  获取总线上所有CAN端口，返回的端口名字列表是一个以逗号分隔的字符串，如 "can1,can2,can3，应用层解析出每个端口名字。只会返回CAN端口
- * \param Chns：存放端口名的字节数组
- * \param len ：字节数组的长度
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Retrieve all  CAN interfaces of the current bus,
+ *  and the list of port names returned is a comma separated string, such as "can1, can2, can3".
+ *  The application layer parses each port name
+ * \param@in/out Chns: user input a pointer of a wb_int8_t array and function will put the result \Chns here.
+ * \param@in len: the size of the array.
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbGetAvaliableCanChns( wb_int8_t *chns,
                                                 wb_uint16_t len);
 /*!
- *  打开CAN端口，只接受CAN协议端口名，其他类型端口无法打开
- * \param chnName：端口名
- * \param bufferSize：该端口接收缓冲区大小,最大为20000,最小为1
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Open a CAN chn
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in rxQueueSize：The port receives a buffer size of up to 20000 frames and a minimum of 1 frame
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbOpenCanChn(const wb_int8_t *chnName,
                                            wb_uint16_t rxQueueSize);
 
 /*!
- *  设定是否可以通过端口名接收数据
- * \param chnName：已经打开的端口名
- * \param enable：0：不接收，1：接收
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Set whether data can be received through chn's name
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in enable：value to be set,0: Do not receive, 1: Receive
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbEnableRecvByCanChn(const wb_int8_t *chnName,
                                                  wb_int8_t enable);
 
 /*!
- *  关闭端口
- * \param chnName：已经打开的端口名
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Close an already opened chn
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbCloseCanChn(const wb_int8_t *chnName);
 
 
 /*!
- *  设定该通道CAN波特率
- * \param chnName：已经打开的CAN端口名
- * \param baudrate：波特率，见wizbus_typde.h 中CanBaudrate枚举定义
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Set the CAN baud rate for this channel
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in baudrate：Baudrate, see CanBaudrate enumeration definition wizbus_types.h file.
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetCanBaudrate(const wb_int8_t *chnName,
                                                 wb_uint64_t baudrate);
 
 /*!
- *  获取该通道CAN的波特率
- * \param chnName：已经打开的端口名
- * \param baudrate：获取到的波特率，见wizbus_typde.h 中CanBaudrate枚举定义
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Retrieve the baudrate of the CAN channel
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in/out baudrate：user input a pointer of a wb_uint64_t and function will put baudrate to it
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbGetCanBaudrate(const wb_int8_t *chnName,
                                                wb_uint64_t* baudrate);
 
 /*!
- *  设定是否启用该CAN通道负载率统计功能
- * \param chnName：已经打开的端口名
- * \param enable：1：启用，0：停用
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Set whether to enable the load rate statistics function of this CAN channel
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in enable：value to be set,1：enable，0：diable
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbEnableCanBusloadCal(const wb_int8_t *chnName,
                                       wb_uint8_t enable);
 
 /*!
- *  获取该通道负载率使能状态
- * \param chnName：已经打开的端口名
- * \param enable：1：启用，0：停用
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Obtain the busload enable status of the channel.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in/out enable：user input a pointer of a wb_uint8_t and function will put enable to it
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbGetCanBusloadCalState(const wb_int8_t *chnName,
                                       wb_uint8_t* enable);
 
 /*!
- *  读取该CAN通道的负载率
- * \param chnName：已经打开的端口名
- * \param percent：percent值 0-10000，实际值为 percent/100.0
- * \param time：下位机负载率的计算时间，
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Read the busload rate of the CAN channel
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in/out percent：user input a pointer of a wb_uint16_t and function will put percent to it.
+ * Percent's range 0-10000，the true rate is equal percent/100.0
+ * \param@in/out time：user input a pointer of a wb_uint64_t and function will put time stamp to it.
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbReadCanBusLoad(const wb_int8_t *chnName,
                                                wb_uint16_t* percent,
                                                wb_uint64_t* time);
 
 /*!
- *  注册接收负载率的回调函数，负载率为下位机主动上传，可通过回调函数被动接收
- * \param chnName：已经打开的端口名
- * \param callback：接收负载率的回调函数指针
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Set the bus load rate read callback function.
+ * \param@in portName/handle: the dest to operate
+ * \param@in obj: a callback pointer
+ * \return none
  * */
 WB_SHARED_EXPORT int    wbSetCanBusloadCallback(const wb_int8_t *chnName,
                                            BusLoadCallBack callback);
 
 /*!
- *  清除接收负载率的回调函数
- * \param chnName：已经打开的端口名
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Clear callback function for receiving busload rate
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbClearCanBusloadCallback(const wb_int8_t *chnName);
 
 
-//读取当前通道故障信息
 /*!
- *  读取该通道当前的故障状态
- * \param chnName：已经打开的端口名
- * \param rxEffNumber：接收时产生的故障计数
- * \param txEffNumber：发送时产生的故障计数
- * \param lostNumber：因为总线故障、超载等原因导致丢弃的帧数
- * \param time：故障上报的时间
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Read the current fault status of the channel
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in/out rxEffNumber：Fault count generated during reception
+ * \param@in/out txEffNumber：Fault count generated during transmission
+ * \param@in/out lostNumber：The number of frames discarded due to bus failures, overloading, and other reasons
+ * \param@in/out time：user input a pointer of a wb_uint64_t and function will put time stamp to it
+ * \return Function execution result，see wizbus_error.h defined.
  * */
+
 WB_SHARED_EXPORT int    wbReadCanErrorStatistics(const wb_int8_t *chnName,
-                                            wb_uint8_t* rxErrNumber, //发送错误帧个数
-                                            wb_uint8_t* txErrNumber, //接收错误帧个数
-                                            wb_uint32_t* lostNumber, //因为缓冲区满丢弃的个数
+                                            wb_uint8_t* rxErrNumber,
+                                            wb_uint8_t* txErrNumber,
+                                            wb_uint32_t* lostNumber,
                                             wb_uint64_t* time);
 /*!
- *  注册/清除读取该通道当前的故障状态的回调函数
- * \param chnName：已经打开的端口名
- * \param callback：读取故障的回调函数指针
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Set CAN error frame statistics callback function
+ * \param@in portName/handle: the dest to operate
+ * \param@in obj: a callback obj
+ * \return none
  * */
 WB_SHARED_EXPORT int    wbSetCanErrorCallback(const wb_int8_t *chnName,
                                       BusErrorCallBack callback);
@@ -152,85 +166,115 @@ WB_SHARED_EXPORT int    wbClearCanErrorCallback(const wb_int8_t *chnName);
 
 
 /*!
- *  获取/设定是否启用CAN-FD功能，和是否使用可变波特率
- * \param chnName：已经打开的端口名
- * \param enable：是否启用CANFD，1：启用，0：停用
- * \param brsEnable：是否启用brs，1：启用，0：停用
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Obtain whether to enable CAN-FD function and whether to use variable baud rate
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in/out enable：Whether to enable CANFD, 1: enable, 0: disable
+ * \param@in/out brsEnable：Whether to enable brs, 1: enable, 0: disable
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbGetCanfdOption(const wb_int8_t *chnName,
                                       wb_uint8_t *enable,
                                       wb_uint8_t *brsEnable
                                       );
-
+/*!
+ *  Set whether to enable CAN-FD function and whether to use variable baud rate
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in enable：Whether to enable CANFD, 1: enable, 0: disable
+ * \param@in brsEnable：Whether to enable brs, 1: enable, 0: disable
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSetCanfdOption(const wb_int8_t *chnName,
-                                      wb_uint8_t enable,  //是否启用
-                                      wb_uint8_t brsEnable //是否可变波特率
+                                      wb_uint8_t enable,
+                                      wb_uint8_t brsEnable
                                       );
 
 /*!
- *  使用CANFD功能时，采用 brs时，设定/获取数据段波特率
- * \param chnName：已经打开的端口名
- * \param baudrate：数据段波特率
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Set data segment baudrate
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in baudrate：data segment baudrate
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetCanDataBaudrate(const wb_int8_t *chnName,
-                                                        wb_uint64_t baudrate);
+                                                   wb_uint64_t baudrate);
+/*!
+ *  Get data segment baudrate
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in/out baudrate：data segment baudrate
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbGetCanDataBaudrate(const wb_int8_t *chnName,
-                                                        wb_uint64_t* baudrate);
+                                                   wb_uint64_t* baudrate);
 
 /*!
- *  设定/获取该CAN端口的工作模式
- * \param chnName：已经打开的端口名
- * \param mode：0：数据收发模式，1：只听模式
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Obtain the operating mode of the CAN port
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in mode：0：normal mode(default)，1：listen only mode
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetCanWorkMode(const wb_int8_t *chnName,
-                                      wb_uint8_t mode  //0：normal mode，1：listen only mode
+                                               wb_uint8_t mode  //0：normal mode，1：listen only mode
                                       );
+/*!
+ *  Get the operating mode of the CAN port
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in/out mode：0：0：normal mode(default)，1：listen only mode
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbGetCanWorkMode(const wb_int8_t *chnName,
-                                         wb_uint8_t* mode  //0：normal mode，1：listen only mode
+                                               wb_uint8_t* mode  //0：normal mode，1：listen only mode
                                   );
 
 /*!
- *  设定/获取该CAN端口的收发器发送模式
- * \param chnName：已经打开的端口名
- * \param mode：0 turbo mode,1:fifo mode
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Obtain the transceiver transmission mode for the CAN port
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in mode：0 turbo mode,1:fifo mode
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetCanTxQueueType(const wb_int8_t *chnName,
-                                                    wb_uint8_t mode);
-WB_SHARED_EXPORT int    wbGetCanTxQueueType(const wb_int8_t *chnName,
-                                                    wb_uint8_t *mode);
-
+                                                  wb_uint8_t mode);
 /*!
- *  设定/获取该CAN端口是否启用120Ω终端电阻
- * \param chnName：已经打开的端口名
- * \param enable：0 disable,1:enable
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Set the transceiver transmission mode for the CAN port
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in/out mode：0 turbo mode,1:fifo mode
+ * \return Function execution result，see wizbus_error.h defined.
  * */
-//wbEnableCanResistance->Resistor
+WB_SHARED_EXPORT int    wbGetCanTxQueueType(const wb_int8_t *chnName,
+                                                  wb_uint8_t *mode);
+
+/*!
+ *  Set whether the CAN port is enabled with a 120 Ω terminal resistor
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in enable：0 disable,1:enable
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbEnableCanResistor(const wb_int8_t *chnName,
-                                  wb_uint8_t enable  //0：不启用，1：启用
-                                  );
+                                                  wb_uint8_t enable);
+/*!
+ *  Obtain whether the CAN port is enabled with a 120 Ω terminal resistor
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in enable：0 disable,1:enable
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbGetCanResistorState(const wb_int8_t *chnName,
-                                  wb_uint8_t* enable  //0：不启用，1：启用
+                                                    wb_uint8_t* enable
                                   );
 
 /*!
- *  设定该CAN端口接收消息时的滤波参数，一个端口同时只能设定一个filter，后设定的覆盖先设定的
- * \param chnName：已经打开的端口名
- * \param filter：滤波参数结构体指针
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Set the filtering parameters for a CAN port to receive messages. Only one filter can be set for each port at the same time,
+ *  and the later settings will overwrite the earlier settings
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in filter：A pointer of a TxDataMessage that contains the filter's details
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetCanRecvFilter(const wb_int8_t *chnName,
                                            const wbMessageFilter *filter
                                            );
 /*!
- *  设定该CAN端口接收消息时的滤波参数的另一种函数原型，一个端口同时只能设定一个filter，后设定的覆盖先设定的
- * \param chnName：已经打开的端口名
- * \param 为wbMessageFilter 结构体的展开，详细作用见wbMessageFilter说明
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Set the filtering parameters for a port to receive messages. Only one filter can be set for each port at the same time,
+ *  and the later settings will overwrite the earlier settings
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in Expand the structure of wbMessage Filter, please refer to the description of wbMessage Filter for detailed functions
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetCanRecvFilterParamit(const wb_int8_t *chnName,
                                        wb_uint8_t direction,
@@ -242,27 +286,35 @@ WB_SHARED_EXPORT int    wbSetCanRecvFilterParamit(const wb_int8_t *chnName,
                                        );
 
 /*!
- *  获取该CAN端口已经配置的filter信息
- * \param chnName：已经打开的端口名
- * \param filter ：接收filter信息的结构体
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Obtain filter information for a port that has already been configured
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in/out filter ：A pointer of a TxDataMessage whitch funciton will put the filter's details in it.
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbGetCanRecvFilter(const wb_int8_t *chnName,
                                            wbMessageFilter *filter
                                         );
 
 /*!
- *  清除一个端口的filter功能
- * \param chnName：已经打开的端口名
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Clear the filter function of a port
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbClearCanRecvFilter(const wb_int8_t *chnName); //清除过滤
+WB_SHARED_EXPORT int    wbClearCanRecvFilter(const wb_int8_t *chnName);
 
 
 /*!
- *  设定CAN通道的用户自定义采样点
- * \param chnName：已经打开的端口名
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Set user-defined sampling points for the CAN channel
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in rate: can baudrate
+ * \param@in samplePoint：'
+ * \param@in option：
+ * \param@in pro_seg：
+ * \param@in phase_seg1：
+ * \param@in phase_seg2：
+ * \param@in preDivider：
+ * \param@in rJumpwidth：
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetCanSamplePoint(const wb_int8_t *chnName,
                                                      wb_uint64_t rate,
@@ -275,9 +327,17 @@ WB_SHARED_EXPORT int    wbSetCanSamplePoint(const wb_int8_t *chnName,
                                                      wb_uint8_t rJumpwidth
                                                );
 /*!
- *  读取CAN通道的用户自定义采样点
- * \param chnName：已经打开的端口名
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Obtain user-defined sampling points for the CAN channel
+ * \param chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in/out rate: can baudrate
+ * \param@in/out samplePoint：
+ * \param@in/out option：
+ * \param@in/out pro_seg：
+ * \param@in/out phase_seg1：
+ * \param@in/out phase_seg2：
+ * \param@in/out preDivider：
+ * \param@in/out rJumpwidth：
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbGetCanSamplePoint(const wb_int8_t *chnName,
                                            wb_uint64_t* rate,
@@ -291,9 +351,17 @@ WB_SHARED_EXPORT int    wbGetCanSamplePoint(const wb_int8_t *chnName,
                                            );
 
 /*!
- *  读取CAN通道特定波特率和采样点对应的值
- * \param chnName：已经打开的端口名
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Read the paramitors corresponding to specific baud rates and sampling points in the CAN channel
+ * \param chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in rate: can baudrate
+ * \param@in samplePoint：
+ * \param@in/out option：
+ * \param@in/out pro_seg：
+ * \param@in/out phase_seg1：
+ * \param@in/out phase_seg2：
+ * \param@in/out preDivider：
+ * \param@in/out rJumpwidth：
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbGetDefaultCanSamplePoint(const wb_int8_t *chnName,
                                          wb_uint64_t rate,
@@ -307,9 +375,17 @@ WB_SHARED_EXPORT int    wbGetDefaultCanSamplePoint(const wb_int8_t *chnName,
                                          );
 
 /*!
- *  设定CANFD数据段采样点
- * \param chnName：已经打开的端口名
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Set CANFD data segment sampling points
+ * \param chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in rate: can baudrate
+ * \param@in samplePoint：'
+ * \param@in option：
+ * \param@in pro_seg：
+ * \param@in phase_seg1：
+ * \param@in phase_seg2：
+ * \param@in preDivider：
+ * \param@in rJumpwidth：
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetCanDataSamplePoint(const wb_int8_t *chnName,
                                          wb_uint64_t rate,
@@ -323,9 +399,17 @@ WB_SHARED_EXPORT int    wbSetCanDataSamplePoint(const wb_int8_t *chnName,
                                          );
 
 /*!
- *  获取CANFD数据段采样点
- * \param chnName：已经打开的端口名
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Get CANFD data segment sampling points
+ * \param chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in/out rate: can baudrate
+ * \param@in/out samplePoint：
+ * \param@in/out option：
+ * \param@in/out pro_seg：
+ * \param@in/out phase_seg1：
+ * \param@in/out phase_seg2：
+ * \param@in/out preDivider：
+ * \param@in/out rJumpwidth：
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbGetCanDataSamplePoint(const wb_int8_t *chnName,
                                                   wb_uint64_t* rate,
@@ -339,9 +423,17 @@ WB_SHARED_EXPORT int    wbGetCanDataSamplePoint(const wb_int8_t *chnName,
                                                   );
 
 /*!
- *  读取CANFD 数据段特定波特率和采样点对应的值
- * \param chnName：已经打开的端口名
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Read the values corresponding to specific baud rates and sampling points in the CANFD data segment
+ * \param chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in rate: can baudrate
+ * \param@in samplePoint：
+ * \param@in/out option：
+ * \param@in/out pro_seg：
+ * \param@in/out phase_seg1：
+ * \param@in/out phase_seg2：
+ * \param@in/out preDivider：
+ * \param@in/out rJumpwidth：
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbGetCanDataDefaultSamplePoint(const wb_int8_t *chnName,
                                                          wb_uint64_t rate,
@@ -355,110 +447,123 @@ WB_SHARED_EXPORT int    wbGetCanDataDefaultSamplePoint(const wb_int8_t *chnName,
                                                          );
 
 /*!
- *  发送CAN数据帧
- * \param chnName：已经打开的端口名
- * \param id：该消息id
- * \param data：指向数据的字节数组首地址
- * \param dataLen：需要发送的数据长度
- * \param option：其他选项：bit7：是否使用canfd，bit6：是否使用变化波特率
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Send CAN data frames
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in id：frame id
+ * \param@in data：a pointer to a data arr that to be send
+ * \param@in dataLen：data arr's length
+ * \param@in option：send option：bit7：canfd，bit6：brs
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSendCanDataMsg(const wb_int8_t *chnName,
-                                                    wb_uint32_t id, //can消息Id
-                                                    wb_uint8_t* data,//数据
-                                                    wb_uint8_t dataLen, //数据长度
-                                                    wb_uint8_t option  //其他选项：bit7：是否使用canfd，bit6：是否使用变化波特率
+                                               wb_uint32_t id,
+                                               wb_uint8_t* data,
+                                               wb_uint8_t dataLen,
+                                               wb_uint8_t option
                                               );
 
 /*!
- *  发送CAN数据帧
- * \param chnName：已经打开的端口名，目前下位机不支持
- * \param id：该消息id
- * \param dlc：需要获得的数据长度
- * \param useCanfd：是否使用canFd
- * \return 函数执行结果，见wizbus_error.h中定义
+ *   Send CAN remote frames
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'，目前下位机不支持
+ * \param@in id：frame id
+ * \param@in dlc：request data len
+ * \param@in useCanfd：if is CANFD
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSendCanRemoteMsg(const wb_int8_t *chnName,
-                                                      wb_uint32_t id, //can消息Id
-                                                      wb_uint8_t dlc, //需要获得的数据长度
-                                                      wb_uint8_t useCanfd=false  //是否使用canFd
+                                                 wb_uint32_t id,
+                                                 wb_uint8_t dlc,
+                                                 wb_uint8_t useCanfd=false
                                                 );
 /*!
- *  读取一条CAN消息，读取的消息存放在简单数据类型中（非结构体）
- * \param chnName：已经打开的端口名
- * \param flag：该消息的其他标识，bit7:canfd指示，bit6：brs指示，bit0：tx指示
- * \param id：该消息id
- * \param data：存储接收数据的数组
- * \param dataLen：调用时传入data数组的长度，返回时传出实际读取到的数据长度
- * \param timeStamp：该消息的发送/接收时间
- * \param errCode：错误码
- * \param maxWaitTime：最长读取时间 ms
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Read a CAN message, which is stored in a simple data type (non structured)
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in/out flag：Other identifiers for this message, bit7: canfd indication, bit6: brs indication, bit0: tx indication)
+ * \param@in/out id：msg id
+ * \param@in/out data：user input a pointer of a uchar array and function will put the readed data in it
+ * \param@in/out dataLen：When calling, the length of the data array is passed in, and when returning, the actual length of the data read is passed out
+ * \param@in/out timeStamp：msg's timestamp
+ * \param@in/out errCode：error code
+ * \param@in maxWaitTime：max read time(ms)
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbRecvCanMsg(const wb_int8_t *chnName,
-                                       wb_uint8_t* flag,//bit7:canfd指示，bit6：brs指示，bit0：tx指示
-                                       wb_uint32_t* id, //can消息Id
-                                       wb_uint8_t* data,//存储接收数据的数组
-                                       wb_uint8_t* dataLen, //存储接收数据数组的长度，并返回实际接收的长度
-                                       wb_uint64_t* timeStamp, //消息时间
-                                       wb_uint16_t* errCode , //错误码
-                                       wb_uint32_t maxWaitTime  //最长读取时间 ms
+                                           wb_uint8_t* flag,
+                                           wb_uint32_t* id,
+                                           wb_uint8_t* data,
+                                           wb_uint8_t* dataLen,
+                                           wb_uint64_t* timeStamp,
+                                           wb_uint16_t* errCode ,
+                                           wb_uint32_t maxWaitTime
                                        );
 
 
 /*!
- *  把一个CAN端口的接收缓冲区数据清空
- * \param chnName：已经打开的端口名
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Clear the receive buffer data of a port
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbClearCanRecvQueue(wb_int8_t *chnName);
 
 /*!
- *  注册/清除回调函数来接收消息，同一个端口同一时间只能注册一个回调函数，注册函数后，使用wbRecvMsg函数将读取不到消息，用户根据需要使用
- * \param chnName：已经打开的端口名
- * \param callback：接收消息的回调函数指针
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  By registering callback functions to receive messages, the same port can only register one callback function at a time.
+ *  After registering the function, using the wbRecvMsg function will not be able to read messages. Users can use it as needed
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in callback：A pointer of a callback.
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetCanRecvCallBack(wb_int8_t *chnName,
                                               CanRecvCallBack callback);
+/*!
+ *  Clear the receive callback function of a port
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbClearCanRecvCallBack(wb_int8_t *chnName);
 
 
 /*!
- *  创建/删除接收的Handel，通过Handel，一个Handle可以接收多个端口消息，handle默认为接收开启的
- * \param recvHandle：handle指针
- * \param maxBuffer：最大消息缓存数量
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Create/delete received handles, through which a handle can receive messages from multiple ports,
+ *  and the handle defaults to receiving enabled messages
+ * \param@in recvHandle：A pointer of a WB_HANDLE whitch funciton will put the created handle in it.
+ * \param@in rxQueueSize:The handle receives a buffer size of up to 20000 frames and a minimum of 1 frame
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbCreatCanRecvHandle(WB_HANDLE* phandle,wb_uint16_t rxQueueSize);
-//销毁handle
+/*!
+ *  Destroy a created handle
+ * \param@in handle：a handle object
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbDestroyCanRecvHandle(WB_HANDLE handle);
 
 /*!
- *  添加/删除接听端口到handle中
- * \param handle：handle对象
- * \param chnName：端口名
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Add/Remove Listening Ports to Handle
+ * \param@in handle：a handle object
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbBindChnToCanHandle(const WB_HANDLE handle,const wb_int8_t *chnName);
 WB_SHARED_EXPORT int    wbUnbindChnFromCanHandle(const WB_HANDLE handle,const wb_int8_t *chnName);
 
 
 /*!
- *  设定一个handle接收消息时的滤波参数，一个端口同时只能设定一个filter，后设定的覆盖先设定的
- * \param handle：已创建的handle
- * \param filter：滤波参数结构体指针
- * \return 函数执行结果，见wizbus_error.h中定义
+ *Set the filtering parameters for a handle to receive messages. Only one filter can be set for each handle at the same time,
+ *  and the later settings will overwrite the earlier settings
+ * \param@in handle：a handle object
+ * \param@in filter：A pointer of a TxDataMessage that contains the filter's details
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbBindFilterToCanHandle(const WB_HANDLE handle,
                                                  const wbMessageFilter *filter
                                                 );
 
 /*!
- *  设定一个handle接收消息时的滤波参数的另一种函数原型，一个端口同时只能设定一个filter，后设定的覆盖先设定的
- * \param handle：已创建的handle
- * \param 为wbMessageFilter 结构体的展开，详细作用见wbMessageFilter说明
- * \return 函数执行结果，见wizbus_error.h中定义
+ *Set the filtering parameters for a handle to receive messages. Only one filter can be set for each handle at the same time,
+ *  and the later settings will overwrite the earlier settings
+ * \param@in handle：a handle object
+ * \param@in Expand the structure of wbMessage Filter, please refer to the description of wbMessage Filter for detailed functions
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetFilterParaOfCanHandle(const WB_HANDLE handle,
                                           wb_uint8_t direction,
@@ -470,24 +575,25 @@ WB_SHARED_EXPORT int    wbSetFilterParaOfCanHandle(const WB_HANDLE handle,
                                           );
 
 /*!
- *  清除一个handle的filter功能
- * \param handle：已经打开的handle
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Clear the filter function of a handle
+ * \param@in handle：a handle object
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbUnbindFilterFromCanHandle(const WB_HANDLE handle);
 
 
 /*!
- *  清除Handle缓冲区当前数据
- * \param handle：已经打开的handle
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Clear the current data in the Handle buffer
+ * \param@in handle：a handle object
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbClearRecvQueueByCanHandle(const WB_HANDLE handle);
 
 /*!
- *  给handle注册/清除接收回调函数
- * \param handle：已经打开的handle
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Register/clear receive callback function for handle
+ * \param@in handle：a handle object
+ * \param@in callback：A pointer of callback
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetRecvCallBackToCanHandle(const WB_HANDLE handle,
                                              CanRecvCallBack callback);
@@ -495,26 +601,27 @@ WB_SHARED_EXPORT int    wbClearRecvCallBackFromCanHandle(const WB_HANDLE handle)
 
 
 /*!
- *  通过handle接收消息，消息内容存放在简单类（非结构体）型中
- * \param flag：该消息的其他标识，bit7:canfd指示，bit6：brs指示，bit0：tx指示
- * \param id：该消息id
- * \param data：存储接收数据的数组
- * \param dataLen：调用时传入data数组的长度，返回时传出实际读取到的数据长度
- * \param timeStamp：该消息的发送/接收时间
- * \param errCode：错误码
- * \param maxWaitTime：最长读取时间 ms
- * \param portName：接收到该条消息的端口名
- * \return 函数执行结果，见wizbus_error.h中定义
+ *  Read a CAN message by handle, which is stored in a simple data type (non structured)
+ * \param@in handle: a handle object
+ * \param@in/out flag：Other identifiers for this message, bit7: canfd indication, bit6: brs indication, bit0: tx indication)
+ * \param@in/out id：msg id
+ * \param@in/out data：user input a pointer of a uchar array and function will put the readed data in it
+ * \param@in/out dataLen：When calling, the length of the data array is passed in,
+ * and when returning, the actual length of the data read is passed out
+ * \param@in/out timeStamp：msg's timestamp
+ * \param@in/out errCode：error code
+ * \param@in maxWaitTime：max read time(ms)
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbRecvMsgByCanHandle(const WB_HANDLE handle,
-                                                wb_uint8_t* flag,//bit0:canfd,bit1:remote frame,bit2:txframe
-                                                wb_uint32_t* id, //can消息Id
-                                                wb_uint8_t* data,//接收数据的数组
-                                                wb_uint8_t* dataLen, //本帧接收到的数据长度
-                                                wb_uint64_t* timeStamp, //消息时间
-                                                wb_uint16_t* errCode , //错误码
-                                                wb_uint32_t maxWaitTime , //最长读取时间 ms
-                                                wb_int8_t portName[20]   // 此消息的端口名
+                                                wb_uint8_t* flag,
+                                                wb_uint32_t* id,
+                                                wb_uint8_t* data,
+                                                wb_uint8_t* dataLen,
+                                                wb_uint64_t* timeStamp,
+                                                wb_uint16_t* errCode,
+                                                wb_uint32_t maxWaitTime,
+                                                wb_int8_t portName[20]
                                          );
 
 

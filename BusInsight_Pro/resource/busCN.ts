@@ -63,32 +63,32 @@
     <message>
         <location filename="../monitorpage/busloadpage/busloadpage.ui" line="116"/>
         <source>CAN Standard</source>
-        <translation></translation>
+        <translation>标准CAN</translation>
     </message>
     <message>
         <location filename="../monitorpage/busloadpage/busloadpage.ui" line="121"/>
         <source>CAN Flexible</source>
-        <translation></translation>
+        <translation>CAN FD</translation>
     </message>
     <message>
         <location filename="../monitorpage/busloadpage/busloadpage.ui" line="126"/>
         <source>Standard Frame</source>
-        <translation></translation>
+        <translation>标准帧</translation>
     </message>
     <message>
         <location filename="../monitorpage/busloadpage/busloadpage.ui" line="131"/>
         <source>Extended Frame</source>
-        <translation></translation>
+        <translation>扩展帧</translation>
     </message>
     <message>
         <location filename="../monitorpage/busloadpage/busloadpage.ui" line="136"/>
         <source>Error Frame</source>
-        <translation></translation>
+        <translation>错误帧</translation>
     </message>
     <message>
         <location filename="../monitorpage/busloadpage/busloadpage.ui" line="141"/>
         <source>Discard  Frame</source>
-        <translation></translation>
+        <translation>丢弃帧</translation>
     </message>
 </context>
 <context>

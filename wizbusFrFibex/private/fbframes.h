@@ -18,7 +18,7 @@ public:
      ChnFibex(const std::string& chname);
     ~ChnFibex();
      bool loadFibex(const char *fibexPath);
-     std::function<void(wizbus::MessageID &id, std::string &framename)> getCalcIdFunc();
+     std::function<void (int, wizbus::MessageID &, std::string &)> getCalcIdFunc();
      QMap<QString, ASAM::FIBEX::FBFrame*> FBFramesInfoMap;
      QMap<QString, FramesInNode> FBFrmsInNodeMap;   //node name; FramesInNode
      uint64_t getSignalRawValue(const QString frameName, const QString sigName, const uint8_t *data);
@@ -29,7 +29,7 @@ public:
      std::vector<uint8_t> generateData(ASAM::FIBEX::FBFrame *fbFrame);
 
  private:
-     void CalcFrMesageId(wizbus::MessageID& id,std::string& framename);
+     void CalcFrMesageId(int,wizbus::MessageID& id,std::string& framename);
      QSharedPointer<ASAM::FIBEX::File> fibexFile=nullptr;
      std::string m_ChnName;
 

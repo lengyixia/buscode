@@ -74,10 +74,6 @@ int wbSetChnsChangeCallBackOBj(PortInfoCallbackObj obj)
     return CommInstance->setPortInfoChangedCallback(obj);
 }
 
-int wbSetCanHandleRecvBusloadCallBackObj(WB_HANDLE handle, BUSLOAD_FUNCTION_OBJ obj)
-{
-    return Usermanager->setHandleRecvBusLoadCallback(handle,obj);
-}
 
 int wbSetDevRawDataCallBackObj(const wb_int8_t *portName, DevRawDataRecvCallBackObj cb)
 {
@@ -96,16 +92,6 @@ int wbSetCanErrorCallBackObj(const wb_int8_t *portName, BUS_ERROR_FUNCTION_OBJ o
     return Usermanager->setRecvErrCallback(port,obj);
 }
 
-int wbSetCanRecvBusloadCallBackObj(const wb_int8_t *portname, BUSLOAD_FUNCTION_OBJ obj)
-{
-    std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->setRecvBusLoadCallback(port,obj);
-}
 
 int wbSetRecvBusLoadCallBackObj(const wb_int8_t *portname, BUSLOAD_FUNCTION_OBJ obj)
 {

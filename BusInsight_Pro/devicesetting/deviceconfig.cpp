@@ -534,6 +534,15 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum,int linnu
 
     setWindowFlags(Qt::Drawer);
 
+    ui->CANsetting->setEnabled(true);
+    ui->terminalresistance->setEnabled(true);
+    ui->groupBox->setEnabled(true);
+    ui->fdBrsEnable1->setEnabled(true);
+    ui->gbTrafficControlCAN1->setEnabled(true);
+    ui->linvs1->setEnabled(true);
+    ui->groupBox_3->setEnabled(true);
+
+    connect(ui->curchannel,&QComboBox::currentTextChanged, this,&DeviceConfig::oncurchannelTextChanged);
 }
 
 /*!
@@ -2455,7 +2464,8 @@ void DeviceConfig::fillPeriodicMessageTable()
         QComboBox *combox1 = new QComboBox();//内存泄露 移到16行内部
 //        QStringList l = XCmdFrame::getPhyBusTypeDescriptions();
         QStringList ll = {"CAN","ISO15765","LIN","FLEXRAY","ETHERNET","GLOBAL","UNKNOWN"};
-        foreach (QString bus, ll) {
+        foreach (QString bus, ll)
+        {
             /// @date: 2023.01.28 change by mahg
             /// @brief:周期消息中取消flexray和all选项
             QString str=bus.toLower();
@@ -2761,19 +2771,7 @@ void DeviceConfig::feedbackPeriodicMessageTable()
                             m_bool
                             );
 
-
-
-
 //删除
-#ifndef F_NO_DEBUG
-        qDebug() << QObject::tr("PCF: enable = %1, period = %2, delay = %3, pro = %4, data = %5, isFD = %6").\
-			arg(confWrite.enable).\
-			arg(confWrite.period).\
-			arg(confWrite.delay).\
-            arg(confWrite.bus).\
-            arg(confWrite.data.toHex().constData()).\
-            arg(confWrite.isFD);
-#endif
 
 		raw.clear();
 
@@ -7100,9 +7098,11 @@ void DeviceConfig::action_gpCanFDRateMode_toggled(int id, int subBusId)
     if (checkedId == RATE_BY_PREDEFINED) {
         wgBtConfig->setDisabled(true);
         wgPdCanFreq->setEnabled(true);
+        ui->label_43->setDisabled(true);
     } else { // RATE_BY_CUSTOMIZED
         wgBtConfig->setEnabled(true);
         wgPdCanFreq->setDisabled(true);
+        ui->label_43->setEnabled(true);
     }
 }
 
@@ -7666,3 +7666,24 @@ void DeviceConfig::on_fdBrsEnable1_stateChanged(int state)
     }
 }
 
+
+void DeviceConfig::oncurchannelTextChanged(QString curchn)
+{
+    for (int i = 0;i<ui->tblPeriodicMsg->rowCount();i++)
+    {
+        if (curchn.mid(0,3) == "CAN")
+        {
+            ((QComboBox *)ui->tblPeriodicMsg->cellWidget(i,3))->clear();
+            ((QComboBox *)ui->tblPeriodicMsg->cellWidget(i,3))->addItem("CAN STD");
+            ((QComboBox *)ui->tblPeriodicMsg->cellWidget(i,3))->addItem("CAN FD");
+//            qobject_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3)->children().at(0))->insertItem(0,"CAN STD");
+//            qobject_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3)->children().at(0))->insertItem(1,"CAN FD");
+        }
+        else
+        {
+            ((QComboBox *)ui->tblPeriodicMsg->cellWidget(i,3))->clear();
+            ((QComboBox *)ui->tblPeriodicMsg->cellWidget(i,3))->addItem("LIN STD");
+        }
+    }
+
+}
