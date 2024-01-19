@@ -4,6 +4,7 @@
 #include "blockingconcurrentqueue.h"
 #include "GlobalDefine.h"
 #include <shared_mutex>
+#include <unordered_map>>
 using namespace wizbus;
 
 enum FilterType:unsigned char{

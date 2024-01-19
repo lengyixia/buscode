@@ -155,9 +155,22 @@ WB_SHARED_EXPORT int    wbRecvDoCanData(const wb_int8_t *chnName,
                                         wb_uint16_t* dataLen, //数据长度
                                         wb_uint16_t maxWaitTime //最长读取时间
                                         );
+
+/*!
+ *  Set a callback function for reading DOCAN data
+ * \param@in devname: the dest device to operate
+ * \param@in obj: a callback pointer
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSetRecvDoCanDataCallBack(const wb_int8_t *chnName,
                                         DOCANRECVFUNC callback
                                         );
+
+/*!
+ *  Clear the callback function for reading DOCAN data
+ * \param@in devname: the dest device to operate
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbClearRecvDoCanDataCallBack(const wb_int8_t *chnName
                                                 );
 

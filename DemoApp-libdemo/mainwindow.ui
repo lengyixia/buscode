@@ -24,7 +24,7 @@
      </rect>
     </property>
     <property name="currentIndex">
-     <number>6</number>
+     <number>2</number>
     </property>
     <widget class="QWidget" name="tab">
      <attribute name="title">
@@ -1709,9 +1709,9 @@
      <widget class="QPushButton" name="pushButton_44">
       <property name="geometry">
        <rect>
-        <x>40</x>
+        <x>30</x>
         <y>30</y>
-        <width>101</width>
+        <width>141</width>
         <height>51</height>
        </rect>
       </property>
@@ -1722,7 +1722,7 @@
      <widget class="QPushButton" name="pushButton_45">
       <property name="geometry">
        <rect>
-        <x>170</x>
+        <x>200</x>
         <y>30</y>
         <width>141</width>
         <height>51</height>
@@ -1735,15 +1735,139 @@
      <widget class="QPushButton" name="pushButton_46">
       <property name="geometry">
        <rect>
-        <x>340</x>
+        <x>380</x>
         <y>30</y>
-        <width>141</width>
+        <width>171</width>
         <height>51</height>
        </rect>
       </property>
       <property name="text">
        <string>get default sample</string>
       </property>
+     </widget>
+     <widget class="QPushButton" name="pushButton_119">
+      <property name="geometry">
+       <rect>
+        <x>380</x>
+        <y>100</y>
+        <width>171</width>
+        <height>51</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>get can fd default sample</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="pushButton_120">
+      <property name="geometry">
+       <rect>
+        <x>30</x>
+        <y>110</y>
+        <width>141</width>
+        <height>51</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>set data sample piont</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="pushButton_121">
+      <property name="geometry">
+       <rect>
+        <x>180</x>
+        <y>110</y>
+        <width>171</width>
+        <height>51</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>get data sample piont</string>
+      </property>
+     </widget>
+     <widget class="QComboBox" name="comboBox_23">
+      <property name="geometry">
+       <rect>
+        <x>590</x>
+        <y>30</y>
+        <width>111</width>
+        <height>41</height>
+       </rect>
+      </property>
+      <item>
+       <property name="text">
+        <string>100000</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>125000</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>160000</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>200000</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>250000</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>400000</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>500000</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>800000</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>1000000</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>1250000</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>1600000</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>2000000</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>2500000</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>4000000</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>5000000</string>
+       </property>
+      </item>
      </widget>
     </widget>
     <widget class="QWidget" name="tab_3">

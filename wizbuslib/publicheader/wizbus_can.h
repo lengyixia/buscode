@@ -306,145 +306,45 @@ WB_SHARED_EXPORT int    wbClearCanRecvFilter(const wb_int8_t *chnName);
 /*!
  *  Set user-defined sampling points for the CAN channel
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \param@in rate: can baudrate
- * \param@in samplePoint：'
- * \param@in option：
- * \param@in pro_seg：
- * \param@in phase_seg1：
- * \param@in phase_seg2：
- * \param@in preDivider：
- * \param@in rJumpwidth：
+ * \param@in sample: the sample value to be set
+ * \param@in option：indicator if the paramitor is user defined. 1:yes,0:no
+ * \param@in isDataField：indicator if set the arbit paramit or datafield paramit(CANFD).
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetCanSamplePoint(const wb_int8_t *chnName,
-                                                     wb_uint64_t rate,
-                                                     wb_float32_t samplePoint,
-                                                     wb_uint8_t option,
-                                                     wb_uint8_t pro_seg,
-                                                     wb_uint8_t phase_seg1,
-                                                     wb_uint8_t phase_seg2,
-                                                     wb_uint8_t preDivider,
-                                                     wb_uint8_t rJumpwidth
+                                            const SamplePoint* sample,
+                                                  wb_uint8_t option,
+                                                  wb_uint8_t  isDataField
                                                );
 /*!
- *  Obtain user-defined sampling points for the CAN channel
- * \param chnName：the chn's name to operate,which is a string end with '\0'
- * \param@in/out rate: can baudrate
- * \param@in/out samplePoint：
- * \param@in/out option：
- * \param@in/out pro_seg：
- * \param@in/out phase_seg1：
- * \param@in/out phase_seg2：
- * \param@in/out preDivider：
- * \param@in/out rJumpwidth：
+ *  get current sampling points for the CAN channel
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in sample: A pionter to a SamplePoint for put data to it.
+ * \param@in option：indicator if the paramitor is user defined. 1:yes,0:no
+ * \param@in isDataField：indicator if get the arbit paramit or datafield paramit(CANFD).
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbGetCanSamplePoint(const wb_int8_t *chnName,
-                                           wb_uint64_t* rate,
-                                           wb_float32_t* samplePoint,
-                                           wb_uint8_t* option,
-                                           wb_uint8_t* pro_seg,
-                                           wb_uint8_t* phase_seg1,
-                                           wb_uint8_t* phase_seg2,
-                                           wb_uint8_t* preDivider,
-                                           wb_uint8_t* rJumpwidth
+                                                  wb_uint8_t* option,
+                                                  SamplePoint* sample,
+                                                  wb_uint8_t  isDataField
                                            );
 
 /*!
- *  Read the paramitors corresponding to specific baud rates and sampling points in the CAN channel
- * \param chnName：the chn's name to operate,which is a string end with '\0'
- * \param@in rate: can baudrate
- * \param@in samplePoint：
- * \param@in/out option：
- * \param@in/out pro_seg：
- * \param@in/out phase_seg1：
- * \param@in/out phase_seg2：
- * \param@in/out preDivider：
- * \param@in/out rJumpwidth：
+ *  get current sample point list by rate.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in rate: rate to be check.
+ * \param@in sampleList: a pionter to a  SamplePoint array for putting samplepionts in.
+ * \param@in sampleListLen: the elements number of the SamplePoint array.
+ * \param@in isDataField：indicator if set the arbit paramit or datafield paramit(CANFD).
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbGetDefaultCanSamplePoint(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbGetCanSamplePointList(const wb_int8_t *chnName,
                                          wb_uint64_t rate,
-                                         wb_float32_t samplePoint,
-                                         wb_uint8_t* option,
-                                         wb_uint8_t* pro_seg,
-                                         wb_uint8_t* phase_seg1,
-                                         wb_uint8_t* phase_seg2,
-                                         wb_uint8_t* preDivider,
-                                         wb_uint8_t* rJumpwidth
+                                         SamplePoint* sampleList,
+                                         wb_uint16_t* sampleListLen,
+                                         wb_uint8_t  isDataField
                                          );
-
-/*!
- *  Set CANFD data segment sampling points
- * \param chnName：the chn's name to operate,which is a string end with '\0'
- * \param@in rate: can baudrate
- * \param@in samplePoint：'
- * \param@in option：
- * \param@in pro_seg：
- * \param@in phase_seg1：
- * \param@in phase_seg2：
- * \param@in preDivider：
- * \param@in rJumpwidth：
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int    wbSetCanDataSamplePoint(const wb_int8_t *chnName,
-                                         wb_uint64_t rate,
-                                         wb_float32_t samplePoint,
-                                         wb_uint8_t option,
-                                         wb_uint8_t pro_seg,
-                                         wb_uint8_t phase_seg1,
-                                         wb_uint8_t phase_seg2,
-                                         wb_uint8_t preDivider,
-                                         wb_uint8_t rJumpwidth
-                                         );
-
-/*!
- *  Get CANFD data segment sampling points
- * \param chnName：the chn's name to operate,which is a string end with '\0'
- * \param@in/out rate: can baudrate
- * \param@in/out samplePoint：
- * \param@in/out option：
- * \param@in/out pro_seg：
- * \param@in/out phase_seg1：
- * \param@in/out phase_seg2：
- * \param@in/out preDivider：
- * \param@in/out rJumpwidth：
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int    wbGetCanDataSamplePoint(const wb_int8_t *chnName,
-                                                  wb_uint64_t* rate,
-                                                  wb_float32_t* samplePoint,
-                                                  wb_uint8_t* option,
-                                                  wb_uint8_t* pro_seg,
-                                                  wb_uint8_t* phase_seg1,
-                                                  wb_uint8_t* phase_seg2,
-                                                  wb_uint8_t* preDivider,
-                                                  wb_uint8_t* rJumpwidth
-                                                  );
-
-/*!
- *  Read the values corresponding to specific baud rates and sampling points in the CANFD data segment
- * \param chnName：the chn's name to operate,which is a string end with '\0'
- * \param@in rate: can baudrate
- * \param@in samplePoint：
- * \param@in/out option：
- * \param@in/out pro_seg：
- * \param@in/out phase_seg1：
- * \param@in/out phase_seg2：
- * \param@in/out preDivider：
- * \param@in/out rJumpwidth：
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int    wbGetCanDataDefaultSamplePoint(const wb_int8_t *chnName,
-                                                         wb_uint64_t rate,
-                                                         wb_float32_t samplePoint,
-                                                         wb_uint8_t* option,
-                                                         wb_uint8_t* pro_seg,
-                                                         wb_uint8_t* phase_seg1,
-                                                         wb_uint8_t* phase_seg2,
-                                                         wb_uint8_t* preDivider,
-                                                         wb_uint8_t* rJumpwidth
-                                                         );
 
 /*!
  *  Send CAN data frames

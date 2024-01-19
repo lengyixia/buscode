@@ -417,7 +417,7 @@ INCLUDEPATH += $$PWD/libpythonqt/src/gui
 #include($$PWD/libqtldf/libqtldf.pri)
 include($$PWD/libqcustomplot/libqcustomplot.pri)
 #include($$PWD/qtcsv/qtcsv.pri)
-include($$PWD/libpythonqt/build/common.prf)
+# include($$PWD/libpythonqt/build/common.prf)
 include($$PWD/libpythonqt/build/python.prf)
 include($$PWD/libpythonqt/libpythonqt.pri)
 include($$PWD/utils/utils.pri)

@@ -721,27 +721,24 @@ void MainWindow::on_pushButton_43_clicked()
 
 void MainWindow::on_pushButton_44_clicked()
 {
+    SamplePoint sample{
+        1000000,85.0,7,7,2,1,1
+
+    };
     int ret=wbSetCanSamplePoint(ui->comboBox_2->currentText().toLatin1().data(),
-                      1000000,85,0,7,7,2,1,1);
+                      &sample,0,false);
   qDebug()<<"ret:"<<ret;
 }
 
 
 void MainWindow::on_pushButton_45_clicked()
 {
-  wb_uint64_t rate;
-  float samplepoint;
-  wb_uint8_t option;
-  wb_uint8_t pro_seg;
-  wb_uint8_t phase_seg1;
-  wb_uint8_t phase_seg2;
-  wb_uint8_t preDivider;
-  wb_uint8_t rJumpwidth;
-  int ret=wbGetCanSamplePoint(ui->comboBox_2->currentText().toLatin1().data(),
-                                       &rate,&samplepoint,&option,&pro_seg,
-                                       &phase_seg1,&phase_seg2,&preDivider,&rJumpwidth);
-  qDebug()<<"ret:"<<ret<<rate<<samplepoint<<option<<pro_seg<<phase_seg1
-             <<phase_seg2<<preDivider<<rJumpwidth;
+    SamplePoint smaple;
+    wb_uint8_t option;
+    int ret=wbGetCanSamplePoint(ui->comboBox_2->currentText().toLatin1().data(),
+                                  &option,&smaple,false);
+    qDebug()<<"ret:"<<ret<<smaple.baudrate<<smaple.sample<<smaple.pro_seg
+             << smaple.phase_seg1<< smaple.phase_seg2;
 }
 
 
@@ -755,17 +752,18 @@ void MainWindow::on_checkBox_5_toggled(bool checked)
 
 void MainWindow::on_pushButton_46_clicked()
 {
-  wb_uint8_t option;
-  wb_uint8_t pro_seg;
-  wb_uint8_t phase_seg1;
-  wb_uint8_t phase_seg2;
-  wb_uint8_t preDivider;
-  wb_uint8_t rJumpwidth;
-  int ret=wbGetDefaultCanSamplePoint(ui->comboBox_2->currentText().toLatin1().data(),
-                                       1000000,80.0,&option,&pro_seg,
-                                       &phase_seg1,&phase_seg2,&preDivider,&rJumpwidth
-                                       );
-  qDebug()<<"ret:"<<ret;
+    SamplePoint sp[24];
+    wb_uint16_t sz=24;
+    wb_uint64_t rate=ui->comboBox_23->currentText().toInt();
+    int ret=wbGetCanSamplePointList(ui->comboBox_2->currentText().toLatin1().data()
+                                      ,rate,sp,&sz,false);
+    qDebug()<<"ret:"<<ret;
+    if(ret==SUCCESS)
+    for(int i=0;i<sz;i++)
+    {
+        qDebug()<<QString("sample%1:").arg(i)<<sp[i].baudrate<<sp[i].sample
+                 <<sp[i].pro_seg<<sp[i].phase_seg1<<sp[i].phase_seg2<<sp[i].preDivider<<sp[i].rJumpwidth;
+    }
 }
 
 
@@ -1555,7 +1553,8 @@ void MainWindow::on_pushButton_100_clicked()
                                 (uchar*)data.data(),data.length(),1);
     if(ret==SUCCESS)
     {
-    wbEnableLinSlaveData(ui->comboBox_17->currentText().toLatin1().data(),ui->spinBox_22->value(),true);
+    int ret=wbEnableLinSlaveData(ui->comboBox_17->currentText().toLatin1().data(),ui->spinBox_22->value(),true);
+    qDebug()<<"ret:"<<ret;
     slaveDataMap[key]=data;
     slaveMsgList<<key;
 
@@ -1812,5 +1811,45 @@ void MainWindow::on_pushButton_117_clicked()
 void MainWindow::on_pushButton_118_clicked()
 {
     readfr=false;
+}
+
+
+void MainWindow::on_pushButton_119_clicked()
+{
+    SamplePoint sp[24];
+    wb_uint16_t sz=24;
+    wb_uint64_t rate=ui->comboBox_23->currentText().toInt();
+    int ret=wbGetCanSamplePointList(ui->comboBox_2->currentText().toLatin1().data()
+                                      ,rate,sp,&sz,true);
+    qDebug()<<"ret:"<<ret;
+
+    if(ret==SUCCESS)
+    for(int i=0;i<sz;i++)
+    {
+        qDebug()<<QString("sample%1:").arg(i)<<sp[i].baudrate<<sp[i].sample
+                 <<sp[i].pro_seg<<sp[i].phase_seg1<<sp[i].phase_seg2<<sp[i].preDivider<<sp[i].rJumpwidth;
+    }
+}
+
+
+void MainWindow::on_pushButton_120_clicked()
+{
+    SamplePoint sample{
+        5000000,85.0,7,7,2,1,1
+    };
+    int ret=wbSetCanSamplePoint(ui->comboBox_2->currentText().toLatin1().data(),
+                                  &sample,0,true);
+    qDebug()<<"ret:"<<ret;
+}
+
+
+void MainWindow::on_pushButton_121_clicked()
+{
+    SamplePoint smaple;
+    wb_uint8_t option;
+   int ret=wbGetCanSamplePoint(ui->comboBox_2->currentText().toLatin1().data(),
+                                  &option,&smaple,true);
+    qDebug()<<"ret:"<<ret<<smaple.baudrate<<smaple.sample<<smaple.pro_seg
+            << smaple.phase_seg1<< smaple.phase_seg2;
 }
 
