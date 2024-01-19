@@ -68,6 +68,7 @@ void ReplayParseThread::parseObjectToCanFrame(const VBLCANMessage1 &canMsg)
 
     std::shared_ptr<BusDataFrame> frame(new BusDataFrame);
     frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->relativeTime = calRelativeTime(frame->absolutTime);
     frame->vname = m_replayInfo.channelMap[vname];
     //frame->msgname    //由fillSigInfo填写
     frame->id = id;
@@ -93,6 +94,7 @@ void ReplayParseThread::parseObjectToCanFrame(const VBLCANMessage2 &canMsg)
 
     std::shared_ptr<BusDataFrame> frame(new BusDataFrame);
     frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->relativeTime = calRelativeTime(frame->absolutTime);
     frame->currentTime = canMsg.mHeader.mOriginalTimeStamp / 1000000;
     frame->vname = m_replayInfo.channelMap[vname];
     //frame->msgname    //由fillSigInfo填写
@@ -119,6 +121,7 @@ void ReplayParseThread::parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFd
 
     std::shared_ptr<BusDataFrame> frame(new BusDataFrame);
     frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->relativeTime = calRelativeTime(frame->absolutTime);
     frame->vname = vname;
     //frame->msgname    //由fillSigInfo填写
     frame->id = id;
@@ -144,6 +147,7 @@ void ReplayParseThread::parseObjectToCanFdFrame(const VBLCANFDMessage64_2 &canFd
 
     std::shared_ptr<BusDataFrame> frame(new BusDataFrame);
     frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->relativeTime = calRelativeTime(frame->absolutTime);
     frame->currentTime = canFdMsg.mHeader.mOriginalTimeStamp / 1000000;
     frame->vname = vname;
     //frame->msgname    //由fillSigInfo填写
@@ -160,6 +164,18 @@ void ReplayParseThread::parseObjectToCanFdFrame(const VBLCANFDMessage64_2 &canFd
     m_cacheList.push_back(frame);
 }
 
+qint64 ReplayParseThread::calRelativeTime(qint64 cur)
+{
+    qDebug() << cur << m_lastTime << cur - m_lastTime;
+    qint64 ret = 0;
+    if(m_lastTime != 0)
+    {
+        ret = cur - m_lastTime;
+    }
+    m_lastTime = cur;
+    return ret;
+}
+
 void ReplayParseThread::run()
 {
     if(!openLogFile(false)) m_running = false;
@@ -169,6 +185,7 @@ void ReplayParseThread::run()
     VBLCANFDMessage64_1 canFdFrm1;
     VBLCANFDMessage64_2 canFdFrm2;
     VBLObjectHeaderBase base;
+    m_lastTime = 0;
 
     while(m_running)
     {

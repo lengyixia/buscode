@@ -34,12 +34,13 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
         v.setValue((QObject*)&m_horizontalHeaderModel);
         return v;
     }
-    if(role == Qt::UserRole+1)
+    else if(role == Qt::UserRole+1)
     {
         QVariant v;
         v.setValue((QObject*)&m_verticalHeaderModel);
         return v;
     }
+
     DataBaseManager &obj = AppSingleton<DataBaseManager>::instance();
     auto network = obj.getDbcNetwork(m_channel.name);
     if(!network) return QVariant();

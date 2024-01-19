@@ -26,10 +26,10 @@ protected:
         return QLabel::leaveEvent(event);
     }
 
-    void mousePressEvent(QMouseEvent *ev) override
+    void mouseReleaseEvent(QMouseEvent *ev) override
     {
         emit clicked();
-        return QLabel::mousePressEvent(ev);
+        return QLabel::mouseReleaseEvent(ev);
     }
 };
 

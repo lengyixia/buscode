@@ -6,16 +6,18 @@ LinScheduleNode::LinScheduleNode(const QString &chnName, QWidget *parent)
     : VirtualNode(chnName,parent)
 {
     setName("Schedule Table");
+    m_linScheduleDialog = new LinScheduleDialog(m_chnName,this);
+    m_linScheduleDialog->setWindowTitle("Schedule Table");
+    m_linScheduleDialog->resize(500,400);
 }
 
 void LinScheduleNode::onLeftButtonDoubleClicked()
 {
-    if(!m_linScheduleDialog)
-    {
-        m_linScheduleDialog = new LinScheduleDialog(m_chnName,this);
-        m_linScheduleDialog->setWindowTitle("Schedule Table");
-        m_linScheduleDialog->resize(1000,700);
-    }
     m_linScheduleDialog->close();
     m_linScheduleDialog->show();
+}
+
+void LinScheduleNode::setActiveState(bool active)
+{
+    m_linScheduleDialog->setActive(active);
 }

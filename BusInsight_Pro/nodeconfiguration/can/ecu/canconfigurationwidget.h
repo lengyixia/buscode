@@ -21,6 +21,8 @@ public:
     explicit CanConfigurationWidget(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent = nullptr);
     ~CanConfigurationWidget();
 
+    void setActive(bool active);
+
 private:
     void initMsgView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages);
     void initSigView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages);
@@ -66,6 +68,7 @@ protected:
 
     Channel m_channel;
     bool m_canSetChannel;
+    bool m_active = true;
 };
 
 #endif // CANCONFIGURATIONWIDGET_H

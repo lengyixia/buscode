@@ -30,6 +30,7 @@ public:
     void setMessageLen(int len);
     void setBitData(int column,quint8 data);
     void setComment(const QString &comment) { m_comment = comment; }
+    void setActive(bool active) { m_active = active; }
 
     bool isMaster() const { return m_isMaster; }
     quint8 getId() const { return m_id; }
@@ -41,6 +42,7 @@ public:
     quint8 getBitData(int column) const { return m_message[column]; }
     QByteArray &getMessageRef() { return m_message; }
     QString getComment() const { return m_comment; }
+    bool isActive() const { return m_active; }
 
     bool addElapsed(int elapsed);
 
@@ -60,6 +62,8 @@ private:
     QByteArray m_message;
     QString m_comment;
     int m_elapsed;
+
+    bool m_active;
 };
 
 #endif // LINPERIODICMESSAGE_H

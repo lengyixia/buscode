@@ -41,3 +41,8 @@ void LinPredefinedNode::onLeftButtonDoubleClicked()
     m_nodeConfigureWidget->close(); //为了双击出现
     m_nodeConfigureWidget->show();
 }
+
+void LinPredefinedNode::setActiveState(bool active)
+{
+
+}

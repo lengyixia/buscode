@@ -15,6 +15,11 @@ SendCanMsgWidget::SendCanMsgWidget(QWidget *parent)
     layout->addWidget(m_configWidget);
 }
 
+SendCanMsgWidget::~SendCanMsgWidget()
+{
+    qDeleteAll(m_periodicMessages);
+}
+
 QList<QString> SendCanMsgWidget::getMessageData()
 {
     QList<QString> msgList;
@@ -48,7 +53,7 @@ void SendCanMsgWidget::addNewPeriodicMessage(const QList<QString> &list)
 {
     for(int i =0;i<list.size();++i)
     {
-        m_configWidget->m_msgmodel->addNewRow(m_periodicMessages.size());
+        m_configWidget->m_msgmodel->addNewRow(m_periodicMessages.size(),true);
 
         QStringList rawDataList = list[i].split(",");
         int id = rawDataList[0].toInt();

@@ -21,11 +21,10 @@ File::~File()
 
 bool File::load(const QString &fileName)
 {
-    QFile *inFile = new QFile(fileName);
+    QFile inFile(fileName);
     QString line;
 
-    if (!inFile->open(QIODevice::ReadOnly | QIODevice::Text)) {
-        delete inFile;
+    if (!inFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
         return false;
     }
 
@@ -33,7 +32,7 @@ bool File::load(const QString &fileName)
     QString baseName = QFileInfo(fileName).baseName();
     m_pNetwork->setName(baseName);
 
-    QTextStream in(inFile);
+    QTextStream in(&inFile);
 
     while (!in.atEnd()) {
         line = in.readLine().simplified();
@@ -92,6 +91,7 @@ bool File::load(const QString &fileName)
             }
         }
     }
+    inFile.close();
     return true;
 }
 

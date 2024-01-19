@@ -39,6 +39,7 @@ public:
     void setComment(const QString &comment) { m_comment = comment; }
     void setFd(bool fd) { m_fd = fd; }
     void setBrs(bool brs) { m_brs = brs; }
+    void setActive(bool active) { m_active = active; }
 
     quint32 getId() const { return m_id; }
     QString getChnName() const { return m_chnName; }
@@ -53,6 +54,7 @@ public:
     QString getComment() const { return m_comment; }
     bool isFd() const { return m_fd; }
     bool isBrs() const { return m_brs; }
+    bool isActive() const { return m_active; }
 
     bool addElapsed(int elapsed);
     void sendMessage();
@@ -76,6 +78,7 @@ private:
 
     bool m_completeDelay;   //是否延迟过了
     int m_delayProgress;    //已经延迟的时间
+    bool m_active;          //所在节点是否激活
 };
 
 #endif // CANPERIODICMESSAGE_H

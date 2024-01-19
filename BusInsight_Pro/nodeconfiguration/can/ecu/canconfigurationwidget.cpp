@@ -39,6 +39,15 @@ CanConfigurationWidget::~CanConfigurationWidget()
     delete ui;
 }
 
+void CanConfigurationWidget::setActive(bool active)
+{
+    m_active = active;
+    for(auto *msg : m_periodicMessages)
+    {
+        msg->setActive(active);
+    }
+}
+
 void CanConfigurationWidget::initMsgView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages)
 {
     HierarchicalHeaderView *hv = new HierarchicalHeaderView(Qt::Horizontal, ui->msgTableView);
@@ -194,7 +203,7 @@ void CanConfigurationWidget::setMessageFromDb()
     int row = ui->msgTableView->currentIndex().row();
     if(row == m_periodicMessages.size())//创建
     {
-        m_msgmodel->addNewRow(m_periodicMessages.size());
+        m_msgmodel->addNewRow(m_periodicMessages.size(),m_active);
     }
     //修改数据内容
     m_periodicMessages[row]->setDataFromDb(m_channel.name,msgdbcKeyList[0]);
@@ -214,7 +223,7 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
         }
         case CanMsgColumn::Id:
         {
-            m_msgmodel->addNewRow(index.row());
+            m_msgmodel->addNewRow(index.row(),m_active);
             break;
         }
         case CanMsgColumn::Add:
@@ -244,7 +253,7 @@ void CanConfigurationWidget::on_copyBtn_clicked()
 
 void CanConfigurationWidget::on_addBtn_clicked()
 {
-    m_msgmodel->addNewRow(m_periodicMessages.size());
+    m_msgmodel->addNewRow(m_periodicMessages.size(),m_active);
 }
 
 void CanConfigurationWidget::on_delBtn_clicked()
@@ -386,12 +395,17 @@ void CanConfigurationWidget::on_findBtn_clicked()
     }
     m_sigmodel->setActivedMsgIdx(msgIdx);
 
-    //选择对应信号
+    //选择对应消息行
+    QModelIndex modelIdx;
+    modelIdx = ui->msgTableView->model()->index(msgIdx,0);
+    ui->msgTableView->setCurrentIndex(modelIdx);
+    ui->msgTableView->scrollTo(modelIdx);
+
+    //选择对应信号行
     int sigIdx = m_sigmodel->getCurrentIdxBySigName(sigName);
-    qDebug() << sigIdx;
     if(sigIdx != -1)
     {
-        QModelIndex modelIdx = ui->sigTableView->model()->index(sigIdx,0);
+        modelIdx = ui->sigTableView->model()->index(sigIdx,0);
         ui->sigTableView->setCurrentIndex(modelIdx);
         ui->sigTableView->scrollTo(modelIdx);
     }

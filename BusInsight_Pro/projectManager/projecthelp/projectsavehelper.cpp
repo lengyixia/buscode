@@ -42,10 +42,9 @@ bool ProjectSaveHelper::newProject()
 {
     //提示保存
     if(!confirmCloseProject()) return false;
-
     auto ui = m_mainWindow->ui;
     //停止项目
-//    ui->projectStopBtn->click();
+    if(AppSingleton<ProjectObject>::instance().isRunning()) ui->projectStartBtn->click();
 
     //删除所有按钮上的action
     clearToolBtnAction(m_mainWindow->m_diagMenu);
@@ -61,7 +60,12 @@ bool ProjectSaveHelper::newProject()
     m_mainWindow->initbutton();
 
     //删除所有的sub窗口
-    ui->tabWidget->clear();
+    for(int i =ui->tabWidget->count()-1;i>=0;--i)
+    {
+        QWidget *w = ui->tabWidget->currentWidget();
+        ui->tabWidget->removeTab(i);
+        delete w;
+    }
     m_mainWindow->addPage(0,"Page 1");
     m_mainWindow->initAllWinNum();
 
