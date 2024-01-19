@@ -225,7 +225,7 @@
       </size>
      </property>
      <property name="currentIndex">
-      <number>2</number>
+      <number>3</number>
      </property>
      <widget class="QWidget" name="page">
       <widget class="QGroupBox" name="canG1_3">
@@ -2056,7 +2056,7 @@
                <item row="0" column="0">
                 <widget class="QCheckBox" name="fdBrsEnable1">
                  <property name="enabled">
-                  <bool>true</bool>
+                  <bool>false</bool>
                  </property>
                  <property name="font">
                   <font>
@@ -3584,8 +3584,8 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>633</width>
-            <height>820</height>
+            <width>765</width>
+            <height>676</height>
            </rect>
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_10">
@@ -4694,8 +4694,8 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>406</width>
-            <height>357</height>
+            <width>343</width>
+            <height>301</height>
            </rect>
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_42">
@@ -5031,8 +5031,8 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>444</width>
-            <height>256</height>
+            <width>386</width>
+            <height>221</height>
            </rect>
           </property>
           <layout class="QGridLayout" name="gridLayout_52">
@@ -5508,7 +5508,7 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>61</width>
+            <width>65</width>
             <height>16</height>
            </rect>
           </property>
@@ -6378,7 +6378,7 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>61</width>
+            <width>65</width>
             <height>16</height>
            </rect>
           </property>
