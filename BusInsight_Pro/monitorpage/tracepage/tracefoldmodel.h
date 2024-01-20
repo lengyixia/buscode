@@ -13,7 +13,7 @@ public:
 
     void appendData(const std::shared_ptr<BusDataFrame> &dataframe) override;
     void removeAllData() override;
-    //void updateUi() override;
+    void updateUi() override;
 
 private:
     QMap<QString,TraceItem*> m_itemMap;//<newitem,row>
