@@ -52,7 +52,7 @@ void LinTransmitter::onTimeOut()
 
     for(;m_curIdx<m_allMessages.size();++m_curIdx)
     {
-        if(m_allMessages[m_curIdx]->isEnable())
+        if(m_allMessages[m_curIdx]->isEnable() && m_allMessages[m_curIdx]->isActive())
         {
             break;
         }

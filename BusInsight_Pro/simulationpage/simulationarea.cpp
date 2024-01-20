@@ -191,7 +191,7 @@ VirtualNode *SimulationArea::createLinNode()
     QAction *ecuAct =  menu.addAction("New Ecu Node");
     QAction *tabAct =  menu.addAction("New Schedule Table Node");
     QAction *choose = menu.exec(QCursor::pos());
-    qDebug() << choose;
+
     if(choose == ecuAct)
     {
         QString dbNodeName = getDbNodeName();

@@ -17,7 +17,7 @@
    <string notr="true">QTableView
 {
 	padding: 2px;
-	background-color: rgb(220, 220, 220);
+    background-color: rgb(220, 220, 220);
 }
 
 QHeaderView::section 
@@ -28,6 +28,7 @@ QHeaderView::section
 	border-left-color: rgb(255, 255, 255);
 	border-right-color: rgb(128, 128, 128);
 }
+
 
 QTableView::item 
 {
@@ -40,9 +41,10 @@ QTableView::item
 	background-color: rgb(220, 220, 220);
 }
 
-QTableView::item:selected#sigTableView
+/*#sigTableView*/
+QTableView::item:selected
 {
-	color: #E0671F;
+	background-color: #8B8B8B;
 }</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
@@ -203,6 +205,9 @@ QTableView::item:selected#sigTableView
      </property>
      <property name="selectionMode">
       <enum>QAbstractItemView::SingleSelection</enum>
+     </property>
+     <property name="selectionBehavior">
+      <enum>QAbstractItemView::SelectRows</enum>
      </property>
      <attribute name="horizontalHeaderMinimumSectionSize">
       <number>45</number>

@@ -991,7 +991,7 @@ void MainWindow::newCanMsgWindow()
 void MainWindow::newLinMsgWindow()
 {
     QString windowName = tr("Send LIN Message Window %1").arg(m_sendmsgNum);
-    SendCanMsgWidget *s = new SendCanMsgWidget;
+    SendLinMsgWidget *s = new SendLinMsgWidget;
     AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
     createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendmsgNum);
 }

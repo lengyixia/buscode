@@ -14,6 +14,7 @@ public:
 
 protected:
     void onLeftButtonDoubleClicked() override;
+    void setActiveState(bool active) override;
 
 private:
     LinScheduleDialog *m_linScheduleDialog = nullptr;

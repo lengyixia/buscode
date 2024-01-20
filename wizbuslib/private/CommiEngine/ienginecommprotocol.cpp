@@ -41,6 +41,7 @@ void IengineCommProtocol::unpackDataFromEngine(wbByteArray &buffer, int begin, i
         {
             break;
         }
+
         uint16_t dataleng=*(uint16_t*)((iter+ssize).base());
         //想要收取的数据的长度
         size_t willDataLeng=headleng+dataleng+tsize;

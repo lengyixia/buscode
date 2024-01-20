@@ -18,6 +18,8 @@ public:
      LinScheduleDialog(const QString &chnName,QWidget *parent = nullptr);
     ~LinScheduleDialog();
 
+     void setActive(bool active);
+
 private slots:
     void onTreeWidgetItemClicked(QTreeWidgetItem *item, int column);
 

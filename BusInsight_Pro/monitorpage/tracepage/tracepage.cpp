@@ -223,7 +223,10 @@ void TracePage::addsignalselect(const QString &winName, const QString &signalNam
         {
             if (page->windowTitle() == winName)
             {
-                page->addSignal(chnname,signalName);
+                if(!page->addSignal(chnname,signalName))
+                {
+                    AppMessageBox::information(this,"Tip","There are added signals that have been ignored.");
+                }
                 break;
             }
         }

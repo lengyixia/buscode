@@ -16,21 +16,23 @@ LinPeriodicMessage::LinPeriodicMessage(bool isMaster, quint8 id, const QString &
     , m_message(message)
     , m_comment(comment)
     , m_elapsed(0)
+    , m_active(true)
 {
     LinTransmitter::appendMsgToTransmitter(this);
 }
 
 //elapsed不能被复制
 LinPeriodicMessage::LinPeriodicMessage(const LinPeriodicMessage &lpm)
+    : m_isMaster(lpm.m_isMaster)
+    , m_id(lpm.m_id)
+    , m_chnName(lpm.m_chnName)
+    , m_enable(lpm.m_enable)
+    , m_delay(lpm.m_delay)
+    , m_message(lpm.m_message)
+    , m_comment(lpm.m_comment)
+    , m_elapsed(0)
+    , m_active(lpm.m_active)
 {
-    m_isMaster = lpm.m_isMaster;
-    m_id = lpm.m_id;
-    m_chnName = lpm.m_chnName;
-    m_enable = lpm.m_enable;
-    m_delay = lpm.m_delay;
-    m_message = lpm.m_message;
-    m_comment = lpm.m_comment;
-    m_elapsed = 0;
     LinTransmitter::appendMsgToTransmitter(this);
 }
 

@@ -1,5 +1,6 @@
 ﻿#include "deviceconfig.h"
 //#include "qscreen.h"
+#include "qlineedit.h"
 #include "ui_deviceconfig.h"
 //#include "iproject.h"
 #include "xcmdframe.h"
@@ -1016,24 +1017,43 @@ void DeviceConfig::queryDeviceConfig()
         unsigned char seg2[1];
         unsigned char brp[1];
         unsigned char sjw[1];
+        unsigned char isdata = '\0';
 
-        wbGetCanSamplePoint((const wb_int8_t *)m_chnname.toLatin1().data(),
-                                &canrate,
-                                smpoint,
-                                preandcus,
-                                seg,
-                                seg1,
-                                seg2,
-                                brp,
-                                sjw);
+//        wbGetCanSamplePoint((const wb_int8_t *)m_chnname.toLatin1().data(),
+//                                &canrate,
+//                                smpoint,
+//                                preandcus,
+//                                seg,
+//                                seg1,
+//                                seg2,
+//                                brp,
+//                                sjw);
+        SamplePoint_T m_samplepoint[1] = {};
+//        typedef struct SamplePoint{
+//            wb_uint64_t baudrate;
+//            float sample;
+//            wb_uint8_t pro_seg;
+//            wb_uint8_t phase_seg1;
+//            wb_uint8_t phase_seg2;
+//            wb_uint8_t preDivider;
+//            wb_uint8_t rJumpwidth;
+//        }SamplePoint_T;
+
+        wbGetCanSamplePoint(m_chnname.toLatin1().data(),
+                                  preandcus,
+                                  m_samplepoint,
+                                  0
+                                );
+
+
         wgStdRatePdv->setChecked(preandcus[0]);
-        wgBtRate->setCurrentText(QString::number(canrate,10));
-        wgBtSpt->setText(QString::number(smpoint[0],'f',1));
-        wgBtPrs->setText(QString::number(seg[0],16));
-        wgBtPs1->setText(QString::number(seg1[0],16));
-        wgBtPs2->setText(QString::number(seg2[0],16));
-        wgBtSjw->setText(QString::number(sjw[0],16));
-        wgBtBrp->setText(QString::number(brp[0],16));
+        wgBtRate->setCurrentText(QString::number(m_samplepoint->baudrate,10));
+        wgBtSpt->setText(QString::number(m_samplepoint->sample,'f',1));
+        wgBtPrs->setText(QString::number(m_samplepoint->pro_seg,16));
+        wgBtPs1->setText(QString::number(m_samplepoint->phase_seg1,16));
+        wgBtPs2->setText(QString::number(m_samplepoint->phase_seg2,16));
+        wgBtSjw->setText(QString::number(m_samplepoint->rJumpwidth,16));
+        wgBtBrp->setText(QString::number(m_samplepoint->preDivider,16));
 
         //数据段波特率采样点
         unsigned long long fdcanrate = 0;  //重复使用上面的变量名
@@ -1044,15 +1064,33 @@ void DeviceConfig::queryDeviceConfig()
         unsigned char fdseg2[1];
         unsigned char fdbrp[1];
         unsigned char fdsjw[1];
-        wbGetCanDataSamplePoint((const wb_int8_t *)m_chnname.toLatin1().data(),
-                                    &fdcanrate,
-                                    fdsmpoint,
-                                    fdpreandcus,
-                                    fdseg,
-                                    fdseg1,
-                                    fdseg2,
-                                    fdbrp,
-                                    fdsjw);
+//        wbGetCanDataSamplePoint((const wb_int8_t *)m_chnname.toLatin1().data(),
+//                                    &fdcanrate,
+//                                    fdsmpoint,
+//                                    fdpreandcus,
+//                                    fdseg,
+//                                    fdseg1,
+//                                    fdseg2,
+//                                    fdbrp,
+//                                    fdsjw);
+        SamplePoint_T m_samplepoint1[1] = {};
+
+        wbGetCanSamplePoint(m_chnname.toLatin1().data(),
+                                  preandcus,
+                                  m_samplepoint1,
+                                  1
+                                );
+
+
+        wgStdRatePdv->setChecked(preandcus[0]);
+        wgBtRate->setCurrentText(QString::number(m_samplepoint1->baudrate,10));
+        wgBtSpt->setText(QString::number(m_samplepoint1->sample,'f',1));
+        wgBtPrs->setText(QString::number(m_samplepoint1->pro_seg,16));
+        wgBtPs1->setText(QString::number(m_samplepoint1->phase_seg1,16));
+        wgBtPs2->setText(QString::number(m_samplepoint1->phase_seg2,16));
+        wgBtSjw->setText(QString::number(m_samplepoint1->rJumpwidth,16));
+        wgBtBrp->setText(QString::number(m_samplepoint1->preDivider,16));
+
 
         wgFDRatePdv->setChecked(fdpreandcus[0]);
         wgFDBtRate->setCurrentText(QString::number(fdcanrate,10));
@@ -3694,17 +3732,31 @@ void DeviceConfig::on_datarefresh_clicked()
     unsigned char brp[1];
     unsigned char sjw[1];
 
-    int a = wbGetDefaultCanSamplePoint((const wb_int8_t *)curDevName.toLatin1().data(),
-                               canrate,
-                               smpoint,
-                               preandcus,
-                               seg,
-                               seg1,
-                               seg2,
-                               brp,
-                               sjw);
+//    int a = wbGetDefaultCanSamplePoint((const wb_int8_t *)curDevName.toLatin1().data(),
+//                               canrate,
+//                               smpoint,
+//                               preandcus,
+//                               seg,
+//                               seg1,
+//                               seg2,
+//                               brp,
+//                               sjw);
 
-    qInfo()<<"result "<<a;
+    SamplePoint_T m_samplepoint[1024];
+
+    unsigned short len[1];
+
+    wbGetCanSamplePointList((const wb_int8_t *)curDevName.toLatin1().data(),
+                                             canrate,
+                                             m_samplepoint,
+                                             &len[0],
+                                             0
+                                             );
+
+
+
+
+//    qInfo()<<"result "<<a;
 //    wgStdRatePdv->setChecked(preandcus[0]);
 //    wgBtRate->setCurrentText(QString::number(canrate,10));
 //    wgBtSpt->setText(QString::number(smpoint[0],'f',1));
@@ -3758,19 +3810,28 @@ void DeviceConfig::on_canfdrefresh_clicked()
     unsigned char fdbrp[1];
     unsigned char fdsjw[1];
 
+
+    SamplePoint_T m_samplepoint1[1024];
+    unsigned short len[1];
+    wbGetCanSamplePointList((const wb_int8_t *)curDevName.toLatin1().data(),
+                                             fdcanrate,
+                                             m_samplepoint1,
+                                             &len[0],
+                                             1
+                                             );
 //    wbSetCanfdOption((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t)wgFdEnable->isChecked(),(wb_uint8_t)wgFdBrsEnable->isChecked());
 
-    int b = wbGetCanDataDefaultSamplePoint((const wb_int8_t *)curDevName.toLatin1().data(),
-                                   fdcanrate,
-                                   fdsmpoint,
-                                   fdpreandcus,
-                                   fdseg,
-                                   fdseg1,
-                                   fdseg2,
-                                   fdbrp,
-                                   fdsjw);
+//    int b = wbGetCanDataDefaultSamplePoint((const wb_int8_t *)curDevName.toLatin1().data(),
+//                                   fdcanrate,
+//                                   fdsmpoint,
+//                                   fdpreandcus,
+//                                   fdseg,
+//                                   fdseg1,
+//                                   fdseg2,
+//                                   fdbrp,
+//                                   fdsjw);
 
-   qInfo()<<"result11 "<<b;
+//   qInfo()<<"result11 "<<b;
 //       wgFDRatePdv->setChecked(fdpreandcus[0]);
 //       wgFDBtRate->setCurrentText(QString::number(fdcanrate,10));
 //       wgFDBtSpt->setText(QString::number(fdsmpoint[0],'f',1));
@@ -3850,15 +3911,15 @@ void DeviceConfig::feedbackCAN(int subBusId)
 //        wbSetCanDataBaudrate((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint64_t)wgFDBtRate->currentText().toLongLong(&o,10));
 
     //canfd 数据段采样点配置
-    wbSetCanDataSamplePoint((const wb_int8_t *)curDevName.toLatin1().data(),
-                            (wb_uint64_t)wgFDBtRate->currentText().toLongLong(&o,10),
-                            (wb_float32_t)wgFDBtSpt->text().toFloat(),
-                            (wb_uint8_t) wgFDRatePdv->isChecked(),
-                            (wb_uint8_t)(uintptr_t) wgFDBtPrs->text().toUInt(&o,16),
-                            (wb_uint8_t)(uintptr_t) wgFDBtPs1->text().toUInt(&o,16),
-                            (wb_uint8_t)(uintptr_t) wgFDBtPs2->text().toUInt(&o,16),
-                            (wb_uint8_t)(uintptr_t) wgFDBtBrp->text().toUInt(&o,16),
-                            (wb_uint8_t)(uintptr_t) wgFDBtSjw->text().toUInt(&o,16));
+//    wbSetCanDataSamplePoint((const wb_int8_t *)curDevName.toLatin1().data(),
+//                            (wb_uint64_t)wgFDBtRate->currentText().toLongLong(&o,10),
+//                            (wb_float32_t)wgFDBtSpt->text().toFloat(),
+//                            (wb_uint8_t) wgFDRatePdv->isChecked(),
+//                            (wb_uint8_t)(uintptr_t) wgFDBtPrs->text().toUInt(&o,16),
+//                            (wb_uint8_t)(uintptr_t) wgFDBtPs1->text().toUInt(&o,16),
+//                            (wb_uint8_t)(uintptr_t) wgFDBtPs2->text().toUInt(&o,16),
+//                            (wb_uint8_t)(uintptr_t) wgFDBtBrp->text().toUInt(&o,16),
+//                            (wb_uint8_t)(uintptr_t) wgFDBtSjw->text().toUInt(&o,16));
 
     //traffic mode
     bool transmode = ui->rbCan1FIFOMode->isChecked();
@@ -3870,15 +3931,15 @@ void DeviceConfig::feedbackCAN(int subBusId)
     wbEnableCanResistor((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t)ui->terminalresistance->isChecked());
 
     //采样点配置
-    wbSetCanSamplePoint((const wb_int8_t *)curDevName.toLatin1().data(),
-                        (wb_uint64_t)wgBtRate->currentText().toLongLong(&o,10),
-                        (wb_float32_t)wgBtSpt->text().toFloat(),
-                        (wb_uint8_t) wgStdRatePdv->isChecked(),
-                        (wb_uint8_t)(uintptr_t) wgBtPrs->text().toUInt(&o,16),
-                        (wb_uint8_t)(uintptr_t) wgBtPs1->text().toUInt(&o,16),
-                        (wb_uint8_t)(uintptr_t) wgBtPs2->text().toUInt(&o,16),
-                        (wb_uint8_t)(uintptr_t) wgBtBrp->text().toUInt(&o,16),
-                        (wb_uint8_t)(uintptr_t) wgBtSjw->text().toUInt(&o,16));
+//    wbSetCanSamplePoint((const wb_int8_t *)curDevName.toLatin1().data(),
+//                        (wb_uint64_t)wgBtRate->currentText().toLongLong(&o,10),
+//                        (wb_float32_t)wgBtSpt->text().toFloat(),
+//                        (wb_uint8_t) wgStdRatePdv->isChecked(),
+//                        (wb_uint8_t)(uintptr_t) wgBtPrs->text().toUInt(&o,16),
+//                        (wb_uint8_t)(uintptr_t) wgBtPs1->text().toUInt(&o,16),
+//                        (wb_uint8_t)(uintptr_t) wgBtPs2->text().toUInt(&o,16),
+//                        (wb_uint8_t)(uintptr_t) wgBtBrp->text().toUInt(&o,16),
+//                        (wb_uint8_t)(uintptr_t) wgBtSjw->text().toUInt(&o,16));
 
 
 

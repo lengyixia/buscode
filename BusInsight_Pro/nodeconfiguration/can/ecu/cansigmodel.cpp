@@ -34,12 +34,13 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
         v.setValue((QObject*)&m_horizontalHeaderModel);
         return v;
     }
-    if(role == Qt::UserRole+1)
+    else if(role == Qt::UserRole+1)
     {
         QVariant v;
         v.setValue((QObject*)&m_verticalHeaderModel);
         return v;
     }
+
     DataBaseManager &obj = AppSingleton<DataBaseManager>::instance();
     auto network = obj.getDbcNetwork(m_channel.name);
     if(!network) return QVariant();
@@ -162,11 +163,20 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     }
     case CanSigColumn::PhyValue:
     {
-        double rawValue;
-        int i = value.toString().indexOf("]");
-        QString temp = value.toString().mid(i+1,-1);
-        if(!it->getValueDescriptionValue(temp,rawValue)) return false;
-
+        QString valueStr = value.toString();
+        bool ok = false;
+        double valueNum = valueStr.toDouble(&ok);
+        double rawValue = 0;
+        if(ok)  //lineedit
+        {
+            rawValue = it->physicalToRawValue(valueNum);
+        }
+        else    //combobox
+        {
+            int i = value.toString().indexOf("]");
+            QString temp = value.toString().mid(i+1);
+            if(!it->getValueDescriptionValue(temp,rawValue)) return false;
+        }
         it->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),rawValue);
         emit dataChanged(index, index);
         return true;

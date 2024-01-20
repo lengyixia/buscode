@@ -41,7 +41,9 @@
 #include "Qsci/qscistyle.h"
 #include "Qsci/qscistyledtext.h"
 #include <QDebug>
+#undef slots
 #include "Python.h"
+#define slots Q_SLOTS
 
 
 // Make sure these match the values in Scintilla.h.  We don't #include that
@@ -730,7 +732,6 @@ void QsciScintilla::startAutoCompletion(AutoCompletionSource acs,
 
             if ((fstart = SendScintilla(SCI_SEARCHINTARGET, clen, orig_context)) < 0)
                 break;
-            qInfo()<<"开始"<<fstart;
             // Move past the root part.
             pos = fstart + clen;
 
@@ -3443,10 +3444,8 @@ QStringList QsciScintilla::get3rdCompletion(const QString &code, long row, long 
     pyTemp = PyModule_GetDict(PyImport_GetModule(pyMain));
 
     pyGetCompletionsFunc = PyDict_GetItemString(pyTemp, QString("get_completions").toUtf8().data());
-    qInfo()<<"调用前";
     pyCompletions = PyObject_CallObject(pyGetCompletionsFunc, pyGetCompletionsArgs);
     int len = PyList_Size(pyCompletions);
-    qInfo()<<"调用后"<<"返回值长度"<<len;
     for (int i = 0; i < len; i++) {
         PyObject* completion = PyList_GetItem(pyCompletions, i);
         PyObject* asciiComp = PyUnicode_AsASCIIString(completion);

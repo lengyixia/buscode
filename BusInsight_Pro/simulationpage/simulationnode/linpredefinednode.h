@@ -17,6 +17,7 @@ public:
 
 protected:
     void onLeftButtonDoubleClicked() override;
+    void setActiveState(bool active) override;
 
 private:
     QList<LinPeriodicMessage*> m_linperiodicMsgs;

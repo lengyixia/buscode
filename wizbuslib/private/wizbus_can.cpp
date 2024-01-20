@@ -397,17 +397,9 @@ int    wbClearCanRecvFilter(const wb_int8_t *portname)
 }
 
 int    wbSetCanSamplePoint(const wb_int8_t *portname,
-                        wb_uint64_t rate,
-                        wb_float32_t samplepoint,
-                        wb_uint8_t option,
-                        wb_uint8_t pro_seg,
-                        wb_uint8_t phase_seg1,
-                        wb_uint8_t phase_seg2,
-                        wb_uint8_t preDivider,
-                        wb_uint8_t rJumpwidth
-                        )
+                        const SamplePoint *samplePoint, wb_uint8_t option, wb_uint8_t isDataField)
 {
-    if(CanRateMap.find(CanBaudrate(rate))==CanRateMap.end())
+    if(CanRateMap.find(CanBaudrate(samplePoint->baudrate))==CanRateMap.end())
         return ERR_FUNCTION_WRONG_PARAMIT;
     std::string port(portname);
     if(!Usermanager->isPortOpen(port))
@@ -415,39 +407,41 @@ int    wbSetCanSamplePoint(const wb_int8_t *portname,
     auto protocol=Usermanager->getPortProtol(port);
     if(WizbusCAN!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    wbByteArray arr={0x12};
-    arr.emplace_back(CanRateMap[((CanBaudrate)rate)]);
-    uint16_t sample=samplepoint*10;
+    wbByteArray arr;
+    if(isDataField)
+        arr.emplace_back(0x13);
+    else
+        arr.emplace_back(0x12);
+    arr.emplace_back(CanRateMap[((CanBaudrate)samplePoint->baudrate)]);
+    uint16_t sample=samplePoint->sample*10;
     sample=changeEndian(sample);
     arr.insert(arr.end(),(char*)(&sample),(char*)(&sample)+2);
     arr.emplace_back(option);
-    arr.emplace_back(pro_seg);
-    arr.emplace_back(phase_seg1);
-    arr.emplace_back(phase_seg2);
-    arr.emplace_back(preDivider);
-    arr.emplace_back(rJumpwidth);
+    arr.emplace_back(samplePoint->pro_seg);
+    arr.emplace_back(samplePoint->phase_seg1);
+    arr.emplace_back(samplePoint->phase_seg2);
+    arr.emplace_back(samplePoint->preDivider);
+    arr.emplace_back(samplePoint->rJumpwidth);
     int ret=sendCanSetCommandCheckOk(port,arr,false);
     return ret;
 }
 
-int    wbGetCanSamplePoint(const wb_int8_t *portname,
-                            wb_uint64_t* rate,
-                            wb_float32_t *samplepoint,
-                            wb_uint8_t* option,
-                            wb_uint8_t* pro_seg,
-                            wb_uint8_t* phase_seg1,
-                            wb_uint8_t* phase_seg2,
-                            wb_uint8_t* preDivider,
-                            wb_uint8_t* rJumpwidth
-                            )
+int    wbGetCanSamplePoint(const wb_int8_t *chnName,
+                        wb_uint8_t* option,
+                        SamplePoint* sample,
+                        wb_uint8_t isDataField)
 {
-    std::string port(portname);
+    std::string port(chnName);
     if(!Usermanager->isPortOpen(port))
         return PORT_NOT_OPEN;
     auto protocol=Usermanager->getPortProtol(port);
     if(WizbusCAN!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    wbByteArray arr{0x12};
+    wbByteArray arr;
+    if(isDataField)
+        arr.emplace_back(0x13);
+    else
+        arr.emplace_back(0x12);
     wbByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
@@ -455,149 +449,26 @@ int    wbGetCanSamplePoint(const wb_int8_t *portname,
         if(response.size()<9)
             return ERR_DEVICE_RESPONSE_INVALID;
         wb_uint8_t baud=response.at(0);
-        *rate=0;
+        sample->baudrate=0;
         for(auto iter=CanRateMap.begin();iter!=CanRateMap.end();iter++)
         {
             if(iter->second==baud)
             {
-                *rate= iter->first;
+                sample->baudrate= iter->first;
             }
         }
-        if(*rate==0)
+        if(sample->baudrate==0)
             return ERR_DEVICE_RESPONSE_INVALID;
-        uint16_t sample;
-        memcpy(&sample,response.data()+1,2);
-        sample=changeEndian(sample);
-        *samplepoint=sample/10.0;
+        uint16_t sampler;
+        memcpy(&sampler,response.data()+1,2);
+        sampler=changeEndian(sampler);
+        sample->sample=sampler/10.0;
         *option=response.at(3);
-        *pro_seg=response.at(4);
-        *phase_seg1=response.at(5);
-        *phase_seg2=response.at(6);
-        *preDivider=response.at(7);
-        *rJumpwidth=response.at(8);
-    }
-    return ret;
-}
-
-int    wbGetDefaultCanSamplePoint(const wb_int8_t *portname,
-                               wb_uint64_t rate,
-                               wb_float32_t samplepoint,
-                               wb_uint8_t* option,
-                               wb_uint8_t* pro_seg,
-                               wb_uint8_t* phase_seg1,
-                               wb_uint8_t* phase_seg2,
-                               wb_uint8_t* preDivider,
-                               wb_uint8_t* rJumpwidth
-                               )
-{
-    if(CanRateMap.find(CanBaudrate(rate))==CanRateMap.end())
-        return ERR_FUNCTION_WRONG_PARAMIT;
-    std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    wbByteArray arr{0x12};
-    wbByteArray response;
-    arr.emplace_back(CanRateMap[(CanBaudrate(rate))]);
-    wb_uint16_t samp=samplepoint*10;
-    samp=changeEndian(samp);
-    arr.insert(arr.end(),(char*)(&samp),(char*)(&samp)+2);
-    int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
-    if(ret==0)
-    {
-        if(response.size()<6)
-            return ERR_DEVICE_RESPONSE_INVALID;
-        *option=response.at(0);
-        *pro_seg=response.at(1);
-        *phase_seg1=response.at(2);
-        *phase_seg2=response.at(3);
-        *preDivider=response.at(4);
-        *rJumpwidth=response.at(5);
-    }
-    return ret;
-}
-
-int    wbSetCanDataSamplePoint(const wb_int8_t *portname,
-                            wb_uint64_t rate,
-                            wb_float32_t samplepoint,
-                            wb_uint8_t option,
-                            wb_uint8_t pro_seg,
-                            wb_uint8_t phase_seg1,
-                            wb_uint8_t phase_seg2,
-                            wb_uint8_t preDivider,
-                            wb_uint8_t rJumpwidth
-                            )
-{
-    if(CanRateMap.find(CanBaudrate(rate))==CanRateMap.end())
-        return ERR_FUNCTION_WRONG_PARAMIT;
-    std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    wbByteArray arr={0x13};
-    arr.emplace_back(CanRateMap[((CanBaudrate)rate)]);
-    uint16_t sample=samplepoint*10;
-    sample=changeEndian(sample);
-    arr.insert(arr.end(),(char*)(&sample),(char*)(&sample)+2);
-    arr.emplace_back(option);
-    arr.emplace_back(pro_seg);
-    arr.emplace_back(phase_seg1);
-    arr.emplace_back(phase_seg2);
-    arr.emplace_back(preDivider);
-    arr.emplace_back(rJumpwidth);
-    int ret=sendCanSetCommandCheckOk(port,arr,false);
-    return ret;
-}
-
-int    wbGetCanDataSamplePoint(const wb_int8_t *portname,
-                                wb_uint64_t* rate,
-                                wb_float32_t *samplepoint,
-                                wb_uint8_t* option,
-                                wb_uint8_t* pro_seg,
-                                wb_uint8_t* phase_seg1,
-                                wb_uint8_t* phase_seg2,
-                                wb_uint8_t* preDivider,
-                                wb_uint8_t* rJumpwidth
-                                )
-{
-    std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    wbByteArray arr{0x13};
-    wbByteArray response;
-    int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
-    if(ret==0)
-    {
-        if(response.size()<9)
-            return ERR_DEVICE_RESPONSE_INVALID;
-        wb_uint8_t baud=response.at(0);
-        *rate=0;
-        for(auto iter=CanRateMap.begin();iter!=CanRateMap.end();iter++)
-        {
-            if(iter->second==baud)
-            {
-                *rate= iter->first;
-            }
-        }
-        if(*rate==0)
-            return ERR_DEVICE_RESPONSE_INVALID;
-        uint16_t sample;
-        memcpy(&sample,response.data()+1,2);
-        sample=changeEndian(sample);
-        *samplepoint=sample/10.0;
-        *option=response.at(3);
-        *pro_seg=response.at(4);
-        *phase_seg1=response.at(5);
-        *phase_seg2=response.at(6);
-        *preDivider=response.at(7);
-        *rJumpwidth=response.at(8);
+        sample->pro_seg=response.at(4);
+        sample->phase_seg1=response.at(5);
+        sample->phase_seg2=response.at(6);
+        sample->preDivider=response.at(7);
+        sample->rJumpwidth=response.at(8);
     }
     return ret;
 }
@@ -1226,6 +1097,58 @@ int wbGetCanTxQueueType(const wb_int8_t *chnName, wb_uint8_t *mode)
         if(response.size()<2)
             return ERR_DEVICE_RESPONSE_INVALID;
         *mode=response.at(1);
+    }
+    return ret;
+}
+
+int wbGetCanSamplePointList(const wb_int8_t *chnName, wb_uint64_t rate, SamplePoint *sampleList, wb_uint16_t *sampleListLen, wb_uint8_t isDataField)
+{
+    if(CanRateMap.find(CanBaudrate(rate))==CanRateMap.end())
+        return ERR_FUNCTION_WRONG_PARAMIT;
+    std::string port(chnName);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
+    if(WizbusCAN!=protocol)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    wbByteArray arr;
+    if(isDataField)
+        arr.emplace_back(0x13);
+    else
+        arr.emplace_back(0x12);
+    wbByteArray response;
+    arr.emplace_back(CanRateMap[(CanBaudrate(rate))]);
+    int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
+    if(ret==0)
+    {
+        if(response.size()<8)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        wb_uint64_t rate=0;
+        for(auto iter=CanRateMap.begin();iter!=CanRateMap.end();iter++)
+        {
+            if(iter->second==response.at(0))
+            {
+                rate= iter->first;
+            }
+        }
+        response.erase(response.begin());
+        int  num =response.size()/7;
+        if(*sampleListLen<num)
+            return ERR_NO_ENOUGH_SPACE;
+        for(int i=0;i<num;i++)
+        {
+            sampleList[i].baudrate=rate;
+            uint16_t sampler;
+            memcpy(&sampler,response.data()+0+7*i,2);
+            sampler=changeEndian(sampler);
+            sampleList[i].sample=sampler/10.0;
+            sampleList[i].pro_seg= response.at(2+7*i);
+            sampleList[i].phase_seg1= response.at(3+7*i);
+            sampleList[i].phase_seg2= response.at(4+7*i);
+            sampleList[i].preDivider= response.at(5+7*i);
+            sampleList[i].rJumpwidth= response.at(6+7*i);
+        }
+        *sampleListLen=num;
     }
     return ret;
 }

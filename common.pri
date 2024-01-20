@@ -1,4 +1,3 @@
-QMAKE_CXXFLAGS += -Wno-unused-parameter
 
 install_dir =
 out_dir =
@@ -9,12 +8,23 @@ unix{
         out_dir = /home/projects-out/businsight/x86
         }
 }
-
+msvc*: {
+    QMAKE_CFLAGS *= /utf-8
+    QMAKE_CXXFLAGS *= /utf-8
+    DEFINES+= _WINSOCKAPI_
+}
 win32{
-    contains(QT_ARCH,i386) {
+    contains(QT_ARCH,i386) {      
         out_dir = $$PWD/../make-out/x86
+        msvc*:{
+
+            out_dir = $$PWD/../make-out/msvc_x86
+        }
     }else {
         out_dir = $$PWD/../make-out/x64
+        msvc*:{
+            out_dir = $$PWD/../make-out/msvc_x64
+        }
         }
 }
 

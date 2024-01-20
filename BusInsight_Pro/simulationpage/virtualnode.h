@@ -13,17 +13,20 @@ public:
     virtual void initDisplayBtn() = 0;
 
 signals:
+    void enableChanged(bool en);
     void removeThisNode();
 
 protected slots:
     void onRightBUttonClicked() override;
-
-    //virtual void onRenameTriggered() {}
+    void onEnableChanged();
     void onRemoveTriggered() {emit removeThisNode();}
 
 protected:
+    virtual void setActiveState(bool active) = 0;
+
     QMenu *m_menu = nullptr;
     QString m_chnName;
+    bool m_enable = true;
 };
 
 #endif // VIRTUALNODE_H

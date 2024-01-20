@@ -173,6 +173,17 @@ struct wbMessageFilter {
 };
 
 
+//CAN采样点定义
+typedef struct SamplePoint{
+    wb_uint64_t baudrate;
+    float sample;
+    wb_uint8_t pro_seg;
+    wb_uint8_t phase_seg1;
+    wb_uint8_t phase_seg2;
+    wb_uint8_t preDivider;
+    wb_uint8_t rJumpwidth;
+}SamplePoint_T;
+
 typedef void (*PortInfoCallBack)(const wb_int8_t*);
 typedef void (*DevRawDataCallBack)(const wb_uint8_t*,wb_int16_t len);
 typedef PortInfoCallBack DevInfoCallBack;
