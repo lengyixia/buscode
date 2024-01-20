@@ -29,6 +29,7 @@ typedef void (*FrRecvCallBack)(
                                     wb_uint8_t*,    /*数据指针*/
                                     wb_uint64_t,    /*消息时间*/
                                     wb_uint16_t,     /*错误码*/
+                                    wb_int8_t* ,    /*消息名字*/
                                     wb_int8_t*     /*端口名字*/
                                 );
 //获取总线上所有flexray接口
@@ -115,6 +116,7 @@ WB_SHARED_EXPORT int    wbRecvFrMsg(const wb_int8_t *chnName,
                                        wb_uint8_t* dataLen, //本帧接收到的数据长度
                                        wb_uint64_t* timeStamp , //消息时间
                                        wb_uint16_t* errcode , //错误码
+                                       wb_int8_t   msgName[120] , //用户至少分配120字节的数组
                                        wb_uint32_t maxWaitTime  //最长读取时间 ms
                                        );
 //设置/清除读取数据的回调函数
@@ -162,9 +164,10 @@ WB_SHARED_EXPORT int  wbRecvMsgByFrHandle(const WB_HANDLE handle,
                                                 wb_uint8_t* dataptr,//接收数据的数组
                                                 wb_uint8_t* readDataLen, //本帧接收到的数据长度
                                                 wb_uint64_t* timeinfo , //消息时间
-                                                wb_uint16_t* errcode , //错误码
-                                                wb_uint32_t maxWaitTime, //最长读取时间 ms
-                                                wb_int8_t chnName[20]   // 此消息的端口名
+                                                wb_uint16_t* errcode , //错误码                                               
+                                                wb_int8_t msgName[120],   // 此消息的端口名
+                                                wb_int8_t chnName[20],   // 此消息的端口名
+                                                wb_uint32_t maxWaitTime //最长读取时间 ms
                                               );
 
 
