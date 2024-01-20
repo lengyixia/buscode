@@ -115,7 +115,7 @@ void CanConfigurationWidget::addsignalselect(const QString &winName, const QStri
 {
     QString chnname = m_channel.name;
 
-    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();   
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
     if(winName == ""){
         obj.getMainwindow()->quickCreateGraphic();
         QList<GraphicWidget *> graphiclist = obj.getGraphicList();

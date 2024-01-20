@@ -166,7 +166,6 @@ void ReplayParseThread::parseObjectToCanFdFrame(const VBLCANFDMessage64_2 &canFd
 
 qint64 ReplayParseThread::calRelativeTime(qint64 cur)
 {
-    qDebug() << cur << m_lastTime << cur - m_lastTime;
     qint64 ret = 0;
     if(m_lastTime != 0)
     {

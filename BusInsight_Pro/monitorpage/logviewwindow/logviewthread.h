@@ -26,8 +26,12 @@ protected:
 
 private:
     int getLogCount();
-    bool parseObjectToCanData(const VBLCANMessage2 &canMsg,std::shared_ptr<BusDataFrame> &dataframe);
-    bool parseObjectToCanFdData(const VBLCANFDMessage64_2 &canFdMsg,std::shared_ptr<BusDataFrame> &dataframe);
+    std::shared_ptr<BusDataFrame> parseObjectToCanFrame(const VBLCANMessage1 &canMsg);
+    std::shared_ptr<BusDataFrame> parseObjectToCanFrame(const VBLCANMessage2 &canMsg);
+    std::shared_ptr<BusDataFrame> parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFdMsg);
+    std::shared_ptr<BusDataFrame> parseObjectToCanFdFrame(const VBLCANFDMessage64_2 &canFdMsg);
+
+    qint64 calRelativeTime(qint64 cur);
 
 private:
     bool m_running = true;
@@ -35,6 +39,7 @@ private:
     int m_logCount = -1;
 
     int m_startIdx = 0;
+    qint64 m_lastTime = 0;  //记录上一次的时间，用于计算间隔时间
 };
 
 #endif // LOGVIEWTHREAD_H

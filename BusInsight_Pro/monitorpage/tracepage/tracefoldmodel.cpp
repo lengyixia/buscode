@@ -31,4 +31,9 @@ void TraceFoldModel::removeAllData()
     m_itemMap.clear();
 }
 
+//void TraceFoldModel::updateUi()
+//{
+
+//}
+
 
