@@ -116,7 +116,7 @@ static void analysisFrdata(FrRecvCallBack callback,PRxMsg&& messag)
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.moduleName<<8|messag->m_errCode.errCode;
     callback(ff,messag->m_Id.flexrayId.slotId,messag->m_Id.flexrayId.offset,messag->m_Id.flexrayId.repetition,messag->option.FrOption.cycleCount,messag->dataLeng,messag->data
-             ,messag->m_timestamp.alltime,ecode,messag->PortName);
+             ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->PortName);
 }
 
 int wbSetFrRecvCallBack(const wb_int8_t *portname, FrRecvCallBack cb)
@@ -177,6 +177,7 @@ int wbRecvFrMsg(const wb_int8_t *portname,
                      wb_uint8_t *readDataLen,
                      wb_uint64_t *timeinfo,
                      wb_uint16_t *errcode,
+                     wb_int8_t*   msgName , //用户至少分配120字节的数组
                      wb_uint32_t maxWaitTime)
 {
     std::string port(portname);
@@ -205,9 +206,9 @@ int wbRecvFrMsg(const wb_int8_t *portname,
     * cycleCount=rxMess.option.FrOption.cycleCount;
     memcpy(dataptr,rxMess.data,rxMess.dataLeng);
     * readDataLen=rxMess.dataLeng;
-
     memcpy(timeinfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
     *errcode=rxMess.m_errCode.moduleName<<8|rxMess.m_errCode.errCode;
+    strcpy(msgName,rxMess.frameName);
     return SUCCESS;
 }
 
@@ -360,9 +361,11 @@ int wbRecvMsgByFrHandle(const WB_HANDLE handle,
                             wb_uint8_t *dataptr,
                             wb_uint8_t *readDataLen,
                             wb_uint64_t *timeinfo,
-                            wb_uint16_t *errcode,
-                            wb_uint32_t maxWaitTime,
-                            wb_int8_t* chnName)
+                            wb_uint16_t* errcode , //错误码
+                            wb_int8_t msgName[120],   // 此消息的端口名
+                            wb_int8_t chnName[20],   // 此消息的端口名
+                            wb_uint32_t maxWaitTime //最长读取时间 ms
+                            )
 {
     RxDataMessage rxMess;
     wb_uint16_t leng=1;
@@ -386,6 +389,7 @@ int wbRecvMsgByFrHandle(const WB_HANDLE handle,
     memcpy(timeinfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
     *errcode=rxMess.m_errCode.moduleName<<8|rxMess.m_errCode.errCode;
     strncpy(chnName,rxMess.PortName,MAX_PORTNAME_LEN);
+    strcpy(msgName,rxMess.frameName);
     return SUCCESS;
 }
 

@@ -264,6 +264,9 @@ int wbGetSlaveIds(const wb_int8_t *chnName, wb_uint8_t *ids, wb_uint8_t *idNum,w
     int ret=sendLinSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
+        if(response.empty())
+            return ERR_DEVICE_RESPONSE_INVALID;
+        response.erase(response.begin());  //第一个字节是是否操作静态区的标志
         if(*idNum<response.size())
             return ERR_NO_ENOUGH_SPACE;
         *idNum=response.size();
@@ -288,6 +291,9 @@ int wbGetSlaveDataById(const wb_int8_t *chnName, wb_uint8_t id, wb_uint8_t *enab
     int ret=sendLinSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
+      if(response.empty())
+            return ERR_DEVICE_RESPONSE_INVALID;
+      response.erase(response.begin()); //第一个字节是是否操作静态区的标志
       if(response.size()<=1)
             return ERR_PARA_NOT_CONFIGURED;
       if(response.size()<=4)

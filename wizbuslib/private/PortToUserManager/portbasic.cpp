@@ -64,8 +64,8 @@ void PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
             msg->m_errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
             msg->m_errCode.errCode=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
             msg->isTx=data->at(1)&0x40;
-            msg->m_Id.flexrayId.slotId=changeEndian(*(wb_uint16_t*)(data->data()+2));
-            if(msg->isTx) //接收且注册了Fr解析ID的回调函数
+            msg->m_Id.flexrayId.slotId=((data->at(2)&0x7)<<8)+data->at(3);
+            if(msg->isTx)
             {
                 msg->option.FrOption.frOption= data->at(4);
                 msg->m_Id.flexrayId.offset=data->at(5);
@@ -74,14 +74,17 @@ void PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
             }
             else
             {
-                std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
-                if(FrIdCalcFuncMap[portName])
-                {
-                    std::string msgName;
-                    msg->option.FrOption.cycleCount=data->at(5);
-                    FrIdCalcFuncMap[portName](msg->option.FrOption.cycleCount,msg->m_Id,msgName);
-                    strncpy(msg->frameName,msgName.c_str(),120);
-                }
+                msg->option.FrOption.cycleCount=data->at(5);
+                msg->m_Id.flexrayId.offset=0;
+                msg->m_Id.flexrayId.repetition=0;
+            }
+            std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
+            if(FrIdCalcFuncMap[portName])
+            {
+
+                std::string msgName;
+                FrIdCalcFuncMap[portName](msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+                strncpy(msg->frameName,msgName.c_str(),120);
             }
             int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
             msg->dataLeng=dataleng;
@@ -183,7 +186,7 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64
             msg[i].isTx=data[i]->second->at(1)&0x40;
             if(data[i]->second->at(0)==WizbusFLEXRAY)
             {
-                msg[i].m_Id.flexrayId.slotId=changeEndian(*(wb_uint16_t*)(data[i]->second->data()+2));
+                msg[i].m_Id.flexrayId.slotId=((data[i]->second->at(2)&0x7)<<8)+data[i]->second->at(3);
                 if(msg[i].isTx)
                 {
                     msg[i].option.FrOption.frOption= data[i]->second->at(4);
@@ -193,14 +196,17 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64
                 }
                 else
                 {
-                    std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
-                    if(FrIdCalcFuncMap[data[i]->first])
-                     {
-                         msg[i].option.FrOption.cycleCount=data[i]->second->at(5);
-                         std::string msgName;
-                         FrIdCalcFuncMap[data[i]->first](msg[i].option.FrOption.cycleCount,msg[i].m_Id,msgName);
-                         strncpy(msg->frameName,msgName.c_str(),120);
-                      }
+                    msg[i].option.FrOption.cycleCount=data[i]->second->at(5);
+                    msg[i].m_Id.flexrayId.offset=0;
+                    msg[i].m_Id.flexrayId.repetition=0;
+                }
+                std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
+                if(FrIdCalcFuncMap[data[i]->first])
+                {
+
+                    std::string msgName;
+                    FrIdCalcFuncMap[data[i]->first](msg[i].option.FrOption.cycleCount,msg[i].m_Id,msgName);
+                    strncpy(msg[i].frameName,msgName.c_str(),120);
                 }
             }
             else
@@ -250,7 +256,7 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t w
             msg->isTx=data[i]->second->at(1)&0x40;
             if(data[i]->second->at(0)==WizbusFLEXRAY)
             {
-                msg->m_Id.flexrayId.slotId=changeEndian(*(wb_uint16_t*)(data[i]->second->data()+2));
+                msg->m_Id.flexrayId.slotId=((data[i]->second->at(2)&0x7)<<8)+data[i]->second->at(3);
                 if(msg->isTx)
                 {
                     msg->option.FrOption.frOption= data[i]->second->at(4);
@@ -260,15 +266,17 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t w
                 }
                 else
                 {
-                    std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
-                    if(FrIdCalcFuncMap[data[i]->first])
-                    {
-                        msg->option.FrOption.cycleCount=data[i]->second->at(5);
-                        std::string msgName;
-                        FrIdCalcFuncMap[data[i]->first](msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+                    msg->option.FrOption.cycleCount=data[i]->second->at(5);
+                    msg->m_Id.flexrayId.offset=0;
+                    msg->m_Id.flexrayId.repetition=0;
+                }
+                std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
+                if(FrIdCalcFuncMap[data[i]->first])
+                {
 
-                        strncpy(msg->frameName,msgName.c_str(),120);
-                    }
+                    std::string msgName;
+                    FrIdCalcFuncMap[data[i]->first](msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+                    strncpy(msg->frameName,msgName.c_str(),120);
                 }
             }
             else

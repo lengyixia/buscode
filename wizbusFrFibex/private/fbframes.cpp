@@ -213,27 +213,33 @@ void ChnFibex::CalcFrMesageId(int cyclecount, wizbus::MessageID &id, std::string
         }
         else
         {
+
             auto chn=fibex->m_channels.begin().value();
-            QList<ASAM::FIBEX::FBFrame*> matchedFrames = chn->m_slotFrames.values(id.flexrayId.slotId);
             ASAM::FIBEX::FBFrame *fbFrame = NULL;
-            for (auto f : matchedFrames) {
-                if (!((cyclecount - f->m_baseCycle) % (f->m_cycleRepetition))
-                    ) {
-                    fbFrame = f;
-                    break;
-                }
-            }
-            if(!fbFrame)
+            if(id.flexrayId.repetition) //repetition有值，为接收的帧
             {
-                framename="";
-                id.flexrayId.offset=0;
-                id.flexrayId.repetition=0;
+                FibexFrameKey key(id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition);
+                fbFrame=chn->m_frames.value(key);
+                if(fbFrame)
+                    framename=fbFrame->name().toStdString();
             }
             else
             {
-                id.flexrayId.offset= fbFrame->m_baseCycle;
-                id.flexrayId.repetition=fbFrame->m_cycleRepetition;
-                framename=fbFrame->name().toStdString();
+                QList<ASAM::FIBEX::FBFrame*> matchedFrames = chn->m_slotFrames.values(id.flexrayId.slotId);
+
+                for (auto f : matchedFrames) {
+                    if (!((cyclecount - f->m_baseCycle) % (f->m_cycleRepetition))
+                        ) {
+                        fbFrame = f;
+                        break;
+                    }
+                }
+                if(fbFrame)
+                {
+                    id.flexrayId.offset= fbFrame->m_baseCycle;
+                    id.flexrayId.repetition=fbFrame->m_cycleRepetition;
+                    framename=fbFrame->name().toStdString();
+                }
             }
         }
     }

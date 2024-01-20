@@ -36,6 +36,16 @@ static void analysisLindataObj(LIN_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
         ,checkSum,messag->m_timestamp.alltime,ecode,messag->PortName);
 }
 
+static void analysisFrdataObj(FR_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
+{
+    wb_uint8_t ff=0;
+    ff=messag->option.FrOption.frOption;
+    messag->isTx?SET_BIT(ff,0):ff;
+    uint16_t ecode=messag->m_errCode.moduleName<<8|messag->m_errCode.errCode;
+    obj(ff,messag->m_Id.flexrayId.slotId,messag->m_Id.flexrayId.offset,messag->m_Id.flexrayId.repetition
+        ,messag->option.FrOption.cycleCount,messag->dataLeng,messag->data
+        ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->PortName);
+}
 
 int wbSetCanRecvCallBackObj(const wb_int8_t *portname, CAN_RECV_FUNCITON_OBJECT obj)
 {
@@ -168,4 +178,22 @@ int wbSetDoLinRecvDataCallBackObj(const wb_int8_t *portName, DOLINDATA_FUNCTION_
     if(WizbusLIN!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->setDoLinRecvCallBack(port,obj);
+}
+
+int wbSetFrRecvCallBackObj(const wb_int8_t *portName, FR_RECV_FUNCITON_OBJECT obj)
+{
+    std::string port(portName);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    auto protocol=Usermanager->getPortProtol(port);
+    if(WizbusFLEXRAY!=protocol)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    auto f=std::bind(analysisFrdataObj,obj,std::placeholders::_1);
+    return Usermanager->setRxMessageCallBack(port,f);
+}
+
+int wbSetFrHandleRecvCallBackObj(WB_HANDLE handle, FR_RECV_FUNCITON_OBJECT obj)
+{
+    auto f=std::bind(analysisFrdataObj,obj,std::placeholders::_1);
+    return  Usermanager->setHandleRxCallBack(handle,f);
 }
