@@ -106,16 +106,14 @@ void CanSigDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
         }
         case CanSigColumn::PhyValue:
         {
-            int j = value.toString().indexOf("]");
-            QString temp = value.toString().mid(j+1,-1);
             if(QLineEdit *le = qobject_cast<QLineEdit*>(editor))
             {
-                le->setText(temp);
+                le->setText(value.toString());
             }
             else
             {
                 QComboBox *cb = qobject_cast<QComboBox *>(editor);
-                cb->setCurrentText(temp);
+                cb->setCurrentText(value.toString());
             }
             return;
         }

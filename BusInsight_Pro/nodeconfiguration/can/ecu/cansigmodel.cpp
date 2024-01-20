@@ -163,11 +163,20 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     }
     case CanSigColumn::PhyValue:
     {
-        double rawValue;
-        int i = value.toString().indexOf("]");
-        QString temp = value.toString().mid(i+1,-1);
-        if(!it->getValueDescriptionValue(temp,rawValue)) return false;
-
+        QString valueStr = value.toString();
+        bool ok = false;
+        double valueNum = valueStr.toDouble(&ok);
+        double rawValue = 0;
+        if(ok)  //lineedit
+        {
+            rawValue = it->physicalToRawValue(valueNum);
+        }
+        else    //combobox
+        {
+            int i = value.toString().indexOf("]");
+            QString temp = value.toString().mid(i+1);
+            if(!it->getValueDescriptionValue(temp,rawValue)) return false;
+        }
         it->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),rawValue);
         emit dataChanged(index, index);
         return true;
