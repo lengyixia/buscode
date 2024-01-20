@@ -458,6 +458,7 @@ private slots:
 
     void on_fdBrsEnable1_stateChanged(int state);
 
+
 private:
 	static const char *titleName;
 	static const char *dbcTitle;
