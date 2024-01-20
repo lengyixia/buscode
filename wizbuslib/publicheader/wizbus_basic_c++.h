@@ -53,6 +53,24 @@ typedef std::function<void(wb_uint8_t, /*bit0：tx/rx indicator*/
                            wb_uint16_t,/*errorcode */
                            wb_int8_t*  /*channel name*/
                            )> LIN_RECV_FUNCITON_OBJECT;
+/*!
+ *  Prototype of using Flexray paramitor to receive Fr message callback function object
+ * \param    set the paramitor notes
+ * \return none
+ * */
+typedef std::function<void(
+                        wb_uint8_t,    /*option: bit0:tx/rx指示*/
+                        wb_uint16_t,     /*slotid*/
+                        wb_uint8_t,     /*offset*/
+                        wb_uint8_t,     /*repetition*/
+                        wb_uint8_t,     /*cyclecount*/
+                        wb_uint8_t,     /*数据长度*/
+                        wb_uint8_t*,    /*数据指针*/
+                        wb_uint64_t,    /*消息时间*/
+                        wb_uint16_t,     /*错误码*/
+                        wb_int8_t* ,    /*消息名字*/
+                        wb_int8_t*     /*端口名字*/
+                           )> FR_RECV_FUNCITON_OBJECT;
 
 /*!
  *  Prototype of callback function object for receiving CAN busload
@@ -162,13 +180,21 @@ WB_SHARED_EXPORT int wbSetDoCanRecvDataCallBackObj(const wb_int8_t *portName, DO
 WB_SHARED_EXPORT int wbSetDoLinRecvDataCallBackObj(const wb_int8_t *portName,DOLINDATA_FUNCTION_OBJ obj);
 
 /*!
- *  Set the callback function for reading LIN data , which is equivalent to wbSetCanRecvCallBack or wbSetCanHandleRecvCallBack
+ *  Set the callback function for reading LIN data , which is equivalent to wbSetLinRecvCallBack or wbSetLinHandleRecvCallBack
  * \param@in portName/handle: the dest to operate
  * \param@in obj: a callback obj
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbSetLinRecvCallBackObj(const wb_int8_t *portName, LIN_RECV_FUNCITON_OBJECT obj);
 WB_SHARED_EXPORT int wbSetLinHandleRecvCallBackObj(WB_HANDLE handle, LIN_RECV_FUNCITON_OBJECT obj);
+/*!
+ *  Set the callback function for reading FR data , which is equivalent to wbSetCanRecvCallBack or wbSetCanHandleRecvCallBack
+ * \param@in portName/handle: the dest to operate
+ * \param@in obj: a callback obj
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int wbSetFrRecvCallBackObj(const wb_int8_t *portName, FR_RECV_FUNCITON_OBJECT obj);
+WB_SHARED_EXPORT int wbSetFrHandleRecvCallBackObj(WB_HANDLE handle, FR_RECV_FUNCITON_OBJECT obj);
 
 /*!
  *  Set the callback function for detection port change or device change
