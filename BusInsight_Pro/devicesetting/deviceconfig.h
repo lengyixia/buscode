@@ -16,6 +16,7 @@
 #include <QButtonGroup>
 #include "wizbus_types.h"
 #include <QObject>
+#include "wizbus_message.h"
 
 
 /// @date: 2023.08.30 change by name
@@ -361,6 +362,9 @@ public slots:
     void on_datarefresh_clicked();
     void on_canfdrefresh_clicked();
     void onUpdatecanChnList(int nums);
+    void on_cansamplepoint(int index);
+    void on_canfdsamplepoint(int index);
+
 private slots:
     void recshowdata(QByteArray m_rdata);
     void on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeWidgetItem *item, int column);
@@ -682,6 +686,9 @@ private:
 
     QMap<int, QComboBox*> map;
     QMap<QString,int> totalChannel;
+
+    wizbus::SamplePoint_T m_samplepoint2[1024] = {0};
+    wizbus::SamplePoint_T m_samplepoint3[1024] = {0};
 
 };
 

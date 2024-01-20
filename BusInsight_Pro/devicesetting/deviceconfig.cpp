@@ -506,6 +506,13 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum,int linnu
     QObject::connect(ui->availableDevice, static_cast<void (QComboBox::*)(const QString&)>(&QComboBox::currentIndexChanged),
                      this, &DeviceConfig::on_availableDeviceChanged);
 
+    QObject::connect(ui->leCan1BtSpt, QOverload<int>::of(&QComboBox::currentIndexChanged),
+                     this, &DeviceConfig::on_cansamplepoint);
+
+    QObject::connect(ui->leCan1FDBtSpt, QOverload<int>::of(&QComboBox::currentIndexChanged),
+                     this, &DeviceConfig::on_canfdsamplepoint);
+
+
     const QRect availableGeometry = QApplication::desktop()->availableGeometry(this);
     int h = availableGeometry.height() * 3 / 4;
     int w = h * 850 / 600;
@@ -3760,20 +3767,20 @@ void DeviceConfig::on_datarefresh_clicked()
 //                               brp,
 //                               sjw);
 
-    SamplePoint_T m_samplepoint[1024] = {0};
+
 
     unsigned short len = 0;
 
     wbGetCanSamplePointList((const wb_int8_t *)curDevName.toLatin1().data(),
                                              canrate,
-                                             m_samplepoint,
+                                             m_samplepoint2,
                                              &len,
                                              0
                                              );
 
     for (int i =0;i<len;i++)
     {
-        wgBtSpt->addItem(QString::number(m_samplepoint[i].sample,'f',1));
+        wgBtSpt->addItem(QString::number(m_samplepoint2[i].sample,'f',1));
     }
 
 
@@ -3788,12 +3795,53 @@ void DeviceConfig::on_datarefresh_clicked()
 //    wgBtSjw->setText(QString::number(sjw[0],16));
 //    wgBtBrp->setText(QString::number(brp[0],16));
 
-    wgBtSpt->setCurrentText(QString::number(m_samplepoint[0].sample,'f',1));
-    wgBtPrs->setText(QString::number(m_samplepoint[0].pro_seg,10));
-    wgBtPs1->setText(QString::number(m_samplepoint[0].phase_seg1,10));
-    wgBtPs2->setText(QString::number(m_samplepoint[0].phase_seg2,10));
-    wgBtSjw->setText(QString::number(m_samplepoint[0].rJumpwidth,10));
-    wgBtBrp->setText(QString::number(m_samplepoint[0].preDivider,10));
+    wgBtSpt->setCurrentText(QString::number(m_samplepoint2[0].sample,'f',1));
+    wgBtPrs->setText(QString::number(m_samplepoint2[0].pro_seg,10));
+    wgBtPs1->setText(QString::number(m_samplepoint2[0].phase_seg1,10));
+    wgBtPs2->setText(QString::number(m_samplepoint2[0].phase_seg2,10));
+    wgBtSjw->setText(QString::number(m_samplepoint2[0].rJumpwidth,10));
+    wgBtBrp->setText(QString::number(m_samplepoint2[0].preDivider,10));
+}
+
+void DeviceConfig::on_cansamplepoint(int index)
+{
+    /*QComboBox *wgBtRate               = ui->cbCan1BtRate;        //((idx == 1) ? ui->cbCan1BtRate : ui->cbCan2BtRate);
+    QComboBox *wgBtSpt                = ui->leCan1BtSpt;
+    QComboBox *wgBtRate               = ui->cbCan1BtRate; */       //((idx == 1) ? ui->cbCan1BtRate : ui->cbCan2BtRate);
+    QComboBox *wgBtSpt                = ui->leCan1BtSpt;         //((idx == 1) ? ui->leCan1BtSpt : ui->leCan2BtSpt);
+    QLineEdit *wgBtPrs                = ui->leCan1BtPrs;         //((idx == 1) ? ui->leCan1BtPrs : ui->leCan2BtPrs);
+    QLineEdit *wgBtPs1                = ui->leCan1BtPs1;         //((idx == 1) ? ui->leCan1BtPs1 : ui->leCan2BtPs1);
+    QLineEdit *wgBtPs2                = ui->leCan1BtPs2;         //((idx == 1) ? ui->leCan1BtPs2 : ui->leCan2BtPs2);
+    QLineEdit *wgBtSjw                = ui->leCan1BtSjw;         //((idx == 1) ? ui->leCan1BtSjw : ui->leCan2BtSjw);
+    QLineEdit *wgBtBrp                = ui->leCan1BtBrp;         //((idx == 1) ? ui->leCan1BtBrp : ui->leCan2BtBrp);
+    QLineEdit *wgBtDiv8               = ui->leCan1BtDiv8;
+
+    wgBtSpt->setCurrentText(QString::number(m_samplepoint2[index].sample,'f',1));
+    wgBtPrs->setText(QString::number(m_samplepoint2[index].pro_seg,10));
+    wgBtPs1->setText(QString::number(m_samplepoint2[index].phase_seg1,10));
+    wgBtPs2->setText(QString::number(m_samplepoint2[index].phase_seg2,10));
+    wgBtSjw->setText(QString::number(m_samplepoint2[index].rJumpwidth,10));
+    wgBtBrp->setText(QString::number(m_samplepoint2[index].preDivider,10));
+}
+
+void DeviceConfig::on_canfdsamplepoint(int index)
+{
+    /*QComboBox *wgBtRate               = ui->cbCan1BtRate;        //((idx == 1) ? ui->cbCan1BtRate : ui->cbCan2BtRate);
+    QComboBox *wgBtSpt                = ui->leCan1BtSpt;
+    QComboBox *wgFDBtRate             = ui->cbCan1FDBtRate; */     //((idx == 1) ? ui->cbCan1FDBtRate : ui->cbCan2FDBtRate);
+    QComboBox *wgFDBtSpt              = ui->leCan1FDBtSpt;       //((idx == 1) ? ui->leCan1FDBtSpt : ui->leCan2FDBtSpt);
+    QLineEdit *wgFDBtPrs              = ui->leCan1FDBtPrs;       //((idx == 1) ? ui->leCan1FDBtPrs : ui->leCan2FDBtPrs);
+    QLineEdit *wgFDBtPs1              = ui->leCan1FDBtPs1;       //((idx == 1) ? ui->leCan1FDBtPs1 : ui->leCan2FDBtPs1);
+    QLineEdit *wgFDBtPs2              = ui->leCan1FDBtPs2;       //((idx == 1) ? ui->leCan1FDBtPs2 : ui->leCan2FDBtPs2);
+    QLineEdit *wgFDBtSjw              = ui->leCan1FDBtSjw;       //((idx == 1) ? ui->leCan1FDBtSjw : ui->leCan2FDBtSjw);
+    QLineEdit *wgFDBtBrp              = ui->leCan1FDBtBrp;
+
+    wgFDBtSpt->setCurrentText(QString::number(m_samplepoint3[index].sample,'f',1));
+    wgFDBtPrs->setText(QString::number(m_samplepoint3[index].pro_seg,10));
+    wgFDBtPs1->setText(QString::number(m_samplepoint3[index].phase_seg1,10));
+    wgFDBtPs2->setText(QString::number(m_samplepoint3[index].phase_seg2,10));
+    wgFDBtSjw->setText(QString::number(m_samplepoint3[index].rJumpwidth,10));
+    wgFDBtBrp->setText(QString::number(m_samplepoint3[index].preDivider,10));
 }
 
 void DeviceConfig::on_canfdrefresh_clicked()
@@ -3840,11 +3888,11 @@ void DeviceConfig::on_canfdrefresh_clicked()
     unsigned char fdsjw[1];
 
 
-    SamplePoint_T m_samplepoint1[1024] = {0};
+//    SamplePoint_T m_samplepoint1[1024] = {0};
     unsigned short len;
     wbGetCanSamplePointList((const wb_int8_t *)curDevName.toLatin1().data(),
                                              fdcanrate,
-                                             m_samplepoint1,
+                                             m_samplepoint3,
                                              &len,
                                              1
                                              );
@@ -3862,17 +3910,17 @@ void DeviceConfig::on_canfdrefresh_clicked()
 
     for (int i =0;i<len;i++)
     {
-        wgFDBtSpt->addItem(QString::number(m_samplepoint1[i].sample,'f',1));
+        wgFDBtSpt->addItem(QString::number(m_samplepoint3[i].sample,'f',1));
     }
 //   qInfo()<<"result11 "<<b;
 //       wgFDRatePdv->setChecked(fdpreandcus[0]);
 //       wgFDBtRate->setCurrentText(QString::number(fdcanrate,10));
-    wgFDBtSpt->setCurrentText(QString::number(m_samplepoint1[0].sample,'f',1));
-    wgFDBtPrs->setText(QString::number(m_samplepoint1[0].pro_seg,10));
-    wgFDBtPs1->setText(QString::number(m_samplepoint1[0].phase_seg1,10));
-    wgFDBtPs2->setText(QString::number(m_samplepoint1[0].phase_seg2,10));
-    wgFDBtSjw->setText(QString::number(m_samplepoint1[0].rJumpwidth,10));
-    wgFDBtBrp->setText(QString::number(m_samplepoint1[0].preDivider,10));
+    wgFDBtSpt->setCurrentText(QString::number(m_samplepoint3[0].sample,'f',1));
+    wgFDBtPrs->setText(QString::number(m_samplepoint3[0].pro_seg,10));
+    wgFDBtPs1->setText(QString::number(m_samplepoint3[0].phase_seg1,10));
+    wgFDBtPs2->setText(QString::number(m_samplepoint3[0].phase_seg2,10));
+    wgFDBtSjw->setText(QString::number(m_samplepoint3[0].rJumpwidth,10));
+    wgFDBtBrp->setText(QString::number(m_samplepoint3[0].preDivider,10));
 }
 
 void DeviceConfig::feedbackCAN(int subBusId)
