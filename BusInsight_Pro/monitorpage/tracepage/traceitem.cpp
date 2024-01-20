@@ -38,7 +38,7 @@ void TraceItem::setDataList(const std::shared_ptr<BusDataFrame> &dataFrame)
            << (dataFrame->istx ? "Tx" : "Rx")
            << dataFrame->datalen
            << dataFrame->info
-           << dataFrame->data.toHex(' ');
+           << QString(dataFrame->data.toHex(' ')).toUpper();
 }
 
 void TraceItem::appendChild(TraceItem *child)

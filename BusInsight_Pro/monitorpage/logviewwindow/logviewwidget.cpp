@@ -3,6 +3,11 @@
 #include <QFileDialog>
 #include <QLabel>
 #include <QTimer>
+#include <QMenu>
+#include <QLineEdit>
+#include <QComboBox>
+#include <QToolBar>
+#include <QToolButton>
 #include "tracemodel.h"
 #include "traceproxymodel.h"
 #include "logviewthread.h"
@@ -21,6 +26,7 @@ LogViewWidget::LogViewWidget(QWidget *parent) :
 
     initLoadControl();
     initDataView();
+    initToolBar();
     m_filterTreeWidget = new FilterTreeWidget(m_filterData,this);
     connect(m_filterTreeWidget,&FilterTreeWidget::filterDataChange,this,&LogViewWidget::onFilterDataChange);
     ui->splitter->addWidget(m_filterTreeWidget);
@@ -78,10 +84,91 @@ void LogViewWidget::initDataView()
 
     //添加模型
     m_logViewModel = new TraceModel(ui->treeView,this);
+    m_logViewModel->setMaxRow(10000);
     m_proxyModel = new TraceProxyModel(m_filterData,this);
     m_proxyModel->setSourceModel(m_logViewModel);
     ui->treeView->setModel(m_proxyModel);
     m_logViewModel->setViewColumnWidth();
+}
+
+void LogViewWidget::initToolBar()
+{
+    const int size = qApp->style()->pixelMetric(QStyle::PM_SmallIconSize);
+    QToolBar *toolBar = new QToolBar(this);
+    toolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    toolBar->setIconSize(QSize(size, size));
+    ui->verticalLayout->insertWidget(0,toolBar);
+
+    //控制显示的时间格式
+    QToolButton *timeBtn = new QToolButton(this);
+    timeBtn->setPopupMode(QToolButton::InstantPopup);
+    timeBtn->setIcon(QIcon(":/resource/monitorpage/tb_toggleTime.png"));
+    timeBtn->setToolTip("Toggle Time Absolute/Relative");
+    QMenu *timeMenu = new QMenu(this);
+    timeBtn->setMenu(timeMenu);
+    toolBar->addWidget(timeBtn);
+
+    QStringList timeModeList = {"Absolute","Relative","Currently"};
+    QActionGroup *timeActGroup = new QActionGroup(timeMenu);
+    for(int i = 0;i < timeModeList.size();++i)
+    {
+        QAction *act = timeMenu->addAction(QString("Toggle Time ").append(timeModeList[i]));
+        act->setCheckable(true);
+        act->setChecked(i==0);
+        timeActGroup->addAction(act);
+
+        connect(act,&QAction::triggered,[this,i](){
+            TraceTimeMode mode = TraceTimeMode(i);
+            m_logViewModel->setTimeMode(mode);
+        });
+    }
+
+    //打开文件
+    QAction *openAct = toolBar->addAction(QIcon(":/resource/monitorpage/openfile.png"),"Open Log");
+    connect(openAct,&QAction::triggered,this,&LogViewWidget::onOpenActTriggered);
+
+    //文件路径lineedit
+    m_pathLineEdit = new QLineEdit(this);
+    m_pathLineEdit->setReadOnly(true);
+    m_pathLineEdit->setFixedWidth(260);
+    toolBar->addWidget(m_pathLineEdit);
+    toolBar->addSeparator();
+
+    //上一页
+    m_prevPageAct = toolBar->addAction(QIcon(":/resource/monitorpage/prevpage.png"),"Prev Page");
+    m_prevPageAct->setEnabled(false);
+    connect(m_prevPageAct,&QAction::triggered,this,&LogViewWidget::onPrevPageActTriggered);
+
+    //翻页
+    m_pageComboBox = new QComboBox(this);
+    m_pageComboBox->setFixedWidth(150);
+    connect(m_pageComboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),this,&LogViewWidget::onPageCmbCurrentIndexChanged);
+    toolBar->addWidget(m_pageComboBox);
+
+    //下一页
+    m_nextPageAct = toolBar->addAction(QIcon(":/resource/monitorpage/nextpage.png"),"Next Page");
+    m_nextPageAct->setEnabled(false);
+    connect(m_nextPageAct,&QAction::triggered,this,&LogViewWidget::onNextPageActTriggered);
+    toolBar->addSeparator();
+
+    //搜索框
+    m_searchLineEdit = new QLineEdit(this);
+    m_searchLineEdit->setFixedWidth(260);
+    toolBar->addWidget(m_searchLineEdit);
+    connect(m_searchLineEdit,&QLineEdit::returnPressed,this,&LogViewWidget::onSearchLineEditReturnPressed);
+
+    //查前一个
+    QAction *prevSearchAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_searchXminus.png"),"Search Prev");
+    connect(prevSearchAct,&QAction::triggered,this,&LogViewWidget::onPrevSearchActTriggered);
+
+    //查后一个
+    QAction *nexSearchtAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_searchXplus.png"),"Search Next");
+    connect(nexSearchtAct,&QAction::triggered,this,&LogViewWidget::onNextSearchActTriggered);
+    toolBar->addSeparator();
+
+    //过滤
+    QAction *filterAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_filter.png"),"Filter");
+    connect(filterAct,&QAction::triggered,this,&LogViewWidget::onFilterActTriggered);
 }
 
 void LogViewWidget::startLoadAnimation()
@@ -104,20 +191,20 @@ void LogViewWidget::setPageControl()
     bool postEn = (m_LogPageIdx+1 < m_allLogPage);
     bool cmbEn = (m_allLogPage != 0);
 
-    ui->preBtn->setEnabled(preEn);
-    ui->postBtn->setEnabled(postEn);
-    ui->pageComboBox->setEnabled(cmbEn);
+    m_prevPageAct->setEnabled(preEn);
+    m_nextPageAct->setEnabled(postEn);
+    m_pageComboBox->setEnabled(cmbEn);
 
-    QSignalBlocker blocker(ui->pageComboBox);
-    if(m_allLogPage != ui->pageComboBox->count())
+    QSignalBlocker blocker(m_pageComboBox);
+    if(m_allLogPage != m_pageComboBox->count())
     {
-        ui->pageComboBox->clear();
+        m_pageComboBox->clear();
         for(int i =1;i<=m_allLogPage;++i)
         {
-            ui->pageComboBox->addItem(QString("%1/%2").arg(i).arg(m_allLogPage));
+            m_pageComboBox->addItem(QString("%1/%2").arg(i).arg(m_allLogPage));
         }
     }
-    ui->pageComboBox->setCurrentIndex(m_LogPageIdx);
+    m_pageComboBox->setCurrentIndex(m_LogPageIdx);
 }
 
 void LogViewWidget::setCurPageIdx(int idx)
@@ -125,9 +212,9 @@ void LogViewWidget::setCurPageIdx(int idx)
     if(idx<0 || idx>=m_allLogPage) return;
     m_LogPageIdx = idx;
 
-    ui->preBtn->setEnabled(false);
-    ui->postBtn->setEnabled(false);
-    ui->pageComboBox->setEnabled(false);
+    m_prevPageAct->setEnabled(false);
+    m_nextPageAct->setEnabled(false);
+    m_pageComboBox->setEnabled(false);
 
     m_logViewModel->removeAllData();
     m_filterTreeWidget->removeAllData();
@@ -147,7 +234,7 @@ void LogViewWidget::searchText(bool findNext)
         return;
     }
 
-    const QString text = ui->searchLineEdit->text();
+    const QString text = m_searchLineEdit->text();
     QModelIndex index = m_logViewModel->searchText(text,findNext);
     if(index.isValid())
     {
@@ -196,11 +283,11 @@ void LogViewWidget::onFilterDataChange()
     m_logViewModel->updateUi();
 }
 
-void LogViewWidget::on_openBtn_clicked()
+void LogViewWidget::onOpenActTriggered()
 {
     QString logfileName = QFileDialog::getOpenFileName(this, tr("Open Log File"), "./", tr("Log (*.blf)"));
-    if(logfileName.isEmpty() || ui->pathLineEdit->text() == logfileName) return;
-    ui->pathLineEdit->setText(logfileName);
+    if(logfileName.isEmpty() || m_pathLineEdit->text() == logfileName) return;
+    m_pathLineEdit->setText(logfileName);
 
     //清空
     m_logViewModel->removeAllData();
@@ -217,7 +304,27 @@ void LogViewWidget::on_openBtn_clicked()
     m_logViewThread->start();
 }
 
-void LogViewWidget::on_filterBtn_clicked()
+void LogViewWidget::onPrevPageActTriggered()
+{
+    setCurPageIdx(m_LogPageIdx-1);
+}
+
+void LogViewWidget::onNextPageActTriggered()
+{
+    setCurPageIdx(m_LogPageIdx+1);
+}
+
+void LogViewWidget::onPrevSearchActTriggered()
+{
+    searchText(false);
+}
+
+void LogViewWidget::onNextSearchActTriggered()
+{
+    searchText(true);
+}
+
+void LogViewWidget::onFilterActTriggered()
 {
     QList<int> l;
     if (ui->splitter->sizes().at(1))
@@ -231,19 +338,14 @@ void LogViewWidget::on_filterBtn_clicked()
     ui->splitter->setSizes(l);
 }
 
-void LogViewWidget::on_preBtn_clicked()
-{
-    setCurPageIdx(m_LogPageIdx-1);
-}
-
-void LogViewWidget::on_postBtn_clicked()
-{
-    setCurPageIdx(m_LogPageIdx+1);
-}
-
-void LogViewWidget::on_pageComboBox_currentIndexChanged(int index)
+void LogViewWidget::onPageCmbCurrentIndexChanged(int index)
 {
     setCurPageIdx(index);
+}
+
+void LogViewWidget::onSearchLineEditReturnPressed()
+{
+    searchText(true);
 }
 
 void LogViewWidget::on_treeView_collapsed(const QModelIndex &index)
@@ -254,19 +356,4 @@ void LogViewWidget::on_treeView_collapsed(const QModelIndex &index)
 void LogViewWidget::on_treeView_expanded(const QModelIndex &index)
 {
     m_logViewModel->expanded(m_proxyModel->mapToSource(index));
-}
-
-void LogViewWidget::on_prevBtn_clicked()
-{
-    searchText(false);
-}
-
-void LogViewWidget::on_nextBtn_clicked()
-{
-    searchText(true);
-}
-
-void LogViewWidget::on_searchLineEdit_returnPressed()
-{
-    searchText(true);
 }
