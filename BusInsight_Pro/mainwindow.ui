@@ -167,7 +167,7 @@
              <number>0</number>
             </property>
             <property name="currentIndex">
-             <number>1</number>
+             <number>0</number>
             </property>
             <widget class="QWidget" name="page">
              <layout class="QGridLayout" name="gridLayout_4">
@@ -186,6 +186,47 @@
               <property name="spacing">
                <number>0</number>
               </property>
+              <item row="0" column="4">
+               <widget class="QPushButton" name="loadDatabaseBtn">
+                <property name="minimumSize">
+                 <size>
+                  <width>130</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>16777215</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="font">
+                 <font>
+                  <family>等线</family>
+                 </font>
+                </property>
+                <property name="focusPolicy">
+                 <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="text">
+                 <string>Database
+Loadding</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="8">
+               <spacer name="horizontalSpacer">
+                <property name="orientation">
+                 <enum>Qt::Horizontal</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>374</width>
+                  <height>20</height>
+                 </size>
+                </property>
+               </spacer>
+              </item>
               <item row="0" column="0">
                <widget class="QPushButton" name="interfaceBtn">
                 <property name="minimumSize">
@@ -218,64 +259,7 @@ Setting </string>
                 </property>
                </widget>
               </item>
-              <item row="0" column="1">
-               <widget class="QPushButton" name="mappingBtn">
-                <property name="minimumSize">
-                 <size>
-                  <width>130</width>
-                  <height>50</height>
-                 </size>
-                </property>
-                <property name="maximumSize">
-                 <size>
-                  <width>16777215</width>
-                  <height>50</height>
-                 </size>
-                </property>
-                <property name="font">
-                 <font>
-                  <family>等线</family>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-                <property name="focusPolicy">
-                 <enum>Qt::NoFocus</enum>
-                </property>
-                <property name="text">
-                 <string>Channel  
-Mapping</string>
-                </property>
-               </widget>
-              </item>
-              <item row="0" column="2">
-               <widget class="QPushButton" name="loadDatabaseBtn">
-                <property name="minimumSize">
-                 <size>
-                  <width>130</width>
-                  <height>50</height>
-                 </size>
-                </property>
-                <property name="maximumSize">
-                 <size>
-                  <width>16777215</width>
-                  <height>50</height>
-                 </size>
-                </property>
-                <property name="font">
-                 <font>
-                  <family>等线</family>
-                 </font>
-                </property>
-                <property name="focusPolicy">
-                 <enum>Qt::NoFocus</enum>
-                </property>
-                <property name="text">
-                 <string>Database
-Loadding</string>
-                </property>
-               </widget>
-              </item>
-              <item row="0" column="3">
+              <item row="0" column="6">
                <widget class="QPushButton" name="hardwareBtn">
                 <property name="minimumSize">
                  <size>
@@ -303,18 +287,62 @@ Setting   </string>
                 </property>
                </widget>
               </item>
-              <item row="0" column="4">
-               <spacer name="horizontalSpacer">
+              <item row="0" column="3">
+               <widget class="Line" name="line_8">
                 <property name="orientation">
-                 <enum>Qt::Horizontal</enum>
+                 <enum>Qt::Vertical</enum>
                 </property>
-                <property name="sizeHint" stdset="0">
+               </widget>
+              </item>
+              <item row="0" column="1">
+               <widget class="Line" name="line_7">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="5">
+               <widget class="Line" name="line_9">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="2">
+               <widget class="QPushButton" name="mappingBtn">
+                <property name="minimumSize">
                  <size>
-                  <width>374</width>
-                  <height>20</height>
+                  <width>130</width>
+                  <height>50</height>
                  </size>
                 </property>
-               </spacer>
+                <property name="maximumSize">
+                 <size>
+                  <width>16777215</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="font">
+                 <font>
+                  <family>等线</family>
+                  <pointsize>9</pointsize>
+                 </font>
+                </property>
+                <property name="focusPolicy">
+                 <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="text">
+                 <string>Channels
+Mapping</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="7">
+               <widget class="Line" name="line_10">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
+                </property>
+               </widget>
               </item>
              </layout>
             </widget>
@@ -335,7 +363,52 @@ Setting   </string>
               <property name="spacing">
                <number>0</number>
               </property>
-              <item row="0" column="3">
+              <item row="0" column="2">
+               <widget class="QPushButton" name="graphicWBtn">
+                <property name="minimumSize">
+                 <size>
+                  <width>110</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>110</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="text">
+                 <string>Graphic</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="5">
+               <widget class="Line" name="line_13">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="0">
+               <widget class="QPushButton" name="traceWBtn">
+                <property name="minimumSize">
+                 <size>
+                  <width>105</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>105</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="text">
+                 <string>Trace</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="6">
                <widget class="QPushButton" name="busloadWBtn">
                 <property name="minimumSize">
                  <size>
@@ -354,39 +427,21 @@ Setting   </string>
                 </property>
                </widget>
               </item>
-              <item row="0" column="5">
-               <spacer name="horizontalSpacer_2">
+              <item row="0" column="1">
+               <widget class="Line" name="line_11">
                 <property name="orientation">
-                 <enum>Qt::Horizontal</enum>
-                </property>
-                <property name="sizeHint" stdset="0">
-                 <size>
-                  <width>368</width>
-                  <height>20</height>
-                 </size>
-                </property>
-               </spacer>
-              </item>
-              <item row="0" column="0">
-               <widget class="QPushButton" name="traceWBtn">
-                <property name="minimumSize">
-                 <size>
-                  <width>102</width>
-                  <height>50</height>
-                 </size>
-                </property>
-                <property name="maximumSize">
-                 <size>
-                  <width>102</width>
-                  <height>50</height>
-                 </size>
-                </property>
-                <property name="text">
-                 <string>Trace</string>
+                 <enum>Qt::Vertical</enum>
                 </property>
                </widget>
               </item>
-              <item row="0" column="2">
+              <item row="0" column="3">
+               <widget class="Line" name="line_12">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="4">
                <widget class="QPushButton" name="dataWBtn">
                 <property name="minimumSize">
                  <size>
@@ -405,7 +460,27 @@ Setting   </string>
                 </property>
                </widget>
               </item>
-              <item row="0" column="4">
+              <item row="0" column="10">
+               <spacer name="horizontalSpacer_2">
+                <property name="orientation">
+                 <enum>Qt::Horizontal</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>368</width>
+                  <height>20</height>
+                 </size>
+                </property>
+               </spacer>
+              </item>
+              <item row="0" column="7">
+               <widget class="Line" name="line_14">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="8">
                <widget class="QPushButton" name="logviewWBtn">
                 <property name="minimumSize">
                  <size>
@@ -424,22 +499,10 @@ Setting   </string>
                 </property>
                </widget>
               </item>
-              <item row="0" column="1">
-               <widget class="QPushButton" name="graphicWBtn">
-                <property name="minimumSize">
-                 <size>
-                  <width>110</width>
-                  <height>50</height>
-                 </size>
-                </property>
-                <property name="maximumSize">
-                 <size>
-                  <width>110</width>
-                  <height>50</height>
-                 </size>
-                </property>
-                <property name="text">
-                 <string>Graphic</string>
+              <item row="0" column="9">
+               <widget class="Line" name="line_15">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
                 </property>
                </widget>
               </item>
@@ -462,6 +525,77 @@ Setting   </string>
               <property name="spacing">
                <number>0</number>
               </property>
+              <item row="0" column="5">
+               <widget class="Line" name="line_18">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="4">
+               <widget class="QPushButton" name="panelWBtn">
+                <property name="minimumSize">
+                 <size>
+                  <width>110</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>110</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="text">
+                 <string>Panel</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="2">
+               <widget class="QPushButton" name="sendMsgWBtn">
+                <property name="minimumSize">
+                 <size>
+                  <width>125</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>125</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="text">
+                 <string>Messages</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="3">
+               <widget class="Line" name="line_17">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="6">
+               <widget class="QPushButton" name="replayWBtn">
+                <property name="minimumSize">
+                 <size>
+                  <width>110</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>110</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="text">
+                 <string>Replay</string>
+                </property>
+               </widget>
+              </item>
               <item row="0" column="0">
                <widget class="QPushButton" name="ecuWBtn">
                 <property name="minimumSize">
@@ -481,45 +615,7 @@ Setting   </string>
                 </property>
                </widget>
               </item>
-              <item row="0" column="2">
-               <widget class="QPushButton" name="panelWBtn">
-                <property name="minimumSize">
-                 <size>
-                  <width>110</width>
-                  <height>50</height>
-                 </size>
-                </property>
-                <property name="maximumSize">
-                 <size>
-                  <width>110</width>
-                  <height>50</height>
-                 </size>
-                </property>
-                <property name="text">
-                 <string>Panel</string>
-                </property>
-               </widget>
-              </item>
-              <item row="0" column="1">
-               <widget class="QPushButton" name="sendMsgWBtn">
-                <property name="minimumSize">
-                 <size>
-                  <width>125</width>
-                  <height>50</height>
-                 </size>
-                </property>
-                <property name="maximumSize">
-                 <size>
-                  <width>125</width>
-                  <height>50</height>
-                 </size>
-                </property>
-                <property name="text">
-                 <string>Messages</string>
-                </property>
-               </widget>
-              </item>
-              <item row="0" column="4">
+              <item row="0" column="8">
                <spacer name="horizontalSpacer_3">
                 <property name="orientation">
                  <enum>Qt::Horizontal</enum>
@@ -532,22 +628,17 @@ Setting   </string>
                 </property>
                </spacer>
               </item>
-              <item row="0" column="3">
-               <widget class="QPushButton" name="replayWBtn">
-                <property name="minimumSize">
-                 <size>
-                  <width>110</width>
-                  <height>50</height>
-                 </size>
+              <item row="0" column="1">
+               <widget class="Line" name="line_16">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
                 </property>
-                <property name="maximumSize">
-                 <size>
-                  <width>110</width>
-                  <height>50</height>
-                 </size>
-                </property>
-                <property name="text">
-                 <string>Replay</string>
+               </widget>
+              </item>
+              <item row="0" column="7">
+               <widget class="Line" name="line_19">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
                 </property>
                </widget>
               </item>
@@ -570,6 +661,19 @@ Setting   </string>
               <property name="spacing">
                <number>0</number>
               </property>
+              <item row="0" column="2">
+               <spacer name="horizontalSpacer_4">
+                <property name="orientation">
+                 <enum>Qt::Horizontal</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>768</width>
+                  <height>20</height>
+                 </size>
+                </property>
+               </spacer>
+              </item>
               <item row="0" column="0">
                <widget class="QPushButton" name="newtask">
                 <property name="minimumSize">
@@ -590,17 +694,11 @@ Setting   </string>
                </widget>
               </item>
               <item row="0" column="1">
-               <spacer name="horizontalSpacer_4">
+               <widget class="Line" name="line_20">
                 <property name="orientation">
-                 <enum>Qt::Horizontal</enum>
+                 <enum>Qt::Vertical</enum>
                 </property>
-                <property name="sizeHint" stdset="0">
-                 <size>
-                  <width>768</width>
-                  <height>20</height>
-                 </size>
-                </property>
-               </spacer>
+               </widget>
               </item>
              </layout>
             </widget>
@@ -621,6 +719,32 @@ Setting   </string>
               <property name="spacing">
                <number>0</number>
               </property>
+              <item row="0" column="1">
+               <widget class="Line" name="line_21">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="2">
+               <widget class="QPushButton" name="sapyide">
+                <property name="minimumSize">
+                 <size>
+                  <width>114</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>114</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="text">
+                 <string>SapyIDE</string>
+                </property>
+               </widget>
+              </item>
               <item row="0" column="0">
                <widget class="QPushButton" name="pythonWBtn">
                 <property name="minimumSize">
@@ -640,26 +764,7 @@ Setting   </string>
                 </property>
                </widget>
               </item>
-              <item row="0" column="1">
-               <widget class="QPushButton" name="sapyide">
-                <property name="minimumSize">
-                 <size>
-                  <width>110</width>
-                  <height>50</height>
-                 </size>
-                </property>
-                <property name="maximumSize">
-                 <size>
-                  <width>110</width>
-                  <height>50</height>
-                 </size>
-                </property>
-                <property name="text">
-                 <string>SapyIDE</string>
-                </property>
-               </widget>
-              </item>
-              <item row="0" column="2">
+              <item row="0" column="4">
                <spacer name="horizontalSpacer_5">
                 <property name="orientation">
                  <enum>Qt::Horizontal</enum>
@@ -671,6 +776,13 @@ Setting   </string>
                  </size>
                 </property>
                </spacer>
+              </item>
+              <item row="0" column="3">
+               <widget class="Line" name="line_22">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
+                </property>
+               </widget>
               </item>
              </layout>
             </widget>
