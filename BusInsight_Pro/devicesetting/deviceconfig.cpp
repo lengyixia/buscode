@@ -5245,42 +5245,36 @@ void DeviceConfig::on_btnRefresh_clicked()
 
 void DeviceConfig::on_btnPmTblClear_clicked()
 {
-    QString curresult;
-    if (isChinese)
+    QString title = "Delete All";
+    QString content = "All messages will be deleted.Continue?";
+    QStringList btnNames = {"Yes","Cancel"};
+    if(isChinese)
     {
-        curresult = AppMessageBox::warning(this,"全部删除","消息将全部删除，是否继续？",{"确定","取消"});
+        title = "全部删除";
+        content = "消息将全部删除，是否继续？";
+        btnNames = (QStringList() << "确定" << "取消");
     }
-    else
+    QString ret = AppMessageBox::warning(this,title,content,btnNames);
+    if(ret != btnNames[0]) return;
+
+    for(int i=0;i<PERIOD_MSG_NUM ;i++)
     {
-        curresult = AppMessageBox::warning(this,"Delete All","All messages will be deleted.Continue?",{"Yes","Cancel"});
+        setTableCheckBoxStatus(i, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg, false);
+        //        QComboBox* box=qobject_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,PERIOD_CONF_ST::COL_BUS));
+        //        if(box)
+        //            box->setCurrentIndex(0);
+        ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_ID)->setText("");
+        ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_DELAY)->setText("0");
+        ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_PERIOD)->setText("0");
+        ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_FORMAT)->setText("");
+        ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_DATA)->setText("");
+
+        //        QByteArray raw;
+        //        raw = XCmdFrame::buildCfgCmdPeriodicMessageDelete(i);
+        //        pro->sendMsgRaw(raw);
     }
-    if (curresult == "取消" || curresult == "Cancel")
-    {
-        return;
-    }
-    else
-    {
-        for(int i=0;i<PERIOD_MSG_NUM ;i++)
-        {
-            setTableCheckBoxStatus(i, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg, false);
-    //        QComboBox* box=qobject_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,PERIOD_CONF_ST::COL_BUS));
-    //        if(box)
-    //            box->setCurrentIndex(0);
-            ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_ID)->setText("");
-            ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_DELAY)->setText("0");
-            ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_PERIOD)->setText("0");
-            ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_FORMAT)->setText("");
-            ui->tblPeriodicMsg->item(i,PERIOD_CONF_ST::COL_DATA)->setText("");
 
-    //        QByteArray raw;
-    //        raw = XCmdFrame::buildCfgCmdPeriodicMessageDelete(i);
-    //        pro->sendMsgRaw(raw);
-        }
-
-        m_index = -1;
-
-
-
+    m_index = -1;
     //    QList<QTableWidgetItem *> items = ui->tblPeriodicMsg->selectedItems();
 
     //    if (items.count() <= 0)
@@ -5317,9 +5311,6 @@ void DeviceConfig::on_btnPmTblClear_clicked()
     //        raw = XCmdFrame::buildCfgCmdPeriodicMessageDelete(i);
     //        pro->sendMsgRaw(raw);
     //    }
-
-    }
-
 }
 
 void DeviceConfig::on_btnPmTblEnAll_clicked()
@@ -5366,39 +5357,35 @@ void DeviceConfig::handle_pbSSTAdd_clicked(int busIndex)
     resetSSTTableRow(busIndex, tableWidget->rowCount()-1);
 }
 
-void DeviceConfig::handle_pbSSTDelete_clicked(int busIndex)
+void DeviceConfig::handle_pbSSTDelete_clicked(int)
 {
     /// @date: 2023.09.19 change by ly
-    /// @brief:wizbus4 function changed
-    QString curresult;
-    if (isChinese)
+    /// @brief:wizbus4 function changed    
+    QString title = "Delete Message";
+    QString content = "Messages will be deleted.Continue?";
+    QStringList btnNames = {"Yes","Cancel"};
+    if(isChinese)
     {
-        curresult = AppMessageBox::warning(this,"删除","消息将删除，是否继续？",{"确定","取消"});
+        title = "删除";
+        content = "消息将删除，是否继续？";
+        btnNames = (QStringList() << "确定" << "取消");
     }
-    else
-    {
-        curresult = AppMessageBox::warning(this,"Delete Message","Messages will be deleted.Continue?",{"Yes","Cancel"});
-    }
-    if (curresult == "取消" || curresult == "Cancel")
-    {
-        return;
-    }
-    else
-    {
-        QTableWidget *tableWidget = ui->tblLIN1SST;//busIndex?ui->tblLIN2SST:ui->tblLIN1SST;
-        ConnObject &con = AppSingleton<ConnObject>::instance();
-        QString curDevName = con.getRealName(curchn);
-        int rowIndex = tableWidget->currentRow();
-        QString curId = tableWidget->item(rowIndex,1)->text();
-        bool o = true;
-        int xx = curId.toUtf8().toUInt(&o,16);
+    QString ret = AppMessageBox::warning(this,title,content,btnNames);
+    if(ret != btnNames[0]) return;
 
-        if (rowIndex != -1) {
-            int cc = wbClearLinSlaveData(curDevName.toUtf8().constData(),(unsigned char)curId.toUtf8().toUInt(&o,16),1 );
-            tableWidget->removeRow(rowIndex);
-            qInfo()<<"outr"<< cc;
+    QTableWidget *tableWidget = ui->tblLIN1SST;//busIndex?ui->tblLIN2SST:ui->tblLIN1SST;
+    ConnObject &con = AppSingleton<ConnObject>::instance();
+    QString curDevName = con.getRealName(curchn);
+    int rowIndex = tableWidget->currentRow();
+    QString curId = tableWidget->item(rowIndex,1)->text();
+    bool o = true;
+    int xx = curId.toUtf8().toUInt(&o,16);
 
-        }
+    if (rowIndex != -1) {
+        int cc = wbClearLinSlaveData(curDevName.toUtf8().constData(),(unsigned char)curId.toUtf8().toUInt(&o,16),1 );
+        tableWidget->removeRow(rowIndex);
+        qInfo()<<"outr"<< cc;
+
     }
 }
 

@@ -212,31 +212,27 @@ void CanPanelWidget::UpdateSigValue(quint32 msgId,const QString &vName,const QSt
 
 void CanPanelWidget::onNeedDelete(const QString &name)
 {
-    QString curresult;
-    if (isChinese)
+    QString title = "Delete Signal";
+    QString content = "Signal will be deleted.Continue?";
+    QStringList btnNames = {"Yes","Cancel"};
+    if(isChinese)
     {
-        curresult = AppMessageBox::warning(this,"删除","信号将删除，是否继续？",{"确定","取消"});
+        title = "删除";
+        content = "信号将删除，是否继续？";
+        btnNames = (QStringList() << "确定" << "取消");
     }
-    else
+    QString ret = AppMessageBox::warning(this,title,content,btnNames);
+    if(ret != btnNames[0]) return;
+
+    if(m_isRunning)
     {
-        curresult = AppMessageBox::warning(this,"Delete Signal","Signal will be deleted.Continue?",{"Yes","Cancel"});
-    }
-    if (curresult == "取消" || curresult == "Cancel")
-    {
+        AppMessageBox::warning(this,"Delete Failed","Please don't delete signal when running.");
         return;
     }
-    else
-    {
-        if(m_isRunning)
-        {
-            AppMessageBox::warning(this,"Delete Failed","Please don't delete signal when running.");
-            return;
-        }
 
-        auto psf = m_formTable[name];
-        m_formTable.remove(name);
-        psf->deleteLater();
-    }
+    auto psf = m_formTable[name];
+    m_formTable.remove(name);
+    psf->deleteLater();
 }
 
 void CanPanelWidget::addItem(PanelSignalForm *psf)

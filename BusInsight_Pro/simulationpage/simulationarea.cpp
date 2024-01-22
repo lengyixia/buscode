@@ -68,29 +68,25 @@ void SimulationArea::addVirtualNode(BusNode *virtualNode)
 
 void SimulationArea::delVirtualNode(BusNode *virtualNode)
 {
-    QString curresult;
-    if (isChinese)
+    QString title = "Delete Node";
+    QString content = "Node will be deleted.Continue?";
+    QStringList btnNames = {"Yes","Cancel"};
+    if(isChinese)
     {
-        curresult = AppMessageBox::warning(this,"删除","节点将删除，是否继续？",{"确定","取消"});
+        title = "删除节点";
+        content = "节点将删除，是否继续？";
+        btnNames = (QStringList() << "确定" << "取消");
     }
-    else
-    {
-        curresult = AppMessageBox::warning(this,"Delete Node","Node will be deleted.Continue?",{"Yes","Cancel"});
-    }
-    if (curresult == "取消" || curresult == "Cancel")
-    {
-        return;
-    }
-    else
-    {
-        m_virtualNodeList.removeOne(virtualNode);
-        virtualNode->deleteLater();
+    QString ret = AppMessageBox::warning(this,title,content,btnNames);
+    if(ret != btnNames[0]) return;
 
-        int dellen = BusNode::m_normNodeSize.width() + m_nodeMargin;
-        m_lineLabel->setFixedWidth(m_lineLabel->width() - dellen);
-        m_needSize -= QSize(dellen,0);
-        updateNodePos(this->size());
-    }
+    m_virtualNodeList.removeOne(virtualNode);
+    virtualNode->deleteLater();
+
+    int dellen = BusNode::m_normNodeSize.width() + m_nodeMargin;
+    m_lineLabel->setFixedWidth(m_lineLabel->width() - dellen);
+    m_needSize -= QSize(dellen,0);
+    updateNodePos(this->size());
 }
 
 void SimulationArea::addRealNode(BusNode *realNode)
