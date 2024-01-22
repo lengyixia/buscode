@@ -1669,7 +1669,7 @@
         <property name="geometry">
          <rect>
           <x>0</x>
-          <y>-269</y>
+          <y>0</y>
           <width>780</width>
           <height>800</height>
          </rect>

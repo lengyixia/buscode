@@ -1,6 +1,7 @@
 ﻿#include "deviceconfig.h"
 //#include "qscreen.h"
 #include "qlineedit.h"
+#include "qstandarditemmodel.h"
 #include "ui_deviceconfig.h"
 //#include "iproject.h"
 #include "xcmdframe.h"
@@ -777,20 +778,29 @@ void DeviceConfig::initAndShow()
         ui->canFreq1->clear();
         ui->canFreq2->clear();
         brVec = XCmdFrame::getFdArbiBaudrateList();
+        QStringList stringList;
+        stringList << "1000000" << "800000" << "500000"<< "400000" << "250000"<< "200000" << "160000"<< "125000" << "100000";
+        ui->cbCan1BtRate->addItems(stringList);
         for (auto pair : brVec) {
             ui->canFreq1->insertItem(ui->canFreq1->count(), pair.first, pair.second);
             ui->canFreq2->insertItem(ui->canFreq2->count(), pair.first, pair.second);
-            ui->cbCan1BtRate->insertItem(ui->cbCan1BtRate->count(), QString::number(pair.second), pair.second);
+//            ui->cbCan1BtRate->insertItem(ui->cbCan1BtRate->count(), QString::number(pair.second), pair.second);
+//            ui->cbCan1BtRate->setModel(new QStandardItemModel());
+
             ui->cbCan2BtRate->insertItem(ui->cbCan2BtRate->count(), QString::number(pair.second), pair.second);
         }
 
         ui->fdDataFreq1->clear();
         ui->fdDataFreq2->clear();
         brVec = XCmdFrame::getFdDataBaudrateList();
+        QStringList stringList1;
+        stringList1 <<"5000000" << "4000000" << "2500000"<< "2000000"<< "1250000"<<"1000000" << "800000" << "500000"<< "400000" << "250000"<< "200000" << "160000"<< "125000" << "100000";
+        ui->cbCan1FDBtRate->addItems(stringList1);
         for (auto pair : brVec) {
             ui->fdDataFreq1->insertItem(ui->fdDataFreq1->count(), pair.first, pair.second);
             ui->fdDataFreq2->insertItem(ui->fdDataFreq1->count(), pair.first, pair.second);
-            ui->cbCan1FDBtRate->insertItem(ui->cbCan1FDBtRate->count(), QString::number(pair.second), pair.second);
+
+//            ui->cbCan1FDBtRate->insertItem(ui->cbCan1FDBtRate->count(), QString::number(pair.second), pair.second);
             ui->cbCan2FDBtRate->insertItem(ui->cbCan2FDBtRate->count(), QString::number(pair.second), pair.second);
         }
         ui->canFreq1->setCurrentIndex(0);
@@ -1106,7 +1116,6 @@ void DeviceConfig::queryDeviceConfig()
             wgFDRatePdv->setChecked(true);
         }
 
-        wgFDRatePdv->setChecked(fdpreandcus);
         wgFDBtRate->setCurrentText(QString::number(m_samplepoint1->baudrate,10));
         wgFDBtSpt->setCurrentText(QString::number(m_samplepoint1->sample,'f',1));
         wgFDBtPrs->setText(QString::number(m_samplepoint1->pro_seg,10));
@@ -1152,23 +1161,19 @@ void DeviceConfig::queryDeviceConfig()
 
         //获取已配置的slave消息的ID
         unsigned char linid[100] = {0};
-        unsigned char linidnums[1];
-        int a = wbGetSlaveIds((const wb_int8_t *)m_chnname1.toLatin1().constData(),linid,&linidnums[0],1);
+        unsigned char linidnums = 16;
+        int a = wbGetSlaveIds((const wb_int8_t *)m_chnname1.toLatin1().constData(),linid,&linidnums,1);
         qInfo()<<"results"<<a;
 
         //根据ID获取已配置slave消息的具体参数
-//        int nums = static_cast<int>(linidnums);
-//        if (a ==0)
-//        {
-
-//        }
         unsigned char linenable =0;
         unsigned char linckm = 0;
         unsigned char lindata[100] = {0};
         unsigned char linlen = 10;
         QTableWidget *tableWidget = ui->tblLIN1SST;
-        for (int i = 0;i<int(linidnums[0]);i++)
+        for (int i = 0;i<int(linidnums);i++)
         {
+            linlen = 10;
             if (tableWidget->item(i,1) == nullptr)
             {
                 addRow1(tableWidget,LIN_SST_ST::COL_COUNT);
@@ -1181,6 +1186,7 @@ void DeviceConfig::queryDeviceConfig()
                                     lindata,
                                     &linlen,
                                        1);
+            qInfo()<<"c "<<c;
             setTableCheckBoxStatus(i, 0, tableWidget,static_cast<bool>(linenable));//多余代码删除
             //tableWidget->item(i,0)->setCheckState()     //setText(reinterpret_cast<char *>(linenable));
             QString tempp = QString(linid[i]);
@@ -1188,7 +1194,7 @@ void DeviceConfig::queryDeviceConfig()
             tableWidget->item(i,1)->setText(QString::number(linid[i],16));
             setTableCheckBoxStatus(i, 2, tableWidget,static_cast<bool>(linckm));
 //                tableWidget->item(i,2)->setText(reinterpret_cast<char *>(linckm));
-            QByteArray datar = QByteArray((const char*)lindata, linlen);         //unsigned char 类型转字符串，显示格式为16进制，通过qbytearray承接
+//            QByteArray datar = QByteArray((const char*)lindata, linlen);         //unsigned char 类型转字符串，显示格式为16进制，通过qbytearray承接
 //            for (int j=0;j<int(linlen);j++)
 //            {
 //                QString datares = QString::number(lindata[j],16);
@@ -3751,7 +3757,7 @@ void DeviceConfig::on_datarefresh_clicked()
 
     QString curDevName = conobject.getRealName(curchn);//curchn;
 
-    unsigned long long canrate = wgBtRate->currentText().toInt();
+    unsigned long long canrate = wgBtRate->currentText().toULongLong();
     float smpoint = wgBtSpt->currentText().toFloat();
     unsigned char preandcus[1];
     unsigned char seg[1];
@@ -3770,23 +3776,21 @@ void DeviceConfig::on_datarefresh_clicked()
 //                               brp,
 //                               sjw);
 
+    unsigned short len = 100;
 
-
-    unsigned short len = 0;
-
-    wbGetCanSamplePointList((const wb_int8_t *)curDevName.toLatin1().data(),
-                                             canrate,
+    int aa = wbGetCanSamplePointList((const wb_int8_t *)curDevName.toLatin1().data(),
+                                     canrate,
+//                                             wgBtRate->currentIndex()+6,
                                              m_samplepoint2,
                                              &len,
                                              0
                                              );
-
+    qInfo()<<"aa "<<aa;
+    wgBtSpt->clear();
     for (int i =0;i<len;i++)
     {
         wgBtSpt->addItem(QString::number(m_samplepoint2[i].sample,'f',1));
     }
-
-
 
 //    qInfo()<<"result "<<a;
 //    wgStdRatePdv->setChecked(preandcus[0]);
@@ -3797,7 +3801,7 @@ void DeviceConfig::on_datarefresh_clicked()
 //    wgBtPs2->setText(QString::number(seg2[0],16));
 //    wgBtSjw->setText(QString::number(sjw[0],16));
 //    wgBtBrp->setText(QString::number(brp[0],16));
-    wgBtSpt->addItem(QString::number(0));
+//    wgBtSpt->addItem(QString::number(0));
     wgBtSpt->setCurrentText(QString::number(m_samplepoint2[0].sample,'f',1));
     wgBtPrs->setText(QString::number(m_samplepoint2[0].pro_seg,10));
     wgBtPs1->setText(QString::number(m_samplepoint2[0].phase_seg1,10));
@@ -3882,7 +3886,7 @@ void DeviceConfig::on_canfdrefresh_clicked()
     QCheckBox *tresistance            = ui->terminalresistance;
 
     bool o = true;
-    unsigned long long fdcanrate = wgFDBtRate->currentText().toInt();  //重复使用上面的变量名
+    unsigned long long fdcanrate = wgFDBtRate->currentText().toULongLong();  //重复使用上面的变量名
     float fdsmpoint = wgFDBtSpt->currentText().toFloat();
     unsigned char fdpreandcus[1];
     unsigned char fdseg[1];
@@ -3893,9 +3897,10 @@ void DeviceConfig::on_canfdrefresh_clicked()
 
 
 //    SamplePoint_T m_samplepoint1[1024] = {0};
-    unsigned short len;
+    unsigned short len = 100;
     wbGetCanSamplePointList((const wb_int8_t *)curDevName.toLatin1().data(),
-                                             fdcanrate,
+                            fdcanrate,
+//                                             wgFDBtRate->currentIndex(),
                                              m_samplepoint3,
                                              &len,
                                              1
@@ -3911,7 +3916,7 @@ void DeviceConfig::on_canfdrefresh_clicked()
 //                                   fdseg2,
 //                                   fdbrp,
 //                                   fdsjw);
-
+    wgFDBtSpt->clear();
     for (int i =0;i<len;i++)
     {
         wgFDBtSpt->addItem(QString::number(m_samplepoint3[i].sample,'f',1));
@@ -3919,7 +3924,7 @@ void DeviceConfig::on_canfdrefresh_clicked()
 //   qInfo()<<"result11 "<<b;
 //       wgFDRatePdv->setChecked(fdpreandcus[0]);
 //       wgFDBtRate->setCurrentText(QString::number(fdcanrate,10));
-    wgFDBtSpt->addItem(QString::number(0));
+//    wgFDBtSpt->addItem(QString::number(0));
     wgFDBtSpt->setCurrentText(QString::number(m_samplepoint3[0].sample,'f',1));
     wgFDBtPrs->setText(QString::number(m_samplepoint3[0].pro_seg,10));
     wgFDBtPs1->setText(QString::number(m_samplepoint3[0].phase_seg1,10));
