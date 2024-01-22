@@ -905,7 +905,7 @@ int    wbBindFilterToCanHandle(const WB_HANDLE handle,
                                const wbMessageFilter *filter
                                )
 {
-    return Usermanager->setHandleMessageFilter(handle,filter);
+    return Usermanager->setHandleMessageFilter(handle,WizbusCAN,filter);
 }
 
 int    wbUnbindFilterFromCanHandle(const WB_HANDLE hanel)
@@ -1052,7 +1052,7 @@ int wbSetFilterParaOfCanHandle(const WB_HANDLE handle, wb_uint8_t direction, wb_
     filter.idList=filterPara1;
     filter.idLeng=filterPara2;
     filter.protocol=protocol;
-   return Usermanager->setHandleMessageFilter(handle,&filter);
+   return Usermanager->setHandleMessageFilter(handle,WizbusCAN,&filter);
 }
 
 int wbEnableRecvByCanChn(const wb_int8_t *chnName, wb_int8_t enable)

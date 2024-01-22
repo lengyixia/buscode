@@ -20,10 +20,11 @@ bool FlexrayPort::protocolMatch(WizbusProtocol type)
 bool FlexrayPort::ifMessageMatchFilter(const SPData &data)
 {
     std::unique_lock<std::mutex> lock(filterMutex);
-    if(!messageFilter)
+    auto filter=msgFilterMap[(WizbusProtocol)data->at(0)];
+    if(!filter)
         return true;
     bool istx=data->at(1)&0x40;
-    switch (messageFilter->directionFilter) {
+    switch (filter->directionFilter) {
     case 0:
         if(istx)
             return false;
@@ -36,21 +37,21 @@ bool FlexrayPort::ifMessageMatchFilter(const SPData &data)
         break;
     }
 
-    wb_uint32_t id;
-    memcpy(&id,data->data()+3,sizeof(MessageID));
-    id=changeEndian(id);
-    switch (messageFilter->filterType) {
+    MessageID id;
+    id.msgid=0;
+    id.flexrayId.slotId=((data->at(2)&0x7)<<8)+data->at(3);
+    switch (filter->filterType) {
     case 0:
-        if(messageFilter->filterMode==0)
-            return (id>=messageFilter->idList[0])&&(id<=messageFilter->idList[1]);
+        if(filter->filterMode==0)
+            return (id.msgid>=filter->idList[0])&&(id.msgid<=filter->idList[1]);
         else
-            return !((id>=messageFilter->idList[0])&&(id<=messageFilter->idList[1]));
+            return !((id.msgid>=filter->idList[0])&&(id.msgid<=filter->idList[1]));
         break;
     case 1:
     {
-        uint32_t fil=  (messageFilter->idList[0])&messageFilter->idList[1];
-        uint32_t recf=id&messageFilter->idList[1];
-        if(messageFilter->filterMode==0)
+        uint32_t fil=  (filter->idList[0])&filter->idList[1];
+        uint32_t recf=id.msgid&filter->idList[1];
+        if(filter->filterMode==0)
             return fil==recf;
         else
             return fil!=recf;
@@ -58,10 +59,10 @@ bool FlexrayPort::ifMessageMatchFilter(const SPData &data)
     break;
     case 2: //按用户定义列表过滤
     {
-        if(messageFilter->filterMode==0)
-            return contains(messageFilter->idList,id);
+        if(filter->filterMode==0)
+            return contains(filter->idList,id.msgid);
         else
-            return !contains(messageFilter->idList,id);
+            return !contains(filter->idList,id.msgid);
         break;
     }
     default:

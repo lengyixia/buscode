@@ -7,9 +7,10 @@ namespace wizbus {
 typedef wb_uint32_t  CANID;
 
 struct FLEXRAYID{
-    wb_uint32_t repetition:8; //bit8-15： repetition
+    wb_uint32_t slotId:11; //bit0-bit110 :slotid
+    wb_uint32_t reserve:5; //bit11-bit15 :reserve
     wb_uint32_t offset:8;     //bit16-bit23: offset
-    wb_uint32_t slotId:16; //bit24-bit31 :slotid
+    wb_uint32_t repetition:8; //bit24-31： repetition
 };
 
 struct LINID
@@ -159,7 +160,7 @@ struct wbMessageFilter {
 
     //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd
     //当为LIN总线时，该字段无效
-    //当为Flexray总线时，0：只校验slotid，1：slotid,offset,repetition同时校验
+    //当为Flexray总线时，只校验slot id字段，该字段无效
     wb_uint8_t  protocol;
 
     //用户定义的id数组的首地址，必须至少有2个元素

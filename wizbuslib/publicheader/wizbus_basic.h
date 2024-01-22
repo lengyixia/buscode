@@ -336,6 +336,7 @@ WB_SHARED_EXPORT int    wbUnbindChnFromHandle(const WB_HANDLE handle,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbBindFilterToHandle(const WB_HANDLE handle,
+                                              PROTOCOL p,
                                               const wbMessageFilter *filter
                                          );
 
@@ -347,6 +348,7 @@ WB_SHARED_EXPORT int    wbBindFilterToHandle(const WB_HANDLE handle,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetFilterParaOfHandle(const WB_HANDLE handle,
+                                             PROTOCOL p,
                                        wb_uint8_t direction,
                                        wb_uint8_t filterType,
                                        wb_uint8_t filterMode,

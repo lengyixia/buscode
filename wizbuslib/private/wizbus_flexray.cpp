@@ -310,7 +310,7 @@ int wbUnbindChnFromFrHandle(const WB_HANDLE handle, const wb_int8_t *chnName)
 
 int wbBindFilterToFrHandle(const WB_HANDLE handle, const wbMessageFilter *filter)
 {
-    return Usermanager->setHandleMessageFilter(handle,filter);
+    return Usermanager->setHandleMessageFilter(handle,WizbusFLEXRAY,filter);
 }
 
 int wbSetFilterParaOfFrHandle(const WB_HANDLE handle,
@@ -328,7 +328,7 @@ int wbSetFilterParaOfFrHandle(const WB_HANDLE handle,
     filter.idList=filterPara1;
     filter.idLeng=filterPara2;
     filter.protocol=protocol;
-    return Usermanager->setHandleMessageFilter(handle,&filter);
+    return Usermanager->setHandleMessageFilter(handle,WizbusFLEXRAY,&filter);
 }
 
 int wbUnbindFilterFromFrHandle(const WB_HANDLE handle)
