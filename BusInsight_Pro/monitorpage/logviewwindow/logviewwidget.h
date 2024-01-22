@@ -4,8 +4,10 @@
 #include <QWidget>
 #include "tracefilterdata.h"
 #include "wizbus_basic.h"
-class LogViewThread;
 class QLabel;
+class QLineEdit;
+class QComboBox;
+class LogViewThread;
 class TraceModel;
 class TraceProxyModel;
 class FilterTreeWidget;
@@ -28,6 +30,7 @@ protected:
 private:
     void initLoadControl();
     void initDataView();
+    void initToolBar();
 
     void startLoadAnimation();
     void stopLoadAnimation();
@@ -42,25 +45,18 @@ private slots:
     void onUpdateLabel();
     void onFilterDataChange();
 
-    void on_openBtn_clicked();
-
-    void on_filterBtn_clicked();
-
-    void on_preBtn_clicked();
-
-    void on_postBtn_clicked();
-
-    void on_pageComboBox_currentIndexChanged(int index);
+    void onOpenActTriggered();
+    void onPrevPageActTriggered();
+    void onNextPageActTriggered();
+    void onPrevSearchActTriggered();
+    void onNextSearchActTriggered();
+    void onFilterActTriggered();
+    void onPageCmbCurrentIndexChanged(int index);
+    void onSearchLineEditReturnPressed();
 
     void on_treeView_collapsed(const QModelIndex &index);
 
     void on_treeView_expanded(const QModelIndex &index);
-
-    void on_prevBtn_clicked();
-
-    void on_nextBtn_clicked();
-
-    void on_searchLineEdit_returnPressed();
 
 private:
     Ui::LogViewWidget *ui;
@@ -76,6 +72,13 @@ private:
 
     int m_LogPageIdx = 0;
     int m_allLogPage = 0;
+
+    //toolbar控件
+    QLineEdit *m_pathLineEdit = nullptr;
+    QAction *m_prevPageAct = nullptr;
+    QComboBox *m_pageComboBox = nullptr;
+    QAction *m_nextPageAct = nullptr;
+    QLineEdit *m_searchLineEdit = nullptr;
 };
 
 #endif // LOGVIEWWIDGET_H

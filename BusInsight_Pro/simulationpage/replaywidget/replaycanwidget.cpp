@@ -14,6 +14,8 @@
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
 
+static QString lastPath = "./";
+
 ReplayCanWidget::ReplayCanWidget(QWidget *parent) :
     QWidget(parent),
     ui(new Ui::ReplayCanWidget)
@@ -83,6 +85,8 @@ void ReplayCanWidget::fillReplayInfo()
     m_replayInfo.dir = ui->rbReplayTxEnable->isChecked() ? 1 :
                        ui->rbReplayRxEnable->isChecked() ? 2 : 3;
 
+    //先清空，防止上一次的映射残留
+    m_replayInfo.channelMap.clear();
     for(int i =0;i<m_comboBoxList.size();++i)
     {
         if(m_comboBoxList[i]->currentIndex() != 0)
@@ -183,8 +187,10 @@ void ReplayCanWidget::on_pbLoadReplayFile_clicked()
     QString fileName = QFileDialog::getOpenFileName(
                 this,
                 tr("Open Log file"),
-                "./",
+                lastPath,
                 tr("BusInsight Log Files (*.blf)"));
+    if(fileName.isEmpty()) return;
+    lastPath = QFileInfo(fileName).path();
     ui->lineEdit->setText(fileName);
 }
 

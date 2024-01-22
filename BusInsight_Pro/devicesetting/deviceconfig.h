@@ -16,6 +16,7 @@
 #include <QButtonGroup>
 #include "wizbus_types.h"
 #include <QObject>
+#include "wizbus_message.h"
 
 
 /// @date: 2023.08.30 change by name
@@ -358,8 +359,12 @@ public slots:
     //void onCAN1BitTimingSelected();
     void handleCmdResponse5(wb_uint8_t *datalen,wb_uint16_t dll);
 
-	
+    void on_datarefresh_clicked();
+    void on_canfdrefresh_clicked();
     void onUpdatecanChnList(int nums);
+    void on_cansamplepoint(int index);
+    void on_canfdsamplepoint(int index);
+
 private slots:
     void recshowdata(QByteArray m_rdata);
     void on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeWidgetItem *item, int column);
@@ -382,9 +387,9 @@ private slots:
     void on_tblLIN1SST_itemChanged(QTableWidgetItem *item);
     void on_btnRestore_clicked();
     void on_btnReboot_clicked();
-    void on_cbCAN1Enable_toggled(bool checked);
+//    void on_cbCAN1Enable_toggled(bool checked);
     void on_cbCAN2Enable_toggled(bool checked);
-    void on_cbLIN1Enable_toggled(bool checked);
+//    void on_cbLIN1Enable_toggled(bool checked);
 
     void on_btnLoadConfig_clicked();
     void on_btnSaveConfig_clicked();	
@@ -456,6 +461,7 @@ private slots:
     void oncurchannelTextChanged(QString curchn);
 
     void on_fdBrsEnable1_stateChanged(int state);
+
 
 private:
 	static const char *titleName;
@@ -680,6 +686,9 @@ private:
 
     QMap<int, QComboBox*> map;
     QMap<QString,int> totalChannel;
+
+    wizbus::SamplePoint_T m_samplepoint2[1024] = {0};
+    wizbus::SamplePoint_T m_samplepoint3[1024] = {0};
 
 };
 
