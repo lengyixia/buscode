@@ -16,30 +16,32 @@ PortBasic::~PortBasic()
 
 }
 
-void PortBasic::addMessageFilter(const wbMessageFilter *filter)
+void PortBasic::addMessageFilter(WizbusProtocol p, const wbMessageFilter *filter)
 {
     std::unique_lock<std::mutex> lock(filterMutex);
-    messageFilter.reset(new Filter(filter));
+    msgFilterMap[p]=std::make_shared<Filter>(p,filter);
 }
 
-bool PortBasic::getMessageFilter(wbMessageFilter * filter)
+bool PortBasic::getMessageFilter(WizbusProtocol p, wbMessageFilter * filter)
 {
-    if(!messageFilter)
+    std::unique_lock<std::mutex> lock(filterMutex);
+    auto mfilter=msgFilterMap[p];
+    if(!mfilter)
         return false;
-    filter->directionFilter=messageFilter->directionFilter;
-    filter->filterMode=messageFilter->filterMode;
+    filter->directionFilter=mfilter->directionFilter;
+    filter->filterMode=mfilter->filterMode;
 
-    filter->idLeng=messageFilter->idList.size();
-    filter->filterType=messageFilter->filterType;
-    filter->protocol=messageFilter->protocol;
-    filter->idList=(MessageID*)messageFilter->idList.data();
+    filter->idLeng=mfilter->idList.size();
+    filter->filterType=mfilter->filterType;
+    filter->protocol=mfilter->protocol;
+    filter->idList=(MessageID*)mfilter->idList.data();
     return true;
 }
 
 void PortBasic::clearFilter()
 {
     std::unique_lock<std::mutex> lock(filterMutex);
-    messageFilter.reset();
+    msgFilterMap.clear();
 }
 
 
@@ -350,10 +352,11 @@ void PortBasic::readBusError(wb_uint64_t * time, wb_uint8_t * rxeff,wb_uint8_t *
 bool PortBasic::ifMessageMatchFilter(const SPData &data)
 {
     std::unique_lock<std::mutex> lock(filterMutex);
-    if(!messageFilter)
+    auto filter=msgFilterMap[(WizbusProtocol)data->at(0)];
+    if(!filter)
             return true;
     bool istx=data->at(1)&0x40;
-    switch (messageFilter->directionFilter) {
+    switch (filter->directionFilter) {
     case 0:
             if(istx)
              return false;
@@ -368,18 +371,18 @@ bool PortBasic::ifMessageMatchFilter(const SPData &data)
     wb_uint32_t id;
     memcpy(&id,data->data()+3,sizeof(MessageID));
     id=changeEndian(id);
-    switch (messageFilter->filterType) {
+    switch (filter->filterType) {
     case 0:
-            if(messageFilter->filterMode==0)
-             return (id>=messageFilter->idList[0])&&(id<=messageFilter->idList[1]);
+            if(filter->filterMode==0)
+             return (id>=filter->idList[0])&&(id<=filter->idList[1]);
             else
-             return !((id>=messageFilter->idList[0])&&(id<=messageFilter->idList[1]));
+             return !((id>=filter->idList[0])&&(id<=filter->idList[1]));
             break;
     case 1:
     {
-            uint32_t fil=  (messageFilter->idList[0])&messageFilter->idList[1];
-            uint32_t recf=id&messageFilter->idList[1];
-            if(messageFilter->filterMode==0)
+            uint32_t fil=  (filter->idList[0])&filter->idList[1];
+            uint32_t recf=id&filter->idList[1];
+            if(filter->filterMode==0)
              return fil==recf;
             else
              return fil!=recf;
@@ -387,10 +390,10 @@ bool PortBasic::ifMessageMatchFilter(const SPData &data)
     break;
     case 2: //按用户定义列表过滤
     {
-            if(messageFilter->filterMode==0)
-                  return contains(messageFilter->idList,id);
+            if(filter->filterMode==0)
+                  return contains(filter->idList,id);
             else
-                  return !contains(messageFilter->idList,id);
+                  return !contains(filter->idList,id);
 
             break;
     }

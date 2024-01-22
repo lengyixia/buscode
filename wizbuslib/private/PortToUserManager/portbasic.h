@@ -34,17 +34,32 @@ typedef std::function<void(int/*cycylecount*/,MessageID&,std::string& msgName)> 
 class Filter
 {
 public:
-    Filter(const wbMessageFilter* f)
+    Filter(WizbusProtocol p,const wbMessageFilter* f)
         :directionFilter(f->directionFilter),filterType(f->filterType),filterMode(f->filterMode)
         ,protocol(f->protocol)
     {
+        wb_uint32_t idLen=2;
         if(filterType==2)
-        {
-            idList.insert(idList.end(),(uint32_t*)f->idList,(uint32_t*)f->idList+f->idLeng);
-            return;
+            idLen= f->idLeng;
+
+        switch (p) {
+        case WizbusCAN:
+            idList.insert(idList.end(),(uint32_t*)f->idList,(uint32_t*)f->idList+idLen);
+             break;
+        case WizbusLIN:
+            for(wb_uint32_t i=0;i<idLen;i++){
+                idList.emplace_back((uint32_t)f->idList[i].linId.linId);
+            }
+            break;
+        case WizbusFLEXRAY:
+            for(wb_uint32_t i=0;i<idLen;i++){
+                idList.emplace_back((uint32_t)f->idList[i].flexrayId.slotId);
+            }
+            break;
+        default:
+            break;
         }
-        idList.insert(idList.end(),(uint32_t*)f->idList,(uint32_t*)f->idList+2);
-        };
+    };
     ~Filter(){}
     wb_uint8_t directionFilter;
     wb_uint8_t filterType;
@@ -60,8 +75,8 @@ class PortBasic
 public:
     PortBasic(uint16_t maxbuffer,bool enablePolling);
     virtual ~PortBasic();
-    void addMessageFilter(const wbMessageFilter*);
-    bool getMessageFilter(wbMessageFilter*);
+    void addMessageFilter(WizbusProtocol,const wbMessageFilter*);
+    bool getMessageFilter(WizbusProtocol p, wbMessageFilter*);
     void clearFilter();
     void recvDataMessage(const SPData& data,const std::string& portName);
     int readDataMessages(RxDataMessage* msg, wb_uint16_t *realnum,uint64_t waitTime);//读取数据
@@ -93,7 +108,9 @@ protected:
     BUS_ERROR_FUNCTION_OBJ effCallback=nullptr;
 
     std::mutex filterMutex;
-    std::shared_ptr<Filter> messageFilter;
+    typedef std::shared_ptr<Filter> PFilter;
+
+    std::unordered_map<WizbusProtocol,PFilter> msgFilterMap;
 
     BusLoad  busLoad; //负载率
     BusError busError;  //错误帧

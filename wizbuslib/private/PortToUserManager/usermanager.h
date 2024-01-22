@@ -79,8 +79,8 @@ public:
     void clearRecvHandle();
     int addListenPort(WB_HANDLE,const std::string& portname);
     int removeListenPort(WB_HANDLE,const std::string& portname);
-    int setHandleMessageFilter(WB_HANDLE, const wbMessageFilter *filter);
-    int getHandleMessageFilter(WB_HANDLE,wbMessageFilter*filter);
+    int setHandleMessageFilter(WB_HANDLE, WizbusProtocol p,const wbMessageFilter *filter);
+    int getHandleMessageFilter(WB_HANDLE, WizbusProtocol p,wbMessageFilter*filter);
     int clearHandleMessageFilter(WB_HANDLE);
     int clearHandleRxBuffer(WB_HANDLE);
     int setHandleRxCallBack(WB_HANDLE,RECV_FUNCITON_OBJECT);
