@@ -11,7 +11,7 @@ static void analysisCandataObj(CAN_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.moduleName<<8|messag->m_errCode.errCode;
     obj(ff,messag->m_Id.canId,messag->dataLeng,messag->data
-        ,messag->m_timestamp.alltime,ecode,messag->PortName);
+        ,messag->m_timestamp.alltime,ecode,messag->chnName);
 }
 
 static void analysisLindataObj(LIN_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
@@ -33,7 +33,7 @@ static void analysisLindataObj(LIN_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
         ustLen=messag->dataLeng-1;
     }
     obj(ff,messag->m_Id.linId.linId,ustLen,messag->data
-        ,checkSum,messag->m_timestamp.alltime,ecode,messag->PortName);
+        ,checkSum,messag->m_timestamp.alltime,ecode,messag->chnName);
 }
 
 static void analysisFrdataObj(FR_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
@@ -44,7 +44,7 @@ static void analysisFrdataObj(FR_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
     uint16_t ecode=messag->m_errCode.moduleName<<8|messag->m_errCode.errCode;
     obj(ff,messag->m_Id.flexrayId.slotId,messag->m_Id.flexrayId.offset,messag->m_Id.flexrayId.repetition
         ,messag->option.FrOption.cycleCount,messag->dataLeng,messag->data
-        ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->PortName);
+        ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
 }
 
 int wbSetCanRecvCallBackObj(const wb_int8_t *portname, CAN_RECV_FUNCITON_OBJECT obj)

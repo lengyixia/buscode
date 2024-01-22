@@ -21,17 +21,17 @@
 #define ERR_PARA_NOT_CONFIGURED             -107             //参数未配置
 #define ERR_INVALID_HANDLE                  -108            //无效的HANDEL
 #define ERR_TOO_MANY_HANDLE_CREATED         -109            //HANDLE 数量过多,最多允许同时创建16个handle
-#define ERR_TOO_MANY_FR_MSG                 -110            //当一个Fr端口fr消息数量超过最大时，返回此错误
+#define ERR_TOO_MANY_FR_MSG                 -110            //当一个Flexray端口fr消息数量超过最大时，返回此错误
 
 //FR_FIBEX
-#define NAME_NOT_FOUND_IN_FIBEX             -120             //参数未配置
-#define LOAD_DLL_ERROR                      -121             //参数未配置
-#define GET_DLL_FUNC_ERROR                  -122             //参数未配置
-#define OPEN_FIBEX_FILE_FAIL                -123             //参数未配置
-#define FIBEX_NOT_LOADED                    -124             //参数未配置
-#define WRITE_FILE_FAIL                     -125             //参数未配置
-#define FIBEX_PARSE_FAIL                    -126             //参数未配置
-#define VALUE_OVER_RANGE                    -127             //参数未配置
-#define FIBEX_ALREADY_LOADED             -128                //参数未配置
+#define NAME_NOT_FOUND_IN_FIBEX             -120             //在FIBEX数据库中没找帧/信号名
+#define LOAD_DLL_ERROR                      -121             //加载DLL动态库错误
+#define GET_DLL_FUNC_ERROR                  -122             //查找DLL中函数错误
+#define OPEN_FIBEX_FILE_FAIL                -123             //打开FIBEX数据库失败
+#define FIBEX_NOT_LOADED                    -124             //未加载FIBEX数据库
+#define WRITE_FILE_FAIL                     -125             //写入文件错误
+#define FIBEX_PARSE_FAIL                    -126             //FIBEX文件解析失败
+#define VALUE_OVER_RANGE                    -127             //值超出范围
+#define FIBEX_ALREADY_LOADED                -128                //端口已经加载数据库
 
 #endif // WIZBUS_ERROR_H

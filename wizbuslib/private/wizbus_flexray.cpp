@@ -116,7 +116,7 @@ static void analysisFrdata(FrRecvCallBack callback,PRxMsg&& messag)
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.moduleName<<8|messag->m_errCode.errCode;
     callback(ff,messag->m_Id.flexrayId.slotId,messag->m_Id.flexrayId.offset,messag->m_Id.flexrayId.repetition,messag->option.FrOption.cycleCount,messag->dataLeng,messag->data
-             ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->PortName);
+             ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
 }
 
 int wbSetFrRecvCallBack(const wb_int8_t *portname, FrRecvCallBack cb)
@@ -388,7 +388,7 @@ int wbRecvMsgByFrHandle(const WB_HANDLE handle,
 
     memcpy(timeinfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
     *errcode=rxMess.m_errCode.moduleName<<8|rxMess.m_errCode.errCode;
-    strncpy(chnName,rxMess.PortName,MAX_PORTNAME_LEN);
+    strncpy(chnName,rxMess.chnName,MAX_PORTNAME_LEN);
     strcpy(msgName,rxMess.frameName);
     return SUCCESS;
 }

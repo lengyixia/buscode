@@ -4,7 +4,7 @@
 #include "blockingconcurrentqueue.h"
 #include "GlobalDefine.h"
 #include <shared_mutex>
-#include <unordered_map>>
+#include <unordered_map>
 using namespace wizbus;
 
 enum FilterType:unsigned char{
@@ -95,8 +95,8 @@ protected:
     std::mutex filterMutex;
     std::shared_ptr<Filter> messageFilter;
 
-    BusLoad busLoad; //负载率
-    BusError  busError;  //错误帧
+    BusLoad  busLoad; //负载率
+    BusError busError;  //错误帧
     void checkRxBufferSize();
     int allThrowAway=0;
     bool m_enablePolling;

@@ -133,7 +133,7 @@ struct RxDataMessage{
     //****************
     //是否是接收到的消息
     wb_uint8_t isTx; //0:rx,1:tx
-    wb_int8_t PortName[MAX_PORTNAME_LEN]; //接收到这条消息的端口名  
+    wb_int8_t chnName[MAX_PORTNAME_LEN]; //接收到这条消息的端口名
     wb_int8_t frameName[120];  //消息名称
 };
 
@@ -157,7 +157,9 @@ struct wbMessageFilter {
     //过滤模式：0时为白名单（white），1时为black
     wb_uint8_t filterMode;
 
-    //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
+    //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd
+    //当为LIN总线时，该字段无效
+    //当为Flexray总线时，0：只校验slotid，1：slotid,offset,repetition同时校验
     wb_uint8_t  protocol;
 
     //用户定义的id数组的首地址，必须至少有2个元素

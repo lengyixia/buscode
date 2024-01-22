@@ -24,7 +24,7 @@ static QMap<quint8,QString> linErrorMap {
 
 BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<RxDataMessage> &msg)
 {
-    const QString rname = QString(msg->PortName);
+    const QString rname = QString(msg->chnName);
     vname = AppSingleton<ConnObject>::instance().getVirualName(rname);
 
     DataBaseManager &dbobj = AppSingleton<DataBaseManager>::instance();
