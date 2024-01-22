@@ -687,8 +687,8 @@ private:
     QMap<int, QComboBox*> map;
     QMap<QString,int> totalChannel;
 
-    wizbus::SamplePoint_T m_samplepoint2[1024] = {0};
-    wizbus::SamplePoint_T m_samplepoint3[1024] = {0};
+    wizbus::SamplePoint_T m_samplepoint2[1024];
+    wizbus::SamplePoint_T m_samplepoint3[1024];
 
 };
 

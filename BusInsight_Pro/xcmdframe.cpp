@@ -353,17 +353,17 @@ static const struct FDBaudRateMapping_t g_fdArbitrationRateMapping[] = {        
     // REG: PROG_SEG=7, PSEG1=4, PSEG2=1, BRP=24, RJW=1
     {8, 100000, "100 kBaud", {8, 5, 2, 25, 2, 0, 0}},
     // REG: PROG_SEG=7, PSEG1=4, PSEG2=1, BRP=29, RJW=1
-    {9, 83333, "83.3 kBaud", {8, 5, 2, 30, 2, 0, 0}},
+//    {9, 83333, "83.3 kBaud", {8, 5, 2, 30, 2, 0, 0}},
     // REG: PROG_SEG=7, PSEG1=7, PSEG2=2, BRP=24, RJW=1
-    {10, 80000, "80 kBaud", {8, 8, 3, 25, 2, 0, 0}},
+//    {10, 80000, "80 kBaud", {8, 8, 3, 25, 2, 0, 0}},
     // REG: PROG_SEG=7, PSEG1=7, PSEG2=2, BRP=31, RJW=1
-    {11, 62500, "62.5 kBaud", {8, 8, 3, 32, 2, 0, 0}},
+//    {11, 62500, "62.5 kBaud", {8, 8, 3, 32, 2, 0, 0}},
     // REG: PROG_SEG=7, PSEG1=7, PSEG2=2, BRP=39, RJW=1
-    {12, 50000, "50 kBaud", {8, 8, 3, 40, 2, 0, 0}},
+//    {12, 50000, "50 kBaud", {8, 8, 3, 40, 2, 0, 0}},
     // REG: PROG_SEG=7, PSEG1=7, PSEG2=2, BRP=49, RJW=1
-    {13, 40000, "40 kBaud", {8, 8, 3, 50, 2, 0, 0}},
+//    {13, 40000, "40 kBaud", {8, 8, 3, 50, 2, 0, 0}},
     // REG: PROG_SEG=6, PSEG1=1, PSEG2=1, BRP=100, RJW=1
-    {14, 33333, "33.33 kBaud", {7, 2, 2, 101, 2, 0, 0}},
+//    {14, 33333, "33.33 kBaud", {7, 2, 2, 101, 2, 0, 0}},
 };
 
 static const struct FDBaudRateMapping_t g_fdDataRateMapping[] = {
@@ -372,28 +372,28 @@ static const struct FDBaudRateMapping_t g_fdDataRateMapping[] = {
     // REG: PROG_SEG=5, PSEG1=1, PSEG2=1, BRP=0, RJW=1
     {1, 4000000, "4 MBaud", {5, 2, 2, 1, 2, 0, 0}},
     // REG: PROG_SEG=8, PSEG1=1, PSEG2=1, BRP=0, RJW=1
-    {2, 3000000, "3 MBaud", {8, 2, 2, 1, 2, 0, 0}},
+//    {2, 3000000, "3 MBaud", {8, 2, 2, 1, 2, 0, 0}},
     // REG: PROG_SEG=11, PSEG1=1, PSEG2=1, BRP=0, RJW=1
-    {3, 2500000, "2.5 MBaud", {11, 2, 2, 1, 2, 0, 0}},
+    {2, 2500000, "2.5 MBaud", {11, 2, 2, 1, 2, 0, 0}},
     // REG: PROG_SEG=15, PSEG1=1, PSEG2=1, BRP=0, RJW=1
-    {4, 2000000, "2 MBaud", {15, 2, 2, 1, 2, 0, 0}},
+    {3, 2000000, "2 MBaud", {15, 2, 2, 1, 2, 0, 0}},
     // REG: PROG_SEG=18, PSEG1=2, PSEG2=2, BRP=0, RJW=1
-    {5, 1600000, "1.6 MBaud", {18, 3, 3, 1, 2, 0, 0}},
+    {4, 1600000, "1.6 MBaud", {18, 3, 3, 1, 2, 0, 0}},
     // REG: PROG_SEG=23, PSEG1=3, PSEG2=3, BRP=0, RJW=1
-    {6, 1250000, "1.25 MBaud", {23, 4, 4, 1, 2, 0, 0}},
+    {5, 1250000, "1.25 MBaud", {23, 4, 4, 1, 2, 0, 0}},
 
     // REG: PROG_SEG=29, PSEG1=4, PSEG2=4, BRP=0, RJW=1
-    {7, 1000000, "1 MBaud", {29, 5, 5, 1, 2, 0, 0}},
+    {6, 1000000, "1 MBaud", {29, 5, 5, 1, 2, 0, 0}},
     // REG: PROG_SEG=16, PSEG1=3, PSEG2=3, BRP=1, RJW=1
-    {8, 800000, "800 kBaud", {16, 4, 4, 2, 2, 0, 0}},
+    {7, 800000, "800 kBaud", {16, 4, 4, 2, 2, 0, 0}},
     // REG: PROG_SEG=29, PSEG1=4, PSEG2=4, BRP=1, RJW=1
-    {9, 500000, "500 kBaud", {29, 5, 5, 2, 2, 0, 0}},
+    {8, 500000, "500 kBaud", {29, 5, 5, 2, 2, 0, 0}},
     // REG: PROG_SEG=16, PSEG1=3, PSEG2=3, BRP=3, RJW=1
-    {10, 400000, "400 kBaud", {16, 4, 4, 4, 2, 0, 0}},
+    {9, 400000, "400 kBaud", {16, 4, 4, 4, 2, 0, 0}},
     // REG: PROG_SEG=21, PSEG1=4, PSEG2=4, BRP=4, RJW=1
-    {11, 250000, "250 kBaud", {21, 5, 5, 5, 2, 0, 0}},
+    {10, 250000, "250 kBaud", {21, 5, 5, 5, 2, 0, 0}},
     // REG: PROG_SEG=16, PSEG1=3, PSEG2=3, BRP=7, RJW=1
-    {12, 200000, "200 kBaud", {16, 4, 4, 8, 2, 0, 0}},
+    {11, 200000, "200 kBaud", {16, 4, 4, 8, 2, 0, 0}},
 };
 
 static const QStringList g_stdArbitrationRateStrList = (
