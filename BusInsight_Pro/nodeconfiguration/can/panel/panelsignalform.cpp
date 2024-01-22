@@ -23,6 +23,7 @@ PanelSignalForm::PanelSignalForm(SignalType type,
     ui->setupUi(this);
 
     const QString rname = m_signalInfo.m_vname + ":" + m_signalInfo.m_sigName;
+    this->setToolTip(rname);
     ui->commentEdit->setPlaceholderText(rname);
     ui->commentEdit->setText(rname);
     ui->commentEdit->setContextMenuPolicy(Qt::NoContextMenu);

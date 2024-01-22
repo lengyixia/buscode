@@ -592,32 +592,30 @@ void pythonIDE::saveFile(int tabIndex)
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex));
     QString filePath = codeEdit->getFilePath();
     QString tabName = ui->twCodeWindow->tabText(tabIndex);
-    QString resultName;
-    if (isChinese)
+
+    QString title = "Save File";
+    QString content = "Will you save the current file?";
+    QStringList btnNames = {"Yes","No"};
+    if(isChinese)
     {
-        resultName = AppMessageBox::question(this,"文件保存","是否保存当前文件？",{"是","否"});
+        title = "文件保存";
+        content = "是否保存当前文件？";
+        btnNames = (QStringList() << "是" << "否");
     }
-    else
-    {
-        resultName = AppMessageBox::question(this,"Save File","Will you save the current file?",{"Yes","No"});
-    }
-    if (resultName == "Yes" || resultName == "是")
-    {
-        QFile file(filePath);
-        if (!file.open(QFile::WriteOnly)) {
-            qInfo()<<"文件打开失败";
-            return;
-        }
-        QString text = codeEdit->text();
-        file.write(text.toUtf8());
-        file.close();
-        QStringList list = filePath.split("/");
-        ui->twCodeWindow->setTabText(tabIndex, list.at(list.size() - 1));
-    }
-    else
-    {
+    QString ret = AppMessageBox::question(this,title,content,btnNames);
+    if(ret != btnNames[0]) return;
+
+    QFile file(filePath);
+    if (!file.open(QFile::WriteOnly)) {
+        qInfo()<<"文件打开失败";
         return;
     }
+    QString text = codeEdit->text();
+    file.write(text.toUtf8());
+    file.close();
+    QStringList list = filePath.split("/");
+    ui->twCodeWindow->setTabText(tabIndex, list.at(list.size() - 1));
+
     if (filePath.isEmpty()) {
         ui->twCodeWindow->setCurrentIndex(tabIndex);
         filePath =  QFileDialog::getSaveFileName(this, "Save file", QDir::currentPath(), tr("File(*.sapy)"));
