@@ -120,16 +120,18 @@ void CanPanelWidget::addNewPanelSignalForm(quint32 id,const QString &vName,const
     sigInfo.m_maxPhyValue = sig->maximumPhyValue();
     defaultValue = sig->rawToPhysicalValue(0);
 
-    bool ok = false;
-    DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
-    auto it = dbObj.getDbcMessage(vName,id,ok).m_signals.cbegin();
-    double p =0;
-    for (int i =0;i< sigInfo.m_valueList.count();i++)
-    {
-        it->getValueDescriptionValue(sigInfo.m_valueList.at(i),p);
-        QString pre = QString("[")+QString::number(it->physicalToRawValue(p))+QString("]");
-        sigInfo.m_valueList.replace(i,pre+sigInfo.m_valueList.at(i));
-    }
+    //直接在 sig->getValueDescriptionTextAll() 加上value值
+//    bool ok = false;
+//    DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
+//    auto it = dbObj.getDbcMessage(vName,id,ok).m_signals.cbegin();
+//    double p =0;
+//    for (int i =0;i< sigInfo.m_valueList.count();i++)
+//    {
+//        it->getValueDescriptionValue(sigInfo.m_valueList.at(i),p);
+//        QString pre = QString("[")+QString::number(it->physicalToRawValue(p))+QString("]");
+//        sigInfo.m_valueList.replace(i,pre+sigInfo.m_valueList.at(i));
+//    }
+
     if(sigInfo.m_valueList.empty())
     {
         QString tmp = sigValue.isEmpty() ? QString::number(defaultValue,'f',6)
