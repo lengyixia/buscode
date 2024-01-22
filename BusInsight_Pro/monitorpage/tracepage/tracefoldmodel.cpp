@@ -59,11 +59,11 @@ void TraceFoldModel::updateChildItem(const QModelIndex &idx)
     auto dataIdx = m_prxModel->mapFromSource(index(0,0,idx));
     bool needExpand = m_view->isExpanded(dataIdx);
 
-    m_view->collapse(displayIdx);
-    m_view->expand(displayIdx);
+    collapsed(displayIdx);
+    expanded(displayIdx);
 
     if(needExpand)
     {
-        m_view->expand(dataIdx);
+        expanded(dataIdx);
     }
 }

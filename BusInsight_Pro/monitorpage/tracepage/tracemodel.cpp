@@ -162,8 +162,10 @@ void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 
 void TraceModel::removeAllData()
 {
+    beginResetModel();
     m_lastSearchText.clear();
     m_rootItem->removeChilds();
+    endResetModel();
 }
 
 void TraceModel::updateUi()
