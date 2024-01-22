@@ -1669,7 +1669,7 @@
         <property name="geometry">
          <rect>
           <x>0</x>
-          <y>0</y>
+          <y>-269</y>
           <width>780</width>
           <height>800</height>
          </rect>
@@ -2138,7 +2138,18 @@
                    </widget>
                   </item>
                   <item row="0" column="4">
-                   <widget class="QComboBox" name="leCan1BtSpt"/>
+                   <widget class="QComboBox" name="leCan1BtSpt">
+                    <property name="font">
+                     <font>
+                      <family>等线</family>
+                      <pointsize>9</pointsize>
+                      <bold>false</bold>
+                     </font>
+                    </property>
+                    <property name="editable">
+                     <bool>true</bool>
+                    </property>
+                   </widget>
                   </item>
                  </layout>
                 </widget>
@@ -2674,7 +2685,18 @@
                       </widget>
                      </item>
                      <item row="0" column="4">
-                      <widget class="QComboBox" name="leCan1FDBtSpt"/>
+                      <widget class="QComboBox" name="leCan1FDBtSpt">
+                       <property name="font">
+                        <font>
+                         <family>等线</family>
+                         <pointsize>9</pointsize>
+                         <bold>false</bold>
+                        </font>
+                       </property>
+                       <property name="editable">
+                        <bool>true</bool>
+                       </property>
+                      </widget>
                      </item>
                     </layout>
                    </widget>

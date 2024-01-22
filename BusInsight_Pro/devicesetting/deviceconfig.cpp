@@ -551,6 +551,9 @@ DeviceConfig::DeviceConfig(/*IProject *p,*/ QWidget *parent,int cannum,int linnu
     ui->groupBox_3->setEnabled(true);
 
     connect(ui->curchannel,&QComboBox::currentTextChanged, this,&DeviceConfig::oncurchannelTextChanged);
+    memset(m_samplepoint2,0,sizeof(m_samplepoint2));
+    memset(m_samplepoint2,0,sizeof(m_samplepoint3));
+
 }
 
 /*!
@@ -3748,7 +3751,7 @@ void DeviceConfig::on_datarefresh_clicked()
 
     QString curDevName = conobject.getRealName(curchn);//curchn;
 
-    unsigned long long canrate = wgBtRate->currentText().toFloat();
+    unsigned long long canrate = wgBtRate->currentText().toInt();
     float smpoint = wgBtSpt->currentText().toFloat();
     unsigned char preandcus[1];
     unsigned char seg[1];
@@ -3794,7 +3797,7 @@ void DeviceConfig::on_datarefresh_clicked()
 //    wgBtPs2->setText(QString::number(seg2[0],16));
 //    wgBtSjw->setText(QString::number(sjw[0],16));
 //    wgBtBrp->setText(QString::number(brp[0],16));
-
+    wgBtSpt->addItem(QString::number(0));
     wgBtSpt->setCurrentText(QString::number(m_samplepoint2[0].sample,'f',1));
     wgBtPrs->setText(QString::number(m_samplepoint2[0].pro_seg,10));
     wgBtPs1->setText(QString::number(m_samplepoint2[0].phase_seg1,10));
@@ -3807,7 +3810,8 @@ void DeviceConfig::on_cansamplepoint(int index)
 {
     /*QComboBox *wgBtRate               = ui->cbCan1BtRate;        //((idx == 1) ? ui->cbCan1BtRate : ui->cbCan2BtRate);
     QComboBox *wgBtSpt                = ui->leCan1BtSpt;
-    QComboBox *wgBtRate               = ui->cbCan1BtRate; */       //((idx == 1) ? ui->cbCan1BtRate : ui->cbCan2BtRate);
+    QComboBox *wgBtRate               = ui->cbCan1BtRate; */
+    //((idx == 1) ? ui->cbCan1BtRate : ui->cbCan2BtRate);
     QComboBox *wgBtSpt                = ui->leCan1BtSpt;         //((idx == 1) ? ui->leCan1BtSpt : ui->leCan2BtSpt);
     QLineEdit *wgBtPrs                = ui->leCan1BtPrs;         //((idx == 1) ? ui->leCan1BtPrs : ui->leCan2BtPrs);
     QLineEdit *wgBtPs1                = ui->leCan1BtPs1;         //((idx == 1) ? ui->leCan1BtPs1 : ui->leCan2BtPs1);
@@ -3878,7 +3882,7 @@ void DeviceConfig::on_canfdrefresh_clicked()
     QCheckBox *tresistance            = ui->terminalresistance;
 
     bool o = true;
-    unsigned long long fdcanrate = wgFDBtRate->currentText().toFloat();  //重复使用上面的变量名
+    unsigned long long fdcanrate = wgFDBtRate->currentText().toInt();  //重复使用上面的变量名
     float fdsmpoint = wgFDBtSpt->currentText().toFloat();
     unsigned char fdpreandcus[1];
     unsigned char fdseg[1];
@@ -3915,6 +3919,7 @@ void DeviceConfig::on_canfdrefresh_clicked()
 //   qInfo()<<"result11 "<<b;
 //       wgFDRatePdv->setChecked(fdpreandcus[0]);
 //       wgFDBtRate->setCurrentText(QString::number(fdcanrate,10));
+    wgFDBtSpt->addItem(QString::number(0));
     wgFDBtSpt->setCurrentText(QString::number(m_samplepoint3[0].sample,'f',1));
     wgFDBtPrs->setText(QString::number(m_samplepoint3[0].pro_seg,10));
     wgFDBtPs1->setText(QString::number(m_samplepoint3[0].phase_seg1,10));
