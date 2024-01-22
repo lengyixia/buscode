@@ -20,7 +20,7 @@ extern "C" {
 /*!
  *  Prototype of callback function for receiving detailed information of CAN messages,
  *  used in situations where RxDataMessage structure is not suitable for receiving
- * \param  set the paramitor notes
+ * \param  see the paramitor notes
  * \return none
  * */
 typedef void (*CanRecvCallBack)(
@@ -260,7 +260,7 @@ WB_SHARED_EXPORT int    wbGetCanResistorState(const wb_int8_t *chnName,
                                   );
 
 /*!
- *  Set the filtering parameters for a CAN port to receive messages. Only one filter can be set for each port at the same time,
+ *  Set the filtering parameters for a CAN channel to receive messages. Only one filter can be set for each channel at the same time,
  *  and the later settings will overwrite the earlier settings
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in filter：A pointer of a TxDataMessage that contains the filter's details
@@ -270,7 +270,7 @@ WB_SHARED_EXPORT int    wbSetCanRecvFilter(const wb_int8_t *chnName,
                                            const wbMessageFilter *filter
                                            );
 /*!
- *  Set the filtering parameters for a port to receive messages. Only one filter can be set for each port at the same time,
+ *  Set the filtering parameters for a channel to receive messages. Only one filter can be set for each channel at the same time,
  *  and the later settings will overwrite the earlier settings
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in Expand the structure of wbMessage Filter, please refer to the description of wbMessage Filter for detailed functions
@@ -286,7 +286,7 @@ WB_SHARED_EXPORT int    wbSetCanRecvFilterParamit(const wb_int8_t *chnName,
                                        );
 
 /*!
- *  Obtain filter information for a port that has already been configured
+ *  Obtain filter information for a channel that has already been configured
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in/out filter ：A pointer of a TxDataMessage whitch funciton will put the filter's details in it.
  * \return Function execution result，see wizbus_error.h defined.
@@ -296,7 +296,7 @@ WB_SHARED_EXPORT int    wbGetCanRecvFilter(const wb_int8_t *chnName,
                                         );
 
 /*!
- *  Clear the filter function of a port
+ *  Clear the filter function of a channel
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see wizbus_error.h defined.
  * */
@@ -423,7 +423,7 @@ WB_SHARED_EXPORT int    wbClearCanRecvCallBack(wb_int8_t *chnName);
 
 
 /*!
- *  Create/delete received handles, through which a handle can receive messages from multiple ports,
+ *  Create a  received handle, through which a handle can receive messages from multiple channels,
  *  and the handle defaults to receiving enabled messages
  * \param@in recvHandle：A pointer of a WB_HANDLE whitch funciton will put the created handle in it.
  * \param@in rxQueueSize:The handle receives a buffer size of up to 20000 frames and a minimum of 1 frame
@@ -438,7 +438,7 @@ WB_SHARED_EXPORT int    wbCreatCanRecvHandle(WB_HANDLE* phandle,wb_uint16_t rxQu
 WB_SHARED_EXPORT int    wbDestroyCanRecvHandle(WB_HANDLE handle);
 
 /*!
- *  Add/Remove Listening Ports to Handle
+ *  Add/Remove Listening channel to Handle
  * \param@in handle：a handle object
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see wizbus_error.h defined.

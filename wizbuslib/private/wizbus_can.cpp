@@ -850,7 +850,7 @@ static void analysisCandata(CanRecvCallBack callback,PRxMsg messag)
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.moduleName<<8|messag->m_errCode.errCode;
     callback(ff,messag->m_Id.canId,messag->dataLeng,messag->data
-             ,messag->m_timestamp.alltime,ecode,messag->PortName);
+             ,messag->m_timestamp.alltime,ecode,messag->chnName);
 }
 
 int   wbReadCanBusLoad(const wb_int8_t *chnName, wb_uint16_t* percent, wb_uint64_t *time)
@@ -1021,7 +1021,7 @@ int    wbRecvMsgByCanHandle(const WB_HANDLE h,
     * readDataLen=rxMess.dataLeng;
     memcpy(timeinfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
     *errcode=rxMess.m_errCode.moduleName<<8|rxMess.m_errCode.errCode;
-    strncpy(portname,rxMess.PortName,MAX_PORTNAME_LEN);
+    strncpy(portname,rxMess.chnName,MAX_PORTNAME_LEN);
     return SUCCESS;
 }
 

@@ -18,81 +18,181 @@ enum FR_CONTROLLER_STATE{
 #ifdef __cplusplus
 extern "C" {
 #endif
-//Flexray读取回调函数原型
+/*!
+ *  Prototype of callback function for receiving detailed information of Fr messages,
+ *  used in situations where RxDataMessage structure is not suitable for receiving
+ * \param  see in the paramitor notes
+ * \return none
+ * */
 typedef void (*FrRecvCallBack)(
                                     wb_uint8_t,    /*option: bit0:tx/rx指示*/
                                     wb_uint16_t,     /*slotid*/
                                     wb_uint8_t,     /*offset*/
                                     wb_uint8_t,     /*repetition*/
                                     wb_uint8_t,     /*cyclecount*/
-                                    wb_uint8_t,     /*数据长度*/
-                                    wb_uint8_t*,    /*数据指针*/
-                                    wb_uint64_t,    /*消息时间*/
-                                    wb_uint16_t,     /*错误码*/
-                                    wb_int8_t* ,    /*消息名字*/
-                                    wb_int8_t*     /*端口名字*/
+                                    wb_uint8_t,     /*dataLen*/
+                                    wb_uint8_t*,    /*data*/
+                                    wb_uint64_t,    /*timeStamp*/
+                                    wb_uint16_t,     /*error code*/
+                                    wb_int8_t* ,    /*msg name*/
+                                    wb_int8_t*     /*chn name*/
                                 );
-//获取总线上所有flexray接口
+/*!
+ *  Retrieve all  FR interfaces of the current bus,
+ *  and the list of channel names returned is a comma separated string, such as "fr1, fr2, fr3".
+ *  The application layer parses each channel name
+ * \param@in/out Chns: user input a pointer of a wb_int8_t array and function will put the result \Chns here.
+ * \param@in len: the size of the array.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbGetAvaliableFrChns(wb_int8_t *portinfo, wb_uint16_t len);
-//打开/关闭flexray断口
-WB_SHARED_EXPORT int  wbOpenFrChn(const wb_int8_t *chnName/*端口名字*/, wb_uint16_t rxQueueSize/*端口接收缓冲区大小*/);
+/*!
+ *  Open a FR chn
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in rxQueueSize：The port receives a buffer size of up to 20000 frames and a minimum of 1 frame
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbOpenFrChn(const wb_int8_t *chnName, wb_uint16_t rxQueueSize);
+
+/*!
+ *  Close an already opened chn
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbCloseFrChn(const wb_int8_t *chnName);
 
 
-//端口接收使能
+/*!
+ *  Set whether data can be received through chn's name
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in enable：value to be set,0: Do not receive, 1: Receive
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbEnableRecvByFrChn(const wb_int8_t *chnName,
                                        wb_int8_t enable);
 
-//设定Flexray控制器状态
+/*!
+ *  Set FR Controller State
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in state：state to be set,see the FR_CONTROLLER_STATE.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbSetFrControllerState(const wb_int8_t *chnName,
                                                    wb_int8_t state);
 
-//发送一次自定义消息
+/*!
+ *  Send a FR frame once
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in slotid：frame slot id
+ * \param@in offset：frame offset
+ * \param@in repetition：frame repetition
+ * \param@in data：a pointer to a data arr that to be send
+ * \param@in dataLen：data arr's length
+ * \param@in option：other options of this frame
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbSendFrMsg(const wb_int8_t *chnName,
-                                                 wb_uint8_t  option,  //其他选项
+                                                 wb_uint8_t  option,
                                                  wb_uint16_t slotid,
                                                  wb_uint8_t offset,
                                                  wb_uint8_t repetition,
                                                  wb_uint8_t* data,
                                                  wb_uint8_t datalen
                                              );
-//设定一个周期性发送的消息，该消息会定时发送
+/*!
+ *  Set a time trigger msg to the wizbus.One wibsus support max 127 pieces msges.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in slotid：frame slot id
+ * \param@in offset：frame offset
+ * \param@in repetition：frame repetition
+ * \param@in data：a pointer to a data arr that to be send
+ * \param@in dataLen：data arr's length
+ * \param@in option：other options of this frame
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSetFrTimeTriggerMsg(const wb_int8_t *chnName,
-                                                    wb_uint8_t  option,  //其他选项
+                                                    wb_uint8_t  option,
                                                     wb_uint16_t slotid,
                                                     wb_uint8_t offset,
                                                     wb_uint8_t repetition,
                                                     wb_uint8_t* data,
                                                     wb_uint8_t datalen
                                              );
-
+/*!
+ *  Enable/disable a time trigger msg in the wizbus.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in slotid：frame slot id
+ * \param@in offset：frame offset
+ * \param@in repetition：frame repetition
+ * \param@in enable：1:enable,0:diable
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbEnableFrTimeTriggerMsg(const wb_int8_t *chnName,
                                                 wb_uint16_t slotid,
                                                 wb_uint8_t offset,
                                                 wb_uint8_t repetition,
-                                                wb_uint8_t enable     //1：使能:1：禁用
+                                                wb_uint8_t enable
                                                 );
+
+/*!
+ *  Save a time trigger fr msg to the wizbus.One wibsus support max 2 pieces fr msges saved.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in slotid：frame slot id
+ * \param@in offset：frame offset
+ * \param@in repetition：frame repetition
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSaveFrTimeTriggerMsg(const wb_int8_t *chnName,
                                               wb_uint16_t slotid,
                                               wb_uint8_t offset,
                                               wb_uint8_t repetition
                                               );
-
+/*!
+ *  Delete a time trigger fr msg in the wizbus.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in slotid：frame slot id
+ * \param@in offset：frame offset
+ * \param@in repetition：frame repetition
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbDelFrTimeTriggerMsg(const wb_int8_t *chnName,
                                              wb_uint16_t slotid,
                                              wb_uint8_t offset,
                                              wb_uint8_t repetition);
+
+/*!
+ *  Delete all time trigger fr msg in the wizbus.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbDelAllFrTimeTriggerMsg(const wb_int8_t *chnName);
 
-//获取当前已经使用的index 和对应的消息id
-
-//清空该端口的消息缓冲区
+/*!
+ *  Clear the receive buffer data of a channel
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbClearFrRecvQueue(const wb_int8_t *chnName);
 
-//设置Filter
+/*!
+ *  Set the filtering parameters for a FR channel to receive messages.
+ *  Only one filter can be set for each channel at the same time,
+ *  and the later settings will overwrite the earlier settings
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in filter：A pointer of a TxDataMessage that contains the filter's details
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSetFrRecvFilter(const wb_int8_t *chnName,
                                         const wbMessageFilter *filter
                                         );
+/*!
+ *  Set the filtering parameters for a channel to receive messages.
+ *  Only one filter can be set for each channel at the same time,
+ *  and the later settings will overwrite the earlier settings
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in Expand the structure of wbMessage Filter, please refer to the description of wbMessage Filter for detailed functions
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSetFrRecvFilterParamit(const wb_int8_t *chnName,
                                           wb_uint8_t direction,
                                           wb_uint8_t filterType,
@@ -101,41 +201,103 @@ WB_SHARED_EXPORT int    wbSetFrRecvFilterParamit(const wb_int8_t *chnName,
                                           wb_uint32_t filterPara2,
                                           wb_uint8_t protocol
                                           );
+/*!
+ *  Obtain filter information for a channel that has already been configured
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in/out filter ：A pointer of a TxDataMessage whitch funciton will put the filter's details in it.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbGetFrRecvFilter(const wb_int8_t *chnName,
                                         wbMessageFilter *filter
                                         );
-WB_SHARED_EXPORT int    wbClearFrRecvFilter(const wb_int8_t *chnName); //清除过滤
-//读取一条Flexray消息
+/*!
+ *  Clear the filter function of a channel
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int    wbClearFrRecvFilter(const wb_int8_t *chnName);
+
+/*!
+ *  Read a FR message, which is stored in a simple data type (none structured)
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in/out flag：Other identifiers for this message, bit0: tx indication)
+ * \param@in/out id：msg slot id
+ * \param@in/out offset：msg offset
+ * \param@in/out repetition：msg repetition
+ * \param@in/out cycleCount：msg cycle count
+ * \param@in/out data：user input a pointer of a uchar array and function will put the readed data in it
+ * \param@in/out dataLen：When calling, the length of the data array is passed in, and when returning, the actual length of the data read is passed out
+ * \param@in/out timeStamp：msg's timestamp
+ * \param@in/out errCode：error code
+ * \param@in/out msgName：user input a pointer of a uchar array(120 bytes) and function will put the msg name in it(if database has been load)
+ * \param@in maxWaitTime：max read time(ms)
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbRecvFrMsg(const wb_int8_t *chnName,
-                                       wb_uint8_t* option,  //bit0:指示是否为接收消息
-                                       wb_uint16_t* id, //flexray消息Id
-                                       wb_uint8_t* offset, //flexray消息offset，当该路没加载数据库时，且为接收消息时，值为0
-                                       wb_uint8_t* repetition, //flexray消息repitetion
-                                       wb_uint8_t* cycleCount, //flexray消息的cycle count
-                                       wb_uint8_t* dataptr,//接收数据的数组
-                                       wb_uint8_t* dataLen, //本帧接收到的数据长度
-                                       wb_uint64_t* timeStamp , //消息时间
-                                       wb_uint16_t* errcode , //错误码
-                                       wb_int8_t   msgName[120] , //用户至少分配120字节的数组
-                                       wb_uint32_t maxWaitTime  //最长读取时间 ms
+                                       wb_uint8_t* flag,
+                                       wb_uint16_t* id,
+                                       wb_uint8_t* offset,
+                                       wb_uint8_t* repetition,
+                                       wb_uint8_t* cycleCount,
+                                       wb_uint8_t* data,
+                                       wb_uint8_t* dataLen,
+                                       wb_uint64_t* timeStamp ,
+                                       wb_uint16_t* errcode ,
+                                       wb_int8_t   msgName[120] ,
+                                       wb_uint32_t maxWaitTime
                                        );
-//设置/清除读取数据的回调函数
+/*!
+ *  By registering callback functions to receive messages, the same port can only register one callback function at a time.
+ *  After registering the function, using the wbRecvMsg function will not be able to read messages. Users can use it as needed
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in callback：A pointer of a callback.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int wbSetFrRecvCallBack(const wb_int8_t *chnName,
                                                FrRecvCallBack);
+/*!
+ *  Clear the receive callback function of a channel
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int wbClearFrReadCallBack(const wb_int8_t *chnName);
 
-//创建一个handle读取fr消息，一个handle可以同时读取多路fr消息
+/*!
+ *  Create/a  received handle, through which a handle can receive messages from multiple ports,
+ *  and the handle defaults to receiving enabled messages
+ * \param@in recvHandle：A pointer of a WB_HANDLE whitch funciton will put the created handle in it.
+ * \param@in rxQueueSize:The handle receives a buffer size of up to 20000 frames and a minimum of 1 frame
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbCreatFrRecvHandle(WB_HANDLE* phandle,wb_uint16_t bufferSize);
-//销毁handle
 WB_SHARED_EXPORT int  wbDestroyFrRecvHandle(WB_HANDLE handle);
-//添加/删除收听的端口
+
+/*!
+ *  Add/Remove Listening channel to Handle
+ * \param@in handle：a handle object
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbBindChnToFrHandle(const WB_HANDLE handle,const wb_int8_t *chnName);
 WB_SHARED_EXPORT int  wbUnbindChnFromFrHandle(const WB_HANDLE handle,const wb_int8_t *chnName);
 
-//设置/清除filter
+/*!
+ *Set the filtering parameters for a handle to receive messages. Only one filter can be set for each handle at the same time,
+ *  and the later settings will overwrite the earlier settings
+ * \param@in handle：a handle object
+ * \param@in filter：A pointer of a TxDataMessage that contains the filter's details
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbBindFilterToFrHandle(const WB_HANDLE handle,
                                                 const wbMessageFilter *filter
                                                 );
+/*!
+ *Set the filtering parameters for a handle to receive messages. Only one filter can be set for each handle at the same time,
+ *  and the later settings will overwrite the earlier settings
+ * \param@in handle：a handle object
+ * \param@in Expand the structure of wbMessage Filter, please refer to the description of wbMessage Filter for detailed functions
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbSetFilterParaOfFrHandle(const WB_HANDLE handle,
                                                      wb_uint8_t direction,
                                                      wb_uint8_t filterType,
@@ -144,67 +306,117 @@ WB_SHARED_EXPORT int  wbSetFilterParaOfFrHandle(const WB_HANDLE handle,
                                                      wb_uint32_t filterPara2,
                                                      wb_uint8_t protocol
                                                      );
+/*!
+ *  Clear the filter function of a handle
+ * \param@in handle：a handle object
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbUnbindFilterFromFrHandle(const WB_HANDLE handle);
 
-//清除handle中当前缓冲区
+/*!
+ *  Clear the current data in the Handle buffer
+ * \param@in handle：a handle object
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbClearRecvQueueByFrHandle(const WB_HANDLE handle);
 
-//注册handle接收消息回调函数
+/*!
+ *  Register/clear receive callback function for handle
+ * \param@in handle：a handle object
+ * \param@in callback：A pointer of callback
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbSetRecvCallBackToFrHandle(const WB_HANDLE handle,
                                                   FrRecvCallBack callback);
 WB_SHARED_EXPORT int  wbClearRecvCallBackFromFrHandle(const WB_HANDLE handle);
 
-//接收Handle消息
+/*!
+ *  Read a FR message by a handle, which is stored in a simple data type (none structured)
+ * \param@in handle：a handle object
+ * \param@in/out flag：Other identifiers for this message, bit0: tx indication)
+ * \param@in/out id：msg slot id
+ * \param@in/out offset：msg offset
+ * \param@in/out repetition：msg repetition
+ * \param@in/out cycleCount：msg cycle count
+ * \param@in/out data：user input a pointer of a uchar array and function will put the readed data in it
+ * \param@in/out dataLen：When calling, the length of the data array is passed in, and when returning, the actual length of the data read is passed out
+ * \param@in/out timeStamp：msg's timestamp
+ * \param@in/out errCode：error code
+ * \param@in/out msgName：user input a pointer of a uchar array(120 bytes) and function will put the msg name in it(if database has been load)
+ * \param@in maxWaitTime：max read time(ms)
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbRecvMsgByFrHandle(const WB_HANDLE handle,
-                                                wb_uint8_t* option,  //bit0:指示是否为接收消息
-                                                wb_uint16_t* id, //flexray消息Id
-                                                wb_uint8_t* offset, //flexray消息offset，当该路没加载数据库时，且为接收消息时，值为0
-                                                wb_uint8_t* repetition, //flexray消息repitetion，当该路没加载数据库时，且为接收消息时，值为 cyclecount
-                                                wb_uint8_t* cycleCount, //flexray消息cyclecount
-                                                wb_uint8_t* dataptr,//接收数据的数组
-                                                wb_uint8_t* readDataLen, //本帧接收到的数据长度
-                                                wb_uint64_t* timeinfo , //消息时间
-                                                wb_uint16_t* errcode , //错误码                                               
-                                                wb_int8_t msgName[120],   // 此消息的端口名
-                                                wb_int8_t chnName[20],   // 此消息的端口名
-                                                wb_uint32_t maxWaitTime //最长读取时间 ms
+                                                wb_uint8_t* flag,
+                                                wb_uint16_t* id,
+                                                wb_uint8_t* offset,
+                                                wb_uint8_t* repetition,
+                                                wb_uint8_t* cycleCount,
+                                                wb_uint8_t* dataptr,
+                                                wb_uint8_t* readDataLen,
+                                                wb_uint64_t* timeinfo ,
+                                                wb_uint16_t* errcode ,
+                                                wb_int8_t msgName[120],
+                                                wb_int8_t chnName[20],
+                                                wb_uint32_t maxWaitTime
                                               );
 
 
-//以下为flexray fibex相关接口
+/*!
+ *  Load a fibex database for a channel
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in fibexPath ：the fibex path to be loaded.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int   wbLoadFibexFile(const char* chnName,const char* fibexPath);
 
+/*!
+ *  Unload the loaded fibex database in a channel
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int   wbUnloadFibexFile(const char* chnName);
 
 /*!
- * 获取fibex数据库中ecu节点的信息
- * \param ecuname 分配的存储名字的空间，返回一个C风格字符串，名字间以 ',' 分隔，如 "CEM,VGM,ASDM"
- * \param length 分配的接收数组的长度
- * \return 命令执行结果：-1：未载入数据库，-2：xml数据库错误，-3：ecu节点名错误（未找到）；0：无错误
+ * get the ecu names in a fibex.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in/out ecuname: user input a pointer of a wb_int8_t array and function will put the result ecu names here,
+ * seperated by ",",such as "CEM,VGM,ASDM".
+ * \param length the array size
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int   wbGetFibexEcuList(const char* chnName,
                                        char* ecuName,
                                        wb_uint16_t length);
 
 /*!
- * 把数据库中节点配置信息导出到文件
- * \param ecuname 节点名
- * \param filePath 导出的文件路径
- * \return 命令执行结果：-1：未载入数据库，-2：xml数据库错误，-3：ecu节点名错误（未找到）；0：无错误
+ * export a ECU paramitor in fibex to a file.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in ecuname :ecu name
+ * \param@in filePath: export dest file path
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int   wbExportEcuParaToFile(const char* chnName,
                                            const char* ecuName,
                                            const char* filePath);
+
+/*!
+ * import a ECU paramitor from a file to wizbus,the file must be wbExportEcuParaToFile maked.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in filePath:  file to be import
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int   wbImportEcuParaFromFile(const char* chnName,
                                              const char* filePath);
 
 /*!
- * 配置wizbus flexray 通讯参数
- * \param portname 要配置的Fr端口
- * \param ecuname 数据库中节点的名字
- * \param toSlave 是否配置到从机，对于 5282，内部有2个felxray，从机只作为冷启动节点使用，无法对外通信；
- * 对于5252，内部只有1个 flexray，该参数设为false
- * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
+ * set FR controller paramitor to wizbus
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in ecuname: target paramitor name
+ * \param@in toSlave: Is it configured to the slave? For 5282, there are 2 Felxrays inside,
+ * and the slave is only used as a cold start node and cannot communicate with the outside;
+ * For 5252, there is only one internal flexray, which is set to false
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int   wbSetFrProtocolPara( const char *chnName,
                                             const char* ecuName,
@@ -212,24 +424,27 @@ WB_SHARED_EXPORT int   wbSetFrProtocolPara( const char *chnName,
                                          );
 
 /*!
- * 修改一个信号的raw 值，如果之前信号已经配置到下位机，会更新下位机中信号的值
- * \param portname 要配置的Fr端口
- * \param frame_name 数据库中帧的名字
- * \param signal_name 数据库该帧中信号的的名字
- * \return 命令执行结果：
+ * Modify the raw value of a signal. If the signal has already been configured to the lower computer,
+ * the value of the signal in the lower computer will be updated
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in frame_name: frame name in the fibex
+ * \param@in signal_name: signal name in the frame.
+ * \param@in rawValue: the dest value to be set.
+ * \return Function execution result，see wizbus_error.h defined.
  * */
-
 WB_SHARED_EXPORT int   wbChangeFrSignalRawValue(const char* chnName,
                                               const char *frameName,
                                               const char *signalName,
                                               wb_int64_t rawValue);
 
 /*!
- * 修改一个信号的phy 值，如果之前信号已经配置到下位机，会更新下位机中信号的值
- * \param portname 要配置的Fr端口
- * \param frame_name 数据库中帧的名字
- * \param signal_name 数据库该帧中信号的的名字
- * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
+ * Modify the phy value of a signal. If the signal has already been configured to the lower computer,
+ * the value of the signal in the lower computer will be updated
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in frame_name: frame name in the fibex
+ * \param@in signal_name: signal name in the frame.
+ * \param@in phyNalue: the dest value to be set.
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int   wbChangeFrSignalPhyValue(const char* chnName,
                                               const char *frameName,
@@ -237,63 +452,67 @@ WB_SHARED_EXPORT int   wbChangeFrSignalPhyValue(const char* chnName,
                                               double phyNalue);
 
 /*!
- * 发送一帧数据一次
- * \param portname 要配置的Fr端口
- * \param frame_name 数据库中帧的名字
- * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
+ * send a frame in database one time.
+ * \param portname the chn's name to operate,which is a string end with '\0'
+ * \param frameName: frame in the fibex.
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbSendFrFrameOnce(const char* chnName,
                                         const char *frameName);
 
 /*!
- * 把一帧数据配置到下位机，下位机将开始发送此帧数据
- * \param portname 要配置的Fr端口
- * \param frame_name 数据库中帧的名字
- * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
+ *  Set a time trigger msg to the wizbus.One wibsus support max 127 pieces msges.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in frameName：frame name in the fibex.
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbStartSendFrFrame(const char* chnName,
                                         const char *frameName);
 /*!
- * 从下位机中删除此帧，下位机将停止发送此帧数据
- * \param portname 要配置的Fr端口
- * \param frame_name 数据库中帧的名字
- * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
+ *  stop a time trigger msg named 'frameName' in the wizbus.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in frameName：frame name in fibex
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbStopSendFrFrame(const char* chnName,
                                        const char *frameName);
 
 /*!
- * 保存一帧数据到下位机，下位机会在上电时自动发送
- * \param portname 要配置的Fr端口
- * \param frame_name 数据库中帧的名字
- * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
+ *  Save a time trigger fr msg to the wizbus.One wibsus support max 2 pieces fr msges saved.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in frameName：frame name in fibex
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbSaveFrFrameToDevice(const char* chnName,
                                            const char *frameName);
 /*!
- * 从下位机中删除已经保存的一帧数据
- * \param portname 要配置的Fr端口
- * \param frame_name 数据库中帧的名字
- * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
+ *  Delete a time trigger fr msg in the wizbus.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in frameName：frame name in fibex
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbDelFrFrameFromDevice(const char* chnName,
                                             const char *frameName);
 
 /*!
- * 读取一个信号的raw值
- * \param portname 要配置的Fr端口
- * \param frame_name 数据库中帧的名字
- * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
+ * Get the raw value of a signal.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in frame_name: frame name in the fibex
+ * \param@in signal_name: signal name in the frame.
+ * \param@in/out rawValue: a pionter to a wb_uint64_t for putting raw value in it.
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbGetFrSignalRawValue(const char* chnName,
                                            const char *frameName,
                                            const char *signalName,
                                            wb_uint64_t* rawValue);
 /*!
- * 读取一个信号的phy值
- * \param portname 要配置的Fr端口
- * \param frame_name 数据库中帧的名字
- * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
+ * Get the phy value of a signal.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in frame_name: frame name in the fibex
+ * \param@in signal_name: signal name in the frame.
+ * \param@in/out rawValue: a pionter to a double for putting phy value in it.
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbGetFrSignalPhyValue(const char* chnName,
                                            const char *frameName,
@@ -301,29 +520,33 @@ WB_SHARED_EXPORT int  wbGetFrSignalPhyValue(const char* chnName,
                                            double* phyValue);
 
 /*!
- * 读取数据库中定义的所有消息列表
- * \param portname 要配置的Fr端口
- * \param frame_name 数据库中帧的名字
- * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
+ * Get the all msges in the fibex.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in/out msgsName: a Two-dimensional array's pionter,funciton will put msges' names in it.
+ * \param@in/out number: input the row number of the two-dimensional array,output the real msges's number.
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbGetAllFrFrameNames(const char* chnName,
                                           char msgsName[][120],
                                           int *number);
 /*!
- * 读取数据库中定义的所有消息列表
- * \param portname 要配置的Fr端口
- * \param frame_name 数据库中帧的名字
- * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
+ * Get the all signals in the fibex.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in/out signalNames: a Two-dimensional array's pionter,funciton will put msges' names in it.
+ * \param@in/out number: input the row number of the two-dimensional array,output the real signals's number.
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbGetAllFrSignalNames(const char* chnName,
                                            char signalNames[][120],
                                            int *number);
 
 /*!
- *  获取一帧消息中的所有信号
- * \param portname 要配置的Fr端口
- * \param frame_name 数据库中帧的名字
- * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
+ * Get the all signals in a frame in the fibex.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in frameName: the frame name to be check.
+ * \param@in/out signalNames: a Two-dimensional array's pionter,funciton will put msges' names in it.
+ * \param@in/out number: input the row number of the two-dimensional array,output the real signals's number.
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbGetFrSignalsInFrame(const char* chnName,
                                            const char* frameName,
@@ -331,19 +554,21 @@ WB_SHARED_EXPORT int wbGetFrSignalsInFrame(const char* chnName,
                                            int *length);
 
 /*!
- *  获取一帧消息的详细信息
- * \param portname 要配置的Fr端口
- * \param frame_name 数据库中帧的名字
- * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
+ * Get a FR frame's detail paramitor.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in frameName: the frame name to be check.
+ * \param@in/out msgInfo: a pionter of a FibexFrameInfo to  put paramitor in it.
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbGetFrFrameInfo(const char* chnName,
                                       const char* frameName,
                                       FibexFrameInfo *msgInfo);
 /*!
- *  获取一个信号的详细信息
- * \param portname 要配置的Fr端口
- * \param frame_name 数据库中帧的名字
- * \return 命令执行结果：-1：未载入数据库，-2：分配的数组空间过短，0：无错误
+ * Get a FR frame's detail paramitor.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in signalName: the signal name to be check.
+ * \param@in/out signalInfo: a pionter of a FibexSignalInfo to  put paramitor in it.
+ * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbGetFrSignalInfo(const char* chnName,
                                        const char* signalName,
