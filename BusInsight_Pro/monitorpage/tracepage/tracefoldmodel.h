@@ -4,19 +4,25 @@
 #include "tracemodel.h"
 #include <QPair>
 #include <QMutex>
+class TraceProxyModel;
 
 class TraceFoldModel : public TraceModel
 {
     Q_OBJECT
 public:
-    TraceFoldModel(QTreeView *view,QObject *parent = nullptr,bool hasLimit = false);
+    TraceFoldModel(QTreeView *view,TraceProxyModel *prxModel,QObject *parent = nullptr,bool hasLimit = false);
 
     void appendData(const std::shared_ptr<BusDataFrame> &dataframe) override;
     void removeAllData() override;
-    //void updateUi() override;
+    void updateUi() override;
 
 private:
+    void updateChildItem(const QModelIndex &index);
+
+private:
+    TraceProxyModel *m_prxModel;    //为了判断model再view中是否展开
     QMap<QString,TraceItem*> m_itemMap;//<newitem,row>
+    QMap<QString,std::shared_ptr<BusDataFrame>> m_cacheMap;
 };
 
 #endif // TRACEFOLDMODEL_H

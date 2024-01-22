@@ -141,7 +141,7 @@ void CanPeriodicMessage::sendMessage()
     if(m_times != 0 && ++m_finishTimes >= m_times)
     {
         setEnable(false);
-        emit AppSingleton<ProjectObject>::instance().canMsgSendOver(this);
+        emit AppSingleton<ProjectObject>::instance().updateMsgModel(this,false);
     }
 }
 

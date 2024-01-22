@@ -88,7 +88,7 @@ void CanPanelWidget::initToolBar()
     m_runAct = toolBar->addAction(QIcon(":/resource/trace/start.png"),"Start");
     connect(m_runAct,&QAction::triggered,this,&CanPanelWidget::onRunActTriggered);
 
-    m_addAct = toolBar->addAction(QIcon(":/resource/trace/add.png"),"Add Signal");
+    m_addAct = toolBar->addAction(QIcon(":/resource/monitorpage/openfile.png"),"Add Signal");
     connect(m_addAct,&QAction::triggered,this,&CanPanelWidget::onAddActTriggered);
 
     m_delAct = toolBar->addAction(QIcon(":/resource/trace/delete.png"),"Delete All Signals");
@@ -116,19 +116,22 @@ void CanPanelWidget::addNewPanelSignalForm(quint32 id,const QString &vName,const
     sigInfo.m_sigName = sigName;
     sigInfo.m_valueList = sig->getValueDescriptionTextAll();
     sigInfo.m_unit = sig->unit;
-    sigInfo.m_minPhyValue = sig->minimumPhysicalValue;
-    sigInfo.m_maxPhyValue = sig->maximumPhysicalValue;
+    sigInfo.m_minPhyValue = sig->minimumPhyValue();
+    sigInfo.m_maxPhyValue = sig->maximumPhyValue();
     defaultValue = sig->rawToPhysicalValue(0);
-    bool ok = false;
-    DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
-    auto it = dbObj.getDbcMessage(vName,id,ok).m_signals.cbegin();
-    double p =0;
-    for (int i =0;i< sigInfo.m_valueList.count();i++)
-    {
-        it->getValueDescriptionValue(sigInfo.m_valueList.at(i),p);
-        QString pre = QString("[")+QString::number(it->physicalToRawValue(p))+QString("]");
-        sigInfo.m_valueList.replace(i,pre+sigInfo.m_valueList.at(i));
-    }
+
+    //直接在 sig->getValueDescriptionTextAll() 加上value值
+//    bool ok = false;
+//    DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
+//    auto it = dbObj.getDbcMessage(vName,id,ok).m_signals.cbegin();
+//    double p =0;
+//    for (int i =0;i< sigInfo.m_valueList.count();i++)
+//    {
+//        it->getValueDescriptionValue(sigInfo.m_valueList.at(i),p);
+//        QString pre = QString("[")+QString::number(it->physicalToRawValue(p))+QString("]");
+//        sigInfo.m_valueList.replace(i,pre+sigInfo.m_valueList.at(i));
+//    }
+
     if(sigInfo.m_valueList.empty())
     {
         QString tmp = sigValue.isEmpty() ? QString::number(defaultValue,'f',6)
@@ -192,7 +195,6 @@ void CanPanelWidget::UpdateSigValue(quint32 msgId,const QString &vName,const QSt
         QString sigText = sigValue;
         int pos = sigText.indexOf(']');
         if(pos != -1) sigText = sigText.mid(pos+1);
-        qDebug() << sigText;
         sig->getValueDescriptionValue(sigText,rawValue);
     }
 
@@ -203,7 +205,7 @@ void CanPanelWidget::UpdateSigValue(quint32 msgId,const QString &vName,const QSt
         {
             sig->encode((uint8_t*)pmsg->getMessageRef().data(),rawValue);
             //为了刷新对应的界面
-            emit AppSingleton<ProjectObject>::instance().canMsgSendOver(pmsg);
+            emit AppSingleton<ProjectObject>::instance().updateMsgModel(pmsg,true);
         }
     }
 }

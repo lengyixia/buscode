@@ -413,7 +413,7 @@ QWidget* DataWindow::createToolBar()
     toolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
     toolBar->setIconSize(QSize(size, size));
 
-    QAction *addAct = toolBar->addAction(QIcon(":/resource/trace/add.png"),"Add Signal");
+    QAction *addAct = toolBar->addAction(QIcon(":/resource/monitorpage/openfile.png"),"Add Signal");
     connect(addAct,&QAction::triggered,this,&DataWindow::addSignal);
 
     QAction *findAct = toolBar->addAction(QIcon(":/resource/monitorpage/find.png"),"Search Signals");

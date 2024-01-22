@@ -166,8 +166,8 @@ void TracePage::initTraceMVD()
     m_unfoldProxyModel = new TraceProxyModel(m_filterData,this);
     m_unfoldProxyModel->setSourceModel(m_unfoldModel);
 
-    m_foldModel = new TraceFoldModel(ui->treeView,this,true);
     m_foldProxyModel = new TraceProxyModel(m_filterData,this);
+    m_foldModel = new TraceFoldModel(ui->treeView,m_foldProxyModel,this,true);
     m_foldProxyModel->setSourceModel(m_foldModel);
 
     //view
@@ -427,6 +427,7 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
     QStringList list;
     for (GraphicWidget *page : graphiclist)
     {
+        qDebug() << "page title : "<< page->windowTitle();
         list.append(page->windowTitle());
     }
 
