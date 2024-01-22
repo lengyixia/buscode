@@ -38,7 +38,7 @@ signals:
     void fxrNumChange(int num);
     void ethNumChange(int num);
 
-    void canMsgSendOver(CanPeriodicMessage*);
+    void updateMsgModel(CanPeriodicMessage* msg,bool updateSig);
 
 private:
     QString m_projectPath;              //项目路径

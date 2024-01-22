@@ -526,13 +526,27 @@ double Signal::decodePhy(const uint8_t *msgData) const
 /// @brief:获取can信号描述
 QStringList Signal::getValueDescriptionTextAll() const
 {
+//    QStringList sl;
+
+//    if (!valueDescriptions.isEmpty()) {
+//        for (auto ci = valueDescriptions.constBegin();
+//             ci != valueDescriptions.constEnd();
+//                ci++) {
+//            sl.append(ci.value());
+//        }
+//    }
+//    return sl;
+
+    /// @date: 2024.01.22 change by jyq
+    /// @brief:直接获取时，带上value值
     QStringList sl;
 
     if (!valueDescriptions.isEmpty()) {
         for (auto ci = valueDescriptions.constBegin();
-             ci != valueDescriptions.constEnd();
+                ci != valueDescriptions.constEnd();
                 ci++) {
-            sl.append(ci.value());
+            QString combinedString = QString("[%1]%2").arg(ci.key()).arg(ci.value());
+            sl.append(combinedString);
         }
     }
     return sl;
@@ -551,6 +565,7 @@ QString Signal::getValueDescriptionText(double rawValue) const
     }
 
     return outputString;
+
 }
 
 bool Signal::getValueDescriptionValue(const QString &value, double &v) const

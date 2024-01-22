@@ -191,7 +191,7 @@ void ProjectLoadHelper::loadGraphicWindow()
                                       g,
                                       windowTitle,
                                       m_mainWindow.m_graphicNum);
-        AppSingleton<ProjectSaveHelper>::instance().addWidget(g);
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(g);
     }
 }
 
@@ -220,7 +220,7 @@ void ProjectLoadHelper::loadDataWindow()
                                       d,
                                       windowTitle,
                                       m_mainWindow.m_dataNum);
-        AppSingleton<ProjectSaveHelper>::instance().addWidget(d);
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(d);
     }
 }
 
@@ -283,7 +283,7 @@ void ProjectLoadHelper::loadEcuWindow()
                                       s,
                                       windowTitle,
                                       m_mainWindow.m_ecuNum);
-        AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     }
 }
 
@@ -313,7 +313,7 @@ void ProjectLoadHelper::loadMessagesWindow()
                                       s,
                                       windowTitle,
                                       m_mainWindow.m_sendmsgNum);
-        AppSingleton<ProjectSaveHelper>::instance().addWidget(s);
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     }
 }
 
@@ -341,7 +341,7 @@ void ProjectLoadHelper::loadCanPanelWindow()
                                       c,
                                       windowTitle,
                                       m_mainWindow.m_panelNum);
-        AppSingleton<ProjectSaveHelper>::instance().addWidget(c);
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
     }
 }
 

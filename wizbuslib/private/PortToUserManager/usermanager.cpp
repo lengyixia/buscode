@@ -322,23 +322,23 @@ int UserManager::removeListenPort(WB_HANDLE handle, const std::string &portname)
   return SUCCESS;
 }
 
-int UserManager::setHandleMessageFilter(WB_HANDLE hanle, const wbMessageFilter *filter)
+int UserManager::setHandleMessageFilter(WB_HANDLE hanle, WizbusProtocol p, const wbMessageFilter *filter)
 {
   auto us=static_cast<PortBasic*>(hanle);
   auto iter=RecvHandleMap.find(us);
   if(iter==RecvHandleMap.end())
       return ERR_INVALID_HANDLE;
-  us->addMessageFilter(filter);
+  us->addMessageFilter(p,filter);
   return SUCCESS;
 }
 
-int UserManager::getHandleMessageFilter(WB_HANDLE handle, wbMessageFilter *filter)
+int UserManager::getHandleMessageFilter(WB_HANDLE handle, WizbusProtocol p, wbMessageFilter *filter)
 {
   auto us=static_cast<PortBasic*>(handle);
   auto iter=RecvHandleMap.find(us);
   if(iter==RecvHandleMap.end())
       return ERR_INVALID_HANDLE;
-  us->getMessageFilter(filter);
+  us->getMessageFilter(p,filter);
   return SUCCESS;
 }
 
@@ -611,7 +611,7 @@ int UserManager::addmessageFilter(const std::string &port, const wbMessageFilter
     std::shared_lock<std::shared_mutex> lock(portMutex);
     p=userPortMap[port].second;
   }
-  p->addMessageFilter(filter);
+  p->addMessageFilter(userPortMap[port].first,filter);
   return SUCCESS;
 }
 
@@ -622,7 +622,7 @@ int UserManager::getmessageFilter(const std::string &port, wbMessageFilter * fil
     std::shared_lock<std::shared_mutex> lock(portMutex);
     p=userPortMap[port].second;
   }
-  bool ret=p->getMessageFilter(filter);
+  bool ret=p->getMessageFilter(userPortMap[port].first,filter);
   return ret?SUCCESS:ERR_PARA_NOT_CONFIGURED;
 }
 

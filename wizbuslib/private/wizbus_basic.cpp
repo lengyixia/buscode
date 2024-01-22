@@ -171,9 +171,12 @@ int wbUnbindChnFromHandle(const WB_HANDLE handle, const wb_int8_t *portname)
 
 }
 
-int wbBindFilterToHandle(const WB_HANDLE handle, const wbMessageFilter *filter)
+int wbBindFilterToHandle(const WB_HANDLE handle, PROTOCOL pt, const wbMessageFilter *filter)
 {
-   return Usermanager->setHandleMessageFilter(handle,filter);
+   auto p=getBusProtocol(pt);
+    if(p==WizbusUNKNOWN)
+       return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+   return Usermanager->setHandleMessageFilter(handle,p,filter);
 }
 
 int wbUnbindFilterFromHandle(const WB_HANDLE handle)
@@ -292,8 +295,11 @@ int wbSetRecvFilterPara(const wb_int8_t *chnName,
      return Usermanager->addmessageFilter(name,&filter);
 }
 
-int wbSetFilterParaOfHandle(const WB_HANDLE handle, wb_uint8_t direction, wb_uint8_t filterType, wb_uint8_t filterMode, MessageID *idList, wb_uint32_t idLen, wb_uint8_t protocol)
+int wbSetFilterParaOfHandle(const WB_HANDLE handle, PROTOCOL pt, wb_uint8_t direction, wb_uint8_t filterType, wb_uint8_t filterMode, MessageID *idList, wb_uint32_t idLen, wb_uint8_t protocol)
 {
+    auto p=getBusProtocol(pt);
+    if(p==WizbusUNKNOWN)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
      wbMessageFilter filter;
      filter.directionFilter=direction;
      filter.filterType=filterType;
@@ -301,7 +307,7 @@ int wbSetFilterParaOfHandle(const WB_HANDLE handle, wb_uint8_t direction, wb_uin
      filter.idList=idList;
      filter.idLeng=idLen;
      filter.protocol=protocol;
-   return Usermanager->setHandleMessageFilter(handle,&filter);
+   return Usermanager->setHandleMessageFilter(handle,p,&filter);
 }
 
 int wbEnableRecvByChn(const wb_int8_t *chnName, wb_int8_t value)

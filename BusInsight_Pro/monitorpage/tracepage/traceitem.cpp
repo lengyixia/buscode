@@ -25,6 +25,7 @@ TraceItem::~TraceItem()
 
 void TraceItem::setDataList(const std::shared_ptr<BusDataFrame> &dataFrame)
 {
+    m_dataFrame = dataFrame;
     QString brsText = dataFrame->frametype == BusDataFrame::FrameType::Can ?
                      (dataFrame->isbrs ? "Yes" : "No") : "";
 

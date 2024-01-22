@@ -442,7 +442,7 @@ int wbUnbindChnFromLinHandle(const WB_HANDLE handle, const wb_int8_t *chnName)
 
 int wbBindFilterToLinHandle(const WB_HANDLE handle, const wbMessageFilter *filter)
 {
-    return wbBindFilterToHandle(handle,filter);
+    return wbBindFilterToHandle(handle,BusLIN,filter);
 }
 
 int wbUnbindFilterFromLinHandle(const WB_HANDLE handle)
@@ -530,7 +530,7 @@ int wbSeFilterParamitOfLinHandle(const WB_HANDLE handle, wb_uint8_t direction, w
   filter.idList=filterPara1;
   filter.idLeng=filterPara2;
   filter.protocol=protocol;
-  return wbBindFilterToHandle(handle,&filter);
+  return wbBindFilterToHandle(handle,BusLIN,&filter);
 }
 
 //以下为DoLin函数
