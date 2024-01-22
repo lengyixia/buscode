@@ -179,6 +179,7 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QS
                                     }
                                     delete widget;
                                     delete sub;
+                                    menu->close();
                                     menu->removeAction(option);
                                 });
 

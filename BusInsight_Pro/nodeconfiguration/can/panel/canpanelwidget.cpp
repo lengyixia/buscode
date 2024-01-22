@@ -309,12 +309,17 @@ void CanPanelWidget::onAddActTriggered()
     }
     if(hasRepeat)
     {
-        AppMessageBox::information(this,"Tip","There are added signals that have been ignored.");
+        AppMessageBox::information(this,tr("Tip"),tr("There are added signals that have been ignored."));
     }
 }
 
 void CanPanelWidget::onDelActTriggered()
 {
+    if(m_formTable.isEmpty()) return;
+    QStringList btnNames = {"Continue","Cancel"};
+    QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete all content and cannot be undone. Please operate with caution."),btnNames);
+    if(ret != btnNames[0]) return;
+
     for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)
     {
         it.value()->deleteLater();
