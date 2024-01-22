@@ -198,6 +198,7 @@ QVariant CanSigModel::headerData(int section, Qt::Orientation orientation, int r
 
 void CanSigModel::setActivedMsgIdx(int idx)
 {
+    if(idx < 0) idx = m_activedMsgIdx;
     beginResetModel();
     m_activedMsgIdx = idx;
     endResetModel();

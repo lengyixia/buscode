@@ -30,7 +30,7 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPerio
     connect(m_msgmodel,&CanMsgModel::dataChanged,this,&CanConfigurationWidget::onCanMsgModelDataChanged);
     connect(m_sigmodel,&CanSigModel::dataChanged,this,&CanConfigurationWidget::onCanSigModelDataChanged);
 
-    connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::canMsgSendOver,this,&CanConfigurationWidget::onCanMsgSendOver,Qt::QueuedConnection);
+    connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::updateMsgModel,this,&CanConfigurationWidget::onUpdateMsgModel,Qt::QueuedConnection);
 }
 
 CanConfigurationWidget::~CanConfigurationWidget()
@@ -179,7 +179,7 @@ void CanConfigurationWidget::onCanSigModelDataChanged(const QModelIndex &topLeft
     m_msgmodel->refresh();
 }
 
-void CanConfigurationWidget::onCanMsgSendOver(CanPeriodicMessage *msg)
+void CanConfigurationWidget::onUpdateMsgModel(CanPeriodicMessage* msg,bool updateSig)
 {
     bool flag = false;
     for(int i =0;i<m_periodicMessages.size();++i)
@@ -191,7 +191,11 @@ void CanConfigurationWidget::onCanMsgSendOver(CanPeriodicMessage *msg)
         }
     }
 
-    if(flag) m_msgmodel->refresh();
+    if(flag)
+    {
+        m_msgmodel->refresh();
+        if(updateSig) m_sigmodel->setActivedMsgIdx(-1);
+    }
 }
 
 void CanConfigurationWidget::setMessageFromDb()

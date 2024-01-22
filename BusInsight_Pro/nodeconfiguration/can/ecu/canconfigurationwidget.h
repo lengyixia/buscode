@@ -33,7 +33,7 @@ private:
 private slots:
     void onCanMsgModelDataChanged(const QModelIndex &topLeft,const QModelIndex &bottomRight);
     void onCanSigModelDataChanged(const QModelIndex &topLeft,const QModelIndex &bottomRight);
-    void onCanMsgSendOver(CanPeriodicMessage* msg);
+    void onUpdateMsgModel(CanPeriodicMessage* msg,bool updateSig);
 
     void on_msgTableView_doubleClicked(const QModelIndex &index);
 

@@ -88,7 +88,7 @@ void CanPanelWidget::initToolBar()
     m_runAct = toolBar->addAction(QIcon(":/resource/trace/start.png"),"Start");
     connect(m_runAct,&QAction::triggered,this,&CanPanelWidget::onRunActTriggered);
 
-    m_addAct = toolBar->addAction(QIcon(":/resource/trace/add.png"),"Add Signal");
+    m_addAct = toolBar->addAction(QIcon(":/resource/monitorpage/openfile.png"),"Add Signal");
     connect(m_addAct,&QAction::triggered,this,&CanPanelWidget::onAddActTriggered);
 
     m_delAct = toolBar->addAction(QIcon(":/resource/trace/delete.png"),"Delete All Signals");
@@ -195,7 +195,6 @@ void CanPanelWidget::UpdateSigValue(quint32 msgId,const QString &vName,const QSt
         QString sigText = sigValue;
         int pos = sigText.indexOf(']');
         if(pos != -1) sigText = sigText.mid(pos+1);
-        qDebug() << sigText;
         sig->getValueDescriptionValue(sigText,rawValue);
     }
 
@@ -206,7 +205,7 @@ void CanPanelWidget::UpdateSigValue(quint32 msgId,const QString &vName,const QSt
         {
             sig->encode((uint8_t*)pmsg->getMessageRef().data(),rawValue);
             //为了刷新对应的界面
-            emit AppSingleton<ProjectObject>::instance().canMsgSendOver(pmsg);
+            emit AppSingleton<ProjectObject>::instance().updateMsgModel(pmsg,true);
         }
     }
 }
