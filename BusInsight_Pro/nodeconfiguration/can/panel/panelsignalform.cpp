@@ -115,6 +115,9 @@ PanelSignalForm::PanelSignalForm(SignalType type,
         slider->setMaximum(m_signalInfo.m_maxPhyValue);
         slider->setValue(currentValue.toFloat(), false);
         vBox->addWidget(slider);
+//        qDebug() << "m_minPhyValue : "<<m_signalInfo.m_minPhyValue;
+//        qDebug() << "m_maxPhyValue : "<<m_signalInfo.m_maxPhyValue;
+//        qDebug() << "m_value : "<<m_value;
 
         connect(slider, &DoubleSlider::doubleValueChanged, [=] () {
            edit->setText(QString("%1").arg(slider->value()));

@@ -116,9 +116,10 @@ void CanPanelWidget::addNewPanelSignalForm(quint32 id,const QString &vName,const
     sigInfo.m_sigName = sigName;
     sigInfo.m_valueList = sig->getValueDescriptionTextAll();
     sigInfo.m_unit = sig->unit;
-    sigInfo.m_minPhyValue = sig->minimumPhysicalValue;
-    sigInfo.m_maxPhyValue = sig->maximumPhysicalValue;
+    sigInfo.m_minPhyValue = sig->minimumPhyValue();
+    sigInfo.m_maxPhyValue = sig->maximumPhyValue();
     defaultValue = sig->rawToPhysicalValue(0);
+
     bool ok = false;
     DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
     auto it = dbObj.getDbcMessage(vName,id,ok).m_signals.cbegin();

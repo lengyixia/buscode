@@ -427,6 +427,7 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
     QStringList list;
     for (GraphicWidget *page : graphiclist)
     {
+        qDebug() << "page title : "<< page->windowTitle();
         list.append(page->windowTitle());
     }
 
