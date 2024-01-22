@@ -92,10 +92,20 @@ WB_SHARED_EXPORT int wbRecvDoLinData(const wb_int8_t *chnName,
                                      wb_uint16_t* dataLen,
                                      wb_uint16_t maxWaitTime //最长读取时间
                                      );
-//设置接受lin诊断数据的回调函数
+/*!
+ *  Set the callback function for reading DOLIN data
+ * \param@in chnName: the dest device to operate
+ * \param@in obj: a callback function piont
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int wbSetRecvDoLinDataCallBack(const wb_int8_t *chnName,
                                      DOLINRECVFUNC callback
                                      );
+/*!
+ *  clear the callback function for reading DOLIN data
+ * \param@in chnName: the dest device to operate
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int wbClearRecvDoLinDataCallBack(const wb_int8_t *chnName
                                                 );
 

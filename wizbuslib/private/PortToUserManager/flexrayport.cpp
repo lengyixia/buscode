@@ -17,6 +17,59 @@ bool FlexrayPort::protocolMatch(WizbusProtocol type)
     return type==WizbusFLEXRAY||type==WizbusGLOBAL;
 }
 
+bool FlexrayPort::ifMessageMatchFilter(const SPData &data)
+{
+    std::unique_lock<std::mutex> lock(filterMutex);
+    if(!messageFilter)
+        return true;
+    bool istx=data->at(1)&0x40;
+    switch (messageFilter->directionFilter) {
+    case 0:
+        if(istx)
+            return false;
+        break;
+    case 1:
+        if(!istx)
+            return false;
+        break;
+    default:
+        break;
+    }
+
+    wb_uint32_t id;
+    memcpy(&id,data->data()+3,sizeof(MessageID));
+    id=changeEndian(id);
+    switch (messageFilter->filterType) {
+    case 0:
+        if(messageFilter->filterMode==0)
+            return (id>=messageFilter->idList[0])&&(id<=messageFilter->idList[1]);
+        else
+            return !((id>=messageFilter->idList[0])&&(id<=messageFilter->idList[1]));
+        break;
+    case 1:
+    {
+        uint32_t fil=  (messageFilter->idList[0])&messageFilter->idList[1];
+        uint32_t recf=id&messageFilter->idList[1];
+        if(messageFilter->filterMode==0)
+            return fil==recf;
+        else
+            return fil!=recf;
+    }
+    break;
+    case 2: //按用户定义列表过滤
+    {
+        if(messageFilter->filterMode==0)
+            return contains(messageFilter->idList,id);
+        else
+            return !contains(messageFilter->idList,id);
+        break;
+    }
+    default:
+        break;
+    }
+    return false;
+}
+
 void FlexrayPort::recvDiagnoseMessage(const SPData &data)
 {
 
