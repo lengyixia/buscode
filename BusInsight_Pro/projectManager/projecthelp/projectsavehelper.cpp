@@ -136,6 +136,27 @@ void ProjectSaveHelper::saveProject(const QString &path)
     m_mainWindow->setRecentProjectAction();
 }
 
+void ProjectSaveHelper::setMainwindow(MainWindow &mainWindow)
+{
+    m_mainWindow = &mainWindow;
+
+}
+
+MainWindow *ProjectSaveHelper::getMainwindow()
+{
+    return m_mainWindow;
+}
+
+QList<GraphicWidget *> ProjectSaveHelper::getGraphicList()
+{
+    return m_graphicList;
+}
+
+QList<DataWindow *> ProjectSaveHelper::getDataWindowList()
+{
+    return m_dataList;
+}
+
 void ProjectSaveHelper::addWidget(TracePage *w)
 {
     m_traceList.push_back(w);
@@ -190,9 +211,6 @@ void ProjectSaveHelper::addWidget(ReplayCanWidget *w)
 void ProjectSaveHelper::addWidget(DiagnosticWindow *w)
 {
     m_newtaskList.push_back(w);
-    QObject::connect(w,&QObject::destroyed,[this,w](){
-        removeWidget(w);
-    });
 }
 
 void ProjectSaveHelper::removeWidget(TracePage *w)
@@ -250,26 +268,7 @@ void ProjectSaveHelper::removeWidget(DiagnosticWindow *w)
     m_newtaskList.removeOne(w);
 }
 
-void ProjectSaveHelper::setMainwindow(MainWindow &mainWindow)
-{
-    m_mainWindow = &mainWindow;
 
-}
-
-MainWindow *ProjectSaveHelper::getMainwindow()
-{
-    return m_mainWindow;
-}
-
-QList<GraphicWidget *> ProjectSaveHelper::getGraphicList()
-{
-    return m_graphicList;
-}
-
-QList<DataWindow *> ProjectSaveHelper::getDataWindowList()
-{
-    return m_dataList;
-}
 
 
 

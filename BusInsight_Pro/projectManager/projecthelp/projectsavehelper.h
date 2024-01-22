@@ -30,6 +30,20 @@ public:
     bool newProject();
     void saveProject(const QString &path);
 
+    void setMainwindow(MainWindow &mainWindow);
+    MainWindow *getMainwindow();
+    QList<GraphicWidget*> getGraphicList();
+    QList<DataWindow*> getDataWindowList();
+
+    template<typename T>
+    void keepWorkWidget(T *w)
+    {
+        addWidget(w);
+        QObject::connect(w,&QObject::destroyed,[this,w](){
+             removeWidget(w);
+        });
+    }
+private:
     //将创建的QMdiSubWindow中的widget都进行保存
     void addWidget(TracePage *w);
     void addWidget(GraphicWidget *w);
@@ -54,11 +68,6 @@ public:
     void removeWidget(CanPanelWidget *w);
     void removeWidget(ReplayCanWidget *w);
     void removeWidget(DiagnosticWindow *w);
-
-    void setMainwindow(MainWindow &mainWindow);
-    MainWindow *getMainwindow();
-    QList<GraphicWidget*> getGraphicList();
-    QList<DataWindow*> getDataWindowList();
 
 private:
     //void saveMainWindow();

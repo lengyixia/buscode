@@ -190,15 +190,6 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QS
     return sub;
 }
 
-template<typename T>
-void keepWorkWidget(T *w)
-{
-    AppSingleton<ProjectSaveHelper>::instance().addWidget(w);
-    QObject::connect(w,&QObject::destroyed,[w](){
-         AppSingleton<ProjectSaveHelper>::instance().removeWidget(w);
-    });
-}
-
 int m_udsResult;
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -936,7 +927,7 @@ void MainWindow::newTraceWindow()
 {
     QString windowName = tr("Trace Window %1").arg(m_traceNum);
     TracePage *t = new TracePage;
-    keepWorkWidget(t);
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(t);
     createWorkWidnow(m_traceMenu,t,windowName,m_traceNum);
 }
 
@@ -944,7 +935,7 @@ void MainWindow::newGraphicWindow()
 {
     QString windowName = tr("Graphic Window %1").arg(m_graphicNum);
     GraphicWidget *g = new GraphicWidget;
-    keepWorkWidget(g);
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(g);
     createWorkWidnow(m_graphicMenu,g,windowName,m_graphicNum);
 }
 
@@ -952,7 +943,7 @@ void MainWindow::newDataWindow()
 {
     QString windowName = tr("Data Window %1").arg(m_dataNum);
     DataWindow *d = new DataWindow;
-    keepWorkWidget(d);
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(d);
     createWorkWidnow(m_dataMenu,d,windowName,m_dataNum);
 }
 
@@ -960,7 +951,7 @@ void MainWindow::newBusLoadWindow()
 {
     QString windowName = tr("Statistics Window %1").arg(m_busloadNum);
     BusLoadPage *b = new BusLoadPage;
-    keepWorkWidget(b);
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(b);
     auto *sub = createWorkWidnow(m_busLoadMenu,b,windowName,m_busloadNum);
     sub->resize(1145,700);
 }
@@ -969,7 +960,7 @@ void MainWindow::newLogViewWindow()
 {
     QString windowName = tr("Logging Window %1").arg(m_logviewNum);
     LogViewWidget *l = new LogViewWidget;
-    keepWorkWidget(l);
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(l);
     createWorkWidnow(m_logViewMenu,l,windowName,m_logviewNum);
 }
 
@@ -977,7 +968,7 @@ void MainWindow::newCanEcuWindow()
 {
     QString windowName = tr("CAN ECU Window %1").arg(m_ecuNum);
     SimulationPage *s = new SimulationPage(Channel::CanChannel);
-    keepWorkWidget(s);
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
 }
 
@@ -985,7 +976,7 @@ void MainWindow::newLinEcuWindow()
 {
     QString windowName = tr("LIN ECU Window %1").arg(m_ecuNum);
     SimulationPage *s = new SimulationPage(Channel::LinChannel);
-    keepWorkWidget(s);
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
 }
 
@@ -993,7 +984,7 @@ void MainWindow::newCanMsgWindow()
 {
     QString windowName = tr("Send CAN Message Window %1").arg(m_sendmsgNum);
     SendCanMsgWidget *s = new SendCanMsgWidget;
-    keepWorkWidget(s);
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendmsgNum);
 }
 
@@ -1001,7 +992,7 @@ void MainWindow::newLinMsgWindow()
 {
     QString windowName = tr("Send LIN Message Window %1").arg(m_sendmsgNum);
     SendLinMsgWidget *s = new SendLinMsgWidget;
-    keepWorkWidget(s);
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendmsgNum);
 }
 
@@ -1009,7 +1000,7 @@ void MainWindow::newReplayWindow()
 {
     QString windowName = tr("Replay Window %1").arg(m_replyNum);
     ReplayCanWidget *r = new ReplayCanWidget;
-    keepWorkWidget(r);
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(r);
     QMdiSubWindow *sub = createWorkWidnow(m_replayMenu,r,windowName,m_replyNum);
     sub->setWindowFlags(sub->windowFlags() & ~Qt::WindowMaximizeButtonHint);
     sub->setFixedSize(628,429);
@@ -1019,7 +1010,7 @@ void MainWindow::newPanelWindow()
 {
     QString windowName = tr("Panel Window %1").arg(m_panelNum);
     CanPanelWidget *c = new CanPanelWidget;
-    keepWorkWidget(c);
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
     createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
 }
 
@@ -1059,7 +1050,7 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
 
     m_mdiwindow->setStyle(new Myproxystyle(tempName));
     auto m_diag = new DiagnosticWindow(tempName,cannums,linnums);
-    keepWorkWidget(m_diag);
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(m_diag);
 
     m_mdiwindow->setWidget(m_diag);
     m_mdiwindow->setGeometry(0,0,1000,800);
