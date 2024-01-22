@@ -89,7 +89,7 @@ void PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
             int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
             msg->dataLeng=dataleng;
             memcpy(msg->data,data->data()+sizeof(MessageID)+3,dataleng);
-            strncpy((char*)msg->PortName,portName.c_str(),MAX_PORTNAME_LEN);
+            strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
             callBackFunction(std::move(msg));
             return;
         }
@@ -158,7 +158,7 @@ void PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
         int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
         msg->dataLeng=dataleng;
         memcpy(msg->data,data->data()+sizeof(MessageID)+3,dataleng);
-        strncpy((char*)msg->PortName,portName.c_str(),MAX_PORTNAME_LEN);
+        strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
         callBackFunction(std::move(msg));
         return;
     }
@@ -215,7 +215,7 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64
              msg[i].m_Id.canId=changeEndian(msg[i].m_Id.canId);
              msg[i].option.CanOption.option=data[i]->second->at(2);
             }
-            strncpy((char*)msg[i].PortName,data[i]->first.c_str(),MAX_PORTNAME_LEN);                     
+            strncpy((char*)msg[i].chnName,data[i]->first.c_str(),MAX_PORTNAME_LEN);
             msg[i].m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
             msg[i].m_timestamp.stamp.time_t=time_Us/1000000;
             msg[i].m_timestamp.stamp.microsecond=time_Us%1000;
@@ -285,7 +285,7 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t w
                 msg->m_Id.canId=changeEndian(msg->m_Id.canId);
                 msg->option.CanOption.option=data[i]->second->at(2);
             }
-            strncpy(msg->PortName,data[i]->first.c_str(),MAX_PORTNAME_LEN);
+            strncpy(msg->chnName,data[i]->first.c_str(),MAX_PORTNAME_LEN);
 
             msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
             msg->m_timestamp.stamp.time_t=time_Us/1000000;

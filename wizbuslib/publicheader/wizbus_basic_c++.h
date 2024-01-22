@@ -23,7 +23,7 @@ typedef std::function<void(PRxMsg&&)> RECV_FUNCITON_OBJECT;
 
 /*!
  *  Prototype of using CAN paramitor to receive CAN message callback function object
- * \param   set the paramitor notes
+ * \param   see the paramitor notes
  * \return none
  * */
 typedef std::function<void(wb_uint8_t ,        /*flag：bit7：canfd indicator，
@@ -41,7 +41,7 @@ typedef std::function<void(wb_uint8_t ,        /*flag：bit7：canfd indicator�
                            )> CAN_RECV_FUNCITON_OBJECT;
 /*!
  *  Prototype of using LIN paramitor to receive LIN message callback function object
- * \param    set the paramitor notes
+ * \param    see the paramitor notes
  * \return none
  * */
 typedef std::function<void(wb_uint8_t, /*bit0：tx/rx indicator*/
@@ -55,7 +55,7 @@ typedef std::function<void(wb_uint8_t, /*bit0：tx/rx indicator*/
                            )> LIN_RECV_FUNCITON_OBJECT;
 /*!
  *  Prototype of using Flexray paramitor to receive Fr message callback function object
- * \param    set the paramitor notes
+ * \param    see the paramitor notes
  * \return none
  * */
 typedef std::function<void(
@@ -64,12 +64,12 @@ typedef std::function<void(
                         wb_uint8_t,     /*offset*/
                         wb_uint8_t,     /*repetition*/
                         wb_uint8_t,     /*cyclecount*/
-                        wb_uint8_t,     /*数据长度*/
-                        wb_uint8_t*,    /*数据指针*/
-                        wb_uint64_t,    /*消息时间*/
-                        wb_uint16_t,     /*错误码*/
-                        wb_int8_t* ,    /*消息名字*/
-                        wb_int8_t*     /*端口名字*/
+                        wb_uint8_t,     /*dataLen*/
+                        wb_uint8_t*,    /*data*/
+                        wb_uint64_t,    /*timeStamp*/
+                        wb_uint16_t,     /*error code*/
+                        wb_int8_t* ,    /*msg name*/
+                        wb_int8_t*     /*chn name*/
                            )> FR_RECV_FUNCITON_OBJECT;
 
 /*!
@@ -83,7 +83,7 @@ typedef std::function<void(float rate,/*busload*/TIMESTAMP time,/*time stamp*/wb
  * \param
  * \return none
  * */
-typedef std::function<void(wb_uint8_t rxnum,wb_uint8_t txnum,wb_uint32_t lostNum,TIMESTAMP time,wb_int8_t* portName)> BUS_ERROR_FUNCTION_OBJ;
+typedef std::function<void(wb_uint8_t rxnum,wb_uint8_t txnum,wb_uint32_t lostNum,TIMESTAMP time,wb_int8_t* chnName)> BUS_ERROR_FUNCTION_OBJ;
 /*!
  *  Prototype of callback function object for receiving DOCAN data
  * \param
@@ -122,39 +122,39 @@ extern "C" {
 #endif
 /*!
  *  Set a universal message read callback function that is equivalent to wbSetRecvCallBack wbSetHandleRecvCallBack
- * \param@in portName/handle: the dest to operate
+ * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbSetRecvCallBackObj(const wb_int8_t *portName, RECV_FUNCITON_OBJECT obj);
+WB_SHARED_EXPORT int wbSetRecvCallBackObj(const wb_int8_t *chnName, RECV_FUNCITON_OBJECT obj);
 WB_SHARED_EXPORT int wbSetHandleRecvCallBackObj(WB_HANDLE handle, RECV_FUNCITON_OBJECT obj);
 
 
 /*!
  *  Set the bus load rate read callback function obj, which has the same effect as wbSetCanRecvBusLoadCallBack
- * \param@in portName/handle: the dest to operate
+ * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbSetRecvBusLoadCallBackObj(const wb_int8_t *portName, BUSLOAD_FUNCTION_OBJ obj);
+WB_SHARED_EXPORT int wbSetRecvBusLoadCallBackObj(const wb_int8_t *chnName, BUSLOAD_FUNCTION_OBJ obj);
 WB_SHARED_EXPORT int wbSetHandleRecvBusLoadCallBackObj(WB_HANDLE handle, BUSLOAD_FUNCTION_OBJ obj);
 
 /*!
  *  Set the callback function for reading CAN data, which is equivalent to wbSetCanRecvCallBack or wbSetCanHandleRecvCallBack
- * \param@in portName/handle: the dest to operate
+ * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbSetCanRecvCallBackObj(const wb_int8_t *portName, CAN_RECV_FUNCITON_OBJECT obj);
+WB_SHARED_EXPORT int wbSetCanRecvCallBackObj(const wb_int8_t *chnName, CAN_RECV_FUNCITON_OBJECT obj);
 WB_SHARED_EXPORT int wbSetCanHandleRecvCallBackObj(WB_HANDLE handle, CAN_RECV_FUNCITON_OBJECT obj);
 
 /*!
  *  Set CAN error frame statistics callback function
- * \param@in portName/handle: the dest to operate
+ * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbSetCanErrorCallBackObj(const wb_int8_t *portName, BUS_ERROR_FUNCTION_OBJ obj);
+WB_SHARED_EXPORT int wbSetCanErrorCallBackObj(const wb_int8_t *chnName, BUS_ERROR_FUNCTION_OBJ obj);
 WB_SHARED_EXPORT int wbSetCanHandleErrorCallBackObj(WB_HANDLE handle, BUS_ERROR_FUNCTION_OBJ obj);
 
 /*!
@@ -170,30 +170,30 @@ WB_SHARED_EXPORT int wbSetDevRawDataCallBackObj(const wb_int8_t *devname,DevRawD
  * \param@in obj: a callback obj
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbSetDoCanRecvDataCallBackObj(const wb_int8_t *portName, DOCANDATA_FUNCTION_OBJ obj);
+WB_SHARED_EXPORT int wbSetDoCanRecvDataCallBackObj(const wb_int8_t *chnName, DOCANDATA_FUNCTION_OBJ obj);
 /*!
  *  Set the callback function for reading DOLIN data
- * \param@in devname: the dest device to operate
+ * \param@in chnName: the dest device to operate
  * \param@in obj: a callback obj
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbSetDoLinRecvDataCallBackObj(const wb_int8_t *portName,DOLINDATA_FUNCTION_OBJ obj);
+WB_SHARED_EXPORT int wbSetDoLinRecvDataCallBackObj(const wb_int8_t *chnName,DOLINDATA_FUNCTION_OBJ obj);
 
 /*!
  *  Set the callback function for reading LIN data , which is equivalent to wbSetLinRecvCallBack or wbSetLinHandleRecvCallBack
- * \param@in portName/handle: the dest to operate
+ * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbSetLinRecvCallBackObj(const wb_int8_t *portName, LIN_RECV_FUNCITON_OBJECT obj);
+WB_SHARED_EXPORT int wbSetLinRecvCallBackObj(const wb_int8_t *chnName, LIN_RECV_FUNCITON_OBJECT obj);
 WB_SHARED_EXPORT int wbSetLinHandleRecvCallBackObj(WB_HANDLE handle, LIN_RECV_FUNCITON_OBJECT obj);
 /*!
  *  Set the callback function for reading FR data , which is equivalent to wbSetCanRecvCallBack or wbSetCanHandleRecvCallBack
- * \param@in portName/handle: the dest to operate
+ * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbSetFrRecvCallBackObj(const wb_int8_t *portName, FR_RECV_FUNCITON_OBJECT obj);
+WB_SHARED_EXPORT int wbSetFrRecvCallBackObj(const wb_int8_t *chnName, FR_RECV_FUNCITON_OBJECT obj);
 WB_SHARED_EXPORT int wbSetFrHandleRecvCallBackObj(WB_HANDLE handle, FR_RECV_FUNCITON_OBJECT obj);
 
 /*!
@@ -217,7 +217,7 @@ WB_SHARED_EXPORT int wbSetCommStateChangeCallBackObj(CommStateCallBackObj obj);
 **/
 typedef std::vector<PRxMsg> PRxMsgVec;
 WB_SHARED_EXPORT int wbRecvHandleMsg(WB_HANDLE handle,PRxMsgVec& vec,wb_uint16_t* readNum,wb_uint16_t maxwaittime);
-WB_SHARED_EXPORT int wbReadPortMsg(const wb_int8_t *portName,PRxMsgVec& vec,wb_uint16_t* readNum,wb_uint16_t maxwaittime);
+WB_SHARED_EXPORT int wbReadPortMsg(const wb_int8_t *chnName,PRxMsgVec& vec,wb_uint16_t* readNum,wb_uint16_t maxwaittime);
 
 #ifdef __cplusplus
 } // extern "C"

@@ -291,10 +291,7 @@ int wbGetSlaveDataById(const wb_int8_t *chnName, wb_uint8_t id, wb_uint8_t *enab
     int ret=sendLinSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
-      if(response.empty())
-            return ERR_DEVICE_RESPONSE_INVALID;
-      response.erase(response.begin()); //第一个字节是是否操作静态区的标志
-      if(response.size()<=1)
+      if(response.size()<=2)
             return ERR_PARA_NOT_CONFIGURED;
       if(response.size()<=4)
             return ERR_DEVICE_RESPONSE_INVALID;
@@ -306,7 +303,6 @@ int wbGetSlaveDataById(const wb_int8_t *chnName, wb_uint8_t id, wb_uint8_t *enab
       memcpy(data,response.data(),response.size());
       *dataLen=response.size();
       return SUCCESS;
-
     }
     return ret;
 }
@@ -361,7 +357,7 @@ static void analysisLindata(LinRecvCallBack callback,PRxMsg&& messag)
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.moduleName<<8|messag->m_errCode.errCode;
     callback(ff,messag->m_Id.linId.linId,(uint8_t)messag->dataLeng-1,messag->data
-             ,messag->data[messag->dataLeng-1],messag->m_timestamp.alltime,ecode,messag->PortName);
+             ,messag->data[messag->dataLeng-1],messag->m_timestamp.alltime,ecode,messag->chnName);
 }
 int wbSetLinRecvCallBack(const wb_int8_t *chnName, LinRecvCallBack cb)
 {
@@ -478,7 +474,7 @@ int wbRecvMsgByLinHandle(const WB_HANDLE handle, wb_uint8_t *flag, wb_uint8_t *i
   if(ret)
       return ret;
   memcpy(timeInfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
-  strncpy(portName,rxMess.PortName,MAX_PORTNAME_LEN);
+  strncpy(portName,rxMess.chnName,MAX_PORTNAME_LEN);
   *errCode=rxMess.m_errCode.moduleName<<8|rxMess.m_errCode.errCode;
 
   *flag=rxMess.isTx?1:0;

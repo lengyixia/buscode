@@ -48,7 +48,6 @@ win32-msvc*: {
     QMAKE_CFLAGS *= /utf-8
     QMAKE_CXXFLAGS *= /utf-8
     DEFINES+= _WINSOCKAPI_
-    LIBS += -L$$PWD/libs/libusb/$${USBLIBOPTION}/libusb_msvc -llibusb-1.0
     message(msvc)
 }
 include($$PWD/../common.pri)
