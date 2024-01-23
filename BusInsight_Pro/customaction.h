@@ -3,6 +3,7 @@
 
 #include <QWidgetAction>
 #include <QLabel>
+#include <QMouseEvent>
 class QHBoxLayout;
 
 class TestLabel : public QLabel
@@ -28,7 +29,7 @@ protected:
 
     void mouseReleaseEvent(QMouseEvent *ev) override
     {
-        emit clicked();
+        if(ev->button() == Qt::LeftButton) emit clicked();
         return QLabel::mouseReleaseEvent(ev);
     }
 };
@@ -45,7 +46,6 @@ private:
 signals:
     void labelClick();
     void delClick();
-
 };
 
 #endif // CUSTOMACTION_H
