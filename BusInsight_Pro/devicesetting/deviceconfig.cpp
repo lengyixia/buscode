@@ -987,7 +987,7 @@ void DeviceConfig::queryDeviceConfig()
             return;
         }
         QString m_chnname = conobject.getRealName(curchn);//同步修改
-        if (m_chnname.isEmpty())
+        if (m_chnname.isEmpty()||curchn.mid(0,3) !="CAN")
         {
             return;
         }
@@ -1140,7 +1140,7 @@ void DeviceConfig::queryDeviceConfig()
 
         resetSSTTable(0);
         QString m_chnname1 = conobject.getRealName(curchn);//名称修改
-        if (m_chnname1 == "")
+        if (m_chnname1 == ""|| curchn.mid(0,3) !="LIN")
         {
             return;
         }
@@ -1162,8 +1162,7 @@ void DeviceConfig::queryDeviceConfig()
         //获取已配置的slave消息的ID
         unsigned char linid[100] = {0};
         unsigned char linidnums = 16;
-        int a = wbGetSlaveIds((const wb_int8_t *)m_chnname1.toLatin1().constData(),linid,&linidnums,1);
-        qInfo()<<"results"<<a;
+        wbGetSlaveIds((const wb_int8_t *)m_chnname1.toLatin1().constData(),linid,&linidnums,1);
 
         //根据ID获取已配置slave消息的具体参数
         unsigned char linenable =0;
@@ -1179,14 +1178,13 @@ void DeviceConfig::queryDeviceConfig()
                 addRow1(tableWidget,LIN_SST_ST::COL_COUNT);
                 resetSSTTableRow(0,i);
             }
-            int c = wbGetSlaveDataById((const wb_int8_t *)m_chnname1.toLatin1().data(),
+            wbGetSlaveDataById((const wb_int8_t *)m_chnname1.toLatin1().data(),
                                     linid[i],
                                     &linenable,
                                     &linckm,
                                     lindata,
                                     &linlen,
                                        1);
-            qInfo()<<"c "<<c;
             setTableCheckBoxStatus(i, 0, tableWidget,static_cast<bool>(linenable));//多余代码删除
             //tableWidget->item(i,0)->setCheckState()     //setText(reinterpret_cast<char *>(linenable));
             QString tempp = QString(linid[i]);

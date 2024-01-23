@@ -20,6 +20,7 @@ static const QString changeValueStr = "Change Value";
 static const QString nCursorStr = "No Cursor";
 static const QString mCursorStr = "Measurement Cursor";
 static const QString dCursorStr = "Difference Cursor";
+extern bool isChinese;
 
 static QColor getColor(int idx)
 {
@@ -760,6 +761,18 @@ void GraphicWidget::onTableWidgetCustomContextMenu(const QPoint &pos)
 
         if(act->text() == deleteSignalStr)
         {
+            QString title = "Delete Signal";
+            QString content = "Signal will be deleted.Continue?";
+            QStringList btnNames = {"Yes","Cancel"};
+            if(isChinese)
+            {
+                title = "删除";
+                content = "信号将删除，是否继续？";
+                btnNames = (QStringList() << "确定" << "取消");
+            }
+            QString ret = AppMessageBox::warning(this,title,content,btnNames);
+            if(ret != btnNames[0]) return;
+
             removeSignal(row);
         }
         //can没有ChangeValue，暂时不需要
