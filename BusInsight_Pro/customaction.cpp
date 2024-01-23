@@ -4,6 +4,7 @@
 #include <QPushButton>
 #include <QToolTip>
 #include <QSizePolicy>
+#include <QMouseEvent>
 
 CustomAction::CustomAction(const QString &text, bool hasBtn,QObject *parent)
     : QWidgetAction(parent)
