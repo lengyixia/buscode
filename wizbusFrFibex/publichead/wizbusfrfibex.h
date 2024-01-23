@@ -27,65 +27,65 @@ typedef void* PFibex;
 extern "C" {
 #endif
 
-    int   LoadFibexFile(const char* chnName,const char* fibexPath);
-    int   getChnCalcIdFunc(const char* chnName, std::function<void (int, wizbus::MessageID &, std::string &)> &func);
-    int   UnloadFibexFile(const char* chnName);
-    int   GetFibexByChn(const char* chnName,PFibex* pfibex);
-    int   GetFibexEcuList(const char* chnName,
+    int  WB_WIZBUSFIBEX_EXPORT LoadFibexFile(const char* chnName,const char* fibexPath);
+    int  WB_WIZBUSFIBEX_EXPORT getChnCalcIdFunc(const char* chnName, std::function<void (int, wizbus::MessageID &, std::string &)> &func);
+    int  WB_WIZBUSFIBEX_EXPORT UnloadFibexFile(const char* chnName);
+    int  WB_WIZBUSFIBEX_EXPORT GetFibexByChn(const char* chnName,PFibex* pfibex);
+    int  WB_WIZBUSFIBEX_EXPORT GetFibexEcuList(const char* chnName,
                           char* ecuName,
                           wb_uint16_t length);
-    int   ExportEcuParaToFile(const char* chnName,
+    int WB_WIZBUSFIBEX_EXPORT  ExportEcuParaToFile(const char* chnName,
                               const char* ecuName,
                               const char* filePath);
-    int   ImportEcuParaFromFile(const char* chnName,
+    int WB_WIZBUSFIBEX_EXPORT  ImportEcuParaFromFile(const char* chnName,
                                 const char* filePath);
-    int   mkSetFrProtocolParaCmd(  const char *chnName,
+    int WB_WIZBUSFIBEX_EXPORT  mkSetFrProtocolParaCmd(  const char *chnName,
                                 const char* ecuName,
                                 wb_uint8_t toSlave, //0：设定主机参数，1：设定从机参数
                                 std::vector<wbByteArray>& cmdlist
                             );
-    int   ChangeFrSignalRawValue(const char* chnName,
+    int WB_WIZBUSFIBEX_EXPORT  ChangeFrSignalRawValue(const char* chnName,
                                  const char *frameName,
                                  const char *signalName,
                                  wb_int64_t rawValue);
-    int   ChangeFrSignalPhyValue(const char* chnName,
+    int WB_WIZBUSFIBEX_EXPORT  ChangeFrSignalPhyValue(const char* chnName,
                                  const char *frameName,
                                  const char *signalName,
                                  double phyNalue);
-    int  mkStartSendFrFrameCmd(const char* chnName,
+    int WB_WIZBUSFIBEX_EXPORT mkStartSendFrFrameCmd(const char* chnName,
                                const char *frameName,
                                int index,
                               std::vector<wbByteArray>& cmdList);
 
-    int  GetFrSignalRawValue(const char* chnName,
+    int WB_WIZBUSFIBEX_EXPORT GetFrSignalRawValue(const char* chnName,
                               const char *frameName,
                               const char *signalName,
                               wb_uint64_t* rawValue);
 
-    int  GetFrSignalPhyValue(const char* chnName,
+    int WB_WIZBUSFIBEX_EXPORT GetFrSignalPhyValue(const char* chnName,
                               const char *frameName,
                               const char *signalName,
                               double* phyValue);
-    int GetAllFrFrameNames(const char* chnName,
+    int WB_WIZBUSFIBEX_EXPORT GetAllFrFrameNames(const char* chnName,
                              char msgsName[][120],
                              int *number);
-    int GetAllFrSignalNames(const char* chnName,
+    int WB_WIZBUSFIBEX_EXPORT GetAllFrSignalNames(const char* chnName,
                               char signalNames[][120],
                               int *number);
-    int GetFrSignalsInFrame(const char* chnName,
+    int WB_WIZBUSFIBEX_EXPORT GetFrSignalsInFrame(const char* chnName,
                               const char* frameName,
                               char signalNames[][120],
                               int *length);
-    int GetFrFrameInfo(const char* chnName,
+    int WB_WIZBUSFIBEX_EXPORT GetFrFrameInfo(const char* chnName,
                          const char* frameName,
                          FibexFrameInfo *msgInfo);
-    int GetFrSignalInfo(const char* chnName,
+    int WB_WIZBUSFIBEX_EXPORT GetFrSignalInfo(const char* chnName,
                           const char* signalName,
                           FibexSignalInfo *signalInfo);
 
-    int getMsgIdByName(const char* chnName,const char* frameName,wizbus::MessageID& id);
+    int WB_WIZBUSFIBEX_EXPORT getMsgIdByName(const char* chnName,const char* frameName,wizbus::MessageID& id);
 
-    int getFrameRawData(const char* chnName,
+    int WB_WIZBUSFIBEX_EXPORT getFrameRawData(const char* chnName,
                         const char *frameName,wbByteArray& data);
 
 #ifdef __cplusplus

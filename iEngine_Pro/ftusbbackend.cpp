@@ -237,7 +237,7 @@ int FTUSBBackendPrivate::readAll(QByteArray &arr)
 }
 
 FTUSBBackend::FTUSBBackend(QString devName, QObject *parent)
-    : CANConnection(devName, CANCon::FTDI_USB,parent)
+    : CANConnection(devName, parent)
     , d_ptr(new FTUSBBackendPrivate(this))
 {
 

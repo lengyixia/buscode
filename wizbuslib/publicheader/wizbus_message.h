@@ -136,6 +136,7 @@ struct RxDataMessage{
     wb_uint8_t isTx; //0:rx,1:tx
     wb_int8_t chnName[MAX_PORTNAME_LEN]; //接收到这条消息的端口名
     wb_int8_t frameName[120];  //消息名称
+    PROTOCOL protocol;    //这条消息的协议
 };
 
 typedef void (*FUNCTIONCALLBACK)(RxDataMessage*);

@@ -62,7 +62,7 @@ void PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
             msg->m_timestamp.stamp.time_t=time_Us/1000000;
             msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
             msg->m_timestamp.stamp.microsecond=time_Us%1000;
-
+            msg->protocol=BusFLEXRAY;
             msg->m_errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
             msg->m_errCode.errCode=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
             msg->isTx=data->at(1)&0x40;
@@ -121,7 +121,7 @@ void PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
         return;
     }
 
-    if(data->at(2)&0x02)//错误数据
+    if(data->at(2)&0x02)//CAN错误数据
     {
         TIMESTAMP stamp;
         stamp.stamp.time_t=time_Us/1000000;
@@ -152,7 +152,7 @@ void PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
         msg->m_timestamp.stamp.time_t=time_Us/1000000;
         msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
         msg->m_timestamp.stamp.microsecond=time_Us%1000;
-
+        msg->protocol=getBusFromProtocol((WizbusProtocol)data->at(0));
         msg->m_errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
         msg->m_errCode.errCode=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
         msg->isTx=data->at(1)&0x40;
@@ -169,13 +169,10 @@ void PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
     checkRxBufferSize();
 }
 
-
 int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64_t waitTime)
 {
-    if(!msg||!realnum)
+    if(!msg||!realnum||*realnum==0)
             return ERR_FUNCTION_WRONG_PARAMIT;
-    if(*realnum==0)
-            *realnum=1;
     std::vector<PPortNameData> data(*realnum);
     int num=0;
     num=DeviceRawData.wait_dequeue_bulk_timed(data.begin(),data.size(),waitTime);
@@ -188,6 +185,7 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64
             msg[i].isTx=data[i]->second->at(1)&0x40;
             if(data[i]->second->at(0)==WizbusFLEXRAY)
             {
+                msg[i].protocol=getBusFromProtocol(WizbusFLEXRAY);
                 msg[i].m_Id.flexrayId.slotId=((data[i]->second->at(2)&0x7)<<8)+data[i]->second->at(3);
                 if(msg[i].isTx)
                 {
@@ -216,6 +214,7 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64
              memcpy(&(msg[i].m_Id.canId),data[i]->second->data()+3,sizeof(MessageID));
              msg[i].m_Id.canId=changeEndian(msg[i].m_Id.canId);
              msg[i].option.CanOption.option=data[i]->second->at(2);
+             msg[i].protocol=getBusFromProtocol((WizbusProtocol)data[i]->second->at(0));
             }
             strncpy((char*)msg[i].chnName,data[i]->first.c_str(),MAX_PORTNAME_LEN);
             msg[i].m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
@@ -226,7 +225,6 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64
             int dataleng=data[i]->second->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
             msg[i].dataLeng=dataleng;
             memcpy(msg[i].data,data[i]->second->data()+sizeof(MessageID)+3,dataleng);
-
         }
         *realnum=num;
         return SUCCESS;
@@ -432,6 +430,13 @@ void PortBasic::delFrIdCalcFunc(const std::string & name)
     using namespace std;
     unique_lock<shared_mutex> lock(FrIdCalcFuncMapMutex);
     FrIdCalcFuncMap.erase(name);
+}
+
+void PortBasic::clearAllFrIdCalcFunc()
+{
+    using namespace std;
+    unique_lock<shared_mutex> lock(FrIdCalcFuncMapMutex);
+    FrIdCalcFuncMap.clear();
 }
 
 void PortBasic::checkRxBufferSize()

@@ -29,8 +29,7 @@ class DevClient:public QObject
 {
     Q_OBJECT
 public:
-    DevClient(QString _name, CANCon::Connect_Type _type,QObject* parent=nullptr
-           );
+    DevClient(QString _name, CANCon::Connect_Type _type,QObject* parent=nullptr);
     DevClient(QString _name, CANCon::Connect_Type _type,const QString& address,int port,QObject* parent=nullptr
            );
     DevClient(libusb_device *dev, const QString& number,
@@ -38,8 +37,9 @@ public:
     ~DevClient();
     QString getDevName() const
     {
-        return m_Name;
+        return m_DeviceName;
     }
+    const QString& getConnectName()const{return connection->getConnectName();}
     CANCon::Connect_Type getConnectType() const
     {
         return m_ConnectType;
@@ -59,7 +59,8 @@ public:
 
     const QMap<BusType,QStringList>& getProtocolAliasList()const {return ProtocolChannel_AliasList;}
     bool ifMatchProtocolAlias(BusType,const QString& name);
-    bool ifIsMe(QString& name,CANCon::Connect_Type ctype);
+    bool ifIsMyDeviceName(const QString& name,CANCon::Connect_Type ctype);
+    bool ifIsMyConnectName(const QString& name,CANCon::Connect_Type ctype);
     bool ifHasPort(const QString& portname,BusType& proto,int& index);
     bool ifHasPort(const QString& portname);
     bool getIsEnable()const{return m_isEnable;}
@@ -91,7 +92,7 @@ public slots:
 
 private:
     //重要字段，标识下位机连接的身份：名称和连接方式
-    QString m_Name;
+    QString m_DeviceName;
     CANCon::Connect_Type m_ConnectType;
 
     QString wizbusVersion; //下位机协议版本

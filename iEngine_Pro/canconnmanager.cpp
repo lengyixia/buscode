@@ -47,7 +47,7 @@ QPDevClient CANConnManager::getClientBySeriesNumber(const QString &number)
 {
     foreach(auto& cl,m_AllDev)
     {
-        if(cl->getDevName()==number)
+        if(cl->getConnectName()==number)
             return cl;
     }
     return nullptr;
@@ -184,12 +184,6 @@ void CANConnManager::removeFinishedDev()
     auto cl=qobject_cast<DevClient*>(sender);
     if(!cl)
         return;
-    /// @date: 2023.12.07 change by MAHG
-    /// @brief:可能这里没删除，导致日志打印2次
-    // if(m_AllDev.removeOne(cl)){
-    //     cl->deleteLater();
-    // }
-    //改为
     auto name=cl->getDevName();
     cl->deleteLater();
     m_AllDev.removeOne(cl);
@@ -206,7 +200,7 @@ void CANConnManager::manageDev(const QString &name, CANCon::Connect_Type ctype, 
 {
     for(auto& cl:m_AllDev)
     {
-        if(cl->getDevName()==name&&
+        if(cl->getConnectName()==name&&
             ctype==cl->getConnectType())
         {
             return;
@@ -242,7 +236,7 @@ void CANConnManager::manageDev(const QString &name, const QString& address, int 
 {
     for(auto& dev:m_AllDev)
     {
-        if(dev->getDevName()==name&&dev->getConnectType()==ctype)
+        if(dev->getConnectName()==name&&dev->getConnectType()==ctype)
         {
             QMetaObject::invokeMethod(dev,"feedDog");
             return;
@@ -703,7 +697,7 @@ void CANConnManager::updateFtDevices()
     {
         if(dev->getConnectType()!=CANCon::Connect_Type::FTDI_USB)
             continue;
-        if(!devlist.contains(dev->getDevName())) //有设备消失了
+        if(!devlist.contains(dev->getConnectName())) //有设备消失了
         {
             QLOG_DEBUG() << "a FT usb dev been removed:"<<dev->getDevName();
             QMetaObject::invokeMethod(dev,"stopWork",Qt::QueuedConnection);

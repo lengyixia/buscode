@@ -99,6 +99,7 @@ public:
 
     static void registerFrIdCalcFunc(const std::string&,const FrIdCalcFunc&);
     static void delFrIdCalcFunc(const std::string&);
+    static void clearAllFrIdCalcFunc();
 
 protected:
     uint16_t maxDataBufferLen;

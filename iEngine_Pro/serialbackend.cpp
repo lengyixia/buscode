@@ -31,9 +31,9 @@ int SerialBackendPrivate::open()
     /* disconnect device */
     if(m_serial) close();
     
-    m_serial = new QSerialPort(QSerialPortInfo(q->connectName));
+    m_serial = new QSerialPort(QSerialPortInfo(q->getConnectName()));
     if(!m_serial) {
-        QLOG_ERROR() << "can't open serial port " << q->connectName;
+        QLOG_ERROR() << "can't open serial port " << q->getConnectName();
         return -1;
     }
 
@@ -109,7 +109,7 @@ void SerialBackendPrivate::stopAutoRead()
 }
 
 SerialBackend::SerialBackend(QString devName, QObject *parent)
-    : CANConnection(devName, CANCon::FTDI_SERIAL,parent)
+    : CANConnection(devName,parent)
     , d_ptr(new SerialBackendPrivate(this))
 {
 

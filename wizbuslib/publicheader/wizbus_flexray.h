@@ -83,6 +83,7 @@ WB_SHARED_EXPORT int  wbSetFrControllerState(const wb_int8_t *chnName,
 /*!
  *  Send a FR frame once
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in option：bit0:start up frame indicator,bit1:sync frame indicator,bit2:Data/nullFrame,bit3:payload preamble indicator
  * \param@in slotid：frame slot id
  * \param@in offset：frame offset
  * \param@in repetition：frame repetition
@@ -92,16 +93,17 @@ WB_SHARED_EXPORT int  wbSetFrControllerState(const wb_int8_t *chnName,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbSendFrMsg(const wb_int8_t *chnName,
-                                                 wb_uint8_t  option,
-                                                 wb_uint16_t slotid,
-                                                 wb_uint8_t offset,
-                                                 wb_uint8_t repetition,
-                                                 wb_uint8_t* data,
-                                                 wb_uint8_t datalen
+                                        wb_uint8_t  option,
+                                        wb_uint16_t slotid,
+                                        wb_uint8_t offset,
+                                        wb_uint8_t repetition,
+                                        wb_uint8_t* data,
+                                        wb_uint8_t datalen
                                              );
 /*!
  *  Set a time trigger msg to the wizbus.One wibsus support max 127 pieces msges.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in option：bit0:start up frame indicator,bit1:sync frame indicator,bit2:Data/nullFrame,bit3:payload preamble indicator
  * \param@in slotid：frame slot id
  * \param@in offset：frame offset
  * \param@in repetition：frame repetition

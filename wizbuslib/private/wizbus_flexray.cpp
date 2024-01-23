@@ -897,6 +897,7 @@ int wbSendFrFrameOnce(const char *chnName, const char *frameName)
     if(!fun2)
         return GET_DLL_FUNC_ERROR;
     MessageID id;
+    ZeroMemory(&id,sizeof(id));
     int ret=fun2(chnName,frameName,id);
     if(ret)
         return ret;
@@ -910,7 +911,7 @@ int wbSendFrFrameOnce(const char *chnName, const char *frameName)
     ret=fun3(chnName,frameName,data);
     if(ret==SUCCESS)
     {
-        return wbSendFrMsg(chnName,0,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition,data.data(),data.size());
+        return wbSendFrMsg(chnName,0x04,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition,data.data(),data.size());
     }
     return ret;
 }

@@ -19,7 +19,7 @@ UserManager::~UserManager()
     userPortMap.clear();
     devRawDataCallBackMap.clear();
     lastDeviceErrorCode.clear();
-
+    PortBasic::clearAllFrIdCalcFunc();
 
     if(WizbusFibexHandle)
     {
@@ -551,7 +551,7 @@ int UserManager::getFrMsgIndex(const std::string & port, const MessageID &id, in
 }
 
 
-void *UserManager::getFibexFuncAddr(const char *name)
+void* UserManager::getFibexFuncAddr(const char *name)
 {
     if(!WizbusFibexHandle)
     {

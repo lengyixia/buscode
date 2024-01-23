@@ -13,7 +13,7 @@ CANConnection *CANConnFactory::create(CANCon::Connect_Type type, QString devName
         return new SerialBackend(devName,parent);
     case CANCon::Connect_Type::NET_UDP:
     {
-        UDPBackend *pconn = new UDPBackend(devName, type, addr,dstPort,parent);
+        UDPBackend *pconn = new UDPBackend(devName,addr,dstPort,parent);
         return pconn;
     }
     case CANCon::Connect_Type::NET_ALL:

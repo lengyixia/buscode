@@ -14,7 +14,7 @@
 
 
 XilinxUsbBackend::XilinxUsbBackend(QString name, libusb_device *dev, QObject *parent):
-    CANConnection(name,CANCon::Connect_Type::XILINX_ZYNQ_USB,parent),deviceptr(dev),commEnable(0),
+    CANConnection(name,parent),deviceptr(dev),commEnable(0),
     rxBufferArray(RXBUFFERHEAD+RXBUFFERBODY+UNUSERESERVED,'\0')
 {
 

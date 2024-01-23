@@ -19,7 +19,7 @@ class CANConnection : public QObject
 {
     Q_OBJECT
 public:
-    CANConnection(QString devName, CANCon::Connect_Type type,QObject* parent);
+    CANConnection(QString connName, QObject* parent);
     virtual ~CANConnection();
 
     bool getIsOpened()const{return m_isOpen;}
@@ -28,8 +28,8 @@ public:
     bool getFiremVersionResult=false;
     bool getDevPortListResult=false;
     virtual void setEnable(bool b){m_Enable=b;}
-    void setDevName(const QString& devName){connectName=devName;}
-
+    const QString& getConnectName()const{return connectName;}
+    bool checkConnectName(const QString& nm)const{return connectName==nm;}
     void startWriteThread();
 
     virtual void PackDataAndSendToDev(PByteArr data, uchar version);
@@ -56,10 +56,9 @@ public slots:
     virtual void setDeviceTime();
 
 protected:
+    const QString connectName; //下位机建立链接时的名字，重要字段，在构造函数中赋值，之后不再变更，作为标识下位机身份的手段
     virtual void procRXChar(const QByteArray& data, size_t start, size_t dtleng, QByteArray& left);
     void procRXChar(const QByteArray& data,size_t start,size_t dtleng, QList<PByteArr> &ret,QByteArray& left);
-    QString connectName; //下位机链接的名字
-    CANCon::Connect_Type m_connectType;
     bool m_isOpen=false;
     std::atomic_int8_t m_Enable;
     PBConcurrentQue dataToTxDev;

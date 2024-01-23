@@ -121,14 +121,22 @@ int FlexrayPort::getMsgIndex(const MessageID &id)
 
 void FlexrayPort::packDataFrame(const TxDataMessage *message, bool isDiagnose, wbByteArray &dest)
 {
-    packDataHead(dest);
     dest.emplace_back(WizbusFLEXRAY);
     packInstance(false, dest);
-    wb_uint16_t slotid=message->m_Id.flexrayId.slotId;
-    wbByteArray id;
-    changeEndian(slotid,id);
-    dest.insert(dest.end(),id.begin(),id.end());
-    dest.emplace_back(message->option.FrOption.frOption);//flag
+
+    wb_uint8_t op=message->option.FrOption.frOption;
+    op=(op<<3)|(message->m_Id.flexrayId.slotId>>8&0x7);
+    dest.emplace_back(op);
+    dest.emplace_back(message->m_Id.flexrayId.slotId);
+
+    //flag 字节含义
+    // - [7..3]: Reserved
+    // - bit2: Tx Flag: 0: Event Triggered, 1: Time Triggered
+    // - bit1: Channel A
+    // - bit0: Channel B
+
+    wb_uint8_t flag=0x02;
+    dest.emplace_back(flag);
     dest.emplace_back(message->m_Id.flexrayId.offset);
     dest.emplace_back(message->m_Id.flexrayId.repetition);
     dest.insert(dest.end(),message->data,message->data+message->dataLen);

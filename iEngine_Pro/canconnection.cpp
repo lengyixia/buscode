@@ -4,8 +4,8 @@
 #include "userclientmanager.h"
 #include "QsLog.h"
 
-CANConnection::CANConnection(QString devName, CANCon::Connect_Type type, QObject *parent)
-    :QObject(parent), connectName(devName),m_connectType(type),m_Enable(1),dataToTxDev(10)
+CANConnection::CANConnection(QString connName,  QObject *parent)
+    :QObject(parent),connectName(connName), m_Enable(1),dataToTxDev(10)
 {
 
 }

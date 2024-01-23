@@ -400,7 +400,7 @@ void MainWindow::runRead()
                 recdata->time.append(".").append(QString::number(vec[i]->m_timestamp.stamp.millisecond));
                 recdata->time.append(".").append(QString::number(vec[i]->m_timestamp.stamp.microsecond));
                 recdata->id.append(QString::number(vec[i]->m_Id.canId,16));
-                recdata->channel=QString((char*)vec[i]->PortName);
+                recdata->channel=QString((char*)vec[i]->chnName);
                 recdata->errorcode=QString(QByteArray::fromRawData((char*)&(vec[i]->m_errCode),2).toHex(' '));
                 if(recdata->errorcode=="00 00")
                 {
@@ -611,7 +611,7 @@ void MainWindow::on_pushButton_36_clicked()
   filter.filterMode=ui->comboBox_9->currentIndex();
 
   filter.protocol=ui->comboBox_11->currentIndex();
-  wbBindFilterToHandle(recvHandle,&filter);
+  wbBindFilterToHandle(recvHandle,BusCAN,&filter);
   wbSetCanRecvFilter(ui->comboBox_2->currentText().toLatin1().data(),&filter);
 
 }
@@ -723,10 +723,9 @@ void MainWindow::on_pushButton_44_clicked()
 {
     SamplePoint sample{
         1000000,85.0,7,7,2,1,1
-
     };
     int ret=wbSetCanSamplePoint(ui->comboBox_2->currentText().toLatin1().data(),
-                      &sample,0,false);
+                      &sample,1,false);
   qDebug()<<"ret:"<<ret;
 }
 
@@ -737,7 +736,7 @@ void MainWindow::on_pushButton_45_clicked()
     wb_uint8_t option;
     int ret=wbGetCanSamplePoint(ui->comboBox_2->currentText().toLatin1().data(),
                                   &option,&smaple,false);
-    qDebug()<<"ret:"<<ret<<smaple.baudrate<<smaple.sample<<smaple.pro_seg
+    qDebug()<<"ret:"<<ret<<"option"<<option<<smaple.baudrate<<smaple.sample<<smaple.pro_seg
              << smaple.phase_seg1<< smaple.phase_seg2;
 }
 
@@ -1706,6 +1705,7 @@ void MainWindow::on_pushButton_108_clicked()
     int ret=wbGetAvaliableFrChns(chnls,1024);
 
     QString chn(chnls);
+    ui->comboBox_19->clear();
     ui->comboBox_19->addItems(chn.split(","));
 }
 
@@ -1721,7 +1721,7 @@ void MainWindow::on_pushButton_110_clicked()
 {
     QString name=QFileDialog::getOpenFileName(this);
     int ret=wbLoadFibexFile(FRCHANEL,name.toLatin1().data());
-    qDebug()<<"ret:"<<ret;
+    ui->label_57->setText(QString::number(ret));
 }
 
 
@@ -1729,6 +1729,7 @@ void MainWindow::on_pushButton_111_clicked()
 {
     char ecus[1024];
     int ret=wbGetFibexEcuList(FRCHANEL,ecus,1024);
+    ui->label_57->setText(QString::number(ret));
     ui->comboBox_20->clear();
     ui->comboBox_20->addItems(QString(ecus).split(","));
 }
@@ -1851,5 +1852,51 @@ void MainWindow::on_pushButton_121_clicked()
                                   &option,&smaple,true);
     qDebug()<<"ret:"<<ret<<smaple.baudrate<<smaple.sample<<smaple.pro_seg
             << smaple.phase_seg1<< smaple.phase_seg2;
+}
+
+
+void MainWindow::on_pushButton_122_clicked()
+{
+    int ret=wbSetCanBaudrate(ui->comboBox_2->currentText().toLatin1().data(),
+                               ui->comboBox_23->currentText().toInt());
+
+    qDebug()<<"ret:"<<ret;
+}
+
+
+void MainWindow::on_pushButton_123_clicked()
+{
+    int ret=wbSendFrFrameOnce(ui->comboBox_19->currentText().toLatin1().data(),ui->comboBox_21->currentText().toLatin1().data());
+    qDebug()<<"ret:"<<ret;
+}
+
+
+void MainWindow::on_pushButton_125_clicked()
+{
+    QByteArray arr;
+    for(int i=0;i<8;i++)
+        arr.append(i);
+
+    int k=0;
+    int txid=0x100;
+
+    while(k<500){
+       int ret= wbSendCanDataMsg(ui->comboBox_2->currentText().toLatin1().data(),txid,(wb_uint8_t*)arr.data(),arr.size(),0);
+        qDebug()<<"send ret:"<<ret;
+
+        wb_uint8_t flag;
+       wb_uint32_t id;
+       wb_uint8_t data[256];
+       wb_uint8_t len=255;
+        wb_uint64_t time;
+       wb_uint16_t err;
+
+       ret=wbRecvCanMsg(ui->comboBox_2->currentText().toLatin1().data(),&flag,&id,data,&len,&time,&err,500);
+       txid++;
+       k++;
+       arr[0]=arr.at(0)+1;
+       qDebug()<<"recv ret:"<<ret<<"id"<<id<<"data[0]"<<(int)data[0];
+    }
+
 }
 

@@ -9,8 +9,8 @@
 
 #define DELAYSENDSIZE 1400
 std::atomic_int UDPBackend::serverport=10777;
-UDPBackend::UDPBackend(QString &devName, CANCon::Connect_Type type, const QString &addr, int port, QObject *parent)
-    :CANConnection(devName, type,parent),rxBuffer(RXBUFFERHEAD+RXBUFFERBODY+RXBUFFERHEAD,'\0')
+UDPBackend::UDPBackend(QString &devName, const QString &addr, int port, QObject *parent)
+    :CANConnection(devName,parent),rxBuffer(RXBUFFERHEAD+RXBUFFERBODY+RXBUFFERHEAD,'\0')
 {
     memset(&addr_dev,0,sizeof(addr_dev));
     addr_dev.sin_family=AF_INET;
