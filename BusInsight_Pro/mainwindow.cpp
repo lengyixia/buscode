@@ -495,7 +495,7 @@ MainWindow::MainWindow(QWidget *parent)
                                      "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
                                      "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
     //project
-        ui->configureBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:3px;background-repeat: no-repeat;text-align: right;padding-right:10px}"
+        ui->configureBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:3px;background-repeat: no-repeat;text-align: right;padding-right:10px;background-size: 50% 50%;}"
                                         "QPushButton{border-radius: 5px;border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#DEDEDE;color:#000000;}"
                                         "QPushButton:checked{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#FFFF8D;}"
                                         "QPushButton:hover{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#F9A726;}"
@@ -526,6 +526,8 @@ MainWindow::MainWindow(QWidget *parent)
                                         "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
     }
 
+    qInfo()<<"pro icon size"<<ui->projectStartBtn->iconSize();
+    qInfo()<<"trace icon size"<<ui->traceWBtn->iconSize();
 
     ui->frame->setStyleSheet("QFrame#frame{border: 3px solid #8A8D90;border-width:3px;border-color: #8A8D90;background-color:#008080;}");
 
@@ -551,38 +553,40 @@ MainWindow::MainWindow(QWidget *parent)
     ui->line_5->setStyleSheet("QFrame#line_5{background-color:#8A8D90;color:#8A8D90}");
     ui->line_6->setStyleSheet("QFrame#line_6{background-color:#8A8D90;color:#8A8D90}");
 
-//    ui->line_9->setStyleSheet("QFrame#line_2{background-color:#8A8D90;color:#8A8D90}");
-//    ui->line_10->setStyleSheet("QFrame#line_3{background-color:#8A8D90;color:#8A8D90}");
-//    ui->line_11->setStyleSheet("QFrame#line_4{background-color:#8A8D90;color:#8A8D90}");
-//    ui->line_12->setStyleSheet("QFrame#line_5{background-color:#8A8D90;color:#8A8D90}");
-//    ui->line_13->setStyleSheet("QFrame#line_6{background-color:#8A8D90;color:#8A8D90}");
-//    ui->line_14->setStyleSheet("QFrame#line_4{background-color:#8A8D90;color:#8A8D90}");
-//    ui->line_15->setStyleSheet("QFrame#line_5{background-color:#8A8D90;color:#8A8D90}");
-//    ui->line_16->setStyleSheet("QFrame#line_6{background-color:#8A8D90;color:#8A8D90}");
-//    ui->line_17->setStyleSheet("QFrame#line_3{background-color:#8A8D90;color:#8A8D90}");
-//    ui->line_18->setStyleSheet("QFrame#line_4{background-color:#8A8D90;color:#8A8D90}");
-//    ui->line_19->setStyleSheet("QFrame#line_5{background-color:#8A8D90;color:#8A8D90}");
-//    ui->line_20->setStyleSheet("QFrame#line_6{background-color:#8A8D90;color:#8A8D90}");
-//    ui->line_21->setStyleSheet("QFrame#line_4{background-color:#8A8D90;color:#8A8D90}");
-//    ui->line_22->setStyleSheet("QFrame#line_5{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_7->setStyleSheet("QFrame#line_7{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_8->setStyleSheet("QFrame#line_8{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_9->setStyleSheet("QFrame#line_9{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_10->setStyleSheet("QFrame#line_10{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_11->setStyleSheet("QFrame#line_11{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_12->setStyleSheet("QFrame#line_12{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_13->setStyleSheet("QFrame#line_13{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_14->setStyleSheet("QFrame#line_14{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_15->setStyleSheet("QFrame#line_15{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_16->setStyleSheet("QFrame#line_16{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_17->setStyleSheet("QFrame#line_17{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_18->setStyleSheet("QFrame#line_18{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_19->setStyleSheet("QFrame#line_19{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_20->setStyleSheet("QFrame#line_20{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_21->setStyleSheet("QFrame#line_21{background-color:#8A8D90;color:#8A8D90}");
+    ui->line_22->setStyleSheet("QFrame#line_22{background-color:#8A8D90;color:#8A8D90}");
 
 
-    ui->line_7->setVisible(false);
-    ui->line_8->setVisible(false);
-    ui->line_9->setVisible(false);
-    ui->line_10->setVisible(false);
-    ui->line_11->setVisible(false);
-    ui->line_12->setVisible(false);
-    ui->line_13->setVisible(false);
-    ui->line_14->setVisible(false);
-    ui->line_15->setVisible(false);
-    ui->line_16->setVisible(false);
-    ui->line_17->setVisible(false);
-    ui->line_18->setVisible(false);
-    ui->line_19->setVisible(false);
-    ui->line_20->setVisible(false);
-    ui->line_21->setVisible(false);
-    ui->line_22->setVisible(false);
+//    ui->line_7->setVisible(false);
+//    ui->line_8->setVisible(false);
+//    ui->line_9->setVisible(false);
+//    ui->line_10->setVisible(false);
+//    ui->line_11->setVisible(false);
+//    ui->line_12->setVisible(false);
+//    ui->line_13->setVisible(false);
+//    ui->line_14->setVisible(false);
+//    ui->line_15->setVisible(false);
+//    ui->line_16->setVisible(false);
+//    ui->line_17->setVisible(false);
+//    ui->line_18->setVisible(false);
+//    ui->line_19->setVisible(false);
+//    ui->line_20->setVisible(false);
+//    ui->line_21->setVisible(false);
+//    ui->line_22->setVisible(false);
 
 
     m_mdiArea = new MyMdiArea();

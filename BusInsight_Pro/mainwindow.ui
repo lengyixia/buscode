@@ -167,7 +167,7 @@
              <number>0</number>
             </property>
             <property name="currentIndex">
-             <number>0</number>
+             <number>4</number>
             </property>
             <widget class="QWidget" name="page">
              <layout class="QGridLayout" name="gridLayout_4">
@@ -289,6 +289,9 @@ Setting   </string>
               </item>
               <item row="0" column="3">
                <widget class="Line" name="line_8">
+                <property name="frameShadow">
+                 <enum>QFrame::Plain</enum>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -296,6 +299,9 @@ Setting   </string>
               </item>
               <item row="0" column="1">
                <widget class="Line" name="line_7">
+                <property name="frameShadow">
+                 <enum>QFrame::Plain</enum>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -303,6 +309,9 @@ Setting   </string>
               </item>
               <item row="0" column="5">
                <widget class="Line" name="line_9">
+                <property name="frameShadow">
+                 <enum>QFrame::Plain</enum>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -339,6 +348,9 @@ Mapping</string>
               </item>
               <item row="0" column="7">
                <widget class="Line" name="line_10">
+                <property name="frameShadow">
+                 <enum>QFrame::Plain</enum>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -384,6 +396,9 @@ Mapping</string>
               </item>
               <item row="0" column="5">
                <widget class="Line" name="line_13">
+                <property name="frameShadow">
+                 <enum>QFrame::Plain</enum>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -429,6 +444,9 @@ Mapping</string>
               </item>
               <item row="0" column="1">
                <widget class="Line" name="line_11">
+                <property name="frameShadow">
+                 <enum>QFrame::Plain</enum>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -436,6 +454,9 @@ Mapping</string>
               </item>
               <item row="0" column="3">
                <widget class="Line" name="line_12">
+                <property name="frameShadow">
+                 <enum>QFrame::Plain</enum>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -475,6 +496,9 @@ Mapping</string>
               </item>
               <item row="0" column="7">
                <widget class="Line" name="line_14">
+                <property name="frameShadow">
+                 <enum>QFrame::Plain</enum>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -501,6 +525,9 @@ Mapping</string>
               </item>
               <item row="0" column="9">
                <widget class="Line" name="line_15">
+                <property name="frameShadow">
+                 <enum>QFrame::Plain</enum>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -527,6 +554,9 @@ Mapping</string>
               </property>
               <item row="0" column="5">
                <widget class="Line" name="line_18">
+                <property name="frameShadow">
+                 <enum>QFrame::Plain</enum>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -572,6 +602,9 @@ Mapping</string>
               </item>
               <item row="0" column="3">
                <widget class="Line" name="line_17">
+                <property name="frameShadow">
+                 <enum>QFrame::Plain</enum>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -630,6 +663,9 @@ Mapping</string>
               </item>
               <item row="0" column="1">
                <widget class="Line" name="line_16">
+                <property name="frameShadow">
+                 <enum>QFrame::Plain</enum>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -637,6 +673,9 @@ Mapping</string>
               </item>
               <item row="0" column="7">
                <widget class="Line" name="line_19">
+                <property name="frameShadow">
+                 <enum>QFrame::Plain</enum>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -695,6 +734,9 @@ Mapping</string>
               </item>
               <item row="0" column="1">
                <widget class="Line" name="line_20">
+                <property name="frameShadow">
+                 <enum>QFrame::Plain</enum>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -721,6 +763,9 @@ Mapping</string>
               </property>
               <item row="0" column="1">
                <widget class="Line" name="line_21">
+                <property name="frameShadow">
+                 <enum>QFrame::Plain</enum>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -779,6 +824,9 @@ Mapping</string>
               </item>
               <item row="0" column="3">
                <widget class="Line" name="line_22">
+                <property name="frameShadow">
+                 <enum>QFrame::Plain</enum>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
