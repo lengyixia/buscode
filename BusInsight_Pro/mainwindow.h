@@ -83,6 +83,7 @@ public:
 
 protected:
     void closeEvent(QCloseEvent *event);
+    void resizeEvent(QResizeEvent *event);
 
 private:
     void initAllWinNum();
@@ -255,6 +256,8 @@ private:
     UpdateDialog* upgrade=nullptr;
 
     QSettings *settings = NULL;
+
+    QLabel* logoLabel=nullptr;
 
 
 };

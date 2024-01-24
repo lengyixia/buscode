@@ -72,13 +72,7 @@ void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOpti
     return QProxyStyle::drawComplexControl(cc,opt,p,w);
 }
 
-//CustomAction* initToolBtn(QPushButton *btn,QMenu **menu,QWidget *w)
-//{
-//    *menu = new QMenu(w);
-//    CustomAction *act = new CustomAction(btn->text(),false,isChinese);
-//    (*menu)->addAction(act);
-//    return act;
-//}
+
 
 QString MainWindow::getProtocolName(const QStringList &protocolList)
 {
@@ -135,51 +129,51 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QS
 //    QAction *option = new QAction(inputName,menu);
 //    menu->addAction(option);
 //    option->setMenu(m_actmenu);
-    connect(option,&CustomAction::labelClick,[=]()
-                                {
+    connect(option,&CustomAction::labelClick,this,[=]()
+            {
                 //    m_actmenu->addAction(inputName,[=]()
                 //    {
 
-                                    auto temp_mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
-                                    if (dynamic_cast<MyMdiArea *>(sub->mdiArea()) != temp_mdi)
-                                    {
-                            //            QMdiSubWindow *s = new QMdiSubWindow(dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget()));
-                            //            s->setStyle(new Myproxystyle(inputName));
-                            //            s->setWidget(subwidget);
-                                        temp_mdi->addSubWindow(sub);
+                auto temp_mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+                if (dynamic_cast<MyMdiArea *>(sub->mdiArea()) != temp_mdi)
+                {
+                    //            QMdiSubWindow *s = new QMdiSubWindow(dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget()));
+                    //            s->setStyle(new Myproxystyle(inputName));
+                    //            s->setWidget(subwidget);
+                    temp_mdi->addSubWindow(sub);
 
-                                        temp_mdi->activeSubWindow();
-                                    }
-                                    sub->showNormal();
-                                    sub->widget()->show();
-                                    temp_mdi->setActiveSubWindow(sub);
+                    temp_mdi->activeSubWindow();
+                }
+                sub->showNormal();
+                sub->widget()->show();
+                temp_mdi->setActiveSubWindow(sub);
 
-                                    if(!temp_mdi->subWidgetList.contains(sub))
-                                    {
-                                        temp_mdi->subWidgetList.append(sub);
-                                        temp_mdi->m_funcitonsession.append(widget);
-                                    }
+                if(!temp_mdi->subWidgetList.contains(sub))
+                {
+                    temp_mdi->subWidgetList.append(sub);
+                    temp_mdi->m_funcitonsession.append(widget);
+                }
 
-                                });
-    connect(option,&CustomAction::delClick,[=]()
-                                {
-//    m_actmenu->addAction("delete",[=]()
-//    {
-                                    for (int i = 0;i<ui->tabWidget->count();i++)
-                                    {
-                                        auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
-                                        if(mdi->m_funcitonsession.contains(widget))
-                                        {
-                                            mdi->removeSubWindow(sub);
-                                            mdi->subWidgetList.removeOne(sub);
-                                            mdi->m_funcitonsession.removeOne(widget);
-                                        }
-                                    }
-                                    delete widget;
-                                    delete sub;
-                                    menu->close();
-                                    menu->removeAction(option);
-                                });
+            });
+    connect(option,&CustomAction::delClick,this,[=]()
+            {
+                //    m_actmenu->addAction("delete",[=]()
+                //    {
+                for (int i = 0;i<ui->tabWidget->count();i++)
+                {
+                    auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
+                    if(mdi->m_funcitonsession.contains(widget))
+                    {
+                        mdi->removeSubWindow(sub);
+                        mdi->subWidgetList.removeOne(sub);
+                        mdi->m_funcitonsession.removeOne(widget);
+                    }
+                }
+                delete widget;
+                delete sub;
+                menu->close();
+                menu->removeAction(option);
+            });
 
 //    btn->setMenu(menu);
     menu->addAction(option);
@@ -196,6 +190,17 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     this->setWindowIcon(QIcon(":/resource/mainwindow/carToy_48x48.png"));
+    //创建logo图标
+    logoLabel=new QLabel(ui->menubar);
+    logoLabel->resize(ui->menubar->height()*3,ui->menubar->height());
+    QPixmap pixmap(":/resource/mainwindow/logo.png");
+    pixmap.scaled(logoLabel->size(),Qt::KeepAspectRatio,Qt::SmoothTransformation);
+    logoLabel->setScaledContents(true);
+    logoLabel->setPixmap(pixmap);
+    QPoint p(ui->menubar->width()-logoLabel->width(),0);
+    logoLabel->move(ui->menubar->pos()+p);
+
+
     //初始化左部按钮组
     m_leftBtnGroup = new QButtonGroup(this);
     m_leftBtnGroup->addButton(ui->configureBtn,0);
@@ -408,14 +413,6 @@ MainWindow::MainWindow(QWidget *parent)
                                        "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
 
 
-    //    :/resource/mainwindow/setting.png
-    //    :/resource/mainwindow/mapping.png
-    //    :/resource/mainwindow/database.png
-    //      :/resource/mainwindow/interface.png
-    //    :/resource/mainwindow/python3.png
-    //    :/resource/mainwindow/List.png
-    //      :/resource/mainwindow/graphic.png
-    //      :/resource/mainwindow/graphic.png
         ui->hardwareBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
                                        "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
                                        "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
@@ -527,7 +524,7 @@ MainWindow::MainWindow(QWidget *parent)
     qInfo()<<"pro icon size"<<ui->projectStartBtn->iconSize();
     qInfo()<<"trace icon size"<<ui->traceWBtn->iconSize();
 
-    ui->frame->setStyleSheet("QFrame#frame{border: 3px solid #8A8D90;border-width:3px;border-color: #8A8D90;background-color:#008080;}");
+    // ui->frame->setStyleSheet("QFrame#frame{border: 3px solid #8A8D90;border-width:3px;border-color: #8A8D90;background-color:#008080;}");
 
     ui->frame_3->setStyleSheet("QFrame#frame_3{border: 3px solid #8A8D90;border-width:3px;border-color: #8A8D90;background-color:#008080;}");
     //创建阴影//设置偏移//设置模糊 //设置颜色
@@ -544,12 +541,12 @@ MainWindow::MainWindow(QWidget *parent)
     //新建诊断按钮
     initbutton();
 
-    ui->line->setStyleSheet("QFrame#line{background-color:#8A8D90;color:#8A8D90;}");
-    ui->line_2->setStyleSheet("QFrame#line_2{background-color:#8A8D90;color:#8A8D90}");
-    ui->line_3->setStyleSheet("QFrame#line_3{background-color:#8A8D90;color:#8A8D90}");
-    ui->line_4->setStyleSheet("QFrame#line_4{background-color:#8A8D90;color:#8A8D90}");
-    ui->line_5->setStyleSheet("QFrame#line_5{background-color:#8A8D90;color:#8A8D90}");
-    ui->line_6->setStyleSheet("QFrame#line_6{background-color:#8A8D90;color:#8A8D90}");
+    // ui->line->setStyleSheet("QFrame#line{background-color:#8A8D90;color:#8A8D90;}");
+    // ui->line_2->setStyleSheet("QFrame#line_2{background-color:#8A8D90;color:#8A8D90}");
+    // ui->line_3->setStyleSheet("QFrame#line_3{background-color:#8A8D90;color:#8A8D90}");
+    // ui->line_4->setStyleSheet("QFrame#line_4{background-color:#8A8D90;color:#8A8D90}");
+    // ui->line_5->setStyleSheet("QFrame#line_5{background-color:#8A8D90;color:#8A8D90}");
+    // ui->line_6->setStyleSheet("QFrame#line_6{background-color:#8A8D90;color:#8A8D90}");
 
     ui->line_7->setStyleSheet("QFrame#line_7{background-color:#8A8D90;color:#8A8D90}");
     ui->line_8->setStyleSheet("QFrame#line_8{background-color:#8A8D90;color:#8A8D90}");
@@ -567,25 +564,6 @@ MainWindow::MainWindow(QWidget *parent)
     ui->line_20->setStyleSheet("QFrame#line_20{background-color:#8A8D90;color:#8A8D90}");
     ui->line_21->setStyleSheet("QFrame#line_21{background-color:#8A8D90;color:#8A8D90}");
     ui->line_22->setStyleSheet("QFrame#line_22{background-color:#8A8D90;color:#8A8D90}");
-
-
-//    ui->line_7->setVisible(false);
-//    ui->line_8->setVisible(false);
-//    ui->line_9->setVisible(false);
-//    ui->line_10->setVisible(false);
-//    ui->line_11->setVisible(false);
-//    ui->line_12->setVisible(false);
-//    ui->line_13->setVisible(false);
-//    ui->line_14->setVisible(false);
-//    ui->line_15->setVisible(false);
-//    ui->line_16->setVisible(false);
-//    ui->line_17->setVisible(false);
-//    ui->line_18->setVisible(false);
-//    ui->line_19->setVisible(false);
-//    ui->line_20->setVisible(false);
-//    ui->line_21->setVisible(false);
-//    ui->line_22->setVisible(false);
-
 
     m_mdiArea = new MyMdiArea();
     m_mdiArea->setBackground(Qt::NoBrush);
@@ -1691,4 +1669,12 @@ void MainWindow::closeEvent(QCloseEvent *event)
     {
         event->ignore();
     }
+}
+
+void MainWindow::resizeEvent(QResizeEvent *event)
+{
+    QPoint p(ui->menubar->width()-logoLabel->width(),0);
+    logoLabel->move(ui->menubar->pos()+p);
+
+    return QMainWindow::resizeEvent(event);
 }
