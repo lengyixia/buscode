@@ -10,7 +10,7 @@
 #include "qcustomplot.h"
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
-#include "canobject.h"
+#include "recvhandle.h"
 #include "busdataframe.h"
 #include "appmessagebox.h"
 
@@ -228,7 +228,7 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     connect(m_tableWidget,&QTreeWidget::customContextMenuRequested,this,&GraphicWidget::onTableWidgetCustomContextMenu);
 
     //连接接收数据的信号
-    connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&GraphicWidget::onDataFrameReadyRead);
+    connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&GraphicWidget::onDataFrameReadyRead);
 }
 
 QList<QPair<QString, QString> > GraphicWidget::getChannelAndSignals()

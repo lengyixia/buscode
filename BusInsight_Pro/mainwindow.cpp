@@ -14,11 +14,9 @@
 #include "busloadpage.h"
 #include "logviewwidget.h"
 #include "simulationpage.h"
-#include "canobject.h"
-#include "linobject.h"
 #include "sendcanmsgtask.h"
-#include "canreceivethread.h"
-#include "linreceivethread.h"
+#include "recvhandle.h"
+#include "recvthread.h"
 #include "connobject.h"
 #include <QMdiArea>
 #include "aboutdialog.h"
@@ -679,12 +677,10 @@ MainWindow::MainWindow(QWidget *parent)
     m_canSendThread->start();
 
     //初始化接收线程
-    m_canRecvThread = new CanReceiveThread(this);
-    connect(m_canRecvThread,&CanReceiveThread::recvNewMsg,&AppSingleton<CanObject>::instance(),&CanObject::onRecvNewMsg,Qt::QueuedConnection);
-    m_linRecvThread = new LinReceiveThread(this);
-    connect(m_linRecvThread,&LinReceiveThread::recvNewMsg,&AppSingleton<LinObject>::instance(),&LinObject::onRecvNewMsg,Qt::QueuedConnection);
+    m_recvThread = new RecvThread(this);
+    connect(m_recvThread,&RecvThread::recvNewMsg,&AppSingleton<RecvHandle>::instance(),&RecvHandle::onRecvNewMsg,Qt::QueuedConnection);
 
-    //实例化ConnObject
+    //实例化ConnObject,为了监听端口的连接
     AppSingleton<ConnObject>::instance();
 
     //设置默认接口数量
@@ -897,10 +893,8 @@ MainWindow::~MainWindow()
 
     m_canSendThread->quit();
     m_canSendThread->wait();
-    m_canRecvThread->setRunning(false);
-    m_canRecvThread->wait();
-    m_linRecvThread->setRunning(false);
-    m_linRecvThread->wait();
+    m_recvThread->setRunning(false);
+    m_recvThread->wait();
     saveRecentOpenProject();
 }
 
@@ -1410,8 +1404,7 @@ void MainWindow::on_projectStartBtn_clicked()
     if(proObj.isRunning()) //停止项目
     {
         proObj.setRunning(false);
-        m_canRecvThread->setRunning(false);
-        m_linRecvThread->setRunning(false);
+        m_recvThread->setRunning(false);
         BsCore &bscore = AppSingleton<BsCore>::instance();
         emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
         ui->projectStartBtn->setText(isChinese ? "开始" : "Start");
@@ -1436,10 +1429,8 @@ void MainWindow::on_projectStartBtn_clicked()
             if(ret != yesStr) return;
         }
         proObj.setRunning(true);
-        m_canRecvThread->setRunning(true);
-        m_canRecvThread->start();
-        m_linRecvThread->setRunning(true);
-        m_linRecvThread->start();
+        m_recvThread->setRunning(true);
+        m_recvThread->start();
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eStart, QVariant("default"));
         ui->projectStartBtn->setText(isChinese ? "停止" : "Stop");
     }

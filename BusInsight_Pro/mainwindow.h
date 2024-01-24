@@ -23,8 +23,7 @@
 #include "pythonIDE.h"
 
 class QButtonGroup;
-class CanReceiveThread;
-class LinReceiveThread;
+class RecvThread;
 class ProjectSaveHelper;
 class ProjectLoadHelper;
 
@@ -239,8 +238,7 @@ private:
     QMap<QString,QWidget> map;
 
     QThread *m_canSendThread = nullptr;
-    CanReceiveThread *m_canRecvThread = nullptr;
-    LinReceiveThread *m_linRecvThread = nullptr;
+    RecvThread *m_recvThread = nullptr;
     MsgSenderDialog *m_msgsend = nullptr;
 
     QMenu *m_pMyMenu;

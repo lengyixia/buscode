@@ -1,7 +1,6 @@
 #include "blflogwritter.h"
 #include <QDebug>
 #include <QTextCodec>
-#include "canobject.h"
 #include <QFile>
 #include "connobject.h"
 #include "conversion.h"

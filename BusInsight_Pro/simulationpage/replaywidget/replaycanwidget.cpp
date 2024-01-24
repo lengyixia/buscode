@@ -3,7 +3,7 @@
 #include <QDebug>
 #include "interfacepage.h"
 #include <QComboBox>
-#include "canobject.h"
+#include "recvhandle.h"
 #include "connobject.h"
 #include "projectobject.h"
 #include <QStandardItemModel>
@@ -173,7 +173,7 @@ void ReplayCanWidget::onLogDataReadyRead(const std::vector<std::shared_ptr<BusDa
         {
             dataframes[i]->fillSigInfo();
         }
-        emit AppSingleton<CanObject>::instance().readyRead(dataframes);
+        emit AppSingleton<RecvHandle>::instance().readyRead(dataframes);
     }
 }
 

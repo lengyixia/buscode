@@ -1,14 +1,16 @@
-#ifndef LINRECEIVETHREAD_H
-#define LINRECEIVETHREAD_H
+#ifndef RECVTHREAD_H
+#define RECVTHREAD_H
 
 #include <QThread>
-#include "wizbus_basic_c++.h"
+namespace wizbus{
+    struct RxDataMessage;
+}
 
-class LinReceiveThread : public QThread
+class RecvThread : public QThread
 {
     Q_OBJECT
 public:
-    LinReceiveThread(QObject *parent = nullptr);
+    explicit RecvThread(QObject *parent = nullptr);
     void setRunning(bool running) { m_running = running; }
 
 signals:
@@ -21,4 +23,4 @@ private:
     bool m_running;
 };
 
-#endif // LINRECEIVETHREAD_H
+#endif // RECVTHREAD_H
