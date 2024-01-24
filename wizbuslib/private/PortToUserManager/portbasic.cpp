@@ -254,9 +254,11 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t w
             wb_uint64_t time_Us;
             time_Us=changeEndian(*(wb_uint64_t*)(data[i]->second->data()+data[i]->second->size()-sizeof(TIMESTAMP)));
             msg->isTx=data[i]->second->at(1)&0x40;
+            msg->protocol=getBusFromProtocol((WizbusProtocol)data[i]->second->at(0));
             if(data[i]->second->at(0)==WizbusFLEXRAY)
             {
                 msg->m_Id.flexrayId.slotId=((data[i]->second->at(2)&0x7)<<8)+data[i]->second->at(3);
+
                 if(msg->isTx)
                 {
                     msg->option.FrOption.frOption= data[i]->second->at(4);
