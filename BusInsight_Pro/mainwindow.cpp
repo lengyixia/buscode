@@ -1472,24 +1472,12 @@ void MainWindow::on_actionOpen_Project_triggered()
 
 void MainWindow::on_actionSave_triggered()
 {
-    const QString curProPath = AppSingleton<ProjectObject>::instance().getProjectPath();
-    if(curProPath.isEmpty())
-    {
-        on_actionSave_As_triggered();
-    }
-    else
-    {
-        AppSingleton<ProjectSaveHelper>::instance().saveProject(curProPath);
-    }
+    saveProject();
 }
 
 void MainWindow::on_actionSave_As_triggered()
 {
-    QString dir = AppSingleton<ProjectObject>::instance().getProjectPath();
-    if(dir.isEmpty()) dir = QString("%1/New Project.xml").arg(QCoreApplication::applicationDirPath());
-    QString fileName = QFileDialog::getSaveFileName(this,"Save Project",dir,"(*.xml)");
-    if(fileName.isEmpty()) return;
-    AppSingleton<ProjectSaveHelper>::instance().saveProject(fileName);
+    saveAsProject();
 }
 
 void MainWindow::on_actionExport_Project_triggered()
@@ -1663,6 +1651,23 @@ void MainWindow::keyPressEvent(QKeyEvent *event)
     emit bscore.eventTrigger(BsCore::eKey, QString::number(event->key(),16));
 }
 
+bool MainWindow::saveProject()
+{
+    const QString curProPath = AppSingleton<ProjectObject>::instance().getProjectPath();
+    if(curProPath.isEmpty()) return saveAsProject();
+    AppSingleton<ProjectSaveHelper>::instance().saveProject(curProPath);
+    return true;
+}
+
+bool MainWindow::saveAsProject()
+{
+    QString dir = AppSingleton<ProjectObject>::instance().getProjectPath();
+    if(dir.isEmpty()) dir = QString("%1/New Project.xml").arg(QCoreApplication::applicationDirPath());
+    QString fileName = QFileDialog::getSaveFileName(this,"Save Project",dir,"(*.xml)");
+    if(fileName.isEmpty()) return false;
+    AppSingleton<ProjectSaveHelper>::instance().saveProject(fileName);
+    return true;
+}
 
 pythonIDE *MainWindow::mgetSapyIDE() const
 {
@@ -1672,4 +1677,27 @@ pythonIDE *MainWindow::mgetSapyIDE() const
 pythonConsoleWindow *MainWindow::mconsoleWindow() const
 {
     return consoleWindow;
+}
+
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    QStringList btnNames = {tr("Save"),tr("Discard"),tr("Cancel")};
+    QString ret = AppMessageBox::question(this,
+                                          tr("Quit"),
+                                          tr("The running project is going to be closed, current settings will be lost.Do you want to save the settings?"),
+                                          btnNames);
+    int idx = btnNames.indexOf(ret);
+    if(idx == 0)
+    {
+        if(!saveProject()) event->ignore();
+        else event->accept();
+    }
+    else if(idx == 1)
+    {
+        event->accept();
+    }
+    else
+    {
+        event->ignore();
+    }
 }

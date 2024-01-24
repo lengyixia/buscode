@@ -53,6 +53,7 @@ private:
 
 private slots:
     void onAddActTriggered();
+    void onDelActTriggered();
     void onFindActTriggered();
 
     void onUniaxialActTriggered();

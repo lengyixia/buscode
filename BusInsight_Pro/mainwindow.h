@@ -82,6 +82,9 @@ public:
     pythonIDE *mgetSapyIDE() const;
     pythonConsoleWindow *mconsoleWindow() const;
 
+protected:
+    void closeEvent(QCloseEvent *event);
+
 private:
     void initAllWinNum();
     int m_diagNameNum = 1;
@@ -106,6 +109,9 @@ private:
     void loadRecentOpenProject();
     void saveRecentOpenProject();
     void keyPressEvent(QKeyEvent *event);
+
+    bool saveProject();
+    bool saveAsProject();
 
 public slots:
     void newDefaultDiagsession();
