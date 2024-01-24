@@ -1678,7 +1678,16 @@ void MainWindow::on_pushButton_99_clicked()
 
 void MainWindow::on_pushButton_106_clicked()
 {
-   int ret= wbSetLocalTimeToDevice(ui->comboBox_4->currentText().toLatin1().data());
+    int ret;
+    if(ui->checkBox_7->isChecked())
+    {
+        ret=wbSetUserTimeToDevice(ui->comboBox_4->currentText().toLatin1().data(),ui->lineEdit_28->text().toLatin1().data());
+    }
+    else
+    {
+       ret= wbSetLocalTimeToDevice(ui->comboBox_4->currentText().toLatin1().data());
+    }
+
     qDebug()<<"ret:"<<ret;
 }
 

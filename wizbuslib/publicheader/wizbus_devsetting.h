@@ -268,7 +268,7 @@ WB_SHARED_EXPORT int  wbSetLocalTimeToDevice(const wb_int8_t *devName
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbSetUserTimeToDevice(const wb_int8_t *devName,
-                                           wb_uint8_t* time
+                                           wb_int8_t* time
                                            );
 
 #ifdef __cplusplus

@@ -9,7 +9,6 @@
 #define IENGINE_NOT_CONNECT                 -4             //未连接到IENGINE
 #define NO_MESSAGE_RECIEVED                 -5             //在读取消息时，在waittime时间内未收到任何消息
 
-
 //ERROR
 #define ERR_OPERATE_NOT_MATCH_PROTOCOL      -100              //打开（或操作）端口时，端口和协议不匹配
 #define ERR_FUNCTION_WRONG_PARAMIT          -101             //函数参数输入错误,如数据超范围，野指针等
@@ -32,6 +31,6 @@
 #define WRITE_FILE_FAIL                     -125             //写入文件错误
 #define FIBEX_PARSE_FAIL                    -126             //FIBEX文件解析失败
 #define VALUE_OVER_RANGE                    -127             //值超出范围
-#define FIBEX_ALREADY_LOADED                -128                //端口已经加载数据库
+#define FIBEX_ALREADY_LOADED                -128             //端口已经加载数据库
 
 #endif // WIZBUS_ERROR_H

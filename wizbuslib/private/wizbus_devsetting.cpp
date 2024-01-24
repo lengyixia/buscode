@@ -307,7 +307,7 @@ int wbSetLocalTimeToDevice(const wb_int8_t *devName)
     return ret;
 }
 
-int wbSetUserTimeToDevice(const wb_int8_t *devName, wb_uint8_t *time)
+int wbSetUserTimeToDevice(const wb_int8_t *devName, wb_int8_t *time)
 {
 
     wbByteArray arr{0xaf,0x80,0xfe};
@@ -315,7 +315,7 @@ int wbSetUserTimeToDevice(const wb_int8_t *devName, wb_uint8_t *time)
     std::string ports(devName);
     tm tm_;
     int year, month, day, hour, minute,second;
-    sscanf((char*)time,"%d.%d.%d %d:%d:%d", &year, &month, &day, &hour, &minute, &second);
+    sscanf(time,"%d.%d.%d %d:%d:%d", &year, &month, &day, &hour, &minute, &second);
     tm_.tm_year  = year-1900;
     tm_.tm_mon   = month-1;
     tm_.tm_mday  = day;
@@ -323,7 +323,8 @@ int wbSetUserTimeToDevice(const wb_int8_t *devName, wb_uint8_t *time)
     tm_.tm_min   = minute;
     tm_.tm_sec   = second;
     tm_.tm_isdst = 0;
-    uint64_t t_=mktime(&tm_)*1000*1000;
+    uint64_t t_=mktime(&tm_);
+    t_*=1000000;
     t_=changeEndian(t_);
 
     arr.insert(arr.end(),(char*)(&t_),(char*)(&t_)+sizeof(t_));
