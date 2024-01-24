@@ -122,7 +122,7 @@ void ReplayParseThread::parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFd
     std::shared_ptr<BusDataFrame> frame(new BusDataFrame);
     frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000000;
     frame->relativeTime = calRelativeTime(frame->absolutTime);
-    frame->vname = vname;
+    frame->vname = m_replayInfo.channelMap[vname];
     //frame->msgname    //由fillSigInfo填写
     frame->id = id;
     frame->frametype = BusDataFrame::FrameType::Can;
@@ -149,7 +149,7 @@ void ReplayParseThread::parseObjectToCanFdFrame(const VBLCANFDMessage64_2 &canFd
     frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000000;
     frame->relativeTime = calRelativeTime(frame->absolutTime);
     frame->currentTime = canFdMsg.mHeader.mOriginalTimeStamp / 1000000;
-    frame->vname = vname;
+    frame->vname = m_replayInfo.channelMap[vname];
     //frame->msgname    //由fillSigInfo填写
     frame->id = id;
     frame->frametype = BusDataFrame::FrameType::Can;

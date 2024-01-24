@@ -88,16 +88,28 @@ void ReplayCanWidget::fillReplayInfo()
 
     //先清空，防止上一次的映射残留
     m_replayInfo.channelMap.clear();
-    for(int i =0;i<m_comboBoxList.size();++i)
+    /// @date: 2024.01.24 change by whm
+    /// @brief:离线模式直接回放，在线模式才需要考虑用户输入的映射
+    if(m_replayInfo.isOnline)
     {
-        if(m_comboBoxList[i]->currentIndex() != 0)
+        for(int i =0;i<m_comboBoxList.size();++i)
         {
-            QString vname = QString("CAN-%1").arg(i+1);
-            QString rname = m_comboBoxList[i]->currentText();
-            m_replayInfo.channelMap.insert(vname,rname);
+            if(m_comboBoxList[i]->currentIndex() != 0)
+            {
+                QString vname = QString("CAN-%1").arg(i+1);
+                QString rname = m_comboBoxList[i]->currentText();
+                m_replayInfo.channelMap.insert(vname,rname);
+            }
         }
     }
-
+    else
+    {
+        for(int i =0;i<m_comboBoxList.size();++i)
+        {
+            QString chnName = QString("CAN-%1").arg(i+1);
+            m_replayInfo.channelMap.insert(chnName,chnName);
+        }
+    }
     m_replayInfo.isInclude = ui->rbIncludeReplay->isChecked();
 }
 
