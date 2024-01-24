@@ -16,7 +16,6 @@ void RecvHandle::onRecvNewMsg(const std::vector<std::shared_ptr<RxDataMessage> >
     dataframes.reserve(msgs.size());
     for(auto msg : msgs)
     {
-        qDebug() << msg->protocol;
         auto type = BusDataFrame::FrameType(msg->protocol);
         dataframes.push_back(std::make_shared<BusDataFrame>(type,msg));
     }
