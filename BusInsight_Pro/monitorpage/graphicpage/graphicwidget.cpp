@@ -101,8 +101,12 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     toolBar->setIconSize(QSize(size, size));
 
     //添加
-    QAction *addAct = toolBar->addAction(QIcon(":/resource/trace/add.png"),"Add Signal");
+    QAction *addAct = toolBar->addAction(QIcon(":/resource/monitorpage/openfile.png"),"Add Signal");
     connect(addAct,&QAction::triggered,this,&GraphicWidget::onAddActTriggered);
+
+    //删除
+    QAction *delAct = toolBar->addAction(QIcon(":/resource/trace/delete.png"),"Delete All Signals");
+    connect(delAct,&QAction::triggered,this,&GraphicWidget::onDelActTriggered);
 
     //暂停
     m_stopAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_pause.png"),"Pause");
@@ -627,6 +631,21 @@ void GraphicWidget::onAddActTriggered()
     if(!flag)
     {
         AppMessageBox::information(this,"Tip","There are added signals that have been ignored.");
+    }
+}
+
+void GraphicWidget::onDelActTriggered()
+{
+    const int rowCount = m_tableWidget->rowCount();
+    if(rowCount == 0) return;
+
+    QStringList btnNames = {"Continue","Cancel"};
+    QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete all content and cannot be undone. Please operate with caution."),btnNames);
+    if(ret != btnNames[0]) return;
+
+    for(int i =rowCount-1;i>=0;--i)
+    {
+        removeSignal(i);
     }
 }
 

@@ -85,14 +85,14 @@ void CanPanelWidget::initToolBar()
     toolBar->setIconSize(QSize(size, size));
     ui->verticalLayout->insertWidget(0,toolBar);
 
-    m_runAct = toolBar->addAction(QIcon(":/resource/trace/start.png"),"Start");
-    connect(m_runAct,&QAction::triggered,this,&CanPanelWidget::onRunActTriggered);
-
     m_addAct = toolBar->addAction(QIcon(":/resource/monitorpage/openfile.png"),"Add Signal");
     connect(m_addAct,&QAction::triggered,this,&CanPanelWidget::onAddActTriggered);
 
     m_delAct = toolBar->addAction(QIcon(":/resource/trace/delete.png"),"Delete All Signals");
     connect(m_delAct,&QAction::triggered,this,&CanPanelWidget::onDelActTriggered);
+
+    m_runAct = toolBar->addAction(QIcon(":/resource/trace/start.png"),"Start");
+    connect(m_runAct,&QAction::triggered,this,&CanPanelWidget::onRunActTriggered);
 
     QAction *findAct = toolBar->addAction(QIcon(":/resource/monitorpage/find.png"),"Find Signal");
     connect(findAct,&QAction::triggered,this,&CanPanelWidget::onFindActTriggered);
