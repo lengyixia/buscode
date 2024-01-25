@@ -11,7 +11,7 @@ RecvThread::RecvThread(QObject *parent)
 
 void RecvThread::run()
 {
-    wb_uint16_t msglen = 3000;
+    wb_uint16_t msglen = 6000;
     PRxMsgVec rxMsgVec;
     int ret = 0;
 

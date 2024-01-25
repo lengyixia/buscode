@@ -44,7 +44,7 @@ TracePage::TracePage(QWidget *parent) :
     //初始化刷新窗口的timer
     m_updateUiTimer = new QTimer(this);
     connect(m_updateUiTimer,&QTimer::timeout,this,&TracePage::onUpdateTimerTimeout);
-    m_updateUiTimer->start(100);
+    m_updateUiTimer->start(250);
 
     //连接接收到数据的信号
     connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&TracePage::onDataFrameReadyRead);

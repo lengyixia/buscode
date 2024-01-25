@@ -6,7 +6,7 @@
 RecvHandle::RecvHandle(QObject *parent)
     : QObject(parent)
 {
-    int ret = wbCreateRecvHandle(&m_handle,5000);
+    int ret = wbCreateRecvHandle(&m_handle,20000);
     qDebug() << "wbCreateRecvHandle:" << ret;
 }
 
