@@ -964,11 +964,6 @@ void DiagnosticSettingDialog::on_applybtn_clicked()
 
 }
 
-void DiagnosticSettingDialog::on_buttonBox_rejected()
-{
-//    this->close();
-}
-
 void DiagnosticSettingDialog::linNumchange(int nums)
 {
     m_linnums = nums;

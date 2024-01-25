@@ -150,7 +150,7 @@ private slots:
     void on_actionOn_board_Application_triggered();
 
 
-    void on_cascadeSubWindow_clicked();
+    // void on_cascadeSubWindow_clicked();
     void on_tileSubWindow_clicked();
     void slotDel();
 
@@ -202,7 +202,6 @@ private slots:
 
 private:
     Ui::MainWindow *ui;
-    QButtonGroup *m_windowgroup = nullptr;
     QButtonGroup *m_leftBtnGroup = nullptr;
     DeviceConfig *m_devConfig = nullptr;
     CarConfigWindow *m_carconfig = nullptr;

@@ -110,8 +110,6 @@ private slots:
 
     void on_applybtn_clicked();
 
-    void on_buttonBox_rejected();
-
     void on_buttonBox_clicked(QAbstractButton *button);
 
     void on_leTxReqId_editingFinished();

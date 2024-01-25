@@ -136,5 +136,28 @@
         <file>resource/mainwindow/btnDatabase.png</file>
         <file>resource/mainwindow/btnDataWindowd.png</file>
         <file>resource/mainwindow/btnStatistics.png</file>
+        <file>resource/mainwindow/bs_start.png</file>
+        <file>resource/mainwindow/bs_stop.png</file>
+        <file>resource/mainwindow/chnsetting.png</file>
+        <file>resource/mainwindow/chnmapping.png</file>
+        <file>resource/mainwindow/lddatabase.png</file>
+        <file>resource/mainwindow/hwsetting.png</file>
+        <file>resource/mainwindow/SettingMenu.png</file>
+        <file>resource/mainwindow/AnalyssisMenu.png</file>
+        <file>resource/mainwindow/SimulationMenu.png</file>
+        <file>resource/mainwindow/DiagnoseMenu.png</file>
+        <file>resource/mainwindow/AutotestMenu.png</file>
+        <file>resource/mainwindow/traceWin.png</file>
+        <file>resource/mainwindow/graphicWin.png</file>
+        <file>resource/mainwindow/dataWin.png</file>
+        <file>resource/mainwindow/statisticWin.png</file>
+        <file>resource/mainwindow/logWin.png</file>
+        <file>resource/mainwindow/ecuNodeWin.png</file>
+        <file>resource/mainwindow/sendMsgWin.png</file>
+        <file>resource/mainwindow/panelWin.png</file>
+        <file>resource/mainwindow/replayWin.png</file>
+        <file>resource/mainwindow/diagnoseWin.png</file>
+        <file>resource/mainwindow/pythonWin.png</file>
+        <file>resource/mainwindow/sapyWin.png</file>
     </qresource>
 </RCC>
