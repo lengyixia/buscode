@@ -9,8 +9,7 @@
 #include <QFileDialog>
 #include <QLineEdit>
 
-#include "canobject.h"
-#include "linobject.h"
+#include "recvhandle.h"
 #include "traceitem.h"
 #include "tracemodel.h"
 #include "traceproxymodel.h"
@@ -45,11 +44,10 @@ TracePage::TracePage(QWidget *parent) :
     //初始化刷新窗口的timer
     m_updateUiTimer = new QTimer(this);
     connect(m_updateUiTimer,&QTimer::timeout,this,&TracePage::onUpdateTimerTimeout);
-    m_updateUiTimer->start(100);
+    m_updateUiTimer->start(250);
 
     //连接接收到数据的信号
-    connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&TracePage::onDataFrameReadyRead);
-    connect(&AppSingleton<LinObject>::instance(),&LinObject::readyRead,this,&TracePage::onDataFrameReadyRead);
+    connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&TracePage::onDataFrameReadyRead);
 
     //连接项目开始的状态
     connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::proStatusChange,this,&TracePage::onProStatusChange);

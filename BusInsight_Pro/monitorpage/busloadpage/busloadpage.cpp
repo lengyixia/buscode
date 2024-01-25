@@ -2,7 +2,7 @@
 #include "ui_busloadpage.h"
 #include <QDebug>
 #include "projectobject.h"
-#include "canobject.h"
+#include "recvhandle.h"
 #include "connobject.h"
 #include "busloadrow.h"
 #include <QTimer>
@@ -36,7 +36,7 @@ BusLoadPage::BusLoadPage(QWidget *parent) :
     int canNum = obj.getChannelNum(Channel::CanChannel);
     onCanNumChange(canNum);
 
-    connect(&AppSingleton<CanObject>::instance(),&CanObject::readyRead,this,&BusLoadPage::onDataFrameReadyRead);
+    connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&BusLoadPage::onDataFrameReadyRead);
     connect(&AppSingleton<ConnObject>::instance(),&ConnObject::realChnNumChange,this,&BusLoadPage::onRealChnNumChange);
 
     QVector<int> colWidthVec = {76,76,87,97,113,103,125,128,95,117,94};

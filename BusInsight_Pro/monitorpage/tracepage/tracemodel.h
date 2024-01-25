@@ -4,6 +4,7 @@
 #include <QAbstractItemModel>
 #include <memory>
 #include <QTreeView>
+class SigValueInfo;
 class BusDataFrame;
 class TraceItem;
 class QTreeView;
@@ -31,6 +32,7 @@ public:
     bool hasChildren(const QModelIndex &parent = QModelIndex()) const override;
     TraceItem *root() {return m_rootItem;}
 
+    QString buildValueStringStr(const SigValueInfo& info);
     void setViewColumnWidth();
     void setMaxRow(int row);
     virtual void appendData(const std::shared_ptr<BusDataFrame> &dataframe);

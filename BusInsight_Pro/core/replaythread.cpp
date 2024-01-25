@@ -4,7 +4,6 @@
 #include <string.h>
 #include "conversion.h"
 #include <QElapsedTimer>
-#include "canobject.h"
 #include <QMutexLocker>
 
 static const int MaxDataQueSize = 5000;

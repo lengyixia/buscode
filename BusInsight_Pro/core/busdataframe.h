@@ -15,7 +15,7 @@ public:
 
     static void clearLastTime() { m_startTime = 0; m_lastTime.clear(); }
     QString getFrameTypeStr();
-    void fillSigInfo();
+    void fillDbInfo();
 
     //时间都精确到毫秒
     qint64 absolutTime;
@@ -38,7 +38,8 @@ public:
     bool isbrs;
 
 private:
-    void fillCanSigInfo();
+    void fillCanDbInfo();
+    void fillLinDbInfo();
     qint64 calAbsoluteTime();
     qint64 calRelativeTime();
 

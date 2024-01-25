@@ -67,14 +67,12 @@ HEADERS += \
     configurepage/mappingpage.h \
     conversion.h \
     core/busdataframe.h \
-    core/canobject.h \
-    core/canreceivethread.h \
     core/channel.h \
     core/connobject.h \
     core/databasemanager.h \
-    core/linobject.h \
-    core/linreceivethread.h \
     core/projectobject.h \
+    core/recvhandle.h \
+    core/recvthread.h \
     core/replaythread.h \
     core/settingsmanager.h \
     customaction.h \
@@ -226,13 +224,11 @@ SOURCES += \
     configurepage/mappingpage.cpp \
     conversion.cpp \
     core/busdataframe.cpp \
-    core/canobject.cpp \
-    core/canreceivethread.cpp \
     core/connobject.cpp \
     core/databasemanager.cpp \
-    core/linobject.cpp \
-    core/linreceivethread.cpp \
     core/projectobject.cpp \
+    core/recvhandle.cpp \
+    core/recvthread.cpp \
     core/replaythread.cpp \
     core/settingsmanager.cpp \
     customaction.cpp \

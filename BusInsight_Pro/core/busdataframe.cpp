@@ -18,23 +18,13 @@ static QMap<quint8,QString> errorMap {
     {0x5A,"Get Wrong Pid"},{0x5B,"Wrong Frame Format"},{0x5C,"Wrong Checksum"},{0x5D,"No Response"},
 };
 
-static QMap<quint8,QString> linErrorMap {
-    {0x00,"Success"},
-};
-
 BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<RxDataMessage> &msg)
 {
     const QString rname = QString(msg->chnName);
     vname = AppSingleton<ConnObject>::instance().getVirualName(rname);
 
-    DataBaseManager &dbobj = AppSingleton<DataBaseManager>::instance();
     if(type == FrameType::Can)
     {
-        Vector::DBC::Message *dbmsg = nullptr;
-        auto network = dbobj.getDbcNetwork(vname);
-        if(network) dbmsg = network->findMsgByID(msg->m_Id.canId);
-        if(dbmsg) msgname = dbmsg->name;
-
         id = msg->m_Id.canId;
         frametype = FrameType::Can;
         iscanfd = msg->option.CanOption.option & 0x80;
@@ -42,8 +32,6 @@ BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<Rx
     }
     else if(type == FrameType::Lin)
     {
-        //从数据库导入名字
-
         id = msg->m_Id.linId.linId;
         frametype = FrameType::Lin;
     }
@@ -57,7 +45,7 @@ BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<Rx
     datalen = msg->dataLeng;
     data = QByteArray((char*)msg->data,msg->dataLeng);
 
-    fillSigInfo();
+    fillDbInfo();
 }
 
 QString BusDataFrame::getFrameTypeStr()
@@ -75,35 +63,39 @@ QString BusDataFrame::getFrameTypeStr()
     return typestr;
 }
 
-void BusDataFrame::fillSigInfo()
+void BusDataFrame::fillDbInfo()
 {
-    if(frametype == FrameType::Can)
+    if(!sigmap.isEmpty()) return;
+
+    if(frametype == FrameType::Can) fillCanDbInfo();
+    else if(frametype == FrameType::Lin) fillLinDbInfo();
+}
+
+void BusDataFrame::fillCanDbInfo()
+{
+    bool ok = false;
+    auto dbcMsg = AppSingleton<DataBaseManager>::instance().getDbcMessage(vname,id,ok);
+    if(!ok) return;
+
+    msgname = dbcMsg.name;
+    for(auto it = dbcMsg.m_signals.constBegin();it!=dbcMsg.m_signals.constEnd();++it)
     {
-        fillCanSigInfo();
+        Vector::DBC::Signal sig = it.value();
+        SigValueInfo info;
+        info.rawValue = sig.decode((unsigned char*)data.data());
+        info.phyValue = sig.rawToPhysicalValue(info.rawValue);
+        info.unit = sig.unit;
+        info.description = sig.comment;
+        info.maxRawValue = sig.maximumRawValue();
+        info.minRawValue = sig.minimumRawValue();
+        bool ret = sig.getTextValues((unsigned char*)data.data(), info.valueString, info.valueDescription);
+        if(ret) sigmap.insert(sig.name,info);
     }
 }
 
-void BusDataFrame::fillCanSigInfo()
+void BusDataFrame::fillLinDbInfo()
 {
-    bool ok = false;
-    auto dbcmsg = AppSingleton<DataBaseManager>::instance().getDbcMessage(vname,id,ok);
-    if(ok)
-    {
-        for(auto it = dbcmsg.m_signals.constBegin();it!=dbcmsg.m_signals.constEnd();++it)
-        {
-            Vector::DBC::Signal sig = it.value();
-            SigValueInfo info;
 
-            info.rawValue = sig.decode((unsigned char*)data.data());
-            info.phyValue = sig.rawToPhysicalValue(info.rawValue);
-            info.unit = sig.unit;
-            info.description = sig.comment;
-            info.maxRawValue = sig.maximumRawValue();
-            info.minRawValue = sig.minimumRawValue();
-            bool ret = sig.getTextValues((unsigned char*)data.data(), info.valueString, info.valueDescription);
-            if(ret) sigmap.insert(sig.name,info);
-        }
-    }
 }
 
 qint64 BusDataFrame::calAbsoluteTime()
