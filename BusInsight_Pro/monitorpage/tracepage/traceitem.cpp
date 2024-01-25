@@ -72,6 +72,14 @@ QVariant TraceItem::data(int column)
     return column < m_data.size() ? m_data[column] : QVariant();
 }
 
+void TraceItem::setData(int column, const QVariant &value)
+{
+    if(column<m_data.size())
+    {
+        m_data[column] = value;
+    }
+}
+
 void TraceItem::changeText(int row, const std::shared_ptr<BusDataFrame> &dataframe)
 {
     TraceItem *cItem = m_childItems[row];

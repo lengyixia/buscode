@@ -7,19 +7,6 @@
 #include "utils.h"
 #include <QtMath>
 
-static inline QString buildValueStringStr(const SigValueInfo& info)
-{
-    if (!info.valueDescription.isEmpty()) {
-        return info.valueDescription;
-    }
-
-    if (info.unit == '-') {
-        return info.valueString;
-    } else {
-        return info.valueString + " " + info.unit;
-    }
-}
-
 TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
     : QAbstractItemModel(parent)
     , m_hasLimit(hasLimit)
@@ -127,6 +114,19 @@ bool TraceModel::hasChildren(const QModelIndex &parent) const
     return item->getLevel() == 1 || item->childCount() > 0;
 }
 
+QString TraceModel::buildValueStringStr(const SigValueInfo &info)
+{
+    if (!info.valueDescription.isEmpty()) {
+        return info.valueDescription;
+    }
+
+    if (info.unit == '-') {
+        return info.valueString;
+    } else {
+        return info.valueString + " " + info.unit;
+    }
+}
+
 //设置模型后使用
 void TraceModel::setViewColumnWidth()
 {
@@ -193,7 +193,7 @@ void TraceModel::expanded(const QModelIndex &index)
     //获取该行
     TraceItem *curItem = static_cast<TraceItem*>(index.internalPointer());
     if(curItem->getLevel() != 1) return;
-    if(curItem->childCount()!=0) return;
+    if(curItem->childCount() != 0) return;
     auto dataframe = curItem->getDataFrame();
 
     //添加长度行

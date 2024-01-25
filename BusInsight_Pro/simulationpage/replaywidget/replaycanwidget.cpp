@@ -171,7 +171,7 @@ void ReplayCanWidget::onLogDataReadyRead(const std::vector<std::shared_ptr<BusDa
     {
         for(int i =0;i<dataframes.size();++i)
         {
-            dataframes[i]->fillSigInfo();
+            dataframes[i]->fillDbInfo();
         }
         emit AppSingleton<RecvHandle>::instance().readyRead(dataframes);
     }

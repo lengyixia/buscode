@@ -42,6 +42,7 @@ public:
     void removeChilds(int position,int count);
 
     QVariant data(int column);
+    void setData(int column,const QVariant &value);
     TraceItem *child(int row) { return m_childItems.value(row); }
     TraceItem *parentItem() { return m_parentItem; }
     int childCount() { return m_childItems.size(); }
