@@ -59,7 +59,7 @@ void BusLoadPage::addRowControl(int row)
     const int columnCount = ui->tableWidget->columnCount();
     for(int i =1;i<columnCount-1;++i)
     {
-        QTableWidgetItem *item = createTextItem("0");
+        QTableWidgetItem *item = createTextItem(i==1?"0%":"0");
         ui->tableWidget->setItem(row,i,item);
     }
 
@@ -159,7 +159,7 @@ void BusLoadPage::resetCurveNum(int num)
 void BusLoadPage::updateRowData(int row)
 {
     if(row<0 || row>=m_canDataVec.size()) return;
-    ui->tableWidget->item(row,1)->setText(QString::number(m_canDataVec[row].busLoad));
+    ui->tableWidget->item(row,1)->setText(QString::number(m_canDataVec[row].busLoad)+"%");
     ui->tableWidget->item(row,2)->setText(QString::number(m_canDataVec[row].allSendCount));
     ui->tableWidget->item(row,3)->setText(QString::number(m_canDataVec[row].allRecvCount));
     ui->tableWidget->item(row,4)->setText(QString::number(m_canDataVec[row].stdFrameCount));

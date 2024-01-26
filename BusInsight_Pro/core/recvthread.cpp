@@ -25,7 +25,7 @@ void RecvThread::run()
         }
         else
         {
-            QThread::msleep(1);
+            QThread::msleep(5);
         }
     }
 }
