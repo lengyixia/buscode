@@ -157,7 +157,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
-                <pointsize>15</pointsize>
+                <pointsize>12</pointsize>
                 <bold>true</bold>
                </font>
               </property>
@@ -202,7 +202,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
-                <pointsize>15</pointsize>
+                <pointsize>12</pointsize>
                 <bold>true</bold>
                </font>
               </property>
@@ -244,7 +244,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
-                <pointsize>15</pointsize>
+                <pointsize>12</pointsize>
                 <bold>true</bold>
                </font>
               </property>
@@ -286,7 +286,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
-                <pointsize>15</pointsize>
+                <pointsize>12</pointsize>
                 <bold>true</bold>
                </font>
               </property>
@@ -328,7 +328,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
-                <pointsize>15</pointsize>
+                <pointsize>12</pointsize>
                 <bold>true</bold>
                </font>
               </property>
@@ -433,7 +433,7 @@
              <number>0</number>
             </property>
             <property name="currentIndex">
-             <number>4</number>
+             <number>3</number>
             </property>
             <widget class="QWidget" name="page">
              <layout class="QHBoxLayout" name="horizontalLayout">
@@ -466,7 +466,8 @@
                 <property name="font">
                  <font>
                   <family>等线</family>
-                  <pointsize>15</pointsize>
+                  <pointsize>12</pointsize>
+                  <bold>true</bold>
                  </font>
                 </property>
                 <property name="focusPolicy">
@@ -514,14 +515,15 @@ Setting </string>
                 <property name="font">
                  <font>
                   <family>等线</family>
-                  <pointsize>15</pointsize>
+                  <pointsize>12</pointsize>
+                  <bold>true</bold>
                  </font>
                 </property>
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
                 </property>
                 <property name="text">
-                 <string>Channel
+                 <string>Channels
 Mapping</string>
                 </property>
                </widget>
@@ -559,7 +561,8 @@ Mapping</string>
                 <property name="font">
                  <font>
                   <family>等线</family>
-                  <pointsize>15</pointsize>
+                  <pointsize>12</pointsize>
+                  <bold>true</bold>
                  </font>
                 </property>
                 <property name="focusPolicy">
@@ -604,7 +607,8 @@ Loadding</string>
                 <property name="font">
                  <font>
                   <family>等线</family>
-                  <pointsize>15</pointsize>
+                  <pointsize>12</pointsize>
+                  <bold>true</bold>
                  </font>
                 </property>
                 <property name="focusPolicy">
@@ -612,7 +616,7 @@ Loadding</string>
                 </property>
                 <property name="text">
                  <string>Hardware
- Setting   </string>
+Setting   </string>
                 </property>
                </widget>
               </item>
@@ -684,7 +688,8 @@ Loadding</string>
                 <property name="font">
                  <font>
                   <family>等线</family>
-                  <pointsize>15</pointsize>
+                  <pointsize>12</pointsize>
+                  <bold>true</bold>
                  </font>
                 </property>
                 <property name="text">
@@ -731,7 +736,8 @@ Loadding</string>
                 <property name="font">
                  <font>
                   <family>等线</family>
-                  <pointsize>15</pointsize>
+                  <pointsize>12</pointsize>
+                  <bold>true</bold>
                  </font>
                 </property>
                 <property name="text">
@@ -766,7 +772,8 @@ Loadding</string>
                 <property name="font">
                  <font>
                   <family>等线</family>
-                  <pointsize>15</pointsize>
+                  <pointsize>12</pointsize>
+                  <bold>true</bold>
                  </font>
                 </property>
                 <property name="text">
@@ -801,7 +808,8 @@ Loadding</string>
                 <property name="font">
                  <font>
                   <family>等线</family>
-                  <pointsize>15</pointsize>
+                  <pointsize>12</pointsize>
+                  <bold>true</bold>
                  </font>
                 </property>
                 <property name="text">
@@ -836,7 +844,8 @@ Loadding</string>
                 <property name="font">
                  <font>
                   <family>等线</family>
-                  <pointsize>15</pointsize>
+                  <pointsize>12</pointsize>
+                  <bold>true</bold>
                  </font>
                 </property>
                 <property name="text">
@@ -897,7 +906,8 @@ Loadding</string>
                 <property name="font">
                  <font>
                   <family>等线</family>
-                  <pointsize>15</pointsize>
+                  <pointsize>12</pointsize>
+                  <bold>true</bold>
                  </font>
                 </property>
                 <property name="text">
@@ -932,7 +942,8 @@ Loadding</string>
                 <property name="font">
                  <font>
                   <family>等线</family>
-                  <pointsize>15</pointsize>
+                  <pointsize>12</pointsize>
+                  <bold>true</bold>
                  </font>
                 </property>
                 <property name="text">
@@ -967,7 +978,8 @@ Loadding</string>
                 <property name="font">
                  <font>
                   <family>等线</family>
-                  <pointsize>15</pointsize>
+                  <pointsize>12</pointsize>
+                  <bold>true</bold>
                  </font>
                 </property>
                 <property name="text">
@@ -1002,7 +1014,8 @@ Loadding</string>
                 <property name="font">
                  <font>
                   <family>等线</family>
-                  <pointsize>15</pointsize>
+                  <pointsize>12</pointsize>
+                  <bold>true</bold>
                  </font>
                 </property>
                 <property name="text">
@@ -1063,7 +1076,8 @@ Loadding</string>
                 <property name="font">
                  <font>
                   <family>等线</family>
-                  <pointsize>15</pointsize>
+                  <pointsize>12</pointsize>
+                  <bold>true</bold>
                  </font>
                 </property>
                 <property name="text">
@@ -1124,8 +1138,8 @@ Loadding</string>
                 <property name="font">
                  <font>
                   <family>等线</family>
-                  <pointsize>15</pointsize>
-                  <bold>false</bold>
+                  <pointsize>12</pointsize>
+                  <bold>true</bold>
                  </font>
                 </property>
                 <property name="text">
@@ -1160,7 +1174,8 @@ Loadding</string>
                 <property name="font">
                  <font>
                   <family>等线</family>
-                  <pointsize>15</pointsize>
+                  <pointsize>12</pointsize>
+                  <bold>true</bold>
                  </font>
                 </property>
                 <property name="text">
@@ -1205,23 +1220,35 @@ Loadding</string>
             </property>
             <property name="minimumSize">
              <size>
-              <width>90</width>
-              <height>35</height>
+              <width>40</width>
+              <height>40</height>
              </size>
             </property>
             <property name="maximumSize">
              <size>
-              <width>90</width>
-              <height>35</height>
+              <width>40</width>
+              <height>40</height>
              </size>
             </property>
             <property name="font">
              <font>
               <family>等线</family>
+              <pointsize>11</pointsize>
              </font>
             </property>
+            <property name="styleSheet">
+             <string notr="true">QPushButton{
+border-image: url(:/resource/mainwindow/collapse.png);
+}
+QPushButton:checked{
+	border-image: url(:/resource/mainwindow/tiled.png);
+}</string>
+            </property>
             <property name="text">
-             <string>Tile</string>
+             <string/>
+            </property>
+            <property name="checkable">
+             <bool>true</bool>
             </property>
            </widget>
           </item>
