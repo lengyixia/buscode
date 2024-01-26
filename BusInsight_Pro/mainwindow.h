@@ -150,7 +150,6 @@ private slots:
 
 
     // void on_cascadeSubWindow_clicked();
-    void on_tileSubWindow_clicked();
     void slotDel();
 
     void showCustomMenu();
@@ -188,7 +187,7 @@ private slots:
     void on_sapyide_clicked();
     void on_pythonWBtn_clicked();
 
-    void on_newtask_clicked();
+    void on_diagnoseTask_clicked();
     void on_traceWBtn_clicked();
     void on_graphicWBtn_clicked();
     void on_dataWBtn_clicked();
@@ -198,6 +197,9 @@ private slots:
     void on_sendMsgWBtn_clicked();
     void on_replayWBtn_clicked();
     void on_panelWBtn_clicked();
+
+    void on_tileSubWindow_clicked(bool checked);
+
 
 private:
     Ui::MainWindow *ui;
