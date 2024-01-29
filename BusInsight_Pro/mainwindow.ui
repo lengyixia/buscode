@@ -73,7 +73,7 @@
            <number>5</number>
           </property>
           <item>
-           <widget class="QPushButton" name="projectStartBtn">
+           <widget class="MyButton" name="projectStartBtn">
             <property name="sizePolicy">
              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
               <horstretch>0</horstretch>
@@ -135,7 +135,7 @@
              <number>0</number>
             </property>
             <item>
-             <widget class="QPushButton" name="configureBtn">
+             <widget class="MyButton" name="configureBtn">
               <property name="sizePolicy">
                <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
                 <horstretch>0</horstretch>
@@ -186,7 +186,7 @@
              </widget>
             </item>
             <item>
-             <widget class="QPushButton" name="monitorBtn">
+             <widget class="MyButton" name="monitorBtn">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -228,7 +228,7 @@
              </widget>
             </item>
             <item>
-             <widget class="QPushButton" name="simulationBtn">
+             <widget class="MyButton" name="simulationBtn">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -270,7 +270,7 @@
              </widget>
             </item>
             <item>
-             <widget class="QPushButton" name="diagnosisBtn">
+             <widget class="MyButton" name="diagnosisBtn">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -312,7 +312,7 @@
              </widget>
             </item>
             <item>
-             <widget class="QPushButton" name="autoTestBt">
+             <widget class="MyButton" name="autoTestBt">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -433,7 +433,7 @@
              <number>0</number>
             </property>
             <property name="currentIndex">
-             <number>3</number>
+             <number>4</number>
             </property>
             <widget class="QWidget" name="page">
              <layout class="QHBoxLayout" name="horizontalLayout">
@@ -450,7 +450,7 @@
                <number>0</number>
               </property>
               <item>
-               <widget class="QPushButton" name="interfaceBtn">
+               <widget class="MyButton" name="interfaceBtn">
                 <property name="minimumSize">
                  <size>
                   <width>160</width>
@@ -499,7 +499,7 @@ Setting </string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="mappingBtn">
+               <widget class="MyButton" name="mappingBtn">
                 <property name="minimumSize">
                  <size>
                   <width>160</width>
@@ -545,7 +545,7 @@ Mapping</string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="loadDatabaseBtn">
+               <widget class="MyButton" name="loadDatabaseBtn">
                 <property name="minimumSize">
                  <size>
                   <width>160</width>
@@ -591,7 +591,7 @@ Loadding</string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="hardwareBtn">
+               <widget class="MyButton" name="hardwareBtn">
                 <property name="minimumSize">
                  <size>
                   <width>160</width>
@@ -666,7 +666,7 @@ Setting   </string>
                <number>0</number>
               </property>
               <item>
-               <widget class="QPushButton" name="traceWBtn">
+               <widget class="MyButton" name="traceWBtn">
                 <property name="sizePolicy">
                  <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
                   <horstretch>0</horstretch>
@@ -720,7 +720,7 @@ Setting   </string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="graphicWBtn">
+               <widget class="MyButton" name="graphicWBtn">
                 <property name="minimumSize">
                  <size>
                   <width>160</width>
@@ -756,7 +756,7 @@ Setting   </string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="dataWBtn">
+               <widget class="MyButton" name="dataWBtn">
                 <property name="minimumSize">
                  <size>
                   <width>160</width>
@@ -792,7 +792,7 @@ Setting   </string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="busloadWBtn">
+               <widget class="MyButton" name="busloadWBtn">
                 <property name="minimumSize">
                  <size>
                   <width>160</width>
@@ -828,7 +828,7 @@ Setting   </string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="logviewWBtn">
+               <widget class="MyButton" name="logviewWBtn">
                 <property name="minimumSize">
                  <size>
                   <width>160</width>
@@ -890,7 +890,7 @@ Setting   </string>
                <number>0</number>
               </property>
               <item>
-               <widget class="QPushButton" name="ecuWBtn">
+               <widget class="MyButton" name="ecuWBtn">
                 <property name="minimumSize">
                  <size>
                   <width>160</width>
@@ -926,7 +926,7 @@ Setting   </string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="sendMsgWBtn">
+               <widget class="MyButton" name="sendMsgWBtn">
                 <property name="minimumSize">
                  <size>
                   <width>160</width>
@@ -962,7 +962,7 @@ Setting   </string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="panelWBtn">
+               <widget class="MyButton" name="panelWBtn">
                 <property name="minimumSize">
                  <size>
                   <width>160</width>
@@ -998,7 +998,7 @@ Setting   </string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="replayWBtn">
+               <widget class="MyButton" name="replayWBtn">
                 <property name="minimumSize">
                  <size>
                   <width>160</width>
@@ -1060,7 +1060,7 @@ Setting   </string>
                <number>0</number>
               </property>
               <item>
-               <widget class="QPushButton" name="diagnoseTask">
+               <widget class="MyButton" name="diagnoseTask">
                 <property name="minimumSize">
                  <size>
                   <width>160</width>
@@ -1122,7 +1122,7 @@ Setting   </string>
                <number>0</number>
               </property>
               <item>
-               <widget class="QPushButton" name="pythonWBtn">
+               <widget class="MyButton" name="pythonWBtn">
                 <property name="minimumSize">
                  <size>
                   <width>160</width>
@@ -1158,7 +1158,7 @@ Setting   </string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="sapyide">
+               <widget class="MyButton" name="sapyide">
                 <property name="minimumSize">
                  <size>
                   <width>160</width>
@@ -1634,6 +1634,13 @@ QPushButton:checked{
    </property>
   </action>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>MyButton</class>
+   <extends>QPushButton</extends>
+   <header>mybutton.h</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>
