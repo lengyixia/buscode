@@ -174,8 +174,8 @@ void TracePage::initTraceMVD()
     //ui->treeView->setFocusPolicy(Qt::NoFocus);
     ui->treeView->setUniformRowHeights(true);
     ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
-    ui->treeView->setAlternatingRowColors(true);
-    ui->treeView->setStyleSheet("alternate-background-color:#81E98B;");
+    //ui->treeView->setAlternatingRowColors(true);
+    //ui->treeView->setStyleSheet("alternate-background-color:#81E98B;");
     ui->treeView->header()->setStretchLastSection(true);
 
     ui->treeView->setModel(m_unfoldProxyModel);
