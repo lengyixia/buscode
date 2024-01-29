@@ -41,8 +41,6 @@ public:
     QMap<QWidget*,QWidget*> submap;
     QMap<int,QMap<QWidget*,QWidget*>> subfunction;
     int functionNum = 0;
-//    void paintEvent(QPaintEvent *e);//重写方法
-//    ~MyMdiArea();
 
 private:
 

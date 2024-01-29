@@ -102,6 +102,7 @@ HEADERS += \
     monitorpage/tracepage/traceproxymodel.h \
     monitorpage/tracepage/tracesettingdialog.h \
     msgfilter.h \
+    mybutton.h \
     nodeconfiguration/can/ecu/canconfigurationwidget.h \
     nodeconfiguration/can/ecu/canmsgdelegate.h \
     nodeconfiguration/can/ecu/canmsgmodel.h \
@@ -255,6 +256,7 @@ SOURCES += \
     monitorpage/tracepage/traceproxymodel.cpp \
     monitorpage/tracepage/tracesettingdialog.cpp \
     msgfilter.cpp \
+    mybutton.cpp \
     nodeconfiguration/can/ecu/canconfigurationwidget.cpp \
     nodeconfiguration/can/ecu/canmsgdelegate.cpp \
     nodeconfiguration/can/ecu/canmsgmodel.cpp \
