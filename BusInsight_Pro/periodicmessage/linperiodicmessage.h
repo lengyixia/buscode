@@ -18,7 +18,7 @@ enum class LinSigColumn
 class LinPeriodicMessage
 {
 public:
-    LinPeriodicMessage(bool isMaster,quint8 id = 0,const QString &chnName = "LIN-1",bool enable = false,int delay = 15,const QByteArray &message = QByteArray(),const QString &comment = "");
+    LinPeriodicMessage(bool isMaster,quint8 id = 0,const QString &chnName = "LIN-1",bool enable = false,int delay = 15,const QByteArray &message = QByteArray(8,0),const QString &comment = "");
     LinPeriodicMessage(const LinPeriodicMessage &lpm);
     ~LinPeriodicMessage();
 
