@@ -126,10 +126,6 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QS
         mdi->m_funcitonsession.append(widget);
     }
     CustomAction *option = new CustomAction(windowName,true);
-//    QMenu *m_actmenu=new QMenu(inputName);
-//    QAction *option = new QAction(inputName,menu);
-//    menu->addAction(option);
-//    option->setMenu(m_actmenu);
     connect(option,&CustomAction::labelClick,this,[=]()
             {
                 //    m_actmenu->addAction(inputName,[=]()
@@ -361,185 +357,104 @@ MainWindow::MainWindow(QWidget *parent)
         ui->projectStartBtn->setImagePosition(30);
         ui->projectStartBtn->setBorderWidth(2);
 
+        ui->projectStartBtn->setTextColor("#ffffff");
+
 //设置窗口
-        ui->hardwareBtn->setBorderRadios(5);
-        ui->hardwareBtn->setColor("#008080","#BEBEBE","#F9A726","#008080");
-        ui->hardwareBtn->setBorderColor("#008080");
-        ui->hardwareBtn->setDeWidth(5);
+
         ui->hardwareBtn->setImagePath(":/resource/mainwindow/hwsetting.png");
         ui->hardwareBtn->setImagePosition(30);
-        ui->hardwareBtn->setBorderWidth(1);
 
-        ui->mappingBtn->setBorderRadios(5);
-        ui->mappingBtn->setColor("#008080","#BEBEBE","#F9A726","#008080");
-        ui->mappingBtn->setBorderColor("#008080");
-        ui->mappingBtn->setDeWidth(5);
         ui->mappingBtn->setImagePath(":/resource/mainwindow/chnmapping.png");
         ui->mappingBtn->setImagePosition(30);
-        ui->mappingBtn->setBorderWidth(1);
 
-        ui->loadDatabaseBtn->setBorderRadios(5);
-        ui->loadDatabaseBtn->setColor("#008080","#BEBEBE","#F9A726","#008080");
-        ui->loadDatabaseBtn->setBorderColor("#008080");
-        ui->loadDatabaseBtn->setDeWidth(5);
+
         ui->loadDatabaseBtn->setImagePath(":/resource/mainwindow/chnmapping.png");
         ui->loadDatabaseBtn->setImagePosition(30);
-        ui->loadDatabaseBtn->setBorderWidth(1);
 
-        ui->interfaceBtn->setBorderRadios(5);
-        ui->interfaceBtn->setColor("#008080","#BEBEBE","#F9A726","#008080");
-        ui->interfaceBtn->setBorderColor("#008080");
-        ui->interfaceBtn->setDeWidth(5);
         ui->interfaceBtn->setImagePath(":/resource/mainwindow/chnmapping.png");
         ui->interfaceBtn->setImagePosition(30);
-        ui->interfaceBtn->setBorderWidth(1);
 
 //调试窗口
-        ui->traceWBtn->setBorderRadios(5);
-        ui->traceWBtn->setColor("#008080","#BEBEBE","#F9A726","#008080");
-        ui->traceWBtn->setBorderColor("#008080");
-        ui->traceWBtn->setDeWidth(5);
+
         ui->traceWBtn->setImagePath(":/resource/mainwindow/chnmapping.png");
         ui->traceWBtn->setImagePosition(45);
-        ui->traceWBtn->setBorderWidth(1);
 
-        ui->graphicWBtn->setBorderRadios(5);
-        ui->graphicWBtn->setColor("#008080","#BEBEBE","#F9A726","#008080");
-        ui->graphicWBtn->setBorderColor("#008080");
-        ui->graphicWBtn->setDeWidth(5);
         ui->graphicWBtn->setImagePath(":/resource/mainwindow/graphicWin.png");
         ui->graphicWBtn->setImagePosition(36);
-        ui->graphicWBtn->setBorderWidth(1);
 
-        ui->dataWBtn->setBorderRadios(5);
-        ui->dataWBtn->setColor("#008080","#BEBEBE","#F9A726","#008080");
-        ui->dataWBtn->setBorderColor("#008080");
-        ui->dataWBtn->setDeWidth(5);
         ui->dataWBtn->setImagePath(":/resource/mainwindow/dataWin.png");
         ui->dataWBtn->setImagePosition(45);
-        ui->dataWBtn->setBorderWidth(1);
 
-        ui->busloadWBtn->setBorderRadios(5);
-        ui->busloadWBtn->setColor("#008080","#BEBEBE","#F9A726","#008080");
-        ui->busloadWBtn->setBorderColor("#008080");
-        ui->busloadWBtn->setDeWidth(5);
         ui->busloadWBtn->setImagePath(":/resource/mainwindow/statisticWin.png");
         ui->busloadWBtn->setImagePosition(36);
-        ui->busloadWBtn->setBorderWidth(1);
 
-        ui->logviewWBtn->setBorderRadios(5);
-        ui->logviewWBtn->setColor("#008080","#BEBEBE","#F9A726","#008080");
-        ui->logviewWBtn->setBorderColor("#008080");
-        ui->logviewWBtn->setDeWidth(5);
         ui->logviewWBtn->setImagePath(":/resource/mainwindow/logWin.png");
         ui->logviewWBtn->setImagePosition(31);
-        ui->logviewWBtn->setBorderWidth(1);
 
 
 //诊断
     //diagsession
-        ui->diagnoseTask->setBorderRadios(5);
-        ui->diagnoseTask->setColor("#008080","#BEBEBE","#F9A726","#008080");
-        ui->diagnoseTask->setBorderColor("#008080");
-        ui->diagnoseTask->setDeWidth(5);
         ui->diagnoseTask->setImagePath(":/resource/mainwindow/diagnoseWin.png");
         ui->diagnoseTask->setImagePosition(30);
-        ui->diagnoseTask->setBorderWidth(1);
-
 
 //自动测试
-        ui->pythonWBtn->setBorderRadios(5);
-        ui->pythonWBtn->setColor("#008080","#BEBEBE","#F9A726","#008080");
-        ui->pythonWBtn->setBorderColor("#008080");
-        ui->pythonWBtn->setDeWidth(5);
         ui->pythonWBtn->setImagePath(":/resource/mainwindow/pythonWin.png");
         ui->pythonWBtn->setImagePosition(34);
-        ui->pythonWBtn->setBorderWidth(1);
 
-        ui->sapyide->setBorderRadios(5);
-        ui->sapyide->setColor("#008080","#BEBEBE","#F9A726","#008080");
-        ui->sapyide->setBorderColor("#008080");
-        ui->sapyide->setDeWidth(5);
         ui->sapyide->setImagePath(":/resource/mainwindow/sapyWin.png");
         ui->sapyide->setImagePosition(32);
-        ui->sapyide->setBorderWidth(1);
 
 
  //仿真页面
     //ecu
-        ui->ecuWBtn->setBorderRadios(5);
-        ui->ecuWBtn->setColor("#008080","#BEBEBE","#F9A726","#008080");
-        ui->ecuWBtn->setBorderColor("#008080");
-        ui->ecuWBtn->setDeWidth(5);
         ui->ecuWBtn->setImagePath(":/resource/mainwindow/ecuNodeWin.png");
         ui->ecuWBtn->setImagePosition(26);
-        ui->ecuWBtn->setBorderWidth(1);
 
     //SMS
-        ui->sendMsgWBtn->setBorderRadios(5);
-        ui->sendMsgWBtn->setColor("#008080","#BEBEBE","#F9A726","#008080");
-        ui->sendMsgWBtn->setBorderColor("#008080");
-        ui->sendMsgWBtn->setDeWidth(5);
         ui->sendMsgWBtn->setImagePath(":/resource/mainwindow/sendMsgWin.png");
         ui->sendMsgWBtn->setImagePosition(28);
-        ui->sendMsgWBtn->setBorderWidth(1);
 
     //replay
-        ui->replayWBtn->setBorderRadios(5);
-        ui->replayWBtn->setColor("#008080","#BEBEBE","#F9A726","#008080");
-        ui->replayWBtn->setBorderColor("#008080");
-        ui->replayWBtn->setDeWidth(5);
         ui->replayWBtn->setImagePath(":/resource/mainwindow/replayWin.png");
         ui->replayWBtn->setImagePosition(34);
-        ui->replayWBtn->setBorderWidth(1);
 
     //panel
-        ui->panelWBtn->setBorderRadios(5);
-        ui->panelWBtn->setColor("#008080","#BEBEBE","#F9A726","#008080");
-        ui->panelWBtn->setBorderColor("#008080");
-        ui->panelWBtn->setDeWidth(5);
         ui->panelWBtn->setImagePath(":/resource/mainwindow/panelWin.png");
         ui->panelWBtn->setImagePosition(40);
-        ui->panelWBtn->setBorderWidth(1);
+
+
+        auto list=ui->stackedWidget->findChildren<QPushButton*>();
+        for(auto bt:list)
+        {
+            auto mbt=qobject_cast<MyButton*>(bt);
+            mbt->setBorderRadios(5);
+            mbt->setColor("#008080","#BEBEBE","#F9A726","#008080");
+            mbt->setBorderColor("#008080");
+            mbt->setDeWidth(5);
+            ui->panelWBtn->setBorderWidth(1);
+            mbt->setTextColor(Qt::white);
+        }
 
   //左侧5个按键
     //project
-        ui->configureBtn->setBorderRadios(15);
-        ui->configureBtn->setColor("#DEDEDE","#BEBEBE","#F9A726","#55ff7f");
-        ui->configureBtn->setDeWidth(5);
         ui->configureBtn->setImagePath(":/resource/mainwindow/SettingMenu.png");
-        ui->configureBtn->setImagePosition(18);
-        ui->configureBtn->setBorderWidth(2);
       //monitor
-        ui->monitorBtn->setBorderRadios(15);
-        ui->monitorBtn->setColor("#DEDEDE","#BEBEBE","#F9A726","#55ff7f");
-        ui->monitorBtn->setDeWidth(5);
         ui->monitorBtn->setImagePath(":/resource/mainwindow/AnalyssisMenu.png");
-        ui->monitorBtn->setImagePosition(18);
-        ui->monitorBtn->setBorderWidth(2);
-
       //simulate
-        ui->simulationBtn->setBorderRadios(15);
-        ui->simulationBtn->setColor("#DEDEDE","#BEBEBE","#F9A726","#55ff7f");
-        ui->simulationBtn->setDeWidth(5);
         ui->simulationBtn->setImagePath(":/resource/mainwindow/SimulationMenu.png");
-        ui->simulationBtn->setImagePosition(18);
-        ui->simulationBtn->setBorderWidth(2);
-
      //diagnoses
-        ui->diagnosisBtn->setBorderRadios(15);
-        ui->diagnosisBtn->setColor("#DEDEDE","#BEBEBE","#F9A726","#55ff7f");
-        ui->diagnosisBtn->setDeWidth(5);
         ui->diagnosisBtn->setImagePath(":/resource/mainwindow/DiagnoseMenu.png");
-        ui->diagnosisBtn->setImagePosition(18);
-        ui->diagnosisBtn->setBorderWidth(2);
       //auto
-        ui->autoTestBt->setBorderRadios(15);
-        ui->autoTestBt->setColor("#DEDEDE","#BEBEBE","#F9A726","#55ff7f");
-        ui->autoTestBt->setDeWidth(5);
         ui->autoTestBt->setImagePath(":/resource/mainwindow/AutotestMenu.png");
-        ui->autoTestBt->setImagePosition(18);
-        ui->autoTestBt->setBorderWidth(2);
+
+        auto llist=ui->leftwidget->findChildren<MyButton*>();
+        for(auto bt:llist){
+            bt->setBorderRadios(15);
+            bt->setColor("#DEDEDE","#BEBEBE","#F9A726","#55ff7f");
+            bt->setDeWidth(5);
+            bt->setImagePosition(18);
+            bt->setBorderWidth(2);
+        }
 
     }
 
