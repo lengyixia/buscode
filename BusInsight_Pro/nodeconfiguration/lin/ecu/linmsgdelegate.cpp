@@ -57,6 +57,14 @@ QWidget *LinMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             editor = sb;
             break;
         }
+        case LinMsgColumn::Times:
+        {
+            QSpinBox *sb = new QSpinBox(parent);
+            sb->setRange(0,100000);
+            sb->setSingleStep(100);
+            editor = sb;
+            break;
+        }
         case LinMsgColumn::Bit0:
         case LinMsgColumn::Bit1:
         case LinMsgColumn::Bit2:
@@ -119,6 +127,12 @@ void LinMsgDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
             sb->setValue(value.toInt());
             break;
         }
+        case LinMsgColumn::Times:
+        {
+            QSpinBox *sb = static_cast<QSpinBox*>(editor);
+            sb->setValue(value.toInt());
+            break;
+        }
         case LinMsgColumn::Comment:
         {
             QPlainTextEdit *pt = static_cast<QPlainTextEdit*>(editor);
@@ -158,6 +172,11 @@ void LinMsgDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
             break;
         }
         case LinMsgColumn::Delay:
+        {
+            value = static_cast<QSpinBox*>(editor)->value();
+            break;
+        }
+        case LinMsgColumn::Times:
         {
             value = static_cast<QSpinBox*>(editor)->value();
             break;

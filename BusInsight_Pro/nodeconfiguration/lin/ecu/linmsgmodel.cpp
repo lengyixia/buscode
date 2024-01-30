@@ -11,14 +11,14 @@ LinMsgModel::LinMsgModel(const QString &chnName, QList<LinPeriodicMessage *> &li
     fillHeaderModel(m_horizontalHeaderModel);
 }
 
-int LinMsgModel::rowCount(const QModelIndex &parent) const
+int LinMsgModel::rowCount(const QModelIndex &) const
 {
     return 256;
 }
 
-int LinMsgModel::columnCount(const QModelIndex &parent) const
+int LinMsgModel::columnCount(const QModelIndex &) const
 {
-    return 15;
+    return 16;
 }
 
 QVariant LinMsgModel::data(const QModelIndex &index, int role) const
@@ -74,6 +74,10 @@ QVariant LinMsgModel::data(const QModelIndex &index, int role) const
                 case LinMsgColumn::Delay:
                 {
                     return linMsg->getDelay();
+                }
+                case LinMsgColumn::Times:
+                {
+                    return linMsg->getTimes();
                 }
                 case LinMsgColumn::Bit0:
                 case LinMsgColumn::Bit1:
@@ -202,6 +206,12 @@ bool LinMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                     emit dataChanged(index,index);
                     return true;
                 }
+                case LinMsgColumn::Times:
+                {
+                    linMsg->setTimes(value.toInt());
+                    emit dataChanged(index,index);
+                    return true;
+                }
                 case LinMsgColumn::Bit0:
                 case LinMsgColumn::Bit1:
                 case LinMsgColumn::Bit2:
@@ -308,6 +318,9 @@ void LinMsgModel::fillHeaderModel(QStandardItemModel &headerModel)
     rootItem->appendColumn(l);
     l.clear();
     l.push_back(new QStandardItem("Delay"));
+    rootItem->appendColumn(l);
+    l.clear();
+    l.push_back(new QStandardItem("Times"));
     rootItem->appendColumn(l);
     headerModel.setItem(0,2,rootItem);
 

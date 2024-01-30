@@ -6,6 +6,7 @@
 #include "linmsgdelegate.h"
 #include "linsigmodel.h"
 #include "linsigdelegate.h"
+#include "projectobject.h"
 
 LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeriodicMessage *> &linPeriodicMsgs, bool canSetChn, QWidget *parent)
     : QWidget(parent)
@@ -20,6 +21,8 @@ LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeri
 
     connect(m_msgModel,&LinMsgModel::dataChanged,this,&LinConfigurationWidget::onLinMsgModelDataChanged);
     connect(m_sigModel,&LinMsgModel::dataChanged,this,&LinConfigurationWidget::onLinSigModelDataChanged);
+
+    connect(&AppSingleton<ProjectObject>::instance(),QOverload<LinPeriodicMessage*,bool>::of(&ProjectObject::updateMsgModel),this,&LinConfigurationWidget::onUpdateMsgModel);
 
     if(!canSetChn)
     {
@@ -47,6 +50,25 @@ void LinConfigurationWidget::onLinSigModelDataChanged(const QModelIndex &topLeft
     m_msgModel->refresh();
 }
 
+void LinConfigurationWidget::onUpdateMsgModel(LinPeriodicMessage *msg, bool updateSig)
+{
+    bool flag = false;
+    for(int i =0;i<m_linPeriodicMsgs.size();++i)
+    {
+        if(m_linPeriodicMsgs[i]==msg)
+        {
+            flag = true;
+            break;
+        }
+    }
+
+    if(flag)
+    {
+        m_msgModel->refresh();
+        if(updateSig) m_sigModel->setActivedMsgIdx(-1);
+    }
+}
+
 void LinConfigurationWidget::initMsgView(const Channel &chn, QList<LinPeriodicMessage *> &linPeriodicMsgs)
 {
     HierarchicalHeaderView *hv = new HierarchicalHeaderView(Qt::Horizontal, ui->msgTableView);
@@ -65,7 +87,7 @@ void LinConfigurationWidget::initMsgView(const Channel &chn, QList<LinPeriodicMe
     ui->msgTableView->horizontalHeader()->setStretchLastSection(true);
 
     QVector<int> msgTableWidths = {
-        111,69,87,63,53,61,
+        111,69,87,63,53,61,61
     };
 
     const int num = static_cast<int>(LinMsgColumn::Comment);
