@@ -95,7 +95,20 @@ void BusDataFrame::fillCanDbInfo()
 
 void BusDataFrame::fillLinDbInfo()
 {
+    auto ldfFrame = AppSingleton<DataBaseManager>::instance().getLdfFrame(vname,id);
+    if(!ldfFrame) return;
 
+    msgname = ldfFrame->name();
+    for(auto it = ldfFrame->mySignals().constBegin();it!=ldfFrame->mySignals().constEnd();++it)
+    {
+        auto sig = it->signal;
+        SigValueInfo info;
+        info.rawValue = ldfFrame->decode((unsigned char*)data.data(),it.value().signal->name());
+        info.phyValue = sig->rawToPhysicalValue(info.rawValue);
+        info.unit = sig->getUnit();
+        sig->getValueDescription(info.rawValue,info.valueDescription);
+        sigmap.insert(it.key(),info);
+    }
 }
 
 qint64 BusDataFrame::calAbsoluteTime()

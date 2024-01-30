@@ -601,6 +601,7 @@ MainWindow::MainWindow(QWidget *parent)
     interfacepage->setModal(false);
     interfacepage->resize(410,237);
     AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
+    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,2);
     initProjectHelper();
     ui->stackedWidget->setCurrentIndex(0);
 
@@ -1041,6 +1042,11 @@ void MainWindow::quickCreateGraphic()
 void MainWindow::quickCreateData()
 {
     newDataWindow();
+}
+
+void MainWindow::quickShowDbWindow()
+{
+    on_loadDatabaseBtn_clicked();
 }
 
 void MainWindow::initAllWinNum()

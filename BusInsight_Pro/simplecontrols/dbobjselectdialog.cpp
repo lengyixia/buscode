@@ -7,6 +7,7 @@
 #include "utils.h"
 #include "projectobject.h"
 #include "appmessagebox.h"
+#include "projectsavehelper.h"
 
 DbObjSelectDialog::DbObjSelectDialog(const Channel &chn,QWidget *parent) :
     QDialog(parent),
@@ -57,6 +58,8 @@ int DbObjSelectDialog::customExec()
     if(!buildModels())
     {
         AppMessageBox::information(this,"Tip","You should load a database before using this feature.");
+        //直接显示数据库窗口
+        AppSingleton<ProjectSaveHelper>::instance().getMainwindow()->quickShowDbWindow();
         return QDialog::Rejected;
     }
     return exec();

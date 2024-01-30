@@ -6,6 +6,7 @@
 #include "appsingleton.h"
 #include "channel.h"
 class CanPeriodicMessage;
+class LinPeriodicMessage;
 
 /// @date: 2023.09.28 change by whm
 /// @brief:该对象使用AppSingleton实现单例
@@ -38,7 +39,8 @@ signals:
     void fxrNumChange(int num);
     void ethNumChange(int num);
 
-    void updateMsgModel(CanPeriodicMessage* msg,bool updateSig);
+    void updateMsgModel(CanPeriodicMessage *msg,bool updateSig);
+    void updateMsgModel(LinPeriodicMessage *msg,bool updateSig);
 
 private:
     QString m_projectPath;              //项目路径

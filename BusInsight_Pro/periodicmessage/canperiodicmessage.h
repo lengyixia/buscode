@@ -3,6 +3,7 @@
 
 #include <QString>
 #include <QMutex>
+
 enum class CanMsgColumn
 {
     Name,Id,Channel,Format,Brs,DataLen,Enable,Period,Delay,Times,

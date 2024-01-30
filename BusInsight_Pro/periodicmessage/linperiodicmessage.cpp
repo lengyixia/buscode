@@ -7,16 +7,18 @@
 #include "lintransmitter.h"
 #include "appmessagebox.h"
 
-LinPeriodicMessage::LinPeriodicMessage(bool isMaster, quint8 id, const QString &chnName, bool enable, int delay, const QByteArray &message, const QString &comment)
+LinPeriodicMessage::LinPeriodicMessage(bool isMaster, quint8 id, const QString &chnName, bool enable, int delay,int times,const QByteArray &message, const QString &comment)
     : m_isMaster(isMaster)
     , m_id(id)
     , m_chnName(chnName)
     , m_enable(enable)
     , m_delay(delay)
+    , m_times(times)
     , m_message(message)
     , m_comment(comment)
     , m_elapsed(0)
     , m_active(true)
+    , m_finishTimes(0)
 {
     LinTransmitter::appendMsgToTransmitter(this);
 }
@@ -50,6 +52,13 @@ void LinPeriodicMessage::setChnName(const QString &chnName)
     LinTransmitter::appendMsgToTransmitter(this);
 }
 
+void LinPeriodicMessage::setEnable(bool enable)
+{
+    m_enable = enable;
+    m_finishTimes = 0;
+    m_elapsed = 0;
+}
+
 void LinPeriodicMessage::setMessageLen(int len)
 {
     const int msgSize = m_message.size();
@@ -68,6 +77,11 @@ void LinPeriodicMessage::setBitData(int column, quint8 data)
 {
     if(m_message.size()<=column || column<0) return;
     m_message[column] = data;
+}
+
+bool LinPeriodicMessage::isNeedSend()
+{
+    return m_enable && m_active && (m_times == 0 || m_finishTimes<m_times);
 }
 
 bool LinPeriodicMessage::addElapsed(int elapsed)
@@ -99,6 +113,11 @@ void LinPeriodicMessage::sendMasterMessage()
                                     reinterpret_cast<wb_uint8_t*>(m_message.data()),
                                     size,
                                     1);
+    }
+    if(m_times != 0 && ++m_finishTimes >= m_times)
+    {
+        setEnable(false);
+        emit AppSingleton<ProjectObject>::instance().updateMsgModel(this,false);
     }
 }
 

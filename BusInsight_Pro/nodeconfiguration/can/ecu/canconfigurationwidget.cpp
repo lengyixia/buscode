@@ -30,7 +30,7 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPerio
     connect(m_msgmodel,&CanMsgModel::dataChanged,this,&CanConfigurationWidget::onCanMsgModelDataChanged);
     connect(m_sigmodel,&CanSigModel::dataChanged,this,&CanConfigurationWidget::onCanSigModelDataChanged);
 
-    connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::updateMsgModel,this,&CanConfigurationWidget::onUpdateMsgModel,Qt::QueuedConnection);
+    connect(&AppSingleton<ProjectObject>::instance(),QOverload<CanPeriodicMessage*,bool>::of(&ProjectObject::updateMsgModel),this,&CanConfigurationWidget::onUpdateMsgModel,Qt::QueuedConnection);
 }
 
 CanConfigurationWidget::~CanConfigurationWidget()

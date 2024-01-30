@@ -23,6 +23,7 @@ public:
 private slots:
     void onLinMsgModelDataChanged(const QModelIndex &topLeft,const QModelIndex &bottomRight);
     void onLinSigModelDataChanged(const QModelIndex &topLeft,const QModelIndex &bottomRight);
+    void onUpdateMsgModel(LinPeriodicMessage *msg,bool updateSig);
 
     void on_msgTableView_doubleClicked(const QModelIndex &index);
 
