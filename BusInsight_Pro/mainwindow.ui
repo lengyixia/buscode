@@ -175,6 +175,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
+                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -220,6 +221,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
+                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -262,6 +264,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
+                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -304,6 +307,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
+                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -346,6 +350,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
+                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -372,7 +377,6 @@
              </item>
             </layout>
            </widget>
->>>>>>> 33bbd81d2c50c2da9b50ea9cc29073d25ffe02b3
           </item>
           <item>
            <spacer name="verticalSpacer">
@@ -452,7 +456,7 @@
              <number>0</number>
             </property>
             <property name="currentIndex">
-             <number>4</number>
+             <number>0</number>
             </property>
             <widget class="QWidget" name="page">
              <layout class="QHBoxLayout" name="horizontalLayout">

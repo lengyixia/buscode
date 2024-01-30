@@ -1035,6 +1035,11 @@ void MainWindow::quickCreateData()
     newDataWindow();
 }
 
+void MainWindow::quickShowDbWindow()
+{
+    on_loadDatabaseBtn_clicked();
+}
+
 void MainWindow::initAllWinNum()
 {
     m_diagNameNum = 1;

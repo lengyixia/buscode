@@ -3,6 +3,7 @@
 #include "utils.h"
 #include "databasemanager.h"
 #include "appmessagebox.h"
+#include "projectobject.h"
 
 CanMsgModel::CanMsgModel(const QString &chnName, QList<CanPeriodicMessage*> &periodicMessages, QObject *parent)
     : QAbstractTableModel(parent)
@@ -263,7 +264,10 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                     bool enable = value.toInt()==Qt::Checked;
                     if(enable && msgdata->getPeriod()==0)
                     {
-                        if(msgdata->isActive()) msgdata->sendMessage();
+                        if(msgdata->isActive() && AppSingleton<ProjectObject>::instance().isRunning())
+                        {
+                            msgdata->sendMessage();
+                        }
                         return false;
                     }
                     msgdata->setEnable(enable);

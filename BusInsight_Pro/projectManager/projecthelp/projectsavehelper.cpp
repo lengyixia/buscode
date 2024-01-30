@@ -542,8 +542,7 @@ bool ProjectSaveHelper::confirmCloseProject()
     QString ret = AppMessageBox::information(m_mainWindow,"Do you want to save the project?","The current project is about to close. Do you need to save it",QStringList()<<saveStr<<noSaveStr<<cancelStr);
     if(ret == saveStr)
     {
-        m_mainWindow->on_actionSave_As_triggered();
-        return true;
+        return m_mainWindow->saveAsProject();;
     }
     else if(ret == noSaveStr)
     {
