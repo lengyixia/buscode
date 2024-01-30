@@ -112,6 +112,7 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QS
     ++curWindowCount;
 
     widget->setWindowTitle(windowName);  //为了保存时后可以保存窗口名字
+    widget->setStyle(new QProxyStyle()); //防止被subwindow设置的prox干扰
     QMdiSubWindow *sub = new QMdiSubWindow(dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget()));
     sub->setStyle(new Myproxystyle(windowName));
     sub->setWidget(widget);

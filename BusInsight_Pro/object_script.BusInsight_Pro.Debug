@@ -41,6 +41,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/traceproxymodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/tracesettingdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/msgfilter.o
+../../make-out/x86/mid/BusInsight_Pro/debug/mybutton.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/canconfigurationwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/canmsgdelegate.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/canmsgmodel.o
@@ -184,6 +185,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_tracemodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_tracepage.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_tracesettingdialog.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_mybutton.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_canconfigurationwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_canmsgdelegate.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_canmsgmodel.o
