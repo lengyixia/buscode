@@ -350,12 +350,16 @@ MainWindow::MainWindow(QWidget *parent)
     }
     else
     {
+        QFont sft=ui->projectStartBtn->font();
+        sft.setPixelSize(18);
+        sft.setBold(true);
         ui->projectStartBtn->setBorderRadios(10);
         ui->projectStartBtn->setColor("#D90429","#BEBEBE","#9198a3","#D90429");
         ui->projectStartBtn->setDeWidth(10);
         ui->projectStartBtn->setImagePath(":/resource/mainwindow/bs_start.png");
         ui->projectStartBtn->setImagePosition(30);
         ui->projectStartBtn->setBorderWidth(2);
+        ui->projectStartBtn->setFont(sft);
 
         ui->projectStartBtn->setTextColor("#ffffff");
 
@@ -368,15 +372,15 @@ MainWindow::MainWindow(QWidget *parent)
         ui->mappingBtn->setImagePosition(30);
 
 
-        ui->loadDatabaseBtn->setImagePath(":/resource/mainwindow/chnmapping.png");
+        ui->loadDatabaseBtn->setImagePath(":/resource/mainwindow/lddatabase.png");
         ui->loadDatabaseBtn->setImagePosition(30);
 
-        ui->interfaceBtn->setImagePath(":/resource/mainwindow/chnmapping.png");
+        ui->interfaceBtn->setImagePath(":/resource/mainwindow/chnsetting.png");
         ui->interfaceBtn->setImagePosition(30);
 
 //调试窗口
 
-        ui->traceWBtn->setImagePath(":/resource/mainwindow/chnmapping.png");
+        ui->traceWBtn->setImagePath(":/resource/mainwindow/traceWin.png");
         ui->traceWBtn->setImagePosition(45);
 
         ui->graphicWBtn->setImagePath(":/resource/mainwindow/graphicWin.png");
@@ -398,10 +402,10 @@ MainWindow::MainWindow(QWidget *parent)
         ui->diagnoseTask->setImagePosition(30);
 
 //自动测试
-        ui->pythonWBtn->setImagePath(":/resource/mainwindow/pythonWin.png");
+        ui->pythonWBtn->setImagePath(":/resource/mainwindow/sapyWin.png");
         ui->pythonWBtn->setImagePosition(34);
 
-        ui->sapyide->setImagePath(":/resource/mainwindow/sapyWin.png");
+        ui->sapyide->setImagePath(":/resource/mainwindow/pythonWin.png");
         ui->sapyide->setImagePosition(32);
 
 
@@ -424,6 +428,9 @@ MainWindow::MainWindow(QWidget *parent)
 
 
         auto list=ui->stackedWidget->findChildren<QPushButton*>();
+        QFont ft=ui->panelWBtn->font();
+        ft.setPixelSize(18);
+        ft.setBold(true);
         for(auto bt:list)
         {
             auto mbt=qobject_cast<MyButton*>(bt);
@@ -431,7 +438,8 @@ MainWindow::MainWindow(QWidget *parent)
             mbt->setColor("#008080","#BEBEBE","#F9A726","#008080");
             mbt->setBorderColor("#008080");
             mbt->setDeWidth(5);
-            ui->panelWBtn->setBorderWidth(1);
+            mbt->setBorderWidth(1);
+            mbt->setFont(ft);
             mbt->setTextColor(Qt::white);
         }
 
@@ -454,6 +462,7 @@ MainWindow::MainWindow(QWidget *parent)
             bt->setDeWidth(5);
             bt->setImagePosition(18);
             bt->setBorderWidth(2);
+            bt->setFont(ft);
         }
 
     }
