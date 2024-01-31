@@ -200,7 +200,7 @@ typedef void (*CommStateCallBack)(bool);
 }
 
 typedef struct{
-    wb_int8_t name[20];
+    wb_int8_t name[MAX_PORTNAME_LEN];
     PROTOCOL_T protocol;
     wb_uint8_t index;
 }ChannelInfo;

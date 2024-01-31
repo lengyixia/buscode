@@ -385,6 +385,35 @@
             </property>
            </spacer>
           </item>
+          <item>
+           <widget class="QLabel" name="label">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+            <property name="minimumSize">
+             <size>
+              <width>165</width>
+              <height>66</height>
+             </size>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>165</width>
+              <height>66</height>
+             </size>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">border-image: url(:/resource/mainwindow/logo.png);
+background-color: rgb(255, 255, 255);</string>
+            </property>
+            <property name="text">
+             <string/>
+            </property>
+           </widget>
+          </item>
          </layout>
         </widget>
        </item>
@@ -1256,7 +1285,7 @@ Console</string>
             </property>
             <property name="styleSheet">
              <string notr="true">QPushButton{
-border-image: url(:/resource/mainwindow/collapse.png);
+	border-image: url(:/resource/mainwindow/cascades.png);
 }
 QPushButton:checked{
 	border-image: url(:/resource/mainwindow/tiled.png);
