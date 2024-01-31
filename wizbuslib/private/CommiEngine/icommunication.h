@@ -56,7 +56,8 @@ public:
 private:
     IEngineConnect* m_EngConnect=nullptr;
     PortInfoMap m_PortMap;
-    std::map<std::string/*设备名*/,std::string/*固件版本*/>m_deviceList;
+    typedef std::pair<std::string/*设备名*/,std::string/*固件版本*/> DevPair;
+    std::vector<DevPair>m_deviceList;
     moodycamel::ConcurrentQueue<TxDataArray> dataToTxDev;
     mutable std::shared_mutex portMapMutex;
     //发送数据到 iengine,参数分别为 操作名字，数据,是否只发送给 iengine

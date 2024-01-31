@@ -145,22 +145,22 @@ void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLe
                 std::vector<std::string> list;
                 std::string devs;
                 Stringsplit(str,";",list);
-                std::map<std::string,std::string> nameMap;
+                std::vector<DevPair> nameList;
                 for(auto &dev:list)
                 {
                   std::vector<std::string> devIfo;
                   Stringsplit(dev,",",devIfo);
                   if(!devIfo.empty()&&devIfo.size()<2)
-                        nameMap[devIfo[0]]="-";
+                      nameList.emplace_back(std::make_pair(devIfo[0],"-"));
                   else
-                        nameMap[devIfo[0]]=devIfo[1];
+                       nameList.emplace_back(std::make_pair(devIfo[0],devIfo[1]));
 
                   if(!devs.empty())
                         devs.append(",");
                   devs.append(devIfo[0]);
 
                 }
-                m_deviceList.swap(nameMap);
+                m_deviceList.swap(nameList);
                 getDeviceInfoCv.notify_all();
                 if(devCallBack)
                 {
@@ -257,7 +257,12 @@ int ICommunication::getAllDevices(std::list<std::string> &list)
 
 std::string ICommunication::getDevFirmware(const std::string &name)
 {
-    return m_deviceList[name];
+    for(auto& dev:m_deviceList)
+    {
+        if(dev.first==name)
+            return dev.second;
+    }
+    return "";
 }
 
 void ICommunication::getAllDevices()

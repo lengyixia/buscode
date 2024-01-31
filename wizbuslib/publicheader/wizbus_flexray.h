@@ -387,9 +387,21 @@ WB_SHARED_EXPORT int   wbUnloadFibexFile(const char* chnName);
  * \param length the array size
  * \return Function execution result，see wizbus_error.h defined.
  * */
+
 WB_SHARED_EXPORT int   wbGetFibexEcuList(const char* chnName,
                                        char* ecuName,
                                        wb_uint16_t length);
+/*!
+ * get a fibex handle of a channel,or the handle will be nullptr if the channel did not load a fibex.
+ * users should not use the handle when the fibex had ben unloaded.
+ * users can cast the handle to class ASAM::FIBEX::File  to use it.
+ * users should not delete the handle.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in handle : a handle to store the fibex handle.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+typedef void* PFibex;
+WB_SHARED_EXPORT int   wbGetFibexHandle(const char* chnName,PFibex* handle);
 
 /*!
  * export a ECU paramitor in fibex to a file.
@@ -401,6 +413,14 @@ WB_SHARED_EXPORT int   wbGetFibexEcuList(const char* chnName,
 WB_SHARED_EXPORT int   wbExportEcuParaToFile(const char* chnName,
                                            const char* ecuName,
                                            const char* filePath);
+/*!
+ * get a controller paramite of a ECU in fibex.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in ecuname :ecu name
+ * \param@in para: a pionter of a Fr_ControllerParamit to store paramit.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int   wbGetFrProtocolParaInFibex(const char* chnName,const char* ecuName,Fr_ControllerParamit* para);
 
 /*!
  * import a ECU paramitor from a file to wizbus,the file must be wbExportEcuParaToFile maked.
@@ -424,6 +444,7 @@ WB_SHARED_EXPORT int   wbSetFrProtocolPara( const char *chnName,
                                             const char* ecuName,
                                             wb_uint8_t toSlave //0：设定主机参数，1：设定从机参数
                                          );
+WB_SHARED_EXPORT int   wbSetFrProtocolParaExt(const char* chnName,const Fr_ControllerParamit* para,wb_uint8_t toSlave);
 
 /*!
  * Modify the raw value of a signal. If the signal has already been configured to the lower computer,

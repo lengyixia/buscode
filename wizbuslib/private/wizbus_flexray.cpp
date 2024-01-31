@@ -869,8 +869,6 @@ int wbGetFrSignalsInFrame(const char* chnName,
     return fun2(chnName,frameName,signalNames,length);
 }
 
-
-
 int wbGetFrFrameInfo(const char *chnName, const char *frameName, FibexFrameInfo *msgInfo)
 {
     typedef int(*FUNC2)(const char*,const char*,FibexFrameInfo*);
@@ -914,4 +912,13 @@ int wbSendFrFrameOnce(const char *chnName, const char *frameName)
         return wbSendFrMsg(chnName,0x04,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition,data.data(),data.size());
     }
     return ret;
+}
+
+int wbGetFibexHandle(const char *chnName, PFibex *handle)
+{
+  typedef int(*FUNC)(const char*, PFibex *);
+  FUNC func=(FUNC)Usermanager->getFibexFuncAddr("GetFibexByChn");
+  if(!func)
+      return GET_DLL_FUNC_ERROR;
+  return func(chnName,handle);
 }
