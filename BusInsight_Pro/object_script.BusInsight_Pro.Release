@@ -41,6 +41,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/traceproxymodel.o
 ../../make-out/x86/mid/BusInsight_Pro/release/tracesettingdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/msgfilter.o
+../../make-out/x86/mid/BusInsight_Pro/release/mybutton.o
 ../../make-out/x86/mid/BusInsight_Pro/release/canconfigurationwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/canmsgdelegate.o
 ../../make-out/x86/mid/BusInsight_Pro/release/canmsgmodel.o
@@ -184,6 +185,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_tracemodel.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_tracepage.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_tracesettingdialog.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_mybutton.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_canconfigurationwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_canmsgdelegate.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_canmsgmodel.o
@@ -197,6 +199,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_linconfigurationwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_linmsgdelegate.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_linmsgmodel.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_linsigmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_linscheduledialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_sscreenconfigdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_sscreenitemdialog.o

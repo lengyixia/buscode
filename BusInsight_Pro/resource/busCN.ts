@@ -2,6 +2,14 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_CN">
 <context>
+    <name>AboutDialog</name>
+    <message>
+        <location filename="../aboutdialog/aboutdialog.cpp" line="66"/>
+        <source>data is %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AppInputDialog</name>
     <message>
         <location filename="../simplecontrols/appinputdialog.ui" line="32"/>
@@ -90,6 +98,11 @@
         <source>Discard  Frame</source>
         <translation>丢弃帧</translation>
     </message>
+    <message>
+        <location filename="../monitorpage/busloadpage/busloadpage.cpp" line="66"/>
+        <source>Reset</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CanConfigurationWidget</name>
@@ -127,24 +140,84 @@
 <context>
     <name>CanMsgModel</name>
     <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="331"/>
+        <source>Message Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="334"/>
+        <source>Message Parameters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="336"/>
+        <source>Identifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="340"/>
         <source>Channel</source>
-        <translation type="obsolete">通道</translation>
+        <translation type="unfinished">通道</translation>
     </message>
     <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="344"/>
         <source>Format</source>
-        <translation type="obsolete">格式</translation>
+        <translation type="unfinished">格式</translation>
     </message>
     <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="348"/>
+        <source>Brs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="352"/>
+        <source>DataLen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="357"/>
+        <source>Triggering</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="359"/>
         <source>Enable</source>
-        <translation type="obsolete">使能</translation>
+        <translation type="unfinished">使能</translation>
     </message>
     <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="364"/>
         <source>Period</source>
-        <translation type="obsolete">周期</translation>
+        <translation type="unfinished">周期</translation>
     </message>
     <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="369"/>
         <source>Delay</source>
-        <translation type="obsolete">延时</translation>
+        <translation type="unfinished">延时</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="374"/>
+        <source>Times</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="381"/>
+        <source>Data Field</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="384"/>
+        <source>%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="389"/>
+        <source>+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="395"/>
+        <source>Comment</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -166,12 +239,58 @@
         <source>Delete All Signals</source>
         <translation type="vanished">删除所有信号</translation>
     </message>
+    <message>
+        <location filename="../nodeconfiguration/can/panel/canpanelwidget.cpp" line="308"/>
+        <source>Tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/panel/canpanelwidget.cpp" line="308"/>
+        <source>There are added signals that have been ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/panel/canpanelwidget.cpp" line="316"/>
+        <source>Please confirm deletion</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/panel/canpanelwidget.cpp" line="316"/>
+        <source>This operation will permanently delete all content and cannot be undone. Please operate with caution.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CanSigModel</name>
     <message>
+        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="235"/>
+        <source>Signal Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="238"/>
+        <source>Signal Parameters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="240"/>
+        <source>Raw Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="244"/>
+        <source>Phy Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="248"/>
         <source>Unit</source>
-        <translation type="obsolete">单元</translation>
+        <translation type="unfinished">单元</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="253"/>
+        <source>Comment</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -234,6 +353,11 @@
         <source>Start CarConfig</source>
         <translation>开始发送CarConfig</translation>
     </message>
+    <message>
+        <location filename="../carConfig/carconfigwindow.cpp" line="168"/>
+        <source>Car Cofnig File (*.carconfig *.vsysvar *.xlsx *.xls);;All Files (*.*)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ChangeLogDialog</name>
@@ -252,8 +376,14 @@
 <context>
     <name>DataWindow</name>
     <message>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="62"/>
         <source>Add Signal</source>
-        <translation type="vanished">添加信号</translation>
+        <translation>添加信号</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="63"/>
+        <source>Delete Signal</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Remove Signal</source>
@@ -346,8 +476,14 @@
         <translation>取消</translation>
     </message>
     <message>
+        <location filename="../simplecontrols/dbobjselectdialog.cpp" line="32"/>
         <source>Filter</source>
-        <translation type="obsolete">过滤</translation>
+        <translation type="unfinished">过滤</translation>
+    </message>
+    <message>
+        <location filename="../simplecontrols/dbobjselectdialog.cpp" line="60"/>
+        <source>Yes</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -373,33 +509,39 @@
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="156"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="77"/>
         <source>Device Info</source>
         <translation>设备信息</translation>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="168"/>
         <location filename="../devicesetting/deviceconfig.ui" line="664"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="78"/>
         <source>IP Settings</source>
         <translation>IP设置</translation>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="180"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="80"/>
         <source>Cyclic Message</source>
         <translation>周期性消息</translation>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="192"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="82"/>
         <source>CAN Settings</source>
         <translation>CAN设置</translation>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="203"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="83"/>
         <source>LIN Settings</source>
         <translation>LIN设置</translation>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="214"/>
         <location filename="../devicesetting/deviceconfig.ui" line="3062"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="92"/>
         <source>Management</source>
         <translation>设备管理</translation>
     </message>
@@ -1240,6 +1382,46 @@
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="3289"/>
+        <source>protocolIdx = %1, enable = %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="5674"/>
+        <source>on_cbCAN2Enable_toggled checked = %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="5845"/>
+        <source>Open Config File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="5845"/>
+        <source>Document files (*.cfg);;All files(*.*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6116"/>
+        <source>Save File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6116"/>
+        <source>icits (*.cfg)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6590"/>
+        <source>STmin_Tx</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="7040"/>
+        <source>ISOTP Configure</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DiagnosticSettingDialog</name>
@@ -1799,6 +1981,41 @@
         <source>P2 Extended:</source>
         <translation>P2扩展：</translation>
     </message>
+    <message>
+        <location filename="../uds/diagnosticsettingdialog.cpp" line="677"/>
+        <source>Load CFG</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticsettingdialog.cpp" line="677"/>
+        <source>Cfg file(*.ini)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticsettingdialog.cpp" line="772"/>
+        <source>Save Config</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticsettingdialog.cpp" line="772"/>
+        <source>Config File (*.ini)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticsettingdialog.cpp" line="929"/>
+        <source>Downling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticsettingdialog.cpp" line="929"/>
+        <source>Cancel</source>
+        <translation type="unfinished">取消</translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticsettingdialog.cpp" line="931"/>
+        <source>Processing</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DiagnosticWindow</name>
@@ -2074,6 +2291,7 @@
         <location filename="../uds/diagnosticwindow.ui" line="10421"/>
         <location filename="../uds/diagnosticwindow.ui" line="10702"/>
         <location filename="../uds/diagnosticwindow.ui" line="11183"/>
+        <location filename="../uds/customizedslotfunctions.cpp" line="180"/>
         <source>Launch</source>
         <translation>运行</translation>
     </message>
@@ -2677,11 +2895,15 @@
     </message>
     <message>
         <location filename="../uds/diagnosticwindow.ui" line="4489"/>
+        <location filename="../uds/diagnosticsaveandload.cpp" line="49"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2523"/>
         <source>Index</source>
         <translation>索引</translation>
     </message>
     <message>
         <location filename="../uds/diagnosticwindow.ui" line="4494"/>
+        <location filename="../uds/diagnosticsaveandload.cpp" line="50"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2524"/>
         <source>ID</source>
         <translation></translation>
     </message>
@@ -3401,19 +3623,131 @@
         <translation>内存大小：</translation>
     </message>
     <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="477"/>
+        <source>&amp;Enable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="480"/>
+        <source>&amp;Disable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="490"/>
+        <source>&amp;Insert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="1929"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2225"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2325"/>
+        <source>Open File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2095"/>
+        <source>Save File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2095"/>
+        <source>Files (*.csv)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2111"/>
+        <source>Output Finished!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2111"/>
+        <source>output:%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2113"/>
+        <source>Output Failed!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2225"/>
+        <source>CSV Files(*.csv)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2325"/>
+        <source>Load SecurityAccess Alogrithm (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2348"/>
+        <source>Load Success</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2349"/>
+        <source>color:green</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2351"/>
+        <source>Load Fail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2352"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2355"/>
+        <source>color:red</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2354"/>
+        <source>Parse function Fail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2458"/>
+        <source>Open Firmware</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2460"/>
+        <source>Firmware (*.hex *.bin *.s19)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2525"/>
         <source>Data</source>
-        <translation type="obsolete">数据</translation>
+        <translation type="unfinished">数据</translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2587"/>
+        <source>&amp;Clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticwindow.cpp" line="2588"/>
+        <source>&amp;Copy Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/diagnosticsaveandload.cpp" line="51"/>
+        <source>Value</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>Downloader</name>
     <message>
         <location filename="../upgrade/Downloader.ui" line="23"/>
+        <location filename="../upgrade/downloader.cpp" line="239"/>
         <source>Updater</source>
         <translation>更新工具</translation>
     </message>
     <message>
         <location filename="../upgrade/Downloader.ui" line="69"/>
+        <location filename="../upgrade/downloader.cpp" line="111"/>
+        <location filename="../upgrade/downloader.cpp" line="301"/>
         <source>Downloading updates</source>
         <translation>下载更新</translation>
     </message>
@@ -3429,12 +3763,113 @@
     </message>
     <message>
         <location filename="../upgrade/Downloader.ui" line="143"/>
+        <location filename="../upgrade/downloader.cpp" line="110"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
+        <location filename="../upgrade/downloader.cpp" line="112"/>
+        <location filename="../upgrade/downloader.cpp" line="370"/>
+        <source>Time remaining</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="112"/>
+        <source>unknown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="197"/>
+        <source>Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="197"/>
+        <source>Cannot find downloaded update!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="212"/>
         <source>Close</source>
-        <translation type="obsolete">关闭</translation>
+        <translation type="unfinished">关闭</translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="213"/>
+        <source>Download complete!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="214"/>
+        <source>The installer will open separately</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="221"/>
+        <source>Click &quot;OK&quot; to begin installing the update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="223"/>
+        <source>In order to install the update, you may need to quit the application.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="243"/>
+        <source>Are you sure you want to cancel the download?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="284"/>
+        <location filename="../upgrade/downloader.cpp" line="293"/>
+        <source>%1 bytes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="287"/>
+        <location filename="../upgrade/downloader.cpp" line="296"/>
+        <source>%1 KB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="290"/>
+        <location filename="../upgrade/downloader.cpp" line="299"/>
+        <source>%1 MB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="301"/>
+        <source>of</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="344"/>
+        <source>about %1 hours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="346"/>
+        <source>about one hour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="355"/>
+        <source>%1 minutes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="357"/>
+        <source>1 minute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="365"/>
+        <source>%1 seconds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../upgrade/downloader.cpp" line="367"/>
+        <source>1 second</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -3487,11 +3922,45 @@
     </message>
 </context>
 <context>
+    <name>GraphicWidget</name>
+    <message>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="643"/>
+        <source>Please confirm deletion</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="643"/>
+        <source>This operation will permanently delete all content and cannot be undone. Please operate with caution.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>HexDelegate</name>
+    <message>
+        <location filename="../nodeconfiguration/hextableview.cpp" line="90"/>
+        <source>[HexDelegate::setEditorData] cast to nullptr</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/hextableview.cpp" line="99"/>
+        <source>[HexDelegate::setModelData] cast to nullptr</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>HexEditDialog</name>
     <message>
         <location filename="../nodeconfiguration/hexeditdialog.ui" line="14"/>
         <source>Dialog</source>
         <translation>会话</translation>
+    </message>
+</context>
+<context>
+    <name>ISO15765</name>
+    <message>
+        <location filename="../uds/prot_iso15765.cpp" line="431"/>
+        <source>adu rx(%1), bus(%2, %3), id(0x%4, 0x%5)</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -3618,6 +4087,44 @@
     </message>
 </context>
 <context>
+    <name>LinSigModel</name>
+    <message>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="209"/>
+        <source>Signal Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="212"/>
+        <source>Signal Parameters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="214"/>
+        <source>Raw Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="218"/>
+        <source>Phy Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="222"/>
+        <source>Symbolic Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="226"/>
+        <source>Unit</source>
+        <translation type="unfinished">单元</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="230"/>
+        <source>Comment</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Log2Csv</name>
     <message>
         <location filename="../Log2CsvConvertor/log2csv.ui" line="14"/>
@@ -3649,6 +4156,16 @@
         <source>Close</source>
         <translation>关闭</translation>
     </message>
+    <message>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="40"/>
+        <source>BusInsight Log Files (*.bin *.asc *.blf)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="93"/>
+        <source>Convert Info:</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>LogViewWidget</name>
@@ -3656,6 +4173,16 @@
         <location filename="../monitorpage/logviewwindow/logviewwidget.ui" line="14"/>
         <source>Form</source>
         <translation>窗体</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="288"/>
+        <source>Open Log File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="288"/>
+        <source>Log (*.blf)</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -3666,14 +4193,12 @@
         <translation>BusInsight：新项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="731"/>
         <source>DiagTask</source>
-        <translation>诊断会话</translation>
+        <translation type="vanished">诊断会话</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1331"/>
         <source>Start</source>
-        <translation>开始</translation>
+        <translation type="vanished">开始</translation>
     </message>
     <message>
         <source>Stop</source>
@@ -3692,12 +4217,12 @@
         <translation type="vanished">通道</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1518"/>
+        <location filename="../mainwindow.ui" line="1375"/>
         <source>Database</source>
         <translation>数据库</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="393"/>
+        <location filename="../mainwindow.ui" line="761"/>
         <source>Graphic</source>
         <translation>信号图表</translation>
     </message>
@@ -3718,27 +4243,27 @@
         <translation type="vanished">数据库加载</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="422"/>
+        <location filename="../mainwindow.ui" line="713"/>
         <source>Trace</source>
         <translation>消息监控</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="441"/>
+        <location filename="../mainwindow.ui" line="833"/>
         <source>Statistics</source>
         <translation>数据统计</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="522"/>
+        <location filename="../mainwindow.ui" line="869"/>
         <source>Logging</source>
         <translation>日志查看</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="480"/>
+        <location filename="../mainwindow.ui" line="797"/>
         <source>Data</source>
         <translation>信号数据</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="257"/>
+        <location filename="../mainwindow.ui" line="497"/>
         <source>Channel
 Setting </source>
         <translation>通道设置</translation>
@@ -3749,34 +4274,34 @@ Mapping</source>
         <translation type="vanished">通道映射</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="212"/>
+        <location filename="../mainwindow.ui" line="589"/>
         <source>Database
 Loadding</source>
         <translation>数据库设定</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="285"/>
+        <location filename="../mainwindow.ui" line="635"/>
         <source>Hardware
 Setting   </source>
         <translation>硬件设置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="647"/>
+        <location filename="../mainwindow.ui" line="931"/>
         <source>ECU Nodes</source>
         <translation>ECU节点</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="599"/>
+        <location filename="../mainwindow.ui" line="967"/>
         <source>Messages</source>
         <translation>消息配置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="580"/>
+        <location filename="../mainwindow.ui" line="1003"/>
         <source>Panel</source>
         <translation>面板</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="628"/>
+        <location filename="../mainwindow.ui" line="1039"/>
         <source>Replay</source>
         <translation>回放</translation>
     </message>
@@ -3785,122 +4310,135 @@ Setting   </source>
         <translation type="vanished">新建任务</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="789"/>
+        <location filename="../mainwindow.ui" line="1163"/>
         <source>SapyIDE</source>
         <translation>Sapy开发</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="808"/>
-        <source>Python</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.ui" line="110"/>
         <source>Cascade</source>
-        <translation>层叠</translation>
+        <translation type="vanished">层叠</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="140"/>
         <source>Tile</source>
-        <translation>平铺</translation>
+        <translation type="vanished">平铺</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="344"/>
+        <location filename="../mainwindow.ui" line="543"/>
         <source>Channels
 Mapping</source>
         <translation>通道映射</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1006"/>
+        <location filename="../mainwindow.ui" line="268"/>
         <source>Simulation</source>
         <translation>仿真</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1102"/>
+        <location filename="../mainwindow.ui" line="226"/>
         <source>Analysis</source>
         <translation>分析</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1166"/>
         <source>Auto Test</source>
-        <translation>自动测试</translation>
+        <translation type="vanished">自动测试</translation>
     </message>
     <message>
         <source>Setting</source>
         <translation type="vanished">设置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1054"/>
+        <location filename="../mainwindow.ui" line="310"/>
         <source>Diagnostic</source>
         <translation>诊断</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1376"/>
+        <location filename="../mainwindow.ui" line="181"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1479"/>
+        <location filename="../mainwindow.ui" line="121"/>
+        <source>START</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui" line="352"/>
+        <source>AutoTest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui" line="1101"/>
+        <source>Diagnose</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui" line="1199"/>
+        <source>Python
+Console</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui" line="1336"/>
         <source>Project</source>
         <translation>项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1543"/>
+        <location filename="../mainwindow.ui" line="1400"/>
         <source>Tools</source>
         <translation>工具</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1568"/>
+        <location filename="../mainwindow.ui" line="1425"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1593"/>
+        <location filename="../mainwindow.ui" line="1450"/>
         <source>Help</source>
         <translation>帮助</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1606"/>
+        <location filename="../mainwindow.ui" line="1463"/>
         <source>Message Sender</source>
         <translation>消息发送中心</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1616"/>
+        <location filename="../mainwindow.ui" line="1473"/>
         <source>Firmware Upgrade</source>
         <translation>固件升级</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1626"/>
+        <location filename="../mainwindow.ui" line="1483"/>
         <source>Car Config Window</source>
         <translation>CarConfig窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1636"/>
+        <location filename="../mainwindow.ui" line="1493"/>
         <source>On-board Application</source>
         <translation>板载触摸屏应用</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1749"/>
+        <location filename="../mainwindow.ui" line="1606"/>
         <source>CAN DB</source>
         <translation>CAN浏览器</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1759"/>
+        <location filename="../mainwindow.ui" line="1616"/>
         <source>LIN DB</source>
         <translation>LIN浏览器</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1769"/>
+        <location filename="../mainwindow.ui" line="1626"/>
         <source>New Version</source>
         <translation>软件升级</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1779"/>
+        <location filename="../mainwindow.ui" line="1636"/>
         <source>Chinese</source>
         <translation>中文</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1789"/>
+        <location filename="../mainwindow.ui" line="1646"/>
         <source>English</source>
         <translation>英文</translation>
     </message>
@@ -3909,57 +4447,58 @@ Mapping</source>
         <translation type="vanished">重启设备</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1646"/>
+        <location filename="../mainwindow.ui" line="1503"/>
         <source>New Project</source>
         <translation>新建项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1656"/>
+        <location filename="../mainwindow.ui" line="1513"/>
         <source>Open Project</source>
         <translation>打开项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1666"/>
+        <location filename="../mainwindow.ui" line="1523"/>
+        <location filename="../mainwindow.cpp" line="1554"/>
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1676"/>
+        <location filename="../mainwindow.ui" line="1533"/>
         <source>Save As</source>
         <translation>另存为</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1686"/>
+        <location filename="../mainwindow.ui" line="1543"/>
         <source>Export Project</source>
         <translation>导出项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1696"/>
+        <location filename="../mainwindow.ui" line="1553"/>
         <source>Import Porject</source>
         <translation>导入项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1706"/>
+        <location filename="../mainwindow.ui" line="1563"/>
         <source>Open Recent</source>
         <translation>最近打开</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1716"/>
+        <location filename="../mainwindow.ui" line="1573"/>
         <source>Exit</source>
         <translation>退出</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1726"/>
+        <location filename="../mainwindow.ui" line="1583"/>
         <source>Log2Csv Convertor</source>
         <translation>数据文件格式转换工具</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1729"/>
+        <location filename="../mainwindow.ui" line="1586"/>
         <source>Log2Csv</source>
         <translation>CSV文件转换</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1739"/>
+        <location filename="../mainwindow.ui" line="1596"/>
         <source>About</source>
         <translation>关于</translation>
     </message>
@@ -3970,6 +4509,156 @@ Mapping</source>
     <message>
         <source>LIN LDF Browser</source>
         <translation type="vanished">LIN LDF文件浏览器</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="624"/>
+        <source>Create DiagTask Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="630"/>
+        <source>Create Trace Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="636"/>
+        <source>Create Graphic Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="642"/>
+        <source>Create Data Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="648"/>
+        <source>Create Statistics Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="654"/>
+        <source>Create Logging Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="660"/>
+        <source>Create CAN ECU Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="663"/>
+        <source>Create LIN ECU Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="669"/>
+        <source>Create CAN Message Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="672"/>
+        <source>Create LIN Message Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="678"/>
+        <source>Create Panel Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="684"/>
+        <source>Create Replay Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="816"/>
+        <source>Page %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="863"/>
+        <source>Trace Window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="871"/>
+        <source>Graphic Window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="879"/>
+        <source>Data Window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="887"/>
+        <source>Statistics Window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="896"/>
+        <source>Logging Window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="904"/>
+        <source>CAN ECU Window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="912"/>
+        <source>LIN ECU Window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="920"/>
+        <source>Send CAN Message Window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="928"/>
+        <source>Send LIN Message Window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="936"/>
+        <source>Replay Window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="946"/>
+        <source>Panel Window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="965"/>
+        <source>诊断窗口 %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="965"/>
+        <source>Diagnostic Window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="1554"/>
+        <source>Discard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="1554"/>
+        <source>Cancel</source>
+        <translation type="unfinished">取消</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="1556"/>
+        <source>Quit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="1557"/>
+        <source>The running project is going to be closed, current settings will be lost.Do you want to save the settings?</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4081,6 +4770,16 @@ Mapping</source>
         <source>Clear</source>
         <translation>清空</translation>
     </message>
+    <message>
+        <location filename="../devicesetting/msgsenderdialog.cpp" line="218"/>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/msgsenderdialog.cpp" line="218"/>
+        <source>BusInsight Message File (*.msg);;All Files (*.*)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PanelDialog</name>
@@ -4113,12 +4812,106 @@ Mapping</source>
 <context>
     <name>QObject</name>
     <message>
+        <location filename="../aboutdialog/aboutdialog.cpp" line="43"/>
         <source>About</source>
-        <translation type="obsolete">关于</translation>
+        <translation type="unfinished">关于</translation>
     </message>
     <message>
+        <location filename="../aboutdialog/aboutdialog.cpp" line="69"/>
+        <source>&lt;h3&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/h3&gt;&lt;p style=&apos;color:blue&apos;&gt;Version %2&lt;/p&gt;&lt;p style=&apos;color:blue&apos;&gt;Release Date: %3 %4&lt;p&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../aboutdialog/aboutdialog.cpp" line="78"/>
         <source>Description</source>
-        <translation type="obsolete">描述</translation>
+        <translation type="unfinished">描述</translation>
+    </message>
+    <message>
+        <location filename="../aboutdialog/aboutdialog.cpp" line="86"/>
+        <source>This tool is designed for engineers to deeply view CAN, LIN bus data activities, or emulate and test ECUs communication as a part of the whole electronic systems.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../aboutdialog/aboutdialog.cpp" line="100"/>
+        <source>Copyright(C) 2017~2027 Suzhou Sapa Automotive Co Ltd. All right reserved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Log2CsvConvertor/logparser.cpp" line="1077"/>
+        <location filename="../Log2CsvConvertor/logparser.cpp" line="1292"/>
+        <source>Open File Failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Log2CsvConvertor/logparser.cpp" line="1077"/>
+        <location filename="../Log2CsvConvertor/logparser.cpp" line="1292"/>
+        <source>open log bin file failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../canbittiming.cpp" line="557"/>
+        <source>TQ(%1) NBT(%2) TS1(%3) TS2(%4) PRS(%5) PS1(%6) PS2(%7) BRP(%8) RJW(%9) SPT(%10)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2548"/>
+        <source>FILTER: enable = %1, bus = %2, data = %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2566"/>
+        <source>row %1 to be deleted, call cmd sender to update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="3662"/>
+        <source>txvr = %1, mode = %2, bus = %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../main.cpp" line="45"/>
+        <source>f = %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="289"/>
+        <source>RX CMD[%1, %2] RAW = %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="373"/>
+        <source>ssSig: i=%1, s=%2, z=%3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="401"/>
+        <source>ssHkey: i=%1, msgIndex=%2, sigIndex=%3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="432"/>
+        <source>ssCkbox: i=%1, msgIndex=%2, sigIndex=%3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="463"/>
+        <source>ssSler: i=%1, msgIndex=%2, sigIndex=%3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="495"/>
+        <source>ssMon: i=%1, s=%2, z=%3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/udsclient.cpp" line="71"/>
+        <source>Negative pending got, change interval to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/udsclient.cpp" line="159"/>
+        <source>Response timeout.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4277,6 +5070,16 @@ Mapping</source>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="202"/>
+        <source>Open Log file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="204"/>
+        <source>BusInsight Log Files (*.blf)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SScreenConfigDialog</name>
@@ -4324,6 +5127,18 @@ Mapping</source>
         <location filename="../onboardapplication/sscreenconfigdialog.ui" line="1640"/>
         <source>MessageId</source>
         <translation>消息ID</translation>
+    </message>
+    <message>
+        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="47"/>
+        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="64"/>
+        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="81"/>
+        <source>widget %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="521"/>
+        <source>widget clicked, type = %1, id = %2</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4516,6 +5331,21 @@ Mapping</source>
         <source>Clear</source>
         <translation>清除</translation>
     </message>
+    <message>
+        <location filename="../onboardapplication/sscreenitemdialog.cpp" line="822"/>
+        <source>min = %1, max = %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../onboardapplication/sscreenitemdialog.cpp" line="915"/>
+        <source>Warning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../onboardapplication/sscreenitemdialog.cpp" line="916"/>
+        <source>The widget settings will be erased, are you sure?</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SScreenMntItemDialog</name>
@@ -4636,6 +5466,32 @@ Mapping</source>
         <source>Clear</source>
         <translation>清空</translation>
     </message>
+    <message>
+        <location filename="../onboardapplication/sscreenmntitemdialog.cpp" line="194"/>
+        <source>Warning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../onboardapplication/sscreenmntitemdialog.cpp" line="195"/>
+        <source>The item settings will be erased, are you sure?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ServiceModel</name>
+    <message>
+        <location filename="../uds/servicemodel.cpp" line="355"/>
+        <source>count = %1, row = %2, col = %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TProgressDialog</name>
+    <message>
+        <location filename="../devicesetting/tprogressdialog.h" line="17"/>
+        <source>Please Wait ...</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TimeCurve</name>
@@ -4720,6 +5576,42 @@ Mapping</source>
         <location filename="../monitorpage/tracepage/tracesettingdialog.ui" line="178"/>
         <source>Maximum Message Line Number</source>
         <translation>最大消息数量</translation>
+    </message>
+</context>
+<context>
+    <name>UDSClient</name>
+    <message>
+        <location filename="../uds/udsclient.cpp" line="45"/>
+        <source>UDSClient::handleResponse I(0x%1) T(%2), R(%3) D(%4)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/udsclient.cpp" line="118"/>
+        <source>isotp send: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/udsclient.cpp" line="289"/>
+        <source>isotp sended request, waiting for response</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/udsclient.cpp" line="295"/>
+        <source>isotp reply error = %1, data = %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>UdsDownloadFuncBlock</name>
+    <message>
+        <location filename="../uds/udsserviceobject.cpp" line="3114"/>
+        <source>Tranlate Info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../uds/udsserviceobject.cpp" line="3114"/>
+        <source>Cannot Find srec_cat.exe tools!</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4832,6 +5724,15 @@ Mapping</source>
     </message>
 </context>
 <context>
+    <name>pythonCodeTextEdit</name>
+    <message>
+        <location filename="../script/pythonCodeTextedit.cpp" line="116"/>
+        <source>
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>pythonConsoleWindow</name>
     <message>
         <location filename="../script/pythonConsoleWindow.ui" line="14"/>
@@ -4938,6 +5839,34 @@ Mapping</source>
         <location filename="../script/pythonIDE.ui" line="345"/>
         <source>Save As</source>
         <translation>另存为</translation>
+    </message>
+    <message>
+        <location filename="../script/pythonIDE.cpp" line="199"/>
+        <source>pythonIDE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../script/pythonIDE.cpp" line="199"/>
+        <source>Cannot read file %1:
+%2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../script/pythonIDE.cpp" line="515"/>
+        <location filename="../script/pythonIDE.cpp" line="621"/>
+        <location filename="../script/pythonIDE.cpp" line="698"/>
+        <source>File(*.sapy)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../script/pythonIDE.cpp" line="716"/>
+        <source>*.sapy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../script/pythonIDE.cpp" line="757"/>
+        <source>(*.sapy *.py)</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 </TS>

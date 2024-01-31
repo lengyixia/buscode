@@ -7,6 +7,7 @@ class LinPeriodicMessage;
 
 class LinSigModel : public QAbstractTableModel
 {
+    Q_OBJECT
 public:
     LinSigModel(const QString &chnName,QList<LinPeriodicMessage*> &linPeriodicMsgs,QObject *parent = nullptr);
 

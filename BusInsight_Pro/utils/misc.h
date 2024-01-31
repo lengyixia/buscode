@@ -141,7 +141,7 @@ static int copyPyDependentFilesToDir(const QString &pyFileName, const QString &d
         if (QFileInfo(absUppestDependent).isDir()) {
             copyDir(absUppestDependent, destDir + "/" + uppestDependent);
         } else {
-            if (QFileInfo(absUppestDependent + ".sapy").exists()) { 
+            if (QFileInfo(absUppestDependent + ".sapy").exists()) {
                 copyFileToDir(absUppestDependent + ".sapy", destDir);
                 copyPyDependentFilesToDir(absUppestDependent + ".sapy", destDir);
             } else if (QFileInfo(absUppestDependent + ".py").exists()) {
@@ -274,129 +274,129 @@ static int convertSapyDependentFilesToLogPath(const QString &sapyFileName, const
 }
 
 #if 0
-		static bool decimalMode;
+                static bool decimalMode;
 
-		static uint64_t parseStringToNum(QByteArray input)
-		{
-			uint64_t temp = 0;
+                static uint64_t parseStringToNum(QByteArray input)
+                {
+                        uint64_t temp = 0;
 
-			input = input.toUpper();
-			if (input.startsWith("0X") || input.startsWith("X")) //hex number
-			{
-				if (input.length() < 3) temp = 0;
-				else temp = input.right(input.size() - 2).toLongLong(NULL, 16);
-			}
-			else if (input.startsWith("B")) //binary number
-			{
-				input = input.right(input.size() - 1); //remove the B
-				for (int i = 0; i < input.length(); i++)
-				{
-					if (input[i] == '1') temp += (uint64_t)1 << (input.length() - i - 1);
-				}
-			}
-			else //decimal number
-			{
-				temp = input.toLongLong();
-			}
+                        input = input.toUpper();
+                        if (input.startsWith("0X") || input.startsWith("X")) //hex number
+                        {
+                                if (input.length() < 3) temp = 0;
+                                else temp = input.right(input.size() - 2).toLongLong(NULL, 16);
+                        }
+                        else if (input.startsWith("B")) //binary number
+                        {
+                                input = input.right(input.size() - 1); //remove the B
+                                for (int i = 0; i < input.length(); i++)
+                                {
+                                        if (input[i] == '1') temp += (uint64_t)1 << (input.length() - i - 1);
+                                }
+                        }
+                        else //decimal number
+                        {
+                                temp = input.toLongLong();
+                        }
 
-			return temp;
-		}
+                        return temp;
+                }
 
-		static uint64_t parseStringToNum(QString input)
-		{
-			return parseStringToNum(input.toUtf8());
-		}
+                static uint64_t parseStringToNum(QString input)
+                {
+                        return parseStringToNum(input.toUtf8());
+                }
 
-		// either with "0x" prepend or not return the right value
-		static uint64_t parseHexStringToNum(const QString &input)
-		{
-			return input.toLongLong(NULL, 16);
-		}
+                // either with "0x" prepend or not return the right value
+                static uint64_t parseHexStringToNum(const QString &input)
+                {
+                        return input.toLongLong(NULL, 16);
+                }
 
-		static uint64_t parseHexStringToNum(const QVariant &input)
-		{
-			return input.toString().toLongLong(NULL, 16);
-		}
+                static uint64_t parseHexStringToNum(const QVariant &input)
+                {
+                        return input.toString().toLongLong(NULL, 16);
+                }
 
-		static long getTimeMS()
-		{
-			QDateTime stamp = QDateTime::currentDateTime();
-			return (long)(((stamp.time().hour() * 3600) + (stamp.time().minute() * 60) + (stamp.time().second()) * 1000) + stamp.time().msec());
-		}
+                static long getTimeMS()
+                {
+                        QDateTime stamp = QDateTime::currentDateTime();
+                        return (long)(((stamp.time().hour() * 3600) + (stamp.time().minute() * 60) + (stamp.time().second()) * 1000) + stamp.time().msec());
+                }
 
-		//prints hex numbers in uppercase with 0's filling out the number depending
-		//on the size needed. Promotes hex numbers to either 2, 4, or 8 digits
-		static QString formatHexNum(uint64_t input)
-		{
-			if (input < 256)
-				return "0x" + QString::number(input, 16).toUpper().rightJustified(2,'0');
-			if (input < 65536)
-				return "0x" + QString::number(input, 16).toUpper().rightJustified(4,'0');
-			if (input < 4294967296)
-				return "0x" + QString::number(input, 16).toUpper().rightJustified(8,'0');
-			return "0x" + QString::number(input, 16).toUpper().rightJustified(16,'0');
-		}
+                //prints hex numbers in uppercase with 0's filling out the number depending
+                //on the size needed. Promotes hex numbers to either 2, 4, or 8 digits
+                static QString formatHexNum(uint64_t input)
+                {
+                        if (input < 256)
+                                return "0x" + QString::number(input, 16).toUpper().rightJustified(2,'0');
+                        if (input < 65536)
+                                return "0x" + QString::number(input, 16).toUpper().rightJustified(4,'0');
+                        if (input < 4294967296)
+                                return "0x" + QString::number(input, 16).toUpper().rightJustified(8,'0');
+                        return "0x" + QString::number(input, 16).toUpper().rightJustified(16,'0');
+                }
 
-		static QString formatHexNumber(uint64_t input)
-		{
-			if (input < 256)
-				return QString::number(input, 16).toUpper().rightJustified(2,'0');
-			if (input < 65536)
-				return QString::number(input, 16).toUpper().rightJustified(4,'0');
-			if (input < 4294967296)
-				return QString::number(input, 16).toUpper().rightJustified(8,'0');
-			return QString::number(input, 16).toUpper().rightJustified(16,'0');
-		}
+                static QString formatHexNumber(uint64_t input)
+                {
+                        if (input < 256)
+                                return QString::number(input, 16).toUpper().rightJustified(2,'0');
+                        if (input < 65536)
+                                return QString::number(input, 16).toUpper().rightJustified(4,'0');
+                        if (input < 4294967296)
+                                return QString::number(input, 16).toUpper().rightJustified(8,'0');
+                        return QString::number(input, 16).toUpper().rightJustified(16,'0');
+                }
 
-		static QString formatByteArray(const QByteArray *pba)
-		{
-			QString tempStr;
+                static QString formatByteArray(const QByteArray *pba)
+                {
+                        QString tempStr;
 
-			for (int i = 0; i < pba->count(); i++)
-			{
-				tempStr.append(formatHexNumber(pba->at(i)&0xFF));
-				if (i < pba->count()-1)
-					tempStr.append(" ");
-			}
-			return tempStr;
-		}
+                        for (int i = 0; i < pba->count(); i++)
+                        {
+                                tempStr.append(formatHexNumber(pba->at(i)&0xFF));
+                                if (i < pba->count()-1)
+                                        tempStr.append(" ");
+                        }
+                        return tempStr;
+                }
 
-		static QString formatByteArrayML(const QByteArray *pba)
-		{
-			QString tempStr;
+                static QString formatByteArrayML(const QByteArray *pba)
+                {
+                        QString tempStr;
 
-			for (int i = 0; i < pba->count(); i++)
-			{
-				tempStr.append(formatHexNumber(pba->at(i)&0xFF));
-				if (i < pba->count()-1)
-				{
-					if ((i+1) % 16 == 0) tempStr.append("\n");
-					else tempStr.append(" ");
-				}
-			}
-			return tempStr;
-		}
+                        for (int i = 0; i < pba->count(); i++)
+                        {
+                                tempStr.append(formatHexNumber(pba->at(i)&0xFF));
+                                if (i < pba->count()-1)
+                                {
+                                        if ((i+1) % 16 == 0) tempStr.append("\n");
+                                        else tempStr.append(" ");
+                                }
+                        }
+                        return tempStr;
+                }
 
-		//uses decimalMode to see if it should show value as decimal or hex
-		static QString formatNumber(uint64_t value)
-		{
-			if (decimalMode)
-			{
-				return QString::number(value, 10);
-			}
-			else return formatHexNum(value);
-		}
+                //uses decimalMode to see if it should show value as decimal or hex
+                static QString formatNumber(uint64_t value)
+                {
+                        if (decimalMode)
+                        {
+                                return QString::number(value, 10);
+                        }
+                        else return formatHexNum(value);
+                }
 
-		static QString formatByteAsBinary(uint8_t value)
-		{
-			QString output;
-			for (int b = 7; b >= 0; b--)
-			{
-				if (value & (1 << b)) output += "1";
-				else output += "0";
-			}
-			return output;
-		} 
+                static QString formatByteAsBinary(uint8_t value)
+                {
+                        QString output;
+                        for (int b = 7; b >= 0; b--)
+                        {
+                                if (value & (1 << b)) output += "1";
+                                else output += "0";
+                        }
+                        return output;
+                }
 
         static QString getDateTimeFormat1()
         {
@@ -406,56 +406,58 @@ static int convertSapyDependentFilesToLogPath(const QString &sapyFileName, const
             return date;
         }
 
-		static int isDigitStr(QString src)
-		{
-			QByteArray ba = src.toLatin1();
-			const char *s = ba.data();
+                static int isDigitStr(QString src)
+                {
+                        QByteArray ba = src.toLatin1();
+                        const char *s = ba.data();
 
-			while(*s && *s>='0' && *s<='9') s++;
+                        while(*s && *s>='0' && *s<='9') s++;
 
-			return ((*s) ? -1 : 0);
-		}
+                        return ((*s) ? -1 : 0);
+                }
 
 
 
 #endif
 
-#ifdef QDOUBLEVALIDATOR_FIX
+/// @date: 2024.01.31 change by whm
+/// @brief:如果没有注释下面的代码，使用qt语言家会卡死
+//#ifdef QDOUBLEVALIDATOR_FIX
 
-#include <QDoubleValidator>
-class MyDoubleValidator : public QDoubleValidator
-{
-public:
-    MyDoubleValidator(double bottom, double top, int decimals, QObject *parent = 0)
-        :QDoubleValidator( bottom, top, decimals, parent) {};
-    QValidator::State validate(QString &input, int &pos) const
-    {
-        /*
-         * Original Qt Documentation:
-         * ---------
-         * QDoubleValidator::validate()
-         * Returns Intermediate if input contains a double that is
-         * outside the range or is in the wrong format; e.g. with too many
-         * digits after the decimal point or is empty.
-         * ---------
-         * Problem: Not what the user expects.
-         * Example: Range 0.0-10.0 with 1 digit (QDoubleValidator( 0, 10, 1, parent ) ):
-         * QDoubleValidator::validate() reports intermediate for "10.3".
-         * However we expect invalid instead and QLineEdit to decline input.
-         * Fix this by overloading the validate() operator.
-         */
-        const QValidator::State origState = QDoubleValidator::validate( input, pos );
-        if( ( origState == QValidator::Intermediate ) && ( input.toDouble() > top() ) )
-        {
-            return QValidator::Invalid;
-        }
-        else
-        {
-            return origState;
-        }
-    }
-};
-#endif
+//#include <QDoubleValidator>
+//class MyDoubleValidator : public QDoubleValidator
+//{
+//public:
+//    MyDoubleValidator(double bottom, double top, int decimals, QObject *parent = 0)
+//        :QDoubleValidator( bottom, top, decimals, parent) {};
+//    QValidator::State validate(QString &input, int &pos) const
+//    {
+//        /*
+//         * Original Qt Documentation:
+//         * ---------
+//         * QDoubleValidator::validate()
+//         * Returns Intermediate if input contains a double that is
+//         * outside the range or is in the wrong format; e.g. with too many
+//         * digits after the decimal point or is empty.
+//         * ---------
+//         * Problem: Not what the user expects.
+//         * Example: Range 0.0-10.0 with 1 digit (QDoubleValidator( 0, 10, 1, parent ) ):
+//         * QDoubleValidator::validate() reports intermediate for "10.3".
+//         * However we expect invalid instead and QLineEdit to decline input.
+//         * Fix this by overloading the validate() operator.
+//         */
+//        const QValidator::State origState = QDoubleValidator::validate( input, pos );
+//        if( ( origState == QValidator::Intermediate ) && ( input.toDouble() > top() ) )
+//        {
+//            return QValidator::Invalid;
+//        }
+//        else
+//        {
+//            return origState;
+//        }
+//    }
+//};
+//#endif
 
 } // namespace utils
 

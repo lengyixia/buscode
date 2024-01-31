@@ -364,7 +364,6 @@ SOURCES += \
     xcommdefine.cpp \
     xtrigger.cpp
 
-
 # You can also make your code fail to compile if it uses deprecated APIs.
 # In order to do so, uncomment the following line.
 # You can also select to disable deprecated APIs only up to a certain version of Qt.
@@ -467,7 +466,8 @@ DISTFILES += \
     resource/SapaPyLib_Jedi/sapa_jedi.py \
     script/src/src.pri
 
-TRANSLATIONS += resource/busCN.ts \
+TRANSLATIONS += \
+    resource/busCN.ts \
     resource/busEN.ts
 
 RC_FILE = app.rc
