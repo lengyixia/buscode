@@ -57,9 +57,13 @@ int DbObjSelectDialog::customExec()
 
     if(!buildModels())
     {
-        AppMessageBox::information(this,"Tip","You should load a database before using this feature.");
-        //直接显示数据库窗口
-        AppSingleton<ProjectSaveHelper>::instance().getMainwindow()->quickShowDbWindow();
+        QStringList btnNames = {tr("Yes"),("No")};
+        QString ret = AppMessageBox::information(this,"Tip","You should load a database before using this feature.Do you want to load database file?",btnNames);
+        if(ret == btnNames[0])
+        {
+            //直接显示数据库窗口
+            AppSingleton<ProjectSaveHelper>::instance().getMainwindow()->quickShowDbWindow();
+        }
         return QDialog::Rejected;
     }
     return exec();
