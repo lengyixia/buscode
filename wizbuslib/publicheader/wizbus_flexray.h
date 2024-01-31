@@ -271,7 +271,7 @@ WB_SHARED_EXPORT int wbClearFrReadCallBack(const wb_int8_t *chnName);
  * \param@in rxQueueSize:The handle receives a buffer size of up to 20000 frames and a minimum of 1 frame
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbCreatFrRecvHandle(WB_HANDLE* phandle,wb_uint16_t bufferSize);
+WB_SHARED_EXPORT int  wbCreateFrRecvHandle(WB_HANDLE* phandle,wb_uint16_t bufferSize);
 WB_SHARED_EXPORT int  wbDestroyFrRecvHandle(WB_HANDLE handle);
 
 /*!

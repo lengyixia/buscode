@@ -199,7 +199,11 @@ typedef void (*BusErrorCallBack)(wb_uint8_t rxnum,wb_uint8_t txnum,wb_uint32_t l
 typedef void (*CommStateCallBack)(bool);
 }
 
-
+typedef struct{
+    wb_int8_t name[20];
+    PROTOCOL_T protocol;
+    wb_uint8_t index;
+}ChannelInfo;
 
 
 #endif // MESSAGE_H

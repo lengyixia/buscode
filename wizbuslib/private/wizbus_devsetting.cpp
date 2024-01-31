@@ -367,3 +367,15 @@ int wbGetDevFirmware(wb_int8_t *devname, wb_int8_t *version, wb_uint16_t len)
     strncpy(version,str.c_str(),len);
     return SUCCESS;
 }
+
+int wbGetChnsByDev(wb_int8_t *devName, ChannelInfo *info, wb_uint16_t *len)
+{
+    std::vector<ChannelInfo> infoList;
+    CommInstance->getDevChnInfo(devName,infoList);
+    if(*len<infoList.size())
+        return ERR_NO_ENOUGH_SPACE;
+
+    memcpy(info,infoList.data(),infoList.size()*sizeof(ChannelInfo));
+    *len=infoList.size();
+    return SUCCESS;
+}

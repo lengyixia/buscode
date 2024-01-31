@@ -384,6 +384,21 @@ void ICommunication::noticefyCommStateChange(bool b)
         commStateCallBack(b);
 }
 
+void ICommunication::getDevChnInfo(const std::string &devName, std::vector<ChannelInfo> &info)
+{
+    for(auto& port:m_PortMap)
+    {
+        if(std::get<2>(port.second)==devName)
+        {
+            ChannelInfo minfo;
+            minfo.index=std::get<1>(port.second);
+            minfo.protocol=getBusFromProtocol(std::get<0>(port.second));
+            strcpy(minfo.name,port.first.c_str());
+            info.emplace_back(minfo);
+        }
+    }
+}
+
 
 ICommunication::ICommunication(UserManager * mna):dataToTxDev(1000),m_usermanager(mna)
 {

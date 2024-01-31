@@ -285,7 +285,7 @@ int wbClearFrRecvFilter(const wb_int8_t *chnName)
     return Usermanager->clearMessageFilter(port);
 }
 
-int wbCreatFrRecvHandle(WB_HANDLE *phandle, wb_uint16_t bufferSize)
+int wbCreateFrRecvHandle(WB_HANDLE *phandle, wb_uint16_t bufferSize)
 {
     return Usermanager->creatRecvHandel(phandle,bufferSize);
 }

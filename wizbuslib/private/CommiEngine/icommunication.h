@@ -50,8 +50,9 @@ public:
     void doSomethingWhendFirstConn();
     int setCommStateCallBack(CommStateCallBackObj callback);
     int clearCommStateCallBack();
-
     void noticefyCommStateChange(bool b);
+
+    void getDevChnInfo(const std::string& devName,std::vector<ChannelInfo>& info);
 
 private:
     IEngineConnect* m_EngConnect=nullptr;

@@ -878,7 +878,7 @@ int    wbSetCanRecvCallBack(wb_int8_t *portname,
     return Usermanager->setRxMessageCallBack(port,func);
 }
 
-int    wbCreatCanRecvHandle(WB_HANDLE* handle,wb_uint16_t buffersize)
+int    wbCreateCanRecvHandle(WB_HANDLE* handle,wb_uint16_t buffersize)
 {
     return Usermanager->creatRecvHandel(handle,buffersize);
 }
