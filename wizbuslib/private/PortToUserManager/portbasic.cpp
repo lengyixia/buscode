@@ -302,7 +302,12 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t w
         *realnum=num;
         return SUCCESS;
     }
-     return NO_MESSAGE_RECIEVED;
+    return NO_MESSAGE_RECIEVED;
+}
+
+int PortBasic::getMsgNum() const
+{
+    return DeviceRawData.size_approx();
 }
 
 void PortBasic::regesterRecvCallBack(RECV_FUNCITON_OBJECT obj)

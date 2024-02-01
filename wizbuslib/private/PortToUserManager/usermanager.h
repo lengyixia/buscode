@@ -63,7 +63,7 @@ public:
     int setRxMessageCallBack(const std::string&,RECV_FUNCITON_OBJECT);
     int clearRxMessageCallBack(const std::string&);
     int clearRxMessageBuffer(const std::string& portname);
-
+    int getRxMsgNum(const std::string& portname,wb_uint32_t* number);
     wbByteArray getLastDeviceErrorCode()const{return lastDeviceErrorCode;}
     int setRecvBusLoadCallback(const std::string&,BUSLOAD_FUNCTION_OBJ);
     int clearRecvBusLoadCallback(const std::string&);
@@ -85,6 +85,7 @@ public:
     int clearHandleRxBuffer(WB_HANDLE);
     int setHandleRxCallBack(WB_HANDLE,RECV_FUNCITON_OBJECT);
     int clearHandleRxCallBack(WB_HANDLE);
+    int getHandleRxMsgNum(WB_HANDLE,wb_uint32_t*);
     int readMessage(WB_HANDLE handle, RxDataMessage* message, wb_uint16_t *realread, int maxtime);
     int readMessage(WB_HANDLE handle, PRxMsgVec& vec,wb_uint16_t *realread,int maxtime);
     int setHandleRecvBusLoadCallback(WB_HANDLE handle,BUSLOAD_FUNCTION_OBJ);

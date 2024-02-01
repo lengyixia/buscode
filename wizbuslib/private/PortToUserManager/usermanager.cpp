@@ -382,6 +382,16 @@ int UserManager::clearHandleRxCallBack(WB_HANDLE handle)
   return SUCCESS;
 }
 
+int UserManager::getHandleRxMsgNum(WB_HANDLE handle, wb_uint32_t * num)
+{
+    auto us=static_cast<PortBasic*>(handle);
+    auto iter=RecvHandleMap.find(us);
+    if(iter==RecvHandleMap.end())
+        return ERR_INVALID_HANDLE;
+    *num=us->getMsgNum();
+    return SUCCESS;
+}
+
 int UserManager::readMessage(WB_HANDLE handle, RxDataMessage *message, wb_uint16_t *realread, int maxtime)
 {
   auto us=static_cast<PortBasic*>(handle);
@@ -669,6 +679,17 @@ int UserManager::clearRxMessageBuffer(const std::string &portname)
   }
   p->clearRxBuffer();
   return SUCCESS;
+}
+
+int UserManager::getRxMsgNum(const std::string &portname, wb_uint32_t *number)
+{
+    ListenAndSendPort p=nullptr;
+    {
+        std::shared_lock<std::shared_mutex> lock(portMutex);
+        p=userPortMap[portname].second;
+    }
+    *number=p->getMsgNum();
+    return SUCCESS;
 }
 
 int UserManager::sendChnSetCommandWaitAnswer(const std::string &portname, const wbByteArray &command, bool isDiagnose, wbByteArray &answer, uint32_t maxwaittime)

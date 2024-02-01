@@ -248,6 +248,13 @@ WB_SHARED_EXPORT int    wbClearRecvFilter(const wb_int8_t *chnName); //清除过
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see wizbus_error.h defined.
  * */
+WB_SHARED_EXPORT int    wbGetMsgNumInRecvQueue(const wb_int8_t *chnName,wb_uint32_t* number);
+
+/*!
+ *  Clear the receive buffer data of a port
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbClearRecvQueue(const wb_int8_t *chnName);
 
 
@@ -364,6 +371,12 @@ WB_SHARED_EXPORT int    wbSetFilterParaOfHandle(const WB_HANDLE handle,
  * */
 WB_SHARED_EXPORT int    wbUnbindFilterFromHandle(const WB_HANDLE handle);
 
+/*!
+ *  get current msg number in queue
+ * \param@in handle：a handle object
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int    wbGetMsgNumInRecvQueueByHandle(const WB_HANDLE handle,wb_uint32_t* num);
 /*!
  *  Clear the current data in the Handle buffer
  * \param@in handle：a handle object

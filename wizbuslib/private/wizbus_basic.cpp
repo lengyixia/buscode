@@ -104,8 +104,10 @@ int wbLibExit()
 
 int wbClearRecvQueue(const wb_int8_t *portname)
 {
-  std::string port(portname);
-  return Usermanager->clearRxMessageBuffer(port);
+    std::string port(portname);
+    if(!Usermanager->isPortOpen(port))
+        return PORT_NOT_OPEN;
+    return Usermanager->clearRxMessageBuffer(port);
 }
 
 int wbLibInit()
@@ -426,3 +428,15 @@ int    wbGetCycleMsgInHw(const wb_int8_t *portname,
     return ret;
 }
 
+
+int wbGetMsgNumInRecvQueue(const wb_int8_t *chnName, wb_uint32_t *number)
+{
+    if(!Usermanager->isPortOpen(chnName))
+        return PORT_NOT_OPEN;
+    return Usermanager->getRxMsgNum(chnName,number);
+}
+
+int wbGetMsgNumInRecvQueueByHandle(const WB_HANDLE handle, wb_uint32_t *num)
+{
+    return Usermanager->getHandleRxMsgNum(handle,num);
+}
