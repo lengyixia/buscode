@@ -78,8 +78,8 @@ void LogViewWidget::initDataView()
     //ui->treeView->setFocusPolicy(Qt::NoFocus);
     ui->treeView->setUniformRowHeights(true);
     ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
-    ui->treeView->setAlternatingRowColors(true);
-    ui->treeView->setStyleSheet("alternate-background-color:#81E98B;");
+    //ui->treeView->setAlternatingRowColors(true);
+    //ui->treeView->setStyleSheet("alternate-background-color:#81E98B;");
     ui->treeView->header()->setStretchLastSection(true);
 
     //添加模型
