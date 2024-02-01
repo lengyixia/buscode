@@ -15,7 +15,7 @@ class InterfacePage : public QDialog
 public:
     static const int m_canMaxNum = 64;
     static const int m_linMaxNum = 64;
-    static const int m_fxrMaxNum = 0;
+    static const int m_fxrMaxNum = 32;
     static const int m_ethMaxNum = 0;
 
     explicit InterfacePage(QWidget *parent = nullptr);

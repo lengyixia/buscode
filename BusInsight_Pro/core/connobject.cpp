@@ -167,8 +167,8 @@ void ConnObject::chnsChangeCbHelp(const char *nameList)
     {
         wb_uint8_t protocol;
         wbGetProtocolByChnName(tmpList.at(i).toLatin1().data(),&protocol);
-        if(protocol!=PROTOCOL::BusCAN && protocol!=PROTOCOL::BusLIN) continue;
-        chnList.push_back(Channel(protocol==PROTOCOL::BusCAN?Channel::CanChannel:Channel::LinChannel,tmpList.at(i)));
+        if(protocol<BusCAN || protocol>BusETHERNET) continue;
+        chnList.push_back(Channel(Channel::ChannelType(protocol),tmpList.at(i)));
     }
     emit spxThreadToUiThread(chnList);
 }

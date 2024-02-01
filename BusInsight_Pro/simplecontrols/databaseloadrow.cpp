@@ -61,14 +61,21 @@ void DatabaseLoadRow::onLoadBtnClicked()
     if(m_channel.type == Channel::CanChannel)
     {
         caption = "Open DBC File";
-        //filter = "Database files (*.dbc);;Database files (*.arxml);;All files(*.*)";
         filter = "Database files (*.dbc)";
+    }
+    else if(m_channel.type == Channel::LinChannel)
+    {
+        caption = "Open LDF File";
+        filter = "Database files (*.ldf)";
+    }
+    else if(m_channel.type == Channel::FxrChannel)
+    {
+        caption = "Open FIBEX File";
+        filter = "Database files(*.xml)";
     }
     else
     {
-        caption = "Open LDF File";
-        //filter = "Database files (*.ldf);;All files(*.*)";
-        filter = "Database files (*.ldf)";
+        Q_ASSERT(false);
     }
 
     if(caption.isEmpty()) return;

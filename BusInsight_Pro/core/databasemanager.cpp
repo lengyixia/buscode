@@ -1,6 +1,10 @@
 #include "databasemanager.h"
 #include "File.h"
 #include "LdfFile.h"
+#include "wizbus_flexray.h"
+#include <QApplication>
+
+static const QString fxrExternalPath = QApplication::applicationDirPath() + "/DCS.dat";
 
 QMap<QString, QString> DataBaseManager::getDbFilePathMap()
 {
@@ -67,11 +71,7 @@ bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
     if(chn.type == Channel::CanChannel)
     {
         Vector::DBC::File *file = new Vector::DBC::File;
-        if(file->load(dbName)==Vector::DBC::Status::Ok)
-        {
-            m_dbFileMap[chn] = (void*)file;
-            emit networkDbUpdated(file,chn);
-        }
+        if(file->load(dbName)==Vector::DBC::Status::Ok) m_dbFileMap[chn] = (void*)file;
         else { delete file; return false; }
     }
     else if(chn.type == Channel::LinChannel)
@@ -80,12 +80,19 @@ bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
         if(file->load(dbName)) m_dbFileMap[chn] = (void*)file;
         else { delete file; return false; }
     }
+    else if(chn.type == Channel::FxrChannel)
+    {
+        ASAM::FIBEX::File *file = new ASAM::FIBEX::File;
+        if(file->load(dbName,fxrExternalPath)) m_dbFileMap[chn] = (void*)file;
+        else { delete file; return false; }
+    }
     else
     {
         return false;
     }
 
     m_dbFilePathMap.insert(chn.name,dbName);
+    emit networkDbUpdated(m_dbFileMap[chn],chn);
     return true;
 }
 
@@ -95,13 +102,16 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
     if(chn.type==Channel::CanChannel)
     {
         Vector::DBC::File *file = (Vector::DBC::File *)m_dbFileMap[chn];
-        m_dbFileMap[chn] = nullptr;
         delete file;
     }
     else if(chn.type==Channel::LinChannel)
     {
-        ASAM::LDF::File *file = new ASAM::LDF::File;
-        m_dbFileMap[chn] = nullptr;
+        ASAM::LDF::File *file = (ASAM::LDF::File *)m_dbFileMap[chn];
+        delete file;
+    }
+    else if(chn.type==Channel::FxrChannel)
+    {
+        ASAM::FIBEX::File *file = (ASAM::FIBEX::File *)m_dbFileMap[chn];
         delete file;
     }
     else
@@ -110,6 +120,7 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
     }
     m_dbFileMap.remove(chn);
     m_dbFilePathMap.remove(chn.name);
+    emit networkDbUpdated(nullptr,chn);
 }
 
 void DataBaseManager::unLoadAllDatabases()
