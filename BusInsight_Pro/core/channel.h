@@ -32,6 +32,7 @@ public:
     {
         if(str.startsWith("CAN")) return CanChannel;
         else if(str.startsWith("LIN")) return LinChannel;
+        else if(str.startsWith("FlexRay")) return FxrChannel;
         else Q_ASSERT(false);
 
         return ChannelType(0);

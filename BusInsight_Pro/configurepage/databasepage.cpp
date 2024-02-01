@@ -61,20 +61,7 @@ void DatabasePage::on_ok_clicked()
         const QString &path = rd.second;
 
         if(dbManager.getDbFilePath(chnName)==path) continue;
-        Channel::ChannelType type;
-        if(chnName.startsWith("CAN"))
-        {
-            type = Channel::CanChannel;
-        }
-        else if(chnName.startsWith("LIN"))
-        {
-            type = Channel::LinChannel;
-        }
-        else
-        {
-            Q_ASSERT(false);
-        }
-
+        Channel::ChannelType type = Channel::getTypeByStr(chnName);
         if(!dbManager.loadDatabase(Channel(type,chnName),path))
         {
             flag = false;

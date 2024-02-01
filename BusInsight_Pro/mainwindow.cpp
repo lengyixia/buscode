@@ -577,6 +577,8 @@ MainWindow::MainWindow(QWidget *parent)
     interfacepage->resize(410,237);
     AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
     AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,2);
+    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,1);
+
     initProjectHelper();
     ui->stackedWidget->setCurrentIndex(0);
 
