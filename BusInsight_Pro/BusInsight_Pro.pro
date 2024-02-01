@@ -23,9 +23,10 @@ FORMS += \
     devicesetting/deviceconfig.ui \
     devicesetting/msgsenderdialog.ui \
     mainwindow.ui \
-    monitorpage/busloadpage/busloadpage.ui \
     monitorpage/graphicpage/graphicvaluechangedialog.ui \
     monitorpage/logviewwindow/logviewwidget.ui \
+    monitorpage/statistics/canstatisticswidget.ui \
+    monitorpage/statistics/linstatisticswidget.ui \
     monitorpage/tracepage/tracepage.ui \
     monitorpage/tracepage/tracesettingdialog.ui \
     nodeconfiguration/can/ecu/canconfigurationwidget.ui \
@@ -84,15 +85,14 @@ HEADERS += \
     iconfig.h \
     iproject.h \
     logformat.h \
-    monitorpage/busloadpage/statisticsdata.h \
     monitorpage/graphicpage/graphicwidget.h \
     monitorpage/logviewwindow/logviewthread.h \
     monitorpage/logviewwindow/logviewwidget.h \
     mainwindow.h \
-    monitorpage/busloadpage/busloadpage.h \
-    monitorpage/busloadpage/busloadrow.h \
     monitorpage/datawindow/datawindow.h \
     monitorpage/graphicpage/indexallocater.h \
+    monitorpage/statistics/canstatisticswidget.h \
+    monitorpage/statistics/linstatisticswidget.h \
     monitorpage/tracepage/blflogwritter.h \
     monitorpage/tracepage/tracefilterdata.h \
     monitorpage/tracepage/tracefoldmodel.h \
@@ -244,10 +244,10 @@ SOURCES += \
     monitorpage/logviewwindow/logviewwidget.cpp \
     main.cpp \
     mainwindow.cpp \
-    monitorpage/busloadpage/busloadpage.cpp \
-    monitorpage/busloadpage/busloadrow.cpp \
     monitorpage/datawindow/datawindow.cpp \
     monitorpage/graphicpage/indexallocater.cpp \
+    monitorpage/statistics/canstatisticswidget.cpp \
+    monitorpage/statistics/linstatisticswidget.cpp \
     monitorpage/tracepage/blflogwritter.cpp \
     monitorpage/tracepage/tracefoldmodel.cpp \
     monitorpage/tracepage/traceitem.cpp \
@@ -375,7 +375,7 @@ INCLUDEPATH += $$PWD/monitorpage
 INCLUDEPATH += $$PWD/monitorpage/tracepage
 INCLUDEPATH += $$PWD/monitorpage/graphicpage
 INCLUDEPATH += $$PWD/monitorpage/datawindow
-INCLUDEPATH += $$PWD/monitorpage/busloadpage
+INCLUDEPATH += $$PWD/monitorpage/statistics
 INCLUDEPATH += $$PWD/simulationpage
 INCLUDEPATH += $$PWD/simulationpage/sendmsgwidget
 INCLUDEPATH += $$PWD/simulationpage/replaywidget

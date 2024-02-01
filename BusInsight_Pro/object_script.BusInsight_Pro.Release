@@ -29,10 +29,10 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/logviewwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/main.o
 ../../make-out/x86/mid/BusInsight_Pro/release/mainwindow.o
-../../make-out/x86/mid/BusInsight_Pro/release/busloadpage.o
-../../make-out/x86/mid/BusInsight_Pro/release/busloadrow.o
 ../../make-out/x86/mid/BusInsight_Pro/release/datawindow.o
 ../../make-out/x86/mid/BusInsight_Pro/release/indexallocater.o
+../../make-out/x86/mid/BusInsight_Pro/release/canstatisticswidget.o
+../../make-out/x86/mid/BusInsight_Pro/release/linstatisticswidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/blflogwritter.o
 ../../make-out/x86/mid/BusInsight_Pro/release/tracefoldmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/release/traceitem.o
@@ -178,8 +178,9 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_logviewthread.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_logviewwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_mainwindow.o
-../../make-out/x86/mid/BusInsight_Pro/release/moc_busloadpage.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_datawindow.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_canstatisticswidget.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_linstatisticswidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_blflogwritter.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_tracefoldmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_tracemodel.o

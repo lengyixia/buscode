@@ -99,7 +99,6 @@ private:
 
 private:
     QString getProtocolName(const QStringList &protocolList);
-    QPair<QString,bool> getNewWindowName(const QString &windowTypeName,int curWindowCount);
     QMdiSubWindow *createWorkWidnow(QMenu *menu,QWidget *widget,const QString &windowName,int &curWindowCount);
     void initProjectHelper();
     void addPage(int idx,const QString &name);
@@ -121,7 +120,8 @@ private slots:
     void newTraceWindow();
     void newGraphicWindow();
     void newDataWindow();
-    void newBusLoadWindow();
+    void newCanStatisticWindow();
+    void newLinStatisticWindow();
     void newLogViewWindow();
     void newCanEcuWindow();
     void newLinEcuWindow();
@@ -212,7 +212,7 @@ private:
     QMenu *m_graphicMenu = nullptr;
     QMenu *m_dataMenu = nullptr;
     QMenu *m_canSimMenu = nullptr;
-    QMenu *m_busLoadMenu = nullptr;
+    QMenu *m_statisticsMenu = nullptr;
     QMenu *m_logViewMenu = nullptr;
     QMenu *m_ecuMenu = nullptr;
     QMenu *m_sendMsgMenu = nullptr;

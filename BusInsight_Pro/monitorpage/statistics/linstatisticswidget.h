@@ -1,33 +1,40 @@
-#ifndef BUSLOADPAGE_H
-#define BUSLOADPAGE_H
+#ifndef LINSTATISTICSWIDGET_H
+#define LINSTATISTICSWIDGET_H
 
 #include <QWidget>
 #include <QMap>
-#include "statisticsdata.h"
 #include "wizbus_message.h"
-class TimeCurve;
-class BusLoadRow;
 class QCheckBox;
 class QTableWidgetItem;
 class BusDataFrame;
 
 namespace Ui {
-class BusLoadPage;
+class LinStatisticsWidget;
 }
 
-class BusLoadPage : public QWidget
+struct LinStatisticsData
+{
+    double busLoad = 0.0;           //负载率
+    quint32 allSendCount = 0;       //所有发送的帧
+    quint32 allRecvCount = 0;       //所有接收的帧
+    quint32 errorFrameCount = 0;    //错误帧
+    quint32 discardFrameCount = 0;  //丢弃帧
+};
+
+class LinStatisticsWidget : public QWidget
 {
     Q_OBJECT
-
 public:
-    explicit BusLoadPage(QWidget *parent = nullptr);
-    ~BusLoadPage();
+    explicit LinStatisticsWidget(QWidget *parent = nullptr);
+    ~LinStatisticsWidget();
 
 signals:
-    void updateBusLoad(const QString &rname,int time,double value);
     void updateDiscardFrame(const QString &rname,int discardNum);
 
 private:
+    void initUi();
+    void initSignal();
+
     void addRowControl(int row);
     QCheckBox *createChannelCheckBox(const QString &text);
     QTableWidgetItem *createTextItem(const QString &text);
@@ -35,34 +42,28 @@ private:
     void stopStatistics(const QString &vname);
 
     QPair<QString,int> parseVirtualName(const QString &vname);
-    void resetCurveNum(int num);
     void updateRowData(int row);
 
-    bool setBusLoadCallback(const QString &rname);
     bool setDiscardFrameCallback(const QString &rname);
-    void unsetBusLoadCallback(const QString &rname);
     void unsetDiscardFrameCallback(const QString &rname);
 
-    void busLoadCbHelp(float rate,wizbus::TIMESTAMP time,char *portname);
     void discardFrameCbHelp(quint8 rxnum,quint8 txnum,quint32 lostNum,wizbus::TIMESTAMP time,char* portname);
 
 private slots:
     void onCheckBoxToggled(bool checked);
-    void onCanNumChange(int num);
+    void onLinNumChange(int num);
 
     void onUpdateTimerTimeout();
 
-    void onUpdateBusLoad(const QString &rname,int time,double value);
     void onUpdateDiscardFrame(const QString &rname,int discardNum);
 
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
     void onRealChnNumChange();
 
 private:
-    Ui::BusLoadPage *ui;
+    Ui::LinStatisticsWidget *ui;
     QMap<QString,QCheckBox*> m_startBoxMap;
-    QVector<CanStatisticsData> m_canDataVec;
-    QVector<TimeCurve*> m_busLoadCurveVec;
+    QVector<LinStatisticsData> m_linDataVec;
 };
 
-#endif // BUSLOADPAGE_H
+#endif // LINSTATISTICSWIDGET_H

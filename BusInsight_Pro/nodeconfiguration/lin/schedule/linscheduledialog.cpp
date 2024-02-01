@@ -106,7 +106,7 @@ void LinScheduleDialog::addPeriodicMessageFromDb()
             pItem->addChild(cItem);
 
             //添加消息
-            m_linperiodicMsgs.append(new LinPeriodicMessage(true,id,m_chnName,false,delay));
+            m_linperiodicMsgs.append(new LinPeriodicMessage(true,id,m_chnName,false,delay,0,QByteArray()));
 
             //记录映射
             m_cItemToIndexMap.insert(cItem,m_linperiodicMsgs.size()-1);
