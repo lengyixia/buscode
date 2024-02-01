@@ -23,14 +23,14 @@ using namespace WizbusPorject;
 
 //先保存好所有的数据
 //暂时不使用这个函数
-static void setWindowAttribut(const PAttriArray &windowArray,const QRect &geometry,bool isShow)
-{
-    windowArray->setAttribute("X",geometry.x());
-    windowArray->setAttribute("Y",geometry.y());
-    windowArray->setAttribute("Width",geometry.width());
-    windowArray->setAttribute("Height",geometry.height());
-    windowArray->setAttribute("Show",isShow);
-}
+//static void setWindowAttribut(const PAttriArray &windowArray,const QRect &geometry,bool isShow)
+//{
+//    windowArray->setAttribute("X",geometry.x());
+//    windowArray->setAttribute("Y",geometry.y());
+//    windowArray->setAttribute("Width",geometry.width());
+//    windowArray->setAttribute("Height",geometry.height());
+//    windowArray->setAttribute("Show",isShow);
+//}
 
 //ProjectSaveHelper::ProjectSaveHelper(MainWindow &mainWindow)
 //    : m_mainWindow(mainWindow)
@@ -52,7 +52,7 @@ bool ProjectSaveHelper::newProject()
     clearToolBtnAction(m_mainWindow->m_graphicMenu);
     clearToolBtnAction(m_mainWindow->m_dataMenu);
     clearToolBtnAction(m_mainWindow->m_panelMenu);
-    clearToolBtnAction(m_mainWindow->m_busLoadMenu);
+    clearToolBtnAction(m_mainWindow->m_statisticsMenu);
     clearToolBtnAction(m_mainWindow->m_logViewMenu);
     clearToolBtnAction(m_mainWindow->m_ecuMenu);
     clearToolBtnAction(m_mainWindow->m_sendMsgMenu);
@@ -96,7 +96,8 @@ bool ProjectSaveHelper::newProject()
     m_traceList.clear();
     m_graphicList.clear();
     m_dataList.clear();
-    m_statisticsList.clear();
+    m_canStatisticsList.clear();
+    m_linStatisticsList.clear();
     m_loggingList.clear();
     m_ecuList.clear();
     m_sendCanMsgList.clear();
@@ -172,9 +173,14 @@ void ProjectSaveHelper::addWidget(DataWindow *w)
     m_dataList.push_back(w);
 }
 
-void ProjectSaveHelper::addWidget(BusLoadPage *w)
+void ProjectSaveHelper::addWidget(CanStatisticsWidget *w)
 {
-    m_statisticsList.push_back(w);
+    m_canStatisticsList.push_back(w);
+}
+
+void ProjectSaveHelper::addWidget(LinStatisticsWidget *w)
+{
+    m_linStatisticsList.push_back(w);
 }
 
 void ProjectSaveHelper::addWidget(LogViewWidget *w)
@@ -228,9 +234,14 @@ void ProjectSaveHelper::removeWidget(DataWindow *w)
     m_dataList.removeOne(w);
 }
 
-void ProjectSaveHelper::removeWidget(BusLoadPage *w)
+void ProjectSaveHelper::removeWidget(CanStatisticsWidget *w)
 {
-    m_statisticsList.removeOne(w);
+    m_canStatisticsList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(LinStatisticsWidget *w)
+{
+    m_linStatisticsList.removeOne(w);
 }
 
 void ProjectSaveHelper::removeWidget(LogViewWidget *w)

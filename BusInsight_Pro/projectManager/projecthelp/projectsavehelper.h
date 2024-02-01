@@ -12,7 +12,8 @@ class MainWindow;
 class TracePage;
 class GraphicWidget;
 class DataWindow;
-class BusLoadPage;
+class CanStatisticsWidget;
+class LinStatisticsWidget;
 class LogViewWidget;
 class SimulationPage;
 class SendCanMsgWidget;
@@ -34,6 +35,8 @@ public:
     MainWindow *getMainwindow();
     QList<GraphicWidget*> getGraphicList();
     QList<DataWindow*> getDataWindowList();
+    int getCanStatWindowNum() { return m_canStatisticsList.size();};
+    int getLinStatWindowNum() { return m_linStatisticsList.size();};
 
     template<typename T>
     void keepWorkWidget(T *w)
@@ -48,7 +51,8 @@ private:
     void addWidget(TracePage *w);
     void addWidget(GraphicWidget *w);
     void addWidget(DataWindow *w);
-    void addWidget(BusLoadPage *w);
+    void addWidget(CanStatisticsWidget *w);
+    void addWidget(LinStatisticsWidget *w);
     void addWidget(LogViewWidget *w);
     void addWidget(SimulationPage *w);
     void addWidget(SendCanMsgWidget *w);
@@ -60,7 +64,8 @@ private:
     void removeWidget(TracePage *w);
     void removeWidget(GraphicWidget *w);
     void removeWidget(DataWindow *w);
-    void removeWidget(BusLoadPage *w);
+    void removeWidget(CanStatisticsWidget *w);
+    void removeWidget(LinStatisticsWidget *w);
     void removeWidget(LogViewWidget *w);
     void removeWidget(SimulationPage *w);
     void removeWidget(SendCanMsgWidget *w);
@@ -98,7 +103,8 @@ private:
     QList<TracePage*> m_traceList;
     QList<GraphicWidget*> m_graphicList;
     QList<DataWindow*> m_dataList;
-    QList<BusLoadPage*> m_statisticsList;
+    QList<CanStatisticsWidget*> m_canStatisticsList;
+    QList<LinStatisticsWidget*> m_linStatisticsList;
     QList<LogViewWidget*> m_loggingList;
     QList<SimulationPage*> m_ecuList;
     QList<SendCanMsgWidget*> m_sendCanMsgList;

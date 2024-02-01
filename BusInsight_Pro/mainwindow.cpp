@@ -11,7 +11,8 @@
 #include "sendlinmsgwidget.h"
 #include "replaycanwidget.h"
 #include "canpanelwidget.h"
-#include "busloadpage.h"
+#include "canstatisticswidget.h"
+#include "linstatisticswidget.h"
 #include "logviewwidget.h"
 #include "simulationpage.h"
 #include "sendcanmsgtask.h"
@@ -85,31 +86,9 @@ QString MainWindow::getProtocolName(const QStringList &protocolList)
     return pn;
 }
 
-QPair<QString,bool> MainWindow::getNewWindowName(const QString &windowTypeName,int curWindowCount)
-{
-    QString titleStr;
-    QString labelStr;
-    if(isChinese)
-    {
-        titleStr = QString("创建%1窗口").arg(windowTypeName);
-        labelStr = QString("请输入新的%1窗口名称").arg(windowTypeName);
-    }
-    else
-    {
-        titleStr = QString("Create %1 window").arg(windowTypeName);
-        labelStr = QString("Please input a name for new %1 window").arg(windowTypeName);
-    }
-
-    QString textStr = isChinese ? QString("%1窗口%2").arg(windowTypeName).arg(curWindowCount):QString("%1 Window %2").arg(windowTypeName).arg(curWindowCount);
-    textStr.replace(0,1,textStr[0].toUpper());
-    bool ok = false;
-    QString inputName = AppInputDialog::getText(this,titleStr,labelStr,textStr,&ok);
-    return qMakePair(inputName,ok);
-}
-
 QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QString &windowName,int &curWindowCount)
 {
-    ++curWindowCount;
+    if(curWindowCount) ++curWindowCount;
 
     widget->setWindowTitle(windowName);  //为了保存时后可以保存窗口名字
     widget->setStyle(new QProxyStyle()); //防止被subwindow设置的prox干扰
@@ -644,10 +623,13 @@ void MainWindow::initbutton()
     m_dataMenu->addAction(pAct);
 
     //statistics
-    if(!m_busLoadMenu) m_busLoadMenu = new QMenu(this);
-    pAct = new CustomAction(tr("Create Statistics Window"));
-    connect(pAct,&CustomAction::labelClick,this,[=](){newBusLoadWindow();});
-    m_busLoadMenu->addAction(pAct);
+    if(!m_statisticsMenu) m_statisticsMenu = new QMenu(this);
+    pAct = new CustomAction(tr("Create Can Statistics Window"));
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanStatisticWindow);
+    m_statisticsMenu->addAction(pAct);
+    pAct = new CustomAction(tr("Create Lin Statistics Window"));
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newLinStatisticWindow);
+    m_statisticsMenu->addAction(pAct);
 
     //logging
     if(!m_logViewMenu) m_logViewMenu = new QMenu(this);
@@ -715,8 +697,8 @@ void MainWindow::on_dataWBtn_clicked()
 
 void MainWindow::on_busloadWBtn_clicked()
 {
-    m_busLoadMenu->move(ui->busloadWBtn->mapToGlobal(QPoint(0,ui->busloadWBtn->height())));
-    m_busLoadMenu->exec();
+    m_statisticsMenu->move(ui->busloadWBtn->mapToGlobal(QPoint(0,ui->busloadWBtn->height())));
+    m_statisticsMenu->exec();
 }
 
 void MainWindow::on_logviewWBtn_clicked()
@@ -768,7 +750,7 @@ void MainWindow::slotDel()
     }
 }
 
-void MainWindow::slotPopMenu(const QPoint &pos)
+void MainWindow::slotPopMenu(const QPoint &)
 {
     m_menu->exec(mapFromGlobal(QCursor::pos()));
 }
@@ -882,12 +864,35 @@ void MainWindow::newDataWindow()
     createWorkWidnow(m_dataMenu,d,windowName,m_dataNum);
 }
 
-void MainWindow::newBusLoadWindow()
+void MainWindow::newCanStatisticWindow()
 {
-    QString windowName = tr("Statistics Window %1").arg(m_busloadNum);
-    BusLoadPage *b = new BusLoadPage;
-    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(b);
-    auto *sub = createWorkWidnow(m_busLoadMenu,b,windowName,m_busloadNum);
+    ProjectSaveHelper &proSaveHelper = AppSingleton<ProjectSaveHelper>::instance();
+    if(proSaveHelper.getCanStatWindowNum()!=0)
+    {
+        AppMessageBox::information(this,"Create Failed","Cannot create multiple can statistic window.");
+        return;
+    }
+
+    CanStatisticsWidget *c = new CanStatisticsWidget;
+    proSaveHelper.keepWorkWidget(c);
+    int unused = 0;
+    auto *sub = createWorkWidnow(m_statisticsMenu,c,tr("Can Statistics Window"),unused);
+    sub->resize(1145,700);
+}
+
+void MainWindow::newLinStatisticWindow()
+{
+    ProjectSaveHelper &proSaveHelper = AppSingleton<ProjectSaveHelper>::instance();
+    if(proSaveHelper.getLinStatWindowNum()!=0)
+    {
+        AppMessageBox::information(this,"Create Failed","Cannot create multiple lin statistic window.");
+        return;
+    }
+
+    LinStatisticsWidget *l = new LinStatisticsWidget;
+    proSaveHelper.keepWorkWidget(l);
+    int unused = 0;
+    auto *sub = createWorkWidnow(m_statisticsMenu,l,tr("Lin Statistics Window"),unused);
     sub->resize(1145,700);
 }
 

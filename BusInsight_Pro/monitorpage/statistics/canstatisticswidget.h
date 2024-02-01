@@ -1,0 +1,81 @@
+#ifndef CANSTATISTICSWIDGET_H
+#define CANSTATISTICSWIDGET_H
+
+#include <QWidget>
+#include <QMap>
+#include "wizbus_message.h"
+class QCheckBox;
+class QTableWidgetItem;
+class TimeCurve;
+class BusDataFrame;
+
+namespace Ui {
+class CanStatisticsWidget;
+}
+
+struct CanStatisticsData
+{
+    double busLoad = 0.0;           //负载率
+    quint32 allSendCount = 0;       //所有发送的帧
+    quint32 allRecvCount = 0;       //所有接收的帧
+    quint32 stdFrameCount = 0;      //标准帧
+    quint32 fdFrmaeCount = 0;       //fd帧
+    quint32 standardFrameCount = 0; //标准帧
+    quint32 extendedFrameCount = 0; //扩展帧
+    quint32 errorFrameCount = 0;    //错误帧
+    quint32 discardFrameCount = 0;  //丢弃帧
+};
+
+class CanStatisticsWidget : public QWidget
+{
+    Q_OBJECT
+public:
+    explicit CanStatisticsWidget(QWidget *parent = nullptr);
+    ~CanStatisticsWidget();
+
+signals:
+    void updateBusLoad(const QString &rname,int time,double value);
+    void updateDiscardFrame(const QString &rname,int discardNum);
+
+private:
+    void initUi();
+    void initSignal();
+
+    void addRowControl(int row);
+    QCheckBox *createChannelCheckBox(const QString &text);
+    QTableWidgetItem *createTextItem(const QString &text);
+    void startStatistics(const QString &vname);
+    void stopStatistics(const QString &vname);
+
+    QPair<QString,int> parseVirtualName(const QString &vname);
+    void resetCurveNum(int num);
+    void updateRowData(int row);
+
+    bool setBusLoadCallback(const QString &rname);
+    bool setDiscardFrameCallback(const QString &rname);
+    void unsetBusLoadCallback(const QString &rname);
+    void unsetDiscardFrameCallback(const QString &rname);
+
+    void busLoadCbHelp(float rate,wizbus::TIMESTAMP time,char *portname);
+    void discardFrameCbHelp(quint8 rxnum,quint8 txnum,quint32 lostNum,wizbus::TIMESTAMP time,char* portname);
+
+private slots:
+    void onCheckBoxToggled(bool checked);
+    void onCanNumChange(int num);
+
+    void onUpdateTimerTimeout();
+
+    void onUpdateBusLoad(const QString &rname,int time,double value);
+    void onUpdateDiscardFrame(const QString &rname,int discardNum);
+
+    void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+    void onRealChnNumChange();
+
+private:
+    Ui::CanStatisticsWidget *ui;
+    QMap<QString,QCheckBox*> m_startBoxMap;
+    QVector<CanStatisticsData> m_canDataVec;
+    QVector<TimeCurve*> m_busLoadCurveVec;
+};
+
+#endif // CANSTATISTICSWIDGET_H

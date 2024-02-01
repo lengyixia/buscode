@@ -1,44 +1,38 @@
-#include "busloadpage.h"
-#include "ui_busloadpage.h"
-#include <QDebug>
+#include "canstatisticswidget.h"
+#include "ui_canstatisticswidget.h"
 #include "projectobject.h"
-#include "recvhandle.h"
 #include "connobject.h"
-#include "busloadrow.h"
+#include "timecurve.h"
+#include "appmessagebox.h"
+#include "busdataframe.h"
+#include "recvhandle.h"
+
+#include <QDebug>
 #include <QTimer>
 #include <QCheckBox>
 #include <QPushButton>
-#include "appmessagebox.h"
-#include "busdataframe.h"
-#include "timecurve.h"
+#include <QDateTime>
 
 #include "wizbus_error.h"
 #include "wizbus_can.h"
 #include "wizbus_basic_c++.h"
 
-BusLoadPage::BusLoadPage(QWidget *parent) :
+CanStatisticsWidget::CanStatisticsWidget(QWidget *parent) :
     QWidget(parent),
-    ui(new Ui::BusLoadPage)
+    ui(new Ui::CanStatisticsWidget)
 {
     ui->setupUi(this);
+    initUi();
+    initSignal();
+}
 
-    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
-    connect(&obj,&ProjectObject::canNumChange,this,&BusLoadPage::onCanNumChange);
+CanStatisticsWidget::~CanStatisticsWidget()
+{
+    delete ui;
+}
 
-    connect(this,&BusLoadPage::updateBusLoad,this,&BusLoadPage::onUpdateBusLoad,Qt::QueuedConnection);
-    connect(this,&BusLoadPage::updateDiscardFrame,this,&BusLoadPage::onUpdateDiscardFrame,Qt::QueuedConnection);
-
-    QTimer *updateTimer = new QTimer(this);
-    connect(updateTimer,&QTimer::timeout,this,&BusLoadPage::onUpdateTimerTimeout);
-    updateTimer->start(1000);
-
-    //处理：先连接绑定，后创建该窗口的情况
-    int canNum = obj.getChannelNum(Channel::CanChannel);
-    onCanNumChange(canNum);
-
-    connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&BusLoadPage::onDataFrameReadyRead);
-    connect(&AppSingleton<ConnObject>::instance(),&ConnObject::realChnNumChange,this,&BusLoadPage::onRealChnNumChange);
-
+void CanStatisticsWidget::initUi()
+{
     QVector<int> colWidthVec = {76,76,87,97,113,103,125,128,95,117,94};
     for(int i =0;i<colWidthVec.size();++i)
     {
@@ -46,13 +40,27 @@ BusLoadPage::BusLoadPage(QWidget *parent) :
     }
 }
 
-BusLoadPage::~BusLoadPage()
+void CanStatisticsWidget::initSignal()
 {
-    delete ui;
+    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
+    connect(&obj,&ProjectObject::canNumChange,this,&CanStatisticsWidget::onCanNumChange);
+
+    connect(this,&CanStatisticsWidget::updateBusLoad,this,&CanStatisticsWidget::onUpdateBusLoad,Qt::QueuedConnection);
+    connect(this,&CanStatisticsWidget::updateDiscardFrame,this,&CanStatisticsWidget::onUpdateDiscardFrame,Qt::QueuedConnection);
+
+    QTimer *updateTimer = new QTimer(this);
+    connect(updateTimer,&QTimer::timeout,this,&CanStatisticsWidget::onUpdateTimerTimeout);
+    updateTimer->start(1000);
+
+    connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&CanStatisticsWidget::onDataFrameReadyRead);
+    connect(&AppSingleton<ConnObject>::instance(),&ConnObject::realChnNumChange,this,&CanStatisticsWidget::onRealChnNumChange);
+    //处理：先连接绑定，后创建该窗口的情况
+    int canNum = obj.getChannelNum(Channel::CanChannel);
+    onCanNumChange(canNum);
 }
 
 //添加一行控件
-void BusLoadPage::addRowControl(int row)
+void CanStatisticsWidget::addRowControl(int row)
 {
     const QString vname = QString("CAN-%1").arg(row+1);
     ui->tableWidget->setCellWidget(row,0,createChannelCheckBox(vname));
@@ -71,25 +79,25 @@ void BusLoadPage::addRowControl(int row)
     ui->tableWidget->setCellWidget(row,columnCount-1,resetBtn);
 }
 
-QCheckBox *BusLoadPage::createChannelCheckBox(const QString &text)
+QCheckBox *CanStatisticsWidget::createChannelCheckBox(const QString &text)
 {
     QCheckBox *box = new QCheckBox(text);
     m_startBoxMap.insert(text,box);
     connect(box,&QCheckBox::destroyed,[this,text](){
         m_startBoxMap.remove(text);
     });
-    connect(box,&QCheckBox::toggled,this,&BusLoadPage::onCheckBoxToggled);
+    connect(box,&QCheckBox::toggled,this,&CanStatisticsWidget::onCheckBoxToggled);
     return box;
 }
 
-QTableWidgetItem *BusLoadPage::createTextItem(const QString &text)
+QTableWidgetItem *CanStatisticsWidget::createTextItem(const QString &text)
 {
     QTableWidgetItem *item = new QTableWidgetItem(text);
     item->setFlags(item->flags() & ~Qt::ItemIsEditable);
     return item;
 }
 
-void BusLoadPage::startStatistics(const QString &vname)
+void CanStatisticsWidget::startStatistics(const QString &vname)
 {
     bool flag = true;
     const QString rname = AppSingleton<ConnObject>::instance().getRealName(vname);
@@ -108,7 +116,7 @@ void BusLoadPage::startStatistics(const QString &vname)
     }
 }
 
-void BusLoadPage::stopStatistics(const QString &vname)
+void CanStatisticsWidget::stopStatistics(const QString &vname)
 {
     const QString rname = AppSingleton<ConnObject>::instance().getRealName(vname);
     if(rname.isEmpty()) return;
@@ -117,7 +125,7 @@ void BusLoadPage::stopStatistics(const QString &vname)
     unsetDiscardFrameCallback(rname);
 }
 
-QPair<QString, int> BusLoadPage::parseVirtualName(const QString &vname)
+QPair<QString, int> CanStatisticsWidget::parseVirtualName(const QString &vname)
 {
     QPair<QString,int> res;
     QStringList list = vname.split("-");
@@ -130,7 +138,7 @@ QPair<QString, int> BusLoadPage::parseVirtualName(const QString &vname)
     return res;
 }
 
-void BusLoadPage::resetCurveNum(int num)
+void CanStatisticsWidget::resetCurveNum(int num)
 {
     int count = m_busLoadCurveVec.size();
     if(num == count) return;
@@ -156,7 +164,7 @@ void BusLoadPage::resetCurveNum(int num)
     }
 }
 
-void BusLoadPage::updateRowData(int row)
+void CanStatisticsWidget::updateRowData(int row)
 {
     if(row<0 || row>=m_canDataVec.size()) return;
     ui->tableWidget->item(row,1)->setText(QString::number(m_canDataVec[row].busLoad)+"%");
@@ -170,7 +178,7 @@ void BusLoadPage::updateRowData(int row)
     ui->tableWidget->item(row,9)->setText(QString::number(m_canDataVec[row].discardFrameCount));
 }
 
-bool BusLoadPage::setBusLoadCallback(const QString &rname)
+bool CanStatisticsWidget::setBusLoadCallback(const QString &rname)
 {
     QByteArray tmp = rname.toLatin1();
     const wb_int8_t *chnName = tmp.data();
@@ -182,9 +190,9 @@ bool BusLoadPage::setBusLoadCallback(const QString &rname)
         //ui->plainTextEdit->appendPlainText(log);
         return false;
     }
-    ret = wbSetRecvBusLoadCallBackObj(chnName,std::bind(&BusLoadPage::busLoadCbHelp,this,std::placeholders::_1,
-                                                                                            std::placeholders::_2,
-                                                                                            std::placeholders::_3));
+    ret = wbSetRecvBusLoadCallBackObj(chnName,std::bind(&CanStatisticsWidget::busLoadCbHelp,this,std::placeholders::_1,
+                                                                                                 std::placeholders::_2,
+                                                                                                 std::placeholders::_3));
     if(ret!=SUCCESS)
     {
         //QString log = QString("wbSetCanRecvBusloadCallBackObj(%1,...) = %2").arg(chnName).arg(ret);
@@ -194,16 +202,16 @@ bool BusLoadPage::setBusLoadCallback(const QString &rname)
     return true;
 }
 
-bool BusLoadPage::setDiscardFrameCallback(const QString &rname)
+bool CanStatisticsWidget::setDiscardFrameCallback(const QString &rname)
 {
     QByteArray tmp = rname.toLatin1();
     const wb_int8_t *chnName = tmp.data();
     int ret = 0;
-    ret = wbSetCanErrorCallBackObj(chnName,std::bind(&BusLoadPage::discardFrameCbHelp,this,std::placeholders::_1,
-                                                                                           std::placeholders::_2,
-                                                                                           std::placeholders::_3,
-                                                                                           std::placeholders::_4,
-                                                                                           std::placeholders::_5));
+    ret = wbSetCanErrorCallBackObj(chnName,std::bind(&CanStatisticsWidget::discardFrameCbHelp,this,std::placeholders::_1,
+                                                                                                   std::placeholders::_2,
+                                                                                                   std::placeholders::_3,
+                                                                                                   std::placeholders::_4,
+                                                                                                   std::placeholders::_5));
     if(ret!=SUCCESS)
     {
         //QString log = QString("wbSetCanRecvBusloadCallBackObj(%1,...) = %2").arg(chnName).arg(ret);
@@ -213,7 +221,7 @@ bool BusLoadPage::setDiscardFrameCallback(const QString &rname)
     return true;
 }
 
-void BusLoadPage::unsetBusLoadCallback(const QString &rname)
+void CanStatisticsWidget::unsetBusLoadCallback(const QString &rname)
 {
     QByteArray tmp = rname.toLatin1();
     const wb_int8_t *chnName = tmp.data();
@@ -224,7 +232,7 @@ void BusLoadPage::unsetBusLoadCallback(const QString &rname)
     qDebug() << __LINE__ << QString("wbClearCanBusloadCallback(%1) = %2").arg(chnName).arg(ret);
 }
 
-void BusLoadPage::unsetDiscardFrameCallback(const QString &rname)
+void CanStatisticsWidget::unsetDiscardFrameCallback(const QString &rname)
 {
     QByteArray tmp = rname.toLatin1();
     const wb_int8_t *chnName = tmp.data();
@@ -234,7 +242,7 @@ void BusLoadPage::unsetDiscardFrameCallback(const QString &rname)
 }
 
 //回调函数，仅用于在sdk线程中发出信号给ui线程
-void BusLoadPage::busLoadCbHelp(float rate, wizbus::TIMESTAMP timestamp, char *portname)
+void CanStatisticsWidget::busLoadCbHelp(float rate, wizbus::TIMESTAMP timestamp, char *portname)
 {
     QDateTime dt = QDateTime::fromSecsSinceEpoch(timestamp.stamp.time_t);
     QTime time = dt.time();
@@ -244,12 +252,12 @@ void BusLoadPage::busLoadCbHelp(float rate, wizbus::TIMESTAMP timestamp, char *p
     emit updateBusLoad(QString(portname),t,r);
 }
 
-void BusLoadPage::discardFrameCbHelp(quint8 rxnum, quint8 txnum, quint32 lostNum,wizbus::TIMESTAMP time, char *portname)
+void CanStatisticsWidget::discardFrameCbHelp(quint8 rxnum, quint8 txnum, quint32 lostNum,wizbus::TIMESTAMP time, char *portname)
 {
     emit updateDiscardFrame(QString(portname),lostNum);
 }
 
-void BusLoadPage::onCheckBoxToggled(bool checked)
+void CanStatisticsWidget::onCheckBoxToggled(bool checked)
 {
     qDebug() << __func__ << checked;
     QCheckBox *box = static_cast<QCheckBox*>(sender());
@@ -264,7 +272,7 @@ void BusLoadPage::onCheckBoxToggled(bool checked)
     }
 }
 
-void BusLoadPage::onCanNumChange(int num)
+void CanStatisticsWidget::onCanNumChange(int num)
 {
     //处理负载率图表
     resetCurveNum(num);
@@ -280,7 +288,7 @@ void BusLoadPage::onCanNumChange(int num)
     }
 }
 
-void BusLoadPage::onUpdateTimerTimeout()
+void CanStatisticsWidget::onUpdateTimerTimeout()
 {
     for(int i =0;i<m_canDataVec.size();++i)
     {
@@ -288,18 +296,8 @@ void BusLoadPage::onUpdateTimerTimeout()
     }
 }
 
-//<<<<<<< HEAD
-//void BusLoadPage::onBindNewChannel(const QString &rname, const QString &vname)
-//{
-//    QByteArray tmp = rname.toLatin1();
-//    const wb_int8_t *chnName = tmp.data();
-//    qDebug() << "addchannel : " << wbSetCanBusloadCalOption(chnName,1);
-////    qDebug() << "set callback : "<< wbSetCanRecvBusloadCallBackObj(chnName,std::bind(&BusLoadPage::busLoadCbHelp,this,std::placeholders::_1,
-////                                                                                                                      std::placeholders::_2,
-////                                                                                                                      std::placeholders::_3));
-//=======
-void BusLoadPage::onUpdateBusLoad(const QString &rname,int time,double value)
-{   
+void CanStatisticsWidget::onUpdateBusLoad(const QString &rname,int time,double value)
+{
     auto pair = parseVirtualName(AppSingleton<ConnObject>::instance().getVirualName(rname));
     if(pair.first.isEmpty()) return;
 
@@ -311,7 +309,7 @@ void BusLoadPage::onUpdateBusLoad(const QString &rname,int time,double value)
     m_busLoadCurveVec[idx]->setXAxisText(QString("Bus Load:%1%").arg(QString::number(m_canDataVec[idx].busLoad,'f',2)));
 }
 
-void BusLoadPage::onUpdateDiscardFrame(const QString &rname, int discardNum)
+void CanStatisticsWidget::onUpdateDiscardFrame(const QString &rname, int discardNum)
 {
     auto pair = parseVirtualName(AppSingleton<ConnObject>::instance().getVirualName(rname));
     if(pair.first.isEmpty()) return;
@@ -319,7 +317,7 @@ void BusLoadPage::onUpdateDiscardFrame(const QString &rname, int discardNum)
     m_canDataVec[pair.second].discardFrameCount += discardNum;
 }
 
-void BusLoadPage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes)
+void CanStatisticsWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes)
 {
     for(const auto &frame : dataframes)
     {
@@ -327,7 +325,7 @@ void BusLoadPage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusData
         auto pair = parseVirtualName(frame->vname);
         if(pair.first == "CAN")
         {
-            CanStatisticsData & d = m_canDataVec[pair.second];
+            CanStatisticsData &d = m_canDataVec[pair.second];
             frame->istx ? ++d.allSendCount : ++d.allRecvCount;
             frame->iscanfd ? ++d.fdFrmaeCount : ++d.stdFrameCount;
             (frame->id & 0x1FFFF800U) ? ++d.extendedFrameCount : ++d.standardFrameCount;
@@ -336,28 +334,8 @@ void BusLoadPage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusData
     }
 }
 
-void BusLoadPage::onRealChnNumChange()
+void CanStatisticsWidget::onRealChnNumChange()
 {
-//    QList<Channel> realChnList = AppSingleton<ConnObject>::instance().getAvilChnList();
-//    for(const auto &realChn : realChnList)
-//    {
-//        QString vName = AppSingleton<ConnObject>::instance().getVirualName(realChn.name);
-//        if(m_startBoxMap.contains(vName) && m_startBoxMap[vName]->isChecked())
-//        {
-//            emit m_startBoxMap[vName]->toggled(true);
-//        }
-//    }
-//    int canNum = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::CanChannel);
-//    for(int i =0;i<canNum;++i)
-//    {
-//        const QString vName = QString("CAN-%1").arg(i+1);
-//        const QString rName = AppSingleton<ConnObject>::instance().getRealName(vName);
-//        if(rName.isEmpty())
-//        {
-//            QCheckBox *box = m_startBoxMap[vName];
-//            box->setChecked(false);
-//        }
-//    }
     QList<Channel> realChnList = AppSingleton<ConnObject>::instance().getAvilChnList();
     for(auto it = m_startBoxMap.begin();it!=m_startBoxMap.end();++it)
     {
