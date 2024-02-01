@@ -363,7 +363,7 @@ WB_SHARED_EXPORT int  wbRecvMsgByFrHandle(const WB_HANDLE handle,
                                                 wb_uint32_t maxWaitTime
                                               );
 
-
+typedef void* PFibex;
 /*!
  *  Load a fibex database for a channel
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
@@ -371,7 +371,16 @@ WB_SHARED_EXPORT int  wbRecvMsgByFrHandle(const WB_HANDLE handle,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int   wbLoadFibexFile(const char* chnName,const char* fibexPath);
-
+/*!
+ * set a user opened fibex handle to channel.
+ * users should not use the handle when the fibex had ben unloaded.
+ * users can cast the handle to class ASAM::FIBEX::File  to use it.
+ * users should not delete the handle.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in handle : a fibex handle .
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int   wbSetFibexHandle(const char* chnName,PFibex handle);
 /*!
  *  Unload the loaded fibex database in a channel
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
@@ -400,8 +409,9 @@ WB_SHARED_EXPORT int   wbGetFibexEcuList(const char* chnName,
  * \param@in handle : a handle to store the fibex handle.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-typedef void* PFibex;
+
 WB_SHARED_EXPORT int   wbGetFibexHandle(const char* chnName,PFibex* handle);
+
 
 /*!
  * export a ECU paramitor in fibex to a file.

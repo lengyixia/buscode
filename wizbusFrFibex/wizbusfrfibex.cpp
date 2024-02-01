@@ -203,11 +203,13 @@ int LoadFibexFile(const char *chnName, const char *fibexPath)
     if(ChnFibexMap.contains(name))
         return FIBEX_ALREADY_LOADED;
     pFbFrames frame(new ChnFibex(chnName));
-
     auto ret=frame->loadFibex(fibexPath);
     if(ret)
+    {
         ChnFibexMap[QString(chnName)]=frame;
-    return ret;
+        return SUCCESS;
+    }
+    return FIBEX_PARSE_FAIL;
 }
 
 int getChnCalcIdFunc(const char *chnName,std::function<void (int,wizbus::MessageID &id, std::string &framename)>& func)
@@ -234,7 +236,7 @@ int GetFibexByChn(const char *chnName, PFibex *pfibex)
         *pfibex=nullptr;
         return FIBEX_NOT_LOADED;
     }
-    *pfibex= ChnFibexMap[chnName]->getFibex().data();
+    *pfibex= ChnFibexMap[chnName]->getFibex();
     return SUCCESS;
 }
 
@@ -1097,5 +1099,16 @@ int getFrameRawData(const char *chnName, const char *frameName, wbByteArray &dat
     if(!fbFrame)
         return NAME_NOT_FOUND_IN_FIBEX;
     data=pf->generateData(fbFrame);
+    return SUCCESS;
+}
+
+int SetFibexByChn(const char *chnName, PFibex pfibex)
+{
+    QString name(chnName);
+    if(ChnFibexMap.contains(name))
+        return FIBEX_ALREADY_LOADED;
+    pFbFrames frame(new ChnFibex(chnName));
+    frame->setFibex((ASAM::FIBEX::File*)pfibex);
+    ChnFibexMap[QString(chnName)]=frame;
     return SUCCESS;
 }

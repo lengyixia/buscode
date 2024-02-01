@@ -533,8 +533,8 @@ int wbLoadFibexFile(const char *chnName, const char *fibexPath)
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,fibexPath);
-    if(!ret)
-        return FIBEX_PARSE_FAIL;
+    if(ret)
+        return ret;
 
     typedef int(*FUNC2)(const char*,std::function<void (int,wizbus::MessageID &,std::string &)>& func);
     FUNC2 fun2=(FUNC2)Usermanager->getFibexFuncAddr("getChnCalcIdFunc");
@@ -543,7 +543,7 @@ int wbLoadFibexFile(const char *chnName, const char *fibexPath)
         return GET_DLL_FUNC_ERROR;
     ret=fun2(chnName,funccallback);
     if(ret==SUCCESS)
-    Usermanager->registerFrIdCalcFunc(chnName,funccallback);
+        Usermanager->registerFrIdCalcFunc(chnName,funccallback);
     return ret;
 }
 
@@ -921,4 +921,27 @@ int wbGetFibexHandle(const char *chnName, PFibex *handle)
   if(!func)
       return GET_DLL_FUNC_ERROR;
   return func(chnName,handle);
+}
+
+int wbSetFibexHandle(const char *chnName, PFibex handle)
+{
+    if(!CommInstance->isPortNameValid(chnName))
+        return NO_PORT_FOUND;
+    typedef int(*FUNC)(const char*, PFibex);
+    FUNC func=(FUNC)Usermanager->getFibexFuncAddr("SetFibexByChn");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret= func(chnName,handle);
+    if(ret)
+        return ret;
+
+    typedef int(*FUNC2)(const char*,std::function<void (int,wizbus::MessageID &,std::string &)>& func);
+    FUNC2 fun2=(FUNC2)Usermanager->getFibexFuncAddr("getChnCalcIdFunc");
+    std::function<void (int,wizbus::MessageID &id,std::string &framename)> funccallback=nullptr;
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    ret=fun2(chnName,funccallback);
+    if(ret==SUCCESS)
+        Usermanager->registerFrIdCalcFunc(chnName,funccallback);
+    return ret;
 }

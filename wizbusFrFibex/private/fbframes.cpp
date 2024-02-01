@@ -43,18 +43,20 @@ bool isSignalEalear(FBSignal* siga,FBSignal* sigb)
     return siga->m_bitPosition<sigb->m_bitPosition;
 }
 
-ChnFibex::ChnFibex(const std::string &chname):m_ChnName(chname)
+ChnFibex::ChnFibex(const std::string &chname):fibexFile(),m_ChnName(chname)
 {
 
 }
 
 ChnFibex::~ChnFibex()
 {
+    if(!isUserFibex&&fibexFile)
+        delete fibexFile;
 }
 
 bool ChnFibex::loadFibex(const char *fibexPath)
 {
-    fibexFile.reset(new ASAM::FIBEX::File);
+    fibexFile=new ASAM::FIBEX::File();
     fibexFile->lockFibex();
     bool res = fibexFile->load(fibexPath,"");
     fibexFile->unlockFibex();
@@ -98,9 +100,15 @@ double ChnFibex::getSignalPhyValue(const QString frameName, const QString sigNam
     return pSig->decodePhy(data);
 }
 
-QSharedPointer<ASAM::FIBEX::File> ChnFibex::getFibex() const
+ASAM::FIBEX::File* ChnFibex::getFibex() const
 {
     return fibexFile;
+}
+
+void ChnFibex::setFibex(File *file)
+{
+    fibexFile=file;
+    isUserFibex=true;
 }
 
 int ChnFibex::mkSendFrameCmd(const QString &frameName, int index, std::vector<wbByteArray>& cmdList)

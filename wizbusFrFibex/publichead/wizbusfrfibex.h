@@ -28,9 +28,12 @@ extern "C" {
 #endif
 
     int  WB_WIZBUSFIBEX_EXPORT LoadFibexFile(const char* chnName,const char* fibexPath);
+    int  WB_WIZBUSFIBEX_EXPORT SetFibexByChn(const char* chnName,PFibex pfibex);
+
     int  WB_WIZBUSFIBEX_EXPORT getChnCalcIdFunc(const char* chnName, std::function<void (int, wizbus::MessageID &, std::string &)> &func);
     int  WB_WIZBUSFIBEX_EXPORT UnloadFibexFile(const char* chnName);
     int  WB_WIZBUSFIBEX_EXPORT GetFibexByChn(const char* chnName,PFibex* pfibex);
+
     int  WB_WIZBUSFIBEX_EXPORT GetFibexEcuList(const char* chnName,
                           char* ecuName,
                           wb_uint16_t length);
