@@ -222,15 +222,20 @@ int getChnCalcIdFunc(const char *chnName,std::function<void (int,wizbus::Message
 int UnloadFibexFile(const char *chnName)
 {
     ChnFibexMap.remove(QString(chnName)) ;
-    return 0;
+    return SUCCESS;
 }
 
 int GetFibexByChn(const char *chnName, PFibex *pfibex)
 {
+    if(!pfibex)
+        return ERR_FUNCTION_WRONG_PARAMIT;
     if(!ChnFibexMap.contains(chnName))
-        return -1;
+    {
+        *pfibex=nullptr;
+        return FIBEX_NOT_LOADED;
+    }
     *pfibex= ChnFibexMap[chnName]->getFibex().data();
-    return 0;
+    return SUCCESS;
 }
 
 int GetFibexEcuList(const char *chnName, char *ecuName, wb_uint16_t length)

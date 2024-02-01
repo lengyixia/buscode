@@ -167,17 +167,12 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     this->setWindowIcon(QIcon(":/resource/mainwindow/carToy_48x48.png"));
-    //创建logo图标
-    logoLabel=new QLabel(ui->menubar);
-    logoLabel->resize(ui->menubar->height()*2.5,ui->menubar->height());
-    QPixmap pixmap(":/resource/mainwindow/logo.png");
-    pixmap.scaled(logoLabel->size(),Qt::KeepAspectRatio,Qt::SmoothTransformation);
-    logoLabel->setScaledContents(true);
-    logoLabel->setPixmap(pixmap);
-    QPoint p(ui->menubar->width()-logoLabel->width()-10,0);
-    logoLabel->move(ui->menubar->pos()+p);
 
-
+    QFont menufont;
+    menufont.setPixelSize(22);
+    menufont.setFamily("等线");
+    menufont.setBold(false);
+    ui->menubar->setFont(menufont);
     //初始化左部按钮组
     m_leftBtnGroup = new QButtonGroup(this);
     m_leftBtnGroup->addButton(ui->configureBtn,0);
@@ -1577,13 +1572,6 @@ void MainWindow::closeEvent(QCloseEvent *event)
     }
 }
 
-void MainWindow::resizeEvent(QResizeEvent *event)
-{
-    QPoint p(ui->menubar->width()-logoLabel->width()-10,0);
-    logoLabel->move(ui->menubar->pos()+p);
-
-    return QMainWindow::resizeEvent(event);
-}
 
 void MainWindow::on_tileSubWindow_clicked(bool checked)
 {

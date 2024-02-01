@@ -415,7 +415,7 @@ int wbClearLinRecvFilter(const wb_int8_t *chnName)
     return Usermanager->clearMessageFilter(port);
 }
 
-int wbCreatLinRecvHandle(WB_HANDLE *phandle, wb_uint16_t bufferSize)
+int wbCreateLinRecvHandle(WB_HANDLE *phandle, wb_uint16_t bufferSize)
 {
     return wbCreateRecvHandle(phandle,bufferSize);
 }

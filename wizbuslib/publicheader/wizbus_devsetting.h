@@ -7,6 +7,7 @@
  *The package includes interfaces for setting common parameters of Wizbus devices.
  *
  */
+
 using namespace wizbus;
 #ifdef __cplusplus
 extern "C" {
@@ -22,6 +23,15 @@ extern "C" {
  * */
 WB_SHARED_EXPORT int    wbGetDevNames(wb_int8_t *nameList, wb_uint16_t len);
 
+/*!
+ *  Retrieve all avaliable chn of a device,
+ *  and the list of port names returned is a comma separated string, such as "dev1,dev2".
+ *  The application layer parses each device name
+ * \param@in/out Chns: user input a pointer of a wb_int8_t array and function will put the result \Chns here.
+ * \param@in len: the size of the array.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int    wbGetChnsByDev(wb_int8_t *devName, ChannelInfo* info, wb_uint16_t*len);
 /*!
  * Obtain the firmware version of the wizbus
  * \param@in devname: the device's name to be operate

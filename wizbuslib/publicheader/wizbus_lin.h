@@ -268,7 +268,7 @@ WB_SHARED_EXPORT int  wbClearLinRecvCallBack(const wb_int8_t *chnName);
  * \param@in rxQueueSize:The handle receives a buffer size of up to 20000 frames and a minimum of 1 frame
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbCreatLinRecvHandle(WB_HANDLE* phandle,wb_uint16_t bufferSize);
+WB_SHARED_EXPORT int  wbCreateLinRecvHandle(WB_HANDLE* phandle,wb_uint16_t bufferSize);
 WB_SHARED_EXPORT int  wbDestroyLinRecvHandle(WB_HANDLE handle);
 
 /*!

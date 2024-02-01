@@ -67,5 +67,68 @@ enum CanBaudrate:wb_uint64_t{
     BAUDRATE_5000000 =5000000,   //5.0M
 };
 
+typedef struct {
+    wb_uint8_t  gColdstartAttempts;
+    wb_uint8_t  gdActionPointOffset;
+    wb_uint8_t  gdCASRxLowMax;
+    wb_uint8_t  gdDynamicSlotIdlePhase;
+    wb_uint8_t  gdMinislot;
+    wb_uint8_t  gdMinislotActionPointOffset;
+    wb_uint16_t gdStaticSlot;
+    wb_uint8_t  gdSymbolWindow;
+    wb_uint8_t  gdTSSTransmitter;
+    wb_uint8_t  gdWakeupSymbolRxIdle;
+    wb_uint8_t  gdWakeupSymbolRxLow;
+    wb_uint16_t gdWakeupSymbolRxWindow;
+    wb_uint8_t  gdWakeupSymbolTxIdle;
+    wb_uint8_t  gdWakeupSymbolTxLow;
+    wb_uint8_t  gListenNoise;
+    wb_uint8_t  gMaxWithoutClockCorrectionFatal;
+    wb_uint8_t  gMaxWithoutClockCorrectionPassive;
+    wb_uint8_t  gPayloadLengthStatic;
+    wb_uint8_t  gSyncNodeMax;
+    wb_uint8_t  gNetworkManagementVectorLength;
+    wb_uint16_t gMacroPerCycle;
+    wb_uint16_t gNumberOfMinislots;
+    wb_uint16_t gNumberOfStaticSlots;
+    wb_uint16_t gOffsetCorrectionStart;
+    wb_uint8_t  _Reserved[2];
+} fr_ClusterParameters;
+
+typedef struct {
+    wb_uint8_t  pAllowHaltDueToClock;
+    wb_uint8_t  pAllowPassiveToActive;
+    wb_uint16_t pdAcceptedStartupRange;
+    wb_uint8_t  pClusterDriftDamping;
+    wb_uint8_t  pDecodingCorrection;
+    wb_uint8_t  pDelayCompensation_A;
+    wb_uint8_t  pDelayCompensation_B;
+    wb_uint32_t pdListenTimeout;
+    wb_uint8_t  pExternOffsetCorrection;
+    wb_uint8_t  pExternRateCorrection;
+    wb_uint16_t pKeySlotId;
+    wb_uint8_t  pKeySlotUsedForStartup;
+    wb_uint8_t  pKeySlotUsedForSync;
+    wb_uint16_t pLatestTx;
+    wb_uint8_t  pMacroInitialOffset_A;
+    wb_uint8_t  pMacroInitialOffset_B;
+    wb_uint8_t  pMicroInitialOffset_A;
+    wb_uint8_t  pMicroInitialOffset_B;
+    wb_uint32_t pMicroPerCycle;
+    wb_uint16_t pOffsetCorrectionOut;
+    wb_uint16_t pRateCorrectionOut;
+    wb_uint8_t  pSingleSlotEnabled;
+    wb_uint8_t  pWakeupChannel;
+    wb_uint8_t  pWakeupPattern;
+    wb_uint8_t  pPayloadLengthDynMax;
+    wb_uint16_t _HeaderCrcForKeySlot;
+    wb_uint8_t  _Reserved[2];
+} fr_NodeParameters;
+
+typedef struct{
+    fr_ClusterParameters frClusterPara;
+    fr_NodeParameters    frNodePara;
+}Fr_ControllerParamit;
+
 
 #endif // WIZBUS_TYPES_H
