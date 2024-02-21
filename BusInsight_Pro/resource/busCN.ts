@@ -38,70 +38,48 @@
 <context>
     <name>BusLoadPage</name>
     <message>
-        <location filename="../monitorpage/busloadpage/busloadpage.ui" line="19"/>
-        <source>Form</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../monitorpage/busloadpage/busloadpage.ui" line="57"/>
         <source>Frame Data</source>
-        <translation>数据</translation>
+        <translation type="vanished">数据</translation>
     </message>
     <message>
-        <location filename="../monitorpage/busloadpage/busloadpage.ui" line="96"/>
         <source>Channel</source>
-        <translation>通道</translation>
+        <translation type="vanished">通道</translation>
     </message>
     <message>
-        <location filename="../monitorpage/busloadpage/busloadpage.ui" line="101"/>
-        <location filename="../monitorpage/busloadpage/busloadpage.ui" line="160"/>
         <source>Bus Load</source>
-        <translation>负载率</translation>
+        <translation type="vanished">负载率</translation>
     </message>
     <message>
-        <location filename="../monitorpage/busloadpage/busloadpage.ui" line="106"/>
         <source>Tx Mssage</source>
-        <translation>发送消息</translation>
+        <translation type="vanished">发送消息</translation>
     </message>
     <message>
-        <location filename="../monitorpage/busloadpage/busloadpage.ui" line="111"/>
         <source>Rx Message</source>
-        <translation>接收消息</translation>
+        <translation type="vanished">接收消息</translation>
     </message>
     <message>
-        <location filename="../monitorpage/busloadpage/busloadpage.ui" line="116"/>
         <source>CAN Standard</source>
-        <translation>标准CAN</translation>
+        <translation type="vanished">标准CAN</translation>
     </message>
     <message>
-        <location filename="../monitorpage/busloadpage/busloadpage.ui" line="121"/>
         <source>CAN Flexible</source>
-        <translation>CAN FD</translation>
+        <translation type="vanished">CAN FD</translation>
     </message>
     <message>
-        <location filename="../monitorpage/busloadpage/busloadpage.ui" line="126"/>
         <source>Standard Frame</source>
-        <translation>标准帧</translation>
+        <translation type="vanished">标准帧</translation>
     </message>
     <message>
-        <location filename="../monitorpage/busloadpage/busloadpage.ui" line="131"/>
         <source>Extended Frame</source>
-        <translation>扩展帧</translation>
+        <translation type="vanished">扩展帧</translation>
     </message>
     <message>
-        <location filename="../monitorpage/busloadpage/busloadpage.ui" line="136"/>
         <source>Error Frame</source>
-        <translation>错误帧</translation>
+        <translation type="vanished">错误帧</translation>
     </message>
     <message>
-        <location filename="../monitorpage/busloadpage/busloadpage.ui" line="141"/>
         <source>Discard  Frame</source>
-        <translation>丢弃帧</translation>
-    </message>
-    <message>
-        <location filename="../monitorpage/busloadpage/busloadpage.cpp" line="66"/>
-        <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished">丢弃帧</translation>
     </message>
 </context>
 <context>
@@ -294,6 +272,75 @@
     </message>
 </context>
 <context>
+    <name>CanStatisticsWidget</name>
+    <message>
+        <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="39"/>
+        <source>Frame Data</source>
+        <translation type="unfinished">数据</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="61"/>
+        <source>Channel</source>
+        <translation type="unfinished">通道</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="66"/>
+        <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="120"/>
+        <source>Bus Load</source>
+        <translation type="unfinished">负载率</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="71"/>
+        <source>Tx Message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="76"/>
+        <source>Rx Message</source>
+        <translation type="unfinished">接收消息</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="81"/>
+        <source>CAN Standard</source>
+        <translation type="unfinished">标准CAN</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="86"/>
+        <source>CAN Flexible</source>
+        <translation type="unfinished">CAN FD</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="91"/>
+        <source>Standard Frame</source>
+        <translation type="unfinished">标准帧</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="96"/>
+        <source>Extended Frame</source>
+        <translation type="unfinished">扩展帧</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="101"/>
+        <source>Error Frame</source>
+        <translation type="unfinished">错误帧</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="106"/>
+        <source>Discard Frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/canstatisticswidget.cpp" line="74"/>
+        <source>Reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CarConfigDialog</name>
     <message>
         <location filename="../carConfig/carconfigdialog.ui" line="14"/>
@@ -383,7 +430,7 @@
     <message>
         <location filename="../monitorpage/datawindow/datawindow.cpp" line="63"/>
         <source>Delete Signal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">删除信号</translation>
     </message>
     <message>
         <source>Remove Signal</source>
@@ -3926,12 +3973,12 @@
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="643"/>
         <source>Please confirm deletion</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">确认删除</translation>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="643"/>
         <source>This operation will permanently delete all content and cannot be undone. Please operate with caution.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">这个操作将删除所有已加载的信号，且不可撤销，请小心操作。</translation>
     </message>
 </context>
 <context>
@@ -4125,6 +4172,49 @@
     </message>
 </context>
 <context>
+    <name>LinStatisticsWidget</name>
+    <message>
+        <location filename="../monitorpage/statistics/linstatisticswidget.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/linstatisticswidget.ui" line="39"/>
+        <source>Frame Data</source>
+        <translation type="unfinished">数据</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/linstatisticswidget.ui" line="61"/>
+        <source>Channel</source>
+        <translation type="unfinished">通道</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/linstatisticswidget.ui" line="66"/>
+        <source>Tx Message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/linstatisticswidget.ui" line="71"/>
+        <source>Rx Message</source>
+        <translation type="unfinished">接收消息</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/linstatisticswidget.ui" line="76"/>
+        <source>Error Frame</source>
+        <translation type="unfinished">错误帧</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/linstatisticswidget.ui" line="81"/>
+        <source>Discard Frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/linstatisticswidget.cpp" line="71"/>
+        <source>Reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Log2Csv</name>
     <message>
         <location filename="../Log2CsvConvertor/log2csv.ui" line="14"/>
@@ -4217,12 +4307,12 @@
         <translation type="vanished">通道</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1375"/>
+        <location filename="../mainwindow.ui" line="1404"/>
         <source>Database</source>
         <translation>数据库</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="761"/>
+        <location filename="../mainwindow.ui" line="790"/>
         <source>Graphic</source>
         <translation>信号图表</translation>
     </message>
@@ -4243,27 +4333,27 @@
         <translation type="vanished">数据库加载</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="713"/>
+        <location filename="../mainwindow.ui" line="742"/>
         <source>Trace</source>
         <translation>消息监控</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="833"/>
+        <location filename="../mainwindow.ui" line="862"/>
         <source>Statistics</source>
         <translation>数据统计</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="869"/>
+        <location filename="../mainwindow.ui" line="898"/>
         <source>Logging</source>
         <translation>日志查看</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="797"/>
+        <location filename="../mainwindow.ui" line="826"/>
         <source>Data</source>
         <translation>信号数据</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="497"/>
+        <location filename="../mainwindow.ui" line="526"/>
         <source>Channel
 Setting </source>
         <translation>通道设置</translation>
@@ -4274,43 +4364,43 @@ Mapping</source>
         <translation type="vanished">通道映射</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="589"/>
+        <location filename="../mainwindow.ui" line="618"/>
         <source>Database
 Loadding</source>
         <translation>数据库设定</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="635"/>
+        <location filename="../mainwindow.ui" line="664"/>
         <source>Hardware
 Setting   </source>
         <translation>硬件设置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="931"/>
+        <location filename="../mainwindow.ui" line="960"/>
         <source>ECU Nodes</source>
         <translation>ECU节点</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="967"/>
+        <location filename="../mainwindow.ui" line="996"/>
         <source>Messages</source>
         <translation>消息配置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1003"/>
+        <location filename="../mainwindow.ui" line="1032"/>
         <source>Panel</source>
-        <translation>面板</translation>
+        <translation>仿真面板</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1039"/>
+        <location filename="../mainwindow.ui" line="1068"/>
         <source>Replay</source>
-        <translation>回放</translation>
+        <translation>日志回放</translation>
     </message>
     <message>
         <source>NewTask</source>
         <translation type="vanished">新建任务</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1163"/>
+        <location filename="../mainwindow.ui" line="1192"/>
         <source>SapyIDE</source>
         <translation>Sapy开发</translation>
     </message>
@@ -4323,7 +4413,7 @@ Setting   </source>
         <translation type="vanished">平铺</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="543"/>
+        <location filename="../mainwindow.ui" line="572"/>
         <source>Channels
 Mapping</source>
         <translation>通道映射</translation>
@@ -4359,86 +4449,86 @@ Mapping</source>
     <message>
         <location filename="../mainwindow.ui" line="121"/>
         <source>START</source>
-        <translation type="unfinished"></translation>
+        <translation>开始</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="352"/>
         <source>AutoTest</source>
-        <translation type="unfinished"></translation>
+        <translation>自动测试</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1101"/>
+        <location filename="../mainwindow.ui" line="1130"/>
         <source>Diagnose</source>
-        <translation type="unfinished"></translation>
+        <translation>诊断</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1199"/>
+        <location filename="../mainwindow.ui" line="1228"/>
         <source>Python
 Console</source>
-        <translation type="unfinished"></translation>
+        <translation>Python控制台</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1336"/>
+        <location filename="../mainwindow.ui" line="1365"/>
         <source>Project</source>
         <translation>项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1400"/>
+        <location filename="../mainwindow.ui" line="1429"/>
         <source>Tools</source>
         <translation>工具</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1425"/>
+        <location filename="../mainwindow.ui" line="1454"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1450"/>
+        <location filename="../mainwindow.ui" line="1479"/>
         <source>Help</source>
         <translation>帮助</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1463"/>
+        <location filename="../mainwindow.ui" line="1492"/>
         <source>Message Sender</source>
         <translation>消息发送中心</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1473"/>
+        <location filename="../mainwindow.ui" line="1502"/>
         <source>Firmware Upgrade</source>
         <translation>固件升级</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1483"/>
+        <location filename="../mainwindow.ui" line="1512"/>
         <source>Car Config Window</source>
         <translation>CarConfig窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1493"/>
+        <location filename="../mainwindow.ui" line="1522"/>
         <source>On-board Application</source>
         <translation>板载触摸屏应用</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1606"/>
+        <location filename="../mainwindow.ui" line="1635"/>
         <source>CAN DB</source>
-        <translation>CAN浏览器</translation>
+        <translation>CAN数据库</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1616"/>
+        <location filename="../mainwindow.ui" line="1645"/>
         <source>LIN DB</source>
-        <translation>LIN浏览器</translation>
+        <translation>LIN数据库</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1626"/>
+        <location filename="../mainwindow.ui" line="1655"/>
         <source>New Version</source>
         <translation>软件升级</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1636"/>
+        <location filename="../mainwindow.ui" line="1665"/>
         <source>Chinese</source>
         <translation>中文</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1646"/>
+        <location filename="../mainwindow.ui" line="1675"/>
         <source>English</source>
         <translation>英文</translation>
     </message>
@@ -4447,58 +4537,58 @@ Console</source>
         <translation type="vanished">重启设备</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1503"/>
+        <location filename="../mainwindow.ui" line="1532"/>
         <source>New Project</source>
         <translation>新建项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1513"/>
+        <location filename="../mainwindow.ui" line="1542"/>
         <source>Open Project</source>
         <translation>打开项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1523"/>
+        <location filename="../mainwindow.ui" line="1552"/>
         <location filename="../mainwindow.cpp" line="1554"/>
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1533"/>
+        <location filename="../mainwindow.ui" line="1562"/>
         <source>Save As</source>
         <translation>另存为</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1543"/>
+        <location filename="../mainwindow.ui" line="1572"/>
         <source>Export Project</source>
         <translation>导出项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1553"/>
+        <location filename="../mainwindow.ui" line="1582"/>
         <source>Import Porject</source>
         <translation>导入项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1563"/>
+        <location filename="../mainwindow.ui" line="1592"/>
         <source>Open Recent</source>
         <translation>最近打开</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1573"/>
+        <location filename="../mainwindow.ui" line="1602"/>
         <source>Exit</source>
         <translation>退出</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1583"/>
+        <location filename="../mainwindow.ui" line="1612"/>
         <source>Log2Csv Convertor</source>
         <translation>数据文件格式转换工具</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1586"/>
+        <location filename="../mainwindow.ui" line="1615"/>
         <source>Log2Csv</source>
         <translation>CSV文件转换</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1596"/>
+        <location filename="../mainwindow.ui" line="1625"/>
         <source>About</source>
         <translation>关于</translation>
     </message>
@@ -4511,88 +4601,98 @@ Console</source>
         <translation type="vanished">LIN LDF文件浏览器</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="624"/>
+        <location filename="../mainwindow.cpp" line="598"/>
         <source>Create DiagTask Window</source>
-        <translation type="unfinished"></translation>
+        <translation>创建诊断窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="630"/>
+        <location filename="../mainwindow.cpp" line="604"/>
         <source>Create Trace Window</source>
-        <translation type="unfinished"></translation>
+        <translation>创建Trace窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="636"/>
+        <location filename="../mainwindow.cpp" line="610"/>
         <source>Create Graphic Window</source>
-        <translation type="unfinished"></translation>
+        <translation>创建图表窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="642"/>
+        <location filename="../mainwindow.cpp" line="616"/>
         <source>Create Data Window</source>
-        <translation type="unfinished"></translation>
+        <translation>创建数据窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="648"/>
-        <source>Create Statistics Window</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="654"/>
+        <location filename="../mainwindow.cpp" line="631"/>
         <source>Create Logging Window</source>
-        <translation type="unfinished"></translation>
+        <translation>创建日志回放窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="660"/>
+        <location filename="../mainwindow.cpp" line="637"/>
         <source>Create CAN ECU Window</source>
-        <translation type="unfinished"></translation>
+        <translation>创建CAN ECU仿真窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="663"/>
+        <location filename="../mainwindow.cpp" line="640"/>
         <source>Create LIN ECU Window</source>
-        <translation type="unfinished"></translation>
+        <translation>创建LIN ECU仿真窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="669"/>
+        <location filename="../mainwindow.cpp" line="646"/>
         <source>Create CAN Message Window</source>
-        <translation type="unfinished"></translation>
+        <translation>创建CAN消息窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="672"/>
+        <location filename="../mainwindow.cpp" line="649"/>
         <source>Create LIN Message Window</source>
-        <translation type="unfinished"></translation>
+        <translation>创建LIN消息窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="678"/>
+        <location filename="../mainwindow.cpp" line="655"/>
         <source>Create Panel Window</source>
-        <translation type="unfinished"></translation>
+        <translation>创建仿真面板</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="684"/>
+        <location filename="../mainwindow.cpp" line="661"/>
         <source>Create Replay Window</source>
-        <translation type="unfinished"></translation>
+        <translation>创建消息回放窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="816"/>
+        <location filename="../mainwindow.cpp" line="793"/>
         <source>Page %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="863"/>
+        <location filename="../mainwindow.cpp" line="840"/>
         <source>Trace Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="871"/>
+        <location filename="../mainwindow.cpp" line="848"/>
         <source>Graphic Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="879"/>
+        <location filename="../mainwindow.cpp" line="856"/>
         <source>Data Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="887"/>
-        <source>Statistics Window %1</source>
+        <location filename="../mainwindow.cpp" line="622"/>
+        <source>Create Can Statistics Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="625"/>
+        <source>Create Lin Statistics Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="874"/>
+        <source>Can Statistics Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="890"/>
+        <source>Lin Statistics Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4643,12 +4743,12 @@ Console</source>
     <message>
         <location filename="../mainwindow.cpp" line="1554"/>
         <source>Discard</source>
-        <translation type="unfinished"></translation>
+        <translation>忽略</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="1554"/>
         <source>Cancel</source>
-        <translation type="unfinished">取消</translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="1556"/>
@@ -4658,7 +4758,7 @@ Console</source>
     <message>
         <location filename="../mainwindow.cpp" line="1557"/>
         <source>The running project is going to be closed, current settings will be lost.Do you want to save the settings?</source>
-        <translation type="unfinished"></translation>
+        <translation>软件将要关闭，已经设定的参数将被删除。是否需要保存当前项目？</translation>
     </message>
 </context>
 <context>

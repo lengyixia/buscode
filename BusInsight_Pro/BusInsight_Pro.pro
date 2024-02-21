@@ -36,9 +36,6 @@ FORMS += \
     nodeconfiguration/hexeditdialog.ui \
     nodeconfiguration/lin/ecu/linconfigurationwidget.ui \
     nodeconfiguration/lin/schedule/linscheduledialog.ui \
-    onboardapplication/sscreenconfigdialog.ui \
-    onboardapplication/sscreenitemdialog.ui \
-    onboardapplication/sscreenmntitemdialog.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
     simplecontrols/appinputdialog.ui \
@@ -57,7 +54,6 @@ HEADERS += \
     aboutdialog/aboutdialog.h \
     app_version.h \
     Log2CsvConvertor/log2csv.h \
-    Log2CsvConvertor/logparser.h \
     Log2CsvConvertor/logtocsvconvertor.h \
     appconfig.h \
     appsingleton.h \
@@ -84,7 +80,6 @@ HEADERS += \
     framedata.h \
     globalconstants.h \
     iconfig.h \
-    iproject.h \
     logformat.h \
     monitorpage/graphicpage/graphicwidget.h \
     monitorpage/logviewwindow/logviewthread.h \
@@ -127,15 +122,11 @@ HEADERS += \
     nodeconfiguration/lin/ecu/linsigdelegate.h \
     nodeconfiguration/lin/ecu/linsigmodel.h \
     nodeconfiguration/lin/schedule/linscheduledialog.h \
-    onboardapplication/sscreenconfigdialog.h \
-    onboardapplication/sscreenitemdialog.h \
-    onboardapplication/sscreenmntitemdialog.h \
     periodicmessage/canperiodicmessage.h \
     periodicmessage/fxrperiodicmessage.h \
     periodicmessage/linperiodicmessage.h \
     periodicmessage/lintransmitter.h \
     periodicmessage/sendcanmsgtask.h \
-    project.h \
     projectManager/projecthelp/projectloadhelper.h \
     projectManager/projecthelp/projectsavehelper.h \
     projectManager/projectmanager.h \
@@ -174,7 +165,6 @@ HEADERS += \
     simulationpage/simulationnode/linschedulenode.h \
     simulationpage/simulationpage.h \
     simulationpage/virtualnode.h \
-    totalmessage.h \
     uds/ServiceTreeItem.h \
     uds/cdddata.h \
     uds/cddmenumodel.h \
@@ -207,23 +197,12 @@ HEADERS += \
     upgrade/updater.h \
     xbase/ecuresource.h \
     xbase/ecutypes.h \
-    xbase/xcanmessage.h \
-    xbase/xcanpacket.h \
-    xbase/xdbelements.h \
-    xbase/xdecoder.h \
-    xbase/xmessage.h \
-    xbase/xnetwork.h \
-    xbase/xsimulator.h \
-    xblock/saveconfiginterface.h \
-    xblock/xblock.h \
-    xbusframe.h \
-    xtrigger.h
+    xblock/saveconfiginterface.h
 
 
 SOURCES += \
     aboutdialog/aboutdialog.cpp \
     Log2CsvConvertor/log2csv.cpp \
-    Log2CsvConvertor/logparser.cpp \
     Log2CsvConvertor/logtocsvconvertor.cpp \
     appconfig.cpp \
     canbittiming.cpp \
@@ -246,7 +225,6 @@ SOURCES += \
     devicesetting/msgsenderdialog.cpp \
     globalconstants.cpp \
     iconfig.cpp \
-    iproject.cpp \
 #    logwriter.cpp \
     monitorpage/graphicpage/graphicwidget.cpp \
     monitorpage/logviewwindow/logviewthread.cpp \
@@ -289,15 +267,11 @@ SOURCES += \
     nodeconfiguration/lin/ecu/linsigdelegate.cpp \
     nodeconfiguration/lin/ecu/linsigmodel.cpp \
     nodeconfiguration/lin/schedule/linscheduledialog.cpp \
-    onboardapplication/sscreenconfigdialog.cpp \
-    onboardapplication/sscreenitemdialog.cpp \
-    onboardapplication/sscreenmntitemdialog.cpp \
     periodicmessage/canperiodicmessage.cpp \
     periodicmessage/fxrperiodicmessage.cpp \
     periodicmessage/linperiodicmessage.cpp \
     periodicmessage/lintransmitter.cpp \
     periodicmessage/sendcanmsgtask.cpp \
-    project.cpp \
     projectManager/projecthelp/projectloadhelper.cpp \
     projectManager/projecthelp/projectsavehelper.cpp \
     projectManager/projectmanager.cpp \
@@ -333,7 +307,6 @@ SOURCES += \
     simulationpage/simulationnode/linschedulenode.cpp \
     simulationpage/simulationpage.cpp \
     simulationpage/virtualnode.cpp \
-    totalmessage.cpp \
     uds/ServiceTreeItem.cpp \
     uds/cdddata.cpp \
     uds/cddmenumodel.cpp \
@@ -367,19 +340,8 @@ SOURCES += \
     upgrade/updatedialog.cpp \
     upgrade/updater.cpp \
     xbase/ecuresource.cpp \
-    xbase/xcanmessage.cpp \
-    xbase/xcanpacket.cpp \
-    xbase/xdbelements.cpp \
-    xbase/xdecoder.cpp \
-    xbase/xmessage.cpp \
-    xbase/xnetwork.cpp \
-    xbase/xsimulator.cpp \
     xblock/saveconfiginterface.cpp \
-    xblock/xblock.cpp \
-    xbusframe.cpp \
-    xcmdframe.cpp \
-    xcommdefine.cpp \
-    xtrigger.cpp
+    xcommdefine.cpp
 
 # You can also make your code fail to compile if it uses deprecated APIs.
 # In order to do so, uncomment the following line.
@@ -425,21 +387,11 @@ INCLUDEPATH += $$PWD/libqcustomplot
 INCLUDEPATH += $$PWD/libpythonqt/src
 INCLUDEPATH += $$PWD/libpythonqt/src/gui
 
-#include($$PWD/libspx/libspx.pri)
-#include($$PWD/libqxtbase/libqxtbase.pri)
-#include($$PWD/libbinlog/libbinlog.pri)
-#include($$PWD/libqtdbc/libqtdbc.pri)
-#include($$PWD/libqtldf/libqtldf.pri)
 include($$PWD/libqcustomplot/libqcustomplot.pri)
-#include($$PWD/qtcsv/qtcsv.pri)
-# include($$PWD/libpythonqt/build/common.prf)
+
 include($$PWD/libpythonqt/build/python.prf)
 include($$PWD/libpythonqt/libpythonqt.pri)
 include($$PWD/utils/utils.pri)
-#include($$PWD/libqtfibex/libQtFibex.pri)
-#include($$PWD/libqScintilla/libqScintilla.pri)
-#include($$PWD/libmaterial/libmaterial.pri)
-
 
 #动态库头文件
 INCLUDEPATH += $$PWD/../libqScintilla

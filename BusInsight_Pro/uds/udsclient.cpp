@@ -5,7 +5,6 @@
 #include <QDebug>
 #include <QEventLoop>
 #include "wizbus_dolin.h"
-#include "xbusframe.h"
 //#include "diagnosticsettingdialog.h"
 
 /// @date: 2023.08.30 change by name
@@ -13,9 +12,9 @@
 extern int m_udsResult;
 UDSClient::UDSClient(UDSTPLayerBase *tpLayer, QObject *parent,QString name,UDSTPType m_tplayertype)
     : QObject(parent)
+    , m_tplayertype(m_tplayertype)
     , chnname(name),
-      m_tpLayer(tpLayer),
-    m_tplayertype(m_tplayertype)
+    m_tpLayer(tpLayer)
 {
     m_sendTimer = new QTimer(this);
     m_sendTimer->setSingleShot(true);
@@ -246,17 +245,6 @@ void UDSClient::revData(QByteArray mdata)
  */
 bool UDSClient::sendRequestNoResponse(quint32 id, const QByteArray &pdu)
 {
-    QByteArray buffer, ba;
-	quint8 dlen;
-
-    ba = XBusFrame::buildHeader(id, m_tpLayer->bus());
-    buffer.append(ba);
-
-    dlen = (quint8)(pdu.size());
-    buffer.append(dlen);
-    buffer.append(pdu);
-
-    m_tpLayer->sendRawData(buffer);
     return true;
 }
 
@@ -269,14 +257,7 @@ void UDSClient::sendTestPresent(quint32 id)
 int UDSClient::request(quint32 id, const QByteArray &requestPdu, QByteArray &responsePdu,
                        bool isSuppressPositiveResponse, int timeout)
 {
-//    Q_UNUSED(isSuppressPositiveResponse);
     int ret = static_cast<int>(UDSReply::NoError);
-
-//    bool isSPR = false;
-//    if (requestPdu.size() >= 2) {
-//        isSPR = requestPdu.at(1)&0x80?true:false;
-//    }
-
     if (isSuppressPositiveResponse) {
         // no response need, return immediatly without waiting
         sendRequestNoResponse(id, requestPdu);

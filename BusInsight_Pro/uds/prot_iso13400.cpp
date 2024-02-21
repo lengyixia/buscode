@@ -10,14 +10,14 @@
 #include <QTimer>
 #include <QDebug>
 #include <QApplication>
+#include <QThread>
 
-//#include "log.h"
 
 /// @date: 2023.08.30 change by name
 /// @brief:
 ///
-DoIPClient::DoIPClient(IProject *p, int bus, QObject *parent)
-    : UDSTPLayerBase(p, bus, parent),m_UseManuset(false)
+DoIPClient::DoIPClient(int bus, QObject *parent)
+    : UDSTPLayerBase(bus, parent),m_UseManuset(false)
 {
     scanNetWorkInterfaces();
     m_loopTimer.setInterval(m_internals);

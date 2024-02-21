@@ -34,7 +34,7 @@ public:
     void init();
     void addListenPort(const std::string& name);
     void removeListenPort(const std::string& name);
-    bool isConnectToServer()const{return m_EngConnect->getIsConnect();}
+    IEngineConnect::ConnectState getConnectState()const{return m_EngConnect->getConnectState();}
     int getAllPorts(WizbusProtocol type,std::list<std::string>& list);
     int getAllDevices(std::list<std::string>& list);
     std::string getDevFirmware(const std::string& name);

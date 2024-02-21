@@ -2,13 +2,12 @@
 #include "ui_udstestdialog.h"
 #include "prot_iso15765.h"
 
-UdsTestDialog::UdsTestDialog(IProject *p, QWidget *parent)
+UdsTestDialog::UdsTestDialog(QWidget *parent)
     : QDialog(parent)
     , ui(new Ui::UdsTestDialog)
-    , m_pro(p)
 {
     ui->setupUi(this);
-    m_tplayer = new ISO15765(m_pro, 0, this);
+    m_tplayer = new ISO15765(0, this);
     m_udsClient = new UDSClient(m_tplayer, this);
 
     connect(m_udsClient, &UDSClient::negativePendingReceived, this, [&](const QByteArray &adu){

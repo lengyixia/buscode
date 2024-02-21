@@ -4,13 +4,11 @@
 #define SAPA_SUPPORT
 #include <QObject>
 #include <QMetaType>
-#include "xtrigger.h"
 
 #include "writer.h"
 #include "stringdata.h"
 #include "notifier.h"
-#include "logparser.h"
-#include "iproject.h"
+#include "busdataframe.h"
 
 enum ConvertFinishedState {
     ConvertStoppedParsing,
@@ -26,7 +24,7 @@ class LogToCsvConvertor : public QObject
 {
     Q_OBJECT
 public:
-    explicit LogToCsvConvertor(IProject *pro, QObject *parent = nullptr);
+    explicit LogToCsvConvertor(QObject *parent = nullptr);
     ~LogToCsvConvertor();
     void startConvert();
     void cancelConvert();
@@ -58,7 +56,7 @@ public:
     };
 
 
-    explicit ConvertorWorker(IProject *pro, QObject *parent = nullptr);
+    explicit ConvertorWorker( QObject *parent = nullptr);
     ~ConvertorWorker();
 
     void startConvert();
@@ -77,16 +75,13 @@ public slots:
     void setInputLogName(const QString &logName);
 
 private:
-    bool collectFrameToStringData(QtCSV::StringData &strData, QList<XFrameData> *m_frameList);
+    bool collectFrameToStringData(QtCSV::StringData &strData, QList<BusDataFrame> &m_frameList);
     bool wirteToCsv(const QtCSV::StringData &strData);
-    void parseFromDBC(QtCSV::StringData &strData, XFrameData &fd);
+    void parseFromDBC(QtCSV::StringData &strData, BusDataFrame &fd);
     const QString SUFFIX_CSV = ".csv";
     QString m_inputLogName;
-    IProject *m_pro;
-    LogParser *m_logParser;
     QtCSV::Notifier *m_notifier;
     ConvertState m_convertState = ConvertStopped;
-    QList<XFrameData> m_frameList;
 
 };
 Q_DECLARE_METATYPE(ConvertFinishedState)

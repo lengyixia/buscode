@@ -4,8 +4,7 @@
 //#include "netframe.h"
 #include "pycontainer.h"
 #include "udsserviceobject.h"
-#include "xframelogger.h"
-#include "iproject.h"
+
 #include "msgfilter.h"
 #include "eventThread.h"
 
@@ -13,6 +12,7 @@
 #include <QList>
 #include <QDebug>
 #include <QTimer>
+#include "framedata.h"
 
 class BsMessage
 {
@@ -127,7 +127,6 @@ public:
 
         bool isLogging = false;
         QString logFileName;
-        XFrameLogger *logger = nullptr;
         MsgFilter *msgFilter;
 
     };
@@ -140,7 +139,6 @@ public:
     void transToStrPara(BsCore::eventType type, const QVariant &para, QString &strPara);
     bool moduleExist(const QString &moduleName) { return m_modulesInfo.contains(moduleName); }
     void deleteModule(QString moduleName);
-    void setIProject(IProject *pro);
     PyContainer *container() const;
     QString curChannel = "CAN-1";
 
@@ -289,7 +287,6 @@ private:
     void killThreads();
     int switchLog(const QString &moduleName, bool isLogging);
 
-    IProject *m_pro;
     QByteArray m_protocolIdArray;
     QVector<bool> m_isProtocolEnable;
     QMap<int, bool> m_protocolIdMap;

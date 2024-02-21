@@ -3,6 +3,7 @@
 #include "connobject.h"
 #include "databasemanager.h"
 #include "projectobject.h"
+#include "DBCHelper.h"
 
 #include <DBCHelper.h>
 

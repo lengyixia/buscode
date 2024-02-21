@@ -1,13 +1,12 @@
 ﻿#ifndef ISOTPSETTING_H
 #define ISOTPSETTING_H
-#include "iproject.h"
 #include <QObject>
 
 class ISOTPSetting : public QObject
 {
     Q_OBJECT
 public:
-    explicit ISOTPSetting(IProject *p, QObject *parent = nullptr);
+    explicit ISOTPSetting(QObject *parent = nullptr);
 
     void configureISOTPSetting();
     void configureReceiveData(int chn);
@@ -51,7 +50,6 @@ public:
     quint8 RxFlwCtrlSTmin;
 
     quint8 m_currentChannel;
-    IProject *pro;
 };
 
 #endif // ISOTPSETTING_H

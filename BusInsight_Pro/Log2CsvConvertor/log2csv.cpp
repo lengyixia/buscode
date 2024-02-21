@@ -1,7 +1,6 @@
 #include "log2csv.h"
 #include "ui_log2csv.h"
 #include "utils.h"
-#include "logparser.h"
 #include <QFileDialog>
 #include <QDir>
 #include <QMessageBox>
@@ -14,7 +13,7 @@ Log2Csv::Log2Csv(QWidget *parent) :
     ui->setupUi(this);
     qRegisterMetaType<ConvertFinishedState>("ConvertFinishedState");
 
-    m_convertor = new LogToCsvConvertor(m_pro, this);
+    m_convertor = new LogToCsvConvertor(this);
     connect(m_convertor, &LogToCsvConvertor::sigCurrentParseProgress, this, &Log2Csv::currentParseProgress);
     connect(m_convertor, &LogToCsvConvertor::sigCollectingFrameProgress, this, &Log2Csv::currentCollectingFrameProgress);
     connect(m_convertor, &LogToCsvConvertor::sigCurrentWriteProgress, this, &Log2Csv::currentWriteProgress);
@@ -28,13 +27,6 @@ Log2Csv::~Log2Csv()
 
 void Log2Csv::on_pbImportBinLogFile_clicked()
 {
-//    m_logFileInputName = QFileDialog::getOpenFileName(this,
-//                                                  tr("Open Log file"),
-//                                                  QDir::currentPath(),
-//                                                  tr("BusInsight Log Files(*.bin *.asc *.blf)"));
-//    if (m_logFileInputName.isEmpty()) {
-//        return;
-//    }
     QFileDialog dialog(this);
         dialog.setFileMode(QFileDialog::ExistingFile);
         dialog.setNameFilter(tr("BusInsight Log Files (*.bin *.asc *.blf)"));
@@ -53,13 +45,6 @@ void Log2Csv::on_pbImportBinLogFile_clicked()
             // 用户选择取消，执行相应处理...
             return;
         }
-
-//    QFileInfo fileInfo(m_logFileInputName);
-//    m_logFileOutputName = fileInfo.absolutePath() +"/"+ fileInfo.baseName() + SUFFIX_CSV;
-//    qInfo()<<"output file"<<m_logFileOutputName;
-
-//    m_convertor->setInputLogName(m_logFileInputName);
-//    m_convertor->startConvert();
 
 }
 

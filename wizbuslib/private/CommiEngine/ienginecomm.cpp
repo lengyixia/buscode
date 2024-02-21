@@ -1,25 +1,15 @@
 #include "ienginecomm.h"
 #include "icommunication.h"
-#include <iostream>
 #include <fstream>
 #include <codecvt>
 #include <locale>
 #include <regex>
-#include <stdio.h>
 #include <shlobj.h>
 #include <string>
 #include <vector>
-#include <memory>
-#include <algorithm>
 #include <cstring>
-#include <map>
-#include <set>
-#include <list>
-#include <sstream>
 #include <cstdlib>
-#include <iomanip>
 #include <thread>
-#include "factoryglobal.h"
 
 using namespace wizbus;
 #define IENGINE_LISTEN_PORT 52226
@@ -128,7 +118,7 @@ bool IEngineConnect::readPortFromShanm(uint16_t &port)
 
 void IEngineConnect::disconnectToServer()
 {
-    if(!isConnnect&&m_socket == INVALID_SOCKET)
+    if(ConnectSuccess!=connectState.load(std::memory_order_acquire)&&m_socket == INVALID_SOCKET)
        return;
     closeSocketWhenQuit();   //关闭 socket
 }
@@ -140,7 +130,7 @@ void IEngineConnect::startRead()
 
 int IEngineConnect::writeData(const wbByteArray &data)
 {
-    if(!isConnnect)
+    if(ConnectSuccess!=connectState.load(std::memory_order_relaxed))
     {
         return 0;
     }
@@ -154,7 +144,7 @@ int IEngineConnect::writeData(const wbByteArray &data)
 
 std::pair<uint16_t, bool> IEngineConnect::getPortAndState() const
 {
-    return std::make_pair(m_serverPort,isConnnect);
+    return std::make_pair(m_serverPort,connectState.load(std::memory_order_relaxed)==ConnectSuccess);
 }
 
 void IEngineConnect::stopRead()
@@ -176,10 +166,10 @@ void IEngineConnect::readTask()
         {
            break;
         }
-        if(!isConnnect)
+        if(ConnectSuccess!=connectState.load(std::memory_order_relaxed))
         {
             reconnectIengine();//尝试建立连接
-            if(!isConnnect)
+            if(ConnectSuccess!=connectState.load(std::memory_order_relaxed))
                 {
                     std::this_thread::sleep_for(std::chrono::milliseconds(1000));
                     continue;
@@ -224,7 +214,7 @@ void IEngineConnect::closeIengineSocket()
         closesocket(m_socket);
         m_socket = INVALID_SOCKET;
     }
-    isConnnect = false;
+    connectState.store(ConnectNotStart,std::memory_order_relaxed);
     m_parent->noticefyCommStateChange(false);
 }
 
@@ -235,7 +225,7 @@ void IEngineConnect::closeSocketWhenQuit()
         closesocket(m_socket);
         m_socket = INVALID_SOCKET;
     }
-    isConnnect = false;
+    connectState.store(ConnectNotStart,std::memory_order_relaxed);
 }
 
 void IEngineConnect::connectEngineWhenStart()
@@ -266,11 +256,11 @@ void IEngineConnect::connectEngineWhenStart()
         status = connect(m_socket, reinterpret_cast<SOCKADDR *>(&serverAddr), sizeof(serverAddr));
         if(status != 0)
         {
-                isConnnect=false;
+            connectState.store(ConnectFail,std::memory_order_relaxed);
                 goto CERROR;
         }
     }
-    isConnnect = true;
+    connectState.store(ConnectSuccess,std::memory_order_relaxed);
 CERROR:
     m_parent->doSomethingWhendFirstConn();
     return;
@@ -304,12 +294,12 @@ void IEngineConnect::reconnectIengine()
         status = connect(m_socket, reinterpret_cast<SOCKADDR *>(&serverAddr), sizeof(serverAddr));
         if(status != 0)
         {
-                isConnnect=false;
-                return ;
+            connectState.store(ConnectFail,std::memory_order_relaxed);
+            return ;
         }
     }
-    isConnnect = true;
-    m_parent->noticefyCommStateChange(isConnnect);
+    connectState.store(ConnectSuccess,std::memory_order_relaxed);
+    m_parent->noticefyCommStateChange(connectState.load(memory_order_relaxed)==ConnectSuccess);
     m_parent->startReAddNowPort();
     return ;
 }

@@ -28,12 +28,11 @@
 
 
 extern bool isChinese;
-DiagnosticSettingDialog::DiagnosticSettingDialog(QString name,IProject *pro, ServiceModel *model, QWidget *parent)
+DiagnosticSettingDialog::DiagnosticSettingDialog(QString name, ServiceModel *model, QWidget *parent)
     : QWidget(parent),
       m_channelName(name),
       ui(new Ui::DiagnosticSettingDialog),
       m_isotpSettings(new ISO15765Settings),
-      m_pro(pro),
       m_model(model)
 //      m_iniNodeSetting(pro->getConf(SimulationView::prefix + QString("s"))[SimulationView::prefix + QString::number(1)])
 {
@@ -195,9 +194,9 @@ DiagnosticSettingDialog::~DiagnosticSettingDialog()
 
 void DiagnosticSettingDialog::initTransportLayer()
 {
-    m_iso15765 = new class ISO15765(m_pro, m_bus);
-    m_doip = new DoIPClient(m_pro, m_bus);
-    m_dolin = new DoLIN(m_pro, m_bus);
+    m_iso15765 = new class ISO15765(m_bus);
+    m_doip = new DoIPClient(m_bus);
+    m_dolin = new DoLIN(m_bus);
     connect(m_doip, &DoIPClient::sigGotUdpAnnounceMents, this, &DiagnosticSettingDialog::updateDoIPSettings);
     connect(m_doip, &DoIPClient::sigEntityIsReady, this, &DiagnosticSettingDialog::doipEntityRoutineActivationChanged);
     connect(this, &DiagnosticSettingDialog::sigSendRequestVehicleId, m_doip, &DoIPClient::sendVehicleIdentificationRequest);

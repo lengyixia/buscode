@@ -1,8 +1,5 @@
 ﻿#include "prot_iso15765.h"
 #include "xcommdefine.h"
-#include "xcmdframe.h"
-//#include "log.h"
-//#include "appglobals.h"
 #include "wizbus_docan.h"
 #include <QDebug>
 
@@ -51,79 +48,6 @@ QByteArray ISOTPAdu::buildDataAdu(quint32 id, const QByteArray &pdu, int bus)
 
     return adu;
 }
-
-////QByteArray ISOTPAdu::buildCmdTxOptAdu(quint32 rxFCId, quint8 xx,
-////                                      quint8 yy, quint8 xd, int bus)
-////{
-////    QByteArray adu;
-////    quint8 cmd;
-
-////    if (bus == 0) {
-////        cmd = ISOTPAdu::eCmdCAN1;
-////    } else {
-////        cmd = ISOTPAdu::eCmdCAN2;
-////    }
-////    adu.append(cmd|0x04);
-////    adu.append(eConfTxOptRxFCId);
-////    adu.append(xx);
-////    adu.append(yy);
-////    adu.append(buildIdArray(rxFCId));
-////    if (IS_BIT_SET(xx, 2)) {
-////        adu.append(xd);
-////    }
-
-////    return adu;
-////}
-
-////QByteArray ISOTPAdu::buildCmdRxOptAdu(quint32 rxId, quint32 rxIdMask,
-////                                      quint8 xx, quint8 xd, quint8 xdMask, int bus)
-////{
-////    QByteArray adu;
-////    quint8 cmd;
-
-////    if (bus == 0) {
-////        cmd = ISOTPAdu::eCmdCAN1;
-////    } else {
-////        cmd = ISOTPAdu::eCmdCAN2;
-////    }
-////    adu.append(cmd|0x04);
-////    adu.append(eConfRxOptRxId);
-////    adu.append(xx);
-////    adu.append(buildIdArray(rxId));
-////    if (IS_BIT_SET(xx, 2)) {
-////        adu.append(xd);
-////    }
-////    adu.append(buildIdArray(rxIdMask, IS_EXTENDED(rxId)));
-////    if (IS_BIT_SET(xx, 2)) {
-////        adu.append(xdMask);
-////    }
-
-////    return adu;
-////}
-
-////QByteArray ISOTPAdu::buildCmdFCOptAdu(quint32 txFCId, quint8 xx,
-////                                      quint8 yy, quint8 zz, quint8 xd, int bus)
-////{
-////    QByteArray adu;
-////    quint8 cmd;
-
-////    if (bus == 0) {
-////        cmd = ISOTPAdu::eCmdCAN1;
-////    } else {
-////        cmd = ISOTPAdu::eCmdCAN2;
-////    }
-////    adu.append(cmd|0x04);
-////    adu.append(eConfFCOptTxFCId);
-////    adu.append(xx);
-////    adu.append(yy);
-////    adu.append(zz);
-////    adu.append(buildIdArray(txFCId));
-////    if (IS_BIT_SET(xx, 2)) {
-////        adu.append(xd);
-////    }
-
-////    return adu;
-////}
 
 // This construct function should only be used for isotp response
 ISOTPAdu::ISOTPAdu(const QByteArray &adu, const ISO15765Settings &s)
@@ -316,7 +240,7 @@ static QByteArray buildCmdPaddingValueAdu(const ISO15765Settings &s, int subCmd,
     quint8 cmd;
     char zero = 0;
 
-    cmd = (bus == BUS_CAN1) ? ISOTPAdu::eCmdCAN1 : ISOTPAdu::eCmdCAN2;
+    cmd = (bus == 0) ? ISOTPAdu::eCmdCAN1 : ISOTPAdu::eCmdCAN2;
     adu.append(cmd|0x04);
     adu.append(ISOTPAdu::eConfPaddingValueId);
     adu.append(subCmd);
@@ -339,30 +263,14 @@ static QByteArray buildCmdPaddingValueAdu(const ISO15765Settings &s, int subCmd,
     return adu;
 }
 
-ISO15765::ISO15765(IProject *p, int bus, QObject *parent)
-   : UDSTPLayerBase(p, bus, parent)
+ISO15765::ISO15765(int bus, QObject *parent)
+   : UDSTPLayerBase(bus, parent)
 {
-    connect(m_pro, &IProject::halIsotpResponse, this, &ISO15765::handleResponse);
 }
 
 void ISO15765::initilaize()
 {
-    quint8 isotp = (m_bus == 0) ? 0xc0 : 0xc8;
 
-//    QSet<quint8> ss = AppGlobals::instance().ssBusProtocol();
-
-//    if (m_ssBusProtocol != ss) {
-//        if (!ss.contains(isotp)) {
-
-//            QSet<quint8> protocol;
-//            protocol.insert(isotp);
-
-//            QByteArray adu = XCmdFrame::buildCfgCmdEnableProtocol(ss, protocol);
-//            m_pro->sendMsgRaw(adu);
-//        }
-
-//        m_ssBusProtocol = ss;
-//    }
 }
 
 void ISO15765::initProtocols(bool isConnected)
@@ -379,7 +287,7 @@ quint32 ISO15765::getRxId() const
 
 void ISO15765::sendRawData(const QByteArray &ba)
 {
-//    m_pro->sendMsgRaw(ba);
+
 }
 
 void ISO15765::setSettings(const ISO15765Settings &s, bool isAlwaysSetting)
@@ -398,18 +306,6 @@ const ISO15765Settings &ISO15765::settings() const
 
 void ISO15765::applySettings()
 {
-//    QByteArray adu;
-//    adu = buildCmdTxOptAdu(m_settings, m_bus);
-//    m_pro->sendMsgRaw(adu);
-//    adu = buildCmdRxOptAdu(m_settings, m_bus);
-//    m_pro->sendMsgRaw(adu);
-//    adu = buildCmdFCOptAdu(m_settings, m_bus);
-//    m_pro->sendMsgRaw(adu);
-//    adu = buildCmdPaddingValueAdu(m_settings, ISOTPAdu::eTxDataPadding, m_bus);
-//    m_pro->sendMsgRaw(adu);
-//    adu = buildCmdPaddingValueAdu(m_settings, ISOTPAdu::eTxFcPadding, m_bus);
-//    m_pro->sendMsgRaw(adu);
-
     return;
 }
 
@@ -418,7 +314,6 @@ void ISO15765::send(quint32 id, const QByteArray &data)
     ISOTPAdu isotpAdu(ISOTPAdu::eDataSend, id, data, m_settings, m_bus);
     const QByteArray &adu = isotpAdu.adu();
     qWarning() << "ISO15765::send" << adu.toHex(' ').constData();
-//    m_pro->sendMsgRaw(adu);
 
 }
 

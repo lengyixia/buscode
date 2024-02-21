@@ -3,9 +3,8 @@
 
 #include <QDebug>
 
-ISOTPSetting::ISOTPSetting(IProject *p, QObject *parent)
+ISOTPSetting::ISOTPSetting(QObject *parent)
     : QObject(parent),
-      pro(p),
       m_currentChannel(0)
 {
 

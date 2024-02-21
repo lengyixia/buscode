@@ -314,7 +314,7 @@ WB_SHARED_EXPORT int    wbClearCanRecvFilter(const wb_int8_t *chnName);
 WB_SHARED_EXPORT int    wbSetCanSamplePoint(const wb_int8_t *chnName,
                                             const SamplePoint* sample,
                                                   wb_uint8_t option,
-                                                  wb_uint8_t  isDataField
+                                                  wb_uint8_t isDataField
                                                );
 /*!
  *  get current sampling points for the CAN channel

@@ -205,19 +205,21 @@ void ICommunication::makeIengineFuncData(IEngFunction func,TxDataArray &dest, co
 
 int ICommunication::getAllPorts(WizbusProtocol type, std::list<std::string> &list)
 {
-    if(!isConnectToServer())
+    while(getConnectState()==IEngineConnect::ConnectNotStart)
     {
-        return IENGINE_NOT_CONNECT;
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+    if(getConnectState()==IEngineConnect::ConnectFail)
+    {
+        return IENGINE_CONNECT_FAIL;
     }
     getAllDevices();
     TxDataArray txarr(new wbByteArray());
     makeIengineFuncData(RequestPort,txarr);
     addDataToTxList(txarr);
-    // std::cout << "start:" << std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count() << std::endl;
     std::unique_lock<std::mutex> lock(getInfoMutex);
     getPortInfoCv.wait_for(lock,std::chrono::milliseconds(1000));
     std::shared_lock<std::shared_mutex> mlock(portMapMutex);
-    // std::cout << "end:" << std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count() << std::endl;
     if(m_PortMap.empty())
         return NO_PORT_FOUND;
     if(type==WizbusUNKNOWN)
@@ -239,9 +241,13 @@ int ICommunication::getAllPorts(WizbusProtocol type, std::list<std::string> &lis
 
 int ICommunication::getAllDevices(std::list<std::string> &list)
 {
-    if(!isConnectToServer())
+    while(getConnectState()==IEngineConnect::ConnectNotStart)
     {
-        return IENGINE_NOT_CONNECT;
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+    if(getConnectState()==IEngineConnect::ConnectFail)
+    {
+        return IENGINE_CONNECT_FAIL;
     }
     getAllDevices();
     std::unique_lock<std::mutex> lock(getInfoMutex);
@@ -274,8 +280,8 @@ void ICommunication::getAllDevices()
 
 int ICommunication::addDataToTxList(TxDataArray data)
 {
-    if(!m_EngConnect->getIsConnect())
-        return IENGINE_NOT_CONNECT;
+    if(m_EngConnect->getConnectState()!=IEngineConnect::ConnectSuccess)
+        return IENGINE_CONNECT_FAIL;
     moodycamel::ProducerToken ptok(dataToTxDev);
     dataToTxDev.enqueue(ptok,data);
     writeCv.notify_all();
@@ -405,11 +411,6 @@ ICommunication::ICommunication(UserManager * mna):dataToTxDev(1000),m_usermanage
     std::cout<<"icommunication start!"<<std::endl;
     m_EngConnect=new IEngineConnect(this);
     dataToTx.resize(OneTimeSendCount);
-    //转移到doSomethingWhendFirstConn 中
-    // if(m_EngConnect->getIsConnect())
-    //     startReAddNowPort();
-    // m_EngConnect->startRead();
-    // startSend();
     std::cout<<"icommunication start over!"<<std::endl;
 }
 
@@ -420,7 +421,6 @@ int ICommunication::sendDataToIengine(const TxDataArray &data)
     IengineCommProtocol::packDataToEngine(*data,arr);
 
     txBytes+= m_EngConnect->writeData(arr);
-//    coutVectorData(arr,"tx to iengine:");
     return SUCCESS;
 }
 
