@@ -182,7 +182,7 @@ class ISO15765 : public UDSTPLayerBase
 {
     Q_OBJECT
 public:
-    explicit ISO15765(IProject *p, int bus, QObject *parent = nullptr);
+    explicit ISO15765(int bus, QObject *parent = nullptr);
     quint32 getRxId() const;
 
     virtual void initilaize();

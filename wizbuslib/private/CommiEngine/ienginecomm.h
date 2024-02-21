@@ -5,11 +5,8 @@
 #include <string>
 #include <thread>
 #include <atomic>
-#include <chrono>
 #include <WinSock2.h>
 #include <Windows.h>
-#include <condition_variable>
-#include <mutex>
 #include <GlobalDefine.h>
 
 #define  RXHEADERSIZE 1024
@@ -22,11 +19,17 @@ class ICommunication;
 class IEngineConnect
 {
 public:
+    enum ConnectState{
+        //0:未开始链接；1：连接失败；2：连接成功
+        ConnectNotStart =0,
+        ConnectFail,
+        ConnectSuccess
+    };
     IEngineConnect(ICommunication* parent);
     ~IEngineConnect();
 
     void disconnectToServer();
-    bool getIsConnect()const{return isConnnect;}
+    ConnectState getConnectState()const{return connectState.load(std::memory_order_relaxed);}
     void startRead();
     int  writeData(const wbByteArray& data);
     std::pair<uint16_t,bool> getPortAndState()const;
@@ -43,7 +46,7 @@ private:
     SOCKET m_socket = INVALID_SOCKET;
     std::string m_serverIp;
     uint16_t m_serverPort;
-    bool isConnnect=false;
+    std::atomic<ConnectState> connectState=ConnectNotStart;
     std::thread readThread;
     bool readEnable=true;
     std::vector<uint8_t> rxVector;

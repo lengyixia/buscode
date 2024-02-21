@@ -2,7 +2,6 @@
 #define UDSTESTDIALOG_H
 
 #include <QDialog>
-#include "iproject.h"
 #include "prot_tplayer.h"
 #include "udsclient.h"
 
@@ -15,7 +14,7 @@ class UdsTestDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit UdsTestDialog(IProject *p, QWidget *parent = 0);
+    explicit UdsTestDialog(QWidget *parent = 0);
     ~UdsTestDialog();
 
 private slots:
@@ -25,7 +24,6 @@ private slots:
 
 private:
     Ui::UdsTestDialog *ui;
-    IProject *m_pro;
     UDSTPLayerBase *m_tplayer;
     UDSClient *m_udsClient;
 };

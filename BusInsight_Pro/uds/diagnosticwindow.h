@@ -24,6 +24,7 @@
 #include <QModelIndex>
 #include <QHash>
 #include <QDialog>
+#include <QStandardItemModel>
 
 
 class QMenu;
@@ -127,10 +128,6 @@ signals:
 private slots:
     void removeAllServices(bool toggled);
     void removeService(bool toggled);
-//    void updateAllSerivesInfo();
-//    void updateServiceInfo();
-
-    // new start
     void on_rbMenuStandard_toggled(bool checked);
 
     void on_rbMenuCdd_toggled(bool checked);
@@ -140,29 +137,17 @@ private slots:
     void on_diagsession_clicked();
 
     void launchAllServices();
-    // QWidget interface
 
-    // new end
-    // void checkLicenseForDoIPDialog();
 
     void updateDoIPSettings();
 
-//    void handleSMgrTreeViewCustomContextMenu(const QPoint &point);
 
 //左侧树装结构点击
     void on_udsServiceManageTreeView_pressed(const QModelIndex &index);
 
-    //void on_leTxReqId_editingFinished();
-
-    //void on_leRxId_editingFinished();
-
-    //void on_pb_UserJobsSave_clicked();
-
     void on_pb_AddDataIdentifier_RDByIdentifier_clicked();
 
     void on_pb_DeleteIdentifier_clicked();
-
-    //void on_pbTPLayerAdvSettingShow_clicked(bool checked);
 
     void on_leDelay0xFE_editingFinished();
 
@@ -361,7 +346,6 @@ private:
     void fillDoIPSettings();
     void feedbackDoIPConfig();
     void initIPv4Interfaces();
-    void initCanConnection();
     void initSecurityAccessFunctionBlock();
     void initReadDIDService();
     void initWriteDIDService();

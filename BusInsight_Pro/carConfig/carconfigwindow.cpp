@@ -9,12 +9,8 @@
 #include <QDoubleValidator>
 #include <QSettings>
 #include <QDomElement>
-#include "iproject.h"
-//#include "xdialogobjselect.h"
-//#include "fr_commander.h"
 #include "carconfigdialog.h"
 //#include "xblock.h"
-#include "totalmessage.h"
 #include "appsingleton.h"
 #include "databasemanager.h"
 
@@ -72,18 +68,18 @@ CarConfigWindow::~CarConfigWindow()
 
 const ASAM::FIBEX::FBSignal* CarConfigWindow::getSignalByName(const QString &frameName, const QString &sigName)
 {
-    XFrameData fd;
-    for (auto &item : m_pSendDatas) {
-        if (item.name() == frameName) {
-            QList<Modifier> &modifiers = item.m_modifiers;
-            for (auto &modifier : modifiers) {
-                if (modifier.m_xDbSignal.name() == sigName) {
-                    debug(modifier.m_xDbSignal.name() << "signame :" << sigName);
-                    return modifier.m_xDbSignal.getFibexSignalPtr();
-                }
-            }
-        }
-    }
+    // XFrameData fd;
+    // for (auto &item : m_pSendDatas) {
+    //     if (item.name() == frameName) {
+    //         QList<Modifier> &modifiers = item.m_modifiers;
+    //         for (auto &modifier : modifiers) {
+    //             if (modifier.m_xDbSignal.name() == sigName) {
+    //                 debug(modifier.m_xDbSignal.name() << "signame :" << sigName);
+    //                 return modifier.m_xDbSignal.getFibexSignalPtr();
+    //             }
+    //         }
+    //     }
+    // }
 
     return nullptr;
 }
@@ -162,35 +158,35 @@ void CarConfigWindow::updateFrMsgSignal(const QString &frameName, const QList<QS
 
 void CarConfigWindow::on_pbLoadCarCfg_clicked()
 {
-    static QString filePath;
-    QString cfgName = QFileDialog::getOpenFileName(this,
-                                                   QString("Open .carconfig or .vsysvar file"), filePath,
-                                                   tr("Car Cofnig File (*.carconfig *.vsysvar *.xlsx *.xls);;All Files (*.*)"));
-    if (cfgName.isEmpty()) return;
-    //    QStringList cfgNames = QFileDialog::getOpenFileNames(this, QString("open Execls or ini File"));
-    //    if (cfgNames.isEmpty()) return;
-    QFileInfo fi(cfgName);
-    filePath = fi.absolutePath();
-    //    debug(cfgName);
-    //    debug(filePath);
-    ui->leCarCfgPath->setText(cfgName);
+    // static QString filePath;
+    // QString cfgName = QFileDialog::getOpenFileName(this,
+    //                                                QString("Open .carconfig or .vsysvar file"), filePath,
+    //                                                tr("Car Cofnig File (*.carconfig *.vsysvar *.xlsx *.xls);;All Files (*.*)"));
+    // if (cfgName.isEmpty()) return;
+    // //    QStringList cfgNames = QFileDialog::getOpenFileNames(this, QString("open Execls or ini File"));
+    // //    if (cfgNames.isEmpty()) return;
+    // QFileInfo fi(cfgName);
+    // filePath = fi.absolutePath();
+    // //    debug(cfgName);
+    // //    debug(filePath);
+    // ui->leCarCfgPath->setText(cfgName);
 
-    // 1. pasre file
-    // 2. generate config and car config draw setup dialog
-    if (m_carConfigDialog == nullptr) {
-        m_carConfigDialog = new CarConfigDialog(cfgName, this);
-    }
-    m_carConfigDialog->parseFile(cfgName);
-    m_carConfigDialog->showNormal();
+    // // 1. pasre file
+    // // 2. generate config and car config draw setup dialog
+    // if (m_carConfigDialog == nullptr) {
+    //     m_carConfigDialog = new CarConfigDialog(cfgName, this);
+    // }
+    // m_carConfigDialog->parseFile(cfgName);
+    // m_carConfigDialog->showNormal();
 }
 
 void CarConfigWindow::on_pbSetupCarCfg_clicked()
 {
-    if (m_carConfigDialog == nullptr) {
-        QMessageBox::information(this, "Warning", "Please load the car config file first");
-        return;
-    }
-    m_carConfigDialog->showNormal();
+    // if (m_carConfigDialog == nullptr) {
+    //     QMessageBox::information(this, "Warning", "Please load the car config file first");
+    //     return;
+    // }
+    // m_carConfigDialog->showNormal();
 }
 
 void CarConfigWindow::addMsg(const QString &frameName)
@@ -325,7 +321,7 @@ quint8 CarConfigWindow::getCCPConfigValue(quint32 ccp)
 void CarConfigWindow::disableCarConfig(const QString &frameName)
 {
 
-    TotalMessage &totalmsgs = AppSingleton<TotalMessage>::instance();
+    // TotalMessage &totalmsgs = AppSingleton<TotalMessage>::instance();
 
 //    ASAM::FIBEX::File *file = DataBaseManager::Instance()->getFibexHandler(0);
 //    if (file == nullptr) {

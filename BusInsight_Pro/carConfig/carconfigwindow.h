@@ -2,7 +2,7 @@
 #define WEAKUPDIALOG_H
 
 #include <QDialog>
-#include "xtrigger.h"
+#include "Fibex.h"
 #include <QDomNode>
 
 class IProject;
@@ -19,7 +19,7 @@ class CarConfigWindow : public QDialog
     Q_OBJECT
 
 public:
-    explicit CarConfigWindow(/*IProject *pro,*/ QWidget *parent = 0);
+    explicit CarConfigWindow( QWidget *parent = 0);
     ~CarConfigWindow();
 
 private slots:
@@ -38,7 +38,6 @@ private:
     void initMsgToSend(const QStringList &msglist);
     void disableCarConfig(const QString &frameName);
     const ASAM::FIBEX::FBSignal* getSignalByName(const QString &frameName, const QString &sigName);
-    QList<XFrameData> m_pSendDatas;
 
     const QString m_usgModeSignalName = "VehModMngtGlbSafe1UsgModSts";
     const QString m_usgModeSignalName_UB = "VehModMngtGlbSafe1_UB";

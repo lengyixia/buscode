@@ -28,7 +28,7 @@ class DoIPClient : public UDSTPLayerBase
 {
     Q_OBJECT
 public:
-    explicit DoIPClient(IProject *p, int bus, QObject *parent = nullptr);
+    explicit DoIPClient(int bus, QObject *parent = nullptr);
     ~DoIPClient();
     void setSourceAddress(uint16_t sa);
     quint16 gotTargetAddress();

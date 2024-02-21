@@ -54,11 +54,8 @@ void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOpti
         QPixmap ico = QPixmap(3,3);
         ico.fill(QColor("transparent"));
         editOpt.icon = QIcon(ico);
-        //取出自定义属性值
-        //QColor newColor = QColor(w->property("_titleBackColor").toString());
         //窗口激活中
         editOpt.palette.setBrush(QPalette::Active,QPalette::Highlight,QBrush(QColor("#FFCC66")));//newColor
-
 
         //按钮背景颜色
         editOpt.palette.setBrush(QPalette::Active,QPalette::Button,QBrush(QColor("#FFFFFF")));
@@ -108,15 +105,9 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QS
     CustomAction *option = new CustomAction(windowName,true);
     connect(option,&CustomAction::labelClick,this,[=]()
             {
-                //    m_actmenu->addAction(inputName,[=]()
-                //    {
-
                 auto temp_mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
                 if (dynamic_cast<MyMdiArea *>(sub->mdiArea()) != temp_mdi)
                 {
-                    //            QMdiSubWindow *s = new QMdiSubWindow(dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget()));
-                    //            s->setStyle(new Myproxystyle(inputName));
-                    //            s->setWidget(subwidget);
                     temp_mdi->addSubWindow(sub);
 
                     temp_mdi->activeSubWindow();
@@ -207,120 +198,120 @@ MainWindow::MainWindow(QWidget *parent)
     if(isChinese)
     {
 
-        ui->projectStartBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:5px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:25px}"
-                                           "QPushButton{border-radius: 10px;border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#D90429;color:#FFFFFF;}"
-                                           "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#D90429;}"
-                                           "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+        QFont sft=ui->projectStartBtn->font();
+        sft.setPixelSize(18);
+        sft.setBold(true);
+        ui->projectStartBtn->setBorderRadios(10);
+        ui->projectStartBtn->setColor("#D90429","#BEBEBE","#9198a3","#D90429");
+        ui->projectStartBtn->setDeWidth(10);
+        ui->projectStartBtn->setImagePath(":/resource/mainwindow/bs_start.png");
+        ui->projectStartBtn->setImagePosition(30);
+        ui->projectStartBtn->setBorderWidth(2);
+        ui->projectStartBtn->setFont(sft);
 
-        ui->hardwareBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:20px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:24px}"
-                                       "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
-                                       "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
-                                       "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+        ui->projectStartBtn->setTextColor("#ffffff");
 
-        ui->mappingBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:15px}"
-                                      "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
-                                      "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
-                                      "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+        //设置窗口
 
-        ui->loadDatabaseBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:1px}"
-                                           "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
-                                           "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
-                                           "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+        ui->hardwareBtn->setImagePath(":/resource/mainwindow/hwsetting.png");
+        ui->hardwareBtn->setImagePosition(25);
 
-        ui->interfaceBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/chnsetting.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:16px}"
-                                        "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
-                                        "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
-                                        "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+        ui->mappingBtn->setImagePath(":/resource/mainwindow/chnmapping.png");
+        ui->mappingBtn->setImagePosition(25);
 
-        ui->sapyide->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:6px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:1px}"
-                                   "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
-                                   "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
-                                   "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
 
-        ui->traceWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:0px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:1px}"
-                                     "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
-                                     "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
-                                     "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+        ui->loadDatabaseBtn->setImagePath(":/resource/mainwindow/lddatabase.png");
+        ui->loadDatabaseBtn->setImagePosition(20);
 
-        ui->graphicWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:0px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:5px}"
-                                       "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
-                                       "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
-                                       "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
-    //datafill
-        ui->dataWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:0px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:5px}"
-                                    "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
-                                    "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
-                                    "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
-    //bus
-        ui->busloadWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:5px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:8px}"
-                                       "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
-                                       "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
-                                       "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
-    //log
-        ui->logviewWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:5px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:1px}"
-                                       "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
-                                       "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
-                                       "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
-    //diagsession
-        ui->diagnoseTask->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:3bs_graphic windowpx}"
-                                   "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
-                                   "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
-                                   "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
-    //Python2
-        ui->pythonWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
-                                      "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
-                                      "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
-                                      "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
-    //ecu
-        ui->ecuWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:15px}"
-                                   "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
-                                   "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
-                                   "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
-    //SMS
-        ui->sendMsgWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:8px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:10px}"
-                                       "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
-                                       "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
-                                       "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
-    //replay
-        ui->replayWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:24px}"
-                                      "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
-                                      "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
-                                      "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
-    //panel
-        ui->panelWBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:10px;background-repeat: no-repeat;text-align: right;color:#FFFFFF;padding-right:22px}"
-                                     "QPushButton{border-radius: 5px;border: 0px solid #ffffff;border-width:0px;}"
-                                     "QPushButton:hover{border: 0px solid #ffffff;border-width:0px;background-color:#9198a3;}"
-                                     "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
-    //project
-        ui->configureBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:5px;background-repeat: no-repeat;text-align: right;padding-right:25px}"
-                                        "QPushButton{border-radius: 5px;border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#DEDEDE;color:#000000;}"
-                                        "QPushButton:checked{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#FFFF8D;}"
-                                        "QPushButton:hover{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#F9A726;}"
-                                        "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
-    //monitor
-        ui->monitorBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/AnalyssisMenu.png);background-position: left;background-origin:content;padding-left:5px;background-repeat: no-repeat;text-align: right;padding-right:25px}"
-                                      "QPushButton{border-radius: 5px;border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#DEDEDE;color:#000000;}"
-                                        "QPushButton:checked{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#FFFF8D;}"
-                                      "QPushButton:hover{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#F9A726;}"
-                                        "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
-    //simulate
-        ui->simulationBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:5px;background-repeat: no-repeat;text-align: right;padding-right:25px}"
-                                         "QPushButton{border-radius: 5px;border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#DEDEDE;color:#000000;}"
-                                        "QPushButton:checked{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#FFFF8D;}"
-                                         "QPushButton:hover{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#F9A726;}"
-                                        "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
-    //diagnoses
-        ui->diagnosisBtn->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:5px;background-repeat: no-repeat;text-align: right;padding-right:25px}"
-                                        "QPushButton{border-radius: 5px;border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#DEDEDE;color:#000000;}"
-                                        "QPushButton:checked{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#FFFF8D;}"
-                                        "QPushButton:hover{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#F9A726;}"
-                                        "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
-    //auto
-        ui->autoTestBt->setStyleSheet("QPushButton{background-image: url(:/resource/mainwindow/bs_graphic window.png);background-position: left;background-origin:content;padding-left:5px;background-repeat: no-repeat;text-align: right;padding-right:6px}"
-                                   "QPushButton{border-radius: 5px;border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#DEDEDE;color:#000000;}"
-                                        "QPushButton:checked{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#FFFF8D;}"
-                                   "QPushButton:hover{border: 2px solid #ffffff;border-width:2px;border-color: white;background-color:#F9A726;}"
-                                        "QPushButton:pressed{border: 0px solid #ffffff;border-width:0px;background-color:#BEBEBE;}");
+        ui->interfaceBtn->setImagePath(":/resource/mainwindow/chnsetting.png");
+        ui->interfaceBtn->setImagePosition(30);
+
+        //调试窗口
+
+        ui->traceWBtn->setImagePath(":/resource/mainwindow/traceWin.png");
+        ui->traceWBtn->setImagePosition(30);
+
+        ui->graphicWBtn->setImagePath(":/resource/mainwindow/graphicWin.png");
+        ui->graphicWBtn->setImagePosition(30);
+
+        ui->dataWBtn->setImagePath(":/resource/mainwindow/dataWin.png");
+        ui->dataWBtn->setImagePosition(30);
+
+        ui->busloadWBtn->setImagePath(":/resource/mainwindow/statisticWin.png");
+        ui->busloadWBtn->setImagePosition(30);
+
+        ui->logviewWBtn->setImagePath(":/resource/mainwindow/logWin.png");
+        ui->logviewWBtn->setImagePosition(30);
+
+
+        //诊断
+        //diagsession
+        ui->diagnoseTask->setImagePath(":/resource/mainwindow/diagnoseWin.png");
+        ui->diagnoseTask->setImagePosition(40);
+
+        //自动测试
+        ui->pythonWBtn->setImagePath(":/resource/mainwindow/sapyWin.png");
+        ui->pythonWBtn->setImagePosition(5);
+
+        ui->sapyide->setImagePath(":/resource/mainwindow/pythonWin.png");
+        ui->sapyide->setImagePosition(25);
+
+
+        //仿真页面
+        //ecu
+        ui->ecuWBtn->setImagePath(":/resource/mainwindow/ecuNodeWin.png");
+        ui->ecuWBtn->setImagePosition(26);
+
+        //SMS
+        ui->sendMsgWBtn->setImagePath(":/resource/mainwindow/sendMsgWin.png");
+        ui->sendMsgWBtn->setImagePosition(25);
+
+        //replay
+        ui->replayWBtn->setImagePath(":/resource/mainwindow/replayWin.png");
+        ui->replayWBtn->setImagePosition(29);
+
+        //panel
+        ui->panelWBtn->setImagePath(":/resource/mainwindow/panelWin.png");
+        ui->panelWBtn->setImagePosition(25);
+
+
+        auto list=ui->stackedWidget->findChildren<QPushButton*>();
+        QFont ft=ui->panelWBtn->font();
+        ft.setPixelSize(18);
+        ft.setBold(true);
+        for(auto bt:list)
+        {
+            auto mbt=qobject_cast<MyButton*>(bt);
+            mbt->setBorderRadios(5);
+            mbt->setColor("#008080","#BEBEBE","#F9A726","#008080");
+            mbt->setBorderColor("#008080");
+            mbt->setDeWidth(5);
+            mbt->setBorderWidth(1);
+            mbt->setFont(ft);
+            mbt->setTextColor(Qt::white);
+        }
+
+        //左侧5个按键
+        //project
+        ui->configureBtn->setImagePath(":/resource/mainwindow/SettingMenu.png");
+        //monitor
+        ui->monitorBtn->setImagePath(":/resource/mainwindow/AnalyssisMenu.png");
+        //simulate
+        ui->simulationBtn->setImagePath(":/resource/mainwindow/SimulationMenu.png");
+        //diagnoses
+        ui->diagnosisBtn->setImagePath(":/resource/mainwindow/DiagnoseMenu.png");
+        //auto
+        ui->autoTestBt->setImagePath(":/resource/mainwindow/AutotestMenu.png");
+
+        auto llist=ui->leftwidget->findChildren<MyButton*>();
+        for(auto bt:llist){
+            bt->setBorderRadios(15);
+            bt->setColor("#DEDEDE","#BEBEBE","#F9A726","#55ff7f");
+            bt->setDeWidth(5);
+            bt->setImagePosition(18);
+            bt->setBorderWidth(2);
+            bt->setFont(ft);
+        }
 
     }
     else
@@ -340,18 +331,21 @@ MainWindow::MainWindow(QWidget *parent)
 
 //设置窗口
 
-        ui->hardwareBtn->setImagePath(":/resource/mainwindow/hwsetting.png");
-        ui->hardwareBtn->setImagePosition(30);
+        ui->interfaceBtn->setImagePath(":/resource/mainwindow/chnsetting.png");
+        ui->interfaceBtn->setImagePosition(30);
+
 
         ui->mappingBtn->setImagePath(":/resource/mainwindow/chnmapping.png");
-        ui->mappingBtn->setImagePosition(30);
+        ui->mappingBtn->setImagePosition(20);
 
 
         ui->loadDatabaseBtn->setImagePath(":/resource/mainwindow/lddatabase.png");
-        ui->loadDatabaseBtn->setImagePosition(30);
+        ui->loadDatabaseBtn->setImagePosition(20);
 
-        ui->interfaceBtn->setImagePath(":/resource/mainwindow/chnsetting.png");
-        ui->interfaceBtn->setImagePosition(30);
+        ui->hardwareBtn->setImagePath(":/resource/mainwindow/hwsetting.png");
+        ui->hardwareBtn->setImagePosition(25);
+
+
 
 //调试窗口
 
@@ -365,20 +359,20 @@ MainWindow::MainWindow(QWidget *parent)
         ui->dataWBtn->setImagePosition(45);
 
         ui->busloadWBtn->setImagePath(":/resource/mainwindow/statisticWin.png");
-        ui->busloadWBtn->setImagePosition(36);
+        ui->busloadWBtn->setImagePosition(30);
 
         ui->logviewWBtn->setImagePath(":/resource/mainwindow/logWin.png");
-        ui->logviewWBtn->setImagePosition(31);
+        ui->logviewWBtn->setImagePosition(28);
 
 
 //诊断
     //diagsession
         ui->diagnoseTask->setImagePath(":/resource/mainwindow/diagnoseWin.png");
-        ui->diagnoseTask->setImagePosition(30);
+        ui->diagnoseTask->setImagePosition(25);
 
 //自动测试
         ui->pythonWBtn->setImagePath(":/resource/mainwindow/sapyWin.png");
-        ui->pythonWBtn->setImagePosition(34);
+        ui->pythonWBtn->setImagePosition(30);
 
         ui->sapyide->setImagePath(":/resource/mainwindow/pythonWin.png");
         ui->sapyide->setImagePosition(32);
@@ -387,11 +381,11 @@ MainWindow::MainWindow(QWidget *parent)
  //仿真页面
     //ecu
         ui->ecuWBtn->setImagePath(":/resource/mainwindow/ecuNodeWin.png");
-        ui->ecuWBtn->setImagePosition(26);
+        ui->ecuWBtn->setImagePosition(15);
 
     //SMS
         ui->sendMsgWBtn->setImagePath(":/resource/mainwindow/sendMsgWin.png");
-        ui->sendMsgWBtn->setImagePosition(28);
+        ui->sendMsgWBtn->setImagePosition(23);
 
     //replay
         ui->replayWBtn->setImagePath(":/resource/mainwindow/replayWin.png");
@@ -477,11 +471,8 @@ MainWindow::MainWindow(QWidget *parent)
 
     m_mdiArea = new MyMdiArea();
     m_mdiArea->setBackground(Qt::NoBrush);
-//    QString tabCHN = isChinese ? "页 1" : "Page 1";
     ui->tabWidget->addTab(m_mdiArea,"Page 1");
     ui->tabWidget->setStyleSheet("QTabWidget::pane#tabWidget{border: 1px solid #D2DEE7;background:#F2F2F2;}");
-//    ui->leftWidget->setStyleSheet(".QWidget{background:#FFFFFF;}");
-//    ui->stackedWidget->setStyleSheet(".QStackWidget{background:#FFFFFF;}");
 
     ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
 
@@ -979,7 +970,7 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(m_diag);
 
     m_mdiwindow->setWidget(m_diag);
-    m_mdiwindow->setGeometry(0,0,1000,800);
+    // m_mdiwindow->setGeometry(0,0,1000,800);
     m_mdiwindow->show();
     m_mdiwindow->widget()->show();
 
@@ -1015,7 +1006,7 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
 
                 });
 
-    connect(option,&CustomAction::delClick,[=]()
+    connect(option,&CustomAction::delClick,this,[=]()
                 {
                     for (int i = 0;i<ui->tabWidget->count();i++)
                     {
@@ -1076,17 +1067,11 @@ void MainWindow::initProjectHelper()
 
 void MainWindow::addPage(int idx, const QString &name)
 {
-//    QWidget *w = new QWidget(ui->tabWidget);
     MyMdiArea *area = new MyMdiArea(ui->tabWidget);
 
-//    QMdiSubWindow *sub = area->addSubWindow(w);
-//    //去掉拖影
-//    sub->show();
-//    sub->hide();
 
     area->setBackground(Qt::NoBrush);
     ui->tabWidget->insertTab(idx,area,name);
-    //    ui->tabWidget->currentWidget()->setStyleSheet("background-color:#FFFAFA;");
 }
 
 void MainWindow::setRecentProjectAction()
@@ -1209,11 +1194,11 @@ void MainWindow::on_hardwareBtn_clicked()
         ProjectObject &obj = AppSingleton<ProjectObject>::instance();
         connect(&obj,&ProjectObject::canNumChange,m_devConfig,&DeviceConfig::onUpdatecanChnList);
         connect(&obj,&ProjectObject::linNumChange,m_devConfig,&DeviceConfig::onUpdateChnList);
-        m_devConfig->initAndShow();
+        m_devConfig->show();
     }
     else
     {
-        m_devConfig->initAndShow();
+        m_devConfig->show();
     }
     m_devConfig->resize(920,620);
 }
@@ -1222,17 +1207,6 @@ MyMdiArea::MyMdiArea(QWidget *parent):QMdiArea(parent)
 {
 
 }
-
-// void MainWindow::on_cascadeSubWindow_clicked()
-// {
-//     MyMdiArea *mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
-//     mdi->cascadeSubWindows();
-//     foreach (auto m_mdi,mdi->subWidgetList)
-//     {
-//         dynamic_cast<QMdiSubWindow*>(m_mdi)->resize(500,500);
-//     }
-// }
-
 
 
 void MainWindow::on_actionMessage_Sender_triggered()
@@ -1254,16 +1228,6 @@ void MainWindow::on_actionCar_Config_Window_triggered()
     m_carconfig->showNormal();
 }
 
-void MainWindow::on_actionOn_board_Application_triggered()
-{
-    if (!m_sscreenConfigDialog) {
-        m_sscreenConfigDialog = new SScreenConfigDialog(this);
-        m_sscreenConfigDialog->setModal(false);
-    }
-
-    m_sscreenConfigDialog->initAndShow();
-}
-
 void MainWindow::on_actionLog2Csv_triggered()
 {
     if (m_Log2Csv == nullptr) {
@@ -1271,7 +1235,6 @@ void MainWindow::on_actionLog2Csv_triggered()
     }
 
     QString logCHN = isChinese ? "CSV日志转换窗口" : "LogToCsv Convertor";
-//    m_Log2Csv->setWindowTitle(logCHN);
     m_Log2Csv->setWindowTitle(logCHN);
     Qt::WindowFlags flags = m_Log2Csv->windowFlags();
     m_Log2Csv->setWindowFlags(flags & ~Qt::WindowContextHelpButtonHint);
@@ -1489,14 +1452,12 @@ void MainWindow::on_sapyide_clicked()
         connect(&proObj,&ProjectObject::linNumChange,msapyIDE,&pythonIDE::updateLIN);
         msapyIDE->setWindowFlags(Qt::Drawer);
         msapyIDE->show();
-//        msapyIDE->hide();
     }
     else
     {
         msapyIDE->show();
     }
 }
-
 
 void MainWindow::on_pythonWBtn_clicked()
 {
@@ -1507,7 +1468,6 @@ void MainWindow::on_pythonWBtn_clicked()
         consoleWindow = new pythonConsoleWindow(console, this);
         consoleWindow->setWindowFlags(Qt::Drawer);
         consoleWindow->show();
-//        consoleWindow->setHidden(true);
     }
     else
     {
@@ -1575,18 +1535,21 @@ void MainWindow::closeEvent(QCloseEvent *event)
 
 void MainWindow::on_tileSubWindow_clicked(bool checked)
 {
+    MyMdiArea *mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());   
 
-    MyMdiArea *mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
-    dynamic_cast<QAbstractScrollArea *>(mdi)->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     if(checked)
+    {
+        //此处在进行平铺时，会不出现拖动条，添加此语句会出现，但是会有其他问题
+        mdi->setMaximumSize(mdi->size());
         mdi->tileSubWindows();
+    }
     else
     {
-            mdi->cascadeSubWindows();
-            foreach (auto m_mdi,mdi->subWidgetList)
-            {
-                dynamic_cast<QMdiSubWindow*>(m_mdi)->resize(500,500);
-            }
+        foreach (auto m_mdi,mdi->subWidgetList)
+        {
+            dynamic_cast<QMdiSubWindow*>(m_mdi)->resize(700,500);
+        }
+        mdi->cascadeSubWindows();
     }
 }
 

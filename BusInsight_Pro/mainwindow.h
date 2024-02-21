@@ -14,7 +14,6 @@
 #include "msgsenderdialog.h"
 #include "carconfigdialog.h"
 #include "carconfigwindow.h"
-#include "sscreenconfigdialog.h"
 #include "Log2CsvConvertor/log2csv.h"
 #include <QProxyStyle>
 #include "updatedialog.h"
@@ -140,22 +139,16 @@ private slots:
     void onAddPagebtnClicked();
 
     void closeTab(const int& index);
-//    void subWindowAct(QMdiSubWindow* subWindow);
+
 
     void on_actionMessage_Sender_triggered();
     void on_actionCar_Config_Window_triggered();
-    void on_actionOn_board_Application_triggered();
 
-
-    // void on_cascadeSubWindow_clicked();
     void slotDel();
 
     void showCustomMenu();
 
     void on_projectStartBtn_clicked();
-
-//    void on_projectStopBtn_clicked();
-
     void on_actionNew_Project_triggered();
     void on_actionOpen_Project_triggered();
     void on_actionSave_triggered();
@@ -204,7 +197,6 @@ private:
     QButtonGroup *m_leftBtnGroup = nullptr;
     DeviceConfig *m_devConfig = nullptr;
     CarConfigWindow *m_carconfig = nullptr;
-    SScreenConfigDialog *m_sscreenConfigDialog = nullptr;
     Log2Csv *m_Log2Csv = nullptr;
 
     QMenu* m_diagMenu=nullptr;

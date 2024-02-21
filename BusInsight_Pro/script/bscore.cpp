@@ -4,14 +4,9 @@
 #include "bscore.h"
 #include "framedata.h"
 #include "databasemanager.h"
-#include "xbusframe.h"
-#include "xcmdframe.h"
 #include "scriptConstants.h"
-//#include "deviceconfig.h"
 #include "utils.h"
 #include "mainwindow.h"
-//#include "simulationframe.h"
-//#include "fr_commander.h"
 #include "xcommdefine.h"
 #include <QMutexLocker>
 #include "wizbus_basic.h"
@@ -166,12 +161,6 @@ int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
     wbSendMsg(realChannel.toLatin1().data(),&message);
     if (bus == -1)
         return -1;
-    if (m_pro != nullptr) {
-        XBusFrame *frm = new XBusFrame(bus, false, slotID, data);
-//        m_pro->sendFrame(frm);
-
-
-    }
     return 0;
 }
 
@@ -375,19 +364,19 @@ void BsCore::eventOperation(BsCore::eventType type, const QVariant &para)
 
 void BsCore::addNodeFile(const QString &filePath, QVariant parent)
 {
-    XBlock *node = parent.value<XBlock *>();
-    QString nodeName = parent.toString();
-    if (node != nullptr)
-        nodeName = node->getName();
-    m_currentModuleName = nodeName;
-    if (filePath.endsWith(".sapy") ||  filePath.endsWith(".py")){
-        m_container->deleteModule(nodeName);
-        deleteModule(nodeName);
-    }
-    m_modulesInfo.insert(nodeName, ModuleInfo());
-    m_modulesInfo[nodeName].parent = parent;
-    m_modulesInfo[nodeName].scriptPath = filePath;
-    m_container->evalFileByModuleName(filePath, nodeName);
+    // XBlock *node = parent.value<XBlock *>();
+    // QString nodeName = parent.toString();
+    // if (node != nullptr)
+    //     nodeName = node->getName();
+    // m_currentModuleName = nodeName;
+    // if (filePath.endsWith(".sapy") ||  filePath.endsWith(".py")){
+    //     m_container->deleteModule(nodeName);
+    //     deleteModule(nodeName);
+    // }
+    // m_modulesInfo.insert(nodeName, ModuleInfo());
+    // m_modulesInfo[nodeName].parent = parent;
+    // m_modulesInfo[nodeName].scriptPath = filePath;
+    // m_container->evalFileByModuleName(filePath, nodeName);
 }
 
 int BsCore::eventOperationByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para)
@@ -406,34 +395,19 @@ int BsCore::eventOperationByModule(const QString &moduleName, BsCore::eventType 
 
 int BsCore::setCanFrequency(QString busName, int frequency)
 {
-    int bus = XCD_CONSTANTS::getBusIndex(busName);
-    QByteArray raw = XCmdFrame::buildCanCmdSetFrequency(bus, frequency);
-    m_pro->sendMsgRaw(raw);
+
     return 0;
 }
 
 int BsCore::setCanFdOption(QString busName, bool canFdEnable, bool brsEnable, int arbiRate, int dataRate)
 {
-    int bus = XCD_CONSTANTS::getBusIndex(busName);
-    int arbiIndex = getfdArbitrationRateIndexByValue(arbiRate);
-    int dataIndex = getfdDataRateIndexByValue(dataRate);
-    if (arbiIndex == -1 || dataIndex == -1)
-        return -1;
-    QByteArray raw = XCmdFrame::buildCanCmdSetFdOptions(bus, canFdEnable, brsEnable, arbiIndex, dataIndex);
-    m_pro->sendMsgRaw(raw);
+
     return 0;
 }
 
 int BsCore::setCanEnable(QString busName, bool enable)
 {
-    int bus = XCD_CONSTANTS::getBusIndex(busName);
-    if (bus == -1)
-        return -1;
-    int m_enableProtocolId = XBusFrame::getBusTypeValue(bus);
-    if (m_enableProtocolId == 0)
-        return -1;
-    m_protocolIdMap[m_enableProtocolId] = enable;
-    m_pro->sendMsgRaw(XCmdFrame::buildCfgCmdGetSSBusProtocols());
+
     return 0;
 }
 
@@ -452,26 +426,11 @@ int BsCore::sendProtocolEnableMsg()
     }
     if (!isArrayDifferent(protocolArray, oldArray))
         return -1;
-    m_pro->sendMsgRaw(XCmdFrame::buildCfgCmdSetSSBusProtocols(protocolArray));
     return 0;
 }
 
 void BsCore::handleCmdResponse(const QByteArray &raw) {
-    XCmdFrame frame(raw);
-    if (!frame.isValid() && (!frame.isCommandFrame())) {
-        return;
-    }
-    XCmdFrame::CommandType type = frame.getCmdType();
 
-    if (!frame.isProtocolCommandFrame()) {
-        switch (quint8(type)) {
-            case XCmdFrame::CMD_CFG_REQSSBUS:
-            {
-                 protocolArray = frame.data();
-                 sendProtocolEnableMsg();
-            }
-        }
-    }
 }
 
 bool BsCore::isArrayDifferent(QByteArray newArray, QByteArray oldArray)
@@ -544,11 +503,6 @@ void BsCore::deleteModule(QString moduleName){
     }
 }
 
-void BsCore::setIProject(IProject *pro)
-{
-    m_pro = pro;
-    connect(m_pro, &IProject::halCmdFrameResponse, this, &BsCore::handleCmdResponse);
-}
 
 
 void BsCore::registerDefaultEvent(int type, const QString &fucName, const QString &para)
@@ -567,6 +521,7 @@ void BsCore::registerTimerEvent(int /*type*/, const QString &fucName, const QStr
 //! @param para formats example: "signalName", "signalName1, signalName2"
 void BsCore::registerSignalEvent(int /*type*/, const QString &fucName , const QString &para)
 {
+    /*
     if (m_modulesInfo.contains(m_currentModuleName)) {
         XBlock *node = m_modulesInfo.value(m_currentModuleName).parent.value<XBlock *>();
         if (node == nullptr)
@@ -589,19 +544,6 @@ void BsCore::registerSignalEvent(int /*type*/, const QString &fucName , const QS
             }
             msgName = msg->name;
         } else if (IS_BUS_FLEXRAY(node->bus())) {
-//            auto database = AppSingleton<DataBaseManager>::instance().getFibexNetwork(curChannel);
-//            if (database == nullptr) {
-//                return;
-//            }
-
-//            for (auto frm : database->m_frames) {
-//                for (auto sig : frm->m_signals) {
-//                    if (sig->name() == para) {
-//                        msgName = frm->name();
-//                        break;
-//                    }
-//                }
-//            }
         } else if (IS_BUS_LIN(m_pro->currentTab())) {
 
         }
@@ -609,6 +551,7 @@ void BsCore::registerSignalEvent(int /*type*/, const QString &fucName , const QS
         m_modulesInfo[m_currentModuleName].registerSignals[msgName].push_back(para);
         m_modulesInfo[m_currentModuleName].registerFucs[eSignal][para] = fucName;
     }
+    */
 }
 
 //! @param para formats example: "0x12", "0x12, 0x13", "messagename", "messagename1, messagename2"
@@ -693,9 +636,6 @@ void BsCore::eventMessageOperation(const QString &moduleName, BsCore::eventType 
 {
 
     FrameDataWrapper wrapper = para.value<FrameDataWrapper>();
-    if (m_modulesInfo[moduleName].logger != nullptr && m_modulesInfo[moduleName].msgFilter->isPassed(wrapper.m_fdPtr->m_bfPtr->id())) {
-        m_modulesInfo[moduleName].logger->writeFrame(*(para.value<FrameDataWrapper>().m_fdPtr));
-    }
     if (!wrapper.m_isRx) { //消息tx就跳过
         return;
     }
@@ -838,19 +778,6 @@ int BsCore::stopLogging(const QString &moduleName)
 
 int BsCore::switchLog(const QString &moduleName, bool isLogging)
 {
-    if (m_modulesInfo.find(moduleName) == m_modulesInfo.end()) {
-        return -1;
-    }
-
-    if (m_modulesInfo[moduleName].logger == nullptr) {
-        return -1;
-    }
-
-    if (isLogging) {
-        m_modulesInfo[moduleName].logger->startLog(m_modulesInfo[moduleName].logFileName);
-    } else {
-        m_modulesInfo[moduleName].logger->stopLog();
-    }
     return 0;
 }
 

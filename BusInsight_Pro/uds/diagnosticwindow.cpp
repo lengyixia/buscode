@@ -22,7 +22,6 @@
 /// @brief:
 #include "wizbus_docan.h"
 #include "servicemodel.h"
-//#include "ui_diagnosticdialog.h"
 #include "projectmanager.h"
 #include "projectobject.h"
 #include "connobject.h"
@@ -35,28 +34,22 @@
 #define INFO() qInfo() << __func__
 extern bool isChinese;
 DiagnosticWindow::DiagnosticWindow(QString name/*, IniNode &sectionConfig*//* IProject *p, int bus*/,int canNum ,int linNum,QWidget *parent, UDSTPType type) :
-//    QMainWindow(parent),
     QWidget(parent),
     m_name(name),
     m_cannums(canNum),
     m_linnums(linNum),
     ui(new Ui::DiagnosticWindow),
-//    m_pro(p),
-//    m_sectionConfig(sectionConfig),
     m_serviceListState(STOPPED),
     m_windowTitle(name),
     m_readDIDModel(new QStandardItemModel(0, 3, this)),
     m_writeDIDFBModel(new QStandardItemModel(0, 3, this)),
     m_tplayerType(type)
 {
-//    ui->setupUi(this);
     initUi();
 
     initDiagnosticSettingDialog();
 
     initToobars();
-
-    initCanConnection();//wj
 
     initServiceListTreeView();
 
@@ -158,7 +151,7 @@ void DiagnosticWindow::updateLINdata(wb_uint8_t linId,wb_uint8_t nad,wb_uint8_t*
 void DiagnosticWindow::initDiagnosticSettingDialog()
 {
     if (m_settingDialog == nullptr) {
-        m_settingDialog = new DiagnosticSettingDialog(m_name,m_pro, m_model, nullptr);
+        m_settingDialog = new DiagnosticSettingDialog(m_name,m_model, nullptr);
         m_settingDialog->canNumchange(m_cannums);
         m_settingDialog->linNumchange(m_linnums);
         ProjectObject &obj = AppSingleton<ProjectObject>::instance();
@@ -573,17 +566,15 @@ void DiagnosticWindow::showUdsSettingDialog()
 {
     if (m_settingDialog == nullptr)
     {
-        m_settingDialog = new DiagnosticSettingDialog(m_name,m_pro, m_model, nullptr);
+        m_settingDialog = new DiagnosticSettingDialog(m_name,m_model, nullptr);
         m_settingDialog->resize(800,1000);
         connect(m_settingDialog,&DiagnosticSettingDialog::passdata,this,&DiagnosticWindow::passdata);
-//        m_settingDialog->mmname = mname;
         m_isotpSettings = m_settingDialog->getIsotpSettings();
         m_doip = m_settingDialog->getDoip();
         m_iso15765 = m_settingDialog->getIso15765();
         m_doip = m_settingDialog->getDoip();
         connect(this, &DiagnosticWindow::sigCloseDoiPConnection, m_doip, &DoIPClient::closeConnection);
         connect(m_settingDialog, &DiagnosticSettingDialog::sigTransportLayerChanged, this, &DiagnosticWindow::updateTransportLayer);
-//        m_iso15765 = m_settingDialog->getIso15765();
         m_tplayer = m_settingDialog->getTpLayer();
         m_testerPresentSettings = m_settingDialog->getTesterPresentSettings();
         connect(m_settingDialog, &DiagnosticSettingDialog::reqIdAndRespIdChanged, this, &DiagnosticWindow::updateServiceInfo);
@@ -2028,44 +2019,6 @@ void DiagnosticWindow::updateReadDIDModelData(const QList<DIDInfo> &list)
         standardItemList.append(value);
 
         m_readDIDModel->insertRow(m_readDIDModel->rowCount(), standardItemList);
-    }
-}
-
-void DiagnosticWindow::initCanConnection()
-{
-//    ProjectManager *m_p = ProjectManager::instance();
-    ConnObject &conobject= AppSingleton<ConnObject>::instance();
-    m_devIsConnected = conobject.m_devConnected;
-    connect(&conobject, &ConnObject::devConnectStateChanged, this, [&](bool isConnected){
-        m_devIsConnected = isConnected;
-    });
-
-
-    if (m_tplayerType == UDSTPType::UDSOverCan) {
-
-        class ISO15765 *setting = qobject_cast<class ISO15765 *>(m_tplayer);
-        if (setting != nullptr) {
-            connect(m_pro, &IProject::devConfigIsotpUpdated, this, [&](){
-                class ISO15765 *setting = qobject_cast<class ISO15765 *>(m_tplayer);
-                // We should update settings whenever device isotp settings has been updated
-                if (setting != nullptr) {
-                    setting->setSettings(*m_isotpSettings, true);
-                }
-            });
-            connect(&conobject, &ConnObject::devConnectStateChanged, this, [&](bool isConnected){
-//            connect(m_pro, &IProject::devConnectStateChanged, this, [&](bool isConnected){
-                if (!isConnected) {
-                    // clean the isotp config when device is disconnected
-                    class ISO15765 *setting = qobject_cast<class ISO15765 *>(m_tplayer);
-                    if (setting != nullptr) {
-                        ISO15765Settings s;
-                        setting->setSettings(s);
-                    }
-                }
-                m_devIsConnected = isConnected;
-            });
-        }
-//        m_devIsConnected = m_pro->getHwReady();
     }
 }
 

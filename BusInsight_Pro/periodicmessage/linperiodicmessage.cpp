@@ -6,6 +6,7 @@
 #include "databasemanager.h"
 #include "lintransmitter.h"
 #include "appmessagebox.h"
+#include <QElapsedTimer>
 
 LinPeriodicMessage::LinPeriodicMessage(bool isMaster, quint8 id, const QString &chnName, bool enable, int delay,int times,const QByteArray &message, const QString &comment)
     : m_isMaster(isMaster)

@@ -47,7 +47,7 @@ bool executeFile(QString f)
     if(file.exists()) {
         QProcess busEngine;
         busEngine.startDetached("\"" + f + "\"");
-        Sleep(1000);
+        QThread::msleep(1000);
         return true;
     }
     return false;
@@ -87,7 +87,6 @@ static inline QString getConfigPath()
     return configPath;
 }
 
-typedef void (WINAPI *PGNSI)(PCWSTR);
 
 int main(int argc, char *argv[])
 {
@@ -119,6 +118,7 @@ int main(int argc, char *argv[])
     int ret = 0;
     {
         MainWindow w;
+
         w.showMaximized();
         ret = a.exec();
     }

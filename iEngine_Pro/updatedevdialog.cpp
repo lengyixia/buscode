@@ -60,7 +60,7 @@ UpdateDevDialog::~UpdateDevDialog()
 
 void UpdateDevDialog::on_loadBin_clicked()
 {
-    m_fileName= QFileDialog::getOpenFileName(this,tr("Select update file"),"",tr("All Files(*.*)"));
+    m_fileName= QFileDialog::getOpenFileName(this,tr("Select update file"),"",tr("phex Files(*.phex)"));
     if(m_fileName.isEmpty())
         return;
     ui->label_2->setText(m_fileName);
@@ -71,7 +71,7 @@ void UpdateDevDialog::on_startUpdate_clicked()
 {
     if(ui->label_2->text().isEmpty())
     {
-        QMessageBox::critical(this,"Error","no bin file is selected,please select a bin file first!");
+        QMessageBox::critical(this,"Error","no phex file is selected,please select a bin file first!");
         return;
     }
     ui->progressBar->setValue(0);
@@ -156,6 +156,9 @@ void UpdateDevDialog::showErrorMessage()
     case 259:
       QMessageBox::critical(this,"Error","wait device write progress overtime!");
       break;
+    case 260:
+        QMessageBox::critical(this,"Error","upgrade file check md5 fail!");
+        break;
     case 0:
       QMessageBox::information(this,"Success","Wizbus fmware update success!");
       break;
@@ -188,9 +191,12 @@ void UpdateDevDialog::showHand(int number)
       li->setVisible(false);
     }
     switch (number) {
-    case 1:
-      ui->label_8->show();
+    case 6:
+        ui->label_16->show();
       break;
+    case 1:
+        ui->label_8->show();
+        break;
     case 2:
       ui->label_9->show();
       break;
@@ -259,6 +265,13 @@ void UpdateDevDialog::enableStep(int number)
       ui->label_7->setFont(font);
     }
       break;
+    case 6:
+    {
+        QFont font=ui->label_15->font();
+        font.setBold(true);
+        ui->label_15->setFont(font);
+    }
+    break;
     default:
       break;
     }
@@ -276,10 +289,34 @@ void UpdateDevDialog::setDevClient(QPointer<DevClient> p)
 
 void UpdateDevDialog::runUpdate()
 {
-    QMetaObject::invokeMethod(this,"setStep",Q_ARG(int,0));
-    updateClientp(m_devName);
     WriteError=false;//清除故障标志
     runningUpgrade=true;
+    QMetaObject::invokeMethod(this,"setStep",Q_ARG(int,0));
+    /// @date: 2024.02.02 change by mahg
+    /// @brief:添加从phex文件读取并校验功能
+    /// 第0步：校验文件
+    QMetaObject::invokeMethod(this,"setStep",Q_ARG(int,6));
+    QFile binfile(m_fileName);
+    if(!binfile.open(QFile::ReadOnly))
+    {
+        devRunRet=258;
+        QMetaObject::invokeMethod(this,"showErrorMessage");
+        return;
+    }
+    QByteArray data=binfile.readAll();
+    binfile.close();
+    QByteArray fileMd5=data.right(MD5_CODE_LENG);
+    data.resize(data.size()-MD5_CODE_LENG);
+    auto md5Cal=makeMd5(data);
+    if(md5Cal!=fileMd5)
+    {
+        devRunRet=260;
+        QMetaObject::invokeMethod(this,"showErrorMessage");
+        return;
+    }
+
+    updateClientp(m_devName);
+
     //第一步：先发启动更新命令
     PByteArr arr(new QByteArray);
     arr->append(0x87);
@@ -312,32 +349,18 @@ void UpdateDevDialog::runUpdate()
     //在下位机从 app跳到bootloader时,usb会断开重连,也会报错误，所以还需要清除一次错误
      WriteError=false;//清除故障标志
     //发送 shake hand 命令
+
+    int headLen=*(int*)data.data();
+    QByteArray fileHead=data.left(headLen+sizeof(int));
+    data.remove(0,headLen+sizeof(int));
+    QByteArray deviceOption=fileHead.right(12);
+    qDebug()<<"deviceOption:"<<deviceOption.toHex(' ');
     arr->clear();
     arr->append(QString("wizbus-").toLatin1());
-    arr->append('0');//option  4字节
-    arr->append('0');
-    arr->append('0');
-    arr->append('0');
+    //12字节配置子：option  4字节，model  4字节，custmor  4字节
+    arr->append(deviceOption);
 
-    arr->append('1');//model  4字节   根据option 的字节0判断是否启用
-    arr->append('1');
-    arr->append('1');
-    arr->append('1');
-
-    arr->append('2');//custmor  4字节   根据option 的字节1判断是否启用
-    arr->append('2');
-    arr->append('2');
-    arr->append('2');
-
-    QFile binfile(m_fileName);
-    if(!binfile.open(QFile::ReadOnly))
-    {
-        devRunRet=258;
-        QMetaObject::invokeMethod(this,"showErrorMessage");
-        sendCancelUpgrade();
-        return;
-    }
-    quint32 size= binfile.size();
+    quint32 size= data.size();
     quint32 allSize=size+MD5_CODE_LENG;
     qDebug()<<"all length:"<<allSize;
     QByteArray allSizeByte=QByteArray::fromRawData((char*)&allSize,4);
@@ -356,7 +379,6 @@ void UpdateDevDialog::runUpdate()
     if(devRunRet)
     {
         QMetaObject::invokeMethod(this,"showErrorMessage");
-        binfile.close();
         sendCancelUpgrade();
         return;
     }
@@ -365,22 +387,18 @@ void UpdateDevDialog::runUpdate()
     QMetaObject::invokeMethod(this,"setStep",Q_ARG(int,2));
 
     //发送数据
-    QDataStream stream(&binfile);
     int num=0,bytesHasSend=0;
     QCryptographicHash hash(QCryptographicHash::Md5);
 
-    while(!stream.atEnd())
+    while(!data.isEmpty())
     {
-        PByteArr dataarr(new QByteArray);
-        dataarr->resize(490);
-        int byte=stream.readRawData(dataarr->data(),490);
-        dataarr->resize(byte);
+        PByteArr dataarr(new QByteArray(data.left(490)));
+        int byte=dataarr->size();
         hash.addData(*dataarr);
         if(byte>0)
         {
             if(!runningUpgrade)
             {
-                binfile.close();
                 return;
             }
             bytesHasSend+=byte;           
@@ -389,12 +407,12 @@ void UpdateDevDialog::runUpdate()
             QMetaObject::invokeMethod(p_client,"sendUpdateDataToDev",Q_ARG(PByteArr,dataarr));
             int persent=float(bytesHasSend)/float(size)*100.0;
             QMetaObject::invokeMethod(this,"setSendProgress",Q_ARG(int,persent));
-            QThread::msleep(1);
+            data.remove(0,byte);
+            QThread::msleep(1);           
         }
         if(WriteError)
         {
             devRunRet=257;
-            binfile.close();
             QMetaObject::invokeMethod(this,"showErrorMessage");
             sendCancelUpgrade();
             return;
@@ -402,9 +420,7 @@ void UpdateDevDialog::runUpdate()
     }
     //只要文件发送完，就不允许取消更新了
     QMetaObject::invokeMethod(ui->pushButton,"setEnabled",Q_ARG(bool,false));
-    binfile.close();
     PByteArr md5code(new QByteArray(hash.result()));
-    bytesHasSend+=md5code->size();
     BusnessDataPacket::packBunessData(*md5code,0xae,0x80,0xee);
     Wizbus4USBCommProtocol::packDataToDev(*md5code,0,false,false,num);
     QMetaObject::invokeMethod(p_client,"sendUpdateDataToDev",Q_ARG(PByteArr,md5code));

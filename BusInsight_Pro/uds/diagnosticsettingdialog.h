@@ -27,7 +27,7 @@ class DiagnosticSettingDialog : public QWidget//QDialog
     Q_OBJECT
 
 public:
-    explicit DiagnosticSettingDialog(QString name,IProject *pro, ServiceModel *model, QWidget *parent = 0);
+    explicit DiagnosticSettingDialog(QString name, ServiceModel *model, QWidget *parent = 0);
     ~DiagnosticSettingDialog();
     QString m_channelName;
     int getBus() { return m_bus; }
@@ -240,8 +240,6 @@ private:
 
     DoIPClient *m_doip = nullptr;
     class ISO15765 *m_iso15765 = nullptr;
-    IProject *m_pro = nullptr;
-
 
     //SettingsConfig *m_config = nullptr;
     QSettings *m_config = nullptr;

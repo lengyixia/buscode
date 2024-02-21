@@ -17,6 +17,8 @@
 #include <QObject>
 #include <QPointer>
 #include <QQueue>
+#include <QTimer>
+#include "xcommtype.h"
 
 #include "prot_tplayer.h"
 
@@ -220,37 +222,6 @@ public:
     UDSRequest makeRequest();
     QString intepretResponse();
 };
-
-//template <typename T, typename D = T>
-//class Singleton
-//{
-//    friend D;
-
-//public:
-//    static T& instance();
-
-//private:
-//    Singleton() = default;
-//    ~Singleton() = default;
-//    Singleton( const Singleton& ) = delete;
-//    Singleton& operator=( const Singleton& ) = delete;
-//};
-
-//template <typename T, typename D>
-//T& Singleton<T, D>::instance()
-//{
-//    static D inst;
-//    return inst;
-//}
-
-//class UDSServiceManager : public Singleton<UDSServiceManager>
-//{
-//public:
-//    UDSService10 &srv10() {return m_service10;}
-
-//private:
-//    UDSService10 m_service10;
-//};
 
 class UDSClient : public QObject
 {

@@ -17,7 +17,7 @@ class MsgSenderDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit MsgSenderDialog(/*Project *p,*/ QWidget *parent = 0);
+    explicit MsgSenderDialog(QWidget *parent = 0);
     ~MsgSenderDialog();
     QString m_curname = "";
 
@@ -25,21 +25,8 @@ signals:
 	void sendMsgRaw(const QByteArray &);
     void senddata(QByteArray m_rdata);
     void emitQMessageBox(QString _title,QString _text);
-
-
-
-public slots:
-//	void handleCmdResponse(const QByteArray &);
-
 	
 private slots:
-//    void on_m_pbSendCmd_clicked();
-//    void on_m_pbSendMsg_clicked();
-//    void on_m_pbClear_clicked();
-//    void msgRaw_returnPressed();
-//    void on_m_pbLoad_clicked();
-//    void on_m_lwMsgFile_itemDoubleClicked(QListWidgetItem *item);
-//    void on_pbSendFile_clicked();
 
     void on_msgsend_clicked();
     void on_msgclear_clicked();
@@ -55,7 +42,6 @@ private:
     void sendHexStrCmd(const QString &hexStr);
     
     Ui::MsgSenderDialog *ui;
-	Project *pro;
 	bool m_isQueryResponseTimeout;
 };
 

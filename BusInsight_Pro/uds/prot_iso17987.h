@@ -10,7 +10,7 @@ class DoLIN : public UDSTPLayerBase
 {
     Q_OBJECT
 public:
-    explicit DoLIN(IProject *p, int bus, QObject *parent = nullptr);
+    explicit DoLIN(int bus, QObject *parent = nullptr);
     quint32 getRxId() const;
 
     virtual void initilaize();

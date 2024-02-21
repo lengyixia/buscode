@@ -5,8 +5,6 @@
 #include <QObject>
 #include <QMetaType>
 
-#include "iproject.h"
-
 class ISO15765Settings;
 
 typedef enum {
@@ -47,7 +45,7 @@ class UDSTPLayerBase : public QObject
 {
     Q_OBJECT
 public:
-    explicit UDSTPLayerBase(IProject *p, int bus, QObject *parent = nullptr);
+    explicit UDSTPLayerBase(int bus, QObject *parent = nullptr);
     int bus() const {return m_bus;}
     virtual void sendRawData(const QByteArray &ba) = 0;
 
@@ -76,7 +74,6 @@ signals:
     void indication(const NetworkNotification_t &notify);
 
 protected:
-    IProject *m_pro;
     int m_bus = -1;
 };
 #endif // PROT_TPLAYER_H

@@ -3,7 +3,6 @@
 
 #include <QDialog>
 #include <QVector>
-#include "xtrigger.h"
 #include "logtocsvconvertor.h"
 
 namespace Ui {
@@ -41,7 +40,6 @@ private:
     QString m_logFileInputName;
     QString m_logFileOutputName;
     LogToCsvConvertor *m_convertor = nullptr;
-    IProject *m_pro = nullptr ;
 };
 
 #endif // LOG2CSV_H
