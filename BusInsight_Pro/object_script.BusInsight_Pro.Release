@@ -50,6 +50,11 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/canpanelwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/doubleslider.o
 ../../make-out/x86/mid/BusInsight_Pro/release/panelsignalform.o
+../../make-out/x86/mid/BusInsight_Pro/release/fxrconfigurationwidget.o
+../../make-out/x86/mid/BusInsight_Pro/release/fxrmsgdelegate.o
+../../make-out/x86/mid/BusInsight_Pro/release/fxrmsgmodel.o
+../../make-out/x86/mid/BusInsight_Pro/release/fxrsigdelegate.o
+../../make-out/x86/mid/BusInsight_Pro/release/fxrsigmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/release/hexeditdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/hexitemmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/release/hextableview.o
@@ -64,6 +69,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/sscreenitemdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/sscreenmntitemdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/canperiodicmessage.o
+../../make-out/x86/mid/BusInsight_Pro/release/fxrperiodicmessage.o
 ../../make-out/x86/mid/BusInsight_Pro/release/linperiodicmessage.o
 ../../make-out/x86/mid/BusInsight_Pro/release/lintransmitter.o
 ../../make-out/x86/mid/BusInsight_Pro/release/sendcanmsgtask.o
@@ -90,7 +96,9 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/timecurve.o
 ../../make-out/x86/mid/BusInsight_Pro/release/addnode.o
 ../../make-out/x86/mid/BusInsight_Pro/release/busnode.o
+../../make-out/x86/mid/BusInsight_Pro/release/sendfxrmsgwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/canpredefinednode.o
+../../make-out/x86/mid/BusInsight_Pro/release/fxrpredefinednode.o
 ../../make-out/x86/mid/BusInsight_Pro/release/linpredefinednode.o
 ../../make-out/x86/mid/BusInsight_Pro/release/rootnode.o
 ../../make-out/x86/mid/BusInsight_Pro/release/nodedisplaywidget.o
@@ -194,6 +202,9 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_canpanelwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_doubleslider.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_panelsignalform.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_fxrconfigurationwidget.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_fxrmsgmodel.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_fxrsigmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_hexeditdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_hextableview.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_hierarchicalheaderview.o
@@ -226,7 +237,9 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_tristatebutton.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_addnode.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_busnode.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_sendfxrmsgwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_canpredefinednode.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_fxrpredefinednode.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_linpredefinednode.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_rootnode.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_nodedisplaywidget.o

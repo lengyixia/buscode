@@ -3,35 +3,21 @@
 
 #include <QWidgetAction>
 #include <QLabel>
-#include <QMouseEvent>
 class QHBoxLayout;
 
 class TestLabel : public QLabel
 {
     Q_OBJECT
 public:
-    TestLabel(QString str,QWidget *parent = nullptr) : QLabel(parent) {setText(str);}
+    TestLabel(QString str,QWidget *parent = nullptr);
 
 signals:
     void clicked();
 
 protected:
-    void enterEvent(QEvent *event) override
-    {
-        this->setStyleSheet("QLabel{background-color:#FFA851}");
-        return QLabel::enterEvent(event);
-    }
-    void leaveEvent(QEvent *event) override
-    {
-        this->setStyleSheet("QLabel{background-color:transparent}");
-        return QLabel::leaveEvent(event);
-    }
-
-    void mouseReleaseEvent(QMouseEvent *ev) override
-    {
-        if(ev->button() == Qt::LeftButton) emit clicked();
-        return QLabel::mouseReleaseEvent(ev);
-    }
+    void enterEvent(QEvent *event) override;
+    void leaveEvent(QEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *ev) override;
 };
 
 class CustomAction : public QWidgetAction

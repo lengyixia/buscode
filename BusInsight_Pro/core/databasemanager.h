@@ -5,7 +5,7 @@
 #include "appsingleton.h"
 #include "File.h"
 #include "LdfFile.h"
-#include "xblock/xblock.h"
+#include "FibexFile.h"
 
 /// @date: 2023.10.16 change by whm
 /// @brief:管理加载数据库的类，该对象使用AppSingleton实现单例
@@ -23,6 +23,10 @@ public:
     ASAM::LDF::File *getLdfHandle(const QString &chnName);
     ASAM::LDF::LdfNetwork *getLdfNetwork(const QString &chnName);
     ASAM::LDF::LdfFrame *getLdfFrame(const QString &chnName,quint8 id);
+
+    ASAM::FIBEX::File *getFibexHandle(const QString &chnName);
+    ASAM::FIBEX::Fibex *getFibexNetwork(const QString &chnName);
+    ASAM::FIBEX::FBFrame *getFbFrame(const QString &chnName,const FibexFrameKey &key);
 
     bool loadDatabase(const Channel &chn,const QString &dbName);
     void unLoadDatabase(const Channel &chn);

@@ -312,7 +312,7 @@ void ProjectLoadHelper::loadMessagesWindow()
         m_mainWindow.createWorkWidnow(m_mainWindow.m_sendMsgMenu,
                                       s,
                                       windowTitle,
-                                      m_mainWindow.m_sendmsgNum);
+                                      m_mainWindow.m_sendMsgNum);
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     }
 }

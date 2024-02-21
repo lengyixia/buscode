@@ -42,6 +42,7 @@ public:
     {
         if(type==CanChannel) return "CAN";
         else if(type==LinChannel) return "LIN";
+        else if(type==FxrChannel) return "FlexRay";
         else Q_ASSERT(false);
 
         return QString();

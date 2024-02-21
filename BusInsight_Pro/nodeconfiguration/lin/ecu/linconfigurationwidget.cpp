@@ -121,7 +121,7 @@ void LinConfigurationWidget::initSigView(const Channel &chn, QList<LinPeriodicMe
     ui->sigTableView->horizontalHeader()->setStretchLastSection(true);
 
     QVector<int> sigTableWidths = {
-        147,78,182,182,36
+        200,150,150,150,50
     };
 
     for(int i =0;i<sigTableWidths.size();++i)

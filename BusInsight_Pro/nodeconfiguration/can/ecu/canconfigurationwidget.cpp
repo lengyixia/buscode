@@ -102,7 +102,7 @@ void CanConfigurationWidget::initSigView(const Channel &chn,QList<CanPeriodicMes
     ui->sigTableView->horizontalHeader()->setStretchLastSection(true);
 
     QVector<int> sigTableWidths = {
-        147,78,182,36
+        220,160,160,160
     };
 
     for(int i =0;i<sigTableWidths.size();++i)

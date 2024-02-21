@@ -8,6 +8,7 @@
 #include "canpredefinednode.h"
 #include "linpredefinednode.h"
 #include "linschedulenode.h"
+#include "fxrpredefinednode.h"
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
 #include "appsingleton.h"
@@ -109,6 +110,11 @@ void SimulationArea::onAddNodeClicked()
             vnode = createLinNode();
             break;
         }
+        case Channel::FxrChannel:
+        {
+            vnode = createFxrNode();
+            break;
+        }
         default:
         {
             break;
@@ -199,6 +205,13 @@ VirtualNode *SimulationArea::createLinNode()
         return new LinScheduleNode(m_channel.name,m_centerWidget);
     }
     return nullptr;
+}
+
+VirtualNode *SimulationArea::createFxrNode()
+{
+    QString dbNodeName = getDbNodeName();
+    if(dbNodeName.isEmpty()) return nullptr;
+    return new FxrPredefinedNode(m_channel.name,dbNodeName,m_centerWidget);
 }
 
 QString SimulationArea::getDbNodeName()

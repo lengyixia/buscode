@@ -22,6 +22,7 @@ private slots:
     void onItemClicked(QTreeWidgetItem *item, int column);
     void onCanNumChange(int num);
     void onLinNumChange(int num);
+    void onFxrNumChange(int num);
 
 private:
     QTreeWidgetItem *m_rootItem = nullptr;

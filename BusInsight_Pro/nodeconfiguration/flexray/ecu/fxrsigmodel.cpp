@@ -1,0 +1,240 @@
+#include "fxrsigmodel.h"
+#include "fxrperiodicmessage.h"
+#include "databasemanager.h"
+
+FxrSigModel::FxrSigModel(const QString &chnName, QList<FxrPeriodicMessage *> &fxrPeriodicMsgs, QObject *parent)
+    : QAbstractTableModel(parent)
+    , m_activedMsgIdx(-1)
+    , m_chnName(chnName)
+    , m_fxrPeriodicMsgs(fxrPeriodicMsgs)
+{
+    fillHeaderModel(m_horizontalHeaderModel);
+}
+
+int FxrSigModel::rowCount(const QModelIndex &parent) const
+{
+    if(m_activedMsgIdx == -1 || m_fxrPeriodicMsgs.size() <= m_activedMsgIdx) return 0;
+    FxrPeriodicMessage *msg = m_fxrPeriodicMsgs[m_activedMsgIdx];
+    FibexFrameKey key(msg->getId(),msg->getOffset(),msg->getRepetition());
+    auto fbFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(m_chnName,key);
+    if(!fbFrame) return 0;
+
+    return fbFrame->m_signals.count();
+}
+
+int FxrSigModel::columnCount(const QModelIndex &parent) const
+{
+    return 5;
+}
+
+QVariant FxrSigModel::data(const QModelIndex &index, int role) const
+{
+    if(role == Qt::UserRole)
+    {
+        QVariant v;
+        v.setValue((QObject*)&m_horizontalHeaderModel);
+        return v;
+    }
+    if(role == Qt::UserRole + 1)
+    {
+        QVariant v;
+        v.setValue((QObject*)&m_verticalHeaderModel);
+        return v;
+    }
+    if(role != Qt::DisplayRole) return QVariant();
+
+    if(m_activedMsgIdx == -1 || m_fxrPeriodicMsgs.size()<=m_activedMsgIdx) return QVariant();
+    if(!index.isValid()) return QVariant();
+    FxrPeriodicMessage *msg = m_fxrPeriodicMsgs[m_activedMsgIdx];
+    FibexFrameKey key(msg->getId(),msg->getOffset(),msg->getRepetition());
+    auto fbFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(m_chnName,key);
+    if(!fbFrame) return QVariant();
+
+    const int curRow = index.row();
+    const int curCol = index.column();
+
+    auto fbSig = (fbFrame->m_signals.begin() + curRow).value();
+    switch (FxrSigColumn(curCol))
+    {
+        case FxrSigColumn::Name:
+        {
+            return fbSig->name();
+            break;
+        }
+        case FxrSigColumn::RawValue:
+        {
+            return fbSig->decode((uint8_t*)msg->getMessageRef().data());
+            break;
+        }
+        case FxrSigColumn::PhyValue:
+        {
+            qint64 rawValue = fbSig->decode((uint8_t*)msg->getMessageRef().data());
+            QString description = fbSig->getValueDescriptionText(rawValue);
+            if(description.isEmpty())
+            {
+                return fbSig->rawToPhysicalValue(rawValue);
+            }
+            else
+            {
+                return QString("[")+QString::number(rawValue)+QString("]")+description;
+            }
+            break;
+        }
+        case FxrSigColumn::Unit:
+        {
+            QString unit = fbSig->m_unit;
+            if(unit.size() == 3) {
+                QChar *p = unit.data();
+                if((!((p[0] >='a' && p[0] <= 'z') || (p[0] >='A' && p[0] <= 'Z'))) &&
+                        (!((p[1] >='a' && p[1] <= 'z') || (p[1] >='A' && p[1] <= 'Z')))) {
+
+                    if(p[2] == 'C')
+                        return ("°C");
+                    else if(p[2] == 'F')
+                        return ("°F");
+                }
+            }
+            return unit;
+            break;
+        }
+        case FxrSigColumn::Comment:
+        {
+            QString s = QString("Value Range: %1 ~ %2").arg(fbSig->minimumPhyValue()).arg(fbSig->maximumPhyValue());
+            return s;
+            break;
+        }
+        default:
+        {
+            break;
+        }
+    }
+    return QVariant();
+}
+
+Qt::ItemFlags FxrSigModel::flags(const QModelIndex &index) const
+{
+    if(!index.isValid()) return QAbstractItemModel::flags(index);
+    Qt::ItemFlags flag = QAbstractItemModel::flags(index);
+    QString s = index.sibling(index.row(), 0).data().toString();
+    flag = ((s.isEmpty()) ? (flag & (~Qt::ItemIsEditable)) : (flag | Qt::ItemIsEditable));
+
+    switch (FxrSigColumn(index.column())) {
+        case FxrSigColumn::Name:
+        case FxrSigColumn::Unit:
+        case FxrSigColumn::Comment:
+        {
+            flag &= (~Qt::ItemIsEditable);
+            break;
+        }
+        default:
+        {
+            break;
+        }
+    }
+    return flag;
+}
+
+bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int role)
+{
+    if (!index.isValid()) return false;
+    if(m_activedMsgIdx<0 || m_activedMsgIdx>=m_fxrPeriodicMsgs.size()) return false;
+    FxrPeriodicMessage *fpm = m_fxrPeriodicMsgs[m_activedMsgIdx];
+    QString chnName = fpm->getChnName();
+    FibexFrameKey key(fpm->getId(),fpm->getOffset(),fpm->getRepetition());
+    auto fbFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(chnName,key);
+    if(!fbFrame) return false;
+
+    auto sigMap = fbFrame->m_signals;
+    if(sigMap.count()<index.row()) return false;
+    auto curSig = sigMap.cbegin() + index.row();
+
+    const int curRow = index.row();
+    const int curCol = index.column();
+
+    switch (FxrSigColumn(curCol))
+    {
+        case FxrSigColumn::RawValue:
+        {
+            bool ok;
+            double r = value.toDouble(&ok);
+            if(!ok) return false;
+            curSig.value()->encode((uint8_t*)fpm->getMessageRef().data(),r);
+            emit dataChanged(index,index);
+            return true;
+            break;
+        }
+        case FxrSigColumn::PhyValue:
+        {
+            QString valueStr = value.toString();
+            bool ok = false;
+            double valueNum = valueStr.toDouble(&ok);
+            double rawValue = 0;
+            if(ok)  //lineedit
+            {
+                rawValue = curSig.value()->physicalToRawValue(valueNum);
+            }
+            else    //combobox
+            {
+                int i = value.toString().indexOf("]");
+                QString description = value.toString().mid(i+2); //描述格式为：[1] content.
+                if(!curSig.value()->getValueDescriptionValue(description,rawValue)) return false;
+            }
+            curSig.value()->encode((uint8_t*)fpm->getMessageRef().data(),rawValue);
+            emit dataChanged(index, index);
+            return true;
+            break;
+        }
+        default:
+        {
+            break;
+        }
+    }
+    return false;
+}
+
+QVariant FxrSigModel::headerData(int section, Qt::Orientation orientation, int role) const
+{
+    if ((orientation == Qt::Vertical) && (role == Qt::DisplayRole)) {
+        return (section < rowCount() ? QString::number(section+1) : "");
+    }
+    return QAbstractItemModel::headerData(section, orientation, role);
+}
+
+void FxrSigModel::setActivedMsgIdx(int idx)
+{
+    beginResetModel();
+    m_activedMsgIdx = idx;
+    endResetModel();
+}
+
+int FxrSigModel::getActivedMsgIdx() const
+{
+    return m_activedMsgIdx;
+}
+
+void FxrSigModel::fillHeaderModel(QStandardItemModel &headerModel)
+{
+    QStandardItem *rootItem, *cell;
+    QList<QStandardItem *> l;
+
+    rootItem = new QStandardItem(tr("Signal Name"));
+    headerModel.setItem(0, 0, rootItem);
+
+    rootItem = new QStandardItem(tr("Signal Parameters"));
+    l.clear();
+    cell = new QStandardItem(tr("Raw Value"));
+    l.push_back(cell);
+    rootItem->appendColumn(l);
+    l.clear();
+    cell = new QStandardItem(tr("Phy Value"));
+    l.push_back(cell);
+    rootItem->appendColumn(l);
+    l.clear();
+    cell = new QStandardItem(tr("Unit"));
+    l.push_back(cell);
+    rootItem->appendColumn(l);
+    headerModel.setItem(0, 1, rootItem);
+
+    rootItem = new QStandardItem(tr("Comment"));
+    headerModel.setItem(0, 2, rootItem);
+}

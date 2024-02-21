@@ -33,6 +33,7 @@ private:
     void updateCenterWidget();
     VirtualNode *createCanNode();
     VirtualNode *createLinNode();
+    VirtualNode *createFxrNode();
 
     QString getDbNodeName();
 

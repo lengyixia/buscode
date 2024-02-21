@@ -11,7 +11,6 @@ class SendLinMsgWidget : public QWidget
 public:
     explicit SendLinMsgWidget(QWidget *parent = nullptr);
 
-
 private:
     QList<LinPeriodicMessage*> m_linperiodicMsgs;
     LinConfigurationWidget *m_configWidget = nullptr;

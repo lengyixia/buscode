@@ -32,6 +32,7 @@ FORMS += \
     nodeconfiguration/can/ecu/canconfigurationwidget.ui \
     nodeconfiguration/can/panel/canpanelwidget.ui \
     nodeconfiguration/can/panel/panelsignalform.ui \
+    nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui \
     nodeconfiguration/hexeditdialog.ui \
     nodeconfiguration/lin/ecu/linconfigurationwidget.ui \
     nodeconfiguration/lin/schedule/linscheduledialog.ui \
@@ -111,6 +112,11 @@ HEADERS += \
     nodeconfiguration/can/panel/canpanelwidget.h \
     nodeconfiguration/can/panel/doubleslider.h \
     nodeconfiguration/can/panel/panelsignalform.h \
+    nodeconfiguration/flexray/ecu/fxrconfigurationwidget.h \
+    nodeconfiguration/flexray/ecu/fxrmsgdelegate.h \
+    nodeconfiguration/flexray/ecu/fxrmsgmodel.h \
+    nodeconfiguration/flexray/ecu/fxrsigdelegate.h \
+    nodeconfiguration/flexray/ecu/fxrsigmodel.h \
     nodeconfiguration/hexeditdialog.h \
     nodeconfiguration/hexitemmodel.h \
     nodeconfiguration/hextableview.h \
@@ -125,6 +131,7 @@ HEADERS += \
     onboardapplication/sscreenitemdialog.h \
     onboardapplication/sscreenmntitemdialog.h \
     periodicmessage/canperiodicmessage.h \
+    periodicmessage/fxrperiodicmessage.h \
     periodicmessage/linperiodicmessage.h \
     periodicmessage/lintransmitter.h \
     periodicmessage/sendcanmsgtask.h \
@@ -153,7 +160,9 @@ HEADERS += \
     simplecontrols/tristatebutton.h \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
+    simulationpage/sendmsgwidget/sendfxrmsgwidget.h \
     simulationpage/simulationnode/canpredefinednode.h \
+    simulationpage/simulationnode/fxrpredefinednode.h \
     simulationpage/simulationnode/linpredefinednode.h \
     simulationpage/rootnode.h \
     simulationpage/nodedisplaywidget.h \
@@ -265,6 +274,11 @@ SOURCES += \
     nodeconfiguration/can/panel/canpanelwidget.cpp \
     nodeconfiguration/can/panel/doubleslider.cpp \
     nodeconfiguration/can/panel/panelsignalform.cpp \
+    nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp \
+    nodeconfiguration/flexray/ecu/fxrmsgdelegate.cpp \
+    nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp \
+    nodeconfiguration/flexray/ecu/fxrsigdelegate.cpp \
+    nodeconfiguration/flexray/ecu/fxrsigmodel.cpp \
     nodeconfiguration/hexeditdialog.cpp \
     nodeconfiguration/hexitemmodel.cpp \
     nodeconfiguration/hextableview.cpp \
@@ -279,6 +293,7 @@ SOURCES += \
     onboardapplication/sscreenitemdialog.cpp \
     onboardapplication/sscreenmntitemdialog.cpp \
     periodicmessage/canperiodicmessage.cpp \
+    periodicmessage/fxrperiodicmessage.cpp \
     periodicmessage/linperiodicmessage.cpp \
     periodicmessage/lintransmitter.cpp \
     periodicmessage/sendcanmsgtask.cpp \
@@ -305,7 +320,9 @@ SOURCES += \
     simplecontrols/timecurve.cpp \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
+    simulationpage/sendmsgwidget/sendfxrmsgwidget.cpp \
     simulationpage/simulationnode/canpredefinednode.cpp \
+    simulationpage/simulationnode/fxrpredefinednode.cpp \
     simulationpage/simulationnode/linpredefinednode.cpp \
     simulationpage/rootnode.cpp \
     simulationpage/nodedisplaywidget.cpp \
@@ -387,6 +404,7 @@ INCLUDEPATH += $$PWD/nodeconfiguration/can/ecu
 INCLUDEPATH += $$PWD/nodeconfiguration/can/panel
 INCLUDEPATH += $$PWD/nodeconfiguration/lin/ecu
 INCLUDEPATH += $$PWD/nodeconfiguration/lin/schedule
+INCLUDEPATH += $$PWD/nodeconfiguration/flexray/ecu
 INCLUDEPATH += $$PWD/periodicmessage
 INCLUDEPATH += $$PWD/uds
 INCLUDEPATH += $$PWD/projectManager

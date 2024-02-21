@@ -9,6 +9,7 @@
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
 #include "sendlinmsgwidget.h"
+#include "sendfxrmsgwidget.h"
 #include "replaycanwidget.h"
 #include "canpanelwidget.h"
 #include "canstatisticswidget.h"
@@ -634,22 +635,28 @@ void MainWindow::initbutton()
     connect(pAct,&CustomAction::labelClick,this,[=](){newLogViewWindow();});
     m_logViewMenu->addAction(pAct);
 
-    //ecu nodes [can,lin]
+    //ecu nodes [can,lin,flexRay]
     if(!m_ecuMenu) m_ecuMenu = new QMenu(this);
     pAct = new CustomAction(tr("Create CAN ECU Window"));
-    connect(pAct,&CustomAction::labelClick,this,[=](){newCanEcuWindow();});
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanEcuWindow);
     m_ecuMenu->addAction(pAct);
     pAct = new CustomAction(tr("Create LIN ECU Window"));
-    connect(pAct,&CustomAction::labelClick,this,[=](){newLinEcuWindow();});
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newLinEcuWindow);
+    m_ecuMenu->addAction(pAct);
+    pAct = new CustomAction(tr("Create FlexRay ECU Window"));
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFlexRayEcuWindow);
     m_ecuMenu->addAction(pAct);
 
-    //sendmessage   [can,lin]
+    //sendmessage   [can,lin,flexRay]
     if(!m_sendMsgMenu) m_sendMsgMenu = new QMenu(this);
     pAct = new CustomAction(tr("Create CAN Message Window"));
-    connect(pAct,&CustomAction::labelClick,this,[=](){newCanMsgWindow();});
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanMsgWindow);
     m_sendMsgMenu->addAction(pAct);
     pAct = new CustomAction(tr("Create LIN Message Window"));
-    connect(pAct,&CustomAction::labelClick,this,[=](){newLinMsgWindow();});
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newLinMsgWindow);
+    m_sendMsgMenu->addAction(pAct);
+    pAct = new CustomAction(tr("Create FlexRay Message Window"));
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFxrMsgWindow);
     m_sendMsgMenu->addAction(pAct);
 
     //panel
@@ -917,20 +924,36 @@ void MainWindow::newLinEcuWindow()
     createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
 }
 
+void MainWindow::newFlexRayEcuWindow()
+{
+    QString windowName = tr("FlexRay ECU Window %1").arg(m_ecuNum);
+    SimulationPage *s = new SimulationPage(Channel::FxrChannel);
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
+    createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
+}
+
 void MainWindow::newCanMsgWindow()
 {
-    QString windowName = tr("Send CAN Message Window %1").arg(m_sendmsgNum);
+    QString windowName = tr("Send CAN Message Window %1").arg(m_sendMsgNum);
     SendCanMsgWidget *s = new SendCanMsgWidget;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
-    createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendmsgNum);
+    createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendMsgNum);
 }
 
 void MainWindow::newLinMsgWindow()
 {
-    QString windowName = tr("Send LIN Message Window %1").arg(m_sendmsgNum);
+    QString windowName = tr("Send LIN Message Window %1").arg(m_sendMsgNum);
     SendLinMsgWidget *s = new SendLinMsgWidget;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
-    createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendmsgNum);
+    createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendMsgNum);
+}
+
+void MainWindow::newFxrMsgWindow()
+{
+    QString windowName = tr("Send FlexRay Message Window %1").arg(m_sendMsgNum);
+    SendFxrMsgWidget *s = new SendFxrMsgWidget;
+    auto *sub = createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendMsgNum);
+    sub->resize(1100,700);
 }
 
 void MainWindow::newReplayWindow()
@@ -1062,7 +1085,7 @@ void MainWindow::initAllWinNum()
     m_busloadNum = 1;
     m_logviewNum = 1;
     m_ecuNum = 1;
-    m_sendmsgNum = 1;
+    m_sendMsgNum = 1;
     m_replyNum = 1;
     m_panelNum = 1;
 }
@@ -1096,7 +1119,7 @@ void MainWindow::setRecentProjectAction()
     QStringList hp = AppSingleton<ProjectObject>::instance().getHistoryPath();
     if(ui->actionOpen_Recent->menu())
     {
-        delete ui->actionOpen_Recent->menu();
+        ui->actionOpen_Recent->menu()->deleteLater();
     }
 
     //如果没有历史项目，就不要显示Open_Recent

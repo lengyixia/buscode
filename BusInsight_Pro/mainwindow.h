@@ -93,7 +93,7 @@ private:
     int m_busloadNum = 1;
     int m_logviewNum = 1;
     int m_ecuNum = 1;
-    int m_sendmsgNum = 1;
+    int m_sendMsgNum = 1;
     int m_replyNum = 1;
     int m_panelNum = 1;
 
@@ -125,8 +125,10 @@ private slots:
     void newLogViewWindow();
     void newCanEcuWindow();
     void newLinEcuWindow();
+    void newFlexRayEcuWindow();
     void newCanMsgWindow();
     void newLinMsgWindow();
+    void newFxrMsgWindow();
     void newReplayWindow();
     void newPanelWindow();
 

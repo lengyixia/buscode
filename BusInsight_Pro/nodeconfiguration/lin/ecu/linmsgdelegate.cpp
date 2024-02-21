@@ -87,7 +87,7 @@ QWidget *LinMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         }
         default:
         {
-            QStyledItemDelegate::createEditor(parent, option, index);
+            return QStyledItemDelegate::createEditor(parent, option, index);
         }
     }
     return editor;

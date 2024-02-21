@@ -186,6 +186,33 @@ void DbObjSelectDialog::addLinNode(const QString &chnName)
     header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
 }
 
+void DbObjSelectDialog::addFxrNode(const QString &chnName)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
+    if(!network) return;
+
+    QStandardItem *itemNetwork = new QStandardItem(chnName);
+    m_model->appendRow(itemNetwork);
+    QStandardItem *itemNNode = new QStandardItem("Nodes");
+    itemNetwork->appendRow(itemNNode);
+
+    auto fc = network->m_channels.values().at(0);
+    for(auto node : fc->m_ecus)
+    {
+        QStandardItem *itemNode = new QStandardItem(node->name());
+        itemNode->setData(node->name(),ROLE_DB_VALUE);
+        itemNNode->appendRow(itemNode);
+    }
+
+    m_sortModel->setSourceModel(m_model);
+    m_sortModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
+    m_sortModel->setFilterKeyColumn(-1);
+    ui->treeView->setModel(m_sortModel);
+
+    QHeaderView *header = ui->treeView->header();
+    header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+}
+
 //can选择数据库节点使用-------------------------------------
 DbNodeSelectDialog::DbNodeSelectDialog(const Channel &chn,QWidget *parent)
     : DbObjSelectDialog(chn,parent)
@@ -227,6 +254,9 @@ bool DbNodeSelectDialog::buildModels()
             break;
         case Channel::LinChannel:
             addLinNode(m_channel.name);
+            break;
+        case Channel::FxrChannel:
+            addFxrNode(m_channel.name);
             break;
         default:
             Q_ASSERT(false);

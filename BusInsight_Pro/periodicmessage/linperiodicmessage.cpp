@@ -134,22 +134,19 @@ void LinPeriodicMessage::configureSlaveMessage()
     if(realName.isEmpty()) return;
 
     int ret = 0;
-    QElapsedTimer testE;
-    testE.start();
     ret = wbSetLinSlaveData(realName.toLatin1().data(),
                       m_id,
                       (wb_uint8_t*)(m_message.data()),
                       m_message.size(),
                       1);
 
-    qDebug() << __LINE__ << ret << m_message.size() << testE.elapsed();
+    qDebug() << __LINE__ << ret;
 
-    testE.start();
     ret = wbEnableLinSlaveData(realName.toLatin1().data(),
                          m_id,
                          1);
 
-    qDebug() << __LINE__ << ret << testE.elapsed();
+    qDebug() << __LINE__ << ret;
 }
 
 void LinPeriodicMessage::removeSlaveMessage()
@@ -158,10 +155,8 @@ void LinPeriodicMessage::removeSlaveMessage()
     QString realName = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
     if(realName.isEmpty()) return;
 
-    QElapsedTimer testE;
-    testE.start();
     int ret = wbClearLinSlaveData(realName.toLatin1().data(),m_id);
-    qDebug() << __func__ << ret << testE.elapsed();
+    qDebug() << __func__ << ret;
 }
 
 void LinPeriodicMessage::setDataFromDb(const QString &chnName, quint8 id)

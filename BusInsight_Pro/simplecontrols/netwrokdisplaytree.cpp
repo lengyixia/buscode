@@ -23,6 +23,12 @@ NetWrokDisplayTree::NetWrokDisplayTree(Channel::ChannelType type,QWidget *parent
         connect(&obj,&ProjectObject::linNumChange,this,&NetWrokDisplayTree::onLinNumChange);
         onLinNumChange(obj.getChannelNum(Channel::LinChannel));
     }
+    else if(type == Channel::FxrChannel)
+    {
+        m_rootItem = new QTreeWidgetItem(this,QStringList()<<"FlexRay NetWorks");
+        connect(&obj,&ProjectObject::fxrNumChange,this,&NetWrokDisplayTree::onFxrNumChange);
+        onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
+    }
     else
     {
         Q_ASSERT(false);
@@ -71,4 +77,9 @@ void NetWrokDisplayTree::onCanNumChange(int num)
 void NetWrokDisplayTree::onLinNumChange(int num)
 {
     setRowItemCount(num,"LIN");
+}
+
+void NetWrokDisplayTree::onFxrNumChange(int num)
+{
+    setRowItemCount(num,"FlexRay");
 }

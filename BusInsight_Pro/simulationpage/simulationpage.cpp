@@ -38,6 +38,10 @@ SimulationPage::SimulationPage(Channel::ChannelType type,QWidget *parent)
     {
         connect(&obj,&ProjectObject::linNumChange,this,&SimulationPage::onChannelNumChange);
     }
+    else if(m_chnType == Channel::FxrChannel)
+    {
+        connect(&obj,&ProjectObject::fxrNumChange,this,&SimulationPage::onChannelNumChange);
+    }
     else
     {
         Q_ASSERT(false);

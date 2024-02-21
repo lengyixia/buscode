@@ -241,6 +241,7 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                 case CanMsgColumn::Comment:
                 {
                     msgdata->setComment(value.toString());
+                    emit dataChanged(index, index);
                     return true;
                 }
                 default:

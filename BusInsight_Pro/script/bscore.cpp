@@ -16,6 +16,7 @@
 #include <QMutexLocker>
 #include "wizbus_basic.h"
 #include "connobject.h"
+#include "xblock/xblock.h"
 
 int BsMessageWrapper::getSignalRawValue(BsMessage* o, const QString &signalName)
 {

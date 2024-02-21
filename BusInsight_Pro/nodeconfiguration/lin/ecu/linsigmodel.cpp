@@ -184,7 +184,7 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
 QVariant LinSigModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
     if ((orientation == Qt::Vertical) && (role == Qt::DisplayRole)) {
-        return (section < m_linPeriodicMsgs.size() ? QString::number(section+1) : "");
+        return (section < rowCount() ? QString::number(section+1) : "");
     }
     return QAbstractItemModel::headerData(section, orientation, role);
 }

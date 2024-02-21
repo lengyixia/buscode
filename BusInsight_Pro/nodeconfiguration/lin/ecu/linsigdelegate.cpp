@@ -130,7 +130,7 @@ void LinSigDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
         }
         default:
         {
-            return QStyledItemDelegate::setEditorData(editor, index);
+            return QStyledItemDelegate::setModelData(editor,model,index);
         }
     }
     model->setData(index, value);

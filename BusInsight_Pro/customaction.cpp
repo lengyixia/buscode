@@ -6,6 +6,36 @@
 #include <QSizePolicy>
 #include <QMouseEvent>
 
+TestLabel::TestLabel(QString str, QWidget *parent)
+    : QLabel(parent)
+{
+    setText(str);
+}
+
+void TestLabel::enterEvent(QEvent *event)
+{
+    this->setStyleSheet("QLabel{background-color:#FFA851}");
+    return QLabel::enterEvent(event);
+}
+
+void TestLabel::leaveEvent(QEvent *event)
+{
+    this->setStyleSheet("QLabel{background-color:transparent}");
+    return QLabel::leaveEvent(event);
+}
+
+void TestLabel::mouseReleaseEvent(QMouseEvent *ev)
+{
+    if(ev->button() == Qt::LeftButton)
+    {
+        if(ev->x()>=0 && ev->x()<=this->width() && ev->y()>=0 && ev->y()<=this->height())
+        {
+            emit clicked();
+        }
+    }
+    return QLabel::mouseReleaseEvent(ev);
+}
+
 CustomAction::CustomAction(const QString &text, bool hasBtn,QObject *parent)
     : QWidgetAction(parent)
 {
@@ -45,4 +75,3 @@ QHBoxLayout *CustomAction::initWidget()
     this->setDefaultWidget(w);
     return layout;
 }
-

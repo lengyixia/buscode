@@ -31,6 +31,7 @@ protected:
     void addCanSignal(const QString &chnName);
     void addCanNode(const QString &chnName);
     void addLinNode(const QString &chnName);
+    void addFxrNode(const QString &chnName);
 
     Ui::DbObjSelectDialog *ui;
     Channel m_channel;

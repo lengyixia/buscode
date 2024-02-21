@@ -63,6 +63,29 @@ ASAM::LDF::LdfFrame *DataBaseManager::getLdfFrame(const QString &chnName, quint8
     return network->getFrameById(id);
 }
 
+ASAM::FIBEX::File *DataBaseManager::getFibexHandle(const QString &chnName)
+{
+    Channel chn(Channel::FxrChannel,chnName);
+    if(m_dbFileMap.contains(chn)) return static_cast<ASAM::FIBEX::File*>(m_dbFileMap[chn]);
+    return nullptr;
+}
+
+ASAM::FIBEX::Fibex *DataBaseManager::getFibexNetwork(const QString &chnName)
+{
+    Channel chn(Channel::FxrChannel,chnName);
+    if(m_dbFileMap.contains(chn)) return static_cast<ASAM::FIBEX::File*>(m_dbFileMap[chn])->fibex();
+    return nullptr;
+}
+
+ASAM::FIBEX::FBFrame *DataBaseManager::getFbFrame(const QString &chnName, const FibexFrameKey &key)
+{
+    auto network = getFibexNetwork(chnName);
+    if(!network) return nullptr;
+
+    const auto *fbChannel = network->getChannelByName();
+    return fbChannel->m_frames.value(key,nullptr);
+}
+
 bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
 {
     unLoadDatabase(chn);    //如果传入空路径，相当于解除绑定，返回true
