@@ -6,6 +6,7 @@
 #include <QMenu>
 #include <QTableWidget>
 #include <QHeaderView>
+#include <QMargins>
 
 #include "qcustomplot.h"
 #include "dbobjselectdialog.h"
@@ -191,8 +192,22 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     connect(m_customPlot,&QCustomPlot::mousePress,this,&GraphicWidget::onPlotMousePress);
     connect(m_customPlot,&QCustomPlot::mouseRelease,this,&GraphicWidget::onPlotMouseRelease);
     connect(m_customPlot,&QCustomPlot::mouseMove,this,&GraphicWidget::onPlotMouseMove);
+    connect(m_customPlot->axisRect(0)->axis(QCPAxis::atBottom), SIGNAL(rangeChanged(QCPRange)),this, SLOT(rangeChangedTrigger(QCPRange)));
+    connect(m_customPlot, SIGNAL(mouseWheel(QWheelEvent*)), this, SLOT(mouseWheelTrigger(QWheelEvent*)));
+
     m_customPlot->plotLayout()->clear();
     m_marginGroup = new QCPMarginGroup(m_customPlot);
+
+    m_tipText = new QCPItemText(m_customPlot);
+    m_tipText->setVisible(false);
+    m_tipText->setLayer("overlay"); // 可能需要确保在正确的图层上显示
+    m_tipText->setPositionAlignment(Qt::AlignLeft | Qt::AlignBottom);
+    m_tipText->setPositionAlignment(Qt::AlignLeft | Qt::AlignBottom);
+    m_tipText->setPadding(QMargins(8, 2, 2, 2));
+    m_tipText->setBrush(Qt::white);
+    m_tipText->setPen(QPen(Qt::black));
+    m_tipText->setFont(QFont("Arial", 10));
+    m_tipText->setVisible(false); // 初始设置不可见
 
     //4.初始化scrollArea
     m_scrollArea = new QScrollArea(this);
@@ -205,20 +220,56 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     m_stackedWidget->addWidget(m_displayPlot);
     m_stackedWidget->addWidget(m_scrollArea);
 
-    //布局
-    QSplitter *splitter = new QSplitter;
-    splitter->addWidget(m_tableWidget);
-    splitter->addWidget(m_stackedWidget);
-    const int tableWidth = 340;
-    splitter->setSizes(QList<int>()<<tableWidth<<width()-tableWidth);
-    splitter->setStretchFactor(0, 0);
-    splitter->setStretchFactor(1, 1);
+    //6.初始化label
+    m_lbAxisInfo = new QLabel(this);
+    QString blank = "  ";
+    QString begin = blank + "Begin: " + " ms" + "\n";
+    QString end = blank + "End: " + " ms" + "\n";
+    m_divDouble = 0.2;
+    QString div = blank + "Div: " + QString::number(m_divDouble, 'f') + " ms";
+    m_lbAxisInfo->setText(begin + end + div);
 
+    //布局
+    // 创建水平布局管理器，用于 m_lbAxisInfo 和 m_tableWidget 上下布局
+    QVBoxLayout *hLayout = new QVBoxLayout;
+    hLayout->addWidget(m_tableWidget);
+    hLayout->addWidget(m_lbAxisInfo);
+
+    // 创建一个 QWidget，并将垂直布局管理器设置为其布局
+    QWidget *vLayoutWidget = new QWidget;
+    vLayoutWidget->setLayout(hLayout);
+
+    // 创建左右布局的 QSplitter，放入 m_stackedWidget 和 前面创建的水平布局
+    QSplitter *hSplitter = new QSplitter;
+    hSplitter->addWidget(vLayoutWidget);
+    hSplitter->addWidget(m_stackedWidget); // 将 m_tableWidget 添加到左右布局的 QSplitter
+    const int tableWidth = 340;
+    hSplitter->setSizes(QList<int>()<<tableWidth<<width()-tableWidth);
+    hSplitter->setStretchFactor(0, 0);
+    hSplitter->setStretchFactor(1, 1);
+
+    // 创建垂直布局管理器，用于放置 toolBar 和 hSplitter
     QVBoxLayout *vLayout = new QVBoxLayout(this);
     vLayout->setMargin(0);
     vLayout->setSpacing(0);
     vLayout->addWidget(toolBar);
-    vLayout->addWidget(splitter);
+    vLayout->addWidget(hSplitter); // 将之前创建的水平布局设置的 QWidget 添加到垂直布局中
+
+
+
+//    QSplitter *splitter = new QSplitter;
+//    splitter->addWidget(m_tableWidget);
+//    splitter->addWidget(m_stackedWidget);
+//    const int tableWidth = 340;
+//    splitter->setSizes(QList<int>()<<tableWidth<<width()-tableWidth);
+//    splitter->setStretchFactor(0, 0);
+//    splitter->setStretchFactor(1, 1);
+
+//    QVBoxLayout *vLayout = new QVBoxLayout(this);
+//    vLayout->setMargin(0);
+//    vLayout->setSpacing(0);
+//    vLayout->addWidget(toolBar);
+//    vLayout->addWidget(splitter);
 
     //初始化tablewidget的右击菜单
     m_menu = new QMenu(this);
@@ -586,6 +637,7 @@ void GraphicWidget::updateCursor()
     {
         if(m_line1V) removeCursorItem(m_line1V);
         if(m_line2V) removeCursorItem(m_line2V);
+        setNoCursorText();
     }
     else if(m_cursorType == MeasurementCursor)
     {
@@ -596,6 +648,8 @@ void GraphicWidget::updateCursor()
         const QCPRange range = plot->axisRect(0)->axis(QCPAxis::atBottom)->range();
         double value = range.lower + (range.upper - range.lower) / 2;
         setCursorCoords(m_line1V,value);
+        //增加左下角的数值记录
+        m_lbAxisInfo->setText("  Time:\n  t:" + QString::number(m_line1V->point1->key(), 'f', 3) + "ms");
     }
     else if(m_cursorType == DifferenceCursor)
     {
@@ -610,6 +664,9 @@ void GraphicWidget::updateCursor()
         setCursorCoords(m_line1V,value);
         value = range.lower + (range.upper - range.lower) * 2 / 3;
         setCursorCoords(m_line2V,value);
+
+        //增加左下角的数值记录
+        setDiffCursorText();
     }
     plot->replot();
 }
@@ -746,8 +803,25 @@ void GraphicWidget::onPlotMouseRelease(QMouseEvent *event)
     QCustomPlot *plot = m_stackedWidget->currentIndex() == 0 ? m_displayPlot : m_customPlot;
     plot->setInteractions(plot->interactions() | QCP::iRangeDrag);
     setCursor(Qt::ArrowCursor);
-    if(m_line1V) m_line1V->setSelected(false);
-    if(m_line2V) m_line2V->setSelected(false);
+
+//    if(m_line1V) m_line1V->setSelected(false);
+//    if(m_line2V) m_line2V->setSelected(false);
+
+    //增加显示坐标（by: jyq）
+    if(m_cursorType == CursorType::MeasurementCursor && m_line1V->selected() == true) {
+        m_lbAxisInfo->setText("  Time:\n  t:" + QString::number(m_line1V->point1->key(), 'f', 3) + "ms");
+        m_line1V->setSelected(false);
+
+    } else if(m_cursorType == CursorType::DifferenceCursor) {
+        setDiffCursorText();
+        if(m_line1V->selected() == true) {
+            m_line1V->setSelected(false);
+        } else if(m_line2V->selected() == true) {
+            m_line2V->setSelected(false);
+        }
+    }
+
+    m_tipText->setVisible(false);
     plot->replot();
 }
 
@@ -758,15 +832,52 @@ void GraphicWidget::onPlotMouseMove(QMouseEvent *event)
     double xVal = plot->axisRect(0)->axis(QCPAxis::atBottom)->pixelToCoord(event->x());
     if(m_line1V && m_line1V->selected())
     {
+        m_tipText->setVisible(true);
         m_line1V->point1->setCoords(xVal, 1);
         m_line1V->point2->setCoords(xVal, 0);
+        m_lbAxisInfo->setText("  Time:\n  t:" + QString::number(xVal, 'f', 3) + "ms");
     }
     else if(m_line2V && m_line2V->selected())
     {
+        m_tipText->setVisible(true);
         m_line2V->point1->setCoords(xVal, 1);
         m_line2V->point2->setCoords(xVal, 0);
+        m_lbAxisInfo->setText("  Time:\n  t:" + QString::number(xVal, 'f', 3) + "ms");
     }
+
+    m_newXVal = xVal;
+    if(m_oldXVal != m_newXVal) {
+        m_oldXVal = m_newXVal;
+        double yVal = plot->axisRect(0)->axis(QCPAxis::atLeft)->pixelToCoord(event->y());
+        double xSize = plot->axisRect(0)->axis(QCPAxis::atBottom)->range().size();
+        double ySize = plot->axisRect(0)->axis(QCPAxis::atLeft)->range().size();
+        m_tipText->position->setAxes(plot->axisRect(0)->axis(QCPAxis::atBottom), plot->axisRect(0)->axis(QCPAxis::atLeft));
+        m_tipText->position->setCoords(m_newXVal + xSize / 18, yVal - ySize / 30);
+        m_tipText->setText(QString("t:%1").arg(QString::number(m_newXVal, 'f', 3)));
+    }
+    //     showText(event);   //显示点的值
     plot->replot();
+}
+
+void GraphicWidget::rangeChangedTrigger(const QCPRange &newRange)
+{
+    qDebug() << "trigger";
+    if(m_cursorType == CursorType::NoCursor) {
+        setNoCursorText();
+    }
+}
+
+void GraphicWidget::mouseWheelTrigger(QWheelEvent *event)
+{
+    if(event->angleDelta().y() > 0 && m_divDouble <= 0.006) {
+        m_customPlot->setInteractions(m_customPlot->interactions() & ~(QCP::iRangeZoom));
+    } else {
+        m_customPlot->setInteractions(m_customPlot->interactions() | QCP::iRangeZoom);
+    }
+
+    if(m_cursorType == CursorType::NoCursor) {
+        setNoCursorText();
+    }
 }
 
 void GraphicWidget::onTableWidgetCustomContextMenu(const QPoint &pos)
@@ -832,4 +943,41 @@ void GraphicWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDa
             addCoordinatePoint(QString("%1:%2").arg(frame->vname).arg(it.key()),it.value(),frame->absolutTime);
         }
     }
+
+    //(rangeChangedTrigger 无法触发...)
+    if(m_cursorType == CursorType::NoCursor) {
+        setNoCursorText();
+    }
+}
+
+void GraphicWidget::setNoCursorText()
+{
+    QString unit = " ms";
+    QString blank = "  ";
+    double beginNum = m_customPlot->axisRect(0)->axis(QCPAxis::atBottom)->range().lower;
+    double endNum = m_customPlot->axisRect(0)->axis(QCPAxis::atBottom)->range().upper;
+    QVector<double> tickVector = m_customPlot->axisRect(0)->axis(QCPAxis::atBottom)->tickVector();
+    if (tickVector.empty()) {
+        return;
+    }
+    m_divDouble =  (tickVector.at(1) - tickVector.at(0)) / m_customPlot->axisRect(0)->axis(QCPAxis::atBottom)->ticker()->tickCount();
+    if(m_divDouble >= 1000) {
+        m_divDouble /= 1000;
+        beginNum /= 1000;
+        endNum /= 1000;
+        unit = " s";
+    }
+    QString begin = blank + "Begin: " + QString::number(beginNum, 'f', 3) + unit + "\n";
+    QString end = blank + "End: " + QString::number(endNum, 'f', 3) + unit + "\n";
+    QString div = blank + "Div: " + QString::number(m_divDouble, 'f', 3) + unit;
+    m_lbAxisInfo->setText(begin + end + div);
+}
+
+void GraphicWidget::setDiffCursorText()
+{
+    double line1X = m_line1V->point1->key();
+    double line2X = m_line2V->point1->key();
+    m_lbAxisInfo->setText("  t0=" + QString::number(line1X, 'f', 3) + " ms\n"
+                        + "  t1=" + QString::number(line2X, 'f', 3) + " ms\n"
+                        + "  dt=" + QString::number(line2X - line1X, 'f', 3) + " ms");
 }
