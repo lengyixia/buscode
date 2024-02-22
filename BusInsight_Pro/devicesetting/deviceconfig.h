@@ -337,7 +337,7 @@ public:
 	static const char *ldf;
 	static const char *notConfigured;
 
-    explicit DeviceConfig(/*IProject *pro, */QWidget *parent = 0,int cannum = 0,int linnum = 0);
+    explicit DeviceConfig(QWidget *parent = nullptr);
 	~DeviceConfig();
 	int getHwInterfacesSize() {return hwInterfacesList.size();}
 	QString hwInterface(int i) {return hwInterfacesList[i];}
@@ -345,9 +345,6 @@ public:
 	void setHighlight(int m);
     void initPage();
     QString filename1;
-
-    int cannums;
-    int linnums;
 
     short m_index=0;
 signals:
@@ -502,7 +499,6 @@ private:
 	void feedbackPeriodicMessageTable();
 	int parseSysConf(QByteArray &ba);
     void queryDeviceConfig();
-    void deviceinfo();
     void resetPMSGTblRow(int row);
     void resetPeriodicMessageTable();
 
@@ -554,15 +550,12 @@ private:
     std::condition_variable cv;
     QThread* uploadThread=nullptr;
     std::condition_variable cv1;
-//    QThread* uploadThread=nullptr;
     std::condition_variable cv2;
 	void sendHexStrCmd(const QString &hexStr);
     bool m_isQueryResponseTimeout;
 
     void on_availableDeviceChanged();
-    char chnNameList[1024] = {'\0'};
     char chnName[1024] ={'\0'};
-    wb_uint16_t length =1024;
     char softversion[1024] ={'\0'};
     QStringList m_devname;
 
@@ -576,6 +569,32 @@ private:
 
     std::vector<wizbus::SamplePoint_T> aSamplePoint;
     std::vector<wizbus::SamplePoint_T> dSamplePoint;
+
+    /// @date: 2024.02.22 change by whm
+    /// @brief:上面的代码太乱了，新的更改从下方开始有序
+private:
+    void initChannelModule();
+    void setRowItemCount(QTreeWidgetItem *item,int count,const QString &prefix);
+
+    void queryParentItemData(int pageIdx);
+    void queryChildItemData(int pageIdx,int chnIdx);
+    void queryDeviceInfo();
+    void queryIpSetting();
+    void queryCyclicMesssage();
+    void queryCanSettings(int chnIdx);
+    void queryLinSettings(int chnIdx);
+    void queryFxrSettings(int chnIdx);
+
+    void configureIpSetting();
+    void configureCyclicMessage();
+    void configureCanSettings();
+    void configureLinSettings();
+    void configureFxrSettings();
+
+private slots:
+    void onCanNumChange(int num);
+    void onLinNumChange(int num);
+    void onFxrNumChange(int num);
 };
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(DeviceConfig::CanConfReadOptions)

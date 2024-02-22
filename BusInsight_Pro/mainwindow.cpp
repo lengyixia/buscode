@@ -1213,18 +1213,10 @@ void MainWindow::on_hardwareBtn_clicked()
 {
     if (m_devConfig == nullptr)
     {
-
-        m_devConfig = new DeviceConfig(this,cannums,linnums);
+        m_devConfig = new DeviceConfig(this);
         m_devConfig->setModal(false);
-        ProjectObject &obj = AppSingleton<ProjectObject>::instance();
-        connect(&obj,&ProjectObject::canNumChange,m_devConfig,&DeviceConfig::onUpdatecanChnList);
-        connect(&obj,&ProjectObject::linNumChange,m_devConfig,&DeviceConfig::onUpdateChnList);
-        m_devConfig->show();
     }
-    else
-    {
-        m_devConfig->show();
-    }
+    m_devConfig->show();
     m_devConfig->resize(920,620);
 }
 
