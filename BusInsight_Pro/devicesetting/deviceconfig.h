@@ -4,9 +4,7 @@
 #include "iconfig.h"
 #include "xcommdefine.h"
 #include "canbittiming.h"
-//#include "app_fr.h"
-//#include "wizbus_basic.h"
-//#include "channel.h"
+
 
 #include <QDialog>
 #include <QAction>
@@ -187,16 +185,13 @@ public:
         eFrNp_pPayloadLengthDynMax              = 0x26,
     };
 
-    explicit DeviceConfig(/*IProject *pro, */QWidget *parent = 0,int cannum = 0,int linnum = 0);
+    explicit DeviceConfig(QWidget *parent = nullptr);
 	~DeviceConfig();
 
 	static const QStringList pageLabel;
 	void setHighlight(int m);
     void initPage();
     QString filename1;
-
-    int cannums;
-    int linnums;
 
     short m_index=0;
 signals:
@@ -283,7 +278,6 @@ private:
 	void fillPeriodicMessageTable();
     void writePmsgToDev();
     void queryDeviceConfig();
-    void deviceinfo();
     void resetPMSGTblRow(int row);
     void resetPeriodicMessageTable();
 
@@ -316,9 +310,7 @@ private:
     std::condition_variable cv2;
 	void sendHexStrCmd(const QString &hexStr);
     void on_availableDeviceChanged();
-    char chnNameList[1024] = {'\0'};
     char chnName[1024] ={'\0'};
-    wb_uint16_t length =1024;
     char softversion[1024] ={'\0'};
     QStringList m_devname;
 
@@ -332,6 +324,32 @@ private:
 
     std::vector<wizbus::SamplePoint_T> aSamplePoint;
     std::vector<wizbus::SamplePoint_T> dSamplePoint;
+
+    /// @date: 2024.02.22 change by whm
+    /// @brief:上面的代码太乱了，新的更改从下方开始有序
+private:
+    void initChannelModule();
+    void setRowItemCount(QTreeWidgetItem *item,int count,const QString &prefix);
+
+    void queryParentItemData(int pageIdx);
+    void queryChildItemData(int pageIdx,int chnIdx);
+    void queryDeviceInfo();
+    void queryIpSetting();
+    void queryCyclicMesssage();
+    void queryCanSettings(int chnIdx);
+    void queryLinSettings(int chnIdx);
+    void queryFxrSettings(int chnIdx);
+
+    void configureIpSetting();
+    void configureCyclicMessage();
+    void configureCanSettings();
+    void configureLinSettings();
+    void configureFxrSettings();
+
+private slots:
+    void onCanNumChange(int num);
+    void onLinNumChange(int num);
+    void onFxrNumChange(int num);
 };
 
 
