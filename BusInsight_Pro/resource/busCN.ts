@@ -118,82 +118,82 @@
 <context>
     <name>CanMsgModel</name>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="331"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="332"/>
         <source>Message Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="334"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="335"/>
         <source>Message Parameters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="336"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="337"/>
         <source>Identifier</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="340"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="341"/>
         <source>Channel</source>
         <translation type="unfinished">通道</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="344"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="345"/>
         <source>Format</source>
         <translation type="unfinished">格式</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="348"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="349"/>
         <source>Brs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="352"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="353"/>
         <source>DataLen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="357"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="358"/>
         <source>Triggering</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="359"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="360"/>
         <source>Enable</source>
         <translation type="unfinished">使能</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="364"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="365"/>
         <source>Period</source>
         <translation type="unfinished">周期</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="369"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="370"/>
         <source>Delay</source>
         <translation type="unfinished">延时</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="374"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="375"/>
         <source>Times</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="381"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="382"/>
         <source>Data Field</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="384"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="385"/>
         <source>%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="389"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="390"/>
         <source>+</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="395"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="396"/>
         <source>Comment</source>
         <translation type="unfinished"></translation>
     </message>
@@ -230,12 +230,12 @@
     <message>
         <location filename="../nodeconfiguration/can/panel/canpanelwidget.cpp" line="316"/>
         <source>Please confirm deletion</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">确认删除</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/panel/canpanelwidget.cpp" line="316"/>
         <source>This operation will permanently delete all content and cannot be undone. Please operate with caution.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">这个操作将删除所有已加载的信号，且不可撤销，请小心操作。</translation>
     </message>
 </context>
 <context>
@@ -400,11 +400,6 @@
         <source>Start CarConfig</source>
         <translation>开始发送CarConfig</translation>
     </message>
-    <message>
-        <location filename="../carConfig/carconfigwindow.cpp" line="168"/>
-        <source>Car Cofnig File (*.carconfig *.vsysvar *.xlsx *.xls);;All Files (*.*)</source>
-        <translation type="unfinished"></translation>
-    </message>
 </context>
 <context>
     <name>ChangeLogDialog</name>
@@ -541,341 +536,301 @@
         <translation>会话</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="137"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="864"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="883"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="902"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1007"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1026"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1045"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1150"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1169"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1188"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="130"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="761"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="780"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="799"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="904"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="923"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="942"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1047"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1066"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1085"/>
         <source>.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="156"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="77"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="149"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="58"/>
         <source>Device Info</source>
         <translation>设备信息</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="168"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="664"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="78"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="161"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="561"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="59"/>
         <source>IP Settings</source>
         <translation>IP设置</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="180"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="80"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="173"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="60"/>
         <source>Cyclic Message</source>
         <translation>周期性消息</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="192"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="82"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="185"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="61"/>
         <source>CAN Settings</source>
         <translation>CAN设置</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="203"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="83"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="196"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="62"/>
         <source>LIN Settings</source>
         <translation>LIN设置</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="214"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3062"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="92"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="207"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3078"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="63"/>
         <source>Management</source>
         <translation>设备管理</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="366"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="263"/>
         <source>Device Information</source>
         <translation>设备信息</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="387"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="284"/>
         <source>Available Devices:</source>
         <translation>可访问的设备：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="407"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="304"/>
         <source>Device Name:</source>
         <translation>设备名称：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="427"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="324"/>
         <source>Firmware Version:</source>
         <translation>固件版本：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="447"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="344"/>
         <source>Serial Number:</source>
         <translation>序列号：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="467"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="364"/>
         <source>Release Date:</source>
         <translation>发布日期：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="679"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="576"/>
         <source>DHCP Client:</source>
         <translation>DHCP服务：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="693"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="590"/>
         <source>IP Address:</source>
         <translation>IP地址：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="707"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="604"/>
         <source>Network Mask:</source>
         <translation>网络掩码：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="721"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="618"/>
         <source>Default Gateway:</source>
         <translation>默认网关：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="735"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="632"/>
         <source>User Interface Port:</source>
         <translation>用户接口端口号：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="755"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="652"/>
         <source>Disabled</source>
         <translation>已关闭</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="789"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="841"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="932"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="984"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1075"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1127"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1218"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1244"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1270"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="686"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="738"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="829"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="881"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="972"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1024"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1115"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1141"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1167"/>
         <source>0</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="815"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="958"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1101"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="712"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="855"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="998"/>
         <source>255</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1300"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1197"/>
         <source>8093</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1357"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1254"/>
         <source>Cyclic Messages List</source>
         <translation>周期性消息列表</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1382"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5582"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1279"/>
         <source>Disable All</source>
         <translation>取消使能</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1408"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5595"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1305"/>
         <source>Delete All</source>
         <translation>删除所有</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1434"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5569"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1331"/>
         <source>Enable All</source>
         <translation>使能</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1462"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1359"/>
         <source>Select Channel:</source>
         <translation>选择通道：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1543"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1440"/>
         <source>En</source>
         <translation>使能</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1553"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1450"/>
         <source>Delay</source>
         <translation>延时</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1563"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1460"/>
         <source>Period</source>
         <translation>周期</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1573"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1470"/>
         <source>Interface</source>
         <translation>接口</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1583"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3012"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5524"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1480"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3028"/>
         <source>ID</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1593"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3032"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5112"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1490"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3048"/>
         <source>Data</source>
         <translation>数据</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1613"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1510"/>
         <source>This cyclic message will be transmitted periodically by hardware in real time system.</source>
         <translation>该周期性消息将由实时系统定时发送。</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1720"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2728"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3002"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5082"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5504"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1611"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2744"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3018"/>
         <source>Enable</source>
         <translation>使能</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1748"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4091"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1742"/>
         <source>Frequency / Arbitration Phase Baudrate</source>
         <translation>仲裁段波特率</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1764"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2366"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4103"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4507"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1760"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2274"/>
         <source>Use Pre-defined Value</source>
-        <translation>用户预定义数据</translation>
+        <translation>预定义波特率</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1810"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2389"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4141"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4526"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1806"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2326"/>
         <source>Use Customized Value</source>
-        <translation>用户自定义数据</translation>
+        <translation>自定义波特率</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1840"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2412"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4154"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4533"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1838"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2351"/>
         <source>Bitrate Configuration</source>
         <translation>比特率设定</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1924"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2437"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4178"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4586"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1865"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2378"/>
         <source>Baudrate</source>
         <translation>波特率</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1980"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2598"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4367"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4708"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1902"/>
+        <source>Get Sample list</source>
+        <translation>刷新采样点列表</translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1939"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2461"/>
         <source>Sample Point</source>
         <translation>采样点</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2122"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2502"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4423"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4796"/>
         <source>Confirm</source>
-        <translation>确定</translation>
+        <translation type="vanished">确定</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1873"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2465"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4410"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4622"/>
         <source>GetList</source>
-        <translation>获取列表</translation>
+        <translation type="vanished">获取列表</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2074"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2618"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4197"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4567"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1996"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2518"/>
         <source>PROP_SEG</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1904"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2672"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4226"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4641"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2027"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2549"/>
         <source>PHASE_SEG1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2105"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2522"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4245"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4679"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2058"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2580"/>
         <source>PHASE_SEG2</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2020"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2553"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4274"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4660"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2106"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2628"/>
         <source>SJW</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2000"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2652"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4303"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4737"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2137"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2659"/>
         <source>BRP</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2040"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4322"/>
-        <source>DIV8</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2276"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4445"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2211"/>
         <source>FD Enable</source>
         <translation>CAN FD使能</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2298"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4463"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2233"/>
         <source>BRS Enable</source>
         <translation>BRS使能</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2315"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4476"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2250"/>
         <source>Data Phase Baudrate</source>
         <translation>数据段波特率</translation>
     </message>
@@ -884,94 +839,87 @@
         <translation type="vanished">启用终端电阻</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2196"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4050"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1662"/>
         <source>Traffic Control</source>
         <translation>流量控制</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2215"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4062"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1687"/>
         <source>Turbo Mode（Transmit as fast as possible）</source>
         <translation>加速模式（以最快速度发送）</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2244"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4075"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1716"/>
         <source>FIFO Mode (Keep transmitting sequence as first-in-first-out)</source>
         <translation>先入先出模式（保持序列传输）</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2750"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4894"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2415"/>
+        <source>Get Sample List</source>
+        <translation>刷新采样点列表</translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="2766"/>
         <source>Basic Settings</source>
         <translation>基本设置</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2769"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4912"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2785"/>
         <source>Enable Automatic Checksum</source>
         <translation>开启自动校验</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2806"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4947"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2822"/>
         <source>Version</source>
         <translation>版本</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2826"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4966"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2842"/>
         <source>Baud Rate</source>
         <translation>波特率</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2857"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4996"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2873"/>
         <source>LIN ver 1.3</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2862"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5001"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2878"/>
         <source>LIN ver 2.0</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2899"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2915"/>
         <source>Slave Simulation Table</source>
         <translation>从机仿真消息列表</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2937"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5145"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2953"/>
         <source>Add</source>
         <translation>添加</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2963"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5132"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2979"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3022"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5102"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3038"/>
         <source>Checksum</source>
         <translation>校验和</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3089"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3105"/>
         <source>Save user settings to flash</source>
         <translation>保存用户设定到下位机闪存</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3115"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3131"/>
         <source>Reboot the device</source>
         <translation>重启设备</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3141"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3157"/>
         <source>Upload saved settings to device</source>
         <translation>上载已保存的设定到下位机</translation>
     </message>
@@ -980,494 +928,305 @@
         <translation type="vanished">从下位机下载当前设置</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2173"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1633"/>
         <source>Enable Terminal Resistance(120Ω)</source>
         <translation>使能终端电阻（120欧姆）</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3167"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3183"/>
         <source>Download current settings from device</source>
         <translation>从设备下载当前设置</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3193"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3209"/>
         <source>Restore factory settings</source>
         <translation>恢复出厂设置</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3223"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3239"/>
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3249"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3265"/>
         <source>Reboot</source>
         <translation>重启</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3275"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3291"/>
         <source>Upload</source>
         <translation>上载</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3301"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3317"/>
         <source>Download</source>
         <translation>下载</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3327"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3343"/>
         <source>Restore</source>
         <translation>恢复</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3370"/>
         <source>Generic Message</source>
-        <translation>通用消息</translation>
+        <translation type="vanished">通用消息</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3398"/>
         <source>Send</source>
-        <translation>发送</translation>
+        <translation type="vanished">发送</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3413"/>
         <source>Message File Content</source>
-        <translation>批量指令文件</translation>
+        <translation type="vanished">批量指令文件</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3434"/>
         <source>Load File</source>
-        <translation>加载文件</translation>
+        <translation type="vanished">加载文件</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3453"/>
         <source>AutoRun</source>
-        <translation>自动运行</translation>
+        <translation type="vanished">自动运行</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3468"/>
         <source>Result</source>
-        <translation>结果</translation>
+        <translation type="vanished">结果</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3489"/>
         <source>Clear</source>
-        <translation>清空</translation>
+        <translation type="vanished">清空</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3517"/>
         <source>Interface List</source>
-        <translation>接口列表</translation>
+        <translation type="vanished">接口列表</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3563"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3568"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3573"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3578"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3583"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3588"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3593"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3598"/>
         <source>New Row</source>
-        <translation>新建一行</translation>
+        <translation type="vanished">新建一行</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3603"/>
         <source>Device Available</source>
-        <translation>可访问的设备</translation>
+        <translation type="vanished">可访问的设备</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3613"/>
         <source>Software Support</source>
-        <translation>软件支持</translation>
+        <translation type="vanished">软件支持</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3628"/>
-        <source>CAN 1</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3638"/>
-        <source>CAN 2</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3756"/>
         <source>Enable CAN2</source>
-        <translation>使能CAN2</translation>
+        <translation type="vanished">使能CAN2</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3784"/>
         <source>Transceiver Type</source>
-        <translation>收发器类型</translation>
+        <translation type="vanished">收发器类型</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3802"/>
         <source>Sing&amp;le Wired CAN</source>
-        <translation>单线CAN</translation>
+        <translation type="vanished">单线CAN</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3821"/>
         <source>High Speed CAN</source>
-        <translation>高速CAN</translation>
+        <translation type="vanished">高速CAN</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3853"/>
-        <source>FT CAN</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3882"/>
         <source>Transceiver Mode</source>
-        <translation>收发器模式</translation>
+        <translation type="vanished">收发器模式</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3919"/>
         <source>High Speed</source>
-        <translation>高速</translation>
+        <translation type="vanished">高速</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3938"/>
         <source>Sleep</source>
-        <translation>睡眠</translation>
+        <translation type="vanished">睡眠</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3970"/>
         <source>High &amp;Voltage</source>
-        <translation>高压</translation>
+        <translation type="vanished">高压</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3989"/>
         <source>Stand By</source>
-        <translation>待机</translation>
+        <translation type="vanished">待机</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="4021"/>
         <source>Nor&amp;mal</source>
-        <translation>普通</translation>
+        <translation type="vanished">普通</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="4866"/>
         <source>Enable LIN2</source>
-        <translation>使能LIN2</translation>
+        <translation type="vanished">使能LIN2</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5006"/>
-        <source>SAE J2602 ver 0.0</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5011"/>
-        <source>SAE J2602 ver 1.2</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5044"/>
         <source>Slave Signal Table</source>
-        <translation>单线信号</translation>
+        <translation type="vanished">单线信号</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5092"/>
-        <source>PID</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5203"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3400"/>
         <source>Enable FlexRay</source>
         <translation>使能FlexRay</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5216"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3413"/>
         <source>Protocol Configuration</source>
         <translation>协议配置</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5257"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3454"/>
         <source>Use database settings</source>
         <translation>使用数据库设置</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5276"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3473"/>
         <source>Controller</source>
         <translation>控制器</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5295"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5319"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3492"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3516"/>
         <source>Database</source>
         <translation>数据库</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5309"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3506"/>
         <source>Parameter</source>
         <translation>参数</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5314"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3511"/>
         <source>Custom</source>
         <translation>自定义</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5324"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3521"/>
         <source>Unit</source>
         <translation>单元</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5329"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3526"/>
         <source>Description</source>
         <translation>描述</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5380"/>
         <source>Filter</source>
-        <translation>过滤</translation>
+        <translation type="vanished">过滤</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5400"/>
         <source>Disable</source>
-        <translation>取消使能</translation>
+        <translation type="vanished">取消使能</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5432"/>
         <source>Black List</source>
-        <translation>黑名单</translation>
+        <translation type="vanished">黑名单</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5467"/>
         <source>White List</source>
-        <translation>白名单</translation>
+        <translation type="vanished">白名单</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5514"/>
         <source>BUS</source>
-        <translation>总线</translation>
+        <translation type="vanished">总线</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5534"/>
         <source>DATA</source>
-        <translation>数据</translation>
+        <translation type="vanished">数据</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5636"/>
-        <source>ISO 15765-2, or ISO-TP (Transport Layer), is an international standard for sending data packets over a CAN-Bus. The protocol allows for the transport of messages that exceed the eight byte maximum payload of CAN frames. ISO-TP segments longer messages into multiple frames, adding metadata that allows the interpretation of individual frames and reassembly into a complete message packet by the recipient. It can carry up to 4095 bytes of payload per message packet.</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5686"/>
-        <source>ISOTP2</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5708"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6559"/>
         <source>Receiver</source>
-        <translation>接收器</translation>
+        <translation type="vanished">接收器</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5738"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5741"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5766"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5769"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5788"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="5804"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6917"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6945"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6948"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6973"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6976"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6995"/>
-        <source>What CAN IDs should be interpreted as ISO15765-2 transport protocol frames?</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5791"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6998"/>
         <source>Receive ID Mask:</source>
-        <translation>接收ID掩码：</translation>
+        <translation type="vanished">接收ID掩码：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5807"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6920"/>
         <source>Receive ID:</source>
-        <translation>接收ID：</translation>
+        <translation type="vanished">接收ID：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5823"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6213"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6631"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="7088"/>
         <source>Flow Control Settings</source>
-        <translation>流控制帧设置</translation>
+        <translation type="vanished">流控制帧设置</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5841"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6779"/>
         <source>Block Size:</source>
-        <translation>块大小：</translation>
+        <translation type="vanished">块大小：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5876"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6792"/>
         <source>Flow Control ID:</source>
-        <translation>流控制帧ID：</translation>
+        <translation type="vanished">流控制帧ID：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5914"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6665"/>
         <source>STmin Value:</source>
-        <translation>STmin值：</translation>
+        <translation type="vanished">STmin值：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5927"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6406"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6747"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="7354"/>
         <source>Frame Padding With 0x00</source>
-        <translation>帧填充0x00</translation>
+        <translation type="vanished">帧填充0x00</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="5984"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6760"/>
         <source>Flow Control Extended ID:</source>
-        <translation>流控制帧扩展ID：</translation>
+        <translation type="vanished">流控制帧扩展ID：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6031"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6876"/>
         <source>Receive Extended ID:</source>
-        <translation>接收扩展帧ID：</translation>
+        <translation type="vanished">接收扩展帧ID：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6069"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6889"/>
         <source>Receive Extended ID Mask:</source>
-        <translation>接收扩展帧ID掩码：</translation>
+        <translation type="vanished">接收扩展帧ID掩码：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6085"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="7014"/>
         <source>Flow Status Value</source>
-        <translation>流状态值</translation>
+        <translation type="vanished">流状态值</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6097"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="7032"/>
         <source>Clear to Send CF</source>
-        <translation>清空发送</translation>
+        <translation type="vanished">清空发送</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6113"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="7048"/>
         <source>Wait to Send CF</source>
-        <translation>等待</translation>
+        <translation type="vanished">等待</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6135"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6485"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6596"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="7310"/>
         <source>Display Only ISOTP</source>
-        <translation>取消显示ISOTP</translation>
+        <translation type="vanished">取消显示ISOTP</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6154"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6456"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="6577"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="7294"/>
         <source>Display CAN and ISOTP</source>
-        <translation>显示CAN和ISOTP</translation>
+        <translation type="vanished">显示CAN和ISOTP</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6201"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="7076"/>
         <source>Transmitter</source>
-        <translation>传输协议</translation>
+        <translation type="vanished">传输协议</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6225"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="7122"/>
         <source>Expected Flow Control Extended ID:</source>
-        <translation>回复流控帧扩展ID：</translation>
+        <translation type="vanished">回复流控帧扩展ID：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6260"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="7224"/>
         <source>Expected Flow Control ID：</source>
-        <translation>回复流控帧ID：</translation>
+        <translation type="vanished">回复流控帧ID：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6337"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="7211"/>
         <source>Override Flow Control STmin with:</source>
-        <translation>复写流控帧STmin：</translation>
+        <translation type="vanished">复写流控帧STmin：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6393"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="7367"/>
         <source>ISO15765-2 Extended ID Included</source>
-        <translation>ISO15765-2扩展ID</translation>
+        <translation type="vanished">ISO15765-2扩展ID</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="7392"/>
-        <source>ISOTP1</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="261"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2054"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2485"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3603"/>
         <source>Refresh</source>
         <translation>刷新</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="285"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3627"/>
         <source>Apply</source>
         <translation>应用</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="309"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3651"/>
         <source>Cancel</source>
         <translation>取消</translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="3289"/>
-        <source>protocolIdx = %1, enable = %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="5674"/>
-        <source>on_cbCAN2Enable_toggled checked = %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="5845"/>
-        <source>Open Config File</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="5845"/>
-        <source>Document files (*.cfg);;All files(*.*)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6116"/>
-        <source>Save File</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6116"/>
-        <source>icits (*.cfg)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6590"/>
-        <source>STmin_Tx</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="7040"/>
-        <source>ISOTP Configure</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -2029,37 +1788,37 @@
         <translation>P2扩展：</translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.cpp" line="677"/>
+        <location filename="../uds/diagnosticsettingdialog.cpp" line="676"/>
         <source>Load CFG</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.cpp" line="677"/>
+        <location filename="../uds/diagnosticsettingdialog.cpp" line="676"/>
         <source>Cfg file(*.ini)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.cpp" line="772"/>
+        <location filename="../uds/diagnosticsettingdialog.cpp" line="771"/>
         <source>Save Config</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.cpp" line="772"/>
+        <location filename="../uds/diagnosticsettingdialog.cpp" line="771"/>
         <source>Config File (*.ini)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.cpp" line="929"/>
+        <location filename="../uds/diagnosticsettingdialog.cpp" line="928"/>
         <source>Downling</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.cpp" line="929"/>
+        <location filename="../uds/diagnosticsettingdialog.cpp" line="928"/>
         <source>Cancel</source>
         <translation type="unfinished">取消</translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.cpp" line="931"/>
+        <location filename="../uds/diagnosticsettingdialog.cpp" line="930"/>
         <source>Processing</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2943,14 +2702,14 @@
     <message>
         <location filename="../uds/diagnosticwindow.ui" line="4489"/>
         <location filename="../uds/diagnosticsaveandload.cpp" line="49"/>
-        <location filename="../uds/diagnosticwindow.cpp" line="2523"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2476"/>
         <source>Index</source>
         <translation>索引</translation>
     </message>
     <message>
         <location filename="../uds/diagnosticwindow.ui" line="4494"/>
         <location filename="../uds/diagnosticsaveandload.cpp" line="50"/>
-        <location filename="../uds/diagnosticwindow.cpp" line="2524"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2477"/>
         <source>ID</source>
         <translation></translation>
     </message>
@@ -3670,110 +3429,110 @@
         <translation>内存大小：</translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="477"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="470"/>
         <source>&amp;Enable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="480"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="473"/>
         <source>&amp;Disable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="490"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="483"/>
         <source>&amp;Insert</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="1929"/>
-        <location filename="../uds/diagnosticwindow.cpp" line="2225"/>
-        <location filename="../uds/diagnosticwindow.cpp" line="2325"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="1920"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2178"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2278"/>
         <source>Open File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2095"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2048"/>
         <source>Save File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2095"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2048"/>
         <source>Files (*.csv)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2111"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2064"/>
         <source>Output Finished!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2111"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2064"/>
         <source>output:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2113"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2066"/>
         <source>Output Failed!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2225"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2178"/>
         <source>CSV Files(*.csv)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2325"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2278"/>
         <source>Load SecurityAccess Alogrithm (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2348"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2301"/>
         <source>Load Success</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2349"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2302"/>
         <source>color:green</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2351"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2304"/>
         <source>Load Fail</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2352"/>
-        <location filename="../uds/diagnosticwindow.cpp" line="2355"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2305"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2308"/>
         <source>color:red</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2354"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2307"/>
         <source>Parse function Fail</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2458"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2411"/>
         <source>Open Firmware</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2460"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2413"/>
         <source>Firmware (*.hex *.bin *.s19)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2525"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2478"/>
         <source>Data</source>
         <translation type="unfinished">数据</translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2587"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2540"/>
         <source>&amp;Clear</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2588"/>
+        <location filename="../uds/diagnosticwindow.cpp" line="2541"/>
         <source>&amp;Copy Text</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3920,6 +3679,72 @@
     </message>
 </context>
 <context>
+    <name>FxrConfigurationWidget</name>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="98"/>
+        <source>Clone Message</source>
+        <translation type="unfinished">复制消息</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="112"/>
+        <source>Add Message</source>
+        <translation type="unfinished">添加消息</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="126"/>
+        <source>Delete Message</source>
+        <translation type="unfinished">删除消息</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="140"/>
+        <source>Enable All Messages</source>
+        <translation type="unfinished">使能所有消息</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="154"/>
+        <source>Disable All Messages</source>
+        <translation type="unfinished">取消所有消息使能</translation>
+    </message>
+</context>
+<context>
+    <name>FxrSigModel</name>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="220"/>
+        <source>Signal Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="223"/>
+        <source>Signal Parameters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="225"/>
+        <source>Raw Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="229"/>
+        <source>Phy Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="233"/>
+        <source>Unit</source>
+        <translation type="unfinished">单元</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="238"/>
+        <source>Comment</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>GraphicPage</name>
     <message>
         <source>Add Signal</source>
@@ -4005,7 +3830,7 @@
 <context>
     <name>ISO15765</name>
     <message>
-        <location filename="../uds/prot_iso15765.cpp" line="431"/>
+        <location filename="../uds/prot_iso15765.cpp" line="326"/>
         <source>adu rx(%1), bus(%2, %3), id(0x%4, 0x%5)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4247,12 +4072,12 @@
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../Log2CsvConvertor/log2csv.cpp" line="40"/>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="32"/>
         <source>BusInsight Log Files (*.bin *.asc *.blf)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../Log2CsvConvertor/log2csv.cpp" line="93"/>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="78"/>
         <source>Convert Info:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4278,7 +4103,7 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../mainwindow.ui" line="14"/>
+        <location filename="../mainwindow.ui" line="26"/>
         <source>BusInsight: New Project</source>
         <translation>BusInsight：新项目</translation>
     </message>
@@ -4307,12 +4132,12 @@
         <translation type="vanished">通道</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1404"/>
+        <location filename="../mainwindow.ui" line="1425"/>
         <source>Database</source>
         <translation>数据库</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="790"/>
+        <location filename="../mainwindow.ui" line="799"/>
         <source>Graphic</source>
         <translation>信号图表</translation>
     </message>
@@ -4333,27 +4158,27 @@
         <translation type="vanished">数据库加载</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="742"/>
+        <location filename="../mainwindow.ui" line="751"/>
         <source>Trace</source>
         <translation>消息监控</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="862"/>
+        <location filename="../mainwindow.ui" line="871"/>
         <source>Statistics</source>
         <translation>数据统计</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="898"/>
+        <location filename="../mainwindow.ui" line="907"/>
         <source>Logging</source>
         <translation>日志查看</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="826"/>
+        <location filename="../mainwindow.ui" line="835"/>
         <source>Data</source>
         <translation>信号数据</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="526"/>
+        <location filename="../mainwindow.ui" line="535"/>
         <source>Channel
 Setting </source>
         <translation>通道设置</translation>
@@ -4364,34 +4189,34 @@ Mapping</source>
         <translation type="vanished">通道映射</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="618"/>
+        <location filename="../mainwindow.ui" line="627"/>
         <source>Database
 Loadding</source>
         <translation>数据库设定</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="664"/>
+        <location filename="../mainwindow.ui" line="673"/>
         <source>Hardware
 Setting   </source>
         <translation>硬件设置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="960"/>
+        <location filename="../mainwindow.ui" line="969"/>
         <source>ECU Nodes</source>
         <translation>ECU节点</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="996"/>
+        <location filename="../mainwindow.ui" line="1005"/>
         <source>Messages</source>
         <translation>消息配置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1032"/>
+        <location filename="../mainwindow.ui" line="1041"/>
         <source>Panel</source>
         <translation>仿真面板</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1068"/>
+        <location filename="../mainwindow.ui" line="1077"/>
         <source>Replay</source>
         <translation>日志回放</translation>
     </message>
@@ -4400,7 +4225,7 @@ Setting   </source>
         <translation type="vanished">新建任务</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1192"/>
+        <location filename="../mainwindow.ui" line="1201"/>
         <source>SapyIDE</source>
         <translation>Sapy开发</translation>
     </message>
@@ -4413,18 +4238,18 @@ Setting   </source>
         <translation type="vanished">平铺</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="572"/>
+        <location filename="../mainwindow.ui" line="581"/>
         <source>Channels
 Mapping</source>
         <translation>通道映射</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="268"/>
+        <location filename="../mainwindow.ui" line="277"/>
         <source>Simulation</source>
         <translation>仿真</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="226"/>
+        <location filename="../mainwindow.ui" line="235"/>
         <source>Analysis</source>
         <translation>分析</translation>
     </message>
@@ -4437,98 +4262,98 @@ Mapping</source>
         <translation type="vanished">设置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="310"/>
+        <location filename="../mainwindow.ui" line="319"/>
         <source>Diagnostic</source>
         <translation>诊断</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="181"/>
+        <location filename="../mainwindow.ui" line="190"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="121"/>
+        <location filename="../mainwindow.ui" line="130"/>
         <source>START</source>
         <translation>开始</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="352"/>
+        <location filename="../mainwindow.ui" line="361"/>
         <source>AutoTest</source>
         <translation>自动测试</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1130"/>
+        <location filename="../mainwindow.ui" line="1139"/>
         <source>Diagnose</source>
         <translation>诊断</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1228"/>
+        <location filename="../mainwindow.ui" line="1237"/>
         <source>Python
 Console</source>
         <translation>Python控制台</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1365"/>
+        <location filename="../mainwindow.ui" line="1386"/>
         <source>Project</source>
         <translation>项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1429"/>
+        <location filename="../mainwindow.ui" line="1450"/>
         <source>Tools</source>
         <translation>工具</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1454"/>
+        <location filename="../mainwindow.ui" line="1475"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1479"/>
+        <location filename="../mainwindow.ui" line="1500"/>
         <source>Help</source>
         <translation>帮助</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1492"/>
+        <location filename="../mainwindow.ui" line="1513"/>
         <source>Message Sender</source>
         <translation>消息发送中心</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1502"/>
+        <location filename="../mainwindow.ui" line="1523"/>
         <source>Firmware Upgrade</source>
         <translation>固件升级</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1512"/>
+        <location filename="../mainwindow.ui" line="1533"/>
         <source>Car Config Window</source>
         <translation>CarConfig窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1522"/>
+        <location filename="../mainwindow.ui" line="1543"/>
         <source>On-board Application</source>
         <translation>板载触摸屏应用</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1635"/>
+        <location filename="../mainwindow.ui" line="1656"/>
         <source>CAN DB</source>
         <translation>CAN数据库</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1645"/>
+        <location filename="../mainwindow.ui" line="1666"/>
         <source>LIN DB</source>
         <translation>LIN数据库</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1655"/>
+        <location filename="../mainwindow.ui" line="1676"/>
         <source>New Version</source>
         <translation>软件升级</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1665"/>
+        <location filename="../mainwindow.ui" line="1686"/>
         <source>Chinese</source>
         <translation>中文</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1675"/>
+        <location filename="../mainwindow.ui" line="1696"/>
         <source>English</source>
         <translation>英文</translation>
     </message>
@@ -4537,58 +4362,58 @@ Console</source>
         <translation type="vanished">重启设备</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1532"/>
+        <location filename="../mainwindow.ui" line="1553"/>
         <source>New Project</source>
         <translation>新建项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1542"/>
+        <location filename="../mainwindow.ui" line="1563"/>
         <source>Open Project</source>
         <translation>打开项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1552"/>
-        <location filename="../mainwindow.cpp" line="1554"/>
+        <location filename="../mainwindow.ui" line="1573"/>
+        <location filename="../mainwindow.cpp" line="1539"/>
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1562"/>
+        <location filename="../mainwindow.ui" line="1583"/>
         <source>Save As</source>
         <translation>另存为</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1572"/>
+        <location filename="../mainwindow.ui" line="1593"/>
         <source>Export Project</source>
         <translation>导出项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1582"/>
+        <location filename="../mainwindow.ui" line="1603"/>
         <source>Import Porject</source>
         <translation>导入项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1592"/>
+        <location filename="../mainwindow.ui" line="1613"/>
         <source>Open Recent</source>
         <translation>最近打开</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1602"/>
+        <location filename="../mainwindow.ui" line="1623"/>
         <source>Exit</source>
         <translation>退出</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1612"/>
+        <location filename="../mainwindow.ui" line="1633"/>
         <source>Log2Csv Convertor</source>
         <translation>数据文件格式转换工具</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1615"/>
+        <location filename="../mainwindow.ui" line="1636"/>
         <source>Log2Csv</source>
         <translation>CSV文件转换</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1625"/>
+        <location filename="../mainwindow.ui" line="1646"/>
         <source>About</source>
         <translation>关于</translation>
     </message>
@@ -4601,47 +4426,47 @@ Console</source>
         <translation type="vanished">LIN LDF文件浏览器</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="598"/>
+        <location filename="../mainwindow.cpp" line="592"/>
         <source>Create DiagTask Window</source>
         <translation>创建诊断窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="604"/>
+        <location filename="../mainwindow.cpp" line="598"/>
         <source>Create Trace Window</source>
         <translation>创建Trace窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="610"/>
+        <location filename="../mainwindow.cpp" line="604"/>
         <source>Create Graphic Window</source>
         <translation>创建图表窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="616"/>
+        <location filename="../mainwindow.cpp" line="610"/>
         <source>Create Data Window</source>
         <translation>创建数据窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="631"/>
+        <location filename="../mainwindow.cpp" line="625"/>
         <source>Create Logging Window</source>
         <translation>创建日志回放窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="637"/>
+        <location filename="../mainwindow.cpp" line="631"/>
         <source>Create CAN ECU Window</source>
         <translation>创建CAN ECU仿真窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="640"/>
+        <location filename="../mainwindow.cpp" line="634"/>
         <source>Create LIN ECU Window</source>
         <translation>创建LIN ECU仿真窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="646"/>
+        <location filename="../mainwindow.cpp" line="643"/>
         <source>Create CAN Message Window</source>
         <translation>创建CAN消息窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="649"/>
+        <location filename="../mainwindow.cpp" line="646"/>
         <source>Create LIN Message Window</source>
         <translation>创建LIN消息窗口</translation>
     </message>
@@ -4676,13 +4501,23 @@ Console</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="622"/>
+        <location filename="../mainwindow.cpp" line="616"/>
         <source>Create Can Statistics Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="625"/>
+        <location filename="../mainwindow.cpp" line="619"/>
         <source>Create Lin Statistics Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="637"/>
+        <source>Create FlexRay ECU Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="649"/>
+        <source>Create FlexRay Message Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4712,51 +4547,61 @@ Console</source>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="920"/>
-        <source>Send CAN Message Window %1</source>
+        <source>FlexRay ECU Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="928"/>
-        <source>Send LIN Message Window %1</source>
+        <source>Send CAN Message Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="936"/>
+        <source>Send LIN Message Window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="944"/>
+        <source>Send FlexRay Message Window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="952"/>
         <source>Replay Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="946"/>
+        <location filename="../mainwindow.cpp" line="962"/>
         <source>Panel Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="965"/>
+        <location filename="../mainwindow.cpp" line="981"/>
         <source>诊断窗口 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="965"/>
+        <location filename="../mainwindow.cpp" line="981"/>
         <source>Diagnostic Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1554"/>
+        <location filename="../mainwindow.cpp" line="1539"/>
         <source>Discard</source>
         <translation>忽略</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1554"/>
+        <location filename="../mainwindow.cpp" line="1539"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1556"/>
+        <location filename="../mainwindow.cpp" line="1541"/>
         <source>Quit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1557"/>
+        <location filename="../mainwindow.cpp" line="1542"/>
         <source>The running project is going to be closed, current settings will be lost.Do you want to save the settings?</source>
         <translation>软件将要关闭，已经设定的参数将被删除。是否需要保存当前项目？</translation>
     </message>
@@ -4871,12 +4716,12 @@ Console</source>
         <translation>清空</translation>
     </message>
     <message>
-        <location filename="../devicesetting/msgsenderdialog.cpp" line="218"/>
+        <location filename="../devicesetting/msgsenderdialog.cpp" line="82"/>
         <source>Open</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/msgsenderdialog.cpp" line="218"/>
+        <location filename="../devicesetting/msgsenderdialog.cpp" line="82"/>
         <source>BusInsight Message File (*.msg);;All Files (*.*)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4937,35 +4782,8 @@ Console</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../Log2CsvConvertor/logparser.cpp" line="1077"/>
-        <location filename="../Log2CsvConvertor/logparser.cpp" line="1292"/>
-        <source>Open File Failed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../Log2CsvConvertor/logparser.cpp" line="1077"/>
-        <location filename="../Log2CsvConvertor/logparser.cpp" line="1292"/>
-        <source>open log bin file failed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../canbittiming.cpp" line="557"/>
         <source>TQ(%1) NBT(%2) TS1(%3) TS2(%4) PRS(%5) PS1(%6) PS2(%7) BRP(%8) RJW(%9) SPT(%10)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2548"/>
-        <source>FILTER: enable = %1, bus = %2, data = %3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2566"/>
-        <source>row %1 to be deleted, call cmd sender to update</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="3662"/>
-        <source>txvr = %1, mode = %2, bus = %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4974,42 +4792,12 @@ Console</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="289"/>
-        <source>RX CMD[%1, %2] RAW = %3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="373"/>
-        <source>ssSig: i=%1, s=%2, z=%3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="401"/>
-        <source>ssHkey: i=%1, msgIndex=%2, sigIndex=%3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="432"/>
-        <source>ssCkbox: i=%1, msgIndex=%2, sigIndex=%3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="463"/>
-        <source>ssSler: i=%1, msgIndex=%2, sigIndex=%3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="495"/>
-        <source>ssMon: i=%1, s=%2, z=%3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/udsclient.cpp" line="71"/>
+        <location filename="../uds/udsclient.cpp" line="70"/>
         <source>Negative pending got, change interval to %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/udsclient.cpp" line="159"/>
+        <location filename="../uds/udsclient.cpp" line="158"/>
         <source>Response timeout.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5184,397 +4972,242 @@ Console</source>
 <context>
     <name>SScreenConfigDialog</name>
     <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.ui" line="14"/>
         <source>On-board Screen Applications</source>
-        <translation>板载设备应用</translation>
+        <translation type="vanished">板载设备应用</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.ui" line="33"/>
         <source>Cancel</source>
-        <translation>取消</translation>
+        <translation type="vanished">取消</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.ui" line="48"/>
         <source>Hotkey</source>
-        <translation>热键</translation>
+        <translation type="vanished">热键</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.ui" line="688"/>
-        <source>Checkbox</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.ui" line="1272"/>
-        <source>Slider</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.ui" line="1514"/>
         <source>Monitor</source>
-        <translation>监视器</translation>
+        <translation type="vanished">监视器</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.ui" line="1630"/>
         <source>Enable</source>
-        <translation>使能</translation>
+        <translation type="vanished">使能</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.ui" line="1635"/>
         <source>Name</source>
-        <translation>名称</translation>
+        <translation type="vanished">名称</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.ui" line="1640"/>
         <source>MessageId</source>
-        <translation>消息ID</translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="47"/>
-        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="64"/>
-        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="81"/>
-        <source>widget %1: %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenconfigdialog.cpp" line="521"/>
-        <source>widget clicked, type = %1, id = %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished">消息ID</translation>
     </message>
 </context>
 <context>
     <name>SScreenItemDialog</name>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="20"/>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="75"/>
         <source>Widget Settings</source>
-        <translation>窗口设定</translation>
+        <translation type="vanished">窗口设定</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="26"/>
         <source>OK</source>
-        <translation>确定</translation>
+        <translation type="vanished">确定</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="62"/>
         <source>Cancel</source>
-        <translation>取消</translation>
+        <translation type="vanished">取消</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="93"/>
         <source>Value(Phy)</source>
-        <translation>值(物理)</translation>
+        <translation type="vanished">值(物理)</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="125"/>
         <source>Off Value</source>
-        <translation>关闭值</translation>
+        <translation type="vanished">关闭值</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="157"/>
         <source>On Value</source>
-        <translation>打开值</translation>
+        <translation type="vanished">打开值</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="189"/>
         <source>Set as Default</source>
-        <translation>设为默认值</translation>
+        <translation type="vanished">设为默认值</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="202"/>
         <source>Display Name</source>
-        <translation>显示名称</translation>
+        <translation type="vanished">显示名称</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="225"/>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="238"/>
         <source>Set as Defalut</source>
-        <translation>设为默认值</translation>
+        <translation type="vanished">设为默认值</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="254"/>
         <source>Signal Settings</source>
-        <translation>信号设定</translation>
+        <translation type="vanished">信号设定</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="266"/>
         <source>Minimum Value</source>
-        <translation>最小值</translation>
+        <translation type="vanished">最小值</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="285"/>
         <source>Start Bit</source>
-        <translation>起始位</translation>
+        <translation type="vanished">起始位</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="298"/>
         <source>Byte Order</source>
-        <translation>字节顺序</translation>
+        <translation type="vanished">字节顺序</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="311"/>
         <source>Bit Size</source>
-        <translation>长度</translation>
+        <translation type="vanished">长度</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="345"/>
         <source>Motorola/BigEndian</source>
-        <translation>摩托罗拉/大端</translation>
+        <translation type="vanished">摩托罗拉/大端</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="350"/>
         <source>Intel/LittleEndian</source>
-        <translation>英特尔/小端</translation>
+        <translation type="vanished">英特尔/小端</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="364"/>
         <source>Maximum Value</source>
-        <translation>最大值</translation>
+        <translation type="vanished">最大值</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="377"/>
         <source>Factor</source>
-        <translation>因子</translation>
+        <translation type="vanished">因子</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="423"/>
         <source>Offset</source>
-        <translation>偏移</translation>
+        <translation type="vanished">偏移</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="459"/>
         <source>Select From DBC</source>
-        <translation>从DBC选择</translation>
+        <translation type="vanished">从DBC选择</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="482"/>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="553"/>
         <source>Name</source>
-        <translation>名称</translation>
+        <translation type="vanished">名称</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="495"/>
         <source>Value Type</source>
-        <translation>值类型</translation>
+        <translation type="vanished">值类型</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="509"/>
         <source>Unsigned</source>
-        <translation>无符号型</translation>
+        <translation type="vanished">无符号型</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="514"/>
         <source>Signed</source>
-        <translation>有符号型</translation>
+        <translation type="vanished">有符号型</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="531"/>
         <source>Message Settings</source>
-        <translation>消息设定</translation>
+        <translation type="vanished">消息设定</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="566"/>
-        <source>ID</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="579"/>
-        <source>DLC</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="598"/>
         <source>Cycle Time</source>
-        <translation>循环时间</translation>
+        <translation type="vanished">循环时间</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="611"/>
         <source>Delay Time</source>
-        <translation>延迟时间</translation>
+        <translation type="vanished">延迟时间</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="667"/>
         <source>Raw Data</source>
-        <translation>原始值</translation>
+        <translation type="vanished">原始值</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="709"/>
         <source>Bus</source>
-        <translation>总线</translation>
+        <translation type="vanished">总线</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="745"/>
-        <source>CAN 1</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="750"/>
-        <source>CAN 2</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="771"/>
-        <source>CAN STD</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="776"/>
-        <source>CAN FD</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="796"/>
         <source>Format</source>
-        <translation>格式</translation>
+        <translation type="vanished">格式</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenitemdialog.ui" line="806"/>
         <source>Clear</source>
-        <translation>清除</translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenitemdialog.cpp" line="822"/>
-        <source>min = %1, max = %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenitemdialog.cpp" line="915"/>
-        <source>Warning</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenitemdialog.cpp" line="916"/>
-        <source>The widget settings will be erased, are you sure?</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished">清除</translation>
     </message>
 </context>
 <context>
     <name>SScreenMntItemDialog</name>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="20"/>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="75"/>
         <source>Widget Settings</source>
-        <translation>窗口设定</translation>
+        <translation type="vanished">窗口设定</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="26"/>
         <source>OK</source>
-        <translation>确定</translation>
+        <translation type="vanished">确定</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="62"/>
         <source>Cancel</source>
-        <translation>取消</translation>
+        <translation type="vanished">取消</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="97"/>
         <source>Display Name</source>
-        <translation>显示名称</translation>
+        <translation type="vanished">显示名称</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="126"/>
         <source>Signal Settings</source>
-        <translation>信号设定</translation>
+        <translation type="vanished">信号设定</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="138"/>
         <source>Byte Order</source>
-        <translation>字节顺序</translation>
+        <translation type="vanished">字节顺序</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="157"/>
         <source>Start Bit</source>
-        <translation>开始位</translation>
+        <translation type="vanished">开始位</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="180"/>
         <source>Bit Size</source>
-        <translation>位大小</translation>
+        <translation type="vanished">位大小</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="194"/>
         <source>Motorola/BigEndian</source>
-        <translation>摩托罗拉/大端</translation>
+        <translation type="vanished">摩托罗拉/大端</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="199"/>
         <source>Intel/LittleEndian</source>
-        <translation>因特尔/小端</translation>
+        <translation type="vanished">因特尔/小端</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="236"/>
         <source>Offset</source>
-        <translation>偏移</translation>
+        <translation type="vanished">偏移</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="249"/>
         <source>Factor</source>
-        <translation>因子</translation>
+        <translation type="vanished">因子</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="282"/>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="382"/>
         <source>Name</source>
-        <translation>名称</translation>
+        <translation type="vanished">名称</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="308"/>
         <source>Select From DBC</source>
-        <translation>从DBC选择</translation>
+        <translation type="vanished">从DBC选择</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="322"/>
         <source>Unsigned</source>
-        <translation>无符号型</translation>
+        <translation type="vanished">无符号型</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="327"/>
         <source>Signed</source>
-        <translation>有符号型</translation>
+        <translation type="vanished">有符号型</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="341"/>
         <source>Value Type</source>
-        <translation>值类型</translation>
+        <translation type="vanished">值类型</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="357"/>
         <source>Message Settings</source>
-        <translation>消息设定</translation>
+        <translation type="vanished">消息设定</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="369"/>
-        <source>ID</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="411"/>
         <source>Bus</source>
-        <translation>总线</translation>
+        <translation type="vanished">总线</translation>
     </message>
     <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="431"/>
-        <source>CAN 1</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="436"/>
-        <source>CAN 2</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.ui" line="489"/>
         <source>Clear</source>
-        <translation>清空</translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.cpp" line="194"/>
-        <source>Warning</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../onboardapplication/sscreenmntitemdialog.cpp" line="195"/>
-        <source>The item settings will be erased, are you sure?</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished">清空</translation>
     </message>
 </context>
 <context>
@@ -5681,22 +5314,22 @@ Console</source>
 <context>
     <name>UDSClient</name>
     <message>
-        <location filename="../uds/udsclient.cpp" line="45"/>
+        <location filename="../uds/udsclient.cpp" line="44"/>
         <source>UDSClient::handleResponse I(0x%1) T(%2), R(%3) D(%4)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/udsclient.cpp" line="118"/>
+        <location filename="../uds/udsclient.cpp" line="117"/>
         <source>isotp send: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/udsclient.cpp" line="289"/>
+        <location filename="../uds/udsclient.cpp" line="270"/>
         <source>isotp sended request, waiting for response</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/udsclient.cpp" line="295"/>
+        <location filename="../uds/udsclient.cpp" line="276"/>
         <source>isotp reply error = %1, data = %2</source>
         <translation type="unfinished"></translation>
     </message>

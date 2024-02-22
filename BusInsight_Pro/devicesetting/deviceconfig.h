@@ -31,7 +31,6 @@ class QComboBox;
 class QCheckBox;
 class QLineEdit;
 class QGroupBox;
-class IProject;
 class QTableWidget;
 class QTableWidgetItem;
 class QButtonGroup;
@@ -59,27 +58,6 @@ enum FILTER_MODE{
       WHITELIST
 };
 
-
-typedef struct CAN_CONF_ST_t
-{
-public:
-
-	quint16 freq;
-    quint8 stdRateIndex;
-    quint8 canType;
-    quint8 trcvMode;
-    quint8 trfcMode;
-    quint8 swcanMode;
-    quint8 fdEnable;
-    quint8 fdBrsEnable;
-    quint8 fdArbiRate;
-    quint8 fdDataRate;
-	quint16 opt;
-    quint8 isStdRateSetByManual;    // customize std rate by bit timing parameters
-    quint8 isFDRateSetByManual;     // customize fd data rate by bit timing parameters
-
-} CAN_CONF_ST;
-
 typedef struct ETHERNET_CONF_ST_t
 {
     quint32 ip;
@@ -100,72 +78,12 @@ public:
 	enum {
 		COL_ENABLE 	= 0,
 		COL_ID      = 1,
-//		COL_PID     = 2,
         COL_CKSUM	= 2,
         COL_DATA	= 3,
         COL_COUNT   = 4//(COL_DATA+1)
 	};
 } LIN_SST_ST;
 
-typedef struct LIN_CONF_ST_t
-{
-public:
-	quint8 ver;
-	quint32 baudrate;
-	quint8 autochksum;
-	LIN_SST_ST sst[LIN_SST_NUM];
-} LIN_CONF_ST;
-
-typedef struct{
-	quint8  opt;
-	quint8  stmin_ms;
-	quint8  id_type;
-	quint32 id;
-	quint8  ext_id;
-	quint8  configed;
-	quint8  fc_stmin;
-} ISO15765_2_TX_ST;
-
-typedef struct{
-	quint8   opt;
-	quint8   id_type;
-	quint32  id;
-	quint8   ext_id;
-	quint32  mask;
-	quint8   ext_mask;
-	quint8   configed;
-} ISO15765_2_RX_ST;
-
-typedef struct{
-	quint8  opt;
-	quint8  block_size;
-	quint8  stmin;
-	quint8  id_type;
-	quint32 id;
-	quint8  ext_id;
-	quint8  configed;
-} ISO15765_2_FC_ST;
-
-typedef struct{
-	ISO15765_2_TX_ST tx;
-	ISO15765_2_RX_ST rx;
-	ISO15765_2_FC_ST fc;
-} ISO_CONF_ST; //ISO15765_2_CONF_ST;
-
-typedef struct FILTER_CONF_ST_t
-{
-    bool enable;
-    quint8 bus;
-    QByteArray data;
-    enum {
-        COL_ENABLE 	= 0,       
-        COL_BUS	= 1,
-        COL_ID = 2,
-        COL_MASK = 3,
-        //COL_DATA = 3,
-        COL_COUNT
-    };
-}FILTER_CONF_ST;
 
 typedef struct PERIOD_CONF_ST_t
 {
@@ -181,7 +99,6 @@ public:
 		COL_ENABLE 	= 0,
         COL_DELAY	= 1,
 		COL_PERIOD 	= 2,
-//        COL_BUS	= 3,
         COL_FORMAT  = 3,
         COL_BRS = 4,
         COL_ID      = 5,
@@ -189,38 +106,6 @@ public:
         COL_COUNT
 	};
 } PERIOD_CONF_ST;
-
-typedef struct ISOTP_CONF_ST_t
-{
-    //bool Actived;
-//Tx:
-    bool TxPadWith00;
-    bool TxIncludeExtendedID;
-    bool TxOverridSTmin;
-    quint8 TxStminValue;  //YY
-    quint32 TxRevFlowCtrlCanId;
-    quint8 TxRevFlowCtrlExtendedID;
-    bool TxDisISOTPFrameOnly;
-
-//Rx:
-    quint32 RxRevID;
-    quint8 RxRevExtendedID;
-    bool RxRevExtendedIDIncluded;
-    quint32 RxRevIDMask;
-    quint8 RxRevExtendedIDMask;
-    bool RxRevExtendedIDMaskIncluded;
-    bool RxRevSendFlwCtrlFrmFF;
-    bool RxRevDisOnlyISOTPFrame;
-//flow control
-    quint32 RxFlwCtrlCanId;
-    quint8 RxFlwCtrlExtendedId;
-    bool RxFlwCtrlExtendedIdIncluded;
-    bool RxFlwCtrlPadWith00;
-    bool RxFlwCtrlFlowStatus;
-    quint8 RxFlwCtrlBlockSize;
-    quint8 RxFlwCtrlSTmin;
-
-} ISOTP_CONF_ST;
 
 typedef struct FR_CONF_ST_t
 {
@@ -302,45 +187,9 @@ public:
         eFrNp_pPayloadLengthDynMax              = 0x26,
     };
 
-    enum CanConfReadOption {
-        CanReadOptionNone           = 0,
-        CanReadOptionFrequency      = 1 << 0,
-        CanReadOptionType           = 1 << 1,
-        CanReadOptionTrcvMode       = 1 << 2,
-        CanReadOptionFdOpt          = 1 << 3,
-        CanReadOptionAll            = CanReadOptionFrequency | CanReadOptionType | CanReadOptionTrcvMode,
-        CanReadOptionAllFd          = CanReadOptionFrequency | CanReadOptionType | CanReadOptionTrcvMode | CanReadOptionFdOpt
-    };
-    Q_DECLARE_FLAGS(CanConfReadOptions, CanConfReadOption);
-
-    enum LinConfReadOption {
-        LinReadOptionNone           = 0,
-        LinReadOptionVersion        = 1 << 0,
-        LinReadOptionBaudrate       = 1 << 1,
-        LinReadOptionAutoCksum      = 1 << 2,
-        LinReadOptionSST            = 1 << 3,
-        LinReadOptionAll            = LinReadOptionVersion | LinReadOptionBaudrate | LinReadOptionAutoCksum | LinReadOptionSST
-    };
-    Q_DECLARE_FLAGS(LinConfReadOptions, LinConfReadOption);
-
-    enum EthernetConfReadOption {
-        EthernetReadOptionNone           = 0,
-        EthernetReadOptionIp        = 1 << 0,
-        EthernetReadOptionSubMask      = 1 << 1,
-        EthernetReadOptionGateWay      = 1 << 2,
-        EthernetReadOptionPort            = 1 << 3,
-        EthernetReadOptionAll            = EthernetReadOptionIp | EthernetReadOptionSubMask | EthernetReadOptionGateWay | EthernetReadOptionPort
-    };
-    Q_DECLARE_FLAGS(EthernetConfReadOptions, EthernetConfReadOption);
-	static const char *Interfaces;
-	static const char *dbc;
-	static const char *ldf;
-	static const char *notConfigured;
-
     explicit DeviceConfig(/*IProject *pro, */QWidget *parent = 0,int cannum = 0,int linnum = 0);
 	~DeviceConfig();
-	int getHwInterfacesSize() {return hwInterfacesList.size();}
-	QString hwInterface(int i) {return hwInterfacesList[i];}
+
 	static const QStringList pageLabel;
 	void setHighlight(int m);
     void initPage();
@@ -354,8 +203,6 @@ signals:
     void sendCurname(const QString&);
 		
 public slots:
-    void onManual_canBitTimingSelected(int subBusId);
-
     // 槽函数
     void SlotQMessageBox(QString _title, QString _text);
     void onUpdateChnList(int nums);
@@ -382,15 +229,9 @@ private slots:
 
     void on_btnLoadConfig_clicked();
     void on_btnSaveConfig_clicked();	
-    void applayFinish();
 
-    void on_leCan1BtPrs_editingFinished();
-
-
-	
+    void on_leCan1BtPrs_editingFinished();	
     void on_cbFR1Controller_currentIndexChanged(int index);
-
-
     void on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item);
     void onComboBoxIndexChanged(int index);
     void oncurchannelTextChanged(QString curchn);
@@ -409,98 +250,38 @@ private slots:
     void on_btnCan1FDBtList_clicked();
 
 private:
-	static const char *titleName;
-	static const char *dbcTitle;
-	static const char *dbcHint;
-	static const char *ldfTitle;
-	static const char *ldfHint;
-	static const char *type;
-	static const char *mode;
-	static const char *freq;
-	static const char *freqraw;
-	static const char *version;
 
     unsigned char *devname;
     QString curchn;
     int curindex;
 
-
-    QString myarray;
-    int singlePackNumber;
-    int singlePackNumber1;
-    QByteArray mRawresult;
-    QString mRawTitle1;
-    int responseResult;
-    int totalpackNumber;
-    int downloadResponse;
     bool isUpload =false;
     bool isDownload =false;
-    QString mRawTitle;
-    QByteArray mRawEnd;
-    QString mRawTitleEnd;
 
-
-    IProject *pro = nullptr;
 	Ui::DeviceConfig *ui;
     QButtonGroup *m_gpCan1StdRateMode;
     QButtonGroup *m_gpCan1FDRateMode;
 	QMap <QString, int>stackWidgetHelp;
-	QStringList hwInterfacesList;
-//	IniNode &blockInterfaces;
-	QString currentHW;
-    bool isQueryResponseTimeout;
-    bool m_isReportConfigDone[2];
-    bool m_isFeedBackCanEnable[2];
-    bool m_isFeedBackLinEnable[2];
-    bool m_isFeedBackEthernetEnable;
-    CanConfReadOptions canConfReadOptions[2];
-    LinConfReadOptions linConfReadOptions;
-    EthernetConfReadOptions ethConfReadOptions;
-	QTimer timer;
-	int need_save = 0;
-    FlexCANBitTiming m_cbt;
-    bitTimingParameter_t m_stdBtpTmp[2];
-    bitTimingParameter_t m_fdBtpTmp[2];
+
     QString m_frCtrollerName;
     int m_frControllerIndex = 0;
 
-    void configureISOTPProtocols();
     quint32 getLineEditValue(bool &ok, QLineEdit *le, quint32 min, quint32 max);
-    void flowControlMessageConfiguration(int chn);
-    void configureTransmitData(int chn);
-    void configureReceiveData(int chn);
-
-	void newInterface(QString name, QString);
-	void initHwDevAvailList(int);
 
 	void createHelper();
-	bool interfaceIsAvail(QString);
-
-	void fillInterfacesTree();
-
 		
-	void feedbackInterfaceTree();
     void feedbackCAN();
     void feedbackLIN();
 	void feedbackConfig();
     void feedbackIpSettings();
     quint32 constructUint32FromUint8(quint8 seg3, quint8 seg2, quint8 seg1, quint8 seg0);
-	void canModeCmdSet(int subBusId, QRadioButton *hsCan, QRadioButton *swCan, QRadioButton *ftCan,
-						QRadioButton *normal, QRadioButton *standby, QRadioButton *sleep,
-						QRadioButton *hs, QRadioButton *hv);
-	void canFreqCmdSet(int subBusId, QComboBox *canfreq, QLineEdit *canfreqRaw);
-    void canFreqCmdSet(int subBusId, QLineEdit *canfreqRaw);
-    void canFreqCmdSet(int busIndex, quint16 freqRawData);
-    void canFdOptionsCmdSet(int bus, quint8 enable, quint8 brs, quint8 arbiRate, quint8 dataRate);
-
 
     void initPMSGTable();
 	void addRow(QTableWidget *tableWidget, int colCount);
     void addRow1(QTableWidget *tableWidget, int colCount);
 
 	void fillPeriodicMessageTable();
-	void feedbackPeriodicMessageTable();
-	int parseSysConf(QByteArray &ba);
+    void writePmsgToDev();
     void queryDeviceConfig();
     void deviceinfo();
     void resetPMSGTblRow(int row);
@@ -520,31 +301,9 @@ private:
     void fillFR1ProtocolTable();
     void appendFR1ProtocolTblRowItems(int row, const QString &name, const QString &unit, const QString description, const QString &customValue, const QString &dbValue);
     void feedBackFR1ProtocolTable();
-
-    void uploadCAN(int, QString str,  QCheckBox *, QRadioButton*ht, QRadioButton*ft, QRadioButton*st, QRadioButton*mnm, QRadioButton*msy, QRadioButton*mhs, QRadioButton*msl, QRadioButton*mhv, QComboBox *cf);
-    int uploadLIN1(QString str);
-    void uploadLINTable(QString str, int busIndex);
-	void uploadPeriMsg(QString str, int i);
-    QString downloadcan(int, QCheckBox *, QRadioButton*ht, QRadioButton*ft, QRadioButton*st, QRadioButton*mnm, QRadioButton*msy, QRadioButton*mhs, QRadioButton*msl, QRadioButton*mhv, QComboBox *cf);
-    QString downloadLIN1();
-	QString downloadperimsg();
 	
-
-    void receivecmd(const QString& );
-
-    void isotp_warning(QString arg);
-
-    void action_canFDFreq_currentTextChanged(int index, int subBusId);
-    void action_gpCanStdRateMode_toggled(int id, int subBusId);
-    void action_gpCanFDRateMode_toggled(int id, int subBusId);
-    void action_btnCanConfirm_clicked(bool isFD, int subBusId);
-
     void initUIWidgets();
-    int enabledISOTPChannel();
-    void fillBlankPosWithNoneZeroValue(quint8 *array, size_t size);
 
-    void clearISOTPTransmit();
-    void clearISOTPReceive();
 
     void createTableCheckBox(int row, int column, QTableWidget *table, bool ckeckStatus);
     void setTableCheckBoxStatus(int row, int column, QTableWidget *table, bool ckeckStatus);
@@ -554,11 +313,8 @@ private:
     std::condition_variable cv;
     QThread* uploadThread=nullptr;
     std::condition_variable cv1;
-//    QThread* uploadThread=nullptr;
     std::condition_variable cv2;
 	void sendHexStrCmd(const QString &hexStr);
-    bool m_isQueryResponseTimeout;
-
     void on_availableDeviceChanged();
     char chnNameList[1024] = {'\0'};
     char chnName[1024] ={'\0'};
@@ -578,6 +334,5 @@ private:
     std::vector<wizbus::SamplePoint_T> dSamplePoint;
 };
 
-Q_DECLARE_OPERATORS_FOR_FLAGS(DeviceConfig::CanConfReadOptions)
 
 #endif // DEVICECONFIG_H

@@ -63,15 +63,6 @@ const QStringList DeviceConfig::pageLabel = {
     tr("Management"),
 };
 
-const char *DeviceConfig::type = "type";
-const char *DeviceConfig::mode = "mode";
-const char *DeviceConfig::freq = "freq";
-const char *DeviceConfig::freqraw = "freqraw";
-
-const char *DeviceConfig::version = "version";
-const char *DeviceConfig::titleName = isChinese ? "设备设置" : "Device Settings";
-const char *DeviceConfig::Interfaces = "Interfaces";
-
 
 struct FrItemInfo {
     FrItemInfo()
@@ -218,7 +209,6 @@ DeviceConfig::DeviceConfig( QWidget *parent,int cannum,int linnum) :
     }
 
 	createHelper();
-	QObject::connect(&timer, SIGNAL(timeout()), this, SLOT(applayFinish()));
     QObject::connect(ui->availableDevice, static_cast<void (QComboBox::*)(const QString&)>(&QComboBox::currentIndexChanged),
                      this, &DeviceConfig::on_availableDeviceChanged);
 
@@ -311,16 +301,6 @@ void DeviceConfig::presentDataInitialize()
 
     resetSSTTable();
     resetFR1ProtocolTable();
-
-	canConfReadOptions[0] = CanReadOptionNone;
-	canConfReadOptions[1] = CanReadOptionNone;
-	linConfReadOptions = LinReadOptionNone;
-	ethConfReadOptions = EthernetReadOptionNone;
-	m_isFeedBackCanEnable[0] = false;
-	m_isFeedBackCanEnable[1] = false;
-    m_isFeedBackLinEnable[0] = false;
-    m_isFeedBackLinEnable[1] = false;
-    m_isFeedBackEthernetEnable = false;
 
 	queryDeviceConfig();
 }
@@ -803,9 +783,11 @@ void DeviceConfig::fillPeriodicMessageTable()
             m_enable = 0;
             m_cycle = 0;
             m_delay = 0;
-            m_brs  = 0;
+            m_rxData.dataLeng=0;
+            m_rxData.option.CanOption.option=0;
         }
 
+        qDebug()<<"resilt:"<<m_result;
         if (ui->tblPeriodicMsg->rowCount() <16)
         {
             addRow(ui->tblPeriodicMsg, PERIOD_CONF_ST::COL_COUNT);
@@ -819,8 +801,7 @@ void DeviceConfig::fillPeriodicMessageTable()
         font.setFamily("等线");
         font.setPointSize(8);
 
-
-        QComboBox *combox = new QComboBox();//内存泄露
+        QComboBox *combox = new QComboBox();
         QStringList l;
         if(m_curProtocal==BusCAN)
             l<<"CAN"<<"CANFD";
@@ -865,15 +846,13 @@ void DeviceConfig::fillPeriodicMessageTable()
         int m_len = m_rxData.dataLeng;
         QString m_data = QByteArray((char *)m_rxData.data,m_len).toHex();
 
-
         ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_DATA)->setText(m_data);
 	}
-
 }
 
 
 //写入下位机
-void DeviceConfig::feedbackPeriodicMessageTable()
+void DeviceConfig::writePmsgToDev()
 {
     QString m_curVirtulChannel =  ui->curchannel->currentText();
     ConnObject &con = AppSingleton<ConnObject>::instance();
@@ -916,8 +895,6 @@ void DeviceConfig::feedbackPeriodicMessageTable()
         {
             m_message.option.CanOption.option = 0;
         }
-
-		QString idStr = ui->tblPeriodicMsg->item(row, PERIOD_CONF_ST::COL_ID)->text();
         bool o =true;
         PROTOCOL_T m_curProtocal ;
         wbGetProtocolByChnName(m_curChannel.toLatin1().data(),(wb_uint8_t*)&m_curProtocal);
@@ -1012,7 +989,7 @@ void DeviceConfig::resetSSTTableRow(int row)
     createTableCheckBox(row,LIN_SST_ST::COL_ENABLE, tableWidget, false);
 
     tableWidget->item(row, LIN_SST_ST::COL_ID)->setText("");
-    createTableCheckBox(row, LIN_SST_ST::COL_CKSUM, tableWidget, ui->ckAutoCksum->isChecked());
+    createTableCheckBox(row, LIN_SST_ST::COL_CKSUM, tableWidget, false);
     tableWidget->item(row, LIN_SST_ST::COL_DATA)->setText("");
 }
 
@@ -1024,11 +1001,6 @@ void DeviceConfig::resetSSTTable()
     tableWidget->clearContents();
 }
 
-bool DeviceConfig::interfaceIsAvail(QString inf)
-{	
-    qDebug() << "hwInterfacesList" << hwInterfacesList;
-	return (hwInterfacesList.contains(inf));
-}
 
 void DeviceConfig::onUpdateChnList(int nums)
 {
@@ -1143,25 +1115,7 @@ void DeviceConfig::addcanChannel(int nums)
     ui->treeWidget->expandAll();
 }
 
-void DeviceConfig::newInterface(QString name, QString en)
-{
-    QTreeWidgetItem *inf = NULL, *interfaces = ui->treeWidget->topLevelItem(WGTIDX_CAN1);
 
-	if (en.isEmpty() || (en != QStringLiteral("1"))) {
-		return;
-	}
-
-	new QTreeWidgetItem(interfaces);
-	inf = interfaces->child(interfaces->childCount() - 1);
-	inf->setText(0, name);
-	if(interfaceIsAvail(name) == false)
-		inf->setFlags(
-				inf->flags() 
-				& (~Qt::ItemIsEnabled) 
-				& (~Qt::ItemIsSelectable) 
-				& (~Qt::ItemIsUserCheckable)
-			     );
-}
 
 
 DeviceConfig::~DeviceConfig()
@@ -1411,12 +1365,6 @@ void DeviceConfig::feedbackLIN()
 
 }
 
-void DeviceConfig::feedbackInterfaceTree()
-{
-
-}
-
-
 void DeviceConfig::initFR1ProtocolTable()
 {
     QStringList tblHeader;
@@ -1487,7 +1435,7 @@ void DeviceConfig::feedbackConfig()
         }
         else
         {
-            feedbackPeriodicMessageTable();
+            writePmsgToDev();
         }
     }
     if (curindex == 3)
@@ -1809,25 +1757,11 @@ void DeviceConfig::on_tblLIN1SST_itemChanged(QTableWidgetItem *item)
 }
 
 
-
-void DeviceConfig::applayFinish()
-{
-	if(need_save == 1) {
-		timer.stop();
-		need_save = 0;
-		on_btnSave_clicked();
-	}
-}
-
 void DeviceConfig::on_btnSave_clicked()
 {
     QString curDevName = ui->availableDevice->currentText();
     wbSaveUserConfig((char *)curDevName.toUtf8().constData());
 }
-
-
-
-
 
 void DeviceConfig::on_btnRestore_clicked()
 {
@@ -1858,50 +1792,6 @@ void DeviceConfig::on_btnReboot_clicked()
 }
 
 
-void DeviceConfig::uploadCAN(int i, QString str, QCheckBox *en, QRadioButton *ht, QRadioButton *ft, QRadioButton *st, QRadioButton *mnm, QRadioButton *msy, QRadioButton *mhs,QRadioButton *msl, QRadioButton *mhv, QComboBox *cf)
-{
-	QStringList list = str.split(',');
-
-	en->setChecked((list[0] == "1")? true:false);
-
-	if(list[1] == "0") {
-		ht->setChecked(true);
-	}
-
-	if(list[1] == "1") {
-		ft->setChecked(true);
-	}
-	if(list[1] == "2") {
-		st->setChecked(true);
-
-	}
-
-	if(list[2] == "0")
-		mnm->setChecked(true);
-	if(list[2] == "1")
-		msy->setChecked(true);
-	if(list[2] == "2")
-		mhs->setChecked(true);
-	if(list[2] == "3")
-		msl->setChecked(true);
-	if(list[2] == "4")
-		mhv->setChecked(true);
-
-	qDebug()<<list[3];
-	cf->setCurrentIndex(list[3].toInt());
-
-}
-
-int DeviceConfig::uploadLIN1(QString str)
-{
-	QStringList list = str.split(',');
-    ui->LINsetting->setChecked(((list[0] == "1") ? true:false));
-	ui->linVersion1->setCurrentIndex(list[1].toInt());
-	ui->linSpeed1->setText(list[2]);
-	ui->ckAutoCksum->setChecked((list[3] == "1")?true:false);
-
-	return list[4].toInt();
-}
 
 void DeviceConfig::on_btnLoadConfig_clicked()
 {
@@ -1919,134 +1809,12 @@ void DeviceConfig::SlotQMessageBox(QString _title, QString _text)
     QMessageBox::information(this, _title, _text);
 }
 
-QString DeviceConfig::downloadcan(int i, QCheckBox *en, QRadioButton*ht, QRadioButton*ft, QRadioButton*st, QRadioButton*mnm, QRadioButton*msy, QRadioButton*mhs, QRadioButton*msl, QRadioButton*mhv, QComboBox *cf)
-{
-	QString line = "";
 
-	if(en->isChecked())
-		line+="1,";
-	else
-		line+="0,";
-
-	if(ht->isChecked())
-		line+="0,";
-	else if(ft->isChecked())
-		line+="1,";
-	else if(st->isChecked())
-		line+="2,";
-
-	if(mnm->isChecked())
-		line+="0,";
-	if(msy->isChecked())
-		line+="1,";
-	if(mhs->isChecked())
-		line+="2,";
-	if(msl->isChecked())
-		line+="3,";
-	if(mhv->isChecked())
-		line+="4,";
-
-	line+=QString::number(cf->currentIndex());
-
-	line+="\n";
-	return line;
-}
-
-QString DeviceConfig::downloadLIN1()
-{
-	QString line = "";
-
-    line+=((ui->LINsetting->isChecked()) ? "1,":"0,");
-	line+=QString::number(ui->linVersion1->currentIndex());
-	line+=",";
-	line+=ui->linSpeed1->text();
-	line+=",";
-	line+=((ui->ckAutoCksum->isChecked())?"1,":"0,");
-    line+= QString::number(ui->tblLIN1SST->rowCount());
-	line+="\n";
-
-	return line;
-}
 
 
 void DeviceConfig::on_btnSaveConfig_clicked()
 {
 
-}
-
-
-QString DeviceConfig::downloadperimsg()
-{
-	QString line ="", l="";
-
-	for (int i = 0; i < PERIOD_MSG_NUM; i++) {
-
-		QString id = ui->tblPeriodicMsg->item(i, PERIOD_CONF_ST::COL_ID)->text();		
-//        QComboBox *combox = qobject_cast<QComboBox *>(ui->tblPeriodicMsg->cellWidget(i, PERIOD_CONF_ST::COL_BUS));
-
-		if((id == "0") || (id == "") || id.isEmpty() || id.isNull())
-			continue;
-
-		l="";
-        l += getTableCheckBoxStatus(i, PERIOD_CONF_ST::COL_ENABLE, ui->tblPeriodicMsg) ? "1," : "0,";
-//		l +=((ui->tblPeriodicMsg->item(i, PERIOD_CONF_ST::COL_ENABLE)->checkState() == Qt::Checked) ?  "1," :  "0,");
-		l += ui->tblPeriodicMsg->item(i, PERIOD_CONF_ST::COL_DELAY)->text();
-		l += ",";
-		l += ui->tblPeriodicMsg->item(i, PERIOD_CONF_ST::COL_PERIOD)->text();
-		l += ",";
-//		l += QString::number(combox->currentIndex());
-		l += ",";
-		l += ui->tblPeriodicMsg->item(i, PERIOD_CONF_ST::COL_ID)->text();
-		l += ",";
-		l += ui->tblPeriodicMsg->item(i, PERIOD_CONF_ST::COL_DATA)->text();
-
-		if(l != "0,0,1,,") {
-			line+=l;
-			line+="\n";
-		}
-	}
-	return line;
-}
-
-
-
-void DeviceConfig::onManual_canBitTimingSelected(int param)
-{
-    bool isFDData = (param >> 8)&0xFF ? true : false;
-    int subBusId = param & 0xFF;
-
-    qDebug() << "action_canBitTimingSelected" << isFDData << subBusId;
-
-    if (isFDData) { // FD data phase
-        QComboBox *wgFDBtSpt    = ui->leCan1FDBtSpt;//((subBusId == 0) ? ui->leCan1FDBtSpt : ui->leCan2FDBtSpt);
-
-
-        /*
-        quint32 baudrate = 0, sptInt = 0;
-        bool ret = CANBitTimingCal::calBitTimingBaseParameters(
-                    m_cbt.m_propSeg, m_cbt.m_phaseSeg1, m_cbt.m_phaseSeg2, m_cbt.m_brp,
-                    &sptInt, &baudrate);
-        */
-        bool ret = true;
-        if (ret) {
-
-            wgFDBtSpt->setCurrentText(QString::number(static_cast<double>(m_cbt.m_samplePoint)/10, 'f', 1));
-
-            // record btp for later calculating
-            m_fdBtpTmp[subBusId].propseg = m_cbt.m_propSeg;
-            m_fdBtpTmp[subBusId].pseg1 = m_cbt.m_phaseSeg1;
-        }
-
-    } else {
-
-        QComboBox *wgBtSpt      = ui->leCan1BtSpt;//((subBusId == 0) ? ui->leCan1BtSpt : ui->leCan2BtSpt);
-        wgBtSpt->setCurrentText(QString::number(static_cast<double>(m_cbt.m_outputSpt)/10, 'f', 1));
-
-
-        // record btp for later calculating
-        m_stdBtpTmp[subBusId].propseg = m_cbt.m_propSeg;
-        m_stdBtpTmp[subBusId].pseg1 = m_cbt.m_phaseSeg1;
-    }
 }
 
 
@@ -2087,33 +1855,6 @@ void DeviceConfig::on_leCan1BtPrs_editingFinished()
 {
 
 }
-
-
-void DeviceConfig::fillBlankPosWithNoneZeroValue(quint8 *array, size_t size)
-{
-    if (array == nullptr || size == 0) {
-        return;
-    }
-
-    size_t i = 0, j = 1;
-    while (j < size) {
-        if (array[i] == 0) {
-            if (array[j] != 0) {
-                array[i] = array[j];
-                array[j] = 0;
-                i++;
-                j++;
-            } else {
-                j++;
-                continue;
-            }
-        } else {
-            i++;
-            j++;
-        }
-    }
-}
-
 
 
 void DeviceConfig::on_cbFR1Controller_currentIndexChanged(int index)
