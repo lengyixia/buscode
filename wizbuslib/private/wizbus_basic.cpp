@@ -472,3 +472,13 @@ int wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName, const wb_uint8_t *cmd,
     }
     return ret;
 }
+
+int wbSendChnSetCmd(const wb_int8_t *chnName, const wb_uint8_t *cmd, wb_uint16_t cmdLen)
+{
+    std::string name(chnName);
+    if(!Usermanager->isPortOpen(name))
+        return PORT_NOT_OPEN;
+
+    wbByteArray data(cmd,cmd+cmdLen);
+    return Usermanager->sendChnSetCommand(name,data,false);
+}

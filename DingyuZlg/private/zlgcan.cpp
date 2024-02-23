@@ -3,10 +3,9 @@
 #include "globalfunction.h"
 #include "wizbus_devsetting.h"
 #include "wizbus_message.h"
-#include <thread>
+#include "wizbus_basic.h"
 #include <algorithm>
 #include <stdlib.h>
-#include <stdio.h>
 
 #define CHECK_BIT(var, pos) ((var) & (1 << (pos)))
 
@@ -112,20 +111,20 @@ UINT ZCAN_SetValue(DEVICE_HANDLE device_handle, const char *path, const void *va
     }
     if(strvec.at(1)==ZLG_CANFD_STANDARD)
     {
-        ret=WB_SetCANFDStandard(device_handle,index,0);
+        ret=ZCAN_SetCANFDStandard(device_handle,index,0);
         return ret;
     }
     if(strvec.at(1)==ZLG_DEVICE_RECV_MERGE)
     {
         int mg=atoi((char*)value);
-        ret=WB_SetRecvMerge(device_handle,index,mg);
+        ret=ZCAN_SetRecvMerge(device_handle,index,mg);
         return ret;
     }
 
     if(strvec.at(1)==ZLG_BAUDRATE_CUSTOM)
     {
         //此函数还未写完
-        ret=WB_SetBaudRateCustom(device_handle,index,(char*)value);
+        ret=ZCAN_SetBaudRateCustom(device_handle,index,(char*)value);
         return ret;
     }
     if(strvec.at(1)==ZLG_SEND_TYPE)
@@ -143,25 +142,25 @@ UINT ZCAN_SetValue(DEVICE_HANDLE device_handle, const char *path, const void *va
 
     if(strvec.at(1)==ZLG_AUTO_SEND)
     {
-       ret= WB_SetAutoSend(device_handle,index,(ZCAN_AUTO_TRANSMIT_OBJ*)value);
+        ret= ZCAN_SetAutoSend(device_handle,index,(ZCAN_AUTO_TRANSMIT_OBJ*)value);
        return ret;
     }
 
     if(strvec.at(1)==ZLG_AUTO_SEND_CANFD)
     {
-        ret= WB_SetAutoSendFD(device_handle,index,(ZCANFD_AUTO_TRANSMIT_OBJ*)value);
+        ret= ZCAN_SetAutoSendFD(device_handle,index,(ZCANFD_AUTO_TRANSMIT_OBJ*)value);
         return ret;
     }
 
     if(strvec.at(1)==ZLG_APPLY_AUTO_SEND)
     {
-        ret= WB_ApplyAutoSend(device_handle,index);
+        ret= ZCAN_ApplyAutoSend(device_handle,index);
         return ret;
     }
 
     if(strvec.at(1)==ZLG_CLEAR_AUTO_SEND)
     {
-        ret= WB_ClearAutoSend(device_handle,index);
+        ret= ZCAN_ClearAutoSend(device_handle,index);
         return ret;
     }
 
@@ -730,12 +729,12 @@ UINT ZCAN_ClearLINSlaveMsg(CHANNEL_HANDLE channel_handle, BYTE *pLINID, UINT nID
     return 1;
 }
 
-UINT WB_SetCANFDStandard(DEVICE_HANDLE , UINT , int )
+UINT ZCAN_SetCANFDStandard(DEVICE_HANDLE , UINT , int )
 {
     return 1;
 }
 
-UINT WB_SetAbitBaud(DEVICE_HANDLE hDev, UINT channelIdx, UINT abitbaud)
+UINT ZCAN_SetAbitBaud(DEVICE_HANDLE hDev, UINT channelIdx, UINT abitbaud)
 {
     if(!DyToZlgMng::checkHdValid(hDev))
         return 0;
@@ -743,7 +742,7 @@ UINT WB_SetAbitBaud(DEVICE_HANDLE hDev, UINT channelIdx, UINT abitbaud)
     return info.second->setAbitRate(channelIdx,abitbaud);
 }
 
-UINT WB_SetDbitBaud(DEVICE_HANDLE hDev, UINT channelIdx, UINT dbitbaud)
+UINT ZCAN_SetDbitBaud(DEVICE_HANDLE hDev, UINT channelIdx, UINT dbitbaud)
 {
     if(!DyToZlgMng::checkHdValid(hDev))
         return 0;
@@ -751,14 +750,14 @@ UINT WB_SetDbitBaud(DEVICE_HANDLE hDev, UINT channelIdx, UINT dbitbaud)
     return info.second->setDBitRate(channelIdx,dbitbaud);
 }
 
-UINT WB_SetBaudRateCustom(DEVICE_HANDLE , UINT , char *)
+UINT ZCAN_SetBaudRateCustom(DEVICE_HANDLE , UINT , char *)
 {
 //    auto rate=atoi(RateCustom);
     //待完善
     return 1;
 }
 
-UINT WB_FilterClear(DEVICE_HANDLE hDev, UINT channelIdx, int )
+UINT ZCAN_FilterClear(DEVICE_HANDLE hDev, UINT channelIdx, int )
 {
     if(!DyToZlgMng::checkHdValid(hDev))
         return 0;
@@ -766,7 +765,7 @@ UINT WB_FilterClear(DEVICE_HANDLE hDev, UINT channelIdx, int )
     return info.second->clearFilter(channelIdx);
 }
 
-UINT WB_FilterAck(DEVICE_HANDLE hDev, UINT channelIdx, int ack)
+UINT ZCAN_FilterAck(DEVICE_HANDLE hDev, UINT channelIdx, int ack)
 {
     if(!DyToZlgMng::checkHdValid(hDev))
         return 0;
@@ -774,7 +773,7 @@ UINT WB_FilterAck(DEVICE_HANDLE hDev, UINT channelIdx, int ack)
     return info.second->setFilterEnable(channelIdx,ack);
 }
 
-UINT WB_FilterMode(DEVICE_HANDLE hDev, UINT channelIdx, int send_type)
+UINT ZCAN_FilterMode(DEVICE_HANDLE hDev, UINT channelIdx, int send_type)
 {
     if(!DyToZlgMng::checkHdValid(hDev))
         return 0;
@@ -783,7 +782,7 @@ UINT WB_FilterMode(DEVICE_HANDLE hDev, UINT channelIdx, int send_type)
     return info.second->changeFilter(channelIdx,0,tp,0,0);
 }
 
-UINT WB_FilterStart(DEVICE_HANDLE hDev, UINT channelIdx, char *filter_start)
+UINT ZCAN_FilterStart(DEVICE_HANDLE hDev, UINT channelIdx, char *filter_start)
 {
     if(!DyToZlgMng::checkHdValid(hDev))
         return 0;
@@ -793,7 +792,7 @@ UINT WB_FilterStart(DEVICE_HANDLE hDev, UINT channelIdx, char *filter_start)
     return  info.second->changeFilter(channelIdx,0,0,id,0);
 }
 
-UINT WB_FilterEnd(DEVICE_HANDLE hDev, UINT channelIdx, char *filter_end)
+UINT ZCAN_FilterEnd(DEVICE_HANDLE hDev, UINT channelIdx, char *filter_end)
 {
     if(!DyToZlgMng::checkHdValid(hDev))
         return 0;
@@ -804,7 +803,7 @@ UINT WB_FilterEnd(DEVICE_HANDLE hDev, UINT channelIdx, char *filter_end)
     return  info.second->changeFilter(channelIdx,0,0,0,id);
 }
 
-UINT WB_SetAutoSend(DEVICE_HANDLE hDev, UINT channelIdx, ZCAN_AUTO_TRANSMIT_OBJ *pData)
+UINT ZCAN_SetAutoSend(DEVICE_HANDLE hDev, UINT channelIdx, ZCAN_AUTO_TRANSMIT_OBJ *pData)
 {
     if(!DyToZlgMng::checkHdValid(hDev))
         return 0;
@@ -819,7 +818,7 @@ UINT WB_SetAutoSend(DEVICE_HANDLE hDev, UINT channelIdx, ZCAN_AUTO_TRANSMIT_OBJ 
     return info.second->setperiodmessage(&msg,pData->index,pData->interval,0,channelIdx,pData->enable);
 }
 
-UINT WB_SetAutoSendFD(DEVICE_HANDLE hDev, UINT channelIdx, ZCANFD_AUTO_TRANSMIT_OBJ *pData)
+UINT ZCAN_SetAutoSendFD(DEVICE_HANDLE hDev, UINT channelIdx, ZCANFD_AUTO_TRANSMIT_OBJ *pData)
 {
     if(!DyToZlgMng::checkHdValid(hDev))
         return 0;
@@ -834,7 +833,7 @@ UINT WB_SetAutoSendFD(DEVICE_HANDLE hDev, UINT channelIdx, ZCANFD_AUTO_TRANSMIT_
     return info.second->setperiodmessage(&msg,pData->index,pData->interval,0,channelIdx,pData->enable);
 }
 
-UINT WB_ApplyAutoSend(DEVICE_HANDLE hDev, UINT channelIdx)
+UINT ZCAN_ApplyAutoSend(DEVICE_HANDLE hDev, UINT channelIdx)
 {
     //使能定时发送
     if(!DyToZlgMng::checkHdValid(hDev))
@@ -844,7 +843,7 @@ UINT WB_ApplyAutoSend(DEVICE_HANDLE hDev, UINT channelIdx)
     return info.second->applyPeriodmessage(channelIdx);
 }
 
-UINT WB_ClearAutoSend(DEVICE_HANDLE hDev, UINT channelIdx)
+UINT ZCAN_ClearAutoSend(DEVICE_HANDLE hDev, UINT channelIdx)
 {
     if(!DyToZlgMng::checkHdValid(hDev))
         return 0;
@@ -852,7 +851,7 @@ UINT WB_ClearAutoSend(DEVICE_HANDLE hDev, UINT channelIdx)
     return info.second->delperiodmessage(channelIdx);
 }
 
-UINT WB_SetRecvMerge(DEVICE_HANDLE hDev, UINT, UINT enable)
+UINT ZCAN_SetRecvMerge(DEVICE_HANDLE hDev, UINT, UINT enable)
 {
     if(!DyToZlgMng::checkHdValid(hDev))
         return 0;

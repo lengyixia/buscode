@@ -4,6 +4,9 @@
 #include "wizbus_lin.h"
 #include <chrono>
 #include <thread>
+#include "wizbus_basic.h"
+#include "wizbus_devsetting.h"
+#include <cstring>
 
 xl_device_t allDevice[10];
 size_t size=sizeof(allDevice)/sizeof(xl_device_t);

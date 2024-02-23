@@ -109,6 +109,10 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     QAction *delAct = toolBar->addAction(QIcon(":/resource/trace/delete.png"),"Delete All Signals");
     connect(delAct,&QAction::triggered,this,&GraphicWidget::onDelActTriggered);
 
+    //删除选中的信号
+    QAction *delSignal = toolBar->addAction(QIcon(":/resource/monitorpage/cross.png"),"Delete selected Signals");
+    connect(delSignal,&QAction::triggered,this,&GraphicWidget::onDelSigTriggered);
+
     //暂停
     m_stopAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_pause.png"),"Pause");
     m_stopAct->setCheckable(true);
@@ -582,6 +586,11 @@ void GraphicWidget::displayLatestData(int currentX)
         }
         m_customPlot->replot(QCustomPlot::rpQueuedReplot);
 
+        //(rangeChangedTrigger 无法触发...)  刷新左下角坐标轴
+        if(m_cursorType == CursorType::NoCursor) {
+            setNoCursorText();
+        }
+
         //更新table的当前值
         for(int i = 0;i<m_tableWidget->rowCount();++i)
         {
@@ -704,6 +713,21 @@ void GraphicWidget::onDelActTriggered()
     {
         removeSignal(i);
     }
+}
+
+void GraphicWidget::onDelSigTriggered()
+{
+    const int rowCount = m_tableWidget->rowCount();
+    if(rowCount == 0) return;
+
+    QTableWidgetSelectionRange range = m_tableWidget->selectedRanges().at(0);
+    int selectedRow = range.topRow();
+
+    QStringList btnNames = {"Continue","Cancel"};
+    QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete this signal and cannot be undone. Please operate with caution."),btnNames);
+    if(ret != btnNames[0]) return;
+
+    removeSignal(selectedRow);
 }
 
 void GraphicWidget::onFindActTriggered()
@@ -943,17 +967,17 @@ void GraphicWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDa
             addCoordinatePoint(QString("%1:%2").arg(frame->vname).arg(it.key()),it.value(),frame->absolutTime);
         }
     }
-
-    //(rangeChangedTrigger 无法触发...)
-    if(m_cursorType == CursorType::NoCursor) {
-        setNoCursorText();
-    }
 }
 
 void GraphicWidget::setNoCursorText()
 {
     QString unit = " ms";
     QString blank = "  ";
+
+    if (m_customPlot == nullptr) return;
+    QCPAxisRect *axisRect = m_customPlot->axisRect(0); // 获取轴矩形
+    if (axisRect == nullptr) return;
+
     double beginNum = m_customPlot->axisRect(0)->axis(QCPAxis::atBottom)->range().lower;
     double endNum = m_customPlot->axisRect(0)->axis(QCPAxis::atBottom)->range().upper;
     QVector<double> tickVector = m_customPlot->axisRect(0)->axis(QCPAxis::atBottom)->tickVector();

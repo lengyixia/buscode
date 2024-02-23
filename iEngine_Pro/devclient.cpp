@@ -420,6 +420,10 @@ void DevClient::recDevData(PBList list)
           switch (low) {
           case 0xf: //global set
           {
+              /// @date: 2024.02.23 change by mahg
+              /// @brief:wizbus3升级到wizbus4的程序命令回复为  0xc0,给与为0x80
+              (*data)[1]=(*data)[1]&0xbf;
+
               QByteArray arr=data->right(data->size()-3);
               if(iscommand&&command==0xfc) //获取系统能力集回复
               {   //下位机回复的信息最后10个字节是故障码和时间错，移除
@@ -476,6 +480,10 @@ void DevClient::recDevData(PBList list)
               //     continue;
               if(iscommand)
               {
+                  /// @date: 2024.02.23 change by mahg
+                  /// @brief:wizbus3升级到wizbus4的程序命令回复为  0xc0,给与为0x80
+                  (*data)[1]=(*data)[1]&0xbf;
+
                   analysisCommandAnswer(portname,data);
               }
               else //数据
