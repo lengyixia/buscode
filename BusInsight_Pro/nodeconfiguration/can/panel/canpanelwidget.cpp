@@ -88,10 +88,10 @@ void CanPanelWidget::initToolBar()
     m_addAct = toolBar->addAction(QIcon(":/resource/monitorpage/openfile.png"),"Add Signal");
     connect(m_addAct,&QAction::triggered,this,&CanPanelWidget::onAddActTriggered);
 
-    m_delAct = toolBar->addAction(QIcon(":/resource/trace/delete.png"),"Delete All Signals");
+    m_delAct = toolBar->addAction(QIcon(":/resource/trace/disableAll.png"),"Delete All Signals");
     connect(m_delAct,&QAction::triggered,this,&CanPanelWidget::onDelActTriggered);
 
-    m_delSignal = toolBar->addAction(QIcon(":/resource/monitorpage/cross.png"),"Delete Selected Signals");
+    m_delSignal = toolBar->addAction(QIcon(":/resource/trace/delete.png"),"Delete Selected Signals");
     connect(m_delSignal,&QAction::triggered,this,&CanPanelWidget::onDelSignalTriggered);
 
     m_runAct = toolBar->addAction(QIcon(":/resource/trace/start.png"),"Start");
@@ -349,6 +349,8 @@ void CanPanelWidget::onDelActTriggered()
 void CanPanelWidget::onDelSignalTriggered()
 {
     if(m_formTable.isEmpty()) return;
+    if(!m_formTable.contains(selectName)) return;
+
     QStringList btnNames = {"Continue","Cancel"};
     QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete the signal and cannot be undone. Please operate with caution."),btnNames);
     if(ret != btnNames[0]) return;
@@ -361,6 +363,8 @@ void CanPanelWidget::onDelSignalTriggered()
             break;
         }
     }
+
+    m_formTable.remove(selectName);
 }
 
 void CanPanelWidget::onFindActTriggered()

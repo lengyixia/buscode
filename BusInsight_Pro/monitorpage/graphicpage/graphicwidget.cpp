@@ -106,11 +106,11 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     connect(addAct,&QAction::triggered,this,&GraphicWidget::onAddActTriggered);
 
     //删除
-    QAction *delAct = toolBar->addAction(QIcon(":/resource/trace/delete.png"),"Delete All Signals");
+    QAction *delAct = toolBar->addAction(QIcon(":/resource/trace/disableAll.png"),"Delete All Signals");
     connect(delAct,&QAction::triggered,this,&GraphicWidget::onDelActTriggered);
 
     //删除选中的信号
-    QAction *delSignal = toolBar->addAction(QIcon(":/resource/monitorpage/cross.png"),"Delete selected Signals");
+    QAction *delSignal = toolBar->addAction(QIcon(":/resource/trace/delete.png"),"Delete selected Signals");
     connect(delSignal,&QAction::triggered,this,&GraphicWidget::onDelSigTriggered);
 
     //暂停
@@ -720,8 +720,13 @@ void GraphicWidget::onDelSigTriggered()
     const int rowCount = m_tableWidget->rowCount();
     if(rowCount == 0) return;
 
-    QTableWidgetSelectionRange range = m_tableWidget->selectedRanges().at(0);
-    int selectedRow = range.topRow();
+    int selectedRow;
+    if (!m_tableWidget->selectedRanges().isEmpty()){
+        QTableWidgetSelectionRange range = m_tableWidget->selectedRanges().at(0);
+        selectedRow = range.topRow();
+    }else{
+        return;
+    }
 
     QStringList btnNames = {"Continue","Cancel"};
     QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete this signal and cannot be undone. Please operate with caution."),btnNames);
