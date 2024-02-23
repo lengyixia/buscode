@@ -246,62 +246,6 @@ class DeviceConfig : public QDialog
 {
 	Q_OBJECT
 public:
-    enum FlexRayClusterParamIndex {
-        eFrCp_gColdstartAttempts                = 0x00,
-        eFrCp_gdActionPointOffset               = 0x01,
-        eFrCp_gdCASRxLowMax                     = 0x02,
-        eFrCp_gdDynamicSlotIdlePhase            = 0x03,
-        eFrCp_gdMinislot                        = 0x04,
-        eFrCp_gdMinislotActionPointOffset       = 0x05,
-        eFrCp_gdStaticSlot                      = 0x06,
-        eFrCp_gdSymbolWindow                    = 0x07,
-        eFrCp_gdTSSTransmitter                  = 0x08,
-        eFrCp_gdWakeupSymbolRxIdle              = 0x09,
-        eFrCp_gdWakeupSymbolRxLow               = 0x10,
-        eFrCp_gdWakeupSymbolRxWindow            = 0x11,
-        eFrCp_gdWakeupSymbolTxIdle              = 0x12,
-        eFrCp_gdWakeupSymbolTxLow               = 0x13,
-        eFrCp_gListenNoise                      = 0x14,
-        eFrCp_gMacroPerCycle                    = 0x15,
-        eFrCp_gMaxWithoutClockCorrectionFatal   = 0x16,
-        eFrCp_gMaxWithoutClockCorrectionPassive = 0x17,
-        eFrCp_gNumberOfMinislots                = 0x18,
-        eFrCp_gNumberOfStaticSlots              = 0x19,
-        eFrCp_gOffsetCorrectionStart            = 0x20,
-        eFrCp_gPayloadLengthStatic              = 0x21,
-        eFrCp_gSyncNodeMax                      = 0x22,
-        eFrCp_gNetworkManagementVectorLength    = 0x23,
-    };
-
-    enum FlexRayNodeParamIndex {
-        eFrNp_pAllowHaltDueToClock              = 0x00,
-        eFrNp_pAllowPassiveToActive             = 0x01,
-        eFrNp_pdAcceptedStartupRange            = 0x02,
-        eFrNp_pClusterDriftDamping              = 0x03,
-        eFrNp_pDecodingCorrection               = 0x04,
-        eFrNp_pDelayCompensation_A              = 0x05,
-        eFrNp_pDelayCompensation_B              = 0x06,
-        eFrNp_pdListenTimeout                   = 0x07,
-        eFrNp_pdMaxDrift                        = 0x08,
-        eFrNp_pExternOffsetCorrection           = 0x09,
-        eFrNp_pExternRateCorrection             = 0x10,
-        eFrNp_pKeySlotId                        = 0x11,
-        eFrNp_pKeySlotUsedForStartup            = 0x12,
-        eFrNp_pKeySlotUsedForSync               = 0x13,
-        eFrNp_pLatestTx                         = 0x14,
-        eFrNp_pMacroInitialOffset_A             = 0x15,
-        eFrNp_pMacroInitialOffset_B             = 0x16,
-        eFrNp_pMicroInitialOffset_A             = 0x17,
-        eFrNp_pMicroInitialOffset_B             = 0x18,
-        eFrNp_pMicroPerCycle                    = 0x19,
-        eFrNp_pOffsetCorrectionOut              = 0x20,
-        eFrNp_pRateCorrectionOut                = 0x21,
-        eFrNp_pSingleSlotEnabled                = 0x22,
-        eFrNp_pWakeupChannel                    = 0x23,
-        eFrNp_pWakeupPattern                    = 0x24,
-        eFrNp_pPayloadLengthDynMax              = 0x26,
-    };
-
     enum CanConfReadOption {
         CanReadOptionNone           = 0,
         CanReadOptionFrequency      = 1 << 0,
@@ -574,6 +518,7 @@ private:
     /// @brief:上面的代码太乱了，新的更改从下方开始有序
 private:
     void initChannelModule();
+    void initFxrInfo();
     void setRowItemCount(QTreeWidgetItem *item,int count,const QString &prefix);
 
     void queryParentItemData(int pageIdx);

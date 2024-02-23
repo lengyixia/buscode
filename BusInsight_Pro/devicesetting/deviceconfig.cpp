@@ -5,8 +5,9 @@
 #include "ui_deviceconfig.h"
 #include "tprogressdialog.h"
 #include "projectobject.h"
-#include <string.h>
-#include "QThread"
+#include "connobject.h"
+#include "appmessagebox.h"
+#include "databasemanager.h"
 
 #include <QDir>
 #include <QFileDialog>
@@ -16,20 +17,17 @@
 #include <QDesktopWidget>
 #include <QMessageBox>
 #include <QSignalMapper>
-#include <QObject>
-#include <QtConcurrent/QtConcurrentRun>
+#include <QPushButton>
+#include <QStyleFactory>
+#include <QtMath>
+
 #include "wizbus_basic.h"
-#include "connobject.h"
 #include "wizbus_error.h"
 #include "wizbus_can.h"
 #include "wizbus_lin.h"
+#include "wizbus_flexray.h"
 #include "wizbus_devsetting.h"
-#include <QPushButton>
 #include "wizbus_types.h"
-#include <QStyleFactory>
-#include <QtMath>
-#include "appmessagebox.h"
-
 
 extern bool isChinese;
 
@@ -96,60 +94,58 @@ struct FrItemInfo {
     QString description;
 };
 
-static QMap<quint8, FrItemInfo> g_frClusterItemInfos = QMap<quint8, FrItemInfo>{
-    {DeviceConfig::eFrCp_gColdstartAttempts, {0, "gColdstartAttempts", "#", "The maximum number of times that a node in this cluster is permitted to attempt to start the cluster by initiating schedule synchronization."}},
-    {DeviceConfig::eFrCp_gdActionPointOffset, {0, "gdActionPointOffset", "MT", "Number of macroticks the action point is offset from the beginning of a static slots or symbol window."}},
-    {DeviceConfig::eFrCp_gdCASRxLowMax, {0, "gdCASRxLowMax", "gdBit", ""}},
-    {DeviceConfig::eFrCp_gdDynamicSlotIdlePhase, {0, "gdDynamicSlotIdlePhase", "Minislots", "The duration of the dynamic slot idle phase in minislots."}},
-    {DeviceConfig::eFrCp_gdMinislot, {0, "gdMinislot", "MT", "The duration of a minislot in macroticks."}},
-    {DeviceConfig::eFrCp_gdMinislotActionPointOffset, {0, "gdMinislotActionPointOffset", "MT", "Number of macroticks the minislot action point is offset from the beginning of a minislot."}},
-    {DeviceConfig::eFrCp_gdStaticSlot, {0, "gdStaticSlot", "MT", "The duration of a slot in the static segment."}},
-    {DeviceConfig::eFrCp_gdSymbolWindow, {0, "gdSymbolWindow", "MT", "The duration of the symbol window."}},
-    {DeviceConfig::eFrCp_gdTSSTransmitter, {0, "gdTSSTransmitter", "gdBit", "Number of bits in the Transmission Start Sequence."}},
-    {DeviceConfig::eFrCp_gdWakeupSymbolRxIdle, {0, "gdWakeupSymbolRxIdle", "gdBit", "Number of bits used by the node to test the duration of the \"idle\" portion of a received wakeup symbol."}},
-    {DeviceConfig::eFrCp_gdWakeupSymbolRxLow, {0, "gdWakeupSymbolRxLow", "gdBit", "Number of bits used by the node to test the LOW portion of a received wakeup symbol."}},
-    {DeviceConfig::eFrCp_gdWakeupSymbolRxWindow, {0, "gdWakeupSymbolRxWindow", "gdBit", "Number of bits used by a node to test the overall duration of a received wakeup symbol."}},
-    {DeviceConfig::eFrCp_gdWakeupSymbolTxIdle, {0, "gdWakeupSymbolTxIdle", "gdBit", "Number of bits used by the node to transmit the idle phase between two low phases inside a wakeup pattern."}},
-    {DeviceConfig::eFrCp_gdWakeupSymbolTxLow, {0, "gdWakeupSymbolTxLow", "gdBit", "Number of bits used by the node to transmit the low phase of a transmitted wakeup symbol."}},
-    {DeviceConfig::eFrCp_gListenNoise, {0, "gListenNoise", "#", ""}},
-    {DeviceConfig::eFrCp_gMacroPerCycle, {0, "gMacroPerCycle", "#", "The number of macroticks in a communication cycle"}},
-    {DeviceConfig::eFrCp_gMaxWithoutClockCorrectionFatal, {0, "gMaxWithoutClockCorrectionFatal", "#", "Threshold used for testing the vClockCorrectionFailed counter."}},
-    {DeviceConfig::eFrCp_gMaxWithoutClockCorrectionPassive, {0, "gMaxWithoutClockCorrectionPassive", "#", "Threshold used for testing the vClockCorrectionFailed counter."}},
-    {DeviceConfig::eFrCp_gNumberOfMinislots, {0, "gNumberOfMinislots", "#", "Number of minislots in the dynamic segment."}},
-    {DeviceConfig::eFrCp_gNumberOfStaticSlots, {0, "gNumberOfStaticSlots", "#", "The number of static slots in the static segment."}},
-    {DeviceConfig::eFrCp_gOffsetCorrectionStart, {0, "gOffsetCorrectionStart", "#", "Start of the offset correction phase within the NIT, expressed as the number of macroticks from the start of cycle."}},
-    {DeviceConfig::eFrCp_gPayloadLengthStatic, {0, "gPayloadLengthStatic", "#", "Payload length of a static frame (All static frames in a cluster have the same payload length)."}},
-    {DeviceConfig::eFrCp_gSyncNodeMax, {0, "gSyncNodeMax", "#", "Maximum number of nodes that may send frames with the sync frame indicator bit set."}},
-    {DeviceConfig::eFrCp_gNetworkManagementVectorLength, {0, "gNetworkManagementVectorLength", "#", ""}},
-};
-
-static QMap<quint8, FrItemInfo> g_frNodeItemInfos = QMap<quint8, FrItemInfo>{
-    {DeviceConfig::eFrNp_pAllowHaltDueToClock, {0, "pAllowHaltDueToClock", "", "Boolean flag that controls the transition to the POC:halt state due to a clock synchronization errors."}},
-    {DeviceConfig::eFrNp_pAllowPassiveToActive, {0, "pAllowPassiveToActive", "#", "Number of consecutive even/odd cycle pairs that must have valid clock correction terms before the CC will be allowed to transition from the POC:normal passive state to POC:normal active state."}},
-    {DeviceConfig::eFrNp_pdAcceptedStartupRange, {0, "pdAcceptedStartupRange", "uT", "Expanded range of measured clock deviation allowed for startup frames during integration."}},
-    {DeviceConfig::eFrNp_pClusterDriftDamping, {0, "pClusterDriftDamping", "uT", "Local cluster drift damping factor used for rate correction."}},
-    {DeviceConfig::eFrNp_pDecodingCorrection, {0, "pDecodingCorrection", "uT", "Value used by the receiver to calculate the difference between primary time reference point and secondary time reference point."}},
-    {DeviceConfig::eFrNp_pDelayCompensation_A, {0, "pDelayCompensation_A", "uT", "Value used to compensate for reception delays on channel A."}},
-    {DeviceConfig::eFrNp_pDelayCompensation_B, {0, "pDelayCompensation_B", "uT", "Value used to compensate for reception delays on channel B."}},
-    {DeviceConfig::eFrNp_pdListenTimeout, {0, "pdListenTimeout", "uT", "Upper limit for the start up listen timeout and wake up listen timeout."}},
-    {DeviceConfig::eFrNp_pdMaxDrift, {0, "pdMaxDrift", "uT", "Maximum drift offset between two nodes that operate with unsynchronized clocks over one communication cycle."}},
-    {DeviceConfig::eFrNp_pExternOffsetCorrection, {0, "pExternOffsetCorrection", "uT", "Number of microticks added or subtracted to the NIT to carry out a host-requested external offset correction."}},
-    {DeviceConfig::eFrNp_pExternRateCorrection, {0, "pExternRateCorrection", "uT", "Number of microticks added or subtracted to the cycle to carry out a host-requested external rate correction."}},
-    {DeviceConfig::eFrNp_pKeySlotId, {0, "pKeySlotId", "", ""}},
-    {DeviceConfig::eFrNp_pKeySlotUsedForStartup, {0, "pKeySlotUsedForStartup", "", "The Key Slot is used to transmit a startup frame."}},
-    {DeviceConfig::eFrNp_pKeySlotUsedForSync, {0, "pKeySlotUsedForSync", "", "The Key Slot is used to transmit a sync frame."}},
-    {DeviceConfig::eFrNp_pLatestTx, {0, "pLatestTx", "#", "Number of the last minislot in which a frame transmission can start in the dynamic segment."}},
-    {DeviceConfig::eFrNp_pMacroInitialOffset_A, {0, "pMacroInitialOffset_A", "MT", "Integer number of macroticks between the static slot boundary and the closest macrotick boundary of the secondary time reference point based on the nominal macrotick duration."}},
-    {DeviceConfig::eFrNp_pMacroInitialOffset_B, {0, "pMacroInitialOffset_B", "MT", "Integer number of macroticks between the static slot boundary and the closest macrotick boundary of the secondary time reference point based on the nominal macrotick duration."}},
-    {DeviceConfig::eFrNp_pMicroInitialOffset_A, {0, "pMicroInitialOffset_A", "uT", "Number of microticks between the closest macrotick boundary described by gMacroInitialOffset and the secondary time reference point."}},
-    {DeviceConfig::eFrNp_pMicroInitialOffset_B, {0, "pMicroInitialOffset_B", "uT", "Number of microticks between the closest macrotick boundary described by gMacroInitialOffset and the secondary time reference point."}},
-    {DeviceConfig::eFrNp_pMicroPerCycle, {0, "pMicroPerCycle", "uT", "Nominal number of microticks in the communication cycle of the local node."}},
-    {DeviceConfig::eFrNp_pOffsetCorrectionOut, {0, "pOffsetCorrectionOut", "uT", "Magnitude of the maximum permissible offset correction value."}},
-    {DeviceConfig::eFrNp_pRateCorrectionOut, {0, "pRateCorrectionOut", "uT", "Magnitude of the maximum permissible rate correction value."}},
-    {DeviceConfig::eFrNp_pSingleSlotEnabled, {0, "pSingleSlotEnabled", "", "Flag indicating whether or not the node shall enter single slot mode following startup."}},
-    {DeviceConfig::eFrNp_pWakeupChannel, {0, "pWakeupChannel", "", ""}},
-    {DeviceConfig::eFrNp_pWakeupPattern, {0, "pWakeupPattern", "#", "Number of repetitions of the wakeup symbol that are combined to form a wakeup pattern when the node enters the POC:wakeup send state."}},
-    {DeviceConfig::eFrNp_pPayloadLengthDynMax, {0, "pPayloadLengthDynMax", "#", ""}},
+static QVector<FrItemInfo> g_frClusterItemInfos = {
+    {0, "gColdstartAttempts", "#", "The maximum number of times that a node in this cluster is permitted to attempt to start the cluster by initiating schedule synchronization."},
+    {0, "gdActionPointOffset", "MT", "Number of macroticks the action point is offset from the beginning of a static slots or symbol window."},
+    {0, "gdCASRxLowMax", "gdBit", ""},
+    {0, "gdDynamicSlotIdlePhase", "Minislots", "The duration of the dynamic slot idle phase in minislots."},
+    {0, "gdMinislot", "MT", "The duration of a minislot in macroticks."},
+    {0, "gdMinislotActionPointOffset", "MT", "Number of macroticks the minislot action point is offset from the beginning of a minislot."},
+    {0, "gdStaticSlot", "MT", "The duration of a slot in the static segment."},
+    {0, "gdSymbolWindow", "MT", "The duration of the symbol window."},
+    {0, "gdTSSTransmitter", "gdBit", "Number of bits in the Transmission Start Sequence."},
+    {0, "gdWakeupSymbolRxIdle", "gdBit", "Number of bits used by the node to test the duration of the \"idle\" portion of a received wakeup symbol."},
+    {0, "gdWakeupSymbolRxLow", "gdBit", "Number of bits used by the node to test the LOW portion of a received wakeup symbol."},
+    {0, "gdWakeupSymbolRxWindow", "gdBit", "Number of bits used by a node to test the overall duration of a received wakeup symbol."},
+    {0, "gdWakeupSymbolTxIdle", "gdBit", "Number of bits used by the node to transmit the idle phase between two low phases inside a wakeup pattern."},
+    {0, "gdWakeupSymbolTxLow", "gdBit", "Number of bits used by the node to transmit the low phase of a transmitted wakeup symbol."},
+    {0, "gListenNoise", "#", ""},
+    {0, "gMacroPerCycle", "#", "The number of macroticks in a communication cycle"},
+    {0, "gMaxWithoutClockCorrectionFatal", "#", "Threshold used for testing the vClockCorrectionFailed counter."},
+    {0, "gMaxWithoutClockCorrectionPassive", "#", "Threshold used for testing the vClockCorrectionFailed counter."},
+    {0, "gNumberOfMinislots", "#", "Number of minislots in the dynamic segment."},
+    {0, "gNumberOfStaticSlots", "#", "The number of static slots in the static segment."},
+    {0, "gOffsetCorrectionStart", "#", "Start of the offset correction phase within the NIT, expressed as the number of macroticks from the start of cycle."},
+    {0, "gPayloadLengthStatic", "#", "Payload length of a static frame (All static frames in a cluster have the same payload length)."},
+    {0, "gSyncNodeMax", "#", "Maximum number of nodes that may send frames with the sync frame indicator bit set."},
+    {0, "gNetworkManagementVectorLength", "#", ""},
+    //g_frNodeItemInfos
+    {0, "pAllowHaltDueToClock", "", "Boolean flag that controls the transition to the POC:halt state due to a clock synchronization errors."},
+    {0, "pAllowPassiveToActive", "#", "Number of consecutive even/odd cycle pairs that must have valid clock correction terms before the CC will be allowed to transition from the POC:normal passive state to POC:normal active state."},
+    {0, "pdAcceptedStartupRange", "uT", "Expanded range of measured clock deviation allowed for startup frames during integration."},
+    {0, "pClusterDriftDamping", "uT", "Local cluster drift damping factor used for rate correction."},
+    {0, "pDecodingCorrection", "uT", "Value used by the receiver to calculate the difference between primary time reference point and secondary time reference point."},
+    {0, "pDelayCompensation_A", "uT", "Value used to compensate for reception delays on channel A."},
+    {0, "pDelayCompensation_B", "uT", "Value used to compensate for reception delays on channel B."},
+    {0, "pdListenTimeout", "uT", "Upper limit for the start up listen timeout and wake up listen timeout."},
+    //{0, "pdMaxDrift", "uT", "Maximum drift offset between two nodes that operate with unsynchronized clocks over one communication cycle."},
+    {0, "pExternOffsetCorrection", "uT", "Number of microticks added or subtracted to the NIT to carry out a host-requested external offset correction."},
+    {0, "pExternRateCorrection", "uT", "Number of microticks added or subtracted to the cycle to carry out a host-requested external rate correction."},
+    {0, "pKeySlotId", "", ""},
+    {0, "pKeySlotUsedForStartup", "", "The Key Slot is used to transmit a startup frame."},
+    {0, "pKeySlotUsedForSync", "", "The Key Slot is used to transmit a sync frame."},
+    {0, "pLatestTx", "#", "Number of the last minislot in which a frame transmission can start in the dynamic segment."},
+    {0, "pMacroInitialOffset_A", "MT", "Integer number of macroticks between the static slot boundary and the closest macrotick boundary of the secondary time reference point based on the nominal macrotick duration."},
+    {0, "pMacroInitialOffset_B", "MT", "Integer number of macroticks between the static slot boundary and the closest macrotick boundary of the secondary time reference point based on the nominal macrotick duration."},
+    {0, "pMicroInitialOffset_A", "uT", "Number of microticks between the closest macrotick boundary described by gMacroInitialOffset and the secondary time reference point."},
+    {0, "pMicroInitialOffset_B", "uT", "Number of microticks between the closest macrotick boundary described by gMacroInitialOffset and the secondary time reference point."},
+    {0, "pMicroPerCycle", "uT", "Nominal number of microticks in the communication cycle of the local node."},
+    {0, "pOffsetCorrectionOut", "uT", "Magnitude of the maximum permissible offset correction value."},
+    {0, "pRateCorrectionOut", "uT", "Magnitude of the maximum permissible rate correction value."},
+    {0, "pSingleSlotEnabled", "", "Flag indicating whether or not the node shall enter single slot mode following startup."},
+    {0, "pWakeupChannel", "", ""},
+    {0, "pWakeupPattern", "#", "Number of repetitions of the wakeup symbol that are combined to form a wakeup pattern when the node enters the POC:wakeup send state."},
+    {0, "pPayloadLengthDynMax", "#", ""},
 };
 
 enum TreeWidgetRow {
@@ -191,7 +187,7 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
         auto item=ui->treeWidget->topLevelItem(i);
         item->setFont(0,font);
     }
-    ui->groupBox_2->setEnabled(false);
+    //ui->groupBox_2->setEnabled(false);
 
     ui->linSpeed1->setAttribute(Qt::WA_InputMethodEnabled, false);
     ui->tblPeriodicMsg->setAttribute(Qt::WA_InputMethodEnabled, false);
@@ -257,6 +253,7 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     connect(ui->curchannel,&QComboBox::currentTextChanged, this,&DeviceConfig::oncurchannelTextChanged);
 
     initChannelModule();
+    initFxrInfo();
     queryParentItemData(kDeviceInfo);
 }
 
@@ -335,7 +332,7 @@ void DeviceConfig::initPage()
     ui->rbCan1FDRateCtv->setEnabled(true);
     ui->gbTrafficControlCAN1->show();
 
-    ui->gpFdEnable1->show();
+    //ui->gpFdEnable1->show();
 
     ui->canFreq1->clear();
 
@@ -423,7 +420,7 @@ void DeviceConfig::queryDeviceConfig()
         wbGetCanfdOption((const wb_int8_t *)m_chnname.toLatin1().data(),
                         &fdenable,
                         &brsenable);
-        ui->gpFdEnable1->setChecked(fdenable);
+        //ui->gpFdEnable1->setChecked(fdenable);
         ui->fdBrsEnable1->setChecked(brsenable);
 
         /// @date: 2023.08.30 change by ly
@@ -934,7 +931,7 @@ void DeviceConfig::resetSSTTableRow(int row)
     createTableCheckBox(row,LIN_SST_ST::COL_ENABLE, tableWidget, false);
 
     tableWidget->item(row, LIN_SST_ST::COL_ID)->setText("");
-    createTableCheckBox(row, LIN_SST_ST::COL_CKSUM, tableWidget, ui->ckAutoCksum->isChecked());
+    //createTableCheckBox(row, LIN_SST_ST::COL_CKSUM, tableWidget, ui->ckAutoCksum->isChecked());
     tableWidget->item(row, LIN_SST_ST::COL_DATA)->setText("");
 }
 
@@ -1106,7 +1103,7 @@ void DeviceConfig::on_treeWidget_itemClicked(QTreeWidgetItem *item, int column)
         int idx = ui->treeWidget->indexOfTopLevelItem(item->parent());
         Q_ASSERT(kCanSettings <= idx && idx <= kFxrSettings);
         int chnIdx = item->parent()->indexOfChild(item);
-        queryChildItemData(idx,chnIdx);
+        queryChildItemData(idx,chnIdx+1);
     }
     else //点击到父节点
     {
@@ -1228,7 +1225,7 @@ void DeviceConfig::feedbackCAN()
     /// 启用brs是否
     bool o = true;
     //是否启用canfd brs
-    wbSetCanfdOption(curDevName.toLatin1().data(),ui->gpFdEnable1->isChecked(),ui->fdBrsEnable1->isChecked());
+    //wbSetCanfdOption(curDevName.toLatin1().data(),ui->gpFdEnable1->isChecked(),ui->fdBrsEnable1->isChecked());
     if (ui->rbCan1StdRatePdv->isChecked())
     {
         //can 波特率
@@ -1873,7 +1870,7 @@ int DeviceConfig::uploadLIN1(QString str)
     //ui->LINsetting->setChecked(((list[0] == "1") ? true:false));
 	ui->linVersion1->setCurrentIndex(list[1].toInt());
 	ui->linSpeed1->setText(list[2]);
-	ui->ckAutoCksum->setChecked((list[3] == "1")?true:false);
+    //ui->ckAutoCksum->setChecked((list[3] == "1")?true:false);
 
 	return list[4].toInt();
 }
@@ -1936,7 +1933,7 @@ QString DeviceConfig::downloadLIN1()
 	line+=",";
 	line+=ui->linSpeed1->text();
 	line+=",";
-	line+=((ui->ckAutoCksum->isChecked())?"1,":"0,");
+    //line+=((ui->ckAutoCksum->isChecked())?"1,":"0,");
     line+= QString::number(ui->tblLIN1SST->rowCount());
 	line+="\n";
 
@@ -2410,11 +2407,11 @@ void DeviceConfig::on_fdBrsEnable1_stateChanged(int state)
 {
     if(state)
     {
-        ui->groupBox_2->setEnabled(true);
+        //ui->groupBox_2->setEnabled(true);
     }
     else
     {
-        ui->groupBox_2->setEnabled(false);
+        //ui->groupBox_2->setEnabled(false);
     }
 }
 
@@ -2533,6 +2530,37 @@ void DeviceConfig::initChannelModule()
     onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
 }
 
+void DeviceConfig::initFxrInfo()
+{
+    QVector<int> colWidths = {180,70,70,125};
+    for(int i =0;i<colWidths.size();++i)
+    {
+        ui->tblFR1Protocol->setColumnWidth(i,colWidths[i]);
+    }
+    ui->tblFR1Protocol->setStyleSheet("QHeaderView::section{background:#C6C6C6;}"
+                                      "QTableCornerButton::section{background:#C6C6C6;}");
+    ui->tblFR1Protocol->verticalHeader()->setDefaultAlignment(Qt::AlignCenter);
+
+    const int rowCount = g_frClusterItemInfos.size();
+    const int colCount = 5;
+    ui->tblFR1Protocol->setRowCount(rowCount);
+    ui->tblFR1Protocol->setColumnCount(colCount);
+
+    for(int i =0;i<rowCount;++i)
+    {
+        //parameter,custom,database,unit,description
+        QStringList list;
+        list << g_frClusterItemInfos[i].name << "0" << "" << g_frClusterItemInfos[i].unit << g_frClusterItemInfos[i].description;
+
+        for(int j=0;j<colCount;++j)
+        {
+            auto item = new QTableWidgetItem(list[j]);
+            item->setFlags(item->flags() & (~Qt::ItemIsEditable));
+            ui->tblFR1Protocol->setItem(i,j,item);
+        }
+    }
+}
+
 void DeviceConfig::setRowItemCount(QTreeWidgetItem *item,int count, const QString &prefix)
 {
     int row = item->childCount();
@@ -2638,22 +2666,59 @@ void DeviceConfig::queryIpSetting()
 
 void DeviceConfig::queryCyclicMesssage()
 {
-
 }
 
 void DeviceConfig::queryCanSettings(int chnIdx)
 {
-
+    ui->canGroupBox->setTitle(QString("CAN-%1").arg(chnIdx));
 }
 
 void DeviceConfig::queryLinSettings(int chnIdx)
 {
-
+    ui->linGroupBox->setTitle(QString("LIN-%1").arg(chnIdx));
 }
 
 void DeviceConfig::queryFxrSettings(int chnIdx)
 {
+    //init
+    ui->fxrGroupBox->setTitle(QString("FlexRay-%1").arg(chnIdx));
+    ui->fxrGroupBox->setEnabled(false);
+    ui->cbFR1DbName->clear();
+    ui->cbFR1Controller->clear();
 
+    //没有绑定设备直接返回
+    //QString chooseDevName = ui->availableDevice->currentText();
+    const QString vChnName = ui->fxrGroupBox->title();
+    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    if(rChnName.isEmpty()) return;
+
+    //加载ComboBox(Database和Controll)
+    auto *fxrFile = AppSingleton<DataBaseManager>::instance().getFibexHandle(vChnName);
+    if(fxrFile)
+    {
+        ui->ckIsFR1DbUsed->setEnabled(true);
+        auto *fxrCluster = fxrFile->fibex()->getFirstCluster();
+        if(fxrCluster)
+        {
+            ui->cbFR1DbName->addItem(fxrCluster->name());
+            auto *fxrChannel = fxrFile->fibex()->getChannelByName();
+            if(fxrChannel)
+            {
+                for(auto *ecu : fxrChannel->m_ecus)
+                {
+                    ui->cbFR1Controller->addItem(ecu->name());
+                }
+                //此处还需要设置下标，值由下位机提供
+                //ui->cbFR1Controller->setCurrentIndex();
+            }
+        }
+    }
+    else
+    {
+        ui->ckIsFR1DbUsed->setEnabled(false);
+    }
+
+    ui->fxrGroupBox->setEnabled(true);
 }
 
 void DeviceConfig::configureIpSetting()
@@ -2678,7 +2743,6 @@ void DeviceConfig::configureLinSettings()
 
 void DeviceConfig::configureFxrSettings()
 {
-
 }
 
 void DeviceConfig::onCanNumChange(int num)
