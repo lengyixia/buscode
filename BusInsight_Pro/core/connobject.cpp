@@ -15,6 +15,8 @@ ConnObject::ConnObject(QObject *parent)
     wbSetChnsChangeCallBackOBj(std::bind(&ConnObject::chnsChangeCbHelp,this,std::placeholders::_1));
     //iEngine连接变化的回调
     wbSetCommStateChangeCallBackObj(std::bind(&ConnObject::connChangeCbHelp,this,std::placeholders::_1));
+
+    wbGetAvaliableChns(nullptr,0);
 }
 
 //bool ConnObject::bindChnName(const QString &vname, const QString &rname)
@@ -167,7 +169,7 @@ void ConnObject::chnsChangeCbHelp(const char *nameList)
     {
         wb_uint8_t protocol;
         wbGetProtocolByChnName(tmpList.at(i).toLatin1().data(),&protocol);
-        if(protocol<BusCAN || protocol>BusETHERNET) continue;
+        if(protocol>BusETHERNET) continue;
         chnList.push_back(Channel(Channel::ChannelType(protocol),tmpList.at(i)));
     }
     emit spxThreadToUiThread(chnList);

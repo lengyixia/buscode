@@ -140,6 +140,22 @@ WB_SHARED_EXPORT int    wbCloseChn(const wb_int8_t *chnName);
 
 
 /*!
+ *  send a channel setting cmd and wait response
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in cmdLen：cmd len to be send
+ * \param@in resp len to be send
+ * \param@in respLen len to be send
+ * \param@in maxWaitTime len to be send
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int    wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName,
+                                               const wb_uint8_t* cmd,
+                                               wb_uint16_t cmdLen,
+                                               wb_uint8_t* resp,
+                                               wb_uint16_t* respLen,
+                                               wb_uint32_t maxWaitTime
+                                               );
+/*!
  *  Set/modify periodic messages that can be stored in hardware.
  *  After setting the periodic messages, the wbSaveUserConfiguration function needs to be called
  *  for the lower computer to store the current settings
