@@ -44,5 +44,10 @@ void LinPredefinedNode::onLeftButtonDoubleClicked()
 
 void LinPredefinedNode::setActiveState(bool active)
 {
-
+//    /// @date: 2024.02.23 change by jyq
+//    /// @brief:lin ecu Disable不生效
+//    for(auto *msg : m_linperiodicMsgs)
+//    {
+//        msg->setActive(active);
+//    }
 }

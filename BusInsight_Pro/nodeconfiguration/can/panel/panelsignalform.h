@@ -45,9 +45,11 @@ public:
 signals:
     void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
     void needDelete(const QString &name);
+    void selected(const QString &name);
 
 protected:
     void contextMenuEvent(QContextMenuEvent* event) override;
+    void mousePressEvent(QMouseEvent *event) override;
 
 private:
     Ui::PanelSignalForm *ui;
@@ -58,6 +60,8 @@ private:
     QAction *m_uncheckAct = nullptr;
     SignalInfo m_signalInfo;
     QString m_value = "";
+
+    static bool m_selected;
 
     void CreateContextMenu();
     void DoContext(QAction *selectedAction);

@@ -25,11 +25,14 @@ private:
 private slots:
     void UpdateSigValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
     void onNeedDelete(const QString &name);
+    void restoreStyleSheet(const QString &name);
+
     void addItem(PanelSignalForm* psf);
 
     void onRunActTriggered();
     void onAddActTriggered();
     void onDelActTriggered();
+    void onDelSignalTriggered();
     void onFindActTriggered();
 
 private:
@@ -41,6 +44,11 @@ private:
     QAction *m_runAct = nullptr;
     QAction *m_addAct = nullptr;
     QAction *m_delAct = nullptr;
+    QAction *m_delSignal = nullptr;
+
+    QString selectName = "";//保存上一个选中的name
+    QString savedStyleSheet; //用于保存选中的样式表
+    int selectCount = 0;
 };
 
 #endif // CANPANELWIDGET_H
