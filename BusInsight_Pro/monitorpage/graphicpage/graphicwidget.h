@@ -3,6 +3,9 @@
 
 #include <QWidget>
 #include <QMap>
+#include <QLabel>
+#include <qcustomplot.h>
+
 class QTableWidget;
 class QStackedWidget;
 class QScrollArea;
@@ -65,6 +68,8 @@ private slots:
     void onPlotMousePress(QMouseEvent*);
     void onPlotMouseRelease(QMouseEvent*);
     void onPlotMouseMove(QMouseEvent *);
+    void rangeChangedTrigger(const QCPRange &newRange);
+    void mouseWheelTrigger(QWheelEvent *event);
 
     void onTableWidgetCustomContextMenu(const QPoint &pos);
     void onTableWidgetClicked(const QModelIndex &index);
@@ -76,6 +81,7 @@ private:
     QCustomPlot *m_displayPlot;
     QCustomPlot *m_customPlot;
     QCPMarginGroup *m_marginGroup;
+    QLabel *m_lbAxisInfo;
 
     QScrollArea *m_scrollArea;
     QStackedWidget *m_stackedWidget;
@@ -95,6 +101,13 @@ private:
     CursorType m_cursorType;
     QCPItemStraightLine *m_line1V;
     QCPItemStraightLine *m_line2V;
+    QCPItemText *m_tipText = nullptr;
+
+    double m_divDouble;
+    double m_oldXVal = 0;
+    double m_newXVal;
+    inline void setNoCursorText();
+    inline void setDiffCursorText();
 };
 
 #endif // GRAPHICWIDGET_H

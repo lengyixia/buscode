@@ -440,3 +440,35 @@ int wbGetMsgNumInRecvQueueByHandle(const WB_HANDLE handle, wb_uint32_t *num)
 {
     return Usermanager->getHandleRxMsgNum(handle,num);
 }
+
+
+
+int wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName, const wb_uint8_t *cmd, wb_uint16_t cmdLen, wb_uint8_t *resp, wb_uint16_t *respLen, wb_uint32_t maxWaitTime)
+{
+    std::string name(chnName);
+    if(!Usermanager->isPortOpen(name))
+        return PORT_NOT_OPEN;
+
+    wbByteArray data(cmd,cmd+cmdLen);
+    wbByteArray repsonse;
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(name,data,false,repsonse,MAX_RESPONSE_TIME);
+    if(ret==SUCCESS)
+    {
+        if(repsonse.size()<13)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        repsonse.erase(repsonse.end()-8,repsonse.end());
+        repsonse.erase(repsonse.begin(),repsonse.begin()+3);
+        if(repsonse.at(repsonse.size()-1)!=0)
+        {
+            Usermanager->setLastErrorCode(wbByteArray(repsonse.end()-2,repsonse.end()));
+            return ERR_DEVICE_EXEC_COMMAND_FAIL;
+        }
+        repsonse.erase(repsonse.end()-2,repsonse.end());
+        if(*respLen<repsonse.size())
+            return ERR_NO_ENOUGH_SPACE;
+        memcpy(resp,repsonse.data(),repsonse.size());
+        *respLen=repsonse.size();
+        return SUCCESS;
+    }
+    return ret;
+}

@@ -13,6 +13,7 @@ class DataBaseManager: public QObject
 {
     Q_OBJECT
 public:
+    DataBaseManager(QObject* parent=nullptr);
     QMap<QString,QString> getDbFilePathMap();
     QString getDbFilePath(const QString &chnName);
 
@@ -42,6 +43,7 @@ signals:
 private:
     QMap<Channel,void*> m_dbFileMap;        //保存所有端口已加载的数据库内容
     QMap<QString,QString> m_dbFilePathMap;  //保存已加载的数据库的路径（保存项目使用）
+    QString fxrExternalPath;
 };
 
 #endif // DATABASEMANAGER_H

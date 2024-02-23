@@ -4,7 +4,11 @@
 #include "wizbus_flexray.h"
 #include <QApplication>
 
-static const QString fxrExternalPath = QApplication::applicationDirPath() + "/DCS.dat";
+
+DataBaseManager::DataBaseManager(QObject *parent):QObject(parent)
+{
+    fxrExternalPath=QApplication::applicationDirPath() + "/DCS.dat";
+}
 
 QMap<QString, QString> DataBaseManager::getDbFilePathMap()
 {

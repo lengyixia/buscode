@@ -82,7 +82,7 @@ void MappingLoadRow::onBindBtnClicked()
     {
         QString name = isChinese ? "绑定失败" : "Mapping Failed";
         QString info = isChinese ? QString("端口%1被占用。").arg(rChnName) : QString("Port %1 is already occupied.").arg(rChnName);
-        AppMessageBox::critical(this,"Mapping Failed",QString("Port %1 is already occupied.").arg(rChnName));
+        AppMessageBox::critical(this,name,info);
         return;
     }
     m_rChnLineEdit->setText(rChnName);

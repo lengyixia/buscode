@@ -120,6 +120,7 @@
              <font>
               <family>等线</family>
               <pointsize>13</pointsize>
+              <weight>75</weight>
               <bold>true</bold>
              </font>
             </property>
@@ -183,6 +184,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
+                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -228,6 +230,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
+                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -270,6 +273,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
+                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -312,6 +316,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
+                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -354,6 +359,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
+                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -488,7 +494,7 @@ background-color: rgb(255, 255, 255);</string>
              <number>0</number>
             </property>
             <property name="currentIndex">
-             <number>0</number>
+             <number>1</number>
             </property>
             <widget class="QWidget" name="page">
              <layout class="QHBoxLayout" name="horizontalLayout">
@@ -522,6 +528,7 @@ background-color: rgb(255, 255, 255);</string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -571,6 +578,7 @@ Setting </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -617,6 +625,7 @@ Mapping</string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -663,6 +672,7 @@ Loadding</string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -744,6 +754,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -792,6 +803,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -828,6 +840,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -864,6 +877,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -900,6 +914,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -962,6 +977,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -998,6 +1014,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1034,6 +1051,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1070,6 +1088,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1132,6 +1151,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1194,6 +1214,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1230,6 +1251,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1355,7 +1377,7 @@ QPushButton:checked{
      <x>0</x>
      <y>0</y>
      <width>1332</width>
-     <height>22</height>
+     <height>28</height>
     </rect>
    </property>
    <property name="font">
@@ -1399,8 +1421,8 @@ QPushButton:checked{
      <rect>
       <x>304</x>
       <y>101</y>
-      <width>125</width>
-      <height>94</height>
+      <width>158</width>
+      <height>104</height>
      </rect>
     </property>
     <property name="minimumSize">
