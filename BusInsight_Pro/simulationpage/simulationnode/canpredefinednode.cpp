@@ -43,6 +43,7 @@ QList<QString> CanPredefinedNode::getMessageData()
         msgStr += QString("%1,").arg(msg->getPeriod());
         msgStr += QString("%1,").arg(msg->getDelay());
         msgStr += QString("%1,").arg(msg->getTimes());
+        msgStr += QString("%1,").arg(msg->getComment());
         QByteArray rowData = msg->getMessage();
         for(int i =0;i<rowData.size();++i)
         {
@@ -67,13 +68,14 @@ void CanPredefinedNode::setMessageDatas(const QList<QString> &list)
         int period = rawDataList[6].toInt();
         int delay = rawDataList[7].toInt();
         int times = rawDataList[8].toInt();
+        QString comment = rawDataList[9];
         QByteArray data;
-        for(int j =9;j<rawDataList.size();++j)
+        for(int j =10;j<rawDataList.size();++j)
         {
             data.push_back(rawDataList[j].toInt());
         }
 
-        CanPeriodicMessage *msg = new CanPeriodicMessage(id,chnName,isFd,isBrs,data,enable,period,delay,times);
+        CanPeriodicMessage *msg = new CanPeriodicMessage(id,chnName,isFd,isBrs,data,enable,period,delay,times,comment);
         m_periodicMessages.push_back(msg);
     }
 }
