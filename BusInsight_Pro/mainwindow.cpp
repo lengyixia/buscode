@@ -1513,6 +1513,15 @@ bool MainWindow::saveAsProject()
     QString fileName = QFileDialog::getSaveFileName(this,"Save Project",dir,"(*.xml)");
     if(fileName.isEmpty()) return false;
     AppSingleton<ProjectSaveHelper>::instance().saveProject(fileName);
+
+    QFileInfo info(fileName);
+    QString proName = info.fileName();
+    if(proName.right(4)==".xml")
+    {
+        proName = proName.left(proName.size()-4);
+    }
+    this->setWindowTitle("Businsight: "+proName);
+
     return true;
 }
 

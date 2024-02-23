@@ -223,7 +223,7 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
     {
         case CanMsgColumn::Name:
         {
-            if(m_canSetChannel) return;    //true表示是sendwidget窗口
+//            if(m_canSetChannel) return;    //true表示是sendwidget窗口
             if(m_periodicMessages.count() < index.row()) return;
             setMessageFromDb();
             break;
@@ -324,8 +324,6 @@ void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
     //dataMenu.setIcon(iconData);
     //graphicMenu.setIcon(iconGraphic);
     // 添加菜单项
-//    QAction *action1 = graphicMenu.addAction(iconGraphic,"New Graphic Window");
-//    QAction *action3 = dataMenu.addAction(iconData,"New Data Window");
     QAction *action1 = graphicMenu.addAction("New Graphic Window");
     QAction *action3 = dataMenu.addAction("New Data Window");
     // 连接菜单项的信号和槽函数

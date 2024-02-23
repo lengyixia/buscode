@@ -37,6 +37,7 @@ QList<QString> SendCanMsgWidget::getMessageData()
         msgStr += QString("%1,").arg(msg->getPeriod());
         msgStr += QString("%1,").arg(msg->getDelay());
         msgStr += QString("%1,").arg(msg->getTimes());
+        msgStr += QString("%1,").arg(msg->getComment());
         QByteArray rowData = msg->getMessage();
         for(int i =0;i<rowData.size();++i)
         {
@@ -64,6 +65,7 @@ void SendCanMsgWidget::addNewPeriodicMessage(const QList<QString> &list)
         int period = rawDataList[6].toInt();
         int delay = rawDataList[7].toInt();
         int times = rawDataList[8].toInt();
+        QString comment = rawDataList[9];
         QByteArray data;
         for(int j =9;j<rawDataList.size();++j)
         {
@@ -80,5 +82,6 @@ void SendCanMsgWidget::addNewPeriodicMessage(const QList<QString> &list)
         msg->setTimes(times);
         msg->setMessage(data);
         msg->setEnable(enable);
+        msg->setComment(comment);
     }
 }
