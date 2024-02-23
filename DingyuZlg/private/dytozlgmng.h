@@ -3,12 +3,15 @@
 
 #include "config.h"
 #include <map>
-#include <string.h>
-#include "zlgcan.h"
-#include "wizbus_basic.h"
-#include "wizbus_devsetting.h"
-#include <cstring>
+#include "wizbus_message.h"
 
+using namespace wizbus;
+
+
+struct CustomTxDataMessage {
+    wizbus::TxDataMessage message;
+    int chn; //zlg通道值
+};
 
 struct WzConfig
 {
