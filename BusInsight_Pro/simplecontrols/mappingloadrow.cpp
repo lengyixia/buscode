@@ -49,7 +49,6 @@ MappingLoadRow::MappingLoadRow(const Channel &chn,QWidget *parent)
 
 MappingLoadRow::~MappingLoadRow()
 {
-    qDebug() << __func__;
     ConnObject &obj = AppSingleton<ConnObject>::instance();
     obj.unbindChnName(m_channel.name);
 }

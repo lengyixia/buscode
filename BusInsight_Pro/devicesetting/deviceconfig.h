@@ -15,6 +15,7 @@
 #include "wizbus_types.h"
 #include <QObject>
 #include "wizbus_message.h"
+#include "FBCluster.h"
 
 
 /// @date: 2023.08.30 change by name
@@ -38,7 +39,7 @@ class QListWidgetItem;
 #define CAN_NODE_NUM       	BUS_CAN_NUMBER
 #define LIN_NODE_NUM       	BUS_LIN_NUMBER
 #define CONF_PROTO_NUM      16
-#define LIN_SST_NUM         10
+#define LIN_SST_NUM         16
 #define PERIOD_MSG_LEN      16
 #define PERIOD_MSG_NUM      16
 #define ISOTP_CHN_NUM       2
@@ -225,7 +226,7 @@ public:
 
 	static const QStringList pageLabel;
 	void setHighlight(int m);
-    void initPage();
+    //void initPage();
     QString filename1;
 
     short m_index=0;
@@ -235,9 +236,7 @@ signals:
 public slots:
     // 槽函数
     void SlotQMessageBox(QString _title, QString _text);
-    void onUpdateChnList(int nums);
 
-    void onUpdatecanChnList(int nums);
     void on_cansamplepoint(int index);
     void on_canfdsamplepoint(int index);
 
@@ -247,13 +246,13 @@ private slots:
     void on_btnCancel_clicked();
     void on_btnApply_clicked();
     void on_btnSave_clicked();
-    void on_btnPmTblClear_clicked();
-    void on_btnPmTblEnAll_clicked();
-    void on_btnPmTblDisAll_clicked();
+    //void on_btnPmTblClear_clicked();
+    //void on_btnPmTblEnAll_clicked();
+    //void on_btnPmTblDisAll_clicked();
     void on_btnRefresh_clicked();
-    void on_pbLIN1SSTAdd_clicked();
-    void on_pbLIN1SSTDelete_clicked();
-    void on_tblLIN1SST_itemChanged(QTableWidgetItem *item);
+    //void on_pbLIN1SSTAdd_clicked();
+    //void on_pbLIN1SSTDelete_clicked();
+    //void on_tblLIN1SST_itemChanged(QTableWidgetItem *item);
     void on_btnRestore_clicked();
     void on_btnReboot_clicked();
 
@@ -262,22 +261,21 @@ private slots:
 
     void on_leCan1BtPrs_editingFinished();	
     void on_cbFR1Controller_currentIndexChanged(int index);
-    void on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item);
-    void onComboBoxIndexChanged(int index);
-    void oncurchannelTextChanged(QString curchn);
+    //void on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item);
+    //void onComboBoxIndexChanged(int index);
 
     void on_fdBrsEnable1_stateChanged(int state);
 
 
-    void on_rbCan1StdRateCtv_toggled(bool checked);
+    //void on_rbCan1StdRateCtv_toggled(bool checked);
 
-    void on_rbCan1FDRateCtv_toggled(bool checked);
+    //void on_rbCan1FDRateCtv_toggled(bool checked);
 
-    int getSampleList(wb_uint64_t rate,bool isDataField);
+    int getSampleList(const QString &rChnName,wb_uint64_t rate,bool isDataField);
 
-    void on_btnCan1BtList_clicked();
+    //void on_btnCan1BtList_clicked();
 
-    void on_btnCan1FDBtList_clicked();
+    //void on_btnCan1FDBtList_clicked();
 
 private:
 
@@ -289,8 +287,8 @@ private:
     bool isDownload =false;
 
 	Ui::DeviceConfig *ui;
-    QButtonGroup *m_gpCan1StdRateMode;
-    QButtonGroup *m_gpCan1FDRateMode;
+    //QButtonGroup *m_gpCan1StdRateMode;
+    //QButtonGroup *m_gpCan1FDRateMode;
     //QMap <QString, int>stackWidgetHelp;
 
     QString m_frCtrollerName;
@@ -303,41 +301,39 @@ private:
     void feedbackCAN();
     void feedbackLIN();
 	void feedbackConfig();
-    void feedbackIpSettings();
     quint32 constructUint32FromUint8(quint8 seg3, quint8 seg2, quint8 seg1, quint8 seg0);
 
-    void initPMSGTable();
+    //void initPMSGTable();
 	void addRow(QTableWidget *tableWidget, int colCount);
     void addRow1(QTableWidget *tableWidget, int colCount);
 
-	void fillPeriodicMessageTable();
-    void writePmsgToDev();
-    void queryDeviceConfig();
-    void resetPMSGTblRow(int row);
-    void resetPeriodicMessageTable();
+    //void fillPeriodicMessageTable();
+    //void writePmsgToDev();
+    //void queryDeviceConfig();
+    //void resetPMSGTblRow(int row);
+    //void resetPeriodicMessageTable();
 
-    void initSSTTable();
+    //void initSSTTable();
     void resetSSTTableRow( int row);
     void resetSSTTable();
     void handle_pbSSTAdd_clicked(int busIndex);
     void handle_pbSSTDelete_clicked(int busIndex);
-    void handle_tblLIN1SST_itemChanged(QTableWidgetItem *item);
+    //void handle_tblLIN1SST_itemChanged(QTableWidgetItem *item);
     void presentDataInitialize();
 
     void feedbackFr(int subBusId);
-    void initFR1ProtocolTable();
+    //void initFR1ProtocolTable();
     void resetFR1ProtocolTable();
     void fillFR1ProtocolTable();
     void appendFR1ProtocolTblRowItems(int row, const QString &name, const QString &unit, const QString description, const QString &customValue, const QString &dbValue);
     void feedBackFR1ProtocolTable();
-	
-    void initUIWidgets();
+
 
 
     void createTableCheckBox(int row, int column, QTableWidget *table, bool ckeckStatus);
     void setTableCheckBoxStatus(int row, int column, QTableWidget *table, bool ckeckStatus);
     bool getTableCheckBoxStatus(int row, int column, QTableWidget *table);
-    void setTableStyle(QTableWidget *table);
+    //void setTableStyle(QTableWidget *table);
     QThread* downloadThread=nullptr;
     std::condition_variable cv;
     QThread* uploadThread=nullptr;
@@ -366,25 +362,43 @@ protected:
 
 private:
     void initChannelModule();
-    void initFxrInfo();
     void setRowItemCount(QTreeWidgetItem *item,int count,const QString &prefix);
 
     void queryParentItemData(int pageIdx);
     void queryChildItemData(int pageIdx,int chnIdx);
+
+    //DeviceInfo页面
     void queryDeviceInfo();
+    //void configureDeviceInfo();   //不需要配置
+
+    //IpSettings页面
     void queryIpSetting();
-    void queryCyclicMesssage();
-    void queryCanSettings(int chnIdx);
-    void queryLinSettings(int chnIdx);
-    void queryFxrSettings(int chnIdx);
-
-    QVector<QString> queryFxrHelp(const QString &rChnName);
-
     void configureIpSetting();
+    void initIpPage();
+
+    //CyclicMessage页面
+    void queryCyclicMesssage();
     void configureCyclicMessage();
+    void initCycMsgPage();
+    void resetCycMsgPage();
+    void setCycChnNameCb();
+
+    //CanSettings页面
+    void queryCanSettings(int chnIdx);
     void configureCanSettings();
+    void initCanPage();
+
+    //LinSettings页面
+    void queryLinSettings(int chnIdx);
     void configureLinSettings();
+    void initLinPage();
+
+    //FxrSettings页面
+    void queryFxrSettings(int chnIdx);
     void configureFxrSettings();
+    void initFxrPage();
+    QVector<QString> queryFxrCfHelper(const QString &rChnName);
+    QVector<QString> queryFxrDbHelper(const ASAM::FIBEX::FBCluster *cluster,const QString &vChnName);
 
 private slots:
     void onCanNumChange(int num);
@@ -392,6 +406,13 @@ private slots:
     void onFxrNumChange(int num);
     void onDevCbIdxChange();
     void on_availableDevice_currentIndexChanged(int index);
+    void on_cycChnNameCb_currentTextChanged(const QString &text);
+    void on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item);
+    void on_tblLIN1SST_itemChanged(QTableWidgetItem *item);
+    void on_btnPmTblEnAll_clicked();
+    void on_btnPmTblDisAll_clicked();
+    void on_btnPmTblClear_clicked();
+    void on_pbLIN1SSTDeleteAll_clicked();
 };
 
 

@@ -6,7 +6,7 @@
 #define NO_PORT_FOUND                       -1             //未找到端口（或因端口名输入错误导致查不到端口）
 #define PORT_NOT_OPEN                       -2             //端口未打开
 #define NO_DEVICE_FOUND                     -3             //未找到设备
-#define IENGINE_CONNECT_FAIL                 -4             //连接IENGINE失败
+#define IENGINE_CONNECT_FAIL                -4             //连接IENGINE失败
 #define NO_MESSAGE_RECIEVED                 -5             //在读取消息时，在waittime时间内未收到任何消息
 
 //ERROR
