@@ -88,8 +88,11 @@ void CanPanelWidget::initToolBar()
     m_addAct = toolBar->addAction(QIcon(":/resource/monitorpage/openfile.png"),"Add Signal");
     connect(m_addAct,&QAction::triggered,this,&CanPanelWidget::onAddActTriggered);
 
-    m_delAct = toolBar->addAction(QIcon(":/resource/trace/delete.png"),"Delete All Signals");
+    m_delAct = toolBar->addAction(QIcon(":/resource/trace/disableAll.png"),"Delete All Signals");
     connect(m_delAct,&QAction::triggered,this,&CanPanelWidget::onDelActTriggered);
+
+    m_delSignal = toolBar->addAction(QIcon(":/resource/trace/delete.png"),"Delete Selected Signals");
+    connect(m_delSignal,&QAction::triggered,this,&CanPanelWidget::onDelSignalTriggered);
 
     m_runAct = toolBar->addAction(QIcon(":/resource/trace/start.png"),"Start");
     connect(m_runAct,&QAction::triggered,this,&CanPanelWidget::onRunActTriggered);
@@ -159,6 +162,7 @@ void CanPanelWidget::addNewPanelSignalForm(quint32 id,const QString &vName,const
     m_formTable.insert(rname,sigForm);
     connect(sigForm, &PanelSignalForm::sigValueChanged, this, &CanPanelWidget::UpdateSigValue);
     connect(sigForm, &PanelSignalForm::needDelete,this,&CanPanelWidget::onNeedDelete);
+    connect(sigForm,&PanelSignalForm::selected,this,&CanPanelWidget::restoreStyleSheet);
 }
 
 void CanPanelWidget::UpdateSigValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue)
@@ -233,6 +237,25 @@ void CanPanelWidget::onNeedDelete(const QString &name)
     auto psf = m_formTable[name];
     m_formTable.remove(name);
     psf->deleteLater();
+}
+
+void CanPanelWidget::restoreStyleSheet(const QString &name)
+{
+    if(selectName != "")
+    {
+        if (m_formTable.contains(selectName))
+        {
+            auto sect = m_formTable[selectName];
+            sect->setStyleSheet(savedStyleSheet);
+        }
+    }
+
+    selectName = name;
+
+    if (m_formTable.contains(name)) {
+        auto psf = m_formTable.value(name);
+        savedStyleSheet = psf->styleSheet();
+    }
 }
 
 void CanPanelWidget::addItem(PanelSignalForm *psf)
@@ -321,6 +344,27 @@ void CanPanelWidget::onDelActTriggered()
         it.value()->deleteLater();
     }
     m_formTable.clear();
+}
+
+void CanPanelWidget::onDelSignalTriggered()
+{
+    if(m_formTable.isEmpty()) return;
+    if(!m_formTable.contains(selectName)) return;
+
+    QStringList btnNames = {"Continue","Cancel"};
+    QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete the signal and cannot be undone. Please operate with caution."),btnNames);
+    if(ret != btnNames[0]) return;
+
+    for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)
+    {
+        if(it.key() == selectName)
+        {
+            it.value()->deleteLater();
+            break;
+        }
+    }
+
+    m_formTable.remove(selectName);
 }
 
 void CanPanelWidget::onFindActTriggered()

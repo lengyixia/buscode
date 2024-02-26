@@ -11,6 +11,7 @@
 #include <typeinfo>
 #include "appinputdialog.h"
 
+bool PanelSignalForm::m_selected = false;
 PanelSignalForm::PanelSignalForm(SignalType type,
                                  SignalInfo sigInfo,
                                  QWidget *parent,
@@ -211,6 +212,14 @@ void PanelSignalForm::contextMenuEvent(QContextMenuEvent* event)
     QAction *selectedAction = m_menu.exec(mapToGlobal(event->pos()));
     if(selectedAction)
         DoContext(selectedAction);
+}
+
+void PanelSignalForm::mousePressEvent(QMouseEvent *event)
+{
+    emit selected(m_signalInfo.m_vname + ":" + m_signalInfo.m_sigName);
+    QString currentStyle = this->styleSheet();
+    currentStyle.replace(QRegularExpression("border:[^;]*;"), "border: 2px solid #0099FF;");
+    setStyleSheet(currentStyle);
 }
 
 void PanelSignalForm::setCanMove(bool canMove)

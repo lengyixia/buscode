@@ -31,6 +31,9 @@ void LinScheduleDialog::setActive(bool active)
     {
         msg->setActive(active);
     }
+
+    //disable，enable同步 （by jyq）
+    setAllMessagesEnable(active);
 }
 
 void LinScheduleDialog::onTreeWidgetItemClicked(QTreeWidgetItem *item, int column)
