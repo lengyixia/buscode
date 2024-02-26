@@ -578,6 +578,7 @@ MainWindow::MainWindow(QWidget *parent)
 
 
     ui->configureBtn->setFocus();
+
     qInfo()<<"start";
 }
 
@@ -995,7 +996,7 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(m_diag);
 
     m_mdiwindow->setWidget(m_diag);
-    // m_mdiwindow->setGeometry(0,0,1000,800);
+    m_mdiwindow->setGeometry(0,0,1000,800); //伸缩平铺会导致平铺按钮消失
     m_mdiwindow->show();
     m_mdiwindow->widget()->show();
 
@@ -1558,14 +1559,12 @@ void MainWindow::closeEvent(QCloseEvent *event)
     }
 }
 
-
 void MainWindow::on_tileSubWindow_clicked(bool checked)
 {
-    MyMdiArea *mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());   
+    MyMdiArea *mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
 
     if(checked)
     {
-        //此处在进行平铺时，会不出现拖动条，添加此语句会出现，但是会有其他问题
         mdi->setMaximumSize(mdi->size());
         mdi->tileSubWindows();
     }
@@ -1578,6 +1577,46 @@ void MainWindow::on_tileSubWindow_clicked(bool checked)
         mdi->cascadeSubWindows();
     }
 }
+
+//void MainWindow::on_tileSubWindow_clicked(bool checked)
+//{
+//    MyMdiArea *mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+
+//    if (checked)
+//    {
+//        int totalSubWindows = mdi->subWidgetList.size();
+//        int rowCount = qSqrt(totalSubWindows); // 计算行数
+//        int columnCount = (totalSubWindows + rowCount - 1) / rowCount; // 计算列数，保证可以容纳所有子窗口
+
+
+//        int subWindowWidth = (mdi->size().width()-1000) / columnCount; // 计算每个子窗口的宽度
+//        qDebug() << "width : " << mdi->size().width();
+//        qDebug() << "subWindowWidth : " << subWindowWidth;
+//        qDebug() << "columnCount :" << columnCount;
+//        int subWindowHeight = mdi->size().height() / rowCount; // 计算每个子窗口的高度
+//        qDebug() << "height : " << mdi->size().height();
+//        qDebug() << "subWindowHeight : " << subWindowHeight;
+
+//        foreach (auto m_mdi, mdi->subWidgetList)
+//        {
+//            dynamic_cast<QMdiSubWindow*>(m_mdi)->resize(subWindowWidth, subWindowHeight);
+//            qDebug() << m_mdi->windowTitle();
+//        }
+
+//        mdi->setMaximumSize(mdi->size());
+//        mdi->tileSubWindows();
+//    }
+//    else
+//    {
+//        foreach (auto m_mdi, mdi->subWidgetList)
+//        {
+//            dynamic_cast<QMdiSubWindow*>(m_mdi)->resize(700, 500);
+//        }
+//        mdi->cascadeSubWindows();
+//    }
+//}
+
+
 
 
 

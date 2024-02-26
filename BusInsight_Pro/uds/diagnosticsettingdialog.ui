@@ -46,72 +46,15 @@
      <property name="font">
       <font>
        <family>等线</family>
+       <weight>50</weight>
        <bold>false</bold>
       </font>
      </property>
      <property name="currentIndex">
-      <number>0</number>
+      <number>1</number>
      </property>
      <widget class="QWidget" name="page">
       <layout class="QGridLayout" name="gridLayout_15">
-       <item row="1" column="4">
-        <spacer name="horizontalSpacer_7">
-         <property name="orientation">
-          <enum>Qt::Horizontal</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>40</width>
-           <height>20</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
-       <item row="2" column="1" colspan="2">
-        <widget class="QComboBox" name="cmbTransportLayer">
-         <property name="minimumSize">
-          <size>
-           <width>180</width>
-           <height>0</height>
-          </size>
-         </property>
-         <property name="font">
-          <font>
-           <family>等线</family>
-           <pointsize>9</pointsize>
-           <bold>false</bold>
-          </font>
-         </property>
-         <item>
-          <property name="text">
-           <string>ISO15765-2</string>
-          </property>
-         </item>
-         <item>
-          <property name="text">
-           <string>ISO17987-2</string>
-          </property>
-         </item>
-         <item>
-          <property name="text">
-           <string>ISO13400-2</string>
-          </property>
-         </item>
-        </widget>
-       </item>
-       <item row="4" column="3">
-        <spacer name="verticalSpacer">
-         <property name="orientation">
-          <enum>Qt::Vertical</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>20</width>
-           <height>370</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
        <item row="3" column="0" rowspan="2" colspan="3">
         <widget class="QWidget" name="widget" native="true">
          <widget class="QLabel" name="label_6">
@@ -277,33 +220,6 @@
          </widget>
         </widget>
        </item>
-       <item row="2" column="4">
-        <spacer name="horizontalSpacer_8">
-         <property name="orientation">
-          <enum>Qt::Horizontal</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>40</width>
-           <height>20</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
-       <item row="1" column="0">
-        <widget class="QLabel" name="label_31">
-         <property name="font">
-          <font>
-           <family>等线</family>
-           <pointsize>9</pointsize>
-           <bold>false</bold>
-          </font>
-         </property>
-         <property name="text">
-          <string>Channel:</string>
-         </property>
-        </widget>
-       </item>
        <item row="1" column="1" colspan="2">
         <widget class="QComboBox" name="bustype">
          <property name="minimumSize">
@@ -316,8 +232,16 @@
           <font>
            <family>等线</family>
            <pointsize>9</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="0">
+        <widget class="QLabel" name="label_34">
+         <property name="text">
+          <string>Bus Type:</string>
          </property>
         </widget>
        </item>
@@ -327,6 +251,7 @@
           <font>
            <family>等线</family>
            <pointsize>9</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -335,10 +260,64 @@
          </property>
         </widget>
        </item>
-       <item row="0" column="0">
-        <widget class="QLabel" name="label_34">
+       <item row="2" column="1" colspan="2">
+        <widget class="QComboBox" name="cmbTransportLayer">
+         <property name="minimumSize">
+          <size>
+           <width>180</width>
+           <height>0</height>
+          </size>
+         </property>
+         <property name="font">
+          <font>
+           <family>等线</family>
+           <pointsize>9</pointsize>
+           <weight>50</weight>
+           <bold>false</bold>
+          </font>
+         </property>
+         <item>
+          <property name="text">
+           <string>ISO15765-2</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>ISO17987-2</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>ISO13400-2</string>
+          </property>
+         </item>
+        </widget>
+       </item>
+       <item row="4" column="3">
+        <spacer name="verticalSpacer">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>370</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="label_31">
+         <property name="font">
+          <font>
+           <family>等线</family>
+           <pointsize>9</pointsize>
+           <weight>50</weight>
+           <bold>false</bold>
+          </font>
+         </property>
          <property name="text">
-          <string>Bus Type:</string>
+          <string>Channel:</string>
          </property>
         </widget>
        </item>
@@ -367,6 +346,32 @@
          </item>
         </widget>
        </item>
+       <item row="2" column="4">
+        <spacer name="horizontalSpacer_8">
+         <property name="orientation">
+          <enum>Qt::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>40</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item row="1" column="4">
+        <spacer name="horizontalSpacer_7">
+         <property name="orientation">
+          <enum>Qt::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>40</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
       </layout>
      </widget>
      <widget class="QWidget" name="page_2">
@@ -383,6 +388,7 @@
         <font>
          <family>等线</family>
          <pointsize>9</pointsize>
+         <weight>75</weight>
          <bold>true</bold>
         </font>
        </property>
@@ -414,6 +420,7 @@
            <font>
             <family>等线</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -437,6 +444,7 @@
            <font>
             <family>等线</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -466,6 +474,7 @@
            <font>
             <family>等线</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -477,6 +486,7 @@
            <font>
             <family>等线</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -494,6 +504,7 @@
            <font>
             <family>等线</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -508,6 +519,7 @@
            <font>
             <family>等线</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -534,6 +546,7 @@
            <font>
             <family>等线</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -585,6 +598,7 @@
         <font>
          <family>等线</family>
          <pointsize>9</pointsize>
+         <weight>75</weight>
          <bold>true</bold>
         </font>
        </property>
@@ -606,6 +620,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -632,6 +647,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -680,6 +696,7 @@
            <font>
             <family>等线</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -731,7 +748,7 @@
         <enum>QFrame::Sunken</enum>
        </property>
        <property name="currentIndex">
-        <number>1</number>
+        <number>0</number>
        </property>
        <widget class="QWidget" name="page_4">
         <layout class="QGridLayout" name="gridLayout_8">
@@ -784,8 +801,8 @@
              <rect>
               <x>0</x>
               <y>0</y>
-              <width>395</width>
-              <height>521</height>
+              <width>690</width>
+              <height>536</height>
              </rect>
             </property>
             <layout class="QGridLayout" name="gridLayout_13">
@@ -813,6 +830,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>9</pointsize>
+                 <weight>50</weight>
                  <bold>false</bold>
                 </font>
                </property>
@@ -1510,6 +1528,7 @@
            <property name="font">
             <font>
              <family>等线</family>
+             <weight>75</weight>
              <bold>true</bold>
             </font>
            </property>
@@ -1524,8 +1543,8 @@
              <rect>
               <x>0</x>
               <y>0</y>
-              <width>685</width>
-              <height>455</height>
+              <width>597</width>
+              <height>421</height>
              </rect>
             </property>
             <layout class="QGridLayout" name="gridLayout_11">
@@ -1547,6 +1566,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>9</pointsize>
+                 <weight>50</weight>
                  <bold>false</bold>
                 </font>
                </property>
@@ -1569,6 +1589,7 @@
                    <font>
                     <family>等线</family>
                     <pointsize>9</pointsize>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -1612,6 +1633,7 @@
                    <font>
                     <family>等线</family>
                     <pointsize>9</pointsize>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -1638,6 +1660,7 @@
                    <font>
                     <family>等线</family>
                     <pointsize>9</pointsize>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -1682,6 +1705,7 @@
                    <font>
                     <family>等线</family>
                     <pointsize>9</pointsize>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -1715,6 +1739,7 @@
                    <font>
                     <family>等线</family>
                     <pointsize>9</pointsize>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -1729,6 +1754,7 @@
                    <font>
                     <family>等线</family>
                     <pointsize>9</pointsize>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -1764,6 +1790,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>11</pointsize>
+                      <weight>75</weight>
                       <bold>true</bold>
                      </font>
                     </property>
@@ -1794,6 +1821,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>11</pointsize>
+                      <weight>75</weight>
                       <bold>true</bold>
                      </font>
                     </property>
@@ -1824,6 +1852,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>11</pointsize>
+                      <weight>75</weight>
                       <bold>true</bold>
                      </font>
                     </property>
@@ -1856,6 +1885,7 @@
                    <font>
                     <family>等线</family>
                     <pointsize>9</pointsize>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -1880,6 +1910,7 @@
                    <font>
                     <family>等线</family>
                     <pointsize>9</pointsize>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -1901,6 +1932,7 @@
                    <font>
                     <family>等线</family>
                     <pointsize>9</pointsize>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -1936,6 +1968,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>11</pointsize>
+                      <weight>75</weight>
                       <bold>true</bold>
                      </font>
                     </property>
@@ -1966,6 +1999,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>11</pointsize>
+                      <weight>75</weight>
                       <bold>true</bold>
                      </font>
                     </property>
@@ -1996,6 +2030,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>11</pointsize>
+                      <weight>75</weight>
                       <bold>true</bold>
                      </font>
                     </property>
@@ -2028,6 +2063,7 @@
                    <font>
                     <family>等线</family>
                     <pointsize>9</pointsize>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -2048,6 +2084,7 @@
                    <font>
                     <family>等线</family>
                     <pointsize>9</pointsize>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -2182,6 +2219,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>75</weight>
                       <bold>true</bold>
                      </font>
                     </property>
@@ -2218,6 +2256,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>75</weight>
                       <bold>true</bold>
                      </font>
                     </property>
@@ -2254,6 +2293,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>75</weight>
                       <bold>true</bold>
                      </font>
                     </property>
@@ -2298,6 +2338,7 @@
          <property name="font">
           <font>
            <family>等线</family>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -2312,6 +2353,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -2325,6 +2367,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -2337,6 +2380,7 @@
             <property name="font">
              <font>
               <family>等线</family>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -2353,6 +2397,7 @@
          <property name="font">
           <font>
            <family>等线</family>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -2367,6 +2412,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -2380,6 +2426,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -2394,6 +2441,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -2407,6 +2455,7 @@
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -2439,6 +2488,7 @@
           <font>
            <family>等线</family>
            <pointsize>9</pointsize>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -2458,6 +2508,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -2553,6 +2604,7 @@
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -2717,6 +2769,7 @@
       <font>
        <family>等线</family>
        <pointsize>9</pointsize>
+       <weight>50</weight>
        <bold>false</bold>
       </font>
      </property>

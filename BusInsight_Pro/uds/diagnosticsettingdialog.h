@@ -184,6 +184,7 @@ private slots:
 
     void on_pbUnLoadCdd_clicked();
     void rdbtclicked(int);
+
 public:
     void loadCddClicked();
     QTcpSocket *m_tcpsocket;
