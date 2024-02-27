@@ -19,6 +19,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/settingsmanager.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/customaction.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/deviceconfig.o
+../../make-out/x86/mid/BusInsight_Pro/debug/fxrparameterinfo.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/msgsenderdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/globalconstants.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/iconfig.o
