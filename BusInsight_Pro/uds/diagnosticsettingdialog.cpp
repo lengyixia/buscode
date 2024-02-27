@@ -498,10 +498,14 @@ void DiagnosticSettingDialog::fillDoIPSettings()
 void DiagnosticSettingDialog::fillISO15765Settings()
 {
     ui->leTxReqId->setText(QString("0x") + QString::number(m_isotpSettings->txFcId, 16));
-    ui->leTxReqId->setMaxLength(4);
+//    QString txReqId = QString("0x%1").arg(m_isotpSettings->txFcId, 8, 16, QChar('0'));
+//    ui->leTxReqId->setText(txReqId);
+//    ui->leTxReqId ->setInputMask("H" + QString("x").repeated(7));
+    ui->leTxReqId->setMaxLength(10);
     ui->leRxFcId->setText(QString("0x") + QString::number(m_isotpSettings->rxFcId, 16));
     ui->leRxFcId->setMaxLength(4);
-    QRegExp regExp("[0][xX][A-Fa-f0-9][A-Fa-f0-9]");
+//    QRegExp regExp("[0][xX][A-Fa-f0-9][A-Fa-f0-9]");
+    QRegExp regExp("[0][xX][0-9A-Fa-f]{8}");//长度变长
     ui->leTxReqId->setValidator(new QRegExpValidator(regExp, this));
     ui->leRxFcId->setValidator(new QRegExpValidator(regExp, this));
 
@@ -528,7 +532,7 @@ void DiagnosticSettingDialog::fillISO15765Settings()
 
     // RX options
     ui->leRxId->setText(QString("0x") + QString::number(m_isotpSettings->rxId, 16));
-    ui->leRxId->setMaxLength(4);
+    ui->leRxId->setMaxLength(10);
     ui->leRxId->setValidator(new QRegExpValidator(regExp, this));
     ui->leRxIdMask->setText(QString("0x%1").arg(m_isotpSettings->rxIdMask, 2, 16, QChar('0')));
     ui->ckIsRxExtIdIncluded->setChecked(m_isotpSettings->isRxExtIdIncluded);
@@ -997,7 +1001,18 @@ void DiagnosticSettingDialog::onbustypeIndexChanged(int index)
 {
     ConnObject &connObj =  AppSingleton<ConnObject>::instance();
     QString m_virtualname = ui->bustype->currentText();
+    qDebug() << "m_virtualname name: "<<m_virtualname;
     m_truename = connObj.getRealName(m_virtualname);
+
+    if(m_virtualname.left(3) == "CAN")
+    {
+        ui->protocalBox->setCurrentIndex(0);
+    }else if(m_virtualname.left(3) == "LIN")
+    {
+        ui->protocalBox->setCurrentIndex(1);
+    }else
+        ui->protocalBox->setCurrentIndex(2);
+
     emit passbusname(m_truename);
 }
 
@@ -1641,4 +1656,5 @@ void DiagnosticSettingDialog::loadCddClicked()
         updateDiagnosticSettings();
     }
 }
+
 
