@@ -301,10 +301,13 @@ void DiagnosticWindow::handleLaunchService()
 
     if (!m_busname.isEmpty())
     {
-        m_udsResult = wbSetDoCanRecvDataCallBackObj((const wb_int8_t *)m_busname.toLatin1().data(),std::bind(&DiagnosticWindow::updatedata,this,std::placeholders::_1,std::placeholders::_2));
-        wbSetDoLinRecvDataCallBackObj((const wb_int8_t *)m_busname.toLatin1().data(),
-                                   std::bind(&DiagnosticWindow::updateLINdata,this,
-                                   std::placeholders::_1,std::placeholders::_2,std::placeholders::_3,std::placeholders::_4));
+        m_udsResult = wbSetDoCanRecvDataCallBackObj(m_busname.toLatin1().data(),std::bind(&DiagnosticWindow::updatedata,this,std::placeholders::_1,std::placeholders::_2));
+        qDebug() << __LINE__ << m_udsResult << m_busname;
+        int ret = 0;
+        ret = wbSetDoLinRecvDataCallBackObj(m_busname.toLatin1().data(),
+                                            std::bind(&DiagnosticWindow::updateLINdata,this,
+                                            std::placeholders::_1,std::placeholders::_2,std::placeholders::_3,std::placeholders::_4));
+        qDebug() << __LINE__ << ret;
     }
     else
     {

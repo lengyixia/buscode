@@ -25,12 +25,6 @@
 #include "wizbus_devsetting.h"
 #include "wizbus_types.h"
 
-
-enum {
-    RATE_BY_PREDEFINED = 0,
-    RATE_BY_CUSTOMIZED
-};
-
 struct FrItemInfo {
     FrItemInfo()
         : sn(0)
@@ -974,8 +968,8 @@ void DeviceConfig::initCanPage()
     }
 
     QButtonGroup *stdBtnGroup = new QButtonGroup(this);
-    stdBtnGroup->addButton(ui->rbCan1StdRatePdv, RATE_BY_PREDEFINED);
-    stdBtnGroup->addButton(ui->rbCan1StdRateCtv, RATE_BY_CUSTOMIZED);
+    stdBtnGroup->addButton(ui->rbCan1StdRatePdv, 0);
+    stdBtnGroup->addButton(ui->rbCan1StdRateCtv, 1);
     connect(stdBtnGroup,QOverload<QAbstractButton*>::of(&QButtonGroup::buttonClicked),[&](QAbstractButton *btn){
         bool enable = (ui->rbCan1StdRateCtv == btn);
         ui->canFreq1->setEnabled(!enable);
@@ -984,8 +978,8 @@ void DeviceConfig::initCanPage()
     ui->rbCan1StdRatePdv->click();
 
     QButtonGroup *fdBtnGroup = new QButtonGroup(this);
-    fdBtnGroup->addButton(ui->rbCan1FDRatePdv, RATE_BY_PREDEFINED);
-    fdBtnGroup->addButton(ui->rbCan1FDRateCtv, RATE_BY_CUSTOMIZED);
+    fdBtnGroup->addButton(ui->rbCan1FDRatePdv, 0);
+    fdBtnGroup->addButton(ui->rbCan1FDRateCtv, 1);
     connect(fdBtnGroup,QOverload<QAbstractButton *>::of(&QButtonGroup::buttonClicked),[&](QAbstractButton *btn){
         bool enable = (ui->rbCan1FDRateCtv == btn);
         ui->fdDataFreq1->setEnabled(!enable);
