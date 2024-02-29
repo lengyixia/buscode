@@ -75,6 +75,7 @@ HEADERS += \
     core/settingsmanager.h \
     customaction.h \
     devicesetting/deviceconfig.h \
+    devicesetting/fxrparameterinfo.h \
     devicesetting/msgsenderdialog.h \
     devicesetting/tprogressdialog.h \
     framedata.h \
@@ -222,6 +223,7 @@ SOURCES += \
     core/settingsmanager.cpp \
     customaction.cpp \
     devicesetting/deviceconfig.cpp \
+    devicesetting/fxrparameterinfo.cpp \
     devicesetting/msgsenderdialog.cpp \
     globalconstants.cpp \
     iconfig.cpp \

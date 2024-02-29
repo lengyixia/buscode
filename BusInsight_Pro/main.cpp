@@ -10,6 +10,7 @@
 #include "globalconstants.h"
 #include <QTranslator>
 #include "SettingsManager.h"
+#include <QThread>
 
 bool isChinese = false;
 //注册自定义类型的信号

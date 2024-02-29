@@ -6,7 +6,7 @@
 #include <QMdiArea>
 
 #include "deviceconfig.h"
-
+#include <QSettings>
 #include "interfacepage.h"
 #include "databasepage.h"
 #include "mappingpage.h"
