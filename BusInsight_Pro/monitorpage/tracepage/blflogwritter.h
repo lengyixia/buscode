@@ -18,6 +18,7 @@ public:
 
 private:
     bool initCanHead();
+    bool setCurrentTime();
     bool openFile();
     void closeFile();
 
@@ -29,8 +30,8 @@ private:
 
     bool m_bSuccess = true;
     HANDLE m_blfFile = INVALID_HANDLE_VALUE;
-    VBLCANMessage2 m_canFrm;
-    VBLCANFDMessage64_2 m_canFdFrm;
+    VBLCANMessage1 m_canFrm;
+    VBLCANFDMessage64_1 m_canFdFrm;
 };
 
 #endif // BLFLOGWRITTER_H

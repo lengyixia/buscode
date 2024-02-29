@@ -994,9 +994,9 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
     m_mdiwindow->setStyle(new Myproxystyle(tempName));
     auto m_diag = new DiagnosticWindow(tempName,cannums,linnums);
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(m_diag);
+    m_diag->setStyle(new QProxyStyle());
 
-    m_mdiwindow->setWidget(m_diag);
-    m_mdiwindow->setGeometry(0,0,1000,800); //伸缩平铺会导致平铺按钮消失
+    m_mdiwindow->setGeometry(0,0,1000,800);
     m_mdiwindow->show();
     m_mdiwindow->widget()->show();
 

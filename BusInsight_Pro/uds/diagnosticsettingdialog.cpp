@@ -1001,7 +1001,6 @@ void DiagnosticSettingDialog::onbustypeIndexChanged(int index)
 {
     ConnObject &connObj =  AppSingleton<ConnObject>::instance();
     QString m_virtualname = ui->bustype->currentText();
-    qDebug() << "m_virtualname name: "<<m_virtualname;
     m_truename = connObj.getRealName(m_virtualname);
 
     if(m_virtualname.left(3) == "CAN")
