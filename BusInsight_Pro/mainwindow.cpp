@@ -954,8 +954,7 @@ void MainWindow::newReplayWindow()
     ReplayCanWidget *r = new ReplayCanWidget;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(r);
     QMdiSubWindow *sub = createWorkWidnow(m_replayMenu,r,windowName,m_replyNum);
-    sub->setWindowFlags(sub->windowFlags() & ~Qt::WindowMaximizeButtonHint);
-    sub->setFixedSize(628,429);
+    sub->resize(633,382);
 }
 
 void MainWindow::newPanelWindow()
@@ -1229,11 +1228,12 @@ MyMdiArea::MyMdiArea(QWidget *parent):QMdiArea(parent)
 
 void MainWindow::on_actionMessage_Sender_triggered()
 {
-    m_msgsend = new MsgSenderDialog(this);
-    m_msgsend->setWindowFlags(Qt::Drawer);
+    if(!m_msgsend)
+    {
+        m_msgsend = new MsgSenderDialog(this);
+    }
     m_msgsend->show();
 }
-
 
 /// @date: 2023.08.30 change by ly
 /// @brief:temporarily blocked in mainwindow
