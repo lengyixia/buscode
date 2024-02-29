@@ -996,6 +996,7 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(m_diag);
     m_diag->setStyle(new QProxyStyle());
 
+    m_mdiwindow->setWidget(m_diag);
     m_mdiwindow->setGeometry(0,0,1000,800);
     m_mdiwindow->show();
 
