@@ -44,7 +44,6 @@ bool BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
         if(frame->iscanfd)//canfd
         {
             m_canFdFrm.mHeader.mObjectTimeStamp = frame->absolutTime * 1000000;
-            m_canFdFrm.mHeader.mOriginalTimeStamp = frame->currentTime * 1000000;
             m_canFdFrm.mChannel = chnnum;
             m_canFdFrm.mDLC = dataSize2Dlc(frame->datalen);
             m_canFdFrm.mID = frame->id;
@@ -57,7 +56,6 @@ bool BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
         else//canstd
         {
             m_canFrm.mHeader.mObjectTimeStamp = frame->absolutTime * 1000000;
-            m_canFrm.mHeader.mOriginalTimeStamp = frame->currentTime * 1000000;
             m_canFrm.mChannel = chnnum;
             m_canFrm.mDLC = frame->datalen;
             memcpy(m_canFrm.mData, frame->data.data(), m_canFrm.mDLC);
@@ -82,21 +80,44 @@ bool BlfLogWritter::initCanHead()
     m_bSuccess = m_bSuccess && BLSetWriteOptions(m_blfFile, 6, 0);
     if(!m_bSuccess) return false;
 
-    memset(&m_canFrm, 0, sizeof(VBLCANMessage2));
+    memset(&m_canFrm, 0, sizeof(VBLCANMessage1));
     m_canFrm.mHeader.mBase.mSignature = BL_OBJ_SIGNATURE;
     m_canFrm.mHeader.mBase.mHeaderSize = sizeof(m_canFrm.mHeader);
-    m_canFrm.mHeader.mBase.mHeaderVersion = 2;
+    m_canFrm.mHeader.mBase.mHeaderVersion = 1;
     m_canFrm.mHeader.mBase.mObjectType = BL_OBJ_TYPE_CAN_MESSAGE;
     m_canFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
-    m_canFrm.mHeader.mBase.mObjectSize = sizeof(VBLCANMessage2);
+    m_canFrm.mHeader.mBase.mObjectSize = sizeof(VBLCANMessage1);
+    memset(&m_canFdFrm, 0, sizeof(VBLCANFDMessage64_1));
     m_canFdFrm.mHeader.mBase.mSignature = BL_OBJ_SIGNATURE;
     m_canFdFrm.mHeader.mBase.mHeaderSize = sizeof(m_canFrm.mHeader);
-    m_canFdFrm.mHeader.mBase.mHeaderVersion = 2;
+    m_canFdFrm.mHeader.mBase.mHeaderVersion = 1;
     m_canFdFrm.mHeader.mBase.mObjectType = BL_OBJ_TYPE_CAN_FD_MESSAGE_64;
     m_canFdFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
-    m_canFdFrm.mHeader.mBase.mObjectSize = sizeof(VBLCANFDMessage64_2);
+    m_canFdFrm.mHeader.mBase.mObjectSize = sizeof(VBLCANFDMessage64_1);
 
     return true;
+}
+
+bool BlfLogWritter::setCurrentTime()
+{
+    /// @date: 2024.02.29 change by jyq
+    /// @brief:blf设定绝对时间
+    // 获取当前系统时间
+    QDateTime currentDateTime = QDateTime::currentDateTime();
+    SYSTEMTIME sysTime;
+
+    sysTime.wYear = currentDateTime.date().year();
+    sysTime.wMonth = currentDateTime.date().month();
+    sysTime.wDayOfWeek = currentDateTime.date().dayOfWeek();
+    sysTime.wDay = currentDateTime.date().day();
+
+    sysTime.wHour = currentDateTime.time().hour();
+    sysTime.wMinute = currentDateTime.time().minute();
+    sysTime.wSecond = currentDateTime.time().second();
+    sysTime.wMilliseconds = currentDateTime.time().msec();
+    bool succ = BLSetMeasurementStartTime(m_blfFile,&sysTime);
+
+    return succ;
 }
 
 bool BlfLogWritter::openFile()
@@ -112,6 +133,12 @@ bool BlfLogWritter::openFile()
     QTextCodec *code = QTextCodec::codecForName("GB2312");
     m_blfFile = BLCreateFile(code->fromUnicode(fileName).data(), GENERIC_WRITE);
     if(INVALID_HANDLE_VALUE == m_blfFile) return false;
+
+    if(!setCurrentTime())
+    {
+        closeFile();
+        return false;
+    }
 
     if(!initCanHead())
     {
