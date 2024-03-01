@@ -6,6 +6,7 @@
 #include "fxrmsgdelegate.h"
 #include "fxrsigmodel.h"
 #include "fxrsigdelegate.h"
+#include "projectobject.h"
 
 #include <QTimer>
 #include <QDebug>
@@ -24,6 +25,7 @@ FxrConfigurationWidget::FxrConfigurationWidget(const Channel &chn, QList<FxrPeri
 
     connect(m_msgModel,&FxrMsgModel::dataChanged,this,&FxrConfigurationWidget::onFxrMsgModelDataChanged);
     connect(m_sigModel,&FxrSigModel::dataChanged,this,&FxrConfigurationWidget::onFxrSigModelDataChanged);
+    connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::updateFxrMsgModel,m_msgModel,&FxrMsgModel::refresh);
 }
 
 FxrConfigurationWidget::~FxrConfigurationWidget()

@@ -9,37 +9,31 @@
 struct BusDataFrame
 {
 public:
-    enum class FrameType {Can,Lin,Fxr,Eth};
-    BusDataFrame() = default;
-    BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<RxDataMessage> &msg);
+    BusDataFrame();
+    BusDataFrame(const std::shared_ptr<RxDataMessage> &msg);
 
     static void clearLastTime() { m_startTime = 0; m_lastTime.clear(); }
-    QString getFrameTypeStr();
     void fillDbInfo();
+    quint32 getId();
+    QString getIdStr();
+    QString getFrameTypeStr();
+    bool isBrs();
+    QString getInfo();
 
+    QString vChnName;
+    QString nodeName;   //消息所在数据库的节点名称
+
+    std::shared_ptr<RxDataMessage> rxMsg;
+    QMap<QString,SigValueInfo> sigMap;
     //时间都精确到毫秒
     qint64 absolutTime;
     qint64 relativeTime;
     qint64 currentTime = 0;
 
-    QString msgname;
-    QString vname;
-    quint32 id;
-    FrameType frametype;
-    bool istx;
-    int datalen;
-    QByteArray data;
-    QString info;
-
-    QMap<QString,SigValueInfo> sigmap;
-
-    //can独有
-    bool iscanfd;
-    bool isbrs;
-
 private:
     void fillCanDbInfo();
     void fillLinDbInfo();
+    void fillFxrDbInfo();
     qint64 calAbsoluteTime();
     qint64 calRelativeTime();
 

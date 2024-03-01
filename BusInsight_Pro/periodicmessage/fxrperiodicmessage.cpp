@@ -1,5 +1,12 @@
 #include "fxrperiodicmessage.h"
+#include "projectobject.h"
+#include "connobject.h"
+
+#include <QDebug>
+
 #include "wizbus_flexray.h"
+
+QVector<FxrPeriodicMessage*> FxrPeriodicMessage::m_allFxrMsg = initAllFxrMsg();
 
 FxrPeriodicMessage::FxrPeriodicMessage(quint16 id, quint8 offset, quint8 repetition, QString chnName, quint8 sync, bool nf, bool pp, QByteArray message, bool enable, quint8 txFlag)
     : m_id(id)
@@ -13,6 +20,13 @@ FxrPeriodicMessage::FxrPeriodicMessage(quint16 id, quint8 offset, quint8 repetit
     , m_enable(enable)
     , m_txFlag(txFlag)
 {
+    m_allFxrMsg.push_back(this);
+}
+
+FxrPeriodicMessage::~FxrPeriodicMessage()
+{
+    if(m_enable) removeFromDev();
+    m_allFxrMsg.removeOne(this);
 }
 
 void FxrPeriodicMessage::setMessageLen(int len)
@@ -33,4 +47,82 @@ void FxrPeriodicMessage::setBitData(int column, quint8 data)
 {
     if(m_message.size()<=column || column<0) return;
     m_message[column] = data;
+}
+
+void FxrPeriodicMessage::setEnable(bool enable)
+{
+    m_enable = enable;
+
+    if(m_enable)
+    {
+        notifyUi();
+        if(!AppSingleton<ProjectObject>::instance().isRunning()) return;
+        configureToDev();
+    }
+    else
+    {
+        removeFromDev();
+    }
+}
+
+QVector<FxrPeriodicMessage *> FxrPeriodicMessage::initAllFxrMsg()
+{
+    QObject::connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::proStatusChange,[](bool isRunning){
+        for(auto &msg : FxrPeriodicMessage::m_allFxrMsg)
+        {
+            if(msg->m_enable)
+            {
+                if(isRunning) msg->configureToDev();
+                else msg->removeFromDev();
+            }
+        }
+    });
+    return QVector<FxrPeriodicMessage*>();
+}
+
+void FxrPeriodicMessage::configureToDev()
+{
+    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
+    if(rChnName.isEmpty()) return;
+
+    quint8 option = 0x00;
+    if(m_sync==1) option = 0x40;
+    else if(m_sync==2) option = 0x80;
+    if(m_nf) option |= 0x20;
+    if(m_pp) option |= 0x10;
+
+    int ret = 0;
+    ret = wbSetFrTimeTriggerMsg(rChnName.toLatin1().data(),
+                                option,
+                                m_id,
+                                m_offset,
+                                m_repetition,
+                                (quint8*)m_message.data(),
+                                m_message.size());
+    qDebug() << __LINE__ << ret;
+}
+
+void FxrPeriodicMessage::removeFromDev()
+{
+    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
+    if(rChnName.isEmpty()) return;
+
+    int ret = 0;
+    ret = wbDelFrTimeTriggerMsg(rChnName.toLatin1().data(),
+                                m_id,
+                                m_offset,
+                                m_repetition);
+    qDebug() << __LINE__ << ret;
+}
+
+void FxrPeriodicMessage::notifyUi()
+{
+    for(auto &msg : m_allFxrMsg)
+    {
+        if(msg != this && msg->m_id == m_id && msg->m_offset == m_offset && msg->m_repetition == m_repetition)
+        {
+            msg->m_enable = false;
+        }
+    }
+    emit AppSingleton<ProjectObject>::instance().updateFxrMsgModel();
 }

@@ -106,10 +106,10 @@ FilterTreeWidget::FilterTreeWidget(TraceFilterData &filterData,QWidget *parent)
 
 void FilterTreeWidget::appendData(const std::shared_ptr<BusDataFrame> &dataframe,bool isFiltered)
 {
-    appendDataHelp(m_chnMap,dataframe->vname,isFiltered);
+    appendDataHelp(m_chnMap,dataframe->vChnName,isFiltered);
     appendDataHelp(m_typeMap,dataframe->getFrameTypeStr(),isFiltered);
-    appendDataHelp(m_dirMap,dataframe->istx ? "Tx" : "Rx",isFiltered);
-    appendDataHelp(m_idMap,Utils::Base::formatHexNum(dataframe->id),isFiltered);
+    appendDataHelp(m_dirMap,dataframe->rxMsg->isTx ? "Tx" : "Rx",isFiltered);
+    appendDataHelp(m_idMap,Utils::Base::formatHexNum(dataframe->getId()),isFiltered);
 }
 
 void FilterTreeWidget::removeAllData()

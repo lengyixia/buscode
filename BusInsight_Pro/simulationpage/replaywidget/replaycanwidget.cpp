@@ -157,13 +157,13 @@ void ReplayCanWidget::onLogDataReadyRead(const std::vector<std::shared_ptr<BusDa
         for(const auto frame : dataframes)
         {
             TxDataMessage message;
-            message.m_Id.canId = frame->id;
-            message.dataLen = frame->datalen;
-            message.data = (wb_uint8_t*)frame->data.data();
+            message.m_Id.canId = frame->getId();
+            message.dataLen = frame->rxMsg->dataLeng;
+            //message.data = (wb_uint8_t*)frame->data.data();
+            memcpy(message.data,frame->rxMsg->data,frame->rxMsg->dataLeng);
             message.option.CanOption.option = 0;
-            if(frame->iscanfd) message.option.CanOption.option |= 1<<7;
-            if(frame->isbrs) message.option.CanOption.option |= 1<<6;
-            QString realChannel = AppSingleton<ConnObject>::instance().getRealName(frame->vname);
+            message.option.CanOption = frame->rxMsg->option.CanOption;
+            QString realChannel = AppSingleton<ConnObject>::instance().getRealName(frame->vChnName);
             wbSendMsg(realChannel.toLatin1().data(),&message);
         }
     }

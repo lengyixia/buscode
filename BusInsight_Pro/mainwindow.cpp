@@ -1226,7 +1226,6 @@ MyMdiArea::MyMdiArea(QWidget *parent):QMdiArea(parent)
 
 }
 
-
 void MainWindow::on_actionMessage_Sender_triggered()
 {
     if(!m_msgsend)

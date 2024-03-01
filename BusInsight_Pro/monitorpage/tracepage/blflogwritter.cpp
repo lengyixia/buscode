@@ -35,32 +35,32 @@ bool BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
         if(!openFile()) return false;
     }
 
-    QStringList list = frame->vname.split("-");
+    QStringList list = frame->vChnName.split("-");
     if(list.size()!=2) return false;
     int chnnum = list[1].toInt();
 
-    if(frame->frametype == BusDataFrame::FrameType::Can)
+    if(frame->rxMsg->protocol == BusCAN)
     {
-        if(frame->iscanfd)//canfd
+        if(frame->rxMsg->option.CanOption.option & 0x80)//canfd
         {
             m_canFdFrm.mHeader.mObjectTimeStamp = frame->absolutTime * 1000000;
             m_canFdFrm.mChannel = chnnum;
-            m_canFdFrm.mDLC = dataSize2Dlc(frame->datalen);
-            m_canFdFrm.mID = frame->id;
+            m_canFdFrm.mDLC = dataSize2Dlc(frame->rxMsg->dataLeng);
+            m_canFdFrm.mID = frame->getId();
             m_canFdFrm.mFlags = 0x1000;  //indicate the frame is CANFD
-            memcpy(m_canFdFrm.mData, frame->data.data(), m_canFrm.mDLC);
-            m_canFdFrm.mDir = frame->istx ? 1 : 0;
-            m_canFdFrm.mBtrCfgArb = frame->isbrs ? 1 : 0;//是否启用brs
+            memcpy(m_canFdFrm.mData, frame->rxMsg->data, m_canFrm.mDLC);
+            m_canFdFrm.mDir = frame->rxMsg->isTx ? 1 : 0;
+            m_canFdFrm.mBtrCfgArb = (frame->rxMsg->option.CanOption.option & 0x40) ? 1 : 0;//是否启用brs
             m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_canFdFrm.mHeader.mBase);
         }
         else//canstd
         {
             m_canFrm.mHeader.mObjectTimeStamp = frame->absolutTime * 1000000;
             m_canFrm.mChannel = chnnum;
-            m_canFrm.mDLC = frame->datalen;
-            memcpy(m_canFrm.mData, frame->data.data(), m_canFrm.mDLC);
-            m_canFrm.mID = frame->id;
-            quint8 dir = frame->istx ? 1 : 0;
+            m_canFrm.mDLC = frame->rxMsg->dataLeng;
+            memcpy(m_canFrm.mData, frame->rxMsg->data, m_canFrm.mDLC);
+            m_canFrm.mID = frame->getId();
+            quint8 dir = frame->rxMsg->isTx ? 1 : 0;
             m_canFrm.mFlags = CAN_MSG_FLAGS(dir, 0);
             m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_canFrm.mHeader.mBase);
         }

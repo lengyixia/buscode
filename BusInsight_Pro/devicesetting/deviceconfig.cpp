@@ -1401,7 +1401,8 @@ QString DeviceConfig::getFxrControllerText(const QString &vChnName,bool isMaster
         qDebug() << ret;
         return res;
     }
-    res = QString(QByteArray((char*)response,responseLen));
+    int offset = isMaster ? 0 : 2;
+    res = QString(QByteArray((char*)(response+offset),responseLen-offset));
     qDebug() << __LINE__ << res;
     return res;
 }

@@ -508,9 +508,9 @@ void DataWindow::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataF
 {
     for(int i =0;i<dataframes.size();++i)
     {
-        for(auto it = dataframes[i]->sigmap.begin();it!=dataframes[i]->sigmap.end();++it)
+        for(auto it = dataframes[i]->sigMap.begin();it!=dataframes[i]->sigMap.end();++it)
         {
-            appendOneSignal(QString("%1:%2").arg(dataframes[i]->vname).arg(it.key()),it.value());
+            appendOneSignal(QString("%1:%2").arg(dataframes[i]->vChnName).arg(it.key()),it.value());
         }
     }
 }

@@ -14,10 +14,9 @@ void RecvHandle::onRecvNewMsg(const std::vector<std::shared_ptr<RxDataMessage> >
 {
     std::vector<std::shared_ptr<BusDataFrame>> dataframes;
     dataframes.reserve(msgs.size());
-    for(auto msg : msgs)
+    for(auto &msg : msgs)
     {
-        auto type = BusDataFrame::FrameType(msg->protocol);
-        dataframes.push_back(std::make_shared<BusDataFrame>(type,msg));
+        dataframes.push_back(std::make_shared<BusDataFrame>(msg));
     }
     emit readyRead(dataframes);
 }
