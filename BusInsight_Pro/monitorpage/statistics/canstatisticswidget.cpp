@@ -321,15 +321,15 @@ void CanStatisticsWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr
 {
     for(const auto &frame : dataframes)
     {
-        if(!m_startBoxMap.contains(frame->vname) || !m_startBoxMap[frame->vname]->isChecked()) continue;
-        auto pair = parseVirtualName(frame->vname);
+        if(!m_startBoxMap.contains(frame->vChnName) || !m_startBoxMap[frame->vChnName]->isChecked()) continue;
+        auto pair = parseVirtualName(frame->vChnName);
         if(pair.first == "CAN")
         {
             CanStatisticsData &d = m_canDataVec[pair.second];
-            frame->istx ? ++d.allSendCount : ++d.allRecvCount;
-            frame->iscanfd ? ++d.fdFrmaeCount : ++d.stdFrameCount;
-            (frame->id & 0x1FFFF800U) ? ++d.extendedFrameCount : ++d.standardFrameCount;
-            if(frame->info != "Success") ++d.errorFrameCount;
+            frame->rxMsg->isTx ? ++d.allSendCount : ++d.allRecvCount;
+            frame->rxMsg->option.CanOption.option & 0x80 ? ++d.fdFrmaeCount : ++d.stdFrameCount;
+            (frame->rxMsg->m_Id.canId & 0x1FFFF800U) ? ++d.extendedFrameCount : ++d.standardFrameCount;
+            if(frame->rxMsg->m_errCode.errCode != WB_SUCCESS) ++d.errorFrameCount;
         }
     }
 }

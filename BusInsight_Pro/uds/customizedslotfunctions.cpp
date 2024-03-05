@@ -1,5 +1,6 @@
 ﻿#include "diagnosticwindow.h"
 #include "ui_diagnosticWindow.h"
+#include "connobject.h"
 #include "wizbus_basic_c++.h"
 #include "wizbus_dolin.h"
 
@@ -289,22 +290,19 @@ void DiagnosticWindow::handleLaunchService()
     // 1. check connect state
     // 2. write back state
     // 3. model send service
-
     /// @date: 2023.08.30 change by ly
     /// @brief:获取端口连接的信号，通过connobject单例中通道是否绑定的结果判定是否连接
-    ///         如果绑定端口只有一个（不为空，已连接），但是选择错误，则提示通过界面重新选择
-    ///
-
-    if (m_tplayerType == UDSOverCan && !messageBoxInfoDevIsConnected()) {
-        return;
-    }
+    ///        如果绑定端口只有一个（不为空，已连接），但是选择错误，则提示通过界面重新选择
+//    if (m_tplayerType == UDSOverCan && !messageBoxInfoDevIsConnected()) {
+//        return;
+//    }
 
     if (!m_busname.isEmpty())
     {
-        m_udsResult = wbSetDoCanRecvDataCallBackObj((const wb_int8_t *)m_busname.toLatin1().data(),std::bind(&DiagnosticWindow::updatedata,this,std::placeholders::_1,std::placeholders::_2));
-        wbSetDoLinRecvDataCallBackObj((const wb_int8_t *)m_busname.toLatin1().data(),
-                                   std::bind(&DiagnosticWindow::updateLINdata,this,
-                                   std::placeholders::_1,std::placeholders::_2,std::placeholders::_3,std::placeholders::_4));
+        m_udsResult = wbSetDoCanRecvDataCallBackObj(m_busname.toLatin1().data(),std::bind(&DiagnosticWindow::updatedata,this,std::placeholders::_1,std::placeholders::_2));
+        wbSetDoLinRecvDataCallBackObj(m_busname.toLatin1().data(),
+                                      std::bind(&DiagnosticWindow::updateLINdata,this,
+                                      std::placeholders::_1,std::placeholders::_2,std::placeholders::_3,std::placeholders::_4));
     }
     else
     {
@@ -331,6 +329,9 @@ void DiagnosticWindow::handleLaunchService()
                 setting->setSettings(*m_isotpSettings);
             }
         }
+        QByteArray rawData;
+        m_curItem->itemData()->sendCmd(rawData);
+        qDebug() << __LINE__ << rawData;
         //move to model end
         m_model->launchService(m_curItem);
         ui->udsServiceManageTreeView->setEnabled(false);

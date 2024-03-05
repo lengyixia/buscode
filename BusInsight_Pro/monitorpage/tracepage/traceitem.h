@@ -35,7 +35,7 @@ public:
     TraceItem(int level,const QList<QVariant> &data,TraceItem *pItem = nullptr);
     ~TraceItem();
 
-    void setDataList(const std::shared_ptr<BusDataFrame> &dataFrame);
+    //void setDataList(const std::shared_ptr<BusDataFrame> &dataFrame);
     void appendChild(TraceItem *child);
     void insertChild(TraceItem *child,int row);
     void removeChilds();

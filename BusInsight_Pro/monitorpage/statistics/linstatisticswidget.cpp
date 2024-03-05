@@ -223,13 +223,13 @@ void LinStatisticsWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr
 {
     for(const auto &frame : dataframes)
     {
-        if(!m_startBoxMap.contains(frame->vname) || !m_startBoxMap[frame->vname]->isChecked()) continue;
-        auto pair = parseVirtualName(frame->vname);
+        if(!m_startBoxMap.contains(frame->vChnName) || !m_startBoxMap[frame->vChnName]->isChecked()) continue;
+        auto pair = parseVirtualName(frame->vChnName);
         if(pair.first == "LIN")
         {
             LinStatisticsData &d = m_linDataVec[pair.second];
-            frame->istx ? ++d.allSendCount : ++d.allRecvCount;
-            if(frame->info != "Success") ++d.errorFrameCount;
+            frame->rxMsg->isTx ? ++d.allSendCount : ++d.allRecvCount;
+            if(frame->rxMsg->m_errCode.errCode != WB_SUCCESS) ++d.errorFrameCount;
         }
     }
 }

@@ -8,7 +8,6 @@ TraceItem::TraceItem(int level,const std::shared_ptr<BusDataFrame> &m_dataFrame,
     , m_level(level)
     , m_dataFrame(m_dataFrame)
 {
-    setDataList(m_dataFrame);
 }
 
 TraceItem::TraceItem(int level, const QList<QVariant> &data, TraceItem *pItem)
@@ -21,25 +20,6 @@ TraceItem::TraceItem(int level, const QList<QVariant> &data, TraceItem *pItem)
 TraceItem::~TraceItem()
 {
     removeChilds();
-}
-
-void TraceItem::setDataList(const std::shared_ptr<BusDataFrame> &dataFrame)
-{
-    m_dataFrame = dataFrame;
-    QString brsText = dataFrame->frametype == BusDataFrame::FrameType::Can ?
-                     (dataFrame->isbrs ? "Yes" : "No") : "";
-
-    m_data.clear();
-    m_data << ""                //第一个是时间,外部会根据模式取时间，这里仅占位
-           << dataFrame->msgname
-           << dataFrame->vname
-           << Utils::Base::formatHexNum(dataFrame->id)
-           << dataFrame->getFrameTypeStr()
-           << brsText
-           << (dataFrame->istx ? "Tx" : "Rx")
-           << dataFrame->datalen
-           << dataFrame->info
-           << QString(dataFrame->data.toHex(' ')).toUpper();
 }
 
 void TraceItem::appendChild(TraceItem *child)
@@ -69,6 +49,22 @@ void TraceItem::removeChilds(int position, int count)
 
 QVariant TraceItem::data(int column)
 {
+    if(m_level == 1)
+    {
+        switch (column)
+        {
+            case 0: return "";
+            case 1: return m_dataFrame->nodeName;
+            case 2: return m_dataFrame->vChnName;
+            case 3: return m_dataFrame->getIdStr();
+            case 4: return m_dataFrame->getFrameTypeStr();
+            case 5: return m_dataFrame->isBrs() ? "Yes" : "No";
+            case 6: return m_dataFrame->rxMsg->isTx ? "Tx" : "Rx";
+            case 7: return m_dataFrame->rxMsg->dataLeng;
+            case 8: return m_dataFrame->getInfo();
+            case 9: return QByteArray((char*)m_dataFrame->rxMsg->data,m_dataFrame->rxMsg->dataLeng).toHex(' ');
+        }
+    }
     return column < m_data.size() ? m_data[column] : QVariant();
 }
 
@@ -83,9 +79,5 @@ void TraceItem::setData(int column, const QVariant &value)
 void TraceItem::changeText(int row, const std::shared_ptr<BusDataFrame> &dataframe)
 {
     TraceItem *cItem = m_childItems[row];
-    cItem->setDataList(dataframe);
-    auto frame = cItem->m_dataFrame;
-    frame->absolutTime = dataframe->absolutTime;
-    frame->relativeTime = dataframe->relativeTime;
-    frame->currentTime = dataframe->currentTime;
+    cItem->m_dataFrame = dataframe;
 }

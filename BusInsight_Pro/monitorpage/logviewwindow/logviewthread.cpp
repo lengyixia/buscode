@@ -149,16 +149,13 @@ std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFrame(const VBLCANM
     frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000000;
     frame->relativeTime = calRelativeTime(frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime,StartTimeStamp);
-    frame->vname = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
-    //frame->msgname    //由fillSigInfo填写
-    frame->id = canMsg.mID;
-    frame->frametype = BusDataFrame::FrameType::Can;
-    frame->iscanfd = false;
-    frame->isbrs = false;
-    frame->istx = CAN_MSG_DIR(canMsg.mFlags);
-    frame->info = "Success";
-    frame->datalen = dlc2DataSize(canMsg.mDLC);
-    frame->data = QByteArray((char *)canMsg.mData,frame->datalen);
+    frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
+    frame->rxMsg->m_Id.canId = canMsg.mID;
+    frame->rxMsg->protocol = BusCAN;
+    frame->rxMsg->isTx = CAN_MSG_DIR(canMsg.mFlags);
+    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->dataLeng = dlc2DataSize(canMsg.mDLC);
+    memcmp(frame->rxMsg->data,canMsg.mData,frame->rxMsg->dataLeng);
     return frame;
 }
 
@@ -170,16 +167,15 @@ std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFdFrame(const VBLCA
     frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000000;
     frame->currentTime = calCurrentTime(frame->absolutTime,StartTimeStamp);
     frame->relativeTime = calRelativeTime(frame->absolutTime);
-    frame->vname = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
-    //frame->msgname    //由fillSigInfo填写
-    frame->id = canFdMsg.mID;
-    frame->frametype = BusDataFrame::FrameType::Can;
-    frame->iscanfd = true;
-    frame->isbrs = (canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData);
-    frame->istx = canFdMsg.mDir;
-    frame->info = "Success";
-    frame->datalen = dlc2DataSize(canFdMsg.mDLC);
-    frame->data = QByteArray((char *)canFdMsg.mData,frame->datalen);
+    frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
+    frame->rxMsg->m_Id.canId = canFdMsg.mID;
+    frame->rxMsg->protocol = BusCAN;
+    frame->rxMsg->option.CanOption.option |= 0x80;
+    if(canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData) frame->rxMsg->option.CanOption.option |= 0x40;
+    frame->rxMsg->isTx = canFdMsg.mDir;
+    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
+    memcmp(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
     return frame;
 }
 

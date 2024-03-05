@@ -1,51 +1,32 @@
 ﻿#include "msgsenderdialog.h"
 #include "ui_msgsenderdialog.h"
-#include "utils.h"
+#include "connobject.h"
+#include "appmessagebox.h"
 
 #include <QDebug>
 #include <QFileDialog>
 #include <QListWidgetItem>
 #include <QLineEdit>
-#include <QTimer>
-#include "wizbus_devsetting.h"
 
-#include <QPushButton>
 #include "wizbus_types.h"
-#include "connobject.h"
+#include "wizbus_devsetting.h"
 #include "wizbus_basic_c++.h"
+#include "wizbus_error.h"
 
-
-/// @date: 2023.08.30 change by name
-/// @brief:
-MsgSenderDialog::MsgSenderDialog(/*Project *p,*/ QWidget *parent) :
+MsgSenderDialog::MsgSenderDialog(QWidget *parent) :
     QDialog(parent),
-    ui(new Ui::MsgSenderDialog),
-	m_isQueryResponseTimeout(true)
+    ui(new Ui::MsgSenderDialog)
 {
     ui->setupUi(this);
+    setWindowFlags(Qt::Drawer);
 
-    /// @date: 2023.04.24 change by laiyh
-    /// @brief:设定固定的字体大小
-    QFont font_1;
-    font_1.setPixelSize(15);
-    font_1.setBold(true);
-    ui->comboBox->setFont(font_1);
-    ui->groupBox_53->setFont(font_1);
-    ui->groupBox_54->setFont(font_1);
-    ui->groupBox_55->setFont(font_1);
+    QLineEdit *lineEdit = ui->comboBox->lineEdit();
+    QRegExp regex("^[0-9A-Fa-f\\s]*$");
+    QRegExpValidator *validator = new QRegExpValidator(regex, lineEdit);
+    lineEdit->setValidator(validator);
+    connect(lineEdit,&QLineEdit::returnPressed,this,&MsgSenderDialog::on_sendBtn_clicked);
 
-    /// @date: 2023.04.11 change by laiyh
-    /// @brief:隐藏标题栏？图标
-    setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
-
-    connect(this,&MsgSenderDialog::senddata,this,&MsgSenderDialog::recshowdata);
-
-    QObject::connect(ui->comboBox->lineEdit(), &QLineEdit::returnPressed,this, &MsgSenderDialog::comboBox_returnPressed);
-    if (!m_curname.isEmpty())
-    {
-        wbSetDevRawDataCallBackObj((const wb_int8_t *)m_curname.toUtf8().constData(),std::bind(&MsgSenderDialog::handleCmdResponse5,this,std::placeholders::_1,std::placeholders::_2));
-    }
-
+    connect(this,&MsgSenderDialog::recvDevResponse,this,&MsgSenderDialog::onRecvDevResponse,Qt::QueuedConnection);
 }
 
 MsgSenderDialog::~MsgSenderDialog()
@@ -53,115 +34,119 @@ MsgSenderDialog::~MsgSenderDialog()
     delete ui;
 }
 
-
-void MsgSenderDialog::on_msgsend_clicked()
+void MsgSenderDialog::showEvent(QShowEvent *event)
 {
-    emit ui->comboBox->lineEdit()->returnPressed();
+    on_refreshBtn_clicked();
+    return QDialog::showEvent(event);
 }
 
-void MsgSenderDialog::on_msgclear_clicked()
+void MsgSenderDialog::onRecvDevResponse(const QByteArray &ba)
 {
-    ui->msgresult->clear();
+    ui->msgresult->appendPlainText(ba.toHex(' '));
 }
 
-void MsgSenderDialog::comboBox_returnPressed()
+void MsgSenderDialog::on_refreshBtn_clicked()
 {
+    const QString oldDevName = ui->devNamesCb->currentText();
+    ui->devNamesCb->clear();
 
-    sendHexStrCmd(ui->comboBox->currentText());
-
-    m_isQueryResponseTimeout = false;
-    QTimer::singleShot(1000, this, [=](){
-        m_isQueryResponseTimeout = true;
-    });
-
+    char devNames[1024] = {0};
+    int ret = 0;
+    ret = wbGetDevNames(devNames,sizeof(devNames));
+    if(ret != SUCCESS)
+    {
+        qDebug() << __LINE__ << ret;
+        return;
+    }
+    ui->devNamesCb->addItems(QString(devNames).split(","));
+    ui->devNamesCb->setCurrentText(oldDevName);
 }
 
-void MsgSenderDialog::on_msgloadfile_clicked()
+void MsgSenderDialog::on_sendBtn_clicked()
+{
+    const QString devName = ui->devNamesCb->currentText();
+    if(devName.isEmpty())
+    {
+        AppMessageBox::information(this,"Send Failed","No connected devices detected.");
+        return;
+    }
+
+    QString text = ui->comboBox->lineEdit()->text();
+    if(text.isEmpty()) return;
+    text.replace(" ","");
+    if(text.size()%2!=0)
+    {
+        AppMessageBox::information(this,"Send Failed","The length of the command should be an even number.");
+        return;
+    }
+
+    int ret = 0;
+    ret = wbSendRawDataStrToDev(devName.toLatin1().data(),
+                                (quint8*)text.toLatin1().data());
+    if(ret != SUCCESS) qDebug() << __LINE__ << ret;
+}
+
+void MsgSenderDialog::on_loadFileBtn_clicked()
 {
     QString fileName = QFileDialog::getOpenFileName(this,
-        tr("Open"), QString(), tr("BusInsight Message File (*.msg);;All Files (*.*)"));
-    if (fileName.isEmpty())
-        return;
+                                                    tr("Open"),
+                                                    QString(),
+                                                    tr("BusInsight Message File (*.msg);;All Files (*.*)"));
+    if(fileName.isEmpty()) return;
 
     QFile inFile(fileName);
-
     if (!inFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
         return;
     }
 
     ui->listWidget->clear();
-
-    while (!inFile.atEnd())
+    while(!inFile.atEnd())
     {
         QString line = QString(inFile.readLine().simplified());
-
-        if (line.isEmpty())
-            continue;
-
-    #ifndef F_NO_DEBUG
-        //qDebug() << line;
-    #endif
+        if(line.isEmpty()) continue;
         ui->listWidget->addItem(new QListWidgetItem(line));
     }
 }
 
-void MsgSenderDialog::on_listWidget_itemDoubleClicked(QListWidgetItem *item)
+void MsgSenderDialog::on_autoRunBtn_clicked()
 {
-    QStringList sl = item->text().split('"');
-    if ((sl.count() == 0) || sl[0].isEmpty())
+    const QString devName = ui->devNamesCb->currentText();
+    if(devName.isEmpty())
+    {
+        AppMessageBox::information(this,"Send Failed","No connected devices detected.");
         return;
+    }
 
-    sendHexStrCmd(sl[0]);
-
-    m_isQueryResponseTimeout = false;
-    QTimer::singleShot(1000, this, [=](){
-        m_isQueryResponseTimeout = true;
-    });
-}
-
-void MsgSenderDialog::on_msgsendfile_clicked()
-{
     QListWidget *listWidget = ui->listWidget;
-
-    for(int i = 0; i < listWidget->count(); ++i) {
+    for(int i = 0; i < listWidget->count(); ++i)
+    {
         QListWidgetItem* item = listWidget->item(i);
         QStringList sl = item->text().split('"');
-        if ((sl.count() == 0) || sl[0].isEmpty())
-            continue;
-        sendHexStrCmd(sl[0]);
+        if((sl.count() == 0) || sl[0].isEmpty()) continue;
+
+        int ret = 0;
+        ret = wbSendRawDataStrToDev(devName.toLatin1().data(),
+                                    (quint8*)sl[0].toLatin1().data());
+        if(ret != SUCCESS) qDebug() << __LINE__ << ret;
     }
-
-    m_isQueryResponseTimeout = false;
-    QTimer::singleShot(1000, this, [=](){
-        m_isQueryResponseTimeout = true;
-    });
 }
 
-void MsgSenderDialog::sendHexStrCmd(const QString &hexStr)
+void MsgSenderDialog::on_clearBtn_clicked()
 {
-    wbSetDevRawDataCallBackObj((const wb_int8_t *)m_curname.toUtf8().constData(),std::bind(&MsgSenderDialog::handleCmdResponse5,this,std::placeholders::_1,std::placeholders::_2));
-    ConnObject &connObj =  AppSingleton<ConnObject>::instance();
-    m_curname = connObj.cur_devname;
-    QString baHexStr = hexStr.simplified().replace(" ", "");
-
-    if (baHexStr.isEmpty()) {
-        return;
-    }
-    QString curDevName = m_curname;//ui->availableDevice->currentText();
-    QByteArray raw = QByteArray::fromHex(baHexStr.toLatin1());
-    int a = wbSendRawDataStrToDev((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t*)baHexStr.toLatin1().data());
-    qInfo() <<a;
+    ui->msgresult->clear();
 }
 
-void MsgSenderDialog::handleCmdResponse5(wb_uint8_t *datalen,wb_uint16_t dll)
+void MsgSenderDialog::on_devNamesCb_currentTextChanged(const QString &arg1)
 {
-   int length = int(dll);
-    QByteArray m_rdata = QByteArray(reinterpret_cast<const char*>(datalen), length);
-    emit senddata(m_rdata);
+    if(arg1.isEmpty()) return;
 
+    int ret = 0;
+    ret = wbSetDevRawDataCallBackObj(arg1.toLatin1().data(),std::bind(&MsgSenderDialog::devRawDataCb,this,std::placeholders::_1,std::placeholders::_2));
+    if(ret != SUCCESS) qDebug() << __LINE__ << ret;
 }
 
-void MsgSenderDialog::recshowdata(QByteArray m_rdata)
+void MsgSenderDialog::devRawDataCb(quint8 *data, quint16 len)
 {
-    ui->msgresult->appendPlainText(m_rdata.toHex());
+    QByteArray rawData((char*)data,static_cast<int>(len));
+    emit recvDevResponse(rawData);
 }

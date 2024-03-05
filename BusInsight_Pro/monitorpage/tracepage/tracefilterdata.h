@@ -44,10 +44,10 @@ public:
     }
     bool isNeedShow(const std::shared_ptr<BusDataFrame> &frame)
     {
-        return !(hasChnName(frame->vname) ||
-                 hasId(Utils::Base::formatHexNum(frame->id)) ||
+        return !(hasChnName(frame->vChnName) ||
+                 hasId(Utils::Base::formatHexNum(frame->getId())) ||
                  hasType(frame->getFrameTypeStr()) ||
-                 hasDir(frame->istx ? "Tx" : "Rx"));
+                 hasDir(frame->rxMsg->isTx ? "Tx" : "Rx"));
     }
 
 private:

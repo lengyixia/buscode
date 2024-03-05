@@ -1,9 +1,7 @@
 ﻿#ifndef DIALOGMSGSENDER_H
 #define DIALOGMSGSENDER_H
-/// @date: 2023.08.30 change by name
-/// @brief:
+
 #include <QDialog>
-#include "wizbus_types.h"
 
 namespace Ui {
 class MsgSenderDialog;
@@ -19,30 +17,37 @@ class MsgSenderDialog : public QDialog
 public:
     explicit MsgSenderDialog(QWidget *parent = 0);
     ~MsgSenderDialog();
-    QString m_curname = "";
 
 signals:
-	void sendMsgRaw(const QByteArray &);
-    void senddata(QByteArray m_rdata);
-    void emitQMessageBox(QString _title,QString _text);
+    void recvDevResponse(const QByteArray &ba);
+
+protected:
+    void showEvent(QShowEvent *) override;
 	
 private slots:
+//    void on_msgsend_clicked();
+//    void on_msgclear_clicked();
+//    void comboBox_returnPressed();
+//    void on_msgloadfile_clicked();
+//    void on_listWidget_itemDoubleClicked(QListWidgetItem *item);
+//    void on_msgsendfile_clicked();
+//    void recshowdata(QByteArray m_rdata);
 
-    void on_msgsend_clicked();
-    void on_msgclear_clicked();
-    void comboBox_returnPressed();
-    void on_msgloadfile_clicked();
-    void on_listWidget_itemDoubleClicked(QListWidgetItem *item);
-    void on_msgsendfile_clicked();
-    void recshowdata(QByteArray m_rdata);
+//    void handleCmdResponse5(wb_uint8_t *datalen,wb_uint16_t dll);
+    void onRecvDevResponse(const QByteArray &ba);
 
-    void handleCmdResponse5(wb_uint8_t *datalen,wb_uint16_t dll);
+    void on_refreshBtn_clicked();
+    void on_sendBtn_clicked();
+    void on_loadFileBtn_clicked();
+    void on_autoRunBtn_clicked();
+    void on_clearBtn_clicked();
+    void on_devNamesCb_currentTextChanged(const QString &arg1);
 
 private:
-    void sendHexStrCmd(const QString &hexStr);
+    void devRawDataCb(quint8 *data,quint16 len);
+    //void sendHexStrCmd(const QString &hexStr);
     
     Ui::MsgSenderDialog *ui;
-	bool m_isQueryResponseTimeout;
 };
 
 #endif // DIALOGMSGSENDER_H
