@@ -179,9 +179,7 @@ void ReplayParseThread::run()
     if(!openLogFile(false)) m_running = false;
     BOOL bSuccess = true;
     VBLCANMessage1 canFrm1;
-    VBLCANMessage2 canFrm2;
     VBLCANFDMessage64_1 canFdFrm1;
-    VBLCANFDMessage64_2 canFdFrm2;
     VBLObjectHeaderBase base;
     m_lastTime = 0;
 
@@ -214,13 +212,6 @@ void ReplayParseThread::run()
                     parseObjectToCanFrame(canFrm1);
                     bSuccess = bSuccess && BLFreeObject(m_blfFile, &canFrm1.mHeader.mBase);
                 }
-                else if(base.mHeaderVersion == 2)
-                {
-                    canFrm2.mHeader.mBase = base;
-                    bSuccess = bSuccess && BLReadObjectSecure(m_blfFile, &canFrm2.mHeader.mBase, sizeof(canFrm2));
-                    parseObjectToCanFrame(canFrm2);
-                    bSuccess = bSuccess && BLFreeObject(m_blfFile, &canFrm2.mHeader.mBase);
-                }
                 break;
             }
             case BL_OBJ_TYPE_CAN_FD_MESSAGE_64:
@@ -231,13 +222,6 @@ void ReplayParseThread::run()
                     bSuccess = bSuccess && BLReadObjectSecure(m_blfFile, &canFdFrm1.mHeader.mBase, sizeof(canFdFrm1));
                     parseObjectToCanFdFrame(canFdFrm1);
                     bSuccess = bSuccess && BLFreeObject(m_blfFile, &canFdFrm1.mHeader.mBase);
-                }
-                else if(base.mHeaderVersion == 2)
-                {
-                    canFdFrm2.mHeader.mBase = base;
-                    bSuccess = bSuccess && BLReadObjectSecure(m_blfFile, &canFdFrm2.mHeader.mBase, sizeof(canFdFrm2));
-                    parseObjectToCanFdFrame(canFdFrm2);
-                    bSuccess = bSuccess && BLFreeObject(m_blfFile, &canFdFrm2.mHeader.mBase);
                 }
                 break;
             }

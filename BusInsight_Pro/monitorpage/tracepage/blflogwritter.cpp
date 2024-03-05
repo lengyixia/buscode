@@ -24,6 +24,7 @@ BlfLogWritter::~BlfLogWritter()
 
 bool BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
 {
+    static qint64 firstTime;
     if(!m_bSuccess)
     {
         closeFile();
@@ -33,6 +34,7 @@ bool BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
     if(m_blfFile == INVALID_HANDLE_VALUE)
     {
         if(!openFile()) return false;
+        firstTime = frame->absolutTime;
     }
 
     QStringList list = frame->vname.split("-");
@@ -43,7 +45,7 @@ bool BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
     {
         if(frame->iscanfd)//canfd
         {
-            m_canFdFrm.mHeader.mObjectTimeStamp = frame->absolutTime * 1000000;
+            m_canFdFrm.mHeader.mObjectTimeStamp = (frame->absolutTime - firstTime) * 1000000;
             m_canFdFrm.mChannel = chnnum;
             m_canFdFrm.mDLC = dataSize2Dlc(frame->datalen);
             m_canFdFrm.mID = frame->id;
@@ -55,7 +57,7 @@ bool BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
         }
         else//canstd
         {
-            m_canFrm.mHeader.mObjectTimeStamp = frame->absolutTime * 1000000;
+            m_canFrm.mHeader.mObjectTimeStamp = (frame->absolutTime - firstTime) * 1000000;
             m_canFrm.mChannel = chnnum;
             m_canFrm.mDLC = frame->datalen;
             memcpy(m_canFrm.mData, frame->data.data(), m_canFrm.mDLC);
