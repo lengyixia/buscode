@@ -146,13 +146,8 @@ void DataWindow::addselectSignal(QString chnname, QString signalName)
 
 void DataWindow::addSignal()
 {
-    auto tupleList = AppSingleton<SignalDisplayDialog>::instance().getSignalInfo();
-    QList<std::pair<QString,QString>> pairList;
-    for(const auto &[vName,sigName,id] : tupleList)
-    {
-        pairList.append(std::make_pair(vName,sigName));
-    }
-    addNewSignals(pairList);
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
+    addNewSignals(sigInfoList);
 }
 
 void DataWindow::removeSignal()
@@ -190,9 +185,9 @@ void DataWindow::removeSignal()
 
 void DataWindow::findSignal()
 {
-    auto tupleList = AppSingleton<SignalDisplayDialog>::instance().getSignalInfo();
-    if(tupleList.isEmpty()) return;
-    const auto &[vName,sigName,id] = tupleList.last();
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
+    if(sigInfoList.isEmpty()) return;
+    const auto &[vName,sigName] = sigInfoList.last();
     const QString rName = QString("%1:%2").arg(vName).arg(sigName);
 
     for(int i =0;i<tableWidget->rowCount();++i)

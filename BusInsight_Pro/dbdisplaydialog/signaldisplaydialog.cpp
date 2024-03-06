@@ -11,16 +11,28 @@ SignalDisplayDialog::SignalDisplayDialog(QWidget *parent)
     ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
 }
 
-QList<std::tuple<QString, QString, quint32> > SignalDisplayDialog::getSignalInfo()
+QList<std::pair<QString, QString> > SignalDisplayDialog::getBaseSignalInfo()
 {
     resetChnList(getLoadDbChannels());
-    return getSelectResult();
+    return getBaseResult();
 }
 
-QList<std::tuple<QString, QString, quint32> > SignalDisplayDialog::getSignalInfo(const Channel &chn)
+QList<std::pair<QString, QString> > SignalDisplayDialog::getBaseSignalInfo(const Channel &chn)
 {
     resetChnList(QList<Channel>()<<chn);
-    return getSelectResult();
+    return getBaseResult();
+}
+
+QList<std::tuple<QString, QString, quint32> > SignalDisplayDialog::getAllSignalInfo()
+{
+    resetChnList(getLoadDbChannels());
+    return getAllResult();
+}
+
+QList<std::tuple<QString, QString, quint32> > SignalDisplayDialog::getAllSignalInfo(const Channel &chn)
+{
+    resetChnList(QList<Channel>()<<chn);
+    return getAllResult();
 }
 
 bool SignalDisplayDialog::buildModels()
@@ -35,23 +47,23 @@ bool SignalDisplayDialog::buildModels()
         else continue;
 
         QStandardItem *chnNameItem = new QStandardItem(chn.name);
+        m_model->appendRow(chnNameItem);
         if(chn.type==Channel::CanChannel)
         {
-            chnNameItem->appendRow(createCanMessageItem(chn.name));
-            chnNameItem->appendRow(createCanSignalItem(chn.name));
+            fillCanMessageItem(chnNameItem);
+            fillCanSignalItem(chnNameItem);
         }
         else if(chn.type==Channel::LinChannel)
         {
-            chnNameItem->appendRow(createLinMessageItem(chn.name));
-            chnNameItem->appendRow(createLinSignalItem(chn.name));
+            fillLinMessageItem(chnNameItem);
+            fillLinSignalItem(chnNameItem);
         }
         else if(chn.type==Channel::FxrChannel)
         {
-            chnNameItem->appendRow(createFxrMessageItem(chn.name));
-            chnNameItem->appendRow(createFxrSignalItem(chn.name));
+            fillFxrMessageItem(chnNameItem);
+            fillFxrSignalItem(chnNameItem);
         }
         else Q_ASSERT(false);
-        m_model->appendRow(chnNameItem);
     }
 
     m_sortModel->setSourceModel(m_model);
@@ -64,7 +76,40 @@ bool SignalDisplayDialog::buildModels()
     return flag;
 }
 
-QList<std::tuple<QString, QString, quint32>> SignalDisplayDialog::getSelectResult()
+QList<std::pair<QString, QString> > SignalDisplayDialog::getBaseResult()
+{
+    QList<std::pair<QString, QString>> ret;
+    if(exec()!=QDialog::Accepted) return ret;
+
+    QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
+    for(const auto &index : indexes)
+    {
+        if (index.column() != 0) continue;
+        QModelIndex sourceIndex = m_sortModel->mapToSource(index);
+        if (!sourceIndex.isValid()) continue;
+
+        QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
+        if (!sourceIndexC0.isValid()) continue;
+
+        QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
+        QVariant var = item->data(Qt::UserRole+1);
+        if (!var.isValid()) continue;
+
+        QString vname;
+        QString signame;
+        QStandardItem *p = item->parent();
+        while(p!=nullptr)
+        {
+            vname = p->text();
+            p = p->parent();
+        }
+        signame = sourceIndexC0.data().toString();
+        ret.append(std::make_pair(vname,signame));
+    }
+    return ret;
+}
+
+QList<std::tuple<QString, QString, quint32>> SignalDisplayDialog::getAllResult()
 {
     QList<std::tuple<QString, QString, quint32>> ret;
     if(exec()!=QDialog::Accepted) return ret;

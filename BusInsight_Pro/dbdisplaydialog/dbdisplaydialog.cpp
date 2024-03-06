@@ -120,27 +120,28 @@ void DbDisplayDialog::resetChnList(const QList<Channel> &chnList)
     m_chnList = chnList;
 }
 
-QStandardItem *DbDisplayDialog::createCanNodeItem(const QString &chnName)
+void DbDisplayDialog::fillCanNodeItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
     Q_ASSERT(network);
 
     QStandardItem *nodesItem = new QStandardItem("Nodes");
+    chnNameItem->appendRow(nodesItem);
     for(auto &node : network->nodes)
     {
         QStandardItem *nodeItem = new QStandardItem(node.name);
         nodeItem->setData(node.name,Qt::UserRole+1);
         nodesItem->appendRow(nodeItem);
     }
-    return nodesItem;
 }
 
-QStandardItem *DbDisplayDialog::createCanMessageItem(const QString &chnName)
+void DbDisplayDialog::fillCanMessageItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
     Q_ASSERT(network);
 
     QStandardItem *messagesItem = new QStandardItem("Messages");
+    chnNameItem->appendRow(messagesItem);
     for(const auto &message : network->messages)
     {
         QStandardItem *msgItem = new QStandardItem(message.name);
@@ -153,49 +154,49 @@ QStandardItem *DbDisplayDialog::createCanMessageItem(const QString &chnName)
             msgItem->appendRow(signalItem);
         }
     }
-    return messagesItem;
 }
 
-QStandardItem *DbDisplayDialog::createCanSignalItem(const QString &chnName)
+void DbDisplayDialog::fillCanSignalItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
     Q_ASSERT(network);
 
     QStandardItem *signalsItem = new QStandardItem("Signals");
+    chnNameItem->appendRow(signalsItem);
     for(const auto &message : network->messages)
     {
         for(const auto &sig : message.m_signals)
         {
             QStandardItem *sigItem = new QStandardItem(sig.name);
-            sigItem->setData(message.id, Qt::UserRole);
+            sigItem->setData(message.id, Qt::UserRole+1);
             signalsItem->appendRow(sigItem);
             signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
         }
     }
-    return signalsItem;
 }
 
-QStandardItem *DbDisplayDialog::createLinNodeItem(const QString &chnName)
+void DbDisplayDialog::fillLinNodeItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnName);
+    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
     Q_ASSERT(network);
 
     QStandardItem *nodesItem = new QStandardItem("Nodes");
+    chnNameItem->appendRow(nodesItem);
     for(auto &node : network->nodes())
     {
         QStandardItem *nodeItem = new QStandardItem(node->name());
         nodeItem->setData(node->name(),Qt::UserRole+1);
         nodesItem->appendRow(nodeItem);
     }
-    return nodesItem;
 }
 
-QStandardItem *DbDisplayDialog::createLinMessageItem(const QString &chnName)
+void DbDisplayDialog::fillLinMessageItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnName);
+    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
     Q_ASSERT(network);
 
     QStandardItem *messagesItem = new QStandardItem("Messages");
+    chnNameItem->appendRow(messagesItem);
     for (const auto &message : network->frames())
     {
         QStandardItem *msgItem = new QStandardItem(message->name());
@@ -208,15 +209,15 @@ QStandardItem *DbDisplayDialog::createLinMessageItem(const QString &chnName)
             msgItem->appendRow(signalItem);
         }
     }
-    return messagesItem;
 }
 
-QStandardItem *DbDisplayDialog::createLinSignalItem(const QString &chnName)
+void DbDisplayDialog::fillLinSignalItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnName);
+    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
     Q_ASSERT(network);
 
     QStandardItem *signalsItem = new QStandardItem("Signals");
+    chnNameItem->appendRow(signalsItem);
     for(const auto &message : network->frames())
     {
         for(const auto &sig : message->mySignals())
@@ -227,30 +228,30 @@ QStandardItem *DbDisplayDialog::createLinSignalItem(const QString &chnName)
             signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id())));
         }
     }
-    return signalsItem;
 }
 
-QStandardItem *DbDisplayDialog::createFxrNodeItem(const QString &chnName)
+void DbDisplayDialog::fillFxrNodeItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
     Q_ASSERT(network);
 
     QStandardItem *nodesItem = new QStandardItem("Nodes");
+    chnNameItem->appendRow(nodesItem);
     for(auto &node : network->m_channels.values().at(0)->m_ecus)
     {
         QStandardItem *nodeItem = new QStandardItem(node->name());
         nodeItem->setData(node->name(),Qt::UserRole+1);
         nodesItem->appendRow(nodeItem);
     }
-    return nodesItem;
 }
 
-QStandardItem *DbDisplayDialog::createFxrMessageItem(const QString &chnName)
+void DbDisplayDialog::fillFxrMessageItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
     Q_ASSERT(network);
 
     QStandardItem *messagesItem = new QStandardItem("Messages");
+    chnNameItem->appendRow(messagesItem);
     for(const auto &message : network->m_frames)
     {
         QStandardItem *msgItem = new QStandardItem(message->name());
@@ -263,15 +264,15 @@ QStandardItem *DbDisplayDialog::createFxrMessageItem(const QString &chnName)
             msgItem->appendRow(signalItem);
         }
     }
-    return messagesItem;
 }
 
-QStandardItem *DbDisplayDialog::createFxrSignalItem(const QString &chnName)
+void DbDisplayDialog::fillFxrSignalItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
     Q_ASSERT(network);
 
     QStandardItem *signalsItem = new QStandardItem("Signals");
+    chnNameItem->appendRow(signalsItem);
     for(const auto &message : network->m_frames)
     {
         for(const auto &sig : message->m_signals)
@@ -282,5 +283,4 @@ QStandardItem *DbDisplayDialog::createFxrSignalItem(const QString &chnName)
             signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
         }
     }
-    return signalsItem;
 }

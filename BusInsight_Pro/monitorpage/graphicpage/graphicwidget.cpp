@@ -685,17 +685,12 @@ void GraphicWidget::updateCursor()
 
 void GraphicWidget::onAddActTriggered()
 {
-    auto tupleList = AppSingleton<SignalDisplayDialog>::instance().getSignalInfo();
-    QList<std::pair<QString,QString>> pairList;
-    for(const auto &[vName,sigName,id] : tupleList)
-    {
-        pairList.append(std::make_pair(vName,sigName));
-    }
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
 
     bool flag = true;
-    for(const auto &pair : pairList)
+    for(const auto &[vName,sigName] : sigInfoList)
     {
-        flag = addSignal(pair.first,pair.second) && flag;
+        flag = addSignal(vName,sigName) && flag;
     }
 
     if(!flag)
@@ -741,9 +736,9 @@ void GraphicWidget::onDelSigTriggered()
 
 void GraphicWidget::onFindActTriggered()
 {
-    auto tupleList = AppSingleton<SignalDisplayDialog>::instance().getSignalInfo();
-    if(tupleList.isEmpty()) return;
-    const auto &[vName,sigName,id] = tupleList.last();
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
+    if(sigInfoList.isEmpty()) return;
+    const auto &[vName,sigName] = sigInfoList.last();
     const QString rName = QString("%1:%2").arg(vName).arg(sigName);
 
     for(int i =0;i<m_tableWidget->rowCount();++i)

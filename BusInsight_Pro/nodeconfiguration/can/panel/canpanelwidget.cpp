@@ -309,7 +309,7 @@ void CanPanelWidget::onRunActTriggered()
 
 void CanPanelWidget::onAddActTriggered()
 {
-    auto sigList = AppSingleton<SignalDisplayDialog>::instance().getSignalInfo();
+    auto sigList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo();
 
     bool hasRepeat = false;
     for(const auto &[vName,sigName,id] : sigList)
@@ -364,9 +364,9 @@ void CanPanelWidget::onDelSignalTriggered()
 
 void CanPanelWidget::onFindActTriggered()
 {
-    auto tupleList = AppSingleton<SignalDisplayDialog>::instance().getSignalInfo();
-    if(tupleList.isEmpty()) return;
-    const auto &[vName,sigName,id] = tupleList.last();
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
+    if(sigInfoList.isEmpty()) return;
+    const auto &[vName,sigName] = sigInfoList.last();
     const QString rName = QString("%1:%2").arg(vName).arg(sigName);
 
     PanelSignalForm *panel = nullptr;
