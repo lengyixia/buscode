@@ -148,7 +148,6 @@ HEADERS += \
     simplecontrols/appinputdialog.h \
     simplecontrols/appmessagebox.h \
     simplecontrols/databaseloadrow.h \
-    simplecontrols/dbobjselectdialog.h \
     simplecontrols/filtertreewidget.h \
     simplecontrols/mappingloadrow.h \
     simplecontrols/netwrokdisplaytree.h \
@@ -297,7 +296,6 @@ SOURCES += \
     simplecontrols/appinputdialog.cpp \
     simplecontrols/appmessagebox.cpp \
     simplecontrols/databaseloadrow.cpp \
-    simplecontrols/dbobjselectdialog.cpp \
     simplecontrols/filtertreewidget.cpp \
     simplecontrols/mappingloadrow.cpp \
     simplecontrols/netwrokdisplaytree.cpp \

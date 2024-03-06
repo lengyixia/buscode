@@ -201,9 +201,9 @@ void CanConfigurationWidget::onUpdateMsgModel(CanPeriodicMessage* msg,bool updat
 
 void CanConfigurationWidget::setMessageFromDb()
 {
-    auto tupleList = AppSingleton<SignalDisplayDialog>::instance().getSignalInfo(m_channel);
-    if(tupleList.isEmpty()) return;
-    quint32 id = std::get<2>(tupleList.last());
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(m_channel);
+    if(sigInfoList.isEmpty()) return;
+    quint32 id = std::get<2>(sigInfoList.last());
 
     int row = ui->msgTableView->currentIndex().row();
     if(row == m_periodicMessages.size())//创建
@@ -372,9 +372,9 @@ void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
 
 void CanConfigurationWidget::on_findBtn_clicked()
 {
-    auto tupleList = AppSingleton<SignalDisplayDialog>::instance().getSignalInfo(m_channel);
-    if(tupleList.isEmpty()) return;
-    auto &[vName,sigName,id] = tupleList.last();
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(m_channel);
+    if(sigInfoList.isEmpty()) return;
+    auto &[vName,sigName,id] = sigInfoList.last();
 
     //先选择对应信号的消息
     int msgIdx = -1;

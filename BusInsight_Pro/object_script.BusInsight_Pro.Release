@@ -87,7 +87,6 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/appinputdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/appmessagebox.o
 ../../make-out/x86/mid/BusInsight_Pro/release/databaseloadrow.o
-../../make-out/x86/mid/BusInsight_Pro/release/dbobjselectdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/filtertreewidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/mappingloadrow.o
 ../../make-out/x86/mid/BusInsight_Pro/release/netwrokdisplaytree.o
@@ -213,7 +212,6 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_appinputdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_appmessagebox.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_databaseloadrow.o
-../../make-out/x86/mid/BusInsight_Pro/release/moc_dbobjselectdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_filtertreewidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_mappingloadrow.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_netwrokdisplaytree.o

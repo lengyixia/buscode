@@ -36,11 +36,11 @@ bool NodeDisplayDialog::buildModels()
         else continue;
 
         QStandardItem *chnNameItem = new QStandardItem(chn.name);
-        if(chn.type==Channel::CanChannel) chnNameItem->appendRow(createCanNodeItem(chn.name));
-        else if(chn.type==Channel::LinChannel) chnNameItem->appendRow(createLinNodeItem(chn.name));
-        else if(chn.type==Channel::FxrChannel) chnNameItem->appendRow(createFxrNodeItem(chn.name));
-        else Q_ASSERT(false);
         m_model->appendRow(chnNameItem);
+        if(chn.type==Channel::CanChannel) fillCanNodeItem(chnNameItem);
+        else if(chn.type==Channel::LinChannel) fillLinNodeItem(chnNameItem);
+        else if(chn.type==Channel::FxrChannel) fillFxrNodeItem(chnNameItem);
+        else Q_ASSERT(false);
     }
 
     m_sortModel->setSourceModel(m_model);

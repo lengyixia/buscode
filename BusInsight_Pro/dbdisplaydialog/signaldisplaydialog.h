@@ -10,15 +10,19 @@ class SignalDisplayDialog : public DbDisplayDialog
 public:
     explicit SignalDisplayDialog(QWidget *parent = nullptr);
 
+    //返回<vname,signame>
+    QList<std::pair<QString,QString>> getBaseSignalInfo();
+    QList<std::pair<QString,QString>> getBaseSignalInfo(const Channel &chn);
     //返回<vname,signame,id>
-    QList<std::tuple<QString,QString,quint32>> getSignalInfo();
-    QList<std::tuple<QString,QString,quint32>> getSignalInfo(const Channel &chn);
+    QList<std::tuple<QString,QString,quint32>> getAllSignalInfo();
+    QList<std::tuple<QString,QString,quint32>> getAllSignalInfo(const Channel &chn);
 
 protected:
     bool buildModels() override;
 
 private:
-    QList<std::tuple<QString,QString,quint32>> getSelectResult();
+    QList<std::pair<QString,QString>> getBaseResult();
+    QList<std::tuple<QString,QString,quint32>> getAllResult();
 };
 
 #endif // SIGNALDISPLAYDIALOG_H

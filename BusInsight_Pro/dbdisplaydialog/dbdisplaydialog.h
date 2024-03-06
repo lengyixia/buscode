@@ -30,15 +30,15 @@ protected:
     QList<Channel> getLoadDbChannels();
     void resetChnList(const QList<Channel> &chnList);
     //使用下列函数要保证数据库已经加载
-    QStandardItem *createCanNodeItem(const QString &chnName);
-    QStandardItem *createCanMessageItem(const QString &chnName);
-    QStandardItem *createCanSignalItem(const QString &chnName);
-    QStandardItem *createLinNodeItem(const QString &chnName);
-    QStandardItem *createLinMessageItem(const QString &chnName);
-    QStandardItem *createLinSignalItem(const QString &chnName);
-    QStandardItem *createFxrNodeItem(const QString &chnName);
-    QStandardItem *createFxrMessageItem(const QString &chnName);
-    QStandardItem *createFxrSignalItem(const QString &chnName);
+    void fillCanNodeItem(QStandardItem *chnNameItem);
+    void fillCanMessageItem(QStandardItem *chnNameItem);
+    void fillCanSignalItem(QStandardItem *chnNameItem);
+    void fillLinNodeItem(QStandardItem *chnNameItem);
+    void fillLinMessageItem(QStandardItem *chnNameItem);
+    void fillLinSignalItem(QStandardItem *chnNameItem);
+    void fillFxrNodeItem(QStandardItem *chnNameItem);
+    void fillFxrMessageItem(QStandardItem *chnNameItem);
+    void fillFxrSignalItem(QStandardItem *chnNameItem);
 
 protected:
     Ui::DbDisplayDialog *ui;
