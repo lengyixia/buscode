@@ -56,7 +56,7 @@ void LogViewThread::run()
 
     /// @date: 2024.02.28 change by jyq
     /// @brief:获取blf录制时间
-    VBLFileStatisticsEx test;
+    VBLFileStatisticsEx test = {sizeof (test)};
     BLGetFileStatisticsEx(blfFile,&test);
     QDateTime dateTime(QDate(test.mMeasurementStartTime.wYear, test.mMeasurementStartTime.wMonth
                              , test.mMeasurementStartTime.wDay),

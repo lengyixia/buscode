@@ -102,10 +102,10 @@ class BLFLogParser : public LogParser
     virtual ~BLFLogParser();
     bool parseObjectToCanFrame(BusDataFrame *busframe,const VBLCANMessage1 &canMsg, qint64 StartTimeStamp);
     bool parseObjectToCanFdFrame(BusDataFrame *busframe,const VBLCANFDMessage64_1 &canFdMsg,qint64 StartTimeStamp);
+    bool parseObjectToFlexRayFrame(BusDataFrame* busframe,const VBLFLEXRAYVFrReceiveMsgEx &flexRayMsg,qint64 StartTimeStamp);
 
-    //待完成lin和flexray
-    std::shared_ptr<BusDataFrame> parseObjectToFlexRayFrame(const VBLFLEXRAYVFrReceiveMsgEx &flexRayMsg,qint64 StartTimeStamp);
-    std::shared_ptr<BusDataFrame> parseObjectToLinFrame(const VBLLINMessage &linMsg,qint64 StartTimeStamp);
+    //待完成lin
+    bool parseObjectToLinFrame(const VBLLINMessage &linMsg,qint64 StartTimeStamp);
 
     bool parseFileToList() override;
     bool skipToFrameObiect(int index);

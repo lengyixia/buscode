@@ -90,11 +90,27 @@ bool BLFLogParser::parseObjectToCanFdFrame(BusDataFrame *frame,const VBLCANFDMes
     return true;
 }
 
+bool BLFLogParser::parseObjectToFlexRayFrame(BusDataFrame *frame, const VBLFLEXRAYVFrReceiveMsgEx &flexRayMsg, qint64 StartTimeStamp)
+{
+    frame->absolutTime = flexRayMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->relativeTime = calRelativeTime(frame->absolutTime);
+    frame->currentTime = calCurrentTime(frame->absolutTime,StartTimeStamp);
+    frame->vChnName = QString("FlexRay-%1").arg(static_cast<int>(flexRayMsg.mChannel));
+    frame->rxMsg->m_Id.flexrayId.slotId = flexRayMsg.mFrameId;
+    frame->rxMsg->option.FrOption.cycleCount = flexRayMsg.mCycle;
+    frame->rxMsg->protocol = BusFLEXRAY;
+    frame->rxMsg->isTx = (flexRayMsg.mDir != 0);
+    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->dataLeng = flexRayMsg.mDataCount;
+    memcpy(frame->rxMsg->data,flexRayMsg.mDataBytes,frame->rxMsg->dataLeng);
+    return frame;
+}
+
 bool BLFLogParser::parseFileToList()
 {
     QByteArray arr=m_fileName.toLatin1();
     HANDLE blfFile = BLCreateFile(arr.data(),GENERIC_READ);
-    VBLFileStatisticsEx m_Statistic;
+    VBLFileStatisticsEx m_Statistic = {sizeof (m_Statistic)};
     BLGetFileStatisticsEx(blfFile,&m_Statistic);
 
     BOOL bSuccess = true;
@@ -143,6 +159,10 @@ bool BLFLogParser::parseFileToList()
 
         case BL_OBJ_TYPE_FR_RCVMESSAGE_EX:
         {
+            flexrayFrm.mHeader.mBase = base;
+            bSuccess = bSuccess && BLReadObjectSecure(blfFile,&flexrayFrm.mHeader.mBase,sizeof(flexrayFrm));
+            parseObjectToFlexRayFrame(&dataframe,flexrayFrm,StartTimeStamp);
+            bSuccess = bSuccess && BLFreeObject(blfFile,&flexrayFrm.mHeader.mBase);
             break;
         }
         case BL_OBJ_TYPE_LIN_MESSAGE2:

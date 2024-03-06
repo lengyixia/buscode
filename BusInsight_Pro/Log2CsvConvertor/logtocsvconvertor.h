@@ -79,6 +79,8 @@ private:
     bool collectFrameToStringData(QtCSV::StringData &strData, QList<BusDataFrame> &m_frameList);
     bool wirteToCsv(const QtCSV::StringData &strData);
     void parseFromDBC(QtCSV::StringData &strData, BusDataFrame &fd);
+    QString formatHexNumber(uint64_t input);
+    QString formatByteArray(const void* data, int length);
     const QString SUFFIX_CSV = ".csv";
     QString m_inputLogName;
     LogParser *m_logParser;

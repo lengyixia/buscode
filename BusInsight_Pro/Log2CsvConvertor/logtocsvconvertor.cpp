@@ -244,13 +244,18 @@ bool ConvertorWorker::collectFrameToStringData(QtCSV::StringData &strData, QList
          for (int i = 0; i < pFrameList.size() && (m_convertState == ConvertCollecting); i++) {
              BusDataFrame item = pFrameList[i];
              strLine.clear();
+
+             QDateTime dateTime1 = QDateTime::fromMSecsSinceEpoch(item.currentTime);
+             QString DateTime = dateTime1.toString(Qt::ISODateWithMs);
+             qInfo() << "time : " << DateTime;
+
              strLine << QString::number(index++) \
-                     << QString::number(item.currentTime) \
+                     << DateTime \
                      << ("0x" + QString::number(item.getId(), 16).toUpper()) \
-                     << ((item.rxMsg->isTx = 0) ? "Rx" : "Tx") \
+                     << ((item.rxMsg->isTx == 0) ? "Rx" : "Tx") \
                      << item.getFrameTypeStr()  \
                      << QString::number(item.rxMsg->dataLeng) \
-                     << QByteArray(reinterpret_cast<char*>(item.rxMsg->data), item.rxMsg->dataLeng);
+                     << formatByteArray(item.rxMsg->data,item.rxMsg->dataLeng);
              strData.addRow(strLine);
              if (((i - preIndex) * 1.0 / pFrameList.size()) >= 0.01) {
                  preIndex = i;
@@ -265,27 +270,30 @@ bool ConvertorWorker::collectFrameToStringData(QtCSV::StringData &strData, QList
          quint64 index = 1;
          int preIndex = 0;
 
-//         for (int i = 0; i < pFrameList.size() && (m_convertState == ConvertCollecting); i++){
-//             BusDataFrame &item = pFrameList[i];
-//             strLine.clear();
-//             qInfo()<<"slot id:"<<"0x" + QString::number(item.id()).toUpper();
-//             strLine << QString::number(index++) \
-//                     << QString::number(item.timestamp()) \
-//                     << (item.frChannel() == 1 ? "channel B" : "channel A" ) \
-//                     << ("0x" + QString::number(item.id(),16).toUpper()) \
-//                     << QString::number(item.frCycleCount()) \
-//                     << (item.isReceived() ? "Rx" : "Tx") \
-//                     /*<< item.name() \*/
-//                     << QString::number(item.dataLen()) \
-//                     << Utils::Base::formatByteArray(&item.data());
-//             strData.addRow(strLine);
+         for (int i = 0; i < pFrameList.size() && (m_convertState == ConvertCollecting); i++){
+             BusDataFrame item = pFrameList[i];
+             strLine.clear();
 
-//             if (((i - preIndex) * 1.0 / pFrameList.size()) >= 0.01) {
-//                 preIndex = i;
-//                 emit sigCurrentCollectingFrameProgress(QVariant(i * 1.0 / pFrameList.size() * 100).toInt());
-//                 QApplication::processEvents();
-//             }
-//         }
+             QDateTime dateTime1 = QDateTime::fromMSecsSinceEpoch(item.currentTime);
+             QString DateTime = dateTime1.toString(Qt::ISODateWithMs);
+             qInfo() << "time : " << DateTime;
+             qInfo()<<"slot id:"<<"0x" + QString::number(item.getId()).toUpper();
+             strLine << QString::number(index++) \
+                     << DateTime \
+                     << "FlexRay" \
+                     << ("0x" + QString::number(item.getId(),16).toUpper()) \
+                     << item.getCycleStr() \
+                     << ((item.rxMsg->isTx == 0) ? "Rx" : "Tx") \
+                     << QString::number(item.rxMsg->dataLeng) \
+                     << formatByteArray(item.rxMsg->data,item.rxMsg->dataLeng);
+             strData.addRow(strLine);
+
+             if (((i - preIndex) * 1.0 / pFrameList.size()) >= 0.01) {
+                 preIndex = i;
+                 emit sigCurrentCollectingFrameProgress(QVariant(i * 1.0 / pFrameList.size() * 100).toInt());
+                 QApplication::processEvents();
+             }
+         }
      }else if(item1.getFrameTypeStr() == "LIN STD"){
          strLine << "Index" << "Time(ms)" << "ID" << "Direction" << "DLC" << "Data";
 
@@ -317,4 +325,28 @@ bool ConvertorWorker::collectFrameToStringData(QtCSV::StringData &strData, QList
      }
 
     return true;
+}
+
+QString ConvertorWorker::formatHexNumber(uint64_t input)
+       {
+           if (input < 256)
+               return QString::number(input, 16).toUpper().rightJustified(2,'0');
+           if (input < 65536)
+               return QString::number(input, 16).toUpper().rightJustified(4,'0');
+           if (input < 4294967296)
+               return QString::number(input, 16).toUpper().rightJustified(8,'0');
+           return QString::number(input, 16).toUpper().rightJustified(16,'0');
+       }
+
+QString ConvertorWorker::formatByteArray(const void* data, int length)
+{
+    QString tempStr;
+
+    for (int i = 0; i < length; i++)
+    {
+        tempStr.append(formatHexNumber(reinterpret_cast<const unsigned char*>(data)[i] & 0xFF));
+        if (i < length - 1)
+            tempStr.append(" ");
+    }
+    return tempStr;
 }
