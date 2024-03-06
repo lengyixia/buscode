@@ -159,10 +159,9 @@ int ConnObject::getUsedRealChnNum()
 
 void ConnObject::onSpxThreadToUiThread(QList<Channel> chnList)
 {
-    for(int i =0;i<chnList.size();++i)
-        qDebug() << chnList.at(i).name;
+//    for(int i =0;i<chnList.size();++i)
+//        qDebug() << chnList.at(i).name;
     m_avilChnList = chnList;
-
     emit realChnNumChange();
 }
 

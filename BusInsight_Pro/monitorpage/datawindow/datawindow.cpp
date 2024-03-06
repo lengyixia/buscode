@@ -2,6 +2,7 @@
 #include "framedata.h"
 #include "dbobjselectdialog.h"
 #include "utils.h"
+#include "signaldisplaydialog.h"
 
 #include <QMenu>
 #include <QToolBar>
@@ -145,46 +146,13 @@ void DataWindow::addselectSignal(QString chnname, QString signalName)
 
 void DataWindow::addSignal()
 {
-    if(!m_sigSelectDialog)
+    auto tupleList = AppSingleton<SignalDisplayDialog>::instance().getSignalInfo();
+    QList<std::pair<QString,QString>> pairList;
+    for(const auto &[vName,sigName,id] : tupleList)
     {
-        m_sigSelectDialog = new AllDbcSignalSelectDialog(this);
+        pairList.append(std::make_pair(vName,sigName));
     }
-    if(!m_sigSelectDialog->customExec()) return;
-
-    QList<std::pair<QString,QString>> sigList;
-    if(!m_sigSelectDialog->getSelectSignal(sigList)) return;
-
-    addNewSignals(sigList);
-//    //Vector::DBC::Network *pNetwork = pro->getDbcNetwork(busId);
-//    if(IS_BUS_FLEXRAY(m_bus))
-//    {
-//        if (pro->m_fibexSignalSelectDialog->exec()) {
-//            QVariant var = pro->m_fibexSignalSelectDialog->getSelectedObject();
-//            if (var.isValid()) {
-//                addSignalName(var.toString(), true);
-//                m_mdiSectionConfig[var.toString()]="1";
-//            }
-//        }
-//    }
-//    else if(IS_BUS_CAN(m_bus))
-//    {
-//        if (pro->m_dbcsignalSelectDialog->exec()) {
-//            QVariant var = pro->m_dbcsignalSelectDialog->getSelectedObject();
-//            if (var.isValid()) {
-//                addSignalName(var.toString(), true);
-//                m_mdiSectionConfig[var.toString()]="1";
-//            }
-//        }
-//    }
-//    else if(pro->m_ldfSignalSelectDialog->exec()) //LIN
-//    {
-//        auto var =pro->m_ldfSignalSelectDialog->getSelectedObject();
-//        if(var.isValid())
-//        {
-//            addSignalName(var.toString(), true);
-//            m_mdiSectionConfig[var.toString()]="1";
-//        }
-//    }
+    addNewSignals(pairList);
 }
 
 void DataWindow::removeSignal()
@@ -222,8 +190,10 @@ void DataWindow::removeSignal()
 
 void DataWindow::findSignal()
 {
-    const QString rName = AllDbcSignalSelectDialog::getRealSigName();
-    if(rName.isEmpty()) return;
+    auto tupleList = AppSingleton<SignalDisplayDialog>::instance().getSignalInfo();
+    if(tupleList.isEmpty()) return;
+    const auto &[vName,sigName,id] = tupleList.last();
+    const QString rName = QString("%1:%2").arg(vName).arg(sigName);
 
     for(int i =0;i<tableWidget->rowCount();++i)
     {
@@ -237,7 +207,6 @@ void DataWindow::findSignal()
             return;
         }
     }
-
     AppMessageBox::information(this,"Find failed",QString("There is no signal for %1").arg(rName));
 }
 

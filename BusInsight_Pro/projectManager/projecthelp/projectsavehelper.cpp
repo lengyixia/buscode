@@ -203,6 +203,11 @@ void ProjectSaveHelper::addWidget(SendLinMsgWidget *w)
     m_sendLinMsgList.push_back(w);
 }
 
+void ProjectSaveHelper::addWidget(SendFxrMsgWidget *w)
+{
+    m_sendFxrMsgList.push_back(w);
+}
+
 void ProjectSaveHelper::addWidget(CanPanelWidget *w)
 {
     m_canPanelList.push_back(w);
@@ -212,7 +217,6 @@ void ProjectSaveHelper::addWidget(ReplayCanWidget *w)
 {
     m_replayList.push_back(w);
 }
-
 
 void ProjectSaveHelper::addWidget(DiagnosticWindow *w)
 {
@@ -262,6 +266,11 @@ void ProjectSaveHelper::removeWidget(SendCanMsgWidget *w)
 void ProjectSaveHelper::removeWidget(SendLinMsgWidget *w)
 {
     m_sendLinMsgList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(SendFxrMsgWidget *w)
+{
+    m_sendFxrMsgList.removeOne(w);
 }
 
 void ProjectSaveHelper::removeWidget(CanPanelWidget *w)

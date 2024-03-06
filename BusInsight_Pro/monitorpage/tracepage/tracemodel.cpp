@@ -13,7 +13,7 @@ TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
     , m_view(view)
     , m_timeMode(TraceTimeMode::Absoule)
 {
-    m_headerList << "Time" << "Name" << "Chn" << "ID" << "Frame Type"
+    m_headerList << "Time" << "Name" << "Chn" << "ID" << "Cycle" << "Frame Type"
                  << "Brs" << "Dir"  << "Data Len" << "Info" << "Data";
     m_rootItem = new TraceItem(0,QList<QVariant>(),nullptr);
 }
@@ -131,16 +131,13 @@ QString TraceModel::buildValueStringStr(const SigValueInfo &info)
 void TraceModel::setViewColumnWidth()
 {
     //设置列宽
-    m_view->setColumnWidth(0,100);
-    m_view->setColumnWidth(1,70);
-    m_view->setColumnWidth(2,80);
-    m_view->setColumnWidth(3,65);
-    m_view->setColumnWidth(4,110);
-    m_view->setColumnWidth(5,50);
-    m_view->setColumnWidth(6,40);
-    m_view->setColumnWidth(7,75);
-    m_view->setColumnWidth(8,80);
-
+    QVector<int> widths = {
+      100,70,80,76,46,110,50,40,75,80
+    };
+    for(int i =0;i<widths.size();++i)
+    {
+        m_view->setColumnWidth(i,widths[i]);
+    }
 }
 
 void TraceModel::setMaxRow(int row)

@@ -18,13 +18,15 @@ public:
     QString getIdStr();
     QString getFrameTypeStr();
     bool isBrs();
+    QString getBrsStr();
+    QString getCycleStr();
     QString getInfo();
-
-    QString vChnName;
-    QString nodeName;   //消息所在数据库的节点名称
 
     std::shared_ptr<RxDataMessage> rxMsg;
     QMap<QString,SigValueInfo> sigMap;
+
+    QString vChnName;
+    QString nodeName;   //消息所在数据库的节点名称
     //时间都精确到毫秒
     qint64 absolutTime;
     qint64 relativeTime;

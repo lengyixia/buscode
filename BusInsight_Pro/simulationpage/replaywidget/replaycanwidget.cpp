@@ -1,18 +1,20 @@
 #include "replaycanwidget.h"
 #include "ui_replaycanwidget.h"
-#include <QDebug>
 #include "interfacepage.h"
-#include <QComboBox>
 #include "recvhandle.h"
 #include "connobject.h"
 #include "projectobject.h"
-#include <QStandardItemModel>
-#include <QFileDialog>
 #include "replaythread.h"
 #include "wizbus_basic.h"
 #include "appmessagebox.h"
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
+#include "nodedisplaydialog.h"
+
+#include <QDebug>
+#include <QComboBox>
+#include <QStandardItemModel>
+#include <QFileDialog>
 
 static QString lastPath = "./";
 extern bool isChinese;
@@ -254,10 +256,7 @@ void ReplayCanWidget::on_sliderMultiple_valueChanged(int value)
 //select node
 void ReplayCanWidget::on_pbSelectNodeFromDBC_clicked()
 {
-    AllDbcNodeSelectDialog d(this);
-    if(!d.customExec()) return;
-    QList<QPair<QString,QString>> chnNodeList;
-    if(!d.getSelectedNodes(chnNodeList)) return;
+    auto chnNodeList = AppSingleton<NodeDisplayDialog>::instance().getNodeName();
 
     bool hasRepeat = false;
     for(const auto &chnNode : chnNodeList)

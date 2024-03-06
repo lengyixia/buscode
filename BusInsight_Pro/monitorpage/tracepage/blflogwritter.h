@@ -22,6 +22,9 @@ private:
     bool openFile();
     void closeFile();
 
+    void writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int chnIdx);
+    void writeFxrFrame(const std::shared_ptr<BusDataFrame> &frame,int chnIdx);
+
 private:
     QString m_fileName;
     int m_maxLogFileNumber; //日志个数（存满一个文件就往下一个文件存）
@@ -30,8 +33,11 @@ private:
 
     bool m_bSuccess = true;
     HANDLE m_blfFile = INVALID_HANDLE_VALUE;
+    //can
     VBLCANMessage1 m_canFrm;
     VBLCANFDMessage64_1 m_canFdFrm;
+    //fxr
+    VBLFLEXRAYVFrReceiveMsgEx m_fxrFrm;
 };
 
 #endif // BLFLOGWRITTER_H

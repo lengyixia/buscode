@@ -57,12 +57,13 @@ QVariant TraceItem::data(int column)
             case 1: return m_dataFrame->nodeName;
             case 2: return m_dataFrame->vChnName;
             case 3: return m_dataFrame->getIdStr();
-            case 4: return m_dataFrame->getFrameTypeStr();
-            case 5: return m_dataFrame->isBrs() ? "Yes" : "No";
-            case 6: return m_dataFrame->rxMsg->isTx ? "Tx" : "Rx";
-            case 7: return m_dataFrame->rxMsg->dataLeng;
-            case 8: return m_dataFrame->getInfo();
-            case 9: return QByteArray((char*)m_dataFrame->rxMsg->data,m_dataFrame->rxMsg->dataLeng).toHex(' ');
+            case 4: return m_dataFrame->getCycleStr();
+            case 5: return m_dataFrame->getFrameTypeStr();
+            case 6: return m_dataFrame->getBrsStr();
+            case 7: return m_dataFrame->rxMsg->isTx ? "Tx" : "Rx";
+            case 8: return m_dataFrame->rxMsg->dataLeng;
+            case 9: return m_dataFrame->getInfo();
+            case 10: return QByteArray((char*)m_dataFrame->rxMsg->data,m_dataFrame->rxMsg->dataLeng).toHex(' ');
         }
     }
     return column < m_data.size() ? m_data[column] : QVariant();

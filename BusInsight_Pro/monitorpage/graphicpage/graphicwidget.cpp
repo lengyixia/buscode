@@ -14,6 +14,7 @@
 #include "recvhandle.h"
 #include "busdataframe.h"
 #include "appmessagebox.h"
+#include "signaldisplaydialog.h"
 
 static const QString deleteSignalStr = "Delete Signal";
 static const QString changeValueStr = "Change Value";
@@ -236,6 +237,8 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     //布局
     // 创建水平布局管理器，用于 m_lbAxisInfo 和 m_tableWidget 上下布局
     QVBoxLayout *hLayout = new QVBoxLayout;
+    hLayout->setSpacing(0);
+    hLayout->setMargin(0);
     hLayout->addWidget(m_tableWidget);
     hLayout->addWidget(m_lbAxisInfo);
 
@@ -682,14 +685,15 @@ void GraphicWidget::updateCursor()
 
 void GraphicWidget::onAddActTriggered()
 {
-    AllDbcSignalSelectDialog d;
-    if(!d.customExec()) return;
-
-    QList<std::pair<QString,QString>> sigList;
-    if(!d.getSelectSignal(sigList)) return;
+    auto tupleList = AppSingleton<SignalDisplayDialog>::instance().getSignalInfo();
+    QList<std::pair<QString,QString>> pairList;
+    for(const auto &[vName,sigName,id] : tupleList)
+    {
+        pairList.append(std::make_pair(vName,sigName));
+    }
 
     bool flag = true;
-    for(const auto &pair : sigList)
+    for(const auto &pair : pairList)
     {
         flag = addSignal(pair.first,pair.second) && flag;
     }
@@ -737,8 +741,10 @@ void GraphicWidget::onDelSigTriggered()
 
 void GraphicWidget::onFindActTriggered()
 {
-    const QString rName = AllDbcSignalSelectDialog::getRealSigName();
-    if(rName.isEmpty()) return;
+    auto tupleList = AppSingleton<SignalDisplayDialog>::instance().getSignalInfo();
+    if(tupleList.isEmpty()) return;
+    const auto &[vName,sigName,id] = tupleList.last();
+    const QString rName = QString("%1:%2").arg(vName).arg(sigName);
 
     for(int i =0;i<m_tableWidget->rowCount();++i)
     {

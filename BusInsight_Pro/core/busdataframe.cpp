@@ -87,6 +87,25 @@ bool BusDataFrame::isBrs()
     return false;
 }
 
+QString BusDataFrame::getBrsStr()
+{
+    if(rxMsg->protocol==BusCAN)
+    {
+        if(rxMsg->option.CanOption.option & 0x40) return "Yes";
+        else return "No";
+    }
+    return "";
+}
+
+QString BusDataFrame::getCycleStr()
+{
+    if(rxMsg->protocol==BusFLEXRAY)
+    {
+        return QString::number(rxMsg->option.FrOption.cycleCount);
+    }
+    return "";
+}
+
 QString BusDataFrame::getInfo()
 {
     return errorMap.contains(rxMsg->m_errCode.errCode) ? errorMap[rxMsg->m_errCode.errCode] : "Other Error";
@@ -134,7 +153,38 @@ void BusDataFrame::fillLinDbInfo()
 
 void BusDataFrame::fillFxrDbInfo()
 {
+    auto fxrFile = AppSingleton<DataBaseManager>::instance().getFibexHandle(vChnName);
+    if(!fxrFile) return;
 
+    auto fxrChannel = fxrFile->fibex()->m_channels.begin().value();
+    auto fxrFrames = fxrChannel->m_slotFrames.values(rxMsg->m_Id.flexrayId.slotId);
+    ASAM::FIBEX::FBFrame *fxrFrame = nullptr;
+    for(auto &frame : fxrFrames)
+    {
+        if((rxMsg->option.FrOption.cycleCount - frame->m_baseCycle) % frame->m_cycleRepetition==0)
+        {
+            fxrFrame = frame;
+            break;
+        }
+    }
+    if(!fxrFrame) return;
+
+    nodeName = fxrFrame->name();
+    rxMsg->m_Id.flexrayId.offset = fxrFrame->m_baseCycle;
+    rxMsg->m_Id.flexrayId.repetition = fxrFrame->m_cycleRepetition;
+    if(fxrFrame->byteLength()<=rxMsg->dataLeng)
+    {
+        for(const auto &it : fxrFrame->m_signals)
+        {
+            SigValueInfo info;
+            info.rawValue = it->decode(rxMsg->data);
+            info.phyValue = it->rawToPhysicalValue(info.rawValue);
+            info.unit = it->m_unit;
+            info.description = it->description();
+            it->getTextValues(rxMsg->data,info.valueString,info.valueDescription);
+            sigMap.insert(it->name(),info);
+        }
+    }
 }
 
 qint64 BusDataFrame::calAbsoluteTime()

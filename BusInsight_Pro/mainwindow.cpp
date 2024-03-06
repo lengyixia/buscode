@@ -944,6 +944,7 @@ void MainWindow::newFxrMsgWindow()
 {
     QString windowName = tr("Send FlexRay Message Window %1").arg(m_sendMsgNum);
     SendFxrMsgWidget *s = new SendFxrMsgWidget;
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     auto *sub = createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendMsgNum);
     sub->resize(1100,700);
 }

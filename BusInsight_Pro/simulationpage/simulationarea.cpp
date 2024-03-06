@@ -15,6 +15,7 @@
 #include "canconfigurationwidget.h"
 #include "projectobject.h"
 #include "appmessagebox.h"
+#include "nodedisplaydialog.h"
 
 extern bool isChinese;
 SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
@@ -216,11 +217,5 @@ VirtualNode *SimulationArea::createFxrNode()
 
 QString SimulationArea::getDbNodeName()
 {
-    QString pickname;
-    DbNodeSelectDialog dbNodeSelDialog(m_channel,this);
-    if(dbNodeSelDialog.customExec())
-    {
-        dbNodeSelDialog.getSelectedNode(pickname);
-    }
-    return pickname;
+    return AppSingleton<NodeDisplayDialog>::instance().getNodeName(m_channel);
 }

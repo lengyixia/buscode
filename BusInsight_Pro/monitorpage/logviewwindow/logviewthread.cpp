@@ -75,6 +75,7 @@ void LogViewThread::run()
     bool bSuccess = true;
     VBLCANMessage1 canFrm1;
     VBLCANFDMessage64_1 canFdFrm1;
+    VBLFLEXRAYVFrReceiveMsgEx fxrFrm;
 
     //开始解析数据
     for(int i =0;i<CountPerPage;++i)
@@ -111,6 +112,14 @@ void LogViewThread::run()
                     bSuccess = bSuccess && BLFreeObject(blfFile, &canFdFrm1.mHeader.mBase);
                 }
 
+                break;
+            }
+            case BL_OBJ_TYPE_FR_RCVMESSAGE_EX:
+            {
+                fxrFrm.mHeader.mBase = base;
+                bSuccess = bSuccess && BLReadObjectSecure(blfFile,&fxrFrm.mHeader.mBase,sizeof(fxrFrm));
+                dataframe = parseObjectToFxrFrame(fxrFrm,StartTimeStamp);
+                bSuccess = bSuccess && BLFreeObject(blfFile,&fxrFrm.mHeader.mBase);
                 break;
             }
             default:
@@ -176,6 +185,23 @@ std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFdFrame(const VBLCA
     frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
     frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
     memcmp(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
+    return frame;
+}
+
+std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToFxrFrame(const VBLFLEXRAYVFrReceiveMsgEx &fxrMsg, quint64 startTimeStamp)
+{
+    auto frame = std::make_shared<BusDataFrame>();
+    frame->absolutTime = fxrMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->relativeTime = calRelativeTime(frame->absolutTime);
+    frame->currentTime = calCurrentTime(frame->absolutTime,startTimeStamp);
+    frame->vChnName = QString("FlexRay-%1").arg(static_cast<int>(fxrMsg.mChannel));
+    frame->rxMsg->m_Id.flexrayId.slotId = fxrMsg.mFrameId;
+    frame->rxMsg->option.FrOption.cycleCount = fxrMsg.mCycle;
+    frame->rxMsg->protocol = BusFLEXRAY;
+    frame->rxMsg->isTx = (fxrMsg.mDir != 0);
+    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->dataLeng = fxrMsg.mDataCount;
+    memcpy(frame->rxMsg->data,fxrMsg.mDataBytes,frame->rxMsg->dataLeng);
     return frame;
 }
 

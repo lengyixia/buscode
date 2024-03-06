@@ -43,7 +43,6 @@ DatabaseLoadRow::DatabaseLoadRow(const Channel &chn, QWidget *parent)
 
 DatabaseLoadRow::~DatabaseLoadRow()
 {
-    qDebug() << __func__;
     DataBaseManager &obj = AppSingleton<DataBaseManager>::instance();
     obj.unLoadDatabase(m_channel);
 }
