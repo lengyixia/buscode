@@ -51,6 +51,7 @@ FORMS += \
     upgrade/updateDialog.ui
 
 HEADERS += \
+    Log2CsvConvertor/logparser.h \
     aboutdialog/aboutdialog.h \
     app_version.h \
     Log2CsvConvertor/log2csv.h \
@@ -202,6 +203,7 @@ HEADERS += \
 
 
 SOURCES += \
+    Log2CsvConvertor/logparser.cpp \
     aboutdialog/aboutdialog.cpp \
     Log2CsvConvertor/log2csv.cpp \
     Log2CsvConvertor/logtocsvconvertor.cpp \

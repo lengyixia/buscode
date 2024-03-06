@@ -9,6 +9,7 @@
 #include "stringdata.h"
 #include "notifier.h"
 #include "busdataframe.h"
+#include "logparser.h"
 
 enum ConvertFinishedState {
     ConvertStoppedParsing,
@@ -80,9 +81,10 @@ private:
     void parseFromDBC(QtCSV::StringData &strData, BusDataFrame &fd);
     const QString SUFFIX_CSV = ".csv";
     QString m_inputLogName;
+    LogParser *m_logParser;
     QtCSV::Notifier *m_notifier;
     ConvertState m_convertState = ConvertStopped;
-
+    QList<BusDataFrame> m_frameList;
 };
 Q_DECLARE_METATYPE(ConvertFinishedState)
 

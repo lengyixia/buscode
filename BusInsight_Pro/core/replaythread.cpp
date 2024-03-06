@@ -80,30 +80,6 @@ void ReplayParseThread::parseObjectToCanFrame(const VBLCANMessage1 &canMsg)
     m_cacheList.push_back(frame);
 }
 
-void ReplayParseThread::parseObjectToCanFrame(const VBLCANMessage2 &canMsg)
-{
-    if(canMsg.mDLC>8) return;
-    bool isTx = CAN_MSG_DIR(canMsg.mFlags);
-    QString vname = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
-    quint32 id = canMsg.mID;
-    if(!needParse(isTx,vname,id)) return;
-
-    std::shared_ptr<BusDataFrame> frame(new BusDataFrame);
-    frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000000;
-    frame->relativeTime = calRelativeTime(frame->absolutTime);
-    frame->currentTime = canMsg.mHeader.mOriginalTimeStamp / 1000000;
-    frame->vChnName = m_replayInfo.channelMap[vname];
-    frame->rxMsg->m_Id.canId = id;
-    frame->rxMsg->protocol = BusCAN;
-    frame->rxMsg->isTx = isTx;
-    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
-    frame->rxMsg->dataLeng = dlc2DataSize(canMsg.mDLC);
-    memcmp(frame->rxMsg->data,canMsg.mData,frame->rxMsg->dataLeng);
-
-    QMutexLocker guard(&m_mutex);
-    m_cacheList.push_back(frame);
-}
-
 void ReplayParseThread::parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFdMsg)
 {
     if(canFdMsg.mDLC>15) return;
@@ -115,32 +91,6 @@ void ReplayParseThread::parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFd
     std::shared_ptr<BusDataFrame> frame(new BusDataFrame);
     frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000000;
     frame->relativeTime = calRelativeTime(frame->absolutTime);
-    frame->vChnName = m_replayInfo.channelMap[vname];
-    frame->rxMsg->m_Id.canId = id;
-    frame->rxMsg->protocol = BusCAN;
-    frame->rxMsg->option.CanOption.option |= 0x80;
-    if(canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData) frame->rxMsg->option.CanOption.option |= 0x40;
-    frame->rxMsg->isTx = isTx;
-    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
-    frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
-    memcmp(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
-
-    QMutexLocker guard(&m_mutex);
-    m_cacheList.push_back(frame);
-}
-
-void ReplayParseThread::parseObjectToCanFdFrame(const VBLCANFDMessage64_2 &canFdMsg)
-{
-    if(canFdMsg.mDLC>15) return;
-    bool isTx = canFdMsg.mDir;
-    QString vname = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
-    quint32 id = canFdMsg.mID;
-    if(!needParse(isTx,vname,id)) return;
-
-    std::shared_ptr<BusDataFrame> frame(new BusDataFrame);
-    frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000000;
-    frame->relativeTime = calRelativeTime(frame->absolutTime);
-    frame->currentTime = canFdMsg.mHeader.mOriginalTimeStamp / 1000000;
     frame->vChnName = m_replayInfo.channelMap[vname];
     frame->rxMsg->m_Id.canId = id;
     frame->rxMsg->protocol = BusCAN;
