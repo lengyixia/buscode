@@ -164,7 +164,7 @@ std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFrame(const VBLCANM
     frame->rxMsg->isTx = CAN_MSG_DIR(canMsg.mFlags);
     frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
     frame->rxMsg->dataLeng = dlc2DataSize(canMsg.mDLC);
-    memcmp(frame->rxMsg->data,canMsg.mData,frame->rxMsg->dataLeng);
+    memcpy(frame->rxMsg->data,canMsg.mData,frame->rxMsg->dataLeng);
     return frame;
 }
 
@@ -184,7 +184,7 @@ std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFdFrame(const VBLCA
     frame->rxMsg->isTx = canFdMsg.mDir;
     frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
     frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
-    memcmp(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
+    memcpy(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
     return frame;
 }
 

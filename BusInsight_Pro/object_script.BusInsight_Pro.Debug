@@ -1,3 +1,4 @@
+../../make-out/x86/mid/BusInsight_Pro/debug/logparser.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/aboutdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/log2csv.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/logtocsvconvertor.o
@@ -146,6 +147,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/PythonQtStdDecorators.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/misc.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/qrc_resource.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_logparser.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_aboutdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_log2csv.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_logtocsvconvertor.o

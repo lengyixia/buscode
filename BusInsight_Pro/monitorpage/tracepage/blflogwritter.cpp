@@ -35,6 +35,7 @@ bool BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
     if(m_blfFile == INVALID_HANDLE_VALUE)
     {
         if(!openFile()) return false;
+        m_firstTime = frame->absolutTime;
     }
 
     QStringList list = frame->vChnName.split("-");
@@ -150,7 +151,7 @@ void BlfLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int
 {
     if(frame->rxMsg->option.CanOption.option & 0x80)//canfd
     {
-        m_canFdFrm.mHeader.mObjectTimeStamp = frame->absolutTime * 1000000;
+        m_canFdFrm.mHeader.mObjectTimeStamp = (frame->absolutTime - m_firstTime) * 1000000;
         m_canFdFrm.mChannel = chnIdx;
         m_canFdFrm.mDLC = dataSize2Dlc(frame->rxMsg->dataLeng);
         m_canFdFrm.mID = frame->getId();
@@ -162,7 +163,7 @@ void BlfLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int
     }
     else//canstd
     {
-        m_canFrm.mHeader.mObjectTimeStamp = frame->absolutTime * 1000000;
+        m_canFrm.mHeader.mObjectTimeStamp = (frame->absolutTime - m_firstTime) * 1000000;
         m_canFrm.mChannel = chnIdx;
         m_canFrm.mDLC = frame->rxMsg->dataLeng;
         memcpy(m_canFrm.mData, frame->rxMsg->data, m_canFrm.mDLC);
@@ -175,7 +176,7 @@ void BlfLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int
 
 void BlfLogWritter::writeFxrFrame(const std::shared_ptr<BusDataFrame> &frame,int chnIdx)
 {
-    m_fxrFrm.mHeader.mObjectTimeStamp = frame->absolutTime * 1000000;
+    m_fxrFrm.mHeader.mObjectTimeStamp = (frame->absolutTime - m_firstTime) * 1000000;
     m_fxrFrm.mChannelMask = chnIdx;
     m_fxrFrm.mChannel = m_fxrFrm.mChannelMask;
     m_fxrFrm.mClusterNo = 0;

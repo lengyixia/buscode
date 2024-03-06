@@ -33,6 +33,7 @@ private:
 
     bool m_bSuccess = true;
     HANDLE m_blfFile = INVALID_HANDLE_VALUE;
+    quint64 m_firstTime = 0;
     //can
     VBLCANMessage1 m_canFrm;
     VBLCANFDMessage64_1 m_canFdFrm;
