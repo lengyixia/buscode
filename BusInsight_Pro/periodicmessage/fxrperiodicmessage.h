@@ -2,6 +2,10 @@
 #define FXRPERIODICMESSAGE_H
 
 #include <QString>
+namespace  ASAM::FIBEX {
+    class FBFrame;
+}
+class FibexFrameKey;
 
 enum class FxrMsgColumn
 {
@@ -21,6 +25,7 @@ class FxrPeriodicMessage
 public:
     FxrPeriodicMessage(quint16 id = 0,quint8 offset = 0,quint8 repetition = 1,QString chnName = "FlexRay-1",quint8 sync = 0,
                        bool nf = false,bool pp = false,QByteArray message = QByteArray(32,0),bool enable = false,quint8 txFlag = 1);
+    FxrPeriodicMessage(const QString &chnName,const FibexFrameKey &key,ASAM::FIBEX::FBFrame *frame);
     ~FxrPeriodicMessage();
 
     void setId(quint16 id) { m_id = id; }

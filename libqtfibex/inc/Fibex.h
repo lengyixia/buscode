@@ -53,9 +53,8 @@ public:
     const FBEcu *getNodeByName(const QString &nodeName, const QString &channelName = "Channel_A");
     const FBFrame *getFrameByName(const QString &frameName);
     bool createSigByUpdatebit();
-private:
-
-
+    FBSignal *findSignalByName(const QString &sigName);
+    std::pair<FBSignal *, FBFrame *> findSignalAndFrameByName(const QString &sigName);
 };
 
 }

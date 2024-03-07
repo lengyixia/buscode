@@ -9,7 +9,6 @@
 #include <QMargins>
 
 #include "qcustomplot.h"
-#include "dbobjselectdialog.h"
 #include "databasemanager.h"
 #include "recvhandle.h"
 #include "busdataframe.h"
@@ -42,26 +41,50 @@ static QColor getColor(int idx)
     return colorList.at(idx % colorList.size());
 }
 
-//<是否有描述，最小值，最大值，描述>
+//<是否有描述，最小值，最大值，<信号值,名称>>
 static std::tuple<bool,int,int,QMap<int,QString>> getSigLimitsAndDescriptions(const QString &chnName,const QString &sigName)
 {
     Channel::ChannelType type = Channel::getTypeByStr(chnName);
     DataBaseManager &obj = AppSingleton<DataBaseManager>::instance();
     std::tuple<bool,int,int,QMap<int,QString>> ret = std::make_tuple(false,INT_MAX,0,QMap<int,QString>());
+    auto &[has,min,max,sigMap] = ret;
 
     if(type == Channel::CanChannel)
     {
         Vector::DBC::Network *network = obj.getDbcNetwork(chnName);
         if(!network) return ret;
         Vector::DBC::Signal *sig = network->findSignalByName(sigName);
-        if(!sig || sig->valueDescriptions.size()==0) return ret;
-        std::get<0>(ret) = true;
+        if(!sig) return ret;
+        has = true;
+        min = sig->minimumPhyValue();
+        max = sig->maximumPhyValue();
         for(auto it = sig->valueDescriptions.constBegin();it!=sig->valueDescriptions.constEnd();++it)
         {
-            int value = static_cast<int>(it.key());
-            std::get<1>(ret) = qMin(std::get<1>(ret),value);
-            std::get<2>(ret) = qMax(std::get<2>(ret),value);
-            std::get<3>(ret).insert(value,it.value());
+            sigMap.insert(it.key(),it.value());
+        }
+    }
+    else if(type == Channel::LinChannel)
+    {
+        auto network = obj.getLdfNetwork(chnName);
+        if(!network) return ret;
+        auto sig = network->getSignalByName(chnName);
+        if(!sig) return ret;
+        has = true;
+        min = sig->minimumPhyValue();
+        max = sig->maximumPhyValue();
+    }
+    else if(type == Channel::FxrChannel)
+    {
+        auto network = obj.getFibexNetwork(chnName);
+        if(!network) return ret;
+        auto sig = network->findSignalByName(sigName);
+        if(!sig) return ret;
+        has = true;
+        min = sig->m_minimumPhysicalValue;
+        max = sig->m_maximumPhysicalValue;
+        for(auto it = sig->m_valueDescriptions.constBegin();it!=sig->m_valueDescriptions.constEnd();++it)
+        {
+            sigMap.insert(it.key(),it.value());
         }
     }
     else
@@ -309,10 +332,10 @@ bool GraphicWidget::addSignal(const QString &chnName, const QString &sigName)
     QColor color = getColor(row);
 
     //获取最大最小值，以及描述信息
-    auto [ret,min,max,sigMap] = getSigLimitsAndDescriptions(chnName,sigName);
+    auto [has,min,max,sigMap] = getSigLimitsAndDescriptions(chnName,sigName);
     QString minStr = "/";
     QString maxStr = "/";
-    if(ret)
+    if(has)
     {
         minStr = QString("[%1]%2").arg(QString::number(min),sigMap[min]);
         maxStr = QString("[%1]%2").arg(QString::number(max),sigMap[max]);

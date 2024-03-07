@@ -27,28 +27,7 @@ void FxrPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
         FibexFrameKey key(frame->m_slotId,frame->m_baseCycle,frame->m_cycleRepetition);
         auto *fbFrame = fbChannel->m_frames.value(key,nullptr);
 
-        FxrPeriodicMessage *fpm = new FxrPeriodicMessage;
-        if(fbFrame)
-        {
-            fpm->setId(fbFrame->m_slotId);
-            fpm->setOffset(fbFrame->m_baseCycle);
-            fpm->setRepetition(fbFrame->m_cycleRepetition);
-
-            QByteArray rawData(fbFrame->m_fxFrame->m_byteLength,0);
-            for(auto pSignal : frame->m_signals)
-            {
-                double value = 0.0;
-                pSignal->getSigCurRawValue(value);
-                pSignal->encode((uint8_t *)rawData.data(),value);
-            }
-            fpm->setMessage(rawData);
-        }
-        else
-        {
-            fpm->setId(key.m_slotId);
-            fpm->setOffset(key.m_baseCycle);
-            fpm->setRepetition(key.m_cycleRepetition);
-        }
+        FxrPeriodicMessage *fpm = new FxrPeriodicMessage(m_chnName,key,fbFrame);
         fpm->setEnable(true);
         m_fxrperiodicMsgs.push_back(fpm);
     }

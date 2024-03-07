@@ -31,12 +31,12 @@ FORMS += \
     monitorpage/tracepage/tracepage.ui \
     monitorpage/tracepage/tracesettingdialog.ui \
     nodeconfiguration/can/ecu/canconfigurationwidget.ui \
-    nodeconfiguration/can/panel/canpanelwidget.ui \
-    nodeconfiguration/can/panel/panelsignalform.ui \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui \
+    nodeconfiguration/panelsignalform.ui \
     nodeconfiguration/hexeditdialog.ui \
     nodeconfiguration/lin/ecu/linconfigurationwidget.ui \
     nodeconfiguration/lin/schedule/linscheduledialog.ui \
+    nodeconfiguration/panelwidget.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
     simplecontrols/appinputdialog.ui \
@@ -111,13 +111,14 @@ HEADERS += \
     nodeconfiguration/can/ecu/cansigdelegate.h \
     nodeconfiguration/can/ecu/cansigmodel.h \
     nodeconfiguration/can/panel/canpanelwidget.h \
-    nodeconfiguration/can/panel/doubleslider.h \
-    nodeconfiguration/can/panel/panelsignalform.h \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.h \
     nodeconfiguration/flexray/ecu/fxrmsgdelegate.h \
     nodeconfiguration/flexray/ecu/fxrmsgmodel.h \
     nodeconfiguration/flexray/ecu/fxrsigdelegate.h \
     nodeconfiguration/flexray/ecu/fxrsigmodel.h \
+    nodeconfiguration/doubleslider.h \
+    nodeconfiguration/flexray/panel/fxrpanelwidget.h \
+    nodeconfiguration/panelsignalform.h \
     nodeconfiguration/hexeditdialog.h \
     nodeconfiguration/hexitemmodel.h \
     nodeconfiguration/hextableview.h \
@@ -128,6 +129,7 @@ HEADERS += \
     nodeconfiguration/lin/ecu/linsigdelegate.h \
     nodeconfiguration/lin/ecu/linsigmodel.h \
     nodeconfiguration/lin/schedule/linscheduledialog.h \
+    nodeconfiguration/panelwidget.h \
     periodicmessage/canperiodicmessage.h \
     periodicmessage/fxrperiodicmessage.h \
     periodicmessage/linperiodicmessage.h \
@@ -260,13 +262,14 @@ SOURCES += \
     nodeconfiguration/can/ecu/cansigdelegate.cpp \
     nodeconfiguration/can/ecu/cansigmodel.cpp \
     nodeconfiguration/can/panel/canpanelwidget.cpp \
-    nodeconfiguration/can/panel/doubleslider.cpp \
-    nodeconfiguration/can/panel/panelsignalform.cpp \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp \
     nodeconfiguration/flexray/ecu/fxrmsgdelegate.cpp \
     nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp \
     nodeconfiguration/flexray/ecu/fxrsigdelegate.cpp \
     nodeconfiguration/flexray/ecu/fxrsigmodel.cpp \
+    nodeconfiguration/doubleslider.cpp \
+    nodeconfiguration/flexray/panel/fxrpanelwidget.cpp \
+    nodeconfiguration/panelsignalform.cpp \
     nodeconfiguration/hexeditdialog.cpp \
     nodeconfiguration/hexitemmodel.cpp \
     nodeconfiguration/hextableview.cpp \
@@ -277,6 +280,7 @@ SOURCES += \
     nodeconfiguration/lin/ecu/linsigdelegate.cpp \
     nodeconfiguration/lin/ecu/linsigmodel.cpp \
     nodeconfiguration/lin/schedule/linscheduledialog.cpp \
+    nodeconfiguration/panelwidget.cpp \
     periodicmessage/canperiodicmessage.cpp \
     periodicmessage/fxrperiodicmessage.cpp \
     periodicmessage/linperiodicmessage.cpp \
@@ -377,6 +381,7 @@ INCLUDEPATH += $$PWD/nodeconfiguration/can/panel
 INCLUDEPATH += $$PWD/nodeconfiguration/lin/ecu
 INCLUDEPATH += $$PWD/nodeconfiguration/lin/schedule
 INCLUDEPATH += $$PWD/nodeconfiguration/flexray/ecu
+INCLUDEPATH += $$PWD/nodeconfiguration/flexray/panel
 INCLUDEPATH += $$PWD/periodicmessage
 INCLUDEPATH += $$PWD/uds
 INCLUDEPATH += $$PWD/projectManager

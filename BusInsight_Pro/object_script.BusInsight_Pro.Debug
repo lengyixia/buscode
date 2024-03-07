@@ -51,13 +51,14 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/cansigdelegate.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/cansigmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/canpanelwidget.o
-../../make-out/x86/mid/BusInsight_Pro/debug/doubleslider.o
-../../make-out/x86/mid/BusInsight_Pro/debug/panelsignalform.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/fxrconfigurationwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/fxrmsgdelegate.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/fxrmsgmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/fxrsigdelegate.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/fxrsigmodel.o
+../../make-out/x86/mid/BusInsight_Pro/debug/doubleslider.o
+../../make-out/x86/mid/BusInsight_Pro/debug/fxrpanelwidget.o
+../../make-out/x86/mid/BusInsight_Pro/debug/panelsignalform.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/hexeditdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/hexitemmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/hextableview.o
@@ -68,6 +69,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/linsigdelegate.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/linsigmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/linscheduledialog.o
+../../make-out/x86/mid/BusInsight_Pro/debug/panelwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/canperiodicmessage.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/fxrperiodicmessage.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/linperiodicmessage.o
@@ -188,11 +190,12 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_canmsgmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_cansigmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_canpanelwidget.o
-../../make-out/x86/mid/BusInsight_Pro/debug/moc_doubleslider.o
-../../make-out/x86/mid/BusInsight_Pro/debug/moc_panelsignalform.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_fxrconfigurationwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_fxrmsgmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_fxrsigmodel.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_doubleslider.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_fxrpanelwidget.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_panelsignalform.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_hexeditdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_hextableview.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_hierarchicalheaderview.o
@@ -201,6 +204,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_linmsgmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_linsigmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_linscheduledialog.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_panelwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_lintransmitter.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_sendcanmsgtask.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_projectmanager.o

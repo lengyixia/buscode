@@ -7,7 +7,6 @@
 #include "replaythread.h"
 #include "wizbus_basic.h"
 #include "appmessagebox.h"
-#include "dbobjselectdialog.h"
 #include "databasemanager.h"
 #include "nodedisplaydialog.h"
 

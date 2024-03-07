@@ -1,7 +1,7 @@
 #include "fxrperiodicmessage.h"
 #include "projectobject.h"
 #include "connobject.h"
-
+#include "FibexFile.h"
 #include <QDebug>
 
 #include "wizbus_flexray.h"
@@ -20,6 +20,38 @@ FxrPeriodicMessage::FxrPeriodicMessage(quint16 id, quint8 offset, quint8 repetit
     , m_enable(enable)
     , m_txFlag(txFlag)
 {
+    m_allFxrMsg.push_back(this);
+}
+
+FxrPeriodicMessage::FxrPeriodicMessage(const QString &chnName,const FibexFrameKey &key,ASAM::FIBEX::FBFrame *frame)
+    : m_chnName(chnName)
+    , m_sync(0)
+    , m_nf(false)
+    , m_pp(false)
+    , m_enable(false)
+    , m_txFlag(1)
+{
+    if(frame)
+    {
+        setId(frame->m_slotId);
+        setOffset(frame->m_baseCycle);
+        setRepetition(frame->m_cycleRepetition);
+
+        QByteArray rawData(frame->m_fxFrame->m_byteLength,0);
+        for(auto pSignal : frame->m_signals)
+        {
+            double value = 0.0;
+            pSignal->getSigCurRawValue(value);
+            pSignal->encode((uint8_t *)rawData.data(),value);
+        }
+        setMessage(rawData);
+    }
+    else
+    {
+        setId(key.m_slotId);
+        setOffset(key.m_baseCycle);
+        setRepetition(key.m_cycleRepetition);
+    }
     m_allFxrMsg.push_back(this);
 }
 
@@ -51,6 +83,7 @@ void FxrPeriodicMessage::setBitData(int column, quint8 data)
 
 void FxrPeriodicMessage::setEnable(bool enable)
 {
+    if(m_enable == enable) return;
     m_enable = enable;
 
     if(m_enable)

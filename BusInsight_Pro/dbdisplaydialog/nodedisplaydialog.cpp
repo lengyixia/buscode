@@ -11,9 +11,9 @@ NodeDisplayDialog::NodeDisplayDialog(QWidget *parent)
     ui->treeView->setSelectionMode(QAbstractItemView::SingleSelection);
 }
 
-QList<QPair<QString,QString>> NodeDisplayDialog::getNodeName()
+QList<QPair<QString,QString>> NodeDisplayDialog::getNodeName(DbDisplayDialog::ChannelFlag flag)
 {
-    resetChnList(getLoadDbChannels());
+    resetChnList(getLoadDbChannels(flag));
     return getSelectResult();
 }
 
