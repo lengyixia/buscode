@@ -15,6 +15,7 @@
 #include "datawindow.h"
 #include "appmessagebox.h"
 #include "projectobject.h"
+#include "signaldisplaydialog.h"
 
 CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent)
     : QWidget(parent)
@@ -200,12 +201,9 @@ void CanConfigurationWidget::onUpdateMsgModel(CanPeriodicMessage* msg,bool updat
 
 void CanConfigurationWidget::setMessageFromDb()
 {
-    DbcSignalSelectDialog d(m_channel,this);
-    QStringList sigNameList;
-    QList<quint32> msgdbcKeyList;
-    if(!d.customExec()) return;
-    if(!d.getSelectSignal(sigNameList, msgdbcKeyList)) return;
-    if(msgdbcKeyList.size()<=0) return;
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(m_channel);
+    if(sigInfoList.isEmpty()) return;
+    quint32 id = std::get<2>(sigInfoList.last());
 
     int row = ui->msgTableView->currentIndex().row();
     if(row == m_periodicMessages.size())//创建
@@ -213,7 +211,7 @@ void CanConfigurationWidget::setMessageFromDb()
         m_msgmodel->addNewRow(m_periodicMessages.size(),m_active);
     }
     //修改数据内容
-    m_periodicMessages[row]->setDataFromDb(m_channel.name,msgdbcKeyList[0]);
+    m_periodicMessages[row]->setDataFromDb(m_channel.name,id);
 }
 
 void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &index)
@@ -374,14 +372,9 @@ void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
 
 void CanConfigurationWidget::on_findBtn_clicked()
 {
-    DbcSignalSelectDialog d(m_channel);
-    d.customExec();
-    QStringList sigNameList;
-    QList<quint32> msgIdList;
-    if(!d.getSelectSignal(sigNameList,msgIdList)) return;
-
-    quint32 id = msgIdList.last();
-    QString sigName = sigNameList.last();
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(m_channel);
+    if(sigInfoList.isEmpty()) return;
+    auto &[vName,sigName,id] = sigInfoList.last();
 
     //先选择对应信号的消息
     int msgIdx = -1;

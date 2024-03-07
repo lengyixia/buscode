@@ -1,9 +1,11 @@
 #include "blflogwritter.h"
+#include "connobject.h"
+#include "conversion.h"
+#include "logformat.h"
+
 #include <QDebug>
 #include <QTextCodec>
 #include <QFile>
-#include "connobject.h"
-#include "conversion.h"
 
 static VBLFileStatisticsEx fileStatistics = { sizeof(VBLFileStatisticsEx) };
 static quint32 MaxFileSize = 100 * 1024 * 1024;
@@ -33,42 +35,18 @@ bool BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
     if(m_blfFile == INVALID_HANDLE_VALUE)
     {
         if(!openFile()) return false;
+        m_firstTime = frame->absolutTime;
     }
 
-    QStringList list = frame->vname.split("-");
+    QStringList list = frame->vChnName.split("-");
     if(list.size()!=2) return false;
-    int chnnum = list[1].toInt();
+    int chnIdx = list[1].toInt();
 
-    if(frame->frametype == BusDataFrame::FrameType::Can)
-    {
-        if(frame->iscanfd)//canfd
-        {
-            m_canFdFrm.mHeader.mObjectTimeStamp = frame->absolutTime * 1000000;
-            m_canFdFrm.mHeader.mOriginalTimeStamp = frame->currentTime * 1000000;
-            m_canFdFrm.mChannel = chnnum;
-            m_canFdFrm.mDLC = dataSize2Dlc(frame->datalen);
-            m_canFdFrm.mID = frame->id;
-            m_canFdFrm.mFlags = 0x1000;  //indicate the frame is CANFD
-            memcpy(m_canFdFrm.mData, frame->data.data(), m_canFrm.mDLC);
-            m_canFdFrm.mDir = frame->istx ? 1 : 0;
-            m_canFdFrm.mBtrCfgArb = frame->isbrs ? 1 : 0;//是否启用brs
-            m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_canFdFrm.mHeader.mBase);
-        }
-        else//canstd
-        {
-            m_canFrm.mHeader.mObjectTimeStamp = frame->absolutTime * 1000000;
-            m_canFrm.mHeader.mOriginalTimeStamp = frame->currentTime * 1000000;
-            m_canFrm.mChannel = chnnum;
-            m_canFrm.mDLC = frame->datalen;
-            memcpy(m_canFrm.mData, frame->data.data(), m_canFrm.mDLC);
-            m_canFrm.mID = frame->id;
-            quint8 dir = frame->istx ? 1 : 0;
-            m_canFrm.mFlags = CAN_MSG_FLAGS(dir, 0);
-            m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_canFrm.mHeader.mBase);
-        }
-    }
+    if(frame->rxMsg->protocol == BusCAN) writeCanFrame(frame,chnIdx);
+    else if(frame->rxMsg->protocol == BusFLEXRAY) writeFxrFrame(frame,chnIdx);
+    else return true;
+
     m_bSuccess = m_bSuccess && BLGetFileStatisticsEx(m_blfFile, &fileStatistics);
-
     if(fileStatistics.mFileSize > m_maxLogFileSize)
     {
         closeFile();
@@ -82,21 +60,54 @@ bool BlfLogWritter::initCanHead()
     m_bSuccess = m_bSuccess && BLSetWriteOptions(m_blfFile, 6, 0);
     if(!m_bSuccess) return false;
 
-    memset(&m_canFrm, 0, sizeof(VBLCANMessage2));
+    //can
+    memset(&m_canFrm, 0, sizeof(VBLCANMessage1));
     m_canFrm.mHeader.mBase.mSignature = BL_OBJ_SIGNATURE;
     m_canFrm.mHeader.mBase.mHeaderSize = sizeof(m_canFrm.mHeader);
-    m_canFrm.mHeader.mBase.mHeaderVersion = 2;
+    m_canFrm.mHeader.mBase.mHeaderVersion = 1;
     m_canFrm.mHeader.mBase.mObjectType = BL_OBJ_TYPE_CAN_MESSAGE;
     m_canFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
-    m_canFrm.mHeader.mBase.mObjectSize = sizeof(VBLCANMessage2);
+    m_canFrm.mHeader.mBase.mObjectSize = sizeof(VBLCANMessage1);
+    memset(&m_canFdFrm, 0, sizeof(VBLCANFDMessage64_1));
     m_canFdFrm.mHeader.mBase.mSignature = BL_OBJ_SIGNATURE;
     m_canFdFrm.mHeader.mBase.mHeaderSize = sizeof(m_canFrm.mHeader);
-    m_canFdFrm.mHeader.mBase.mHeaderVersion = 2;
+    m_canFdFrm.mHeader.mBase.mHeaderVersion = 1;
     m_canFdFrm.mHeader.mBase.mObjectType = BL_OBJ_TYPE_CAN_FD_MESSAGE_64;
     m_canFdFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
-    m_canFdFrm.mHeader.mBase.mObjectSize = sizeof(VBLCANFDMessage64_2);
+    m_canFdFrm.mHeader.mBase.mObjectSize = sizeof(VBLCANFDMessage64_1);
+
+    //fxr
+    memset(&m_fxrFrm,0,sizeof(VBLFLEXRAYVFrReceiveMsgEx));
+    m_fxrFrm.mHeader.mBase.mSignature = BL_OBJ_SIGNATURE;
+    m_fxrFrm.mHeader.mBase.mHeaderSize = sizeof(m_fxrFrm.mHeader);
+    m_fxrFrm.mHeader.mBase.mHeaderVersion = 2;
+    m_fxrFrm.mHeader.mBase.mObjectType = BL_OBJ_TYPE_FR_RCVMESSAGE_EX;
+    m_fxrFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
+    m_fxrFrm.mHeader.mBase.mObjectSize = sizeof(VBLFLEXRAYVFrReceiveMsgEx);
 
     return true;
+}
+
+bool BlfLogWritter::setCurrentTime()
+{
+    /// @date: 2024.02.29 change by jyq
+    /// @brief:blf设定绝对时间
+    // 获取当前系统时间
+    QDateTime currentDateTime = QDateTime::currentDateTime();
+    SYSTEMTIME sysTime;
+
+    sysTime.wYear = currentDateTime.date().year();
+    sysTime.wMonth = currentDateTime.date().month();
+    sysTime.wDayOfWeek = currentDateTime.date().dayOfWeek();
+    sysTime.wDay = currentDateTime.date().day();
+
+    sysTime.wHour = currentDateTime.time().hour();
+    sysTime.wMinute = currentDateTime.time().minute();
+    sysTime.wSecond = currentDateTime.time().second();
+    sysTime.wMilliseconds = currentDateTime.time().msec();
+    bool succ = BLSetMeasurementStartTime(m_blfFile,&sysTime);
+
+    return succ;
 }
 
 bool BlfLogWritter::openFile()
@@ -112,6 +123,12 @@ bool BlfLogWritter::openFile()
     QTextCodec *code = QTextCodec::codecForName("GB2312");
     m_blfFile = BLCreateFile(code->fromUnicode(fileName).data(), GENERIC_WRITE);
     if(INVALID_HANDLE_VALUE == m_blfFile) return false;
+
+    if(!setCurrentTime())
+    {
+        closeFile();
+        return false;
+    }
 
     if(!initCanHead())
     {
@@ -130,65 +147,65 @@ void BlfLogWritter::closeFile()
     }
 }
 
-//static bool isFirst1 = true;
-//static quint64 firstTime1 = 0;
-//void BlfLogWritter::onCanMsgReadyRead(const std::vector<std::shared_ptr<wizbus::RxDataMessage> > &msgs)
-//{
-//    if(!m_bSuccess)
-//    {
-//        stopLog();
-//        return;
-//    }
+void BlfLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int chnIdx)
+{
+    if(frame->rxMsg->option.CanOption.option & 0x80)//canfd
+    {
+        m_canFdFrm.mHeader.mObjectTimeStamp = (frame->absolutTime - m_firstTime) * 1000000;
+        m_canFdFrm.mChannel = chnIdx;
+        m_canFdFrm.mDLC = dataSize2Dlc(frame->rxMsg->dataLeng);
+        m_canFdFrm.mID = frame->getId();
+        m_canFdFrm.mFlags = 0x1000;  //indicate the frame is CANFD
+        memcpy(m_canFdFrm.mData, frame->rxMsg->data, m_canFrm.mDLC);
+        m_canFdFrm.mDir = frame->rxMsg->isTx ? 1 : 0;
+        m_canFdFrm.mBtrCfgArb = (frame->rxMsg->option.CanOption.option & 0x40) ? 1 : 0;//是否启用brs
+        m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_canFdFrm.mHeader.mBase);
+    }
+    else//canstd
+    {
+        m_canFrm.mHeader.mObjectTimeStamp = (frame->absolutTime - m_firstTime) * 1000000;
+        m_canFrm.mChannel = chnIdx;
+        m_canFrm.mDLC = frame->rxMsg->dataLeng;
+        memcpy(m_canFrm.mData, frame->rxMsg->data, m_canFrm.mDLC);
+        m_canFrm.mID = frame->getId();
+        quint8 dir = frame->rxMsg->isTx ? 1 : 0;
+        m_canFrm.mFlags = CAN_MSG_FLAGS(dir, 0);
+        m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_canFrm.mHeader.mBase);
+    }
+}
 
-//    for(int i =0;i<msgs.size();++i)
-//    {
-//        quint64 sec = msgs[i]->m_timestamp.stamp.time_t;
-//        quint64 ms = msgs[i]->m_timestamp.stamp.millisecond;
-//        quint64 us = msgs[i]->m_timestamp.stamp.microsecond;
-//        quint64 timestamp =  sec * 1000000000 + ms * 1000000 + us * 1000;
-//        if(isFirst1)
-//        {
-//            firstTime1 = timestamp;
-//            isFirst1 = false;
-//        }
-//        timestamp -= firstTime1;
+void BlfLogWritter::writeFxrFrame(const std::shared_ptr<BusDataFrame> &frame,int chnIdx)
+{
+    m_fxrFrm.mHeader.mObjectTimeStamp = (frame->absolutTime - m_firstTime) * 1000000;
+    m_fxrFrm.mChannelMask = chnIdx;
+    m_fxrFrm.mChannel = m_fxrFrm.mChannelMask;
+    m_fxrFrm.mClusterNo = 0;
+    m_fxrFrm.mVersion = 2;
+    m_fxrFrm.mFrameId = frame->rxMsg->m_Id.flexrayId.slotId;
+    m_fxrFrm.mCycle = frame->rxMsg->option.FrOption.cycleCount;
+    m_fxrFrm.mDir = frame->rxMsg->isTx ? 1 : 0;
+    m_fxrFrm.mReservedW = 0;
+    m_fxrFrm.mData = 5;
+    m_fxrFrm.mHeaderCRC1 = 0;
+    m_fxrFrm.mHeaderCRC2 = 0;
+    m_fxrFrm.mByteCount = frame->rxMsg->dataLeng;
+    m_fxrFrm.mDataCount = m_fxrFrm.mByteCount;
+    memcpy(m_fxrFrm.mDataBytes,frame->rxMsg->data,frame->rxMsg->dataLeng);
+    m_fxrFrm.mFrameCRC = 0;
+    m_fxrFrm.mFrameLengthNS = 0;
 
-//        ConnObject &obj = AppSingleton<ConnObject>::instance();
-//        QString vname = obj.getVirualName(QString(msgs[i]->PortName));
-//        QStringList vnamesplit = vname.split("-");
-//        quint16 chnnum = vnamesplit.size() >= 2 ? vnamesplit[1].toUShort() : 1;
+    quint32 flag = 0;
+    flag |= FLAG_DATA_VALID;
+    flag |= FLAG_SEPARATE_LOGGING;
+    quint32 pduFlag = flag;
+    pduFlag |= FLAG_PDU_EVENT;
+    pduFlag |= FLAG_PDU_VALID;
+    pduFlag &= ~FLAG_SEPARATE_LOGGING;
+    m_fxrFrm.mFrameFlags = pduFlag;
+    m_fxrFrm.mFrameId1 = frame->rxMsg->m_Id.flexrayId.slotId;
+    m_fxrFrm.mPDUOffset = 0;
+    m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile,&m_fxrFrm.mHeader.mBase);
 
-//        if(msgs[i]->option.CanOption.option & 0x80) //CAN FD
-//        {
-//            m_canFdFrm.mHeader.mObjectTimeStamp = timestamp;
-//            m_canFdFrm.mChannel = chnnum;
-//            m_canFdFrm.mDLC = dataSize2Dlc(msgs[i]->dataLeng);
-//            m_canFdFrm.mID = msgs[i]->m_Id.canId;
-//            m_canFdFrm.mFlags = 0x1000;  //indicate the frame is CANFD
-//            memcpy(m_canFdFrm.mData, msgs[i]->data, m_canFrm.mDLC);
-//            m_canFdFrm.mDir = msgs[i]->isTx ? 1 : 0;
-//            m_canFdFrm.mBtrCfgArb = msgs[i]->option.CanOption.option & 0x40 ? 1 : 0;//是否启用brs
-//            m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_canFdFrm.mHeader.mBase);
-//        }
-//        else //CAN STD
-//        {
-//            m_canFrm.mHeader.mObjectTimeStamp = timestamp;
-//            m_canFrm.mChannel = chnnum;
-//            m_canFrm.mDLC = msgs[i]->dataLeng;
-//            memcpy(m_canFrm.mData, msgs[i]->data, m_canFrm.mDLC);
-//            m_canFrm.mID = msgs[i]->m_Id.canId;
-//            quint8 dir = msgs[i]->isTx ? 1 : 0;
-//            m_canFrm.mFlags = CAN_MSG_FLAGS(dir, 0);
-//            m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_canFrm.mHeader.mBase);
-//        }
-//        m_bSuccess = m_bSuccess && BLGetFileStatisticsEx(m_blfFile, &fileStatistics);
-//        //未对回滚做处理
-////        if ((MaxFileSize > 0) && (fileStatistics.mFileSize > MaxFileSize))
-////        {
-////            if (!rollOver())
-////            {
-////                return;
-////            }
-////        }
-//    }
-//}
+    m_fxrFrm.mFrameFlags = flag;
+    m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile,&m_fxrFrm.mHeader.mBase);
+}

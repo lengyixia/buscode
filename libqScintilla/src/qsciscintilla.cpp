@@ -3444,6 +3444,9 @@ QStringList QsciScintilla::get3rdCompletion(const QString &code, long row, long 
     pyTemp = PyModule_GetDict(PyImport_GetModule(pyMain));
 
     pyGetCompletionsFunc = PyDict_GetItemString(pyTemp, QString("get_completions").toUtf8().data());
+    /// @date: 2024.02.28 change by whm
+    /// @brief:程序到此如果pyGetCompletionsFunc为空，调用PyObject_CallObject会发生崩溃
+    if(!pyGetCompletionsFunc) return allCompletions;
     pyCompletions = PyObject_CallObject(pyGetCompletionsFunc, pyGetCompletionsArgs);
     int len = PyList_Size(pyCompletions);
     for (int i = 0; i < len; i++) {

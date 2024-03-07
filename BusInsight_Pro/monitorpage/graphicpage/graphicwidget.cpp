@@ -14,6 +14,7 @@
 #include "recvhandle.h"
 #include "busdataframe.h"
 #include "appmessagebox.h"
+#include "signaldisplaydialog.h"
 
 static const QString deleteSignalStr = "Delete Signal";
 static const QString changeValueStr = "Change Value";
@@ -236,6 +237,8 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     //布局
     // 创建水平布局管理器，用于 m_lbAxisInfo 和 m_tableWidget 上下布局
     QVBoxLayout *hLayout = new QVBoxLayout;
+    hLayout->setSpacing(0);
+    hLayout->setMargin(0);
     hLayout->addWidget(m_tableWidget);
     hLayout->addWidget(m_lbAxisInfo);
 
@@ -682,16 +685,12 @@ void GraphicWidget::updateCursor()
 
 void GraphicWidget::onAddActTriggered()
 {
-    AllDbcSignalSelectDialog d;
-    if(!d.customExec()) return;
-
-    QList<std::pair<QString,QString>> sigList;
-    if(!d.getSelectSignal(sigList)) return;
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
 
     bool flag = true;
-    for(const auto &pair : sigList)
+    for(const auto &[vName,sigName] : sigInfoList)
     {
-        flag = addSignal(pair.first,pair.second) && flag;
+        flag = addSignal(vName,sigName) && flag;
     }
 
     if(!flag)
@@ -737,8 +736,10 @@ void GraphicWidget::onDelSigTriggered()
 
 void GraphicWidget::onFindActTriggered()
 {
-    const QString rName = AllDbcSignalSelectDialog::getRealSigName();
-    if(rName.isEmpty()) return;
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
+    if(sigInfoList.isEmpty()) return;
+    const auto &[vName,sigName] = sigInfoList.last();
+    const QString rName = QString("%1:%2").arg(vName).arg(sigName);
 
     for(int i =0;i<m_tableWidget->rowCount();++i)
     {
@@ -967,9 +968,9 @@ void GraphicWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDa
 {
     for(const auto &frame : dataframes)
     {
-        for(auto it = frame->sigmap.cbegin();it!=frame->sigmap.cend();++it)
+        for(auto it = frame->sigMap.cbegin();it!=frame->sigMap.cend();++it)
         {
-            addCoordinatePoint(QString("%1:%2").arg(frame->vname).arg(it.key()),it.value(),frame->absolutTime);
+            addCoordinatePoint(QString("%1:%2").arg(frame->vChnName).arg(it.key()),it.value(),frame->absolutTime);
         }
     }
 }

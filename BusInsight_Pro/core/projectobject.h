@@ -41,6 +41,7 @@ signals:
 
     void updateMsgModel(CanPeriodicMessage *msg,bool updateSig);
     void updateMsgModel(LinPeriodicMessage *msg,bool updateSig);
+    void updateFxrMsgModel();
 
 private:
     QString m_projectPath;              //项目路径

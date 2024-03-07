@@ -54,6 +54,16 @@ void LogViewThread::run()
         return;
     }
 
+    /// @date: 2024.02.28 change by jyq
+    /// @brief:获取blf录制时间
+    VBLFileStatisticsEx test = {sizeof (test)};
+    BLGetFileStatisticsEx(blfFile,&test);
+    QDateTime dateTime(QDate(test.mMeasurementStartTime.wYear, test.mMeasurementStartTime.wMonth
+                             , test.mMeasurementStartTime.wDay),
+                       QTime(test.mMeasurementStartTime.wHour, test.mMeasurementStartTime.wMinute
+                             , test.mMeasurementStartTime.wSecond,test.mMeasurementStartTime.wMilliseconds)); // 设置日期时间
+    qint64 StartTimeStamp = dateTime.toMSecsSinceEpoch(); // 获取时间戳（毫秒为单位）
+
     //跳过不需要显示的数据
     for(int i =0;i<m_startIdx;++i)
     {
@@ -64,9 +74,8 @@ void LogViewThread::run()
 
     bool bSuccess = true;
     VBLCANMessage1 canFrm1;
-    VBLCANMessage2 canFrm2;
     VBLCANFDMessage64_1 canFdFrm1;
-    VBLCANFDMessage64_2 canFdFrm2;
+    VBLFLEXRAYVFrReceiveMsgEx fxrFrm;
 
     //开始解析数据
     for(int i =0;i<CountPerPage;++i)
@@ -88,15 +97,8 @@ void LogViewThread::run()
                 {
                     canFrm1.mHeader.mBase = base;
                     bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFrm1.mHeader.mBase, sizeof(canFrm1));
-                    dataframe = parseObjectToCanFrame(canFrm1);
+                    dataframe = parseObjectToCanFrame(canFrm1,StartTimeStamp);
                     bSuccess = bSuccess && BLFreeObject(blfFile, &canFrm1.mHeader.mBase);
-                }
-                else if(base.mHeaderVersion == 2)
-                {
-                    canFrm2.mHeader.mBase = base;
-                    bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFrm2.mHeader.mBase, sizeof(canFrm2));
-                    dataframe = parseObjectToCanFrame(canFrm2);
-                    bSuccess = bSuccess && BLFreeObject(blfFile, &canFrm2.mHeader.mBase);
                 }
                 break;
             }
@@ -106,16 +108,18 @@ void LogViewThread::run()
                 {
                     canFdFrm1.mHeader.mBase = base;
                     bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFdFrm1.mHeader.mBase, sizeof(canFdFrm1));
-                    dataframe = parseObjectToCanFdFrame(canFdFrm1);
+                    dataframe = parseObjectToCanFdFrame(canFdFrm1,StartTimeStamp);
                     bSuccess = bSuccess && BLFreeObject(blfFile, &canFdFrm1.mHeader.mBase);
                 }
-                else if(base.mHeaderVersion == 2)
-                {
-                    canFdFrm2.mHeader.mBase = base;
-                    bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFdFrm2.mHeader.mBase, sizeof(canFdFrm2));
-                    dataframe = parseObjectToCanFdFrame(canFdFrm2);
-                    bSuccess = bSuccess && BLFreeObject(blfFile, &canFdFrm2.mHeader.mBase);
-                }
+
+                break;
+            }
+            case BL_OBJ_TYPE_FR_RCVMESSAGE_EX:
+            {
+                fxrFrm.mHeader.mBase = base;
+                bSuccess = bSuccess && BLReadObjectSecure(blfFile,&fxrFrm.mHeader.mBase,sizeof(fxrFrm));
+                dataframe = parseObjectToFxrFrame(fxrFrm,StartTimeStamp);
+                bSuccess = bSuccess && BLFreeObject(blfFile,&fxrFrm.mHeader.mBase);
                 break;
             }
             default:
@@ -146,86 +150,74 @@ int LogViewThread::getLogCount()
     return count;
 }
 
-std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFrame(const VBLCANMessage1 &canMsg)
+std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFrame(const VBLCANMessage1 &canMsg, qint64 StartTimeStamp)
 {
     if(canMsg.mDLC>8) return nullptr;
 
     auto frame = std::make_shared<BusDataFrame>();
     frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000000;
     frame->relativeTime = calRelativeTime(frame->absolutTime);
-    frame->vname = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
-    //frame->msgname    //由fillSigInfo填写
-    frame->id = canMsg.mID;
-    frame->frametype = BusDataFrame::FrameType::Can;
-    frame->iscanfd = false;
-    frame->isbrs = false;
-    frame->istx = CAN_MSG_DIR(canMsg.mFlags);
-    frame->info = "Success";
-    frame->datalen = dlc2DataSize(canMsg.mDLC);
-    frame->data = QByteArray((char *)canMsg.mData,frame->datalen);
+    frame->currentTime = calCurrentTime(frame->absolutTime,StartTimeStamp);
+    frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
+    frame->rxMsg->m_Id.canId = canMsg.mID;
+    frame->rxMsg->protocol = BusCAN;
+    frame->rxMsg->isTx = CAN_MSG_DIR(canMsg.mFlags);
+    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->dataLeng = dlc2DataSize(canMsg.mDLC);
+    memcpy(frame->rxMsg->data,canMsg.mData,frame->rxMsg->dataLeng);
     return frame;
 }
 
-std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFrame(const VBLCANMessage2 &canMsg)
-{
-    if(canMsg.mDLC>8) return nullptr;
-
-    auto frame = std::make_shared<BusDataFrame>();
-    frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000000;
-    frame->relativeTime = calRelativeTime(frame->absolutTime);
-    frame->currentTime = canMsg.mHeader.mOriginalTimeStamp / 1000000;
-    frame->vname = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
-    //frame->msgname    //由fillSigInfo填写
-    frame->id = canMsg.mID;
-    frame->frametype = BusDataFrame::FrameType::Can;
-    frame->iscanfd = false;
-    frame->isbrs = false;
-    frame->istx = CAN_MSG_DIR(canMsg.mFlags);
-    frame->info = "Success";
-    frame->datalen = dlc2DataSize(canMsg.mDLC);
-    frame->data = QByteArray((char *)canMsg.mData,frame->datalen);
-    return frame;
-}
-
-std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFdMsg)
+std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFdMsg, qint64 StartTimeStamp)
 {
     if(canFdMsg.mDLC>15) return nullptr;
 
     auto frame = std::make_shared<BusDataFrame>();
     frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->currentTime = calCurrentTime(frame->absolutTime,StartTimeStamp);
     frame->relativeTime = calRelativeTime(frame->absolutTime);
-    frame->vname = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
-    //frame->msgname    //由fillSigInfo填写
-    frame->id = canFdMsg.mID;
-    frame->frametype = BusDataFrame::FrameType::Can;
-    frame->iscanfd = true;
-    frame->isbrs = (canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData);
-    frame->istx = canFdMsg.mDir;
-    frame->info = "Success";
-    frame->datalen = dlc2DataSize(canFdMsg.mDLC);
-    frame->data = QByteArray((char *)canFdMsg.mData,frame->datalen);
+    frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
+    frame->rxMsg->m_Id.canId = canFdMsg.mID;
+    frame->rxMsg->protocol = BusCAN;
+    frame->rxMsg->option.CanOption.option |= 0x80;
+    if(canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData) frame->rxMsg->option.CanOption.option |= 0x40;
+    frame->rxMsg->isTx = canFdMsg.mDir;
+    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
+    memcpy(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
     return frame;
 }
 
-std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFdFrame(const VBLCANFDMessage64_2 &canFdMsg)
+std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToFxrFrame(const VBLFLEXRAYVFrReceiveMsgEx &fxrMsg, quint64 startTimeStamp)
 {
-    if(canFdMsg.mDLC>15) return nullptr;
-
     auto frame = std::make_shared<BusDataFrame>();
-    frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->absolutTime = fxrMsg.mHeader.mObjectTimeStamp / 1000000;
     frame->relativeTime = calRelativeTime(frame->absolutTime);
-    frame->currentTime = canFdMsg.mHeader.mOriginalTimeStamp / 1000000;
-    frame->vname = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));;
-    //frame->msgname    //由fillSigInfo填写
-    frame->id = canFdMsg.mID;
-    frame->frametype = BusDataFrame::FrameType::Can;
-    frame->iscanfd = true;
-    frame->isbrs = (canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData);
-    frame->istx = canFdMsg.mDir;
-    frame->info = "Success";
-    frame->datalen = dlc2DataSize(canFdMsg.mDLC);
-    frame->data = QByteArray((char *)canFdMsg.mData,frame->datalen);
+    frame->currentTime = calCurrentTime(frame->absolutTime,startTimeStamp);
+    frame->vChnName = QString("FlexRay-%1").arg(static_cast<int>(fxrMsg.mChannel));
+    frame->rxMsg->m_Id.flexrayId.slotId = fxrMsg.mFrameId;
+    frame->rxMsg->option.FrOption.cycleCount = fxrMsg.mCycle;
+    frame->rxMsg->protocol = BusFLEXRAY;
+    frame->rxMsg->isTx = (fxrMsg.mDir != 0);
+    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->dataLeng = fxrMsg.mDataCount;
+    memcpy(frame->rxMsg->data,fxrMsg.mDataBytes,frame->rxMsg->dataLeng);
     return frame;
+}
+
+qint64 LogViewThread::calCurrentTime(qint64 cur,qint64 orignalTime)
+{
+    qint64 ret = 0;
+    if(m_firstTime == 0)
+    {
+        m_firstTime = cur;
+        ret = orignalTime;
+    }else
+    {
+        ret = orignalTime +  cur - m_firstTime;
+    }
+
+    return ret;
 }
 
 qint64 LogViewThread::calRelativeTime(qint64 cur)

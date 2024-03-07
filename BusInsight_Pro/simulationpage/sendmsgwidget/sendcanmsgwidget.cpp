@@ -1,9 +1,10 @@
 #include "sendcanmsgwidget.h"
 #include "canperiodicmessage.h"
 #include "canmsgmodel.h"
-#include <QHBoxLayout>
 #include "canconfigurationwidget.h"
 #include "canmsgdelegate.h"
+
+#include <QHBoxLayout>
 
 SendCanMsgWidget::SendCanMsgWidget(QWidget *parent)
     : QWidget(parent)

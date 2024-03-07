@@ -2,9 +2,12 @@
 #include <QDebug>
 #include "recvhandle.h"
 #include "projectobject.h"
+#include "databasemanager.h"
+
 #include "wizbus_error.h"
 #include "wizbus_basic.h"
 #include "wizbus_basic_c++.h"
+#include "wizbus_flexray.h"
 
 ConnObject::ConnObject(QObject *parent)
     : QObject(parent)
@@ -114,6 +117,8 @@ bool ConnObject::bindChannels(const QList<QPair<QString, QString> > &pairList)
             continue;
         }
 
+        //特殊处理fxr接口
+        dealNewFxrBind(vname,rname);
         //保存并通知其他窗口
         m_vTorMap.insert(vname,rname);
         m_rTovMap.insert(rname,vname);
@@ -154,10 +159,9 @@ int ConnObject::getUsedRealChnNum()
 
 void ConnObject::onSpxThreadToUiThread(QList<Channel> chnList)
 {
-    for(int i =0;i<chnList.size();++i)
-        qDebug() << chnList.at(i).name;
+//    for(int i =0;i<chnList.size();++i)
+//        qDebug() << chnList.at(i).name;
     m_avilChnList = chnList;
-
     emit realChnNumChange();
 }
 
@@ -179,6 +183,17 @@ void ConnObject::connChangeCbHelp(bool enabled)
 {
     if(enabled) return;
     emit spxThreadToUiThread(QList<Channel>());
+}
+
+void ConnObject::dealNewFxrBind(const QString &vChnName, const QString &rChnName)
+{
+    if(Channel::getTypeByStr(vChnName)!=Channel::FxrChannel) return;
+    auto handle = AppSingleton<DataBaseManager>::instance().getFibexHandle(vChnName);
+    if(!handle) return;
+
+    int ret = 0;
+    ret = wbSetFibexHandle(rChnName.toLatin1().data(),handle);
+    if(ret!=SUCCESS) qDebug() << __LINE__ << ret;
 }
 
 void ConnObject::curname(QString curname)

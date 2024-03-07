@@ -1,9 +1,12 @@
 #include "databasemanager.h"
 #include "File.h"
 #include "LdfFile.h"
-#include "wizbus_flexray.h"
+#include "connobject.h"
+
 #include <QApplication>
 
+#include "wizbus_flexray.h"
+#include "wizbus_error.h"
 
 DataBaseManager::DataBaseManager(QObject *parent):QObject(parent)
 {
@@ -110,7 +113,18 @@ bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
     else if(chn.type == Channel::FxrChannel)
     {
         ASAM::FIBEX::File *file = new ASAM::FIBEX::File;
-        if(file->load(dbName,fxrExternalPath)) m_dbFileMap[chn] = (void*)file;
+        if(file->load(dbName,fxrExternalPath))
+        {
+            m_dbFileMap[chn] = (void*)file;
+            //把数据库指针交给sdk
+            const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(chn.name);
+            if(!rChnName.isEmpty())
+            {
+                int ret = 0;
+                ret = wbSetFibexHandle(rChnName.toLatin1().data(),file);
+                if(ret!=SUCCESS) qDebug() << __LINE__ << ret;
+            }
+        }
         else { delete file; return false; }
     }
     else

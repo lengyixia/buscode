@@ -24,8 +24,8 @@
   </property>
   <property name="maximumSize">
    <size>
-    <width>130</width>
-    <height>622</height>
+    <width>1000</width>
+    <height>620</height>
    </size>
   </property>
   <property name="font">
@@ -354,7 +354,7 @@ QTreeWidget {
       </size>
      </property>
      <property name="currentIndex">
-      <number>3</number>
+      <number>2</number>
      </property>
      <widget class="QWidget" name="deviceInfo">
       <layout class="QVBoxLayout" name="verticalLayout">

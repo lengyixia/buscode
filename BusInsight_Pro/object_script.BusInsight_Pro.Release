@@ -1,3 +1,4 @@
+../../make-out/x86/mid/BusInsight_Pro/release/logparser.o
 ../../make-out/x86/mid/BusInsight_Pro/release/aboutdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/log2csv.o
 ../../make-out/x86/mid/BusInsight_Pro/release/logtocsvconvertor.o
@@ -18,7 +19,11 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/replaythread.o
 ../../make-out/x86/mid/BusInsight_Pro/release/settingsmanager.o
 ../../make-out/x86/mid/BusInsight_Pro/release/customaction.o
+../../make-out/x86/mid/BusInsight_Pro/release/dbdisplaydialog.o
+../../make-out/x86/mid/BusInsight_Pro/release/nodedisplaydialog.o
+../../make-out/x86/mid/BusInsight_Pro/release/signaldisplaydialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/deviceconfig.o
+../../make-out/x86/mid/BusInsight_Pro/release/fxrparameterinfo.o
 ../../make-out/x86/mid/BusInsight_Pro/release/msgsenderdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/globalconstants.o
 ../../make-out/x86/mid/BusInsight_Pro/release/iconfig.o
@@ -82,7 +87,6 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/appinputdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/appmessagebox.o
 ../../make-out/x86/mid/BusInsight_Pro/release/databaseloadrow.o
-../../make-out/x86/mid/BusInsight_Pro/release/dbobjselectdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/filtertreewidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/mappingloadrow.o
 ../../make-out/x86/mid/BusInsight_Pro/release/netwrokdisplaytree.o
@@ -142,6 +146,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/PythonQtStdDecorators.o
 ../../make-out/x86/mid/BusInsight_Pro/release/misc.o
 ../../make-out/x86/mid/BusInsight_Pro/release/qrc_resource.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_logparser.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_aboutdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_log2csv.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_logtocsvconvertor.o
@@ -159,6 +164,9 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_replaythread.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_settingsmanager.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_customaction.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_dbdisplaydialog.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_nodedisplaydialog.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_signaldisplaydialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_deviceconfig.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_msgsenderdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_tprogressdialog.o
@@ -204,7 +212,6 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_appinputdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_appmessagebox.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_databaseloadrow.o
-../../make-out/x86/mid/BusInsight_Pro/release/moc_dbobjselectdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_filtertreewidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_mappingloadrow.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_netwrokdisplaytree.o

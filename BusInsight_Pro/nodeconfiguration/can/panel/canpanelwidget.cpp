@@ -1,14 +1,16 @@
 #include "canpanelwidget.h"
 #include "ui_canpanelwidget.h"
-#include <QDebug>
-#include <QStyle>
-#include <QToolBar>
 #include "dbobjselectdialog.h"
 #include "databasemanager.h"
 #include "canperiodicmessage.h"
 #include "panelsignalform.h"
 #include "appmessagebox.h"
 #include "projectobject.h"
+#include "signaldisplaydialog.h"
+
+#include <QDebug>
+#include <QStyle>
+#include <QToolBar>
 
 #define SHOWCOLUM 2
 #define MAXCOLUMWIDHT 400
@@ -307,18 +309,11 @@ void CanPanelWidget::onRunActTriggered()
 
 void CanPanelWidget::onAddActTriggered()
 {
-    AllDbcSignalSelectDialog d;
-    if(!d.customExec()) return;
-
-    QList<std::tuple<QString,QString,quint32>> sigList;
-    d.getSelectSignal(sigList);
+    auto sigList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo();
 
     bool hasRepeat = false;
-    for(int i =0;i<sigList.size();++i)
+    for(const auto &[vName,sigName,id] : sigList)
     {
-        quint32 id = std::get<2>(sigList[i]);
-        QString vName = std::get<0>(sigList[i]);
-        QString sigName = std::get<1>(sigList[i]);
         if(m_formTable.contains(vName+":"+sigName))
         {
             hasRepeat = true;
@@ -369,8 +364,10 @@ void CanPanelWidget::onDelSignalTriggered()
 
 void CanPanelWidget::onFindActTriggered()
 {
-    const QString rName = AllDbcSignalSelectDialog::getRealSigName();
-    if(rName.isEmpty()) return;
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
+    if(sigInfoList.isEmpty()) return;
+    const auto &[vName,sigName] = sigInfoList.last();
+    const QString rName = QString("%1:%2").arg(vName).arg(sigName);
 
     PanelSignalForm *panel = nullptr;
     for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)

@@ -945,6 +945,7 @@ void MainWindow::newFxrMsgWindow()
 {
     QString windowName = tr("Send FlexRay Message Window %1").arg(m_sendMsgNum);
     SendFxrMsgWidget *s = new SendFxrMsgWidget;
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     auto *sub = createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendMsgNum);
     sub->resize(1100,700);
 }
@@ -955,8 +956,7 @@ void MainWindow::newReplayWindow()
     ReplayCanWidget *r = new ReplayCanWidget;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(r);
     QMdiSubWindow *sub = createWorkWidnow(m_replayMenu,r,windowName,m_replyNum);
-    sub->setWindowFlags(sub->windowFlags() & ~Qt::WindowMaximizeButtonHint);
-    sub->setFixedSize(628,429);
+    sub->resize(633,382);
 }
 
 void MainWindow::newPanelWindow()
@@ -996,9 +996,10 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
     auto m_diag = new DiagnoseWindow(tempName,cannums,linnums);
     m_diag->setStyle(new QProxyStyle());
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(m_diag);
+    m_diag->setStyle(new QProxyStyle());
 
     m_mdiwindow->setWidget(m_diag);
-    m_mdiwindow->setGeometry(0,0,1000,800); //伸缩平铺会导致平铺按钮消失
+    m_mdiwindow->setGeometry(0,0,1000,800);
     m_mdiwindow->show();
 
     auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
@@ -1225,14 +1226,14 @@ MyMdiArea::MyMdiArea(QWidget *parent):QMdiArea(parent)
 
 }
 
-
 void MainWindow::on_actionMessage_Sender_triggered()
 {
-    m_msgsend = new MsgSenderDialog(this);
-    m_msgsend->setWindowFlags(Qt::Drawer);
+    if(!m_msgsend)
+    {
+        m_msgsend = new MsgSenderDialog(this);
+    }
     m_msgsend->show();
 }
-
 
 /// @date: 2023.08.30 change by ly
 /// @brief:temporarily blocked in mainwindow

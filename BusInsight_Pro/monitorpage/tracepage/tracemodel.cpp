@@ -13,7 +13,7 @@ TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
     , m_view(view)
     , m_timeMode(TraceTimeMode::Absoule)
 {
-    m_headerList << "Time" << "Name" << "Chn" << "ID" << "Frame Type"
+    m_headerList << "Time" << "Name" << "Chn" << "ID" << "Cycle" << "Frame Type"
                  << "Brs" << "Dir"  << "Data Len" << "Info" << "Data";
     m_rootItem = new TraceItem(0,QList<QVariant>(),nullptr);
 }
@@ -131,16 +131,13 @@ QString TraceModel::buildValueStringStr(const SigValueInfo &info)
 void TraceModel::setViewColumnWidth()
 {
     //设置列宽
-    m_view->setColumnWidth(0,100);
-    m_view->setColumnWidth(1,70);
-    m_view->setColumnWidth(2,80);
-    m_view->setColumnWidth(3,65);
-    m_view->setColumnWidth(4,110);
-    m_view->setColumnWidth(5,50);
-    m_view->setColumnWidth(6,40);
-    m_view->setColumnWidth(7,75);
-    m_view->setColumnWidth(8,80);
-
+    QVector<int> widths = {
+      100,70,80,76,46,110,50,40,75,80
+    };
+    for(int i =0;i<widths.size();++i)
+    {
+        m_view->setColumnWidth(i,widths[i]);
+    }
 }
 
 void TraceModel::setMaxRow(int row)
@@ -198,7 +195,7 @@ void TraceModel::expanded(const QModelIndex &index)
 
     //添加长度行
     QList<QVariant> lengthdata;
-    lengthdata << QString("RAW DATA: length = %1").arg(dataframe->datalen);
+    lengthdata << QString("RAW DATA: length = %1").arg(dataframe->rxMsg->dataLeng);
     beginInsertRows(index,0,0);
     TraceItem *lengthitem = new TraceItem(2,lengthdata,curItem);
     curItem->appendChild(lengthitem);
@@ -206,13 +203,13 @@ void TraceModel::expanded(const QModelIndex &index)
 
     //添加详细数据行
     const QModelIndex &lengthItemIdx = this->index(0,0,index);
-    int detailRowCount = qCeil(static_cast<double>(dataframe->datalen) / 16);
+    int detailRowCount = qCeil(static_cast<double>(dataframe->rxMsg->dataLeng) / 16);
     beginInsertRows(lengthItemIdx,0,detailRowCount-1);
     for(int i =0;i<detailRowCount;++i)
     {
         int startIdx = i * 16;
-        int len = qMin(16,dataframe->datalen-startIdx);
-        QByteArray trunk = dataframe->data.mid(startIdx,len);
+        int len = qMin(16,dataframe->rxMsg->dataLeng-startIdx);
+        QByteArray trunk((char*)(dataframe->rxMsg->data),dataframe->rxMsg->dataLeng);
         QList<QVariant> detaildata;
         detaildata << QString("0x%1: %2").arg(startIdx/16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk));
         lengthitem->appendChild(new TraceItem(3,detaildata,lengthitem));
@@ -220,10 +217,10 @@ void TraceModel::expanded(const QModelIndex &index)
     endInsertRows();
 
     //添加信号行
-    int sigRowCount = dataframe->sigmap.size();
+    int sigRowCount = dataframe->sigMap.size();
     if(sigRowCount<=0) return;
     beginInsertRows(index,1,sigRowCount);
-    for(auto it = dataframe->sigmap.constBegin();it!=dataframe->sigmap.constEnd();++it)
+    for(auto it = dataframe->sigMap.constBegin();it!=dataframe->sigMap.constEnd();++it)
     {
         QList<QVariant> sigdata;
         QString phyDataStr = buildValueStringStr(it.value());

@@ -1,6 +1,6 @@
 #include "busdataframe.h"
 #include "conversion.h"
-
+#include "utils.h"
 #include "connobject.h"
 #include "databasemanager.h"
 
@@ -18,96 +18,172 @@ static QMap<quint8,QString> errorMap {
     {0x5A,"Get Wrong Pid"},{0x5B,"Wrong Frame Format"},{0x5C,"Wrong Checksum"},{0x5D,"No Response"},
 };
 
-BusDataFrame::BusDataFrame(BusDataFrame::FrameType type,const std::shared_ptr<RxDataMessage> &msg)
+BusDataFrame::BusDataFrame()
 {
-    const QString rname = QString(msg->chnName);
-    vname = AppSingleton<ConnObject>::instance().getVirualName(rname);
+    rxMsg = std::make_shared<RxDataMessage>();
+    memset(rxMsg.get(),0,sizeof(RxDataMessage));
+}
 
-    if(type == FrameType::Can)
-    {
-        id = msg->m_Id.canId;
-        frametype = FrameType::Can;
-        iscanfd = msg->option.CanOption.option & 0x80;
-        isbrs = msg->option.CanOption.option & 0x40;
-    }
-    else if(type == FrameType::Lin)
-    {
-        id = msg->m_Id.linId.linId;
-        frametype = FrameType::Lin;
-    }
-
+BusDataFrame::BusDataFrame(const std::shared_ptr<RxDataMessage> &msg)
+    : rxMsg(msg)
+{
+    vChnName = AppSingleton<ConnObject>::instance().getVirualName(QString(msg->chnName));
     currentTime = getTimestampFromTSP(msg->m_timestamp.stamp);
     absolutTime = calAbsoluteTime();
     relativeTime = calRelativeTime();
-
-    istx = msg->isTx;
-    info = errorMap.contains(msg->m_errCode.errCode) ? errorMap[msg->m_errCode.errCode] : "Other Error";
-    datalen = msg->dataLeng;
-    data = QByteArray((char*)msg->data,msg->dataLeng);
-
     fillDbInfo();
-}
-
-QString BusDataFrame::getFrameTypeStr()
-{
-    QString typestr;
-    if(frametype == FrameType::Can)
-    {
-        if(iscanfd) typestr = "CAN FD";
-        else typestr = "CAN STD";
-    }
-    else if(frametype == FrameType::Lin)
-    {
-        typestr = "LIN STD";
-    }
-    return typestr;
 }
 
 void BusDataFrame::fillDbInfo()
 {
-    if(!sigmap.isEmpty()) return;
+    if(!sigMap.isEmpty()) return;
 
-    if(frametype == FrameType::Can) fillCanDbInfo();
-    else if(frametype == FrameType::Lin) fillLinDbInfo();
+    if(rxMsg->protocol == BusCAN) fillCanDbInfo();
+    else if(rxMsg->protocol == BusLIN) fillLinDbInfo();
+    else if(rxMsg->protocol == BusFLEXRAY) fillFxrDbInfo();
+}
+
+quint32 BusDataFrame::getId()
+{
+    if(rxMsg->protocol==BusCAN) return rxMsg->m_Id.canId;
+    else if(rxMsg->protocol==BusLIN) return rxMsg->m_Id.linId.linId;
+    else if(rxMsg->protocol==BusFLEXRAY) return rxMsg->m_Id.flexrayId.slotId;
+    return -1;
+}
+
+QString BusDataFrame::getIdStr()
+{
+    if(rxMsg->protocol==BusCAN) return Utils::Base::formatHexNum(rxMsg->m_Id.canId);
+    else if(rxMsg->protocol==BusLIN) return Utils::Base::formatHexNum(rxMsg->m_Id.linId.linId);
+    else if(rxMsg->protocol==BusFLEXRAY) return Utils::Base::formatHexNum(rxMsg->m_Id.flexrayId.slotId)+QString(" [%1,%2]").arg(rxMsg->m_Id.flexrayId.offset).arg(rxMsg->m_Id.flexrayId.repetition);
+    return QString();
+}
+
+QString BusDataFrame::getFrameTypeStr()
+{
+    QString typeStr;
+    if(rxMsg->protocol == BusCAN)
+    {
+        if(rxMsg->option.CanOption.option & 0x80) typeStr = "CAN FD";
+        else typeStr = "CAN STD";
+    }
+    else if(rxMsg->protocol == BusLIN)
+    {
+        typeStr = "LIN STD";
+    }
+    else if(rxMsg->protocol == BusFLEXRAY)
+    {
+        typeStr = "Raw Frame";
+    }
+    return typeStr;
+}
+
+bool BusDataFrame::isBrs()
+{
+    if(rxMsg->protocol==BusCAN && (rxMsg->option.CanOption.option & 0x40))
+    {
+        return true;
+    }
+    return false;
+}
+
+QString BusDataFrame::getBrsStr()
+{
+    if(rxMsg->protocol==BusCAN)
+    {
+        if(rxMsg->option.CanOption.option & 0x40) return "Yes";
+        else return "No";
+    }
+    return "";
+}
+
+QString BusDataFrame::getCycleStr()
+{
+    if(rxMsg->protocol==BusFLEXRAY)
+    {
+        return QString::number(rxMsg->option.FrOption.cycleCount);
+    }
+    return "";
+}
+
+QString BusDataFrame::getInfo()
+{
+    return errorMap.contains(rxMsg->m_errCode.errCode) ? errorMap[rxMsg->m_errCode.errCode] : "Other Error";
 }
 
 void BusDataFrame::fillCanDbInfo()
 {
     bool ok = false;
-    auto dbcMsg = AppSingleton<DataBaseManager>::instance().getDbcMessage(vname,id,ok);
+    auto dbcMsg = AppSingleton<DataBaseManager>::instance().getDbcMessage(vChnName,rxMsg->m_Id.canId,ok);
     if(!ok) return;
 
-    msgname = dbcMsg.name;
+    nodeName = dbcMsg.name;
     for(auto it = dbcMsg.m_signals.constBegin();it!=dbcMsg.m_signals.constEnd();++it)
     {
         Vector::DBC::Signal sig = it.value();
         SigValueInfo info;
-        info.rawValue = sig.decode((unsigned char*)data.data());
+        info.rawValue = sig.decode(rxMsg->data);
         info.phyValue = sig.rawToPhysicalValue(info.rawValue);
         info.unit = sig.unit;
         info.description = sig.comment;
         info.maxRawValue = sig.maximumRawValue();
         info.minRawValue = sig.minimumRawValue();
-        bool ret = sig.getTextValues((unsigned char*)data.data(), info.valueString, info.valueDescription);
-        if(ret) sigmap.insert(sig.name,info);
+        bool ret = sig.getTextValues(rxMsg->data,info.valueString,info.valueDescription);
+        if(ret) sigMap.insert(sig.name,info);
     }
 }
 
 void BusDataFrame::fillLinDbInfo()
 {
-    auto ldfFrame = AppSingleton<DataBaseManager>::instance().getLdfFrame(vname,id);
+    auto ldfFrame = AppSingleton<DataBaseManager>::instance().getLdfFrame(vChnName,rxMsg->m_Id.linId.linId);
     if(!ldfFrame) return;
 
-    msgname = ldfFrame->name();
+    nodeName = ldfFrame->name();
     for(auto it = ldfFrame->mySignals().constBegin();it!=ldfFrame->mySignals().constEnd();++it)
     {
         auto sig = it->signal;
         SigValueInfo info;
-        info.rawValue = ldfFrame->decode((unsigned char*)data.data(),it.value().signal->name());
+        info.rawValue = ldfFrame->decode(rxMsg->data,it.value().signal->name());
         info.phyValue = sig->rawToPhysicalValue(info.rawValue);
         info.unit = sig->getUnit();
         sig->getValueDescription(info.rawValue,info.valueDescription);
-        sigmap.insert(it.key(),info);
+        sigMap.insert(it.key(),info);
+    }
+}
+
+void BusDataFrame::fillFxrDbInfo()
+{
+    auto fxrFile = AppSingleton<DataBaseManager>::instance().getFibexHandle(vChnName);
+    if(!fxrFile) return;
+
+    auto fxrChannel = fxrFile->fibex()->m_channels.begin().value();
+    auto fxrFrames = fxrChannel->m_slotFrames.values(rxMsg->m_Id.flexrayId.slotId);
+    ASAM::FIBEX::FBFrame *fxrFrame = nullptr;
+    for(auto &frame : fxrFrames)
+    {
+        if((rxMsg->option.FrOption.cycleCount - frame->m_baseCycle) % frame->m_cycleRepetition==0)
+        {
+            fxrFrame = frame;
+            break;
+        }
+    }
+    if(!fxrFrame) return;
+
+    nodeName = fxrFrame->name();
+    rxMsg->m_Id.flexrayId.offset = fxrFrame->m_baseCycle;
+    rxMsg->m_Id.flexrayId.repetition = fxrFrame->m_cycleRepetition;
+    if(fxrFrame->byteLength()<=rxMsg->dataLeng)
+    {
+        for(const auto &it : fxrFrame->m_signals)
+        {
+            SigValueInfo info;
+            info.rawValue = it->decode(rxMsg->data);
+            info.phyValue = it->rawToPhysicalValue(info.rawValue);
+            info.unit = it->m_unit;
+            info.description = it->description();
+            it->getTextValues(rxMsg->data,info.valueString,info.valueDescription);
+            sigMap.insert(it->name(),info);
+        }
     }
 }
 
@@ -116,14 +192,13 @@ qint64 BusDataFrame::calAbsoluteTime()
     if(m_startTime == 0)
     {
         m_startTime = currentTime;
-        return 0;
     }
     return currentTime - m_startTime;
 }
 
 qint64 BusDataFrame::calRelativeTime()
 {
-    const QString key = vname + ":" + QString::number(id);
+    const QString key = vChnName + ":" + QString::number(getId());
     qint16 ret = 0;
     if(m_lastTime.contains(key))
     {

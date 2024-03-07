@@ -44,6 +44,8 @@ private:
     //发送spxThreadTouiThread信号给ui线程
     void chnsChangeCbHelp(const char *nameList);
     void connChangeCbHelp(bool enabled);
+    //如果连接了flexry端口，需要告诉其数据库
+    void dealNewFxrBind(const QString &vChnName,const QString &rChnName);
 
     QList<Channel> m_avilChnList;
     QMap<QString,QString> m_vTorMap;//<虚拟，真实>

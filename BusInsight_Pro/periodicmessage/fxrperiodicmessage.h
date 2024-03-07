@@ -21,6 +21,7 @@ class FxrPeriodicMessage
 public:
     FxrPeriodicMessage(quint16 id = 0,quint8 offset = 0,quint8 repetition = 1,QString chnName = "FlexRay-1",quint8 sync = 0,
                        bool nf = false,bool pp = false,QByteArray message = QByteArray(32,0),bool enable = false,quint8 txFlag = 1);
+    ~FxrPeriodicMessage();
 
     void setId(quint16 id) { m_id = id; }
     void setOffset(quint8 offset) { m_offset = offset; }
@@ -32,7 +33,7 @@ public:
     void setMessage(const QByteArray &message) { m_message = message; }
     void setMessageLen(int len);
     void setBitData(int column,quint8 data);
-    void setEnable(bool enable) { m_enable = enable; }
+    void setEnable(bool enable);
     void setTxFlag(quint8 txFlag) { m_txFlag = txFlag; }
     void setComment(const QString &comment) { m_comment = comment; }
     void setActive(bool active) { m_active = active; }
@@ -52,6 +53,13 @@ public:
     quint8 getTxFlag() { return m_txFlag; }
     QString getComment() { return m_comment; }
     bool isActive() { return m_active; }
+
+private:
+    static QVector<FxrPeriodicMessage*> m_allFxrMsg;
+    static QVector<FxrPeriodicMessage*> initAllFxrMsg();
+    void configureToDev();
+    void removeFromDev();
+    void notifyUi();
 
 private:
     quint16 m_id;

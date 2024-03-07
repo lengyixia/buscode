@@ -20,6 +20,7 @@ FORMS += \
     configurepage/databasepage.ui \
     configurepage/interfacepage.ui \
     configurepage/mappingpage.ui \
+    dbdisplaydialog/dbdisplaydialog.ui \
     devicesetting/deviceconfig.ui \
     devicesetting/msgsenderdialog.ui \
     diagnose/diagnosewindow.ui \
@@ -81,6 +82,7 @@ FORMS += \
     upgrade/updateDialog.ui
 
 HEADERS += \
+    Log2CsvConvertor/logparser.h \
     aboutdialog/aboutdialog.h \
     app_version.h \
     Log2CsvConvertor/log2csv.h \
@@ -104,7 +106,11 @@ HEADERS += \
     core/replaythread.h \
     core/settingsmanager.h \
     customaction.h \
+    dbdisplaydialog/dbdisplaydialog.h \
+    dbdisplaydialog/nodedisplaydialog.h \
+    dbdisplaydialog/signaldisplaydialog.h \
     devicesetting/deviceconfig.h \
+    devicesetting/fxrparameterinfo.h \
     devicesetting/msgsenderdialog.h \
     devicesetting/tprogressdialog.h \
     diagnose/ServiceInfo.h \
@@ -209,7 +215,6 @@ HEADERS += \
     simplecontrols/appinputdialog.h \
     simplecontrols/appmessagebox.h \
     simplecontrols/databaseloadrow.h \
-    simplecontrols/dbobjselectdialog.h \
     simplecontrols/filtertreewidget.h \
     simplecontrols/mappingloadrow.h \
     simplecontrols/netwrokdisplaytree.h \
@@ -243,6 +248,7 @@ HEADERS += \
 
 
 SOURCES += \
+    Log2CsvConvertor/logparser.cpp \
     aboutdialog/aboutdialog.cpp \
     Log2CsvConvertor/log2csv.cpp \
     Log2CsvConvertor/logtocsvconvertor.cpp \
@@ -263,7 +269,11 @@ SOURCES += \
     core/replaythread.cpp \
     core/settingsmanager.cpp \
     customaction.cpp \
+    dbdisplaydialog/dbdisplaydialog.cpp \
+    dbdisplaydialog/nodedisplaydialog.cpp \
+    dbdisplaydialog/signaldisplaydialog.cpp \
     devicesetting/deviceconfig.cpp \
+    devicesetting/fxrparameterinfo.cpp \
     devicesetting/msgsenderdialog.cpp \
     diagnose/ServiceInfo.cpp \
     diagnose/diagnosewindow.cpp \
@@ -365,7 +375,6 @@ SOURCES += \
     simplecontrols/appinputdialog.cpp \
     simplecontrols/appmessagebox.cpp \
     simplecontrols/databaseloadrow.cpp \
-    simplecontrols/dbobjselectdialog.cpp \
     simplecontrols/filtertreewidget.cpp \
     simplecontrols/mappingloadrow.cpp \
     simplecontrols/netwrokdisplaytree.cpp \
@@ -400,6 +409,7 @@ SOURCES += \
 # You can also select to disable deprecated APIs only up to a certain version of Qt.
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 INCLUDEPATH += $$PWD/core
+INCLUDEPATH += $$PWD/dbdisplaydialog
 INCLUDEPATH += $$PWD/simplecontrols
 INCLUDEPATH += $$PWD/configurepage
 INCLUDEPATH += $$PWD/monitorpage

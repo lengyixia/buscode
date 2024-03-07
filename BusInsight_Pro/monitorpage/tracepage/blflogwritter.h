@@ -18,8 +18,12 @@ public:
 
 private:
     bool initCanHead();
+    bool setCurrentTime();
     bool openFile();
     void closeFile();
+
+    void writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int chnIdx);
+    void writeFxrFrame(const std::shared_ptr<BusDataFrame> &frame,int chnIdx);
 
 private:
     QString m_fileName;
@@ -29,8 +33,12 @@ private:
 
     bool m_bSuccess = true;
     HANDLE m_blfFile = INVALID_HANDLE_VALUE;
-    VBLCANMessage2 m_canFrm;
-    VBLCANFDMessage64_2 m_canFdFrm;
+    quint64 m_firstTime = 0;
+    //can
+    VBLCANMessage1 m_canFrm;
+    VBLCANFDMessage64_1 m_canFdFrm;
+    //fxr
+    VBLFLEXRAYVFrReceiveMsgEx m_fxrFrm;
 };
 
 #endif // BLFLOGWRITTER_H

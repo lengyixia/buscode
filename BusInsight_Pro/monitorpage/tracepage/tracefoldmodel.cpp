@@ -13,7 +13,7 @@ TraceFoldModel::TraceFoldModel(QTreeView *view,TraceProxyModel *prxModel,QObject
 
 void TraceFoldModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 {
-    const QString key = QString("%1:%2").arg(dataframe->vname).arg(dataframe->id);
+    const QString key = QString("%1:%2").arg(dataframe->vChnName).arg(dataframe->getId());
     m_cacheMap[key] = dataframe;
 }
 
@@ -77,20 +77,20 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
 
     //修改长度行
     TraceItem *lengthItem = curItem->child(0);
-    lengthItem->setData(0,QString("RAW DATA: length = %1").arg(dataframe->datalen));
+    lengthItem->setData(0,QString("RAW DATA: length = %1").arg(dataframe->rxMsg->dataLeng));
     emit dataChanged(index(0,0,curModlIdx),index(0,0,curModlIdx));
 
     //修改详细数据行
     auto lengthModelIdx = index(0,0,curModlIdx);
-    int detailRowCount = qCeil(static_cast<double>(dataframe->datalen) / 16);
+    int detailRowCount = qCeil(static_cast<double>(dataframe->rxMsg->dataLeng) / 16);
     if(lengthItem->childCount() == detailRowCount)
     {
         for(int i=0;i<detailRowCount;++i)
         {
             int startIdx = i * 16;
-            int len = qMin(16,dataframe->datalen-startIdx);
+            int len = qMin(16,dataframe->rxMsg->dataLeng-startIdx);
             TraceItem *detailItem = lengthItem->child(i);
-            QByteArray trunk = dataframe->data.mid(startIdx,len);
+            QByteArray trunk((char*)(dataframe->rxMsg->data+startIdx),len);
             detailItem->setData(0,QString("0x%1: %2").arg(startIdx/16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk)));
         }
         emit dataChanged(index(0,0,lengthModelIdx),index(detailRowCount,0,lengthModelIdx));
@@ -105,8 +105,8 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
         for(int i =0;i<detailRowCount;++i)
         {
             int startIdx = i * 16;
-            int len = qMin(16,dataframe->datalen-startIdx);
-            QByteArray trunk = dataframe->data.mid(startIdx,len);
+            int len = qMin(16,dataframe->rxMsg->dataLeng-startIdx);
+            QByteArray trunk((char*)(dataframe->rxMsg->data+startIdx),len);
             QList<QVariant> detaildata;
             detaildata << QString("0x%1: %2").arg(startIdx/16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk));
             lengthItem->appendChild(new TraceItem(3,detaildata,lengthItem));
@@ -115,10 +115,10 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
     }
 
     //修改信号行
-    int sigRowCount = dataframe->sigmap.size();
+    int sigRowCount = dataframe->sigMap.size();
     if(curItem->childCount() == sigRowCount+1)
     {
-        auto it = dataframe->sigmap.constBegin();
+        auto it = dataframe->sigMap.constBegin();
         for(int i =1;i<curItem->childCount();++i,++it)
         {
             QString sigName = it.key();
@@ -139,7 +139,7 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
         endRemoveRows();
 
         beginInsertRows(curModlIdx,1,sigRowCount);
-        for(auto it = dataframe->sigmap.constBegin();it!=dataframe->sigmap.constEnd();++it)
+        for(auto it = dataframe->sigMap.constBegin();it!=dataframe->sigMap.constEnd();++it)
         {
             QList<QVariant> sigdata;
             QString phyDataStr = buildValueStringStr(it.value());

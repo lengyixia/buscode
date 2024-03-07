@@ -9,6 +9,7 @@ class SendFxrMsgWidget : public QWidget
     Q_OBJECT
 public:
     explicit SendFxrMsgWidget(QWidget *parent = nullptr);
+    ~SendFxrMsgWidget();
 
 private:
     QList<FxrPeriodicMessage*> m_fxrPeriodicMsgs;
