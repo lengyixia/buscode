@@ -218,12 +218,8 @@ void ProjectSaveHelper::addWidget(ReplayCanWidget *w)
     m_replayList.push_back(w);
 }
 
-<<<<<<< HEAD
 
 void ProjectSaveHelper::addWidget(DiagnoseWindow *w)
-=======
-void ProjectSaveHelper::addWidget(DiagnosticWindow *w)
->>>>>>> 5d32dd2d0fdf25938beb47a6c23aa49566764739
 {
     m_diagnoseList.push_back(w);
 }
