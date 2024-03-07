@@ -2,13 +2,13 @@
 #define PROJECTSAVEHELPER_H
 
 #include <QString>
-
-#include <diagnosticwindow.h>
-#include <ServiceTreeItem.h>
-#include "appsingleton.h"
+#include <QObject>
+#include <QMenu>
 
 #include <QList>
-class MainWindow;
+#include "mainwindow.h"
+#include "diagnosewindow.h"
+
 class TracePage;
 class GraphicWidget;
 class DataWindow;
@@ -59,7 +59,7 @@ private:
     void addWidget(SendLinMsgWidget *w);
     void addWidget(CanPanelWidget *w);
     void addWidget(ReplayCanWidget *w);
-    void addWidget(DiagnosticWindow *w);
+    void addWidget(DiagnoseWindow *w);
 
     void removeWidget(TracePage *w);
     void removeWidget(GraphicWidget *w);
@@ -72,7 +72,7 @@ private:
     void removeWidget(SendLinMsgWidget *w);
     void removeWidget(CanPanelWidget *w);
     void removeWidget(ReplayCanWidget *w);
-    void removeWidget(DiagnosticWindow *w);
+    void removeWidget(DiagnoseWindow *w);
 
 private:
     //void saveMainWindow();
@@ -90,7 +90,7 @@ private:
     void saveMessagesWindow();
     void saveCanPanelWindow();
     void saveReplayWindow();
-    void saveNewTaskWindow();
+    void saveDiagnoseWindow();
 
 private:
     void clearToolBtnAction(QMenu *menu);
@@ -111,14 +111,9 @@ private:
     QList<SendLinMsgWidget*> m_sendLinMsgList;
     QList<CanPanelWidget*> m_canPanelList;
     QList<ReplayCanWidget*> m_replayList;
-    QList<DiagnosticWindow*> m_newtaskList;
+    QList<DiagnoseWindow*> m_diagnoseList;
 
-    QList<ServiceTreeItem *> pGroupItemList;
-    GroupServiceObject *groupService;
-    quint8 serviceId;
-    quint32 requestId;
-    quint32 responseId;
-    QByteArray rawData;
+
 };
 
 #endif // PROJECTSAVEHELPER_H

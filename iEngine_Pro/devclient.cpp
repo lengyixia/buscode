@@ -355,7 +355,7 @@ void DevClient::stopWork()
     disConnectWizbus();
     stopWatchDog();
     QLOG_INFO()<<QString("[Thread:%2,finish work:] device %1,will finish work,will removed").arg(m_DeviceName)
-                       .arg(int(QThread::currentThreadId()));
+                       .arg(qlonglong(QThread::currentThreadId()));
     emit finishedWork();
 }
 
@@ -525,7 +525,7 @@ void DevClient::analisisCapabilityData(const QByteArray &data)
 {
     QString channelStr(data);
     QLOG_INFO()<<QString("[Thread:%3] device %1,recv port info: %2").arg(m_DeviceName,channelStr)
-                       .arg(int(QThread::currentThreadId()));
+                       .arg(qlonglong(QThread::currentThreadId()));
     if(!channelStr.startsWith("WIZBUS4:"))
         return;
     channelStr.remove("WIZBUS4:");

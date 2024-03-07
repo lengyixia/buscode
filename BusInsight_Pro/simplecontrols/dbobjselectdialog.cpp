@@ -4,10 +4,10 @@
 #include <QSortFilterProxyModel>
 #include "databasemanager.h"
 #include "krecursivefilterproxymodel.h"
-#include "utils.h"
 #include "projectobject.h"
 #include "appmessagebox.h"
 #include "projectsavehelper.h"
+#include "utils.h"
 
 DbObjSelectDialog::DbObjSelectDialog(const Channel &chn,QWidget *parent) :
     QDialog(parent),

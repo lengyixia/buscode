@@ -104,7 +104,7 @@ bool ProjectSaveHelper::newProject()
     m_sendLinMsgList.clear();
     m_canPanelList.clear();
     m_replayList.clear();
-    m_newtaskList.clear();
+    m_diagnoseList.clear();
 
     return true;
 }
@@ -126,7 +126,7 @@ void ProjectSaveHelper::saveProject(const QString &path)
     saveMessagesWindow();
     saveCanPanelWindow();
     saveReplayWindow();
-    saveNewTaskWindow();
+    saveDiagnoseWindow();
 
     ProjectManager *manager = ProjectManager::instance();
     manager->saveConfgiToFile(path);
@@ -214,9 +214,9 @@ void ProjectSaveHelper::addWidget(ReplayCanWidget *w)
 }
 
 
-void ProjectSaveHelper::addWidget(DiagnosticWindow *w)
+void ProjectSaveHelper::addWidget(DiagnoseWindow *w)
 {
-    m_newtaskList.push_back(w);
+    m_diagnoseList.push_back(w);
 }
 
 void ProjectSaveHelper::removeWidget(TracePage *w)
@@ -274,23 +274,11 @@ void ProjectSaveHelper::removeWidget(ReplayCanWidget *w)
     m_replayList.removeOne(w);
 }
 
-void ProjectSaveHelper::removeWidget(DiagnosticWindow *w)
+void ProjectSaveHelper::removeWidget(DiagnoseWindow *w)
 {
-    m_newtaskList.removeOne(w);
+    m_diagnoseList.removeOne(w);
 }
 
-
-
-
-
-//保存主窗口
-//void ProjectSaveHelper::saveMainWindow()
-//{
-//    PModule module = ProjectManager::instance()->creatModule("MainWindow",NoTypeModule);
-
-//    PAttriArray pnArray = module->creatAttribudeArray("Window");
-
-//}
 
 //保存工作区域
 void ProjectSaveHelper::saveWorkArea()
@@ -468,8 +456,9 @@ void ProjectSaveHelper::saveReplayWindow()
 
 }
 
-void ProjectSaveHelper::saveNewTaskWindow()
+void ProjectSaveHelper::saveDiagnoseWindow()
 {
+    /*
     PModule module = ProjectManager::instance()->creatModule("Diagnostic",NoTypeModule);
     for (int i =0;i<m_newtaskList.count();i++)
     {
@@ -533,6 +522,7 @@ void ProjectSaveHelper::saveNewTaskWindow()
             }
 //        }
     }
+*/
 }
 
 void ProjectSaveHelper::clearToolBtnAction(QMenu *menu)

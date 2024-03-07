@@ -454,7 +454,10 @@ WB_SHARED_EXPORT int   wbSetFrProtocolPara( const char *chnName,
                                             const char* ecuName,
                                             wb_uint8_t toSlave //0：设定主机参数，1：设定从机参数
                                          );
-WB_SHARED_EXPORT int   wbSetFrProtocolParaExt(const char* chnName,const Fr_ControllerParamit* para,wb_uint8_t toSlave);
+WB_SHARED_EXPORT int   wbSetFrProtocolParaExt(const char* chnName,
+                                              const Fr_ControllerParamit* para,
+                                              const char* ecuName,
+                                              wb_uint8_t toSlave);
 
 /*!
  * Modify the raw value of a signal. If the signal has already been configured to the lower computer,

@@ -240,9 +240,6 @@ private:
     pythonConsoleWindow *consoleWindow = nullptr;
     pythonIDE *msapyIDE = nullptr;
 
-    //项目保存与加载
-   // ProjectSaveHelper *m_projectSaveHelper = nullptr;
-
     ProjectLoadHelper *m_projectLoadHelper = nullptr;
 
     //

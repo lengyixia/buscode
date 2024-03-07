@@ -1,0 +1,30 @@
+#ifndef SERVICEMNU_H
+#define SERVICEMNU_H
+
+#include <QWidget>
+#include <QListWidgetItem>
+
+namespace Ui {
+class ServiceMnu;
+}
+
+class ServiceMnu : public QWidget
+{
+    Q_OBJECT
+
+public:
+    explicit ServiceMnu(QWidget *parent = nullptr);
+    ~ServiceMnu();
+
+signals:
+
+    void newSevcieAdd(int id,const QString& name);
+
+private slots:
+    void on_udsStdMenuListWidget_itemDoubleClicked(QListWidgetItem *item);
+
+private:
+    Ui::ServiceMnu *ui;
+};
+
+#endif // SERVICEMNU_H

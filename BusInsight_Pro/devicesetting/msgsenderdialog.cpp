@@ -148,9 +148,8 @@ void MsgSenderDialog::sendHexStrCmd(const QString &hexStr)
         return;
     }
     QString curDevName = m_curname;//ui->availableDevice->currentText();
-    QByteArray raw = QByteArray::fromHex(baHexStr.toLatin1());
     int a = wbSendRawDataStrToDev((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t*)baHexStr.toLatin1().data());
-    qInfo() <<a;
+    qInfo() <<"sendmsg ret:"<<a;
 }
 
 void MsgSenderDialog::handleCmdResponse5(wb_uint8_t *datalen,wb_uint16_t dll)

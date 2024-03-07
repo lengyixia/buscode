@@ -23,6 +23,7 @@
 #include <QMdiArea>
 #include "aboutdialog.h"
 #include "databasemanager.h"
+#include "diagnosewindow.h"
 
 #include <QTabBar>
 #include <QMap>
@@ -992,7 +993,7 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
     QMdiSubWindow *m_mdiwindow = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
 
     m_mdiwindow->setStyle(new Myproxystyle(tempName));
-    auto m_diag = new DiagnosticWindow(tempName,cannums,linnums);
+    auto m_diag = new DiagnoseWindow(tempName,cannums,linnums);
     m_diag->setStyle(new QProxyStyle());
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(m_diag);
 
@@ -1094,8 +1095,6 @@ void MainWindow::initProjectHelper()
 void MainWindow::addPage(int idx, const QString &name)
 {
     MyMdiArea *area = new MyMdiArea(ui->tabWidget);
-
-
     area->setBackground(Qt::NoBrush);
     ui->tabWidget->insertTab(idx,area,name);
 }

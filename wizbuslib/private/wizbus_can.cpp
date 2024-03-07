@@ -476,7 +476,70 @@ int    wbGetCanSamplePoint(const wb_int8_t *chnName,
 int    wbEnableDoCanByChn(const wb_int8_t *portname,
                        wb_uint8_t enbale)
 {
-     std::string port(portname);
+    std::string port(portname);
+
+    /// @date: 2024.03.05 change by mahg
+    /// @brief:增加 af 80 a3 管理设备功能使能的处理
+    PortOption option;
+    bool su=CommInstance->getPortOption(port,option);
+    if(!su)
+        return NO_PORT_FOUND;
+    wbByteArray cmd={0xaf,0x80,0xa3};
+    wbByteArray resp;
+    int ret=Usermanager->sendDevSettingCommandWaitAnswer(std::get<2>(option),cmd,resp,1000);
+    if(ret==SUCCESS)
+    {
+        // 返回数据示例：
+        // af80a3：命令头
+        // 000003：CAN
+        // 010000::CANFD
+        // 020000:ISOTP
+        // 030003:LIN
+        // 040000:ETHERNET
+        // 050000:FR
+        // 060000:DOLIN
+        // 0f00:故障码
+        // 0006127bca08d65d：时间戳
+        if(resp.size()<13)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        resp.erase(resp.begin(),resp.begin()+3);
+        resp.erase(resp.end()-8,resp.end());
+        if(resp.back()!=WB_SUCCESS)
+            return ERR_DEVICE_EXEC_COMMAND_FAIL;
+        resp.erase(resp.end()-2,resp.end());
+
+        auto start=resp.begin()+3;
+        wb_uint16_t value=0;
+        wbByteArray newCmd;
+        while(start<=resp.end())
+        {
+            wbByteArray arr(start-3,start);
+            if(arr.at(0)!=0x02)
+            {
+                newCmd.insert(newCmd.end(),arr.begin(),arr.end());
+            }
+            else
+            {
+                value=(arr.at(1)<<8)+arr.at(2);
+                //启用或停用这一路ISOTP
+                if(enbale)
+                    value |= (1<<std::get<1>(option));
+                else
+                    value &= ~(1<<std::get<1>(option));
+                arr[1]=value>>8;
+                arr[2]=value;
+                newCmd.insert(newCmd.end(),arr.begin(),arr.end());
+            }
+            start+=3;
+        }
+        cmd.insert(cmd.end(),newCmd.begin(),newCmd.end());
+    }
+    else
+        return ret;
+    ret=Usermanager->sendDevSettingCommand(std::get<2>(option),cmd);
+    if(ret)
+        return ret;
+
     if(!Usermanager->isPortOpen(port))
         return PORT_NOT_OPEN;
     auto protocol=Usermanager->getPortProtol(port);
@@ -484,7 +547,9 @@ int    wbEnableDoCanByChn(const wb_int8_t *portname,
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x01};
     arr.emplace_back(enbale);
-    int ret=sendCanSetCommandCheckOk(port,arr,true);
+    ret=sendCanSetCommandCheckOk(port,arr,true);
+    if(ret==SUCCESS)
+        wbEnableRecvByCanChn(portname,true); //启用接收功能
     return ret;
 }
 

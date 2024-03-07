@@ -3,7 +3,6 @@
 
 //#include "netframe.h"
 #include "pycontainer.h"
-#include "udsserviceobject.h"
 
 #include "msgfilter.h"
 #include "eventThread.h"
@@ -13,6 +12,8 @@
 #include <QDebug>
 #include <QTimer>
 #include "framedata.h"
+#include <QSharedPointer>
+#include <functional>
 
 class BsMessage
 {
@@ -281,8 +282,6 @@ private:
     void eventMessageOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     void eventSignalOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
 
-    UdsServiceObject* getServiceByName(const QString &serviceName);
-    UDSClient *getUDSClient();
     EventThread *getEventThread(QString moduleName, QString funName);
     void killThreads();
     int switchLog(const QString &moduleName, bool isLogging);
