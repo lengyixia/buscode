@@ -1040,7 +1040,7 @@ void MainWindow::on_pushButton_68_clicked()
    int ret=wbOpenLinChn(LINSLAVECHN,2000);
    qDebug()<<"ret:"<<ret;
 
-   ret=wbCreatLinRecvHandle(&linSlaveHandle,1000);
+   ret=wbCreateLinRecvHandle(&linSlaveHandle,1000);
 
    wbBindChnToLinHandle(linSlaveHandle,LINSLAVECHN);
 }
@@ -1489,7 +1489,7 @@ void MainWindow::on_pushButton_98_clicked()
     {
         ui->comboBox_17->addItem(ui->comboBox_16->currentText());
         if(!linslaveHandle)
-            wbCreatLinRecvHandle(&linslaveHandle,1000);
+            wbCreateLinRecvHandle(&linslaveHandle,1000);
         wbBindChnToLinHandle(linslaveHandle,ui->comboBox_16->currentText().toLatin1().data());
     }
 }

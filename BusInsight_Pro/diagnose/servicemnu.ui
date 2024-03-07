@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ServiceMnu</class>
+ <widget class="QWidget" name="ServiceMnu">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>700</width>
+    <height>500</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QGroupBox" name="groupBox">
+     <property name="title">
+      <string/>
+     </property>
+     <layout class="QGridLayout" name="gridLayout_3">
+      <item row="0" column="0">
+       <widget class="QRadioButton" name="rbMenuStandard">
+        <property name="text">
+         <string>Select From Standard</string>
+        </property>
+        <property name="checked">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QRadioButton" name="rbMenuCdd">
+        <property name="enabled">
+         <bool>false</bool>
+        </property>
+        <property name="text">
+         <string>Select From CDD</string>
+        </property>
+        <property name="checkable">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QStackedWidget" name="udsMenuWidget">
+     <property name="currentIndex">
+      <number>0</number>
+     </property>
+     <widget class="QWidget" name="page">
+      <layout class="QGridLayout" name="gridLayout_2">
+       <item row="0" column="0">
+        <widget class="QListWidget" name="udsStdMenuListWidget">
+         <item>
+          <property name="text">
+           <string>$10 - Diagnostic Session Control</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$11 - ECU Reset</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$27 - Security Access</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$28 - Communication Control</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$3E - Tester Present</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$83 - Access Timing Parameter</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$84 - Secured Data Transmission</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$85 - Control DTC Setting</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$86 - Response On Event</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$87 - Link Control</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$22 - Read Data By Identifier</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$23 - Read Memory By Address</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$24 - Read Scaling Data By Identifier</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$2A - Read Data By Periodic Identifier</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$2C - Dynamically Define Data Identifier</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$2E - Write Data By Identifier</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$3D - Write Memory By Address</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$14 - Clear Diagnostic Information</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$19 - Read DTC Information</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$2F - Input/Output Control By Identifier</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$31 - Routine Control</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$34 - Request Download</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$35 - Request Upload</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$36 - Transfer Data</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>$37 - Request Transfer Exit</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>@FB - Write Data By Identifier Function Block</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>@FC - Security Access Function Block</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>@FD - Download Function Block</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>@FE - Delay</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>@FF - Customized Service</string>
+          </property>
+         </item>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="page_3">
+      <layout class="QGridLayout" name="gridLayout_4">
+       <item row="0" column="0">
+        <widget class="QTreeView" name="udsCddMenuServiceView"/>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="page_2"/>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

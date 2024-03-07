@@ -1,0 +1,173 @@
+#include "servicegroupmodel.h"
+#include "QDebug"
+ServiceGroupModel::ServiceGroupModel(QObject *parent)
+    : QAbstractItemModel(parent)
+{
+    //初始化
+    rootItem=new ModelItem("",ModelItem::RootItem,nullptr);
+}
+
+QVariant ServiceGroupModel::headerData(int section, Qt::Orientation orientation, int role) const
+{
+    // FIXME: Implement me!
+    if(orientation==Qt::Horizontal)
+    {
+        switch (role) {
+        case Qt::DisplayRole:
+            return section==0?"Name":"State";
+
+            break;
+        default:
+            break;
+        }
+    }
+
+    return QVariant();
+}
+
+
+QModelIndex ServiceGroupModel::index(int row, int column, const QModelIndex &parent) const
+{
+    if (parent.isValid() && parent.column() != 0) {
+        return QModelIndex();
+    }
+    ModelItem *parentItem = getItemOfIndex(parent);
+    ModelItem *childItem = parentItem->child.at(row);
+    if (childItem) {
+        return createIndex(row, column, childItem);
+    } else {
+        return QModelIndex();
+    }
+}
+
+QModelIndex ServiceGroupModel::parent(const QModelIndex &index) const
+{
+    if (!index.isValid())
+        return QModelIndex();
+    ModelItem *childItem = getItemOfIndex(index);
+    if (childItem == rootItem) {
+        return QModelIndex();
+    }
+    if (childItem->m_parent == nullptr)
+        return QModelIndex();
+    return createIndex(0, 0, childItem->m_parent);
+}
+
+int ServiceGroupModel::rowCount(const QModelIndex &parent) const
+{
+    ModelItem *item = getItemOfIndex(parent);
+    return item->child.size();
+}
+
+int ServiceGroupModel::columnCount(const QModelIndex &parent) const
+{
+    return 2;
+}
+
+QVariant ServiceGroupModel::data(const QModelIndex &index, int role) const
+{
+    if (!index.isValid())
+        return QVariant();
+    int colunm=index.column();
+    switch(role){
+    case Qt::DisplayRole:
+    {
+            auto * item=static_cast<ModelItem*>(index.internalPointer());
+            ModelItem::ItemKind kd=item->kind;
+            if(colunm==0)
+            {
+                QString ret;
+                if(kd==ModelItem::ServiceGroup||kd==ModelItem::NewGroup)
+                    ret=item->Name;
+                if(kd==ModelItem::ServiceItem)
+                    ret=QString::number(item->serviceId)+"_"+item->Name;
+                if(kd==ModelItem::NewService)
+                    ret=QString("+%1").arg(item->Name);
+                return ret;
+            }
+            else
+            {
+                if(item->kind==ModelItem::ServiceItem)
+                    return  item->state==RUNNING?"RUNNING":"STOPED";
+                return "";
+            }
+    }
+    case Qt::CheckStateRole:  //显示是否勾选
+    {
+        auto * item=static_cast<ModelItem*>(index.internalPointer());
+        if(item->kind==ModelItem::ServiceItem&&index.column()==0)
+        return item->isEnable?Qt::Checked:Qt::Unchecked;
+    }
+    }
+    return QVariant();
+}
+
+Qt::ItemFlags ServiceGroupModel::flags(const QModelIndex &index) const
+{
+    if (!index.isValid())
+        return Qt::NoItemFlags;
+     Qt::ItemFlags flags = QAbstractItemModel::flags(index);
+    switch(index.column())
+     {
+     case Colunm_Name:
+    {
+        auto item=static_cast<ModelItem*>(index.internalPointer());
+         if(item->kind==ModelItem::ServiceItem)
+        {
+            flags= flags | Qt::ItemIsUserCheckable | Qt::ItemIsDragEnabled | Qt::ItemIsDropEnabled;
+            return flags;
+         }
+         else
+            return flags&~Qt::ItemIsUserCheckable;
+         break;
+     }
+     case Colunm_State:
+         return flags&~Qt::ItemIsUserCheckable;
+     }
+     return flags&~Qt::ItemIsUserCheckable;
+}
+
+bool ServiceGroupModel::setData(const QModelIndex &index, const QVariant &value, int role)
+{
+    if (!index.isValid()) {
+        return false;
+    }
+    if (role == Qt::CheckStateRole) {
+        auto *item = static_cast<ModelItem*>(index.internalPointer());
+        if (item == nullptr) return false;
+        if (index.column() == 0) {
+            item->isEnable=value.toBool();
+            emit dataChanged(index, index);
+            return true;
+        }
+    }
+    return QAbstractItemModel::setData(index, value, role);
+}
+
+void ServiceGroupModel::AddNewGroup(ModelItem *GroupItem)
+{
+    beginResetModel();
+    rootItem->child.insert(rootItem->child.size()-1,GroupItem);
+    GroupItem->m_parent=rootItem;
+    endResetModel();
+}
+
+void ServiceGroupModel::AddNewService(ModelItem *group, ModelItem *serviceItem)
+{
+    beginResetModel();
+    group->child.insert(group->child.size()-1,serviceItem);
+    endResetModel();
+}
+
+ModelItem* ServiceGroupModel::getItemOfIndex(const QModelIndex &index) const
+{
+    if (index.isValid()) {
+        ModelItem *item = static_cast<ModelItem *>(index.internalPointer());
+        if (item) {
+            return item;
+        }
+    }
+    return rootItem;
+}
+
+

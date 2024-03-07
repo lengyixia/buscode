@@ -192,7 +192,7 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64
                     msg[i].option.FrOption.frOption= data[i]->second->at(4);
                     msg[i].m_Id.flexrayId.offset=data[i]->second->at(5);
                     msg[i].m_Id.flexrayId.repetition=data[i]->second->at(6);
-                    msg[i].option.FrOption.cycleCount=0;
+                    msg[i].option.FrOption.cycleCount=msg[i].m_Id.flexrayId.offset;
                 }
                 else
                 {
@@ -264,7 +264,7 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t w
                     msg->option.FrOption.frOption= data[i]->second->at(4);
                     msg->m_Id.flexrayId.offset=data[i]->second->at(5);
                     msg->m_Id.flexrayId.repetition=data[i]->second->at(6);
-                    msg->option.FrOption.cycleCount=0;
+                    msg->option.FrOption.cycleCount=msg->m_Id.flexrayId.offset;
                 }
                 else
                 {

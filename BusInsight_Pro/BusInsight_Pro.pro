@@ -23,6 +23,39 @@ FORMS += \
     dbdisplaydialog/dbdisplaydialog.ui \
     devicesetting/deviceconfig.ui \
     devicesetting/msgsenderdialog.ui \
+    diagnose/diagnosewindow.ui \
+    diagnose/serviceType/customsevice.ui \
+    diagnose/serviceType/service_10.ui \
+    diagnose/serviceType/service_11.ui \
+    diagnose/serviceType/service_12.ui \
+    diagnose/serviceType/service_13.ui \
+    diagnose/serviceType/service_14.ui \
+    diagnose/serviceType/service_15.ui \
+    diagnose/serviceType/service_16.ui \
+    diagnose/serviceType/service_17.ui \
+    diagnose/serviceType/service_18.ui \
+    diagnose/serviceType/service_19.ui \
+    diagnose/serviceType/service_20.ui \
+    diagnose/serviceType/service_21.ui \
+    diagnose/serviceType/service_22.ui \
+    diagnose/serviceType/service_23.ui \
+    diagnose/serviceType/service_24.ui \
+    diagnose/serviceType/service_25.ui \
+    diagnose/serviceType/service_26.ui \
+    diagnose/serviceType/service_27.ui \
+    diagnose/serviceType/service_28.ui \
+    diagnose/serviceType/service_30.ui \
+    diagnose/serviceType/service_31.ui \
+    diagnose/serviceType/service_34.ui \
+    diagnose/serviceType/service_7.ui \
+    diagnose/serviceType/service_8.ui \
+    diagnose/serviceType/service_9.ui \
+    diagnose/serviceType/service_delay.ui \
+    diagnose/serviceType/service_diagsessionctrl.ui \
+    diagnose/serviceType/service_ecureset.ui \
+    diagnose/serviceType/service_scrtyaccess.ui \
+    diagnose/servicegroupsetting.ui \
+    diagnose/servicemnu.ui \
     mainwindow.ui \
     monitorpage/graphicpage/graphicvaluechangedialog.ui \
     monitorpage/logviewwindow/logviewwidget.ui \
@@ -44,9 +77,6 @@ FORMS += \
     simplecontrols/dbobjselectdialog.ui \
     simplecontrols/timecurve.ui \
     simulationpage/replaywidget/replaycanwidget.ui \
-    uds/diagnosticsettingdialog.ui \
-    uds/diagnosticwindow.ui \
-    uds/udstestdialog.ui \
     upgrade/ChangeLogDialog.ui \
     upgrade/Downloader.ui \
     upgrade/updateDialog.ui
@@ -83,6 +113,43 @@ HEADERS += \
     devicesetting/fxrparameterinfo.h \
     devicesetting/msgsenderdialog.h \
     devicesetting/tprogressdialog.h \
+    diagnose/ServiceInfo.h \
+    diagnose/diagnosewindow.h \
+    diagnose/myservicedisplaywidget.h \
+    diagnose/serviceType/customsevice.h \
+    diagnose/serviceType/service_10.h \
+    diagnose/serviceType/service_11.h \
+    diagnose/serviceType/service_12.h \
+    diagnose/serviceType/service_13.h \
+    diagnose/serviceType/service_14.h \
+    diagnose/serviceType/service_15.h \
+    diagnose/serviceType/service_16.h \
+    diagnose/serviceType/service_17.h \
+    diagnose/serviceType/service_18.h \
+    diagnose/serviceType/service_19.h \
+    diagnose/serviceType/service_20.h \
+    diagnose/serviceType/service_21.h \
+    diagnose/serviceType/service_22.h \
+    diagnose/serviceType/service_23.h \
+    diagnose/serviceType/service_24.h \
+    diagnose/serviceType/service_25.h \
+    diagnose/serviceType/service_26.h \
+    diagnose/serviceType/service_27.h \
+    diagnose/serviceType/service_28.h \
+    diagnose/serviceType/service_30.h \
+    diagnose/serviceType/service_31.h \
+    diagnose/serviceType/service_34.h \
+    diagnose/serviceType/service_7.h \
+    diagnose/serviceType/service_8.h \
+    diagnose/serviceType/service_9.h \
+    diagnose/serviceType/service_delay.h \
+    diagnose/serviceType/service_diagsessionctrl.h \
+    diagnose/serviceType/service_ecureset.h \
+    diagnose/serviceType/service_scrtyaccess.h \
+    diagnose/serviceType/servicebase.h \
+    diagnose/servicegroupmodel.h \
+    diagnose/servicegroupsetting.h \
+    diagnose/servicemnu.h \
     framedata.h \
     globalconstants.h \
     iconfig.h \
@@ -172,31 +239,6 @@ HEADERS += \
     simulationpage/simulationnode/linschedulenode.h \
     simulationpage/simulationpage.h \
     simulationpage/virtualnode.h \
-    uds/ServiceTreeItem.h \
-    uds/cdddata.h \
-    uds/cddmenumodel.h \
-    uds/cddmenutreeitem.h \
-    uds/diagnosticsettingdialog.h \
-    uds/diagnosticwindow.h \
-    uds/doipadu.h \
-    uds/isotpsetting.h \
-    uds/prot_iso13400.h \
-    uds/prot_iso15765.h \
-    uds/prot_iso17987.h \
-    uds/prot_tplayer.h \
-    uds/securityaccess.h \
-    uds/securityaccess_global.h \
-    uds/serviceinfo.h \
-    uds/servicemodel.h \
-    uds/settingsconfig.h \
-    uds/srecfile.h \
-    uds/udsaddservicemenu.h \
-    uds/udsclient.h \
-    uds/udssendthread.h \
-    uds/udsservicefactory.h \
-    uds/udsserviceobject.h \
-    uds/udstestdialog.h \
-    uds/udstracemodel.h \
     upgrade/ChangeLogDialog.h \
     upgrade/downloader.h \
     upgrade/qSimpleUpdater.h \
@@ -235,6 +277,43 @@ SOURCES += \
     devicesetting/deviceconfig.cpp \
     devicesetting/fxrparameterinfo.cpp \
     devicesetting/msgsenderdialog.cpp \
+    diagnose/ServiceInfo.cpp \
+    diagnose/diagnosewindow.cpp \
+    diagnose/myservicedisplaywidget.cpp \
+    diagnose/serviceType/customsevice.cpp \
+    diagnose/serviceType/service_10.cpp \
+    diagnose/serviceType/service_11.cpp \
+    diagnose/serviceType/service_12.cpp \
+    diagnose/serviceType/service_13.cpp \
+    diagnose/serviceType/service_14.cpp \
+    diagnose/serviceType/service_15.cpp \
+    diagnose/serviceType/service_16.cpp \
+    diagnose/serviceType/service_17.cpp \
+    diagnose/serviceType/service_18.cpp \
+    diagnose/serviceType/service_19.cpp \
+    diagnose/serviceType/service_20.cpp \
+    diagnose/serviceType/service_21.cpp \
+    diagnose/serviceType/service_22.cpp \
+    diagnose/serviceType/service_23.cpp \
+    diagnose/serviceType/service_24.cpp \
+    diagnose/serviceType/service_25.cpp \
+    diagnose/serviceType/service_26.cpp \
+    diagnose/serviceType/service_27.cpp \
+    diagnose/serviceType/service_28.cpp \
+    diagnose/serviceType/service_30.cpp \
+    diagnose/serviceType/service_31.cpp \
+    diagnose/serviceType/service_34.cpp \
+    diagnose/serviceType/service_7.cpp \
+    diagnose/serviceType/service_8.cpp \
+    diagnose/serviceType/service_9.cpp \
+    diagnose/serviceType/service_delay.cpp \
+    diagnose/serviceType/service_diagsessionctrl.cpp \
+    diagnose/serviceType/service_ecureset.cpp \
+    diagnose/serviceType/service_scrtyaccess.cpp \
+    diagnose/serviceType/servicebase.cpp \
+    diagnose/servicegroupmodel.cpp \
+    diagnose/servicegroupsetting.cpp \
+    diagnose/servicemnu.cpp \
     globalconstants.cpp \
     iconfig.cpp \
 #    logwriter.cpp \
@@ -320,33 +399,6 @@ SOURCES += \
     simulationpage/simulationnode/linschedulenode.cpp \
     simulationpage/simulationpage.cpp \
     simulationpage/virtualnode.cpp \
-    uds/ServiceTreeItem.cpp \
-    uds/cdddata.cpp \
-    uds/cddmenumodel.cpp \
-    uds/cddmenutreeitem.cpp \
-    uds/customizedslotfunctions.cpp \
-    uds/diagnosticsaveandload.cpp \
-    uds/diagnosticsettingdialog.cpp \
-    uds/diagnosticwindow.cpp \
-    uds/doipadu.cpp \
-    uds/filludsservicewidget.cpp \
-    uds/initdiagnosticwidgets.cpp \
-    uds/isotpsetting.cpp \
-    uds/prot_iso13400.cpp \
-    uds/prot_iso15765.cpp \
-    uds/prot_iso17987.cpp \
-    uds/prot_tplayer.cpp \
-    uds/serviceinfo.cpp \
-    uds/servicemodel.cpp \
-    uds/settingsconfig.cpp \
-    uds/srecfile.cpp \
-    uds/udsaddservicemenu.cpp \
-    uds/udsclient.cpp \
-    uds/udssendthread.cpp \
-    uds/udsservicefactory.cpp \
-    uds/udsserviceobject.cpp \
-    uds/udstestdialog.cpp \
-    uds/udstracemodel.cpp \
     upgrade/ChangeLogDialog.cpp \
     upgrade/downloader.cpp \
     upgrade/qSimpleUpdater.cpp \
@@ -383,7 +435,6 @@ INCLUDEPATH += $$PWD/nodeconfiguration/lin/schedule
 INCLUDEPATH += $$PWD/nodeconfiguration/flexray/ecu
 INCLUDEPATH += $$PWD/nodeconfiguration/flexray/panel
 INCLUDEPATH += $$PWD/periodicmessage
-INCLUDEPATH += $$PWD/uds
 INCLUDEPATH += $$PWD/projectManager
 INCLUDEPATH += $$PWD/projectManager/projecthelp
 INCLUDEPATH += $$PWD/devicesetting
@@ -397,6 +448,7 @@ INCLUDEPATH += $$PWD/upgrade
 INCLUDEPATH += $$PWD/script
 INCLUDEPATH += $$PWD/include/binlog
 INCLUDEPATH += $$PWD/libqcustomplot
+INCLUDEPATH += $$PWD/diagnose
 
 #pythonqt
 INCLUDEPATH += $$PWD/libpythonqt/src
