@@ -74,7 +74,6 @@ FORMS += \
     script/pythonIDE.ui \
     simplecontrols/appinputdialog.ui \
     simplecontrols/appmessagebox.ui \
-    simplecontrols/dbobjselectdialog.ui \
     simplecontrols/timecurve.ui \
     simulationpage/replaywidget/replaycanwidget.ui \
     upgrade/ChangeLogDialog.ui \

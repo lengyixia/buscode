@@ -8,7 +8,7 @@ class ServiceBase
 public:
     ServiceBase(ModelItem* info);
 
-    virtual void runDiagnose()=0; //发送诊断数据
+    virtual void runDiagnose(); //发送诊断数据
 
 protected:
    ModelItem* item;

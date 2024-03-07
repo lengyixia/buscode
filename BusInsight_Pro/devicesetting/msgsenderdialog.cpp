@@ -133,21 +133,8 @@ void MsgSenderDialog::on_autoRunBtn_clicked()
 
 void MsgSenderDialog::on_clearBtn_clicked()
 {
-<<<<<<< HEAD
-    wbSetDevRawDataCallBackObj((const wb_int8_t *)m_curname.toUtf8().constData(),std::bind(&MsgSenderDialog::handleCmdResponse5,this,std::placeholders::_1,std::placeholders::_2));
-    ConnObject &connObj =  AppSingleton<ConnObject>::instance();
-    m_curname = connObj.cur_devname;
-    QString baHexStr = hexStr.simplified().replace(" ", "");
 
-    if (baHexStr.isEmpty()) {
-        return;
-    }
-    QString curDevName = m_curname;//ui->availableDevice->currentText();
-    int a = wbSendRawDataStrToDev((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t*)baHexStr.toLatin1().data());
-    qInfo() <<"sendmsg ret:"<<a;
-=======
     ui->msgresult->clear();
->>>>>>> 5d32dd2d0fdf25938beb47a6c23aa49566764739
 }
 
 void MsgSenderDialog::on_devNamesCb_currentTextChanged(const QString &arg1)

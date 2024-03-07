@@ -9,7 +9,6 @@
 #include <QMargins>
 
 #include "qcustomplot.h"
-#include "dbobjselectdialog.h"
 #include "databasemanager.h"
 #include "recvhandle.h"
 #include "busdataframe.h"

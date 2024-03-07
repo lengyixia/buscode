@@ -11,7 +11,6 @@
 #include "hexeditdialog.h"
 #include "projectsavehelper.h"
 #include "graphicwidget.h"
-#include "dbobjselectdialog.h"
 #include "datawindow.h"
 #include "appmessagebox.h"
 #include "projectobject.h"

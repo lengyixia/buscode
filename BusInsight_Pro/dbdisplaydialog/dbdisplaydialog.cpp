@@ -5,6 +5,7 @@
 #include "krecursivefilterproxymodel.h"
 #include "databasemanager.h"
 #include "projectobject.h"
+#include "utils.h"
 
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
