@@ -15,7 +15,7 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <widget class="QFrame" name="frame_22">
+    <widget class="QFrame" name="frame_14">
      <property name="frameShape">
       <enum>QFrame::Panel</enum>
      </property>
@@ -25,9 +25,9 @@
      <property name="midLineWidth">
       <number>1</number>
      </property>
-     <layout class="QHBoxLayout" name="horizontalLayout_26">
+     <layout class="QHBoxLayout" name="horizontalLayout_17">
       <item>
-       <widget class="QLabel" name="label_272">
+       <widget class="QLabel" name="label_225">
         <property name="maximumSize">
          <size>
           <width>140</width>
@@ -40,7 +40,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QLineEdit" name="leServiceName0x2F">
+       <widget class="QLineEdit" name="leServiceName0x23">
         <property name="sizePolicy">
          <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
           <horstretch>0</horstretch>
@@ -54,12 +54,12 @@
          </size>
         </property>
         <property name="text">
-         <string>Input/Output Control By Identifier</string>
+         <string>Read Memory By Address</string>
         </property>
        </widget>
       </item>
       <item>
-       <spacer name="horizontalSpacer_61">
+       <spacer name="horizontalSpacer_52">
         <property name="orientation">
          <enum>Qt::Horizontal</enum>
         </property>
@@ -75,7 +75,7 @@
        </spacer>
       </item>
       <item>
-       <widget class="QPushButton" name="pbLaunchService0x2F">
+       <widget class="QPushButton" name="pbLaunchService0x23">
         <property name="maximumSize">
          <size>
           <width>80</width>
@@ -91,28 +91,56 @@
     </widget>
    </item>
    <item>
-    <widget class="QScrollArea" name="scrollArea_23">
+    <widget class="QScrollArea" name="scrollArea_13">
      <property name="widgetResizable">
       <bool>true</bool>
      </property>
-     <widget class="QWidget" name="scrollAreaWidgetContents_26">
+     <widget class="QWidget" name="scrollAreaWidgetContents_16">
       <property name="geometry">
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>663</width>
-        <height>542</height>
+        <width>680</width>
+        <height>431</height>
        </rect>
       </property>
-      <layout class="QVBoxLayout" name="verticalLayout_70">
+      <layout class="QVBoxLayout" name="verticalLayout_12">
        <item>
-        <widget class="QGroupBox" name="groupBox_142">
+        <widget class="QGroupBox" name="groupBox_117">
          <property name="title">
           <string/>
          </property>
-         <layout class="QGridLayout" name="gridLayout_109">
+         <layout class="QGridLayout" name="gridLayout_99">
+          <item row="1" column="0">
+           <widget class="QLabel" name="label_226">
+            <property name="text">
+             <string>Request ID:</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QLineEdit" name="leReqId0x23">
+            <property name="enabled">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="1">
+           <widget class="QLineEdit" name="leResponseId0x23">
+            <property name="enabled">
+             <bool>false</bool>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="label_227">
+            <property name="text">
+             <string>Response ID:</string>
+            </property>
+           </widget>
+          </item>
           <item row="1" column="2">
-           <spacer name="horizontalSpacer_102">
+           <spacer name="horizontalSpacer_47">
             <property name="orientation">
              <enum>Qt::Horizontal</enum>
             </property>
@@ -124,39 +152,15 @@
             </property>
            </spacer>
           </item>
-          <item row="1" column="1">
-           <widget class="QLineEdit" name="leReqId0x2F"/>
-          </item>
-          <item row="2" column="1">
-           <widget class="QLineEdit" name="leResponseId0x2F">
-            <property name="enabled">
-             <bool>false</bool>
-            </property>
-           </widget>
-          </item>
-          <item row="1" column="0">
-           <widget class="QLabel" name="label_273">
-            <property name="text">
-             <string>Request ID:</string>
-            </property>
-           </widget>
-          </item>
-          <item row="2" column="0">
-           <widget class="QLabel" name="label_274">
-            <property name="text">
-             <string>Response ID:</string>
-            </property>
-           </widget>
-          </item>
           <item row="0" column="0">
-           <widget class="QRadioButton" name="rbPhysicalRequest0x2F">
+           <widget class="QRadioButton" name="rbPhysicalRequest0x23">
             <property name="text">
              <string>Physical Request</string>
             </property>
            </widget>
           </item>
           <item row="0" column="1">
-           <widget class="QRadioButton" name="rbFunctionalRequest0x2F">
+           <widget class="QRadioButton" name="rbFunctionalRequest0x23">
             <property name="text">
              <string>Functional Request</string>
             </property>
@@ -166,137 +170,122 @@
         </widget>
        </item>
        <item>
-        <widget class="QGroupBox" name="groupBox_143">
+        <widget class="QGroupBox" name="groupBox_118">
          <property name="title">
           <string/>
          </property>
-         <layout class="QVBoxLayout" name="verticalLayout_69">
-          <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_75">
-            <item>
-             <widget class="QLabel" name="label_107">
-              <property name="text">
-               <string>dataIdentifier:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLineEdit" name="leDataIdentifier0x2F"/>
-            </item>
-            <item>
-             <spacer name="horizontalSpacer_103">
-              <property name="orientation">
-               <enum>Qt::Horizontal</enum>
-              </property>
-              <property name="sizeHint" stdset="0">
-               <size>
-                <width>40</width>
-                <height>20</height>
-               </size>
-              </property>
-             </spacer>
-            </item>
-           </layout>
-          </item>
-          <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_76">
-            <item>
-             <widget class="QCheckBox" name="ckDataIdentifier0x2F">
-              <property name="text">
-               <string>Use IO Control Parameter</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QCheckBox" name="ckControlMaskBits0x2F">
-              <property name="enabled">
-               <bool>true</bool>
-              </property>
-              <property name="text">
-               <string>Add Control Mask Bits</string>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item>
-           <layout class="QHBoxLayout" name="horizontalLayoutIoCtrlParameter0x2F">
-            <item>
-             <widget class="QLabel" name="labelIoControlParameter0x2F">
-              <property name="text">
-               <string>ioControlParameter:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QComboBox" name="cmbIoControlParameter0x2F">
-              <item>
-               <property name="text">
-                <string>$00: returnControlToECU</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>$01: resetToDefault</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>$02: freezeCurrentState</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>$03: shortTermAdjustment</string>
-               </property>
-              </item>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item>
-           <widget class="QLabel" name="labelControlState0x2F">
+         <layout class="QGridLayout" name="gridLayout_100">
+          <item row="0" column="3">
+           <widget class="QLabel" name="label_244">
             <property name="text">
-             <string>ControlState:</string>
+             <string>Memory Address(hex):</string>
             </property>
            </widget>
           </item>
-          <item>
-           <widget class="QPlainTextEdit" name="pteControlState0x2F">
-            <property name="maximumSize">
-             <size>
-              <width>16777215</width>
-              <height>173</height>
-             </size>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QLabel" name="labelControlEnableMask0x2F">
+          <item row="1" column="3" rowspan="2">
+           <widget class="QLabel" name="label_245">
             <property name="text">
-             <string>ControlEnableMask:</string>
+             <string>Data Size:</string>
             </property>
            </widget>
           </item>
-          <item>
-           <widget class="QPlainTextEdit" name="pteControlEnableMask0x2F">
-            <property name="maximumSize">
-             <size>
-              <width>16777215</width>
-              <height>173</height>
-             </size>
+          <item row="2" column="4">
+           <widget class="QLineEdit" name="leMemorySize0x23"/>
+          </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="label_243">
+            <property name="text">
+             <string>Data Size Length:</string>
             </property>
            </widget>
           </item>
-          <item>
-           <spacer name="verticalSpacer_6">
+          <item row="2" column="1">
+           <widget class="QComboBox" name="cmbMemorySizeLength0x23">
+            <item>
+             <property name="text">
+              <string>1</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>2</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>3</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>4</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item row="0" column="1" rowspan="2">
+           <widget class="QComboBox" name="cmbMemoryAddrLength0x23">
+            <item>
+             <property name="text">
+              <string>1</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>2</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>3</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>4</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item row="0" column="0">
+           <widget class="QLabel" name="label_19">
+            <property name="text">
+             <string>Memory Address Length:</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="2">
+           <spacer name="horizontalSpacer_49">
             <property name="orientation">
-             <enum>Qt::Vertical</enum>
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeType">
+             <enum>QSizePolicy::Fixed</enum>
             </property>
             <property name="sizeHint" stdset="0">
              <size>
-              <width>20</width>
-              <height>40</height>
+              <width>40</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item row="0" column="4">
+           <widget class="QComboBox" name="cmbStartMemoryAddress0x23">
+            <property name="editable">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="5">
+           <spacer name="horizontalSpacer_28">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>40</width>
+              <height>20</height>
              </size>
             </property>
            </spacer>
@@ -305,20 +294,20 @@
         </widget>
        </item>
        <item>
-        <spacer name="verticalSpacer_64">
+        <spacer name="verticalSpacer_31">
          <property name="orientation">
           <enum>Qt::Vertical</enum>
          </property>
          <property name="sizeHint" stdset="0">
           <size>
            <width>20</width>
-           <height>40</height>
+           <height>159</height>
           </size>
          </property>
         </spacer>
        </item>
        <item>
-        <widget class="QGroupBox" name="groupBox_42">
+        <widget class="QGroupBox" name="groupBox_32">
          <property name="maximumSize">
           <size>
            <width>16777215</width>
@@ -328,16 +317,16 @@
          <property name="title">
           <string/>
          </property>
-         <layout class="QVBoxLayout" name="verticalLayout_114">
+         <layout class="QVBoxLayout" name="verticalLayout_104">
           <item>
-           <widget class="QLabel" name="label_108">
+           <widget class="QLabel" name="label_96">
             <property name="text">
              <string>Request Data:</string>
             </property>
            </widget>
           </item>
           <item>
-           <widget class="QPlainTextEdit" name="pteRawDataDisplay0x2F">
+           <widget class="QPlainTextEdit" name="pteRawDataDisplay0x23">
             <property name="readOnly">
              <bool>true</bool>
             </property>

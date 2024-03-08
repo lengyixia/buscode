@@ -1,5 +1,5 @@
-#ifndef SERVICE_31_H
-#define SERVICE_31_H
+#ifndef Service_FC_H
+#define Service_FC_H
 
 #include <QWidget>
 #include "servicebase.h"
@@ -20,4 +20,4 @@ private:
     Ui::Service_31 *ui;
 };
 
-#endif // SERVICE_31_H
+#endif // Service_FC_H

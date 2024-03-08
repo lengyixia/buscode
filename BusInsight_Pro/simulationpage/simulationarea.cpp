@@ -9,7 +9,6 @@
 #include "linpredefinednode.h"
 #include "linschedulenode.h"
 #include "fxrpredefinednode.h"
-#include "dbobjselectdialog.h"
 #include "databasemanager.h"
 #include "appsingleton.h"
 #include "canconfigurationwidget.h"

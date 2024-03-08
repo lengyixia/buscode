@@ -12,6 +12,7 @@
 #include "sendfxrmsgwidget.h"
 #include "replaycanwidget.h"
 #include "canpanelwidget.h"
+#include "fxrpanelwidget.h"
 #include "canstatisticswidget.h"
 #include "linstatisticswidget.h"
 #include "logviewwidget.h"
@@ -652,10 +653,13 @@ void MainWindow::initbutton()
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFxrMsgWindow);
     m_sendMsgMenu->addAction(pAct);
 
-    //panel
+    //panel [can,flexRay]
     if(!m_panelMenu) m_panelMenu = new QMenu(this);
-    pAct = new CustomAction(tr("Create Panel Window"));
-    connect(pAct,&CustomAction::labelClick,this,[=](){newPanelWindow();});
+    pAct = new CustomAction(tr("Create Can Panel Window"));
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanPanelWindow);
+    m_panelMenu->addAction(pAct);
+    pAct = new CustomAction(tr("Create FlexRay Panel Window"));
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFxrPanelWindow);
     m_panelMenu->addAction(pAct);
 
     //replay
@@ -959,12 +963,19 @@ void MainWindow::newReplayWindow()
     sub->resize(633,382);
 }
 
-void MainWindow::newPanelWindow()
+void MainWindow::newCanPanelWindow()
 {
-    QString windowName = tr("Panel Window %1").arg(m_panelNum);
+    QString windowName = tr("Can Panel Window %1").arg(m_panelNum);
     CanPanelWidget *c = new CanPanelWidget;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
     createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
+}
+
+void MainWindow::newFxrPanelWindow()
+{
+    QString windowName = tr("FlexRay Panel Window %1").arg(m_panelNum);
+    FxrPanelWidget *f = new FxrPanelWidget;
+    createWorkWidnow(m_panelMenu,f,windowName,m_panelNum);
 }
 
 //新建诊断会话

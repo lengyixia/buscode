@@ -74,26 +74,28 @@ void DbDisplayDialog::on_treeView_doubleClicked(const QModelIndex &index)
     if(index.isValid() && !index.child(0, 0).isValid()) accept();
 }
 
-QList<Channel> DbDisplayDialog::getLoadDbChannels()
+/// @date: 2024.03.07 change by whm
+/// @brief:lin有一些功能没有，占时不使用
+QList<Channel> DbDisplayDialog::getLoadDbChannels(ChannelFlag flag)
 {
     QList<Channel> chnList;
     auto &proObj = AppSingleton<ProjectObject>::instance();
-    int canNum = proObj.getChannelNum(Channel::CanChannel);
-    int linNum = proObj.getChannelNum(Channel::LinChannel);
-    int fxrNum = proObj.getChannelNum(Channel::FxrChannel);
-
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
-    for(int i =0;i<canNum;++i) {
-        Channel chn(Channel::CanChannel,QString("CAN-%1").arg(i+1));
-        if(dbObj.isLoadDatabase(chn)) chnList.append(chn);
+    if(flag & kCanFlag)
+    {
+        int canNum = proObj.getChannelNum(Channel::CanChannel);
+        for(int i =0;i<canNum;++i) {
+            Channel chn(Channel::CanChannel,QString("CAN-%1").arg(i+1));
+            if(dbObj.isLoadDatabase(chn)) chnList.append(chn);
+        }
     }
-    for(int i =0;i<linNum;++i) {
-        Channel chn(Channel::LinChannel,QString("LIN-%1").arg(i+1));
-        if(dbObj.isLoadDatabase(chn)) chnList.append(chn);
-    }
-    for(int i =0;i<fxrNum;++i) {
-        Channel chn(Channel::FxrChannel,QString("FlexRay-%1").arg(i+1));
-        if(dbObj.isLoadDatabase(chn)) chnList.append(chn);
+    if(flag & kFxrFlag)
+    {
+        int fxrNum = proObj.getChannelNum(Channel::FxrChannel);
+        for(int i =0;i<fxrNum;++i) {
+            Channel chn(Channel::FxrChannel,QString("FlexRay-%1").arg(i+1));
+            if(dbObj.isLoadDatabase(chn)) chnList.append(chn);
+        }
     }
     return chnList;
 }

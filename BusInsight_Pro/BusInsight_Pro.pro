@@ -25,31 +25,31 @@ FORMS += \
     devicesetting/msgsenderdialog.ui \
     diagnose/diagnosewindow.ui \
     diagnose/serviceType/customsevice.ui \
-    diagnose/serviceType/service_10.ui \
-    diagnose/serviceType/service_11.ui \
-    diagnose/serviceType/service_12.ui \
-    diagnose/serviceType/service_13.ui \
     diagnose/serviceType/service_14.ui \
-    diagnose/serviceType/service_15.ui \
-    diagnose/serviceType/service_16.ui \
-    diagnose/serviceType/service_17.ui \
-    diagnose/serviceType/service_18.ui \
+    diagnose/serviceType/Service_2e.ui \
     diagnose/serviceType/service_19.ui \
-    diagnose/serviceType/service_20.ui \
-    diagnose/serviceType/service_21.ui \
     diagnose/serviceType/service_22.ui \
     diagnose/serviceType/service_23.ui \
     diagnose/serviceType/service_24.ui \
-    diagnose/serviceType/service_25.ui \
-    diagnose/serviceType/service_26.ui \
-    diagnose/serviceType/service_27.ui \
     diagnose/serviceType/service_28.ui \
-    diagnose/serviceType/service_30.ui \
+    diagnose/serviceType/service_2A.ui \
+    diagnose/serviceType/service_2C.ui \
+    diagnose/serviceType/service_2f.ui \
+    diagnose/serviceType/Service_FC.ui \
     diagnose/serviceType/service_31.ui \
     diagnose/serviceType/service_34.ui \
-    diagnose/serviceType/service_7.ui \
-    diagnose/serviceType/service_8.ui \
-    diagnose/serviceType/service_9.ui \
+    diagnose/serviceType/service_35.ui \
+    diagnose/serviceType/service_36.ui \
+    diagnose/serviceType/service_37.ui \
+    diagnose/serviceType/service_3D.ui \
+    diagnose/serviceType/service_3e.ui \
+    diagnose/serviceType/service_83.ui \
+    diagnose/serviceType/service_84.ui \
+    diagnose/serviceType/service_85.ui \
+    diagnose/serviceType/service_86.ui \
+    diagnose/serviceType/service_87.ui \
+    diagnose/serviceType/service_FB.ui \
+    diagnose/serviceType/service_FD.ui \
     diagnose/serviceType/service_delay.ui \
     diagnose/serviceType/service_diagsessionctrl.ui \
     diagnose/serviceType/service_ecureset.ui \
@@ -64,12 +64,12 @@ FORMS += \
     monitorpage/tracepage/tracepage.ui \
     monitorpage/tracepage/tracesettingdialog.ui \
     nodeconfiguration/can/ecu/canconfigurationwidget.ui \
-    nodeconfiguration/can/panel/canpanelwidget.ui \
-    nodeconfiguration/can/panel/panelsignalform.ui \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui \
+    nodeconfiguration/panelsignalform.ui \
     nodeconfiguration/hexeditdialog.ui \
     nodeconfiguration/lin/ecu/linconfigurationwidget.ui \
     nodeconfiguration/lin/schedule/linscheduledialog.ui \
+    nodeconfiguration/panelwidget.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
     simplecontrols/appinputdialog.ui \
@@ -116,31 +116,31 @@ HEADERS += \
     diagnose/diagnosewindow.h \
     diagnose/myservicedisplaywidget.h \
     diagnose/serviceType/customsevice.h \
-    diagnose/serviceType/service_10.h \
-    diagnose/serviceType/service_11.h \
-    diagnose/serviceType/service_12.h \
-    diagnose/serviceType/service_13.h \
     diagnose/serviceType/service_14.h \
-    diagnose/serviceType/service_15.h \
-    diagnose/serviceType/service_16.h \
-    diagnose/serviceType/service_17.h \
-    diagnose/serviceType/service_18.h \
+    diagnose/serviceType/Service_2e.h \
     diagnose/serviceType/service_19.h \
-    diagnose/serviceType/service_20.h \
-    diagnose/serviceType/service_21.h \
     diagnose/serviceType/service_22.h \
     diagnose/serviceType/service_23.h \
     diagnose/serviceType/service_24.h \
-    diagnose/serviceType/service_25.h \
-    diagnose/serviceType/service_26.h \
-    diagnose/serviceType/service_27.h \
     diagnose/serviceType/service_28.h \
-    diagnose/serviceType/service_30.h \
+    diagnose/serviceType/service_2A.h \
+    diagnose/serviceType/service_2C.h \
+    diagnose/serviceType/service_2f.h \
+    diagnose/serviceType/Service_FC.h \
     diagnose/serviceType/service_31.h \
     diagnose/serviceType/service_34.h \
-    diagnose/serviceType/service_7.h \
-    diagnose/serviceType/service_8.h \
-    diagnose/serviceType/service_9.h \
+    diagnose/serviceType/service_35.h \
+    diagnose/serviceType/service_36.h \
+    diagnose/serviceType/service_37.h \
+    diagnose/serviceType/service_3D.h \
+    diagnose/serviceType/service_3e.h \
+    diagnose/serviceType/service_83.h \
+    diagnose/serviceType/service_84.h \
+    diagnose/serviceType/service_85.h \
+    diagnose/serviceType/service_86.h \
+    diagnose/serviceType/service_87.h \
+    diagnose/serviceType/service_FB.h \
+    diagnose/serviceType/service_FD.h \
     diagnose/serviceType/service_delay.h \
     diagnose/serviceType/service_diagsessionctrl.h \
     diagnose/serviceType/service_ecureset.h \
@@ -177,13 +177,14 @@ HEADERS += \
     nodeconfiguration/can/ecu/cansigdelegate.h \
     nodeconfiguration/can/ecu/cansigmodel.h \
     nodeconfiguration/can/panel/canpanelwidget.h \
-    nodeconfiguration/can/panel/doubleslider.h \
-    nodeconfiguration/can/panel/panelsignalform.h \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.h \
     nodeconfiguration/flexray/ecu/fxrmsgdelegate.h \
     nodeconfiguration/flexray/ecu/fxrmsgmodel.h \
     nodeconfiguration/flexray/ecu/fxrsigdelegate.h \
     nodeconfiguration/flexray/ecu/fxrsigmodel.h \
+    nodeconfiguration/doubleslider.h \
+    nodeconfiguration/flexray/panel/fxrpanelwidget.h \
+    nodeconfiguration/panelsignalform.h \
     nodeconfiguration/hexeditdialog.h \
     nodeconfiguration/hexitemmodel.h \
     nodeconfiguration/hextableview.h \
@@ -194,6 +195,7 @@ HEADERS += \
     nodeconfiguration/lin/ecu/linsigdelegate.h \
     nodeconfiguration/lin/ecu/linsigmodel.h \
     nodeconfiguration/lin/schedule/linscheduledialog.h \
+    nodeconfiguration/panelwidget.h \
     periodicmessage/canperiodicmessage.h \
     periodicmessage/fxrperiodicmessage.h \
     periodicmessage/linperiodicmessage.h \
@@ -278,31 +280,31 @@ SOURCES += \
     diagnose/diagnosewindow.cpp \
     diagnose/myservicedisplaywidget.cpp \
     diagnose/serviceType/customsevice.cpp \
-    diagnose/serviceType/service_10.cpp \
-    diagnose/serviceType/service_11.cpp \
-    diagnose/serviceType/service_12.cpp \
-    diagnose/serviceType/service_13.cpp \
     diagnose/serviceType/service_14.cpp \
-    diagnose/serviceType/service_15.cpp \
-    diagnose/serviceType/service_16.cpp \
-    diagnose/serviceType/service_17.cpp \
-    diagnose/serviceType/service_18.cpp \
+    diagnose/serviceType/Service_2e.cpp \
     diagnose/serviceType/service_19.cpp \
-    diagnose/serviceType/service_20.cpp \
-    diagnose/serviceType/service_21.cpp \
     diagnose/serviceType/service_22.cpp \
     diagnose/serviceType/service_23.cpp \
     diagnose/serviceType/service_24.cpp \
-    diagnose/serviceType/service_25.cpp \
-    diagnose/serviceType/service_26.cpp \
-    diagnose/serviceType/service_27.cpp \
     diagnose/serviceType/service_28.cpp \
-    diagnose/serviceType/service_30.cpp \
+    diagnose/serviceType/service_2A.cpp \
+    diagnose/serviceType/service_2C.cpp \
+    diagnose/serviceType/service_2f.cpp \
     diagnose/serviceType/service_31.cpp \
     diagnose/serviceType/service_34.cpp \
-    diagnose/serviceType/service_7.cpp \
-    diagnose/serviceType/service_8.cpp \
-    diagnose/serviceType/service_9.cpp \
+    diagnose/serviceType/service_35.cpp \
+    diagnose/serviceType/service_36.cpp \
+    diagnose/serviceType/service_37.cpp \
+    diagnose/serviceType/service_3D.cpp \
+    diagnose/serviceType/service_3e.cpp \
+    diagnose/serviceType/service_83.cpp \
+    diagnose/serviceType/service_84.cpp \
+    diagnose/serviceType/service_85.cpp \
+    diagnose/serviceType/service_86.cpp \
+    diagnose/serviceType/service_87.cpp \
+    diagnose/serviceType/service_FB.cpp \
+    diagnose/serviceType/service_FC.cpp \
+    diagnose/serviceType/service_FD.cpp \
     diagnose/serviceType/service_delay.cpp \
     diagnose/serviceType/service_diagsessionctrl.cpp \
     diagnose/serviceType/service_ecureset.cpp \
@@ -338,13 +340,14 @@ SOURCES += \
     nodeconfiguration/can/ecu/cansigdelegate.cpp \
     nodeconfiguration/can/ecu/cansigmodel.cpp \
     nodeconfiguration/can/panel/canpanelwidget.cpp \
-    nodeconfiguration/can/panel/doubleslider.cpp \
-    nodeconfiguration/can/panel/panelsignalform.cpp \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp \
     nodeconfiguration/flexray/ecu/fxrmsgdelegate.cpp \
     nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp \
     nodeconfiguration/flexray/ecu/fxrsigdelegate.cpp \
     nodeconfiguration/flexray/ecu/fxrsigmodel.cpp \
+    nodeconfiguration/doubleslider.cpp \
+    nodeconfiguration/flexray/panel/fxrpanelwidget.cpp \
+    nodeconfiguration/panelsignalform.cpp \
     nodeconfiguration/hexeditdialog.cpp \
     nodeconfiguration/hexitemmodel.cpp \
     nodeconfiguration/hextableview.cpp \
@@ -355,6 +358,7 @@ SOURCES += \
     nodeconfiguration/lin/ecu/linsigdelegate.cpp \
     nodeconfiguration/lin/ecu/linsigmodel.cpp \
     nodeconfiguration/lin/schedule/linscheduledialog.cpp \
+    nodeconfiguration/panelwidget.cpp \
     periodicmessage/canperiodicmessage.cpp \
     periodicmessage/fxrperiodicmessage.cpp \
     periodicmessage/linperiodicmessage.cpp \
@@ -428,6 +432,7 @@ INCLUDEPATH += $$PWD/nodeconfiguration/can/panel
 INCLUDEPATH += $$PWD/nodeconfiguration/lin/ecu
 INCLUDEPATH += $$PWD/nodeconfiguration/lin/schedule
 INCLUDEPATH += $$PWD/nodeconfiguration/flexray/ecu
+INCLUDEPATH += $$PWD/nodeconfiguration/flexray/panel
 INCLUDEPATH += $$PWD/periodicmessage
 INCLUDEPATH += $$PWD/projectManager
 INCLUDEPATH += $$PWD/projectManager/projecthelp
@@ -443,6 +448,7 @@ INCLUDEPATH += $$PWD/script
 INCLUDEPATH += $$PWD/include/binlog
 INCLUDEPATH += $$PWD/libqcustomplot
 INCLUDEPATH += $$PWD/diagnose
+INCLUDEPATH += $$PWD/diagnose/serviceType
 
 #pythonqt
 INCLUDEPATH += $$PWD/libpythonqt/src

@@ -133,7 +133,6 @@ void MsgSenderDialog::on_autoRunBtn_clicked()
 
 void MsgSenderDialog::on_clearBtn_clicked()
 {
-
     ui->msgresult->clear();
 }
 

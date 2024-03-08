@@ -11,9 +11,9 @@ SignalDisplayDialog::SignalDisplayDialog(QWidget *parent)
     ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
 }
 
-QList<std::pair<QString, QString> > SignalDisplayDialog::getBaseSignalInfo()
+QList<std::pair<QString, QString> > SignalDisplayDialog::getBaseSignalInfo(DbDisplayDialog::ChannelFlag flag)
 {
-    resetChnList(getLoadDbChannels());
+    resetChnList(getLoadDbChannels(flag));
     return getBaseResult();
 }
 
@@ -23,9 +23,9 @@ QList<std::pair<QString, QString> > SignalDisplayDialog::getBaseSignalInfo(const
     return getBaseResult();
 }
 
-QList<std::tuple<QString, QString, quint32> > SignalDisplayDialog::getAllSignalInfo()
+QList<std::tuple<QString, QString, quint32> > SignalDisplayDialog::getAllSignalInfo(DbDisplayDialog::ChannelFlag flag)
 {
-    resetChnList(getLoadDbChannels());
+    resetChnList(getLoadDbChannels(flag));
     return getAllResult();
 }
 
