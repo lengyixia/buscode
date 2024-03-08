@@ -3,6 +3,7 @@
 #include "fxrperiodicmessage.h"
 #include "projectobject.h"
 #include "panelsignalform.h"
+#include "databasemanager.h"
 
 FxrPanelWidget::FxrPanelWidget(QWidget *parent)
     : PanelWidget(Channel::FxrChannel,parent)
@@ -16,7 +17,47 @@ FxrPanelWidget::~FxrPanelWidget()
 
 void FxrPanelWidget::updateSigValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
 {
+    int j = sigName.indexOf("]");
+    QString temp = sigName.mid(j+1,-1);
 
+    if(!isRunning()) return;
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vName);
+    if(!network) return;
+    auto sig = network->findSignalByName(temp);
+    if(!sig) return;
+
+    bool ok;
+    double value = sigValue.toDouble(&ok);
+    double rawValue = 0;
+    if(ok) //滑动条
+    {
+        rawValue = sig->physicalToRawValue(value);
+    }
+    else //下拉框
+    {
+        /// 格式改为了:[值]信号描述，如[9]Reserve.
+        /// 所以要去掉sigValue前面的[值]
+        QString sigText = sigValue;
+        int pos = sigText.indexOf(']');
+        if(pos != -1) sigText = sigText.mid(pos+1);
+        sig->getValueDescriptionValue(sigText,rawValue);
+    }
+
+    //更改同chn，FibexFrameKey相同的数据
+    const QString vsName = QString("%1:%2").arg(vName).arg(sigName);
+    FxrPeriodicMessage *curMsg = m_msgMap[vsName];
+    for(auto it = m_msgMap.begin();it!=m_msgMap.end();++it)
+    {
+        if(it.key().startsWith(vName))
+        {
+            FxrPeriodicMessage *msg = it.value();
+            if(curMsg->getId()==msg->getId() && curMsg->getOffset()==msg->getOffset() && curMsg->getRepetition()==msg->getRepetition())
+            {
+                sig->encode((quint8*)msg->getMessageRef().data(),rawValue);
+            }
+        }
+    }
+    curMsg->setEnable(true);
 }
 
 void FxrPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, const QString &sigName, const QString &sigValue, const QString &customName)

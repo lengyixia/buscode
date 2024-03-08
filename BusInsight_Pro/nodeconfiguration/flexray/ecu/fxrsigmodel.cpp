@@ -151,6 +151,7 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     const int curRow = index.row();
     const int curCol = index.column();
 
+    bool hasModify = false;
     switch (FxrSigColumn(curCol))
     {
         case FxrSigColumn::RawValue:
@@ -159,8 +160,7 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
             double r = value.toDouble(&ok);
             if(!ok) return false;
             curSig.value()->encode((uint8_t*)fpm->getMessageRef().data(),r);
-            emit dataChanged(index,index);
-            return true;
+            hasModify = true;
             break;
         }
         case FxrSigColumn::PhyValue:
@@ -180,14 +180,19 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                 if(!curSig.value()->getValueDescriptionValue(description,rawValue)) return false;
             }
             curSig.value()->encode((uint8_t*)fpm->getMessageRef().data(),rawValue);
-            emit dataChanged(index, index);
-            return true;
+            hasModify = true;
             break;
         }
         default:
         {
             break;
         }
+    }
+    if(hasModify)
+    {
+        if(fpm->isEnable()) fpm->setEnable(true);
+        emit dataChanged(index, index);
+        return true;
     }
     return false;
 }

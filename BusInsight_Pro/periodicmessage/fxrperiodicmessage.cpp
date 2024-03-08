@@ -19,6 +19,7 @@ FxrPeriodicMessage::FxrPeriodicMessage(quint16 id, quint8 offset, quint8 repetit
     , m_message(message)
     , m_enable(enable)
     , m_txFlag(txFlag)
+    , m_active(true)
 {
     m_allFxrMsg.push_back(this);
 }
@@ -30,6 +31,7 @@ FxrPeriodicMessage::FxrPeriodicMessage(const QString &chnName,const FibexFrameKe
     , m_pp(false)
     , m_enable(false)
     , m_txFlag(1)
+    , m_active(true)
 {
     if(frame)
     {
@@ -83,14 +85,17 @@ void FxrPeriodicMessage::setBitData(int column, quint8 data)
 
 void FxrPeriodicMessage::setEnable(bool enable)
 {
-    if(m_enable == enable) return;
     m_enable = enable;
-
     if(m_enable)
     {
+        if(!AppSingleton<ProjectObject>::instance().isRunning())
+        {
+            notifyUi();
+            return;
+        }
+        if(m_txFlag==0) sendEventFrame();
+        else configureToDev();
         notifyUi();
-        if(!AppSingleton<ProjectObject>::instance().isRunning()) return;
-        configureToDev();
     }
     else
     {
@@ -111,6 +116,29 @@ QVector<FxrPeriodicMessage *> FxrPeriodicMessage::initAllFxrMsg()
         }
     });
     return QVector<FxrPeriodicMessage*>();
+}
+
+void FxrPeriodicMessage::sendEventFrame()
+{
+    m_enable = false;
+    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
+    if(rChnName.isEmpty()) return;
+
+    quint8 option = 0x00;
+    if(m_sync==1) option = 0x40;
+    else if(m_sync==2) option = 0x80;
+    if(m_nf) option |= 0x20;
+    if(m_pp) option |= 0x10;
+
+    int ret = 0;
+    ret = wbSendFrMsg(rChnName.toLatin1().data(),
+                      option,
+                      m_id,
+                      m_offset,
+                      m_repetition,
+                      (quint8*)m_message.data(),
+                      m_message.size());
+    qDebug() << __LINE__ << ret;
 }
 
 void FxrPeriodicMessage::configureToDev()

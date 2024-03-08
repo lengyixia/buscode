@@ -121,7 +121,7 @@ void PanelWidget::onNeedDelete(const QString &name)
 
 void PanelWidget::restoreStyleSheet(const QString &name)
 {
-    if(selectName.isEmpty())
+    if(!selectName.isEmpty())
     {
         if (m_formTable.contains(selectName))
         {
