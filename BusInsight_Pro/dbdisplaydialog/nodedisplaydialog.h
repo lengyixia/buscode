@@ -10,7 +10,7 @@ class NodeDisplayDialog : public DbDisplayDialog
 public:
     explicit NodeDisplayDialog(QWidget *parent = nullptr);
 
-    QList<QPair<QString,QString>> getNodeName();
+    QList<QPair<QString,QString>> getNodeName(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
     QString getNodeName(const Channel &chn);
 
 protected:

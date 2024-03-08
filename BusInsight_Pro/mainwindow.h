@@ -129,7 +129,8 @@ private slots:
     void newLinMsgWindow();
     void newFxrMsgWindow();
     void newReplayWindow();
-    void newPanelWindow();
+    void newCanPanelWindow();
+    void newFxrPanelWindow();
 
     void on_interfaceBtn_clicked();
     void on_mappingBtn_clicked();
@@ -239,9 +240,6 @@ private:
 
     pythonConsoleWindow *consoleWindow = nullptr;
     pythonIDE *msapyIDE = nullptr;
-
-    //项目保存与加载
-   // ProjectSaveHelper *m_projectSaveHelper = nullptr;
 
     ProjectLoadHelper *m_projectLoadHelper = nullptr;
 

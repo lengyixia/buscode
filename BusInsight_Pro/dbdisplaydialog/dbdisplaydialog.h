@@ -15,6 +15,15 @@ class DbDisplayDialog : public QDialog
 {
     Q_OBJECT
 public:
+    enum ChannelFlag
+    {
+        kCanFlag = 0x1,
+        kLinFlag = 0x2,
+        kFxrFlag = 0x4,
+        kEthFlag = 0x8,
+        kAllFlag = 0xF,
+    };
+
     explicit DbDisplayDialog(QWidget *parent = nullptr);
     ~DbDisplayDialog();
 
@@ -27,7 +36,7 @@ private slots:
 
 protected:
     virtual bool buildModels() = 0;
-    QList<Channel> getLoadDbChannels();
+    QList<Channel> getLoadDbChannels(ChannelFlag flag);
     void resetChnList(const QList<Channel> &chnList);
     //使用下列函数要保证数据库已经加载
     void fillCanNodeItem(QStandardItem *chnNameItem);

@@ -1,7 +1,6 @@
 #include "projectloadhelper.h"
 #include "projectmanager.h"
 #include "mainwindow.h"
-#include "ui_mainwindow.h"
 #include <QVariantMap>
 #include <QFileInfo>
 
@@ -16,8 +15,6 @@
 #include "projectobject.h"
 #include "connobject.h"
 #include "databasemanager.h"
-#include "diagnosticwindow.h"
-#include "cdddata.h"
 #include "appmessagebox.h"
 #include "projectsavehelper.h"
 
@@ -352,59 +349,59 @@ void ProjectLoadHelper::loadReplayWindow()
 
 void ProjectLoadHelper::loadNewTaskWindow()
 {
-    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Diagnostic");
-    for(int i =1;;++i)
-    {
-        const QString pageName = QString("Diagnostic Window %1").arg(i-1);
-        PAttriArray pageArray = module->getAttribudeArray(pageName);
-        if(!pageArray) return;
-        const QVariantMap &pageMap = pageArray->getAttriMap();
-        QString mtitleName = pageMap["Title"].toString();
-        //创建Diagnostic页面
-        QMdiSubWindow *sub = m_mainWindow.newDiagsession(mtitleName);
+//     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Diagnostic");
+//     for(int i =1;;++i)
+//     {
+//         const QString pageName = QString("Diagnostic Window %1").arg(i-1);
+//         PAttriArray pageArray = module->getAttribudeArray(pageName);
+//         if(!pageArray) return;
+//         const QVariantMap &pageMap = pageArray->getAttriMap();
+//         QString mtitleName = pageMap["Title"].toString();
+//         //创建Diagnostic页面
+//         QMdiSubWindow *sub = m_mainWindow.newDiagsession(mtitleName);
 
-        DiagnosticWindow * m_diag = static_cast<DiagnosticWindow*>(sub->widget());
+//         DiagnosticWindow * m_diag = static_cast<DiagnosticWindow*>(sub->widget());
 
-        for(int j=0;;j++)
-        {
-            const QString indexName = QString("Diagnostic Task000%1").arg(j);
-            PAttriArray indexArray = pageArray->getChild(indexName);
-            if(!indexArray) break;
-//                m_diag->addNewServiceGroupItem(indexName.mid(0,15), j);
-            m_diag->insertNewServiceGroupItem(indexName.mid(0,15), j);
-            emit m_diag->intervalChanged(j);
-//            SimulationArea *curArea = areaList[j];
-            for(int k=0;;++k)
-            {
-                const QString posName = QString("Service_000%1").arg(k+1);
-                PAttriArray posArray = indexArray->getChild(posName);
-                if(!posArray) break;
+//         for(int j=0;;j++)
+//         {
+//             const QString indexName = QString("Diagnostic Task000%1").arg(j);
+//             PAttriArray indexArray = pageArray->getChild(indexName);
+//             if(!indexArray) break;
+// //                m_diag->addNewServiceGroupItem(indexName.mid(0,15), j);
+//             m_diag->insertNewServiceGroupItem(indexName.mid(0,15), j);
+//             emit m_diag->intervalChanged(j);
+// //            SimulationArea *curArea = areaList[j];
+//             for(int k=0;;++k)
+//             {
+//                 const QString posName = QString("Service_000%1").arg(k+1);
+//                 PAttriArray posArray = indexArray->getChild(posName);
+//                 if(!posArray) break;
 
-                const QVariantMap &posMap = posArray->getAttriMap();
+//                 const QVariantMap &posMap = posArray->getAttriMap();
 
-//                const QString rowName = QString("Row%1").arg(l);
-//                if(!posMap.contains(rowName)) break;
-//                dataStrList.append(posMap[rowName].toString());
+// //                const QString rowName = QString("Row%1").arg(l);
+// //                if(!posMap.contains(rowName)) break;
+// //                dataStrList.append(posMap[rowName].toString());
 
-                bool ok = true;
-                m_diag->pid = posMap["RESPONSE_ID"].toString();
-                m_diag->qid = posMap["REQUEST_ID"].toString();
-                quint8 id = posMap["SERVICE_ID"].toString().toUInt(&ok, 10);
-                quint32 requestId = posMap["REQUEST_ID"].toString().toUInt(&ok, 10);
-                quint32 responseId = posMap["RESPONSE_ID"].toString().toUInt(&ok, 10);
-                QString rawData = posMap["RAWDATA"].toString();
+//                 bool ok = true;
+//                 m_diag->pid = posMap["RESPONSE_ID"].toString();
+//                 m_diag->qid = posMap["REQUEST_ID"].toString();
+//                 quint8 id = posMap["SERVICE_ID"].toString().toUInt(&ok, 10);
+//                 quint32 requestId = posMap["REQUEST_ID"].toString().toUInt(&ok, 10);
+//                 quint32 responseId = posMap["RESPONSE_ID"].toString().toUInt(&ok, 10);
+//                 QString rawData = posMap["RAWDATA"].toString();
 
-                QString name = posMap["SERVICE_NAME"].toString();
-                bool enabled = posMap["ENABLED"].toString().toUInt(&ok, 10);
-                bool phyRequest = posMap["PHYSCIAL_REQUEST"].toString().toUInt(&ok, 10);
-                bool suppressPostiveResponse = posMap["SUPPRESS_POSTIVE_RESPONSE"].toString().toUInt(&ok, 10);
-                QByteArray serviceRawData=rawData.toLatin1();
+//                 QString name = posMap["SERVICE_NAME"].toString();
+//                 bool enabled = posMap["ENABLED"].toString().toUInt(&ok, 10);
+//                 bool phyRequest = posMap["PHYSCIAL_REQUEST"].toString().toUInt(&ok, 10);
+//                 bool suppressPostiveResponse = posMap["SUPPRESS_POSTIVE_RESPONSE"].toString().toUInt(&ok, 10);
+//                 QByteArray serviceRawData=rawData.toLatin1();
 
-                ServiceData serviceData(id, serviceRawData, name, requestId, responseId, enabled, phyRequest, suppressPostiveResponse);
+//                 ServiceData serviceData(id, serviceRawData, name, requestId, responseId, enabled, phyRequest, suppressPostiveResponse);
 
-                m_diag->addServiceToGroup(serviceData, m_diag->m_curGroupItem->childCount() - 1);
+//                 m_diag->addServiceToGroup(serviceData, m_diag->m_curGroupItem->childCount() - 1);
 
-            }
-        }
-    }
+//             }
+//         }
+//     }
 }

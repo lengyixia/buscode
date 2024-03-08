@@ -69,7 +69,6 @@ SOURCES += \
     settingsdialog.cpp \
     udpbackend.cpp \
     aliasdialog.cpp \
-    ccrashstack.cpp \
     xilinxusbbackend.cpp
 
 HEADERS += \
@@ -99,7 +98,6 @@ HEADERS += \
     udpbackend.h \
     aliasdialog.h \
     xcommdefine.h \
-    ccrashstack.h \
     xilinxusbbackend.h
 
 FORMS += \
@@ -108,13 +106,10 @@ FORMS += \
     aliasdialog.ui \
     updatedevdialog.ui
 
-LIBFTDI = $${TOPSRCDIR}/libs/ftdi
+
 LIBQTSIGNLEAPP = $${TOPSRCDIR}/libs/qtsingleapplication/src
 LIBCONCURRENTQ = $${TOPSRCDIR}/libs/concurrentqueue
 INCLUDEPATH += $$LIBFTDI/include $$LIBQTSIGNLEAPP $$LIBCONCURRENTQ
-
-win32: LIBS += $${LIBFTDI}/ftd2xx.lib
-
 
 RESOURCES += \
     app.qrc
@@ -135,18 +130,27 @@ INCLUDEPATH += $$PWD/libs/libusb
 DEPENDPATH += $$PWD/libs/libusb
 INCLUDEPATH += $$(BOOST)
 
-USBLIBOPTION= static
-# USBLIBOPTION= dynamic
+USBLIBOPTION= static  ##or dynamic
+PLAT= x86
 
-win32-msvc*: {
+contains(QT_ARCH, i386){
+        message("32-bit")
+        PLAT= x86
+    } else {
+        message("64-bit")
+        PLAT= x64
+    }
+LIBFTDI = $${TOPSRCDIR}/libs/ftdi
+LIBS += $${LIBFTDI}/$${PLAT}/ftd2xx.lib
+msvc*: {
     QMAKE_CFLAGS *= /utf-8
     QMAKE_CXXFLAGS *= /utf-8
     DEFINES+= _WINSOCKAPI_
-    LIBS += -L$$PWD/libs/libusb/$${USBLIBOPTION}/libusb_msvc -llibusb-1.0
+    LIBS += -L$$PWD/libs/libusb/$${PLAT}/$${USBLIBOPTION}/libusb_msvc -llibusb-1.0
     message(msvc)
 }
 else{
-    LIBS += -L$$PWD/libs/libusb/$${USBLIBOPTION}/libusb_gnu -llibusb-1.0
+    LIBS += -L$$PWD/libs/libusb/$${PLAT}/$${USBLIBOPTION}/libusb_gnu -llibusb-1.0
     message(mingw)
 }
 

@@ -12,6 +12,7 @@
 #include "sendfxrmsgwidget.h"
 #include "replaycanwidget.h"
 #include "canpanelwidget.h"
+#include "fxrpanelwidget.h"
 #include "canstatisticswidget.h"
 #include "linstatisticswidget.h"
 #include "logviewwidget.h"
@@ -23,6 +24,7 @@
 #include <QMdiArea>
 #include "aboutdialog.h"
 #include "databasemanager.h"
+#include "diagnosewindow.h"
 
 #include <QTabBar>
 #include <QMap>
@@ -651,10 +653,13 @@ void MainWindow::initbutton()
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFxrMsgWindow);
     m_sendMsgMenu->addAction(pAct);
 
-    //panel
+    //panel [can,flexRay]
     if(!m_panelMenu) m_panelMenu = new QMenu(this);
-    pAct = new CustomAction(tr("Create Panel Window"));
-    connect(pAct,&CustomAction::labelClick,this,[=](){newPanelWindow();});
+    pAct = new CustomAction(tr("Create Can Panel Window"));
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanPanelWindow);
+    m_panelMenu->addAction(pAct);
+    pAct = new CustomAction(tr("Create FlexRay Panel Window"));
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFxrPanelWindow);
     m_panelMenu->addAction(pAct);
 
     //replay
@@ -958,12 +963,19 @@ void MainWindow::newReplayWindow()
     sub->resize(633,382);
 }
 
-void MainWindow::newPanelWindow()
+void MainWindow::newCanPanelWindow()
 {
-    QString windowName = tr("Panel Window %1").arg(m_panelNum);
+    QString windowName = tr("Can Panel Window %1").arg(m_panelNum);
     CanPanelWidget *c = new CanPanelWidget;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
     createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
+}
+
+void MainWindow::newFxrPanelWindow()
+{
+    QString windowName = tr("FlexRay Panel Window %1").arg(m_panelNum);
+    FxrPanelWidget *f = new FxrPanelWidget;
+    createWorkWidnow(m_panelMenu,f,windowName,m_panelNum);
 }
 
 //新建诊断会话
@@ -992,7 +1004,7 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
     QMdiSubWindow *m_mdiwindow = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
 
     m_mdiwindow->setStyle(new Myproxystyle(tempName));
-    auto m_diag = new DiagnosticWindow(tempName,cannums,linnums);
+    auto m_diag = new DiagnoseWindow(tempName,cannums,linnums);
     m_diag->setStyle(new QProxyStyle());
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(m_diag);
     m_diag->setStyle(new QProxyStyle());
@@ -1095,8 +1107,6 @@ void MainWindow::initProjectHelper()
 void MainWindow::addPage(int idx, const QString &name)
 {
     MyMdiArea *area = new MyMdiArea(ui->tabWidget);
-
-
     area->setBackground(Qt::NoBrush);
     ui->tabWidget->insertTab(idx,area,name);
 }

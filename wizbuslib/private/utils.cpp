@@ -6,6 +6,7 @@
 #include <chrono>
 #include <iomanip>
 #include <sstream>
+#include <iostream>
 
 namespace wizbus {
 namespace utils {
@@ -44,6 +45,7 @@ std::vector<uint8_t> hexString2Vector(const std::string &string)
     std::string str = string;
     str.erase(std::remove_if(str.begin(), str.end(), isspace), str.end());
     if (str.length() % 2) {
+        std::cout<<"length :"<<str.length()<<std::endl;
         return std::vector<uint8_t>();
     }
 

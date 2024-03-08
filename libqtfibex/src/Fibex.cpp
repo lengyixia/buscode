@@ -512,6 +512,45 @@ bool Fibex::createSigByUpdatebit()
     return true;
 }
 
+/// @date: 2024.03.06 change by whm
+/// @brief:方便BusInsight调用
+FBSignal *Fibex::findSignalByName(const QString &sigName)
+{
+    auto channel = getChannelByName();
+    if(!channel) return nullptr;
+
+    for(auto &frame : channel->m_frames)
+    {
+        for(auto &sig : frame->m_signals)
+        {
+            if(sig->name()==sigName)
+            {
+                return sig;
+            }
+        }
+    }
+    return nullptr;
+}
+
+std::pair<FBSignal *, FBFrame *> Fibex::findSignalAndFrameByName(const QString &sigName)
+{
+    auto empty = std::make_pair<FBSignal *, FBFrame *>(nullptr,nullptr);
+    auto channel = getChannelByName();
+    if(!channel) return empty;
+
+    for(auto &frame : channel->m_frames)
+    {
+        for(auto &sig : frame->m_signals)
+        {
+            if(sig->name()==sigName)
+            {
+                return std::make_pair(sig,frame);
+            }
+        }
+    }
+    return empty;
+}
+
 const FBCluster *Fibex::getFirstCluster()
 {
     if (!m_clusters.count()) {

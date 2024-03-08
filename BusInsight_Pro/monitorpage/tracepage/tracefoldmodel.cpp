@@ -77,6 +77,8 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
 
     //修改长度行
     TraceItem *lengthItem = curItem->child(0);
+    if(!lengthItem) return;
+
     lengthItem->setData(0,QString("RAW DATA: length = %1").arg(dataframe->rxMsg->dataLeng));
     emit dataChanged(index(0,0,curModlIdx),index(0,0,curModlIdx));
 

@@ -3,6 +3,7 @@
 
 #include "dbdisplaydialog.h"
 #include "channel.h"
+#include "appsingleton.h"
 
 class SignalDisplayDialog : public DbDisplayDialog
 {
@@ -11,10 +12,10 @@ public:
     explicit SignalDisplayDialog(QWidget *parent = nullptr);
 
     //返回<vname,signame>
-    QList<std::pair<QString,QString>> getBaseSignalInfo();
+    QList<std::pair<QString,QString>> getBaseSignalInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
     QList<std::pair<QString,QString>> getBaseSignalInfo(const Channel &chn);
     //返回<vname,signame,id>
-    QList<std::tuple<QString,QString,quint32>> getAllSignalInfo();
+    QList<std::tuple<QString,QString,quint32>> getAllSignalInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
     QList<std::tuple<QString,QString,quint32>> getAllSignalInfo(const Channel &chn);
 
 protected:

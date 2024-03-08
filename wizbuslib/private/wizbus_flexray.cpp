@@ -613,6 +613,18 @@ int   wbSetFrProtocolPara( const char *chnName,
                return ret;
         }
     }
+
+    //set ecu name
+    wbByteArray nm;
+    if(toSlave)
+    {
+        nm.emplace_back(0xEE);
+        nm.emplace_back(0xe4);
+    }
+    nm.emplace_back(0x13);
+    nm.insert(nm.end(),ecuName,ecuName+strlen(ecuName)+1);
+    nm.emplace_back(0x01);
+    ret=Usermanager->sendChnSetCommand(port,nm,false);
     return ret;
 
 }
