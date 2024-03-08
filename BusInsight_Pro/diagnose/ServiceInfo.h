@@ -24,7 +24,9 @@ public:
     ModelItem(const QString& nm,int serviceId,const QByteArray& initdata,const QByteArray& userData);
     ~ModelItem();
 
-    QByteArray getTxData();
+    //获取最终发送的数据
+    QByteArray getTxData()const;
+    QByteArray getDisplayData()const;
     //group
     QString Name;
     ItemKind kind;
@@ -39,6 +41,11 @@ public:
     QByteArray serviceData;
     QByteArray userDefineData;
     bool isEnable;
+    bool noResponse=false;//只发请求不要回复
+    bool userDataEnable=false;
+    bool otherBool1=false;
+    bool otehrBool2=false;
+    QString DllPath;
     ServiceState state;
     QList<ModelItem*> child;
     ModelItem* m_parent;
