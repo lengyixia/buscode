@@ -1,6 +1,5 @@
 #include "datawindow.h"
 #include "framedata.h"
-#include "dbobjselectdialog.h"
 #include "utils.h"
 #include "signaldisplaydialog.h"
 

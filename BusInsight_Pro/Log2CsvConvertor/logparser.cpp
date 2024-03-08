@@ -106,6 +106,22 @@ bool BLFLogParser::parseObjectToFlexRayFrame(BusDataFrame *frame, const VBLFLEXR
     return frame;
 }
 
+bool BLFLogParser::parseObjectToLinFrame(BusDataFrame *frame, const VBLLINMessage &linMsg, qint64 StartTimeStamp)
+{
+    frame->absolutTime = linMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->currentTime = calCurrentTime(frame->absolutTime,StartTimeStamp);
+    frame->relativeTime = calRelativeTime(frame->absolutTime);
+    frame->vChnName = QString("LIN-%1").arg(static_cast<int>(linMsg.mChannel));
+    frame->rxMsg->m_Id.linId.linId = linMsg.mID;
+    frame->rxMsg->protocol = BusLIN;
+    frame->rxMsg->option.LinOption.needAddChecksum = 1;
+    frame->rxMsg->isTx = linMsg.mDir;
+    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->dataLeng = dlc2DataSize(linMsg.mDLC);
+    memcpy(frame->rxMsg->data,linMsg.mData,frame->rxMsg->dataLeng);
+    return true;
+}
+
 bool BLFLogParser::parseFileToList()
 {
     QByteArray arr=m_fileName.toLatin1();
@@ -167,6 +183,10 @@ bool BLFLogParser::parseFileToList()
         }
         case BL_OBJ_TYPE_LIN_MESSAGE2:
         {
+            linFrm.mHeader.mBase = base;
+            bSuccess = bSuccess && BLReadObjectSecure(blfFile,&linFrm.mHeader.mBase,sizeof(linFrm));
+            parseObjectToLinFrame(&dataframe,linFrm,StartTimeStamp);
+            bSuccess = bSuccess && BLFreeObject(blfFile,&linFrm.mHeader.mBase);
             break;
         }
         default:

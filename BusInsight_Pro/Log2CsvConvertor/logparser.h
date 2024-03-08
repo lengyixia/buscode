@@ -103,9 +103,7 @@ class BLFLogParser : public LogParser
     bool parseObjectToCanFrame(BusDataFrame *busframe,const VBLCANMessage1 &canMsg, qint64 StartTimeStamp);
     bool parseObjectToCanFdFrame(BusDataFrame *busframe,const VBLCANFDMessage64_1 &canFdMsg,qint64 StartTimeStamp);
     bool parseObjectToFlexRayFrame(BusDataFrame* busframe,const VBLFLEXRAYVFrReceiveMsgEx &flexRayMsg,qint64 StartTimeStamp);
-
-    //待完成lin
-    bool parseObjectToLinFrame(const VBLLINMessage &linMsg,qint64 StartTimeStamp);
+    bool parseObjectToLinFrame(BusDataFrame *busframe,const VBLLINMessage &linMsg,qint64 StartTimeStamp);
 
     bool parseFileToList() override;
     bool skipToFrameObiect(int index);

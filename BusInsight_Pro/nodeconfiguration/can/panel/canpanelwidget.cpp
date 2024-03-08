@@ -1,6 +1,5 @@
 #include "canpanelwidget.h"
 #include "ui_canpanelwidget.h"
-#include "dbobjselectdialog.h"
 #include "databasemanager.h"
 #include "canperiodicmessage.h"
 #include "panelsignalform.h"

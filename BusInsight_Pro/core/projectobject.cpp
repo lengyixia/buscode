@@ -48,6 +48,16 @@ bool ProjectObject::isRunning()
     return m_running;
 }
 
+void ProjectObject::setTimeStart(qint64 time)
+{
+    timeStart = time;
+}
+
+qint64 ProjectObject::getTimeStart()
+{
+    return timeStart;
+}
+
 int ProjectObject::getAllProjectChnNum()
 {
     int num = 0;

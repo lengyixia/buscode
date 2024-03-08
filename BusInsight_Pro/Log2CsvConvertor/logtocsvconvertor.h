@@ -63,8 +63,6 @@ public:
     void startConvert();
     void cancelConvert();
 
-    void run();
-
 signals:
 
     void sigCurrentParseProgress(int value);
