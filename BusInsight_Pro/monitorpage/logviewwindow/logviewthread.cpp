@@ -75,6 +75,7 @@ void LogViewThread::run()
     bool bSuccess = true;
     VBLCANMessage1 canFrm1;
     VBLCANFDMessage64_1 canFdFrm1;
+    VBLLINMessage2 linFrm;
     VBLFLEXRAYVFrReceiveMsgEx fxrFrm;
 
     //开始解析数据
@@ -114,6 +115,14 @@ void LogViewThread::run()
 
                 break;
             }
+            case BL_OBJ_TYPE_LIN_MESSAGE2:
+            {
+                linFrm.mHeader.mBase = base;
+                bSuccess = bSuccess && BLReadObjectSecure(blfFile,&linFrm.mHeader.mBase,sizeof(linFrm));
+                dataframe = parseObjectToLinFdFrame(linFrm,StartTimeStamp);
+                bSuccess = bSuccess && BLFreeObject(blfFile,&linFrm.mHeader.mBase);
+                break;
+            }
             case BL_OBJ_TYPE_FR_RCVMESSAGE_EX:
             {
                 fxrFrm.mHeader.mBase = base;
@@ -150,14 +159,14 @@ int LogViewThread::getLogCount()
     return count;
 }
 
-std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFrame(const VBLCANMessage1 &canMsg, qint64 StartTimeStamp)
+std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFrame(const VBLCANMessage1 &canMsg, qint64 startTimeStamp)
 {
     if(canMsg.mDLC>8) return nullptr;
 
     auto frame = std::make_shared<BusDataFrame>();
     frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000000;
     frame->relativeTime = calRelativeTime(frame->absolutTime);
-    frame->currentTime = calCurrentTime(frame->absolutTime,StartTimeStamp);
+    frame->currentTime = calCurrentTime(frame->absolutTime,startTimeStamp);
     frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
     frame->rxMsg->m_Id.canId = canMsg.mID;
     frame->rxMsg->protocol = BusCAN;
@@ -168,13 +177,13 @@ std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFrame(const VBLCANM
     return frame;
 }
 
-std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFdMsg, qint64 StartTimeStamp)
+std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFdMsg, qint64 startTimeStamp)
 {
     if(canFdMsg.mDLC>15) return nullptr;
 
     auto frame = std::make_shared<BusDataFrame>();
     frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000000;
-    frame->currentTime = calCurrentTime(frame->absolutTime,StartTimeStamp);
+    frame->currentTime = calCurrentTime(frame->absolutTime,startTimeStamp);
     frame->relativeTime = calRelativeTime(frame->absolutTime);
     frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
     frame->rxMsg->m_Id.canId = canFdMsg.mID;
@@ -185,6 +194,23 @@ std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToCanFdFrame(const VBLCA
     frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
     frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
     memcpy(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
+    return frame;
+}
+
+std::shared_ptr<BusDataFrame> LogViewThread::parseObjectToLinFdFrame(const VBLLINMessage2 &linMsg, quint64 startTimeStamp)
+{
+    auto frame = std::make_shared<BusDataFrame>();
+    frame->absolutTime = linMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->currentTime = calCurrentTime(frame->absolutTime,startTimeStamp);
+    frame->relativeTime = calRelativeTime(frame->absolutTime);
+    frame->vChnName = QString("LIN-%1").arg(static_cast<int>(linMsg.mLinTimestampEvent.mLinMsgDescrEvent.mLinSynchFieldEvent.mLinBusEvent.mChannel));
+    frame->rxMsg->m_Id.linId.linId = linMsg.mLinTimestampEvent.mLinMsgDescrEvent.mID;
+    frame->rxMsg->protocol = BusLIN;
+    frame->rxMsg->option.CanOption.option |= 0x80;
+    frame->rxMsg->isTx = linMsg.mDir;
+    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->dataLeng = linMsg.mLinTimestampEvent.mLinMsgDescrEvent.mDLC;
+    memcpy(frame->rxMsg->data,linMsg.mData,frame->rxMsg->dataLeng);
     return frame;
 }
 

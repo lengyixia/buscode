@@ -26,8 +26,9 @@ protected:
 
 private:
     int getLogCount();
-    std::shared_ptr<BusDataFrame> parseObjectToCanFrame(const VBLCANMessage1 &canMsg,qint64 StartTimeStamp);
-    std::shared_ptr<BusDataFrame> parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFdMsg,qint64 StartTimeStamp);
+    std::shared_ptr<BusDataFrame> parseObjectToCanFrame(const VBLCANMessage1 &canMsg,qint64 startTimeStamp);
+    std::shared_ptr<BusDataFrame> parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFdMsg,qint64 startTimeStamp);
+    std::shared_ptr<BusDataFrame> parseObjectToLinFdFrame(const VBLLINMessage2 &linMsg,quint64 startTimeStamp);
     std::shared_ptr<BusDataFrame> parseObjectToFxrFrame(const VBLFLEXRAYVFrReceiveMsgEx &fxrMsg,quint64 startTimeStamp);
     qint64 calCurrentTime(qint64 cur,qint64 orignalTime);
     qint64 calRelativeTime(qint64 cur);
