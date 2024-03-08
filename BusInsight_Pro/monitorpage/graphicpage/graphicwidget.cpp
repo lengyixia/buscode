@@ -14,6 +14,7 @@
 #include "busdataframe.h"
 #include "appmessagebox.h"
 #include "signaldisplaydialog.h"
+#include "projectobject.h"
 
 static const QString deleteSignalStr = "Delete Signal";
 static const QString changeValueStr = "Change Value";
@@ -857,9 +858,6 @@ void GraphicWidget::onPlotMouseRelease(QMouseEvent *event)
     plot->setInteractions(plot->interactions() | QCP::iRangeDrag);
     setCursor(Qt::ArrowCursor);
 
-//    if(m_line1V) m_line1V->setSelected(false);
-//    if(m_line2V) m_line2V->setSelected(false);
-
     //增加显示坐标（by: jyq）
     if(m_cursorType == CursorType::MeasurementCursor && m_line1V->selected() == true) {
         m_lbAxisInfo->setText("  Time:\n  t:" + QString::number(m_line1V->point1->key(), 'f', 3) + "ms");
@@ -989,11 +987,14 @@ void GraphicWidget::onTableWidgetClicked(const QModelIndex &index)
 
 void GraphicWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
 {
+//    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart();
     for(const auto &frame : dataframes)
     {
+//        frame->currentTime = timeStart + frame->absolutTime;
         for(auto it = frame->sigMap.cbegin();it!=frame->sigMap.cend();++it)
         {
             addCoordinatePoint(QString("%1:%2").arg(frame->vChnName).arg(it.key()),it.value(),frame->absolutTime);
+//          addCoordinatePoint(QString("%1:%2").arg(frame->vChnName).arg(it.key()),it.value(),frame->currentTime);
         }
     }
 }

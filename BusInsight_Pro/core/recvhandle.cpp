@@ -2,6 +2,7 @@
 #include "wizbus_basic.h"
 #include "busdataframe.h"
 #include <QDebug>
+#include "projectobject.h"
 
 RecvHandle::RecvHandle(QObject *parent)
     : QObject(parent)
