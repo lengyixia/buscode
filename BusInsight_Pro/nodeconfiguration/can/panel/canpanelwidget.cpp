@@ -1,4 +1,5 @@
 #include "canpanelwidget.h"
+#include "ui_canpanelwidget.h"
 #include "databasemanager.h"
 #include "canperiodicmessage.h"
 #include "projectobject.h"

@@ -14,8 +14,6 @@ LogToCsvConvertor::LogToCsvConvertor(QObject *parent)
     m_convertorWorker = new ConvertorWorker();
     m_convertorWorker->moveToThread(m_workThread);
 
-    connect(m_workThread, &QThread::started, m_convertorWorker, &ConvertorWorker::run);
-
     connect(this, &LogToCsvConvertor::sigStartConvert, m_convertorWorker, &ConvertorWorker::startConvert);
     connect(this, &LogToCsvConvertor::sigSetInputLogName, m_convertorWorker, &ConvertorWorker::setInputLogName);
 
@@ -136,10 +134,6 @@ void ConvertorWorker::cancelConvert()
             break;
     }
     m_convertState = ConvertStopped;
-}
-
-void ConvertorWorker::run()
-{
 }
 
 void ConvertorWorker::setInputLogName(const QString& logName)
@@ -301,23 +295,24 @@ bool ConvertorWorker::collectFrameToStringData(QtCSV::StringData &strData, QList
 
          quint64 index = 1;
          int preIndex = 0;
-//         for (int i = 0; i < pFrameList.size() && (m_convertState == ConvertCollecting); i++) {
-//             XFrameData &item = (*pFrameList)[i];
-//             strLine.clear();
-//             strLine << QString::number(index++) \
-//                     << QString::number(item.timestamp()) \
-//                     << ("0x" + QString::number(item.id(), 16).toUpper()) \
-//                     << (item.isReceived() ? "Rx" : "Tx") \
-//                     /*<< item.name() \*/
-//                     << QString::number(item.dataLen()) \
-//                     << Utils::Base::formatByteArray(&item.data());
-//             strData.addRow(strLine);
-//             if (((i - preIndex) * 1.0 / pFrameList->size()) >= 0.01) {
-//                 preIndex = i;
-//                 emit sigCurrentCollectingFrameProgress(QVariant(i * 1.0 / pFrameList->size() * 100).toInt());
-//                 QApplication::processEvents();
-//             }
-//         }
+         for (int i = 0; i < pFrameList.size() && (m_convertState == ConvertCollecting); i++) {
+             BusDataFrame item = pFrameList[i];
+             strLine.clear();
+             QDateTime dateTime1 = QDateTime::fromMSecsSinceEpoch(item.currentTime);
+             QString DateTime = dateTime1.toString(Qt::ISODateWithMs);
+             strLine << QString::number(index++) \
+                     << DateTime \
+                     << ("0x" + QString::number(item.getId(), 16).toUpper()) \
+                     << ((item.rxMsg->isTx == 0) ? "Rx" : "Tx") \
+                     << QString::number(item.rxMsg->dataLeng) \
+                     << formatByteArray(item.rxMsg->data,item.rxMsg->dataLeng);
+             strData.addRow(strLine);
+             if (((i - preIndex) * 1.0 / pFrameList.size()) >= 0.01) {
+                 preIndex = i;
+                 emit sigCurrentCollectingFrameProgress(QVariant(i * 1.0 / pFrameList.size() * 100).toInt());
+                 QApplication::processEvents();
+             }
+         }
      }
      qDebug() << "m_convertState == ConvertCollecting" << (m_convertState == ConvertCollecting);
      if (m_convertState == ConvertStopped) {

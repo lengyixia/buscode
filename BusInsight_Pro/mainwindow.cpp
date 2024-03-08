@@ -1309,6 +1309,13 @@ void MainWindow::on_projectStartBtn_clicked()
         proObj.setRunning(true);
         m_recvThread->setRunning(true);
         m_recvThread->start();
+
+        /// @date: 2024.03.06 change by jyq
+        /// @brief:保存项目开始时间
+        QDateTime currentDateTime = QDateTime::currentDateTime();
+        qint64 timeStart = currentDateTime.toMSecsSinceEpoch();
+        AppSingleton<ProjectObject>::instance().setTimeStart(timeStart);
+
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eStart, QVariant("default"));
         ui->projectStartBtn->setText(isChinese ? "停止" : "STOP");
         ui->projectStartBtn->setImagePath(":/resource/mainwindow/bs_stop.png");

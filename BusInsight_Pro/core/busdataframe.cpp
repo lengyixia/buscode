@@ -31,6 +31,13 @@ BusDataFrame::BusDataFrame(const std::shared_ptr<RxDataMessage> &msg)
     currentTime = getTimestampFromTSP(msg->m_timestamp.stamp);
     absolutTime = calAbsoluteTime();
     relativeTime = calRelativeTime();
+
+    //去除lin的校验和
+    if(rxMsg->protocol==BusLIN && rxMsg->dataLeng>=1)
+    {
+        --rxMsg->dataLeng;
+        rxMsg->data[rxMsg->dataLeng] = 0;
+    }
     fillDbInfo();
 }
 

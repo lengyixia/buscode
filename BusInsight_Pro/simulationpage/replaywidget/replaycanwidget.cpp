@@ -315,7 +315,7 @@ void ReplayCanWidget::on_pbClearFilterList_clicked()
     if(m_filterModel->rowCount() > 0)
     {
         QString title = "Delete filter";
-        QString content = "filter will be clear.Continue?";
+        QString content = "Filter will be clear.Continue?";
         QStringList btnNames = {"Yes","Cancel"};
         if(isChinese)
         {
@@ -332,7 +332,7 @@ void ReplayCanWidget::on_pbClearFilterList_clicked()
 }
 
 //add message
-void ReplayCanWidget::on_pbAddSingleFilterMsg_clicked()
+void ReplayCanWidget::on_addSingleFilterButton_clicked()
 {
     QString idStr = ui->leAddMsgIdReplay->text();
     idStr = idStr.trimmed().toLower();
@@ -361,3 +361,4 @@ void ReplayCanWidget::on_pbAddSingleFilterMsg_clicked()
     addMsgToFilterTableModel("--",QString::number(id,16).prepend("0x"));
     m_replayInfo.filterIdSet.insert(id);
 }
+

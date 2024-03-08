@@ -53,7 +53,7 @@ private slots:
 
     void on_pbClearFilterList_clicked();
 
-    void on_pbAddSingleFilterMsg_clicked();
+    void on_addSingleFilterButton_clicked();
 
 private:
     Ui::ReplayCanWidget *ui;
