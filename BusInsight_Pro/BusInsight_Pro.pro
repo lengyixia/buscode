@@ -153,6 +153,7 @@ HEADERS += \
     globalconstants.h \
     iconfig.h \
     logformat.h \
+    logparser/blflogparser.h \
     monitorpage/graphicpage/graphicwidget.h \
     monitorpage/logviewwindow/logviewthread.h \
     monitorpage/logviewwindow/logviewwidget.h \
@@ -316,6 +317,7 @@ SOURCES += \
     globalconstants.cpp \
     iconfig.cpp \
 #    logwriter.cpp \
+    logparser/blflogparser.cpp \
     monitorpage/graphicpage/graphicwidget.cpp \
     monitorpage/logviewwindow/logviewthread.cpp \
     monitorpage/logviewwindow/logviewwidget.cpp \
@@ -442,6 +444,7 @@ INCLUDEPATH += $$PWD/xbase
 INCLUDEPATH += $$PWD/carConfig
 INCLUDEPATH += $$PWD/onboardapplication
 INCLUDEPATH += $$PWD/Log2CsvConvertor
+INCLUDEPATH += $$PWD/logparser
 INCLUDEPATH += $$PWD/aboutdialog
 INCLUDEPATH += $$PWD/upgrade
 INCLUDEPATH += $$PWD/script

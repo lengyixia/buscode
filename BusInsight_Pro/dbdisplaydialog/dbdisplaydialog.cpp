@@ -274,6 +274,9 @@ void DbDisplayDialog::fillFxrSignalItem(QStandardItem *chnNameItem)
     auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
     Q_ASSERT(network);
 
+    //test
+    //QMap<QString,int> testMap;
+
     QStandardItem *signalsItem = new QStandardItem("Signals");
     chnNameItem->appendRow(signalsItem);
     for(const auto &message : network->m_frames)
@@ -284,6 +287,23 @@ void DbDisplayDialog::fillFxrSignalItem(QStandardItem *chnNameItem)
             sigItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
             signalsItem->appendRow(sigItem);
             signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
+            //testMap[sig->name()]++;
         }
     }
+//    for(auto it = testMap.begin();it!=testMap.end();++it)
+//    {
+//        if(it.value()!=1) qDebug() << it.key() << it.value();
+//    }
+//    qDebug() << "结束";
+
+//    for(auto it = network->m_signalNameMap.begin();it!=network->m_signalNameMap.end();++it)
+//    {
+//        testSet.remove(it.key());
+//        //qDebug() << it.key();
+//    }
+
+//    for(auto it = testSet.begin();it!=testSet.end();++it)
+//    {
+//        qDebug() << *it;
+//    }
 }

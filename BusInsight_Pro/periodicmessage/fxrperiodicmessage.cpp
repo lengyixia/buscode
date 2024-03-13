@@ -125,10 +125,10 @@ void FxrPeriodicMessage::sendEventFrame()
     if(rChnName.isEmpty()) return;
 
     quint8 option = 0x00;
-    if(m_sync==1) option = 0x40;
-    else if(m_sync==2) option = 0x80;
-    if(m_nf) option |= 0x20;
-    if(m_pp) option |= 0x10;
+    if(m_sync==1) option = 0x02;
+    else if(m_sync==2) option = 0x01;
+    if(!m_nf) option |= 0x04;
+    if(m_pp) option |= 0x08;
 
     int ret = 0;
     ret = wbSendFrMsg(rChnName.toLatin1().data(),

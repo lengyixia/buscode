@@ -64,6 +64,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/servicemnu.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/globalconstants.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/iconfig.o
+../../make-out/x86/mid/BusInsight_Pro/debug/blflogparser.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/graphicwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/logviewthread.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/logviewwidget.o

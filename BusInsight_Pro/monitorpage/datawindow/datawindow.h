@@ -61,7 +61,6 @@ private slots:
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
 
 private:
-    //int m_bus;
     static const QStringList headerLabel;
     QTableWidget *tableWidget;
 
@@ -85,6 +84,14 @@ private:
 
     QVBoxLayout *mainlayout = nullptr;
     QMenu *menu = nullptr;
+
+    //add
+private:
+    //flag,min,max,unit,rawValue
+    std::tuple<bool,double,double,QString,double> getCanSignalInfo(const QString &chnName,const QString &sigName);
+    std::tuple<bool,double,double,QString,double> getLinSignalInfo(const QString &chnName,const QString &sigName);
+    std::tuple<bool,double,double,QString,double> getFxrSignalInfo(const QString &chnName,const QString &sigName);
+
 };
 
 #endif // DATAWINDOW_H

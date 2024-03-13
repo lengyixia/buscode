@@ -1,5 +1,4 @@
 #include "projectobject.h"
-#include "busdataframe.h"
 
 ProjectObject::ProjectObject(QObject *parent)
     : QObject(parent)
@@ -36,10 +35,6 @@ QStringList ProjectObject::getHistoryPath()
 void ProjectObject::setRunning(bool running)
 {
     m_running = running;
-    if(m_running)
-    {
-        BusDataFrame::clearLastTime();
-    }
     emit proStatusChange(running);
 }
 

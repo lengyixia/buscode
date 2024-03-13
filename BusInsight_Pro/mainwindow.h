@@ -98,7 +98,7 @@ private:
 
 private:
     QString getProtocolName(const QStringList &protocolList);
-    QMdiSubWindow *createWorkWidnow(QMenu *menu,QWidget *widget,const QString &windowName,int &curWindowCount);
+    void createWorkWidnow(QMenu *menu,QWidget *widget,const QString &windowName,int &curWindowCount,const QSize &size = QSize(1000,700));
     void initProjectHelper();
     void addPage(int idx,const QString &name);
     void setRecentProjectAction();

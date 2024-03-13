@@ -93,6 +93,25 @@ ASAM::FIBEX::FBFrame *DataBaseManager::getFbFrame(const QString &chnName, const 
     return fbChannel->m_frames.value(key,nullptr);
 }
 
+ASAM::FIBEX::FBFrame *DataBaseManager::getFbFrame(const QString &chnName,int slotId, quint8 cycle)
+{
+    auto fxrFile = AppSingleton<DataBaseManager>::instance().getFibexHandle(chnName);
+    if(!fxrFile) return nullptr;
+
+    auto fxrChannel = fxrFile->fibex()->m_channels.begin().value();
+    auto fxrFrames = fxrChannel->m_slotFrames.values(slotId);
+    ASAM::FIBEX::FBFrame *fxrFrame = nullptr;
+    for(auto &frame : fxrFrames)
+    {
+        if((cycle - frame->m_baseCycle) % frame->m_cycleRepetition==0)
+        {
+            fxrFrame = frame;
+            break;
+        }
+    }
+    return fxrFrame;
+}
+
 bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
 {
     unLoadDatabase(chn);    //如果传入空路径，相当于解除绑定，返回true
