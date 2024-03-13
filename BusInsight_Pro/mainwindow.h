@@ -195,6 +195,8 @@ private slots:
     void on_tileSubWindow_clicked(bool checked);
 
 
+    void on_actionCarConfigure_triggered();
+
 private:
     Ui::MainWindow *ui;
     QButtonGroup *m_leftBtnGroup = nullptr;

@@ -1626,8 +1626,8 @@ void MainWindow::on_tileSubWindow_clicked(bool checked)
 //    }
 //}
 
+//显示car configure窗口
+void MainWindow::on_actionCarConfigure_triggered()
+{
 
-
-
-
-
+}

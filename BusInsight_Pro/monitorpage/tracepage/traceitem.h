@@ -12,6 +12,7 @@ enum TraceColumn
     SIGNAME_COL,
     CHNNAME_COL,
     ID_COL,
+    CYCLE_COL,
     FRAMETYPE_COL,
     ISBRS_COL,
     DIR_COL,
