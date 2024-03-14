@@ -18,10 +18,7 @@
 #include "framedata.h"
 #include <QSharedPointer>
 #include <functional>
-
-class SendCanMsgWidget;
-class SendLinMsgWidget;
-class SendFxrMsgWidget;
+#include <QMetaType>
 
 class BsMessage
 {
@@ -197,6 +194,11 @@ public slots:
 //    int setActivedFilter(MsgFilter::FilterType t, const QString &moduleName);
     int setActivedFilter(int t, const QString &moduleName);
 
+    //接收总线消息
+    void recvRawMsg(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+    void processMessage(const std::shared_ptr<BusDataFrame>& msg);
+    void processSignal(const std::shared_ptr<BusDataFrame>& msg,const QString signame);
+
     bool byteArrayPy2Cpp(QByteArray data)
     {
         m_byteArrayData = data;
@@ -264,9 +266,6 @@ signals:
     void eventTriggerByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para);
 public:
     QMutex m_containerMutex;
-
-private:
-    void convertSlotId(QString &para_temp);
 
 private:
     QByteArray m_byteArrayData{QByteArrayLiteral("\x11\x22\x00\x44\x55\x00")};

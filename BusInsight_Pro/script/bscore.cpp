@@ -16,6 +16,9 @@
 #include "canperiodicmessage.h"
 #include "projectobject.h"
 #include "tracepage.h"
+#include "recvhandle.h"
+#include "busdataframe.h"
+#include "fxrperiodicmessage.h"
 
 int BsMessageWrapper::getSignalRawValue(BsMessage* o, const QString &signalName)
 {
@@ -48,6 +51,7 @@ BsCore::BsCore(QObject *parent)
     qRegisterMetaType<QList<BsMessage>>("QList<BsMessage>");
     initFucMap();
     //    qRegisterMetaType<TestMessage>("TestMessage");
+    connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&BsCore::recvRawMsg);
 }
 
 BsCore::~BsCore()
@@ -60,19 +64,6 @@ BsCore::~BsCore()
 void BsCore::log(const QString &msg)
 {
     qInfo() <<msg;
-}
-
-void BsCore::convertSlotId(QString &para_temp){
-
-    bool ok = false;
-    para_temp.remove("0x");
-    para_temp.remove("0X");
-
-    int id = para_temp.toInt(&ok, 16);
-    if (ok) {
-        para_temp = Utils::Base::formatHexNum(id);
-    }
-
 }
 
 int BsCore::registerFuc(int type, const QString &fucName, const QString &para)
@@ -144,14 +135,6 @@ int BsCore::deleteTimer(const QString &timerName, const QString &moduleName)
         return -1;
     m_modulesInfo[moduleName].timerMap[timerName]->blockSignals(true);
     return 0;
-//    m_modulesInfo[moduleName].timerMap.remove(timerName);
-
-//    QString fucName = "";
-//    if (!getRegisterFucByModule(moduleName, eTimer, timerName, fucName)) {
-//        return;
-//    }
-
-//    m_modulesInfo[moduleName].registerFucs[eTimer].remove(timerName);
 }
 
 int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
@@ -208,8 +191,6 @@ int BsCore::updateFrameById(quint32 slotId, QByteArray data, QString moduleName)
 
 int BsCore::updateSignalByName(QString frName, QString sigName, double phyValue, QString moduleName)
 {
-    //test CAN-1
-//    qDebug() << "test";
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(moduleName);
     if(!network) return -1;
     auto sig = network->findMsgByName(frName); //根据帧名获取id
@@ -250,65 +231,73 @@ int BsCore::updateSignalById(quint32 slotId, QString sigName, double phyValue, Q
 
 int BsCore::updateFlexrayFrame(QString frName, QByteArray data, QString moduleName)
 {
-//    ASAM::FIBEX::Fibex *frNetwork = AppSingleton<DataBaseManager>::Instance()->getFibexNetwork(BUS_FLEXRAY1);
-//    auto frm = frNetwork->getFrameByName(frName);
-//    QSharedPointer<XFrameData> frPtr = AppSingleton<TotalMessage>::instance().GetFrame(FibexFrameKey(frm->m_slotId, frm->m_baseCycle, frm->m_cycleRepetition), frNetwork);
-//    if (frPtr.isNull()) return -1;
-//    frPtr->setEnable(true);
-//    frPtr->setData(data);
-//    FRCommander::updateFrMsg2Device(*(frPtr.data()), m_pro);
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(moduleName);
+    auto frm = network->getFrameByName(frName);
+
+    for(const auto &pmsg : FxrPeriodicMessage::m_allFxrMsg)
+    {
+        if(pmsg->getChnName() == moduleName && pmsg->getId() == frm->m_slotId)
+        {
+            pmsg->setMessage(data);
+            //为了刷新对应的界面
+            emit AppSingleton<ProjectObject>::instance().updateFxrMsgModel();
+        }
+    }
     return 0;
 }
 
 int BsCore::updateFlexrayFrame(qint32 slotId, qint16 baseCycle, qint16 cycleRepetition, QByteArray data, QString moduleName)
-{
-//    FibexFrameKey frmKey(slotId, baseCycle, cycleRepetition);
-//    ASAM::FIBEX::Fibex *frNetwork = AppSingleton<DataBaseManager>::Instance()->getFibexNetwork(BUS_FLEXRAY1);
-//    if (frNetwork == nullptr) return -1;
-//    QSharedPointer<XFrameData> frPtr = AppSingleton<TotalMessage>::instance().GetFrame(frmKey, frNetwork);
-//    if (frPtr.isNull()) return -1;
-//    frPtr->setEnable(true);
-//    frPtr->setData(data);
-//    FRCommander::updateFrMsg2Device(*(frPtr.data()), m_pro);
+{   
+    for(const auto &pmsg : FxrPeriodicMessage::m_allFxrMsg)
+    {
+        if(pmsg->getChnName() == moduleName && pmsg->getId() == slotId
+                && pmsg->getRepetition() == cycleRepetition
+                && pmsg->getOffset() == baseCycle)
+        {
+            pmsg->setMessage(data);
+            //为了刷新对应的界面
+            emit AppSingleton<ProjectObject>::instance().updateFxrMsgModel();
+        }
+    }
     return 0;
 }
 
 int BsCore::updateFlexraySignal(QString frName, QString sigName, double phyValue, QString moduleName)
 {
-//    ASAM::FIBEX::Fibex *frNetwork = AppSingleton<DataBaseManager>::Instance()->getFibexNetwork(BUS_FLEXRAY1);
-//    auto frm = frNetwork->getFrameByName(frName);
-//    QSharedPointer<XFrameData> frPtr = AppSingleton<TotalMessage>::instance().GetFrame(FibexFrameKey(frm->m_slotId, frm->m_baseCycle, frm->m_cycleRepetition), frNetwork);
-//    if (frPtr.isNull()) return -1;
-//    QList<Modifier> &modifiers = frPtr.data()->m_modifiers;
-//    frPtr.data()->setEnable(true);
-//    for (auto &modifier : modifiers) {
-//        ASAM::FIBEX::FBSignal *pSignal = const_cast<ASAM::FIBEX::FBSignal *>(modifier.m_xDbSignal.getFibexSignalPtr());
-//        if (pSignal->name() != sigName) continue;
-//        double rawValue = pSignal->physicalToRawValue(phyValue);
-//        pSignal->encode((uint8_t *)frPtr->data().data(), rawValue);
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(moduleName);
+    if(!network) return -1;
+    auto frm = network->getFrameByName(frName);
+    auto sig1 = network->findSignalByName(sigName);
 
-//    }
-//    FRCommander::updateFrMsg2Device(*(frPtr.data()), m_pro);
+    for(const auto &pmsg : FxrPeriodicMessage::m_allFxrMsg)
+    {
+        if(pmsg->getChnName() == moduleName && pmsg->getId() == frm->m_slotId)
+        {
+            sig1->encode((uint8_t*)pmsg->getMessageRef().data(),phyValue);
+            //为了刷新对应的界面
+            emit AppSingleton<ProjectObject>::instance().updateFxrMsgModel();
+        }
+    }
     return 0;
 }
 
 int BsCore::updateFlexraySignal(quint32 slotId, qint16 baseCycle, qint16 cycleRepetition, QString sigName, double phyValue, QString moduleName)
 {
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(moduleName);
+    if(!network) return -1;
+    auto sig1 = network->findSignalByName(sigName);
 
-//    FibexFrameKey frmKey(slotId, baseCycle, cycleRepetition);
-//    ASAM::FIBEX::Fibex *frNetwork = DataBaseManager::Instance()->getFibexNetwork(BUS_FLEXRAY1);
-//    if (frNetwork == nullptr) return -1;
-//    QSharedPointer<XFrameData> frPtr = AppSingleton<TotalMessage>::instance().GetFrame(frmKey, frNetwork);
-//    if (frPtr.isNull()) return -1;
-//    QList<Modifier> &modifiers = frPtr.data()->m_modifiers;
-//    frPtr.data()->setEnable(true);
-//    for (auto &modifier : modifiers) {
-//        ASAM::FIBEX::FBSignal *pSignal = const_cast<ASAM::FIBEX::FBSignal *>(modifier.m_xDbSignal.getFibexSignalPtr());
-//        if (pSignal->name() != sigName) continue;
-//        double rawValue = pSignal->physicalToRawValue(phyValue);
-//        pSignal->encode((uint8_t *)frPtr->data().data(), rawValue);
-//    }
-//    FRCommander::updateFrMsg2Device(*(frPtr.data()), m_pro);
+    for(const auto &pmsg : FxrPeriodicMessage::m_allFxrMsg)
+    {
+        if(pmsg->getChnName() == moduleName && pmsg->getId() == slotId
+                && pmsg->getRepetition() == cycleRepetition
+                && pmsg->getOffset() == baseCycle)
+        {
+            sig1->encode((uint8_t*)pmsg->getMessageRef().data(),phyValue);
+            //为了刷新对应的界面
+            emit AppSingleton<ProjectObject>::instance().updateFxrMsgModel();
+        }
+    }
     return 0;
 }
 
@@ -335,14 +324,10 @@ void BsCore::addNodeFile(const QString &filePath, QString nodeName)
 
 int BsCore::eventOperationByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para)
 {
-//    if (m_pro->getAction() != 1) // if the communication have not started;
-//        return -1;
     if (!m_eventOperationMap.contains(static_cast<eventType>(type))) {
         return -1;
     }
-//    if (type == eMessage) {   //可能会阻塞在这里
-//        emit eventTriggerByModule(moduleName, eSignal, para);
-//    }
+
     m_eventOperationMap.value(static_cast<eventType>(type))(moduleName, type, para);
     return 0;
 }
@@ -457,8 +442,6 @@ void BsCore::deleteModule(QString moduleName){
     }
 }
 
-
-
 void BsCore::registerDefaultEvent(int type, const QString &fucName, const QString &para)
 {
     qDebug() << "registerDefaultEvent";
@@ -478,37 +461,21 @@ void BsCore::registerTimerEvent(int /*type*/, const QString &fucName, const QStr
 void BsCore::registerSignalEvent(int /*type*/, const QString &fucName , const QString &para)
 {
     qDebug() << "registerSignalEvent";
-    /*
+
     if (m_modulesInfo.contains(m_currentModuleName)) {
-        XBlock *node = m_modulesInfo.value(m_currentModuleName).parent.value<XBlock *>();
-        if (node == nullptr)
-            return;
-        QString msgName;
-        if (IS_BUS_CAN(node->bus())) {
-            auto database = AppSingleton<DataBaseManager>::instance().getDbcNetwork(curChannel);
-            if (database == nullptr) {
-                return;
-            }
+        QStringList msgIdList;
+        QString paraTemp = para.simplified();
+        msgIdList = paraTemp.split(',');
 
-            auto signal = database->findSignalByName(para);
-            if (signal == nullptr) {
-                return;
-            }
+        //不需要存储帧的名字，以后有需要再加（by jyq）
+        QString msgName = "dafault";
 
-            auto msg = signal->parentMessage;
-            if (msg == nullptr) {
-                return;
-            }
-            msgName = msg->name;
-        } else if (IS_BUS_FLEXRAY(node->bus())) {
-        } else if (IS_BUS_LIN(m_pro->currentTab())) {
-
+        for(auto &elem : msgIdList) {
+            m_modulesInfo[m_currentModuleName].registerSignals[msgName].push_back(para);
+            m_modulesInfo[m_currentModuleName].registerFucs[eSignal][elem] = fucName;
         }
-
-        m_modulesInfo[m_currentModuleName].registerSignals[msgName].push_back(para);
-        m_modulesInfo[m_currentModuleName].registerFucs[eSignal][para] = fucName;
     }
-    */
+
 }
 
 //! @param para formats example: "0x12", "0x12, 0x13", "messagename", "messagename1, messagename2"
@@ -532,8 +499,9 @@ void BsCore::registerMessageEvent(int /*type*/, const QString &fucName, const QS
     } else {
         msgIdList = paraTemp.split(',');
     }
+    qDebug() << "msgidlist: "<<msgIdList;
     for(auto &elem : msgIdList) {
-        convertSlotId(elem);
+        qDebug() << "elem "<<elem;
         m_modulesInfo[m_currentModuleName].registerFucs[eMessage][elem] = fucName;
     }
 }
@@ -604,13 +572,6 @@ void BsCore::eventMessageOperation(const QString &moduleName, BsCore::eventType 
         return;
     }
     BsMessage msg(para.value<FrameDataWrapper>());
-    /// @date: 2023-12-25  17:58 change by ly
-    /// @brief:经测试该功能禁用，属遗留问题，会开启多线程，导致程序报错
-//    EventThread *thread = getEventThread(moduleName, fucName);
-//    if (thread->isRunning())
-//        return;
-//    thread->setContent(m_container, moduleName, fucName, m_modulesInfo[moduleName].scriptPath, QVariantList() << QVariant::fromValue(msg));
-//    thread->start();
     m_container->callByModuleName(moduleName, fucName, {QVariant::fromValue(&msg)});
 }
 
@@ -690,16 +651,6 @@ int BsCore::setServiceDataDirectly(const QString &serviceName, const QByteArray 
 //    m_pro->updateDiagWidget(service);
     return 0;
 }
-
-//UdsServiceObject* BsCore::getServiceByName(const QString &serviceName)
-//{
-//    return m_pro->getServiceObjectByName(serviceName);
-//}
-
-//UDSClient* BsCore::getUDSClient()
-//{
-//    return m_pro->getUDSClient();
-//}
 
 int BsCore::setLogFileName(const QString &filename, const QString &moduleName)
 {
@@ -904,15 +855,97 @@ int BsCore::clearBlockFilter(const QString &moduleName)
     return 0;
 }
 
-int BsCore::setActivedFilter(int t, const QString &moduleName)
+int BsCore::setActivedFilter(int t, const QString &)
 {
     //下面代码不起实质性作用
     qDebug() << "setActivedFilter";
-    if (m_modulesInfo.find(moduleName) == m_modulesInfo.end()) {
-        return -1;
-    }
+//    if (m_modulesInfo.find(moduleName) == m_modulesInfo.end()) {
+//        return -1;
+//    }
 
-    m_modulesInfo[moduleName].msgFilter.setActivedFilter(MsgFilter::FilterType(t));
+//    m_modulesInfo[moduleName].msgFilter.setActivedFilter(MsgFilter::FilterType(t));
 
     return 0;
 }
+
+void BsCore::recvRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
+{
+    for(auto it = m_modulesInfo[m_currentModuleName].registerFucs[eMessage].begin();
+             it != m_modulesInfo[m_currentModuleName].registerFucs[eMessage].end();
+             it++)
+    {
+        for(auto &msg : dataframes)
+        {
+            if(it.key()==msg->getIdStr())
+            {
+                processMessage(msg);
+            }
+        }
+    }
+
+    for(auto it = m_modulesInfo[m_currentModuleName].registerFucs[eSignal].begin();
+             it != m_modulesInfo[m_currentModuleName].registerFucs[eSignal].end();
+             it++)
+    {
+        for(auto &msg : dataframes)
+        {
+            if(msg->sigMap.contains(it.key()))
+            {
+                processSignal(msg,it.key());
+            }
+        }
+    }
+}
+
+void BsCore::processMessage(const std::shared_ptr<BusDataFrame>& msg)
+{
+    FrameDataWrapper wrapper;
+    FrameData frame;
+    frame.rid = msg->getId();
+    frame.chn = msg->rxMsg->chnName;
+    frame.name = msg->rxMsg->frameName;
+    frame.dir = msg->rxMsg->isTx;
+    frame.message_id = msg->getIdStr();
+    frame.data = QByteArray(reinterpret_cast<const char*>(msg->rxMsg->data), sizeof(msg->rxMsg->dataLeng));
+    frame.sigs = msg->sigMap;
+    frame.brs = msg->getBrsStr();
+    frame.error = msg->getInfo();
+    frame.m_timestamp = msg->rxMsg->m_timestamp.alltime;
+    frame.bus = msg->rxMsg->protocol;
+    wrapper.m_isRx = (bool)msg->rxMsg->isTx;
+    wrapper.m_fdPtr.reset(new FrameData(frame));
+
+    QString fucName = "";
+    if (!getRegisterFucByModule(msg->vChnName, eMessage, wrapper.m_fdPtr->message_id, fucName)) {
+        return;
+    }
+    BsMessage msg1(wrapper);
+    m_container->callByModuleName(msg->vChnName, fucName, {QVariant::fromValue(&msg1)});
+}
+
+void BsCore::processSignal(const std::shared_ptr<BusDataFrame> &msg,const QString signame)
+{
+    FrameDataWrapper wrapper;
+    FrameData frame;
+    frame.rid = msg->getId();
+    frame.chn = msg->rxMsg->chnName;
+    frame.name = msg->rxMsg->frameName;
+    frame.dir = msg->rxMsg->isTx;
+    frame.message_id = msg->getIdStr();
+    frame.data = QByteArray(reinterpret_cast<const char*>(msg->rxMsg->data), sizeof(msg->rxMsg->dataLeng));
+    frame.sigs = msg->sigMap;
+    frame.brs = msg->getBrsStr();
+    frame.error = msg->getInfo();
+    frame.m_timestamp = msg->rxMsg->m_timestamp.alltime;
+    frame.bus = msg->rxMsg->protocol;
+    wrapper.m_isRx = (bool)msg->rxMsg->isTx;
+    wrapper.m_fdPtr.reset(new FrameData(frame));
+
+    QString fucName = "";
+    if (!getRegisterFucByModule(msg->vChnName, eSignal, signame, fucName)) {
+        return;
+    }
+    BsSignalInfo msg1(wrapper,signame);
+    m_container->callByModuleName(msg->vChnName, fucName, {QVariant::fromValue(&msg1)});
+}
+
