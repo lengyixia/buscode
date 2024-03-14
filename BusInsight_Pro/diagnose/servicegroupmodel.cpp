@@ -1,11 +1,12 @@
 #include "servicegroupmodel.h"
 #include "QDebug"
-ServiceGroupModel::ServiceGroupModel(QObject *parent)
+ServiceGroupModel::ServiceGroupModel(QObject *parent, bool creatFromConfig)
     : QAbstractItemModel(parent)
 {
     //初始化
-    rootItem=new ModelItem("",ModelItem::RootItem,nullptr);
+    rootItem=new ModelItem("Root",ModelItem::RootItem,nullptr,creatFromConfig);
 }
+
 
 QVariant ServiceGroupModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
@@ -31,7 +32,6 @@ QModelIndex ServiceGroupModel::index(int row, int column, const QModelIndex &par
     if (parent.isValid() && parent.column() != 0) {
         return QModelIndex();
     }
-    qDebug()<<"ssssssss:"<<row<<column<<parent.isValid()<<parent.row()<<parent.column();
     ModelItem *parentItem = getItemOfIndex(parent);
     ModelItem *childItem = parentItem->child.at(row);
     if (childItem) {
@@ -159,6 +159,28 @@ void ServiceGroupModel::AddNewService(ModelItem *group, ModelItem *serviceItem)
     serviceItem->m_parent=group;
     group->child.insert(group->child.size()-1,serviceItem);
     endResetModel();
+}
+
+void ServiceGroupModel::appendNewGroup(ModelItem *GroupItem)
+{
+    beginResetModel();
+    rootItem->child.append(GroupItem);
+    GroupItem->m_parent=rootItem;
+    endResetModel();
+}
+
+void ServiceGroupModel::appendNewService(ModelItem *group, ModelItem *serviceItem)
+{
+    beginResetModel();
+    serviceItem->m_parent=group;
+    group->child.append(serviceItem);
+    endResetModel();
+}
+
+void ServiceGroupModel::update()
+{
+ beginResetModel();
+ endResetModel();
 }
 
 ModelItem* ServiceGroupModel::getItemOfIndex(const QModelIndex &index) const

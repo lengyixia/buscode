@@ -99,7 +99,6 @@ private:
     void clearToolBtnAction(QMenu *menu);
     void closeDialog(QDialog *d);
     bool confirmCloseProject();
-
 private:
     MainWindow *m_mainWindow = nullptr;
     //名字以界面看到的文字命名

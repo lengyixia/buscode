@@ -28,7 +28,7 @@ private:
     void loadMessagesWindow();
     void loadCanPanelWindow();
     void loadReplayWindow();
-    void loadNewTaskWindow();
+    void loadDiagnoseWindow();
 
 private:
     MainWindow &m_mainWindow;

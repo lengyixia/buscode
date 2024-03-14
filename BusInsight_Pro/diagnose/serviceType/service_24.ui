@@ -40,7 +40,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QLineEdit" name="leServiceName0x24">
+       <widget class="QLineEdit" name="serviceName">
         <property name="sizePolicy">
          <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
           <horstretch>0</horstretch>
@@ -75,7 +75,7 @@
        </spacer>
       </item>
       <item>
-       <widget class="QPushButton" name="pbLaunchService0x24">
+       <widget class="QPushButton" name="launch">
         <property name="maximumSize">
          <size>
           <width>80</width>
@@ -112,7 +112,7 @@
          </property>
          <layout class="QGridLayout" name="gridLayout_101">
           <item row="2" column="1">
-           <widget class="QLineEdit" name="leResponseId0x24">
+           <widget class="QLineEdit" name="respId">
             <property name="enabled">
              <bool>false</bool>
             </property>
@@ -126,7 +126,7 @@
            </widget>
           </item>
           <item row="1" column="1">
-           <widget class="QLineEdit" name="leReqId0x24"/>
+           <widget class="QLineEdit" name="requestId"/>
           </item>
           <item row="2" column="0">
            <widget class="QLabel" name="label_248">
@@ -153,10 +153,13 @@
             <property name="text">
              <string>Physical Request</string>
             </property>
+            <property name="checked">
+             <bool>true</bool>
+            </property>
            </widget>
           </item>
           <item row="0" column="1">
-           <widget class="QRadioButton" name="rbFunctionalRequest0x24">
+           <widget class="QRadioButton" name="isFunctionalRequest">
             <property name="text">
              <string>Functional Request</string>
             </property>
@@ -234,7 +237,7 @@
            </widget>
           </item>
           <item>
-           <widget class="QPlainTextEdit" name="pteRawDataDisplay0x24">
+           <widget class="QPlainTextEdit" name="RawDataDisplay">
             <property name="readOnly">
              <bool>true</bool>
             </property>

@@ -21,6 +21,7 @@
 
 using namespace WizbusPorject;
 
+static void saveModelItem(PAttriArray array, ModelItem *item);
 //先保存好所有的数据
 //暂时不使用这个函数
 //static void setWindowAttribut(const PAttriArray &windowArray,const QRect &geometry,bool isShow)
@@ -468,71 +469,56 @@ void ProjectSaveHelper::saveReplayWindow()
 
 void ProjectSaveHelper::saveDiagnoseWindow()
 {
-    /*
+
     PModule module = ProjectManager::instance()->creatModule("Diagnostic",NoTypeModule);
-    for (int i =0;i<m_newtaskList.count();i++)
+    for (auto& wind:m_diagnoseList)
     {
-//        for (int j =0;j<m_newtaskList.size();j++)
-//        {
-            const QString pageName = QString("Diagnostic Window %1").arg(i);
+            const QString pageName = wind->windowName;
             PAttriArray countArray = module->creatAttribudeArray(pageName);
-    //        PModule module = ProjectManager::instance()->creatModule(m_newtaskList[i]->m_name,NoTypeModule);
-            countArray->setAttribute("Title",m_newtaskList[i]->m_name);
-            DiagnosticWindow *m_diag = m_newtaskList[i];
-            m_diag->feedbackUdsConfig(pGroupItemList,groupService,serviceId,requestId,responseId,rawData);
+            auto child=countArray->addChild("BaiscSetting");
+            child->setAttribute("protocol",wind->basicSetting.protocol);
+            child->setAttribute("chanel",wind->basicSetting.chanel);
+            child->setAttribute("udsprotocol",wind->basicSetting.udsprotocol);
+            child->setAttribute("enable",wind->basicSetting.enable);
 
-            QList<UdsServiceObject *> pServiceList;
-            QString prefix = "Diagnostic";
+            child=countArray->addChild("DocanSetting");
+            child->setAttribute("requestId",wind->docanSetting.requestId);
+            child->setAttribute("responseId",wind->docanSetting.responseId);
+            child->setAttribute("canFdEnable",wind->docanSetting.canFdEnable);
+            child->setAttribute("canfdDlc",wind->docanSetting.canfdDlc);
+            child->setAttribute("brsEnable",wind->docanSetting.brsEnable);
+            child->setAttribute("enableReqExtId",wind->docanSetting.enableReqExtId);
+            child->setAttribute("reqExtId",wind->docanSetting.reqExtId);
+            child->setAttribute("enableFramePading",wind->docanSetting.enableFramePading);
+            child->setAttribute("framePading",wind->docanSetting.framePading);
+            child->setAttribute("enableRespExtId",wind->docanSetting.enableRespExtId);
+            child->setAttribute("respExtId",wind->docanSetting.respExtId);
+            child->setAttribute("enableFCPading",wind->docanSetting.enableFCPading);
+            child->setAttribute("FCPading",wind->docanSetting.FCPading);
+            child->setAttribute("blockSize",wind->docanSetting.blockSize);
+            child->setAttribute("stMin",wind->docanSetting.stMin);
 
-            for (int i = 0; i < pGroupItemList.size()-1; i++)
-            { //last group is '+ New Group',does not need to be processed
-                //due to the addition of multiple groups of functionality, the previous additions need to be removed
+            child=countArray->addChild("DolinSetting");
+            child->setAttribute("serviceType",wind->dolinSetting.serviceType);
+            child->setAttribute("P2Time",wind->dolinSetting.P2Time);
+            child->setAttribute("enablePading",wind->dolinSetting.enablePading);
+            child->setAttribute("pading",wind->dolinSetting.pading);
+            child->setAttribute("stMin",wind->dolinSetting.stMin);
+            child->setAttribute("nad",wind->dolinSetting.nad);
 
-                int serviceNum = 1; //in the ini file, the number of each group is not independent and needs to be recorded
+            child=countArray->addChild("DoipSetting");
+            child->setAttribute("ecuAddrType",wind->doipSetting.ecuAddrType);
+            child->setAttribute("unicastPort",wind->doipSetting.unicastPort);
+            child->setAttribute("unicastIp",wind->doipSetting.unicastIp);
+            child->setAttribute("multicastIp",wind->doipSetting.multicastIp);
+            child->setAttribute("multicastPort",wind->doipSetting.multicastPort);
+            child->setAttribute("directConnectIp",wind->doipSetting.directConnectIp);
 
-                pServiceList.clear();
-                QString sectionName = prefix + " Task";
-                for(auto serviceItem : pGroupItemList[i]->childItems())
-                {
-                    if(serviceItem->itemData()->getType() != ADD_NEW_SERVICE)
-                    {
-                        pServiceList.append(dynamic_cast<UdsServiceObject *>(serviceItem->itemData()));
-                    }
-                }
-                QString sectionGroupName;
-                sectionGroupName = sectionName + QString("%1").\
-                        arg(i, 4, 10, QChar('0'));
-                PAttriArray countArray2 = countArray->addChild(sectionGroupName);
-                groupService = dynamic_cast<GroupServiceObject *>(pGroupItemList[i]->itemData());
-                for (int j = 0; j < pServiceList.size(); j++)
-                {
-                    QString sectionServiceName;
-                    sectionServiceName = QString("Service_%1").\
-                            arg(serviceNum++, 4, 10, QChar('0'));
-                    serviceId = static_cast<quint8>(pServiceList.at(j)->getType());
-                    bool o =true;
-                    requestId = m_diag->qid.toUInt(&o,10);
-                    responseId = m_diag->pid.toUInt(&o,10);
-                    rawData = pServiceList.at(j)->getRawData();
-                    QString service_name = pServiceList.at(j)->serviceName();
-                    QString enable = QString::number(pServiceList.at(j)->isEnabled(), 10);
-                    QString phyrequest = QString::number(pServiceList.at(j)->getPhyRequest(), 10);
-                    QString spr = QString::number(pServiceList.at(j)->getSuppressPosRspMsgIndicationBit());
-
-                    PAttriArray countArray1 = countArray2->addChild(sectionServiceName);
-                    countArray1->setAttribute("SERVICE_ID",serviceId);
-                    countArray1->setAttribute("REQUEST_ID",requestId);
-                    countArray1->setAttribute("RESPONSE_ID",responseId);
-                    countArray1->setAttribute("RAWDATA",rawData);
-                    countArray1->setAttribute("SERVICE_NAME",service_name);
-                    countArray1->setAttribute("ENABLED",enable);
-                    countArray1->setAttribute("PHYSCIAL_REQUEST",phyrequest);
-                    countArray1->setAttribute("SUPPRESS_POSTIVE_RESPONSE",spr);
-                }
-            }
-//        }
+            //service
+            child=countArray->addChild("ServiceTree");
+            auto root=wind->getRootItem();
+            saveModelItem(child,root);
     }
-*/
 }
 
 void ProjectSaveHelper::clearToolBtnAction(QMenu *menu)
@@ -560,4 +546,29 @@ bool ProjectSaveHelper::confirmCloseProject()
         return true;
     }
     return false;
+}
+
+static void saveModelItem(PAttriArray array, ModelItem *item)
+{
+    auto root=array->addChild(item->Name);
+    root->setAttribute("kind",item->kind);
+    root->setAttribute("serviceId",item->serviceId);
+    root->setAttribute("isFunctionalRequest",item->isFunctionalRequest);
+    root->setAttribute("internalRequestId",item->internalRequestId);
+    root->setAttribute("intermalResponseId",item->intermalResponseId);
+    root->setAttribute("serviceData",QString(item->serviceData.toHex()));
+    root->setAttribute("userDefineData",QString(item->userDefineData.toHex()));
+    root->setAttribute("isEnable",item->isEnable);
+    root->setAttribute("noResponse",item->noResponse);
+    root->setAttribute("useServiceId",item->useServiceId);
+    root->setAttribute("useDataKind",item->useDataKind);
+    root->setAttribute("otherBool1",item->otherBool1);
+    root->setAttribute("otherBool2",item->otherBool2);
+    root->setAttribute("DllPath",item->DllPath);
+
+    for(int i=0;i<item->child.size();i++)
+    {
+        auto tm=item->child.at(i);
+        saveModelItem(root,tm);
+    }
 }

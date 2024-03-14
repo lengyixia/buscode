@@ -8,13 +8,17 @@ namespace Ui {
 class Service_FD;
 }
 
-class Service_FD : public QWidget,public ServiceBase
+class Service_FD :public ServiceBase
 {
     Q_OBJECT
 
 public:
     explicit Service_FD(ModelItem* item,QWidget *parent = nullptr);
     ~Service_FD();
+
+private slots:
+
+
 
 private:
     Ui::Service_FD *ui;

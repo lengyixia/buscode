@@ -1,21 +1,54 @@
 #include "Service_3e.h"
-#include "ui_Service_3e.h"
+#include "ui_service_3e.h"
 
 Service_3e::Service_3e(ModelItem *item, QWidget *parent)
-    : QWidget(parent),ServiceBase(item)
+    : ServiceBase(item,parent)
     , ui(new Ui::Service_3e)
 {
     ui->setupUi(this);
-    ui->leServiceName0x3E->setText(item->Name);
-    ui->rbFunctionalRequest0x3E->setChecked(item->isFunctionalRequest);
-    ui->leReqId0x3E->setText(QString::number(item->internalRequestId,16));
-    ui->leResponseId0x3E->setText(QString::number(item->intermalResponseId,16));
-    ui->pteRawDataDisplay0x3E->setPlainText(item->getDisplayData().toHex(' '));
+
+    for (int i = 0x01;i <= 0x7F;i++) {
+        QString base = QString("$%1: ").arg(i, 2, 16, QLatin1Char('0')).toUpper();
+        ui->cmbSubFunction0x3E->addItem(base);
+    }
     ui->cmbSubFunction0x3E->setCurrentIndex(item->serviceData.at(0));
     ui->ckSuppressPosRes0x3E->setChecked(item->serviceData.at(0)&0x80);
+
+    connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
+    ui->serviceName->setText(item->Name);
+    connect(ui->serviceName,&QLineEdit::editingFinished,this,&ServiceBase::setName);
+
+    ui->isFunctionalRequest->setChecked(item->isFunctionalRequest);
+    connect(ui->isFunctionalRequest,&QRadioButton::toggled,this,&ServiceBase::setIsFunctional);
 }
 
 Service_3e::~Service_3e()
 {
     delete ui;
 }
+
+
+
+void Service_3e::on_cmbSubFunction0x3E_currentIndexChanged(int index)
+{
+    char in=index;
+    if(ui->ckSuppressPosRes0x3E->isChecked())
+        in|=0x80;
+    QByteArray arr;
+    arr.append(in);
+
+    setServiceData(arr);
+}
+
+
+void Service_3e::on_ckSuppressPosRes0x3E_toggled(bool checked)
+{
+    char in=ui->cmbSubFunction0x3E->currentIndex();
+    if(checked)
+        in|=0x80;
+    QByteArray arr;
+    arr.append(in);
+
+    setServiceData(arr);
+}
+

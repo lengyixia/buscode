@@ -1,12 +1,119 @@
 #include "servicebase.h"
+#include "QLineEdit"
+#include <QPlainTextEdit>
 
-ServiceBase::ServiceBase(::ModelItem *info):
-    item(info)
+ServiceBase::ServiceBase(ModelItem * p, QWidget *parent):QWidget(parent),item(p)
 {
 
 }
 
-void ServiceBase::runDiagnose()
+void ServiceBase::initPage()
 {
+    QLineEdit* requestId=this->findChild<QLineEdit*>("requestId");
+    if(requestId!=nullptr)
+    {
+      requestId->setText(QString::number(item->internalRequestId,16));
+      connect(requestId,&QLineEdit::editingFinished,this,&ServiceBase::setRequestId);
+    }
+
+    QLineEdit* respId=this->findChild<QLineEdit*>("respId");
+    if(respId!=nullptr)
+    {
+        respId->setText(QString::number(item->intermalResponseId,16));
+        connect(respId,&QLineEdit::editingFinished,this,&ServiceBase::setResponseId);
+    }
+
+    QPlainTextEdit * dis=this->findChild<QPlainTextEdit*>("RawDataDisplay");
+    if(dis){
+        dis->setPlainText(item->getTxData().toHex(' '));
+        connect(this,&ServiceBase::sendDataChanged,dis,&QPlainTextEdit::setPlainText);
+    }
+
+    QPlainTextEdit * rawdata=this->findChild<QPlainTextEdit*>("userRawData");
+    if(rawdata){
+        rawdata->setPlainText(QString(item->userDefineData.toHex(' ')));
+        connect(rawdata,&QPlainTextEdit::textChanged,this,&ServiceBase::setUserDefineData);
+    }
+}
+
+void ServiceBase::noticfyChange()
+{
+    QString text=item->getTxData().toHex(' ');
+    emit sendDataChanged(text);
+}
+
+void ServiceBase::setName()
+{
+    QLineEdit* obj=qobject_cast<QLineEdit*>(sender());
+    auto newName=obj->text();
+    if(newName.trimmed().isEmpty())
+        return;
+    item->Name=newName.trimmed();
 
 }
+
+void ServiceBase::setServiceData(const QByteArray &data)
+{
+    item->serviceData=data;
+
+    noticfyChange();
+}
+
+void ServiceBase::changServiceData(char value, int pos)
+{
+    if(item->serviceData.size()<pos+1)
+        return;
+    item->serviceData[pos]=value;
+    noticfyChange();
+}
+
+void ServiceBase::setUserDefineDataArray(const QByteArray &data)
+{
+    item->userDefineData=data;
+    noticfyChange();
+}
+
+void ServiceBase::setUserDefineData()
+{
+        QPlainTextEdit * rawdata=qobject_cast<QPlainTextEdit *>(sender());
+        QString text;
+        QTextDocument *document=rawdata->document();
+        for(auto textBlock=document->begin();textBlock!=document->end();textBlock=textBlock.next()){
+            text.append(textBlock.text());
+        }
+        text.remove(QRegExp("\\s"));
+        item->userDefineData=QByteArray::fromHex(text.toLatin1());
+
+        noticfyChange();
+}
+
+void ServiceBase::setRequestId()
+{
+    QLineEdit* requestId=qobject_cast<QLineEdit*>(sender());
+    QString text=requestId->text();
+    bool ok;
+    int id=text.toInt(&ok,16);
+    if(ok)
+        item->internalRequestId=id;
+}
+
+void ServiceBase::setResponseId()
+{
+    QLineEdit* resp=qobject_cast<QLineEdit*>(sender());
+    QString text=resp->text();
+    bool ok;
+    int id=text.toInt(&ok,16);
+    if(ok)
+      item->intermalResponseId=id;
+}
+
+void ServiceBase::setIsFunctional(bool b)
+{
+    item->isFunctionalRequest=b;
+}
+
+void ServiceBase::launch()
+{
+    emit startDiag(item);
+}
+

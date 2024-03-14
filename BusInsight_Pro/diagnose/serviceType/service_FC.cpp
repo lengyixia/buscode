@@ -1,15 +1,16 @@
 #include "Service_FC.h"
-#include "ui_Service_FC.h"
+#include "ui_service_FC.h"
 
 Service_FC::Service_FC(ModelItem *item, QWidget *parent)
-    : QWidget(parent),ServiceBase(item)
+    : ServiceBase(item,parent)
     , ui(new Ui::Service_FC)
 {
     ui->setupUi(this);
-    ui->leServiceName0xFC->setText(item->Name);
-    ui->leReqId0xFC->setText(QString::number(item->internalRequestId,16));
-    ui->leResponseId0xFC->setText(QString::number(item->intermalResponseId,16));
 
+
+    connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
+    ui->serviceName->setText(item->Name);
+    connect(ui->serviceName,&QLineEdit::editingFinished,this,&ServiceBase::setName);
 
 
 }
@@ -18,3 +19,5 @@ Service_FC::~Service_FC()
 {
     delete ui;
 }
+
+
