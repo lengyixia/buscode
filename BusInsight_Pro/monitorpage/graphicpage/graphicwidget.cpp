@@ -257,6 +257,11 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     m_divDouble = 0.2;
     QString div = blank + "Div: " + QString::number(m_divDouble, 'f') + " ms";
     m_lbAxisInfo->setText(begin + end + div);
+    m_preTime = new QLabel(this);
+    m_preTime->setStyleSheet("background-color: white;");
+    m_backTime = new QLabel(this);
+    m_backTime->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    m_backTime->setStyleSheet("background-color: white;");
 
     //布局
     // 创建水平布局管理器，用于 m_lbAxisInfo 和 m_tableWidget 上下布局
@@ -270,10 +275,32 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     QWidget *vLayoutWidget = new QWidget;
     vLayoutWidget->setLayout(hLayout);
 
+    // 创建水平布局管理器，用于放置两个QLabel
+    QHBoxLayout *hLayoutLabels = new QHBoxLayout;
+    hLayoutLabels->setSpacing(0);
+    hLayoutLabels->setMargin(0);
+    hLayoutLabels->addWidget(m_preTime);
+    hLayoutLabels->addWidget(m_backTime);
+
+    // 创建一个QWidget，并将水平布局管理器设置为其布局
+    QWidget *labelsWidget = new QWidget;
+    labelsWidget->setLayout(hLayoutLabels);
+
+    // 创建垂直布局管理器，用于放置labelsWidget和m_stackedWidget
+    QVBoxLayout *rvLayout = new QVBoxLayout;
+    rvLayout->setSpacing(0);
+    rvLayout->setMargin(0);
+    rvLayout->addWidget(m_stackedWidget);
+    rvLayout->addWidget(labelsWidget);
+
+    // 创建一个QWidget，并将垂直布局管理器设置为其布局
+    QWidget *rightWidget = new QWidget;
+    rightWidget->setLayout(rvLayout);
+
     // 创建左右布局的 QSplitter，放入 m_stackedWidget 和 前面创建的水平布局
     QSplitter *hSplitter = new QSplitter;
     hSplitter->addWidget(vLayoutWidget);
-    hSplitter->addWidget(m_stackedWidget); // 将 m_tableWidget 添加到左右布局的 QSplitter
+    hSplitter->addWidget(rightWidget); // 将 m_tableWidget 添加到左右布局的 QSplitter
     const int tableWidth = 340;
     hSplitter->setSizes(QList<int>()<<tableWidth<<width()-tableWidth);
     hSplitter->setStretchFactor(0, 0);
@@ -285,22 +312,6 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     vLayout->setSpacing(0);
     vLayout->addWidget(toolBar);
     vLayout->addWidget(hSplitter); // 将之前创建的水平布局设置的 QWidget 添加到垂直布局中
-
-
-
-//    QSplitter *splitter = new QSplitter;
-//    splitter->addWidget(m_tableWidget);
-//    splitter->addWidget(m_stackedWidget);
-//    const int tableWidth = 340;
-//    splitter->setSizes(QList<int>()<<tableWidth<<width()-tableWidth);
-//    splitter->setStretchFactor(0, 0);
-//    splitter->setStretchFactor(1, 1);
-
-//    QVBoxLayout *vLayout = new QVBoxLayout(this);
-//    vLayout->setMargin(0);
-//    vLayout->setSpacing(0);
-//    vLayout->addWidget(toolBar);
-//    vLayout->addWidget(splitter);
 
     //初始化tablewidget的右击菜单
     m_menu = new QMenu(this);
@@ -590,8 +601,9 @@ void GraphicWidget::resetAxisRectToUniaxial()
     updateCursor();
 }
 
-void GraphicWidget::displayLatestData(int currentX)
+void GraphicWidget::displayLatestData(qint64 currentX)
 {
+//    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart();
     if(m_stopAct->isChecked()) return;
 
     if(m_lastX > currentX)
@@ -605,6 +617,12 @@ void GraphicWidget::displayLatestData(int currentX)
     else if(currentX - m_lastX >= 100)  //100毫秒刷新一次
     {
         m_lastX = currentX;
+//        QDateTime dateTime = QDateTime::fromMSecsSinceEpoch(currentX + timeStart);
+//        QDateTime dateTime1;
+//        dateTime1.setTime(QTime(dateTime.time().hour(), dateTime.time().minute(),
+//                                dateTime.time().second(), dateTime.time().msec()));
+//        double time = dateTime1.toMSecsSinceEpoch();
+
         for(auto it = m_axisRectMap.cbegin();it!=m_axisRectMap.cend();++it)
         {
             QCPAxis *axis = it.value()->axis(QCPAxis::atBottom, 0);
@@ -906,7 +924,7 @@ void GraphicWidget::onPlotMouseMove(QMouseEvent *event)
         m_tipText->position->setCoords(m_newXVal + xSize / 18, yVal - ySize / 30);
         m_tipText->setText(QString("t:%1").arg(QString::number(m_newXVal, 'f', 3)));
     }
-    //     showText(event);   //显示点的值
+//    showText(event);   //显示点的值
     plot->replot();
 }
 
@@ -987,20 +1005,18 @@ void GraphicWidget::onTableWidgetClicked(const QModelIndex &index)
 
 void GraphicWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
 {
-//    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart();
     for(const auto &frame : dataframes)
     {
-//        frame->currentTime = timeStart + frame->absolutTime;
         for(auto it = frame->sigMap.cbegin();it!=frame->sigMap.cend();++it)
         {
             addCoordinatePoint(QString("%1:%2").arg(frame->vChnName).arg(it.key()),it.value(),frame->absolutTime);
-//          addCoordinatePoint(QString("%1:%2").arg(frame->vChnName).arg(it.key()),it.value(),frame->currentTime);
         }
     }
 }
 
 void GraphicWidget::setNoCursorText()
 {
+    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart();
     QString unit = " ms";
     QString blank = "  ";
 
@@ -1014,6 +1030,12 @@ void GraphicWidget::setNoCursorText()
     if (tickVector.empty()) {
         return;
     }
+
+    QDateTime currentDateTime = QDateTime::fromMSecsSinceEpoch(timeStart + beginNum);
+    QString formattedDateTime = currentDateTime.toString("yyyy-MM-dd hh:mm:ss.zzz");
+    QDateTime currentEndTime = QDateTime::fromMSecsSinceEpoch(timeStart + endNum);
+    QString formattedEndDateTime = currentEndTime.toString("yyyy-MM-dd hh:mm:ss.zzz");
+
     m_divDouble =  (tickVector.at(1) - tickVector.at(0)) / m_customPlot->axisRect(0)->axis(QCPAxis::atBottom)->ticker()->tickCount();
     if(m_divDouble >= 1000) {
         m_divDouble /= 1000;
@@ -1021,10 +1043,15 @@ void GraphicWidget::setNoCursorText()
         endNum /= 1000;
         unit = " s";
     }
+
     QString begin = blank + "Begin: " + QString::number(beginNum, 'f', 3) + unit + "\n";
     QString end = blank + "End: " + QString::number(endNum, 'f', 3) + unit + "\n";
     QString div = blank + "Div: " + QString::number(m_divDouble, 'f', 3) + unit;
     m_lbAxisInfo->setText(begin + end + div);
+    if(timeStart != 0){
+        m_preTime->setText(formattedDateTime);
+        m_backTime->setText(formattedEndDateTime);
+    }
 }
 
 void GraphicWidget::setDiffCursorText()

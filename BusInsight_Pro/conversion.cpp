@@ -1,6 +1,7 @@
 #include "conversion.h"
 #include "connobject.h"
 #include "utils.h"
+#include "busdataframe.h"
 
 quint8 dataSize2Dlc(quint8 dataSize)
 {

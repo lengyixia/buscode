@@ -43,6 +43,7 @@ bool BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
     int chnIdx = list[1].toInt();
 
     if(frame->rxMsg->protocol == BusCAN) writeCanFrame(frame,chnIdx);
+    else if(frame->rxMsg->protocol == BusLIN) writeLinFrame(frame,chnIdx);
     else if(frame->rxMsg->protocol == BusFLEXRAY) writeFxrFrame(frame,chnIdx);
     else return true;
 
@@ -76,11 +77,20 @@ bool BlfLogWritter::initCanHead()
     m_canFdFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
     m_canFdFrm.mHeader.mBase.mObjectSize = sizeof(VBLCANFDMessage64_1);
 
+    //lin
+    memset(&m_linFrm,0,sizeof(VBLLINMessage2));
+    m_linFrm.mHeader.mBase.mSignature = BL_OBJ_SIGNATURE;
+    m_linFrm.mHeader.mBase.mHeaderSize = sizeof(m_linFrm.mHeader);
+    m_linFrm.mHeader.mBase.mHeaderVersion = 1;
+    m_linFrm.mHeader.mBase.mObjectType = BL_OBJ_TYPE_LIN_MESSAGE2;
+    m_linFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
+    m_linFrm.mHeader.mBase.mObjectSize = sizeof(VBLLINMessage2);
+
     //fxr
     memset(&m_fxrFrm,0,sizeof(VBLFLEXRAYVFrReceiveMsgEx));
     m_fxrFrm.mHeader.mBase.mSignature = BL_OBJ_SIGNATURE;
     m_fxrFrm.mHeader.mBase.mHeaderSize = sizeof(m_fxrFrm.mHeader);
-    m_fxrFrm.mHeader.mBase.mHeaderVersion = 2;
+    m_fxrFrm.mHeader.mBase.mHeaderVersion = 1;
     m_fxrFrm.mHeader.mBase.mObjectType = BL_OBJ_TYPE_FR_RCVMESSAGE_EX;
     m_fxrFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
     m_fxrFrm.mHeader.mBase.mObjectSize = sizeof(VBLFLEXRAYVFrReceiveMsgEx);
@@ -172,6 +182,18 @@ void BlfLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int
         m_canFrm.mFlags = CAN_MSG_FLAGS(dir, 0);
         m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_canFrm.mHeader.mBase);
     }
+}
+
+void BlfLogWritter::writeLinFrame(const std::shared_ptr<BusDataFrame> &frame, int chnIdx)
+{
+    m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mID = frame->rxMsg->m_Id.linId.linId;
+    m_linFrm.mHeader.mObjectTimeStamp = (frame->absolutTime - m_firstTime) * 1000000;
+    qInfo() << "lin time : "<< m_linFrm.mHeader.mObjectTimeStamp;
+    m_linFrm.mDir = frame->rxMsg->isTx ? 1 : 0;
+    m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mDLC = frame->rxMsg->dataLeng;
+    memcpy(m_linFrm.mData,frame->rxMsg->data,frame->rxMsg->dataLeng);
+    m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mLinSynchFieldEvent.mLinBusEvent.mChannel = chnIdx;
+    m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_linFrm.mHeader.mBase);
 }
 
 void BlfLogWritter::writeFxrFrame(const std::shared_ptr<BusDataFrame> &frame,int chnIdx)

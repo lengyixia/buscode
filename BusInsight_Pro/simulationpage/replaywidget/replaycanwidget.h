@@ -21,12 +21,17 @@ class ReplayCanWidget : public QWidget
 public:
     explicit ReplayCanWidget(QWidget *parent = nullptr);
     ~ReplayCanWidget();
+    void init();
 
 private:
-    void initMappingTableWidget();
+    void initTableWidget(QTableWidget *w,int row,const QString &prefix,QList<QComboBox*> &cbList);
+    void initCanTableWidget();
+    void initLinTableWidget();
+    void initFxrTableWidget();
     void initFilterTableView();
     void setBtnsEnable(bool startEn,bool pauseEn,bool stopEn);
     void fillReplayInfo();
+    void resetMappingCb(QList<QComboBox*> &cbList,int num,const QString &prefix);
 
     //filter
     bool msgHasAddedAlready(quint32 id);
@@ -35,7 +40,9 @@ private:
 private slots:
     void onReplayOver(bool isPause);
     void onLogDataReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
-    void setAllComboBox(int cannum);
+    void onCanNumChange(int canNum);
+    void onLinNumChange(int linNum);
+    void onFxrNumChange(int fxrNum);
 
     void on_pbLoadReplayFile_clicked();
 
@@ -57,7 +64,10 @@ private slots:
 
 private:
     Ui::ReplayCanWidget *ui;
-    QList<QComboBox*> m_comboBoxList;
+    bool m_isInit = false;
+    QList<QComboBox*> m_canCbList;
+    QList<QComboBox*> m_linCbList;
+    QList<QComboBox*> m_fxrCbList;
     ReplaySendThread *m_sendThread = nullptr;
     bool m_isOnline = false;    //记录开始回放时（在线/离线播放）的选项
 

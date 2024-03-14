@@ -44,7 +44,7 @@ signals:
 private:
     PythonQtObjectPtr m_context;
     PythonQtObjectPtr m_wrapperModule;
-    PythonQtScriptingConsole *m_console;
+    PythonQtScriptingConsole *m_console; //控制台指针
     QHash<QString, PythonQtObjectPtr> m_modules;
 
 };

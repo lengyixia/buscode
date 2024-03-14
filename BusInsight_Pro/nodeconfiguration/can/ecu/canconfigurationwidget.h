@@ -22,6 +22,7 @@ public:
     ~CanConfigurationWidget();
 
     void setActive(bool active);
+    void setpythonValue(CanPeriodicMessage *msg);
 
 private:
     void initMsgView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages);

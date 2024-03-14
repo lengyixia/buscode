@@ -47,7 +47,7 @@ private:
     void updatePlot();
     void resetAxisRectToMultiaxis();
     void resetAxisRectToUniaxial();
-    void displayLatestData(int currentX);
+    void displayLatestData(qint64 currentX);
 
     void createCursorItem(QCPItemStraightLine* &line,QCustomPlot *plot,const QColor &color);
     void removeCursorItem(QCPItemStraightLine* &line);
@@ -83,6 +83,8 @@ private:
     QCustomPlot *m_customPlot;
     QCPMarginGroup *m_marginGroup;
     QLabel *m_lbAxisInfo;
+    QLabel *m_preTime;
+    QLabel *m_backTime;
 
     QScrollArea *m_scrollArea;
     QStackedWidget *m_stackedWidget;

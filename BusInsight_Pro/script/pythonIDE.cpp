@@ -95,6 +95,10 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum) :
     {
         cmb->addItem(QString("LIN-%1").arg(i+1));
     }
+    for( int i = 0;i < FRNums;i++)
+    {
+        cmb->addItem(QString("FlexRay-%1").arg(i+1));
+    }
 
     ui->toolBar->addWidget(empty1);
     QAction *cmba = ui->toolBar->addWidget(cmb);
@@ -135,6 +139,24 @@ void pythonIDE::updateLIN(int nums)
     for (int i = 0;i<LINNums;i++)
     {
         cmb->addItem(QString("LIN-%1").arg(i+1));
+    }
+}
+
+void pythonIDE::updateFr(int nums)
+{
+    FRNums = nums;
+    cmb->clear();
+    for (int i = 0;i<CANNums;i++)
+    {
+        cmb->addItem(QString("CAN-%1").arg(i+1));
+    }
+    for (int i = 0;i<LINNums;i++)
+    {
+        cmb->addItem(QString("LIN-%1").arg(i+1));
+    }
+    for (int i = 0;i < FRNums;i++)
+    {
+        cmb->addItem(QString("FlexRay-%1").arg(i+1));
     }
 }
 
@@ -328,6 +350,7 @@ void pythonIDE::loadCompleteFile(QString filePath)
     qInfo()<<m_keyWords;
 }
 
+/*
 //void pythonIDE::completeDatabase(QString wordUnderCursor)
 //{
 //    //先测试CAN1;
@@ -365,6 +388,7 @@ void pythonIDE::loadCompleteFile(QString filePath)
 //    }
 //    apisDatabase->prepare();
 //}
+*/
 
 bool pythonIDE::isNodeName(QString name, Vector::DBC::Node &node)
 {
@@ -531,7 +555,6 @@ void pythonIDE::on_actionOpen_triggered()
 void pythonIDE::testRunSapy(int tabIndex)
 {
     if (ui->twCodeWindow->tabText(tabIndex).endsWith("*")) {
-//        on_actionSave_triggered();
         saveFile(tabIndex);
     }
     ui->twCodeWindow->setCurrentIndex(tabIndex);
@@ -546,8 +569,9 @@ void pythonIDE::testRunSapy(int tabIndex)
     QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
     if (pyPath.isEmpty())
         return;
-    bsCore.addNodeFile(pyPath, "sapyTestModule");
-//    bsCore.container()->deleteModule("sapyTestModule");
+
+    bsCore.addNodeFile(pyPath,cmb->currentText());
+//    bsCore.container()->deleteModule(cmb->currentText());
 }
 
 
@@ -589,6 +613,7 @@ void pythonIDE::updateApisDatabase(QsciAPIs *apis)
 
 void pythonIDE::saveFile(int tabIndex)
 {
+    qInfo() << "save file";
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex));
     QString filePath = codeEdit->getFilePath();
     QString tabName = ui->twCodeWindow->tabText(tabIndex);
@@ -607,7 +632,7 @@ void pythonIDE::saveFile(int tabIndex)
 
     QFile file(filePath);
     if (!file.open(QFile::WriteOnly)) {
-        qInfo()<<"文件打开失败";
+        qInfo()<<"文件打开失败...";
         return;
     }
     QString text = codeEdit->text();
@@ -639,7 +664,6 @@ void pythonIDE::on_actionTest_Run_triggered()
 {
     testRunSapy(ui->twCodeWindow->currentIndex());
 }
-
 
 void pythonIDE::on_actionTest_Run_All_Files_triggered()
 {
@@ -700,7 +724,7 @@ void pythonIDE::on_actionSave_As_triggered()
     if (tabName.endsWith('*')) {
         QFile file(filePath);
         if (!file.open(QFile::WriteOnly)) {
-            qInfo()<<"文件打开失败";
+            qInfo()<<"文件打开失败.......";
             return;
         }
         QString text = codeEdit->text();

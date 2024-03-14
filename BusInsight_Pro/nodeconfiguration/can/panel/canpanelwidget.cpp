@@ -3,6 +3,7 @@
 #include "canperiodicmessage.h"
 #include "projectobject.h"
 #include "panelsignalform.h"
+#include "appsingleton.h"
 
 CanPanelWidget::CanPanelWidget(QWidget *parent)
     : PanelWidget(Channel::CanChannel,parent)

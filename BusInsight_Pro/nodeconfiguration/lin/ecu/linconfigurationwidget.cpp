@@ -34,6 +34,12 @@ LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeri
 
 LinConfigurationWidget::~LinConfigurationWidget()
 {
+    /// @date: 2024.03.08 change by jyq
+    /// @brief:删除lin界面时，lin消息停止发送
+    for(int i=0;i<m_linPeriodicMsgs.size();++i)
+    {
+        m_linPeriodicMsgs[i]->setEnable(false);
+    }
     delete ui;
 }
 

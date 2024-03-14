@@ -129,6 +129,16 @@ void FilterTreeWidget::updateUi()
     updateUiHelp(m_idMap,m_parentItemList[ID],3,m_filterData);
 }
 
+void FilterTreeWidget::pythonSetFilter(const QString &data)
+{
+    addDataToFilter(data,FilterColumns::ID);
+}
+
+void FilterTreeWidget::pythonRemoveFilter(const QString &data)
+{
+    delDataToFilter(data,FilterColumns::ID);
+}
+
 void FilterTreeWidget::initParentItem()
 {
     for(int i =0;i<m_parentItemList.size();++i)
@@ -154,6 +164,7 @@ void FilterTreeWidget::addDataToFilter(const QString &data, FilterColumns col)
         break;
     case ID:
         m_filterData.addId(data);
+        qDebug() << "id :" << data;
         break;
     default:
         Q_ASSERT(false);

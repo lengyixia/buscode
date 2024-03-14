@@ -18,17 +18,12 @@
 static QString lastPath = "./";
 extern bool isChinese;
 
-ReplayCanWidget::ReplayCanWidget(QWidget *parent) :
-    QWidget(parent),
-    ui(new Ui::ReplayCanWidget)
+ReplayCanWidget::ReplayCanWidget(QWidget *parent)
+    : QWidget(parent)
+    , ui(new Ui::ReplayCanWidget)
 {
     ui->setupUi(this);
     ui->replayTabWidget->setStyleSheet("QTabWidget::pane{border: 0px;};");
-
-    initMappingTableWidget();
-    initFilterTableView();
-
-    setBtnsEnable(true,false,false);
 }
 
 ReplayCanWidget::~ReplayCanWidget()
@@ -36,31 +31,99 @@ ReplayCanWidget::~ReplayCanWidget()
     delete ui;
 }
 
-void ReplayCanWidget::initMappingTableWidget()
+/// @date: 2024.03.12 change by whm
+/// @brief:这个类包含了太多控件，如果直接在构造函数中执行下面的操作
+/// 会导致调用setStyle函数时需要多花费大概300ms的时间
+/// 创建该类时先使用createWorkWidnow，在调用init
+void ReplayCanWidget::init()
 {
-    ui->tableWidget->setColumnWidth(0,150);
-    ui->tableWidget->setColumnWidth(1,150);
-
-    ui->tableWidget->setRowCount(InterfacePage::m_canMaxNum);
-    ui->tableWidget->verticalHeader()->setVisible(false);
-
-    for(int i =0;i<ui->tableWidget->rowCount();++i)
+    if(!m_isInit)
     {
-        QTableWidgetItem *sourceItem = new QTableWidgetItem(QString("CAN-%1").arg(i+1));
+        initCanTableWidget();
+        initFxrTableWidget();
+        initLinTableWidget();
+        initFilterTableView();
+        setBtnsEnable(true,false,false);
+    }
+    m_isInit = true;
+}
+
+void ReplayCanWidget::initTableWidget(QTableWidget *w, int row, const QString &prefix, QList<QComboBox *> &cbList)
+{
+    w->setColumnWidth(0,150);
+    w->setColumnWidth(1,150);
+
+    w->setRowCount(row);
+    w->verticalHeader()->setVisible(false);
+
+    for(int i=0;i<w->rowCount();++i)
+    {
+        QTableWidgetItem *sourceItem = new QTableWidgetItem(QString("%1-%2").arg(prefix).arg(i+1));
         sourceItem->setTextAlignment(Qt::AlignCenter);
         sourceItem->setFlags(Qt::ItemIsEnabled);
-        ui->tableWidget->setItem(i,0,sourceItem);
+        w->setItem(i,0,sourceItem);
 
         QComboBox *targetCmb = new QComboBox(this);
-        ui->tableWidget->setCellWidget(i,1,targetCmb);
-        m_comboBoxList.push_back(targetCmb);
+        w->setCellWidget(i,1,targetCmb);
+        cbList.push_back(targetCmb);
     }
+}
+
+void ReplayCanWidget::initCanTableWidget()
+{
+    initTableWidget(ui->canTableWidget,InterfacePage::m_canMaxNum,"CAN",m_canCbList);
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
-    connect(&obj,&ProjectObject::canNumChange,this,&ReplayCanWidget::setAllComboBox);
-    int cannum = obj.getChannelNum(Channel::CanChannel);
-    setAllComboBox(cannum);
+    connect(&obj,&ProjectObject::canNumChange,this,&ReplayCanWidget::onCanNumChange);
+    int canNum = obj.getChannelNum(Channel::CanChannel);
+    onCanNumChange(canNum);
 }
+
+void ReplayCanWidget::initLinTableWidget()
+{
+    initTableWidget(ui->linTableWidget,InterfacePage::m_linMaxNum,"LIN",m_linCbList);
+
+    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
+    connect(&obj,&ProjectObject::linNumChange,this,&ReplayCanWidget::onLinNumChange);
+    int linNum = obj.getChannelNum(Channel::LinChannel);
+    onLinNumChange(linNum);
+}
+
+void ReplayCanWidget::initFxrTableWidget()
+{
+    initTableWidget(ui->fxrTableWidget,InterfacePage::m_fxrMaxNum,"FlexRay",m_fxrCbList);
+
+    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
+    connect(&obj,&ProjectObject::fxrNumChange,this,&ReplayCanWidget::onFxrNumChange);
+    int fxrNum = obj.getChannelNum(Channel::FxrChannel);
+    onFxrNumChange(fxrNum);
+}
+
+//void ReplayCanWidget::initMappingTableWidget()
+//{
+//    ui->tableWidget->setColumnWidth(0,150);
+//    ui->tableWidget->setColumnWidth(1,150);
+
+//    ui->tableWidget->setRowCount(InterfacePage::m_canMaxNum);
+//    ui->tableWidget->verticalHeader()->setVisible(false);
+
+//    for(int i =0;i<ui->tableWidget->rowCount();++i)
+//    {
+//        QTableWidgetItem *sourceItem = new QTableWidgetItem(QString("CAN-%1").arg(i+1));
+//        sourceItem->setTextAlignment(Qt::AlignCenter);
+//        sourceItem->setFlags(Qt::ItemIsEnabled);
+//        ui->tableWidget->setItem(i,0,sourceItem);
+
+//        QComboBox *targetCmb = new QComboBox(this);
+//        ui->tableWidget->setCellWidget(i,1,targetCmb);
+//        m_comboBoxList.push_back(targetCmb);
+//    }
+
+//    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
+//    connect(&obj,&ProjectObject::canNumChange,this,&ReplayCanWidget::setAllComboBox);
+//    int cannum = obj.getChannelNum(Channel::CanChannel);
+//    setAllComboBox(cannum);
+//}
 
 void ReplayCanWidget::initFilterTableView()
 {
@@ -86,32 +149,42 @@ void ReplayCanWidget::fillReplayInfo()
     m_replayInfo.speed = ui->sliderMultiple->value();
     m_replayInfo.dir = ui->rbReplayTxEnable->isChecked() ? 1 :
                        ui->rbReplayRxEnable->isChecked() ? 2 : 3;
+    m_replayInfo.isInclude = ui->rbIncludeReplay->isChecked();
 
     //先清空，防止上一次的映射残留
     m_replayInfo.channelMap.clear();
     /// @date: 2024.01.24 change by whm
     /// @brief:离线模式直接回放，在线模式才需要考虑用户输入的映射
-    if(m_replayInfo.isOnline)
+    if(!m_replayInfo.isOnline) return;
+    QVector<QList<QComboBox*>> listVec = {m_canCbList,m_linCbList,m_fxrCbList};
+    QVector<QString> prefixVec = {"CAN","LIN","FlexRay"};
+    for(int i =0;i<listVec.size();++i)
     {
-        for(int i =0;i<m_comboBoxList.size();++i)
+        for(int j=0;j<listVec[i].size();++j)
         {
-            if(m_comboBoxList[i]->currentIndex() != 0)
-            {
-                QString vname = QString("CAN-%1").arg(i+1);
-                QString rname = m_comboBoxList[i]->currentText();
-                m_replayInfo.channelMap.insert(vname,rname);
-            }
+            const auto &cb = listVec[i][j];
+            if(cb->currentIndex()==0) continue;
+            const QString vName = QString("%1-%2").arg(prefixVec[i]).arg(j+1);
+            const QString rName = cb->currentText();
+            m_replayInfo.channelMap.insert(vName,rName);
         }
     }
-    else
+}
+
+void ReplayCanWidget::resetMappingCb(QList<QComboBox *> &cbList, int num, const QString &prefix)
+{
+    for(auto &cmb : cbList)
     {
-        for(int i =0;i<m_comboBoxList.size();++i)
+        const QString curText = cmb->currentText();
+        cmb->clear();
+
+        cmb->addItem("ignore");
+        for(int i =1;i<=num;++i)
         {
-            QString chnName = QString("CAN-%1").arg(i+1);
-            m_replayInfo.channelMap.insert(chnName,chnName);
+            cmb->addItem(QString("%1-%2").arg(prefix).arg(i));
         }
+        cmb->setCurrentText(curText);
     }
-    m_replayInfo.isInclude = ui->rbIncludeReplay->isChecked();
 }
 
 bool ReplayCanWidget::msgHasAddedAlready(quint32 id)
@@ -155,45 +228,34 @@ void ReplayCanWidget::onLogDataReadyRead(const std::vector<std::shared_ptr<BusDa
 
     if(m_isOnline)
     {
-        for(const auto frame : dataframes)
+        for(const auto &frame : dataframes)
         {
-            TxDataMessage message;
-            message.m_Id.canId = frame->getId();
-            message.dataLen = frame->rxMsg->dataLeng;
-            //message.data = (wb_uint8_t*)frame->data.data();
-            memcpy(message.data,frame->rxMsg->data,frame->rxMsg->dataLeng);
-            message.option.CanOption.option = 0;
-            message.option.CanOption = frame->rxMsg->option.CanOption;
-            QString realChannel = AppSingleton<ConnObject>::instance().getRealName(frame->vChnName);
-            wbSendMsg(realChannel.toLatin1().data(),&message);
+            frame->sendMessage();
         }
     }
     else
     {
-        for(int i =0;i<dataframes.size();++i)
+        for(const auto &frame : dataframes)
         {
-            dataframes[i]->fillDbInfo();
+            frame->fillDbInfo();
         }
         emit AppSingleton<RecvHandle>::instance().readyRead(dataframes);
     }
 }
 
-void ReplayCanWidget::setAllComboBox(int cannum)
+void ReplayCanWidget::onCanNumChange(int canNum)
 {
-    for(auto cmb : m_comboBoxList)
-    {
-        int curIdx = cmb->currentIndex();
-        cmb->clear();
+    resetMappingCb(m_canCbList,canNum,"CAN");
+}
 
-        cmb->addItem("ignore");
-        for(int i =1;i<=cannum;++i)
-        {
-            cmb->addItem(QString("CAN-%1").arg(i));
-        }
+void ReplayCanWidget::onLinNumChange(int linNum)
+{
+    resetMappingCb(m_linCbList,linNum,"LIN");
+}
 
-        if(curIdx<0 || curIdx>cannum) curIdx = 0;
-        cmb->setCurrentIndex(curIdx);
-    }
+void ReplayCanWidget::onFxrNumChange(int fxrNum)
+{
+    resetMappingCb(m_fxrCbList,fxrNum,"FlexRay");
 }
 
 void ReplayCanWidget::on_pbLoadReplayFile_clicked()

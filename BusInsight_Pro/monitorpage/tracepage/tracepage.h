@@ -26,6 +26,8 @@ public:
     explicit TracePage(QWidget *parent = nullptr);
     ~TracePage();
 
+    void setpythonFilter(const QString &data);
+    void removePythonFilter(const QString &data);
 private:
     void initToolBar();
     void initTraceMVD();

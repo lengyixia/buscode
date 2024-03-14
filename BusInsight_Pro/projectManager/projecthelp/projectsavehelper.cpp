@@ -159,6 +159,26 @@ QList<DataWindow *> ProjectSaveHelper::getDataWindowList()
     return m_dataList;
 }
 
+QList<SendCanMsgWidget *> ProjectSaveHelper::getCanMsgWidgetList()
+{
+    return m_sendCanMsgList;
+}
+
+QList<SendFxrMsgWidget *> ProjectSaveHelper::getFxrMsgWidgetList()
+{
+    return m_sendFxrMsgList;
+}
+
+QList<SimulationPage *> ProjectSaveHelper::getSimulationPageList()
+{
+    return m_ecuList;
+}
+
+QList<TracePage *> ProjectSaveHelper::getTracePageList()
+{
+    return m_traceList;
+}
+
 void ProjectSaveHelper::addWidget(TracePage *w)
 {
     m_traceList.push_back(w);
@@ -408,8 +428,7 @@ void ProjectSaveHelper::saveEcuWindow()
             for(int j=0;j<canAreaList.size();++j)
             {
                 PAttriArray indexArray = pageArray->addChild(QString("Index%1").arg(j));
-                QList<BusNode*> canNodeList = canAreaList[j]->getVirtualNode();
-                canNodeList.pop_back(); //删除掉添加节点
+                QList<BusNode*> canNodeList = canAreaList[j]->getVirtualNode(1);
                 for(int k =0;k<canNodeList.size();++k)
                 {
                     PAttriArray posArray = indexArray->addChild(QString("Pos%1").arg(k));

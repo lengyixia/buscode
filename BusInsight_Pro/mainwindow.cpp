@@ -88,16 +88,16 @@ QString MainWindow::getProtocolName(const QStringList &protocolList)
     return pn;
 }
 
-QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QString &windowName,int &curWindowCount)
+void MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QString &windowName,int &curWindowCount,const QSize &size)
 {
-    if(curWindowCount) ++curWindowCount;
+    ++curWindowCount;
 
     widget->setWindowTitle(windowName);  //为了保存时后可以保存窗口名字
     widget->setStyle(new QProxyStyle()); //防止被subwindow设置的prox干扰
     QMdiSubWindow *sub = new QMdiSubWindow(dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget()));
     sub->setStyle(new Myproxystyle(windowName));
     sub->setWidget(widget);
-    sub->resize(1000,700);
+    sub->setGeometry(QRect(QPoint(0,0),size));
     sub->show();
     sub->widget()->show();
 
@@ -150,10 +150,6 @@ QMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QS
 
 //    btn->setMenu(menu);
     menu->addAction(option);
-
-    sub->move(0,0);
-    sub->show();
-    return sub;
 }
 
 int m_udsResult;
@@ -879,8 +875,7 @@ void MainWindow::newCanStatisticWindow()
     CanStatisticsWidget *c = new CanStatisticsWidget;
     proSaveHelper.keepWorkWidget(c);
     int unused = 0;
-    auto *sub = createWorkWidnow(m_statisticsMenu,c,tr("Can Statistics Window"),unused);
-    sub->resize(1145,700);
+    createWorkWidnow(m_statisticsMenu,c,tr("Can Statistics Window"),unused,QSize(1145,700));
 }
 
 void MainWindow::newLinStatisticWindow()
@@ -895,8 +890,7 @@ void MainWindow::newLinStatisticWindow()
     LinStatisticsWidget *l = new LinStatisticsWidget;
     proSaveHelper.keepWorkWidget(l);
     int unused = 0;
-    auto *sub = createWorkWidnow(m_statisticsMenu,l,tr("Lin Statistics Window"),unused);
-    sub->resize(1145,700);
+    createWorkWidnow(m_statisticsMenu,l,tr("Lin Statistics Window"),unused,QSize(1145,700));
 }
 
 void MainWindow::newLogViewWindow()
@@ -952,8 +946,7 @@ void MainWindow::newFxrMsgWindow()
     QString windowName = tr("Send FlexRay Message Window %1").arg(m_sendMsgNum);
     SendFxrMsgWidget *s = new SendFxrMsgWidget;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
-    auto *sub = createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendMsgNum);
-    sub->resize(1100,700);
+    createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendMsgNum,QSize(1100,700));
 }
 
 void MainWindow::newReplayWindow()
@@ -961,8 +954,8 @@ void MainWindow::newReplayWindow()
     QString windowName = tr("Replay Window %1").arg(m_replyNum);
     ReplayCanWidget *r = new ReplayCanWidget;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(r);
-    QMdiSubWindow *sub = createWorkWidnow(m_replayMenu,r,windowName,m_replyNum);
-    sub->resize(633,382);
+    createWorkWidnow(m_replayMenu,r,windowName,m_replyNum,QSize(700,500));
+    r->init();
 }
 
 void MainWindow::newCanPanelWindow()
@@ -1083,6 +1076,11 @@ void MainWindow::quickCreateData()
     newDataWindow();
 }
 
+void MainWindow::quickCrateTrace()
+{
+    newTraceWindow();
+}
+
 void MainWindow::quickShowDbWindow()
 {
     on_loadDatabaseBtn_clicked();
@@ -1168,7 +1166,6 @@ void MainWindow::loadRecentOpenProject()
     for(int i =0;i<size;++i)
     {
         QFileInfo info(pathList[i]);
-        qDebug() << pathList;
         if(info.isFile()) AppSingleton<ProjectObject>::instance().addHistoryPath(pathList[i]);
     }
     setRecentProjectAction();
@@ -1494,6 +1491,7 @@ void MainWindow::on_sapyide_clicked()
         ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
         connect(&proObj,&ProjectObject::canNumChange,msapyIDE,&pythonIDE::updateCAN);
         connect(&proObj,&ProjectObject::linNumChange,msapyIDE,&pythonIDE::updateLIN);
+        connect(&proObj,&ProjectObject::fxrNumChange,msapyIDE,&pythonIDE::updateFr);
         msapyIDE->setWindowFlags(Qt::Drawer);
         msapyIDE->show();
     }
@@ -1642,8 +1640,8 @@ void MainWindow::on_tileSubWindow_clicked(bool checked)
 //    }
 //}
 
+//显示car configure窗口
+void MainWindow::on_actionCarConfigure_triggered()
+{
 
-
-
-
-
+}

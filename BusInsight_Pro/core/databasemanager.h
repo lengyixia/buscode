@@ -28,6 +28,7 @@ public:
     ASAM::FIBEX::File *getFibexHandle(const QString &chnName);
     ASAM::FIBEX::Fibex *getFibexNetwork(const QString &chnName);
     ASAM::FIBEX::FBFrame *getFbFrame(const QString &chnName,const FibexFrameKey &key);
+    ASAM::FIBEX::FBFrame *getFbFrame(const QString &chnName,int slotId,quint8 cycle);
 
     bool loadDatabase(const Channel &chn,const QString &dbName);
     void unLoadDatabase(const Channel &chn);

@@ -204,168 +204,6 @@ void DataWindow::findSignal()
     AppMessageBox::information(this,"Find failed",QString("There is no signal for %1").arg(rName));
 }
 
-//void DataWindow::addSignalName(QString str, bool CheckState, QString sigFamily)
-//{
-//    Q_UNUSED(sigFamily);
-//	int row = tableWidget->rowCount();
-
-//	for(int i = 0; i < row; i++) {
-//        if(str == tableWidget->item(i, 0)->text())
-//        {
-//            QMessageBox::information(this,"提示",QString("%1信号已经存在!").arg(str));
-//            return;
-//        }
-//	}
-
-//	tableWidget->insertRow(row);
-//    tableWidget->setRowHeight(row,ROW_HEIGHT);
-//	tableWidget->setItem(row, 0, new QTableWidgetItem(str));
-
-//    qInfo()<<"insert:"<<str<<row;
-//    signalRowMap.insert(str,row);
-
-//    if(IS_BUS_CAN(m_bus))
-//    {
-//        auto ptr=DataBaseManager::Instance()->getDbcNetwork(m_bus);
-//        if(!ptr)
-//            return;
-//        auto signal=ptr->findSignalByName(str);
-//        if(!signal)
-//        {
-//            tableWidget->setItem(row,2,new QTableWidgetItem("-"));
-//            tableWidget->setItem(row,1,new QTableWidgetItem(""));
-//            tableWidget->setItem(row,3,new QTableWidgetItem(""));
-//            return;
-//        }
-//        quint32 min=signal->minimumRawValue();
-//        quint32 max=signal->maximumRawValue();
-//        QString unit=signal->unit;
-
-//        tableWidget->setItem(row,2,new QTableWidgetItem(unit.isEmpty()?"-":unit));
-//        tableWidget->setItem(row,1,new QTableWidgetItem(signal->m_phyValue));
-//        tableWidget->setItem(row,3,new QTableWidgetItem(signal->m_rawValue));
-
-//        if(min==0 && max==1) //bool
-//        {
-
-//            MLabel* light=new MLabel;
-//            light->setAlignment(Qt::AlignCenter);
-//            tableWidget->setCellWidget(row,4,light);
-//            QSTime time(new QElapsedTimer);
-//            delayTimeMap.insert(str,qMakePair(time,light));
-//        }
-//        else
-//        {
-
-//            MProgress* bar=new MProgress;
-//            bar->setMinimum(min);
-//            bar->setMaximum(max);
-//            bar->setValue(signal->m_rawValue);
-//            bar->setEnable(false);
-//            tableWidget->setCellWidget(row,4,bar);
-//            QSTime time(new QElapsedTimer);
-//            delayTimeMap.insert(str,qMakePair(time,bar));
-
-//        }
-//    }
-//    else if(IS_BUS_FLEXRAY(m_bus)) //flexray
-//    {
-//        auto ptr=DataBaseManager::Instance()->getFibexNetwork(m_bus);
-//        if(!ptr)
-//            return;
-//        auto signal=ptr->m_signalNameMap.value(str);
-
-//        if(!signal) //数据库中没找到该信号定义，比如 _UB信号
-//        {
-
-//            MLabel* light=new MLabel;
-//            light->setAlignment(Qt::AlignCenter);
-//            tableWidget->setCellWidget(row,4,light);
-//            tableWidget->setItem(row,2,new QTableWidgetItem("-"));
-//            tableWidget->setItem(row,1,new QTableWidgetItem(""));
-//            tableWidget->setItem(row,3,new QTableWidgetItem(""));
-//            light->setState(true);
-//            return;
-//        }
-//        quint32 min=signal->minimumRawValue();
-//        quint32 max=signal->maximumRawValue();
-//         QString unit=signal->m_unit;
-//        tableWidget->setItem(row,2,new QTableWidgetItem(unit.isEmpty()?"-":unit));
-//        tableWidget->setItem(row,1,new QTableWidgetItem(signal->m_phyValue));
-//        tableWidget->setItem(row,3,new QTableWidgetItem(signal->m_rawValue));
-//        qInfo()<<"mix:"<<min<<max;
-//        if(min==0 && max==1) //bool
-//        {
-
-//            MLabel* light=new MLabel;
-//            light->setAlignment(Qt::AlignCenter);
-//            tableWidget->setCellWidget(row,4,light);
-//            light->setState(boost::indeterminate);
-//            QSTime time(new QElapsedTimer);
-//            delayTimeMap.insert(str,qMakePair(time,light));
-//        }
-//        else
-//        {
-
-//            MProgress* bar=new MProgress;
-//            bar->setMinimum(min);
-//            bar->setMaximum(max);
-//            bar->setValue(signal->m_rawValue);
-//            bar->setEnable(false);
-//            tableWidget->setCellWidget(row,4,bar);
-//            QSTime time(new QElapsedTimer);
-//            delayTimeMap.insert(str,qMakePair(time,bar));
-
-//        }
-//    }
-//    else if(IS_BUS_LIN(m_bus))  //lin
-//    {
-//        qInfo()<<"lin insert signal";
-//        auto lin = DataBaseManager::Instance()->getLdfNetwork(m_bus);
-//        if(!lin)
-//            return;
-//        auto linsignal=lin->getSignalByName(str);
-//        if(!linsignal)
-//        {
-//            tableWidget->setItem(row,2,new QTableWidgetItem("-"));
-//            tableWidget->setItem(row,1,new QTableWidgetItem(""));
-//            tableWidget->setItem(row,3,new QTableWidgetItem(""));
-//            return;
-//        }
-//        quint32 min=linsignal->minimumRawValue();
-//        quint32 max=linsignal->maximumRawValue();
-//        QString unit=linsignal->getUnit();
-//        tableWidget->setItem(row,2,new QTableWidgetItem(unit.isEmpty()?"-":unit));
-//        tableWidget->setItem(row,1,new QTableWidgetItem(""));
-//        tableWidget->setItem(row,3,new QTableWidgetItem(""));
-//        if(min==0 && max==1) //bool
-//        {
-
-//            MLabel* light=new MLabel;
-//            light->setAlignment(Qt::AlignCenter);
-//            tableWidget->setCellWidget(row,4,light);
-//            light->setState(boost::indeterminate);
-//            QSTime time(new QElapsedTimer);
-//            delayTimeMap.insert(str,qMakePair(time,light));
-//        }
-//        else
-//        {
-
-//            MProgress* bar=new MProgress;
-//            qInfo()<<min<<max;
-//            bar->setMinimum(min);
-//            bar->setMaximum(max);
-//            bar->setValue(min);
-
-//            bar->setEnable(false);
-//            tableWidget->setCellWidget(row,4,bar);
-//            QSTime time(new QElapsedTimer);
-//            delayTimeMap.insert(str,qMakePair(time,bar));
-
-//        }
-//    }
-//}
-
 QWidget* DataWindow::createToolBar()
 {
     const int size = qApp->style()->pixelMetric(QStyle::PM_SmallIconSize);
@@ -415,30 +253,24 @@ void DataWindow::addTableWidgetItem(const QString &vname, const QString &signame
     const QString realname = QString("%1:%2").arg(vname).arg(signame);
     int row = tableWidget->rowCount();
 
-    DataBaseManager &dbobj = AppSingleton<DataBaseManager>::instance();
-    auto network = dbobj.getDbcNetwork(vname);
-    if(!network) return;
+    std::tuple<bool,double,double,QString,double> sigInfo;
+    Channel::ChannelType type = Channel::getTypeByStr(vname);
+    if(type == Channel::CanChannel) sigInfo = getCanSignalInfo(vname,signame);
+    else if(type == Channel::LinChannel) sigInfo = getLinSignalInfo(vname,signame);
+    else if(type == Channel::FxrChannel) sigInfo = getFxrSignalInfo(vname,signame);
+    else Q_ASSERT(false);
 
+    auto &[flag,min,max,unit,rawValue] = sigInfo;
+    if(!flag) return;
     tableWidget->insertRow(row);
     signalRowMap.insert(realname,row);
     tableWidget->setRowHeight(row,ROW_HEIGHT);
-    tableWidget->setItem(row, 0, new QTableWidgetItem(vname));
+    tableWidget->setItem(row,0,new QTableWidgetItem(vname));
     tableWidget->setItem(row, 1, new QTableWidgetItem(signame));
-
-    auto signal = network->findSignalByName(signame);
-    if(!signal)
-    {
-        tableWidget->setItem(row,2,new QTableWidgetItem(""));
-        tableWidget->setItem(row,3,new QTableWidgetItem("-"));
-        tableWidget->setItem(row,4,new QTableWidgetItem(""));
-        return;
-    }
-    quint32 min=signal->minimumRawValue();
-    quint32 max=signal->maximumRawValue();
-    QString unit=signal->unit;
-    tableWidget->setItem(row,2,new QTableWidgetItem(signal->m_phyValue));
+    tableWidget->setItem(row,2,new QTableWidgetItem(""));
     tableWidget->setItem(row,3,new QTableWidgetItem(unit.isEmpty()?"-":unit));
-    tableWidget->setItem(row,4,new QTableWidgetItem(signal->m_rawValue));
+    tableWidget->setItem(row,4,new QTableWidgetItem(""));
+    if(rawValue<0) return;
 
     if(min==0 && max==1)
     {
@@ -453,7 +285,7 @@ void DataWindow::addTableWidgetItem(const QString &vname, const QString &signame
         MProgress* bar=new MProgress;
         bar->setMinimum(min);
         bar->setMaximum(max);
-        bar->setValue(signal->m_rawValue);
+        bar->setValue(rawValue);
         bar->setEnable(false);
         tableWidget->setCellWidget(row,5,bar);
         QSTime time(new QElapsedTimer);
@@ -561,5 +393,59 @@ void MProgress::setValue(int toValue)
       currentVlaue=toValue;
       QProgressBar::setValue(float(currentVlaue-m_min)/float(range)*100);
    }
+}
+
+std::tuple<bool, double, double, QString, double> DataWindow::getCanSignalInfo(const QString &chnName,const QString &sigName)
+{
+    auto sigInfo = std::make_tuple<bool,double,double,QString,double>(false,-1,-1,QString(),-1);
+    auto &[flag,min,max,unit,rawValue] = sigInfo;
+
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
+    if(!network) return sigInfo;
+    auto sig = network->findSignalByName(sigName);
+    if(!sig) return sigInfo;
+
+    flag = true;
+    min = sig->minimumRawValue();
+    max = sig->maximumRawValue();
+    unit = sig->unit;
+    rawValue = sig->m_rawValue;
+    return sigInfo;
+}
+
+std::tuple<bool, double, double, QString, double> DataWindow::getLinSignalInfo(const QString &chnName,const QString &sigName)
+{
+    auto sigInfo = std::make_tuple<bool,double,double,QString,double>(false,-1,-1,QString(),-1);
+    auto &[flag,min,max,unit,rawValue] = sigInfo;
+    {}
+    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(sigName);
+    if(!network) return sigInfo;
+    auto sig = network->getSignalByName(sigName);
+    if(!sig) return sigInfo;
+
+    flag = true;
+    min = sig->minimumRawValue();
+    max = sig->maximumRawValue();
+    unit = sig->getUnit();
+    rawValue = min;
+    return sigInfo;
+}
+
+std::tuple<bool, double, double, QString, double> DataWindow::getFxrSignalInfo(const QString &chnName,const QString &sigName)
+{
+    auto sigInfo = std::make_tuple<bool,double,double,QString,double>(false,-1,-1,QString(),-1);
+    auto &[flag,min,max,unit,rawValue] = sigInfo;
+
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
+    if(!network) return sigInfo;
+    auto sig = network->m_signalNameMap.value(sigName); //auto sig = network->findSignalByName(sigName);
+    if(!sig) return sigInfo;
+
+    flag = true;
+    min = sig->minimumRawValue();
+    max = sig->maximumRawValue();
+    unit = sig->m_unit;
+    sig->getSigCurRawValue(rawValue);
+    return sigInfo;
 }
 

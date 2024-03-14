@@ -161,40 +161,6 @@
     </message>
 </context>
 <context>
-    <name>CanPanelWidget</name>
-    <message>
-        <location filename="../nodeconfiguration/can/panel/canpanelwidget.ui" line="14"/>
-        <source>Form</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../nodeconfiguration/can/panel/canpanelwidget.cpp" line="325"/>
-        <source>Tip</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../nodeconfiguration/can/panel/canpanelwidget.cpp" line="325"/>
-        <source>There are added signals that have been ignored.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../nodeconfiguration/can/panel/canpanelwidget.cpp" line="333"/>
-        <location filename="../nodeconfiguration/can/panel/canpanelwidget.cpp" line="349"/>
-        <source>Please confirm deletion</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../nodeconfiguration/can/panel/canpanelwidget.cpp" line="333"/>
-        <source>This operation will permanently delete all content and cannot be undone. Please operate with caution.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../nodeconfiguration/can/panel/canpanelwidget.cpp" line="349"/>
-        <source>This operation will permanently delete the signal and cannot be undone. Please operate with caution.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>CanSigModel</name>
     <message>
         <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="235"/>
@@ -372,6 +338,64 @@
     </message>
 </context>
 <context>
+    <name>CustomSevice</name>
+    <message>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="57"/>
+        <source>Customized Service</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="131"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="151"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="158"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="165"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="179"/>
+        <source>Raw Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="220"/>
+        <source>Request with no response</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="254"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>DataWindow</name>
     <message>
         <location filename="../monitorpage/datawindow/datawindow.cpp" line="62"/>
@@ -450,31 +474,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../dbdisplaydialog/dbdisplaydialog.cpp" line="45"/>
+        <location filename="../dbdisplaydialog/dbdisplaydialog.cpp" line="46"/>
         <source>Yes</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>DbObjSelectDialog</name>
-    <message>
-        <location filename="../simplecontrols/dbobjselectdialog.ui" line="14"/>
-        <source>Dialog</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../simplecontrols/dbobjselectdialog.ui" line="52"/>
-        <source>TextLabel</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../simplecontrols/dbobjselectdialog.ui" line="74"/>
-        <source>OK</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../simplecontrols/dbobjselectdialog.ui" line="81"/>
-        <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -958,2299 +959,402 @@
     </message>
 </context>
 <context>
-    <name>DiagnosticSettingDialog</name>
+    <name>DiagnoseWindow</name>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="41"/>
-        <source>Diagnostic Settings</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="14"/>
+        <source>Form</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="62"/>
-        <source>Apply</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="22"/>
+        <source>Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2736"/>
-        <source>General Setting</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="29"/>
+        <source>DiagnoseTask</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2746"/>
-        <source>Transport Layer</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="62"/>
+        <source>TransferSetting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2756"/>
-        <source>Diagnostic Layer</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="79"/>
+        <source>Protocol Select</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="324"/>
-        <source>CDD File：</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="334"/>
-        <source>Unload</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="344"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="385"/>
-        <source>Load</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="371"/>
-        <source>CFG File：</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="378"/>
-        <source>Save</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="399"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1645"/>
-        <source>Refresh</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="392"/>
-        <source>Interface:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="185"/>
-        <source>Channel:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="245"/>
-        <source>Transport Protocal:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="108"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="102"/>
         <source>Bus Type:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="130"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="137"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="112"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="116"/>
         <source>CAN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="142"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="121"/>
         <source>LIN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="147"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="126"/>
         <source>Ethernet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="436"/>
-        <source>General Settings</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="158"/>
+        <source>Channel:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="467"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="587"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="590"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1049"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1074"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1077"/>
-        <source>What CAN IDs should be interpreted as ISO15765-2 transport protocol frames?</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="182"/>
+        <source>EnableDocan</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="470"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2573"/>
-        <source>Response ID:</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="213"/>
+        <source>Transport Protocal:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="490"/>
-        <source>Advanced</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="547"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2537"/>
-        <source>Request ID:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="561"/>
-        <source>Data:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="659"/>
-        <source>CANFD DLC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="686"/>
-        <source>8</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="691"/>
-        <source>12</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="696"/>
-        <source>16</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="701"/>
-        <source>24</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="706"/>
-        <source>32</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="711"/>
-        <source>48</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="716"/>
-        <source>64</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="733"/>
-        <source>CANFD BRS</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="866"/>
-        <source>Advanced Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1091"/>
-        <source>Expected Flow Control ID：</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1010"/>
-        <source>Expected Flow Control Extended ID:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1238"/>
-        <source>Tx Extended ID:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1196"/>
-        <source>Overwrite Flow Control STmin Value</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="959"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1377"/>
-        <source>Display only ISOTP(or both CAN frame and ISOTP)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="928"/>
-        <source>Frame Padding With</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1052"/>
-        <source>Response ID Mask:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1130"/>
-        <source>Response Extended ID:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1163"/>
-        <source>Response Extended ID Mask:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1316"/>
-        <source>Flow Control ID:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1283"/>
-        <source>Flow Control Extended ID:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1346"/>
-        <source>Flow Control Padding With</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="977"/>
-        <source>Clear to Send CF</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="990"/>
-        <source>Wait to Send CF</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="901"/>
-        <source>Block Size:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="874"/>
-        <source>STmin Value:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1414"/>
-        <source>DoLIN Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1420"/>
-        <source>Receive Data:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1429"/>
-        <source>MODE:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1436"/>
-        <source>Master</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1446"/>
-        <source>Slave</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1455"/>
-        <source>Enable LIN</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1465"/>
-        <source>3C</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1470"/>
-        <source>3D</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1475"/>
-        <source>3C&amp;3D</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1499"/>
-        <source>ServiceType</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1506"/>
-        <source>P2time:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1513"/>
-        <source>Padding</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1520"/>
-        <source>STmin:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1527"/>
-        <source>NAD:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1600"/>
-        <source>DoIP Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1622"/>
-        <source>Network Interface:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1665"/>
-        <source>ECU Address:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1691"/>
-        <source>Broadcast</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1704"/>
-        <source>Unicast</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1714"/>
-        <source>Multicast</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1721"/>
-        <source>Request Vehicle ID</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1735"/>
-        <source>Unicast Port:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1754"/>
-        <source>13400</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1768"/>
-        <source>Unicast IP :</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1817"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1847"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1877"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1989"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2019"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2049"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2235"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2271"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2307"/>
-        <source>.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1933"/>
-        <source>Connect TCP Directly:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1940"/>
-        <source>Connect</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1954"/>
-        <source>TCP Connect:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2081"/>
-        <source>Device Info:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2101"/>
-        <source>Device Status:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2108"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2128"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2148"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2168"/>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2188"/>
-        <source>NULL</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2121"/>
-        <source>VIN:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2141"/>
-        <source>EID:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2161"/>
-        <source>GID:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2181"/>
-        <source>Logic Address:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2492"/>
-        <source>Tester Present Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2517"/>
-        <source>Physical Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2527"/>
-        <source>Functional Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2630"/>
-        <source>ms</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2639"/>
-        <source>Send Interval:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2647"/>
-        <source>$00: zeroSubfunction</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2668"/>
-        <source>Suppress positive response</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2675"/>
-        <source>Subfunction:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2351"/>
-        <source>SeedKey</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="272"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="234"/>
         <source>ISO15765-2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="277"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="239"/>
         <source>ISO17987-2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="282"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="244"/>
         <source>ISO13400-2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="638"/>
-        <source>Enable CAN FD</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="270"/>
+        <source>Protocol Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1782"/>
-        <source>Multicast IP:</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="304"/>
+        <source>General Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="1909"/>
-        <source>Multicst Port:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2365"/>
-        <source>DLL:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2390"/>
-        <source>SeedKey Code</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2406"/>
-        <source>GroupBox</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2420"/>
-        <source>P2 Timeout:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.ui" line="2447"/>
-        <source>P2 Extended:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.cpp" line="680"/>
-        <source>Load CFG</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.cpp" line="680"/>
-        <source>Cfg file(*.ini)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.cpp" line="775"/>
-        <source>Save Config</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.cpp" line="775"/>
-        <source>Config File (*.ini)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.cpp" line="932"/>
-        <source>Downling</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.cpp" line="932"/>
-        <source>Cancel</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsettingdialog.cpp" line="934"/>
-        <source>Processing</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>DiagnosticWindow</name>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="14"/>
-        <source>Diagnostic Window</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="66"/>
-        <source>Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="78"/>
-        <source>Diagnostic Tasks</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="90"/>
-        <source>Loadfile</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="238"/>
-        <source>Group Description:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="257"/>
-        <location filename="../uds/diagnosticwindow.ui" line="613"/>
-        <source>Diagnostic Session Control</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="292"/>
-        <source> Launch Group </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="311"/>
-        <source>Delay Between Services:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="321"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10078"/>
-        <source>ms</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="370"/>
-        <source>Select From Standard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="383"/>
-        <source>Select From CDD</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="404"/>
-        <source>$10 - Diagnostic Session Control</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="409"/>
-        <source>$11 - ECU Reset</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="414"/>
-        <source>$27 - Security Access</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="419"/>
-        <source>$28 - Communication Control</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="424"/>
-        <source>$3E - Tester Present</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="429"/>
-        <source>$83 - Access Timing Parameter</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="434"/>
-        <source>$84 - Secured Data Transmission</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="439"/>
-        <source>$85 - Control DTC Setting</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="444"/>
-        <source>$86 - Response On Event</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="449"/>
-        <source>$87 - Link Control</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="454"/>
-        <source>$22 - Read Data By Identifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="459"/>
-        <source>$23 - Read Memory By Address</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="464"/>
-        <source>$24 - Read Scaling Data By Identifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="469"/>
-        <source>$2A - Read Data By Periodic Identifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="474"/>
-        <source>$2C - Dynamically Define Data Identifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="479"/>
-        <source>$2E - Write Data By Identifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="484"/>
-        <source>$3D - Write Memory By Address</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="489"/>
-        <source>$14 - Clear Diagnostic Information</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="494"/>
-        <source>$19 - Read DTC Information</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="499"/>
-        <source>$2F - Input/Output Control By Identifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="504"/>
-        <source>$31 - Routine Control</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="509"/>
-        <source>$34 - Request Download</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="514"/>
-        <source>$35 - Request Upload</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="519"/>
-        <source>$36 - Transfer Data</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="524"/>
-        <source>$37 - Request Transfer Exit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="529"/>
-        <source>@FB - Write Data By Identifier Function Block</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="534"/>
-        <source>@FC - Security Access Function Block</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="539"/>
-        <source>@FD - Download Function Block</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="544"/>
-        <source>@FE - Delay</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="549"/>
-        <source>@FF - Customized Service</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="594"/>
-        <location filename="../uds/diagnosticwindow.ui" line="882"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1163"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1499"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1939"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2189"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2437"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2675"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2935"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3170"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3405"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3718"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4047"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4284"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4616"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4998"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5244"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5483"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5809"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8321"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8661"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8976"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9211"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9466"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9724"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9959"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10114"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10373"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10654"/>
-        <location filename="../uds/diagnosticwindow.ui" line="11139"/>
-        <source>Job Description:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="642"/>
-        <location filename="../uds/diagnosticwindow.ui" line="930"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1211"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1547"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1987"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2237"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2485"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2723"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2983"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3218"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3453"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3766"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4095"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4332"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4670"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5046"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5292"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5531"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5857"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8369"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8709"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9024"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9259"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9514"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9772"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10007"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10162"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10421"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10702"/>
-        <location filename="../uds/diagnosticwindow.ui" line="11187"/>
-        <location filename="../uds/customizedslotfunctions.cpp" line="181"/>
-        <source>Launch</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="686"/>
-        <location filename="../uds/diagnosticwindow.ui" line="995"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1249"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1619"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2032"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2284"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2549"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2761"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3044"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3256"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3498"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3818"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4143"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4386"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4711"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5100"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5343"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5562"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5922"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8430"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8754"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9069"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9327"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9559"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9833"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10227"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10479"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10767"/>
-        <location filename="../uds/diagnosticwindow.ui" line="11072"/>
-        <source>Response ID:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="713"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1002"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1256"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1599"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2046"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2291"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2529"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2781"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3017"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3249"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3484"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3797"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4133"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4366"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4731"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5080"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5357"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5589"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5915"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8423"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8747"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9055"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9290"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9552"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9826"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10207"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10486"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10760"/>
-        <location filename="../uds/diagnosticwindow.ui" line="11065"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="357"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2256"/>
         <source>Request ID:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="720"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1290"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1626"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2018"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2318"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2556"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2795"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3051"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3286"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3525"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3838"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4163"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4400"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4738"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5114"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5364"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5603"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5929"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8437"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8781"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9092"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9334"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9586"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9840"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10234"/>
-        <source>Physical Request</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="412"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="441"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="444"/>
+        <source>What CAN IDs should be interpreted as ISO15765-2 transport protocol frames?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="730"/>
-        <location filename="../uds/diagnosticwindow.ui" line="961"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1242"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1578"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2025"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2325"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2563"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2802"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3058"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3293"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3532"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3845"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4170"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4407"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4745"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5121"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5371"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5610"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5936"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8444"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8788"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9099"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9341"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9593"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9847"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10241"/>
-        <source>Functional Request</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="415"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2292"/>
+        <source>Response ID:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="762"/>
-        <source>Diagnostic Session:</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="486"/>
+        <source>MODE:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="773"/>
-        <source>$01: defaultSession</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="493"/>
+        <source>Master</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="778"/>
-        <source>$02: programmingSession</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="503"/>
+        <source>Slave</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="783"/>
-        <source>$03: extendedDiagnosticSession</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="552"/>
+        <source>Network Interface:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="788"/>
-        <source>$04: safetySystemDiagnosticSession</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="575"/>
+        <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="793"/>
-        <source>$05：</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="599"/>
+        <source>Advance Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="801"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1069"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1340"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1649"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2091"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2844"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6106"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8857"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10842"/>
-        <source>Suppress positive response</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="701"/>
+        <source>STmin Value:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="836"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1117"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1456"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1896"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2146"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2394"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2632"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2892"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3127"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3362"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3675"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4004"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4241"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4573"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4955"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5201"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5440"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5766"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8278"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8618"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8933"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9168"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9423"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9681"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9916"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10330"/>
-        <source>Request Data:</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="753"/>
+        <source>Eanble CAN FD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="901"/>
-        <source>ECU Reset</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="782"/>
+        <source>CAN FD DLC:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1009"/>
-        <source>Physcial Request</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="807"/>
+        <source>enable BRS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1029"/>
-        <location filename="../uds/diagnosticwindow.ui" line="1368"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5953"/>
-        <source>$00: ISOSAEReserved</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="826"/>
+        <source>Block Size:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1034"/>
-        <source>$01: hardReset</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="880"/>
+        <source>Flow Control Padding With</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1039"/>
-        <source>$02: keyOffOnReset</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="943"/>
+        <source>Tx Extended ID:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1044"/>
-        <source>$03: softReset</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1009"/>
+        <source>Response Extended ID:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1049"/>
-        <source>$04: enableRapidPowerShutDown</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1079"/>
+        <source>Frame Padding With</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1054"/>
-        <source>$05: disableRapidPowerShutDown</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1143"/>
+        <source>ServiceType</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1062"/>
-        <source>Reset Type:</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1151"/>
+        <source>3C</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1182"/>
-        <source>Security Access</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1156"/>
+        <source>3D</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1308"/>
-        <source>Size of Key(bytes):</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1161"/>
+        <source>3C&amp;3D</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1360"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10783"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10862"/>
-        <source>Access Type:</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1186"/>
+        <source>P2time:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1403"/>
-        <source>Seed/Key(Hex):</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1220"/>
+        <source>Padding</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1518"/>
-        <source>Communication Control</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1254"/>
+        <source>STmin:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1642"/>
-        <source>Control Type:</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1288"/>
+        <source>NAD:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1657"/>
-        <source>$00: enableRxAndTx</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1374"/>
+        <source>DoIP Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1662"/>
-        <source>$01: enableRxAndDisableTx</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1389"/>
+        <source>Logic Address:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1667"/>
-        <source>$02: disableRxAndEnableTx</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1396"/>
+        <source>Request Vehicle ID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1672"/>
-        <source>$03: disableRxAndTx</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1410"/>
+        <source>Multicast IP:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1677"/>
-        <source>$04: enableRxAndDisableTxWithEnhancedAddressInformation</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1424"/>
+        <source>Multicst Port:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1682"/>
-        <source>$05: enableRxAndTxWithEnhancedAddressInformation</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1431"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1498"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1505"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1532"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2036"/>
+        <source>NULL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1710"/>
-        <source>Message Type</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1444"/>
+        <source>EID:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1716"/>
-        <source>Normal Communication</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1464"/>
+        <source>ECU Address:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1723"/>
-        <source>Network Management</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1478"/>
+        <source>Unicast Port:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1748"/>
-        <source>Network Type</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1491"/>
+        <source>GID:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1754"/>
-        <source>All Networks</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1525"/>
+        <source>Device Status:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1763"/>
-        <source>Specific Network</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1567"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1597"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1627"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1694"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1724"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1754"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1906"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1942"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1978"/>
+        <source>.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1771"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3886"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3910"/>
-        <source>1</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1652"/>
+        <source>Unicast</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1776"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3891"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3915"/>
-        <source>2</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1659"/>
+        <source>Multicast</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1781"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3896"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3920"/>
-        <source>3</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1785"/>
+        <source>13400</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1786"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3901"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3925"/>
-        <source>4</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1799"/>
+        <source>TCP Connect:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1791"/>
-        <source>5</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1806"/>
+        <source>Connect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1796"/>
-        <source>6</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1832"/>
+        <source>Broadcast</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1801"/>
-        <source>7</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="1859"/>
+        <source>Unicast IP :</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1806"/>
-        <source>8</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="2009"/>
+        <source>VIN:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1811"/>
-        <source>9</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="2029"/>
+        <source>Device Info:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1816"/>
-        <source>10</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="2050"/>
+        <source>Connect TCP Directly:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1821"/>
-        <source>11</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="2099"/>
+        <source>apply</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1826"/>
-        <source>12</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="2109"/>
+        <source>TesterSetting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1831"/>
-        <source>13</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="2125"/>
+        <source>Tester Present Request</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1836"/>
-        <source>14</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="2168"/>
+        <source>ms</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1846"/>
-        <source>This Network</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="2177"/>
+        <source>Send Interval:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="1958"/>
-        <source>Tester Present</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="2083"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2185"/>
         <source>$00: zeroSubfunction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="2098"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2206"/>
+        <source>Suppress positive response</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="2213"/>
         <source>Subfunction:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="2208"/>
-        <source>Access Timing Parameter</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="2236"/>
+        <source>Physical Request</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="2337"/>
-        <location filename="../uds/diagnosticwindow.ui" line="2575"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3070"/>
-        <location filename="../uds/diagnosticwindow.ui" line="3305"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4180"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5383"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9353"/>
-        <source>Request bytes(hex)</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="2246"/>
+        <source>Functional Request</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../uds/diagnosticwindow.ui" line="2456"/>
-        <source>Secured Data Transmission</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="2694"/>
-        <source>Control DTC Setting</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="2819"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8834"/>
-        <source>$00:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="2824"/>
-        <source>$01: on</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="2829"/>
-        <source>$02: off</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="2837"/>
-        <source>DTC Setting Type:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="2954"/>
-        <source>Response On Event</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="3189"/>
-        <source>Link Control</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="3424"/>
-        <source>Read Data By Identifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="3582"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10540"/>
-        <source>Add DataIdentifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="3589"/>
-        <location filename="../uds/diagnosticwindow.ui" line="4525"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10547"/>
-        <source>Delete</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="3596"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10554"/>
-        <source>Delete All</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="3603"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10561"/>
-        <source>Load DIDs Frome CSV</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="3610"/>
-        <source>Export To CSV</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="3737"/>
-        <source>Read Memory By Address</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="3861"/>
-        <source>Memory Address(hex):</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="3868"/>
-        <source>Data Size:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="3878"/>
-        <source>Data Size Length:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="3933"/>
-        <source>Memory Address Length:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4066"/>
-        <source>Read Scaling Data By Identifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4188"/>
-        <location filename="../uds/diagnosticwindow.ui" line="5135"/>
-        <source>DataIdentifier:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4303"/>
-        <source>Read Data By Periodic Identifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4423"/>
-        <source>Report rate:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4437"/>
-        <source>$01: sendAtSlowRate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4442"/>
-        <source>$02: sendAtMediumRate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4447"/>
-        <source>$03: sendAtFastRate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4452"/>
-        <source>$04: stopSending</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4460"/>
-        <source>StopSending</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4489"/>
-        <location filename="../uds/diagnosticsaveandload.cpp" line="49"/>
-        <location filename="../uds/diagnosticwindow.cpp" line="2476"/>
-        <source>Index</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4494"/>
-        <location filename="../uds/diagnosticsaveandload.cpp" line="50"/>
-        <location filename="../uds/diagnosticwindow.cpp" line="2477"/>
-        <source>ID</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4502"/>
-        <source>Add</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4638"/>
-        <source>Dynamically Define Data Identifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4765"/>
-        <source>Define by:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4785"/>
-        <source>$01: defineByIdentifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4790"/>
-        <source>$02: defineByMemoryAddress</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4795"/>
-        <source>$03: clearDynamicallyDefinedDataIdentifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4805"/>
-        <source>Data Records:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4841"/>
-        <source>DID number:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4855"/>
-        <source>F2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="4860"/>
-        <source>F3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5017"/>
-        <source>Write Data By Identifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5142"/>
-        <location filename="../uds/diagnosticwindow.ui" line="10810"/>
-        <source>DataRecord:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5263"/>
-        <source>Write Memory By Address</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5502"/>
-        <source>Clear Diagnostic Information</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5630"/>
-        <source>Clear pre-defined DTC group</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5659"/>
-        <source>All emission-related ($000000)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5664"/>
-        <source>All DTCs ($FFFFFF)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5674"/>
-        <source>Clear custom DTC group</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5828"/>
-        <source>Read DTC Information</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5958"/>
-        <source>$01: reportNumberOfDTCByStatusMask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5963"/>
-        <source>$02: reportDTCByStatusMask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5968"/>
-        <source>$03: reportDTCSnapshotIdentification</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5973"/>
-        <source>$04: reportDTCSnapshotRecordByDTCNumber</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5978"/>
-        <source>$05: reportDTCStoredDataByRecordNumber</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5983"/>
-        <source>$06: reportDTCExtendedDataRecordByDTCNumber</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5988"/>
-        <source>$07: reportNumberOfDTCByServerityMaskRecord</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5993"/>
-        <source>$08: reportDTCBySeverityMaskRecord</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="5998"/>
-        <source>$09: reportSeverityInformationOfDTC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6003"/>
-        <source>$0A: reportSupportedDTC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6008"/>
-        <source>$0B: reportFirstTestFailedDTC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6013"/>
-        <source>$0C: reportFirstConfirmedDTC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6018"/>
-        <source>$0D: reportMostRecentTestFailedDTC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6023"/>
-        <source>$0E: reportMostRecentConfirmedDTC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6028"/>
-        <source>$0F: reportMirrorMemoryDTCByStatusMask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6033"/>
-        <source>$10: reportMirrorMemoryDTCExtDataRecordByDTCNumber</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6038"/>
-        <source>$11: reportNumerOfMirrorMemoryDTCByStatusMask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6043"/>
-        <source>$12: reportNumberOfEmissionsOBDDTCByStatusMask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6048"/>
-        <source>$13: reportEmissionRelatedOBDDTCByStatusMask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6053"/>
-        <source>$14: reportDTCFaultDetectionCounter</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6058"/>
-        <source>$15: reportDTCWithPermanentStatus</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6063"/>
-        <source>$16: reportDTCExtDataRecordByRecordNumber</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6068"/>
-        <source>$17: reportUserDefMemoryDTCByStatusMask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6073"/>
-        <source>$18: reportUserDefMemoryDTCSnapshotRecordByDTCNumber</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6078"/>
-        <source>$19: reportUserDefMemoryDTCExtDataRecordByDTCNumber</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6099"/>
-        <source>Report type:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6173"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6575"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7129"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7515"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7668"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7937"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8058"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8175"/>
-        <source>Bit 0: Test Failed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6180"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6582"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7136"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7522"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7675"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7944"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8065"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8182"/>
-        <source>Bit 1: Test Failed This Operation Cycle</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6187"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6589"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7143"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7529"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7682"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7951"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8072"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8189"/>
-        <source>Bit 2: Pending DTC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6194"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6596"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7150"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7536"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7689"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7958"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8079"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8196"/>
-        <source>Bit 3: Confirmed DTC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6201"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6603"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7157"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7543"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7696"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7965"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8086"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8203"/>
-        <source>Bit 4: Test Not Completed Since Last Year</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6208"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6610"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7164"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7550"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7703"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7972"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8093"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8210"/>
-        <source>Bit 5: Test Failed Since Last Year</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6215"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6617"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7171"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7557"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7710"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7979"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8100"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8217"/>
-        <source>Bit 6: Test Not Completed This Operation Cycle</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6222"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7178"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7564"/>
-        <source>Bit 7: Warning Indicator Requested</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6246"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6510"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7103"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7485"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7878"/>
-        <source>DTC Status Mask:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6253"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6548"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7122"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7508"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7639"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7910"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8031"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8148"/>
-        <source>DTC Status Mask fields</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6293"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6903"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7826"/>
-        <source>DTCExtendedDataRecord:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6363"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6703"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6846"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7226"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7771"/>
-        <source>DTC Bytes:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6374"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6714"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6857"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7237"/>
-        <source>High</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6388"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6728"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6871"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7251"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7796"/>
-        <source>Medium</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6402"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6742"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6885"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7265"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7810"/>
-        <source>Low</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6418"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6760"/>
-        <source>DTCSnapShotRecord:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6466"/>
-        <source>DTCStoredDataRecordNumber:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6624"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7717"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7986"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8107"/>
-        <location filename="../uds/diagnosticwindow.ui" line="8224"/>
-        <source>Bit 7: Warning indicator Requested</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6637"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6767"/>
-        <location filename="../uds/diagnosticwindow.ui" line="6910"/>
-        <source>MemorySelection:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6971"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7349"/>
-        <source>DTC Severity Mask:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="6990"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7372"/>
-        <source>DTC Severity Mask fields</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="7000"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7382"/>
-        <source>Bit 0: Reserved - UnAssigned</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="7010"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7392"/>
-        <source>Bit 1: Reserved - UnAssigned</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="7020"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7402"/>
-        <source>Bit 2: Reserved - UnAssigned</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="7030"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7412"/>
-        <source>Bit 3: Reserved - UnAssigned</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="7040"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7422"/>
-        <source>Bit 4: Reserved - UnAssigned</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="7047"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7429"/>
-        <source>Bit 5: Failure requests maintenance only.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="7054"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7436"/>
-        <source>Bit 6: Failure require a check at the next halt.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="7061"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7443"/>
-        <source>Bit 7: Failure require immediate check</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="7311"/>
-        <location filename="../uds/diagnosticwindow.ui" line="7594"/>
-        <source>FunctionalGroupIdentifier:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="7782"/>
-        <source>Hight</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8340"/>
-        <source>Input/Output Control By Identifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8462"/>
-        <source>dataIdentifier:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8489"/>
-        <source>Use IO Control Parameter</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8499"/>
-        <source>Add Control Mask Bits</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8510"/>
-        <source>ioControlParameter:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8518"/>
-        <source>$00: returnControlToECU</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8523"/>
-        <source>$01: resetToDefault</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8528"/>
-        <source>$02: freezeCurrentState</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8533"/>
-        <source>$03: shortTermAdjustment</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8543"/>
-        <source>ControlState:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8560"/>
-        <source>ControlEnableMask:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8680"/>
-        <source>Routine Control</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8808"/>
-        <source>Routine Control Type:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8822"/>
-        <source>RoutineIdentifier:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8839"/>
-        <source>$01: startRoutine</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8844"/>
-        <source>$02: stopRoutine</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8849"/>
-        <source>$03: requestRoutineResults</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8884"/>
-        <source>RoutineControlOptionRecord:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="8995"/>
-        <location filename="../uds/diagnosticwindow.ui" line="11197"/>
-        <source>Request Download</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="9111"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9605"/>
-        <location filename="../uds/diagnosticwindow.ui" line="9859"/>
-        <source>Request bytes(hex):</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="9230"/>
-        <source>Request Upload</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="9485"/>
-        <location filename="../uds/diagnosticwindow.ui" line="11082"/>
-        <source>Transfer Data</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="9743"/>
-        <source>Request Transfer Exit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="9978"/>
-        <source>Delay</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="10058"/>
-        <source>Delay:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="10133"/>
-        <source>Customized Service</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="10255"/>
-        <source>Raw Data:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="10296"/>
-        <source>Request with no response</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="10392"/>
-        <source>Write DIDs Function Block</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="10673"/>
-        <source>Security Access Function Block</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="10777"/>
-        <source>Request Seed:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="10823"/>
-        <source>Send Key:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="10869"/>
-        <source>Key By :</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="10877"/>
-        <source>Manual</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="10882"/>
-        <source>Script</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="10903"/>
-        <source>Key:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="10950"/>
-        <source>DLL:  </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="10975"/>
-        <source>Load DLL</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="11088"/>
-        <source>Firmware:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="11098"/>
-        <source>Load File</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="11158"/>
-        <source>Download Function Block</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="11223"/>
-        <source>DataFormatIdentifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="11230"/>
-        <source>AddressAndLengthFormatIdentifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="11237"/>
-        <source>MemoryAddress:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.ui" line="11244"/>
-        <source>MemorySize:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticsaveandload.cpp" line="51"/>
-        <source>Value</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="470"/>
-        <source>&amp;Enable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="473"/>
-        <source>&amp;Disable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="483"/>
-        <source>&amp;Insert</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="1920"/>
-        <location filename="../uds/diagnosticwindow.cpp" line="2178"/>
-        <location filename="../uds/diagnosticwindow.cpp" line="2278"/>
-        <source>Open File</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2048"/>
-        <source>Save File</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2048"/>
-        <source>Files (*.csv)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2064"/>
-        <source>Output Finished!</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2064"/>
-        <source>output:%1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2066"/>
-        <source>Output Failed!</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2178"/>
-        <source>CSV Files(*.csv)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2278"/>
-        <source>Load SecurityAccess Alogrithm (*)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2301"/>
-        <source>Load Success</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2302"/>
-        <source>color:green</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2304"/>
-        <source>Load Fail</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2305"/>
-        <location filename="../uds/diagnosticwindow.cpp" line="2308"/>
-        <source>color:red</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2307"/>
-        <source>Parse function Fail</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2411"/>
-        <source>Open Firmware</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2413"/>
-        <source>Firmware (*.hex *.bin *.s19)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2478"/>
-        <source>Data</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2540"/>
-        <source>&amp;Clear</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/diagnosticwindow.cpp" line="2541"/>
-        <source>&amp;Copy Text</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="2417"/>
+        <source>Diagnose History</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3497,18 +1601,18 @@
 <context>
     <name>GraphicWidget</name>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="708"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="731"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="732"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="755"/>
         <source>Please confirm deletion</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="708"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="732"/>
         <source>This operation will permanently delete all content and cannot be undone. Please operate with caution.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="731"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="755"/>
         <source>This operation will permanently delete this signal and cannot be undone. Please operate with caution.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3531,14 +1635,6 @@
     <message>
         <location filename="../nodeconfiguration/hexeditdialog.ui" line="14"/>
         <source>Dialog</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>ISO15765</name>
-    <message>
-        <location filename="../uds/prot_iso15765.cpp" line="326"/>
-        <source>adu rx(%1), bus(%2, %3), id(0x%4, 0x%5)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3811,423 +1907,433 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1447"/>
+        <location filename="../mainwindow.ui" line="1425"/>
         <source>Database</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="811"/>
+        <location filename="../mainwindow.ui" line="799"/>
         <source>Graphic</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="762"/>
+        <location filename="../mainwindow.ui" line="751"/>
         <source>Trace</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="885"/>
+        <location filename="../mainwindow.ui" line="871"/>
         <source>Statistics</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="922"/>
+        <location filename="../mainwindow.ui" line="907"/>
         <source>Logging</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="848"/>
+        <location filename="../mainwindow.ui" line="835"/>
         <source>Data</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="131"/>
+        <location filename="../mainwindow.ui" line="130"/>
         <source>START</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="985"/>
+        <location filename="../mainwindow.ui" line="969"/>
         <source>ECU Nodes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1022"/>
+        <location filename="../mainwindow.ui" line="1005"/>
         <source>Messages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1059"/>
+        <location filename="../mainwindow.ui" line="1041"/>
         <source>Panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1096"/>
+        <location filename="../mainwindow.ui" line="1077"/>
         <source>Replay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1222"/>
+        <location filename="../mainwindow.ui" line="1201"/>
         <source>SapyIDE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="281"/>
+        <location filename="../mainwindow.ui" line="277"/>
         <source>Simulation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="238"/>
+        <location filename="../mainwindow.ui" line="235"/>
         <source>Analysis</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="324"/>
+        <location filename="../mainwindow.ui" line="319"/>
         <source>Diagnostic</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="367"/>
+        <location filename="../mainwindow.ui" line="361"/>
         <source>AutoTest</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="589"/>
+        <location filename="../mainwindow.ui" line="581"/>
         <source>Channels
 Mapping</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1159"/>
+        <location filename="../mainwindow.ui" line="1139"/>
         <source>Diagnose</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1259"/>
+        <location filename="../mainwindow.ui" line="1237"/>
         <source>Python
 Console</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1408"/>
+        <location filename="../mainwindow.ui" line="1386"/>
         <source>Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1472"/>
+        <location filename="../mainwindow.ui" line="1450"/>
         <source>Tools</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1497"/>
+        <location filename="../mainwindow.ui" line="1475"/>
         <source>Language</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1522"/>
+        <location filename="../mainwindow.ui" line="1500"/>
         <source>Help</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1535"/>
+        <location filename="../mainwindow.ui" line="1513"/>
         <source>Message Sender</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1545"/>
+        <location filename="../mainwindow.ui" line="1523"/>
         <source>Firmware Upgrade</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1555"/>
+        <location filename="../mainwindow.ui" line="1533"/>
         <source>Car Config Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1565"/>
+        <location filename="../mainwindow.ui" line="1543"/>
         <source>On-board Application</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1678"/>
+        <location filename="../mainwindow.ui" line="1656"/>
         <source>CAN DB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1688"/>
+        <location filename="../mainwindow.ui" line="1666"/>
         <source>LIN DB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1698"/>
+        <location filename="../mainwindow.ui" line="1676"/>
         <source>New Version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1708"/>
+        <location filename="../mainwindow.ui" line="1686"/>
         <source>Chinese</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1718"/>
+        <location filename="../mainwindow.ui" line="1696"/>
         <source>English</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1575"/>
+        <location filename="../mainwindow.ui" line="1553"/>
         <source>New Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="542"/>
+        <location filename="../mainwindow.ui" line="535"/>
         <source>Channel
 Setting </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="636"/>
+        <location filename="../mainwindow.ui" line="627"/>
         <source>Database
 Loadding</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="683"/>
+        <location filename="../mainwindow.ui" line="673"/>
         <source>Hardware
 Setting   </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="192"/>
+        <location filename="../mainwindow.ui" line="190"/>
         <source>Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1585"/>
+        <location filename="../mainwindow.ui" line="1563"/>
         <source>Open Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1595"/>
-        <location filename="../mainwindow.cpp" line="1549"/>
+        <location filename="../mainwindow.ui" line="1573"/>
+        <location filename="../mainwindow.cpp" line="1559"/>
         <source>Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1605"/>
+        <location filename="../mainwindow.ui" line="1583"/>
         <source>Save As</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1615"/>
+        <location filename="../mainwindow.ui" line="1593"/>
         <source>Export Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1625"/>
+        <location filename="../mainwindow.ui" line="1603"/>
         <source>Import Porject</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1635"/>
+        <location filename="../mainwindow.ui" line="1613"/>
         <source>Open Recent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1645"/>
+        <location filename="../mainwindow.ui" line="1623"/>
         <source>Exit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1655"/>
+        <location filename="../mainwindow.ui" line="1633"/>
         <source>Log2Csv Convertor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1658"/>
+        <location filename="../mainwindow.ui" line="1636"/>
         <source>Log2Csv</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1668"/>
+        <location filename="../mainwindow.ui" line="1646"/>
         <source>About</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="593"/>
+        <location filename="../mainwindow.cpp" line="595"/>
         <source>Create DiagTask Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="599"/>
+        <location filename="../mainwindow.cpp" line="601"/>
         <source>Create Trace Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="605"/>
+        <location filename="../mainwindow.cpp" line="607"/>
         <source>Create Graphic Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="611"/>
+        <location filename="../mainwindow.cpp" line="613"/>
         <source>Create Data Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="626"/>
+        <location filename="../mainwindow.cpp" line="628"/>
         <source>Create Logging Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="632"/>
+        <location filename="../mainwindow.cpp" line="634"/>
         <source>Create CAN ECU Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="635"/>
+        <location filename="../mainwindow.cpp" line="637"/>
         <source>Create LIN ECU Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="644"/>
+        <location filename="../mainwindow.cpp" line="646"/>
         <source>Create CAN Message Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="647"/>
+        <location filename="../mainwindow.cpp" line="649"/>
         <source>Create LIN Message Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="656"/>
-        <source>Create Panel Window</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="662"/>
+        <location filename="../mainwindow.cpp" line="667"/>
         <source>Create Replay Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="794"/>
+        <location filename="../mainwindow.cpp" line="799"/>
         <source>Page %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="841"/>
+        <location filename="../mainwindow.cpp" line="846"/>
         <source>Trace Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="849"/>
+        <location filename="../mainwindow.cpp" line="854"/>
         <source>Graphic Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="857"/>
+        <location filename="../mainwindow.cpp" line="862"/>
         <source>Data Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="617"/>
+        <location filename="../mainwindow.cpp" line="619"/>
         <source>Create Can Statistics Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="620"/>
+        <location filename="../mainwindow.cpp" line="622"/>
         <source>Create Lin Statistics Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="638"/>
+        <location filename="../mainwindow.cpp" line="640"/>
         <source>Create FlexRay ECU Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="650"/>
+        <location filename="../mainwindow.cpp" line="652"/>
         <source>Create FlexRay Message Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="875"/>
+        <location filename="../mainwindow.cpp" line="658"/>
+        <source>Create Can Panel Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="661"/>
+        <source>Create FlexRay Panel Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="880"/>
         <source>Can Statistics Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="891"/>
+        <location filename="../mainwindow.cpp" line="896"/>
         <source>Lin Statistics Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="897"/>
+        <location filename="../mainwindow.cpp" line="902"/>
         <source>Logging Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="905"/>
+        <location filename="../mainwindow.cpp" line="910"/>
         <source>CAN ECU Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="913"/>
+        <location filename="../mainwindow.cpp" line="918"/>
         <source>LIN ECU Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="921"/>
+        <location filename="../mainwindow.cpp" line="926"/>
         <source>FlexRay ECU Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="929"/>
+        <location filename="../mainwindow.cpp" line="934"/>
         <source>Send CAN Message Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="937"/>
+        <location filename="../mainwindow.cpp" line="942"/>
         <source>Send LIN Message Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="945"/>
+        <location filename="../mainwindow.cpp" line="950"/>
         <source>Send FlexRay Message Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="954"/>
+        <location filename="../mainwindow.cpp" line="959"/>
         <source>Replay Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="963"/>
-        <source>Panel Window %1</source>
+        <location filename="../mainwindow.cpp" line="968"/>
+        <source>Can Panel Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="982"/>
+        <location filename="../mainwindow.cpp" line="976"/>
+        <source>FlexRay Panel Window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="994"/>
         <source>诊断窗口 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="982"/>
+        <location filename="../mainwindow.cpp" line="994"/>
         <source>Diagnostic Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1549"/>
+        <location filename="../mainwindow.cpp" line="1559"/>
         <source>Discard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1549"/>
+        <location filename="../mainwindow.cpp" line="1559"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1551"/>
+        <location filename="../mainwindow.cpp" line="1561"/>
         <source>Quit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1552"/>
+        <location filename="../mainwindow.cpp" line="1562"/>
         <source>The running project is going to be closed, current settings will be lost.Do you want to save the settings?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4354,13 +2460,87 @@ Setting   </source>
 <context>
     <name>PanelSignalForm</name>
     <message>
-        <location filename="../nodeconfiguration/can/panel/panelsignalform.ui" line="14"/>
+        <location filename="../nodeconfiguration/panelsignalform.ui" line="14"/>
         <source>Form</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/panel/panelsignalform.ui" line="52"/>
+        <location filename="../nodeconfiguration/panelsignalform.ui" line="52"/>
         <source>TextLabel</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PanelWidget</name>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="105"/>
+        <source>Delete Signal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="106"/>
+        <source>Signal will be deleted.Continue?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="107"/>
+        <source>Yes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="107"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="113"/>
+        <source>Delete Failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="113"/>
+        <source>Please don&apos;t delete signal when running.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="199"/>
+        <source>Tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="199"/>
+        <source>There are added signals that have been ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="207"/>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="223"/>
+        <source>Please confirm deletion</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="207"/>
+        <source>This operation will permanently delete all content and cannot be undone. Please operate with caution.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="223"/>
+        <source>This operation will permanently delete the signal and cannot be undone. Please operate with caution.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="256"/>
+        <source>Find failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="256"/>
+        <source>There is no signal for %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4399,16 +2579,6 @@ Setting   </source>
     <message>
         <location filename="../main.cpp" line="46"/>
         <source>f = %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/udsclient.cpp" line="70"/>
-        <source>Negative pending got, change interval to %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/udsclient.cpp" line="158"/>
-        <source>Response timeout.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4576,10 +2746,2652 @@ Setting   </source>
     </message>
 </context>
 <context>
-    <name>ServiceModel</name>
+    <name>ServiceGroupSetting</name>
     <message>
-        <location filename="../uds/servicemodel.cpp" line="355"/>
-        <source>count = %1, row = %2, col = %3</source>
+        <location filename="../diagnose/servicegroupsetting.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicegroupsetting.ui" line="68"/>
+        <source>Group Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicegroupsetting.ui" line="87"/>
+        <source>Diagnostic Session Control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicegroupsetting.ui" line="122"/>
+        <source> Launch Group </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicegroupsetting.ui" line="141"/>
+        <source>Delay Between Services:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicegroupsetting.ui" line="151"/>
+        <source>ms</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ServiceMnu</name>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="26"/>
+        <source>Select From Standard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="39"/>
+        <source>Select From CDD</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="60"/>
+        <source>$10 - Diagnostic Session Control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="65"/>
+        <source>$11 - ECU Reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="70"/>
+        <source>$27 - Security Access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="75"/>
+        <source>$28 - Communication Control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="80"/>
+        <source>$3E - Tester Present</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="85"/>
+        <source>$83 - Access Timing Parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="90"/>
+        <source>$84 - Secured Data Transmission</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="95"/>
+        <source>$85 - Control DTC Setting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="100"/>
+        <source>$86 - Response On Event</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="105"/>
+        <source>$87 - Link Control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="110"/>
+        <source>$22 - Read Data By Identifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="115"/>
+        <source>$23 - Read Memory By Address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="120"/>
+        <source>$24 - Read Scaling Data By Identifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="125"/>
+        <source>$2A - Read Data By Periodic Identifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="130"/>
+        <source>$2C - Dynamically Define Data Identifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="135"/>
+        <source>$2E - Write Data By Identifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="140"/>
+        <source>$3D - Write Memory By Address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="145"/>
+        <source>$14 - Clear Diagnostic Information</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="150"/>
+        <source>$19 - Read DTC Information</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="155"/>
+        <source>$2F - Input/Output Control By Identifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="160"/>
+        <source>$31 - Routine Control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="165"/>
+        <source>$34 - Request Download</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="170"/>
+        <source>$35 - Request Upload</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="175"/>
+        <source>$36 - Transfer Data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="180"/>
+        <source>$37 - Request Transfer Exit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="185"/>
+        <source>@FB - Write Data By Identifier Function Block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="190"/>
+        <source>@FC - Security Access Function Block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="195"/>
+        <source>@FD - Download Function Block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="200"/>
+        <source>@FE - Delay</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicemnu.ui" line="205"/>
+        <source>@FF - Customized Service</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_10</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_10.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_10.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_10.ui" line="57"/>
+        <source>Secured Data Transmission</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_10.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_10.ui" line="130"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_10.ui" line="150"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_10.ui" line="157"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_10.ui" line="164"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_10.ui" line="176"/>
+        <source>Request bytes(hex)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_10.ui" line="233"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_11</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_11.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_11.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_11.ui" line="57"/>
+        <source>Control DTC Setting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_11.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_11.ui" line="124"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_11.ui" line="144"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_11.ui" line="158"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_11.ui" line="165"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_11.ui" line="182"/>
+        <source>$00:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_11.ui" line="187"/>
+        <source>$01: on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_11.ui" line="192"/>
+        <source>$02: off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_11.ui" line="200"/>
+        <source>DTC Setting Type:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_11.ui" line="207"/>
+        <source>Suppress positive response</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_11.ui" line="255"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_12</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_12.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_12.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_12.ui" line="57"/>
+        <source>Response On Event</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_12.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_12.ui" line="120"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_12.ui" line="147"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_12.ui" line="154"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_12.ui" line="161"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_12.ui" line="173"/>
+        <source>Request bytes(hex)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_12.ui" line="230"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_13</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_13.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_13.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_13.ui" line="57"/>
+        <source>Link Control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_13.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_13.ui" line="117"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_13.ui" line="124"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_13.ui" line="154"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_13.ui" line="161"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_13.ui" line="173"/>
+        <source>Request bytes(hex)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_13.ui" line="230"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_14</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="57"/>
+        <source>Read Data By Identifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="117"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="131"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="158"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="165"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="215"/>
+        <source>Add DataIdentifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="222"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="229"/>
+        <source>Delete All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="236"/>
+        <source>Load DIDs Frome CSV</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="243"/>
+        <source>Export To CSV</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="308"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_15</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="57"/>
+        <source>Read Memory By Address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="117"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="138"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="158"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="165"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="181"/>
+        <source>Memory Address(hex):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="188"/>
+        <source>Data Size:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="198"/>
+        <source>Data Size Length:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="206"/>
+        <location filename="../diagnose/serviceType/service_15.ui" line="230"/>
+        <source>1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="211"/>
+        <location filename="../diagnose/serviceType/service_15.ui" line="235"/>
+        <source>2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="216"/>
+        <location filename="../diagnose/serviceType/service_15.ui" line="240"/>
+        <source>3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="221"/>
+        <location filename="../diagnose/serviceType/service_15.ui" line="245"/>
+        <source>4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="253"/>
+        <source>Memory Address Length:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_15.ui" line="324"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_16</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_16.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_16.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_16.ui" line="57"/>
+        <source>Read Scaling Data By Identifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_16.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_16.ui" line="124"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_16.ui" line="134"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_16.ui" line="154"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_16.ui" line="161"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_16.ui" line="171"/>
+        <source>Request bytes(hex)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_16.ui" line="179"/>
+        <source>DataIdentifier:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_16.ui" line="232"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_17</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="57"/>
+        <source>Read Data By Periodic Identifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="120"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="140"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="154"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="161"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="177"/>
+        <source>Report rate:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="191"/>
+        <source>$01: sendAtSlowRate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="196"/>
+        <source>$02: sendAtMediumRate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="201"/>
+        <source>$03: sendAtFastRate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="206"/>
+        <source>$04: stopSending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="214"/>
+        <source>StopSending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="243"/>
+        <source>Index</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="248"/>
+        <source>ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="256"/>
+        <source>Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="279"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_17.ui" line="327"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_18</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="60"/>
+        <source>Dynamically Define Data Identifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="92"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="133"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="153"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="160"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="167"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="187"/>
+        <source>Define by:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="207"/>
+        <source>$01: defineByIdentifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="212"/>
+        <source>$02: defineByMemoryAddress</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="217"/>
+        <source>$03: clearDynamicallyDefinedDataIdentifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="227"/>
+        <source>Data Records:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="263"/>
+        <source>DID number:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="277"/>
+        <source>F2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="282"/>
+        <source>F3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_18.ui" line="377"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_19</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="57"/>
+        <source>Write Data By Identifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="120"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="140"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="154"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="161"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="175"/>
+        <source>DataIdentifier:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="182"/>
+        <source>DataRecord:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="241"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_20</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_20.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_20.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_20.ui" line="57"/>
+        <source>Write Memory By Address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_20.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_20.ui" line="137"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_20.ui" line="151"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_20.ui" line="158"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_20.ui" line="165"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_20.ui" line="177"/>
+        <source>Request bytes(hex)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_20.ui" line="234"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_21</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_21.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_21.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_21.ui" line="57"/>
+        <source>Clear Diagnostic Information</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_21.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_21.ui" line="117"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_21.ui" line="144"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_21.ui" line="158"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_21.ui" line="165"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_21.ui" line="185"/>
+        <source>Clear pre-defined DTC group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_21.ui" line="214"/>
+        <source>All emission-related ($000000)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_21.ui" line="219"/>
+        <source>All DTCs ($FFFFFF)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_21.ui" line="229"/>
+        <source>Clear custom DTC group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_21.ui" line="321"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_22</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="57"/>
+        <source>Read DTC Information</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="144"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="151"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="158"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="165"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="182"/>
+        <source>$00: ISOSAEReserved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="187"/>
+        <source>$01: reportNumberOfDTCByStatusMask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="192"/>
+        <source>$02: reportDTCByStatusMask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="197"/>
+        <source>$03: reportDTCSnapshotIdentification</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="202"/>
+        <source>$04: reportDTCSnapshotRecordByDTCNumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="207"/>
+        <source>$05: reportDTCStoredDataByRecordNumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="212"/>
+        <source>$06: reportDTCExtendedDataRecordByDTCNumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="217"/>
+        <source>$07: reportNumberOfDTCByServerityMaskRecord</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="222"/>
+        <source>$08: reportDTCBySeverityMaskRecord</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="227"/>
+        <source>$09: reportSeverityInformationOfDTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="232"/>
+        <source>$0A: reportSupportedDTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="237"/>
+        <source>$0B: reportFirstTestFailedDTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="242"/>
+        <source>$0C: reportFirstConfirmedDTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="247"/>
+        <source>$0D: reportMostRecentTestFailedDTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="252"/>
+        <source>$0E: reportMostRecentConfirmedDTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="257"/>
+        <source>$0F: reportMirrorMemoryDTCByStatusMask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="262"/>
+        <source>$10: reportMirrorMemoryDTCExtDataRecordByDTCNumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="267"/>
+        <source>$11: reportNumerOfMirrorMemoryDTCByStatusMask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="272"/>
+        <source>$12: reportNumberOfEmissionsOBDDTCByStatusMask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="277"/>
+        <source>$13: reportEmissionRelatedOBDDTCByStatusMask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="282"/>
+        <source>$14: reportDTCFaultDetectionCounter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="287"/>
+        <source>$15: reportDTCWithPermanentStatus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="292"/>
+        <source>$16: reportDTCExtDataRecordByRecordNumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="297"/>
+        <source>$17: reportUserDefMemoryDTCByStatusMask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="302"/>
+        <source>$18: reportUserDefMemoryDTCSnapshotRecordByDTCNumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="307"/>
+        <source>$19: reportUserDefMemoryDTCExtDataRecordByDTCNumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="328"/>
+        <source>Report type:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="335"/>
+        <source>Suppress positive response</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="402"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="804"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1358"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1744"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1897"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2166"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2287"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2404"/>
+        <source>Bit 0: Test Failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="409"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="811"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1365"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1751"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1904"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2173"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2294"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2411"/>
+        <source>Bit 1: Test Failed This Operation Cycle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="416"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="818"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1372"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1758"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1911"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2180"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2301"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2418"/>
+        <source>Bit 2: Pending DTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="423"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="825"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1379"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1765"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1918"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2187"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2308"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2425"/>
+        <source>Bit 3: Confirmed DTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="430"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="832"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1386"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1772"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1925"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2194"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2315"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2432"/>
+        <source>Bit 4: Test Not Completed Since Last Year</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="437"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="839"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1393"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1779"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1932"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2201"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2322"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2439"/>
+        <source>Bit 5: Test Failed Since Last Year</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="444"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="846"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1400"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1786"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1939"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2208"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2329"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2446"/>
+        <source>Bit 6: Test Not Completed This Operation Cycle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="451"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1407"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1793"/>
+        <source>Bit 7: Warning Indicator Requested</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="475"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="739"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1332"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1714"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2107"/>
+        <source>DTC Status Mask:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="482"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="777"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1351"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1737"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1868"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2139"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2260"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2377"/>
+        <source>DTC Status Mask fields</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="522"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1132"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2055"/>
+        <source>DTCExtendedDataRecord:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="592"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="932"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1075"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1455"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2000"/>
+        <source>DTC Bytes:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="603"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="943"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1086"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1466"/>
+        <source>High</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="617"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="957"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1100"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1480"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2025"/>
+        <source>Medium</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="631"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="971"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1114"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1494"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2039"/>
+        <source>Low</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="647"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="989"/>
+        <source>DTCSnapShotRecord:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="695"/>
+        <source>DTCStoredDataRecordNumber:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="853"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1946"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2215"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2336"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2453"/>
+        <source>Bit 7: Warning indicator Requested</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="866"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="996"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1139"/>
+        <source>MemorySelection:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1200"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1578"/>
+        <source>DTC Severity Mask:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1219"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1601"/>
+        <source>DTC Severity Mask fields</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1229"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1611"/>
+        <source>Bit 0: Reserved - UnAssigned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1239"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1621"/>
+        <source>Bit 1: Reserved - UnAssigned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1249"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1631"/>
+        <source>Bit 2: Reserved - UnAssigned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1259"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1641"/>
+        <source>Bit 3: Reserved - UnAssigned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1269"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1651"/>
+        <source>Bit 4: Reserved - UnAssigned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1276"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1658"/>
+        <source>Bit 5: Failure requests maintenance only.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1283"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1665"/>
+        <source>Bit 6: Failure require a check at the next halt.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1290"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1672"/>
+        <source>Bit 7: Failure require immediate check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1540"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="1823"/>
+        <source>FunctionalGroupIdentifier:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2011"/>
+        <source>Hight</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="2507"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_23</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="57"/>
+        <source>Input/Output Control By Identifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="140"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="147"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="154"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="161"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="179"/>
+        <source>dataIdentifier:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="206"/>
+        <source>Use IO Control Parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="216"/>
+        <source>Add Control Mask Bits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="227"/>
+        <source>ioControlParameter:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="235"/>
+        <source>$00: returnControlToECU</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="240"/>
+        <source>$01: resetToDefault</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="245"/>
+        <source>$02: freezeCurrentState</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="250"/>
+        <source>$03: shortTermAdjustment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="260"/>
+        <source>ControlState:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="277"/>
+        <source>ControlEnableMask:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="335"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_24</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="57"/>
+        <source>Routine Control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="124"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="131"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="158"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="165"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="185"/>
+        <source>Routine Control Type:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="199"/>
+        <source>RoutineIdentifier:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="211"/>
+        <source>$00:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="216"/>
+        <source>$01: startRoutine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="221"/>
+        <source>$02: stopRoutine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="226"/>
+        <source>$03: requestRoutineResults</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="234"/>
+        <source>Suppress positive response</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="261"/>
+        <source>RoutineControlOptionRecord:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="310"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_25</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_25.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_25.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_25.ui" line="57"/>
+        <source>Request Download</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_25.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_25.ui" line="117"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_25.ui" line="131"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_25.ui" line="154"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_25.ui" line="161"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_25.ui" line="173"/>
+        <source>Request bytes(hex):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_25.ui" line="230"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_26</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_26.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_26.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_26.ui" line="57"/>
+        <source>Request Upload</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_26.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_26.ui" line="117"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_26.ui" line="154"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_26.ui" line="161"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_26.ui" line="168"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_26.ui" line="180"/>
+        <source>Request bytes(hex)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_26.ui" line="250"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_27</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_27.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_27.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_27.ui" line="57"/>
+        <source>Transfer Data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_27.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_27.ui" line="124"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_27.ui" line="131"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_27.ui" line="158"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_27.ui" line="165"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_27.ui" line="177"/>
+        <source>Request bytes(hex):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_27.ui" line="253"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_28</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="57"/>
+        <source>Request Transfer Exit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="140"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="147"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="154"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="161"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="173"/>
+        <source>Request bytes(hex):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="230"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_30</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_30.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_30.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_30.ui" line="57"/>
+        <source>Write DIDs Function Block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_30.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_30.ui" line="144"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_30.ui" line="151"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_30.ui" line="205"/>
+        <source>Add DataIdentifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_30.ui" line="212"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_30.ui" line="219"/>
+        <source>Delete All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_30.ui" line="226"/>
+        <source>Load DIDs Frome CSV</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_31</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="57"/>
+        <source>Security Access Function Block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="144"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="151"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="161"/>
+        <source>Request Seed:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="167"/>
+        <location filename="../diagnose/serviceType/service_31.ui" line="242"/>
+        <source>Access Type:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="190"/>
+        <source>DataRecord:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="203"/>
+        <source>Send Key:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="222"/>
+        <source>Suppress positive response</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="249"/>
+        <source>Key By :</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="257"/>
+        <source>Manual</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="262"/>
+        <source>Script</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="283"/>
+        <source>Key:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="330"/>
+        <source>DLL:  </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="355"/>
+        <source>Load DLL</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_34</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="57"/>
+        <source>Download Function Block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="96"/>
+        <source>Request Download</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="122"/>
+        <source>DataFormatIdentifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="129"/>
+        <source>AddressAndLengthFormatIdentifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="136"/>
+        <source>MemoryAddress:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="143"/>
+        <source>MemorySize:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="186"/>
+        <source>Transfer Data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="192"/>
+        <source>Firmware:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="202"/>
+        <source>Load File</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_7</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="57"/>
+        <source>Communication Control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="117"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="138"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="158"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="165"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="181"/>
+        <source>Control Type:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="188"/>
+        <source>Suppress positive response</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="196"/>
+        <source>$00: enableRxAndTx</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="201"/>
+        <source>$01: enableRxAndDisableTx</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="206"/>
+        <source>$02: disableRxAndEnableTx</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="211"/>
+        <source>$03: disableRxAndTx</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="216"/>
+        <source>$04: enableRxAndDisableTxWithEnhancedAddressInformation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="221"/>
+        <source>$05: enableRxAndTxWithEnhancedAddressInformation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="249"/>
+        <source>Message Type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="255"/>
+        <source>Normal Communication</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="262"/>
+        <source>Network Management</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="287"/>
+        <source>Network Type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="293"/>
+        <source>All Networks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="302"/>
+        <source>Specific Network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="310"/>
+        <source>1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="315"/>
+        <source>2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="320"/>
+        <source>3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="325"/>
+        <source>4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="330"/>
+        <source>5</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="335"/>
+        <source>6</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="340"/>
+        <source>7</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="345"/>
+        <source>8</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="350"/>
+        <source>9</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="355"/>
+        <source>10</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="360"/>
+        <source>11</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="365"/>
+        <source>12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="370"/>
+        <source>13</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="375"/>
+        <source>14</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="385"/>
+        <source>This Network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_7.ui" line="435"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_8</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_8.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_8.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_8.ui" line="57"/>
+        <source>Tester Present</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_8.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_8.ui" line="117"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_8.ui" line="124"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_8.ui" line="131"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_8.ui" line="145"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_8.ui" line="182"/>
+        <source>$00: zeroSubfunction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_8.ui" line="190"/>
+        <source>Suppress positive response</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_8.ui" line="197"/>
+        <source>Subfunction:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_8.ui" line="245"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_9</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_9.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_9.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_9.ui" line="57"/>
+        <source>Access Timing Parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_9.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_9.ui" line="133"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_9.ui" line="140"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_9.ui" line="167"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_9.ui" line="174"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_9.ui" line="186"/>
+        <source>Request bytes(hex)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_9.ui" line="243"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_Delay</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_delay.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_delay.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_delay.ui" line="57"/>
+        <source>Delay</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_delay.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_delay.ui" line="137"/>
+        <source>Delay:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_delay.ui" line="157"/>
+        <source>ms</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_DiagSessionCtrl</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_diagsessionctrl.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_diagsessionctrl.ui" line="41"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_diagsessionctrl.ui" line="60"/>
+        <source>Diagnostic Session Control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_diagsessionctrl.ui" line="89"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_diagsessionctrl.ui" line="133"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_diagsessionctrl.ui" line="160"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_diagsessionctrl.ui" line="167"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_diagsessionctrl.ui" line="177"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_diagsessionctrl.ui" line="209"/>
+        <source>Diagnostic Session:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_diagsessionctrl.ui" line="220"/>
+        <source>$01: defaultSession</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_diagsessionctrl.ui" line="225"/>
+        <source>$02: programmingSession</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_diagsessionctrl.ui" line="230"/>
+        <source>$03: extendedDiagnosticSession</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_diagsessionctrl.ui" line="235"/>
+        <source>$04: safetySystemDiagnosticSession</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_diagsessionctrl.ui" line="240"/>
+        <source>$05：</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_diagsessionctrl.ui" line="248"/>
+        <source>Suppress positive response</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_diagsessionctrl.ui" line="283"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_ECUReset</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="41"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="60"/>
+        <source>ECU Reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="89"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="120"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="154"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="161"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="168"/>
+        <source>Physcial Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="188"/>
+        <source>$00: ISOSAEReserved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="193"/>
+        <source>$01: hardReset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="198"/>
+        <source>$02: keyOffOnReset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="203"/>
+        <source>$03: softReset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="208"/>
+        <source>$04: enableRapidPowerShutDown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="213"/>
+        <source>$05: disableRapidPowerShutDown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="221"/>
+        <source>Reset Type:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="228"/>
+        <source>Suppress positive response</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="276"/>
+        <source>Request Data:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_ScrtyAccess</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="41"/>
+        <source>Job Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="60"/>
+        <source>Security Access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="89"/>
+        <source>Launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="120"/>
+        <source>Functional Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="127"/>
+        <source>Response ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="134"/>
+        <source>Request ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="168"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="186"/>
+        <source>Size of Key(bytes):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="218"/>
+        <source>Suppress positive response</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="238"/>
+        <source>Access Type:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="246"/>
+        <source>$00: ISOSAEReserved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="281"/>
+        <source>Seed/Key(Hex):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="334"/>
+        <source>Request Data:</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4637,76 +5449,6 @@ Setting   </source>
     <message>
         <location filename="../monitorpage/tracepage/tracesettingdialog.ui" line="178"/>
         <source>Maximum Message Line Number</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>UDSClient</name>
-    <message>
-        <location filename="../uds/udsclient.cpp" line="44"/>
-        <source>UDSClient::handleResponse I(0x%1) T(%2), R(%3) D(%4)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/udsclient.cpp" line="117"/>
-        <source>isotp send: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/udsclient.cpp" line="270"/>
-        <source>isotp sended request, waiting for response</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/udsclient.cpp" line="276"/>
-        <source>isotp reply error = %1, data = %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>UdsDownloadFuncBlock</name>
-    <message>
-        <location filename="../uds/udsserviceobject.cpp" line="3114"/>
-        <source>Tranlate Info</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/udsserviceobject.cpp" line="3114"/>
-        <source>Cannot Find srec_cat.exe tools!</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>UdsTestDialog</name>
-    <message>
-        <location filename="../uds/udstestdialog.ui" line="14"/>
-        <source>Dialog</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/udstestdialog.ui" line="20"/>
-        <source>Config IDs</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/udstestdialog.ui" line="36"/>
-        <source>txDATA</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/udstestdialog.ui" line="46"/>
-        <source>Send</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/udstestdialog.ui" line="56"/>
-        <source>rxID</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../uds/udstestdialog.ui" line="63"/>
-        <location filename="../uds/udstestdialog.ui" line="70"/>
-        <source>txFCID</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

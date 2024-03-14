@@ -14,8 +14,8 @@ ReplayParseThread::ReplayParseThread(QQueue<std::shared_ptr<BusDataFrame> > &q, 
     , m_mutex(m)
     , m_dataQueue(q)
     , m_replayInfo(info)
+    , m_blp(0)
 {
-
 }
 
 ReplayParseThread::~ReplayParseThread()
@@ -57,73 +57,16 @@ void ReplayParseThread::appendDataToQueue()
     m_cacheList.clear();
 }
 
-void ReplayParseThread::parseObjectToCanFrame(const VBLCANMessage1 &canMsg)
-{
-    if(canMsg.mDLC>8) return;
-    bool isTx = CAN_MSG_DIR(canMsg.mFlags);
-    QString vname = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
-    quint32 id = canMsg.mID;
-    if(!needParse(isTx,vname,id)) return;
-
-    std::shared_ptr<BusDataFrame> frame = std::make_shared<BusDataFrame>();
-    frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000000;
-    frame->relativeTime = calRelativeTime(frame->absolutTime);
-    frame->vChnName = m_replayInfo.channelMap[vname];
-    frame->rxMsg->m_Id.canId = id;
-    frame->rxMsg->protocol = BusCAN;
-    frame->rxMsg->isTx = isTx;
-    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
-    frame->rxMsg->dataLeng = dlc2DataSize(canMsg.mDLC);
-    memcmp(frame->rxMsg->data,canMsg.mData,frame->rxMsg->dataLeng);
-
-    QMutexLocker guard(&m_mutex);
-    m_cacheList.push_back(frame);
-}
-
-void ReplayParseThread::parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFdMsg)
-{
-    if(canFdMsg.mDLC>15) return;
-    bool isTx = canFdMsg.mDir;
-    QString vname = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
-    quint32 id = canFdMsg.mID;
-    if(!needParse(isTx,vname,id)) return;
-
-    std::shared_ptr<BusDataFrame> frame(new BusDataFrame);
-    frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000000;
-    frame->relativeTime = calRelativeTime(frame->absolutTime);
-    frame->vChnName = m_replayInfo.channelMap[vname];
-    frame->rxMsg->m_Id.canId = id;
-    frame->rxMsg->protocol = BusCAN;
-    frame->rxMsg->option.CanOption.option |= 0x80;
-    if(canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData) frame->rxMsg->option.CanOption.option |= 0x40;
-    frame->rxMsg->isTx = isTx;
-    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
-    frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
-    memcmp(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
-
-    QMutexLocker guard(&m_mutex);
-    m_cacheList.push_back(frame);
-}
-
-qint64 ReplayParseThread::calRelativeTime(qint64 cur)
-{
-    qint64 ret = 0;
-    if(m_lastTime != 0)
-    {
-        ret = cur - m_lastTime;
-    }
-    m_lastTime = cur;
-    return ret;
-}
-
 void ReplayParseThread::run()
 {
-    if(!openLogFile(false)) m_running = false;
+    if(!openLogFile()) m_running = false;
     BOOL bSuccess = true;
     VBLCANMessage1 canFrm1;
     VBLCANFDMessage64_1 canFdFrm1;
+    VBLLINMessage2 linFrm;
+    VBLFLEXRAYVFrReceiveMsgEx fxrFrm;
     VBLObjectHeaderBase base;
-    m_lastTime = 0;
+    std::shared_ptr<BusDataFrame> dataframe;
 
     while(m_running)
     {
@@ -147,26 +90,45 @@ void ReplayParseThread::run()
         {
             case BL_OBJ_TYPE_CAN_MESSAGE:
             {
-                if(base.mHeaderVersion == 1)
-                {
-                    canFrm1.mHeader.mBase = base;
-                    bSuccess = bSuccess && BLReadObjectSecure(m_blfFile, &canFrm1.mHeader.mBase, sizeof(canFrm1));
-                    parseObjectToCanFrame(canFrm1);
-                    bSuccess = bSuccess && BLFreeObject(m_blfFile, &canFrm1.mHeader.mBase);
-                }
+                canFrm1.mHeader.mBase = base;
+                bSuccess = bSuccess && BLReadObjectSecure(m_blfFile, &canFrm1.mHeader.mBase, sizeof(canFrm1));
+                if(needParse(canFrm1)) dataframe = m_blp.parseObjectToCanFrame(canFrm1);
+                bSuccess = bSuccess && BLFreeObject(m_blfFile, &canFrm1.mHeader.mBase);
                 break;
             }
             case BL_OBJ_TYPE_CAN_FD_MESSAGE_64:
             {
-                if(base.mHeaderVersion == 1)
-                {
-                    canFdFrm1.mHeader.mBase = base;
-                    bSuccess = bSuccess && BLReadObjectSecure(m_blfFile, &canFdFrm1.mHeader.mBase, sizeof(canFdFrm1));
-                    parseObjectToCanFdFrame(canFdFrm1);
-                    bSuccess = bSuccess && BLFreeObject(m_blfFile, &canFdFrm1.mHeader.mBase);
-                }
+                canFdFrm1.mHeader.mBase = base;
+                bSuccess = bSuccess && BLReadObjectSecure(m_blfFile, &canFdFrm1.mHeader.mBase, sizeof(canFdFrm1));
+                if(needParse(canFdFrm1)) dataframe = m_blp.parseObjectToCanFdFrame(canFdFrm1);
+                bSuccess = bSuccess && BLFreeObject(m_blfFile, &canFdFrm1.mHeader.mBase);
                 break;
             }
+            case BL_OBJ_TYPE_LIN_MESSAGE2:
+            {
+                linFrm.mHeader.mBase = base;
+                bSuccess = bSuccess && BLReadObjectSecure(m_blfFile,&linFrm.mHeader.mBase,sizeof(linFrm));
+                if(needParse(linFrm)) dataframe = m_blp.parseObjectToLinFrame(linFrm);
+                bSuccess = bSuccess && BLFreeObject(m_blfFile,&linFrm.mHeader.mBase);
+                break;
+            }
+            case BL_OBJ_TYPE_FR_RCVMESSAGE_EX:
+            {
+                fxrFrm.mHeader.mBase = base;
+                bSuccess = bSuccess && BLReadObjectSecure(m_blfFile,&fxrFrm.mHeader.mBase,sizeof(fxrFrm));
+                if(needParse(fxrFrm)) dataframe = m_blp.parseObjectToFxrFrame(fxrFrm);
+                bSuccess = bSuccess && BLFreeObject(m_blfFile,&fxrFrm.mHeader.mBase);
+                break;
+            }
+            default:
+            {
+                break;
+            }
+        }
+        if(dataframe)
+        {
+            QMutexLocker guard(&m_mutex);
+            m_cacheList.push_back(dataframe);
         }
     }
 
@@ -175,17 +137,25 @@ void ReplayParseThread::run()
     qDebug() << "解析结束";
 }
 
-bool ReplayParseThread::openLogFile(bool closeCur)
+bool ReplayParseThread::openLogFile()
 {
-    if(!closeCur && m_blfFile != INVALID_HANDLE_VALUE) return true;
-
-    closeLogFile();
+    if(m_blfFile != INVALID_HANDLE_VALUE) return true;
 
     m_blfFile = BLCreateFile(m_replayInfo.filePath.toLatin1().data(),GENERIC_READ);
     if(m_blfFile == INVALID_HANDLE_VALUE)
     {
         return false;
     }
+
+    //获取第一帧时间并初始化BlfLogParser
+    VBLFileStatisticsEx test = {sizeof (test)};
+    BLGetFileStatisticsEx(m_blfFile,&test);
+    QDateTime dateTime(QDate(test.mMeasurementStartTime.wYear, test.mMeasurementStartTime.wMonth
+                             , test.mMeasurementStartTime.wDay),
+                       QTime(test.mMeasurementStartTime.wHour, test.mMeasurementStartTime.wMinute
+                             , test.mMeasurementStartTime.wSecond,test.mMeasurementStartTime.wMilliseconds)); // 设置日期时间
+    qint64 startTimeStamp = dateTime.toMSecsSinceEpoch(); // 获取时间戳（毫秒为单位）
+    m_blp = BlfLogParser(startTimeStamp);
     return true;
 }
 
@@ -198,6 +168,38 @@ void ReplayParseThread::closeLogFile()
     }
 }
 
+bool ReplayParseThread::needParse(const VBLCANMessage1 &canMsg)
+{
+    bool isTx = CAN_MSG_DIR(canMsg.mFlags);
+    QString vName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
+    quint32 id = canMsg.mID;
+    return needParse(isTx,vName,id);
+}
+
+bool ReplayParseThread::needParse(const VBLCANFDMessage64_1 &canFdMsg)
+{
+    bool isTx = canFdMsg.mDir;
+    QString vName = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
+    quint32 id = canFdMsg.mID;
+    return needParse(isTx,vName,id);
+}
+
+bool ReplayParseThread::needParse(const VBLLINMessage2 &linMsg)
+{
+    bool isTx = linMsg.mDir;
+    QString vName = QString("LIN-%1").arg(static_cast<int>(linMsg.mLinTimestampEvent.mLinMsgDescrEvent.mLinSynchFieldEvent.mLinBusEvent.mChannel));
+    quint32 id = linMsg.mLinTimestampEvent.mLinMsgDescrEvent.mID;
+    return needParse(isTx,vName,id);
+}
+
+bool ReplayParseThread::needParse(const VBLFLEXRAYVFrReceiveMsgEx &fxrMsg)
+{
+    bool isTx = (fxrMsg.mDir != 0);
+    QString vName = QString("FlexRay-%1").arg(static_cast<int>(fxrMsg.mChannel));
+    quint32 id = fxrMsg.mFrameId;
+    return needParse(isTx,vName,id);
+}
+
 bool ReplayParseThread::needParse(bool isTx,const QString &vname,quint32 id)
 {
     //处理dir
@@ -205,7 +207,7 @@ bool ReplayParseThread::needParse(bool isTx,const QString &vname,quint32 id)
     if(isTx && m_replayInfo.dir==2) return false;
 
     //处理mapping
-    if(!m_replayInfo.channelMap.contains(vname)) return false;
+    if(m_replayInfo.isOnline && !m_replayInfo.channelMap.contains(vname)) return false;
 
     //处理filter
     //if(m_replayInfo.isInclude && !m_replayInfo.filterIdSet.contains(id)) return false;
