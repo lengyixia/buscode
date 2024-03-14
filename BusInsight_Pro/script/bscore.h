@@ -6,6 +6,10 @@
 
 #include "msgfilter.h"
 #include "eventThread.h"
+#include "projectsavehelper.h"
+#include "simulationarea.h"
+#include "simulationpage.h"
+#include "canpredefinednode.h"
 
 #include <QObject>
 #include <QList>
@@ -14,6 +18,10 @@
 #include "framedata.h"
 #include <QSharedPointer>
 #include <functional>
+
+class SendCanMsgWidget;
+class SendLinMsgWidget;
+class SendFxrMsgWidget;
 
 class BsMessage
 {
@@ -128,7 +136,7 @@ public:
 
         bool isLogging = false;
         QString logFileName;
-        MsgFilter *msgFilter;
+        MsgFilter msgFilter;
 
     };
 
@@ -136,7 +144,7 @@ public:
     ~BsCore();
     bool getRegisterFuc(const QString &moduleName, eventType type, QVariant para, QString &fucName);
     bool getRegisterFucByModule(const QString &moduleName, eventType type, QVariant para, QString &fucName);
-    void addNodeFile(const QString &filePath, QVariant parent);
+    void addNodeFile(const QString &filePath, QString parent);
     void transToStrPara(BsCore::eventType type, const QVariant &para, QString &strPara);
     bool moduleExist(const QString &moduleName) { return m_modulesInfo.contains(moduleName); }
     void deleteModule(QString moduleName);

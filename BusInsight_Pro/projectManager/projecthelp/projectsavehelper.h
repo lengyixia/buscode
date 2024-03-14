@@ -36,6 +36,10 @@ public:
     MainWindow *getMainwindow();
     QList<GraphicWidget*> getGraphicList();
     QList<DataWindow*> getDataWindowList();
+    QList<SendCanMsgWidget* >getCanMsgWidgetList();
+    QList<SendFxrMsgWidget* >getFxrMsgWidgetList();
+    QList<SimulationPage* >getSimulationPageList();
+    QList<TracePage* >getTracePageList();
     int getCanStatWindowNum() { return m_canStatisticsList.size();};
     int getLinStatWindowNum() { return m_linStatisticsList.size();};
 

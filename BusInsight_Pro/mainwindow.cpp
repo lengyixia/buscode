@@ -1075,6 +1075,11 @@ void MainWindow::quickCreateData()
     newDataWindow();
 }
 
+void MainWindow::quickCrateTrace()
+{
+    newTraceWindow();
+}
+
 void MainWindow::quickShowDbWindow()
 {
     on_loadDatabaseBtn_clicked();
@@ -1486,6 +1491,7 @@ void MainWindow::on_sapyide_clicked()
         ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
         connect(&proObj,&ProjectObject::canNumChange,msapyIDE,&pythonIDE::updateCAN);
         connect(&proObj,&ProjectObject::linNumChange,msapyIDE,&pythonIDE::updateLIN);
+        connect(&proObj,&ProjectObject::fxrNumChange,msapyIDE,&pythonIDE::updateFr);
         msapyIDE->setWindowFlags(Qt::Drawer);
         msapyIDE->show();
     }

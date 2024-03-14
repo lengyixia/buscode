@@ -38,6 +38,7 @@ public slots:
     void handleDatabaseUpdated(void *,const Channel &);
     void updateCAN(int nums);
     void updateLIN(int nums);
+    void updateFr(int nums);
 
 private slots:
     void closeOneTabWidget(int index);
@@ -83,6 +84,7 @@ private:
     void updateApisDatabase(QsciAPIs *apis);
     int CANNums;
     int LINNums;
+    int FRNums;
     QComboBox *cmb;
 
 private:

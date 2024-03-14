@@ -40,7 +40,6 @@ QStringList Jedi::AutoComplete(const QString& code, long row, long col) {
     PyRun_SimpleString(this->jediCode.toStdString().c_str());
     pyTemp = PyModule_GetDict(PyImport_GetModule(pyMain));
 
-
     pyGetCompletionsFunc = PyDict_GetItemString(pyTemp, (char*)"get_completions");
     pyCompletions = PyObject_CallObject(pyGetCompletionsFunc, pyGetCompletionsArgs);
     int len = PyList_Size(pyCompletions);
@@ -56,5 +55,6 @@ QStringList Jedi::AutoComplete(const QString& code, long row, long col) {
     PyGILState_Release(d_gstate);
     Py_Finalize();
 
+    qDebug() << "allCompletions : "<< allCompletions;
     return allCompletions;
 }

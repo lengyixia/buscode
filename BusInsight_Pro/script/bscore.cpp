@@ -11,6 +11,11 @@
 #include <QMutexLocker>
 #include "wizbus_basic.h"
 #include "connobject.h"
+#include "sendcanmsgwidget.h"
+#include "canconfigurationwidget.h"
+#include "canperiodicmessage.h"
+#include "projectobject.h"
+#include "tracepage.h"
 
 int BsMessageWrapper::getSignalRawValue(BsMessage* o, const QString &signalName)
 {
@@ -73,9 +78,11 @@ void BsCore::convertSlotId(QString &para_temp){
 int BsCore::registerFuc(int type, const QString &fucName, const QString &para)
 {
     if (!m_registerFucMap.contains(static_cast<eventType>(type))) {
+        qDebug() << "registerFuc fail";
         return -1;
     }
     m_registerFucMap.value(static_cast<eventType>(type))(type, fucName, para);
+    qDebug() << "registerFuc success";
     return 0;
 }
 
@@ -166,128 +173,78 @@ int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
 
 int BsCore::updateFrameByName(QString frName, QByteArray data, QString moduleName)
 {
-//    QList<SimulationWindow*> smlist = m_pro->getMw()->getSmWindow();
-//    int index = m_pro->currentTab();
-//    if (smlist.size() <= index)
-//        return -1;
-//    SimulationWindow* window = smlist[index];
-//    if (window == nullptr) return -1;
-//    QList<XBlock*> xbs = window->getView()->getXbs();
-//    for (int j = 0; j < xbs.size(); j++) {
-//        if (xbs[j] == nullptr) continue;
-//        if (xbs[j]->getName() != moduleName) continue;
-//        XFrameData *frm = xbs[j]->getSendDataFrameByName(frName);
-//        frm->setPayload(data);
-//    }
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(moduleName);
+    if(!network) return -1;
+    auto sig = network->findMsgByName(frName); //根据帧名获取id
+    if(!sig) return -1;
+
+    QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
+    for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)
+    {
+        if(pmsg->getChnName() == moduleName && pmsg->getId() == sig->id)
+        {
+            pmsg->setMessage(data);
+            //为了刷新对应的界面
+            emit AppSingleton<ProjectObject>::instance().updateMsgModel(pmsg,true);
+        }
+    }
     return 0;
 }
 
 int BsCore::updateFrameById(quint32 slotId, QByteArray data, QString moduleName)
 {
-//    QList<SimulationWindow*> smlist = m_pro->getMw()->getSmWindow();
-//    int index = m_pro->currentTab();
-//    if (smlist.size() <= index)
-//        return -1;
-//    SimulationWindow* window = smlist[index];
-//    if (window == nullptr) return -1;
-//    QList<XBlock*> xbs = window->getView()->getXbs();
-//    for (int j = 0; j < xbs.size(); j++) {
-//        if (xbs[j] == nullptr) continue;
-//        if (xbs[j]->getName() != moduleName) continue;
-//        XFrameData *frm = xbs[j]->getSendDataFrameById(slotId);
-//        frm->setPayload(data);
-//    }
+    QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
+    for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)
+    {
+        if(pmsg->getChnName() == moduleName && pmsg->getId() == slotId)
+        {
+            pmsg->setMessage(data);
+            //为了刷新对应的界面
+            emit AppSingleton<ProjectObject>::instance().updateMsgModel(pmsg,true);
+        }
+    }
     return 0;
 }
 
 int BsCore::updateSignalByName(QString frName, QString sigName, double phyValue, QString moduleName)
 {
-//    QList<SimulationWindow*> smlist = m_pro->getMw()->getSmWindow();
-//    int index = m_pro->currentTab();
-//    if (smlist.size() <= index)
-//        return -1;
-//    SimulationWindow* window = smlist[index];
-//    if (window == nullptr) return -1;
-//    QList<XBlock*> xbs = window->getView()->getXbs();
-//    for (int j = 0; j < xbs.size(); j++) {
-//        if (xbs[j] == nullptr) continue;
-//        if (xbs[j]->getName() != moduleName) continue;
-//        int row = xbs[j]->getSendDataIndexByName(frName);
-//        if (row == -1)
-//            return -1;
-//        XFrameData &frm = bs.second->getSendDataCyclicMap()[row];
-//        QList<Modifier> &modifiers = frm.m_modifiers;
-//        QMap<QString, Modifier> &modifiersMap = frm.m_modifiersMap;
-//        if (IS_BUS_FLEXRAY(frm.bus())) {
-//            for (int i = 0; i < modifiers.count(); i++) {
-//                if (modifiers[i].m_xDbSignal.name() == sigName) {
-//                    const ASAM::FIBEX::FBSignal *pSignal = modifiers.at(i).m_xDbSignal.getFibexSignalPtr();
-//                    if (pSignal) {
-//                        modifiers[i].m_phyValue = phyValue;
-//                        modifiers[i].m_rawValue = pSignal->physicalToRawValue(modifiers[i].m_phyValue);
-//                        pSignal->encode((uint8_t *)frm.data().data(), modifiers[i].m_rawValue);
-//                        if (modifiersMap.contains(modifiers[i].m_xDbSignal.name()))
-//                            modifiersMap[modifiers[i].m_xDbSignal.name()] = modifiers[i];
-//                    }
-//                    break;
-//                }
-//            }
-//        } else if (IS_BUS_CAN(frm.bus())) {
-//            for (int i = 0; i < modifiers.count(); i++) {
-//                if (modifiers[i].m_xDbSignal.name() == sigName) {
-//                    const Vector::DBC::Signal *pSignal = modifiers.at(i).m_xDbSignal.getDbcSignalPtr();
-//                    if (pSignal) {
-//                        modifiers[i].m_phyValue = phyValue;
-//                        modifiers[i].m_rawValue = pSignal->physicalToRawValue(modifiers[i].m_phyValue);
-//                        pSignal->encode((uint8_t *)frm.data().data(), modifiers[i].m_rawValue);
-//                        if (modifiersMap.contains(modifiers[i].m_xDbSignal.name()))
-//                            modifiersMap[modifiers[i].m_xDbSignal.name()] = modifiers[i];
-//                    }
-//                    break;
-//                }
-//            }
-//        }
-//    }
+    //test CAN-1
+//    qDebug() << "test";
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(moduleName);
+    if(!network) return -1;
+    auto sig = network->findMsgByName(frName); //根据帧名获取id
+    if(!sig) return -1;
+    auto sig1 = network->findSignalByName(sigName);
+
+    QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
+    for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)
+    {
+        if(pmsg->getChnName() == moduleName && pmsg->getId() == sig->id)
+        {
+            sig1->encode((uint8_t*)pmsg->getMessageRef().data(),phyValue);
+            //为了刷新对应的界面
+            emit AppSingleton<ProjectObject>::instance().updateMsgModel(pmsg,true);
+        }
+    }
     return 0;
 }
 
 int BsCore::updateSignalById(quint32 slotId, QString sigName, double phyValue, QString moduleName)
 {
-//    QList<SimulationWindow*> smlist = m_pro->getMw()->getSmWindow();
-//    int index = m_pro->currentTab();
-//    if (smlist.size() <= index)
-//        return -1;
-//    SimulationWindow* window = smlist[index];
-//    if (window == nullptr) return -1;
-//    QList<XBlock*> xbs = window->getView()->getXbs();
-//    for (int j = 0; j < xbs.size(); j++) {
-//        if (xbs[j] == nullptr) continue;
-//        if (xbs[j]->getName() != moduleName) continue;
-//        int row = xbs[j]->getSendDataIndexById(slotId);
-//        if (row == -1)
-//            return -1;
-//        XFrameData &frm = bs.second->getSendDataCyclicMap()[row];
-//        QList<Modifier> &modifiers = frm.m_modifiers;
-//        QMap<QString, Modifier> &modifiersMap = frm.m_modifiersMap;
-//        if (IS_BUS_CAN(frm.bus())) {
-//            for (int i = 0; i < modifiers.count(); i++) {
-//                if(modifiers[i].m_xDbSignal.name() == sigName){
-//                    const Vector::DBC::Signal *pSignal = modifiers.at(i).m_xDbSignal.getDbcSignalPtr();
-//                    if (pSignal) {
-//                        modifiers[i].m_phyValue = phyValue;
-//                        modifiers[i].m_rawValue = pSignal->physicalToRawValue(modifiers[i].m_phyValue);
-//                        pSignal->encode((uint8_t *)frm.data().data(), modifiers[i].m_rawValue);
-//                        //                    SimulationFRNodeFrame *simulationCanfrm = reinterpret_cast<SimulationFRNodeFrame *>(xb->getFrame());
-//                        //                    if (simulationCanfrm->igBlockConfig != nullptr)
-//                        //                        simulationCanfrm->igBlockConfig->getModelMessage()->rowChanged(row);
-//                        if (modifiersMap.contains(modifiers[i].m_xDbSignal.name()))
-//                            modifiersMap[modifiers[i].m_xDbSignal.name()] = modifiers[i];
-//                    }
-//                    break;
-//                }
-//            }
-//        }
-//    }
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(moduleName);
+    if(!network) return -1;
+    auto sig1 = network->findSignalByName(sigName);
+
+    QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
+    for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)
+    {
+        if(pmsg->getChnName() == moduleName && pmsg->getId() == slotId)
+        {
+            sig1->encode((uint8_t*)pmsg->getMessageRef().data(),phyValue);
+            //为了刷新对应的界面
+            emit AppSingleton<ProjectObject>::instance().updateMsgModel(pmsg,true);
+        }
+    }
     return 0;
 }
 
@@ -362,21 +319,18 @@ void BsCore::eventOperation(BsCore::eventType type, const QVariant &para)
     }
 }
 
-void BsCore::addNodeFile(const QString &filePath, QVariant parent)
+void BsCore::addNodeFile(const QString &filePath, QString nodeName)
 {
-    // XBlock *node = parent.value<XBlock *>();
-    // QString nodeName = parent.toString();
-    // if (node != nullptr)
-    //     nodeName = node->getName();
-    // m_currentModuleName = nodeName;
-    // if (filePath.endsWith(".sapy") ||  filePath.endsWith(".py")){
-    //     m_container->deleteModule(nodeName);
-    //     deleteModule(nodeName);
-    // }
-    // m_modulesInfo.insert(nodeName, ModuleInfo());
-    // m_modulesInfo[nodeName].parent = parent;
-    // m_modulesInfo[nodeName].scriptPath = filePath;
-    // m_container->evalFileByModuleName(filePath, nodeName);
+     m_currentModuleName = nodeName;
+     qDebug() << "node NAME: "<<nodeName;
+     if (filePath.endsWith(".sapy") ||  filePath.endsWith(".py")){
+         m_container->deleteModule(nodeName);
+         deleteModule(nodeName);
+     }
+     m_modulesInfo.insert(nodeName, ModuleInfo());
+     m_modulesInfo[nodeName].parent = nodeName;
+     m_modulesInfo[nodeName].scriptPath = filePath;
+     m_container->evalFileByModuleName(filePath, nodeName);
 }
 
 int BsCore::eventOperationByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para)
@@ -494,10 +448,10 @@ void BsCore::initFucMap()
 
 void BsCore::deleteModule(QString moduleName){
     if(m_modulesInfo.contains(moduleName)) {
-        if (m_modulesInfo[moduleName].msgFilter != nullptr) {
-            delete m_modulesInfo[moduleName].msgFilter;
-            m_modulesInfo[moduleName].msgFilter = nullptr;
-        }
+//        if (m_modulesInfo[moduleName].msgFilter != nullptr) {
+//            delete m_modulesInfo[moduleName].msgFilter;
+//            m_modulesInfo[moduleName].msgFilter = nullptr;
+//        }
 
         m_modulesInfo.remove(moduleName);
     }
@@ -507,11 +461,13 @@ void BsCore::deleteModule(QString moduleName){
 
 void BsCore::registerDefaultEvent(int type, const QString &fucName, const QString &para)
 {
+    qDebug() << "registerDefaultEvent";
     m_modulesInfo[m_currentModuleName].registerFucs[static_cast<eventType>(type)][para] = fucName;
 }
 
 void BsCore::registerTimerEvent(int /*type*/, const QString &fucName, const QString &para)
 {
+    qDebug() << "registerTimerEvent";
     m_modulesInfo[m_currentModuleName].registerFucs[eTimer][para] = fucName;
     connect(m_modulesInfo[m_currentModuleName].timerMap[para], &QTimer::timeout, [=] () {
         eventOperationByModule(m_currentModuleName, eTimer, para);
@@ -521,6 +477,7 @@ void BsCore::registerTimerEvent(int /*type*/, const QString &fucName, const QStr
 //! @param para formats example: "signalName", "signalName1, signalName2"
 void BsCore::registerSignalEvent(int /*type*/, const QString &fucName , const QString &para)
 {
+    qDebug() << "registerSignalEvent";
     /*
     if (m_modulesInfo.contains(m_currentModuleName)) {
         XBlock *node = m_modulesInfo.value(m_currentModuleName).parent.value<XBlock *>();
@@ -558,6 +515,8 @@ void BsCore::registerSignalEvent(int /*type*/, const QString &fucName , const QS
 //! "0x12-0x14", "*". "*" means triggered by all frames, need special operation
 void BsCore::registerMessageEvent(int /*type*/, const QString &fucName, const QString &para)
 {
+    qDebug() << "registerMessageEvent";
+    qDebug() << "para:" << para;
     QStringList msgIdList;
     QString paraTemp = para.simplified();
     if (paraTemp.contains('-')) {
@@ -581,6 +540,7 @@ void BsCore::registerMessageEvent(int /*type*/, const QString &fucName, const QS
 
 void BsCore::registerKeyEvent(int /*type*/, const QString &fucName, const QString &para)
 {
+    qDebug() << "registerKeyEvent";
     QString keyStr = para.toLower();
     QString keyValue;
     if (keyMap.contains(keyStr)) {
@@ -634,7 +594,6 @@ void BsCore::eventDefaultOperation(const QString &moduleName, BsCore::eventType 
 
 void BsCore::eventMessageOperation(const QString &moduleName, BsCore::eventType /*type*/, const QVariant &para)
 {
-
     FrameDataWrapper wrapper = para.value<FrameDataWrapper>();
     if (!wrapper.m_isRx) { //消息tx就跳过
         return;
@@ -787,11 +746,23 @@ int BsCore::appendPassFilter(quint64 key, const QString &moduleName)
         return -1;
     }
 
-    if (m_modulesInfo[moduleName].msgFilter == nullptr) {
-        return -1;
+    m_modulesInfo[moduleName].msgFilter.appendBlockFilter(key);
+
+    QString stringNumber = "0x0" + QString::number(key,16).toUpper();
+    auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
+    QList<TracePage*> traceList = projectSave.getTracePageList();
+    if(traceList.size() == 0)
+    {
+        ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+        obj.getMainwindow()->quickCrateTrace();
+        projectSave = AppSingleton<ProjectSaveHelper>::instance();
+        traceList = projectSave.getTracePageList();
     }
 
-    m_modulesInfo[moduleName].msgFilter->appendBlockFilter(key);
+    for(auto temp : traceList)
+    {
+        temp->removePythonFilter(stringNumber);
+    }
     return 0;
 }
 
@@ -801,11 +772,22 @@ int BsCore::removePassFilter(quint64 key, const QString &moduleName)
         return -1;
     }
 
-    if (m_modulesInfo[moduleName].msgFilter == nullptr) {
-        return -1;
-    }
+    m_modulesInfo[moduleName].msgFilter.removePassFilter(key);
 
-    m_modulesInfo[moduleName].msgFilter->removePassFilter(key);
+    QString stringNumber = "0x0" + QString::number(key,16).toUpper();
+    auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
+    QList<TracePage*> traceList = projectSave.getTracePageList();
+    if(traceList.size() == 0)
+    {
+        ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+        obj.getMainwindow()->quickCrateTrace();
+        projectSave = AppSingleton<ProjectSaveHelper>::instance();
+        traceList = projectSave.getTracePageList();
+    }
+    for(auto temp : traceList)
+    {
+        temp->setpythonFilter(stringNumber);
+    }
     return 0;
 }
 
@@ -815,11 +797,25 @@ int BsCore::clearPassFilter(const QString &moduleName)
         return -1;
     }
 
-    if (m_modulesInfo[moduleName].msgFilter == nullptr) {
-        return -1;
+    for(auto id : m_modulesInfo[moduleName].msgFilter.passFilters())
+    {
+        QString stringNumber = "0x0" + QString::number(id,16).toUpper();
+        auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
+        QList<TracePage*> traceList = projectSave.getTracePageList();
+        if(traceList.size() == 0)
+        {
+            ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+            obj.getMainwindow()->quickCrateTrace();
+            projectSave = AppSingleton<ProjectSaveHelper>::instance();
+            traceList = projectSave.getTracePageList();
+        }
+        for(auto temp : traceList)
+        {
+            temp->setpythonFilter(stringNumber);
+        }
     }
 
-    m_modulesInfo[moduleName].msgFilter->clearPassFilter();
+    m_modulesInfo[moduleName].msgFilter.clearPassFilter();
     return 0;
 }
 
@@ -829,11 +825,26 @@ int BsCore::appendBlockFilter(quint64 key, const QString &moduleName)
         return -1;
     }
 
-    if (m_modulesInfo[moduleName].msgFilter == nullptr) {
-        return -1;
+    QString stringNumber = "0x0" + QString::number(key,16).toUpper();
+
+    qDebug() << "append block";
+    m_modulesInfo[moduleName].msgFilter.appendBlockFilter(key);
+
+    auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
+    QList<TracePage*> traceList = projectSave.getTracePageList();
+    if(traceList.size() == 0)
+    {
+        ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+        obj.getMainwindow()->quickCrateTrace();
+        projectSave = AppSingleton<ProjectSaveHelper>::instance();
+        traceList = projectSave.getTracePageList();
     }
 
-    m_modulesInfo[moduleName].msgFilter->appendBlockFilter(key);
+    for(auto temp : traceList)
+    {
+        temp->setpythonFilter(stringNumber);
+    }
+
     return 0;
 }
 
@@ -843,11 +854,24 @@ int BsCore::removeBlockFilter(quint64 key, const QString &moduleName)
         return -1;
     }
 
-    if (m_modulesInfo[moduleName].msgFilter == nullptr) {
-        return -1;
+    qDebug() << "ublock event";
+    m_modulesInfo[moduleName].msgFilter.removeBlockFilter(key);
+
+    QString stringNumber = "0x0" + QString::number(key,16).toUpper();
+    auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
+    QList<TracePage*> traceList = projectSave.getTracePageList();
+    if(traceList.size() == 0)
+    {
+        ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+        obj.getMainwindow()->quickCrateTrace();
+        projectSave = AppSingleton<ProjectSaveHelper>::instance();
+        traceList = projectSave.getTracePageList();
+    }
+    for(auto temp : traceList)
+    {
+        temp->removePythonFilter(stringNumber);
     }
 
-    m_modulesInfo[moduleName].msgFilter->removeBlockFilter(key);
     return 0;
 }
 
@@ -857,24 +881,38 @@ int BsCore::clearBlockFilter(const QString &moduleName)
         return -1;
     }
 
-    if (m_modulesInfo[moduleName].msgFilter == nullptr) {
-        return -1;
+
+    for(auto id : m_modulesInfo[moduleName].msgFilter.blockFilters())
+    {
+        QString stringNumber = "0x0" + QString::number(id,16).toUpper();
+        auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
+        QList<TracePage*> traceList = projectSave.getTracePageList();
+        if(traceList.size() == 0)
+        {
+            ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+            obj.getMainwindow()->quickCrateTrace();
+            projectSave = AppSingleton<ProjectSaveHelper>::instance();
+            traceList = projectSave.getTracePageList();
+        }
+        for(auto temp : traceList)
+        {
+            temp->removePythonFilter(stringNumber);
+        }
     }
 
-    m_modulesInfo[moduleName].msgFilter->clearBlockFilter();
+    m_modulesInfo[moduleName].msgFilter.clearBlockFilter();
     return 0;
 }
 
 int BsCore::setActivedFilter(int t, const QString &moduleName)
 {
+    //下面代码不起实质性作用
+    qDebug() << "setActivedFilter";
     if (m_modulesInfo.find(moduleName) == m_modulesInfo.end()) {
         return -1;
     }
 
-    if (m_modulesInfo[moduleName].msgFilter == nullptr) {
-        return -1;
-    }
+    m_modulesInfo[moduleName].msgFilter.setActivedFilter(MsgFilter::FilterType(t));
 
-    m_modulesInfo[moduleName].msgFilter->setActivedFilter(MsgFilter::FilterType(t));
     return 0;
 }

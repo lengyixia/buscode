@@ -272,6 +272,16 @@ void TracePage::searchText(bool findNext)
     }
 }
 
+void TracePage::setpythonFilter(const QString &data)
+{
+    m_filterTreeWidget->pythonSetFilter(data);
+}
+
+void TracePage::removePythonFilter(const QString &data)
+{
+    m_filterTreeWidget->pythonRemoveFilter(data);
+}
+
 void TracePage::onProStatusChange(bool isRunning)
 {
     if(isRunning)

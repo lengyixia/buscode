@@ -74,6 +74,7 @@ public:
 
     void quickCreateGraphic();
     void quickCreateData();
+    void quickCrateTrace();
     void quickShowDbWindow();
     void initbutton();
     pythonIDE *mgetSapyIDE() const;
