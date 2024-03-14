@@ -16,7 +16,6 @@ ServiceMnu::~ServiceMnu()
 
 void ServiceMnu::on_udsStdMenuListWidget_itemDoubleClicked(QListWidgetItem *item)
 {
-    qDebug()<<"text:"<<item->text();
     QString text=item->text();
     text.remove(0,1);
     QStringList list=text.split("-",QString::SkipEmptyParts);

@@ -1,11 +1,13 @@
 #ifndef REPLAYTHREAD_H
 #define REPLAYTHREAD_H
 
-#include <QThread>
 #include "replayinfo.h"
 #include <handleapi.h>
 #include "busdataframe.h"
 #include "binlog.h"
+#include "blflogparser.h"
+
+#include <QThread>
 #include <QMutex>
 #include <QQueue>
 
@@ -27,16 +29,14 @@ protected:
     void run() override;
 
 private:
-    bool openLogFile(bool closeCur);
+    bool openLogFile();
     void closeLogFile();
+    bool needParse(const VBLCANMessage1 &canMsg);
+    bool needParse(const VBLCANFDMessage64_1 &canFdMsg);
+    bool needParse(const VBLLINMessage2 &linMsg);
+    bool needParse(const VBLFLEXRAYVFrReceiveMsgEx &fxrMsg);
     bool needParse(bool isTx,const QString &vname,quint32 id);
     void appendDataToQueue();
-    void parseObjectToCanFrame(const VBLCANMessage1 &canMsg);
-    void parseObjectToCanFrame(const VBLCANMessage2 &canMsg);
-    void parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFdMsg);
-    void parseObjectToCanFdFrame(const VBLCANFDMessage64_2 &canFdMsg);
-
-    qint64 calRelativeTime(qint64 cur);
 
 private:
     QMutex &m_mutex;
@@ -46,7 +46,7 @@ private:
     bool m_running = false;
     HANDLE m_blfFile = INVALID_HANDLE_VALUE;
     QList<std::shared_ptr<BusDataFrame>> m_cacheList;
-    qint64 m_lastTime = 0;  //记录上一次的时间，用于计算间隔时间
+    BlfLogParser m_blp;
 };
 
 //日志发送线程

@@ -31,6 +31,7 @@ QModelIndex ServiceGroupModel::index(int row, int column, const QModelIndex &par
     if (parent.isValid() && parent.column() != 0) {
         return QModelIndex();
     }
+    qDebug()<<"ssssssss:"<<row<<column<<parent.isValid()<<parent.row()<<parent.column();
     ModelItem *parentItem = getItemOfIndex(parent);
     ModelItem *childItem = parentItem->child.at(row);
     if (childItem) {
@@ -80,7 +81,7 @@ QVariant ServiceGroupModel::data(const QModelIndex &index, int role) const
                 if(kd==ModelItem::ServiceGroup||kd==ModelItem::NewGroup)
                     ret=item->Name;
                 if(kd==ModelItem::ServiceItem)
-                    ret=QString::number(item->serviceId)+"_"+item->Name;
+                    ret=QString::number(item->serviceId,16)+"_"+item->Name;
                 if(kd==ModelItem::NewService)
                     ret=QString("+%1").arg(item->Name);
                 return ret;
@@ -155,6 +156,7 @@ void ServiceGroupModel::AddNewGroup(ModelItem *GroupItem)
 void ServiceGroupModel::AddNewService(ModelItem *group, ModelItem *serviceItem)
 {
     beginResetModel();
+    serviceItem->m_parent=group;
     group->child.insert(group->child.size()-1,serviceItem);
     endResetModel();
 }

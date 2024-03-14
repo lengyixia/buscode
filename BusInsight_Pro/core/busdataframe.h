@@ -12,8 +12,6 @@ public:
     BusDataFrame();
     BusDataFrame(const std::shared_ptr<RxDataMessage> &msg);
 
-    static void clearLastTime() { m_startTime = 0; m_lastTime.clear(); }
-    void fillDbInfo();
     quint32 getId();
     QString getIdStr();
     QString getFrameTypeStr();
@@ -21,6 +19,10 @@ public:
     QString getBrsStr();
     QString getCycleStr();
     QString getInfo();
+    QString getFrameKey();
+
+    void fillDbInfo();
+    void sendMessage();
 
     std::shared_ptr<RxDataMessage> rxMsg;
     QMap<QString,SigValueInfo> sigMap;
@@ -36,11 +38,10 @@ private:
     void fillCanDbInfo();
     void fillLinDbInfo();
     void fillFxrDbInfo();
-    qint64 calAbsoluteTime();
-    qint64 calRelativeTime();
 
-    static qint64 m_startTime;              //项目开始的时间(收到第一帧算开始)
-    static QMap<QString,qint64> m_lastTime; //每个vname:id最后收到的时间
+    void sendCanMessage();
+    void sendLinMessage();
+    void sendFxrMessage();
 };
 
 #endif // BUSDATAFRAME_H

@@ -5,3 +5,8 @@ ServiceBase::ServiceBase(::ModelItem *info):
 {
 
 }
+
+void ServiceBase::runDiagnose()
+{
+
+}

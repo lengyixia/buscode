@@ -23,6 +23,7 @@ private:
     void closeFile();
 
     void writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int chnIdx);
+    void writeLinFrame(const std::shared_ptr<BusDataFrame> &frame,int chnIdx);
     void writeFxrFrame(const std::shared_ptr<BusDataFrame> &frame,int chnIdx);
 
 private:
@@ -37,6 +38,8 @@ private:
     //can
     VBLCANMessage1 m_canFrm;
     VBLCANFDMessage64_1 m_canFdFrm;
+    //lin
+    VBLLINMessage2 m_linFrm;
     //fxr
     VBLFLEXRAYVFrReceiveMsgEx m_fxrFrm;
 };

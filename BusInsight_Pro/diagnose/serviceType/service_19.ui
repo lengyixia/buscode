@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
  <class>Service_19</class>
- <widget class="QWidget" name="Service_19">
+ <widget class="QWidget" name="Service_22">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -15,7 +15,7 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <widget class="QFrame" name="frame_18">
+    <widget class="QFrame" name="frame_21">
      <property name="frameShape">
       <enum>QFrame::Panel</enum>
      </property>
@@ -25,9 +25,9 @@
      <property name="midLineWidth">
       <number>1</number>
      </property>
-     <layout class="QHBoxLayout" name="horizontalLayout_22">
+     <layout class="QHBoxLayout" name="horizontalLayout_25">
       <item>
-       <widget class="QLabel" name="label_256">
+       <widget class="QLabel" name="label_269">
         <property name="maximumSize">
          <size>
           <width>140</width>
@@ -40,7 +40,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QLineEdit" name="leServiceName0x2E">
+       <widget class="QLineEdit" name="leServiceName0x19">
         <property name="sizePolicy">
          <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
           <horstretch>0</horstretch>
@@ -54,12 +54,12 @@
          </size>
         </property>
         <property name="text">
-         <string>Write Data By Identifier</string>
+         <string>Read DTC Information</string>
         </property>
        </widget>
       </item>
       <item>
-       <spacer name="horizontalSpacer_56">
+       <spacer name="horizontalSpacer_59">
         <property name="orientation">
          <enum>Qt::Horizontal</enum>
         </property>
@@ -75,7 +75,7 @@
        </spacer>
       </item>
       <item>
-       <widget class="QPushButton" name="pbLaunchService0x2E">
+       <widget class="QPushButton" name="pbLaunchService0x19">
         <property name="maximumSize">
          <size>
           <width>80</width>
@@ -91,38 +91,42 @@
     </widget>
    </item>
    <item>
-    <widget class="QScrollArea" name="scrollArea_19">
+    <widget class="QScrollArea" name="scrollArea_22">
      <property name="widgetResizable">
       <bool>true</bool>
      </property>
-     <widget class="QWidget" name="scrollAreaWidgetContents_22">
+     <widget class="QWidget" name="scrollAreaWidgetContents_25">
       <property name="geometry">
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>680</width>
-        <height>431</height>
+        <width>663</width>
+        <height>626</height>
        </rect>
       </property>
-      <layout class="QVBoxLayout" name="verticalLayout_26">
+      <layout class="QVBoxLayout" name="verticalLayout_83">
        <item>
-        <widget class="QGroupBox" name="groupBox_136">
+        <widget class="QGroupBox" name="groupBox_141">
          <property name="title">
           <string/>
          </property>
-         <layout class="QGridLayout" name="gridLayout_104">
+         <layout class="QGridLayout" name="gridLayout_108">
           <item row="1" column="1">
-           <widget class="QLineEdit" name="leReqId0x2E"/>
+           <widget class="QLineEdit" name="leReqId0x19">
+            <property name="enabled">
+             <bool>true</bool>
+            </property>
+           </widget>
           </item>
-          <item row="1" column="0">
-           <widget class="QLabel" name="label_261">
-            <property name="text">
-             <string>Request ID:</string>
+          <item row="2" column="1">
+           <widget class="QLineEdit" name="leResponseId0x19">
+            <property name="enabled">
+             <bool>false</bool>
             </property>
            </widget>
           </item>
           <item row="1" column="2">
-           <spacer name="horizontalSpacer_72">
+           <spacer name="horizontalSpacer_29">
             <property name="orientation">
              <enum>Qt::Horizontal</enum>
             </property>
@@ -134,29 +138,29 @@
             </property>
            </spacer>
           </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="label_270">
+            <property name="text">
+             <string>Request ID:</string>
+            </property>
+           </widget>
+          </item>
           <item row="2" column="0">
-           <widget class="QLabel" name="label_262">
+           <widget class="QLabel" name="label_271">
             <property name="text">
              <string>Response ID:</string>
             </property>
            </widget>
           </item>
-          <item row="2" column="1">
-           <widget class="QLineEdit" name="leResponseId0x2E">
-            <property name="enabled">
-             <bool>false</bool>
-            </property>
-           </widget>
-          </item>
           <item row="0" column="0">
-           <widget class="QRadioButton" name="rbPhysicalRequest0x2E">
+           <widget class="QRadioButton" name="rbPhysicalRequest0x19">
             <property name="text">
              <string>Physical Request</string>
             </property>
            </widget>
           </item>
           <item row="0" column="1">
-           <widget class="QRadioButton" name="rbFunctionalRequest0x2E">
+           <widget class="QRadioButton" name="rbFunctionalRequest0x19">
             <property name="text">
              <string>Functional Request</string>
             </property>
@@ -166,65 +170,2327 @@
         </widget>
        </item>
        <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_63">
-         <item>
-          <layout class="QVBoxLayout" name="verticalLayout_27">
-           <item>
-            <widget class="QLabel" name="label_33">
+        <widget class="QGroupBox" name="groupBox_139">
+         <property name="title">
+          <string/>
+         </property>
+         <layout class="QGridLayout" name="gridLayout_37">
+          <item row="0" column="1">
+           <widget class="QComboBox" name="cmbSubFunction0x19">
+            <item>
              <property name="text">
-              <string>DataIdentifier:</string>
+              <string>$00: ISOSAEReserved</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$01: reportNumberOfDTCByStatusMask</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$02: reportDTCByStatusMask</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$03: reportDTCSnapshotIdentification</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$04: reportDTCSnapshotRecordByDTCNumber</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$05: reportDTCStoredDataByRecordNumber</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$06: reportDTCExtendedDataRecordByDTCNumber</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$07: reportNumberOfDTCByServerityMaskRecord</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$08: reportDTCBySeverityMaskRecord</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$09: reportSeverityInformationOfDTC</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$0A: reportSupportedDTC</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$0B: reportFirstTestFailedDTC</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$0C: reportFirstConfirmedDTC</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$0D: reportMostRecentTestFailedDTC</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$0E: reportMostRecentConfirmedDTC</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$0F: reportMirrorMemoryDTCByStatusMask</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$10: reportMirrorMemoryDTCExtDataRecordByDTCNumber</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$11: reportNumerOfMirrorMemoryDTCByStatusMask</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$12: reportNumberOfEmissionsOBDDTCByStatusMask</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$13: reportEmissionRelatedOBDDTCByStatusMask</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$14: reportDTCFaultDetectionCounter</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$15: reportDTCWithPermanentStatus</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$16: reportDTCExtDataRecordByRecordNumber</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$17: reportUserDefMemoryDTCByStatusMask</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$18: reportUserDefMemoryDTCSnapshotRecordByDTCNumber</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>$19: reportUserDefMemoryDTCExtDataRecordByDTCNumber</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item row="0" column="2">
+           <spacer name="horizontalSpacer_104">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>40</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item row="0" column="0">
+           <widget class="QLabel" name="label_25">
+            <property name="text">
+             <string>Report type:</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QCheckBox" name="ckSuppressPosRes0x19">
+            <property name="text">
+             <string>Suppress positive response</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QStackedWidget" name="stkWidgetReadDTC">
+         <property name="enabled">
+          <bool>true</bool>
+         </property>
+         <property name="currentIndex">
+          <number>9</number>
+         </property>
+         <widget class="QWidget" name="page_47"/>
+         <widget class="QWidget" name="page_49">
+          <layout class="QGridLayout" name="gridLayout_60">
+           <item row="3" column="5">
+            <spacer name="horizontalSpacer_42">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>288</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item row="4" column="3" colspan="2">
+            <spacer name="verticalSpacer_7">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>77</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item row="3" column="0" colspan="5">
+            <layout class="QHBoxLayout" name="horizontalLayout_28">
+             <item>
+              <spacer name="horizontalSpacer_30">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeType">
+                <enum>QSizePolicy::Fixed</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>13</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_14">
+               <item>
+                <widget class="QCheckBox" name="checkBox">
+                 <property name="text">
+                  <string>Bit 0: Test Failed</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_2">
+                 <property name="text">
+                  <string>Bit 1: Test Failed This Operation Cycle</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_3">
+                 <property name="text">
+                  <string>Bit 2: Pending DTC</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_5">
+                 <property name="text">
+                  <string>Bit 3: Confirmed DTC</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_6">
+                 <property name="text">
+                  <string>Bit 4: Test Not Completed Since Last Year</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_7">
+                 <property name="text">
+                  <string>Bit 5: Test Failed Since Last Year</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_87">
+                 <property name="text">
+                  <string>Bit 6: Test Not Completed This Operation Cycle</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_88">
+                 <property name="text">
+                  <string>Bit 7: Warning Indicator Requested</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </item>
+           <item row="0" column="4">
+            <spacer name="horizontalSpacer_31">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>289</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item row="0" column="0">
+            <widget class="QLabel" name="label_16">
+             <property name="text">
+              <string>DTC Status Mask:</string>
              </property>
             </widget>
            </item>
-           <item>
-            <widget class="QLabel" name="label_34">
+           <item row="2" column="0" colspan="4">
+            <widget class="QLabel" name="label_17">
              <property name="text">
-              <string>DataRecord:</string>
+              <string>DTC Status Mask fields</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0" colspan="6">
+            <widget class="Line" name="line_3">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <spacer name="horizontalSpacer_107">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>40</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item row="0" column="2">
+            <widget class="QComboBox" name="comboBox">
+             <property name="maxVisibleItems">
+              <number>18</number>
              </property>
             </widget>
            </item>
           </layout>
-         </item>
-         <item>
-          <layout class="QVBoxLayout" name="verticalLayout_30">
-           <item>
-            <widget class="QLineEdit" name="leDataIdentifier0x2E"/>
+         </widget>
+         <widget class="QWidget" name="page_48">
+          <layout class="QGridLayout" name="gridLayout_39">
+           <item row="0" column="0">
+            <layout class="QHBoxLayout" name="horizontalLayout_78">
+             <item>
+              <widget class="QLabel" name="label_147">
+               <property name="text">
+                <string>DTCExtendedDataRecord:</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QComboBox" name="cmbDTCExtendedDataRecord0x02_0x19">
+               <property name="editable">
+                <bool>false</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="horizontalSpacer_109">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
            </item>
-           <item>
-            <widget class="QLineEdit" name="leDataRecord0x2E"/>
+           <item row="1" column="0">
+            <spacer name="verticalSpacer_12">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>300</height>
+              </size>
+             </property>
+            </spacer>
            </item>
           </layout>
-         </item>
-         <item>
-          <spacer name="horizontalSpacer_78">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-        </layout>
+         </widget>
+         <widget class="QWidget" name="page_50">
+          <layout class="QGridLayout" name="gridLayout_38">
+           <item row="0" column="0">
+            <layout class="QHBoxLayout" name="horizontalLayout_35">
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_15">
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_31">
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_19">
+                   <item>
+                    <spacer name="verticalSpacer_8">
+                     <property name="orientation">
+                      <enum>Qt::Vertical</enum>
+                     </property>
+                     <property name="sizeType">
+                      <enum>QSizePolicy::Maximum</enum>
+                     </property>
+                     <property name="sizeHint" stdset="0">
+                      <size>
+                       <width>20</width>
+                       <height>25</height>
+                      </size>
+                     </property>
+                    </spacer>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="label_18">
+                     <property name="text">
+                      <string>DTC Bytes:</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_16">
+                   <item>
+                    <widget class="QLabel" name="label_26">
+                     <property name="text">
+                      <string>High</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cmbDTCBytesHigh0x04_0x19"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_17">
+                   <item>
+                    <widget class="QLabel" name="label_27">
+                     <property name="text">
+                      <string>Medium</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cmbDTCBytesMedium0x04_0x19"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_18">
+                   <item>
+                    <widget class="QLabel" name="label_28">
+                     <property name="text">
+                      <string>Low</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cmbDTCBytesLow0x04_0x19"/>
+                   </item>
+                  </layout>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_32">
+                 <item>
+                  <widget class="QLabel" name="label_61">
+                   <property name="text">
+                    <string>DTCSnapShotRecord:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QComboBox" name="cmbDTCSnapShotRecord0x19"/>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <spacer name="horizontalSpacer_38">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item row="1" column="0">
+            <spacer name="verticalSpacer_21">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>40</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="page_51">
+          <layout class="QGridLayout" name="gridLayout_40">
+           <item row="0" column="0">
+            <layout class="QHBoxLayout" name="horizontalLayout_33">
+             <item>
+              <widget class="QLabel" name="label_62">
+               <property name="text">
+                <string>DTCStoredDataRecordNumber:</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QComboBox" name="cmbDTCStoredDataRecordNumber0x19"/>
+             </item>
+             <item>
+              <spacer name="horizontalSpacer_32">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item row="1" column="0">
+            <spacer name="verticalSpacer_19">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>300</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="page_52">
+          <layout class="QVBoxLayout" name="verticalLayout_32">
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_38">
+             <item>
+              <widget class="QLabel" name="label_85">
+               <property name="text">
+                <string>DTC Status Mask:</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QComboBox" name="cmbDTCStatusMask0x17_0x19"/>
+             </item>
+             <item>
+              <spacer name="horizontalSpacer_106">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="Line" name="line_5">
+             <property name="maximumSize">
+              <size>
+               <width>400</width>
+               <height>16777215</height>
+              </size>
+             </property>
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_155">
+             <property name="text">
+              <string>DTC Status Mask fields</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_82">
+             <item>
+              <spacer name="horizontalSpacer_108">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeType">
+                <enum>QSizePolicy::Fixed</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>13</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_84">
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskBit0_0x17_0x19">
+                 <property name="text">
+                  <string>Bit 0: Test Failed</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskBit1_0x17_0x19">
+                 <property name="text">
+                  <string>Bit 1: Test Failed This Operation Cycle</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskBit2_0x17_0x19">
+                 <property name="text">
+                  <string>Bit 2: Pending DTC</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskBit3_0x17_0x19">
+                 <property name="text">
+                  <string>Bit 3: Confirmed DTC</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskBit4_0x17_0x19">
+                 <property name="text">
+                  <string>Bit 4: Test Not Completed Since Last Year</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskBit5_0x17_0x19">
+                 <property name="text">
+                  <string>Bit 5: Test Failed Since Last Year</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskBit6_0x17_0x19">
+                 <property name="text">
+                  <string>Bit 6: Test Not Completed This Operation Cycle</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskBit7_0x17_0x19">
+                 <property name="text">
+                  <string>Bit 7: Warning indicator Requested</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_36">
+             <item>
+              <widget class="QLabel" name="label_73">
+               <property name="text">
+                <string>MemorySelection:</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QComboBox" name="cmbMemorySelection0x17_0x19"/>
+             </item>
+             <item>
+              <spacer name="horizontalSpacer_105">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <spacer name="verticalSpacer_51">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>7</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="page_53">
+          <layout class="QGridLayout" name="gridLayout_42">
+           <item row="0" column="0">
+            <layout class="QHBoxLayout" name="horizontalLayout_88">
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_82">
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_34">
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_33">
+                   <item>
+                    <spacer name="verticalSpacer_11">
+                     <property name="orientation">
+                      <enum>Qt::Vertical</enum>
+                     </property>
+                     <property name="sizeType">
+                      <enum>QSizePolicy::Maximum</enum>
+                     </property>
+                     <property name="sizeHint" stdset="0">
+                      <size>
+                       <width>20</width>
+                       <height>20</height>
+                      </size>
+                     </property>
+                    </spacer>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="label_69">
+                     <property name="text">
+                      <string>DTC Bytes:</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_34">
+                   <item>
+                    <widget class="QLabel" name="label_74">
+                     <property name="text">
+                      <string>High</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cmbDTCBytesHigh0x18_0x19"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_35">
+                   <item>
+                    <widget class="QLabel" name="label_75">
+                     <property name="text">
+                      <string>Medium</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cmbDTCBytesMedium0x18_0x19"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_36">
+                   <item>
+                    <widget class="QLabel" name="label_76">
+                     <property name="text">
+                      <string>Low</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cmbDTCBytesLow0x18_0x19"/>
+                   </item>
+                  </layout>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_37">
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_81">
+                   <item>
+                    <widget class="QLabel" name="label_77">
+                     <property name="text">
+                      <string>DTCSnapShotRecord:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="label_78">
+                     <property name="text">
+                      <string>MemorySelection:</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_37">
+                   <item>
+                    <widget class="QComboBox" name="cmbDTCSnapShotRecord0x18_0x19"/>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cmbMemorySelection0x18_0x19"/>
+                   </item>
+                  </layout>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <spacer name="horizontalSpacer_111">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item row="1" column="0">
+            <spacer name="verticalSpacer_47">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>212</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="page_54">
+          <layout class="QGridLayout" name="gridLayout_43">
+           <item row="0" column="0">
+            <layout class="QHBoxLayout" name="horizontalLayout_89">
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_74">
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_81">
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_75">
+                   <item>
+                    <spacer name="verticalSpacer_24">
+                     <property name="orientation">
+                      <enum>Qt::Vertical</enum>
+                     </property>
+                     <property name="sizeType">
+                      <enum>QSizePolicy::Maximum</enum>
+                     </property>
+                     <property name="sizeHint" stdset="0">
+                      <size>
+                       <width>20</width>
+                       <height>20</height>
+                      </size>
+                     </property>
+                    </spacer>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="label_148">
+                     <property name="text">
+                      <string>DTC Bytes:</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_76">
+                   <item>
+                    <widget class="QLabel" name="label_149">
+                     <property name="text">
+                      <string>High</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cmbDTCBytesHigh0x19_0x19"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_77">
+                   <item>
+                    <widget class="QLabel" name="label_150">
+                     <property name="text">
+                      <string>Medium</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cmbDTCBytesMedium0x19_0x19"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_78">
+                   <item>
+                    <widget class="QLabel" name="label_151">
+                     <property name="text">
+                      <string>Low</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cmbDTCBytesLow0x19_0x19"/>
+                   </item>
+                  </layout>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_80">
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_39">
+                   <item>
+                    <widget class="QLabel" name="label_152">
+                     <property name="text">
+                      <string>DTCExtendedDataRecord:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="label_80">
+                     <property name="text">
+                      <string>MemorySelection:</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_40">
+                   <item>
+                    <widget class="QComboBox" name="cmbDTCExtendedDataRecord0x19_0x19"/>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cmbMemorySelection0x19_0x19"/>
+                   </item>
+                  </layout>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <spacer name="horizontalSpacer_112">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item row="1" column="0">
+            <spacer name="verticalSpacer_48">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>212</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="page_55">
+          <layout class="QVBoxLayout" name="verticalLayout_41">
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_39">
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_42">
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_40">
+                 <item>
+                  <widget class="QLabel" name="label_132">
+                   <property name="text">
+                    <string>DTC Severity Mask:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QComboBox" name="cmbDTCSeverityMask0x19"/>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <widget class="Line" name="line_2">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="label_70">
+                 <property name="text">
+                  <string>DTC Severity Mask fields</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCSeverityMaskBit0">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
+                 <property name="text">
+                  <string>Bit 0: Reserved - UnAssigned</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCSeverityMaskBit1">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
+                 <property name="text">
+                  <string>Bit 1: Reserved - UnAssigned</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCSeverityMaskBit2">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
+                 <property name="text">
+                  <string>Bit 2: Reserved - UnAssigned</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCSeverityMaskBit3">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
+                 <property name="text">
+                  <string>Bit 3: Reserved - UnAssigned</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCSeverityMaskBit4">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
+                 <property name="text">
+                  <string>Bit 4: Reserved - UnAssigned</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCSeverityMaskBit5">
+                 <property name="text">
+                  <string>Bit 5: Failure requests maintenance only.</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCSeverityMaskBit6">
+                 <property name="text">
+                  <string>Bit 6: Failure require a check at the next halt.</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCSeverityMaskBit7">
+                 <property name="text">
+                  <string>Bit 7: Failure require immediate check</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="verticalSpacer_13">
+                 <property name="orientation">
+                  <enum>Qt::Vertical</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>20</width>
+                   <height>40</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <spacer name="horizontalSpacer_113">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeType">
+                <enum>QSizePolicy::Minimum</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>15</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_43">
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_41">
+                 <item>
+                  <widget class="QLabel" name="label_133">
+                   <property name="text">
+                    <string>DTC Status Mask:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QComboBox" name="cmbDTCStatusMaskSeverity0x19"/>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <widget class="Line" name="line_8">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="label_71">
+                 <property name="text">
+                  <string>DTC Status Mask fields</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit0">
+                 <property name="text">
+                  <string>Bit 0: Test Failed</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit1">
+                 <property name="text">
+                  <string>Bit 1: Test Failed This Operation Cycle</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit2">
+                 <property name="text">
+                  <string>Bit 2: Pending DTC</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit3">
+                 <property name="text">
+                  <string>Bit 3: Confirmed DTC</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit4">
+                 <property name="text">
+                  <string>Bit 4: Test Not Completed Since Last Year</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit5">
+                 <property name="text">
+                  <string>Bit 5: Test Failed Since Last Year</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit6">
+                 <property name="text">
+                  <string>Bit 6: Test Not Completed This Operation Cycle</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit7">
+                 <property name="text">
+                  <string>Bit 7: Warning Indicator Requested</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="verticalSpacer_14">
+                 <property name="orientation">
+                  <enum>Qt::Vertical</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>20</width>
+                   <height>40</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="page_56">
+          <layout class="QGridLayout" name="gridLayout_44">
+           <item row="0" column="0">
+            <layout class="QHBoxLayout" name="horizontalLayout_42">
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_44">
+               <item>
+                <spacer name="verticalSpacer_17">
+                 <property name="orientation">
+                  <enum>Qt::Vertical</enum>
+                 </property>
+                 <property name="sizeType">
+                  <enum>QSizePolicy::Maximum</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>20</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+               <item>
+                <widget class="QLabel" name="label_134">
+                 <property name="text">
+                  <string>DTC Bytes:</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_45">
+               <item>
+                <widget class="QLabel" name="label_135">
+                 <property name="text">
+                  <string>High</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QComboBox" name="cmbDTCBytesHighSeverity0x19"/>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_46">
+               <item>
+                <widget class="QLabel" name="label_136">
+                 <property name="text">
+                  <string>Medium</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QComboBox" name="cmbDTCBytesMediumSeverity0x19"/>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_47">
+               <item>
+                <widget class="QLabel" name="label_137">
+                 <property name="text">
+                  <string>Low</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QComboBox" name="cmbDTCBytesLowSeverity0x19"/>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <spacer name="horizontalSpacer_40">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>403</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item row="1" column="0">
+            <spacer name="verticalSpacer_18">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>276</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="page_57">
+          <layout class="QVBoxLayout" name="verticalLayout_85">
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_83">
+             <item>
+              <widget class="QLabel" name="label_81">
+               <property name="text">
+                <string>FunctionalGroupIdentifier:</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QComboBox" name="cmbFunctionalGroupIdentifier0x42_0x19"/>
+             </item>
+             <item>
+              <spacer name="horizontalSpacer_39">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="Line" name="line_6">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_84">
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_79">
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_85">
+                 <item>
+                  <widget class="QLabel" name="label_153">
+                   <property name="text">
+                    <string>DTC Severity Mask:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QComboBox" name="cmbDTCSeverityMask0x42_0x19">
+                   <property name="editable">
+                    <bool>false</bool>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <widget class="Line" name="line_4">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="label_82">
+                 <property name="text">
+                  <string>DTC Severity Mask fields</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCSeverityMaskBit0_0x42">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
+                 <property name="text">
+                  <string>Bit 0: Reserved - UnAssigned</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCSeverityMaskBit1_0x42">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
+                 <property name="text">
+                  <string>Bit 1: Reserved - UnAssigned</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCSeverityMaskBit2_0x42">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
+                 <property name="text">
+                  <string>Bit 2: Reserved - UnAssigned</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCSeverityMaskBit3_0x42">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
+                 <property name="text">
+                  <string>Bit 3: Reserved - UnAssigned</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCSeverityMaskBit4_0x42">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
+                 <property name="text">
+                  <string>Bit 4: Reserved - UnAssigned</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCSeverityMaskBit5_0x42">
+                 <property name="text">
+                  <string>Bit 5: Failure requests maintenance only.</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCSeverityMaskBit6_0x42">
+                 <property name="text">
+                  <string>Bit 6: Failure require a check at the next halt.</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCSeverityMaskBit7_0x42">
+                 <property name="text">
+                  <string>Bit 7: Failure require immediate check</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="verticalSpacer_15">
+                 <property name="orientation">
+                  <enum>Qt::Vertical</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>20</width>
+                   <height>40</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <spacer name="horizontalSpacer_114">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeType">
+                <enum>QSizePolicy::Minimum</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>15</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_80">
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_86">
+                 <item>
+                  <widget class="QLabel" name="label_154">
+                   <property name="text">
+                    <string>DTC Status Mask:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QComboBox" name="cmbDTCStatusMask0x42_0x19">
+                   <property name="editable">
+                    <bool>false</bool>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <widget class="Line" name="line_9">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="label_83">
+                 <property name="text">
+                  <string>DTC Status Mask fields</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskBit0_0x42_0x19">
+                 <property name="text">
+                  <string>Bit 0: Test Failed</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskBit1_0x42_0x19">
+                 <property name="text">
+                  <string>Bit 1: Test Failed This Operation Cycle</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskBit2_0x42_0x19">
+                 <property name="text">
+                  <string>Bit 2: Pending DTC</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskBit3_0x42_0x19">
+                 <property name="text">
+                  <string>Bit 3: Confirmed DTC</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskBit4_0x42_0x19">
+                 <property name="text">
+                  <string>Bit 4: Test Not Completed Since Last Year</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskBit5_0x42_0x19">
+                 <property name="text">
+                  <string>Bit 5: Test Failed Since Last Year</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskBit6_0x42_0x19">
+                 <property name="text">
+                  <string>Bit 6: Test Not Completed This Operation Cycle</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbDTCStatusMaskBit7_0x42_0x19">
+                 <property name="text">
+                  <string>Bit 7: Warning Indicator Requested</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="verticalSpacer_16">
+                 <property name="orientation">
+                  <enum>Qt::Vertical</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>20</width>
+                   <height>40</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="page_58">
+          <layout class="QGridLayout" name="gridLayout_51">
+           <item row="0" column="0">
+            <layout class="QHBoxLayout" name="horizontalLayout_87">
+             <item>
+              <widget class="QLabel" name="label_84">
+               <property name="text">
+                <string>FunctionalGroupIdentifier:</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QComboBox" name="cmbFunctionalGroupIdentifier0x55_0x19"/>
+             </item>
+             <item>
+              <spacer name="horizontalSpacer_115">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item row="1" column="0">
+            <spacer name="verticalSpacer_49">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>300</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="page_59"/>
+         <widget class="QWidget" name="page_60"/>
+         <widget class="QWidget" name="page_61"/>
+         <widget class="QWidget" name="page_62">
+          <layout class="QVBoxLayout" name="verticalLayout_48">
+           <item>
+            <widget class="QLabel" name="label_138">
+             <property name="text">
+              <string>DTC Status Mask fields</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="verticalLayout_49">
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_43">
+               <item>
+                <spacer name="horizontalSpacer_33">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                 <property name="sizeType">
+                  <enum>QSizePolicy::Fixed</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>13</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+               <item>
+                <layout class="QVBoxLayout" name="verticalLayout_50">
+                 <item>
+                  <widget class="QCheckBox" name="checkBox_55">
+                   <property name="text">
+                    <string>Bit 0: Test Failed</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QCheckBox" name="checkBox_56">
+                   <property name="text">
+                    <string>Bit 1: Test Failed This Operation Cycle</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QCheckBox" name="checkBox_57">
+                   <property name="text">
+                    <string>Bit 2: Pending DTC</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QCheckBox" name="checkBox_58">
+                   <property name="text">
+                    <string>Bit 3: Confirmed DTC</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QCheckBox" name="checkBox_59">
+                   <property name="text">
+                    <string>Bit 4: Test Not Completed Since Last Year</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QCheckBox" name="checkBox_60">
+                   <property name="text">
+                    <string>Bit 5: Test Failed Since Last Year</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QCheckBox" name="checkBox_61">
+                   <property name="text">
+                    <string>Bit 6: Test Not Completed This Operation Cycle</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QCheckBox" name="checkBox_62">
+                   <property name="text">
+                    <string>Bit 7: Warning indicator Requested</string>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <spacer name="verticalSpacer_20">
+               <property name="orientation">
+                <enum>Qt::Vertical</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>20</width>
+                 <height>40</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="page_63">
+          <layout class="QVBoxLayout" name="verticalLayout_73">
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_77">
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_53">
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_44">
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_54">
+                   <item>
+                    <spacer name="verticalSpacer_22">
+                     <property name="orientation">
+                      <enum>Qt::Vertical</enum>
+                     </property>
+                     <property name="sizeType">
+                      <enum>QSizePolicy::Maximum</enum>
+                     </property>
+                     <property name="sizeHint" stdset="0">
+                      <size>
+                       <width>20</width>
+                       <height>20</height>
+                      </size>
+                     </property>
+                    </spacer>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="label_139">
+                     <property name="text">
+                      <string>DTC Bytes:</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_55">
+                   <item>
+                    <widget class="QLabel" name="label_140">
+                     <property name="text">
+                      <string>Hight</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cmbDTCBytesHighExtDataRecord0x19"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_56">
+                   <item>
+                    <widget class="QLabel" name="label_141">
+                     <property name="text">
+                      <string>Medium</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cmbDTCBytesMediumExtDataRecord0x19"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_57">
+                   <item>
+                    <widget class="QLabel" name="label_142">
+                     <property name="text">
+                      <string>Low</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cmbDTCBytesLowExtDataRecord0x19"/>
+                   </item>
+                  </layout>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_45">
+                 <item>
+                  <widget class="QLabel" name="label_143">
+                   <property name="text">
+                    <string>DTCExtendedDataRecord:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QComboBox" name="cmbDTCExtendedDataRecord0x19"/>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <spacer name="horizontalSpacer_41">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>368</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <spacer name="verticalSpacer_23">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>40</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="page_65">
+          <layout class="QGridLayout" name="gridLayout_52">
+           <item row="0" column="0">
+            <layout class="QHBoxLayout" name="horizontalLayout_90">
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_58">
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_30">
+                 <item>
+                  <widget class="QLabel" name="label_105">
+                   <property name="text">
+                    <string>DTC Status Mask:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QComboBox" name="cmbDTCStatusMask0x19"/>
+                 </item>
+                 <item>
+                  <spacer name="horizontalSpacer_35">
+                   <property name="orientation">
+                    <enum>Qt::Horizontal</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>40</width>
+                     <height>20</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <widget class="Line" name="line_7">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="label_146">
+                 <property name="text">
+                  <string>DTC Status Mask fields</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_46">
+                 <item>
+                  <spacer name="horizontalSpacer_34">
+                   <property name="orientation">
+                    <enum>Qt::Horizontal</enum>
+                   </property>
+                   <property name="sizeType">
+                    <enum>QSizePolicy::Fixed</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>13</width>
+                     <height>20</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_59">
+                   <item>
+                    <widget class="QCheckBox" name="cbDTCStatusMaskBit0">
+                     <property name="text">
+                      <string>Bit 0: Test Failed</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QCheckBox" name="cbDTCStatusMaskBit1">
+                     <property name="text">
+                      <string>Bit 1: Test Failed This Operation Cycle</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QCheckBox" name="cbDTCStatusMaskBit2">
+                     <property name="text">
+                      <string>Bit 2: Pending DTC</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QCheckBox" name="cbDTCStatusMaskBit3">
+                     <property name="text">
+                      <string>Bit 3: Confirmed DTC</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QCheckBox" name="cbDTCStatusMaskBit4">
+                     <property name="text">
+                      <string>Bit 4: Test Not Completed Since Last Year</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QCheckBox" name="cbDTCStatusMaskBit5">
+                     <property name="text">
+                      <string>Bit 5: Test Failed Since Last Year</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QCheckBox" name="cbDTCStatusMaskBit6">
+                     <property name="text">
+                      <string>Bit 6: Test Not Completed This Operation Cycle</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QCheckBox" name="cbDTCStatusMaskBit7">
+                     <property name="text">
+                      <string>Bit 7: Warning indicator Requested</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <spacer name="horizontalSpacer_116">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>298</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item row="1" column="0">
+            <spacer name="verticalSpacer_50">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>60</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="page_64">
+          <layout class="QGridLayout" name="gridLayout_56">
+           <item row="0" column="0" colspan="2">
+            <widget class="QLabel" name="label_144">
+             <property name="text">
+              <string>DTC Status Mask fields</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <layout class="QHBoxLayout" name="horizontalLayout_47">
+             <item>
+              <spacer name="horizontalSpacer_36">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeType">
+                <enum>QSizePolicy::Fixed</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>13</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_65">
+               <item>
+                <widget class="QCheckBox" name="checkBox_71">
+                 <property name="text">
+                  <string>Bit 0: Test Failed</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_72">
+                 <property name="text">
+                  <string>Bit 1: Test Failed This Operation Cycle</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_73">
+                 <property name="text">
+                  <string>Bit 2: Pending DTC</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_74">
+                 <property name="text">
+                  <string>Bit 3: Confirmed DTC</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_75">
+                 <property name="text">
+                  <string>Bit 4: Test Not Completed Since Last Year</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_76">
+                 <property name="text">
+                  <string>Bit 5: Test Failed Since Last Year</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_77">
+                 <property name="text">
+                  <string>Bit 6: Test Not Completed This Operation Cycle</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_78">
+                 <property name="text">
+                  <string>Bit 7: Warning indicator Requested</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </item>
+           <item row="1" column="1">
+            <spacer name="horizontalSpacer_37">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>390</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item row="2" column="0">
+            <spacer name="verticalSpacer_25">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>117</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="page_66">
+          <layout class="QGridLayout" name="gridLayout_57">
+           <item row="0" column="0" colspan="2">
+            <widget class="QLabel" name="label_145">
+             <property name="text">
+              <string>DTC Status Mask fields</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <layout class="QHBoxLayout" name="horizontalLayout_48">
+             <item>
+              <spacer name="horizontalSpacer_43">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeType">
+                <enum>QSizePolicy::Fixed</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>13</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_66">
+               <item>
+                <widget class="QCheckBox" name="checkBox_79">
+                 <property name="text">
+                  <string>Bit 0: Test Failed</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_80">
+                 <property name="text">
+                  <string>Bit 1: Test Failed This Operation Cycle</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_81">
+                 <property name="text">
+                  <string>Bit 2: Pending DTC</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_82">
+                 <property name="text">
+                  <string>Bit 3: Confirmed DTC</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_83">
+                 <property name="text">
+                  <string>Bit 4: Test Not Completed Since Last Year</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_84">
+                 <property name="text">
+                  <string>Bit 5: Test Failed Since Last Year</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_85">
+                 <property name="text">
+                  <string>Bit 6: Test Not Completed This Operation Cycle</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox_86">
+                 <property name="text">
+                  <string>Bit 7: Warning indicator Requested</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </item>
+           <item row="1" column="1">
+            <spacer name="horizontalSpacer_60">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>390</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item row="2" column="0">
+            <spacer name="verticalSpacer_26">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>117</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="page_67"/>
+        </widget>
        </item>
        <item>
-        <spacer name="verticalSpacer_35">
-         <property name="orientation">
-          <enum>Qt::Vertical</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>20</width>
-           <height>188</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
-       <item>
-        <widget class="QGroupBox" name="groupBox_38">
+        <widget class="QGroupBox" name="groupBox_41">
          <property name="maximumSize">
           <size>
            <width>16777215</width>
@@ -234,16 +2500,16 @@
          <property name="title">
           <string/>
          </property>
-         <layout class="QVBoxLayout" name="verticalLayout_110">
+         <layout class="QVBoxLayout" name="verticalLayout_113">
           <item>
-           <widget class="QLabel" name="label_102">
+           <widget class="QLabel" name="label_106">
             <property name="text">
              <string>Request Data:</string>
             </property>
            </widget>
           </item>
           <item>
-           <widget class="QPlainTextEdit" name="pteRawDataDisplay0x2E">
+           <widget class="QPlainTextEdit" name="pteRawDataDisplay0x19">
             <property name="readOnly">
              <bool>true</bool>
             </property>

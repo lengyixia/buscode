@@ -2,10 +2,46 @@
 #include "conversion.h"
 #include "utils.h"
 #include "connobject.h"
+#include "projectobject.h"
 #include "databasemanager.h"
 
-qint64 BusDataFrame::m_startTime = 0;
-QMap<QString,qint64> BusDataFrame::m_lastTime;
+#include "wizbus_basic.h"
+#include "wizbus_lin.h"
+#include "wizbus_flexray.h"
+
+class BusDataFrameImpl
+{
+public:
+    BusDataFrameImpl()
+        : m_startTime(0)
+    {
+        QObject::connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::proStatusChange,[this](bool running){
+            if(running)
+            {
+                m_startTime = 0;
+                m_lastTimeMap.clear();
+            }
+        });
+    }
+
+    qint64 calAbsoluteTime(qint64 curTime)
+    {
+        if(m_startTime == 0) m_startTime = curTime;
+        return curTime - m_startTime;
+    }
+
+    qint64 calRelativeTime(const QString &key,qint64 absolutTime)
+    {
+        int lastTime = m_lastTimeMap.contains(key) ? m_lastTimeMap[key] : 0;
+        int ret = absolutTime - lastTime;
+        m_lastTimeMap[key] = absolutTime;
+        return ret;
+    }
+private:
+    qint64 m_startTime;                 //项目开始的时间(收到第一帧算开始)
+    QMap<QString,qint64> m_lastTimeMap; //<frameKey,time>
+};
+static BusDataFrameImpl impl;
 
 static QMap<quint8,QString> errorMap {
     {0x00,"Success"},
@@ -29,8 +65,15 @@ BusDataFrame::BusDataFrame(const std::shared_ptr<RxDataMessage> &msg)
 {
     vChnName = AppSingleton<ConnObject>::instance().getVirualName(QString(msg->chnName));
     currentTime = getTimestampFromTSP(msg->m_timestamp.stamp);
-    absolutTime = calAbsoluteTime();
-    relativeTime = calRelativeTime();
+    absolutTime = impl.calAbsoluteTime(currentTime);
+    relativeTime = impl.calRelativeTime(getFrameKey(),absolutTime);
+
+    //去除lin的校验和
+    if(rxMsg->protocol==BusLIN && rxMsg->dataLeng>=1)
+    {
+        --rxMsg->dataLeng;
+        rxMsg->data[rxMsg->dataLeng] = 0;
+    }
     fillDbInfo();
 }
 
@@ -108,7 +151,39 @@ QString BusDataFrame::getCycleStr()
 
 QString BusDataFrame::getInfo()
 {
-    return errorMap.contains(rxMsg->m_errCode.errCode) ? errorMap[rxMsg->m_errCode.errCode] : "Other Error";
+    if(errorMap.contains(rxMsg->m_errCode.errCode))
+    {
+        return errorMap[rxMsg->m_errCode.errCode];
+    }
+    return "Other Error";
+}
+
+QString BusDataFrame::getFrameKey()
+{
+    if(rxMsg->protocol == BusCAN)
+    {
+        return QString("%1:%2").arg(vChnName).arg(rxMsg->m_Id.canId);
+    }
+    else if(rxMsg->protocol == BusLIN)
+    {
+        return QString("%1:%2").arg(vChnName).arg(rxMsg->m_Id.linId.linId);
+    }
+    else if(rxMsg->protocol == BusFLEXRAY)
+    {
+        return QString("%1:%2,%3,%4").arg(vChnName).arg(rxMsg->m_Id.flexrayId.slotId)
+                                                   .arg(rxMsg->m_Id.flexrayId.offset)
+                                                   .arg(rxMsg->m_Id.flexrayId.repetition);
+    }
+    Q_ASSERT(false);
+    return "";
+}
+
+void BusDataFrame::sendMessage()
+{
+    if(rxMsg->protocol == BusCAN) sendCanMessage();
+    else if(rxMsg->protocol == BusLIN) sendLinMessage();
+    else if(rxMsg->protocol == BusFLEXRAY) sendFxrMessage();
+    else Q_ASSERT(false);
 }
 
 void BusDataFrame::fillCanDbInfo()
@@ -153,20 +228,7 @@ void BusDataFrame::fillLinDbInfo()
 
 void BusDataFrame::fillFxrDbInfo()
 {
-    auto fxrFile = AppSingleton<DataBaseManager>::instance().getFibexHandle(vChnName);
-    if(!fxrFile) return;
-
-    auto fxrChannel = fxrFile->fibex()->m_channels.begin().value();
-    auto fxrFrames = fxrChannel->m_slotFrames.values(rxMsg->m_Id.flexrayId.slotId);
-    ASAM::FIBEX::FBFrame *fxrFrame = nullptr;
-    for(auto &frame : fxrFrames)
-    {
-        if((rxMsg->option.FrOption.cycleCount - frame->m_baseCycle) % frame->m_cycleRepetition==0)
-        {
-            fxrFrame = frame;
-            break;
-        }
-    }
+    auto fxrFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(vChnName,rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
     if(!fxrFrame) return;
 
     nodeName = fxrFrame->name();
@@ -187,24 +249,49 @@ void BusDataFrame::fillFxrDbInfo()
     }
 }
 
-qint64 BusDataFrame::calAbsoluteTime()
+void BusDataFrame::sendCanMessage()
 {
-    if(m_startTime == 0)
-    {
-        m_startTime = currentTime;
-    }
-    return currentTime - m_startTime;
+    QString realChannel = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    if(realChannel.isEmpty()) return;
+    TxDataMessage message;
+    message.m_Id.canId = rxMsg->m_Id.canId;
+    message.dataLen = rxMsg->dataLeng;
+    message.data = rxMsg->data;
+    memcpy(&message.option,&rxMsg->option,sizeof(message.option));
+    wbSendMsg(realChannel.toLatin1().data(),&message);
 }
 
-qint64 BusDataFrame::calRelativeTime()
+void BusDataFrame::sendLinMessage()
 {
-    const QString key = vChnName + ":" + QString::number(getId());
-    qint16 ret = 0;
-    if(m_lastTime.contains(key))
+    QString realChannel = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    if(realChannel.isEmpty()) return;
+    wbLinMasterSendHeadWithData(realChannel.toLatin1().data(),
+                                rxMsg->m_Id.linId.linId,
+                                rxMsg->data,
+                                rxMsg->dataLeng,
+                                1);
+}
+
+void BusDataFrame::sendFxrMessage()
+{
+    QString realChannel = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    if(realChannel.isEmpty()) return;
+
+    quint8 option = 0x04;
+    quint8 offset = 0;
+    quint8 repetition = 0;
+    auto fxrFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(vChnName,rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
+    if(fxrFrame)
     {
-        qint64 pre = m_lastTime[key];
-        ret = currentTime - pre;
+        offset = fxrFrame->m_baseCycle;
+        repetition = fxrFrame->m_cycleRepetition;
     }
-    m_lastTime[key] = currentTime;
-    return ret;
+
+    wbSendFrMsg(realChannel.toLatin1().data(),
+                option,
+                rxMsg->m_Id.flexrayId.slotId,
+                offset,
+                repetition,
+                rxMsg->data,
+                rxMsg->dataLeng);
 }

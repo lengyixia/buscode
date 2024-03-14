@@ -1,5 +1,5 @@
-#ifndef SERVICE_19_H
-#define SERVICE_19_H
+#ifndef Service_2e_H
+#define Service_2e_H
 
 #include <QWidget>
 #include "servicebase.h"
@@ -20,4 +20,4 @@ private:
     Ui::Service_19 *ui;
 };
 
-#endif // SERVICE_19_H
+#endif // Service_2e_H
