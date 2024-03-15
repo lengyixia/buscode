@@ -2,17 +2,29 @@
 #include "ui_service_delay.h"
 
 Service_Delay::Service_Delay(ModelItem *item, QWidget *parent)
-    : QWidget(parent),ServiceBase(item)
+    : ServiceBase(item,parent)
     , ui(new Ui::Service_Delay)
 {
     ui->setupUi(this);
-    ui->setupUi(this);
-    ui->leServiceName0xFE->setText(item->Name);
     int num=*(int*)item->userDefineData.data();
     ui->leDelay0xFE->setText(QString::number(num));
+
+
+    ui->serviceName->setText(item->Name);
+    connect(ui->serviceName,&QLineEdit::editingFinished,this,&ServiceBase::setName);
 }
 
 Service_Delay::~Service_Delay()
 {
     delete ui;
 }
+
+
+
+void Service_Delay::on_leDelay0xFE_editingFinished()
+{
+    int num=ui->leDelay0xFE->text().toInt();
+    QByteArray arr((char*)&num,sizeof(num));
+    item->serviceData=arr;
+}
+

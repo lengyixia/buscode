@@ -8,13 +8,24 @@ namespace Ui {
 class Service_23;
 }
 
-class Service_23 : public QWidget,public ServiceBase
+class Service_23 : public ServiceBase
 {
     Q_OBJECT
 
 public:
     explicit Service_23(ModelItem* item,QWidget *parent = nullptr);
     ~Service_23();
+
+private slots:
+
+
+    void on_cmbMemoryAddrLength0x23_currentIndexChanged(int index);
+
+    void on_memoryAddr_editingFinished();
+
+    void on_cmbMemorySizeLength0x23_currentIndexChanged(int index);
+
+    void on_leMemorySize0x23_editingFinished();
 
 private:
     Ui::Service_23 *ui;

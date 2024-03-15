@@ -40,7 +40,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QLineEdit" name="leServiceName0xFF">
+       <widget class="QLineEdit" name="serviceName">
         <property name="sizePolicy">
          <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
           <horstretch>0</horstretch>
@@ -75,7 +75,7 @@
        </spacer>
       </item>
       <item>
-       <widget class="QPushButton" name="pbLaunchService0xFF">
+       <widget class="QPushButton" name="launch">
         <property name="maximumSize">
          <size>
           <width>80</width>
@@ -100,8 +100,8 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>663</width>
-        <height>444</height>
+        <width>680</width>
+        <height>431</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_145">
@@ -112,16 +112,22 @@
          </property>
          <layout class="QGridLayout" name="gridLayout_61">
           <item row="2" column="1">
-           <widget class="QLineEdit" name="leResponseId0xFF">
+           <widget class="QLineEdit" name="respId">
             <property name="enabled">
              <bool>true</bool>
+            </property>
+            <property name="maxLength">
+             <number>8</number>
             </property>
            </widget>
           </item>
           <item row="1" column="1">
-           <widget class="QLineEdit" name="leReqId0xFF">
+           <widget class="QLineEdit" name="requestId">
             <property name="enabled">
              <bool>true</bool>
+            </property>
+            <property name="maxLength">
+             <number>8</number>
             </property>
            </widget>
           </item>
@@ -166,7 +172,7 @@
            </widget>
           </item>
           <item row="0" column="1">
-           <widget class="QRadioButton" name="rbFunctionalRequest0xFF">
+           <widget class="QRadioButton" name="isFunctionalRequest">
             <property name="text">
              <string>Functional Request</string>
             </property>
@@ -185,7 +191,7 @@
            <item>
             <widget class="QLabel" name="label_160">
              <property name="text">
-              <string>Raw Data:</string>
+              <string>Raw Data(hex):</string>
              </property>
             </widget>
            </item>
@@ -205,22 +211,16 @@
           </layout>
          </item>
          <item>
-          <widget class="QPlainTextEdit" name="pteRawData0xFF">
+          <widget class="QPlainTextEdit" name="userRawData">
            <property name="maximumSize">
             <size>
              <width>16777215</width>
              <height>173</height>
             </size>
            </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QTreeWidget" name="treeWidget">
-           <column>
-            <property name="text">
-             <string notr="true">1</string>
-            </property>
-           </column>
+           <property name="plainText">
+            <string/>
+           </property>
           </widget>
          </item>
          <item>
@@ -265,7 +265,7 @@
            </widget>
           </item>
           <item>
-           <widget class="QPlainTextEdit" name="pteRawDataDisplay0xFF">
+           <widget class="QPlainTextEdit" name="RawDataDisplay">
             <property name="readOnly">
              <bool>true</bool>
             </property>

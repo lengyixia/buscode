@@ -16,7 +16,7 @@ public:
         Colunm_Name=0,
         Colunm_State
     };
-    explicit ServiceGroupModel(QObject *parent = nullptr);
+    ServiceGroupModel(QObject *parent = nullptr,bool creatFromConfig=false);
 
     // Header:
     QVariant headerData(int section,
@@ -36,6 +36,12 @@ public:
 
     void AddNewGroup(ModelItem* GroupItem );
     void AddNewService(ModelItem* group,ModelItem* serviceItem);
+
+    void appendNewGroup(ModelItem* GroupItem );
+    void appendNewService(ModelItem* group,ModelItem* serviceItem);
+
+    void update();
+    ModelItem* getRootItem()const{return rootItem;}
 private:
     ModelItem *getItemOfIndex(const QModelIndex &index)const;
     ModelItem* rootItem;

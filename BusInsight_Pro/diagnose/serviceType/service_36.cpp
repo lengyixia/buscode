@@ -1,21 +1,23 @@
 #include "Service_36.h"
-#include "ui_Service_36.h"
+#include "ui_service_36.h"
 
 Service_36::Service_36(ModelItem *item, QWidget *parent)
-    : QWidget(parent),ServiceBase(item)
+   : ServiceBase(item,parent)
     , ui(new Ui::Service_36)
 {
     ui->setupUi(this);
-    ui->leServiceName0x36->setText(item->Name);
-    ui->rbFunctionalRequest0x36->setChecked(item->isFunctionalRequest);
-    ui->leReqId0x36->setText(QString::number(item->internalRequestId,16));
-    ui->leResponseId0x36->setText(QString::number(item->intermalResponseId,16));
-    ui->pteRawDataDisplay0x36->setPlainText(item->getDisplayData().toHex(' '));
+    connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
+    ui->serviceName->setText(item->Name);
+    connect(ui->serviceName,&QLineEdit::editingFinished,this,&ServiceBase::setName);
 
-    ui->pteRawData0x36->setPlainText(item->userDefineData.toHex());
+    ui->isFunctionalRequest->setChecked(item->isFunctionalRequest);
+    connect(ui->isFunctionalRequest,&QRadioButton::toggled,this,&ServiceBase::setIsFunctional);
 }
 
 Service_36::~Service_36()
 {
     delete ui;
 }
+
+
+

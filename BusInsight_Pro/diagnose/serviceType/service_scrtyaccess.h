@@ -8,13 +8,15 @@ namespace Ui {
 class Service_ScrtyAccess;
 }
 
-class Service_ScrtyAccess : public QWidget,public ServiceBase
+class Service_ScrtyAccess :public ServiceBase
 {
     Q_OBJECT
 
 public:
     explicit Service_ScrtyAccess(ModelItem* item,QWidget *parent = nullptr);
     ~Service_ScrtyAccess();
+
+private slots:
 
 private:
     Ui::Service_ScrtyAccess *ui;

@@ -3,6 +3,7 @@
 #include <QString>
 #include <QList>
 #include <QByteArray>
+#include <QTextBlock>
 
 enum ServiceState {
     RUNNING,
@@ -20,18 +21,17 @@ public:
         NewService
     };
 
-    ModelItem(const QString& nm, ItemKind kd, ModelItem *parent);
+    ModelItem();
+    ModelItem(const QString& nm, ItemKind kd, ModelItem *parent,bool creatFromConfig=false);
     ModelItem(const QString& nm,int serviceId,const QByteArray& initdata,const QByteArray& userData);
     ~ModelItem();
-
     //获取最终发送的数据
     QByteArray getTxData()const;
-    QByteArray getDisplayData()const;
-    //group
+    //basic
     QString Name;
     ItemKind kind;
-    int delayBetweenService;
 
+    //item
     int serviceId;
     bool isFunctionalRequest;//0:physical,1:function
     int internalRequestId; //本诊断服务使用的id
@@ -42,9 +42,10 @@ public:
     QByteArray userDefineData;
     bool isEnable;
     bool noResponse=false;//只发请求不要回复
-    bool userDataEnable=false;
+    bool useServiceId=true;
+    int useDataKind=0;//0:使用所有数据，1：使用用户数据，2：使用servicedata
     bool otherBool1=false;
-    bool otehrBool2=false;
+    bool otherBool2=false;
     QString DllPath;
     ServiceState state;
     QList<ModelItem*> child;

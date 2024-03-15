@@ -40,7 +40,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QLineEdit" name="leServiceName0x3D">
+       <widget class="QLineEdit" name="serviceName">
         <property name="sizePolicy">
          <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
           <horstretch>0</horstretch>
@@ -75,7 +75,7 @@
        </spacer>
       </item>
       <item>
-       <widget class="QPushButton" name="pbLaunchService0x3D">
+       <widget class="QPushButton" name="launch">
         <property name="maximumSize">
          <size>
           <width>80</width>
@@ -125,7 +125,7 @@
            </spacer>
           </item>
           <item row="2" column="1">
-           <widget class="QLineEdit" name="leResponseId0x3D">
+           <widget class="QLineEdit" name="respId">
             <property name="enabled">
              <bool>false</bool>
             </property>
@@ -139,7 +139,7 @@
            </widget>
           </item>
           <item row="1" column="1">
-           <widget class="QLineEdit" name="leReqId0x3D">
+           <widget class="QLineEdit" name="requestId">
             <property name="enabled">
              <bool>true</bool>
             </property>
@@ -157,10 +157,13 @@
             <property name="text">
              <string>Physical Request</string>
             </property>
+            <property name="checked">
+             <bool>true</bool>
+            </property>
            </widget>
           </item>
           <item row="0" column="1">
-           <widget class="QRadioButton" name="rbFunctionalRequest0x3D">
+           <widget class="QRadioButton" name="isFunctionalRequest">
             <property name="text">
              <string>Functional Request</string>
             </property>
@@ -194,7 +197,7 @@
         </layout>
        </item>
        <item>
-        <widget class="QPlainTextEdit" name="pteRawData0x3D">
+        <widget class="QPlainTextEdit" name="userRawData">
          <property name="maximumSize">
           <size>
            <width>16777215</width>
@@ -236,7 +239,7 @@
            </widget>
           </item>
           <item>
-           <widget class="QPlainTextEdit" name="pteRawDataDisplay0x3D">
+           <widget class="QPlainTextEdit" name="RawDataDisplay">
             <property name="readOnly">
              <bool>true</bool>
             </property>

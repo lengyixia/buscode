@@ -42,7 +42,7 @@ enum ModuleType{
 //属性组
 class AttriArray;
 typedef QSharedPointer<AttriArray> PAttriArray;
-
+typedef QPair<QString,PAttriArray> ChildPair;
 class AttriArray{
 public:
     explicit AttriArray(const QString& name);
@@ -54,13 +54,14 @@ public:
     void rmChild(const QString& name);
     QString getName()const;
     const QVariantMap& getAttriMap()const;
-    const QMap<QString,PAttriArray>& getChildren()const;
+    const QList<ChildPair>& getChildren()const;
     friend class Module;
     bool getHasChanged()const;
 private:
-    QVariantMap attriMap;
+    QVariantMap attriMap;  //存储节点的属性名称和值
     QString arrayName;
-    QMap<QString,PAttriArray> children;
+
+    QList<ChildPair> children; //存储节点的孩子
     void saveConfig(QDomDocument& doc, QDomElement &element)const; //保存属性和孩子的属性配置
     void loadConfig(const QDomElement& element);
 
@@ -83,13 +84,12 @@ public:
     void rmAttribudeArray(const QString& name);
     QString getModuleName()const;
     ModuleType getModuletype()const;
-    const QMap<QString,PAttriArray>& getAttriMap()const;
+    const QList<ChildPair>& getAttriMap()const;
     bool getHasChaged();
 private:
     QString m_ModuleName; //模块名字
     ModuleType m_ModuleType;
-    QMap<QString,PAttriArray> m_AttriMap;
-
+    QList<ChildPair> m_AttriMap;
     bool hasChange=false;
     void saveConfig(QDomDocument& doc, QDomElement &element);
     void loadConfig(const QDomElement& element);

@@ -454,6 +454,11 @@ void DevClient::recDevData(PBList list)
                       connection->getDevnameResult=true;
                       emit channelInfoChange();
                   }
+                  /// @date: 2024.03.13 change by mahg
+                  /// @brief:上位机可能发送  af80a5命令
+                  QString dname="";
+                  analysisCommandAnswer(dname,data);
+                  //-------------------
                   continue;
               }
               if(iscommand&&command==0xa1) //下位机错误上报

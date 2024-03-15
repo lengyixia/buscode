@@ -43,7 +43,7 @@
        </widget>
       </item>
       <item row="0" column="1">
-       <widget class="QLineEdit" name="leServiceName0x11">
+       <widget class="QLineEdit" name="serviceName">
         <property name="sizePolicy">
          <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
           <horstretch>0</horstretch>
@@ -78,7 +78,7 @@
        </spacer>
       </item>
       <item row="0" column="3">
-       <widget class="QPushButton" name="pbLaunchService0x11">
+       <widget class="QPushButton" name="launch">
         <property name="maximumSize">
          <size>
           <width>80</width>
@@ -115,14 +115,14 @@
          </property>
          <layout class="QGridLayout" name="gridLayout_12">
           <item row="0" column="1">
-           <widget class="QRadioButton" name="rbFunctionalRequest0x11">
+           <widget class="QRadioButton" name="isFunctionalRequest">
             <property name="text">
              <string>Functional Request</string>
             </property>
            </widget>
           </item>
           <item row="1" column="1">
-           <widget class="QLineEdit" name="leReqId0x11">
+           <widget class="QLineEdit" name="requestId">
             <property name="enabled">
              <bool>true</bool>
             </property>
@@ -142,7 +142,7 @@
            </spacer>
           </item>
           <item row="2" column="1">
-           <widget class="QLineEdit" name="leResponseId0x11">
+           <widget class="QLineEdit" name="respId">
             <property name="enabled">
              <bool>false</bool>
             </property>
@@ -166,6 +166,9 @@
            <widget class="QRadioButton" name="rbPhysicalRequest0x11">
             <property name="text">
              <string>Physcial Request</string>
+            </property>
+            <property name="checked">
+             <bool>true</bool>
             </property>
            </widget>
           </item>
@@ -278,7 +281,7 @@
            </widget>
           </item>
           <item>
-           <widget class="QPlainTextEdit" name="pteRawDataDisplay0x11">
+           <widget class="QPlainTextEdit" name="RawDataDisplay">
             <property name="readOnly">
              <bool>true</bool>
             </property>

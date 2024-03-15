@@ -1,22 +1,22 @@
 #include "service_84.h"
-#include "ui_Service_84.h"
+#include "ui_service_84.h"
 
 Service_84::Service_84(ModelItem *item, QWidget *parent)
-    : QWidget(parent),ServiceBase(item)
+  : ServiceBase(item,parent)
     , ui(new Ui::Service_84)
 {
     ui->setupUi(this);
+    connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
+    ui->serviceName->setText(item->Name);
+    connect(ui->serviceName,&QLineEdit::editingFinished,this,&ServiceBase::setName);
 
-    ui->leServiceName0x84->setText(item->Name);
-    ui->rbFunctionalRequest0x84->setChecked(item->isFunctionalRequest);
-    ui->leReqId0x84->setText(QString::number(item->internalRequestId,16));
-    ui->leResponseId0x84->setText(QString::number(item->intermalResponseId,16));
-    ui->pteRawDataDisplay0x84->setPlainText(item->getDisplayData().toHex(' '));
-
-    ui->pteRawData0x84->setPlainText(item->userDefineData.toHex());
+    ui->isFunctionalRequest->setChecked(item->isFunctionalRequest);
+    connect(ui->isFunctionalRequest,&QRadioButton::toggled,this,&ServiceBase::setIsFunctional);
 }
 
 Service_84::~Service_84()
 {
     delete ui;
 }
+
+

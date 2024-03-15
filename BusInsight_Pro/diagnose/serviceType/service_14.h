@@ -8,13 +8,23 @@ namespace Ui {
 class Service_14;
 }
 
-class Service_14 : public QWidget,public ServiceBase
+class Service_14 : public ServiceBase
 {
     Q_OBJECT
 
 public:
     explicit Service_14(ModelItem* item,QWidget *parent = nullptr);
     ~Service_14();
+
+private slots:
+
+    void on_rbCustomDTCGroup0x14_clicked();
+
+    void on_rbPreDefinedClear0x14_clicked();
+
+    void on_cmbPreDefinedClearType0x14_currentIndexChanged(int index);
+
+    void on_leCustomDTCGroup0x14_editingFinished();
 
 private:
     Ui::Service_14 *ui;
