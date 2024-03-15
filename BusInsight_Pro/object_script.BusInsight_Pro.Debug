@@ -61,6 +61,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/servicegroupmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/servicegroupsetting.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/servicemnu.o
+../../make-out/x86/mid/BusInsight_Pro/debug/udstracemodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/globalconstants.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/iconfig.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/blflogparser.o
@@ -214,9 +215,11 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_service_diagsessionctrl.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_service_ecureset.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_service_scrtyaccess.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_servicebase.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_servicegroupmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_servicegroupsetting.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_servicemnu.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_udstracemodel.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_graphicwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_logviewthread.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_logviewwidget.o

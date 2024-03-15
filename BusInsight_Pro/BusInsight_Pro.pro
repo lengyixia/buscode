@@ -147,6 +147,7 @@ HEADERS += \
     diagnose/servicegroupmodel.h \
     diagnose/servicegroupsetting.h \
     diagnose/servicemnu.h \
+    diagnose/udstracemodel.h \
     framedata.h \
     globalconstants.h \
     iconfig.h \
@@ -312,6 +313,7 @@ SOURCES += \
     diagnose/servicegroupmodel.cpp \
     diagnose/servicegroupsetting.cpp \
     diagnose/servicemnu.cpp \
+    diagnose/udstracemodel.cpp \
     globalconstants.cpp \
     iconfig.cpp \
 #    logwriter.cpp \

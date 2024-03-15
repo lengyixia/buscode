@@ -5,7 +5,10 @@
 #include "wizbus_dolin.h"
 #include "servicemnu.h"
 #include "servicegroupsetting.h"
-#include "QDebug"
+#include <QDebug>
+#include <QThread>
+#include <QTime>
+#include <QMessageBox>
 
 #include "service_84.h"
 #include "service_85.h"
@@ -37,16 +40,18 @@
 #include "service_ecureset.h"
 #include "service_scrtyaccess.h"
 #include "customsevice.h"
+#include "mainwindow.h"
 
 template<typename T>
-QWidget* makeServiceWidget(ModelItem* item,QWidget* parent){
-    QWidget* wd=new T(item,parent) ;
+ServiceBase* makeServiceWidget(ModelItem* item,QWidget* parent)
+{
+    ServiceBase* wd=new T(item,parent) ;
     return wd;
 }
 
 DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidget *parent)
     : QWidget(parent)
-    , ui(new Ui::DiagnoseWindow),canNum(canm),linNum(linm)
+    , ui(new Ui::DiagnoseWindow),canNum(canm),linNum(linm),windowName(titile)
 {
     ui->setupUi(this);
     setWindowTitle(titile);
@@ -54,15 +59,12 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     for(int i=0;i<canNum;i++){
         ui->busChannel->addItem(QString("CAN-%1").arg(i+1));
     }
-      ui->udsServiceManageTreeView->setColumnWidth(0,280);
-      //init
-      ui->udsServiceManageTreeView->header()->setDefaultAlignment(Qt::AlignCenter);
-      ui->udsServiceManageTreeView->header()->setHidden(true);
-      ui->udsServiceManageTreeView->expandAll();
-
       model = new ServiceGroupModel(this);
 
       ui->udsServiceManageTreeView->setModel(model);
+      ui->udsServiceManageTreeView->setColumnWidth(0,280);
+      //init
+      ui->udsServiceManageTreeView->header()->setDefaultAlignment(Qt::AlignCenter);
       ui->udsServiceManageTreeView->setAnimated(true);
       ui->udsServiceManageTreeView->header()->setVisible(true);
       ui->udsServiceManageTreeView->expandAll();
@@ -70,6 +72,176 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
       ui->udsServiceManageTreeView->setColumnWidth(0, 200);
       ui->udsServiceManageTreeView->setColumnWidth(1, 50);
       ui->udsServiceManageTreeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
+
+
+      qDebug()<<"set table";
+      traceModel=new UdsTraceModel(this);
+      ui->udsTraceTblView->setModel(traceModel);
+      ui->udsTraceTblView->setContextMenuPolicy(Qt::CustomContextMenu);
+      ui->udsTraceTblView->setSelectionMode(QAbstractItemView::ExtendedSelection);
+      ui->udsTraceTblView->horizontalHeader()->setStretchLastSection(true);
+      ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Time, 100);
+      ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Type, 60);
+      ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Result, 60);
+      ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Data, 500);
+
+      connect(this,&DiagnoseWindow::showDiagnoseError,this,[&](const QString& err){
+          QMessageBox::warning(this,"Warning",err);
+      });
+      connect(this,&DiagnoseWindow::showDiagnoseData,this,[&](const QString &dateTime,const QByteArray& data,bool isResponse,int ret){
+          pUTD dt;
+          dt.reset(new UdsTraceData{dateTime,isResponse,ret,data});
+          traceModel->appendData(std::move(dt));
+      });
+}
+
+ModelItem* makeItemByCfg(const WizbusPorject::PAttriArray& cfg){
+    auto item=new ModelItem();
+    item->Name= cfg->getName();
+    item->kind= (ModelItem::ItemKind)cfg->getAttriMap().value("kind").toInt();
+    item->serviceId= cfg->getAttriMap().value("serviceId").toInt();
+    item->isFunctionalRequest= cfg->getAttriMap().value("isFunctionalRequest").toBool();
+    item->isEnable= cfg->getAttriMap().value("isEnable").toBool();
+    item->noResponse= cfg->getAttriMap().value("noResponse").toBool();
+    item->useServiceId= cfg->getAttriMap().value("useServiceId").toBool();
+    item->otherBool1= cfg->getAttriMap().value("otherBool1").toBool();
+    item->otherBool2= cfg->getAttriMap().value("otherBool2").toBool();
+    item->internalRequestId= cfg->getAttriMap().value("internalRequestId").toInt();
+    item->intermalResponseId= cfg->getAttriMap().value("intermalResponseId").toInt();
+    item->useDataKind= cfg->getAttriMap().value("useDataKind").toInt();
+    item->DllPath= cfg->getAttriMap().value("DllPath").toString();
+    item->serviceData= QByteArray::fromHex(cfg->getAttriMap().value("serviceData").toString().toLatin1());
+    item->userDefineData= QByteArray::fromHex(cfg->getAttriMap().value("userDefineData").toString().toLatin1());
+
+    return item;
+
+}
+DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget *parent): QWidget(parent)
+    , ui(new Ui::DiagnoseWindow)
+{
+    ui->setupUi(this);
+    setWindowTitle(config->getName());
+    windowName=config->getName();
+    ui->stackedWidget_2->hide();
+    MainWindow::getLineNumbers(canNum,linNum);
+    for(int i=0;i<canNum;i++){
+        ui->busChannel->addItem(QString("CAN-%1").arg(i+1));
+    }
+
+    auto item=  config->getChild("BaiscSetting");
+    if(item)
+    {
+        basicSetting.chanel=item->getAttriMap().value("chanel").toInt();
+        basicSetting.protocol=item->getAttriMap().value("protocol").toInt();
+        basicSetting.udsprotocol=item->getAttriMap().value("udsprotocol").toInt();
+        basicSetting.enable=item->getAttriMap().value("enable").toInt();
+    }
+    item=  config->getChild("DocanSetting") ;
+    if(item)
+    {
+        docanSetting.requestId=item->getAttriMap().value("requestId").toInt();
+        docanSetting.responseId=item->getAttriMap().value("responseId").toInt();
+        docanSetting.canFdEnable=item->getAttriMap().value("canFdEnable").toBool();
+        docanSetting.canfdDlc=item->getAttriMap().value("canfdDlc").toInt();
+        docanSetting.brsEnable=item->getAttriMap().value("brsEnable").toBool();
+        docanSetting.enableReqExtId=item->getAttriMap().value("enableReqExtId").toBool();
+        docanSetting.reqExtId=item->getAttriMap().value("reqExtId").toString();
+
+        docanSetting.enableFramePading=item->getAttriMap().value("enableFramePading").toBool();
+        docanSetting.framePading=item->getAttriMap().value("framePading").toString();
+
+        docanSetting.enableRespExtId=item->getAttriMap().value("enableRespExtId").toBool();
+        docanSetting.respExtId=item->getAttriMap().value("respExtId").toString();
+
+        docanSetting.enableFCPading=item->getAttriMap().value("enableFCPading").toBool();
+        docanSetting.FCPading=item->getAttriMap().value("FCPading").toString();
+
+        docanSetting.blockSize=item->getAttriMap().value("blockSize").toString();
+        docanSetting.stMin=item->getAttriMap().value("stMin").toString();
+    }
+
+    item=  config->getChild("DolinSetting") ;
+    if(item)
+    {
+        dolinSetting.serviceType=item->getAttriMap().value("serviceType").toInt();
+        dolinSetting.P2Time=item->getAttriMap().value("P2Time").toString();
+        dolinSetting.enablePading=item->getAttriMap().value("enablePading").toBool();
+        dolinSetting.pading=item->getAttriMap().value("pading").toString();
+        dolinSetting.stMin=item->getAttriMap().value("stMin").toString();
+        dolinSetting.nad=item->getAttriMap().value("nad").toString();
+    }
+
+    item=  config->getChild("DoipSetting") ;
+    if(item)
+    {
+        doipSetting.ecuAddrType=item->getAttriMap().value("ecuAddrType").toInt();
+        doipSetting.unicastPort=item->getAttriMap().value("unicastPort").toInt();
+        doipSetting.unicastIp=item->getAttriMap().value("unicastIp").toInt();
+        doipSetting.multicastIp=item->getAttriMap().value("multicastIp").toInt();
+        doipSetting.multicastPort=item->getAttriMap().value("multicastPort").toInt();
+        doipSetting.directConnectIp=item->getAttriMap().value("directConnectIp").toInt();
+
+    }
+
+    //创建model
+    qDebug()<<"heeeeeeeeeeeeeeee";
+    item=  config->getChild("ServiceTree") ;
+    model = new ServiceGroupModel(this,true);
+    if(item)
+    {
+        auto rootitem=item->getChild("Root");
+        if(rootitem)
+        {
+            auto serviceg=rootitem->getChildren();
+            for(auto& group:serviceg)
+            {
+                qDebug()<<"groupname:"<<group.second->getName();
+                auto modeitem=makeItemByCfg(group.second);
+                model->appendNewGroup(modeitem);
+                for(auto& itm:group.second->getChildren())
+                {
+                    auto subitem=makeItemByCfg(itm.second);
+                    model->appendNewService(modeitem,subitem);
+                }
+            }
+        }
+    }
+
+    ui->udsServiceManageTreeView->setModel(model);
+    ui->udsServiceManageTreeView->setColumnWidth(0,280);
+    //init
+    ui->udsServiceManageTreeView->header()->setDefaultAlignment(Qt::AlignCenter);
+    ui->udsServiceManageTreeView->setAnimated(true);
+    ui->udsServiceManageTreeView->header()->setVisible(true);
+    ui->udsServiceManageTreeView->expandAll();
+    ui->udsServiceManageTreeView->setContextMenuPolicy(Qt::CustomContextMenu);
+    ui->udsServiceManageTreeView->setColumnWidth(0, 200);
+    ui->udsServiceManageTreeView->setColumnWidth(1, 50);
+    ui->udsServiceManageTreeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
+
+
+    qDebug()<<"set table";
+    traceModel=new UdsTraceModel(this);
+    ui->udsTraceTblView->setModel(traceModel);
+    ui->udsTraceTblView->setContextMenuPolicy(Qt::CustomContextMenu);
+    ui->udsTraceTblView->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    ui->udsTraceTblView->horizontalHeader()->setStretchLastSection(true);
+    ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Time, 100);
+    ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Type, 60);
+    ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Result, 60);
+    ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Data, 500);
+
+    connect(this,&DiagnoseWindow::showDiagnoseError,this,[&](const QString& err){
+        QMessageBox::warning(this,"Warning",err);
+    });
+    connect(this,&DiagnoseWindow::showDiagnoseData,this,[&](const QString &dateTime,const QByteArray& data,bool isResponse,int ret){
+        pUTD dt;
+        dt.reset(new UdsTraceData{dateTime,isResponse,ret,data});
+        traceModel->appendData(std::move(dt));
+    });
+
+
+
 }
 
 DiagnoseWindow::~DiagnoseWindow()
@@ -106,10 +278,143 @@ void DiagnoseWindow::setLinNum(int num)
     }
 }
 
-int DiagnoseWindow::sendDiagnoseCmd(const QByteArray &cmd, bool needResponse)
+bool DiagnoseWindow::sendDiagnoseCmd(ModelItem *item)
 {
+    if(item->kind!=ModelItem::ServiceItem)
+        return true;
+    ConnObject &connObj =  AppSingleton<ConnObject>::instance();
+    switch(ui->protocalBox->currentIndex())
+    {
+    case 0:
+    {
+        QByteArray name=connObj.getRealName(ui->busChannel->currentText()).toLatin1();
+        if(name.isEmpty())
+        {
+            emit showDiagnoseError("运行诊断错误,请绑定端口");
+            return false;
+        }
+        wbSetDoCanIds(name.data(),item->internalRequestId,item->intermalResponseId);
+        QByteArray data=item->getTxData();
 
+        int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),0);
+        QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        emit showDiagnoseData(time,data,false,ret);
+        if(item->noResponse)
+            return true;
+        QThread::msleep(100);
+        wb_uint8_t response[4096];
+        wb_uint16_t sz=sizeof(response);
+        ret=wbRecvDoCanData(name.data(),response,&sz,1000);
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        emit showDiagnoseData(time,QByteArray((char*)response,sz),true,ret);
+
+        return true;
+
+    }
+    break;
+    case 1:
+    {
+        QByteArray name=connObj.getRealName(ui->busChannel->currentText()).toLatin1();
+        QByteArray data=item->getTxData();
+        if(name.isEmpty())
+            return false;
+
+        int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
+        QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        emit showDiagnoseData(time,QByteArray(data),true,ret);
+        if(item->noResponse)
+            return true;
+        QThread::msleep(100);
+        wbSendDoLinData(name.data(),nullptr,0);
+        wb_uint8_t id ,nad;
+        wb_uint8_t response[4096];
+        wb_uint16_t respSz=sizeof(response);
+        ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,1000);
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        emit showDiagnoseData(time,QByteArray((char*)response,respSz),true,ret);
+        return true;
+    }
+    break;
+    case 2: //DOIP
+    {
+
+        return true;
+    }
+    }
+    return false;
 }
+
+void DiagnoseWindow::sendServiceDiagnoseCmd(ModelItem *item)
+{
+    if(item->kind!=ModelItem::ServiceItem)
+        return;
+    if(item->serviceId==0xfe)
+    {
+        QThread::msleep(item->userDefineData.toInt());
+        return;
+    }
+    ConnObject &connObj =  AppSingleton<ConnObject>::instance();
+    switch(ui->protocalBox->currentIndex())
+    {
+    case 0:
+    {
+        QByteArray name=connObj.getRealName(ui->busChannel->currentText()).toLatin1();
+        if(name.isEmpty())
+        {
+            emit showDiagnoseError("运行诊断错误,请绑定端口");
+            return ;
+        }
+        wbSetDoCanIds(name.data(),item->internalRequestId,item->intermalResponseId);
+        QByteArray data=item->getTxData();
+
+        int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),0);
+        QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        emit showDiagnoseData(time,data,false,ret);
+        if(item->noResponse)
+            return ;
+        QThread::msleep(100);
+        wb_uint8_t response[4096];
+        wb_uint16_t sz=sizeof(response);
+        ret=wbRecvDoCanData(name.data(),response,&sz,1000);
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        emit showDiagnoseData(time,QByteArray((char*)response,sz),true,ret);
+
+        return ;
+
+    }
+    break;
+    case 1:
+    {
+        QByteArray name=connObj.getRealName(ui->busChannel->currentText()).toLatin1();
+        QByteArray data=item->getTxData();
+        if(name.isEmpty())
+            return ;
+
+        int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
+        QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        emit showDiagnoseData(time,QByteArray(data),true,ret);
+        if(item->noResponse)
+            return;
+        QThread::msleep(100);
+        wbSendDoLinData(name.data(),nullptr,0);
+        wb_uint8_t id ,nad;
+        wb_uint8_t response[4096];
+        wb_uint16_t respSz=sizeof(response);
+        ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,1000);
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        emit showDiagnoseData(time,QByteArray((char*)response,respSz),true,ret);
+        return ;
+    }
+    break;
+    case 2: //DOIP
+    {
+
+        return ;
+    }
+    }
+    return;
+}
+
 
 void DiagnoseWindow::on_DiagSetting_clicked()
 {
@@ -236,6 +541,7 @@ void DiagnoseWindow::on_udsServiceManageTreeView_doubleClicked(const QModelIndex
     case ModelItem::NewGroup:
     {
         auto ServiceGroup=new ModelItem("ServiceGroup",ModelItem::ServiceGroup,nullptr);
+        ServiceGroup->userDefineData="0";
         model->AddNewGroup(ServiceGroup);
     }
     break;
@@ -256,7 +562,7 @@ void DiagnoseWindow::on_udsServiceManageTreeView_clicked(const QModelIndex &inde
         return;
     case   ModelItem::ServiceGroup:
     {
-        auto serviceGroupSet=new ServiceGroupSetting(ui->infoDisWidget);
+        auto serviceGroupSet=new ServiceGroupSetting(item,this,ui->infoDisWidget);
         ui->infoDisWidget->setDisplayWidget(serviceGroupSet);
         serviceGroupSet->show();
         return;
@@ -281,11 +587,13 @@ void DiagnoseWindow::on_udsServiceManageTreeView_clicked(const QModelIndex &inde
     break;
     case ModelItem::ServiceItem:
         {
-        QWidget* widget=nullptr;
+        ServiceBase* widget=nullptr;
         switch(item->serviceId)
         {
         case 0x10:
+            {
             widget=makeServiceWidget<Service_DiagSessionCtrl>(item,ui->infoDisWidget);
+            }
             break;
         case 0x11:
             widget=makeServiceWidget<Service_ECUReset>(item,ui->infoDisWidget);
@@ -376,8 +684,13 @@ void DiagnoseWindow::on_udsServiceManageTreeView_clicked(const QModelIndex &inde
             break;
 
         }
-        ui->infoDisWidget->setDisplayWidget(widget);
-        widget->show();
+        if(widget)
+        {
+            ui->infoDisWidget->setDisplayWidget(widget);
+            widget->initPage();
+            connect(widget,&ServiceBase::startDiag,this,&DiagnoseWindow::sendServiceDiagnoseCmd);
+            widget->show();
+        }
         }
 
         break;

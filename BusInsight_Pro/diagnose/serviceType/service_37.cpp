@@ -1,22 +1,22 @@
 #include "Service_37.h"
-#include "ui_Service_37.h"
+#include "ui_service_37.h"
 
 Service_37::Service_37(ModelItem *item, QWidget *parent)
-    : QWidget(parent),ServiceBase(item)
+   : ServiceBase(item,parent)
     , ui(new Ui::Service_37)
 {
     ui->setupUi(this);
+    connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
+    ui->serviceName->setText(item->Name);
+    connect(ui->serviceName,&QLineEdit::editingFinished,this,&ServiceBase::setName);
 
-    ui->leServiceName0x37->setText(item->Name);
-    ui->rbFunctionalRequest0x37->setChecked(item->isFunctionalRequest);
-    ui->leReqId0x37->setText(QString::number(item->internalRequestId,16));
-    ui->leResponseId0x37->setText(QString::number(item->intermalResponseId,16));
-    ui->pteRawDataDisplay0x37->setPlainText(item->getDisplayData().toHex(' '));
-
-    ui->pteRawData0x37->setPlainText(item->userDefineData.toHex());
+    ui->isFunctionalRequest->setChecked(item->isFunctionalRequest);
+    connect(ui->isFunctionalRequest,&QRadioButton::toggled,this,&ServiceBase::setIsFunctional);
 }
 
 Service_37::~Service_37()
 {
     delete ui;
 }
+
+

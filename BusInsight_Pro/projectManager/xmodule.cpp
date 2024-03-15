@@ -1,5 +1,5 @@
 #include "xmodule.h"
-
+#include <QDebug>
 /// @date: 2023.08.30 change by name
 /// @brief:
 using namespace WizbusPorject;
@@ -16,12 +16,12 @@ Module::~Module()
 
 PAttriArray Module::creatAttribudeArray(const QString &name)
 {
-    if(name.isEmpty()||m_AttriMap.contains(name))
+    if(name.isEmpty())
         return nullptr;
     PAttriArray child =nullptr;
     try{
         child.reset(new AttriArray(name));
-        m_AttriMap[name]=child;
+        m_AttriMap<<qMakePair(name,child);
         hasChange=true;
         return child;
     }
@@ -33,13 +33,23 @@ PAttriArray Module::creatAttribudeArray(const QString &name)
 
 PAttriArray Module::getAttribudeArray(const QString &name) const
 {
-    return m_AttriMap.value(name);
+    for(auto& p:m_AttriMap)
+        if(p.first==name)
+            return p.second;
+    return nullptr;
 }
 
 void Module::rmAttribudeArray(const QString &name)
 {
-   int num= m_AttriMap.remove(name);
-    hasChange=(bool)num;
+    for(auto iter=m_AttriMap.begin();iter!=m_AttriMap.end();iter++)
+    {
+        if(iter->first==name)
+        {
+            m_AttriMap.erase(iter);
+            hasChange=true;
+            break;
+        }
+    }
 }
 
 QString Module::getModuleName() const
@@ -52,7 +62,7 @@ ModuleType Module::getModuletype() const
     return m_ModuleType;
 }
 
-const QMap<QString, PAttriArray> &Module::getAttriMap() const
+const QList<ChildPair> &Module::getAttriMap() const
 {
     return m_AttriMap;
 }
@@ -70,25 +80,28 @@ void Module::saveConfig(QDomDocument &doc, QDomElement &element)
 
     for(auto& p:m_AttriMap)
     {
-        auto arr=doc.createElement("attribudeArray");
-        p->saveConfig(doc,arr);
+        auto arr=doc.createElement("SubItems");
+        p.second->saveConfig(doc,arr);
         element.appendChild(arr);
     }
 }
 
 void Module::loadConfig(const QDomElement &element)
 {
-    auto attri=element.firstChildElement("attribudeArray");
-    while(!attri.isNull())
+    auto SubItems=element.firstChildElement("SubItems");
+    if(SubItems.isNull())
+        return;
+    auto item=SubItems.firstChildElement("SubItem");
+    while(!item.isNull())
     {
-        auto name=attri.firstChildElement("attriArrayName").text();
+        auto name=item.firstChildElement("ItemName").text();
         auto Attr=creatAttribudeArray(name);
         if(!Attr)
         {
             return;
         }
-        Attr->loadConfig(attri);
-        attri=attri.nextSiblingElement("attribudeArray");
+        Attr->loadConfig(item);
+        item=item.nextSiblingElement("SubItem");
     }
     hasChange=false;
 }
@@ -99,7 +112,7 @@ bool Module::getHasChaged()
         return true;
     for(auto& con:m_AttriMap)
     {
-        if(con->getHasChanged())
+        if(con.second->getHasChanged())
             return true;
     }
     return false;
@@ -129,7 +142,7 @@ PAttriArray AttriArray::addChild(const QString& name)
   PAttriArray child =nullptr;
   try{
       child.reset(new AttriArray(name));
-      children[name]=child;
+      children.append(qMakePair(name,child));
       changed=true;
       return child;
   }
@@ -141,59 +154,77 @@ PAttriArray AttriArray::addChild(const QString& name)
 
 PAttriArray AttriArray::getChild(const QString &name) const
 {
-  return children.value(name);
+    for(auto be=children.begin();be!=children.end();be++)
+        if(be->first==name)
+            return be->second;
+    return nullptr;
 }
 
 void AttriArray::rmChild(const QString &name)
 {
-  int num=children.remove(name);
-  changed=bool(num);
+    for(auto be=children.begin();be!=children.end();be++)
+        if(be->first==name)
+        {
+            children.erase(be);
+            changed=true;
+            break;
+        }
 }
 
 void AttriArray::saveConfig(QDomDocument &doc, QDomElement &element) const
 {
-  auto nm=doc.createElement("attriArrayName");
+  auto item=doc.createElement("SubItem");
+  element.appendChild(item);
+
+  auto nameItem=doc.createElement("ItemName");
   auto nmt=doc.createTextNode(arrayName);
-  nm.appendChild(nmt);
-  element.appendChild(nm);
-  for(auto iter=attriMap.begin();iter!=attriMap.end();iter++)
+  nameItem.appendChild(nmt);
+  item.appendChild(nameItem);
+
+  if(!attriMap.isEmpty())
   {
-      element.setAttribute(iter.key(),iter.value().toString());
+      auto attibutes=doc.createElement("Attribudes");
+
+      for(auto iter=attriMap.begin();iter!=attriMap.end();iter++)
+      {
+          attibutes.setAttribute(iter.key(),iter.value().toString());
+      }
+      item.appendChild(attibutes);
   }
 
-
-  auto chr=doc.createElement("children");
-  for(auto i=children.begin();i!=children.end();i++){
-      auto chd=doc.createElement("child");
-      chr.appendChild(chd);
-      i.value()->saveConfig(doc,chd);
+  if(!children.isEmpty())
+  {
+      auto chr=doc.createElement("SubItems");
+      for(auto i=children.begin();i!=children.end();i++){
+          i->second->saveConfig(doc,chr);
+      }
+      item.appendChild(chr);
   }
-  element.appendChild(chr);
 }
 
 void AttriArray::loadConfig(const QDomElement &element)
 {
-  auto attrList=element.attributes();
+  auto Attribudes=element.firstChildElement("Attribudes");
+  auto attrList=Attribudes.attributes();
   for(int i=0;i<attrList.size();i++) //读取所有属性
   {
       auto node= attrList.item(i);
       attriMap[node.nodeName()]=node.nodeValue();
   }
 
-  auto chren=element.firstChildElement("children");
-  if(!chren.isNull())
+  auto SubItems=element.firstChildElement("SubItems");
+  if(!SubItems.isNull())
   {
-      auto child=chren.firstChildElement("child");
-      while(!child.isNull())
+      auto SubItem=SubItems.firstChildElement("SubItem");
+      while(!SubItem.isNull())
       {
-            auto name=child.firstChildElement("attriArrayName").text();
-            auto ch=addChild(name);
-            if(ch)
-            {
-                children[name]=ch;
-                ch->loadConfig(child);
-            }
-            child=child.nextSiblingElement("child");
+        auto name=SubItem.firstChildElement("ItemName").text();
+        auto ch=addChild(name);
+        if(ch)
+          {
+              ch->loadConfig(SubItem);
+          }
+        SubItem=SubItem.nextSiblingElement("SubItem");
       }
   }
   changed=false;
@@ -205,7 +236,7 @@ bool AttriArray::getHasChanged() const
       return true;
   for(auto& child:children)
   {
-      if(child->getHasChanged())
+      if(child.second->getHasChanged())
             return true;
   }
   return false;
@@ -221,7 +252,7 @@ const QVariantMap &AttriArray::getAttriMap() const
   return attriMap;
 }
 
-const QMap<QString, PAttriArray> &AttriArray::getChildren() const
+const QList<ChildPair> &AttriArray::getChildren() const
 {
   return children;
 }

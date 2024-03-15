@@ -48,6 +48,11 @@ void CanConfigurationWidget::setActive(bool active)
     }
 }
 
+void CanConfigurationWidget::setpythonValue(CanPeriodicMessage *msg)
+{
+    onUpdateMsgModel(msg,true);
+}
+
 void CanConfigurationWidget::initMsgView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages)
 {
     HierarchicalHeaderView *hv = new HierarchicalHeaderView(Qt::Horizontal, ui->msgTableView);
@@ -186,6 +191,15 @@ void CanConfigurationWidget::onUpdateMsgModel(CanPeriodicMessage* msg,bool updat
     {
         if(m_periodicMessages[i]==msg)
         {
+            flag = true;
+            break;
+        }
+
+        /// @date: 2024.03.13 change by jyq
+        /// @brief:python 发送数据修改
+        if(m_periodicMessages[i]->getId() == msg->getId())
+        {
+            m_periodicMessages[i] = msg;
             flag = true;
             break;
         }

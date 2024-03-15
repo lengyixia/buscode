@@ -19,21 +19,14 @@ PyContainer::PyContainer(QObject *parent)
     : QObject(parent)
     , m_console(nullptr)
 {
-//    PythonQt::init(/*PythonQt::IgnoreSiteModule|*/PythonQt::RedirectStdOut);
-//    auto connection1 = QObject::connect(PythonQt::self(), &PythonQt::pythonStdOut, [&](const QString &s){
-//        qInfo() << "pyStdout:" << s;
-//    });
-//    auto connection2 = QObject::connect(PythonQt::self(), &PythonQt::pythonStdErr, [&](const QString &s){
-//        qInfo() << "pyStderr:" << s;
-//    });
-
     {
-        m_wrapperModule = PythonQt::self()->createModuleFromFile("SapaPyLib", "SapaPyLib.py");
-        m_context = PythonQt::self()->getMainModule();
+        m_wrapperModule = PythonQt::self()->createModuleFromFile("SapaPyLib", "SapaPyLib.py"); //加载"SapaPyLib.py"的python模块
+        m_context = PythonQt::self()->getMainModule(); //获取主python模块
         QString runPath = QDir::homePath() + "/AppData/Local/SapaProject/python/";
         QString code = "import sys\nif \'" + runPath + "\' not in sys.path:\n    sys.path.append(\'" + runPath +"\')";
-        m_context.evalScript(code);
+        m_context.evalScript(code); //将目录添加到Python系统路径中
     }
+    //将BsMessage和BsSignalInfo两个c++类注册到python中，这将允许python使用c++类的实例
     PythonQt::self()->registerCPPClass("BsMessage", "", "bsWrapper", PythonQtCreateObject<BsMessageWrapper>);
     PythonQt::self()->registerCPPClass("BsSignalInfo", "", "bsWrapper", PythonQtCreateObject<BsSignalInfoWrapper>);
 }
@@ -54,11 +47,12 @@ void PyContainer::evalFile(const QString &filePath)
     m_context.evalFile(filePath);
 }
 
+//执行python脚本，并返回结果
 QVariant PyContainer::evalScript(const QString &script, int start)
 {
     QVariant result;
 
-    PYTHONQT_GIL_SCOPE;
+    PYTHONQT_GIL_SCOPE; //保证线程安全
     result = m_context.evalScript(script, start);
 
     return result;
@@ -73,6 +67,7 @@ QVariant PyContainer::evalScript(const QString &script, int start)
 //    qInfo()<<"3";
 //}
 
+//调用由callable参数指定的Python函数或方法，传递参数args和关键字参数kwargs
 QVariant PyContainer::call(const QString &callable, const QVariantList &args, const QVariantMap &kwargs)
 {
     PYTHONQT_GIL_SCOPE;
@@ -110,6 +105,7 @@ void PyContainer::addBsCore(BsCore *bscore)
     m_wrapperModule.addObject("m_bscore", bscore);
 }
 
+//用文件中评估的内容创建一个 Python 模块。该模块与指定的 moduleName 相关联
 void PyContainer::evalFileByModuleName(const QString &filePath, const QString &moduleName)
 {
     m_modules.insert(moduleName, PythonQt::self()->createModuleFromFile(moduleName, filePath));
@@ -127,10 +123,6 @@ QVariant PyContainer::callByModuleName(const QString &moduleName,
 
     PYTHONQT_GIL_SCOPE;
     return m_modules[moduleName].call(callable, args, kwargs);
-//    if (!m_modules.contains(moduleName + "-" + callable)) {
-//       m_modules.insert(moduleName + "-" + callable, PythonQt::self()->createModuleFromFile(moduleName, scriptPath));
-//    }
-//    m_modules[moduleName + "-" + callable].call(callable, args, kwargs);
 }
 
 void PyContainer::deleteModule(QString moduleName){

@@ -43,5 +43,8 @@ private:
     void sendLinMessage();
     void sendFxrMessage();
 };
+typedef BusDataFrame* BusDataFrameptr;
+Q_DECLARE_METATYPE(BusDataFrame);
+Q_DECLARE_METATYPE(BusDataFrameptr);
 
 #endif // BUSDATAFRAME_H

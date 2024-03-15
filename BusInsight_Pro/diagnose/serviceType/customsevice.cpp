@@ -1,20 +1,33 @@
 #include "customsevice.h"
 #include "ui_customsevice.h"
 
-CustomSevice::CustomSevice(ModelItem *info, QWidget *parent)
-    : QWidget(parent),ServiceBase(info)
+
+CustomSevice::CustomSevice(ModelItem *item, QWidget *parent)
+    :ServiceBase(item,parent)
     , ui(new Ui::CustomSevice)
 {
     ui->setupUi(this);
-    ui->leServiceName0xFF->setText(item->Name);
-    ui->rbFunctionalRequest0xFF->setChecked(item->isFunctionalRequest);
-    ui->leReqId0xFF->setText(QString::number(item->internalRequestId,16));
-    ui->leResponseId0xFF->setText(QString::number(item->intermalResponseId,16));
+    ui->serviceName->setText(item->Name);
+
     ui->ckSuppressPosRes0xFF->setChecked(item->noResponse);
-    ui->pteRawDataDisplay0xFF->setPlainText(item->getDisplayData().toHex(' '));
+
+    connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
+
+    ui->serviceName->setText(item->Name);
+    connect(ui->serviceName,&QLineEdit::editingFinished,this,&ServiceBase::setName);
+
+    ui->isFunctionalRequest->setChecked(item->isFunctionalRequest);
+    connect(ui->isFunctionalRequest,&QRadioButton::toggled,this,&ServiceBase::setIsFunctional);
+
 }
 
 CustomSevice::~CustomSevice()
 {
     delete ui;
 }
+
+void CustomSevice::on_ckSuppressPosRes0xFF_toggled(bool checked)
+{
+    item->noResponse= checked;
+}
+

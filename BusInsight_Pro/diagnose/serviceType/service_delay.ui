@@ -40,7 +40,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QLineEdit" name="leServiceName0xFE">
+       <widget class="QLineEdit" name="serviceName">
         <property name="sizePolicy">
          <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
           <horstretch>0</horstretch>
@@ -75,7 +75,7 @@
        </spacer>
       </item>
       <item>
-       <widget class="QPushButton" name="pbLaunchService0xFE">
+       <widget class="QPushButton" name="launch">
         <property name="maximumSize">
          <size>
           <width>80</width>

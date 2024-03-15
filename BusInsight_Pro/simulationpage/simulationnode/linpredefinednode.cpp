@@ -44,10 +44,13 @@ void LinPredefinedNode::onLeftButtonDoubleClicked()
 
 void LinPredefinedNode::setActiveState(bool active)
 {
-//    /// @date: 2024.02.23 change by jyq
-//    /// @brief:lin ecu Disable不生效
-//    for(auto *msg : m_linperiodicMsgs)
-//    {
-//        msg->setActive(active);
-//    }
+    if(!m_nodeConfigureWidget)
+    {
+        m_nodeConfigureWidget = new LinConfigurationWidget(Channel(Channel::LinChannel,m_chnName),m_linperiodicMsgs,false,this);
+        m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
+        m_nodeConfigureWidget->resize(1000,700);
+    }
+    m_nodeConfigureWidget->setWindowTitle(this->getName());
+    m_nodeConfigureWidget->close();
+    m_nodeConfigureWidget->setActive(active);
 }

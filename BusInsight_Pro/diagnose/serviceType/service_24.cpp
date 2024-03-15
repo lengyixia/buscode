@@ -1,23 +1,33 @@
 #include "Service_24.h"
-#include "ui_Service_24.h"
+#include "ui_service_24.h"
 
 Service_24::Service_24(ModelItem *item, QWidget *parent)
-    : QWidget(parent),ServiceBase(item)
+    : ServiceBase(item,parent)
     , ui(new Ui::Service_24)
 {
     ui->setupUi(this);
-    ui->leServiceName0x24->setText(item->Name);
-    ui->rbFunctionalRequest0x24->setChecked(item->isFunctionalRequest);
-    ui->leReqId0x24->setText(QString::number(item->internalRequestId,16));
-    ui->leResponseId0x24->setText(QString::number(item->intermalResponseId,16));
-    ui->pteRawDataDisplay0x24->setPlainText(item->getDisplayData().toHex(' '));
-
-    ui->leDataIdentifier0x24->setText(item->serviceData.toHex(' '));
+    ui->leDataIdentifier0x24->setText(item->userDefineData.toHex(' '));
 
     //初始化用户数据
+
+    connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
+    ui->serviceName->setText(item->Name);
+    connect(ui->serviceName,&QLineEdit::editingFinished,this,&ServiceBase::setName);
+
+    ui->isFunctionalRequest->setChecked(item->isFunctionalRequest);
+    connect(ui->isFunctionalRequest,&QRadioButton::toggled,this,&ServiceBase::setIsFunctional);
 }
 
 Service_24::~Service_24()
 {
     delete ui;
 }
+
+void Service_24::on_leDataIdentifier0x24_editingFinished()
+{
+    QByteArray data=QByteArray::fromHex(ui->leDataIdentifier0x24->text().trimmed().toLatin1());
+    if(data.size()<2)
+        data.prepend((char)0x00);
+    setUserDefineDataArray(data.left(2));
+}
+

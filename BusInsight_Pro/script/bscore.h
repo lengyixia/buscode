@@ -6,6 +6,10 @@
 
 #include "msgfilter.h"
 #include "eventThread.h"
+#include "projectsavehelper.h"
+#include "simulationarea.h"
+#include "simulationpage.h"
+#include "canpredefinednode.h"
 
 #include <QObject>
 #include <QList>
@@ -14,6 +18,7 @@
 #include "framedata.h"
 #include <QSharedPointer>
 #include <functional>
+#include <QMetaType>
 
 class BsMessage
 {
@@ -128,7 +133,7 @@ public:
 
         bool isLogging = false;
         QString logFileName;
-        MsgFilter *msgFilter;
+        MsgFilter msgFilter;
 
     };
 
@@ -136,7 +141,7 @@ public:
     ~BsCore();
     bool getRegisterFuc(const QString &moduleName, eventType type, QVariant para, QString &fucName);
     bool getRegisterFucByModule(const QString &moduleName, eventType type, QVariant para, QString &fucName);
-    void addNodeFile(const QString &filePath, QVariant parent);
+    void addNodeFile(const QString &filePath, QString parent);
     void transToStrPara(BsCore::eventType type, const QVariant &para, QString &strPara);
     bool moduleExist(const QString &moduleName) { return m_modulesInfo.contains(moduleName); }
     void deleteModule(QString moduleName);
@@ -188,6 +193,11 @@ public slots:
     /// @brief:python还没找到传递C++枚举值的办法，传递整形量，在函数里转化成枚举值
 //    int setActivedFilter(MsgFilter::FilterType t, const QString &moduleName);
     int setActivedFilter(int t, const QString &moduleName);
+
+    //接收总线消息
+    void recvRawMsg(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+    void processMessage(const std::shared_ptr<BusDataFrame>& msg);
+    void processSignal(const std::shared_ptr<BusDataFrame>& msg,const QString signame);
 
     bool byteArrayPy2Cpp(QByteArray data)
     {
@@ -256,9 +266,6 @@ signals:
     void eventTriggerByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para);
 public:
     QMutex m_containerMutex;
-
-private:
-    void convertSlotId(QString &para_temp);
 
 private:
     QByteArray m_byteArrayData{QByteArrayLiteral("\x11\x22\x00\x44\x55\x00")};

@@ -15,6 +15,8 @@ public:
     void appendData(const std::shared_ptr<BusDataFrame> &dataframe,bool isFiltered = false);
     void removeAllData();
     void updateUi();
+    void pythonSetFilter(const QString &data);
+    void pythonRemoveFilter(const QString &data);
 
 signals:
     void filterDataChange();

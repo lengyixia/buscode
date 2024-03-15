@@ -41,6 +41,8 @@
 #include "customaction.h"
 
 extern bool isChinese;
+int MainWindow::cannums=0;
+int MainWindow::linnums=0;
 Myproxystyle::Myproxystyle(const QString &titleName)
     : QProxyStyle(QStyleFactory::create("Fusion"))
     , m_titleName(titleName)
@@ -107,46 +109,57 @@ void MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QString &win
     }
     CustomAction *option = new CustomAction(windowName,true);
     connect(option,&CustomAction::labelClick,this,[=]()
-            {
-                auto temp_mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
-                if (dynamic_cast<MyMdiArea *>(sub->mdiArea()) != temp_mdi)
-                {
-                    temp_mdi->addSubWindow(sub);
+    {
+        auto temp_mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+        if (dynamic_cast<MyMdiArea *>(sub->mdiArea()) != temp_mdi)
+        {
+            temp_mdi->addSubWindow(sub);
 
-                    temp_mdi->activeSubWindow();
-                }
-                sub->showNormal();
-                sub->widget()->show();
-                temp_mdi->setActiveSubWindow(sub);
+            temp_mdi->activeSubWindow();
+        }
+        sub->showNormal();
+        sub->widget()->show();
+        temp_mdi->setActiveSubWindow(sub);
 
-                if(!temp_mdi->subWidgetList.contains(sub))
-                {
-                    temp_mdi->subWidgetList.append(sub);
-                    temp_mdi->m_funcitonsession.append(widget);
-                }
+        if(!temp_mdi->subWidgetList.contains(sub))
+        {
+            temp_mdi->subWidgetList.append(sub);
+            temp_mdi->m_funcitonsession.append(widget);
+        }
 
-            });
+    });
     connect(option,&CustomAction::delClick,this,[=]()
-            {
-                //    m_actmenu->addAction("delete",[=]()
-                //    {
-                for (int i = 0;i<ui->tabWidget->count();i++)
-                {
-                    auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
-                    if(mdi->m_funcitonsession.contains(widget))
-                    {
-                        mdi->removeSubWindow(sub);
-                        mdi->subWidgetList.removeOne(sub);
-                        mdi->m_funcitonsession.removeOne(widget);
-                    }
-                }
-                delete widget;
-                delete sub;
-                menu->close();
-                menu->removeAction(option);
-            });
+    {
+        // 弹出对话框询问用户是否确定删除
+        QMessageBox::StandardButton reply;
+        if(isChinese){
+            reply = QMessageBox::question(this, "确认", "您确定要删除吗?",
+                                          QMessageBox::Yes|QMessageBox::No);
+        }else {
+            reply = QMessageBox::question(this, "Confirmation", "Are you sure you want to delete?",
+                                          QMessageBox::Yes|QMessageBox::No);
+        }
+        if (reply == QMessageBox::No) {
+            return;
+        }
 
-//    btn->setMenu(menu);
+        for (int i = 0;i<ui->tabWidget->count();i++)
+        {
+            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
+            if(mdi->m_funcitonsession.contains(widget))
+            {
+                mdi->removeSubWindow(sub);
+                mdi->subWidgetList.removeOne(sub);
+                mdi->m_funcitonsession.removeOne(widget);
+            }
+        }
+        delete widget;
+        delete sub;
+        menu->close();
+        menu->removeAction(option);
+    });
+
+    //    btn->setMenu(menu);
     menu->addAction(option);
 }
 
@@ -542,8 +555,8 @@ MainWindow::MainWindow(QWidget *parent)
 
     //初始化默认接口数量
     ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
-    connect(&proObj,&ProjectObject::canNumChange,this,&MainWindow::getCANnum);
-    connect(&proObj,&ProjectObject::linNumChange,this,&MainWindow::getLINnum);
+    connect(&proObj,&ProjectObject::canNumChange,this,&MainWindow::setCANnum);
+    connect(&proObj,&ProjectObject::linNumChange,this,&MainWindow::setLINnum);
 
     //初始化发送线程
     m_canSendThread = new QThread(this);
@@ -977,6 +990,12 @@ void MainWindow::newDefaultDiagsession()
     newDiagsession();
 }
 
+void MainWindow::getLineNumbers(int &m_cannum, int &m_linnum)
+{
+    m_cannum=cannums;
+    m_linnum=linnums;
+}
+
 QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
 {
 
@@ -1066,6 +1085,11 @@ void MainWindow::quickCreateGraphic()
 void MainWindow::quickCreateData()
 {
     newDataWindow();
+}
+
+void MainWindow::quickCrateTrace()
+{
+    newTraceWindow();
 }
 
 void MainWindow::quickShowDbWindow()
@@ -1176,12 +1200,12 @@ void MainWindow::saveRecentOpenProject()
 /// @date: 2023.08.30 change by ly
 /// @brief:
 /// 初始化页面时，获取默认的通道配置数
-void MainWindow::getCANnum(int num)
+void MainWindow::setCANnum(int num)
 {
     cannums = num;
 }
 
-void MainWindow::getLINnum(int num)
+void MainWindow::setLINnum(int num)
 {
     linnums = num;
 }
@@ -1467,6 +1491,7 @@ void MainWindow::on_sapyide_clicked()
         ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
         connect(&proObj,&ProjectObject::canNumChange,msapyIDE,&pythonIDE::updateCAN);
         connect(&proObj,&ProjectObject::linNumChange,msapyIDE,&pythonIDE::updateLIN);
+        connect(&proObj,&ProjectObject::fxrNumChange,msapyIDE,&pythonIDE::updateFr);
         msapyIDE->setWindowFlags(Qt::Drawer);
         msapyIDE->show();
     }

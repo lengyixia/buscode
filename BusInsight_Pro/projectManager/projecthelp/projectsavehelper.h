@@ -36,6 +36,10 @@ public:
     MainWindow *getMainwindow();
     QList<GraphicWidget*> getGraphicList();
     QList<DataWindow*> getDataWindowList();
+    QList<SendCanMsgWidget* >getCanMsgWidgetList();
+    QList<SendFxrMsgWidget* >getFxrMsgWidgetList();
+    QList<SimulationPage* >getSimulationPageList();
+    QList<TracePage* >getTracePageList();
     int getCanStatWindowNum() { return m_canStatisticsList.size();};
     int getLinStatWindowNum() { return m_linStatisticsList.size();};
 
@@ -99,7 +103,6 @@ private:
     void clearToolBtnAction(QMenu *menu);
     void closeDialog(QDialog *d);
     bool confirmCloseProject();
-
 private:
     MainWindow *m_mainWindow = nullptr;
     //名字以界面看到的文字命名

@@ -7,6 +7,8 @@
 #include "linsigmodel.h"
 #include "linsigdelegate.h"
 #include "projectobject.h"
+#include "connobject.h"
+#include "wizbus_lin.h"
 
 LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeriodicMessage *> &linPeriodicMsgs, bool canSetChn, QWidget *parent)
     : QWidget(parent)
@@ -34,7 +36,48 @@ LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeri
 
 LinConfigurationWidget::~LinConfigurationWidget()
 {
+    /// @date: 2024.03.08 change by jyq
+    /// @brief:删除lin界面时，lin消息停止发送
+    for(int i=0;i<m_linPeriodicMsgs.size();++i)
+    {
+        m_linPeriodicMsgs[i]->setEnable(false);
+    }
     delete ui;
+}
+
+void LinConfigurationWidget::setActive(bool active)
+{
+    if(this->windowTitle() != "Schedule Table")
+    {
+        QString realName = AppSingleton<ConnObject>::instance().getRealName(m_channel.name);
+        if(realName.isEmpty()) return;
+        if(!active){
+            for(int i=0;i < m_linPeriodicMsgs.size();++i)
+            {
+                int ret = wbClearLinSlaveData(realName.toLatin1().data(),m_linPeriodicMsgs[i]->getId());
+                qDebug() << ret;
+            }
+        }else
+        {
+            for(int i=0;i < m_linPeriodicMsgs.size();++i)
+            {
+                int ret = 0;
+
+                ret = wbSetLinSlaveData(realName.toLatin1().data(),
+                                        m_linPeriodicMsgs[i]->getId(),
+                                        (wb_uint8_t *)m_linPeriodicMsgs[i]->getMessage().data(),
+                                        m_linPeriodicMsgs[i]->getMessageLen(),1);
+
+                qDebug() << __LINE__ << ret;
+
+                ret = wbEnableLinSlaveData(realName.toLatin1().data(),
+                                           m_linPeriodicMsgs[i]->getId(),
+                                           1);
+
+                qDebug() << __LINE__ << ret;
+            }
+        }
+    }
 }
 
 void LinConfigurationWidget::onLinMsgModelDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight)

@@ -1,17 +1,22 @@
 #include "Service_FB.h"
-#include "ui_Service_FB.h"
+#include "ui_service_FB.h"
 
 Service_FB::Service_FB(ModelItem* item,QWidget *parent)
-    : QWidget(parent),ServiceBase(item)
+   : ServiceBase(item,parent)
     , ui(new Ui::Service_FB)
 {
     ui->setupUi(this);
-    ui->leServiceName0xFB->setText(item->Name);
-    ui->leReqId0xFB->setText(QString::number(item->internalRequestId,16));
-    ui->leResponseId0xFB->setText(QString::number(item->intermalResponseId,16));
+
+    connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
+    ui->serviceName->setText(item->Name);
+    connect(ui->serviceName,&QLineEdit::editingFinished,this,&ServiceBase::setName);
+
 }
 
 Service_FB::~Service_FB()
 {
     delete ui;
 }
+
+
+

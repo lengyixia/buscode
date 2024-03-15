@@ -73,6 +73,7 @@ public:
 
     void quickCreateGraphic();
     void quickCreateData();
+    void quickCrateTrace();
     void quickShowDbWindow();
     void initbutton();
     pythonIDE *mgetSapyIDE() const;
@@ -110,6 +111,7 @@ private:
 
 public slots:
     void newDefaultDiagsession();
+    static void getLineNumbers(int& cannum,int& linnum);
 
 private slots:
     void onLeftBtnsClicked(int idx);
@@ -136,8 +138,8 @@ private slots:
     void on_loadDatabaseBtn_clicked();
     void on_hardwareBtn_clicked();
 
-    void getCANnum(int num);
-    void getLINnum(int num);
+    void setCANnum(int num);
+    void setLINnum(int num);
     void onAddPagebtnClicked();
 
     void closeTab(const int& index);
@@ -216,8 +218,8 @@ private:
     MyMdiArea *m_mdiArea = nullptr;
     MyMdiArea *m_mdiArea1 = nullptr;
     QMenu* m_windowbtn=nullptr;
-    int cannums = 0;
-    int linnums = 0;
+    static int cannums;
+    static int linnums;
 
     QDialog *m_interfaceDialog = nullptr;
 

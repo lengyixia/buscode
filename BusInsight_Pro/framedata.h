@@ -87,6 +87,7 @@ typedef QSharedPointer<FrameData> FrameDataPtr;
 Q_DECLARE_METATYPE(FrameData);
 Q_DECLARE_METATYPE(FrameDataPtr);
 
+
 class FrameDataWrapper {
 public:
     FrameDataWrapper()
