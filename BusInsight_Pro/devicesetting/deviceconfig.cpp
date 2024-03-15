@@ -1478,16 +1478,36 @@ void DeviceConfig::on_cycChnNameCb_currentTextChanged(const QString &text)
         if(type == Channel::CanChannel)
         {
             itemList << "CAN STD" << "CAN FD";
+            ui->tblPeriodicMsg->showColumn(4);
         }
         else if(type == Channel::LinChannel)
         {
             itemList << "LIN STD";
+            ui->tblPeriodicMsg->hideColumn(4);
         }
+        //        for(int i =0;i<ui->tblPeriodicMsg->rowCount();++i)
+        //        {
+        //            QComboBox *cb = static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3));
+        //            cb->clear();
+        //            cb->addItems(itemList);
+        //        }
+
         for(int i =0;i<ui->tblPeriodicMsg->rowCount();++i)
         {
             QComboBox *cb = static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3));
             cb->clear();
             cb->addItems(itemList);
+
+            QCheckBox *checkBox = static_cast<QCheckBox*>(ui->tblPeriodicMsg->cellWidget(i,4));
+            connect(cb, QOverload<int>::of(&QComboBox::currentIndexChanged), [this, checkBox,cb](int index){
+                if(index >= 0)
+                {
+                    if(cb->currentText() == "CAN STD")
+                        checkBox->setEnabled(false);
+                    else
+                        checkBox->setEnabled(true);
+                }
+            });
         }
     }
     queryCyclicMesssage();

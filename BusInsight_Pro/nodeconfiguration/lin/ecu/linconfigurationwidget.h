@@ -2,6 +2,7 @@
 #define LINCONFIGURATIONWIDGET_H
 
 #include <QWidget>
+#include <QDebug>
 #include "channel.h"
 class LinPeriodicMessage;
 class LinMsgModel;
@@ -20,6 +21,7 @@ public:
     explicit LinConfigurationWidget(const Channel &chn,QList<LinPeriodicMessage*> &linPeriodicMsgs,bool canSetChn,QWidget *parent = nullptr);
     ~LinConfigurationWidget();
 
+    void setActive(bool active);
 private slots:
     void onLinMsgModelDataChanged(const QModelIndex &topLeft,const QModelIndex &bottomRight);
     void onLinSigModelDataChanged(const QModelIndex &topLeft,const QModelIndex &bottomRight);
