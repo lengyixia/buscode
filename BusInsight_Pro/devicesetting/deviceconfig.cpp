@@ -990,6 +990,7 @@ void DeviceConfig::initCanPage()
 
 void DeviceConfig::queryLinSettings(int chnIdx)
 {
+    on_pbLIN1SSTDeleteAll_clicked();
     ui->linGroupBox->setEnabled(false);
     const QString vChnName = QString("LIN-%1").arg(chnIdx);
     const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
@@ -1060,7 +1061,9 @@ void DeviceConfig::configureLinSettings()
     }
     //2.设置波特率
     {
-        quint16 rate = 0;
+        bool ok = false;
+        quint16 rate = ui->linSpeed1->text().toUInt(&ok);
+        if(!ok) rate = 19200;
         ret = wbSetLinBaudrate(rChnName.toLatin1().data(),rate);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
     }

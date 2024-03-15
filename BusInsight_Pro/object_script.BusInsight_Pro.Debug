@@ -4,7 +4,6 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/logtocsvconvertor.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/appconfig.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/canbittiming.o
-../../make-out/x86/mid/BusInsight_Pro/debug/carconfigdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/carconfigwindow.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/databasepage.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/interfacepage.o
@@ -130,6 +129,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/filtertreewidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/mappingloadrow.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/netwrokdisplaytree.o
+../../make-out/x86/mid/BusInsight_Pro/debug/pulleyfilter.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/sizesigscrollarea.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/timecurve.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/addnode.o
@@ -164,7 +164,6 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_log2csv.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_logtocsvconvertor.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_appconfig.o
-../../make-out/x86/mid/BusInsight_Pro/debug/moc_carconfigdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_carconfigwindow.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_databasepage.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_interfacepage.o
@@ -265,6 +264,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_filtertreewidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_mappingloadrow.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_netwrokdisplaytree.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_pulleyfilter.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_sizesigscrollarea.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_timecurve.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_tristatebutton.o

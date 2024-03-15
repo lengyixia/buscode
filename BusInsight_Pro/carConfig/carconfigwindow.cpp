@@ -1,64 +1,57 @@
-﻿#include "carconfigwindow.h"
+#include "carconfigwindow.h"
 #include "ui_carconfigwindow.h"
-#include <QFileDialog>
-#include <QDebug>
-#include <QDir>
-#include <QComboBox>
-#include <QThread>
-#include <QTimer>
-#include <QDoubleValidator>
-#include <QSettings>
-#include <QDomElement>
-#include "carconfigdialog.h"
-//#include "xblock.h"
-#include "appsingleton.h"
+#include "appmessagebox.h"
+#include "pulleyfilter.h"
+#include "projectobject.h"
+#include "connobject.h"
 #include "databasemanager.h"
 
-#include <QMessageBox>
+#include <QDebug>
+#include <QSettings>
+#include <QtXlsx>
+#include <QDomDocument>
+#include <QFileDialog>
+#include <QInputDialog>
+#include <QComboBox>
 
+#include "wizbus_flexray.h"
 
-#define debug(arg) qDebug() << __func__ << __LINE__ << arg
+static const QString carCfgPrmFrameName = "CemBackBoneFr06";
+static const QList<QString> carConfigSignals { "VehCfgPrmBlkIDBytePosn1",
+                                               "VehCfgPrmCCPBytePosn2",
+                                               "VehCfgPrmCCPBytePosn3",
+                                               "VehCfgPrmCCPBytePosn4",
+                                               "VehCfgPrmCCPBytePosn5",
+                                               "VehCfgPrmCCPBytePosn6",
+                                               "VehCfgPrmCCPBytePosn7",
+                                               "VehCfgPrmCCPBytePosn8",
+                                               "VehCfgPrm_UB" };
 
-CarConfigWindow::CarConfigWindow(/*IProject *pro, */QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::CarConfigWindow)
-//    m_pro(pro)
+static const QString carCfgPrmExtFrameName = "CemBackBoneFr23";
+static const QList<QString> carConfigExtSignals{"VehCfgPrmExtBlkIDBytePosn1",
+                                                "VehCfgPrmExtCCPBytePosn2",
+                                                "VehCfgPrmExtCCPBytePosn3",
+                                                "VehCfgPrmExtCCPBytePosn4",
+                                                "VehCfgPrmExtCCPBytePosn5",
+                                                "VehCfgPrmExtCCPBytePosn6",
+                                                "VehCfgPrmExtCCPBytePosn7",
+                                                "VehCfgPrmExtCCPBytePosn8",
+                                                "VehCfgPrmExt_UB"};
+
+CarConfigWindow::CarConfigWindow(QWidget *parent)
+    : QDialog(parent)
+    , ui(new Ui::CarConfigWindow)
+    , m_lastDir("./")
 {
     ui->setupUi(this);
+    setWindowFlags(windowFlags() | Qt::Drawer);
 
-    ui->leCarCfgPath->setReadOnly(true);
+    m_sendTimer = new QTimer(this);
+    connect(m_sendTimer,&QTimer::timeout,this,&CarConfigWindow::onTimeOut);
+    setSendStatus(false);
 
-    /// @date: 2023.04.10 change by laiyh
-    /// @brief:隐藏标题栏？图标
-    setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
-
-    /// @date: 2023.04.23 change by laiyh
-    /// @brief:设定固定的字体大小
-    QFont font_1;
-    QFont font_2;
-    font_2.setPixelSize(16);
-    font_2.setBold(true);
-    ui->groupBox->setFont(font_2);
-    ui->groupBox_2->setFont(font_2);
-
-    font_1.setPixelSize(15);
-    font_1.setBold(false);
-    ui->buttonBox->setFont(font_1);
-    ui->label->setFont(font_1);
-    ui->label_2->setFont(font_1);
-    ui->label_3->setFont(font_1);
-    ui->leCCUpdateInterval->setFont(font_1);
-    ui->leCarCfgPath->setFont(font_1);
-    ui->pbLoadCarCfg->setFont(font_1);
-    ui->pbStart->setFont(font_1);
-    ui->pbSetupCarCfg->setFont(font_1);
-
-
-
-
-    m_timer = new QTimer(this);
-    m_timer->setInterval(50);
-    connect(m_timer, &QTimer::timeout, this, &CarConfigWindow::sendCarConfig);
+    connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::fxrNumChange,this,&CarConfigWindow::onFxrChnNumChange);
+    onFxrChnNumChange(AppSingleton<ProjectObject>::instance().getChannelNum(Channel::FxrChannel));
 }
 
 CarConfigWindow::~CarConfigWindow()
@@ -66,293 +59,513 @@ CarConfigWindow::~CarConfigWindow()
     delete ui;
 }
 
-const ASAM::FIBEX::FBSignal* CarConfigWindow::getSignalByName(const QString &frameName, const QString &sigName)
+bool CarConfigWindow::parseFile(const QString &fileName)
 {
-    // XFrameData fd;
-    // for (auto &item : m_pSendDatas) {
-    //     if (item.name() == frameName) {
-    //         QList<Modifier> &modifiers = item.m_modifiers;
-    //         for (auto &modifier : modifiers) {
-    //             if (modifier.m_xDbSignal.name() == sigName) {
-    //                 debug(modifier.m_xDbSignal.name() << "signame :" << sigName);
-    //                 return modifier.m_xDbSignal.getFibexSignalPtr();
-    //             }
-    //         }
-    //     }
-    // }
+    qDeleteAll(m_configData);
+    m_configData.clear();
+    m_isXlsxFile = false;
 
-    return nullptr;
+    QString suffix = QFileInfo(fileName).suffix();
+    if(suffix=="ini") return parseIniFile(fileName);
+    else if(suffix=="xlsx") return parseXlsxFile(fileName);
+    else if(suffix=="vsysvar") return parseVsysvarFile(fileName);
+    else if(suffix=="carconfig") return parseCarconfigFile(fileName);
+    return false;
 }
 
-void CarConfigWindow::updateFrMsgSignal(const QString &frameName, const QList<QString> signalLists, const QList<double> sigPhyValues)
+bool CarConfigWindow::parseIniFile(const QString &fileName)
 {
-//    if (signalLists.size() != sigPhyValues.size()) return;
-
-//    TotalMessage &totalmsgs = AppSingleton<TotalMessage>::instance();
-
-//    ASAM::FIBEX::File *file = DataBaseManager::Instance()->getFibexHandler(0);
-//    if (file == nullptr) {
-//        debug("file is null");
-//        return;
-//    }
-
-//	//QMessageBox::information(this, "Warning", "updateFrMsgSignal-1");
-	
-//    m_pNetwork = file->fibex();
-//    if (m_pNetwork == nullptr) {
-//        debug("m_pNetwork is null");
-//        return;
-//    }
-
-//	auto frame = m_pNetwork->getFrameByName(frameName);
-//    //m_pNode = m_pNetwork->getNodeByName(m_nodeName);
-//    //if (m_pNode == nullptr) {
-//    //    return;
-//    //}
-//	FibexFrameKey key(frame->m_slotId, frame->m_baseCycle, frame->m_cycleRepetition);
-
-//    QSharedPointer<XFrameData> fd;
-//    fd = totalmsgs.GetFlexrayFrame(key, m_pNetwork, (int)BUS_FLEXRAY1);
-
-///*
-//	QMessageBox::information(this, "Warning", "updateFrMsgSignal-2");
-
-//    for (auto frame : m_pNode->m_outputFrames) {
-//        if (frame->name() == frameName) {
-//            FibexFrameKey key(frame->m_slotId, frame->m_baseCycle, frame->m_cycleRepetition);
-//            fd = totalmsgs.GetFrame(key, m_pNetwork, (int)BUS_FLEXRAY1);
-//            break;
-//        }
-//    }
-//    */
-
-//    if (fd.isNull()) {
-//        return;
-//    }
-
-//	//QMessageBox::information(this, "Warning", "updateFrMsgSignal-4");
-//    int i = 0;
-//    for (auto signal : signalLists) {
-//        const QByteArray &ba = fd.data()->data();
-//        QList<Modifier> &modifiers = fd.data()->m_modifiers;
-
-//        for (auto &modifier : modifiers) {
-//            if (modifier.m_xDbSignal.name() == signal) {
-//                double rawValue = sigPhyValues.at(i++);
-//                modifier.m_rawValue = rawValue;
-//                modifier.m_phyValue = modifier.m_xDbSignal.getFibexSignalPtr()->rawToPhysicalValue(modifier.m_rawValue);
-
-//                ASAM::FIBEX::FBSignal *pSignal = const_cast<ASAM::FIBEX::FBSignal *>(modifier.m_xDbSignal.getFibexSignalPtr());
-//                if (pSignal) {
-
-//                    pSignal->encode((uint8_t *)ba.data(), modifier.m_rawValue);
-//                    pSignal->m_rawValue = rawValue;
-//                }
-//                break;
-//            }
-//        }
-//    }
-//    fd.data()->setEnable(true);
-//    FRCommander::updateFrMsg2Device(*(fd.data()), m_pro, true);
-}
-
-void CarConfigWindow::on_pbLoadCarCfg_clicked()
-{
-    // static QString filePath;
-    // QString cfgName = QFileDialog::getOpenFileName(this,
-    //                                                QString("Open .carconfig or .vsysvar file"), filePath,
-    //                                                tr("Car Cofnig File (*.carconfig *.vsysvar *.xlsx *.xls);;All Files (*.*)"));
-    // if (cfgName.isEmpty()) return;
-    // //    QStringList cfgNames = QFileDialog::getOpenFileNames(this, QString("open Execls or ini File"));
-    // //    if (cfgNames.isEmpty()) return;
-    // QFileInfo fi(cfgName);
-    // filePath = fi.absolutePath();
-    // //    debug(cfgName);
-    // //    debug(filePath);
-    // ui->leCarCfgPath->setText(cfgName);
-
-    // // 1. pasre file
-    // // 2. generate config and car config draw setup dialog
-    // if (m_carConfigDialog == nullptr) {
-    //     m_carConfigDialog = new CarConfigDialog(cfgName, this);
-    // }
-    // m_carConfigDialog->parseFile(cfgName);
-    // m_carConfigDialog->showNormal();
-}
-
-void CarConfigWindow::on_pbSetupCarCfg_clicked()
-{
-    // if (m_carConfigDialog == nullptr) {
-    //     QMessageBox::information(this, "Warning", "Please load the car config file first");
-    //     return;
-    // }
-    // m_carConfigDialog->showNormal();
-}
-
-void CarConfigWindow::addMsg(const QString &frameName)
-{
-    // 1. 找到msg
-//    static QHash<QString, FibexFrameKey> fbframes;
-//    ASAM::FIBEX::Fibex *pNetwork = DataBaseManager::Instance()->getFibexHandler(0)->fibex();
-//    if (pNetwork == nullptr) {
-//        return;
-//    }
-//    // init hastable frameName to fbframe
-//    if (fbframes.isEmpty()) {
-//        auto channel = pNetwork->m_channels.values().at(0);
-//        for (auto iter = channel->m_frames.begin(); iter != channel->m_frames.end(); iter++) {
-//            fbframes.insert(((ASAM::FIBEX::FBFrame*)iter.value())->name(), iter.key());
-//            debug(((ASAM::FIBEX::FBFrame*)iter.value())->name());
-//        }
-//    }
-
-//    FibexFrameKey msgKey = fbframes[frameName];
-
-//    XFrameData fd(msgKey, pNetwork, BUS_FLEXRAY1);
-
-//    m_pSendDatas.append(fd);
-
-//    FRCommander::updateFrMsg2Device(fd, m_pro, true);
-}
-
-void CarConfigWindow::initMsgToSend(const QStringList &msglist)
-{
-    for (auto msg : msglist) {
-        addMsg(msg);
+    QSettings settings(fileName,QSettings::IniFormat);
+    auto groups = settings.childGroups();
+    for(const auto &group : groups)
+    {
+        CarConfigItem *item = new CarConfigItem;
+        item->itemName = settings.value("itemName").toString();
+        item->currentText = settings.value("currentIndex").toString();
+        int size = settings.beginReadArray("Array");
+        for(int i =0;i<size;++i)
+        {
+            settings.setArrayIndex(i);
+            item->ccp = group;
+            item->itemValues.append(settings.value("Value").toString());
+            item->itemInfos.append(settings.value("Info").toString());
+        }
+        settings.endArray();
+        settings.endGroup();
+        m_configData.insert(item->ccp.toUInt(), item);
     }
+    return true;
 }
 
-void CarConfigWindow::on_pbStart_clicked()
+bool CarConfigWindow::parseXlsxFile(const QString &fileName)
 {
-    // start all frames
-    static bool enable = false;
+    m_isXlsxFile = true;
+    QXlsx::Document xlsx(fileName);
+    QXlsx::Worksheet *sheet = xlsx.currentWorksheet();
+    // 获取工作表的所有合并单元格
+    QList<QXlsx::CellRange> mergedCells = sheet->mergedCells();
 
-    m_UpdateInterval = ui->leCCUpdateInterval->text().toULong();
+    // 遍历每个合并单元格
+    // 遍历每个单元格
+    for (int row = 1; row <= sheet->dimension().lastRow(); ++row)
+    {
+        QVariant mergedValueFirstColumn = sheet->read(row, 1);
+        QList<QXlsx::CellRange> mergedCellsInSecondColumn;
+        foreach (QXlsx::CellRange mergedRange, mergedCells)
+        {
+            if (mergedRange.firstRow() == row && mergedRange.firstColumn() == 2)
+            {
+                mergedCellsInSecondColumn.append(mergedRange);
+            }
+        }
 
-    enable = !enable;
-    if (enable) {
-        m_timer->setInterval(m_UpdateInterval);
-        m_timer->start();
-        ui->pbStart->setText("Stop");
+        // 判断第一列的值有效且第二列的值存在时才进行打印
+        if (mergedValueFirstColumn.isValid() && !mergedCellsInSecondColumn.isEmpty())
+        {
+            CarConfigItem *item = new CarConfigItem;
+
+            item->ccp = mergedValueFirstColumn.toString();
+            qInfo() << "Value in first column for row" << row << ":" << mergedValueFirstColumn;
+
+            foreach (QXlsx::CellRange mergedRange, mergedCellsInSecondColumn)
+            {
+                QVariant mergedValueSecondColumn = sheet->read(mergedRange.firstRow(), mergedRange.firstColumn());
+                item->itemName = mergedValueSecondColumn.toString();
+
+                int leng = mergedRange.lastRow() - mergedRange.firstRow();
+                for(int i = 0;i < leng + 1;i++)
+                {
+                    QVariant value = sheet->read(mergedRange.firstRow() + i,4);
+                    qInfo() << "Value :" << value;
+                    item->itemValues.append(value.toString());
+                    QVariant value_2 = sheet->read(mergedRange.firstRow() + i,5);
+                    qInfo() << "Value :" << value_2;
+                    item->itemInfos.append(value_2.toString());
+                }
+                qDebug() << "Value in second column for row" << row << ":" << mergedValueSecondColumn;
+            }
+            m_configData.insert(item->ccp.toUInt(), item);
+        }
+    }
+    qDebug() << "mergedCells.size():" << mergedCells.size();
+    if(mergedCells.size() < 500) //进行简单区分，后续可能会有问题
+    {
+        AppMessageBox::information(this, "Tip","Please load the configuration table file '.xlsx'.");
+        return false;
+    }
+    AppMessageBox::information(this,"Tip","Please continue loading the solution result file '.xlsx'.");
+    if(!calXlsxFileResult())
+    {
+        return false;
+    }
+    return true;
+}
+
+bool CarConfigWindow::calXlsxFileResult()
+{
+    QString cfgName = QFileDialog::getOpenFileName(this,
+                                                   QString("Open Excel File"),
+                                                   m_lastDir,
+                                                   tr("Excel Files (*.xlsx)"));
+    if (cfgName.isEmpty()) return false;
+    m_lastDir = QFileInfo(cfgName).absolutePath();
+
+    if (cfgName.endsWith("xlsx"))
+    {
+        QXlsx::Document xlsx(cfgName);
+
+
+            QXlsx::Worksheet *sheet = xlsx.currentWorksheet();
+            qInfo() << "row :" << sheet->dimension().lastRow();
+            for(int i = 0;i < 11;i++){
+                QVariant st1 = sheet->read(2,6+i);
+                QString kind = st1.toString();
+
+                QList<QVariant> list;
+                quint32 index;
+                QMap<quint32,QString> second;
+                for (int row = 4; row <= sheet->dimension().lastRow(); ++row)
+                {
+                    QVariant indx = sheet->read(row,1);
+                    index = indx.toUInt();
+
+                    QVariant st = sheet->read(row, 6+i);
+                    second.insert(index,st.toString());
+
+                    //qInfo()<<"map :index : Value" << index << st.toString();
+                }
+                m_configKind.insert(kind,second);
+                //qInfo() << "list :" << kind;
+                //qInfo() << "====================";
+            }
+
+            QStringList items;
+            for(const QString& kind : m_configKind.keys()) {
+                items.append(kind);
+            }
+
+            if(items.size() < 3)
+            {
+                AppMessageBox::information(this,"提示","请加载正确的结算结果文件.xlsx");
+                return false;
+            }
+
+            bool ok;
+            QString selectedKind = QInputDialog::getItem(this, "Select ", "Choose a Vehicle Model:", items, 0, false, &ok,Qt::Drawer);
+            if (!ok) return false; // 用户取消选择
+
+            //updata config
+            QMap<quint32, QString> updata;
+            if (m_configKind.contains(selectedKind)) {
+                updata = m_configKind.value(selectedKind);
+                // 进一步处理 updata
+                for(auto it = updata.begin();it != updata.end();it++){
+                    quint32 index = it.key();
+                    CarConfigItem *configItem = m_configData.value(index);
+                    if(configItem){
+                        configItem->currentText = it.value();
+                    }else {
+                        CarConfigItem *item_new = new CarConfigItem;
+                        item_new->ccp = QString::number(index);
+                        item_new->currentText = it.value();
+                        m_configData.insert(item_new->ccp.toUInt(),item_new);
+                    }
+                }
+            } else {
+                qInfo() << "can not find.";
+            }
+
+    }
+    return true;
+}
+
+bool CarConfigWindow::parseVsysvarFile(const QString &fileName)
+{
+    QDomDocument document;
+    QFile file(fileName);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return false;
     } else {
-        ui->pbStart->setText("Start");
-        m_timer->stop();
-        disableCarConfig(carCfgPrmFrameName);
-        disableCarConfig(carCfgPrmExtFrameName);
+        QByteArray text = file.readAll();
+        QTextCodec::ConverterState state;
+        QTextCodec *codec = QTextCodec::codecForName("UTF-8");
+        QString strtext = codec->toUnicode( text.constData(), text.size(), &state);
+        if (state.invalidChars > 0) {
+            strtext = QTextCodec::codecForName( "GBK" )->toUnicode(text);
+        }
+        else {
+            strtext = text;
+        }
+
+        if (!document.setContent(strtext)) {
+            return false;
+        }
+        file.close();
+    }
+
+    QDomElement root = document.documentElement();
+    QDomNodeList list = root.elementsByTagName("variable");
+    for (int i = 0; i < list.size(); i++) {
+        QDomNode node = list.at(i);
+        QString currentText = node.attributes().namedItem("startValue").nodeValue();
+        QString ccpAndItemName = node.attributes().namedItem("name").nodeValue();
+        if (!ccpAndItemName.startsWith("CC") && !ccpAndItemName.contains("_")) {
+            continue;
+        }
+
+        ccpAndItemName = ccpAndItemName.mid(2);
+        int indexofSlash = ccpAndItemName.indexOf(QChar('_'));
+
+        CarConfigItem *item = new CarConfigItem;
+        item->currentText = currentText;
+        item->itemName = ccpAndItemName.mid(indexofSlash+1);
+        item->ccp = ccpAndItemName.mid(0, indexofSlash);
+        QDomNodeList nodes = node.toElement().elementsByTagName("valuetableentry");
+        for (int j = 0;  j < nodes.size(); j++) {
+            QDomNode n = nodes.at(j);
+            QString curValue = n.attributes().namedItem("value").nodeValue();
+            QString curInfo = n.attributes().namedItem("description").nodeValue();
+            item->itemValues.append(curValue);
+            item->itemInfos.append(curInfo);
+        }
+        m_configData.insert(item->ccp.toUInt(), item);
+    }
+    return true;
+}
+
+bool CarConfigWindow::parseCarconfigFile(const QString &fileName)
+{
+    QDomDocument document;
+    QFile file(fileName);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return false;
+    } else {
+        if (!document.setContent(&file)) {
+            return false;
+        }
+        file.close();
+    }
+    QDomElement root = document.documentElement();
+    QDomNodeList list = root.elementsByTagName("variable");
+    for (int i = 0; i < list.size(); i++) {
+        QDomNode node = list.at(i);
+        QString currentText = node.attributes().namedItem("default").nodeValue();
+        QString ccpAndItemName = node.attributes().namedItem("name").nodeValue();
+        if (!ccpAndItemName.startsWith("CC") && !ccpAndItemName.contains("_")) {
+            continue;
+        }
+        ccpAndItemName = ccpAndItemName.mid(2);
+        int indexofSlash = ccpAndItemName.indexOf(QChar('_'));
+
+        CarConfigItem *item = new CarConfigItem;
+        item->currentText = currentText;
+        item->itemName = ccpAndItemName.mid(indexofSlash+1);
+        item->ccp = ccpAndItemName.mid(0, indexofSlash);
+        QDomNodeList nodes = node.toElement().elementsByTagName("valuetableentry");
+        for (int j = 0;  j < nodes.size(); j++) {
+            QDomNode n = nodes.at(j);
+            QString curValue = n.attributes().namedItem("value").nodeValue();
+            QString curInfo = n.attributes().namedItem("description").nodeValue();
+            item->itemValues.append(curValue);
+            item->itemInfos.append(curInfo);
+        }
+        m_configData.insert(item->ccp.toUInt(), item);
+    }
+    return true;
+}
+
+void CarConfigWindow::createConfigControls()
+{
+    QVBoxLayout *areaLayout = new QVBoxLayout(ui->scrollArea->widget());
+    for (auto iter = m_configData.begin(); iter != m_configData.end(); iter++) {
+        QGroupBox *groupBox = new QGroupBox;
+        QString typeName = iter.value()->itemName;
+
+        /// @date: 2023.12.11 change by jyq
+        /// @brief:如果读取配置表与结算结果不符，则不创建ui
+        if(typeName == "") continue;
+
+        groupBox->setTitle(iter.value()->ccp + " - " + typeName);
+        QHBoxLayout *hlayout = new QHBoxLayout;
+
+        QComboBox *cmbValueBox = new QComboBox;
+        cmbValueBox->addItems(iter.value()->itemValues);
+        cmbValueBox->setFixedWidth(100);
+        QComboBox *cmbInfoBox = new QComboBox;
+
+        //取消鼠标滚轮
+        PulleyFilter *filter = new PulleyFilter(cmbInfoBox);
+        filter->setObject(cmbInfoBox);
+        cmbInfoBox->installEventFilter(filter);
+
+        cmbInfoBox->addItems(iter.value()->itemInfos);
+        cmbInfoBox->setFixedWidth(500);
+
+        cmbValueBox->setCurrentText(iter.value()->currentText);
+        cmbInfoBox->setCurrentIndex(cmbValueBox->currentIndex());
+
+        cmbValueBox->setObjectName(iter.value()->ccp);
+
+        connect<void(QComboBox::*)(int)>(cmbInfoBox, &QComboBox::currentIndexChanged, cmbValueBox, &QComboBox::setCurrentIndex);
+        connect<void(QComboBox::*)(int)>(cmbValueBox, &QComboBox::currentIndexChanged, cmbInfoBox, &QComboBox::setCurrentIndex);
+        connect<void(QComboBox::*)(int)>(cmbValueBox, &QComboBox::currentIndexChanged, this, &CarConfigWindow::updateConfigValue);
+        hlayout->addWidget(cmbValueBox);
+        hlayout->addWidget(cmbInfoBox);
+        hlayout->addItem(new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum));
+
+        groupBox->setLayout(hlayout);
+        groupBox->adjustSize();
+        areaLayout->addWidget(groupBox);
+
+    }
+    ui->scrollArea->widget()->setLayout(areaLayout);
+}
+
+void CarConfigWindow::destoryConfigControls()
+{
+    if(ui->scrollArea->widget()->layout())
+    {
+        QLayout *layout = ui->scrollArea->widget()->layout();
+        QLayoutItem *child;
+        while ((child = layout->takeAt(0)) != nullptr)
+        {
+            delete child->widget();
+            delete child;
+        }
+        delete layout;
     }
 }
 
-void CarConfigWindow::sendCarConfig()
+void CarConfigWindow::setSendStatus(bool running)
 {
-    // CemBackBoneFr06 Prm
-    // CemBackBoneFr23 PrmExt
-    // 一个timeout更新一个frame, id, pos2-pos8
-    //                         idExt, pos2-pos8
-    // 直到更新完所有 car config的列表
-    static int BlkId = 1; // 1-0x48 ccp# 1 - 504
+    ui->startBtn->setVisible(!running);
+    ui->stopBtn->setVisible(running);
 
+    ui->loadBtn->setEnabled(!running);
+    ui->chnComboBox->setEnabled(!running);
+    ui->intervalSpinBox->setEnabled(!running);
+    ui->scrollArea->setEnabled(!running);
 
-    //    BlockID# 10 = int ( CCP# + 6 ) / 7;
-    //    BytePos# = CCP# - ( BlockID# 10 x 7 – 6 ) + 2
-    double array1[8] = {0};
-    // get car config value
-    array1[0] = BlkId;
-    for (int i = 1; i <= 7; i++) {
-        //        quint32 bytePos = i + (BlkId - 1) * 7;
-        ////        quint32 ccp = bytePos + (BlkId * 7 - 6) - 2;
-        //        quint8 value = getCCPConfigValue(ccp);
-        //        array1[i] = value;
-        quint32 bytePos = i + 1;
-        quint32 ccp = bytePos + (BlkId * 7 - 6) - 2;
-        quint8 value = getCCPConfigValue(ccp);
-        array1[i] = value;
-        debug("bytePos:" << bytePos << " ccp:" << ccp);
-    }
-
-    QList<double> sendArray1{array1[0], array1[1], array1[2], array1[3], array1[4], array1[5], array1[6], array1[7], 1};
-
-    for (int i = 0; i < 8; i++) {
-        qInfo()<<QString("array%1:").arg(i)<<array1[i];
-    }
-
-	//QMessageBox::information(this, "Warning", "sendCarConfig-1");
-	
-    updateFrMsgSignal(carCfgPrmFrameName, carConfigSignals, sendArray1);
-
-    BlkId++;
-    if (BlkId >= 0x49) {
-        BlkId = 1;
-    }
-    /****-------------------------------------------------****/
-
-    //BlockID# 10 = int ( CCP# - 504+ 6 ) / 7
-
-    //BytePos# = CCP# - 504 - ( BlockID# 10 x 7 – 6 ) + 2
-
-    static int BlkExtId = 1; // 505-999
-    double arrayExt[8] = {0};
-    arrayExt[0] = BlkExtId;
-    for (int i = 1; i <= 7; i++) {
-        quint32 bytePos = i + 1;
-        quint32 ccp = bytePos + 504 + (BlkExtId * 7 - 6) - 2;
-        quint8 value = getCCPConfigValue(ccp);
-        arrayExt[i] = value;
-
-    }
-    for (int i = 0; i < 8; i++) {
-        qInfo()<<QString("arrayext%1:").arg(i)<<arrayExt[i];
-    }
-	//QMessageBox::information(this, "Warning", "sendCarConfig-2");
-	
-    QList<double> sendArrayExt{arrayExt[0], arrayExt[1], arrayExt[2], arrayExt[3], arrayExt[4], arrayExt[5], arrayExt[6], arrayExt[7], 1};
-    updateFrMsgSignal(carCfgPrmExtFrameName, carConfigExtSignals, sendArrayExt);
-    BlkExtId++;
-    if (BlkExtId >= 0x49) {
-        BlkExtId = 1;
-    }
+    if(running) m_sendTimer->start(ui->intervalSpinBox->value());
+    else m_sendTimer->stop();
 }
 
 quint8 CarConfigWindow::getCCPConfigValue(quint32 ccp)
 {
-    if (m_carConfigDialog == nullptr) return 0;
-    return m_carConfigDialog->getCCPConfigValue(ccp);
+    if(!m_configData.contains(ccp)) return 0;
+    CarConfigItem *item = m_configData[ccp];
+    //carconfig:解析.excel文件时用16进制填写
+    if(m_isXlsxFile)
+    {
+        for(auto &elem : item->itemValues) {
+            if(elem == item->currentText) {
+                bool ok;
+                return elem.toUInt(&ok,16);
+            }
+        }
+    }
+    else
+    {
+        for(auto &elem : item->itemValues) {
+            if(elem == item->currentText) {
+                return elem.toUInt();
+            }
+        }
+    }
+    return 0;
 }
 
-void CarConfigWindow::disableCarConfig(const QString &frameName)
+void CarConfigWindow::updateFrMsgSignal(const QString &frameName, const QList<QString> sigNames, const QVector<double> sigPhyValue)
 {
+    const QString vChnName = ui->chnComboBox->currentText();
+    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    if(rChnName.isEmpty()) return;
+    auto *network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vChnName);
+    if(!network) return;
 
-    // TotalMessage &totalmsgs = AppSingleton<TotalMessage>::instance();
-
-//    ASAM::FIBEX::File *file = DataBaseManager::Instance()->getFibexHandler(0);
-//    if (file == nullptr) {
-//        debug("file is null");
-//        return;
-//    }
-//    m_pNetwork = file->fibex();
-//    if (m_pNetwork == nullptr) {
-//        debug("m_pNetwork is null");
-//        return;
-//    }
-
-//    if (m_pNetwork == nullptr) {
-//        return;
-//    }
-
-//    m_pNode = m_pNetwork->getNodeByName(m_nodeName);
-//    if (m_pNode == nullptr) {
-//        return;
-//    }
-
-//    QSharedPointer<XFrameData> fd;
-
-//    for (auto frame : m_pNode->m_outputFrames) {
-//        if (frame->name() == frameName) {
-//            FibexFrameKey key(frame->m_slotId, frame->m_baseCycle, frame->m_cycleRepetition);
-//            fd = totalmsgs.GetFlexrayFrame(key, m_pNetwork, (int)BUS_FLEXRAY1);
-//            break;
-//        }
-//    }
-
-//    fd.data()->setEnable(false);
-//    FRCommander::updateFrMsg2Device(*(fd.data()), m_pro, true);
+    int ret = 0;
+    for(int i =0;i<sigNames.size();++i)
+    {
+        ret = wbChangeFrSignalPhyValue(rChnName.toLatin1().data(),
+                                       frameName.toLatin1().data(),
+                                       sigNames[i].toLatin1().data(),
+                                       sigPhyValue[i]);
+        qDebug() << ret;
+    }
+    ret = wbStartSendFrFrame(rChnName.toLatin1().data(),frameName.toLatin1().data());
+    qDebug() << ret;
 }
+
+void CarConfigWindow::onFxrChnNumChange(int num)
+{
+    int curIdx = ui->chnComboBox->currentIndex();
+    int newIdx = 0;
+    if(curIdx<num) newIdx = qMax(0,curIdx);
+    else on_stopBtn_clicked();
+
+    ui->chnComboBox->clear();
+    for(int i =0;i<num;++i)
+    {
+        QString vName = QString("FlexRay-%1").arg(i+1);
+        ui->chnComboBox->addItem(vName);
+    }
+    ui->chnComboBox->setCurrentIndex(newIdx);
+}
+
+void CarConfigWindow::updateConfigValue()
+{
+    QComboBox *cmb = qobject_cast<QComboBox*>(sender());
+    CarConfigItem *item = m_configData[cmb->objectName().toUInt()];
+    if (item == nullptr) return;
+    item->currentText = cmb->currentText();
+}
+
+void CarConfigWindow::onTimeOut()
+{
+    //frame06
+    QVector<double> sendArray1(9,0.0);
+    sendArray1[0] = m_blkId;
+    sendArray1[8] = 1;
+    for(int i=1;i<=7;++i)
+    {
+        quint32 bytePos = i + 1;
+        quint32 ccp = bytePos + (m_blkId * 7 - 6) - 2;
+        quint8 value = getCCPConfigValue(ccp);
+        sendArray1[i] = value;
+    }
+    updateFrMsgSignal(carCfgPrmFrameName, carConfigSignals, sendArray1);
+
+    //frame23
+    QVector<double> sendArray2(9,0.0);
+    sendArray2[0] = m_blkId;
+    sendArray2[8] = 1;
+    for(int i=1;i<=7;++i)
+    {
+        quint32 bytePos = i + 1;
+        quint32 ccp = bytePos + 504 + (m_blkId * 7 - 6) - 2;
+        quint8 value = getCCPConfigValue(ccp);
+        sendArray2[i] = value;
+    }
+    updateFrMsgSignal(carCfgPrmFrameName, carConfigSignals, sendArray2);
+
+    //update
+    if(++m_blkId >= 0x49) m_blkId = 1;
+}
+
+//load
+void CarConfigWindow::on_loadBtn_clicked()
+{
+    const QString fileName = QFileDialog::getOpenFileName(this,
+                                                          "Choose Config File",
+                                                          m_lastDir,
+                                                          "Car Cofnig File (*.carconfig *.vsysvar *.xlsx);;All Files (*.*)");
+    if(fileName.isEmpty()) return;
+    m_lastDir = QFileInfo(fileName).absolutePath();
+    ui->pathLineEdit->setText(fileName);
+
+    destoryConfigControls();
+    bool ret = parseFile(fileName);
+    if(ret)
+    {
+        createConfigControls();
+    }
+    ui->startBtn->setEnabled(ret);
+}
+
+//clear
+void CarConfigWindow::on_clearBtn_clicked()
+{
+    on_stopBtn_clicked();
+    ui->pathLineEdit->clear();
+    ui->startBtn->setEnabled(false);
+    destoryConfigControls();
+}
+
+//start
+void CarConfigWindow::on_startBtn_clicked()
+{
+    const QString vChnName = ui->chnComboBox->currentText();
+    if(vChnName.isEmpty())
+    {
+        AppMessageBox::information(this,"Start Failed","Bus interface name cannot be empty.");
+        return;
+    }
+
+    auto &dbObj = AppSingleton<DataBaseManager>::instance();
+    if(!dbObj.isLoadDatabase(Channel(Channel::FxrChannel,vChnName)))
+    {
+        AppMessageBox::information(this,"Start Failed","Please load the database before using this feature.");
+        return;
+    }
+
+    m_blkId = 1;
+    setSendStatus(true);
+}
+
+//stop
+void CarConfigWindow::on_stopBtn_clicked()
+{
+    setSendStatus(false);
+}
+
+

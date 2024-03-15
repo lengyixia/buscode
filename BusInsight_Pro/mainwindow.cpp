@@ -1238,17 +1238,6 @@ void MainWindow::on_actionMessage_Sender_triggered()
     m_msgsend->show();
 }
 
-/// @date: 2023.08.30 change by ly
-/// @brief:temporarily blocked in mainwindow
-///
-void MainWindow::on_actionCar_Config_Window_triggered()
-{
-    if (m_carconfig == nullptr) {
-        m_carconfig = new CarConfigWindow(this);
-    }
-    m_carconfig->showNormal();
-}
-
 void MainWindow::on_actionLog2Csv_triggered()
 {
     if (m_Log2Csv == nullptr) {
@@ -1629,5 +1618,9 @@ void MainWindow::on_tileSubWindow_clicked(bool checked)
 //显示car configure窗口
 void MainWindow::on_actionCarConfigure_triggered()
 {
-
+    if (m_carconfig == nullptr)
+    {
+        m_carconfig = new CarConfigWindow(this);
+    }
+    m_carconfig->showNormal();
 }
