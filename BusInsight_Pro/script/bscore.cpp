@@ -658,26 +658,13 @@ int BsCore::setLogFileName(const QString &filename, const QString &moduleName)
         return -1;
     }
 
-//    XBlock *node = m_modulesInfo[moduleName].parent.value<XBlock *>();
-//    int bus = node->bus();
-
-//    if (IS_BUS_FLEXRAY(bus)) {
-//        m_modulesInfo[moduleName].logger = new XFlexRayFrameLogger(m_pro);
-//    } else if (IS_BUS_CAN(bus)) {
-//        m_modulesInfo[moduleName].logger = new XCANFrameLogger();
-//    } else if (IS_BUS_LIN(bus)) {
-//        m_modulesInfo[moduleName].logger = new XLINFrameLogger();
-//    } else {
-//        m_modulesInfo[moduleName].logger = new XBLFFrameLogger();
-//    }
-
-//    m_modulesInfo[moduleName].msgFilter = new MsgFilter();
-//    m_modulesInfo[moduleName].logFileName = filename;
+    m_modulesInfo[moduleName].logFileName = filename; //设置录制路径
     return 0;
 }
 
 int BsCore::startLogging(const QString &moduleName)
 {
+
     return switchLog(moduleName, true);
 }
 
