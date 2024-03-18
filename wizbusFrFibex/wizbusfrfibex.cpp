@@ -8,6 +8,7 @@
 #include "fbframes.h"
 #include "wizbus_types.h"
 #include "wizbus_error.h"
+#include "FibexKey.h"
 
 
 typedef QSharedPointer<ChnFibex> pFbFrames;
@@ -811,13 +812,14 @@ int ChangeFrSignalPhyValue(const char *chnName, const char *frameName, const cha
     return SUCCESS;
 }
 
-int mkStartSendFrFrameCmd(const char *chnName, const char *frameName, int index, std::vector<wbByteArray> &cmdList)
+int mkStartSendFrFrameCmd(const char *chnName, const char *frameName, int index, wb_uint8_t option, std::vector<wbByteArray> &cmdList)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
         return FIBEX_NOT_LOADED;
-    return pf->mkSendFrameCmd(frameName,index,cmdList);
+    return pf->mkSendFrameCmd(frameName,index,option,cmdList);
 }
+
 
 int GetFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_uint64_t *rawValue)
 {
@@ -1111,4 +1113,24 @@ int SetFibexByChn(const char *chnName, PFibex pfibex)
     frame->setFibex((ASAM::FIBEX::File*)pfibex);
     ChnFibexMap[QString(chnName)]=frame;
     return SUCCESS;
+}
+
+int mkStartSendFrameDataCmd(const char *chnName,
+                          int slotid,
+                          wb_uint8_t offset,
+                          wb_uint8_t repetition,
+                          int index,
+                          wb_uint8_t option,
+                          const wbByteArray &data,
+                          std::vector<wbByteArray> &cmdList
+                          )
+{
+    auto pf=ChnFibexMap.value(QString(chnName));
+    if(!pf)
+        return FIBEX_NOT_LOADED;
+    FibexFrameKey key;
+    key.m_slotId=slotid;
+    key.m_baseCycle=offset;
+    key.m_cycleRepetition=repetition;
+    return pf->mkSendFrameCmd(key,index,option,data,cmdList);
 }

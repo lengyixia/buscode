@@ -121,7 +121,7 @@ void ChnFibex::setFibex(File *file)
     isUserFibex=true;
 }
 
-int ChnFibex::mkSendFrameCmd(const QString &frameName, int index, std::vector<wbByteArray>& cmdList)
+int ChnFibex::mkSendFrameCmd(const QString &frameName, int index,wb_uint8_t option ,std::vector<wbByteArray>& cmdList)
 {
     ASAM::FIBEX::FBFrame *fbFrame =FBFramesInfoMap[QString(frameName)];
     if(!fbFrame)
@@ -136,7 +136,7 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName, int index, std::vector<wb
         }
     }
     if (aliveCounterSignals.empty()) {
-        cmdList.push_back(mkNoCounterMsgCmd(fbFrame,index));
+        cmdList.push_back(mkNoCounterMsgCmd(fbFrame,index,option));
     } else {
         auto data = generateData(fbFrame);
         for (int counter = 0; counter <= 0x0E; counter++) {
@@ -205,14 +205,122 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName, int index, std::vector<wb
                 Data.prepend(dataId&0xff);
 
                 uchar crc=CalculateCRC8((uchar*)Data.data(),Data.length(),0,0x1d);
-
-
                 pSignal->encode(reinterpret_cast<uint8_t *>(data.data()), crc);
             }
-            cmdList.emplace_back(mkCounterMsgCmd(fbFrame,index,counter,data));
+            cmdList.emplace_back(mkCounterMsgCmd(fbFrame,index,counter,option,data));
         }
     }
     return SUCCESS;
+}
+
+int ChnFibex::mkSendFrameCmd(const FibexFrameKey &key,
+                             int index,
+                             wb_uint8_t option,
+                             const wbByteArray &txdata,
+                             std::vector<wbByteArray> &cmdList)
+{
+    auto chanel=fibexFile->fibex()->getChannelByName();
+    auto fbFrame=chanel->m_frames.value(key,nullptr);
+    if(!fbFrame){ //数据库中没这帧数据
+        cmdList.push_back(mkNoCounterMsgCmd(key,index,option,txdata));
+        return SUCCESS;
+    }
+    else
+    {
+        std::list<ASAM::FIBEX::FBSignal *> aliveCounterSignals;
+        std::list<ASAM::FIBEX::FBSignal *> checksumSignals;
+        for (auto& pSignal : fbFrame->m_signals) {
+            if (pSignal->isSignalType(ASAM::FIBEX::FibexTypes::FXTypeTypeSt::ALIVE_COUNTER)) {
+                aliveCounterSignals.push_back(pSignal);
+            } else if (pSignal->isSignalType(ASAM::FIBEX::FibexTypes::FXTypeTypeSt::CHECKSUM)) {
+                checksumSignals.push_back(pSignal);
+            }
+        }
+        if (aliveCounterSignals.empty()) {
+            cmdList.push_back(mkNoCounterMsgCmd(key,index,option,txdata));
+        } else {
+            if(txdata.size()<fbFrame->byteLength())
+            {
+             cmdList.push_back(mkNoCounterMsgCmd(key,index,option,txdata));
+            }
+            else
+            {
+                auto data=txdata;
+                for (int counter = 0; counter <= 0x0E; counter++) {
+                    // counter and signal should be a pair, counter changes, signal change
+                    // x1: signal value, singals list
+                    // x2: counter
+                    // fun: crc8
+                    // y: checksum
+                    for (auto pSignal : aliveCounterSignals) {
+                        pSignal->encode(reinterpret_cast<uint8_t *>(data.data()), counter);
+                    }
+                    for (auto pSignal : checksumSignals) {
+                        // new land
+                        // 1. get signal attribute
+                        // 2. calculate checksum
+                        if (pSignal == nullptr) continue;
+                        if (pSignal->m_fxSignal == nullptr) continue;
+                        if (pSignal->m_fxSignal->m_sigType == nullptr) continue;
+                        if (pSignal->m_fxSignal->m_sigType->m_attributes.size() == 0) continue;
+
+                        QString attribute = pSignal->m_fxSignal->m_sigType->m_attributes.at(0);
+                        bool ok = false;
+                        quint16 dataId = attribute.toUInt(&ok, 16);
+                        if (!ok) {
+                            continue;
+                        }
+
+                        // 1. get signals to calculate
+                        FBSignalGroup *fbSignalGroup = pSignal->m_fbSignalGroup;
+                        if (fbSignalGroup == nullptr) continue;
+
+
+                        QList<FBSignal*> signalList;
+                        for (auto iter = fbSignalGroup->m_signals.begin(); iter != fbSignalGroup->m_signals.end(); iter++) {
+                            QString sigName = iter.value()->name();
+                            QString checksumEnds = "Chks";
+                            QString cntrEnds = "Cntr";
+                            if (!sigName.endsWith(checksumEnds) && !sigName.endsWith(cntrEnds)) {
+                                signalList.append(iter.value());
+                            }
+                        }
+
+                        /// @date: 2023.12.21 change by mahg
+                        /// @brief:信号按照在帧中先后顺序排列
+                        std::sort(signalList.begin(),signalList.end(),isSignalEalear);
+
+                        QByteArray Data;
+                        Data.append(counter);
+                        for(auto& sig:signalList)
+                        {
+
+                            int s=(sig->m_bitSize) % 8==0?0:1;
+                            int byteSize = sig->m_bitSize / 8 + s;
+                            QByteArray mid(byteSize,0);
+                            double rawValue;
+                            sig->getSigCurRawValue(rawValue);
+                            long long value = round(rawValue);
+                            for(int i=0;i<byteSize;i++)
+                            {
+                                mid[i]= value%256;
+                                value=value/256;
+                            }
+                            Data.append(mid);
+                        }
+                        Data.prepend(dataId>>8&0xff);
+                        Data.prepend(dataId&0xff);
+
+                        uchar crc=CalculateCRC8((uchar*)Data.data(),Data.length(),0,0x1d);
+                        pSignal->encode(reinterpret_cast<uint8_t *>(data.data()), crc);
+                    }
+                    cmdList.emplace_back(mkCounterMsgCmd(fbFrame,index,counter,option,data));
+                }
+            }
+        }
+        return SUCCESS;
+    }
+
 }
 
 
@@ -264,7 +372,7 @@ void ChnFibex::CalcFrMesageId(int cyclecount, wizbus::MessageID &id, std::string
 }
 
 
-std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index)
+std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, wb_uint8_t option)
 {
     wbByteArray cmd{0x10};
     //flexray设定的index字段
@@ -290,9 +398,8 @@ std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, 
     //- bit3: Startup Frame Indicator
     //- [2..0]: Frame_ID[10:8]
 
-    char op=0;
-    SET_BIT(op,5);
-    op|=((fbFrame->m_slotId>>8)&0x03);
+    char op=option<<3;
+    op|=((fbFrame->m_slotId>>8)&0x07);
     cmd.emplace_back(op);
     // BYTE5[5]: Frame_ID[ 7:0]
     cmd.emplace_back(fbFrame->m_slotId);
@@ -316,7 +423,57 @@ std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, 
     return cmd;
 }
 
-std::vector<uint8_t> ChnFibex::mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, int counter, const std::vector<uint8_t> &data)
+std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(const FibexFrameKey &key, int index, wb_uint8_t option, const wbByteArray &data)
+{
+    wbByteArray cmd{0x10};
+    //flexray设定的index字段
+    cmd.emplace_back(0x01);
+    cmd.emplace_back(index);
+
+    //counter 字段
+    cmd.emplace_back(0);
+
+    // [3]: 操作编码:
+    //  - 0x00: Turn message XX XX ON
+    //  - 0x01: Turn message XX XX OFF
+    //  - 0x10: Delete message XX XX OFF
+    //  - 0x30: Delete all messsages
+    //  - 0xA0: Save all Time-Triggered messages
+    cmd.emplace_back(0x00);//操作编码
+
+    // [4]:
+    //- bit7: Reserved
+    //- bit6: Payload Preamble Indicator
+    //- bit5: Null Frame Indicator: 0: Null Frame; 1: Data Frame; ref: FR spec V2.1 4.2.3
+    //- bit4: Sync Frame Indicator
+    //- bit3: Startup Frame Indicator
+    //- [2..0]: Frame_ID[10:8]
+
+    char op=option<<3;
+    op|=((key.m_slotId>>8)&0x07);
+    cmd.emplace_back(op);
+    // BYTE5[5]: Frame_ID[ 7:0]
+    cmd.emplace_back(key.m_slotId);
+    // BYTE[6]:
+    // - [7..3]: Reserved
+    //- bit2: Tx Flag: 0: Event Triggered, 1: Time Triggered
+    //- bit1: Channel A
+    //- bit0: Channel B
+    char fg=0;
+    SET_BIT(fg,2);
+    SET_BIT(fg,1);
+    cmd.emplace_back(fg);
+    // BYTE[7]: Base Cycle
+    cmd.emplace_back(key.m_baseCycle);
+    // BYTE[8]: Repetition
+    cmd.emplace_back(key.m_cycleRepetition);
+
+    //BYTE[9-N]:数据
+    cmd.insert(cmd.end(),data.begin(),data.end());
+    return cmd;
+}
+
+std::vector<uint8_t> ChnFibex::mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, int counter,wb_uint8_t option ,const std::vector<uint8_t> &data)
 {
     wbByteArray cmd{0x10};
     //flexray设定的index字段
@@ -342,9 +499,8 @@ std::vector<uint8_t> ChnFibex::mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, in
     //- bit3: Startup Frame Indicator
     //- [2..0]: Frame_ID[10:8]
 
-    char op=0;
-    SET_BIT(op,5);
-    op|=((fbFrame->m_slotId>>8)&0x03);
+    char op=option<<3;
+    op|=((fbFrame->m_slotId>>8)&0x7);
     cmd.emplace_back(op);
     // BYTE5[5]: Frame_ID[ 7:0]
     cmd.emplace_back(fbFrame->m_slotId);

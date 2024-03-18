@@ -460,8 +460,7 @@ WB_SHARED_EXPORT int   wbSetFrProtocolParaExt(const char* chnName,
                                               wb_uint8_t toSlave);
 
 /*!
- * Modify the raw value of a signal. If the signal has already been configured to the lower computer,
- * the value of the signal in the lower computer will be updated
+ * Modify the raw value of a signal.
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in frame_name: frame name in the fibex
  * \param@in signal_name: signal name in the frame.
@@ -474,8 +473,7 @@ WB_SHARED_EXPORT int   wbChangeFrSignalRawValue(const char* chnName,
                                               wb_int64_t rawValue);
 
 /*!
- * Modify the phy value of a signal. If the signal has already been configured to the lower computer,
- * the value of the signal in the lower computer will be updated
+ * Modify the phy value of a signal.
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in frame_name: frame name in the fibex
  * \param@in signal_name: signal name in the frame.
@@ -494,7 +492,8 @@ WB_SHARED_EXPORT int   wbChangeFrSignalPhyValue(const char* chnName,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbSendFrFrameOnce(const char* chnName,
-                                        const char *frameName);
+                                        const char *frameName,
+                                         wb_uint8_t  option);
 
 /*!
  *  Set a time trigger msg to the wizbus.One wibsus support max 127 pieces msges.
@@ -503,7 +502,8 @@ WB_SHARED_EXPORT int  wbSendFrFrameOnce(const char* chnName,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbStartSendFrFrame(const char* chnName,
-                                        const char *frameName);
+                                        const char *frameName,
+                                        wb_uint8_t  option);
 /*!
  *  stop a time trigger msg named 'frameName' in the wizbus.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'

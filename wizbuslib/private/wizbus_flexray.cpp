@@ -411,6 +411,25 @@ int wbSetFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint8_t option, wb_uint16
         return ret;
     if(idex==-1)
         return  ERR_TOO_MANY_FR_MSG;
+    typedef int(*FUNC2)(const char*,int,wb_uint8_t,wb_uint8_t,int,wb_uint8_t,const wbByteArray&,std::vector<wbByteArray>&);
+    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("mkStartSendFrameDataCmd");
+    if(fun2)
+    {
+        wbByteArray dataarr(data,data+datalen);
+        std::vector<wbByteArray> cmdList;
+        int ret= fun2(chnName,slotid,offset,repetition,idex,option,dataarr,cmdList);
+        if(ret==SUCCESS)
+        {
+            for(auto& cmd:cmdList)
+            {
+                ret=Usermanager->sendChnSetCommand(port,cmd,false);
+                if(ret)
+                    return ret;
+            }
+            return ret;
+        }
+    }
+
     wbByteArray cmd{0x10};
     //flexray设定的index字段
     cmd.emplace_back(0x01);
@@ -435,8 +454,7 @@ int wbSetFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint8_t option, wb_uint16
     //- bit3: Startup Frame Indicator
     //- [2..0]: Frame_ID[10:8]
 
-    char op=0;
-    SET_BIT(op,5);
+    char op=option<<3;
     op|=((slotid>>8)&0x03);
     cmd.emplace_back(op);
     // BYTE5[5]: Frame_ID[ 7:0]
@@ -636,36 +654,6 @@ int wbChangeFrSignalRawValue(const char *chnName, const char *frameName, const c
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,frameName,signalName,rawValue);
-    if(!ret)
-    {
-     MessageID id;
-     typedef int(*FUNC2)(const char*,const char*,MessageID&);
-     FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("getMsgIdByName");
-     if(!fun2)
-         return GET_DLL_FUNC_ERROR;
-     ret=fun2(chnName,frameName,id);
-     if(!ret)
-     {
-         int index=-1;
-         ret=Usermanager->getFrMsgIndex(chnName,id,index);
-         if(!ret&&index!=-1){
-             typedef int(*FUNC3)(const char*,const char*,int,std::vector<wbByteArray>&);
-             FUNC3 fun3= (FUNC3)Usermanager->getFibexFuncAddr("mkStartSendFrFrameCmd");
-             if(fun3)
-             {
-                 std::vector<wbByteArray> cmdList;
-                 ret=fun3(chnName,frameName,index,cmdList);
-
-                 for(auto& cmd:cmdList)
-                 {
-                     ret=Usermanager->sendChnSetCommand(chnName,cmd,false);
-                     if(ret)
-                         return ret;
-                 }
-             }
-         }
-     }
-    }
     return ret;
 }
 
@@ -676,40 +664,10 @@ int wbChangeFrSignalPhyValue(const char *chnName, const char *frameName, const c
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,frameName,signalName,phyNalue);
-    if(!ret)
-    {
-        MessageID id;
-        typedef int(*FUNC2)(const char*,const char*,MessageID&);
-        FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("getMsgIdByName");
-        if(!fun2)
-            return GET_DLL_FUNC_ERROR;
-        ret=fun2(chnName,frameName,id);
-        if(!ret)
-        {
-            int index=-1;
-            ret=Usermanager->getFrMsgIndex(chnName,id,index);
-            if(!ret&&index!=-1){
-                typedef int(*FUNC3)(const char*,const char*,int,std::vector<wbByteArray>&);
-                FUNC3 fun3= (FUNC3)Usermanager->getFibexFuncAddr("mkStartSendFrFrameCmd");
-                if(fun3)
-                {
-                    std::vector<wbByteArray> cmdList;
-                    ret=fun3(chnName,frameName,index,cmdList);
-
-                    for(auto& cmd:cmdList)
-                    {
-                        ret=Usermanager->sendChnSetCommand(chnName,cmd,false);
-                        if(ret)
-                            return ret;
-                    }
-                }
-            }
-        }
-    }
     return ret;
 }
 
-int wbStartSendFrFrame(const char *chnName, const char *frameName)
+int wbStartSendFrFrame(const char *chnName, const char *frameName, wb_uint8_t option)
 {
     std::string port(chnName);
     if(!Usermanager->isPortOpen(port))
@@ -728,12 +686,12 @@ int wbStartSendFrFrame(const char *chnName, const char *frameName)
         int index=-1;
         ret=Usermanager->requestFrMsgIndex(port,id,index);
         if(!ret&&index!=-1){
-            typedef int(*FUNC3)(const char*,const char*,int,std::vector<wbByteArray>&);
+            typedef int(*FUNC3)(const char*,const char*,int,wb_uint8_t,std::vector<wbByteArray>&);
             FUNC3 fun3= (FUNC3)Usermanager->getFibexFuncAddr("mkStartSendFrFrameCmd");
             if(fun3)
             {
                 std::vector<wbByteArray> cmdList;
-                fun3(chnName,frameName,index,cmdList);
+                fun3(chnName,frameName,index,option,cmdList);
                 for(auto& cmd:cmdList)
                 {
                     ret=Usermanager->sendChnSetCommand(port,cmd,false);
@@ -900,7 +858,7 @@ int wbGetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalIn
     return fun2(chnName,signalName,signalInfo);
 }
 
-int wbSendFrFrameOnce(const char *chnName, const char *frameName)
+int wbSendFrFrameOnce(const char *chnName, const char *frameName, wb_uint8_t option)
 {
     typedef int(*FUNC2)(const char*,const char*,MessageID&);
     FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("getMsgIdByName");
