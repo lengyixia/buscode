@@ -308,6 +308,9 @@ void CanConfigurationWidget::on_disableBtn_clicked()
 
 void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
 {
+    QModelIndex index = ui->sigTableView->indexAt(pos);
+    if(!index.isValid()) return;
+
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
     QList<GraphicWidget *> graphiclist = obj.getGraphicList();
     QList<DataWindow *> datawindowlist = obj.getDataWindowList();

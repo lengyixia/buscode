@@ -10,6 +10,11 @@
 #include "signaldisplaydialog.h"
 #include "databasemanager.h"
 
+#include "projectsavehelper.h"
+#include "graphicwidget.h"
+#include "datawindow.h"
+#include "appmessagebox.h"
+
 #include <QTimer>
 #include <QDebug>
 
@@ -110,6 +115,9 @@ void FxrConfigurationWidget::initSigView(const Channel &chn, QList<FxrPeriodicMe
     m_sigDelegate = new FxrSigDelegate(fxrPeriodicMsgs,this);
     ui->sigTableView->setItemDelegate(m_sigDelegate);
 
+    ui->sigTableView->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(ui->sigTableView, &QTableView::customContextMenuRequested, this, &FxrConfigurationWidget::onContextMenuRequested);
+
     //设置列宽
     ui->sigTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
     ui->sigTableView->verticalHeader()->setDefaultSectionSize(24);
@@ -142,7 +150,141 @@ void FxrConfigurationWidget::setMessageFromDb()
     m_fxrPeriodicMsgs[row]->setDataFromDb(FibexFrameKey(frame->m_slotId,frame->m_baseCycle,frame->m_cycleRepetition),frame);
 }
 
+void FxrConfigurationWidget::addsignalselect(const QString &winName, const QString &signalName)
+{
+    QString chnname = m_channel.name;
+
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    if(winName == ""){
+        obj.getMainwindow()->quickCreateGraphic();
+        QList<GraphicWidget *> graphiclist = obj.getGraphicList();
+
+        GraphicWidget *latestPage = graphiclist.last();
+        latestPage->addSignal(chnname,signalName);
+        latestPage->show();
+
+    }else {
+        QList<GraphicWidget *> graphiclist = obj.getGraphicList();
+        for (GraphicWidget *page : graphiclist)
+        {
+            if (page->windowTitle() == winName)
+            {
+                if(!page->addSignal(chnname,signalName))
+                {
+                    AppMessageBox::information(this,"Tip","There are added signals that have been ignored.");
+                }
+                break;
+            }
+        }
+    }
+}
+
+void FxrConfigurationWidget::addsignalDataWindow(const QString &winName, const QString &signalName)
+{
+    QString chnname = m_channel.name;
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    if(winName == ""){
+        obj.getMainwindow()->quickCreateData();
+        QList<DataWindow *> datalist = obj.getDataWindowList();
+
+        DataWindow *latestPage = datalist.last();
+        latestPage->addselectSignal(chnname,signalName);
+        latestPage->show();
+
+    }else {
+        QList<DataWindow *> datalist = obj.getDataWindowList();
+        for (DataWindow *page : datalist)
+        {
+            if (page->windowTitle() == winName)
+            {
+                page->addselectSignal(chnname,signalName);
+                break;
+            }
+        }
+    }
+}
+
 void FxrConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)
 {
     m_sigModel->setActivedMsgIdx(index.row());
+}
+
+void FxrConfigurationWidget::onContextMenuRequested(const QPoint &pos)
+{
+    QModelIndex index = ui->sigTableView->indexAt(pos);
+    if(!index.isValid()) return;
+
+    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
+    QList<GraphicWidget *> graphiclist = obj.getGraphicList();
+    QList<DataWindow *> datawindowlist = obj.getDataWindowList();
+
+    QStringList list;
+    for (GraphicWidget *page : graphiclist)
+    {
+        list.append(page->windowTitle());
+    }
+
+    QStringList list_2;
+    for (DataWindow *page_2 : datawindowlist)
+    {
+        list_2.append(page_2->windowTitle());
+    }
+
+    // 创建菜单栏
+    QMenu contextMenu(this);
+    QMenu graphicMenu;
+    QMenu dataMenu;
+    contextMenu.addAction(graphicMenu.menuAction());
+    contextMenu.addAction(dataMenu.menuAction());
+    graphicMenu.setTitle("Add to Graphic Windows");
+    dataMenu.setTitle("Add to Data Windows");
+    //dataMenu.setIcon(iconData);
+    //graphicMenu.setIcon(iconGraphic);
+    // 添加菜单项
+    QAction *action1 = graphicMenu.addAction("New Graphic Window");
+    QAction *action3 = dataMenu.addAction("New Data Window");
+    // 连接菜单项的信号和槽函数
+    connect(action1, &QAction::triggered, this,[=](){
+        QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
+        QModelIndex index = ui->sigTableView->indexAt(pos);
+        QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
+        QString name = model->data(index1).toString();
+        qDebug()<<"name"<<name;
+        addsignalselect("",name);
+    });
+    graphicMenu.addSeparator();
+    for(auto& str:list)
+    {
+       QAction *action2 = graphicMenu.addAction(str);
+       connect(action2, &QAction::triggered, this,[=](){
+           QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
+           QModelIndex index = ui->sigTableView->indexAt(pos);
+           QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
+           QString name = model->data(index1).toString();
+           addsignalselect(str,name);
+       });
+    }
+//==========================================================
+    connect(action3, &QAction::triggered, this,[=](){
+        QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
+        QModelIndex index = ui->sigTableView->indexAt(pos);
+        QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
+        QString name = model->data(index1).toString();
+        addsignalDataWindow("",name);
+    });
+    dataMenu.addSeparator();
+    for(auto& str:list_2)
+    {
+        QAction *action4 = dataMenu.addAction(str);
+        connect(action4, &QAction::triggered, this,[=](){
+            QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
+            QModelIndex index = ui->sigTableView->indexAt(pos);
+            QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
+            QString name = model->data(index1).toString();
+            addsignalDataWindow(str,name);
+        });
+    }
+
+    // 显示菜单栏
+    contextMenu.exec(ui->sigTableView->viewport()->mapToGlobal(pos));
 }

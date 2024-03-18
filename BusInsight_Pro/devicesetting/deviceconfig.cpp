@@ -1717,7 +1717,7 @@ void DeviceConfig::on_pbLIN1SSTDeleteAll_clicked()
     }
 }
 
-void DeviceConfig::on_comboBox_2_currentIndexChanged(int index)
+void DeviceConfig::on_comboBox_2_currentIndexChanged(int)
 {
     int chnIdx = ui->fxrGroupBox->title().split("-").at(1).toInt();
     queryFxrSettings(chnIdx);

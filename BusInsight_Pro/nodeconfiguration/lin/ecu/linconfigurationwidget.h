@@ -3,6 +3,7 @@
 
 #include <QWidget>
 #include <QDebug>
+#include <QMessageBox>
 #include "channel.h"
 class LinPeriodicMessage;
 class LinMsgModel;
@@ -41,10 +42,14 @@ private slots:
 
     void on_msgTableView_clicked(const QModelIndex &index);
 
+    void onContextMenuRequested(const QPoint &pos);
+
 private:
     void initMsgView(const Channel &chn,QList<LinPeriodicMessage*> &linPeriodicMsgs);
     void initSigView(const Channel &chn,QList<LinPeriodicMessage*> &linPeriodicMsgs);
 
+    void addsignalselect(const QString& winName,const QString& signalName);
+    void addsignalDataWindow(const QString& winName,const QString& signalName);
 private:
     Ui::LinConfigurationWidget *ui;
     QList<LinPeriodicMessage*> &m_linPeriodicMsgs;

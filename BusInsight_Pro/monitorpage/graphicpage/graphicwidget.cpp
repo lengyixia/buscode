@@ -361,6 +361,34 @@ bool GraphicWidget::addSignal(const QString &chnName, const QString &sigName)
     return true;
 }
 
+void GraphicWidget::showText(QMouseEvent *event)
+{
+//    double coordX, coordY;
+//    for(auto rect : m_customPlot->axisRects()){
+//        if(rect != nullptr) {
+//            if(rect->graphs().isEmpty()){
+//                return;
+//            }
+//                QCPItemTracer *tracer = m_tracers.value(rect->graphs().at(0));
+//                QCPItemText *text = m_coordTexts.value(rect->graphs().at(0));
+//                tracer->setGraphKey(rect->axis(QCPAxis::atBottom)->pixelToCoord(event->x()));
+//                tracer->updatePosition();
+//                coordX = tracer->position->key();
+//                coordY = tracer->position->value();
+//                if(fabs(event->x() - tracer->position->pixelPosition().x()) < 8) {
+//                    text->position->setPixelPosition(tracer->position->pixelPosition() + QPointF(27 , -8));
+//                    tracer->setVisible(true);
+//                    text->setVisible(true);
+//                    text->setText(QString("%1,%2").arg(QString::number(coordX)).arg(QString::number(coordY)));
+//                } else {
+//                    tracer->setVisible(false);
+//                    text->setVisible(false);
+//                }
+
+//        }
+//    }
+}
+
 void GraphicWidget::removeSignal(int row)
 {
     bool visable = static_cast<QCheckBox*>(m_tableWidget->cellWidget(row,0))->isChecked();
@@ -914,6 +942,7 @@ void GraphicWidget::onPlotMouseMove(QMouseEvent *event)
         m_lbAxisInfo->setText("  Time:\n  t:" + QString::number(xVal, 'f', 3) + "ms");
     }
 
+    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart();
     m_newXVal = xVal;
     if(m_oldXVal != m_newXVal) {
         m_oldXVal = m_newXVal;
@@ -922,7 +951,10 @@ void GraphicWidget::onPlotMouseMove(QMouseEvent *event)
         double ySize = plot->axisRect(0)->axis(QCPAxis::atLeft)->range().size();
         m_tipText->position->setAxes(plot->axisRect(0)->axis(QCPAxis::atBottom), plot->axisRect(0)->axis(QCPAxis::atLeft));
         m_tipText->position->setCoords(m_newXVal + xSize / 18, yVal - ySize / 30);
-        m_tipText->setText(QString("t:%1").arg(QString::number(m_newXVal, 'f', 3)));
+
+        QDateTime currentDateTime = QDateTime::fromMSecsSinceEpoch(timeStart + m_newXVal);
+        QString DateTime = currentDateTime.toString("yyyy-MM-dd hh:mm:ss.zzz");
+        m_tipText->setText(QString("t:%1\n%2").arg(QString::number(m_newXVal, 'f', 3),DateTime));
     }
 //    showText(event);   //显示点的值
     plot->replot();
