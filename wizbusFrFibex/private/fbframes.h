@@ -24,7 +24,9 @@ public:
      double getSignalPhyValue(const QString frameName, const QString sigName, const uint8_t *data);
      ASAM::FIBEX::File *getFibex()const;
      void setFibex(ASAM::FIBEX::File * file);
-     int  mkSendFrameCmd(const QString& frameName,int index,std::vector<wbByteArray>& cmdList);
+     int  mkSendFrameCmd(const QString& frameName,int index,wb_uint8_t option,std::vector<wbByteArray>& cmdList);
+     int  mkSendFrameCmd(const FibexFrameKey& key,int index,wb_uint8_t option,const wbByteArray& data,std::vector<wbByteArray>& cmdList);
+     int  mkSendFrameCmd(const FibexFrameKey& key,int index,wb_uint8_t option,std::vector<wbByteArray>& cmdList);
      std::vector<uint8_t> generateData(ASAM::FIBEX::FBFrame *fbFrame);
 
  private:
@@ -33,8 +35,9 @@ public:
      std::string m_ChnName;
 
      bool isUserFibex=false;
-     std::vector<uint8_t> mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame,int index);
-     std::vector<uint8_t> mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame,int index,int counter,const std::vector<uint8_t>& data);
+     std::vector<uint8_t> mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame,int index,wb_uint8_t option);
+     std::vector<uint8_t> mkNoCounterMsgCmd(const FibexFrameKey& key,int index,wb_uint8_t option,const wbByteArray& data);
+     std::vector<uint8_t> mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, int counter, wb_uint8_t option, const std::vector<uint8_t>& data);
 
 };
 
