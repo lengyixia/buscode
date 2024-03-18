@@ -1488,12 +1488,6 @@ void DeviceConfig::on_cycChnNameCb_currentTextChanged(const QString &text)
             itemList << "LIN STD";
             ui->tblPeriodicMsg->hideColumn(4);
         }
-        //        for(int i =0;i<ui->tblPeriodicMsg->rowCount();++i)
-        //        {
-        //            QComboBox *cb = static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3));
-        //            cb->clear();
-        //            cb->addItems(itemList);
-        //        }
 
         for(int i =0;i<ui->tblPeriodicMsg->rowCount();++i)
         {
@@ -1502,7 +1496,7 @@ void DeviceConfig::on_cycChnNameCb_currentTextChanged(const QString &text)
             cb->addItems(itemList);
 
             QCheckBox *checkBox = static_cast<QCheckBox*>(ui->tblPeriodicMsg->cellWidget(i,4));
-            connect(cb, QOverload<int>::of(&QComboBox::currentIndexChanged), [this, checkBox,cb](int index){
+            connect(cb, QOverload<int>::of(&QComboBox::currentIndexChanged), [checkBox,cb](int index){
                 if(index >= 0)
                 {
                     if(cb->currentText() == "CAN STD")
@@ -1646,7 +1640,7 @@ void DeviceConfig::on_pbLIN1SSTDeleteAll_clicked()
     }
 }
 
-void DeviceConfig::on_comboBox_2_currentIndexChanged(int index)
+void DeviceConfig::on_comboBox_2_currentIndexChanged(int)
 {
     int chnIdx = ui->fxrGroupBox->title().split("-").at(1).toInt();
     queryFxrSettings(chnIdx);

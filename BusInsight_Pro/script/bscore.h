@@ -10,6 +10,7 @@
 #include "simulationarea.h"
 #include "simulationpage.h"
 #include "canpredefinednode.h"
+#include "blflogwritter.h"
 
 #include <QObject>
 #include <QList>
@@ -198,6 +199,7 @@ public slots:
     void recvRawMsg(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
     void processMessage(const std::shared_ptr<BusDataFrame>& msg);
     void processSignal(const std::shared_ptr<BusDataFrame>& msg,const QString signame);
+    void logRawMsg(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
 
     bool byteArrayPy2Cpp(QByteArray data)
     {
@@ -291,13 +293,16 @@ private:
 
     EventThread *getEventThread(QString moduleName, QString funName);
     void killThreads();
-    int switchLog(const QString &moduleName, bool isLogging);
 
     QByteArray m_protocolIdArray;
     QVector<bool> m_isProtocolEnable;
     QMap<int, bool> m_protocolIdMap;
     //para1: moduleName  para2: thread with function name
     QMap<QString, QList<ThreadFunctionBinding *>> threadsManager;
+    bool m_isLogging = false;
+    BlfLogWritter *m_blfLogger = nullptr;
+    int m_maxLogFileNumber = 1; //日志个数（存满一个文件就往下一个文件存）
+    int m_maxLogFileSize = 100; //每个日志文件的大小（单位：M）
 };
 
 #endif // BSCORE_H

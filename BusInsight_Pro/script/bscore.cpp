@@ -53,6 +53,7 @@ BsCore::BsCore(QObject *parent)
     initFucMap();
     //    qRegisterMetaType<TestMessage>("TestMessage");
     connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&BsCore::recvRawMsg);
+    connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&BsCore::logRawMsg);
 }
 
 BsCore::~BsCore()
@@ -692,17 +693,22 @@ int BsCore::setLogFileName(const QString &filename, const QString &moduleName)
 
 int BsCore::startLogging(const QString &moduleName)
 {
+    if (m_modulesInfo.find(moduleName) == m_modulesInfo.end()) {
+        return -1;
+    }
 
-    return switchLog(moduleName, true);
+    m_blfLogger = new BlfLogWritter(m_modulesInfo[moduleName].logFileName,m_maxLogFileNumber,m_maxLogFileSize,this);
+    m_isLogging = true;
+    return 0;
 }
 
-int BsCore::stopLogging(const QString &moduleName)
+int BsCore::stopLogging(const QString &)
 {
-    return switchLog(moduleName, false);
-}
-
-int BsCore::switchLog(const QString &moduleName, bool isLogging)
-{
+    m_isLogging = false;
+    if(m_blfLogger){
+        m_blfLogger->deleteLater();
+        m_blfLogger = nullptr;
+    }
     return 0;
 }
 
@@ -962,5 +968,20 @@ void BsCore::processSignal(const std::shared_ptr<BusDataFrame> &msg,const QStrin
     }
     BsSignalInfo msg1(wrapper,signame);
     m_container->callByModuleName(msg->vChnName, fucName, {QVariant::fromValue(&msg1)});
+}
+
+void BsCore::logRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
+{
+    if(!m_isLogging) return;
+    for(uint i =0;i<dataframes.size();++i)
+    {
+        if(m_blfLogger)
+        {
+            if(!m_blfLogger->appendNewFrame(dataframes[i]))
+            {
+                m_isLogging = false;
+            }
+        }
+    }
 }
 

@@ -149,6 +149,7 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
             double r = value.toDouble(&ok);
             if(!ok) return false;
             pMessage->encode((uint8_t*)linMsg->getMessageRef().data(),r,ldfSig->name());
+            linMsg->configureSlaveMessage();
             emit dataChanged(index,index);
             return true;
         }
@@ -159,6 +160,7 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
             if(!ok) return false;
             double r = ldfSig->physicalToRawValue(p);
             pMessage->encode((uint8_t*)linMsg->getMessageRef().data(),r,ldfSig->name());
+            linMsg->configureSlaveMessage();
             emit dataChanged(index,index);
             return true;
         }
@@ -168,6 +170,7 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
             if(ldfSig->getRawValueByDescription(r,value.toString()))
             {
                 pMessage->encode((uint8_t*)linMsg->getMessageRef().data(),r,ldfSig->name());
+                linMsg->configureSlaveMessage();
                 emit dataChanged(index,index);
                 return true;
             }

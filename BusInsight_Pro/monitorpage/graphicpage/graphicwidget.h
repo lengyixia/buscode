@@ -35,6 +35,7 @@ public:
 
     QList<QPair<QString,QString>> getChannelAndSignals();
     bool addSignal(const QString &chnName,const QString &sigName);
+    void showText(QMouseEvent *event);
 
 private:
     void removeSignal(int row);
