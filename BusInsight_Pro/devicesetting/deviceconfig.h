@@ -78,6 +78,8 @@ private:
     void initCycMsgPage();
     void resetCycMsgPage();
     void setCycChnNameCb();
+    QPair<QRegExp,QString> getCycMsgIdReAndTip(const QString &typeStr);
+    QPair<QRegExp,QString> getCycMsgDataReAndTip(const QString &typeStr,bool useChecksum);
 
     //CanSettings页面
     void queryCanSettings(int chnIdx);
