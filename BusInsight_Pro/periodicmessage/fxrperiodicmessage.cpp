@@ -155,10 +155,10 @@ void FxrPeriodicMessage::configureToDev()
     if(rChnName.isEmpty()) return;
 
     quint8 option = 0x00;
-    if(m_sync==1) option = 0x40;
-    else if(m_sync==2) option = 0x80;
-    if(m_nf) option |= 0x20;
-    if(m_pp) option |= 0x10;
+    if(m_sync==1) option = 0x4;
+    else if(m_sync==2) option = 0x8;
+    if(!m_nf) option |= 0x2;
+    if(m_pp) option |= 0x1;
 
     int ret = 0;
     ret = wbSetFrTimeTriggerMsg(rChnName.toLatin1().data(),
