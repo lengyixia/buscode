@@ -109,7 +109,7 @@ FORMS += \
 
 LIBQTSIGNLEAPP = $${TOPSRCDIR}/libs/qtsingleapplication/src
 LIBCONCURRENTQ = $${TOPSRCDIR}/libs/concurrentqueue
-INCLUDEPATH += $$LIBFTDI/include $$LIBQTSIGNLEAPP $$LIBCONCURRENTQ
+INCLUDEPATH += $$LIBQTSIGNLEAPP $$LIBCONCURRENTQ
 
 RESOURCES += \
     app.qrc
@@ -142,6 +142,8 @@ contains(QT_ARCH, i386){
     }
 LIBFTDI = $${TOPSRCDIR}/libs/ftdi
 LIBS += $${LIBFTDI}/$${PLAT}/ftd2xx.lib
+INCLUDEPATH += $$LIBFTDI/include
+message(FTD::$${LIBFTDI})
 msvc*: {
     QMAKE_CFLAGS *= /utf-8
     QMAKE_CXXFLAGS *= /utf-8

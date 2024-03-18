@@ -234,7 +234,7 @@ QString DevClient::getChannelNameByRec(const QByteArray &arr) const
 
 int DevClient::checkUnswerFunction(int userId, QByteArray head, QDateTime settime,QString& name, PByteArr &rec)
 {
-    QLOG_INFO()<<QString("[%1]rx cmd resp:%2").arg(m_DeviceName,rec->toHex(' '));
+    // QLOG_INFO()<<QString("[%1]rx cmd resp:%2").arg(m_DeviceName,rec->toHex(' '));
     if(settime.secsTo(QDateTime::currentDateTime())>=3)//消息超过3秒没回复
     {
         return -1;

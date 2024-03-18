@@ -658,6 +658,7 @@ void DeviceConfig::configureCyclicMessage()
         else if(type == Channel::LinChannel)
         {
             txMsg.m_Id.linId.linId = ui->tblPeriodicMsg->item(i,5)->text().toUInt(nullptr,16);
+            txMsg.option.LinOption.needAddChecksum = getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->isChecked();
         }
         QString dataStr = ui->tblPeriodicMsg->item(i,6)->text();
         dataStr.remove(' ');
@@ -684,7 +685,7 @@ void DeviceConfig::initCycMsgPage()
                                       "QTableCornerButton::section{background:#C6C6C6;}");
     ui->tblPeriodicMsg->setRowCount(kCycMsgMaxRow);
     QVector<int> widths = {
-        56,56,56,100,50,70
+        56,56,56,100,80,70
     };
     for(int i =0;i<widths.size();++i)
     {
@@ -711,6 +712,22 @@ void DeviceConfig::initCycMsgPage()
         ui->tblPeriodicMsg->setCellWidget(i,4,packageCb(brsCb));
         ui->tblPeriodicMsg->setItem(i,5,idItem);
         ui->tblPeriodicMsg->setItem(i,6,dataItem);
+
+        //can std不能点击brs
+        connect(brsCb,&QCheckBox::clicked,[typeCb,brsCb](){
+           if(typeCb->currentText()=="CAN STD")
+           {
+               brsCb->setChecked(false);
+           }
+        });
+
+        //can std不能点击brs(防止：在fd打勾后切换回std)
+        connect(typeCb,&QComboBox::currentTextChanged,[brsCb](const QString &text){
+            if(text == "CAN STD")
+            {
+                brsCb->setChecked(false);
+            }
+        });
     }
 }
 
@@ -718,13 +735,13 @@ void DeviceConfig::resetCycMsgPage()
 {
     for(int i=0;i<ui->tblPeriodicMsg->rowCount();++i)
     {
-        getPackageCb(ui->tblPeriodicMsg->cellWidget(i,0))->setChecked(false);
-        ui->tblPeriodicMsg->item(i,1)->setText("");
-        ui->tblPeriodicMsg->item(i,2)->setText("");
-        static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3))->setCurrentIndex(0);
-        getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(false);
-        ui->tblPeriodicMsg->item(i,5)->setText("");
-        ui->tblPeriodicMsg->item(i,6)->setText("");
+        getPackageCb(ui->tblPeriodicMsg->cellWidget(i,kCMEnable))->setChecked(false);
+        ui->tblPeriodicMsg->item(i,kCMDelay)->setText("");
+        ui->tblPeriodicMsg->item(i,kCMPeriod)->setText("");
+        static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,kCMFrameType))->setCurrentIndex(0);
+        getPackageCb(ui->tblPeriodicMsg->cellWidget(i,kCMBrs))->setChecked(false);
+        ui->tblPeriodicMsg->item(i,kCMId)->setText("");
+        ui->tblPeriodicMsg->item(i,kCMData)->setText("");
     }
 }
 
@@ -739,6 +756,66 @@ void DeviceConfig::setCycChnNameCb()
     ui->cycChnNameCb->clear();
     ui->cycChnNameCb->addItems(itemList);
     ui->cycChnNameCb->setCurrentText(oldText);
+}
+
+QPair<QRegExp, QString> DeviceConfig::getCycMsgIdReAndTip(const QString &typeStr)
+{
+    QRegExp idRegExp;
+    QString errorTip;
+    if(typeStr == "CAN STD")
+    {
+        idRegExp.setPattern("^(0x|0X)?[0-7]?[0-9A-Fa-f]{0,2}$");
+        errorTip = "The id range of CAN STD should be [0x00,0x7FF].";
+    }
+    else if(typeStr == "CAN FD")
+    {
+        idRegExp.setPattern("^(0x|0X)?[0-1]?[0-9A-Fa-f]{0,7}$");
+        errorTip = "The id range of CAN FD should be [0x00,0x1FFFFFFF].";
+    }
+    else if(typeStr == "LIN STD")
+    {
+        idRegExp.setPattern("^(0x|0X)?[0-3]?[0-9A-Fa-f]$");
+        errorTip = "The id range of LIN STD should be [0x00,0x3F].";
+    }
+    else
+    {
+        Q_ASSERT(false);
+    }
+    return qMakePair(idRegExp,errorTip);
+}
+
+QPair<QRegExp, QString> DeviceConfig::getCycMsgDataReAndTip(const QString &typeStr,bool useChecksum)
+{
+    QRegExp dataRegExp;
+    QString errorTip;
+    if(typeStr == "CAN STD")
+    {
+        dataRegExp.setPattern("^[0-9A-Fa-f]{0,16}$");
+        errorTip = "The data length of a CAN STD frame should be 0-8.";
+    }
+    else if(typeStr == "CAN FD")
+    {
+        dataRegExp.setPattern("^[0-9A-Fa-f]{0,128}$");
+        errorTip = "The data length of a CAN FD frame should be 0-64.";
+    }
+    else if(typeStr == "LIN STD")
+    {
+        if(useChecksum)
+        {
+            dataRegExp.setPattern("^[0-9A-Fa-f]{0,16}$");
+            errorTip = "The data length of a LIN STD frame should be 0-8.";
+        }
+        else
+        {
+            dataRegExp.setPattern("^[0-9A-Fa-f]{0,18}$");
+            errorTip = "The data length of a LIN STD frame without checksum should be 1-9.";
+        }
+    }
+    else
+    {
+        Q_ASSERT(false);
+    }
+    return qMakePair(dataRegExp,errorTip);
 }
 
 void DeviceConfig::queryCanSettings(int chnIdx)
@@ -1481,12 +1558,12 @@ void DeviceConfig::on_cycChnNameCb_currentTextChanged(const QString &text)
         if(type == Channel::CanChannel)
         {
             itemList << "CAN STD" << "CAN FD";
-            ui->tblPeriodicMsg->showColumn(4);
+            ui->tblPeriodicMsg->horizontalHeaderItem(kCMBrs)->setText("Brs");
         }
         else if(type == Channel::LinChannel)
         {
             itemList << "LIN STD";
-            ui->tblPeriodicMsg->hideColumn(4);
+            ui->tblPeriodicMsg->horizontalHeaderItem(kCMBrs)->setText("Checksum");
         }
 
         for(int i =0;i<ui->tblPeriodicMsg->rowCount();++i)
@@ -1494,41 +1571,36 @@ void DeviceConfig::on_cycChnNameCb_currentTextChanged(const QString &text)
             QComboBox *cb = static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3));
             cb->clear();
             cb->addItems(itemList);
-
-            QCheckBox *checkBox = static_cast<QCheckBox*>(ui->tblPeriodicMsg->cellWidget(i,4));
-            connect(cb, QOverload<int>::of(&QComboBox::currentIndexChanged), [checkBox,cb](int index){
-                if(index >= 0)
-                {
-                    if(cb->currentText() == "CAN STD")
-                        checkBox->setEnabled(false);
-                    else
-                        checkBox->setEnabled(true);
-                }
-            });
         }
     }
     queryCyclicMesssage();
 }
 
 void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
-{
+{ 
     QSignalBlocker blocker(ui->tblPeriodicMsg);
     const QString text = item->text();
     if(text.isEmpty()) return;
 
     const int col = item->column();
-    if(col == 1 || col == 2) //delay period
+    if(col == kCMDelay || col == kCMPeriod)
     {
         QRegExp rx("^[0-9]{0,5}$");
         if(!rx.exactMatch(text))
         {
-            item->setText("");
+            AppMessageBox::information(this,"Input Error","Only values between 0 and 99999 can be entered.");
+            item->setText("0");
         }
+        return;
     }
-    else if(col == 5) //id
+
+    //id和data需要根据类型来处理
+    QComboBox *typeCb = static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(item->row(),kCMFrameType));
+    const QString typeStr = typeCb->currentText();
+    if(col == kCMId)
     {
-        QRegExp rx("^(0x)?[0-9a-fA-F]{0,8}$");
-        if(rx.exactMatch(text))
+        auto [idRegExp,errorTip] = getCycMsgIdReAndTip(typeStr);
+        if(idRegExp.exactMatch(text))
         {
             QString idStr = text.toUpper();
             if(idStr.startsWith("0X"))
@@ -1540,16 +1612,17 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
         }
         else
         {
+            AppMessageBox::information(this,"Input Error",errorTip);
             item->setText("");
         }
     }
-    else if(col == 6) //data
+    else if(col == kCMData)
     {
+        auto [idRegExp,errorTip] = getCycMsgDataReAndTip(typeStr,getPackageCb(ui->tblPeriodicMsg->cellWidget(item->row(),kCMBrs))->isChecked());
         QString dataStr = text.simplified();
         dataStr.replace(" ","");
-        QRegExp rx("^[0-9a-fA-F]+$");
         QString showStr;
-        if(rx.exactMatch(dataStr))
+        if(idRegExp.exactMatch(dataStr))
         {
             const int size = dataStr.size();
             for(int i =0;i<size;i+=2)
@@ -1558,6 +1631,10 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
                 showStr += i+1<size ? dataStr[i+1] : QChar('0');
                 if(i+2<size) showStr += " ";
             }
+        }
+        else
+        {
+            AppMessageBox::information(this,"Input Error",errorTip);
         }
         item->setText(showStr);
     }

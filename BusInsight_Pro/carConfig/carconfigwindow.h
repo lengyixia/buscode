@@ -36,6 +36,7 @@ private:
     void setSendStatus(bool running);
     quint8 getCCPConfigValue(quint32 ccp);
     void updateFrMsgSignal(const QString &frameName, const QList<QString> sigNames, const QVector<double> sigPhyValue);
+    void sendStopCommand();
 
 private slots:
     void onFxrChnNumChange(int num);
