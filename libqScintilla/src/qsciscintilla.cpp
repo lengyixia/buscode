@@ -722,16 +722,21 @@ void QsciScintilla::startAutoCompletion(AutoCompletionSource acs,
         char *orig_context = new char[clen + 1];
 
         SendScintilla(SCI_GETTEXTRANGE, start, caret, orig_context);
-
+        qInfo()<<"test ";
         for (;;)
         {
             int fstart;
-
+            qInfo()<<"test ";
             SendScintilla(SCI_SETTARGETSTART, pos);
             SendScintilla(SCI_SETTARGETEND, dlen);
+            qInfo()<<"test pos : "<<pos;
+            qInfo()<<"test end : "<<dlen;
 
             if ((fstart = SendScintilla(SCI_SEARCHINTARGET, clen, orig_context)) < 0)
+            {
+                qInfo()<<"test fstart" << fstart;
                 break;
+            }
             // Move past the root part.
             pos = fstart + clen;
 

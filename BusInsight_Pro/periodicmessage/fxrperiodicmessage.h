@@ -59,6 +59,7 @@ public:
     QString getComment() { return m_comment; }
     bool isActive() { return m_active; }
 
+    void setDataFromDb(const FibexFrameKey &key,ASAM::FIBEX::FBFrame *frame);
 
     //pthon获取数据，改为public（jyq）
     static QVector<FxrPeriodicMessage*> m_allFxrMsg;

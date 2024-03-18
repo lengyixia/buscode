@@ -625,10 +625,10 @@ void MainWindow::initbutton()
 
     //statistics
     if(!m_statisticsMenu) m_statisticsMenu = new QMenu(this);
-    pAct = new CustomAction(tr("Create Can Statistics Window"));
+    pAct = new CustomAction(tr("Create CAN Statistics Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanStatisticWindow);
     m_statisticsMenu->addAction(pAct);
-    pAct = new CustomAction(tr("Create Lin Statistics Window"));
+    pAct = new CustomAction(tr("Create LIN Statistics Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newLinStatisticWindow);
     m_statisticsMenu->addAction(pAct);
 
@@ -664,7 +664,7 @@ void MainWindow::initbutton()
 
     //panel [can,flexRay]
     if(!m_panelMenu) m_panelMenu = new QMenu(this);
-    pAct = new CustomAction(tr("Create Can Panel Window"));
+    pAct = new CustomAction(tr("Create CAN Panel Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanPanelWindow);
     m_panelMenu->addAction(pAct);
     pAct = new CustomAction(tr("Create FlexRay Panel Window"));

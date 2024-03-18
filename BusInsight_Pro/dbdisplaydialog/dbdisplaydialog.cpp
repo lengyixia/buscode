@@ -89,6 +89,14 @@ QList<Channel> DbDisplayDialog::getLoadDbChannels(ChannelFlag flag)
             if(dbObj.isLoadDatabase(chn)) chnList.append(chn);
         }
     }
+    if(flag & kLinFlag)
+    {
+        int linNum = proObj.getChannelNum(Channel::LinChannel);
+        for(int i =0;i<linNum;++i) {
+            Channel chn(Channel::LinChannel,QString("LIN-%1").arg(i+1));
+            if(dbObj.isLoadDatabase(chn)) chnList.append(chn);
+        }
+    }
     if(flag & kFxrFlag)
     {
         int fxrNum = proObj.getChannelNum(Channel::FxrChannel);

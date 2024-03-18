@@ -1669,12 +1669,15 @@ void DeviceConfig::on_tblLIN1SST_itemChanged(QTableWidgetItem *item)
         if(rx.exactMatch(dataStr))
         {
             const int size = dataStr.size();
+
             for(int i =0;i<size;i+=2)
             {
                 showStr += dataStr[i];
                 showStr += i+1<size ? dataStr[i+1] : QChar('0');
                 if(i+2<size) showStr += " ";
             }
+        }else {
+            QMessageBox::warning(this, "Warning", "Input is not a valid hexadecimal string or Input exceeds 16 characters!");
         }
         item->setText(showStr);
     }
@@ -1717,7 +1720,7 @@ void DeviceConfig::on_pbLIN1SSTDeleteAll_clicked()
     }
 }
 
-void DeviceConfig::on_comboBox_2_currentIndexChanged(int index)
+void DeviceConfig::on_comboBox_2_currentIndexChanged(int)
 {
     int chnIdx = ui->fxrGroupBox->title().split("-").at(1).toInt();
     queryFxrSettings(chnIdx);
