@@ -459,10 +459,10 @@ void CarConfigWindow::updateFrMsgSignal(const QString &frameName, const QList<QS
                                        frameName.toLatin1().data(),
                                        sigNames[i].toLatin1().data(),
                                        sigPhyValue[i]);
-        /*if(ret!=SUCCESS)*/ qDebug() << ret;
+        if(ret!=SUCCESS) qDebug() << ret;
     }
     ret = wbStartSendFrFrame(rChnName.toLatin1().data(),frameName.toLatin1().data());
-    /*if(ret!=SUCCESS)*/ qDebug() << ret << rChnName << frameName;
+    if(ret!=SUCCESS) qDebug() << ret << rChnName << frameName;
 }
 
 void CarConfigWindow::sendStopCommand()
@@ -472,9 +472,9 @@ void CarConfigWindow::sendStopCommand()
     if(rChnName.isEmpty()) return;
     int ret = 0;
     ret = wbStopSendFrFrame(rChnName.toLatin1(),carCfgPrmFrameName.toLatin1().data());
-    /*if(ret!=SUCCESS)*/ qDebug() << ret;
+    if(ret!=SUCCESS) qDebug() << ret;
     ret = wbStopSendFrFrame(rChnName.toLatin1(),carCfgPrmExtFrameName.toLatin1().data());
-    /*if(ret!=SUCCESS)*/ qDebug() << ret;
+    if(ret!=SUCCESS) qDebug() << ret;
 }
 
 void CarConfigWindow::onFxrChnNumChange(int num)

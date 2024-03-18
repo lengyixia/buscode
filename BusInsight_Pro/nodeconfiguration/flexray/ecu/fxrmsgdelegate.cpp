@@ -7,10 +7,10 @@
 #include <QComboBox>
 #include <QPlainTextEdit>
 
-FxrMsgDelegate::FxrMsgDelegate(QList<FxrPeriodicMessage *> &fxrPeriodicMsgs, bool canSetChn, QObject *parent)
+FxrMsgDelegate::FxrMsgDelegate(QList<FxrPeriodicMessage *> &fxrPeriodicMsgs, bool fromEcu, QObject *parent)
     : QStyledItemDelegate(parent)
     , m_fxrPeriodicMsgs(fxrPeriodicMsgs)
-    , m_canSetChannel(canSetChn)
+    , m_fromEcu(fromEcu)
 {
 }
 
@@ -48,14 +48,14 @@ QWidget *FxrMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         {
             QComboBox *cb = new QComboBox(parent);
             QStringList chnList;
-            if(m_canSetChannel)
+            if(m_fromEcu)
             {
-                int num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::FxrChannel);
-                for(int i =1;i<=num;++i) chnList << QString("FlexRay-%1").arg(i);
+                chnList << index.sibling(index.row(),static_cast<int>(FxrMsgColumn::Channel)).data().toString();
             }
             else
             {
-                chnList << index.sibling(index.row(),static_cast<int>(FxrMsgColumn::Channel)).data().toString();
+                int num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::FxrChannel);
+                for(int i =1;i<=num;++i) chnList << QString("FlexRay-%1").arg(i);
             }
             cb->addItems(chnList);
             editor = cb;

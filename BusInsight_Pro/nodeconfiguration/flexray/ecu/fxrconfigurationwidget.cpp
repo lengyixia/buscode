@@ -7,16 +7,18 @@
 #include "fxrsigmodel.h"
 #include "fxrsigdelegate.h"
 #include "projectobject.h"
+#include "signaldisplaydialog.h"
+#include "databasemanager.h"
 
 #include <QTimer>
 #include <QDebug>
 
-FxrConfigurationWidget::FxrConfigurationWidget(const Channel &chn, QList<FxrPeriodicMessage *> &fxrPeriodicMsgs, bool canSetChn, QWidget *parent)
+FxrConfigurationWidget::FxrConfigurationWidget(const Channel &chn, QList<FxrPeriodicMessage *> &fxrPeriodicMsgs, bool fromEcu, QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::FxrConfigurationWidget)
     , m_fxrPeriodicMsgs(fxrPeriodicMsgs)
     , m_channel(chn)
-    , m_canSetChannel(canSetChn)
+    , m_fromEcu(fromEcu)
 {
     ui->setupUi(this);
 
@@ -50,9 +52,18 @@ void FxrConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
     FxrMsgColumn fxrMsgCol = FxrMsgColumn(index.column());
     switch (fxrMsgCol)
     {
+        case FxrMsgColumn::Name:
+        {
+            if(m_fxrPeriodicMsgs.count() < index.row()) return;
+            setMessageFromDb();
+            break;
+        }
         case FxrMsgColumn::Id:
         {
-            m_msgModel->addNewRow(index.row(),m_active);
+            if(!m_fromEcu)
+            {
+                m_msgModel->addNewRow(index.row(),m_active);
+            }
             break;
         }
         default:
@@ -69,9 +80,9 @@ void FxrConfigurationWidget::initMsgView(const Channel &chn, QList<FxrPeriodicMe
     hv->setSectionsClickable(true);
     ui->msgTableView->setHorizontalHeader(hv);
 
-    m_msgModel = new FxrMsgModel(chn.name,fxrPeriodicMsgs,this);
+    m_msgModel = new FxrMsgModel(chn.name,fxrPeriodicMsgs,m_fromEcu,this);
     ui->msgTableView->setModel(m_msgModel);
-    m_msgDelegate = new FxrMsgDelegate(fxrPeriodicMsgs,m_canSetChannel,this);
+    m_msgDelegate = new FxrMsgDelegate(fxrPeriodicMsgs,m_fromEcu,this);
     ui->msgTableView->setItemDelegate(m_msgDelegate);
 
     //设置列宽
@@ -110,6 +121,25 @@ void FxrConfigurationWidget::initSigView(const Channel &chn, QList<FxrPeriodicMe
     {
         ui->sigTableView->setColumnWidth(i,msgTableWidths[i]);
     }
+}
+
+void FxrConfigurationWidget::setMessageFromDb()
+{
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo(m_channel);
+    if(sigInfoList.isEmpty()) return;
+    const auto &[vName,sigName] = sigInfoList.last();
+
+    int row = ui->msgTableView->currentIndex().row();
+    if(row == m_fxrPeriodicMsgs.size())//创建
+    {
+        m_msgModel->addNewRow(m_fxrPeriodicMsgs.size(),m_active);
+    }
+    //修改数据内容
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vName);
+    if(!network) return;
+    auto [sig,frame] = network->findSignalAndFrameByName(sigName);
+    if(!sig) return;
+    m_fxrPeriodicMsgs[row]->setDataFromDb(FibexFrameKey(frame->m_slotId,frame->m_baseCycle,frame->m_cycleRepetition),frame);
 }
 
 void FxrConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)

@@ -18,7 +18,7 @@ class FxrConfigurationWidget : public QWidget
 {
     Q_OBJECT
 public:
-    explicit FxrConfigurationWidget(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs,bool canSetChn,QWidget *parent = nullptr);
+    explicit FxrConfigurationWidget(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs,bool fromEcu,QWidget *parent = nullptr);
     ~FxrConfigurationWidget();
 
 private slots:
@@ -32,6 +32,7 @@ private slots:
 private:
     void initMsgView(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs);
     void initSigView(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs);
+    void setMessageFromDb();
 
 private:
     Ui::FxrConfigurationWidget *ui;
@@ -44,7 +45,7 @@ private:
     FxrSigDelegate *m_sigDelegate = nullptr;
 
     Channel m_channel;
-    bool m_canSetChannel;
+    bool m_fromEcu;         //true:node窗口，false：sendmessage窗口
     bool m_active = true;
 };
 

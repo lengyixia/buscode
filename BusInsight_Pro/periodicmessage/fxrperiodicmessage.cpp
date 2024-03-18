@@ -2,9 +2,12 @@
 #include "projectobject.h"
 #include "connobject.h"
 #include "FibexFile.h"
+#include "utils.h"
+
 #include <QDebug>
 
 #include "wizbus_flexray.h"
+#include "wizbus_error.h"
 
 QVector<FxrPeriodicMessage*> FxrPeriodicMessage::m_allFxrMsg = initAllFxrMsg();
 
@@ -33,27 +36,7 @@ FxrPeriodicMessage::FxrPeriodicMessage(const QString &chnName,const FibexFrameKe
     , m_txFlag(1)
     , m_active(true)
 {
-    if(frame)
-    {
-        setId(frame->m_slotId);
-        setOffset(frame->m_baseCycle);
-        setRepetition(frame->m_cycleRepetition);
-
-        QByteArray rawData(frame->m_fxFrame->m_byteLength,0);
-        for(auto pSignal : frame->m_signals)
-        {
-            double value = 0.0;
-            pSignal->getSigCurRawValue(value);
-            pSignal->encode((uint8_t *)rawData.data(),value);
-        }
-        setMessage(rawData);
-    }
-    else
-    {
-        setId(key.m_slotId);
-        setOffset(key.m_baseCycle);
-        setRepetition(key.m_cycleRepetition);
-    }
+    setDataFromDb(key,frame);
     m_allFxrMsg.push_back(this);
 }
 
@@ -103,6 +86,31 @@ void FxrPeriodicMessage::setEnable(bool enable)
     }
 }
 
+void FxrPeriodicMessage::setDataFromDb(const FibexFrameKey &key, ASAM::FIBEX::FBFrame *frame)
+{
+    if(frame)
+    {
+        setId(frame->m_slotId);
+        setOffset(frame->m_baseCycle);
+        setRepetition(frame->m_cycleRepetition);
+
+        QByteArray rawData(frame->m_fxFrame->m_byteLength,0);
+        for(auto pSignal : frame->m_signals)
+        {
+            double value = 0.0;
+            pSignal->getSigCurRawValue(value);
+            pSignal->encode((uint8_t *)rawData.data(),value);
+        }
+        setMessage(rawData);
+    }
+    else
+    {
+        setId(key.m_slotId);
+        setOffset(key.m_baseCycle);
+        setRepetition(key.m_cycleRepetition);
+    }
+}
+
 QVector<FxrPeriodicMessage *> FxrPeriodicMessage::initAllFxrMsg()
 {
     QObject::connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::proStatusChange,[](bool isRunning){
@@ -138,7 +146,7 @@ void FxrPeriodicMessage::sendEventFrame()
                       m_repetition,
                       (quint8*)m_message.data(),
                       m_message.size());
-    qDebug() << __LINE__ << ret;
+    if(ret != SUCCESS) qDebug() << ret;
 }
 
 void FxrPeriodicMessage::configureToDev()
@@ -160,7 +168,7 @@ void FxrPeriodicMessage::configureToDev()
                                 m_repetition,
                                 (quint8*)m_message.data(),
                                 m_message.size());
-    qDebug() << __LINE__ << ret;
+    if(ret != SUCCESS) qDebug() << ret;
 }
 
 void FxrPeriodicMessage::removeFromDev()
@@ -173,7 +181,7 @@ void FxrPeriodicMessage::removeFromDev()
                                 m_id,
                                 m_offset,
                                 m_repetition);
-    qDebug() << __LINE__ << ret;
+    if(ret != SUCCESS) qDebug() << ret;
 }
 
 void FxrPeriodicMessage::notifyUi()

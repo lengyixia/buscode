@@ -7,7 +7,7 @@ class FxrPeriodicMessage;
 class FxrMsgDelegate : public QStyledItemDelegate
 {
 public:
-    FxrMsgDelegate(QList<FxrPeriodicMessage*> &fxrPeriodicMsgs,bool canSetChn,QObject *parent = nullptr);
+    FxrMsgDelegate(QList<FxrPeriodicMessage*> &fxrPeriodicMsgs,bool fromEcu,QObject *parent = nullptr);
 
     QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
     void setEditorData(QWidget *editor, const QModelIndex &index) const override;
@@ -16,7 +16,7 @@ public:
 
 private:
     QList<FxrPeriodicMessage*> &m_fxrPeriodicMsgs;
-    bool m_canSetChannel;
+    bool m_fromEcu;
 };
 
 #endif // FXRMSGDELEGATE_H
