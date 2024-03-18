@@ -37,7 +37,7 @@ void FxrPredefinedNode::onLeftButtonDoubleClicked()
 {
     if(!m_nodeConfigureWidget)
     {
-        m_nodeConfigureWidget = new FxrConfigurationWidget(Channel(Channel::LinChannel,m_chnName),m_fxrperiodicMsgs,false,this);
+        m_nodeConfigureWidget = new FxrConfigurationWidget(Channel(Channel::FxrChannel,m_chnName),m_fxrperiodicMsgs,true,this);
         m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
         m_nodeConfigureWidget->resize(1100,700);
     }

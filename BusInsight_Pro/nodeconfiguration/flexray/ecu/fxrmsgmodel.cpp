@@ -1,14 +1,17 @@
 #include "fxrmsgmodel.h"
 #include "fxrperiodicmessage.h"
 #include "utils.h"
+#include "FibexKey.h"
+#include "databasemanager.h"
 
 static const QStringList syncList = { "None","Sync","Startup" };
 static const QStringList txFlagList = { "Event Triggered","Time Triggered" };
 
-FxrMsgModel::FxrMsgModel(const QString &chnName, QList<FxrPeriodicMessage *> &fxrPeriodicMsgs, QObject *parent)
+FxrMsgModel::FxrMsgModel(const QString &chnName, QList<FxrPeriodicMessage *> &fxrPeriodicMsgs,bool fromEcu, QObject *parent)
     : QAbstractTableModel(parent)
     , m_chnName(chnName)
     , m_fxrPeriodicMsgs(fxrPeriodicMsgs)
+    , m_fromEcu(fromEcu)
 {
     fillHeaderModel(m_horizontalHeaderModel);
 }
@@ -57,7 +60,11 @@ QVariant FxrMsgModel::data(const QModelIndex &index, int role) const
             {
                 case FxrMsgColumn::Name:
                 {
-                    return "no deal";
+                    quint16 id = msgData->getId();
+                    FibexFrameKey key(id,msgData->getOffset(),msgData->getRepetition());
+                    auto frame = AppSingleton<DataBaseManager>::instance().getFbFrame(msgData->getChnName(),key);
+                    if(frame) return frame->name();
+                    return Utils::Base::formatHexNum(id);
                     break;
                 }
                 case FxrMsgColumn::Id:
@@ -168,6 +175,12 @@ Qt::ItemFlags FxrMsgModel::flags(const QModelIndex &index) const
     {
         case FxrMsgColumn::Name:
             flags &= (~Qt::ItemIsEditable);
+            break;
+        case FxrMsgColumn::Id:
+        case FxrMsgColumn::Offset:
+        case FxrMsgColumn::Repetition:
+            if(m_fromEcu) flags &= (~Qt::ItemIsEditable);
+            else flags |= (Qt::ItemIsEnabled | Qt::ItemIsEditable);
             break;
         case FxrMsgColumn::NF:
         case FxrMsgColumn::PP:

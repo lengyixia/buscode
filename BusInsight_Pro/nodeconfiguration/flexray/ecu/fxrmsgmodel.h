@@ -11,7 +11,7 @@ class FxrMsgModel : public QAbstractTableModel
 {
     Q_OBJECT
 public:
-    FxrMsgModel(const QString &chnName,QList<FxrPeriodicMessage *> &fxrPeriodicMsgs,QObject *parent = nullptr);
+    FxrMsgModel(const QString &chnName,QList<FxrPeriodicMessage *> &fxrPeriodicMsgs,bool fromEcu,QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     int columnCount(const QModelIndex &parent = QModelIndex()) const override;
@@ -33,6 +33,7 @@ private:
     QStandardItemModel m_verticalHeaderModel;
     QString m_chnName;
     QList<FxrPeriodicMessage*> &m_fxrPeriodicMsgs;
+    bool m_fromEcu;
 };
 
 #endif // FXRMSGMODEL_H
