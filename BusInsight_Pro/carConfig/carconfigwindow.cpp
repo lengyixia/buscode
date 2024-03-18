@@ -15,6 +15,7 @@
 #include <QComboBox>
 
 #include "wizbus_flexray.h"
+#include "wizbus_error.h"
 
 static const QString carCfgPrmFrameName = "CemBackBoneFr06";
 static const QList<QString> carConfigSignals { "VehCfgPrmBlkIDBytePosn1",
@@ -57,6 +58,7 @@ CarConfigWindow::CarConfigWindow(QWidget *parent)
 CarConfigWindow::~CarConfigWindow()
 {
     delete ui;
+    sendStopCommand();
 }
 
 bool CarConfigWindow::parseFile(const QString &fileName)
@@ -406,8 +408,15 @@ void CarConfigWindow::setSendStatus(bool running)
     ui->intervalSpinBox->setEnabled(!running);
     ui->scrollArea->setEnabled(!running);
 
-    if(running) m_sendTimer->start(ui->intervalSpinBox->value());
-    else m_sendTimer->stop();
+    if(running)
+    {
+        m_sendTimer->start(ui->intervalSpinBox->value());
+    }
+    else
+    {
+        m_sendTimer->stop();
+        sendStopCommand();
+    }
 }
 
 quint8 CarConfigWindow::getCCPConfigValue(quint32 ccp)
@@ -450,10 +459,22 @@ void CarConfigWindow::updateFrMsgSignal(const QString &frameName, const QList<QS
                                        frameName.toLatin1().data(),
                                        sigNames[i].toLatin1().data(),
                                        sigPhyValue[i]);
-        qDebug() << ret;
+        /*if(ret!=SUCCESS)*/ qDebug() << ret;
     }
     ret = wbStartSendFrFrame(rChnName.toLatin1().data(),frameName.toLatin1().data());
-    qDebug() << ret;
+    /*if(ret!=SUCCESS)*/ qDebug() << ret << rChnName << frameName;
+}
+
+void CarConfigWindow::sendStopCommand()
+{
+    const QString vChnName = ui->chnComboBox->currentText();
+    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    if(rChnName.isEmpty()) return;
+    int ret = 0;
+    ret = wbStopSendFrFrame(rChnName.toLatin1(),carCfgPrmFrameName.toLatin1().data());
+    /*if(ret!=SUCCESS)*/ qDebug() << ret;
+    ret = wbStopSendFrFrame(rChnName.toLatin1(),carCfgPrmExtFrameName.toLatin1().data());
+    /*if(ret!=SUCCESS)*/ qDebug() << ret;
 }
 
 void CarConfigWindow::onFxrChnNumChange(int num)
@@ -506,7 +527,7 @@ void CarConfigWindow::onTimeOut()
         quint8 value = getCCPConfigValue(ccp);
         sendArray2[i] = value;
     }
-    updateFrMsgSignal(carCfgPrmFrameName, carConfigSignals, sendArray2);
+    updateFrMsgSignal(carCfgPrmExtFrameName, carConfigExtSignals, sendArray2);
 
     //update
     if(++m_blkId >= 0x49) m_blkId = 1;
