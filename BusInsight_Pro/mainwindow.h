@@ -12,7 +12,6 @@
 #include "mappingpage.h"
 #include <QToolButton>
 #include "msgsenderdialog.h"
-#include "carconfigdialog.h"
 #include "carconfigwindow.h"
 #include "Log2CsvConvertor/log2csv.h"
 #include <QProxyStyle>
@@ -147,7 +146,6 @@ private slots:
 
 
     void on_actionMessage_Sender_triggered();
-    void on_actionCar_Config_Window_triggered();
 
     void slotDel();
 

@@ -10,6 +10,7 @@
 #include "xcommdefine.h"
 #include <QMutexLocker>
 #include "wizbus_basic.h"
+#include "wizbus_can.h"
 #include "connobject.h"
 #include "sendcanmsgwidget.h"
 #include "canconfigurationwidget.h"
@@ -340,12 +341,39 @@ int BsCore::setCanFrequency(QString busName, int frequency)
 
 int BsCore::setCanFdOption(QString busName, bool canFdEnable, bool brsEnable, int arbiRate, int dataRate)
 {
+    int ret;
+    QByteArray byteArray = busName.toUtf8();
+    wb_int8_t* name = byteArray.data();
+    ret = wbSetCanfdOption(name,canFdEnable,brsEnable);
+    if(ret != 0)
+        return -1;
+    ret =wbSetCanDataBaudrate(name,dataRate);
+    if(ret != 0)
+        return -1;
+    ret =wbSetCanBaudrate(name,arbiRate);
+    if(ret != 0)
+        return -1;
 
-    return 0;
+    return ret;
 }
 
 int BsCore::setCanEnable(QString busName, bool enable)
 {
+    int ret;
+    QByteArray byteArray = busName.toUtf8();
+    wb_int8_t* name = byteArray.data();
+    if(enable)
+    {
+        ret = wbOpenChn(name,10);
+        if(ret != 0)
+            return -1;
+    }
+    else
+    {
+       ret = wbCloseChn(name);
+       if(ret != 0)
+           return -1;
+    }
 
     return 0;
 }
@@ -658,26 +686,13 @@ int BsCore::setLogFileName(const QString &filename, const QString &moduleName)
         return -1;
     }
 
-//    XBlock *node = m_modulesInfo[moduleName].parent.value<XBlock *>();
-//    int bus = node->bus();
-
-//    if (IS_BUS_FLEXRAY(bus)) {
-//        m_modulesInfo[moduleName].logger = new XFlexRayFrameLogger(m_pro);
-//    } else if (IS_BUS_CAN(bus)) {
-//        m_modulesInfo[moduleName].logger = new XCANFrameLogger();
-//    } else if (IS_BUS_LIN(bus)) {
-//        m_modulesInfo[moduleName].logger = new XLINFrameLogger();
-//    } else {
-//        m_modulesInfo[moduleName].logger = new XBLFFrameLogger();
-//    }
-
-//    m_modulesInfo[moduleName].msgFilter = new MsgFilter();
-//    m_modulesInfo[moduleName].logFileName = filename;
+    m_modulesInfo[moduleName].logFileName = filename; //设置录制路径
     return 0;
 }
 
 int BsCore::startLogging(const QString &moduleName)
 {
+
     return switchLog(moduleName, true);
 }
 

@@ -109,46 +109,57 @@ void MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QString &win
     }
     CustomAction *option = new CustomAction(windowName,true);
     connect(option,&CustomAction::labelClick,this,[=]()
-            {
-                auto temp_mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
-                if (dynamic_cast<MyMdiArea *>(sub->mdiArea()) != temp_mdi)
-                {
-                    temp_mdi->addSubWindow(sub);
+    {
+        auto temp_mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+        if (dynamic_cast<MyMdiArea *>(sub->mdiArea()) != temp_mdi)
+        {
+            temp_mdi->addSubWindow(sub);
 
-                    temp_mdi->activeSubWindow();
-                }
-                sub->showNormal();
-                sub->widget()->show();
-                temp_mdi->setActiveSubWindow(sub);
+            temp_mdi->activeSubWindow();
+        }
+        sub->showNormal();
+        sub->widget()->show();
+        temp_mdi->setActiveSubWindow(sub);
 
-                if(!temp_mdi->subWidgetList.contains(sub))
-                {
-                    temp_mdi->subWidgetList.append(sub);
-                    temp_mdi->m_funcitonsession.append(widget);
-                }
+        if(!temp_mdi->subWidgetList.contains(sub))
+        {
+            temp_mdi->subWidgetList.append(sub);
+            temp_mdi->m_funcitonsession.append(widget);
+        }
 
-            });
+    });
     connect(option,&CustomAction::delClick,this,[=]()
-            {
-                //    m_actmenu->addAction("delete",[=]()
-                //    {
-                for (int i = 0;i<ui->tabWidget->count();i++)
-                {
-                    auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
-                    if(mdi->m_funcitonsession.contains(widget))
-                    {
-                        mdi->removeSubWindow(sub);
-                        mdi->subWidgetList.removeOne(sub);
-                        mdi->m_funcitonsession.removeOne(widget);
-                    }
-                }
-                delete widget;
-                delete sub;
-                menu->close();
-                menu->removeAction(option);
-            });
+    {
+        // 弹出对话框询问用户是否确定删除
+        QMessageBox::StandardButton reply;
+        if(isChinese){
+            reply = QMessageBox::question(this, "确认", "您确定要删除吗?",
+                                          QMessageBox::Yes|QMessageBox::No);
+        }else {
+            reply = QMessageBox::question(this, "Confirmation", "Are you sure you want to delete?",
+                                          QMessageBox::Yes|QMessageBox::No);
+        }
+        if (reply == QMessageBox::No) {
+            return;
+        }
 
-//    btn->setMenu(menu);
+        for (int i = 0;i<ui->tabWidget->count();i++)
+        {
+            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
+            if(mdi->m_funcitonsession.contains(widget))
+            {
+                mdi->removeSubWindow(sub);
+                mdi->subWidgetList.removeOne(sub);
+                mdi->m_funcitonsession.removeOne(widget);
+            }
+        }
+        delete widget;
+        delete sub;
+        menu->close();
+        menu->removeAction(option);
+    });
+
+    //    btn->setMenu(menu);
     menu->addAction(option);
 }
 
@@ -1251,17 +1262,6 @@ void MainWindow::on_actionMessage_Sender_triggered()
     m_msgsend->show();
 }
 
-/// @date: 2023.08.30 change by ly
-/// @brief:temporarily blocked in mainwindow
-///
-void MainWindow::on_actionCar_Config_Window_triggered()
-{
-    if (m_carconfig == nullptr) {
-        m_carconfig = new CarConfigWindow(this);
-    }
-    m_carconfig->showNormal();
-}
-
 void MainWindow::on_actionLog2Csv_triggered()
 {
     if (m_Log2Csv == nullptr) {
@@ -1643,5 +1643,9 @@ void MainWindow::on_tileSubWindow_clicked(bool checked)
 //显示car configure窗口
 void MainWindow::on_actionCarConfigure_triggered()
 {
-
+    if (m_carconfig == nullptr)
+    {
+        m_carconfig = new CarConfigWindow(this);
+    }
+    m_carconfig->showNormal();
 }

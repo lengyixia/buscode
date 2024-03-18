@@ -4,7 +4,6 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/logtocsvconvertor.o
 ../../make-out/x86/mid/BusInsight_Pro/release/appconfig.o
 ../../make-out/x86/mid/BusInsight_Pro/release/canbittiming.o
-../../make-out/x86/mid/BusInsight_Pro/release/carconfigdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/carconfigwindow.o
 ../../make-out/x86/mid/BusInsight_Pro/release/databasepage.o
 ../../make-out/x86/mid/BusInsight_Pro/release/interfacepage.o
@@ -62,6 +61,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/servicegroupmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/release/servicegroupsetting.o
 ../../make-out/x86/mid/BusInsight_Pro/release/servicemnu.o
+../../make-out/x86/mid/BusInsight_Pro/release/udstracemodel.o
 ../../make-out/x86/mid/BusInsight_Pro/release/globalconstants.o
 ../../make-out/x86/mid/BusInsight_Pro/release/iconfig.o
 ../../make-out/x86/mid/BusInsight_Pro/release/blflogparser.o
@@ -130,6 +130,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/filtertreewidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/mappingloadrow.o
 ../../make-out/x86/mid/BusInsight_Pro/release/netwrokdisplaytree.o
+../../make-out/x86/mid/BusInsight_Pro/release/pulleyfilter.o
 ../../make-out/x86/mid/BusInsight_Pro/release/sizesigscrollarea.o
 ../../make-out/x86/mid/BusInsight_Pro/release/timecurve.o
 ../../make-out/x86/mid/BusInsight_Pro/release/addnode.o
@@ -164,7 +165,6 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_log2csv.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_logtocsvconvertor.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_appconfig.o
-../../make-out/x86/mid/BusInsight_Pro/release/moc_carconfigdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_carconfigwindow.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_databasepage.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_interfacepage.o
@@ -215,9 +215,11 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_service_diagsessionctrl.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_service_ecureset.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_service_scrtyaccess.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_servicebase.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_servicegroupmodel.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_servicegroupsetting.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_servicemnu.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_udstracemodel.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_graphicwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_logviewthread.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_logviewwidget.o
@@ -265,6 +267,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_filtertreewidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_mappingloadrow.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_netwrokdisplaytree.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_pulleyfilter.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_sizesigscrollarea.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_timecurve.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_tristatebutton.o

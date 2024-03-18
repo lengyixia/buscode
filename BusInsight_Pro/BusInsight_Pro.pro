@@ -15,8 +15,7 @@ CONFIG += c++17
 
 FORMS += \
     Log2CsvConvertor/log2csv.ui \
-    carConfig/carconfigdialog.ui \
-    carConfig/carconfigwindow.ui \
+    carconfig/carconfigwindow.ui \
     configurepage/databasepage.ui \
     configurepage/interfacepage.ui \
     configurepage/mappingpage.ui \
@@ -89,8 +88,7 @@ HEADERS += \
     appconfig.h \
     appsingleton.h \
     canbittiming.h \
-    carConfig/carconfigdialog.h \
-    carConfig/carconfigwindow.h \
+    carconfig/carconfigwindow.h \
     configurepage/databasepage.h \
     configurepage/interfacepage.h \
     configurepage/mappingpage.h \
@@ -221,6 +219,7 @@ HEADERS += \
     simplecontrols/filtertreewidget.h \
     simplecontrols/mappingloadrow.h \
     simplecontrols/netwrokdisplaytree.h \
+    simplecontrols/pulleyfilter.h \
     simplecontrols/sizesigscrollarea.h \
     simplecontrols/timecurve.h \
     simplecontrols/tristatebutton.h \
@@ -257,8 +256,7 @@ SOURCES += \
     Log2CsvConvertor/logtocsvconvertor.cpp \
     appconfig.cpp \
     canbittiming.cpp \
-    carConfig/carconfigdialog.cpp \
-    carConfig/carconfigwindow.cpp \
+    carconfig/carconfigwindow.cpp \
     configurepage/databasepage.cpp \
     configurepage/interfacepage.cpp \
     configurepage/mappingpage.cpp \
@@ -385,6 +383,7 @@ SOURCES += \
     simplecontrols/filtertreewidget.cpp \
     simplecontrols/mappingloadrow.cpp \
     simplecontrols/netwrokdisplaytree.cpp \
+    simplecontrols/pulleyfilter.cpp \
     simplecontrols/sizesigscrollarea.cpp \
     simplecontrols/timecurve.cpp \
     simulationpage/addnode.cpp \
@@ -443,7 +442,7 @@ INCLUDEPATH += $$PWD/projectManager/projecthelp
 INCLUDEPATH += $$PWD/devicesetting
 INCLUDEPATH += $$PWD/script
 INCLUDEPATH += $$PWD/xbase
-INCLUDEPATH += $$PWD/carConfig
+INCLUDEPATH += $$PWD/carconfig
 INCLUDEPATH += $$PWD/onboardapplication
 INCLUDEPATH += $$PWD/Log2CsvConvertor
 INCLUDEPATH += $$PWD/logparser
