@@ -28,11 +28,14 @@ private slots:
     void on_msgTableView_doubleClicked(const QModelIndex &index);
 
     void on_msgTableView_clicked(const QModelIndex &index);
+    void onContextMenuRequested(const QPoint &pos);
 
 private:
     void initMsgView(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs);
     void initSigView(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs);
 
+    void addsignalselect(const QString& winName,const QString& signalName);
+    void addsignalDataWindow(const QString& winName,const QString& signalName);
 private:
     Ui::FxrConfigurationWidget *ui;
     QList<FxrPeriodicMessage*> &m_fxrPeriodicMsgs;
