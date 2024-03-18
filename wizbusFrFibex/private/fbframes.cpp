@@ -75,7 +75,6 @@ bool ChnFibex::loadFibex(const char *fibexPath)
         }
         return true;
     }
-
     return false;
 }
 
@@ -108,6 +107,17 @@ ASAM::FIBEX::File* ChnFibex::getFibex() const
 void ChnFibex::setFibex(File *file)
 {
     fibexFile=file;
+    for (auto& node : fibexFile->fibex()->m_ecus) {
+        for (auto& pFrame : node->m_inputFrames) {
+            FBFrmsInNodeMap[node->name()].inputFrames.insert(pFrame->name(), pFrame);
+        }
+        for (auto& pFrame : node->m_outputFrames) {
+            FBFrmsInNodeMap[node->name()].outputFrames.insert(pFrame->name(), pFrame);
+        }
+    }
+    for (auto& pFrame : fibexFile->fibex()->m_frames) {
+        FBFramesInfoMap.insert(pFrame->name(), pFrame);
+    }
     isUserFibex=true;
 }
 
