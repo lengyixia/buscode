@@ -324,8 +324,24 @@ void ReplayCanWidget::on_pbSelectNodeFromDBC_clicked()
     {
         const QString chnName = chnNode.first;
         const QString nodeName = chnNode.second;
-        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
-        QList<quint32> idList = DataBaseManager::getIdByDbNodeName(network,nodeName);
+        QList<quint32> idList;
+        if(chnName.startsWith("CAN"))
+        {
+            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
+            idList = DataBaseManager::getIdByDbNodeName(network,nodeName);
+        }
+        else if(chnName.startsWith("LIN"))
+        {
+            auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnName);
+            idList = DataBaseManager::getIdByDbNodeName(network,nodeName);
+        }
+        else if(chnName.startsWith("FlexRay"))
+        {
+
+        }
+
+//        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
+//        DataBaseManager::getIdByDbNodeName(network,nodeName);
         for(const auto &id : idList)
         {
             if(msgHasAddedAlready(id))

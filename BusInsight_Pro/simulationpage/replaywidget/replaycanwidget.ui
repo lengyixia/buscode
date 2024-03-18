@@ -87,7 +87,7 @@
           </font>
          </property>
          <property name="currentIndex">
-          <number>0</number>
+          <number>4</number>
          </property>
          <widget class="QWidget" name="configureTab">
           <attribute name="title">
@@ -404,7 +404,7 @@
          </widget>
          <widget class="QWidget" name="mappingTab">
           <attribute name="title">
-           <string>Can Mapping</string>
+           <string>CAN Mapping</string>
           </attribute>
           <layout class="QVBoxLayout" name="verticalLayout_3">
            <property name="spacing">
@@ -448,7 +448,7 @@
          </widget>
          <widget class="QWidget" name="tab">
           <attribute name="title">
-           <string>Lin Mapping</string>
+           <string>LIN Mapping</string>
           </attribute>
           <layout class="QVBoxLayout" name="verticalLayout_8">
            <property name="spacing">
