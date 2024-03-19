@@ -886,7 +886,7 @@ void MainWindow::newCanStatisticWindow()
     CanStatisticsWidget *c = new CanStatisticsWidget;
     proSaveHelper.keepWorkWidget(c);
     int unused = 0;
-    createWorkWidnow(m_statisticsMenu,c,tr("Can Statistics Window"),unused,QSize(1145,700));
+    createWorkWidnow(m_statisticsMenu,c,tr("CAN Statistics Window"),unused,QSize(1145,700));
 }
 
 void MainWindow::newLinStatisticWindow()
@@ -901,7 +901,7 @@ void MainWindow::newLinStatisticWindow()
     LinStatisticsWidget *l = new LinStatisticsWidget;
     proSaveHelper.keepWorkWidget(l);
     int unused = 0;
-    createWorkWidnow(m_statisticsMenu,l,tr("Lin Statistics Window"),unused,QSize(1145,700));
+    createWorkWidnow(m_statisticsMenu,l,tr("LIN Statistics Window"),unused,QSize(1145,700));
 }
 
 void MainWindow::newLogViewWindow()
