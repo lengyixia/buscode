@@ -17,6 +17,7 @@
 #include "conversion.h"
 #include "busdataframe.h"
 #include "appmessagebox.h"
+#include <QMessageBox>
 
 LogViewWidget::LogViewWidget(QWidget *parent) :
     QWidget(parent),
@@ -286,6 +287,13 @@ void LogViewWidget::onFilterDataChange()
 void LogViewWidget::onOpenActTriggered()
 {
     QString logfileName = QFileDialog::getOpenFileName(this, tr("Open Log File"), "./", tr("Log (*.blf)"));
+    QRegularExpression re("[\u4e00-\u9fa5]");
+    QRegularExpressionMatch match = re.match(logfileName);
+    if(match.hasMatch())
+    {
+        QMessageBox::information(this, tr("Warning"),tr("There should be no Chinese characters in the path!"));
+        return;
+    }
     if(logfileName.isEmpty() || m_pathLineEdit->text() == logfileName) return;
     m_pathLineEdit->setText(logfileName);
 
