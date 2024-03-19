@@ -40,6 +40,23 @@ FxrPeriodicMessage::FxrPeriodicMessage(const QString &chnName,const FibexFrameKe
     m_allFxrMsg.push_back(this);
 }
 
+FxrPeriodicMessage::FxrPeriodicMessage(const FxrPeriodicMessage &fpm)
+    : m_id(fpm.m_id)
+    , m_offset(fpm.m_offset)
+    , m_repetition(fpm.m_repetition)
+    , m_chnName(fpm.m_chnName)
+    , m_sync(fpm.m_sync)
+    , m_nf(fpm.m_nf)
+    , m_pp(fpm.m_pp)
+    , m_message(fpm.m_message)
+    , m_enable(false)
+    , m_txFlag(fpm.m_txFlag)
+    , m_comment(fpm.m_comment)
+    , m_active(fpm.m_active)
+{
+    m_allFxrMsg.push_back(this);
+}
+
 FxrPeriodicMessage::~FxrPeriodicMessage()
 {
     if(m_enable) removeFromDev();
@@ -76,9 +93,25 @@ void FxrPeriodicMessage::setEnable(bool enable)
             notifyUi();
             return;
         }
-        if(m_txFlag==0) sendEventFrame();
-        else configureToDev();
+        if(m_active)
+        {
+            if(m_txFlag==0) sendEventFrame();
+            else configureToDev();
+        }
         notifyUi();
+    }
+    else
+    {
+        removeFromDev();
+    }
+}
+
+void FxrPeriodicMessage::setActive(bool active)
+{
+    m_active = active;
+    if(m_active)
+    {
+        if(m_enable) setEnable(true);
     }
     else
     {
@@ -116,7 +149,7 @@ QVector<FxrPeriodicMessage *> FxrPeriodicMessage::initAllFxrMsg()
     QObject::connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::proStatusChange,[](bool isRunning){
         for(auto &msg : FxrPeriodicMessage::m_allFxrMsg)
         {
-            if(msg->m_enable)
+            if(msg->m_enable && msg->m_active)
             {
                 if(isRunning) msg->configureToDev();
                 else msg->removeFromDev();

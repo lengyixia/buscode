@@ -40,6 +40,15 @@ FxrConfigurationWidget::~FxrConfigurationWidget()
     delete ui;
 }
 
+void FxrConfigurationWidget::setActive(bool active)
+{
+    m_active = active;
+    for(int i =0;i<m_fxrPeriodicMsgs.size();++i)
+    {
+        m_fxrPeriodicMsgs[i]->setActive(active);
+    }
+}
+
 void FxrConfigurationWidget::onFxrMsgModelDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight)
 {
     if(topLeft!=bottomRight || !topLeft.isValid()) return;
@@ -287,4 +296,47 @@ void FxrConfigurationWidget::onContextMenuRequested(const QPoint &pos)
 
     // 显示菜单栏
     contextMenu.exec(ui->sigTableView->viewport()->mapToGlobal(pos));
+}
+
+void FxrConfigurationWidget::on_copyBtn_clicked()
+{
+    const int row = ui->msgTableView->currentIndex().row();
+    m_msgModel->copyRow(row);
+}
+
+void FxrConfigurationWidget::on_addBtn_clicked()
+{
+    m_msgModel->addNewRow(m_fxrPeriodicMsgs.size(),m_active);
+}
+
+void FxrConfigurationWidget::on_delBtn_clicked()
+{
+    QModelIndex idx = ui->msgTableView->currentIndex();
+    if(!idx.isValid()) return;
+
+    const int r = idx.row();
+    if(r<0 || r>=m_fxrPeriodicMsgs.size()) return;
+
+    FxrPeriodicMessage *lpm = m_fxrPeriodicMsgs[r];
+    m_fxrPeriodicMsgs.removeOne(lpm);
+    delete lpm;
+    m_msgModel->refresh();
+}
+
+void FxrConfigurationWidget::on_enablebtn_clicked()
+{
+    for(int i=0;i<m_fxrPeriodicMsgs.size();++i)
+    {
+        m_fxrPeriodicMsgs[i]->setEnable(true);
+    }
+    m_msgModel->refresh();
+}
+
+void FxrConfigurationWidget::on_disableBtn_clicked()
+{
+    for(int i=0;i<m_fxrPeriodicMsgs.size();++i)
+    {
+        m_fxrPeriodicMsgs[i]->setEnable(false);
+    }
+    m_msgModel->refresh();
 }

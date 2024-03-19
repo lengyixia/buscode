@@ -8,6 +8,11 @@ FxrPredefinedNode::FxrPredefinedNode(const QString &chnName, const QString &dbNo
 {
     setName(dbNodeName);
     if(!dbNodeName.isEmpty()) addPeriodicMessageFromDb(dbNodeName);
+
+    m_nodeConfigureWidget = new FxrConfigurationWidget(Channel(Channel::FxrChannel,m_chnName),m_fxrperiodicMsgs,true,this);
+    m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
+    m_nodeConfigureWidget->resize(1100,700);
+    m_nodeConfigureWidget->setWindowTitle(this->getName());
 }
 
 FxrPredefinedNode::~FxrPredefinedNode()
@@ -35,18 +40,11 @@ void FxrPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
 
 void FxrPredefinedNode::onLeftButtonDoubleClicked()
 {
-    if(!m_nodeConfigureWidget)
-    {
-        m_nodeConfigureWidget = new FxrConfigurationWidget(Channel(Channel::FxrChannel,m_chnName),m_fxrperiodicMsgs,true,this);
-        m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
-        m_nodeConfigureWidget->resize(1100,700);
-    }
-    m_nodeConfigureWidget->setWindowTitle(this->getName());
-    m_nodeConfigureWidget->close(); //为了双击出现
+    m_nodeConfigureWidget->close();
     m_nodeConfigureWidget->show();
 }
 
 void FxrPredefinedNode::setActiveState(bool active)
 {
-
+    m_nodeConfigureWidget->setActive(active);
 }
