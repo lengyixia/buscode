@@ -201,7 +201,7 @@ void DataWindow::findSignal()
             return;
         }
     }
-    AppMessageBox::information(this,"Find failed",QString("There is no signal for %1").arg(rName));
+    AppMessageBox::information(this,tr("Find failed"),QString("There is no signal for %1").arg(rName));
 }
 
 QWidget* DataWindow::createToolBar()
@@ -211,10 +211,14 @@ QWidget* DataWindow::createToolBar()
     toolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
     toolBar->setIconSize(QSize(size, size));
 
-    QAction *addAct = toolBar->addAction(QIcon(":/resource/monitorpage/openfile.png"),"Add Signal");
-    connect(addAct,&QAction::triggered,this,&DataWindow::addSignal);
+    QAction *action = toolBar->addAction(QIcon(":/resource/monitorpage/addSignal.png"),tr("Add Signal"));
+    connect(action,&QAction::triggered,this,&DataWindow::addSignal);
 
-    QAction *findAct = toolBar->addAction(QIcon(":/resource/monitorpage/find.png"),"Search Signals");
+    action = toolBar->addAction(QIcon(":/resource/monitorpage/deleteSignal.png"),tr("Delete Selected Signal"));
+
+    action = toolBar->addAction(QIcon(":/resource/monitorpage/deleteAllSignal.png"),tr("Delete All Signal"));
+
+    QAction *findAct = toolBar->addAction(QIcon(":/resource/monitorpage/find.png"),tr("Search Signals"));
     connect(findAct,&QAction::triggered,this,&DataWindow::findSignal);
 
     return toolBar;
@@ -250,7 +254,7 @@ QWidget* DataWindow::createCoreWidget()
 
 void DataWindow::addTableWidgetItem(const QString &vname, const QString &signame)
 {
-    const QString realname = QString("%1:%2").arg(vname).arg(signame);
+    const QString realname = QString("%1:%2").arg(vname,signame);
     int row = tableWidget->rowCount();
 
     std::tuple<bool,double,double,QString,double> sigInfo;
@@ -305,7 +309,7 @@ void DataWindow::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataF
     {
         for(auto it = dataframes[i]->sigMap.begin();it!=dataframes[i]->sigMap.end();++it)
         {
-            appendOneSignal(QString("%1:%2").arg(dataframes[i]->vChnName).arg(it.key()),it.value());
+            appendOneSignal(QString("%1:%2").arg(dataframes[i]->vChnName,it.key()),it.value());
         }
     }
 }

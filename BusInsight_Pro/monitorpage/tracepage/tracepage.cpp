@@ -74,6 +74,11 @@ void TracePage::initToolBar()
     //控制显示的时间格式
     QToolButton *timeBtn = new QToolButton(this);
     timeBtn->setPopupMode(QToolButton::InstantPopup);
+    QString stylesheelt("QToolButton::menu-indicator"
+            "{"
+        "width:0px;"
+                        "}");
+    timeBtn->setStyleSheet(stylesheelt);
     timeBtn->setIcon(QIcon(":/resource/monitorpage/tb_toggleTime.png"));
     timeBtn->setToolTip("Toggle Time Absolute/Relative");
     QMenu *timeMenu = new QMenu(this);
@@ -89,7 +94,7 @@ void TracePage::initToolBar()
         act->setChecked(i==0);
         timeActGroup->addAction(act);
 
-        connect(act,&QAction::triggered,[this,i](){
+        connect(act,&QAction::triggered,this,[this,i](){
             TraceTimeMode mode = TraceTimeMode(i);
             m_unfoldModel->setTimeMode(mode);
             m_foldModel->setTimeMode(mode);
@@ -97,7 +102,7 @@ void TracePage::initToolBar()
     }
 
     //清除数据
-    QAction *clearAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_clear.png"),"Clear All");
+    QAction *clearAct = toolBar->addAction(QIcon(":/resource/monitorpage/cross.png"),"Clear All");
     connect(clearAct,&QAction::triggered,this,&TracePage::onClearActTriggered);
 
     //暂停
@@ -113,11 +118,11 @@ void TracePage::initToolBar()
     connect(m_searchLineEdit,&QLineEdit::returnPressed,this,&TracePage::onSearchLineEditReturnPressed);
 
     //前一个
-    QAction *prevAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_searchXminus.png"),"Search Prev");
+    QAction *prevAct = toolBar->addAction(QIcon(":/resource/monitorpage/prevpage.png"),"Search Prev");
     connect(prevAct,&QAction::triggered,this,&TracePage::onPrevActTriggered);
 
     //下一个
-    QAction *nextAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_searchXplus.png"),"Search Next");
+    QAction *nextAct = toolBar->addAction(QIcon(":/resource/monitorpage/nextpage.png"),"Search Next");
     connect(nextAct,&QAction::triggered,this,&TracePage::onNextActTriggered);
 
     toolBar->addSeparator();
@@ -140,6 +145,7 @@ void TracePage::initToolBar()
     showColumnBtn->setPopupMode(QToolButton::InstantPopup);
     showColumnBtn->setIcon(QIcon(":/resource/monitorpage/showColumn.png"));
     showColumnBtn->setToolTip("Show Column");
+    showColumnBtn->setStyleSheet(stylesheelt);
     QMenu *showColumnMenu = new QMenu(this);
     showColumnBtn->setMenu(showColumnMenu);
     toolBar->addWidget(showColumnBtn);
