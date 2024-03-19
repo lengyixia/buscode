@@ -589,4 +589,7 @@ void CarConfigWindow::on_stopBtn_clicked()
     setSendStatus(false);
 }
 
-
+void CarConfigWindow::on_closeBtn_clicked()
+{
+    hide();
+}

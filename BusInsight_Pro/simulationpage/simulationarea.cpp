@@ -7,6 +7,7 @@
 #include "addnode.h"
 #include "canpredefinednode.h"
 #include "linpredefinednode.h"
+#include "lincustomnode.h"
 #include "linschedulenode.h"
 #include "fxrpredefinednode.h"
 #include "databasemanager.h"
@@ -197,8 +198,9 @@ VirtualNode *SimulationArea::createCanNode()
 VirtualNode *SimulationArea::createLinNode()
 {
     QMenu menu(this);
-    QAction *ecuAct =  menu.addAction("New Ecu Node");
-    QAction *tabAct =  menu.addAction("New Schedule Table Node");
+    QAction *ecuAct = menu.addAction("New Ecu Slave Node");
+    QAction *cusAct = menu.addAction("New Custom Slave Node");
+    QAction *tabAct = menu.addAction("New Schedule Table Node");
     QAction *choose = menu.exec(QCursor::pos());
 
     if(choose == ecuAct)
@@ -206,6 +208,10 @@ VirtualNode *SimulationArea::createLinNode()
         QString dbNodeName = getDbNodeName();
         if(dbNodeName.isEmpty()) return nullptr;
         return new LinPredefinedNode(m_channel.name,dbNodeName,m_centerWidget);
+    }
+    else if(choose == cusAct)
+    {
+        return new LinCustomNode(m_channel.name,m_centerWidget);
     }
     else if(choose == tabAct)
     {

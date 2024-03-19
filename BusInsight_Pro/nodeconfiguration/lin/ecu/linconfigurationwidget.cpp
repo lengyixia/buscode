@@ -14,12 +14,13 @@
 #include "datawindow.h"
 #include "appmessagebox.h"
 
-LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeriodicMessage *> &linPeriodicMsgs, bool canSetChn, QWidget *parent)
+LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeriodicMessage *> &linPeriodicMsgs,bool isMaster, bool isCustom, QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::LinConfigurationWidget)
     , m_linPeriodicMsgs(linPeriodicMsgs)
     , m_channel(chn)
-    , m_canSetChannel(canSetChn)
+    , m_isMaster(isMaster)
+    , m_isCustom(isCustom)
 {
     ui->setupUi(this);
     initMsgView(chn,linPeriodicMsgs);
@@ -30,11 +31,16 @@ LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeri
 
     connect(&AppSingleton<ProjectObject>::instance(),QOverload<LinPeriodicMessage*,bool>::of(&ProjectObject::updateMsgModel),this,&LinConfigurationWidget::onUpdateMsgModel);
 
-    if(!canSetChn)
+    if(!isCustom)
     {
         ui->copyBtn->setVisible(false);
         ui->addBtn->setVisible(false);
         ui->delBtn->setVisible(false);
+    }
+    if(!isMaster)
+    {
+        ui->msgTableView->hideColumn(static_cast<int>(LinMsgColumn::Delay));
+        ui->msgTableView->hideColumn(static_cast<int>(LinMsgColumn::Times));
     }
 }
 
@@ -123,9 +129,9 @@ void LinConfigurationWidget::initMsgView(const Channel &chn, QList<LinPeriodicMe
     hv->setSectionsClickable(true);
     ui->msgTableView->setHorizontalHeader(hv);
 
-    m_msgModel = new LinMsgModel(chn.name,linPeriodicMsgs,this);
+    m_msgModel = new LinMsgModel(chn.name,linPeriodicMsgs,m_isMaster,this);
     ui->msgTableView->setModel(m_msgModel);
-    m_msgDelegate = new LinMsgDelegate(linPeriodicMsgs,m_canSetChannel,this);
+    m_msgDelegate = new LinMsgDelegate(linPeriodicMsgs,m_isMaster,this);
     ui->msgTableView->setItemDelegate(m_msgDelegate);
 
     //设置列宽
@@ -237,15 +243,9 @@ void LinConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
 {
     switch (LinMsgColumn(index.column()))
     {
-        case LinMsgColumn::Name:
-        {
-            if(m_canSetChannel) return;
-            //...
-            break;
-        }
         case LinMsgColumn::Id:
         {
-            if(!m_canSetChannel) return;    //预定义节是slave不允许手动添加消息
+            if(!m_isMaster && !m_isCustom) return;
             m_msgModel->addNewRow(index.row());
         }
         default:

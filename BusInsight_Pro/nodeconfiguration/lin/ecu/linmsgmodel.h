@@ -10,7 +10,7 @@ class LinMsgModel : public QAbstractTableModel
 {
     Q_OBJECT
 public:
-    LinMsgModel(const QString &chnName,QList<LinPeriodicMessage *> &linPeriodicMsgs,QObject *parent = nullptr);
+    LinMsgModel(const QString &chnName,QList<LinPeriodicMessage *> &linPeriodicMsgs,bool isMaster,QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     int columnCount(const QModelIndex &parent = QModelIndex()) const override;
@@ -32,6 +32,7 @@ private:
     QStandardItemModel m_verticalHeaderModel;
     QString m_chnName;
     QList<LinPeriodicMessage*> &m_linPeriodicMsgs;
+    bool m_isMaster;
 };
 
 #endif // LINMSGMODEL_H
