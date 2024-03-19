@@ -127,21 +127,24 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     toolBar->setIconSize(QSize(size, size));
 
     //添加
-    QAction *addAct = toolBar->addAction(QIcon(":/resource/monitorpage/openfile.png"),"Add Signal");
+    QAction *addAct = toolBar->addAction(QIcon(":/resource/monitorpage/addSignal.png"),"Add Signal");
     connect(addAct,&QAction::triggered,this,&GraphicWidget::onAddActTriggered);
 
-    //删除
-    QAction *delAct = toolBar->addAction(QIcon(":/resource/trace/disableAll.png"),"Delete All Signals");
-    connect(delAct,&QAction::triggered,this,&GraphicWidget::onDelActTriggered);
-
     //删除选中的信号
-    QAction *delSignal = toolBar->addAction(QIcon(":/resource/trace/delete.png"),"Delete selected Signals");
+    QAction *delSignal = toolBar->addAction(QIcon(":/resource/monitorpage/deleteSignal.png"),"Delete selected Signals");
     connect(delSignal,&QAction::triggered,this,&GraphicWidget::onDelSigTriggered);
+
+    //删除
+    QAction *delAct = toolBar->addAction(QIcon(":/resource/monitorpage/deleteAllSignal.png"),"Delete All Signals");
+    connect(delAct,&QAction::triggered,this,&GraphicWidget::onDelActTriggered);
 
     //暂停
     m_stopAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_pause.png"),"Pause");
     m_stopAct->setCheckable(true);
-
+    QString stylesheelt("QToolButton::menu-indicator"
+                        "{"
+                        "width:0px;"
+                        "}");
     //游标
     m_cursorBtn = new QToolButton(this);
     QMenu *cursorMenu = new QMenu(this);
@@ -149,6 +152,7 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     m_cursorBtn->setPopupMode(QToolButton::InstantPopup);
     m_cursorBtn->setIcon(QIcon(":/resource/monitorpage/no_cursor.png"));
     m_cursorBtn->setMenu(cursorMenu);
+    m_cursorBtn->setStyleSheet(stylesheelt);
     toolBar->addWidget(m_cursorBtn);
 
     cursorMenu->addAction(QIcon(":/resource/monitorpage/no_cursor.png"),nCursorStr,this,SLOT(switchCursorType()));
@@ -162,6 +166,7 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     m_axisBtn->setPopupMode(QToolButton::InstantPopup);
     m_axisBtn->setIcon(QIcon(":/resource/monitorpage/seperate_axis_mode.png"));
     m_axisBtn->setMenu(axisMenu);
+    m_axisBtn->setStyleSheet(stylesheelt);
     toolBar->addWidget(m_axisBtn);
 
     QAction *uniaxialAct = axisMenu->addAction(QIcon(":/resource/monitorpage/single_axis_mode.png"),"Single Axis Mode");
@@ -369,22 +374,21 @@ void GraphicWidget::showText(QMouseEvent *event)
 //            if(rect->graphs().isEmpty()){
 //                return;
 //            }
-//                QCPItemTracer *tracer = m_tracers.value(rect->graphs().at(0));
-//                QCPItemText *text = m_coordTexts.value(rect->graphs().at(0));
-//                tracer->setGraphKey(rect->axis(QCPAxis::atBottom)->pixelToCoord(event->x()));
-//                tracer->updatePosition();
-//                coordX = tracer->position->key();
-//                coordY = tracer->position->value();
-//                if(fabs(event->x() - tracer->position->pixelPosition().x()) < 8) {
-//                    text->position->setPixelPosition(tracer->position->pixelPosition() + QPointF(27 , -8));
-//                    tracer->setVisible(true);
-//                    text->setVisible(true);
-//                    text->setText(QString("%1,%2").arg(QString::number(coordX)).arg(QString::number(coordY)));
-//                } else {
-//                    tracer->setVisible(false);
-//                    text->setVisible(false);
-//                }
-
+//            QCPItemTracer *tracer = new QCPItemTracer(m_customPlot);
+//            QCPItemText *text = new QCPItemText(m_customPlot);
+//            tracer->setGraphKey(rect->axis(QCPAxis::atBottom)->pixelToCoord(event->x()));
+//            tracer->updatePosition();
+//            coordX = tracer->position->key();
+//            coordY = tracer->position->value();
+//            if(fabs(event->x() - tracer->position->pixelPosition().x()) < 8) {
+//                text->position->setPixelPosition(tracer->position->pixelPosition() + QPointF(27 , -8));
+//                tracer->setVisible(true);
+//                text->setVisible(true);
+//                text->setText(QString("%1,%2").arg(QString::number(coordX)).arg(QString::number(coordY)));
+//            } else {
+//                tracer->setVisible(false);
+//                text->setVisible(false);
+//            }
 //        }
 //    }
 }
@@ -956,7 +960,7 @@ void GraphicWidget::onPlotMouseMove(QMouseEvent *event)
         QString DateTime = currentDateTime.toString("yyyy-MM-dd hh:mm:ss.zzz");
         m_tipText->setText(QString("t:%1\n%2").arg(QString::number(m_newXVal, 'f', 3),DateTime));
     }
-//    showText(event);   //显示点的值
+    showText(event);   //显示点的值
     plot->replot();
 }
 
@@ -1094,3 +1098,4 @@ void GraphicWidget::setDiffCursorText()
                         + "  t1=" + QString::number(line2X, 'f', 3) + " ms\n"
                         + "  dt=" + QString::number(line2X - line1X, 'f', 3) + " ms");
 }
+

@@ -89,7 +89,7 @@ public:
 private:
     QString m_ModuleName; //模块名字
     ModuleType m_ModuleType;
-    QList<ChildPair> m_AttriMap;
+    QList<ChildPair> SubItemsMap;
     bool hasChange=false;
     void saveConfig(QDomDocument& doc, QDomElement &element);
     void loadConfig(const QDomElement& element);

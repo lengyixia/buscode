@@ -44,7 +44,7 @@ int DbDisplayDialog::exec()
         if(!buildModels())
         {
             QStringList btnNames = {tr("Yes"),("No")};
-            QString ret = AppMessageBox::information(this,"Tip","You should load a database before using this feature.Do you want to load database file?",btnNames);
+            QString ret = AppMessageBox::information(this,tr("Tip"),tr("You should load a database before using this feature.Do you want to load database file?"),btnNames);
             if(ret==btnNames[0])
             {
                 AppSingleton<ProjectSaveHelper>::instance().getMainwindow()->quickShowDbWindow();

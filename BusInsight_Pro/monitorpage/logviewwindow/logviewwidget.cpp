@@ -99,11 +99,63 @@ void LogViewWidget::initToolBar()
     toolBar->setIconSize(QSize(size, size));
     ui->verticalLayout->insertWidget(0,toolBar);
 
+    //打开文件
+    QAction *openAct = toolBar->addAction(QIcon(":/resource/monitorpage/openfile.png"),tr("Open Log"));
+    connect(openAct,&QAction::triggered,this,&LogViewWidget::onOpenActTriggered);
+
+    //文件路径lineedit
+    m_pathLineEdit = new QLineEdit(this);
+    m_pathLineEdit->setReadOnly(true);
+    m_pathLineEdit->setFixedWidth(260);
+    toolBar->addWidget(m_pathLineEdit);
+    toolBar->addSeparator();
+
+    //上一页
+    m_prevPageAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_searchXminus.png"),tr("Prev Page"));
+    m_prevPageAct->setEnabled(false);
+    connect(m_prevPageAct,&QAction::triggered,this,&LogViewWidget::onPrevPageActTriggered);
+
+    //翻页
+    m_pageComboBox = new QComboBox(this);
+    m_pageComboBox->setFixedWidth(150);
+    connect(m_pageComboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),this,&LogViewWidget::onPageCmbCurrentIndexChanged);
+    toolBar->addWidget(m_pageComboBox);
+
+    //下一页
+    m_nextPageAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_searchXplus.png"),tr("Next Page"));
+    m_nextPageAct->setEnabled(false);
+    connect(m_nextPageAct,&QAction::triggered,this,&LogViewWidget::onNextPageActTriggered);
+    toolBar->addSeparator();
+
+    //搜索框
+    m_searchLineEdit = new QLineEdit(this);
+    m_searchLineEdit->setFixedWidth(260);
+    toolBar->addWidget(m_searchLineEdit);
+    connect(m_searchLineEdit,&QLineEdit::returnPressed,this,&LogViewWidget::onSearchLineEditReturnPressed);
+
+    //查前一个
+    QAction *prevSearchAct = toolBar->addAction(QIcon(":/resource/monitorpage/prevpage.png"),tr("Search Prev"));
+    connect(prevSearchAct,&QAction::triggered,this,&LogViewWidget::onPrevSearchActTriggered);
+
+    //查后一个
+    QAction *nexSearchtAct = toolBar->addAction(QIcon(":/resource/monitorpage/nextpage.png"),tr("Search Next"));
+    connect(nexSearchtAct,&QAction::triggered,this,&LogViewWidget::onNextSearchActTriggered);
+    toolBar->addSeparator();
+
+    //过滤
+    QAction *filterAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_filter.png"),tr("Filter"));
+    connect(filterAct,&QAction::triggered,this,&LogViewWidget::onFilterActTriggered);
+
+    QString stylesheelt("QToolButton::menu-indicator"
+                        "{"
+                        "width:0px;"
+                        "}");
     //控制显示的时间格式
     QToolButton *timeBtn = new QToolButton(this);
     timeBtn->setPopupMode(QToolButton::InstantPopup);
     timeBtn->setIcon(QIcon(":/resource/monitorpage/tb_toggleTime.png"));
     timeBtn->setToolTip("Toggle Time Absolute/Relative");
+    timeBtn->setStyleSheet(stylesheelt);
     QMenu *timeMenu = new QMenu(this);
     timeBtn->setMenu(timeMenu);
     toolBar->addWidget(timeBtn);
@@ -122,53 +174,6 @@ void LogViewWidget::initToolBar()
             m_logViewModel->setTimeMode(mode);
         });
     }
-
-    //打开文件
-    QAction *openAct = toolBar->addAction(QIcon(":/resource/monitorpage/openfile.png"),"Open Log");
-    connect(openAct,&QAction::triggered,this,&LogViewWidget::onOpenActTriggered);
-
-    //文件路径lineedit
-    m_pathLineEdit = new QLineEdit(this);
-    m_pathLineEdit->setReadOnly(true);
-    m_pathLineEdit->setFixedWidth(260);
-    toolBar->addWidget(m_pathLineEdit);
-    toolBar->addSeparator();
-
-    //上一页
-    m_prevPageAct = toolBar->addAction(QIcon(":/resource/monitorpage/prevpage.png"),"Prev Page");
-    m_prevPageAct->setEnabled(false);
-    connect(m_prevPageAct,&QAction::triggered,this,&LogViewWidget::onPrevPageActTriggered);
-
-    //翻页
-    m_pageComboBox = new QComboBox(this);
-    m_pageComboBox->setFixedWidth(150);
-    connect(m_pageComboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),this,&LogViewWidget::onPageCmbCurrentIndexChanged);
-    toolBar->addWidget(m_pageComboBox);
-
-    //下一页
-    m_nextPageAct = toolBar->addAction(QIcon(":/resource/monitorpage/nextpage.png"),"Next Page");
-    m_nextPageAct->setEnabled(false);
-    connect(m_nextPageAct,&QAction::triggered,this,&LogViewWidget::onNextPageActTriggered);
-    toolBar->addSeparator();
-
-    //搜索框
-    m_searchLineEdit = new QLineEdit(this);
-    m_searchLineEdit->setFixedWidth(260);
-    toolBar->addWidget(m_searchLineEdit);
-    connect(m_searchLineEdit,&QLineEdit::returnPressed,this,&LogViewWidget::onSearchLineEditReturnPressed);
-
-    //查前一个
-    QAction *prevSearchAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_searchXminus.png"),"Search Prev");
-    connect(prevSearchAct,&QAction::triggered,this,&LogViewWidget::onPrevSearchActTriggered);
-
-    //查后一个
-    QAction *nexSearchtAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_searchXplus.png"),"Search Next");
-    connect(nexSearchtAct,&QAction::triggered,this,&LogViewWidget::onNextSearchActTriggered);
-    toolBar->addSeparator();
-
-    //过滤
-    QAction *filterAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_filter.png"),"Filter");
-    connect(filterAct,&QAction::triggered,this,&LogViewWidget::onFilterActTriggered);
 }
 
 void LogViewWidget::startLoadAnimation()

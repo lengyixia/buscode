@@ -123,7 +123,7 @@ QTableView::item:selected
         </property>
         <property name="icon">
          <iconset resource="../../../resource.qrc">
-          <normaloff>:/resource/monitorpage/openfile.png</normaloff>:/resource/monitorpage/openfile.png</iconset>
+          <normaloff>:/resource/monitorpage/newfile.png</normaloff>:/resource/monitorpage/newfile.png</iconset>
         </property>
        </widget>
       </item>

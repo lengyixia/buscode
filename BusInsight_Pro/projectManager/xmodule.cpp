@@ -21,7 +21,7 @@ PAttriArray Module::creatAttribudeArray(const QString &name)
     PAttriArray child =nullptr;
     try{
         child.reset(new AttriArray(name));
-        m_AttriMap<<qMakePair(name,child);
+        SubItemsMap<<qMakePair(name,child);
         hasChange=true;
         return child;
     }
@@ -33,7 +33,7 @@ PAttriArray Module::creatAttribudeArray(const QString &name)
 
 PAttriArray Module::getAttribudeArray(const QString &name) const
 {
-    for(auto& p:m_AttriMap)
+    for(auto& p:SubItemsMap)
         if(p.first==name)
             return p.second;
     return nullptr;
@@ -41,11 +41,11 @@ PAttriArray Module::getAttribudeArray(const QString &name) const
 
 void Module::rmAttribudeArray(const QString &name)
 {
-    for(auto iter=m_AttriMap.begin();iter!=m_AttriMap.end();iter++)
+    for(auto iter=SubItemsMap.begin();iter!=SubItemsMap.end();iter++)
     {
         if(iter->first==name)
         {
-            m_AttriMap.erase(iter);
+            SubItemsMap.erase(iter);
             hasChange=true;
             break;
         }
@@ -64,7 +64,7 @@ ModuleType Module::getModuletype() const
 
 const QList<ChildPair> &Module::getAttriMap() const
 {
-    return m_AttriMap;
+    return SubItemsMap;
 }
 
 void Module::saveConfig(QDomDocument &doc, QDomElement &element)
@@ -77,10 +77,11 @@ void Module::saveConfig(QDomDocument &doc, QDomElement &element)
     auto tpt=doc.createTextNode(QString::number(m_ModuleType));
     tp.appendChild(tpt);
     element.appendChild(tp);
-
-    for(auto& p:m_AttriMap)
-    {
-        auto arr=doc.createElement("SubItems");
+    if(SubItemsMap.isEmpty())
+        return;
+    auto arr=doc.createElement("SubItems");
+    for(auto& p:SubItemsMap)
+    {       
         p.second->saveConfig(doc,arr);
         element.appendChild(arr);
     }
@@ -89,19 +90,23 @@ void Module::saveConfig(QDomDocument &doc, QDomElement &element)
 void Module::loadConfig(const QDomElement &element)
 {
     auto SubItems=element.firstChildElement("SubItems");
-    if(SubItems.isNull())
-        return;
-    auto item=SubItems.firstChildElement("SubItem");
-    while(!item.isNull())
+    while(!SubItems.isNull())
     {
-        auto name=item.firstChildElement("ItemName").text();
-        auto Attr=creatAttribudeArray(name);
-        if(!Attr)
-        {
+        if(SubItems.isNull())
             return;
+        auto item=SubItems.firstChildElement("SubItem");
+        while(!item.isNull())
+        {
+            auto name=item.firstChildElement("ItemName").text();
+            auto Attr=creatAttribudeArray(name);
+            if(!Attr)
+            {
+                return;
+            }
+            Attr->loadConfig(item);
+            item=item.nextSiblingElement("SubItem");
         }
-        Attr->loadConfig(item);
-        item=item.nextSiblingElement("SubItem");
+        SubItems=SubItems.nextSiblingElement("SubItems");
     }
     hasChange=false;
 }
@@ -110,7 +115,7 @@ bool Module::getHasChaged()
 {
     if(hasChange)
         return true;
-    for(auto& con:m_AttriMap)
+    for(auto& con:SubItemsMap)
     {
         if(con.second->getHasChanged())
             return true;

@@ -159,5 +159,9 @@
         <file>resource/mainwindow/diagnoseWin.png</file>
         <file>resource/mainwindow/pythonWin.png</file>
         <file>resource/mainwindow/sapyWin.png</file>
+        <file>resource/monitorpage/addSignal.png</file>
+        <file>resource/monitorpage/deleteAllSignal.png</file>
+        <file>resource/monitorpage/deleteSignal.png</file>
+        <file>resource/monitorpage/newfile.png</file>
     </qresource>
 </RCC>
