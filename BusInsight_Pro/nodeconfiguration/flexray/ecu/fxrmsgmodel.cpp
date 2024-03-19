@@ -349,7 +349,12 @@ void FxrMsgModel::addNewRow(int row,bool active)
 
 void FxrMsgModel::copyRow(int row)
 {
+    if(row<0 || row>=m_fxrPeriodicMsgs.size()) return;
 
+    beginInsertRows(QModelIndex(),row,row);
+    FxrPeriodicMessage *fpm = new FxrPeriodicMessage(*m_fxrPeriodicMsgs[row]);
+    m_fxrPeriodicMsgs.insert(row,fpm);
+    endInsertRows();
 }
 
 void FxrMsgModel::refresh()

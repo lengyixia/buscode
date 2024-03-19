@@ -13,8 +13,7 @@ TraceFoldModel::TraceFoldModel(QTreeView *view,TraceProxyModel *prxModel,QObject
 
 void TraceFoldModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 {
-    const QString key = QString("%1:%2").arg(dataframe->vChnName).arg(dataframe->getId());
-    m_cacheMap[key] = dataframe;
+    m_cacheMap[dataframe->getIdStr()] = dataframe;
 }
 
 void TraceFoldModel::removeAllData()

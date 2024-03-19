@@ -26,6 +26,7 @@ public:
     FxrPeriodicMessage(quint16 id = 0,quint8 offset = 0,quint8 repetition = 1,QString chnName = "FlexRay-1",quint8 sync = 0,
                        bool nf = false,bool pp = false,QByteArray message = QByteArray(32,0),bool enable = false,quint8 txFlag = 1);
     FxrPeriodicMessage(const QString &chnName,const FibexFrameKey &key,ASAM::FIBEX::FBFrame *frame);
+    FxrPeriodicMessage(const FxrPeriodicMessage &fpm);
     ~FxrPeriodicMessage();
 
     void setId(quint16 id) { m_id = id; }
@@ -41,7 +42,7 @@ public:
     void setEnable(bool enable);
     void setTxFlag(quint8 txFlag) { m_txFlag = txFlag; }
     void setComment(const QString &comment) { m_comment = comment; }
-    void setActive(bool active) { m_active = active; }
+    void setActive(bool active);
 
     quint16 getId() { return m_id; }
     quint8 getOffset() { return m_offset; }
