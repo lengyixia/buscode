@@ -89,19 +89,23 @@ void Module::saveConfig(QDomDocument &doc, QDomElement &element)
 void Module::loadConfig(const QDomElement &element)
 {
     auto SubItems=element.firstChildElement("SubItems");
-    if(SubItems.isNull())
-        return;
-    auto item=SubItems.firstChildElement("SubItem");
-    while(!item.isNull())
+    while(!SubItems.isNull())
     {
-        auto name=item.firstChildElement("ItemName").text();
-        auto Attr=creatAttribudeArray(name);
-        if(!Attr)
-        {
+        if(SubItems.isNull())
             return;
+        auto item=SubItems.firstChildElement("SubItem");
+        while(!item.isNull())
+        {
+            auto name=item.firstChildElement("ItemName").text();
+            auto Attr=creatAttribudeArray(name);
+            if(!Attr)
+            {
+                return;
+            }
+            Attr->loadConfig(item);
+            item=item.nextSiblingElement("SubItem");
         }
-        Attr->loadConfig(item);
-        item=item.nextSiblingElement("SubItem");
+        SubItems=SubItems.nextSiblingElement("SubItems");
     }
     hasChange=false;
 }
