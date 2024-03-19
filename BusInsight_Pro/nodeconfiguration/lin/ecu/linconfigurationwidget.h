@@ -19,7 +19,8 @@ class LinConfigurationWidget : public QWidget
 {
     Q_OBJECT
 public:
-    explicit LinConfigurationWidget(const Channel &chn,QList<LinPeriodicMessage*> &linPeriodicMsgs,bool canSetChn,QWidget *parent = nullptr);
+    explicit LinConfigurationWidget(const Channel &chn,QList<LinPeriodicMessage*> &linPeriodicMsgs,
+                                    bool isMaster,bool isCustom,QWidget *parent = nullptr);
     ~LinConfigurationWidget();
 
     void setActive(bool active);
@@ -61,7 +62,8 @@ private:
     LinSigDelegate *m_sigDelegate = nullptr;
 
     Channel m_channel;
-    bool m_canSetChannel;
+    bool m_isMaster;
+    bool m_isCustom;
 };
 
 #endif // LINCONFIGURATIONWIDGET_H

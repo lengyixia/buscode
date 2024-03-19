@@ -228,6 +228,7 @@ HEADERS += \
     simulationpage/sendmsgwidget/sendfxrmsgwidget.h \
     simulationpage/simulationnode/canpredefinednode.h \
     simulationpage/simulationnode/fxrpredefinednode.h \
+    simulationpage/simulationnode/lincustomnode.h \
     simulationpage/simulationnode/linpredefinednode.h \
     simulationpage/rootnode.h \
     simulationpage/nodedisplaywidget.h \
@@ -391,6 +392,7 @@ SOURCES += \
     simulationpage/sendmsgwidget/sendfxrmsgwidget.cpp \
     simulationpage/simulationnode/canpredefinednode.cpp \
     simulationpage/simulationnode/fxrpredefinednode.cpp \
+    simulationpage/simulationnode/lincustomnode.cpp \
     simulationpage/simulationnode/linpredefinednode.cpp \
     simulationpage/rootnode.cpp \
     simulationpage/nodedisplaywidget.cpp \

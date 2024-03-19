@@ -74,8 +74,6 @@ void DbDisplayDialog::on_treeView_doubleClicked(const QModelIndex &index)
     if(index.isValid() && !index.child(0, 0).isValid()) accept();
 }
 
-/// @date: 2024.03.07 change by whm
-/// @brief:lin有一些功能没有，占时不使用
 QList<Channel> DbDisplayDialog::getLoadDbChannels(ChannelFlag flag)
 {
     QList<Channel> chnList;

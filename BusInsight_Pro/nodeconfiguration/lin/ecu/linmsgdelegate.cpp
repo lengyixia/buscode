@@ -6,10 +6,11 @@
 #include <QSpinBox>
 #include <QPlainTextEdit>
 
-LinMsgDelegate::LinMsgDelegate(QList<LinPeriodicMessage *> &linPeriodicMsgs, bool canSetChn, QObject *parent)
+LinMsgDelegate::LinMsgDelegate(QList<LinPeriodicMessage *> &linPeriodicMsgs, bool isMaster,bool isCustom, QObject *parent)
     : QStyledItemDelegate(parent)
     , m_linPeriodicMsgs(linPeriodicMsgs)
-    , m_canSetChannel(canSetChn)
+    , m_isMaster(isMaster)
+    , m_isCustom(isCustom)
 {
 }
 
@@ -27,7 +28,7 @@ QWidget *LinMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         {
             QComboBox *cb = new QComboBox(parent);
             QStringList chnList;
-            if(m_canSetChannel)
+            if(m_isMaster)
             {
                 int num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::LinChannel);
                 for(int i =1;i<=num;++i) chnList << QString("LIN-%1").arg(i);
@@ -42,7 +43,7 @@ QWidget *LinMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         }
         case LinMsgColumn::DataLen:
         {
-            if(!m_canSetChannel) return nullptr;    //slave节点不允许修改长度
+            if(!m_isCustom) return nullptr;
 
             QComboBox *cb = new QComboBox(parent);
             for(int i =0;i<=8;++i) cb->addItem(QString::number(i));

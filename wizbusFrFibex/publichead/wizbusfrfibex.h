@@ -58,7 +58,18 @@ extern "C" {
     int WB_WIZBUSFIBEX_EXPORT mkStartSendFrFrameCmd(const char* chnName,
                                const char *frameName,
                                int index,
+                               wb_uint8_t option,
                               std::vector<wbByteArray>& cmdList);
+
+    int WB_WIZBUSFIBEX_EXPORT mkStartSendFrameDataCmd(const char* chnName,
+                                                    int slotid,
+                                                    wb_uint8_t offset,
+                                                    wb_uint8_t repetition,
+                                                    int index,
+                                                    wb_uint8_t option,
+                                                    const wbByteArray& data,
+                                                    std::vector<wbByteArray>& cmdList
+                                                    );
 
     int WB_WIZBUSFIBEX_EXPORT GetFrSignalRawValue(const char* chnName,
                               const char *frameName,
