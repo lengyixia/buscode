@@ -352,6 +352,7 @@ void ProjectLoadHelper::loadDiagnoseWindow()
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Diagnostic");
     for(auto &items:module->getAttriMap())
     {
+        qDebug()<<"make new window!";
         DiagnoseWindow* window=new DiagnoseWindow(items.second,nullptr);
         m_mainWindow.createWorkWidnow(m_mainWindow.m_diagMenu,
                                       window,

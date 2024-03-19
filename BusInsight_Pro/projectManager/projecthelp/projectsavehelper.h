@@ -40,8 +40,8 @@ public:
     QList<SendFxrMsgWidget* >getFxrMsgWidgetList();
     QList<SimulationPage* >getSimulationPageList();
     QList<TracePage* >getTracePageList();
-    int getCanStatWindowNum() { return m_canStatisticsList.size();};
-    int getLinStatWindowNum() { return m_linStatisticsList.size();};
+    int getCanStatWindowNum() { return m_canStatisticsList.size();}
+    int getLinStatWindowNum() { return m_linStatisticsList.size();}
 
     template<typename T>
     void keepWorkWidget(T *w)

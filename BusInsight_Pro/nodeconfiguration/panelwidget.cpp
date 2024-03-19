@@ -84,14 +84,14 @@ void PanelWidget::initToolBar()
     toolBar->setIconSize(QSize(size, size));
     ui->verticalLayout->insertWidget(0,toolBar);
 
-    m_addAct = toolBar->addAction(QIcon(":/resource/monitorpage/openfile.png"),"Add Signal");
+    m_addAct = toolBar->addAction(QIcon(":/resource/monitorpage/addSignal.png"),tr("Add Signal"));
     connect(m_addAct,&QAction::triggered,this,&PanelWidget::onAddActTriggered);
 
-    m_delAct = toolBar->addAction(QIcon(":/resource/trace/disableAll.png"),"Delete All Signals");
-    connect(m_delAct,&QAction::triggered,this,&PanelWidget::onDelActTriggered);
-
-    m_delSignal = toolBar->addAction(QIcon(":/resource/trace/delete.png"),"Delete Selected Signals");
+    m_delSignal = toolBar->addAction(QIcon(":/resource/monitorpage/deleteSignal.png"),tr("Delete Selected Signals"));
     connect(m_delSignal,&QAction::triggered,this,&PanelWidget::onDelSignalTriggered);
+
+    m_delAct = toolBar->addAction(QIcon(":/resource/monitorpage/deleteAllSignal.png"),tr("Delete All Signals"));
+    connect(m_delAct,&QAction::triggered,this,&PanelWidget::onDelActTriggered);
 
     m_runAct = toolBar->addAction(QIcon(":/resource/trace/start.png"),"Start");
     connect(m_runAct,&QAction::triggered,this,&PanelWidget::onRunActTriggered);

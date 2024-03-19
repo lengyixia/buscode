@@ -116,7 +116,7 @@ QTableView::item
         </property>
         <property name="icon">
          <iconset resource="../../../resource.qrc">
-          <normaloff>:/resource/trace/add.png</normaloff>:/resource/trace/add.png</iconset>
+          <normaloff>:/resource/monitorpage/newfile.png</normaloff>:/resource/monitorpage/newfile.png</iconset>
         </property>
        </widget>
       </item>
