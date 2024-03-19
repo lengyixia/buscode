@@ -51,6 +51,8 @@ private slots:
 
     void on_stopBtn_clicked();
 
+    void on_closeBtn_clicked();
+
 private:
     Ui::CarConfigWindow *ui;
     QString m_lastDir;

@@ -374,22 +374,21 @@ void GraphicWidget::showText(QMouseEvent *event)
 //            if(rect->graphs().isEmpty()){
 //                return;
 //            }
-//                QCPItemTracer *tracer = m_tracers.value(rect->graphs().at(0));
-//                QCPItemText *text = m_coordTexts.value(rect->graphs().at(0));
-//                tracer->setGraphKey(rect->axis(QCPAxis::atBottom)->pixelToCoord(event->x()));
-//                tracer->updatePosition();
-//                coordX = tracer->position->key();
-//                coordY = tracer->position->value();
-//                if(fabs(event->x() - tracer->position->pixelPosition().x()) < 8) {
-//                    text->position->setPixelPosition(tracer->position->pixelPosition() + QPointF(27 , -8));
-//                    tracer->setVisible(true);
-//                    text->setVisible(true);
-//                    text->setText(QString("%1,%2").arg(QString::number(coordX)).arg(QString::number(coordY)));
-//                } else {
-//                    tracer->setVisible(false);
-//                    text->setVisible(false);
-//                }
-
+//            QCPItemTracer *tracer = new QCPItemTracer(m_customPlot);
+//            QCPItemText *text = new QCPItemText(m_customPlot);
+//            tracer->setGraphKey(rect->axis(QCPAxis::atBottom)->pixelToCoord(event->x()));
+//            tracer->updatePosition();
+//            coordX = tracer->position->key();
+//            coordY = tracer->position->value();
+//            if(fabs(event->x() - tracer->position->pixelPosition().x()) < 8) {
+//                text->position->setPixelPosition(tracer->position->pixelPosition() + QPointF(27 , -8));
+//                tracer->setVisible(true);
+//                text->setVisible(true);
+//                text->setText(QString("%1,%2").arg(QString::number(coordX)).arg(QString::number(coordY)));
+//            } else {
+//                tracer->setVisible(false);
+//                text->setVisible(false);
+//            }
 //        }
 //    }
 }
@@ -961,7 +960,7 @@ void GraphicWidget::onPlotMouseMove(QMouseEvent *event)
         QString DateTime = currentDateTime.toString("yyyy-MM-dd hh:mm:ss.zzz");
         m_tipText->setText(QString("t:%1\n%2").arg(QString::number(m_newXVal, 'f', 3),DateTime));
     }
-//    showText(event);   //显示点的值
+    showText(event);   //显示点的值
     plot->replot();
 }
 
@@ -1099,3 +1098,4 @@ void GraphicWidget::setDiffCursorText()
                         + "  t1=" + QString::number(line2X, 'f', 3) + " ms\n"
                         + "  dt=" + QString::number(line2X - line1X, 'f', 3) + " ms");
 }
+

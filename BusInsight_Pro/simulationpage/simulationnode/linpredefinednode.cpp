@@ -8,6 +8,11 @@ LinPredefinedNode::LinPredefinedNode(const QString &chnName, const QString &dbNo
 {
     setName(dbNodeName);
     if(!dbNodeName.isEmpty()) addPeriodicMessageFromDb(dbNodeName);
+
+    m_nodeConfigureWidget = new LinConfigurationWidget(Channel(Channel::LinChannel,m_chnName),m_linperiodicMsgs,false,false,this);
+    m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
+    m_nodeConfigureWidget->resize(1000,700);
+    m_nodeConfigureWidget->setWindowTitle(this->getName());
 }
 
 LinPredefinedNode::~LinPredefinedNode()
@@ -31,26 +36,11 @@ void LinPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
 
 void LinPredefinedNode::onLeftButtonDoubleClicked()
 {
-    if(!m_nodeConfigureWidget)
-    {
-        m_nodeConfigureWidget = new LinConfigurationWidget(Channel(Channel::LinChannel,m_chnName),m_linperiodicMsgs,false,this);
-        m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
-        m_nodeConfigureWidget->resize(1000,700);
-    }
-    m_nodeConfigureWidget->setWindowTitle(this->getName());
-    m_nodeConfigureWidget->close(); //为了双击出现
+    m_nodeConfigureWidget->close();
     m_nodeConfigureWidget->show();
 }
 
 void LinPredefinedNode::setActiveState(bool active)
 {
-    if(!m_nodeConfigureWidget)
-    {
-        m_nodeConfigureWidget = new LinConfigurationWidget(Channel(Channel::LinChannel,m_chnName),m_linperiodicMsgs,false,this);
-        m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
-        m_nodeConfigureWidget->resize(1000,700);
-    }
-    m_nodeConfigureWidget->setWindowTitle(this->getName());
-    m_nodeConfigureWidget->close();
     m_nodeConfigureWidget->setActive(active);
 }

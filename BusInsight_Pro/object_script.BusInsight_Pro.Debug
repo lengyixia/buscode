@@ -138,6 +138,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/sendfxrmsgwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/canpredefinednode.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/fxrpredefinednode.o
+../../make-out/x86/mid/BusInsight_Pro/debug/lincustomnode.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/linpredefinednode.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/rootnode.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/nodedisplaywidget.o
@@ -276,6 +277,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_sendfxrmsgwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_canpredefinednode.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_fxrpredefinednode.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_lincustomnode.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_linpredefinednode.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_rootnode.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_nodedisplaywidget.o

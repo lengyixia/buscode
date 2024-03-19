@@ -461,7 +461,11 @@ void CarConfigWindow::updateFrMsgSignal(const QString &frameName, const QList<QS
                                        sigPhyValue[i]);
         if(ret!=SUCCESS) qDebug() << ret;
     }
+<<<<<<< HEAD
     ret = wbStartSendFrFrame(rChnName.toLatin1().data(),frameName.toLatin1().data(),0x04);
+=======
+    ret = wbStartSendFrFrame(rChnName.toLatin1().data(),frameName.toLatin1().data(),0x4);
+>>>>>>> 547a83284efd50afabdd014415a25e8d8caca037
     if(ret!=SUCCESS) qDebug() << ret << rChnName << frameName;
 }
 
@@ -589,4 +593,7 @@ void CarConfigWindow::on_stopBtn_clicked()
     setSendStatus(false);
 }
 
-
+void CarConfigWindow::on_closeBtn_clicked()
+{
+    hide();
+}

@@ -3,10 +3,11 @@
 #include "databasemanager.h"
 #include "utils.h"
 
-LinMsgModel::LinMsgModel(const QString &chnName, QList<LinPeriodicMessage *> &linPeriodicMsgs, QObject *parent)
+LinMsgModel::LinMsgModel(const QString &chnName, QList<LinPeriodicMessage *> &linPeriodicMsgs,bool isMaster,QObject *parent)
     : QAbstractTableModel(parent)
     , m_chnName(chnName)
     , m_linPeriodicMsgs(linPeriodicMsgs)
+    , m_isMaster(isMaster)
 {
     fillHeaderModel(m_horizontalHeaderModel);
 }
@@ -279,7 +280,7 @@ void LinMsgModel::addNewRow(int row)
 {
     if(row != m_linPeriodicMsgs.size()) return;
 
-    LinPeriodicMessage *linMsg = new LinPeriodicMessage(true,0,m_chnName);
+    LinPeriodicMessage *linMsg = new LinPeriodicMessage(m_isMaster,0,m_chnName);
     m_linPeriodicMsgs.append(linMsg);
     emit dataChanged(index(row,0,QModelIndex()),index(row,columnCount()-1,QModelIndex()));
 }
