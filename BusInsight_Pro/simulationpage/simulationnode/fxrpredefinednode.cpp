@@ -26,12 +26,24 @@ void FxrPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
     const auto *fbEcu = network->getNodeByName(dbNodeName);
     if(!fbEcu) return;
 
+    //排序
+    QList<QPair<ASAM::FIBEX::FBFrame*,FibexFrameKey>> sortList;
     const auto *fbChannel = network->getChannelByName();
     for(auto frame : fbEcu->m_outputFrames)
     {
         FibexFrameKey key(frame->m_slotId,frame->m_baseCycle,frame->m_cycleRepetition);
-        auto *fbFrame = fbChannel->m_frames.value(key,nullptr);
+        ASAM::FIBEX::FBFrame *fbFrame = fbChannel->m_frames.value(key,nullptr);
 
+        if(fbFrame) sortList.push_back(qMakePair(fbFrame,key));
+    }
+    std::sort(sortList.begin(),sortList.end(),[](const QPair<ASAM::FIBEX::FBFrame*,FibexFrameKey> &l,const QPair<ASAM::FIBEX::FBFrame*,FibexFrameKey> &r){
+        return l.first->name() < r.first->name();
+    });
+
+    //创建
+    for(int i = 0;i<sortList.size();++i)
+    {
+        auto &[fbFrame,key] = sortList[i];
         FxrPeriodicMessage *fpm = new FxrPeriodicMessage(m_chnName,key,fbFrame);
         fpm->setEnable(true);
         m_fxrperiodicMsgs.push_back(fpm);

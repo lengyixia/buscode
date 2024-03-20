@@ -1239,7 +1239,12 @@ void DeviceConfig::queryFxrSettings(int chnIdx)
             auto *fxrChannel = fxrFile->fibex()->getChannelByName();
             if(fxrChannel)
             {
-                for(auto *ecu : fxrChannel->m_ecus)
+                //排序
+                auto valuesList = fxrChannel->m_ecus.values();
+                std::sort(valuesList.begin(),valuesList.end(),[](ASAM::FIBEX::FBEcu *l,ASAM::FIBEX::FBEcu *r){
+                    return l->name() < r->name();
+                });
+                for(const auto &ecu : valuesList)
                 {
                     ui->cbFR1Controller->addItem(ecu->name(),QVariant::fromValue(ecu));
                 }

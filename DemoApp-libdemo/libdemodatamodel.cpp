@@ -14,7 +14,6 @@ LibDemoDataModel::~LibDemoDataModel()
 
 QVariant LibDemoDataModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    qDebug()<<"sssssssssssssssssssss";
     if (role != Qt::DisplayRole)
         return QVariant();
 

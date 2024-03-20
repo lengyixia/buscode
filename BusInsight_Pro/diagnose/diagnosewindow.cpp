@@ -51,7 +51,8 @@ ServiceBase* makeServiceWidget(ModelItem* item,QWidget* parent)
 
 DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidget *parent)
     : QWidget(parent)
-    , ui(new Ui::DiagnoseWindow),canNum(canm),linNum(linm),windowName(titile)
+    , ui(new Ui::DiagnoseWindow),
+    canNum(canm),linNum(linm),windowName(titile)
 {
     ui->setupUi(this);
     setWindowTitle(titile);
@@ -93,6 +94,61 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
           dt.reset(new UdsTraceData{dateTime,isResponse,ret,data});
           traceModel->appendData(std::move(dt));
       });
+
+      //初始化页面
+      ui->protocalBox->setCurrentIndex(basicSetting.protocol);
+      ui->busChannel->setCurrentIndex(basicSetting.chanel);
+      ui->cmbTransportLayer->setCurrentIndex(basicSetting.udsprotocol);
+      ui->DocanEnable->setChecked(basicSetting.enable);
+
+      ui->stackedWidget->setCurrentIndex(basicSetting.protocol);
+      ui->stackedWidget_2->setCurrentIndex(basicSetting.protocol);
+
+      //CAN
+      ui->leTxReqId->setText(docanSetting.requestId);
+      ui->leRxId->setText(docanSetting.responseId);
+      ui->CanfdDiagSetting->setChecked(docanSetting.canFdEnable);
+      ui->enableCanfdBrs->setChecked(docanSetting.brsEnable);
+      ui->ckIsTxExtIdIncluded->setChecked(docanSetting.enableReqExtId);
+      ui->leTxExtId->setText(docanSetting.reqExtId);
+      ui->ckIsTxFramePadding->setChecked(docanSetting.enableFramePading);
+      ui->leTxPaddingValue->setText(docanSetting.framePading);
+      ui->ckIsRxExtIdIncluded->setChecked(docanSetting.enableRespExtId);
+      ui->leRxExtId->setText(docanSetting.reqExtId);
+      ui->ckIsTxFcPadding->setChecked(docanSetting.enableFCPading);
+      ui->leTxFcPaddingValue->setText(docanSetting.FCPading);
+      ui->leTxFcBlockSize->setText(docanSetting.blockSize);
+      ui->leTxFcStMin->setText(docanSetting.stMin);
+
+      //LIN
+      ui->master->setChecked(dolinSetting.ismaster);
+      ui->slave->setChecked(!dolinSetting.ismaster);
+      ui->servicetype->setCurrentIndex(dolinSetting.serviceType);
+      ui->p2time->setText(dolinSetting.P2Time);
+      ui->padding2->setChecked(dolinSetting.enablePading);
+      ui->padding->setText(dolinSetting.pading);
+      ui->stmin->setText(dolinSetting.stMin);
+      ui->nad->setText(dolinSetting.nad);
+
+      //DOIP
+      ui->autoDetect->setChecked(doipSetting.ecuAddrType==0);
+      ui->manuset->setChecked(doipSetting.ecuAddrType==1);
+      ui->multicast->setChecked(doipSetting.ecuAddrType==2);
+      ui->port->setText(QString::number(doipSetting.unicastPort));
+      ui->ip1->setText(QString::number(doipSetting.unicastIp>>24&0xff));
+      ui->ip2->setText(QString::number(doipSetting.unicastIp>>16&0xff));
+      ui->ip3->setText(QString::number(doipSetting.unicastIp>>8&0xff));
+      ui->ip4->setText(QString::number(doipSetting.unicastIp&0xff));
+
+      ui->muip1->setText(QString::number(doipSetting.multicastIp>>24&0xff));
+      ui->muip2->setText(QString::number(doipSetting.multicastIp>>16&0xff));
+      ui->muip3->setText(QString::number(doipSetting.multicastIp>>8&0xff));
+      ui->muip4->setText(QString::number(doipSetting.multicastIp&0xff));
+
+      ui->tcpip1->setText(QString::number(doipSetting.directConnectIp>>24&0xff));
+      ui->tcpip2->setText(QString::number(doipSetting.directConnectIp>>16&0xff));
+      ui->tcpip3->setText(QString::number(doipSetting.directConnectIp>>8&0xff));
+      ui->tcpip4->setText(QString::number(doipSetting.directConnectIp&0xff));
 }
 
 ModelItem* makeItemByCfg(const WizbusPorject::PAttriArray& cfg){
@@ -163,6 +219,7 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     item=  config->getChild("DolinSetting") ;
     if(item)
     {
+        dolinSetting.ismaster=item->getAttriMap().value("ismaster").toInt();
         dolinSetting.serviceType=item->getAttriMap().value("serviceType").toInt();
         dolinSetting.P2Time=item->getAttriMap().value("P2Time").toString();
         dolinSetting.enablePading=item->getAttriMap().value("enablePading").toBool();
@@ -240,7 +297,59 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
         traceModel->appendData(std::move(dt));
     });
 
+    //初始化页面
+    ui->protocalBox->setCurrentIndex(basicSetting.protocol);
+    ui->busChannel->setCurrentIndex(basicSetting.chanel);
+    ui->cmbTransportLayer->setCurrentIndex(basicSetting.udsprotocol);
+    ui->DocanEnable->setChecked(basicSetting.enable);
 
+    ui->stackedWidget->setCurrentIndex(basicSetting.protocol);
+
+    //CAN
+    ui->leTxReqId->setText(docanSetting.requestId);
+    ui->leRxId->setText(docanSetting.responseId);
+    ui->CanfdDiagSetting->setChecked(docanSetting.canFdEnable);
+    ui->enableCanfdBrs->setChecked(docanSetting.brsEnable);
+    ui->ckIsTxExtIdIncluded->setChecked(docanSetting.enableReqExtId);
+    ui->leTxExtId->setText(docanSetting.reqExtId);
+    ui->ckIsTxFramePadding->setChecked(docanSetting.enableFramePading);
+    ui->leTxPaddingValue->setText(docanSetting.framePading);
+    ui->ckIsRxExtIdIncluded->setChecked(docanSetting.enableRespExtId);
+    ui->leRxExtId->setText(docanSetting.reqExtId);
+    ui->ckIsTxFcPadding->setChecked(docanSetting.enableFCPading);
+    ui->leTxFcPaddingValue->setText(docanSetting.FCPading);
+    ui->leTxFcBlockSize->setText(docanSetting.blockSize);
+    ui->leTxFcStMin->setText(docanSetting.stMin);
+
+    //LIN
+    ui->master->setChecked(dolinSetting.ismaster);
+    ui->slave->setChecked(!dolinSetting.ismaster);
+    ui->servicetype->setCurrentIndex(dolinSetting.serviceType);
+    ui->p2time->setText(dolinSetting.P2Time);
+    ui->padding2->setChecked(dolinSetting.enablePading);
+    ui->padding->setText(dolinSetting.pading);
+    ui->stmin->setText(dolinSetting.stMin);
+    ui->nad->setText(dolinSetting.nad);
+
+    //DOIP
+    ui->autoDetect->setChecked(doipSetting.ecuAddrType==0);
+    ui->manuset->setChecked(doipSetting.ecuAddrType==1);
+    ui->multicast->setChecked(doipSetting.ecuAddrType==2);
+    ui->port->setText(QString::number(doipSetting.unicastPort));
+    ui->ip1->setText(QString::number(doipSetting.unicastIp>>24&0xff));
+    ui->ip2->setText(QString::number(doipSetting.unicastIp>>16&0xff));
+    ui->ip3->setText(QString::number(doipSetting.unicastIp>>8&0xff));
+    ui->ip4->setText(QString::number(doipSetting.unicastIp&0xff));
+
+    ui->muip1->setText(QString::number(doipSetting.multicastIp>>24&0xff));
+    ui->muip2->setText(QString::number(doipSetting.multicastIp>>16&0xff));
+    ui->muip3->setText(QString::number(doipSetting.multicastIp>>8&0xff));
+    ui->muip4->setText(QString::number(doipSetting.multicastIp&0xff));
+
+    ui->tcpip1->setText(QString::number(doipSetting.directConnectIp>>24&0xff));
+    ui->tcpip2->setText(QString::number(doipSetting.directConnectIp>>16&0xff));
+    ui->tcpip3->setText(QString::number(doipSetting.directConnectIp>>8&0xff));
+    ui->tcpip4->setText(QString::number(doipSetting.directConnectIp&0xff));
 
 }
 
@@ -434,6 +543,10 @@ void DiagnoseWindow::on_protocalBox_currentIndexChanged(int index)
     ui->busChannel->setEnabled(index!=2);
     ui->pushButton_3->setVisible(index!=2);
     ui->DocanEnable->setVisible(index!=2);
+    ui->stackedWidget->setCurrentIndex(index);
+
+    basicSetting.protocol=index;
+
     switch(index)
     {
     case 0:
@@ -463,6 +576,7 @@ void DiagnoseWindow::on_protocalBox_currentIndexChanged(int index)
         ui->groupBox_2->show();
         break;
     }
+    basicSetting.udsprotocol=ui->cmbTransportLayer->currentIndex();
 }
 
 
@@ -695,5 +809,276 @@ void DiagnoseWindow::on_udsServiceManageTreeView_clicked(const QModelIndex &inde
 
         break;
     }
+}
+
+
+void DiagnoseWindow::on_busChannel_currentIndexChanged(int index)
+{
+    basicSetting.chanel=index;
+}
+
+
+void DiagnoseWindow::on_DocanEnable_toggled(bool checked)
+{
+    basicSetting.enable= checked;
+}
+
+
+void DiagnoseWindow::on_leTxReqId_editingFinished()
+{
+    docanSetting.requestId=ui->leTxReqId->text();
+}
+
+
+void DiagnoseWindow::on_leRxId_editingFinished()
+{
+    docanSetting.responseId=ui->leRxId->text();
+}
+
+
+void DiagnoseWindow::on_CanfdDiagSetting_toggled(bool arg1)
+{
+    docanSetting.canFdEnable=arg1;
+}
+
+
+void DiagnoseWindow::on_canfdDLC_currentIndexChanged(int index)
+{
+    docanSetting.canfdDlc=index;
+}
+
+
+void DiagnoseWindow::on_enableCanfdBrs_toggled(bool checked)
+{
+    docanSetting.brsEnable=checked;
+}
+
+
+void DiagnoseWindow::on_ckIsTxExtIdIncluded_toggled(bool checked)
+{
+    docanSetting.enableReqExtId=checked;
+}
+
+
+void DiagnoseWindow::on_leTxExtId_editingFinished()
+{
+    docanSetting.reqExtId=ui->leTxExtId->text();
+}
+
+
+void DiagnoseWindow::on_ckIsTxFramePadding_toggled(bool checked)
+{
+    docanSetting.enableFramePading=checked;
+}
+
+
+void DiagnoseWindow::on_leTxPaddingValue_editingFinished()
+{
+    docanSetting.framePading=ui->leTxPaddingValue->text();
+}
+
+
+void DiagnoseWindow::on_ckIsRxExtIdIncluded_toggled(bool checked)
+{
+    docanSetting.enableRespExtId=checked;
+}
+
+
+void DiagnoseWindow::on_leRxExtId_editingFinished()
+{
+    docanSetting.respExtId=ui->leRxExtId->text();
+}
+
+
+void DiagnoseWindow::on_ckIsTxFcPadding_toggled(bool checked)
+{
+    docanSetting.enableFCPading=checked;
+}
+
+
+void DiagnoseWindow::on_leTxFcPaddingValue_editingFinished()
+{
+    docanSetting.FCPading=ui->leTxFcPaddingValue->text();
+}
+
+
+void DiagnoseWindow::on_leTxFcBlockSize_editingFinished()
+{
+    docanSetting.blockSize=ui->leTxFcBlockSize->text();
+}
+
+
+void DiagnoseWindow::on_leTxFcStMin_editingFinished()
+{
+    docanSetting.stMin=ui->leTxFcStMin->text();
+}
+
+
+void DiagnoseWindow::on_master_toggled(bool checked)
+{
+    dolinSetting.ismaster=checked;
+}
+
+
+
+void DiagnoseWindow::on_servicetype_currentIndexChanged(int index)
+{
+    dolinSetting.serviceType=index;
+}
+
+
+void DiagnoseWindow::on_p2time_editingFinished()
+{
+    dolinSetting.P2Time=ui->p2time->text();
+}
+
+
+void DiagnoseWindow::on_padding2_toggled(bool checked)
+{
+    dolinSetting.enablePading=checked;
+}
+
+
+void DiagnoseWindow::on_padding_editingFinished()
+{
+    dolinSetting.pading=ui->padding->text();
+}
+
+
+void DiagnoseWindow::on_stmin_editingFinished()
+{
+    dolinSetting.stMin=ui->stmin->text();
+}
+
+
+void DiagnoseWindow::on_nad_editingFinished()
+{
+    dolinSetting.nad=ui->nad->text();
+}
+
+
+void DiagnoseWindow::on_autoDetect_clicked()
+{
+    doipSetting.ecuAddrType=0;
+}
+
+
+void DiagnoseWindow::on_manuset_clicked()
+{
+   doipSetting.ecuAddrType=1;
+}
+
+
+void DiagnoseWindow::on_multicast_clicked()
+{
+   doipSetting.ecuAddrType=2;
+}
+
+
+void DiagnoseWindow::on_port_editingFinished()
+{
+    doipSetting.unicastPort=ui->port->text().toInt();
+}
+
+
+void DiagnoseWindow::on_ip1_editingFinished()
+{
+    char c=ui->ip1->text().toInt();
+    doipSetting.unicastIp&=0x00ffffff;
+    doipSetting.unicastIp|=(c<<24);
+}
+
+
+void DiagnoseWindow::on_ip2_editingFinished()
+{
+    char c=ui->ip2->text().toInt();
+    doipSetting.unicastIp&=0xff00ffff;
+    doipSetting.unicastIp|=(c<<16);
+}
+
+
+void DiagnoseWindow::on_ip3_editingFinished()
+{
+    char c=ui->ip3->text().toInt();
+    doipSetting.unicastIp&=0xffff00ff;
+    doipSetting.unicastIp|=(c<<8);
+}
+
+
+void DiagnoseWindow::on_ip4_editingFinished()
+{
+    char c=ui->ip4->text().toInt();
+    doipSetting.unicastIp&=0xffffff00;
+    doipSetting.unicastIp|=c;
+}
+
+
+void DiagnoseWindow::on_muip1_editingFinished()
+{
+    char c=ui->muip1->text().toInt();
+    doipSetting.multicastIp&=0x00ffffff;
+    doipSetting.multicastIp|=(c<<24);
+}
+
+
+void DiagnoseWindow::on_muip2_editingFinished()
+{
+    char c=ui->muip2->text().toInt();
+    doipSetting.multicastIp&=0xff00ffff;
+    doipSetting.multicastIp|=(c<<16);
+}
+
+
+void DiagnoseWindow::on_muip3_editingFinished()
+{
+    char c=ui->muip3->text().toInt();
+    doipSetting.multicastIp&=0xffff00ff;
+    doipSetting.multicastIp|=(c<<8);
+}
+
+
+void DiagnoseWindow::on_muip4_editingFinished()
+{
+    char c=ui->muip4->text().toInt();
+    doipSetting.multicastIp&=0xffffff00;
+    doipSetting.multicastIp|=(c);
+}
+
+
+void DiagnoseWindow::on_lineEdit_3_editingFinished()
+{
+    doipSetting.multicastPort=ui->lineEdit_3->text().toInt();
+}
+
+
+void DiagnoseWindow::on_tcpip1_editingFinished()
+{
+    char c=ui->tcpip1->text().toInt();
+    doipSetting.directConnectIp&=0x00ffffff;
+    doipSetting.directConnectIp|=(c<<24);
+}
+
+
+void DiagnoseWindow::on_tcpip2_editingFinished()
+{
+    char c=ui->tcpip2->text().toInt();
+    doipSetting.directConnectIp&=0xff00ffff;
+    doipSetting.directConnectIp|=(c<<16);
+}
+
+
+void DiagnoseWindow::on_tcpip3_editingFinished()
+{
+    char c=ui->tcpip3->text().toInt();
+    doipSetting.directConnectIp&=0xffff00ff;
+    doipSetting.directConnectIp|=(c<<8);
+}
+
+
+void DiagnoseWindow::on_tcpip4_editingFinished()
+{
+    char c=ui->tcpip4->text().toInt();
+    doipSetting.directConnectIp&=0xffffff00;
+    doipSetting.directConnectIp|=(c);
 }
 
