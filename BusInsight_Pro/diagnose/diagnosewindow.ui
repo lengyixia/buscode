@@ -72,7 +72,7 @@
              </property>
              <property name="font">
               <font>
-               <bold>false</bold>
+               <bold>true</bold>
               </font>
              </property>
              <property name="title">
@@ -83,7 +83,7 @@
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_4">
               <property name="leftMargin">
-               <number>0</number>
+               <number>10</number>
               </property>
               <property name="topMargin">
                <number>0</number>
@@ -98,6 +98,11 @@
                <layout class="QHBoxLayout" name="horizontalLayout_3">
                 <item>
                  <widget class="QLabel" name="label_34">
+                  <property name="font">
+                   <font>
+                    <bold>false</bold>
+                   </font>
+                  </property>
                   <property name="text">
                    <string>Bus Type:</string>
                   </property>
@@ -105,6 +110,11 @@
                 </item>
                 <item>
                  <widget class="QComboBox" name="protocalBox">
+                  <property name="font">
+                   <font>
+                    <bold>false</bold>
+                   </font>
+                  </property>
                   <property name="editable">
                    <bool>false</bool>
                   </property>
@@ -178,6 +188,11 @@
                 </item>
                 <item>
                  <widget class="QCheckBox" name="DocanEnable">
+                  <property name="font">
+                   <font>
+                    <bold>false</bold>
+                   </font>
+                  </property>
                   <property name="text">
                    <string>EnableDocan</string>
                   </property>
@@ -266,11 +281,16 @@
            </item>
            <item>
             <widget class="QGroupBox" name="groupBox_2">
+             <property name="font">
+              <font>
+               <bold>true</bold>
+              </font>
+             </property>
              <property name="title">
               <string>Protocol Settings</string>
              </property>
              <property name="flat">
-              <bool>false</bool>
+              <bool>true</bool>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_5">
               <property name="leftMargin">
@@ -297,18 +317,18 @@
                  <font>
                   <family>等线</family>
                   <pointsize>9</pointsize>
-                  <bold>true</bold>
+                  <bold>false</bold>
                  </font>
                 </property>
                 <property name="title">
                  <string>General Settings</string>
                 </property>
                 <property name="flat">
-                 <bool>false</bool>
+                 <bool>true</bool>
                 </property>
                 <layout class="QHBoxLayout" name="horizontalLayout_2">
                  <property name="leftMargin">
-                  <number>16</number>
+                  <number>10</number>
                  </property>
                  <property name="topMargin">
                   <number>0</number>
@@ -322,7 +342,7 @@
                  <item>
                   <widget class="QStackedWidget" name="stackedWidget">
                    <property name="currentIndex">
-                    <number>0</number>
+                    <number>2</number>
                    </property>
                    <widget class="QWidget" name="page_6">
                     <layout class="QHBoxLayout" name="horizontalLayout_6">
@@ -482,6 +502,13 @@
                          <verstretch>0</verstretch>
                         </sizepolicy>
                        </property>
+                       <property name="font">
+                        <font>
+                         <family>等线</family>
+                         <pointsize>9</pointsize>
+                         <bold>false</bold>
+                        </font>
+                       </property>
                        <property name="text">
                         <string>MODE:</string>
                        </property>
@@ -489,6 +516,13 @@
                      </item>
                      <item>
                       <widget class="QRadioButton" name="master">
+                       <property name="font">
+                        <font>
+                         <family>等线</family>
+                         <pointsize>9</pointsize>
+                         <bold>false</bold>
+                        </font>
+                       </property>
                        <property name="text">
                         <string>Master</string>
                        </property>
@@ -499,6 +533,13 @@
                      </item>
                      <item>
                       <widget class="QRadioButton" name="slave">
+                       <property name="font">
+                        <font>
+                         <family>等线</family>
+                         <pointsize>9</pointsize>
+                         <bold>false</bold>
+                        </font>
+                       </property>
                        <property name="text">
                         <string>Slave</string>
                        </property>
@@ -638,8 +679,8 @@
                       <rect>
                        <x>0</x>
                        <y>0</y>
-                       <width>888</width>
-                       <height>349</height>
+                       <width>890</width>
+                       <height>343</height>
                       </rect>
                      </property>
                      <layout class="QVBoxLayout" name="verticalLayout_7">
@@ -684,7 +725,7 @@
                         </property>
                         <layout class="QGridLayout" name="gridLayout_12">
                          <property name="leftMargin">
-                          <number>16</number>
+                          <number>10</number>
                          </property>
                          <item row="15" column="0">
                           <layout class="QHBoxLayout" name="horizontalLayout_20">
@@ -784,7 +825,48 @@
                                </widget>
                               </item>
                               <item>
-                               <widget class="QComboBox" name="canfdDLC"/>
+                               <widget class="QComboBox" name="canfdDLC">
+                                <item>
+                                 <property name="text">
+                                  <string>8</string>
+                                 </property>
+                                </item>
+                                <item>
+                                 <property name="text">
+                                  <string>12</string>
+                                 </property>
+                                </item>
+                                <item>
+                                 <property name="text">
+                                  <string>16</string>
+                                 </property>
+                                </item>
+                                <item>
+                                 <property name="text">
+                                  <string>20</string>
+                                 </property>
+                                </item>
+                                <item>
+                                 <property name="text">
+                                  <string>24</string>
+                                 </property>
+                                </item>
+                                <item>
+                                 <property name="text">
+                                  <string>32</string>
+                                 </property>
+                                </item>
+                                <item>
+                                 <property name="text">
+                                  <string>48</string>
+                                 </property>
+                                </item>
+                                <item>
+                                 <property name="text">
+                                  <string>64</string>
+                                 </property>
+                                </item>
+                               </widget>
                               </item>
                               <item>
                                <spacer name="horizontalSpacer_26">
@@ -1131,209 +1213,263 @@
                  </layout>
                 </widget>
                 <widget class="QWidget" name="page_4">
-                 <layout class="QVBoxLayout" name="verticalLayout_10">
+                 <layout class="QVBoxLayout" name="verticalLayout_8">
+                  <property name="leftMargin">
+                   <number>0</number>
+                  </property>
+                  <property name="topMargin">
+                   <number>0</number>
+                  </property>
+                  <property name="rightMargin">
+                   <number>0</number>
+                  </property>
+                  <property name="bottomMargin">
+                   <number>0</number>
+                  </property>
                   <item>
-                   <widget class="QWidget" name="widget_3" native="true">
-                    <layout class="QVBoxLayout" name="verticalLayout_8">
-                     <item>
-                      <layout class="QHBoxLayout" name="horizontalLayout_24">
-                       <item>
-                        <widget class="QLabel" name="label_38">
-                         <property name="text">
-                          <string>ServiceType</string>
-                         </property>
-                        </widget>
-                       </item>
-                       <item>
-                        <widget class="QComboBox" name="servicetype">
-                         <item>
+                   <widget class="QScrollArea" name="scrollArea_3">
+                    <property name="font">
+                     <font>
+                      <bold>false</bold>
+                     </font>
+                    </property>
+                    <property name="widgetResizable">
+                     <bool>true</bool>
+                    </property>
+                    <widget class="QWidget" name="scrollAreaWidgetContents_3">
+                     <property name="geometry">
+                      <rect>
+                       <x>0</x>
+                       <y>0</y>
+                       <width>890</width>
+                       <height>343</height>
+                      </rect>
+                     </property>
+                     <layout class="QVBoxLayout" name="verticalLayout_16">
+                      <property name="leftMargin">
+                       <number>9</number>
+                      </property>
+                      <property name="topMargin">
+                       <number>9</number>
+                      </property>
+                      <property name="rightMargin">
+                       <number>9</number>
+                      </property>
+                      <property name="bottomMargin">
+                       <number>9</number>
+                      </property>
+                      <item>
+                       <layout class="QHBoxLayout" name="horizontalLayout_24">
+                        <item>
+                         <widget class="QLabel" name="label_38">
                           <property name="text">
-                           <string>3C</string>
+                           <string>ServiceType</string>
                           </property>
-                         </item>
-                         <item>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QComboBox" name="servicetype">
+                          <item>
+                           <property name="text">
+                            <string>3C</string>
+                           </property>
+                          </item>
+                          <item>
+                           <property name="text">
+                            <string>3D</string>
+                           </property>
+                          </item>
+                          <item>
+                           <property name="text">
+                            <string>3C&amp;3D</string>
+                           </property>
+                          </item>
+                         </widget>
+                        </item>
+                        <item>
+                         <spacer name="horizontalSpacer_6">
+                          <property name="orientation">
+                           <enum>Qt::Horizontal</enum>
+                          </property>
+                          <property name="sizeHint" stdset="0">
+                           <size>
+                            <width>40</width>
+                            <height>20</height>
+                           </size>
+                          </property>
+                         </spacer>
+                        </item>
+                       </layout>
+                      </item>
+                      <item>
+                       <layout class="QHBoxLayout" name="horizontalLayout_25">
+                        <item>
+                         <widget class="QLabel" name="label_41">
                           <property name="text">
-                           <string>3D</string>
+                           <string>P2time:</string>
                           </property>
-                         </item>
-                         <item>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QLineEdit" name="p2time">
+                          <property name="sizePolicy">
+                           <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                            <horstretch>0</horstretch>
+                            <verstretch>0</verstretch>
+                           </sizepolicy>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <spacer name="horizontalSpacer_8">
+                          <property name="orientation">
+                           <enum>Qt::Horizontal</enum>
+                          </property>
+                          <property name="sizeHint" stdset="0">
+                           <size>
+                            <width>40</width>
+                            <height>20</height>
+                           </size>
+                          </property>
+                         </spacer>
+                        </item>
+                       </layout>
+                      </item>
+                      <item>
+                       <layout class="QHBoxLayout" name="horizontalLayout_26">
+                        <item>
+                         <widget class="QCheckBox" name="padding2">
                           <property name="text">
-                           <string>3C&amp;3D</string>
+                           <string>Padding</string>
                           </property>
-                         </item>
-                        </widget>
-                       </item>
-                       <item>
-                        <spacer name="horizontalSpacer_6">
-                         <property name="orientation">
-                          <enum>Qt::Horizontal</enum>
-                         </property>
-                         <property name="sizeHint" stdset="0">
-                          <size>
-                           <width>40</width>
-                           <height>20</height>
-                          </size>
-                         </property>
-                        </spacer>
-                       </item>
-                      </layout>
-                     </item>
-                     <item>
-                      <layout class="QHBoxLayout" name="horizontalLayout_25">
-                       <item>
-                        <widget class="QLabel" name="label_41">
-                         <property name="text">
-                          <string>P2time:</string>
-                         </property>
-                        </widget>
-                       </item>
-                       <item>
-                        <widget class="QLineEdit" name="p2time">
-                         <property name="sizePolicy">
-                          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                           <horstretch>0</horstretch>
-                           <verstretch>0</verstretch>
-                          </sizepolicy>
-                         </property>
-                        </widget>
-                       </item>
-                       <item>
-                        <spacer name="horizontalSpacer_8">
-                         <property name="orientation">
-                          <enum>Qt::Horizontal</enum>
-                         </property>
-                         <property name="sizeHint" stdset="0">
-                          <size>
-                           <width>40</width>
-                           <height>20</height>
-                          </size>
-                         </property>
-                        </spacer>
-                       </item>
-                      </layout>
-                     </item>
-                     <item>
-                      <layout class="QHBoxLayout" name="horizontalLayout_26">
-                       <item>
-                        <widget class="QCheckBox" name="padding2">
-                         <property name="text">
-                          <string>Padding</string>
-                         </property>
-                        </widget>
-                       </item>
-                       <item>
-                        <widget class="QLineEdit" name="padding">
-                         <property name="sizePolicy">
-                          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                           <horstretch>0</horstretch>
-                           <verstretch>0</verstretch>
-                          </sizepolicy>
-                         </property>
-                        </widget>
-                       </item>
-                       <item>
-                        <spacer name="horizontalSpacer_9">
-                         <property name="orientation">
-                          <enum>Qt::Horizontal</enum>
-                         </property>
-                         <property name="sizeHint" stdset="0">
-                          <size>
-                           <width>40</width>
-                           <height>20</height>
-                          </size>
-                         </property>
-                        </spacer>
-                       </item>
-                      </layout>
-                     </item>
-                     <item>
-                      <layout class="QHBoxLayout" name="horizontalLayout_27">
-                       <item>
-                        <widget class="QLabel" name="label_40">
-                         <property name="text">
-                          <string>STmin:</string>
-                         </property>
-                        </widget>
-                       </item>
-                       <item>
-                        <widget class="QLineEdit" name="stmin">
-                         <property name="sizePolicy">
-                          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                           <horstretch>0</horstretch>
-                           <verstretch>0</verstretch>
-                          </sizepolicy>
-                         </property>
-                        </widget>
-                       </item>
-                       <item>
-                        <spacer name="horizontalSpacer_10">
-                         <property name="orientation">
-                          <enum>Qt::Horizontal</enum>
-                         </property>
-                         <property name="sizeHint" stdset="0">
-                          <size>
-                           <width>40</width>
-                           <height>20</height>
-                          </size>
-                         </property>
-                        </spacer>
-                       </item>
-                      </layout>
-                     </item>
-                     <item>
-                      <layout class="QHBoxLayout" name="horizontalLayout_28">
-                       <item>
-                        <widget class="QLabel" name="label_37">
-                         <property name="text">
-                          <string>NAD:</string>
-                         </property>
-                        </widget>
-                       </item>
-                       <item>
-                        <widget class="QLineEdit" name="nad">
-                         <property name="sizePolicy">
-                          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                           <horstretch>0</horstretch>
-                           <verstretch>0</verstretch>
-                          </sizepolicy>
-                         </property>
-                        </widget>
-                       </item>
-                       <item>
-                        <spacer name="horizontalSpacer_11">
-                         <property name="orientation">
-                          <enum>Qt::Horizontal</enum>
-                         </property>
-                         <property name="sizeHint" stdset="0">
-                          <size>
-                           <width>40</width>
-                           <height>20</height>
-                          </size>
-                         </property>
-                        </spacer>
-                       </item>
-                      </layout>
-                     </item>
-                     <item>
-                      <spacer name="verticalSpacer_3">
-                       <property name="orientation">
-                        <enum>Qt::Vertical</enum>
-                       </property>
-                       <property name="sizeHint" stdset="0">
-                        <size>
-                         <width>20</width>
-                         <height>40</height>
-                        </size>
-                       </property>
-                      </spacer>
-                     </item>
-                    </layout>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QLineEdit" name="padding">
+                          <property name="sizePolicy">
+                           <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                            <horstretch>0</horstretch>
+                            <verstretch>0</verstretch>
+                           </sizepolicy>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <spacer name="horizontalSpacer_9">
+                          <property name="orientation">
+                           <enum>Qt::Horizontal</enum>
+                          </property>
+                          <property name="sizeHint" stdset="0">
+                           <size>
+                            <width>40</width>
+                            <height>20</height>
+                           </size>
+                          </property>
+                         </spacer>
+                        </item>
+                       </layout>
+                      </item>
+                      <item>
+                       <layout class="QHBoxLayout" name="horizontalLayout_27">
+                        <item>
+                         <widget class="QLabel" name="label_40">
+                          <property name="text">
+                           <string>STmin:</string>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QLineEdit" name="stmin">
+                          <property name="sizePolicy">
+                           <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                            <horstretch>0</horstretch>
+                            <verstretch>0</verstretch>
+                           </sizepolicy>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <spacer name="horizontalSpacer_10">
+                          <property name="orientation">
+                           <enum>Qt::Horizontal</enum>
+                          </property>
+                          <property name="sizeHint" stdset="0">
+                           <size>
+                            <width>40</width>
+                            <height>20</height>
+                           </size>
+                          </property>
+                         </spacer>
+                        </item>
+                       </layout>
+                      </item>
+                      <item>
+                       <layout class="QHBoxLayout" name="horizontalLayout_28">
+                        <item>
+                         <widget class="QLabel" name="label_37">
+                          <property name="text">
+                           <string>NAD:</string>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QLineEdit" name="nad">
+                          <property name="sizePolicy">
+                           <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                            <horstretch>0</horstretch>
+                            <verstretch>0</verstretch>
+                           </sizepolicy>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <spacer name="horizontalSpacer_11">
+                          <property name="orientation">
+                           <enum>Qt::Horizontal</enum>
+                          </property>
+                          <property name="sizeHint" stdset="0">
+                           <size>
+                            <width>40</width>
+                            <height>20</height>
+                           </size>
+                          </property>
+                         </spacer>
+                        </item>
+                       </layout>
+                      </item>
+                      <item>
+                       <spacer name="verticalSpacer_3">
+                        <property name="orientation">
+                         <enum>Qt::Vertical</enum>
+                        </property>
+                        <property name="sizeHint" stdset="0">
+                         <size>
+                          <width>20</width>
+                          <height>40</height>
+                         </size>
+                        </property>
+                       </spacer>
+                      </item>
+                     </layout>
+                    </widget>
                    </widget>
                   </item>
                  </layout>
                 </widget>
                 <widget class="QWidget" name="page_5">
                  <layout class="QVBoxLayout" name="verticalLayout_11">
+                  <property name="leftMargin">
+                   <number>0</number>
+                  </property>
+                  <property name="topMargin">
+                   <number>0</number>
+                  </property>
+                  <property name="rightMargin">
+                   <number>0</number>
+                  </property>
+                  <property name="bottomMargin">
+                   <number>0</number>
+                  </property>
                   <item>
                    <widget class="QScrollArea" name="scrollArea_2">
                     <property name="widgetResizable">
@@ -1343,9 +1479,9 @@
                      <property name="geometry">
                       <rect>
                        <x>0</x>
-                       <y>-8</y>
-                       <width>853</width>
-                       <height>353</height>
+                       <y>0</y>
+                       <width>890</width>
+                       <height>343</height>
                       </rect>
                      </property>
                      <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -1377,6 +1513,18 @@
                          <bool>false</bool>
                         </property>
                         <layout class="QGridLayout" name="gridLayout_4">
+                         <property name="leftMargin">
+                          <number>0</number>
+                         </property>
+                         <property name="topMargin">
+                          <number>0</number>
+                         </property>
+                         <property name="rightMargin">
+                          <number>0</number>
+                         </property>
+                         <property name="bottomMargin">
+                          <number>0</number>
+                         </property>
                          <item row="12" column="0">
                           <widget class="QLabel" name="label_172">
                            <property name="sizePolicy">
@@ -1539,7 +1687,7 @@
                             <number>0</number>
                            </property>
                            <item>
-                            <widget class="QLineEdit" name="lineEdit_6">
+                            <widget class="QLineEdit" name="muip1">
                              <property name="maximumSize">
                               <size>
                                <width>50</width>
@@ -1569,7 +1717,7 @@
                             </widget>
                            </item>
                            <item>
-                            <widget class="QLineEdit" name="lineEdit_4">
+                            <widget class="QLineEdit" name="muip2">
                              <property name="maximumSize">
                               <size>
                                <width>50</width>
@@ -1599,7 +1747,7 @@
                             </widget>
                            </item>
                            <item>
-                            <widget class="QLineEdit" name="lineEdit_5">
+                            <widget class="QLineEdit" name="muip3">
                              <property name="maximumSize">
                               <size>
                                <width>50</width>
@@ -1629,7 +1777,7 @@
                             </widget>
                            </item>
                            <item>
-                            <widget class="QLineEdit" name="lineEdit_2">
+                            <widget class="QLineEdit" name="muip4">
                              <property name="minimumSize">
                               <size>
                                <width>40</width>
@@ -1666,7 +1814,7 @@
                             <number>0</number>
                            </property>
                            <item>
-                            <widget class="QLineEdit" name="lineEdit_7">
+                            <widget class="QLineEdit" name="tcpip1">
                              <property name="maximumSize">
                               <size>
                                <width>50</width>
@@ -1696,7 +1844,7 @@
                             </widget>
                            </item>
                            <item>
-                            <widget class="QLineEdit" name="lineEdit_9">
+                            <widget class="QLineEdit" name="tcpip2">
                              <property name="maximumSize">
                               <size>
                                <width>50</width>
@@ -1726,7 +1874,7 @@
                             </widget>
                            </item>
                            <item>
-                            <widget class="QLineEdit" name="lineEdit_8">
+                            <widget class="QLineEdit" name="tcpip3">
                              <property name="maximumSize">
                               <size>
                                <width>50</width>
@@ -1756,7 +1904,7 @@
                             </widget>
                            </item>
                            <item>
-                            <widget class="QLineEdit" name="lineEdit_11">
+                            <widget class="QLineEdit" name="tcpip4">
                              <property name="maximumSize">
                               <size>
                                <width>50</width>
@@ -2066,7 +2214,7 @@
             </widget>
            </item>
            <item>
-            <spacer name="verticalSpacer_4">
+            <spacer name="verticalSpacer_5">
              <property name="orientation">
               <enum>Qt::Vertical</enum>
              </property>

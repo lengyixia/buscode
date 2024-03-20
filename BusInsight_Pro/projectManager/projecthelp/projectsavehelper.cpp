@@ -524,6 +524,7 @@ void ProjectSaveHelper::saveDiagnoseWindow()
             child->setAttribute("pading",wind->dolinSetting.pading);
             child->setAttribute("stMin",wind->dolinSetting.stMin);
             child->setAttribute("nad",wind->dolinSetting.nad);
+            child->setAttribute("ismaster",wind->dolinSetting.ismaster);
 
             child=countArray->addChild("DoipSetting");
             child->setAttribute("ecuAddrType",wind->doipSetting.ecuAddrType);
