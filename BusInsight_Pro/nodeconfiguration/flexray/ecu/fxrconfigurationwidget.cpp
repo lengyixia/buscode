@@ -180,7 +180,7 @@ void FxrConfigurationWidget::addsignalselect(const QString &winName, const QStri
             {
                 if(!page->addSignal(chnname,signalName))
                 {
-                    AppMessageBox::information(this,"Tip","There are added signals that have been ignored.");
+                    AppMessageBox::information(this,tr("Tip"),tr("There are added signals that have been ignored."));
                 }
                 break;
             }

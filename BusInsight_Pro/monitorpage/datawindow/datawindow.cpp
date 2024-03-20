@@ -129,7 +129,7 @@ void DataWindow::addNewSignals(const QList<std::pair<QString, QString> > &sigLis
     }
     if(hasRepeat)
     {
-        AppMessageBox::information(this,"Tip","There are added signals that have been ignored.");
+        AppMessageBox::information(this,tr("Tip"),tr("There are added signals that have been ignored."));
     }
 }
 

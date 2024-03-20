@@ -236,7 +236,7 @@ void LogViewWidget::searchText(bool findNext)
 {
     if(m_loadTimer->isActive())
     {
-        AppMessageBox::information(this,"Tip","Please wait for the log to load before conducting a search.");
+        AppMessageBox::information(this,tr("Tip"),tr("Please wait for the log to load before conducting a search."));
         return;
     }
 

@@ -769,7 +769,7 @@ void GraphicWidget::onAddActTriggered()
 
     if(!flag)
     {
-        AppMessageBox::information(this,"Tip","There are added signals that have been ignored.");
+        AppMessageBox::information(this,tr("Tip"),tr("There are added signals that have been ignored."));
     }
 }
 
@@ -828,7 +828,7 @@ void GraphicWidget::onFindActTriggered()
         }
     }
 
-    AppMessageBox::information(this,"Find failed",QString("There is no signal for %1").arg(rName));
+    AppMessageBox::information(this,tr("Find failed"),QString(tr("There is no signal for %1")).arg(rName));
 }
 
 void GraphicWidget::onUniaxialActTriggered()

@@ -879,7 +879,7 @@ void MainWindow::newCanStatisticWindow()
     ProjectSaveHelper &proSaveHelper = AppSingleton<ProjectSaveHelper>::instance();
     if(proSaveHelper.getCanStatWindowNum()!=0)
     {
-        AppMessageBox::information(this,"Create Failed","Cannot create multiple can statistic window.");
+        AppMessageBox::information(this,tr("Create Failed"),tr("Cannot create multiple can statistic window."));
         return;
     }
 
@@ -894,7 +894,7 @@ void MainWindow::newLinStatisticWindow()
     ProjectSaveHelper &proSaveHelper = AppSingleton<ProjectSaveHelper>::instance();
     if(proSaveHelper.getLinStatWindowNum()!=0)
     {
-        AppMessageBox::information(this,"Create Failed","Cannot create multiple lin statistic window.");
+        AppMessageBox::information(this,tr("Create Failed"),tr("Cannot create multiple lin statistic window."));
         return;
     }
 
@@ -1331,7 +1331,7 @@ void MainWindow::on_projectStartBtn_clicked()
 void MainWindow::on_actionNew_Project_triggered()
 {
     if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
-    setWindowTitle("BusInsight: New Project");
+    setWindowTitle("Businsight_Pro: New Project");
 }
 
 void MainWindow::on_actionOpen_Project_triggered()
@@ -1545,7 +1545,7 @@ bool MainWindow::saveAsProject()
     {
         proName = proName.left(proName.size()-4);
     }
-    this->setWindowTitle("Businsight: "+proName);
+    this->setWindowTitle("Businsight_Pro: "+proName);
 
     return true;
 }

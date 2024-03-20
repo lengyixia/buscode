@@ -43,7 +43,7 @@ int DbDisplayDialog::exec()
         m_sortModel->clear();
         if(!buildModels())
         {
-            QStringList btnNames = {tr("Yes"),("No")};
+            QStringList btnNames = {tr("Yes"),tr("No")};
             QString ret = AppMessageBox::information(this,tr("Tip"),tr("You should load a database before using this feature.Do you want to load database file?"),btnNames);
             if(ret==btnNames[0])
             {

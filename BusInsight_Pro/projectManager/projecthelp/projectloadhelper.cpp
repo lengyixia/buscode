@@ -19,7 +19,7 @@
 #include "projectsavehelper.h"
 
 using namespace WizbusPorject;
-
+extern bool isChinese;
 ProjectLoadHelper::ProjectLoadHelper(MainWindow &mainWindow)
     : m_mainWindow(mainWindow)
 {
@@ -115,7 +115,9 @@ void ProjectLoadHelper::loadMappingWindow()
     bool flag = AppSingleton<ConnObject>::instance().bindChannels(pairList);
     if(!flag)
     {
-        AppMessageBox::critical(nullptr,"Mpping Failed","Could not find some saved ports.");
+        QString map = isChinese? "Mpping Failed" : "绑定失败";
+        QString title = isChinese? "Could not find some saved ports." : "找不到一些保存的端口.";
+        AppMessageBox::critical(nullptr,map,title);
     }
 }
 
@@ -151,7 +153,9 @@ void ProjectLoadHelper::loadDatabaseWindow(const QString &proPath)
 
     if(!flag)
     {
-        AppMessageBox::critical(nullptr,"Database Load Error","An error occurred while loading database.");
+        QString map = isChinese? "Database Load Error" : "数据库加载失败";
+        QString title = isChinese? "An error occurred while loading database." : "加载数据库时出错.";
+        AppMessageBox::critical(nullptr,map,title);
     }
 }
 
