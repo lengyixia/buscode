@@ -306,34 +306,34 @@ void LinMsgModel::fillHeaderModel(QStandardItemModel &headerModel)
     QList<QStandardItem*> l;
     QStandardItem *rootItem = nullptr;
 
-    rootItem = new QStandardItem("Message Name");
+    rootItem = new QStandardItem(tr("Message Name"));
     headerModel.setItem(0,0,rootItem);
 
-    rootItem = new QStandardItem("Message Parameters");
+    rootItem = new QStandardItem(tr("Message Parameters"));
     l.clear();
-    l.push_back(new QStandardItem("Identifier"));
+    l.push_back(new QStandardItem(tr("Identifier")));
     rootItem->appendColumn(l);
     l.clear();
-    l.push_back(new QStandardItem("Channel"));
+    l.push_back(new QStandardItem(tr("Channel")));
     rootItem->appendColumn(l);
     l.clear();
-    l.push_back(new QStandardItem("DataLen"));
+    l.push_back(new QStandardItem(tr("DataLen")));
     rootItem->appendColumn(l);
     headerModel.setItem(0,1,rootItem);
 
-    rootItem = new QStandardItem("Triggering");
+    rootItem = new QStandardItem(tr("Triggering"));
     l.clear();
-    l.push_back(new QStandardItem("Enable"));
+    l.push_back(new QStandardItem(tr("Enable")));
     rootItem->appendColumn(l);
     l.clear();
-    l.push_back(new QStandardItem("Delay"));
+    l.push_back(new QStandardItem(tr("Delay")));
     rootItem->appendColumn(l);
     l.clear();
-    l.push_back(new QStandardItem("Times"));
+    l.push_back(new QStandardItem(tr("Times")));
     rootItem->appendColumn(l);
     headerModel.setItem(0,2,rootItem);
 
-    rootItem =new QStandardItem("Data Field");
+    rootItem =new QStandardItem(tr("Data Field"));
     for(int i =0;i<8;++i)
     {
         l.clear();
@@ -342,6 +342,6 @@ void LinMsgModel::fillHeaderModel(QStandardItemModel &headerModel)
     }
     headerModel.setItem(0,3,rootItem);
 
-    rootItem = new QStandardItem("Comment");
+    rootItem = new QStandardItem(tr("Comment"));
     headerModel.setItem(0,4,rootItem);
 }

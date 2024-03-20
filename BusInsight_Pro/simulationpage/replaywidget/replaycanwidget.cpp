@@ -215,9 +215,10 @@ void ReplayCanWidget::addMsgToFilterTableModel(const QString &name, const QStrin
 void ReplayCanWidget::onReplayOver(bool isPause)
 {
     qDebug() << "回放结束";
+    QString pause = isChinese? "暂停" : "pause";
     if(!isPause)
     {
-        ui->pauseBtn->setText("pause");
+        ui->pauseBtn->setText(pause);
         setBtnsEnable(true,false,false);
     }
 }

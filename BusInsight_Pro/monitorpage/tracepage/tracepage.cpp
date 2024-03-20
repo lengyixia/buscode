@@ -67,7 +67,7 @@ void TracePage::initToolBar()
     ui->verticalLayout->insertWidget(0,toolBar);
 
     //控制折叠模式
-    m_foldAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_toggleDisplayMode.png"),"Toggle Display Mode");
+    m_foldAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_toggleDisplayMode.png"),tr("Toggle Display Mode"));
     m_foldAct->setCheckable(true);
     connect(m_foldAct,&QAction::triggered,this,&TracePage::onFoldActTriggered);
 
@@ -80,7 +80,7 @@ void TracePage::initToolBar()
                         "}");
     timeBtn->setStyleSheet(stylesheelt);
     timeBtn->setIcon(QIcon(":/resource/monitorpage/tb_toggleTime.png"));
-    timeBtn->setToolTip("Toggle Time Absolute/Relative");
+    timeBtn->setToolTip(tr("Toggle Time Absolute/Relative"));
     QMenu *timeMenu = new QMenu(this);
     timeBtn->setMenu(timeMenu);
     toolBar->addWidget(timeBtn);
@@ -102,11 +102,11 @@ void TracePage::initToolBar()
     }
 
     //清除数据
-    QAction *clearAct = toolBar->addAction(QIcon(":/resource/monitorpage/cross.png"),"Clear All");
+    QAction *clearAct = toolBar->addAction(QIcon(":/resource/monitorpage/cross.png"),tr("Clear All"));
     connect(clearAct,&QAction::triggered,this,&TracePage::onClearActTriggered);
 
     //暂停
-    m_pauseAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_pause.png"),"Pause/Resume");
+    m_pauseAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_pause.png"),tr("Pause/Resume"));
     m_pauseAct->setCheckable(true);
 
     toolBar->addSeparator();
@@ -118,33 +118,33 @@ void TracePage::initToolBar()
     connect(m_searchLineEdit,&QLineEdit::returnPressed,this,&TracePage::onSearchLineEditReturnPressed);
 
     //前一个
-    QAction *prevAct = toolBar->addAction(QIcon(":/resource/monitorpage/prevpage.png"),"Search Prev");
+    QAction *prevAct = toolBar->addAction(QIcon(":/resource/monitorpage/prevpage.png"),tr("Search Prev"));
     connect(prevAct,&QAction::triggered,this,&TracePage::onPrevActTriggered);
 
     //下一个
-    QAction *nextAct = toolBar->addAction(QIcon(":/resource/monitorpage/nextpage.png"),"Search Next");
+    QAction *nextAct = toolBar->addAction(QIcon(":/resource/monitorpage/nextpage.png"),tr("Search Next"));
     connect(nextAct,&QAction::triggered,this,&TracePage::onNextActTriggered);
 
     toolBar->addSeparator();
 
     //设置
-    QAction *settingAct = toolBar->addAction(QIcon(":/resource/monitorpage/setting.png"),"Trace Setting");
+    QAction *settingAct = toolBar->addAction(QIcon(":/resource/monitorpage/setting.png"),tr("Trace Setting"));
     connect(settingAct,&QAction::triggered,this,&TracePage::onSettingActTriggered);
 
     //日志
-    m_logAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_traceLog.png"),"Log Message To File");
+    m_logAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_traceLog.png"),tr("Log Message To File"));
     m_logAct->setCheckable(true);
     connect(m_logAct,&QAction::triggered,this,&TracePage::onLogActTriggered);
 
     //显示过滤栏
-    QAction *filterAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_filter.png"),"Filter/Statistics");
+    QAction *filterAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_filter.png"),tr("Filter/Statistics"));
     connect(filterAct,&QAction::triggered,this,&TracePage::onFilterActTriggered);
 
     //选择需要显示的列
     QToolButton *showColumnBtn = new QToolButton(this);
     showColumnBtn->setPopupMode(QToolButton::InstantPopup);
     showColumnBtn->setIcon(QIcon(":/resource/monitorpage/showColumn.png"));
-    showColumnBtn->setToolTip("Show Column");
+    showColumnBtn->setToolTip(tr("Show Column"));
     showColumnBtn->setStyleSheet(stylesheelt);
     QMenu *showColumnMenu = new QMenu(this);
     showColumnBtn->setMenu(showColumnMenu);

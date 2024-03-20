@@ -755,8 +755,8 @@ void pythonIDE::openDemos()
 void pythonIDE::on_lwImport_customContextMenuRequested(const QPoint &pos)
 {
     QMenu *menu = new QMenu(this);
-    QAction *addAction = new QAction("Add", ui->lwImport);
-    QAction *delAction = new QAction("Delete", ui->lwImport);
+    QAction *addAction = new QAction(tr("Add"), ui->lwImport);
+    QAction *delAction = new QAction(tr("Delete"), ui->lwImport);
     menu->addAction(addAction);
     menu->addAction(delAction);
     connect(addAction, &QAction::triggered, this, &pythonIDE::addImportFile);
