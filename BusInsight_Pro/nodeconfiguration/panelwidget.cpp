@@ -93,10 +93,10 @@ void PanelWidget::initToolBar()
     m_delAct = toolBar->addAction(QIcon(":/resource/monitorpage/deleteAllSignal.png"),tr("Delete All Signals"));
     connect(m_delAct,&QAction::triggered,this,&PanelWidget::onDelActTriggered);
 
-    m_runAct = toolBar->addAction(QIcon(":/resource/trace/start.png"),"Start");
+    m_runAct = toolBar->addAction(QIcon(":/resource/trace/start.png"),tr("Start"));
     connect(m_runAct,&QAction::triggered,this,&PanelWidget::onRunActTriggered);
 
-    QAction *findAct = toolBar->addAction(QIcon(":/resource/monitorpage/find.png"),"Find Signal");
+    QAction *findAct = toolBar->addAction(QIcon(":/resource/monitorpage/find.png"),tr("Find Signal"));
     connect(findAct,&QAction::triggered,this,&PanelWidget::onFindActTriggered);
 }
 
@@ -203,7 +203,7 @@ void PanelWidget::onAddActTriggered()
 void PanelWidget::onDelActTriggered()
 {
     if(m_formTable.isEmpty()) return;
-    QStringList btnNames = {"Continue","Cancel"};
+    QStringList btnNames = {tr("Continue"),tr("Cancel")};
     QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete all content and cannot be undone. Please operate with caution."),btnNames);
     if(ret != btnNames[0]) return;
 
@@ -219,7 +219,7 @@ void PanelWidget::onDelSignalTriggered()
     if(m_formTable.isEmpty()) return;
     if(!m_formTable.contains(selectName)) return;
 
-    QStringList btnNames = {"Continue","Cancel"};
+    QStringList btnNames = {tr("Continue"),tr("Cancel")};
     QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete the signal and cannot be undone. Please operate with caution."),btnNames);
     if(ret != btnNames[0]) return;
 

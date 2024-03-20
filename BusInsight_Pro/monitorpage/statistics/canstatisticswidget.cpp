@@ -112,7 +112,7 @@ void CanStatisticsWidget::startStatistics(const QString &vname)
         stopStatistics(vname);
         Q_ASSERT(m_startBoxMap.contains(vname));
         m_startBoxMap[vname]->setChecked(false);
-        AppMessageBox::critical(this,"Execution Error",QString("Enable statistics for %1 failed,please check the device and try again.").arg(vname));
+        AppMessageBox::critical(this,tr("Execution Error"),QString(tr("Enable statistics for %1 failed,please check the device and try again.")).arg(vname));
     }
 }
 
@@ -156,7 +156,7 @@ void CanStatisticsWidget::resetCurveNum(int num)
         {
             TimeCurve *tc = new TimeCurve;
             tc->setYAxisText(QString("CAN-%1").arg(m_busLoadCurveVec.size()+1));
-            tc->setXAxisText(QString("Bus Load : 0.00%"));
+            tc->setXAxisText(QString(tr("Bus Load : 0.00%")));
             tc->setFixedHeight(150);
             ui->curveLayout->addWidget(tc);
             m_busLoadCurveVec.push_back(tc);

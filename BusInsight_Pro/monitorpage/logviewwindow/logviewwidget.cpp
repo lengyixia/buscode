@@ -155,7 +155,7 @@ void LogViewWidget::initToolBar()
     QToolButton *timeBtn = new QToolButton(this);
     timeBtn->setPopupMode(QToolButton::InstantPopup);
     timeBtn->setIcon(QIcon(":/resource/monitorpage/tb_toggleTime.png"));
-    timeBtn->setToolTip("Toggle Time Absolute/Relative");
+    timeBtn->setToolTip(tr("Toggle Time Absolute/Relative"));
     timeBtn->setStyleSheet(stylesheelt);
     QMenu *timeMenu = new QMenu(this);
     timeBtn->setMenu(timeMenu);
@@ -236,7 +236,7 @@ void LogViewWidget::searchText(bool findNext)
 {
     if(m_loadTimer->isActive())
     {
-        AppMessageBox::information(this,"Tip","Please wait for the log to load before conducting a search.");
+        AppMessageBox::information(this,tr("Tip"),tr("Please wait for the log to load before conducting a search."));
         return;
     }
 

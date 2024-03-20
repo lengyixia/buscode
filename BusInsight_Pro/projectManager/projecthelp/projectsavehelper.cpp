@@ -20,7 +20,7 @@
 
 
 using namespace WizbusPorject;
-
+extern bool isChinese;
 static void saveModelItem(PAttriArray array, ModelItem *item);
 //先保存好所有的数据
 //暂时不使用这个函数
@@ -553,10 +553,14 @@ void ProjectSaveHelper::closeDialog(QDialog *d)
 
 bool ProjectSaveHelper::confirmCloseProject()
 {
-    const QString saveStr = "Save";
-    const QString noSaveStr = "No save";
-    const QString cancelStr = "Cancel";
-    QString ret = AppMessageBox::information(m_mainWindow,"Do you want to save the project?","The current project is about to close. Do you need to save it",QStringList()<<saveStr<<noSaveStr<<cancelStr);
+    QString ret;
+    QString saveStr = isChinese? "保存" : "Save";
+    QString noSaveStr = isChinese? "不保存" : "No save";
+    QString cancelStr = isChinese? "取消" : "Cancel";
+    QString title = isChinese? "您想要保存这个项目吗？" : "Do you want to save the project?";
+    QString title1 = isChinese? "当前项目即将关闭。你需要保存吗?" : "The current project is about to close. Do you need to save it.";
+
+    ret = AppMessageBox::information(m_mainWindow,title,title1,QStringList()<<saveStr<<noSaveStr<<cancelStr);
     if(ret == saveStr)
     {
         return m_mainWindow->saveAsProject();;

@@ -42,7 +42,7 @@ QString enable = "QProgressBar {\
     "background-color:green;\
 }";
 
-const QStringList DataWindow::headerLabel = {"Channel","Name", "Value", "Unit", "Raw Value", "Value Bar"};
+//const QStringList DataWindow::headerLabel = {tr("Channel"),tr("Name"), tr("Value"), tr("Unit"), tr("Raw Value"), tr("Value Bar")};
 const char *DataWindow::dataWindow = "DataWindow";
 IndexAllocater DataWindow::m_indexAllocater;
 
@@ -129,7 +129,7 @@ void DataWindow::addNewSignals(const QList<std::pair<QString, QString> > &sigLis
     }
     if(hasRepeat)
     {
-        AppMessageBox::information(this,"Tip","There are added signals that have been ignored.");
+        AppMessageBox::information(this,tr("Tip"),tr("There are added signals that have been ignored."));
     }
 }
 
@@ -149,6 +149,65 @@ void DataWindow::addSignal()
     addNewSignals(sigInfoList);
 }
 
+void DataWindow::deleteSignal()
+{
+    QString title = "Delete Signal";
+    QString content = "Signal will be deleted.Continue?";
+    QStringList btnNames = {"Yes","Cancel"};
+    if(isChinese)
+    {
+        title = "删除";
+        content = "信号将删除，是否继续？";
+        btnNames = (QStringList() << "确定" << "取消");
+    }
+
+    QString ret = AppMessageBox::warning(this,tr("Delete Signal"),content,btnNames);
+    if(ret != btnNames[0]) return;
+
+    int row = tableWidget->currentRow();
+    const QString chnName = tableWidget->item(row,0)->text();
+    const QString sigName = tableWidget->item(row,1)->text();
+    const QString realName = chnName + ":" + sigName;
+    tableWidget->removeRow(row);
+    delayTimeMap.remove(realName);
+
+    //重新建立映射
+    signalRowMap.clear();
+    for(int i=0;i<tableWidget->rowCount();i++)
+    {
+        const QString cn = tableWidget->item(i,0)->text();
+        const QString sn = tableWidget->item(i,1)->text();
+        const QString rn = cn + ":" + sn;
+        signalRowMap.insert(rn,i);
+    }
+}
+
+void DataWindow::deleteAllsignal()
+{
+    QString title = "Delete Signal";
+    QString content = "ALL signal will be deleted.Continue?";
+    QStringList btnNames = {"Yes","Cancel"};
+    if(isChinese)
+    {
+        title = "删除";
+        content = "所有信号将被删除，是否继续？";
+        btnNames = (QStringList() << "确定" << "取消");
+    }
+
+    QString ret = AppMessageBox::warning(this,tr("Delete Signal"),content,btnNames);
+    if(ret != btnNames[0]) return;
+    // 循环删除所有行
+    while (tableWidget->rowCount() > 0)
+    {
+        const QString chnName = tableWidget->item(0, 0)->text();
+        const QString sigName = tableWidget->item(0, 1)->text();
+        const QString realName = chnName + ":" + sigName;
+        tableWidget->removeRow(0);
+        delayTimeMap.remove(realName);
+    }
+    signalRowMap.clear();
+}
+
 void DataWindow::removeSignal()
 {
     QString title = "Delete Signal";
@@ -157,11 +216,11 @@ void DataWindow::removeSignal()
     if(isChinese)
     {
         title = "删除";
-        content = "号将删除，是否继续？";
+        content = "信号将删除，是否继续？";
         btnNames = (QStringList() << "确定" << "取消");
     }
 
-    QString ret = AppMessageBox::warning(this,title,content,btnNames);
+    QString ret = AppMessageBox::warning(this,tr("Delete Signal"),content,btnNames);
     if(ret != btnNames[0]) return;
 
     int row = tableWidget->currentRow();
@@ -201,7 +260,7 @@ void DataWindow::findSignal()
             return;
         }
     }
-    AppMessageBox::information(this,tr("Find failed"),QString("There is no signal for %1").arg(rName));
+    AppMessageBox::information(this,tr("Find failed"),QString(tr("There is no signal for %1")).arg(rName));
 }
 
 QWidget* DataWindow::createToolBar()
@@ -215,8 +274,10 @@ QWidget* DataWindow::createToolBar()
     connect(action,&QAction::triggered,this,&DataWindow::addSignal);
 
     action = toolBar->addAction(QIcon(":/resource/monitorpage/deleteSignal.png"),tr("Delete Selected Signal"));
+    connect(action,&QAction::triggered,this,&DataWindow::deleteSignal);
 
     action = toolBar->addAction(QIcon(":/resource/monitorpage/deleteAllSignal.png"),tr("Delete All Signal"));
+    connect(action,&QAction::triggered,this,&DataWindow::deleteAllsignal);
 
     QAction *findAct = toolBar->addAction(QIcon(":/resource/monitorpage/find.png"),tr("Search Signals"));
     connect(findAct,&QAction::triggered,this,&DataWindow::findSignal);
@@ -236,7 +297,7 @@ QWidget* DataWindow::createCoreWidget()
 
     for(int i = 0;i < 6; i++) {
         tableWidget->setHorizontalHeaderItem(i, new QTableWidgetItem());
-        tableWidget->horizontalHeaderItem(i)->setText(headerLabel[i]);
+        tableWidget->horizontalHeaderItem(i)->setText(header[i]);
     }
 
     tableWidget->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);

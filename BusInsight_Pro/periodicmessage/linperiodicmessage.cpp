@@ -8,6 +8,7 @@
 #include "appmessagebox.h"
 #include <QElapsedTimer>
 
+extern bool isChinese;
 LinPeriodicMessage::LinPeriodicMessage(bool isMaster, quint8 id, const QString &chnName, bool enable, int delay,int times,const QByteArray &message, const QString &comment)
     : m_isMaster(isMaster)
     , m_id(id)
@@ -127,7 +128,9 @@ void LinPeriodicMessage::configureSlaveMessage()
     if(m_isMaster) return;
     if(m_message.size()==0) //数据长度为0一定是master
     {
-        AppMessageBox::critical(nullptr,"Error","Failed to configure slave data, slave data length will not be zero.");
+        QString err = isChinese? "Error" : "错误";
+        QString title = isChinese? "Failed to configure slave data, slave data length will not be zero." : "配置从属数据失败，slave数据长度不会为零.";
+        AppMessageBox::critical(nullptr,err,title);
         return;
     }
 

@@ -879,7 +879,7 @@ void MainWindow::newCanStatisticWindow()
     ProjectSaveHelper &proSaveHelper = AppSingleton<ProjectSaveHelper>::instance();
     if(proSaveHelper.getCanStatWindowNum()!=0)
     {
-        AppMessageBox::information(this,"Create Failed","Cannot create multiple can statistic window.");
+        AppMessageBox::information(this,tr("Create Failed"),tr("Cannot create multiple can statistic window."));
         return;
     }
 
@@ -894,7 +894,7 @@ void MainWindow::newLinStatisticWindow()
     ProjectSaveHelper &proSaveHelper = AppSingleton<ProjectSaveHelper>::instance();
     if(proSaveHelper.getLinStatWindowNum()!=0)
     {
-        AppMessageBox::information(this,"Create Failed","Cannot create multiple lin statistic window.");
+        AppMessageBox::information(this,tr("Create Failed"),tr("Cannot create multiple lin statistic window."));
         return;
     }
 

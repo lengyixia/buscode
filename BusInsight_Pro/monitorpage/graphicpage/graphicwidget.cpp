@@ -16,12 +16,12 @@
 #include "signaldisplaydialog.h"
 #include "projectobject.h"
 
-static const QString deleteSignalStr = "Delete Signal";
-static const QString changeValueStr = "Change Value";
+//static const QString deleteSignalStr = QObject::tr("Delete Signal");
+//static const QString changeValueStr = QObject::tr("Change Value");
 
-static const QString nCursorStr = "No Cursor";
-static const QString mCursorStr = "Measurement Cursor";
-static const QString dCursorStr = "Difference Cursor";
+//static const QString nCursorStr = QObject::tr("No Cursor");
+//static const QString mCursorStr = QObject::tr("Measurement Cursor");
+//static const QString dCursorStr = QObject::tr("Difference Cursor");
 extern bool isChinese;
 
 static QColor getColor(int idx)
@@ -127,19 +127,19 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     toolBar->setIconSize(QSize(size, size));
 
     //添加
-    QAction *addAct = toolBar->addAction(QIcon(":/resource/monitorpage/addSignal.png"),"Add Signal");
+    QAction *addAct = toolBar->addAction(QIcon(":/resource/monitorpage/addSignal.png"),tr("Add Signal"));
     connect(addAct,&QAction::triggered,this,&GraphicWidget::onAddActTriggered);
 
     //删除选中的信号
-    QAction *delSignal = toolBar->addAction(QIcon(":/resource/monitorpage/deleteSignal.png"),"Delete selected Signals");
+    QAction *delSignal = toolBar->addAction(QIcon(":/resource/monitorpage/deleteSignal.png"),tr("Delete selected Signals"));
     connect(delSignal,&QAction::triggered,this,&GraphicWidget::onDelSigTriggered);
 
     //删除
-    QAction *delAct = toolBar->addAction(QIcon(":/resource/monitorpage/deleteAllSignal.png"),"Delete All Signals");
+    QAction *delAct = toolBar->addAction(QIcon(":/resource/monitorpage/deleteAllSignal.png"),tr("Delete All Signals"));
     connect(delAct,&QAction::triggered,this,&GraphicWidget::onDelActTriggered);
 
     //暂停
-    m_stopAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_pause.png"),"Pause");
+    m_stopAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_pause.png"),tr("Pause"));
     m_stopAct->setCheckable(true);
     QString stylesheelt("QToolButton::menu-indicator"
                         "{"
@@ -148,36 +148,36 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     //游标
     m_cursorBtn = new QToolButton(this);
     QMenu *cursorMenu = new QMenu(this);
-    m_cursorBtn->setToolTip("Set Cursor Mode");
+    m_cursorBtn->setToolTip(tr("Set Cursor Mode"));
     m_cursorBtn->setPopupMode(QToolButton::InstantPopup);
     m_cursorBtn->setIcon(QIcon(":/resource/monitorpage/no_cursor.png"));
     m_cursorBtn->setMenu(cursorMenu);
     m_cursorBtn->setStyleSheet(stylesheelt);
     toolBar->addWidget(m_cursorBtn);
 
-    cursorMenu->addAction(QIcon(":/resource/monitorpage/no_cursor.png"),nCursorStr,this,SLOT(switchCursorType()));
-    cursorMenu->addAction(QIcon(":/resource/monitorpage/measurement_cursor.png"),mCursorStr,this,SLOT(switchCursorType()));
-    cursorMenu->addAction(QIcon(":/resource/monitorpage/difference_cursor.png"),dCursorStr,this,SLOT(switchCursorType()));
+    cursorMenu->addAction(QIcon(":/resource/monitorpage/no_cursor.png"),tr("No Cursor"),this,SLOT(switchCursorType()));
+    cursorMenu->addAction(QIcon(":/resource/monitorpage/measurement_cursor.png"),tr("Measurement Cursor"),this,SLOT(switchCursorType()));
+    cursorMenu->addAction(QIcon(":/resource/monitorpage/difference_cursor.png"),tr("Difference Cursor"),this,SLOT(switchCursorType()));
 
     //轴线
     m_axisBtn = new QToolButton(this);
     QMenu *axisMenu = new QMenu(this);
-    m_axisBtn->setToolTip("Set Axis Line");
+    m_axisBtn->setToolTip(tr("Set Axis Line"));
     m_axisBtn->setPopupMode(QToolButton::InstantPopup);
     m_axisBtn->setIcon(QIcon(":/resource/monitorpage/seperate_axis_mode.png"));
     m_axisBtn->setMenu(axisMenu);
     m_axisBtn->setStyleSheet(stylesheelt);
     toolBar->addWidget(m_axisBtn);
 
-    QAction *uniaxialAct = axisMenu->addAction(QIcon(":/resource/monitorpage/single_axis_mode.png"),"Single Axis Mode");
+    QAction *uniaxialAct = axisMenu->addAction(QIcon(":/resource/monitorpage/single_axis_mode.png"),tr("Single Axis Mode"));
     connect(uniaxialAct,&QAction::triggered,this,&GraphicWidget::onUniaxialActTriggered);
-    QAction *multiaxisAct = axisMenu->addAction(QIcon(":/resource/monitorpage/seperate_axis_mode.png"),"Separate Axis Mode");
+    QAction *multiaxisAct = axisMenu->addAction(QIcon(":/resource/monitorpage/seperate_axis_mode.png"),tr("Separate Axis Mode"));
     connect(multiaxisAct,&QAction::triggered,this,&GraphicWidget::onMultiaxisActActTriggered);
 
 //    //点模式
 //    QToolButton *pointBtn = new QToolButton(this);
 //    QMenu *pointMenu = new QMenu(this);
-//    pointBtn->setToolTip("Set Point Style");
+//    pointBtn->setToolTip(tr("Set Point Style"));
 //    pointBtn->setPopupMode(QToolButton::InstantPopup);
 //    pointBtn->setIcon(QIcon(":/resource/monitorpage/none.png"));
 //    pointBtn->setMenu(pointMenu);
@@ -186,14 +186,14 @@ GraphicWidget::GraphicWidget(QWidget *parent)
 //    //线模式
 //    QToolButton *lineBtn = new QToolButton(this);
 //    QMenu *lineMenu = new QMenu(this);
-//    lineBtn->setToolTip("Set Line Style");
+//    lineBtn->setToolTip(tr("Set Line Style"));
 //    lineBtn->setPopupMode(QToolButton::InstantPopup);
 //    lineBtn->setIcon(QIcon(":/resource/monitorpage/disc.png"));
 //    lineBtn->setMenu(lineMenu);
 //    toolBar->addWidget(lineBtn);
 
     //查找信号
-    QAction *findAction = toolBar->addAction(QIcon(":/resource/monitorpage/find.png"),"Find Signal");
+    QAction *findAction = toolBar->addAction(QIcon(":/resource/monitorpage/find.png"),tr("Find Signal"));
     connect(findAction,&QAction::triggered,this,&GraphicWidget::onFindActTriggered);
 
     //2.初始化tablewidget
@@ -205,7 +205,7 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     m_tableWidget->verticalHeader()->setVisible(false);
 
     m_tableWidget->setColumnCount(7);
-    const QVector<QString> textVec = {"Show","Color","Channel","Signal","Y","Min","Max"};
+    const QVector<QString> textVec = {tr("Show"),tr("Color"),tr("Channel"),tr("Signal"),tr("Y"),tr("Min"),tr("Max")};
     const QVector<int> widthVec = {52,50,72,56,31,39,40};
     for(int i =0;i<widthVec.size();++i)
     {
@@ -320,8 +320,8 @@ GraphicWidget::GraphicWidget(QWidget *parent)
 
     //初始化tablewidget的右击菜单
     m_menu = new QMenu(this);
-    m_menu->addAction(deleteSignalStr);
-    //m_menu->addAction(changeValueStr);
+    m_menu->addAction(tr("Delete Signal"));
+    //m_menu->addAction(tr("Change Value"));
     m_tableWidget->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_tableWidget,&QTreeWidget::customContextMenuRequested,this,&GraphicWidget::onTableWidgetCustomContextMenu);
 
@@ -769,7 +769,7 @@ void GraphicWidget::onAddActTriggered()
 
     if(!flag)
     {
-        AppMessageBox::information(this,"Tip","There are added signals that have been ignored.");
+        AppMessageBox::information(this,tr("Tip"),tr("There are added signals that have been ignored."));
     }
 }
 
@@ -778,7 +778,7 @@ void GraphicWidget::onDelActTriggered()
     const int rowCount = m_tableWidget->rowCount();
     if(rowCount == 0) return;
 
-    QStringList btnNames = {"Continue","Cancel"};
+    QStringList btnNames = {tr("Continue"),tr("Cancel")};
     QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete all content and cannot be undone. Please operate with caution."),btnNames);
     if(ret != btnNames[0]) return;
 
@@ -801,7 +801,7 @@ void GraphicWidget::onDelSigTriggered()
         return;
     }
 
-    QStringList btnNames = {"Continue","Cancel"};
+    QStringList btnNames = {tr("Continue"),tr("Cancel")};
     QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete this signal and cannot be undone. Please operate with caution."),btnNames);
     if(ret != btnNames[0]) return;
 
@@ -828,7 +828,7 @@ void GraphicWidget::onFindActTriggered()
         }
     }
 
-    AppMessageBox::information(this,"Find failed",QString("There is no signal for %1").arg(rName));
+    AppMessageBox::information(this,tr("Find failed"),QString(tr("There is no signal for %1")).arg(rName));
 }
 
 void GraphicWidget::onUniaxialActTriggered()
@@ -861,17 +861,17 @@ void GraphicWidget::switchCursorType()
 {
     QAction *action = static_cast<QAction*>(sender());
     const QString text = action->text();
-    if(text == nCursorStr)
+    if(text == tr("No Cursor"))
     {
         m_cursorBtn->setIcon(QIcon(":/resource/monitorpage/no_cursor.png"));
         m_cursorType = NoCursor;
     }
-    else if(text == mCursorStr)
+    else if(text == tr("Measurement Cursor"))
     {
         m_cursorBtn->setIcon(QIcon(":/resource/monitorpage/measurement_cursor.png"));
         m_cursorType = MeasurementCursor;
     }
-    else if(text == dCursorStr)
+    else if(text == tr("Difference Cursor"))
     {
         m_cursorBtn->setIcon(QIcon(":/resource/monitorpage/difference_cursor.png"));
         m_cursorType = DifferenceCursor;
@@ -994,7 +994,7 @@ void GraphicWidget::onTableWidgetCustomContextMenu(const QPoint &pos)
         QAction *act = m_menu->exec(QCursor::pos());
         if(!act) return;
 
-        if(act->text() == deleteSignalStr)
+        if(act->text() == tr("Delete Signal"))
         {
             QString title = "Delete Signal";
             QString content = "Signal will be deleted.Continue?";
@@ -1011,7 +1011,7 @@ void GraphicWidget::onTableWidgetCustomContextMenu(const QPoint &pos)
             removeSignal(row);
         }
         //can没有ChangeValue，暂时不需要
-        //else if(act->text() == changeValueStr)
+        //else if(act->text() == "Change Value")
         //{
         //}
     }

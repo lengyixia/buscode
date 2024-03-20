@@ -215,9 +215,10 @@ void ReplayCanWidget::addMsgToFilterTableModel(const QString &name, const QStrin
 void ReplayCanWidget::onReplayOver(bool isPause)
 {
     qDebug() << "回放结束";
+    QString pause = isChinese? "暂停" : "pause";
     if(!isPause)
     {
-        ui->pauseBtn->setText("pause");
+        ui->pauseBtn->setText(pause);
         setBtnsEnable(true,false,false);
     }
 }
@@ -356,7 +357,7 @@ void ReplayCanWidget::on_pbSelectNodeFromDBC_clicked()
 
     if(hasRepeat)
     {
-        AppMessageBox::information(this,"Tip","There are added id that have been ignored.");
+        AppMessageBox::information(this,tr("Tip"),tr("There are added id that have been ignored."));
     }
 }
 
@@ -416,24 +417,24 @@ void ReplayCanWidget::on_addSingleFilterButton_clicked()
     idStr = idStr.trimmed().toLower();
     if(!idStr.startsWith("0x"))
     {
-        AppMessageBox::information(this,"Input Error","Please enter the number in hexadecimal format as \"0x**\".");
+        AppMessageBox::information(this,tr("Input Error"),tr("Please enter the number in hexadecimal format as \"0x**\"."));
         return;
     }
     bool ok = false;
     quint32 id = idStr.toUInt(&ok,16);
     if(!ok)
     {
-        AppMessageBox::information(this,"Input Error","The format of the number input is incorrect.");
+        AppMessageBox::information(this,tr("Input Error"),tr("The format of the number input is incorrect."));
         return;
     }
     if(!id)
     {
-        AppMessageBox::information(this,"Input Error","The number cannot be zero.");
+        AppMessageBox::information(this,tr("Input Error"),tr("The number cannot be zero."));
         return;
     }
     if(msgHasAddedAlready(id))
     {
-        AppMessageBox::information(this,"Add Failed",QString("Message 0x%1 in the node already Exists in the list,the other same infos will not display!").arg(QString::number(id,16)));
+        AppMessageBox::information(this,tr("Add Failed"),QString(tr("Message 0x%1 in the node already Exists in the list,the other same infos will not display!")).arg(QString::number(id,16)));
         return;
     }
     addMsgToFilterTableModel("--",QString::number(id,16).prepend("0x"));
