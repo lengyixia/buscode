@@ -114,6 +114,7 @@ private slots:
     void on_btnPmTblClear_clicked();
     void on_pbLIN1SSTDeleteAll_clicked();
     void on_comboBox_2_currentIndexChanged(int index);
+    void on_btnCan1BtList_clicked();
 };
 
 
