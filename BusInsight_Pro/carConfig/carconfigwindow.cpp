@@ -461,9 +461,7 @@ void CarConfigWindow::updateFrMsgSignal(const QString &frameName, const QList<QS
                                        sigPhyValue[i]);
         if(ret!=SUCCESS) qDebug() << ret;
     }
-
     ret = wbStartSendFrFrame(rChnName.toLatin1().data(),frameName.toLatin1().data(),0x04);
-
     if(ret!=SUCCESS) qDebug() << ret << rChnName << frameName;
 }
 
