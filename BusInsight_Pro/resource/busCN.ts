@@ -125,82 +125,82 @@
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="332"/>
         <source>Message Name</source>
-        <translation type="unfinished"></translation>
+        <translation>消息名称</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="335"/>
         <source>Message Parameters</source>
-        <translation type="unfinished"></translation>
+        <translation>消息参数</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="337"/>
         <source>Identifier</source>
-        <translation type="unfinished"></translation>
+        <translation>标识符</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="341"/>
         <source>Channel</source>
-        <translation type="unfinished">通道</translation>
+        <translation>通道</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="345"/>
         <source>Format</source>
-        <translation type="unfinished">格式</translation>
+        <translation>格式</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="349"/>
         <source>Brs</source>
-        <translation type="unfinished"></translation>
+        <translation>速率切换</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="353"/>
         <source>DataLen</source>
-        <translation type="unfinished"></translation>
+        <translation>数据长度</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="358"/>
         <source>Triggering</source>
-        <translation type="unfinished"></translation>
+        <translation>触发</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="360"/>
         <source>Enable</source>
-        <translation type="unfinished">使能</translation>
+        <translation>使能</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="365"/>
         <source>Period</source>
-        <translation type="unfinished">周期</translation>
+        <translation>周期</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="370"/>
         <source>Delay</source>
-        <translation type="unfinished">延时</translation>
+        <translation>延时</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="375"/>
         <source>Times</source>
-        <translation type="unfinished"></translation>
+        <translation>次数</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="382"/>
         <source>Data Field</source>
-        <translation type="unfinished"></translation>
+        <translation>数据</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="385"/>
         <source>%1</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="390"/>
         <source>+</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="396"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>注释</translation>
     </message>
 </context>
 <context>
@@ -235,32 +235,32 @@
     <message>
         <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="235"/>
         <source>Signal Name</source>
-        <translation type="unfinished"></translation>
+        <translation>信号名</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="238"/>
         <source>Signal Parameters</source>
-        <translation type="unfinished"></translation>
+        <translation>信号参数</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="240"/>
         <source>Raw Value</source>
-        <translation type="unfinished"></translation>
+        <translation>原始值</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="244"/>
         <source>Phy Value</source>
-        <translation type="unfinished"></translation>
+        <translation>物理值</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="248"/>
         <source>Unit</source>
-        <translation type="unfinished">单元</translation>
+        <translation>单位</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="253"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>注释</translation>
     </message>
 </context>
 <context>
@@ -268,7 +268,7 @@
     <message>
         <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation>窗体</translation>
     </message>
     <message>
         <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="39"/>
@@ -284,7 +284,7 @@
         <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="66"/>
         <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="120"/>
         <source>Bus Load</source>
-        <translation type="unfinished">负载率</translation>
+        <translation>负载率</translation>
     </message>
     <message>
         <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="71"/>
@@ -299,12 +299,12 @@
     <message>
         <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="81"/>
         <source>CAN Standard</source>
-        <translation type="unfinished">标准CAN</translation>
+        <translation>标准CAN</translation>
     </message>
     <message>
         <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="86"/>
         <source>CAN Flexible</source>
-        <translation type="unfinished">CAN FD</translation>
+        <translation>CAN FD</translation>
     </message>
     <message>
         <location filename="../monitorpage/statistics/canstatisticswidget.ui" line="91"/>
@@ -333,64 +333,79 @@
     </message>
 </context>
 <context>
-    <name>CarConfigDialog</name>
-    <message>
-        <location filename="../carConfig/carconfigdialog.ui" line="14"/>
-        <source>Car Config---Settings</source>
-        <translation></translation>
-    </message>
-</context>
-<context>
     <name>CarConfigWindow</name>
     <message>
-        <location filename="../carConfig/carconfigwindow.ui" line="14"/>
+        <location filename="../carconfig/carconfigwindow.ui" line="39"/>
         <source>Car Config Window</source>
         <translation>CarConfig窗口</translation>
     </message>
     <message>
-        <location filename="../carConfig/carconfigwindow.ui" line="32"/>
+        <location filename="../carconfig/carconfigwindow.ui" line="52"/>
         <source>CarConfig:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../carConfig/carconfigwindow.ui" line="44"/>
+        <location filename="../carconfig/carconfigwindow.ui" line="65"/>
         <source>File Path:</source>
         <translation>文件路径：</translation>
     </message>
     <message>
-        <location filename="../carConfig/carconfigwindow.ui" line="70"/>
+        <location filename="../carconfig/carconfigwindow.ui" line="93"/>
+        <source>Load File</source>
+        <translation type="unfinished">加载文件</translation>
+    </message>
+    <message>
+        <location filename="../carconfig/carconfigwindow.ui" line="107"/>
+        <source>Clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../carconfig/carconfigwindow.ui" line="282"/>
+        <source>Stop CarConfig</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../carconfig/carconfigwindow.ui" line="289"/>
+        <source>Close</source>
+        <translation type="unfinished">关闭</translation>
+    </message>
+    <message>
         <source>Load Cfg</source>
-        <translation>加载配置文件</translation>
+        <translation type="vanished">加载配置文件</translation>
     </message>
     <message>
-        <location filename="../carConfig/carconfigwindow.ui" line="86"/>
         <source>Setup Cfg</source>
-        <translation>设置配置文件</translation>
+        <translation type="vanished">设置配置文件</translation>
     </message>
     <message>
-        <location filename="../carConfig/carconfigwindow.ui" line="102"/>
+        <location filename="../carconfig/carconfigwindow.ui" line="124"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../carConfig/carconfigwindow.ui" line="120"/>
+        <location filename="../carconfig/carconfigwindow.ui" line="136"/>
+        <source>Channel:</source>
+        <translation type="unfinished">通道：</translation>
+    </message>
+    <message>
+        <location filename="../carconfig/carconfigwindow.ui" line="166"/>
         <source>Update Interval:</source>
         <translation>更新间隔：</translation>
     </message>
     <message>
-        <location filename="../carConfig/carconfigwindow.ui" line="139"/>
+        <location filename="../carconfig/carconfigwindow.ui" line="217"/>
         <source>(ms)</source>
         <translation>（毫秒）</translation>
     </message>
     <message>
-        <location filename="../carConfig/carconfigwindow.ui" line="161"/>
-        <source>50</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../carConfig/carconfigwindow.ui" line="193"/>
+        <location filename="../carconfig/carconfigwindow.ui" line="275"/>
         <source>Start CarConfig</source>
         <translation>开始发送CarConfig</translation>
+    </message>
+    <message>
+        <location filename="../carconfig/carconfigwindow.cpp" line="171"/>
+        <source>Excel Files (*.xlsx)</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -412,70 +427,95 @@
     <message>
         <location filename="../diagnose/serviceType/customsevice.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation>窗体</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/customsevice.ui" line="38"/>
         <source>Job Description:</source>
-        <translation type="unfinished">任务描述：</translation>
+        <translation>任务描述：</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/customsevice.ui" line="57"/>
         <source>Customized Service</source>
-        <translation type="unfinished">用户自定义服务</translation>
+        <translation>用户自定义服务</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/customsevice.ui" line="86"/>
         <source>Launch</source>
-        <translation type="unfinished">运行</translation>
+        <translation>运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/customsevice.ui" line="131"/>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="137"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation>请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/customsevice.ui" line="151"/>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="157"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation>回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/customsevice.ui" line="158"/>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="164"/>
         <source>Physical Request</source>
+        <translation>物理请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="177"/>
+        <source>Functional Request</source>
+        <translation>功能性请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="194"/>
+        <source>Raw Data(hex):</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/customsevice.ui" line="165"/>
-        <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/customsevice.ui" line="179"/>
         <source>Raw Data:</source>
-        <translation type="unfinished">原数据：</translation>
+        <translation type="vanished">原数据：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/customsevice.ui" line="220"/>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="229"/>
         <source>Request with no response</source>
-        <translation type="unfinished">无应答请求</translation>
+        <translation>无应答请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/customsevice.ui" line="254"/>
+        <location filename="../diagnose/serviceType/customsevice.ui" line="263"/>
         <source>Request Data:</source>
-        <translation type="unfinished">请求数据：</translation>
+        <translation>请求数据：</translation>
     </message>
 </context>
 <context>
     <name>DataWindow</name>
     <message>
         <location filename="../monitorpage/datawindow/datawindow.cpp" line="62"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="214"/>
         <source>Add Signal</source>
         <translation>添加信号</translation>
     </message>
     <message>
         <location filename="../monitorpage/datawindow/datawindow.cpp" line="63"/>
         <source>Delete Signal</source>
-        <translation type="unfinished">删除信号</translation>
+        <translation>删除信号</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="204"/>
+        <source>Find failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="217"/>
+        <source>Delete Selected Signal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="219"/>
+        <source>Delete All Signal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="221"/>
+        <source>Search Signals</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Remove Signal</source>
@@ -555,21 +595,31 @@
     <message>
         <location filename="../dbdisplaydialog/dbdisplaydialog.ui" line="20"/>
         <source>Filter</source>
-        <translation type="unfinished">过滤</translation>
+        <translation>过滤</translation>
     </message>
     <message>
         <location filename="../dbdisplaydialog/dbdisplaydialog.ui" line="65"/>
         <source>OK</source>
-        <translation type="unfinished">确定</translation>
+        <translation>确定</translation>
     </message>
     <message>
         <location filename="../dbdisplaydialog/dbdisplaydialog.ui" line="72"/>
         <source>Cancel</source>
-        <translation type="unfinished">取消</translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location filename="../dbdisplaydialog/dbdisplaydialog.cpp" line="46"/>
         <source>Yes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../dbdisplaydialog/dbdisplaydialog.cpp" line="47"/>
+        <source>Tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../dbdisplaydialog/dbdisplaydialog.cpp" line="47"/>
+        <source>You should load a database before using this feature.Do you want to load database file?</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -666,12 +716,12 @@
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="37"/>
         <source>Device Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>设备设置</translation>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="321"/>
         <source>FlexRay Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>FlexRay设置</translation>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="439"/>
@@ -813,7 +863,7 @@
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="1605"/>
         <source>Brs</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">速率切换</translation>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="1673"/>
@@ -1337,27 +1387,27 @@
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="22"/>
         <source>Setting</source>
-        <translation type="unfinished">设置</translation>
+        <translation>设置</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="29"/>
         <source>DiagnoseTask</source>
-        <translation type="unfinished"></translation>
+        <translation>诊断任务</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="62"/>
         <source>TransferSetting</source>
-        <translation type="unfinished"></translation>
+        <translation>传输设置</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="79"/>
         <source>Protocol Select</source>
-        <translation type="unfinished"></translation>
+        <translation>协议选择</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="102"/>
         <source>Bus Type:</source>
-        <translation type="unfinished">总线类型：</translation>
+        <translation>总线类型：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="112"/>
@@ -1373,22 +1423,22 @@
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="126"/>
         <source>Ethernet</source>
-        <translation type="unfinished"></translation>
+        <translation>以太网</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="158"/>
         <source>Channel:</source>
-        <translation type="unfinished">通道：</translation>
+        <translation>通道：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="182"/>
         <source>EnableDocan</source>
-        <translation type="unfinished"></translation>
+        <translation>使能DoCan</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="213"/>
         <source>Transport Protocal:</source>
-        <translation type="unfinished">传输层协议：</translation>
+        <translation>传输层协议：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="234"/>
@@ -1408,18 +1458,18 @@
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="270"/>
         <source>Protocol Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>协议设置</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="304"/>
         <source>General Settings</source>
-        <translation type="unfinished">通用设置</translation>
+        <translation>通用设置</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="357"/>
         <location filename="../diagnose/diagnosewindow.ui" line="2256"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation>请求ID：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="412"/>
@@ -1432,32 +1482,32 @@
         <location filename="../diagnose/diagnosewindow.ui" line="415"/>
         <location filename="../diagnose/diagnosewindow.ui" line="2292"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation>回复ID：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="486"/>
         <source>MODE:</source>
-        <translation type="unfinished">模式：</translation>
+        <translation>模式：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="493"/>
         <source>Master</source>
-        <translation type="unfinished">主节点</translation>
+        <translation>主节点</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="503"/>
         <source>Slave</source>
-        <translation type="unfinished">从节点</translation>
+        <translation>从节点</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="552"/>
         <source>Network Interface:</source>
-        <translation type="unfinished">网络接口：</translation>
+        <translation>网络接口：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="575"/>
         <source>Refresh</source>
-        <translation type="unfinished">刷新</translation>
+        <translation>刷新</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="599"/>
@@ -1467,7 +1517,7 @@
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="701"/>
         <source>STmin Value:</source>
-        <translation type="unfinished">STmin值：</translation>
+        <translation>STmin值：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="753"/>
@@ -1487,32 +1537,32 @@
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="826"/>
         <source>Block Size:</source>
-        <translation type="unfinished">块大小：</translation>
+        <translation>块大小：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="880"/>
         <source>Flow Control Padding With</source>
-        <translation type="unfinished">流控帧填充值</translation>
+        <translation>流控帧填充值</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="943"/>
         <source>Tx Extended ID:</source>
-        <translation type="unfinished">发送扩展ID：</translation>
+        <translation>发送扩展ID：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1009"/>
         <source>Response Extended ID:</source>
-        <translation type="unfinished">回复扩展ID：</translation>
+        <translation>回复扩展ID：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1079"/>
         <source>Frame Padding With</source>
-        <translation type="unfinished">帧填充值</translation>
+        <translation>帧填充值</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1143"/>
         <source>ServiceType</source>
-        <translation type="unfinished">服务类型</translation>
+        <translation>服务类型</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1151"/>
@@ -1552,27 +1602,27 @@
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1374"/>
         <source>DoIP Settings</source>
-        <translation type="unfinished">DoIP设置</translation>
+        <translation>DoIP设置</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1389"/>
         <source>Logic Address:</source>
-        <translation type="unfinished">逻辑地址：</translation>
+        <translation>逻辑地址：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1396"/>
         <source>Request Vehicle ID</source>
-        <translation type="unfinished">请求车辆编号</translation>
+        <translation>请求车辆编号</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1410"/>
         <source>Multicast IP:</source>
-        <translation type="unfinished">组播IP：</translation>
+        <translation>组播IP：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1424"/>
         <source>Multicst Port:</source>
-        <translation type="unfinished">组播端口：</translation>
+        <translation>组播端口：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1431"/>
@@ -1591,12 +1641,12 @@
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1464"/>
         <source>ECU Address:</source>
-        <translation type="unfinished">ECU地址：</translation>
+        <translation>ECU地址：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1478"/>
         <source>Unicast Port:</source>
-        <translation type="unfinished">单播端口：</translation>
+        <translation>单播端口：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1491"/>
@@ -1606,7 +1656,7 @@
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1525"/>
         <source>Device Status:</source>
-        <translation type="unfinished">设备状态：</translation>
+        <translation>设备状态：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1567"/>
@@ -1624,12 +1674,12 @@
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1652"/>
         <source>Unicast</source>
-        <translation type="unfinished">单播</translation>
+        <translation>单播</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1659"/>
         <source>Multicast</source>
-        <translation type="unfinished">组播</translation>
+        <translation>组播</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1785"/>
@@ -1639,22 +1689,22 @@
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1799"/>
         <source>TCP Connect:</source>
-        <translation type="unfinished">TCP连接：</translation>
+        <translation>TCP连接：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1806"/>
         <source>Connect</source>
-        <translation type="unfinished">连接</translation>
+        <translation>连接</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1832"/>
         <source>Broadcast</source>
-        <translation type="unfinished">广播</translation>
+        <translation>广播</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="1859"/>
         <source>Unicast IP :</source>
-        <translation type="unfinished">单播IP地址：</translation>
+        <translation>单播IP地址：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="2009"/>
@@ -1664,12 +1714,12 @@
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="2029"/>
         <source>Device Info:</source>
-        <translation type="unfinished">设备信息：</translation>
+        <translation>设备信息：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="2050"/>
         <source>Connect TCP Directly:</source>
-        <translation type="unfinished">TCP直连模式：</translation>
+        <translation>TCP直连模式：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="2099"/>
@@ -1684,17 +1734,17 @@
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="2125"/>
         <source>Tester Present Request</source>
-        <translation type="unfinished">发送测试在线请求</translation>
+        <translation>发送测试在线请求</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="2168"/>
         <source>ms</source>
-        <translation type="unfinished">毫秒</translation>
+        <translation>毫秒</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="2177"/>
         <source>Send Interval:</source>
-        <translation type="unfinished">发送间隔：</translation>
+        <translation>发送间隔：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="2185"/>
@@ -1704,27 +1754,27 @@
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="2206"/>
         <source>Suppress positive response</source>
-        <translation type="unfinished">无需正响应</translation>
+        <translation>无需正响应</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="2213"/>
         <source>Subfunction:</source>
-        <translation type="unfinished">子功能：</translation>
+        <translation>子功能：</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="2236"/>
         <source>Physical Request</source>
-        <translation type="unfinished"></translation>
+        <translation>物理性请求</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="2246"/>
         <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
+        <translation>功能性请求</translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="2417"/>
         <source>Diagnose History</source>
-        <translation type="unfinished"></translation>
+        <translation>诊断历史记录</translation>
     </message>
 </context>
 <context>
@@ -2598,22 +2648,22 @@
     <message>
         <location filename="../upgrade/downloader.cpp" line="197"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>错误</translation>
     </message>
     <message>
         <location filename="../upgrade/downloader.cpp" line="197"/>
         <source>Cannot find downloaded update!</source>
-        <translation type="unfinished"></translation>
+        <translation>找不到下载的更新！</translation>
     </message>
     <message>
         <location filename="../upgrade/downloader.cpp" line="212"/>
         <source>Close</source>
-        <translation type="unfinished">关闭</translation>
+        <translation>关闭</translation>
     </message>
     <message>
         <location filename="../upgrade/downloader.cpp" line="213"/>
         <source>Download complete!</source>
-        <translation type="unfinished"></translation>
+        <translation>下载完成！</translation>
     </message>
     <message>
         <location filename="../upgrade/downloader.cpp" line="214"/>
@@ -2633,7 +2683,7 @@
     <message>
         <location filename="../upgrade/downloader.cpp" line="243"/>
         <source>Are you sure you want to cancel the download?</source>
-        <translation type="unfinished"></translation>
+        <translation>您确定要取消下载吗？</translation>
     </message>
     <message>
         <location filename="../upgrade/downloader.cpp" line="284"/>
@@ -2725,34 +2775,34 @@
 <context>
     <name>FxrSigModel</name>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="220"/>
-        <source>Signal Name</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="223"/>
-        <source>Signal Parameters</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="225"/>
+        <source>Signal Name</source>
+        <translation>信号名</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="228"/>
+        <source>Signal Parameters</source>
+        <translation>信号参数</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="230"/>
         <source>Raw Value</source>
-        <translation type="unfinished"></translation>
+        <translation>原始值</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="229"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="234"/>
         <source>Phy Value</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="233"/>
-        <source>Unit</source>
-        <translation type="unfinished">单元</translation>
+        <translation>物理值</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="238"/>
+        <source>Unit</source>
+        <translation>单位</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="243"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>注释</translation>
     </message>
 </context>
 <context>
@@ -2807,20 +2857,20 @@
 <context>
     <name>GraphicWidget</name>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="732"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="755"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="782"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="805"/>
         <source>Please confirm deletion</source>
-        <translation type="unfinished">确认删除</translation>
+        <translation>确认删除</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="732"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="782"/>
         <source>This operation will permanently delete all content and cannot be undone. Please operate with caution.</source>
-        <translation type="unfinished">这个操作将删除所有已加载的信号，且不可撤销，请小心操作。</translation>
+        <translation>这个操作将删除所有已加载的信号，且不可撤销，请小心操作。</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="755"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="805"/>
         <source>This operation will permanently delete this signal and cannot be undone. Please operate with caution.</source>
-        <translation type="unfinished"></translation>
+        <translation>此操作将永久删除此信号，且无法撤消。请小心操作。</translation>
     </message>
 </context>
 <context>
@@ -2970,39 +3020,39 @@
 <context>
     <name>LinSigModel</name>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="209"/>
-        <source>Signal Name</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="212"/>
+        <source>Signal Name</source>
+        <translation>信号名</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="215"/>
         <source>Signal Parameters</source>
-        <translation type="unfinished"></translation>
+        <translation>信号参数</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="214"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="217"/>
         <source>Raw Value</source>
-        <translation type="unfinished"></translation>
+        <translation>原始值</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="218"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="221"/>
         <source>Phy Value</source>
-        <translation type="unfinished"></translation>
+        <translation>物理值</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="222"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="225"/>
         <source>Symbolic Value</source>
-        <translation type="unfinished"></translation>
+        <translation>符号值</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="226"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="229"/>
         <source>Unit</source>
-        <translation type="unfinished">单元</translation>
+        <translation>单位</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="230"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="233"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>注释</translation>
     </message>
 </context>
 <context>
@@ -3010,7 +3060,7 @@
     <message>
         <location filename="../monitorpage/statistics/linstatisticswidget.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation>窗体</translation>
     </message>
     <message>
         <location filename="../monitorpage/statistics/linstatisticswidget.ui" line="39"/>
@@ -3081,12 +3131,22 @@
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../Log2CsvConvertor/log2csv.cpp" line="32"/>
-        <source>BusInsight Log Files (*.bin *.asc *.blf)</source>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="33"/>
+        <source>BusInsight Log Files (*.blf)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../Log2CsvConvertor/log2csv.cpp" line="78"/>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="41"/>
+        <source>Warning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="41"/>
+        <source>There should be no Chinese characters in the path!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="87"/>
         <source>Convert Info:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3099,13 +3159,53 @@
         <translation>窗体</translation>
     </message>
     <message>
-        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="288"/>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="104"/>
+        <source>Open Log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="115"/>
+        <source>Prev Page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="126"/>
+        <source>Next Page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="138"/>
+        <source>Search Prev</source>
+        <translation type="unfinished">搜索前一个</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="142"/>
+        <source>Search Next</source>
+        <translation type="unfinished">搜索下一个</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="147"/>
+        <source>Filter</source>
+        <translation type="unfinished">过滤</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="294"/>
         <source>Open Log File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="288"/>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="294"/>
         <source>Log (*.blf)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="299"/>
+        <source>Warning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="299"/>
+        <source>There should be no Chinese characters in the path!</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3141,12 +3241,12 @@
         <translation type="vanished">通道</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1425"/>
+        <location filename="../mainwindow.ui" line="1447"/>
         <source>Database</source>
         <translation>数据库</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="799"/>
+        <location filename="../mainwindow.ui" line="811"/>
         <source>Graphic</source>
         <translation>信号图表</translation>
     </message>
@@ -3167,27 +3267,27 @@
         <translation type="vanished">数据库加载</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="751"/>
+        <location filename="../mainwindow.ui" line="762"/>
         <source>Trace</source>
         <translation>消息监控</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="871"/>
+        <location filename="../mainwindow.ui" line="885"/>
         <source>Statistics</source>
         <translation>数据统计</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="907"/>
+        <location filename="../mainwindow.ui" line="922"/>
         <source>Logging</source>
         <translation>日志查看</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="835"/>
+        <location filename="../mainwindow.ui" line="848"/>
         <source>Data</source>
         <translation>信号数据</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="535"/>
+        <location filename="../mainwindow.ui" line="542"/>
         <source>Channel
 Setting </source>
         <translation>通道设置</translation>
@@ -3198,34 +3298,34 @@ Mapping</source>
         <translation type="vanished">通道映射</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="627"/>
+        <location filename="../mainwindow.ui" line="636"/>
         <source>Database
 Loadding</source>
         <translation>数据库设定</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="673"/>
+        <location filename="../mainwindow.ui" line="683"/>
         <source>Hardware
 Setting   </source>
         <translation>硬件设置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="969"/>
+        <location filename="../mainwindow.ui" line="985"/>
         <source>ECU Nodes</source>
         <translation>ECU节点</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1005"/>
+        <location filename="../mainwindow.ui" line="1022"/>
         <source>Messages</source>
         <translation>消息配置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1041"/>
+        <location filename="../mainwindow.ui" line="1059"/>
         <source>Panel</source>
         <translation>仿真面板</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1077"/>
+        <location filename="../mainwindow.ui" line="1096"/>
         <source>Replay</source>
         <translation>日志回放</translation>
     </message>
@@ -3234,7 +3334,7 @@ Setting   </source>
         <translation type="vanished">新建任务</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1201"/>
+        <location filename="../mainwindow.ui" line="1222"/>
         <source>SapyIDE</source>
         <translation>Sapy开发</translation>
     </message>
@@ -3247,18 +3347,18 @@ Setting   </source>
         <translation type="vanished">平铺</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="581"/>
+        <location filename="../mainwindow.ui" line="589"/>
         <source>Channels
 Mapping</source>
         <translation>通道映射</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="277"/>
+        <location filename="../mainwindow.ui" line="281"/>
         <source>Simulation</source>
         <translation>仿真</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="235"/>
+        <location filename="../mainwindow.ui" line="238"/>
         <source>Analysis</source>
         <translation>分析</translation>
     </message>
@@ -3271,98 +3371,99 @@ Mapping</source>
         <translation type="vanished">设置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="319"/>
+        <location filename="../mainwindow.ui" line="324"/>
         <source>Diagnostic</source>
         <translation>诊断</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="190"/>
+        <location filename="../mainwindow.ui" line="192"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="130"/>
+        <location filename="../mainwindow.ui" line="131"/>
         <source>START</source>
         <translation>开始</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="361"/>
+        <location filename="../mainwindow.ui" line="367"/>
         <source>AutoTest</source>
         <translation>自动测试</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1139"/>
+        <location filename="../mainwindow.ui" line="1159"/>
         <source>Diagnose</source>
         <translation>诊断</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1237"/>
+        <location filename="../mainwindow.ui" line="1259"/>
         <source>Python
 Console</source>
         <translation>Python控制台</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1386"/>
+        <location filename="../mainwindow.ui" line="1408"/>
         <source>Project</source>
         <translation>项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1450"/>
+        <location filename="../mainwindow.ui" line="1472"/>
         <source>Tools</source>
         <translation>工具</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1475"/>
+        <location filename="../mainwindow.ui" line="1498"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1500"/>
+        <location filename="../mainwindow.ui" line="1523"/>
         <source>Help</source>
         <translation>帮助</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1513"/>
+        <location filename="../mainwindow.ui" line="1536"/>
         <source>Message Sender</source>
         <translation>消息发送中心</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1523"/>
+        <location filename="../mainwindow.ui" line="1546"/>
         <source>Firmware Upgrade</source>
         <translation>固件升级</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1533"/>
+        <location filename="../mainwindow.ui" line="1556"/>
+        <location filename="../mainwindow.ui" line="1729"/>
         <source>Car Config Window</source>
         <translation>CarConfig窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1543"/>
+        <location filename="../mainwindow.ui" line="1566"/>
         <source>On-board Application</source>
         <translation>板载触摸屏应用</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1656"/>
+        <location filename="../mainwindow.ui" line="1679"/>
         <source>CAN DB</source>
         <translation>CAN数据库</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1666"/>
+        <location filename="../mainwindow.ui" line="1689"/>
         <source>LIN DB</source>
         <translation>LIN数据库</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1676"/>
+        <location filename="../mainwindow.ui" line="1699"/>
         <source>New Version</source>
         <translation>软件升级</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1686"/>
+        <location filename="../mainwindow.ui" line="1709"/>
         <source>Chinese</source>
         <translation>中文</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1696"/>
+        <location filename="../mainwindow.ui" line="1719"/>
         <source>English</source>
         <translation>英文</translation>
     </message>
@@ -3371,58 +3472,58 @@ Console</source>
         <translation type="vanished">重启设备</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1553"/>
+        <location filename="../mainwindow.ui" line="1576"/>
         <source>New Project</source>
         <translation>新建项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1563"/>
+        <location filename="../mainwindow.ui" line="1586"/>
         <source>Open Project</source>
         <translation>打开项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1573"/>
-        <location filename="../mainwindow.cpp" line="1559"/>
+        <location filename="../mainwindow.ui" line="1596"/>
+        <location filename="../mainwindow.cpp" line="1565"/>
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1583"/>
+        <location filename="../mainwindow.ui" line="1606"/>
         <source>Save As</source>
         <translation>另存为</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1593"/>
+        <location filename="../mainwindow.ui" line="1616"/>
         <source>Export Project</source>
         <translation>导出项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1603"/>
+        <location filename="../mainwindow.ui" line="1626"/>
         <source>Import Porject</source>
         <translation>导入项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1613"/>
+        <location filename="../mainwindow.ui" line="1636"/>
         <source>Open Recent</source>
         <translation>最近打开</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1623"/>
+        <location filename="../mainwindow.ui" line="1646"/>
         <source>Exit</source>
         <translation>退出</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1633"/>
+        <location filename="../mainwindow.ui" line="1656"/>
         <source>Log2Csv Convertor</source>
         <translation>数据文件格式转换工具</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1636"/>
+        <location filename="../mainwindow.ui" line="1659"/>
         <source>Log2Csv</source>
         <translation>CSV文件转换</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1646"/>
+        <location filename="../mainwindow.ui" line="1669"/>
         <source>About</source>
         <translation>关于</translation>
     </message>
@@ -3435,47 +3536,57 @@ Console</source>
         <translation type="vanished">LIN LDF文件浏览器</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="595"/>
+        <location filename="../mainwindow.cpp" line="604"/>
         <source>Create DiagTask Window</source>
         <translation>创建诊断窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="601"/>
+        <location filename="../mainwindow.cpp" line="610"/>
         <source>Create Trace Window</source>
         <translation>创建Trace窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="607"/>
+        <location filename="../mainwindow.cpp" line="616"/>
         <source>Create Graphic Window</source>
         <translation>创建图表窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="613"/>
+        <location filename="../mainwindow.cpp" line="622"/>
         <source>Create Data Window</source>
         <translation>创建数据窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="628"/>
+        <source>Create CAN Statistics Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="631"/>
+        <source>Create LIN Statistics Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="637"/>
         <source>Create Logging Window</source>
         <translation>创建日志回放窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="634"/>
+        <location filename="../mainwindow.cpp" line="643"/>
         <source>Create CAN ECU Window</source>
         <translation>创建CAN ECU仿真窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="637"/>
+        <location filename="../mainwindow.cpp" line="646"/>
         <source>Create LIN ECU Window</source>
         <translation>创建LIN ECU仿真窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="646"/>
+        <location filename="../mainwindow.cpp" line="655"/>
         <source>Create CAN Message Window</source>
         <translation>创建CAN消息窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="649"/>
+        <location filename="../mainwindow.cpp" line="658"/>
         <source>Create LIN Message Window</source>
         <translation>创建LIN消息窗口</translation>
     </message>
@@ -3484,147 +3595,145 @@ Console</source>
         <translation type="vanished">创建仿真面板</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="667"/>
+        <location filename="../mainwindow.cpp" line="676"/>
         <source>Create Replay Window</source>
         <translation>创建消息回放窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="799"/>
+        <location filename="../mainwindow.cpp" line="808"/>
         <source>Page %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="846"/>
+        <location filename="../mainwindow.cpp" line="855"/>
         <source>Trace Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="854"/>
+        <location filename="../mainwindow.cpp" line="863"/>
         <source>Graphic Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="862"/>
+        <location filename="../mainwindow.cpp" line="871"/>
         <source>Data Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="619"/>
         <source>Create Can Statistics Window</source>
-        <translation>创建CAN消息窗口</translation>
+        <translation type="vanished">创建CAN消息窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="622"/>
         <source>Create Lin Statistics Window</source>
-        <translation>创建LIN消息窗口</translation>
+        <translation type="vanished">创建LIN消息窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="640"/>
+        <location filename="../mainwindow.cpp" line="649"/>
         <source>Create FlexRay ECU Window</source>
         <translation>创建FlexRay ECU仿真窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="652"/>
+        <location filename="../mainwindow.cpp" line="661"/>
         <source>Create FlexRay Message Window</source>
         <translation>创建FlexRay消息窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="658"/>
-        <source>Create Can Panel Window</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="661"/>
+        <location filename="../mainwindow.cpp" line="670"/>
         <source>Create FlexRay Panel Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="880"/>
-        <source>Can Statistics Window</source>
+        <location filename="../mainwindow.cpp" line="667"/>
+        <source>Create CAN Panel Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="896"/>
-        <source>Lin Statistics Window</source>
+        <location filename="../mainwindow.cpp" line="889"/>
+        <source>CAN Statistics Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="902"/>
+        <location filename="../mainwindow.cpp" line="904"/>
+        <source>LIN Statistics Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="909"/>
         <source>Logging Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="910"/>
+        <location filename="../mainwindow.cpp" line="917"/>
         <source>CAN ECU Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="918"/>
+        <location filename="../mainwindow.cpp" line="925"/>
         <source>LIN ECU Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="926"/>
+        <location filename="../mainwindow.cpp" line="933"/>
         <source>FlexRay ECU Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="934"/>
+        <location filename="../mainwindow.cpp" line="941"/>
         <source>Send CAN Message Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="942"/>
+        <location filename="../mainwindow.cpp" line="949"/>
         <source>Send LIN Message Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="950"/>
+        <location filename="../mainwindow.cpp" line="957"/>
         <source>Send FlexRay Message Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="959"/>
+        <location filename="../mainwindow.cpp" line="965"/>
         <source>Replay Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="968"/>
+        <location filename="../mainwindow.cpp" line="974"/>
         <source>Can Panel Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="976"/>
+        <location filename="../mainwindow.cpp" line="982"/>
         <source>FlexRay Panel Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="994"/>
+        <location filename="../mainwindow.cpp" line="1006"/>
         <source>诊断窗口 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="994"/>
+        <location filename="../mainwindow.cpp" line="1006"/>
         <source>Diagnostic Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1559"/>
+        <location filename="../mainwindow.cpp" line="1565"/>
         <source>Discard</source>
         <translation>忽略</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1559"/>
+        <location filename="../mainwindow.cpp" line="1565"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1561"/>
+        <location filename="../mainwindow.cpp" line="1567"/>
         <source>Quit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1562"/>
+        <location filename="../mainwindow.cpp" line="1568"/>
         <source>The running project is going to be closed, current settings will be lost.Do you want to save the settings?</source>
         <translation>软件将要关闭，已经设定的参数将被删除。是否需要保存当前项目？</translation>
     </message>
@@ -3769,7 +3878,7 @@ Console</source>
     <message>
         <location filename="../dbdisplaydialog/nodedisplaydialog.cpp" line="32"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">注释</translation>
     </message>
 </context>
 <context>
@@ -3806,6 +3915,21 @@ Console</source>
         <location filename="../nodeconfiguration/panelwidget.ui" line="14"/>
         <source>Form</source>
         <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="87"/>
+        <source>Add Signal</source>
+        <translation type="unfinished">添加信号</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="90"/>
+        <source>Delete Selected Signals</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/panelwidget.cpp" line="93"/>
+        <source>Delete All Signals</source>
+        <translation type="unfinished">删除所有信号</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/panelwidget.cpp" line="105"/>
@@ -3920,52 +4044,52 @@ Console</source>
         <translation>窗体</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="91"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="94"/>
         <source>Configure</source>
         <translation>配置</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="126"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="129"/>
         <source>General</source>
         <translation>通用</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="155"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="158"/>
         <source>Load File</source>
         <translation>加载文件</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="173"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="176"/>
         <source>Mode</source>
         <translation>模式</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="189"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="192"/>
         <source>Online</source>
         <translation>在线</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="207"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="210"/>
         <source>Offline</source>
         <translation>离线</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="230"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="233"/>
         <source>Repeat Cycles</source>
         <translation>重复次数</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="252"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="255"/>
         <source>Replay Cycles</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="331"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="334"/>
         <source>Reply Speed</source>
         <translation>回放速度</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="377"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="380"/>
         <source>1</source>
         <translation></translation>
     </message>
@@ -3974,107 +4098,125 @@ Console</source>
         <translation type="vanished">模式选择</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="771"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="862"/>
         <source>Tx</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="805"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="896"/>
         <source>Rx</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="842"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="933"/>
         <source>Both</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="404"/>
         <source>Channel Mapping</source>
-        <translation>通道映射</translation>
+        <translation type="vanished">通道映射</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="434"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="407"/>
+        <source>CAN Mapping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="437"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="481"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="525"/>
         <source>Source</source>
         <translation>源</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="439"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="442"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="486"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="530"/>
         <source>Target</source>
         <translation>目标</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="448"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="451"/>
+        <source>LIN Mapping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="495"/>
+        <source>FlexRay Mapping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="539"/>
         <source>Message Filter</source>
         <translation>消息过滤</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="484"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="575"/>
         <source>ID</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="506"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="597"/>
         <source>Include</source>
         <translation>白名单</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="530"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="621"/>
         <source>Exclude</source>
         <translation>黑名单</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="558"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="649"/>
         <source>Select Node</source>
         <translation>选择节点</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="579"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="670"/>
         <source>Delete Message</source>
         <translation>删除消息</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="600"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="691"/>
         <source>Clear</source>
         <translation>清空</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="640"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="731"/>
         <source>ID:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="698"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="789"/>
         <source>Add Message</source>
         <translation>添加消息</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="751"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="842"/>
         <source>Direction</source>
         <translation>规则</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="890"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="981"/>
         <source>Start</source>
         <translation>开始</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="905"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="996"/>
         <source>Pause</source>
         <translation>暂停</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="920"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="1011"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="203"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="265"/>
         <source>Open Log file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="205"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="267"/>
         <source>BusInsight Log Files (*.blf)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4524,233 +4666,161 @@ Console</source>
 <context>
     <name>Service_10</name>
     <message>
-        <location filename="../diagnose/serviceType/service_10.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation type="obsolete">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_10.ui" line="38"/>
         <source>Job Description:</source>
-        <translation type="unfinished">任务描述：</translation>
+        <translation type="obsolete">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_10.ui" line="57"/>
         <source>Secured Data Transmission</source>
-        <translation type="unfinished">安全数据传输</translation>
+        <translation type="obsolete">安全数据传输</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_10.ui" line="86"/>
         <source>Launch</source>
-        <translation type="unfinished">运行</translation>
+        <translation type="obsolete">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_10.ui" line="130"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation type="obsolete">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_10.ui" line="150"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation type="obsolete">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_10.ui" line="157"/>
-        <source>Physical Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_10.ui" line="164"/>
         <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
+        <translation type="obsolete">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_10.ui" line="176"/>
         <source>Request bytes(hex)</source>
-        <translation type="unfinished">请求字节(16进制)</translation>
+        <translation type="obsolete">请求字节(16进制)</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_10.ui" line="233"/>
         <source>Request Data:</source>
-        <translation type="unfinished">请求数据：</translation>
+        <translation type="obsolete">请求数据：</translation>
     </message>
 </context>
 <context>
     <name>Service_11</name>
     <message>
-        <location filename="../diagnose/serviceType/service_11.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation type="obsolete">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_11.ui" line="38"/>
         <source>Job Description:</source>
-        <translation type="unfinished">任务描述：</translation>
+        <translation type="obsolete">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_11.ui" line="57"/>
         <source>Control DTC Setting</source>
-        <translation type="unfinished">受控DTC传输</translation>
+        <translation type="obsolete">受控DTC传输</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_11.ui" line="86"/>
         <source>Launch</source>
-        <translation type="unfinished">运行</translation>
+        <translation type="obsolete">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_11.ui" line="124"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation type="obsolete">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_11.ui" line="144"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation type="obsolete">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_11.ui" line="158"/>
-        <source>Physical Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_11.ui" line="165"/>
         <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
+        <translation type="obsolete">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_11.ui" line="182"/>
-        <source>$00:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_11.ui" line="187"/>
-        <source>$01: on</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_11.ui" line="192"/>
-        <source>$02: off</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_11.ui" line="200"/>
         <source>DTC Setting Type:</source>
-        <translation type="unfinished">DTC设置类型：</translation>
+        <translation type="obsolete">DTC设置类型：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_11.ui" line="207"/>
         <source>Suppress positive response</source>
-        <translation type="unfinished">无需正响应</translation>
+        <translation type="obsolete">无需正响应</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_11.ui" line="255"/>
         <source>Request Data:</source>
-        <translation type="unfinished">请求数据：</translation>
+        <translation type="obsolete">请求数据：</translation>
     </message>
 </context>
 <context>
     <name>Service_12</name>
     <message>
-        <location filename="../diagnose/serviceType/service_12.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation type="obsolete">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_12.ui" line="38"/>
         <source>Job Description:</source>
-        <translation type="unfinished">任务描述：</translation>
+        <translation type="obsolete">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_12.ui" line="57"/>
         <source>Response On Event</source>
-        <translation type="unfinished">事件回复</translation>
+        <translation type="obsolete">事件回复</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_12.ui" line="86"/>
         <source>Launch</source>
-        <translation type="unfinished">运行</translation>
+        <translation type="obsolete">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_12.ui" line="120"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation type="obsolete">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_12.ui" line="147"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation type="obsolete">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_12.ui" line="154"/>
-        <source>Physical Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_12.ui" line="161"/>
         <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
+        <translation type="obsolete">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_12.ui" line="173"/>
         <source>Request bytes(hex)</source>
-        <translation type="unfinished">请求字节(16进制)</translation>
+        <translation type="obsolete">请求字节(16进制)</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_12.ui" line="230"/>
         <source>Request Data:</source>
-        <translation type="unfinished">请求数据：</translation>
+        <translation type="obsolete">请求数据：</translation>
     </message>
 </context>
 <context>
     <name>Service_13</name>
     <message>
-        <location filename="../diagnose/serviceType/service_13.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation type="obsolete">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_13.ui" line="38"/>
         <source>Job Description:</source>
-        <translation type="unfinished">任务描述：</translation>
+        <translation type="obsolete">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_13.ui" line="57"/>
         <source>Link Control</source>
-        <translation type="unfinished">连接控制</translation>
+        <translation type="obsolete">连接控制</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_13.ui" line="86"/>
         <source>Launch</source>
-        <translation type="unfinished">运行</translation>
+        <translation type="obsolete">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_13.ui" line="117"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation type="obsolete">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_13.ui" line="124"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation type="obsolete">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_13.ui" line="154"/>
-        <source>Physical Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_13.ui" line="161"/>
         <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
+        <translation type="obsolete">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_13.ui" line="173"/>
         <source>Request bytes(hex)</source>
-        <translation type="unfinished">请求字节(16进制)</translation>
+        <translation type="obsolete">请求字节(16进制)</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_13.ui" line="230"/>
         <source>Request Data:</source>
-        <translation type="unfinished">请求数据：</translation>
+        <translation type="obsolete">请求数据：</translation>
     </message>
 </context>
 <context>
@@ -4766,9 +4836,8 @@ Console</source>
         <translation type="unfinished">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_14.ui" line="57"/>
         <source>Read Data By Identifier</source>
-        <translation type="unfinished">通过ID读取数据</translation>
+        <translation type="obsolete">通过ID读取数据</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_14.ui" line="86"/>
@@ -4776,14 +4845,19 @@ Console</source>
         <translation type="unfinished">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_14.ui" line="117"/>
+        <location filename="../diagnose/serviceType/service_14.ui" line="144"/>
         <source>Request ID:</source>
         <translation type="unfinished">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_14.ui" line="131"/>
+        <location filename="../diagnose/serviceType/service_14.ui" line="117"/>
         <source>Response ID:</source>
         <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="57"/>
+        <source>Clear Diagnostic Information</source>
+        <translation type="unfinished">清空诊断信息</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_14.ui" line="158"/>
@@ -4791,37 +4865,48 @@ Console</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_14.ui" line="165"/>
+        <location filename="../diagnose/serviceType/service_14.ui" line="168"/>
         <source>Functional Request</source>
         <translation type="unfinished">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_14.ui" line="215"/>
-        <source>Add DataIdentifier</source>
-        <translation type="unfinished">添加数据ID</translation>
+        <location filename="../diagnose/serviceType/service_14.ui" line="188"/>
+        <source>Clear pre-defined DTC group</source>
+        <translation type="unfinished">清空预定义DTC组</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="217"/>
+        <source>All emission-related ($000000)</source>
+        <translation type="unfinished">所有相关事件($000000)</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_14.ui" line="222"/>
+        <source>All DTCs ($FFFFFF)</source>
+        <translation type="unfinished">所有DTC($FFFFFF)</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_14.ui" line="232"/>
+        <source>Clear custom DTC group</source>
+        <translation type="unfinished">清空自定义DTC组</translation>
+    </message>
+    <message>
+        <source>Add DataIdentifier</source>
+        <translation type="obsolete">添加数据ID</translation>
+    </message>
+    <message>
         <source>Delete</source>
-        <translation type="unfinished">删除</translation>
+        <translation type="obsolete">删除</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_14.ui" line="229"/>
-        <source>Delete All</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_14.ui" line="236"/>
         <source>Load DIDs Frome CSV</source>
-        <translation type="unfinished">从CSV加载DIDS</translation>
+        <translation type="obsolete">从CSV加载DIDS</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_14.ui" line="243"/>
         <source>Export To CSV</source>
-        <translation type="unfinished">导出到CSV</translation>
+        <translation type="obsolete">导出到CSV</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_14.ui" line="308"/>
+        <location filename="../diagnose/serviceType/service_14.ui" line="324"/>
         <source>Request Data:</source>
         <translation type="unfinished">请求数据：</translation>
     </message>
@@ -4829,337 +4914,197 @@ Console</source>
 <context>
     <name>Service_15</name>
     <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation type="obsolete">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="38"/>
         <source>Job Description:</source>
-        <translation type="unfinished">任务描述：</translation>
+        <translation type="obsolete">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="57"/>
         <source>Read Memory By Address</source>
-        <translation type="unfinished">通过地址读取内存</translation>
+        <translation type="obsolete">通过地址读取内存</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="86"/>
         <source>Launch</source>
-        <translation type="unfinished">运行</translation>
+        <translation type="obsolete">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="117"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation type="obsolete">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="138"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation type="obsolete">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="158"/>
-        <source>Physical Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="165"/>
         <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
+        <translation type="obsolete">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="181"/>
         <source>Memory Address(hex):</source>
-        <translation type="unfinished">内存地址(16进制)：</translation>
+        <translation type="obsolete">内存地址(16进制)：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="188"/>
         <source>Data Size:</source>
-        <translation type="unfinished">数据大小：</translation>
+        <translation type="obsolete">数据大小：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="198"/>
         <source>Data Size Length:</source>
-        <translation type="unfinished">数据大小长度：</translation>
+        <translation type="obsolete">数据大小长度：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="206"/>
-        <location filename="../diagnose/serviceType/service_15.ui" line="230"/>
-        <source>1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="211"/>
-        <location filename="../diagnose/serviceType/service_15.ui" line="235"/>
-        <source>2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="216"/>
-        <location filename="../diagnose/serviceType/service_15.ui" line="240"/>
-        <source>3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="221"/>
-        <location filename="../diagnose/serviceType/service_15.ui" line="245"/>
-        <source>4</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="253"/>
         <source>Memory Address Length:</source>
-        <translation type="unfinished">内存地址长度：</translation>
+        <translation type="obsolete">内存地址长度：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_15.ui" line="324"/>
         <source>Request Data:</source>
-        <translation type="unfinished">请求数据：</translation>
+        <translation type="obsolete">请求数据：</translation>
     </message>
 </context>
 <context>
     <name>Service_16</name>
     <message>
-        <location filename="../diagnose/serviceType/service_16.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation type="obsolete">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_16.ui" line="38"/>
         <source>Job Description:</source>
-        <translation type="unfinished">任务描述：</translation>
+        <translation type="obsolete">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_16.ui" line="57"/>
         <source>Read Scaling Data By Identifier</source>
-        <translation type="unfinished">通过ID读取变量</translation>
+        <translation type="obsolete">通过ID读取变量</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_16.ui" line="86"/>
         <source>Launch</source>
-        <translation type="unfinished">运行</translation>
+        <translation type="obsolete">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_16.ui" line="124"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation type="obsolete">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_16.ui" line="134"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation type="obsolete">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_16.ui" line="154"/>
-        <source>Physical Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_16.ui" line="161"/>
         <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
+        <translation type="obsolete">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_16.ui" line="171"/>
         <source>Request bytes(hex)</source>
-        <translation type="unfinished">请求字节(16进制)</translation>
+        <translation type="obsolete">请求字节(16进制)</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_16.ui" line="179"/>
         <source>DataIdentifier:</source>
-        <translation type="unfinished">数据ID：</translation>
+        <translation type="obsolete">数据ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_16.ui" line="232"/>
         <source>Request Data:</source>
-        <translation type="unfinished">请求数据：</translation>
+        <translation type="obsolete">请求数据：</translation>
     </message>
 </context>
 <context>
     <name>Service_17</name>
     <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation type="obsolete">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="38"/>
         <source>Job Description:</source>
-        <translation type="unfinished">任务描述：</translation>
+        <translation type="obsolete">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="57"/>
         <source>Read Data By Periodic Identifier</source>
-        <translation type="unfinished">通过周期ID读取数据</translation>
+        <translation type="obsolete">通过周期ID读取数据</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="86"/>
         <source>Launch</source>
-        <translation type="unfinished">运行</translation>
+        <translation type="obsolete">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="120"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation type="obsolete">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="140"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation type="obsolete">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="154"/>
-        <source>Physical Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="161"/>
         <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
+        <translation type="obsolete">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="177"/>
         <source>Report rate:</source>
-        <translation type="unfinished">上报速率：</translation>
+        <translation type="obsolete">上报速率：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="191"/>
-        <source>$01: sendAtSlowRate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="196"/>
-        <source>$02: sendAtMediumRate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="201"/>
-        <source>$03: sendAtFastRate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="206"/>
-        <source>$04: stopSending</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="214"/>
         <source>StopSending</source>
-        <translation type="unfinished">停止发送</translation>
+        <translation type="obsolete">停止发送</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="243"/>
         <source>Index</source>
-        <translation type="unfinished">索引</translation>
+        <translation type="obsolete">索引</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="248"/>
-        <source>ID</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="256"/>
         <source>Add</source>
-        <translation type="unfinished">添加</translation>
+        <translation type="obsolete">添加</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="279"/>
         <source>Delete</source>
-        <translation type="unfinished">删除</translation>
+        <translation type="obsolete">删除</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_17.ui" line="327"/>
         <source>Request Data:</source>
-        <translation type="unfinished">请求数据：</translation>
+        <translation type="obsolete">请求数据：</translation>
     </message>
 </context>
 <context>
     <name>Service_18</name>
     <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation type="obsolete">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="38"/>
         <source>Job Description:</source>
-        <translation type="unfinished">任务描述：</translation>
+        <translation type="obsolete">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="60"/>
         <source>Dynamically Define Data Identifier</source>
-        <translation type="unfinished">动态定义数据ID</translation>
+        <translation type="obsolete">动态定义数据ID</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="92"/>
         <source>Launch</source>
-        <translation type="unfinished">运行</translation>
+        <translation type="obsolete">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="133"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation type="obsolete">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="153"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation type="obsolete">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="160"/>
-        <source>Physical Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="167"/>
         <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
+        <translation type="obsolete">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="187"/>
         <source>Define by:</source>
-        <translation type="unfinished">定义：</translation>
+        <translation type="obsolete">定义：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="207"/>
-        <source>$01: defineByIdentifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="212"/>
-        <source>$02: defineByMemoryAddress</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="217"/>
-        <source>$03: clearDynamicallyDefinedDataIdentifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="227"/>
         <source>Data Records:</source>
-        <translation type="unfinished">数据记录：</translation>
+        <translation type="obsolete">数据记录：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="263"/>
         <source>DID number:</source>
-        <translation type="unfinished">DID数字：</translation>
+        <translation type="obsolete">DID数字：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="277"/>
-        <source>F2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="282"/>
-        <source>F3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_18.ui" line="377"/>
         <source>Request Data:</source>
-        <translation type="unfinished">请求数据：</translation>
+        <translation type="obsolete">请求数据：</translation>
     </message>
 </context>
 <context>
@@ -5175,9 +5120,13 @@ Console</source>
         <translation type="unfinished">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="57"/>
         <source>Write Data By Identifier</source>
-        <translation type="unfinished">以ID写数据</translation>
+        <translation type="obsolete">以ID写数据</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="57"/>
+        <source>Read DTC Information</source>
+        <translation type="unfinished">读取DTC信息</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="86"/>
@@ -5185,37 +5134,427 @@ Console</source>
         <translation type="unfinished">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="120"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="144"/>
         <source>Request ID:</source>
         <translation type="unfinished">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="140"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="151"/>
         <source>Response ID:</source>
         <translation type="unfinished">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="154"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="158"/>
         <source>Physical Request</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="161"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="168"/>
         <source>Functional Request</source>
         <translation type="unfinished">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="175"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="185"/>
+        <source>$00: ISOSAEReserved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="190"/>
+        <source>$01: reportNumberOfDTCByStatusMask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="195"/>
+        <source>$02: reportDTCByStatusMask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="200"/>
+        <source>$03: reportDTCSnapshotIdentification</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="205"/>
+        <source>$04: reportDTCSnapshotRecordByDTCNumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="210"/>
+        <source>$05: reportDTCStoredDataByRecordNumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="215"/>
+        <source>$06: reportDTCExtendedDataRecordByDTCNumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="220"/>
+        <source>$07: reportNumberOfDTCByServerityMaskRecord</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="225"/>
+        <source>$08: reportDTCBySeverityMaskRecord</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="230"/>
+        <source>$09: reportSeverityInformationOfDTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="235"/>
+        <source>$0A: reportSupportedDTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="240"/>
+        <source>$0B: reportFirstTestFailedDTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="245"/>
+        <source>$0C: reportFirstConfirmedDTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="250"/>
+        <source>$0D: reportMostRecentTestFailedDTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="255"/>
+        <source>$0E: reportMostRecentConfirmedDTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="260"/>
+        <source>$0F: reportMirrorMemoryDTCByStatusMask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="265"/>
+        <source>$10: reportMirrorMemoryDTCExtDataRecordByDTCNumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="270"/>
+        <source>$11: reportNumerOfMirrorMemoryDTCByStatusMask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="275"/>
+        <source>$12: reportNumberOfEmissionsOBDDTCByStatusMask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="280"/>
+        <source>$13: reportEmissionRelatedOBDDTCByStatusMask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="285"/>
+        <source>$14: reportDTCFaultDetectionCounter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="290"/>
+        <source>$15: reportDTCWithPermanentStatus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="295"/>
+        <source>$16: reportDTCExtDataRecordByRecordNumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="300"/>
+        <source>$17: reportUserDefMemoryDTCByStatusMask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="305"/>
+        <source>$18: reportUserDefMemoryDTCSnapshotRecordByDTCNumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="310"/>
+        <source>$19: reportUserDefMemoryDTCExtDataRecordByDTCNumber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="331"/>
+        <source>Report type:</source>
+        <translation type="unfinished">上报类型：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="338"/>
+        <source>Suppress positive response</source>
+        <translation type="unfinished">无需正响应</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="405"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="807"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1361"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1747"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1900"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2169"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2290"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2407"/>
+        <source>Bit 0: Test Failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="412"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="814"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1368"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1754"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1907"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2176"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2297"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2414"/>
+        <source>Bit 1: Test Failed This Operation Cycle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="419"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="821"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1375"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1761"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1914"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2183"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2304"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2421"/>
+        <source>Bit 2: Pending DTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="426"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="828"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1382"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1768"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1921"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2190"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2311"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2428"/>
+        <source>Bit 3: Confirmed DTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="433"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="835"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1389"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1775"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1928"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2197"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2318"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2435"/>
+        <source>Bit 4: Test Not Completed Since Last Year</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="440"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="842"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1396"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1782"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1935"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2204"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2325"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2442"/>
+        <source>Bit 5: Test Failed Since Last Year</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="447"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="849"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1403"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1789"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1942"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2211"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2332"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2449"/>
+        <source>Bit 6: Test Not Completed This Operation Cycle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="454"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1410"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1796"/>
+        <source>Bit 7: Warning Indicator Requested</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="478"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="742"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1335"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1717"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2110"/>
+        <source>DTC Status Mask:</source>
+        <translation type="unfinished">DTC状态掩码：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="485"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="780"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1354"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1740"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1871"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2142"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2263"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2380"/>
+        <source>DTC Status Mask fields</source>
+        <translation type="unfinished">DTC状态掩码域</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="525"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1135"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2058"/>
+        <source>DTCExtendedDataRecord:</source>
+        <translation type="unfinished">DTC扩展数据记录：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="595"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="935"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1078"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1458"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2003"/>
+        <source>DTC Bytes:</source>
+        <translation type="unfinished">DTC字节：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="606"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="946"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1089"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1469"/>
+        <source>High</source>
+        <translation type="unfinished">高</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="620"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="960"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1103"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1483"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2028"/>
+        <source>Medium</source>
+        <translation type="unfinished">中</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="634"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="974"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1117"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1497"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2042"/>
+        <source>Low</source>
+        <translation type="unfinished">低</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="650"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="992"/>
+        <source>DTCSnapShotRecord:</source>
+        <translation type="unfinished">DTC快照记录：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="698"/>
+        <source>DTCStoredDataRecordNumber:</source>
+        <translation type="unfinished">DTC存储数据记录数字：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="856"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1949"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2218"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2339"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2456"/>
+        <source>Bit 7: Warning indicator Requested</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="869"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="999"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1142"/>
+        <source>MemorySelection:</source>
+        <translation type="unfinished">缓存选择：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1203"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1581"/>
+        <source>DTC Severity Mask:</source>
+        <translation type="unfinished">DTC重要掩码：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1222"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1604"/>
+        <source>DTC Severity Mask fields</source>
+        <translation type="unfinished">DTC重要掩码域</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1232"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1614"/>
+        <source>Bit 0: Reserved - UnAssigned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1242"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1624"/>
+        <source>Bit 1: Reserved - UnAssigned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1252"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1634"/>
+        <source>Bit 2: Reserved - UnAssigned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1262"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1644"/>
+        <source>Bit 3: Reserved - UnAssigned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1272"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1654"/>
+        <source>Bit 4: Reserved - UnAssigned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1279"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1661"/>
+        <source>Bit 5: Failure requests maintenance only.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1286"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1668"/>
+        <source>Bit 6: Failure require a check at the next halt.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1293"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1675"/>
+        <source>Bit 7: Failure require immediate check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1543"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1826"/>
+        <source>FunctionalGroupIdentifier:</source>
+        <translation type="unfinished">功能性分组ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2014"/>
+        <source>Hight</source>
+        <translation type="unfinished">高</translation>
+    </message>
+    <message>
         <source>DataIdentifier:</source>
-        <translation type="unfinished">数据ID：</translation>
+        <translation type="obsolete">数据ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="182"/>
         <source>DataRecord:</source>
-        <translation type="unfinished">数据记录：</translation>
+        <translation type="obsolete">数据记录：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="241"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2510"/>
         <source>Request Data:</source>
         <translation type="unfinished">请求数据：</translation>
     </message>
@@ -5223,122 +5562,91 @@ Console</source>
 <context>
     <name>Service_20</name>
     <message>
-        <location filename="../diagnose/serviceType/service_20.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation type="obsolete">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_20.ui" line="38"/>
         <source>Job Description:</source>
-        <translation type="unfinished">任务描述：</translation>
+        <translation type="obsolete">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_20.ui" line="57"/>
         <source>Write Memory By Address</source>
-        <translation type="unfinished">通过地址写缓存</translation>
+        <translation type="obsolete">通过地址写缓存</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_20.ui" line="86"/>
         <source>Launch</source>
-        <translation type="unfinished">运行</translation>
+        <translation type="obsolete">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_20.ui" line="137"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation type="obsolete">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_20.ui" line="151"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation type="obsolete">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_20.ui" line="158"/>
-        <source>Physical Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_20.ui" line="165"/>
         <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
+        <translation type="obsolete">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_20.ui" line="177"/>
         <source>Request bytes(hex)</source>
-        <translation type="unfinished">请求字节(16进制)</translation>
+        <translation type="obsolete">请求字节(16进制)</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_20.ui" line="234"/>
         <source>Request Data:</source>
-        <translation type="unfinished">请求数据：</translation>
+        <translation type="obsolete">请求数据：</translation>
     </message>
 </context>
 <context>
     <name>Service_21</name>
     <message>
-        <location filename="../diagnose/serviceType/service_21.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation type="obsolete">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_21.ui" line="38"/>
         <source>Job Description:</source>
-        <translation type="unfinished">任务描述：</translation>
+        <translation type="obsolete">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_21.ui" line="57"/>
         <source>Clear Diagnostic Information</source>
-        <translation type="unfinished">清空诊断信息</translation>
+        <translation type="obsolete">清空诊断信息</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_21.ui" line="86"/>
         <source>Launch</source>
-        <translation type="unfinished">运行</translation>
+        <translation type="obsolete">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_21.ui" line="117"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation type="obsolete">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_21.ui" line="144"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation type="obsolete">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_21.ui" line="158"/>
-        <source>Physical Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_21.ui" line="165"/>
         <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
+        <translation type="obsolete">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_21.ui" line="185"/>
         <source>Clear pre-defined DTC group</source>
-        <translation type="unfinished">清空预定义DTC组</translation>
+        <translation type="obsolete">清空预定义DTC组</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_21.ui" line="214"/>
         <source>All emission-related ($000000)</source>
-        <translation type="unfinished">所有相关事件($000000)</translation>
+        <translation type="obsolete">所有相关事件($000000)</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_21.ui" line="219"/>
         <source>All DTCs ($FFFFFF)</source>
-        <translation type="unfinished">所有DTC($FFFFFF)</translation>
+        <translation type="obsolete">所有DTC($FFFFFF)</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_21.ui" line="229"/>
         <source>Clear custom DTC group</source>
-        <translation type="unfinished">清空自定义DTC组</translation>
+        <translation type="obsolete">清空自定义DTC组</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_21.ui" line="321"/>
         <source>Request Data:</source>
-        <translation type="unfinished">请求数据：</translation>
+        <translation type="obsolete">请求数据：</translation>
     </message>
 </context>
 <context>
@@ -5354,9 +5662,13 @@ Console</source>
         <translation type="unfinished">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="57"/>
         <source>Read DTC Information</source>
-        <translation type="unfinished">读取DTC信息</translation>
+        <translation type="obsolete">读取DTC信息</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.ui" line="57"/>
+        <source>Read Data By Identifier</source>
+        <translation type="unfinished">通过ID读取数据</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_22.ui" line="86"/>
@@ -5364,12 +5676,12 @@ Console</source>
         <translation type="unfinished">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="144"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="117"/>
         <source>Request ID:</source>
         <translation type="unfinished">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="151"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="131"/>
         <source>Response ID:</source>
         <translation type="unfinished">回复ID：</translation>
     </message>
@@ -5379,404 +5691,101 @@ Console</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="165"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="168"/>
         <source>Functional Request</source>
         <translation type="unfinished">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="182"/>
-        <source>$00: ISOSAEReserved</source>
-        <translation type="unfinished"></translation>
+        <location filename="../diagnose/serviceType/service_22.ui" line="218"/>
+        <source>Add DataIdentifier</source>
+        <translation type="unfinished">添加数据ID</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="187"/>
-        <source>$01: reportNumberOfDTCByStatusMask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="192"/>
-        <source>$02: reportDTCByStatusMask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="197"/>
-        <source>$03: reportDTCSnapshotIdentification</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="202"/>
-        <source>$04: reportDTCSnapshotRecordByDTCNumber</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="207"/>
-        <source>$05: reportDTCStoredDataByRecordNumber</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="212"/>
-        <source>$06: reportDTCExtendedDataRecordByDTCNumber</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="217"/>
-        <source>$07: reportNumberOfDTCByServerityMaskRecord</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="222"/>
-        <source>$08: reportDTCBySeverityMaskRecord</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="227"/>
-        <source>$09: reportSeverityInformationOfDTC</source>
-        <translation type="unfinished"></translation>
+        <location filename="../diagnose/serviceType/service_22.ui" line="225"/>
+        <source>Delete</source>
+        <translation type="unfinished">删除</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_22.ui" line="232"/>
-        <source>$0A: reportSupportedDTC</source>
+        <source>Delete All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="237"/>
-        <source>$0B: reportFirstTestFailedDTC</source>
-        <translation type="unfinished"></translation>
+        <location filename="../diagnose/serviceType/service_22.ui" line="239"/>
+        <source>Load DIDs Frome CSV</source>
+        <translation type="unfinished">从CSV加载DIDS</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="242"/>
-        <source>$0C: reportFirstConfirmedDTC</source>
-        <translation type="unfinished"></translation>
+        <location filename="../diagnose/serviceType/service_22.ui" line="246"/>
+        <source>Export To CSV</source>
+        <translation type="unfinished">导出到CSV</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="247"/>
-        <source>$0D: reportMostRecentTestFailedDTC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="252"/>
-        <source>$0E: reportMostRecentConfirmedDTC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="257"/>
-        <source>$0F: reportMirrorMemoryDTCByStatusMask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="262"/>
-        <source>$10: reportMirrorMemoryDTCExtDataRecordByDTCNumber</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="267"/>
-        <source>$11: reportNumerOfMirrorMemoryDTCByStatusMask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="272"/>
-        <source>$12: reportNumberOfEmissionsOBDDTCByStatusMask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="277"/>
-        <source>$13: reportEmissionRelatedOBDDTCByStatusMask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="282"/>
-        <source>$14: reportDTCFaultDetectionCounter</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="287"/>
-        <source>$15: reportDTCWithPermanentStatus</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="292"/>
-        <source>$16: reportDTCExtDataRecordByRecordNumber</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="297"/>
-        <source>$17: reportUserDefMemoryDTCByStatusMask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="302"/>
-        <source>$18: reportUserDefMemoryDTCSnapshotRecordByDTCNumber</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="307"/>
-        <source>$19: reportUserDefMemoryDTCExtDataRecordByDTCNumber</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="328"/>
         <source>Report type:</source>
-        <translation type="unfinished">上报类型：</translation>
+        <translation type="obsolete">上报类型：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="335"/>
         <source>Suppress positive response</source>
-        <translation type="unfinished">无需正响应</translation>
+        <translation type="obsolete">无需正响应</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="402"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="804"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1358"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1744"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1897"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2166"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2287"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2404"/>
-        <source>Bit 0: Test Failed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="409"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="811"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1365"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1751"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1904"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2173"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2294"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2411"/>
-        <source>Bit 1: Test Failed This Operation Cycle</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="416"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="818"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1372"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1758"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1911"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2180"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2301"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2418"/>
-        <source>Bit 2: Pending DTC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="423"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="825"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1379"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1765"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1918"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2187"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2308"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2425"/>
-        <source>Bit 3: Confirmed DTC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="430"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="832"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1386"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1772"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1925"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2194"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2315"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2432"/>
-        <source>Bit 4: Test Not Completed Since Last Year</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="437"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="839"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1393"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1779"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1932"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2201"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2322"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2439"/>
-        <source>Bit 5: Test Failed Since Last Year</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="444"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="846"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1400"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1786"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1939"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2208"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2329"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2446"/>
-        <source>Bit 6: Test Not Completed This Operation Cycle</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="451"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1407"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1793"/>
-        <source>Bit 7: Warning Indicator Requested</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="475"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="739"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1332"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1714"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2107"/>
         <source>DTC Status Mask:</source>
-        <translation type="unfinished">DTC状态掩码：</translation>
+        <translation type="obsolete">DTC状态掩码：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="482"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="777"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1351"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1737"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1868"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2139"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2260"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2377"/>
         <source>DTC Status Mask fields</source>
-        <translation type="unfinished">DTC状态掩码域</translation>
+        <translation type="obsolete">DTC状态掩码域</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="522"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1132"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2055"/>
         <source>DTCExtendedDataRecord:</source>
-        <translation type="unfinished">DTC扩展数据记录：</translation>
+        <translation type="obsolete">DTC扩展数据记录：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="592"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="932"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1075"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1455"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2000"/>
         <source>DTC Bytes:</source>
-        <translation type="unfinished">DTC字节：</translation>
+        <translation type="obsolete">DTC字节：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="603"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="943"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1086"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1466"/>
         <source>High</source>
-        <translation type="unfinished">高</translation>
+        <translation type="obsolete">高</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="617"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="957"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1100"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1480"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2025"/>
         <source>Medium</source>
-        <translation type="unfinished">中</translation>
+        <translation type="obsolete">中</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="631"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="971"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1114"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1494"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2039"/>
         <source>Low</source>
-        <translation type="unfinished">低</translation>
+        <translation type="obsolete">低</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="647"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="989"/>
         <source>DTCSnapShotRecord:</source>
-        <translation type="unfinished">DTC快照记录：</translation>
+        <translation type="obsolete">DTC快照记录：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="695"/>
         <source>DTCStoredDataRecordNumber:</source>
-        <translation type="unfinished">DTC存储数据记录数字：</translation>
+        <translation type="obsolete">DTC存储数据记录数字：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="853"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1946"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2215"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2336"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2453"/>
-        <source>Bit 7: Warning indicator Requested</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="866"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="996"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1139"/>
         <source>MemorySelection:</source>
-        <translation type="unfinished">缓存选择：</translation>
+        <translation type="obsolete">缓存选择：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1200"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1578"/>
         <source>DTC Severity Mask:</source>
-        <translation type="unfinished">DTC重要掩码：</translation>
+        <translation type="obsolete">DTC重要掩码：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1219"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1601"/>
         <source>DTC Severity Mask fields</source>
-        <translation type="unfinished">DTC重要掩码域</translation>
+        <translation type="obsolete">DTC重要掩码域</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1229"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1611"/>
-        <source>Bit 0: Reserved - UnAssigned</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1239"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1621"/>
-        <source>Bit 1: Reserved - UnAssigned</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1249"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1631"/>
-        <source>Bit 2: Reserved - UnAssigned</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1259"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1641"/>
-        <source>Bit 3: Reserved - UnAssigned</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1269"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1651"/>
-        <source>Bit 4: Reserved - UnAssigned</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1276"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1658"/>
-        <source>Bit 5: Failure requests maintenance only.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1283"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1665"/>
-        <source>Bit 6: Failure require a check at the next halt.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1290"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1672"/>
-        <source>Bit 7: Failure require immediate check</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1540"/>
-        <location filename="../diagnose/serviceType/service_22.ui" line="1823"/>
         <source>FunctionalGroupIdentifier:</source>
-        <translation type="unfinished">功能性分组ID：</translation>
+        <translation type="obsolete">功能性分组ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2011"/>
         <source>Hight</source>
-        <translation type="unfinished">高</translation>
+        <translation type="obsolete">高</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_22.ui" line="2507"/>
+        <location filename="../diagnose/serviceType/service_22.ui" line="311"/>
         <source>Request Data:</source>
         <translation type="unfinished">请求数据：</translation>
     </message>
@@ -5794,9 +5803,13 @@ Console</source>
         <translation type="unfinished">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_23.ui" line="57"/>
         <source>Input/Output Control By Identifier</source>
-        <translation type="unfinished">通过ID控制输入输出</translation>
+        <translation type="obsolete">通过ID控制输入输出</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="57"/>
+        <source>Read Memory By Address</source>
+        <translation type="unfinished">通过地址读取内存</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_23.ui" line="86"/>
@@ -5804,77 +5817,95 @@ Console</source>
         <translation type="unfinished">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_23.ui" line="140"/>
+        <location filename="../diagnose/serviceType/service_23.ui" line="117"/>
         <source>Request ID:</source>
         <translation type="unfinished">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_23.ui" line="147"/>
+        <location filename="../diagnose/serviceType/service_23.ui" line="138"/>
         <source>Response ID:</source>
         <translation type="unfinished">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_23.ui" line="154"/>
+        <location filename="../diagnose/serviceType/service_23.ui" line="158"/>
         <source>Physical Request</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_23.ui" line="161"/>
+        <location filename="../diagnose/serviceType/service_23.ui" line="168"/>
         <source>Functional Request</source>
         <translation type="unfinished">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_23.ui" line="179"/>
+        <location filename="../diagnose/serviceType/service_23.ui" line="184"/>
+        <source>Memory Address(hex):</source>
+        <translation type="unfinished">内存地址(16进制)：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="191"/>
+        <source>Data Size:</source>
+        <translation type="unfinished">数据大小：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="201"/>
+        <source>Data Size Length:</source>
+        <translation type="unfinished">数据大小长度：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="209"/>
+        <location filename="../diagnose/serviceType/service_23.ui" line="233"/>
+        <source>1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="214"/>
+        <location filename="../diagnose/serviceType/service_23.ui" line="238"/>
+        <source>2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="219"/>
+        <location filename="../diagnose/serviceType/service_23.ui" line="243"/>
+        <source>3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="224"/>
+        <location filename="../diagnose/serviceType/service_23.ui" line="248"/>
+        <source>4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_23.ui" line="256"/>
+        <source>Memory Address Length:</source>
+        <translation type="unfinished">内存地址长度：</translation>
+    </message>
+    <message>
         <source>dataIdentifier:</source>
-        <translation type="unfinished">数据ID：</translation>
+        <translation type="obsolete">数据ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_23.ui" line="206"/>
         <source>Use IO Control Parameter</source>
-        <translation type="unfinished">通过IO控制参数</translation>
+        <translation type="obsolete">通过IO控制参数</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_23.ui" line="216"/>
         <source>Add Control Mask Bits</source>
-        <translation type="unfinished">添加掩码位控制</translation>
+        <translation type="obsolete">添加掩码位控制</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_23.ui" line="227"/>
         <source>ioControlParameter:</source>
-        <translation type="unfinished">IO控制参数：</translation>
+        <translation type="obsolete">IO控制参数：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_23.ui" line="235"/>
-        <source>$00: returnControlToECU</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_23.ui" line="240"/>
-        <source>$01: resetToDefault</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_23.ui" line="245"/>
-        <source>$02: freezeCurrentState</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_23.ui" line="250"/>
-        <source>$03: shortTermAdjustment</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_23.ui" line="260"/>
         <source>ControlState:</source>
-        <translation type="unfinished">控制状态：</translation>
+        <translation type="obsolete">控制状态：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_23.ui" line="277"/>
         <source>ControlEnableMask:</source>
-        <translation type="unfinished">控制开启掩码：</translation>
+        <translation type="obsolete">控制开启掩码：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_23.ui" line="335"/>
+        <location filename="../diagnose/serviceType/service_23.ui" line="323"/>
         <source>Request Data:</source>
         <translation type="unfinished">请求数据：</translation>
     </message>
@@ -5892,9 +5923,13 @@ Console</source>
         <translation type="unfinished">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_24.ui" line="57"/>
         <source>Routine Control</source>
-        <translation type="unfinished">常规控制</translation>
+        <translation type="obsolete">常规控制</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="57"/>
+        <source>Read Scaling Data By Identifier</source>
+        <translation type="unfinished">通过ID读取变量</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_24.ui" line="86"/>
@@ -5907,62 +5942,48 @@ Console</source>
         <translation type="unfinished">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_24.ui" line="131"/>
+        <location filename="../diagnose/serviceType/service_24.ui" line="134"/>
         <source>Response ID:</source>
         <translation type="unfinished">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_24.ui" line="158"/>
+        <location filename="../diagnose/serviceType/service_24.ui" line="154"/>
         <source>Physical Request</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_24.ui" line="165"/>
+        <location filename="../diagnose/serviceType/service_24.ui" line="164"/>
         <source>Functional Request</source>
         <translation type="unfinished">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_24.ui" line="185"/>
+        <location filename="../diagnose/serviceType/service_24.ui" line="174"/>
+        <source>Request bytes(hex)</source>
+        <translation type="unfinished">请求字节(16进制)</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_24.ui" line="182"/>
+        <source>DataIdentifier:</source>
+        <translation type="unfinished">数据ID：</translation>
+    </message>
+    <message>
         <source>Routine Control Type:</source>
-        <translation type="unfinished">常规控制类型:</translation>
+        <translation type="obsolete">常规控制类型:</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_24.ui" line="199"/>
         <source>RoutineIdentifier:</source>
-        <translation type="unfinished">常规ID：</translation>
+        <translation type="obsolete">常规ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_24.ui" line="211"/>
-        <source>$00:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_24.ui" line="216"/>
-        <source>$01: startRoutine</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_24.ui" line="221"/>
-        <source>$02: stopRoutine</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_24.ui" line="226"/>
-        <source>$03: requestRoutineResults</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_24.ui" line="234"/>
         <source>Suppress positive response</source>
-        <translation type="unfinished">无需正响应</translation>
+        <translation type="obsolete">无需正响应</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_24.ui" line="261"/>
         <source>RoutineControlOptionRecord:</source>
-        <translation type="unfinished">常规控制选项记录：</translation>
+        <translation type="obsolete">常规控制选项记录：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_24.ui" line="310"/>
+        <location filename="../diagnose/serviceType/service_24.ui" line="235"/>
         <source>Request Data:</source>
         <translation type="unfinished">请求数据：</translation>
     </message>
@@ -5970,160 +5991,118 @@ Console</source>
 <context>
     <name>Service_25</name>
     <message>
-        <location filename="../diagnose/serviceType/service_25.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation type="obsolete">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_25.ui" line="38"/>
         <source>Job Description:</source>
-        <translation type="unfinished">任务描述：</translation>
+        <translation type="obsolete">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_25.ui" line="57"/>
         <source>Request Download</source>
-        <translation type="unfinished">请求下载</translation>
+        <translation type="obsolete">请求下载</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_25.ui" line="86"/>
         <source>Launch</source>
-        <translation type="unfinished">运行</translation>
+        <translation type="obsolete">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_25.ui" line="117"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation type="obsolete">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_25.ui" line="131"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation type="obsolete">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_25.ui" line="154"/>
-        <source>Physical Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_25.ui" line="161"/>
         <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
+        <translation type="obsolete">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_25.ui" line="173"/>
         <source>Request bytes(hex):</source>
-        <translation type="unfinished">请求字节(16进制)：</translation>
+        <translation type="obsolete">请求字节(16进制)：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_25.ui" line="230"/>
         <source>Request Data:</source>
-        <translation type="unfinished">请求数据：</translation>
+        <translation type="obsolete">请求数据：</translation>
     </message>
 </context>
 <context>
     <name>Service_26</name>
     <message>
-        <location filename="../diagnose/serviceType/service_26.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation type="obsolete">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_26.ui" line="38"/>
         <source>Job Description:</source>
-        <translation type="unfinished">任务描述：</translation>
+        <translation type="obsolete">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_26.ui" line="57"/>
         <source>Request Upload</source>
-        <translation type="unfinished">请求上传</translation>
+        <translation type="obsolete">请求上传</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_26.ui" line="86"/>
         <source>Launch</source>
-        <translation type="unfinished">运行</translation>
+        <translation type="obsolete">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_26.ui" line="117"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation type="obsolete">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_26.ui" line="154"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation type="obsolete">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_26.ui" line="161"/>
-        <source>Physical Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_26.ui" line="168"/>
         <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
+        <translation type="obsolete">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_26.ui" line="180"/>
         <source>Request bytes(hex)</source>
-        <translation type="unfinished">请求字节(16进制)</translation>
+        <translation type="obsolete">请求字节(16进制)</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_26.ui" line="250"/>
         <source>Request Data:</source>
-        <translation type="unfinished">请求数据：</translation>
+        <translation type="obsolete">请求数据：</translation>
     </message>
 </context>
 <context>
     <name>Service_27</name>
     <message>
-        <location filename="../diagnose/serviceType/service_27.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation type="obsolete">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_27.ui" line="38"/>
         <source>Job Description:</source>
-        <translation type="unfinished">任务描述：</translation>
+        <translation type="obsolete">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_27.ui" line="57"/>
         <source>Transfer Data</source>
-        <translation type="unfinished">传输数据</translation>
+        <translation type="obsolete">传输数据</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_27.ui" line="86"/>
         <source>Launch</source>
-        <translation type="unfinished">运行</translation>
+        <translation type="obsolete">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_27.ui" line="124"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation type="obsolete">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_27.ui" line="131"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation type="obsolete">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_27.ui" line="158"/>
-        <source>Physical Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_27.ui" line="165"/>
         <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
+        <translation type="obsolete">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_27.ui" line="177"/>
         <source>Request bytes(hex):</source>
-        <translation type="unfinished">请求字节(16进制)：</translation>
+        <translation type="obsolete">请求字节(16进制)：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_27.ui" line="253"/>
         <source>Request Data:</source>
-        <translation type="unfinished">请求数据：</translation>
+        <translation type="obsolete">请求数据：</translation>
     </message>
 </context>
 <context>
@@ -6139,9 +6118,13 @@ Console</source>
         <translation type="unfinished">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_28.ui" line="57"/>
         <source>Request Transfer Exit</source>
-        <translation type="unfinished">退出请求传输</translation>
+        <translation type="obsolete">退出请求传输</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="57"/>
+        <source>Communication Control</source>
+        <translation type="unfinished">通信控制</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_28.ui" line="86"/>
@@ -6149,32 +6132,518 @@ Console</source>
         <translation type="unfinished">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_28.ui" line="140"/>
+        <location filename="../diagnose/serviceType/service_28.ui" line="138"/>
         <source>Request ID:</source>
         <translation type="unfinished">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_28.ui" line="147"/>
+        <location filename="../diagnose/serviceType/service_28.ui" line="158"/>
         <source>Response ID:</source>
         <translation type="unfinished">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_28.ui" line="154"/>
+        <location filename="../diagnose/serviceType/service_28.ui" line="165"/>
         <source>Physical Request</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_28.ui" line="161"/>
+        <location filename="../diagnose/serviceType/service_28.ui" line="184"/>
+        <source>Control Type:</source>
+        <translation type="unfinished">控制类型：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="191"/>
+        <source>Suppress positive response</source>
+        <translation type="unfinished">无需正响应</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="199"/>
+        <source>$00: enableRxAndTx</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="204"/>
+        <source>$01: enableRxAndDisableTx</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="209"/>
+        <source>$02: disableRxAndEnableTx</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="214"/>
+        <source>$03: disableRxAndTx</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="219"/>
+        <source>$04: enableRxAndDisableTxWithEnhancedAddressInformation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="224"/>
+        <source>$05: enableRxAndTxWithEnhancedAddressInformation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="252"/>
+        <source>Message Type</source>
+        <translation type="unfinished">消息类型</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="258"/>
+        <source>Normal Communication</source>
+        <translation type="unfinished">普通通信</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="265"/>
+        <source>Network Management</source>
+        <translation type="unfinished">网络管理</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="290"/>
+        <source>Network Type</source>
+        <translation type="unfinished">网络类型</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="296"/>
+        <source>All Networks</source>
+        <translation type="unfinished">所有网络</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="308"/>
+        <source>Specific Network</source>
+        <translation type="unfinished">指定网络</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="319"/>
+        <source>1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="324"/>
+        <source>2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="329"/>
+        <source>3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="334"/>
+        <source>4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="339"/>
+        <source>5</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="344"/>
+        <source>6</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="349"/>
+        <source>7</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="354"/>
+        <source>8</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="359"/>
+        <source>9</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="364"/>
+        <source>10</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="369"/>
+        <source>11</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="374"/>
+        <source>12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="379"/>
+        <source>13</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="384"/>
+        <source>14</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="394"/>
+        <source>This Network</source>
+        <translation type="unfinished">当前网络</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_28.ui" line="117"/>
         <source>Functional Request</source>
         <translation type="unfinished">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_28.ui" line="173"/>
         <source>Request bytes(hex):</source>
-        <translation type="unfinished">请求字节(16进制)：</translation>
+        <translation type="obsolete">请求字节(16进制)：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_28.ui" line="230"/>
+        <location filename="../diagnose/serviceType/service_28.ui" line="447"/>
+        <source>Request Data:</source>
+        <translation type="unfinished">请求数据：</translation>
+    </message>
+</context>
+<context>
+    <name>Service_2A</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished">任务描述：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="57"/>
+        <source>Read Data By Periodic Identifier</source>
+        <translation type="unfinished">通过周期ID读取数据</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished">运行</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="120"/>
+        <source>Request ID:</source>
+        <translation type="unfinished">请求ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="140"/>
+        <source>Response ID:</source>
+        <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="154"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="164"/>
+        <source>Functional Request</source>
+        <translation type="unfinished">功能性请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="180"/>
+        <source>Report rate:</source>
+        <translation type="unfinished">上报速率：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="194"/>
+        <source>$01: sendAtSlowRate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="199"/>
+        <source>$02: sendAtMediumRate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="204"/>
+        <source>$03: sendAtFastRate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="209"/>
+        <source>$04: stopSending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="217"/>
+        <source>StopSending</source>
+        <translation type="unfinished">停止发送</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="246"/>
+        <source>Index</source>
+        <translation type="unfinished">索引</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="251"/>
+        <source>ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="259"/>
+        <source>Add</source>
+        <translation type="unfinished">添加</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="282"/>
+        <source>Delete</source>
+        <translation type="unfinished">删除</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="330"/>
+        <source>Request Data:</source>
+        <translation type="unfinished">请求数据：</translation>
+    </message>
+</context>
+<context>
+    <name>Service_2C</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished">任务描述：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="60"/>
+        <source>Dynamically Define Data Identifier</source>
+        <translation type="unfinished">动态定义数据ID</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="92"/>
+        <source>Launch</source>
+        <translation type="unfinished">运行</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="133"/>
+        <source>Response ID:</source>
+        <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="153"/>
+        <source>Request ID:</source>
+        <translation type="unfinished">请求ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="160"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="170"/>
+        <source>Functional Request</source>
+        <translation type="unfinished">功能性请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="190"/>
+        <source>Define by:</source>
+        <translation type="unfinished">定义：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="210"/>
+        <source>$01: defineByIdentifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="215"/>
+        <source>$02: defineByMemoryAddress</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="220"/>
+        <source>$03: clearDynamicallyDefinedDataIdentifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="230"/>
+        <source>Data Records:</source>
+        <translation type="unfinished">数据记录：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="266"/>
+        <source>DID number:</source>
+        <translation type="unfinished">DID数字：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="280"/>
+        <source>F2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="285"/>
+        <source>F3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2C.ui" line="380"/>
+        <source>Request Data:</source>
+        <translation type="unfinished">请求数据：</translation>
+    </message>
+</context>
+<context>
+    <name>Service_2e</name>
+    <message>
+        <location filename="../diagnose/serviceType/Service_2e.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_2e.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished">任务描述：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_2e.ui" line="57"/>
+        <source>Write Data By Identifier</source>
+        <translation type="unfinished">以ID写数据</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_2e.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished">运行</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_2e.ui" line="120"/>
+        <source>Request ID:</source>
+        <translation type="unfinished">请求ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_2e.ui" line="140"/>
+        <source>Response ID:</source>
+        <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_2e.ui" line="154"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_2e.ui" line="164"/>
+        <source>Functional Request</source>
+        <translation type="unfinished">功能性请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_2e.ui" line="178"/>
+        <source>DataIdentifier:</source>
+        <translation type="unfinished">数据ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_2e.ui" line="185"/>
+        <source>DataRecord:</source>
+        <translation type="unfinished">数据记录：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_2e.ui" line="244"/>
+        <source>Request Data:</source>
+        <translation type="unfinished">请求数据：</translation>
+    </message>
+</context>
+<context>
+    <name>Service_2f</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished">任务描述：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="57"/>
+        <source>Input/Output Control By Identifier</source>
+        <translation type="unfinished">通过ID控制输入输出</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished">运行</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="140"/>
+        <source>Request ID:</source>
+        <translation type="unfinished">请求ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="147"/>
+        <source>Response ID:</source>
+        <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="154"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="164"/>
+        <source>Functional Request</source>
+        <translation type="unfinished">功能性请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="182"/>
+        <source>dataIdentifier:</source>
+        <translation type="unfinished">数据ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="209"/>
+        <source>Use IO Control Parameter</source>
+        <translation type="unfinished">通过IO控制参数</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="219"/>
+        <source>Add Control Mask Bits</source>
+        <translation type="unfinished">添加掩码位控制</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="230"/>
+        <source>ioControlParameter:</source>
+        <translation type="unfinished">IO控制参数：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="238"/>
+        <source>$00: returnControlToECU</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="243"/>
+        <source>$01: resetToDefault</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="248"/>
+        <source>$02: freezeCurrentState</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="253"/>
+        <source>$03: shortTermAdjustment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="263"/>
+        <source>ControlState:</source>
+        <translation type="unfinished">控制状态：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="280"/>
+        <source>ControlEnableMask:</source>
+        <translation type="unfinished">控制开启掩码：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_2f.ui" line="338"/>
         <source>Request Data:</source>
         <translation type="unfinished">请求数据：</translation>
     </message>
@@ -6182,54 +6651,40 @@ Console</source>
 <context>
     <name>Service_30</name>
     <message>
-        <location filename="../diagnose/serviceType/service_30.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation type="obsolete">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_30.ui" line="38"/>
         <source>Job Description:</source>
-        <translation type="unfinished">任务描述：</translation>
+        <translation type="obsolete">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_30.ui" line="57"/>
         <source>Write DIDs Function Block</source>
-        <translation type="unfinished">写DIDs功能块</translation>
+        <translation type="obsolete">写DIDs功能块</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_30.ui" line="86"/>
         <source>Launch</source>
-        <translation type="unfinished">运行</translation>
+        <translation type="obsolete">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_30.ui" line="144"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation type="obsolete">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_30.ui" line="151"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation type="obsolete">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_30.ui" line="205"/>
         <source>Add DataIdentifier</source>
-        <translation type="unfinished">添加数据ID</translation>
+        <translation type="obsolete">添加数据ID</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_30.ui" line="212"/>
         <source>Delete</source>
-        <translation type="unfinished">删除</translation>
+        <translation type="obsolete">删除</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_30.ui" line="219"/>
-        <source>Delete All</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_30.ui" line="226"/>
         <source>Load DIDs Frome CSV</source>
-        <translation type="unfinished">从CSV加载DIDS</translation>
+        <translation type="obsolete">从CSV加载DIDS</translation>
     </message>
 </context>
 <context>
@@ -6245,9 +6700,13 @@ Console</source>
         <translation type="unfinished">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_31.ui" line="57"/>
         <source>Security Access Function Block</source>
-        <translation type="unfinished">安全密钥功能块</translation>
+        <translation type="obsolete">安全密钥功能块</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="57"/>
+        <source>Routine Control</source>
+        <translation type="unfinished">常规控制</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_31.ui" line="86"/>
@@ -6255,70 +6714,101 @@ Console</source>
         <translation type="unfinished">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_31.ui" line="144"/>
+        <location filename="../diagnose/serviceType/service_31.ui" line="124"/>
         <source>Request ID:</source>
         <translation type="unfinished">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_31.ui" line="151"/>
+        <location filename="../diagnose/serviceType/service_31.ui" line="131"/>
         <source>Response ID:</source>
         <translation type="unfinished">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_31.ui" line="161"/>
+        <location filename="../diagnose/serviceType/service_31.ui" line="158"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="168"/>
+        <source>Functional Request</source>
+        <translation type="unfinished">功能性请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="188"/>
+        <source>Routine Control Type:</source>
+        <translation type="unfinished">常规控制类型:</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="202"/>
+        <source>RoutineIdentifier:</source>
+        <translation type="unfinished">常规ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="214"/>
+        <source>$00:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="219"/>
+        <source>$01: startRoutine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="224"/>
+        <source>$02: stopRoutine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="229"/>
+        <source>$03: requestRoutineResults</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="264"/>
+        <source>RoutineControlOptionRecord:</source>
+        <translation type="unfinished">常规控制选项记录：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_31.ui" line="313"/>
+        <source>Request Data:</source>
+        <translation type="unfinished">请求数据：</translation>
+    </message>
+    <message>
         <source>Request Seed:</source>
-        <translation type="unfinished">请求种子：</translation>
+        <translation type="obsolete">请求种子：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_31.ui" line="167"/>
-        <location filename="../diagnose/serviceType/service_31.ui" line="242"/>
         <source>Access Type:</source>
-        <translation type="unfinished">密钥类型：</translation>
+        <translation type="obsolete">密钥类型：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_31.ui" line="190"/>
         <source>DataRecord:</source>
-        <translation type="unfinished">数据记录：</translation>
+        <translation type="obsolete">数据记录：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_31.ui" line="203"/>
         <source>Send Key:</source>
-        <translation type="unfinished">发送密钥：</translation>
+        <translation type="obsolete">发送密钥：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_31.ui" line="222"/>
+        <location filename="../diagnose/serviceType/service_31.ui" line="237"/>
         <source>Suppress positive response</source>
         <translation type="unfinished">无需正响应</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_31.ui" line="249"/>
         <source>Key By :</source>
-        <translation type="unfinished">密钥：</translation>
+        <translation type="obsolete">密钥：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_31.ui" line="257"/>
         <source>Manual</source>
-        <translation type="unfinished">手动</translation>
+        <translation type="obsolete">手动</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_31.ui" line="262"/>
         <source>Script</source>
-        <translation type="unfinished">脚本</translation>
+        <translation type="obsolete">脚本</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_31.ui" line="283"/>
         <source>Key:</source>
-        <translation type="unfinished">密钥：</translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_31.ui" line="330"/>
-        <source>DLL:  </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_31.ui" line="355"/>
-        <source>Load DLL</source>
-        <translation type="unfinished"></translation>
+        <translation type="obsolete">密钥：</translation>
     </message>
 </context>
 <context>
@@ -6334,9 +6824,38 @@ Console</source>
         <translation type="unfinished">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_34.ui" line="57"/>
+        <location filename="../diagnose/serviceType/service_34.ui" line="117"/>
+        <source>Request ID:</source>
+        <translation type="unfinished">请求ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="131"/>
+        <source>Response ID:</source>
+        <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="154"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="164"/>
+        <source>Functional Request</source>
+        <translation type="unfinished">功能性请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="176"/>
+        <source>Request bytes(hex):</source>
+        <translation type="unfinished">请求字节(16进制)：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_34.ui" line="233"/>
+        <source>Request Data:</source>
+        <translation type="unfinished">请求数据：</translation>
+    </message>
+    <message>
         <source>Download Function Block</source>
-        <translation type="unfinished">下载功能块</translation>
+        <translation type="obsolete">下载功能块</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_34.ui" line="86"/>
@@ -6344,298 +6863,705 @@ Console</source>
         <translation type="unfinished">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_34.ui" line="96"/>
+        <location filename="../diagnose/serviceType/service_34.ui" line="57"/>
         <source>Request Download</source>
         <translation type="unfinished">请求下载</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_34.ui" line="122"/>
-        <source>DataFormatIdentifier</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_34.ui" line="129"/>
         <source>AddressAndLengthFormatIdentifier</source>
-        <translation type="unfinished">数据和长度ID</translation>
+        <translation type="obsolete">数据和长度ID</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_34.ui" line="136"/>
         <source>MemoryAddress:</source>
-        <translation type="unfinished">内存地址：</translation>
+        <translation type="obsolete">内存地址：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_34.ui" line="143"/>
         <source>MemorySize:</source>
-        <translation type="unfinished">内存大小：</translation>
+        <translation type="obsolete">内存大小：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_34.ui" line="186"/>
         <source>Transfer Data</source>
-        <translation type="unfinished">传输数据</translation>
+        <translation type="obsolete">传输数据</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_34.ui" line="192"/>
         <source>Firmware:</source>
-        <translation type="unfinished">固件：</translation>
+        <translation type="obsolete">固件：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_34.ui" line="202"/>
         <source>Load File</source>
-        <translation type="unfinished">加载文件</translation>
+        <translation type="obsolete">加载文件</translation>
     </message>
 </context>
 <context>
-    <name>Service_7</name>
+    <name>Service_35</name>
     <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="14"/>
+        <location filename="../diagnose/serviceType/service_35.ui" line="14"/>
         <source>Form</source>
         <translation type="unfinished">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="38"/>
+        <location filename="../diagnose/serviceType/service_35.ui" line="38"/>
         <source>Job Description:</source>
         <translation type="unfinished">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="57"/>
-        <source>Communication Control</source>
-        <translation type="unfinished">通信控制</translation>
+        <location filename="../diagnose/serviceType/service_35.ui" line="57"/>
+        <source>Request Upload</source>
+        <translation type="unfinished">请求上传</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="86"/>
+        <location filename="../diagnose/serviceType/service_35.ui" line="86"/>
         <source>Launch</source>
         <translation type="unfinished">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="117"/>
-        <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="138"/>
+        <location filename="../diagnose/serviceType/service_35.ui" line="117"/>
         <source>Request ID:</source>
         <translation type="unfinished">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="158"/>
+        <location filename="../diagnose/serviceType/service_35.ui" line="154"/>
         <source>Response ID:</source>
         <translation type="unfinished">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="165"/>
+        <location filename="../diagnose/serviceType/service_35.ui" line="161"/>
         <source>Physical Request</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="181"/>
-        <source>Control Type:</source>
-        <translation type="unfinished">控制类型：</translation>
+        <location filename="../diagnose/serviceType/service_35.ui" line="171"/>
+        <source>Functional Request</source>
+        <translation type="unfinished">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="188"/>
-        <source>Suppress positive response</source>
-        <translation type="unfinished">无需正响应</translation>
+        <location filename="../diagnose/serviceType/service_35.ui" line="183"/>
+        <source>Request bytes(hex)</source>
+        <translation type="unfinished">请求字节(16进制)</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="196"/>
-        <source>$00: enableRxAndTx</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="201"/>
-        <source>$01: enableRxAndDisableTx</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="206"/>
-        <source>$02: disableRxAndEnableTx</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="211"/>
-        <source>$03: disableRxAndTx</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="216"/>
-        <source>$04: enableRxAndDisableTxWithEnhancedAddressInformation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="221"/>
-        <source>$05: enableRxAndTxWithEnhancedAddressInformation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="249"/>
-        <source>Message Type</source>
-        <translation type="unfinished">消息类型</translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="255"/>
-        <source>Normal Communication</source>
-        <translation type="unfinished">普通通信</translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="262"/>
-        <source>Network Management</source>
-        <translation type="unfinished">网络管理</translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="287"/>
-        <source>Network Type</source>
-        <translation type="unfinished">网络类型</translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="293"/>
-        <source>All Networks</source>
-        <translation type="unfinished">所有网络</translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="302"/>
-        <source>Specific Network</source>
-        <translation type="unfinished">指定网络</translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="310"/>
-        <source>1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="315"/>
-        <source>2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="320"/>
-        <source>3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="325"/>
-        <source>4</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="330"/>
-        <source>5</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="335"/>
-        <source>6</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="340"/>
-        <source>7</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="345"/>
-        <source>8</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="350"/>
-        <source>9</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="355"/>
-        <source>10</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="360"/>
-        <source>11</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="365"/>
-        <source>12</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="370"/>
-        <source>13</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="375"/>
-        <source>14</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="385"/>
-        <source>This Network</source>
-        <translation type="unfinished">当前网络</translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_7.ui" line="435"/>
+        <location filename="../diagnose/serviceType/service_35.ui" line="253"/>
         <source>Request Data:</source>
         <translation type="unfinished">请求数据：</translation>
     </message>
 </context>
 <context>
-    <name>Service_8</name>
+    <name>Service_36</name>
     <message>
-        <location filename="../diagnose/serviceType/service_8.ui" line="14"/>
+        <location filename="../diagnose/serviceType/service_36.ui" line="14"/>
         <source>Form</source>
         <translation type="unfinished">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_8.ui" line="38"/>
+        <location filename="../diagnose/serviceType/service_36.ui" line="38"/>
         <source>Job Description:</source>
         <translation type="unfinished">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_8.ui" line="57"/>
-        <source>Tester Present</source>
-        <translation type="unfinished">用户设定</translation>
+        <location filename="../diagnose/serviceType/service_36.ui" line="57"/>
+        <source>Transfer Data</source>
+        <translation type="unfinished">传输数据</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_8.ui" line="86"/>
+        <location filename="../diagnose/serviceType/service_36.ui" line="86"/>
         <source>Launch</source>
         <translation type="unfinished">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_8.ui" line="117"/>
-        <source>Physical Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_8.ui" line="124"/>
-        <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_8.ui" line="131"/>
-        <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_8.ui" line="145"/>
+        <location filename="../diagnose/serviceType/service_36.ui" line="124"/>
         <source>Request ID:</source>
         <translation type="unfinished">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_8.ui" line="182"/>
+        <location filename="../diagnose/serviceType/service_36.ui" line="131"/>
+        <source>Response ID:</source>
+        <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_36.ui" line="158"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_36.ui" line="168"/>
+        <source>Functional Request</source>
+        <translation type="unfinished">功能性请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_36.ui" line="180"/>
+        <source>Request bytes(hex):</source>
+        <translation type="unfinished">请求字节(16进制)：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_36.ui" line="256"/>
+        <source>Request Data:</source>
+        <translation type="unfinished">请求数据：</translation>
+    </message>
+</context>
+<context>
+    <name>Service_37</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_37.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_37.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished">任务描述：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_37.ui" line="57"/>
+        <source>Request Transfer Exit</source>
+        <translation type="unfinished">退出请求传输</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_37.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished">运行</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_37.ui" line="140"/>
+        <source>Request ID:</source>
+        <translation type="unfinished">请求ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_37.ui" line="147"/>
+        <source>Response ID:</source>
+        <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_37.ui" line="154"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_37.ui" line="164"/>
+        <source>Functional Request</source>
+        <translation type="unfinished">功能性请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_37.ui" line="176"/>
+        <source>Request bytes(hex):</source>
+        <translation type="unfinished">请求字节(16进制)：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_37.ui" line="233"/>
+        <source>Request Data:</source>
+        <translation type="unfinished">请求数据：</translation>
+    </message>
+</context>
+<context>
+    <name>Service_3D</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_3D.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3D.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished">任务描述：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3D.ui" line="57"/>
+        <source>Write Memory By Address</source>
+        <translation type="unfinished">通过地址写缓存</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3D.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished">运行</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3D.ui" line="137"/>
+        <source>Response ID:</source>
+        <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3D.ui" line="151"/>
+        <source>Request ID:</source>
+        <translation type="unfinished">请求ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3D.ui" line="158"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3D.ui" line="168"/>
+        <source>Functional Request</source>
+        <translation type="unfinished">功能性请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3D.ui" line="180"/>
+        <source>Request bytes(hex)</source>
+        <translation type="unfinished">请求字节(16进制)</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3D.ui" line="237"/>
+        <source>Request Data:</source>
+        <translation type="unfinished">请求数据：</translation>
+    </message>
+</context>
+<context>
+    <name>Service_3e</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_3e.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3e.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished">任务描述：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3e.ui" line="57"/>
+        <source>Tester Present</source>
+        <translation type="unfinished">用户设定</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3e.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished">运行</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3e.ui" line="117"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3e.ui" line="127"/>
+        <source>Functional Request</source>
+        <translation type="unfinished">功能性请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3e.ui" line="134"/>
+        <source>Response ID:</source>
+        <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3e.ui" line="148"/>
+        <source>Request ID:</source>
+        <translation type="unfinished">请求ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_3e.ui" line="185"/>
         <source>$00: zeroSubfunction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_8.ui" line="190"/>
+        <location filename="../diagnose/serviceType/service_3e.ui" line="193"/>
         <source>Suppress positive response</source>
         <translation type="unfinished">无需正响应</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_8.ui" line="197"/>
+        <location filename="../diagnose/serviceType/service_3e.ui" line="200"/>
         <source>Subfunction:</source>
         <translation type="unfinished">子功能：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_8.ui" line="245"/>
+        <location filename="../diagnose/serviceType/service_3e.ui" line="248"/>
+        <source>Request Data:</source>
+        <translation type="unfinished">请求数据：</translation>
+    </message>
+</context>
+<context>
+    <name>Service_7</name>
+    <message>
+        <source>Form</source>
+        <translation type="obsolete">窗体</translation>
+    </message>
+    <message>
+        <source>Job Description:</source>
+        <translation type="obsolete">任务描述：</translation>
+    </message>
+    <message>
+        <source>Communication Control</source>
+        <translation type="obsolete">通信控制</translation>
+    </message>
+    <message>
+        <source>Launch</source>
+        <translation type="obsolete">运行</translation>
+    </message>
+    <message>
+        <source>Functional Request</source>
+        <translation type="obsolete">功能性请求</translation>
+    </message>
+    <message>
+        <source>Request ID:</source>
+        <translation type="obsolete">请求ID：</translation>
+    </message>
+    <message>
+        <source>Response ID:</source>
+        <translation type="obsolete">回复ID：</translation>
+    </message>
+    <message>
+        <source>Control Type:</source>
+        <translation type="obsolete">控制类型：</translation>
+    </message>
+    <message>
+        <source>Suppress positive response</source>
+        <translation type="obsolete">无需正响应</translation>
+    </message>
+    <message>
+        <source>Message Type</source>
+        <translation type="obsolete">消息类型</translation>
+    </message>
+    <message>
+        <source>Normal Communication</source>
+        <translation type="obsolete">普通通信</translation>
+    </message>
+    <message>
+        <source>Network Management</source>
+        <translation type="obsolete">网络管理</translation>
+    </message>
+    <message>
+        <source>Network Type</source>
+        <translation type="obsolete">网络类型</translation>
+    </message>
+    <message>
+        <source>All Networks</source>
+        <translation type="obsolete">所有网络</translation>
+    </message>
+    <message>
+        <source>Specific Network</source>
+        <translation type="obsolete">指定网络</translation>
+    </message>
+    <message>
+        <source>This Network</source>
+        <translation type="obsolete">当前网络</translation>
+    </message>
+    <message>
+        <source>Request Data:</source>
+        <translation type="obsolete">请求数据：</translation>
+    </message>
+</context>
+<context>
+    <name>Service_8</name>
+    <message>
+        <source>Form</source>
+        <translation type="obsolete">窗体</translation>
+    </message>
+    <message>
+        <source>Job Description:</source>
+        <translation type="obsolete">任务描述：</translation>
+    </message>
+    <message>
+        <source>Tester Present</source>
+        <translation type="obsolete">用户设定</translation>
+    </message>
+    <message>
+        <source>Launch</source>
+        <translation type="obsolete">运行</translation>
+    </message>
+    <message>
+        <source>Functional Request</source>
+        <translation type="obsolete">功能性请求</translation>
+    </message>
+    <message>
+        <source>Response ID:</source>
+        <translation type="obsolete">回复ID：</translation>
+    </message>
+    <message>
+        <source>Request ID:</source>
+        <translation type="obsolete">请求ID：</translation>
+    </message>
+    <message>
+        <source>Suppress positive response</source>
+        <translation type="obsolete">无需正响应</translation>
+    </message>
+    <message>
+        <source>Subfunction:</source>
+        <translation type="obsolete">子功能：</translation>
+    </message>
+    <message>
+        <source>Request Data:</source>
+        <translation type="obsolete">请求数据：</translation>
+    </message>
+</context>
+<context>
+    <name>Service_83</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_83.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_83.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished">任务描述：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_83.ui" line="57"/>
+        <source>Access Timing Parameter</source>
+        <translation type="unfinished">时间参数</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_83.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished">运行</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_83.ui" line="133"/>
+        <source>Response ID:</source>
+        <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_83.ui" line="140"/>
+        <source>Request ID:</source>
+        <translation type="unfinished">请求ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_83.ui" line="167"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_83.ui" line="177"/>
+        <source>Functional Request</source>
+        <translation type="unfinished">功能性请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_83.ui" line="189"/>
+        <source>Request bytes(hex)</source>
+        <translation type="unfinished">请求字节(16进制)</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_83.ui" line="246"/>
+        <source>Request Data:</source>
+        <translation type="unfinished">请求数据：</translation>
+    </message>
+</context>
+<context>
+    <name>Service_84</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_84.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_84.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished">任务描述：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_84.ui" line="57"/>
+        <source>Secured Data Transmission</source>
+        <translation type="unfinished">安全数据传输</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_84.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished">运行</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_84.ui" line="130"/>
+        <source>Request ID:</source>
+        <translation type="unfinished">请求ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_84.ui" line="150"/>
+        <source>Response ID:</source>
+        <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_84.ui" line="157"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_84.ui" line="167"/>
+        <source>Functional Request</source>
+        <translation type="unfinished">功能性请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_84.ui" line="179"/>
+        <source>Request bytes(hex)</source>
+        <translation type="unfinished">请求字节(16进制)</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_84.ui" line="236"/>
+        <source>Request Data:</source>
+        <translation type="unfinished">请求数据：</translation>
+    </message>
+</context>
+<context>
+    <name>Service_85</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_85.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_85.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished">任务描述：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_85.ui" line="57"/>
+        <source>Control DTC Setting</source>
+        <translation type="unfinished">受控DTC传输</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_85.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished">运行</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_85.ui" line="124"/>
+        <source>Response ID:</source>
+        <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_85.ui" line="144"/>
+        <source>Request ID:</source>
+        <translation type="unfinished">请求ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_85.ui" line="158"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_85.ui" line="168"/>
+        <source>Functional Request</source>
+        <translation type="unfinished">功能性请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_85.ui" line="185"/>
+        <source>$00:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_85.ui" line="190"/>
+        <source>$01: on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_85.ui" line="195"/>
+        <source>$02: off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_85.ui" line="203"/>
+        <source>DTC Setting Type:</source>
+        <translation type="unfinished">DTC设置类型：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_85.ui" line="210"/>
+        <source>Suppress positive response</source>
+        <translation type="unfinished">无需正响应</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_85.ui" line="258"/>
+        <source>Request Data:</source>
+        <translation type="unfinished">请求数据：</translation>
+    </message>
+</context>
+<context>
+    <name>Service_86</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_86.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_86.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished">任务描述：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_86.ui" line="57"/>
+        <source>Response On Event</source>
+        <translation type="unfinished">事件回复</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_86.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished">运行</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_86.ui" line="120"/>
+        <source>Request ID:</source>
+        <translation type="unfinished">请求ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_86.ui" line="147"/>
+        <source>Response ID:</source>
+        <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_86.ui" line="154"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_86.ui" line="164"/>
+        <source>Functional Request</source>
+        <translation type="unfinished">功能性请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_86.ui" line="176"/>
+        <source>Request bytes(hex)</source>
+        <translation type="unfinished">请求字节(16进制)</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_86.ui" line="233"/>
+        <source>Request Data:</source>
+        <translation type="unfinished">请求数据：</translation>
+    </message>
+</context>
+<context>
+    <name>Service_87</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_87.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_87.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished">任务描述：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_87.ui" line="57"/>
+        <source>Link Control</source>
+        <translation type="unfinished">连接控制</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_87.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished">运行</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_87.ui" line="117"/>
+        <source>Request ID:</source>
+        <translation type="unfinished">请求ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_87.ui" line="124"/>
+        <source>Response ID:</source>
+        <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_87.ui" line="154"/>
+        <source>Physical Request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_87.ui" line="164"/>
+        <source>Functional Request</source>
+        <translation type="unfinished">功能性请求</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_87.ui" line="176"/>
+        <source>Request bytes(hex)</source>
+        <translation type="unfinished">请求字节(16进制)</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_87.ui" line="233"/>
         <source>Request Data:</source>
         <translation type="unfinished">请求数据：</translation>
     </message>
@@ -6643,54 +7569,40 @@ Console</source>
 <context>
     <name>Service_9</name>
     <message>
-        <location filename="../diagnose/serviceType/service_9.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation type="obsolete">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_9.ui" line="38"/>
         <source>Job Description:</source>
-        <translation type="unfinished">任务描述：</translation>
+        <translation type="obsolete">任务描述：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_9.ui" line="57"/>
         <source>Access Timing Parameter</source>
-        <translation type="unfinished">时间参数</translation>
+        <translation type="obsolete">时间参数</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_9.ui" line="86"/>
         <source>Launch</source>
-        <translation type="unfinished">运行</translation>
+        <translation type="obsolete">运行</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_9.ui" line="133"/>
         <source>Response ID:</source>
-        <translation type="unfinished">回复ID：</translation>
+        <translation type="obsolete">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_9.ui" line="140"/>
         <source>Request ID:</source>
-        <translation type="unfinished">请求ID：</translation>
+        <translation type="obsolete">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_9.ui" line="167"/>
-        <source>Physical Request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/serviceType/service_9.ui" line="174"/>
         <source>Functional Request</source>
-        <translation type="unfinished">功能性请求</translation>
+        <translation type="obsolete">功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_9.ui" line="186"/>
         <source>Request bytes(hex)</source>
-        <translation type="unfinished">请求字节(16进制)</translation>
+        <translation type="obsolete">请求字节(16进制)</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_9.ui" line="243"/>
         <source>Request Data:</source>
-        <translation type="unfinished">请求数据：</translation>
+        <translation type="obsolete">请求数据：</translation>
     </message>
 </context>
 <context>
@@ -6852,49 +7764,254 @@ Console</source>
         <translation type="unfinished">物理性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_ecureset.ui" line="188"/>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="191"/>
         <source>$00: ISOSAEReserved</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_ecureset.ui" line="193"/>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="196"/>
         <source>$01: hardReset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_ecureset.ui" line="198"/>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="201"/>
         <source>$02: keyOffOnReset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_ecureset.ui" line="203"/>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="206"/>
         <source>$03: softReset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_ecureset.ui" line="208"/>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="211"/>
         <source>$04: enableRapidPowerShutDown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_ecureset.ui" line="213"/>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="216"/>
         <source>$05: disableRapidPowerShutDown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_ecureset.ui" line="221"/>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="224"/>
         <source>Reset Type:</source>
         <translation type="unfinished">重置类型：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_ecureset.ui" line="228"/>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="231"/>
         <source>Suppress positive response</source>
         <translation type="unfinished">无需正响应</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_ecureset.ui" line="276"/>
+        <location filename="../diagnose/serviceType/service_ecureset.ui" line="279"/>
         <source>Request Data:</source>
         <translation type="unfinished">请求数据：</translation>
+    </message>
+</context>
+<context>
+    <name>Service_FB</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_FB.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FB.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished">任务描述：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FB.ui" line="57"/>
+        <source>Write DIDs Function Block</source>
+        <translation type="unfinished">写DIDs功能块</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FB.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished">运行</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FB.ui" line="144"/>
+        <source>Response ID:</source>
+        <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FB.ui" line="151"/>
+        <source>Request ID:</source>
+        <translation type="unfinished">请求ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FB.ui" line="205"/>
+        <source>Add DataIdentifier</source>
+        <translation type="unfinished">添加数据ID</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FB.ui" line="212"/>
+        <source>Delete</source>
+        <translation type="unfinished">删除</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FB.ui" line="219"/>
+        <source>Delete All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FB.ui" line="226"/>
+        <source>Load DIDs Frome CSV</source>
+        <translation type="unfinished">从CSV加载DIDS</translation>
+    </message>
+</context>
+<context>
+    <name>Service_FC</name>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished">任务描述：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="57"/>
+        <source>Security Access Function Block</source>
+        <translation type="unfinished">安全密钥功能块</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished">运行</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="144"/>
+        <source>Request ID:</source>
+        <translation type="unfinished">请求ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="151"/>
+        <source>Response ID:</source>
+        <translation type="unfinished">回复ID：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="161"/>
+        <source>Request Seed:</source>
+        <translation type="unfinished">请求种子：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="167"/>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="242"/>
+        <source>Access Type:</source>
+        <translation type="unfinished">密钥类型：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="190"/>
+        <source>DataRecord:</source>
+        <translation type="unfinished">数据记录：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="203"/>
+        <source>Send Key:</source>
+        <translation type="unfinished">发送密钥：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="222"/>
+        <source>Suppress positive response</source>
+        <translation type="unfinished">无需正响应</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="249"/>
+        <source>Key By :</source>
+        <translation type="unfinished">密钥：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="257"/>
+        <source>Manual</source>
+        <translation type="unfinished">手动</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="262"/>
+        <source>Script</source>
+        <translation type="unfinished">脚本</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="283"/>
+        <source>Key:</source>
+        <translation type="unfinished">密钥：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="330"/>
+        <source>DLL:  </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/Service_FC.ui" line="355"/>
+        <source>Load DLL</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Service_FD</name>
+    <message>
+        <location filename="../diagnose/serviceType/service_FD.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished">窗体</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FD.ui" line="38"/>
+        <source>Job Description:</source>
+        <translation type="unfinished">任务描述：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FD.ui" line="57"/>
+        <source>Download Function Block</source>
+        <translation type="unfinished">下载功能块</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FD.ui" line="86"/>
+        <source>Launch</source>
+        <translation type="unfinished">运行</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FD.ui" line="96"/>
+        <source>Request Download</source>
+        <translation type="unfinished">请求下载</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FD.ui" line="122"/>
+        <source>DataFormatIdentifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FD.ui" line="129"/>
+        <source>AddressAndLengthFormatIdentifier</source>
+        <translation type="unfinished">数据和长度ID</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FD.ui" line="136"/>
+        <source>MemoryAddress:</source>
+        <translation type="unfinished">内存地址：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FD.ui" line="143"/>
+        <source>MemorySize:</source>
+        <translation type="unfinished">内存大小：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FD.ui" line="186"/>
+        <source>Transfer Data</source>
+        <translation type="unfinished">传输数据</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FD.ui" line="192"/>
+        <source>Firmware:</source>
+        <translation type="unfinished">固件：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_FD.ui" line="202"/>
+        <source>Load File</source>
+        <translation type="unfinished">加载文件</translation>
     </message>
 </context>
 <context>
@@ -6940,32 +8057,32 @@ Console</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="186"/>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="189"/>
         <source>Size of Key(bytes):</source>
         <translation type="unfinished">密钥值长度(比特)：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="218"/>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="221"/>
         <source>Suppress positive response</source>
         <translation type="unfinished">无需正响应</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="238"/>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="241"/>
         <source>Access Type:</source>
         <translation type="unfinished">密钥类型：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="246"/>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="249"/>
         <source>$00: ISOSAEReserved</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="281"/>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="284"/>
         <source>Seed/Key(Hex):</source>
         <translation type="unfinished">种子/密钥(16进制)：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="334"/>
+        <location filename="../diagnose/serviceType/service_scrtyaccess.ui" line="337"/>
         <source>Request Data:</source>
         <translation type="unfinished">请求数据：</translation>
     </message>
@@ -7201,112 +8318,112 @@ Console</source>
         <translation>Sapy集成开发工具</translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="54"/>
+        <location filename="../script/pythonIDE.ui" line="55"/>
         <source>Import Sapy Files</source>
         <translation>导入Sapy文件</translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="173"/>
+        <location filename="../script/pythonIDE.ui" line="175"/>
         <source>clear</source>
         <translation>清除</translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="225"/>
+        <location filename="../script/pythonIDE.ui" line="227"/>
         <source>File</source>
         <translation>文件</translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="234"/>
+        <location filename="../script/pythonIDE.ui" line="236"/>
         <source>Run</source>
         <translation>运行</translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="256"/>
+        <location filename="../script/pythonIDE.ui" line="258"/>
         <source>toolBar</source>
         <translation>工具栏</translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="279"/>
+        <location filename="../script/pythonIDE.ui" line="281"/>
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="282"/>
+        <location filename="../script/pythonIDE.ui" line="284"/>
         <source>Ctrl+S</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="291"/>
+        <location filename="../script/pythonIDE.ui" line="293"/>
         <source>New File</source>
         <translation>新建文件</translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="294"/>
+        <location filename="../script/pythonIDE.ui" line="296"/>
         <source>New a python file</source>
         <translation>新建Python文件</translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="303"/>
+        <location filename="../script/pythonIDE.ui" line="305"/>
         <source>Open</source>
         <translation>打开文件</translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="306"/>
+        <location filename="../script/pythonIDE.ui" line="308"/>
         <source>Open a python file</source>
         <translation>打开Python文件</translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="315"/>
-        <location filename="../script/pythonIDE.ui" line="318"/>
+        <location filename="../script/pythonIDE.ui" line="317"/>
+        <location filename="../script/pythonIDE.ui" line="320"/>
         <source>Test Run</source>
         <translation>运行</translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="321"/>
+        <location filename="../script/pythonIDE.ui" line="323"/>
         <source>Ctrl+R</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="330"/>
-        <location filename="../script/pythonIDE.ui" line="333"/>
+        <location filename="../script/pythonIDE.ui" line="332"/>
+        <location filename="../script/pythonIDE.ui" line="335"/>
         <source>Test Run All Files</source>
         <translation>测运行所有文件</translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="336"/>
+        <location filename="../script/pythonIDE.ui" line="338"/>
         <source>Ctrl+Shift+R</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="345"/>
+        <location filename="../script/pythonIDE.ui" line="347"/>
         <source>Save As</source>
         <translation>另存为</translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.cpp" line="199"/>
+        <location filename="../script/pythonIDE.cpp" line="221"/>
         <source>pythonIDE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.cpp" line="199"/>
+        <location filename="../script/pythonIDE.cpp" line="221"/>
         <source>Cannot read file %1:
 %2.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.cpp" line="515"/>
-        <location filename="../script/pythonIDE.cpp" line="621"/>
-        <location filename="../script/pythonIDE.cpp" line="698"/>
+        <location filename="../script/pythonIDE.cpp" line="539"/>
+        <location filename="../script/pythonIDE.cpp" line="646"/>
+        <location filename="../script/pythonIDE.cpp" line="722"/>
         <source>File(*.sapy)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.cpp" line="716"/>
+        <location filename="../script/pythonIDE.cpp" line="740"/>
         <source>*.sapy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.cpp" line="757"/>
+        <location filename="../script/pythonIDE.cpp" line="781"/>
         <source>(*.sapy *.py)</source>
         <translation type="unfinished"></translation>
     </message>

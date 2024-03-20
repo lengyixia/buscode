@@ -5,6 +5,7 @@
 #include <QDir>
 #include <QMessageBox>
 #include <QMetaType>
+#include <QRegularExpression>
 
 Log2Csv::Log2Csv(QWidget *parent) :
     QDialog(parent),
@@ -29,12 +30,20 @@ void Log2Csv::on_pbImportBinLogFile_clicked()
 {
     QFileDialog dialog(this);
         dialog.setFileMode(QFileDialog::ExistingFile);
-        dialog.setNameFilter(tr("BusInsight Log Files (*.bin *.asc *.blf)"));
+        dialog.setNameFilter(tr("BusInsight Log Files (*.blf)"));
 
 
     if (dialog.exec()) {
+        QRegularExpression re("[\u4e00-\u9fa5]");
+        QRegularExpressionMatch match = re.match(dialog.selectedFiles().at(0));
+        if(match.hasMatch())
+        {
+            QMessageBox::information(this, tr("Warning"),tr("There should be no Chinese characters in the path!"));
+            return;
+        }
+
         m_logFileInputName = dialog.selectedFiles().at(0);
-        // 其他操作...
+
         QFileInfo fileInfo(m_logFileInputName);
         m_logFileOutputName = fileInfo.absolutePath() +"/"+ fileInfo.baseName() + SUFFIX_CSV;
 

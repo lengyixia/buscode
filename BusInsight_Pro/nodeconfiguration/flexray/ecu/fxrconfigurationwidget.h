@@ -21,6 +21,8 @@ public:
     explicit FxrConfigurationWidget(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs,bool fromEcu,QWidget *parent = nullptr);
     ~FxrConfigurationWidget();
 
+    void setActive(bool active);
+
 private slots:
     void onFxrMsgModelDataChanged(const QModelIndex &topLeft,const QModelIndex &bottomRight);
     void onFxrSigModelDataChanged(const QModelIndex &topLeft,const QModelIndex &bottomRight);
@@ -29,6 +31,16 @@ private slots:
 
     void on_msgTableView_clicked(const QModelIndex &index);
     void onContextMenuRequested(const QPoint &pos);
+
+    void on_copyBtn_clicked();
+
+    void on_addBtn_clicked();
+
+    void on_delBtn_clicked();
+
+    void on_enablebtn_clicked();
+
+    void on_disableBtn_clicked();
 
 private:
     void initMsgView(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs);
