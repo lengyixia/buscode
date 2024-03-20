@@ -1189,30 +1189,32 @@ int wbGetCanSamplePointList(const wb_int8_t *chnName, wb_uint64_t rate, SamplePo
         if(response.size()<8)
             return ERR_DEVICE_RESPONSE_INVALID;
         wb_uint64_t rate=0;
+        //第一字节为波特率
         for(auto iter=CanRateMap.begin();iter!=CanRateMap.end();iter++)
         {
             if(iter->second==response.at(0))
             {
                 rate= iter->first;
             }
-        }
+        }       
         response.erase(response.begin());
-        int  num =response.size()/8;
+        //后面字节为采样点列表，7个字节为一组
+        int  num =response.size()/7;
         if(*sampleListLen<num)
             return ERR_NO_ENOUGH_SPACE;
         for(int i=0;i<num;i++)
         {
             sampleList[i].baudrate=rate;
             uint16_t sampler;
-            memcpy(&sampler,response.data()+0+8*i,2);
+            memcpy(&sampler,response.data()+0+7*i,2);
             sampler=changeEndian(sampler);
             sampleList[i].sample=sampler/10.0;
             //byte2: config mode
-            sampleList[i].pro_seg= response.at(3+8*i);
-            sampleList[i].phase_seg1= response.at(4+8*i);
-            sampleList[i].phase_seg2= response.at(5+8*i);
-            sampleList[i].preDivider= response.at(6+8*i);
-            sampleList[i].rJumpwidth= response.at(7+8*i);
+            sampleList[i].pro_seg= response.at(2+7*i);
+            sampleList[i].phase_seg1= response.at(3+7*i);
+            sampleList[i].phase_seg2= response.at(4+7*i);
+            sampleList[i].preDivider= response.at(5+7*i);
+            sampleList[i].rJumpwidth= response.at(6+7*i);
         }
         *sampleListLen=num;
     }

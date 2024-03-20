@@ -1730,3 +1730,9 @@ void DeviceConfig::on_comboBox_2_currentIndexChanged(int)
     int chnIdx = ui->fxrGroupBox->title().split("-").at(1).toInt();
     queryFxrSettings(chnIdx);
 }
+
+void DeviceConfig::on_btnCan1BtList_clicked()
+{
+
+}
+

@@ -87,6 +87,16 @@ bool DevClient::setAlias(BusType protocol, int channel, const QString &alis)
     tearr->append(txstr.toLatin1());
     connection->PackDataAndSendToDev(tearr,0);
 
+    /// @date: 2024.03.20 change by mahg
+    /// @brief:修改完别名必须发保存命令，让下位机保存别名参数，不然断电会消失
+    PByteArr save;
+    if(!USERMANAGER->tryGetPraw(save))
+        save=std::make_shared<QByteArray>("\xAF\x80\xC0");
+    else
+        *save="\xAF\x80\xC0";
+    connection->PackDataAndSendToDev(save,0);
+    //--------------------------------------------
+
     emit channelInfoChange();
     return true;
 }
