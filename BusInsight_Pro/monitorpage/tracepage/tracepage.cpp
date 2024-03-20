@@ -229,7 +229,7 @@ void TracePage::addsignalselect(const QString &winName, const QString &signalNam
             {
                 if(!page->addSignal(chnname,signalName))
                 {
-                    AppMessageBox::information(this,"Tip","There are added signals that have been ignored.");
+                    AppMessageBox::information(this,tr("Tip"),tr("There are added signals that have been ignored."));
                 }
                 break;
             }
@@ -265,7 +265,7 @@ void TracePage::searchText(bool findNext)
 {
     if(!m_pauseAct->isChecked())
     {
-        AppMessageBox::information(this,"Tip","The search function only supports use in pause mode.");
+        AppMessageBox::information(this,tr("Tip"),tr("The search function only supports use in pause mode."));
         return;
     }
 

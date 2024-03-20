@@ -137,7 +137,7 @@ void CanConfigurationWidget::addsignalselect(const QString &winName, const QStri
             {
                 if(!page->addSignal(chnname,signalName))
                 {
-                    AppMessageBox::information(this,"Tip","There are added signals that have been ignored.");
+                    AppMessageBox::information(this,tr("Tip"),tr("There are added signals that have been ignored."));
                 }
                 break;
             }
@@ -404,7 +404,7 @@ void CanConfigurationWidget::on_findBtn_clicked()
     }
     if(msgIdx==-1)
     {
-        AppMessageBox::information(this,"Find failed",QString("There is no signal for %1").arg(sigName));
+        AppMessageBox::information(this,tr("Find failed"),QString(tr("There is no signal for %1")).arg(sigName));
         return;
     }
     m_sigmodel->setActivedMsgIdx(msgIdx);

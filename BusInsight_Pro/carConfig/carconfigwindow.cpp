@@ -152,10 +152,10 @@ bool CarConfigWindow::parseXlsxFile(const QString &fileName)
     qDebug() << "mergedCells.size():" << mergedCells.size();
     if(mergedCells.size() < 500) //进行简单区分，后续可能会有问题
     {
-        AppMessageBox::information(this, "Tip","Please load the configuration table file '.xlsx'.");
+        AppMessageBox::information(this, tr("Tip"),tr("Please load the configuration table file '.xlsx'."));
         return false;
     }
-    AppMessageBox::information(this,"Tip","Please continue loading the solution result file '.xlsx'.");
+    AppMessageBox::information(this,tr("Tip"),tr("Please continue loading the solution result file '.xlsx'."));
     if(!calXlsxFileResult())
     {
         return false;
@@ -570,14 +570,14 @@ void CarConfigWindow::on_startBtn_clicked()
     const QString vChnName = ui->chnComboBox->currentText();
     if(vChnName.isEmpty())
     {
-        AppMessageBox::information(this,"Start Failed","Bus interface name cannot be empty.");
+        AppMessageBox::information(this,tr("Start Failed"),tr("Bus interface name cannot be empty."));
         return;
     }
 
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
     if(!dbObj.isLoadDatabase(Channel(Channel::FxrChannel,vChnName)))
     {
-        AppMessageBox::information(this,"Start Failed","Please load the database before using this feature.");
+        AppMessageBox::information(this,tr("Start Failed"),tr("Please load the database before using this feature."));
         return;
     }
 

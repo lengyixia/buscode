@@ -112,7 +112,7 @@ void CanStatisticsWidget::startStatistics(const QString &vname)
         stopStatistics(vname);
         Q_ASSERT(m_startBoxMap.contains(vname));
         m_startBoxMap[vname]->setChecked(false);
-        AppMessageBox::critical(this,"Execution Error",QString("Enable statistics for %1 failed,please check the device and try again.").arg(vname));
+        AppMessageBox::critical(this,tr("Execution Error"),QString(tr("Enable statistics for %1 failed,please check the device and try again.")).arg(vname));
     }
 }
 

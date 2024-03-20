@@ -217,7 +217,7 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                     if(msgdata->getPeriod()==0)
                     {
                         if(t==1) return false;
-                        AppMessageBox::information(nullptr,"Setting Failed","If period set as zero,the times must be one.");
+                        AppMessageBox::information(nullptr,tr("Setting Failed"),tr("If period set as zero,the times must be one."));
                         return false;
                     }
                     msgdata->setTimes(t);

@@ -71,7 +71,7 @@ void DatabasePage::on_ok_clicked()
 
     if(!flag)
     {
-        AppMessageBox::critical(this,"Database Load Error","An error occurred while loading database.");
+        AppMessageBox::critical(this,tr("Database Load Error"),tr("An error occurred while loading database."));
     }
 }
 

@@ -76,9 +76,39 @@
         <source>search signal</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="140"/>
+        <source>Tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="140"/>
+        <source>There are added signals that have been ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="407"/>
+        <source>Find failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="407"/>
+        <source>There is no signal for %1</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CanMsgModel</name>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="220"/>
+        <source>Setting Failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="220"/>
+        <source>If period set as zero,the times must be one.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="332"/>
         <source>Message Name</source>
@@ -261,6 +291,16 @@
         <source>Reset</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../monitorpage/statistics/canstatisticswidget.cpp" line="115"/>
+        <source>Execution Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/canstatisticswidget.cpp" line="115"/>
+        <source>Enable statistics for %1 failed,please check the device and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CarConfigWindow</name>
@@ -325,8 +365,40 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../carconfig/carconfigwindow.cpp" line="155"/>
+        <location filename="../carconfig/carconfigwindow.cpp" line="158"/>
+        <source>Tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../carconfig/carconfigwindow.cpp" line="155"/>
+        <source>Please load the configuration table file &apos;.xlsx&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../carconfig/carconfigwindow.cpp" line="158"/>
+        <source>Please continue loading the solution result file &apos;.xlsx&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../carconfig/carconfigwindow.cpp" line="171"/>
         <source>Excel Files (*.xlsx)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../carconfig/carconfigwindow.cpp" line="573"/>
+        <location filename="../carconfig/carconfigwindow.cpp" line="580"/>
+        <source>Start Failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../carconfig/carconfigwindow.cpp" line="573"/>
+        <source>Bus interface name cannot be empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../carconfig/carconfigwindow.cpp" line="580"/>
+        <source>Please load the database before using this feature.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -416,6 +488,16 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="132"/>
+        <source>Tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="132"/>
+        <source>There are added signals that have been ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../monitorpage/datawindow/datawindow.cpp" line="204"/>
         <source>Find failed</source>
         <translation type="unfinished"></translation>
@@ -478,6 +560,16 @@
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../configurepage/databasepage.cpp" line="74"/>
+        <source>Database Load Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../configurepage/databasepage.cpp" line="74"/>
+        <source>An error occurred while loading database.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DbDisplayDialog</name>
@@ -504,6 +596,11 @@
     <message>
         <location filename="../dbdisplaydialog/dbdisplaydialog.cpp" line="46"/>
         <source>Yes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../dbdisplaydialog/dbdisplaydialog.cpp" line="46"/>
+        <source>No</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -993,6 +1090,18 @@
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="86"/>
         <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1591"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1615"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1637"/>
+        <source>Input Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1591"/>
+        <source>Only values between 0 and 99999 can be entered.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1564,6 +1673,16 @@
         <source>Disable All Messages</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="183"/>
+        <source>Tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="183"/>
+        <source>There are added signals that have been ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>FxrSigModel</name>
@@ -1639,6 +1758,16 @@
 <context>
     <name>GraphicWidget</name>
     <message>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="772"/>
+        <source>Tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="772"/>
+        <source>There are added signals that have been ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="782"/>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="805"/>
         <source>Please confirm deletion</source>
@@ -1652,6 +1781,16 @@
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="805"/>
         <source>This operation will permanently delete this signal and cannot be undone. Please operate with caution.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="831"/>
+        <source>Find failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="831"/>
+        <source>There is no signal for %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1754,6 +1893,16 @@
     <message>
         <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="154"/>
         <source>Disable All Messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="209"/>
+        <source>Tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="209"/>
+        <source>There are added signals that have been ignored.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1875,6 +2024,16 @@
         <source>Reset</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../monitorpage/statistics/linstatisticswidget.cpp" line="111"/>
+        <source>Execution Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/statistics/linstatisticswidget.cpp" line="111"/>
+        <source>Enable statistics for %1 failed,please check the device and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Log2Csv</name>
@@ -1964,6 +2123,16 @@
     <message>
         <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="147"/>
         <source>Filter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="239"/>
+        <source>Tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="239"/>
+        <source>Please wait for the log to load before conducting a search.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2322,8 +2491,24 @@ Setting   </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../mainwindow.cpp" line="882"/>
+        <location filename="../mainwindow.cpp" line="897"/>
+        <source>Create Failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="882"/>
+        <source>Cannot create multiple can statistic window.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../mainwindow.cpp" line="889"/>
         <source>CAN Statistics Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="897"/>
+        <source>Cannot create multiple lin statistic window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2520,6 +2705,24 @@ Setting   </source>
     <message>
         <location filename="../devicesetting/msgsenderdialog.ui" line="377"/>
         <source>Clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/msgsenderdialog.cpp" line="70"/>
+        <location filename="../devicesetting/msgsenderdialog.cpp" line="79"/>
+        <location filename="../devicesetting/msgsenderdialog.cpp" line="116"/>
+        <source>Send Failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/msgsenderdialog.cpp" line="70"/>
+        <location filename="../devicesetting/msgsenderdialog.cpp" line="116"/>
+        <source>No connected devices detected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/msgsenderdialog.cpp" line="79"/>
+        <source>The length of the command should be an even number.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2860,6 +3063,48 @@ Setting   </source>
     <message>
         <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="267"/>
         <source>BusInsight Log Files (*.blf)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="359"/>
+        <source>Tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="359"/>
+        <source>There are added id that have been ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="419"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="426"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="431"/>
+        <source>Input Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="419"/>
+        <source>Please enter the number in hexadecimal format as &quot;0x**&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="426"/>
+        <source>The format of the number input is incorrect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="431"/>
+        <source>The number cannot be zero.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="436"/>
+        <source>Add Failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="436"/>
+        <source>Message 0x%1 in the node already Exists in the list,the other same infos will not display!</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5534,6 +5779,22 @@ Setting   </source>
     <message>
         <location filename="../monitorpage/tracepage/tracepage.ui" line="20"/>
         <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="232"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="268"/>
+        <source>Tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="232"/>
+        <source>There are added signals that have been ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="268"/>
+        <source>The search function only supports use in pause mode.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

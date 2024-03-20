@@ -67,7 +67,7 @@ void MsgSenderDialog::on_sendBtn_clicked()
     const QString devName = ui->devNamesCb->currentText();
     if(devName.isEmpty())
     {
-        AppMessageBox::information(this,"Send Failed","No connected devices detected.");
+        AppMessageBox::information(this,tr("Send Failed"),tr("No connected devices detected."));
         return;
     }
 
@@ -76,7 +76,7 @@ void MsgSenderDialog::on_sendBtn_clicked()
     text.replace(" ","");
     if(text.size()%2!=0)
     {
-        AppMessageBox::information(this,"Send Failed","The length of the command should be an even number.");
+        AppMessageBox::information(this,tr("Send Failed"),tr("The length of the command should be an even number."));
         return;
     }
 
@@ -113,7 +113,7 @@ void MsgSenderDialog::on_autoRunBtn_clicked()
     const QString devName = ui->devNamesCb->currentText();
     if(devName.isEmpty())
     {
-        AppMessageBox::information(this,"Send Failed","No connected devices detected.");
+        AppMessageBox::information(this,tr("Send Failed"),tr("No connected devices detected."));
         return;
     }
 

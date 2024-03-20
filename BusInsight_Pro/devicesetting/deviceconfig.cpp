@@ -1588,7 +1588,7 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
         QRegExp rx("^[0-9]{0,5}$");
         if(!rx.exactMatch(text))
         {
-            AppMessageBox::information(this,"Input Error","Only values between 0 and 99999 can be entered.");
+            AppMessageBox::information(this,tr("Input Error"),tr("Only values between 0 and 99999 can be entered."));
             item->setText("0");
         }
         return;
@@ -1612,7 +1612,7 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
         }
         else
         {
-            AppMessageBox::information(this,"Input Error",errorTip);
+            AppMessageBox::information(this,tr("Input Error"),errorTip);
             item->setText("");
         }
     }
@@ -1634,7 +1634,7 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
         }
         else
         {
-            AppMessageBox::information(this,"Input Error",errorTip);
+            AppMessageBox::information(this,tr("Input Error"),errorTip);
         }
         item->setText(showStr);
     }
