@@ -119,22 +119,19 @@ void PanelWidget::onNeedDelete(const QString &name)
     removeFunc(name);
 }
 
-void PanelWidget::restoreStyleSheet(const QString &name)
+void PanelWidget::onSelectedFrom(const QString &name)
 {
-    if(!selectName.isEmpty())
+    if(m_formTable.contains(m_lastSelectName))
     {
-        if (m_formTable.contains(selectName))
-        {
-            auto sect = m_formTable[selectName];
-            sect->setStyleSheet(savedStyleSheet);
-        }
+        m_formTable[m_lastSelectName]->setChecked(false);
     }
-
-    selectName = name;
-    if (m_formTable.contains(name)) {
-        auto psf = m_formTable.value(name);
-        savedStyleSheet = psf->styleSheet();
+    if(m_lastSelectName == name)
+    {
+        m_lastSelectName.clear();
+        return;
     }
+    m_formTable[name]->setChecked(true);
+    m_lastSelectName = name;
 }
 
 void PanelWidget::addItem(PanelSignalForm *psf)
@@ -217,7 +214,7 @@ void PanelWidget::onDelActTriggered()
 void PanelWidget::onDelSignalTriggered()
 {
     if(m_formTable.isEmpty()) return;
-    if(!m_formTable.contains(selectName)) return;
+    if(!m_formTable.contains(m_lastSelectName)) return;
 
     QStringList btnNames = {tr("Continue"),tr("Cancel")};
     QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete the signal and cannot be undone. Please operate with caution."),btnNames);
@@ -225,39 +222,13 @@ void PanelWidget::onDelSignalTriggered()
 
     for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)
     {
-        if(it.key() == selectName)
+        if(it.key() == m_lastSelectName)
         {
             it.value()->deleteLater();
             break;
         }
     }
-    m_formTable.remove(selectName);
-}
-
-
-void test()
-{
-    class Solution {
-    public:
-        bool isMonotonic(std::vector<int>& nums) {
-            bool res;
-            int test = 0;
-            int pre = nums.at(0);
-            if(nums.size() == 1) return true;
-            for(size_t i = 1;i < nums.size();++i)
-            {
-                if(nums.at(i) > pre)
-                {
-                    res = 1;
-                }else {
-                    test = 1;
-                }
-                pre = nums.at(i);
-            }
-            if(res == 1 && test == 0)
-                return true;
-        }
-    };
+    m_formTable.remove(m_lastSelectName);
 }
 
 void PanelWidget::onFindActTriggered()
@@ -282,7 +253,8 @@ void PanelWidget::onFindActTriggered()
         AppMessageBox::information(this,tr("Find failed"),QString(tr("There is no signal for %1")).arg(rName));
         return;
     }
-
-    panel->setSelected(true);
+    if(m_formTable.contains(m_lastSelectName)) m_formTable[m_lastSelectName]->setChecked(false);
+    panel->setChecked(true);
+    m_lastSelectName = rName;
     ui->panelScrollAera->ensureWidgetVisible(panel);
 }

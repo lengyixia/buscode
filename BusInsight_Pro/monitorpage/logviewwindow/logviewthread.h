@@ -25,12 +25,8 @@ protected:
     void run() override;
 
 private:
-    int getLogCount();
-
-private:
     bool m_running = true;
     QString m_logPath;
-    int m_logCount = -1;
     int m_startIdx = 0;
 };
 

@@ -4,6 +4,7 @@
 #include "canconfigurationwidget.h"
 #include "canmsgdelegate.h"
 
+#include <QDebug>
 #include <QHBoxLayout>
 
 SendCanMsgWidget::SendCanMsgWidget(QWidget *parent)
@@ -40,12 +41,11 @@ QList<QString> SendCanMsgWidget::getMessageData()
         msgStr += QString("%1,").arg(msg->getTimes());
         msgStr += QString("%1,").arg(msg->getComment());
         QByteArray rowData = msg->getMessage();
-        for(int i =0;i<rowData.size();++i)
+        for(int  j=0;j<rowData.size();++j)
         {
-            msgStr += QString("%1").arg(rowData[i]);
-            if(i+1!=rowData.size()) msgStr += ",";
+            msgStr += QString::number(rowData[j]);
+            if(j+1!=rowData.size()) msgStr += ",";
         }
-
         msgList.append(msgStr);
     }
     return msgList;
@@ -68,7 +68,7 @@ void SendCanMsgWidget::addNewPeriodicMessage(const QList<QString> &list)
         int times = rawDataList[8].toInt();
         QString comment = rawDataList[9];
         QByteArray data;
-        for(int j =9;j<rawDataList.size();++j)
+        for(int j =10;j<rawDataList.size();++j)
         {
             data.push_back(rawDataList[j].toInt());
         }

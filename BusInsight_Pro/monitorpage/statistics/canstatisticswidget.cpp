@@ -311,6 +311,7 @@ void CanStatisticsWidget::onUpdateBusLoad(const QString &rname,int time,double v
 
 void CanStatisticsWidget::onUpdateDiscardFrame(const QString &rname, int discardNum)
 {
+    //qDebug() << discardNum;
     auto pair = parseVirtualName(AppSingleton<ConnObject>::instance().getVirualName(rname));
     if(pair.first.isEmpty()) return;
 

@@ -11,7 +11,6 @@
 #include <typeinfo>
 #include "appinputdialog.h"
 
-bool PanelSignalForm::m_selected = false;
 PanelSignalForm::PanelSignalForm(SignalType type,
                                  SignalInfo sigInfo,
                                  QWidget *parent,
@@ -133,7 +132,7 @@ PanelSignalForm::PanelSignalForm(SignalType type,
     }
     ui->displayValueWidget->adjustSize();
 
-    this->setStyleSheet("PanelSignalForm{border: 1px solid #BEBEBE; border-radius: 3px;}");
+    setChecked(false);
 
     CreateContextMenu();
 
@@ -201,10 +200,8 @@ void PanelSignalForm::CreateContextMenu()
 {
     m_deleteSelf = new QAction("Delete",this);
     m_renameAct = new QAction("Rename",this);
-    m_uncheckAct = new QAction("UnCheck",this);
     m_menu.addAction(m_deleteSelf);
     m_menu.addAction(m_renameAct);
-    m_menu.addAction(m_uncheckAct);
 }
 
 void PanelSignalForm::contextMenuEvent(QContextMenuEvent* event)
@@ -216,10 +213,9 @@ void PanelSignalForm::contextMenuEvent(QContextMenuEvent* event)
 
 void PanelSignalForm::mousePressEvent(QMouseEvent *event)
 {
+    if(event->button()!=Qt::LeftButton) return;
     emit selected(m_signalInfo.m_vname + ":" + m_signalInfo.m_sigName);
-    QString currentStyle = this->styleSheet();
-    currentStyle.replace(QRegularExpression("border:[^;]*;"), "border: 2px solid #0099FF;");
-    setStyleSheet(currentStyle);
+    return QFrame::mousePressEvent(event);
 }
 
 void PanelSignalForm::setCanMove(bool canMove)
@@ -227,11 +223,10 @@ void PanelSignalForm::setCanMove(bool canMove)
     m_canMove = canMove;
 }
 
-void PanelSignalForm::setSelected(bool selected)
+void PanelSignalForm::setChecked(bool checked)
 {
-    QString qssStr = QString("background-color:rgb(240,240,240);border:0px solid black;");
-    if(selected) qssStr += "color:#E0671F";
-    ui->commentEdit->setStyleSheet(qssStr);
+    if(checked) this->setStyleSheet("PanelSignalForm{border: 2px solid #0099FF; border-radius: 3px;}");
+    else this->setStyleSheet("PanelSignalForm{border: 1px solid #BEBEBE; border-radius: 3px;}");
 }
 
 void PanelSignalForm::DoContext(QAction *selectedAction)
@@ -245,10 +240,6 @@ void PanelSignalForm::DoContext(QAction *selectedAction)
         QString text = AppInputDialog::getText(this,"Rename","Please input new signal name.",ui->commentEdit->text());
         if(text.isEmpty()) return;
         ui->commentEdit->setText(text);
-    }
-    else if(selectedAction == m_uncheckAct)
-    {
-        setSelected(false);
     }
 }
 
