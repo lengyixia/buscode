@@ -72,9 +72,11 @@ signals:
     void sigWorkerFinished(const ConvertFinishedState &state);
 public slots:
     void setInputLogName(const QString &logName);
+    void writeData(QList<BusDataFrame>dataframes,bool ok);
+    void writeFinish();
 
 private:
-    bool collectFrameToStringData(QtCSV::StringData &strData, QList<BusDataFrame> &m_frameList);
+    bool collectFrameToStringData(QtCSV::StringData &strData, QList<BusDataFrame> &m_frameList,bool ok);
     bool wirteToCsv(const QtCSV::StringData &strData);
     void parseFromDBC(QtCSV::StringData &strData, BusDataFrame &fd);
     QString formatHexNumber(uint64_t input);
@@ -85,6 +87,8 @@ private:
     QtCSV::Notifier *m_notifier;
     ConvertState m_convertState = ConvertStopped;
     QList<BusDataFrame> m_frameList;
+    QtCSV::StringData strData;
+    int m_time = 0;
 };
 Q_DECLARE_METATYPE(ConvertFinishedState)
 

@@ -1,5 +1,7 @@
 #include "logparser.h"
 #include "conversion.h"
+#include <QThread>
+#include <QApplication>
 
 
 LogParser::LogParser(const QString &fileName, QObject *parent)
@@ -18,6 +20,11 @@ QList<BusDataFrame> LogParser::getQueue()
     return allLogData;
 }
 
+void LogParser::freeQueue()
+{
+    allLogData.clear();
+}
+
 void LogParser::cancelParse()
 {
     m_parseState = ParseStopped;
@@ -26,17 +33,6 @@ void LogParser::cancelParse()
 BLFLogParser::BLFLogParser(const QString &fileName, QObject *parent)
         :LogParser(fileName,parent)
 {
-
-/*
-    //    QString message =
-//    "year : " + QString::number(m_Statistic.mMeasurementStartTime.wYear) + "\n";
-//    message += "month : " + QString::number(m_Statistic.mMeasurementStartTime.wMonth) + "\n";
-//    message += "day : " + QString::number(m_Statistic.mMeasurementStartTime.wDay) + "\n";
-//    message += "hour : " + QString::number(m_Statistic.mMeasurementStartTime.wHour) + "\n";
-//    message += "min : " + QString::number(m_Statistic.mMeasurementStartTime.wMinute) + "\n";
-//    message += "sec : " + QString::number(m_Statistic.mMeasurementStartTime.wSecond) + "\n";
-//    message += "millisec : " + QString::number(m_Statistic.mMeasurementStartTime.wMilliseconds) + "\n";
-*/
     if(!allLogData.empty()){
         allLogData.clear();
     }
@@ -44,13 +40,13 @@ BLFLogParser::BLFLogParser(const QString &fileName, QObject *parent)
 
 BLFLogParser::~BLFLogParser()
 {
-    if (INVALID_HANDLE_VALUE != m_blfFile) {
-        if (BLCloseHandle(m_blfFile)) {
-            qInfo()<<"file close successfully!";
-        } else {
-            qInfo()<<"file close failed!";
-        }
-    }
+//    if (INVALID_HANDLE_VALUE != m_blfFile) {
+//        if (BLCloseHandle(m_blfFile)) {
+//            qInfo()<<"file close successfully!";
+//        } else {
+//            qInfo()<<"file close failed!";
+//        }
+//    }
     qInfo()<<"handle has closed!";
 }
 
@@ -145,14 +141,21 @@ bool BLFLogParser::parseFileToList()
     QDateTime dateTime(day,time); // 设置日期时间
     qint64 StartTimeStamp = dateTime.toMSecsSinceEpoch(); // 获取时间戳（毫秒为单位）
 
+    bool send = false;
     while (m_running) {
+        if(m_parseState == ParseStopped)
+            break;
 
         if(!(bSuccess && BLPeekObject(blfFile,&base)))
         {
+            qDebug() << "read finish...";
+            if(!send)
+                emit resolvedDate(getQueue(),true);
             m_running = false;
             qDebug() << "读完";
             break;
         }
+
         BusDataFrame dataframe;
 
         switch(base.mObjectType) {
@@ -195,8 +198,15 @@ bool BLFLogParser::parseFileToList()
             break;
         }
         pushBack(dataframe);
+        if(getQueue().size() > 100000)
+        {
+           emit resolvedDate(getQueue(),true);
+           send = true;
+        }
     }
 
+    if(m_parseState == ParseRunning)
+        emit readFinish();
     m_parseState = ParseStopped;
     m_running=false;
     BLCloseHandle(blfFile);

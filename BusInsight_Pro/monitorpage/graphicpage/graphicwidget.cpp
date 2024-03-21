@@ -635,7 +635,6 @@ void GraphicWidget::resetAxisRectToUniaxial()
 
 void GraphicWidget::displayLatestData(qint64 currentX)
 {
-//    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart();
     if(m_stopAct->isChecked()) return;
 
     if(m_lastX > currentX)
@@ -649,11 +648,6 @@ void GraphicWidget::displayLatestData(qint64 currentX)
     else if(currentX - m_lastX >= 100)  //100毫秒刷新一次
     {
         m_lastX = currentX;
-//        QDateTime dateTime = QDateTime::fromMSecsSinceEpoch(currentX + timeStart);
-//        QDateTime dateTime1;
-//        dateTime1.setTime(QTime(dateTime.time().hour(), dateTime.time().minute(),
-//                                dateTime.time().second(), dateTime.time().msec()));
-//        double time = dateTime1.toMSecsSinceEpoch();
 
         for(auto it = m_axisRectMap.cbegin();it!=m_axisRectMap.cend();++it)
         {
@@ -960,7 +954,9 @@ void GraphicWidget::onPlotMouseMove(QMouseEvent *event)
         QString DateTime = currentDateTime.toString("yyyy-MM-dd hh:mm:ss.zzz");
         m_tipText->setText(QString("t:%1\n%2").arg(QString::number(m_newXVal, 'f', 3),DateTime));
     }
-    showText(event);   //显示点的值
+//    showText(event);   //显示点的值
+    //拖动同步修改坐标下时间
+    setNoCursorText();
     plot->replot();
 }
 

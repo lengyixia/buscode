@@ -234,6 +234,32 @@ void PanelWidget::onDelSignalTriggered()
     m_formTable.remove(selectName);
 }
 
+
+void test()
+{
+    class Solution {
+    public:
+        bool isMonotonic(std::vector<int>& nums) {
+            bool res;
+            int test = 0;
+            int pre = nums.at(0);
+            if(nums.size() == 1) return true;
+            for(size_t i = 1;i < nums.size();++i)
+            {
+                if(nums.at(i) > pre)
+                {
+                    res = 1;
+                }else {
+                    test = 1;
+                }
+                pre = nums.at(i);
+            }
+            if(res == 1 && test == 0)
+                return true;
+        }
+    };
+}
+
 void PanelWidget::onFindActTriggered()
 {
     auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
