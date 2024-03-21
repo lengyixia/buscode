@@ -35,7 +35,8 @@ public:
 
     QList<QPair<QString,QString>> getChannelAndSignals();
     bool addSignal(const QString &chnName,const QString &sigName);
-    void showText(QMouseEvent *event);
+    void showTextFile(QMouseEvent *event);
+    QCPAxisRect* getMouseInRect(int x, int y);
 
 private:
     void removeSignal(int row);
@@ -99,6 +100,8 @@ private:
     QMenu *m_menu;
     QMap<QString,QCPAxisRect*> m_axisRectMap;
     QMap<QString,QCPGraph*> m_graphMap;
+    QMap<QCPGraph *, QCPItemTracer *> m_tracer;
+    QMap<QCPGraph *, QCPItemText *> m_coordTexts;
     QMap<QString,double> m_valueMap;
 
     //游标
