@@ -366,31 +366,39 @@ bool GraphicWidget::addSignal(const QString &chnName, const QString &sigName)
     return true;
 }
 
-void GraphicWidget::showText(QMouseEvent *event)
+void GraphicWidget::showTextFile(QMouseEvent *event)
 {
-//    double coordX, coordY;
-//    for(auto rect : m_customPlot->axisRects()){
-//        if(rect != nullptr) {
-//            if(rect->graphs().isEmpty()){
-//                return;
-//            }
-//            QCPItemTracer *tracer = new QCPItemTracer(m_customPlot);
-//            QCPItemText *text = new QCPItemText(m_customPlot);
-//            tracer->setGraphKey(rect->axis(QCPAxis::atBottom)->pixelToCoord(event->x()));
-//            tracer->updatePosition();
-//            coordX = tracer->position->key();
-//            coordY = tracer->position->value();
-//            if(fabs(event->x() - tracer->position->pixelPosition().x()) < 8) {
-//                text->position->setPixelPosition(tracer->position->pixelPosition() + QPointF(27 , -8));
-//                tracer->setVisible(true);
-//                text->setVisible(true);
-//                text->setText(QString("%1,%2").arg(QString::number(coordX)).arg(QString::number(coordY)));
-//            } else {
-//                tracer->setVisible(false);
-//                text->setVisible(false);
-//            }
-//        }
-//    }
+    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart();
+    double coordX, coordY;
+    for(auto rect : m_customPlot->axisRects()){
+        if(rect != nullptr) {
+            if(rect->graphs().isEmpty()){
+                return;
+            }
+            if(m_tracer.contains(rect->graphs().at(0))) {
+                QCPItemTracer *tracer = m_tracer.value(rect->graphs().at(0));
+                QCPItemText *text = m_coordTexts.value(rect->graphs().at(0));
+                QFont font("Arial", 10);
+                text->setFont(font);
+                tracer->setGraphKey(rect->axis(QCPAxis::atBottom)->pixelToCoord(event->x()));
+                tracer->updatePosition();
+                coordX = tracer->position->key();
+                coordY = tracer->position->value();
+                if(fabs(event->x() - tracer->position->pixelPosition().x()) < 8) {
+                    text->position->setPixelPosition(tracer->position->pixelPosition() + QPointF(50 , 22));
+                    tracer->setVisible(true);
+                    text->setVisible(true);
+                    QDateTime currentDateTime = QDateTime::fromMSecsSinceEpoch(timeStart + coordX);
+//                    QString date = currentDateTime.toString("yyyy-MM-dd");
+                    QString time = currentDateTime.toString("hh:mm:ss.zzz");
+                    text->setText(QString("y:%1\n%2").arg(QString::number(coordY)).arg(time));
+                } else {
+                    tracer->setVisible(false);
+                    text->setVisible(false);
+                }
+            }
+        }
+    }
 }
 
 void GraphicWidget::removeSignal(int row)
@@ -406,6 +414,8 @@ void GraphicWidget::removeSignal(int row)
     m_tableWidget->removeRow(row);
 
     //删除图像和坐标
+    m_tracer.remove(m_graphMap[rName]);
+    m_coordTexts.remove(m_graphMap[rName]);
     m_customPlot->removeGraph(m_graphMap[rName]);
     m_graphMap.remove(rName);
     if(visable)
@@ -511,6 +521,27 @@ void GraphicWidget::addAxisRect(int row,const QColor &color,const QString &chnNa
     m_graphMap.insert(rName,graph);
     graph->setPen(color);
     graph->setScatterStyle(QCPScatterStyle(QCPScatterStyle::ssDisc,color,color,5));
+
+    //添加到tracer中
+    QCPItemTracer *tracer = new QCPItemTracer(m_customPlot);
+    tracer->setVisible(false);
+    tracer->setSelectable(true);
+    tracer->setSelectedPen(QPen(Qt::black));
+    tracer->setStyle(QCPItemTracer::tsPlus);
+    tracer->setClipToAxisRect(true);
+    tracer->setClipAxisRect(axisRect);
+    tracer->setInterpolating(false);
+    tracer->setGraph(graph);
+    m_tracer.insert(graph, tracer);
+    QCPItemText *text = new QCPItemText(m_customPlot);
+    text->position->setType(QCPItemPosition::ptAxisRectRatio);
+    text->setPen(QPen(Qt::black));
+    text->position->setParentAnchor(tracer->position);
+    text->position->setType(QCPItemPosition::ptAbsolute);
+    text->setVisible(false);
+    text->setClipToAxisRect(true);
+    text->setClipAxisRect(axisRect);
+    m_coordTexts.insert(graph, text);
 
     //设置x轴，曲线名称
     QCPAxis *topAxis = axisRect->axis(QCPAxis::atTop);
@@ -875,6 +906,7 @@ void GraphicWidget::switchCursorType()
 
 void GraphicWidget::onPlotMousePress(QMouseEvent *event)
 {
+    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart();
     if(event->button() != Qt::LeftButton) return;
     QCustomPlot *plot = m_stackedWidget->currentIndex() == 0 ? m_displayPlot : m_customPlot;
     double range = plot->axisRect(0)->axis(QCPAxis::atBottom)->range().size();
@@ -892,7 +924,50 @@ void GraphicWidget::onPlotMousePress(QMouseEvent *event)
         setCursor(Qt::SizeHorCursor);
         plot->setInteractions(plot->interactions() & ~(QCP::iRangeDrag));
         m_line2V->setSelected(true);
+    }else {
+        double coordX, coordY;
+        QCPAxisRect *rect = getMouseInRect(event->x(), event->y());
+        if(rect != nullptr) {
+            if(rect->graphs().isEmpty()){
+                return;
+            }
+            if(m_tracer.contains(rect->graphs().at(0))) {
+                QCPItemTracer *tracer = m_tracer.value(rect->graphs().at(0));
+                QCPItemText *text = m_coordTexts.value(rect->graphs().at(0));
+                tracer->setGraphKey(rect->axis(QCPAxis::atBottom)->pixelToCoord(event->x()));
+                tracer->updatePosition();
+                coordX = tracer->position->key();
+                coordY = tracer->position->value();
+                if(fabs(event->y() - tracer->position->pixelPosition().y()) < 8) {
+                    text->position->setPixelPosition(tracer->position->pixelPosition() + QPointF(50 , 22));
+                    tracer->setVisible(true);
+                    text->setVisible(true);
+                    QDateTime currentDateTime = QDateTime::fromMSecsSinceEpoch(timeStart + coordX);
+//                    QString date = currentDateTime.toString("yyyy-MM-dd");
+                    QString time = currentDateTime.toString("hh:mm:ss.zzz");
+                    text->setText(QString("y:%1\n%2").arg(QString::number(coordY)).arg(time));
+                } else {
+                    tracer->setVisible(false);
+                    text->setVisible(false);
+                }
+            }
+        }
     }
+}
+
+QCPAxisRect* GraphicWidget::getMouseInRect(int x, int y)
+{
+    int startX, startY, width, height;
+    for(auto elem:m_customPlot->axisRects()) {
+        startX = elem->topLeft().x();
+        startY = elem->topLeft().y();
+        width = elem->width();
+        height = elem->height();
+        if(x > startX && x < startX + width && y > startY && y < startY + height) {
+            return elem;
+        }
+    }
+    return nullptr;
 }
 
 void GraphicWidget::onPlotMouseRelease(QMouseEvent *event)
@@ -954,7 +1029,7 @@ void GraphicWidget::onPlotMouseMove(QMouseEvent *event)
         QString DateTime = currentDateTime.toString("yyyy-MM-dd hh:mm:ss.zzz");
         m_tipText->setText(QString("t:%1\n%2").arg(QString::number(m_newXVal, 'f', 3),DateTime));
     }
-//    showText(event);   //显示点的值
+    showTextFile(event);   //显示点的值/
     //拖动同步修改坐标下时间
     setNoCursorText();
     plot->replot();

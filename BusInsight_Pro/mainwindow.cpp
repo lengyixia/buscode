@@ -130,16 +130,11 @@ void MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QString &win
     });
     connect(option,&CustomAction::delClick,this,[=]()
     {
+        QStringList btnNames = {tr("Continue"),tr("Cancel")};
+        QString ret = AppMessageBox::information(this,tr("Confirmation"),tr("Are you sure you want to delete?"),btnNames);
         // 弹出对话框询问用户是否确定删除
-        QMessageBox::StandardButton reply;
-        if(isChinese){
-            reply = QMessageBox::question(this, "确认", "您确定要删除吗?",
-                                          QMessageBox::Yes|QMessageBox::No);
-        }else {
-            reply = QMessageBox::question(this, "Confirmation", "Are you sure you want to delete?",
-                                          QMessageBox::Yes|QMessageBox::No);
-        }
-        if (reply == QMessageBox::No) {
+
+        if (ret != btnNames[0]) {
             return;
         }
 
