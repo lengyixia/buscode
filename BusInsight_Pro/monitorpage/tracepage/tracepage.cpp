@@ -474,15 +474,15 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
     QMenu dataMenu;
     contextMenu.addAction(graphicMenu.menuAction());
     contextMenu.addAction(dataMenu.menuAction());
-    graphicMenu.setTitle("Add to Graphic Windows");
-    dataMenu.setTitle("Add to Data Windows");
+    graphicMenu.setTitle(tr("Add to Graphic Windows"));
+    dataMenu.setTitle(tr("Add to Data Windows"));
     //dataMenu.setIcon(iconData);
     //graphicMenu.setIcon(iconGraphic);
     // 添加菜单项
 //    QAction *action1 = graphicMenu.addAction(iconGraphic,"New Graphic Window");
 //    QAction *action3 = dataMenu.addAction(iconData,"New Data Window");
-    QAction *action1 = graphicMenu.addAction("New Graphic Window");
-    QAction *action3 = dataMenu.addAction("New Data Window");
+    QAction *action1 = graphicMenu.addAction(tr("New Graphic Window"));
+    QAction *action3 = dataMenu.addAction(tr("New Data Window"));
     // 连接菜单项的信号和槽函数
     connect(action1, &QAction::triggered, this,[=](){
         QString name = item->data(0).toString();
