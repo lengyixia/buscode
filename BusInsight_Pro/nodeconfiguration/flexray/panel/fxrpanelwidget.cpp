@@ -133,7 +133,7 @@ void FxrPanelWidget::sotpFunc()
     }
 }
 
-void FxrPanelWidget::removeFunc(const QString rName)
+void FxrPanelWidget::removeFunc(const QString &rName)
 {
     delete m_msgMap[rName];
     m_msgMap.remove(rName);

@@ -20,7 +20,7 @@ protected:
     void addNewPanelSignalForm(quint32 id,const QString &vName,const QString &sigName,const QString &sigValue = "",const QString &customName = "") override;
     void startFunc() override;
     void sotpFunc() override;
-    void removeFunc(const QString rName) override;
+    void removeFunc(const QString &rName) override;
 
 private:
     QMap<QString,FxrPeriodicMessage*> m_msgMap;

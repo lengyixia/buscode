@@ -40,7 +40,7 @@ protected:
     virtual void addNewPanelSignalForm(quint32 id,const QString &vname,const QString &sigName,const QString &sigValue = "",const QString &customName = "") = 0;
     virtual void startFunc() {};
     virtual void sotpFunc() {};
-    virtual void removeFunc(const QString rName) {}
+    virtual void removeFunc(const QString &rName) {}
 
 private:
     Ui::PanelWidget *ui;
