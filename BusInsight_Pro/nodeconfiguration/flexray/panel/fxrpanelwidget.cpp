@@ -109,7 +109,7 @@ void FxrPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
     m_formTable.insert(rname,sigForm);
     connect(sigForm, &PanelSignalForm::sigValueChanged, this, &FxrPanelWidget::updateSigValue);
     connect(sigForm, &PanelSignalForm::needDelete,this,&FxrPanelWidget::onNeedDelete);
-    connect(sigForm,&PanelSignalForm::selected,this,&FxrPanelWidget::restoreStyleSheet);
+    connect(sigForm,&PanelSignalForm::selected,this,&FxrPanelWidget::onSelectedFrom);
 
     //根据信号对应的帧创建一个周期性消息（如果没有创建的话）
     FibexFrameKey fk(frame->m_slotId,frame->m_baseCycle,frame->m_cycleRepetition);

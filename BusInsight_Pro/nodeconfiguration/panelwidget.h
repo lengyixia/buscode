@@ -33,7 +33,7 @@ protected slots:
     virtual void updateSigValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue) = 0;
     void addItem(PanelSignalForm* psf);
     void onNeedDelete(const QString &name);
-    void restoreStyleSheet(const QString &name);
+    void onSelectedFrom(const QString &name);
 
 protected:
     QHash<QString, PanelSignalForm*> m_formTable;
@@ -53,8 +53,7 @@ private:
     QAction *m_delAct = nullptr;
     QAction *m_delSignal = nullptr;
 
-    QString selectName = "";//保存上一个选中的name
-    QString savedStyleSheet; //用于保存选中的样式表
+    QString m_lastSelectName;    //保存上一个选中的name
 };
 
 #endif // PANELWIDGET_H

@@ -101,7 +101,7 @@ void CanPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
     m_formTable.insert(rname,sigForm);
     connect(sigForm, &PanelSignalForm::sigValueChanged, this, &CanPanelWidget::updateSigValue);
     connect(sigForm, &PanelSignalForm::needDelete,this,&CanPanelWidget::onNeedDelete);
-    connect(sigForm,&PanelSignalForm::selected,this,&CanPanelWidget::restoreStyleSheet);
+    connect(sigForm,&PanelSignalForm::selected,this,&CanPanelWidget::onSelectedFrom);
 }
 
 void CanPanelWidget::startFunc()
