@@ -83,20 +83,20 @@ FilterTreeWidget::FilterTreeWidget(TraceFilterData &filterData,QWidget *parent)
 {
     //初始化表头
     QTreeWidgetItem *headerItem = this->headerItem();
-    headerItem->setText(0,"Type");
-    headerItem->setText(1,"Count");
+    headerItem->setText(0,tr("Type"));
+    headerItem->setText(1,tr("Count"));
     this->setColumnWidth(0,160);
     this->setColumnWidth(1,40);
 
     //添加父节点
     QTreeWidgetItem *m_chnItem = new QTreeWidgetItem(this);
-    setItemData(m_chnItem,QStringList()<<"Chn");
+    setItemData(m_chnItem,QStringList()<<tr("Chn"));
     QTreeWidgetItem *m_typeItem = new QTreeWidgetItem(this);
-    setItemData(m_typeItem,QStringList()<<"Frame Type");
+    setItemData(m_typeItem,QStringList()<<tr("Frame Type"));
     QTreeWidgetItem *m_dirItem = new QTreeWidgetItem(this);
-    setItemData(m_dirItem,QStringList()<<"Dir");
+    setItemData(m_dirItem,QStringList()<<tr("Dir"));
     QTreeWidgetItem *m_idItem = new QTreeWidgetItem(this);
-    setItemData(m_idItem,QStringList()<<"ID");
+    setItemData(m_idItem,QStringList()<<tr("ID"));
     m_parentItemList << m_chnItem << m_typeItem << m_dirItem << m_idItem;
     initParentItem();
 

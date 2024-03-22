@@ -282,15 +282,17 @@ void LinConfigurationWidget::on_delBtn_clicked()
 
 void LinConfigurationWidget::on_enablebtn_clicked()
 {
+    setActive(true);
     for(int i=0;i<m_linPeriodicMsgs.size();++i)
     {
         m_linPeriodicMsgs[i]->setEnable(true);
     }
-    m_msgModel->refresh();
+    m_msgModel->refresh();  
 }
 
 void LinConfigurationWidget::on_disableBtn_clicked()
 {
+    setActive(false);
     for(int i=0;i<m_linPeriodicMsgs.size();++i)
     {
         m_linPeriodicMsgs[i]->setEnable(false);

@@ -70,6 +70,8 @@ void ConvertorWorker::startConvert()
 //         m_logParser = new BINLogParser(m_inputLogName);
      }else if(m_inputLogName.endsWith("blf")){
          m_logParser = new BLFLogParser(m_inputLogName);
+         connect(m_logParser,&LogParser::resolvedDate,this,&ConvertorWorker::writeData);
+         connect(m_logParser,&LogParser::readFinish,this,&ConvertorWorker::writeFinish);
      } else {
          m_frameList.clear();
          return;
@@ -87,52 +89,55 @@ void ConvertorWorker::startConvert()
          return;
      }
 
-     m_frameList = m_logParser->getQueue();
+//     m_frameList = m_logParser->getQueue();
 
-     // 3. collect data to QtCSV::StringData
-     m_convertState = ConvertCollecting;
-     QtCSV::StringData strData;
-     if (!collectFrameToStringData(strData, m_frameList)) {
-         emit sigWorkerFinished(ConvertStoppedCollecting);
-         m_frameList.clear();
-         delete m_logParser;
-         return;
-     }
+//     // 3. collect data to QtCSV::StringData
+//     m_convertState = ConvertCollecting;
+//     QtCSV::StringData strData;
+//     if (!collectFrameToStringData(strData, m_frameList)) {
+//         emit sigWorkerFinished(ConvertStoppedCollecting);
+//         m_frameList.clear();
+//         delete m_logParser;
+//         return;
+//     }
  //    qInfo()<<"step";
      // 4. write frame to csv
-     m_convertState = ConvertWriting;
-     if (!wirteToCsv(strData)) {
-         if (m_convertState == ConvertStopped) {
-             emit sigWorkerFinished(ConvertStoppedWriting);
-         } else if (m_convertState == ConvertWriting) {
-             emit sigWorkerFinished(ConvertWriteFailed);
-         }
-     } else {
-         emit sigWorkerFinished(ConvertSuccess);
-     }
-     qInfo()<<"step3";
-     // 5. free frameList
-     m_frameList.clear();
-     delete m_logParser;
-     m_convertState =  ConvertStopped;
+//     m_convertState = ConvertWriting;
+//     if (!wirteToCsv(strData)) {
+//         if (m_convertState == ConvertStopped) {
+//             emit sigWorkerFinished(ConvertStoppedWriting);
+//         } else if (m_convertState == ConvertWriting) {
+//             emit sigWorkerFinished(ConvertWriteFailed);
+//         }
+//     } else {
+//         emit sigWorkerFinished(ConvertSuccess);
+//     }
+//     qInfo()<<"step3";
+//     // 5. free frameList
+//     m_frameList.clear();
+//     delete m_logParser;
+//     m_convertState =  ConvertStopped;
 }
 
 void ConvertorWorker::cancelConvert()
 {
-    switch (m_convertState) {
-        case ConvertParsing:
-            emit sigCancelParsing();
-            break;
-        case ConvertWriting:
-            m_notifier->setCanceled(true);
-            break;
-        case ConvertCollecting:
-            break;
-        case ConvertStopped:
-            break;
-        default:
-            break;
-    }
+//    switch (m_convertState) {
+//        case ConvertParsing:
+//            emit sigCancelParsing();
+//            break;
+//        case ConvertWriting:
+//            m_notifier->setCanceled(true);
+//            break;
+//        case ConvertCollecting:
+//            break;
+//        case ConvertStopped:
+//            break;
+//        default:
+//            break;
+//    }
+
+    emit sigCancelParsing();
+    m_notifier->setCanceled(true);
     m_convertState = ConvertStopped;
 }
 
@@ -141,15 +146,55 @@ void ConvertorWorker::setInputLogName(const QString& logName)
     m_inputLogName = logName;
 }
 
+void ConvertorWorker::writeData(QList<BusDataFrame>, bool ok)
+{
+    m_frameList = m_logParser->getQueue();
+    // 3. collect data to QtCSV::StringData
+    m_convertState = ConvertCollecting;
+    if (!collectFrameToStringData(strData, m_frameList,ok)) {
+        emit sigWorkerFinished(ConvertStoppedCollecting);
+        m_frameList.clear();
+        delete m_logParser;
+        return;
+    }
+
+    m_convertState = ConvertWriting;
+    if (!wirteToCsv(strData)) {
+        if (m_convertState == ConvertStopped) {
+            emit sigWorkerFinished(ConvertStoppedWriting);
+        } else if (m_convertState == ConvertWriting) {
+            emit sigWorkerFinished(ConvertWriteFailed);
+        }
+    }
+    strData.clear();
+    m_logParser->freeQueue();
+    m_frameList.clear();
+}
+
+void ConvertorWorker::writeFinish()
+{
+    emit sigWorkerFinished(ConvertSuccess);
+    qInfo()<<"step3";
+    // 5. free frameList
+    m_frameList.clear();
+    delete m_logParser;
+    m_convertState =  ConvertStopped;
+}
+
 bool ConvertorWorker::wirteToCsv(const QtCSV::StringData &strData)
 {
-
     m_notifier->setMaxCount(strData.rowCount());
     qInfo()<<"strData count"<<strData.rowCount();
     QFileInfo fileInfo(m_inputLogName);
-    QString outputFilePath = fileInfo.absolutePath() + "/"+ fileInfo.baseName() + SUFFIX_CSV;
-    qInfo()<<"outputfilepath"<<outputFilePath;
-    return QtCSV::Writer::write(outputFilePath, strData, *m_notifier);
+
+    QString outputFilePath = fileInfo.absolutePath() + "/" + fileInfo.baseName() + QString("_%1").arg(m_time) + SUFFIX_CSV;
+    bool success = QtCSV::Writer::write(outputFilePath, strData, *m_notifier);
+
+    if (success) {
+        m_time++; // 每次成功写入后增加文件计数
+    }
+
+    return success;
 }
 
 void ConvertorWorker::parseFromDBC(QtCSV::StringData &strData, BusDataFrame &fd)
@@ -216,7 +261,7 @@ void ConvertorWorker::parseFromDBC(QtCSV::StringData &strData, BusDataFrame &fd)
     // }
 }
 
-bool ConvertorWorker::collectFrameToStringData(QtCSV::StringData &strData, QList<BusDataFrame> &pFrameList)
+bool ConvertorWorker::collectFrameToStringData(QtCSV::StringData &strData, QList<BusDataFrame> &pFrameList,bool ok)
 {
      if (pFrameList.size() == 0) {
          return false;
@@ -228,13 +273,16 @@ bool ConvertorWorker::collectFrameToStringData(QtCSV::StringData &strData, QList
      QStringList strLine;
      if(item1.getFrameTypeStr() == "CAN STD" || item1.getFrameTypeStr() == "CAN FD")
      {
-         qDebug()<<"insert";
-         strLine << "Index" << "Time(ms)" << "ID" << "Direction" << "Bus" << "DLC" << "Data";
+         //表头只写一次
+         if(ok){
+             qDebug()<<"insert";
+             strLine << "Index" << "Time(ms)" << "ID" << "Direction" << "Bus" << "DLC" << "Data";
 
-         strData.addRow(strLine);
+             strData.addRow(strLine);
+         }
 
          quint64 index = 1;
-         int preIndex = 0;
+//         int preIndex = 0;
          for (int i = 0; i < pFrameList.size() && (m_convertState == ConvertCollecting); i++) {
              BusDataFrame item = pFrameList[i];
              strLine.clear();
@@ -251,15 +299,17 @@ bool ConvertorWorker::collectFrameToStringData(QtCSV::StringData &strData, QList
                      << QString::number(item.rxMsg->dataLeng) \
                      << formatByteArray(item.rxMsg->data,item.rxMsg->dataLeng);
              strData.addRow(strLine);
-             if (((i - preIndex) * 1.0 / pFrameList.size()) >= 0.01) {
-                 preIndex = i;
-                 emit sigCurrentCollectingFrameProgress(QVariant(i * 1.0 / pFrameList.size() * 100).toInt());
-                 QApplication::processEvents();
-             }
+//             if (((i - preIndex) * 1.0 / pFrameList.size()) >= 0.01) {
+//                 preIndex = i;
+//                 emit sigCurrentCollectingFrameProgress(QVariant(i * 1.0 / pFrameList.size() * 100).toInt());
+//                 QApplication::processEvents();
+//             }
          }
      }else if (item1.getFrameTypeStr() == "Raw Frame"){
-         strLine << "Index" << "Time(ms)" << "Bus" << "ID" << "Cycle" << "Direction" << "DLen" << "Data";
-         strData.addRow(strLine);
+         if(ok){
+             strLine << "Index" << "Time(ms)" << "Bus" << "ID" << "Cycle" << "Direction" << "DLen" << "Data";
+             strData.addRow(strLine);
+         }
 
          quint64 index = 1;
          int preIndex = 0;
@@ -270,8 +320,8 @@ bool ConvertorWorker::collectFrameToStringData(QtCSV::StringData &strData, QList
 
              QDateTime dateTime1 = QDateTime::fromMSecsSinceEpoch(item.currentTime);
              QString DateTime = dateTime1.toString(Qt::ISODateWithMs);
-             qInfo() << "time : " << DateTime;
-             qInfo()<<"slot id:"<<"0x" + QString::number(item.getId()).toUpper();
+//             qInfo() << "time : " << DateTime;
+//             qInfo()<<"slot id:"<<"0x" + QString::number(item.getId()).toUpper();
              strLine << QString::number(index++) \
                      << DateTime \
                      << "FlexRay" \
@@ -282,16 +332,17 @@ bool ConvertorWorker::collectFrameToStringData(QtCSV::StringData &strData, QList
                      << formatByteArray(item.rxMsg->data,item.rxMsg->dataLeng);
              strData.addRow(strLine);
 
-             if (((i - preIndex) * 1.0 / pFrameList.size()) >= 0.01) {
-                 preIndex = i;
-                 emit sigCurrentCollectingFrameProgress(QVariant(i * 1.0 / pFrameList.size() * 100).toInt());
-                 QApplication::processEvents();
-             }
+//             if (((i - preIndex) * 1.0 / pFrameList.size()) >= 0.01) {
+//                 preIndex = i;
+//                 emit sigCurrentCollectingFrameProgress(QVariant(i * 1.0 / pFrameList.size() * 100).toInt());
+//                 QApplication::processEvents();
+//             }
          }
      }else if(item1.getFrameTypeStr() == "LIN STD"){
-         strLine << "Index" << "Time(ms)" << "ID" << "Direction" << "DLC" << "Data";
-
-         strData.addRow(strLine);
+         if(ok){
+             strLine << "Index" << "Time(ms)" << "ID" << "Direction" << "DLC" << "Data";
+             strData.addRow(strLine);
+         }
 
          quint64 index = 1;
          int preIndex = 0;
@@ -307,15 +358,16 @@ bool ConvertorWorker::collectFrameToStringData(QtCSV::StringData &strData, QList
                      << QString::number(item.rxMsg->dataLeng) \
                      << formatByteArray(item.rxMsg->data,item.rxMsg->dataLeng);
              strData.addRow(strLine);
-             if (((i - preIndex) * 1.0 / pFrameList.size()) >= 0.01) {
-                 preIndex = i;
-                 emit sigCurrentCollectingFrameProgress(QVariant(i * 1.0 / pFrameList.size() * 100).toInt());
-                 QApplication::processEvents();
-             }
+//             if (((i - preIndex) * 1.0 / pFrameList.size()) >= 0.01) {
+//                 preIndex = i;
+//                 emit sigCurrentCollectingFrameProgress(QVariant(i * 1.0 / pFrameList.size() * 100).toInt());
+//                 QApplication::processEvents();
+//             }
          }
      }
      qDebug() << "m_convertState == ConvertCollecting" << (m_convertState == ConvertCollecting);
      if (m_convertState == ConvertStopped) {
+         qDebug() << "stop";
          return false;
      }
 

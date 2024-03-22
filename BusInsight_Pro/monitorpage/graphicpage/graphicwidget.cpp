@@ -16,12 +16,12 @@
 #include "signaldisplaydialog.h"
 #include "projectobject.h"
 
-static const QString deleteSignalStr = "Delete Signal";
-static const QString changeValueStr = "Change Value";
+//static const QString deleteSignalStr = QObject::tr("Delete Signal");
+//static const QString changeValueStr = QObject::tr("Change Value");
 
-static const QString nCursorStr = "No Cursor";
-static const QString mCursorStr = "Measurement Cursor";
-static const QString dCursorStr = "Difference Cursor";
+//static const QString nCursorStr = QObject::tr("No Cursor");
+//static const QString mCursorStr = QObject::tr("Measurement Cursor");
+//static const QString dCursorStr = QObject::tr("Difference Cursor");
 extern bool isChinese;
 
 static QColor getColor(int idx)
@@ -127,19 +127,19 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     toolBar->setIconSize(QSize(size, size));
 
     //添加
-    QAction *addAct = toolBar->addAction(QIcon(":/resource/monitorpage/addSignal.png"),"Add Signal");
+    QAction *addAct = toolBar->addAction(QIcon(":/resource/monitorpage/addSignal.png"),tr("Add Signal"));
     connect(addAct,&QAction::triggered,this,&GraphicWidget::onAddActTriggered);
 
     //删除选中的信号
-    QAction *delSignal = toolBar->addAction(QIcon(":/resource/monitorpage/deleteSignal.png"),"Delete selected Signals");
+    QAction *delSignal = toolBar->addAction(QIcon(":/resource/monitorpage/deleteSignal.png"),tr("Delete selected Signals"));
     connect(delSignal,&QAction::triggered,this,&GraphicWidget::onDelSigTriggered);
 
     //删除
-    QAction *delAct = toolBar->addAction(QIcon(":/resource/monitorpage/deleteAllSignal.png"),"Delete All Signals");
+    QAction *delAct = toolBar->addAction(QIcon(":/resource/monitorpage/deleteAllSignal.png"),tr("Delete All Signals"));
     connect(delAct,&QAction::triggered,this,&GraphicWidget::onDelActTriggered);
 
     //暂停
-    m_stopAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_pause.png"),"Pause");
+    m_stopAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_pause.png"),tr("Pause"));
     m_stopAct->setCheckable(true);
     QString stylesheelt("QToolButton::menu-indicator"
                         "{"
@@ -148,36 +148,36 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     //游标
     m_cursorBtn = new QToolButton(this);
     QMenu *cursorMenu = new QMenu(this);
-    m_cursorBtn->setToolTip("Set Cursor Mode");
+    m_cursorBtn->setToolTip(tr("Set Cursor Mode"));
     m_cursorBtn->setPopupMode(QToolButton::InstantPopup);
     m_cursorBtn->setIcon(QIcon(":/resource/monitorpage/no_cursor.png"));
     m_cursorBtn->setMenu(cursorMenu);
     m_cursorBtn->setStyleSheet(stylesheelt);
     toolBar->addWidget(m_cursorBtn);
 
-    cursorMenu->addAction(QIcon(":/resource/monitorpage/no_cursor.png"),nCursorStr,this,SLOT(switchCursorType()));
-    cursorMenu->addAction(QIcon(":/resource/monitorpage/measurement_cursor.png"),mCursorStr,this,SLOT(switchCursorType()));
-    cursorMenu->addAction(QIcon(":/resource/monitorpage/difference_cursor.png"),dCursorStr,this,SLOT(switchCursorType()));
+    cursorMenu->addAction(QIcon(":/resource/monitorpage/no_cursor.png"),tr("No Cursor"),this,SLOT(switchCursorType()));
+    cursorMenu->addAction(QIcon(":/resource/monitorpage/measurement_cursor.png"),tr("Measurement Cursor"),this,SLOT(switchCursorType()));
+    cursorMenu->addAction(QIcon(":/resource/monitorpage/difference_cursor.png"),tr("Difference Cursor"),this,SLOT(switchCursorType()));
 
     //轴线
     m_axisBtn = new QToolButton(this);
     QMenu *axisMenu = new QMenu(this);
-    m_axisBtn->setToolTip("Set Axis Line");
+    m_axisBtn->setToolTip(tr("Set Axis Line"));
     m_axisBtn->setPopupMode(QToolButton::InstantPopup);
     m_axisBtn->setIcon(QIcon(":/resource/monitorpage/seperate_axis_mode.png"));
     m_axisBtn->setMenu(axisMenu);
     m_axisBtn->setStyleSheet(stylesheelt);
     toolBar->addWidget(m_axisBtn);
 
-    QAction *uniaxialAct = axisMenu->addAction(QIcon(":/resource/monitorpage/single_axis_mode.png"),"Single Axis Mode");
+    QAction *uniaxialAct = axisMenu->addAction(QIcon(":/resource/monitorpage/single_axis_mode.png"),tr("Single Axis Mode"));
     connect(uniaxialAct,&QAction::triggered,this,&GraphicWidget::onUniaxialActTriggered);
-    QAction *multiaxisAct = axisMenu->addAction(QIcon(":/resource/monitorpage/seperate_axis_mode.png"),"Separate Axis Mode");
+    QAction *multiaxisAct = axisMenu->addAction(QIcon(":/resource/monitorpage/seperate_axis_mode.png"),tr("Separate Axis Mode"));
     connect(multiaxisAct,&QAction::triggered,this,&GraphicWidget::onMultiaxisActActTriggered);
 
 //    //点模式
 //    QToolButton *pointBtn = new QToolButton(this);
 //    QMenu *pointMenu = new QMenu(this);
-//    pointBtn->setToolTip("Set Point Style");
+//    pointBtn->setToolTip(tr("Set Point Style"));
 //    pointBtn->setPopupMode(QToolButton::InstantPopup);
 //    pointBtn->setIcon(QIcon(":/resource/monitorpage/none.png"));
 //    pointBtn->setMenu(pointMenu);
@@ -186,14 +186,14 @@ GraphicWidget::GraphicWidget(QWidget *parent)
 //    //线模式
 //    QToolButton *lineBtn = new QToolButton(this);
 //    QMenu *lineMenu = new QMenu(this);
-//    lineBtn->setToolTip("Set Line Style");
+//    lineBtn->setToolTip(tr("Set Line Style"));
 //    lineBtn->setPopupMode(QToolButton::InstantPopup);
 //    lineBtn->setIcon(QIcon(":/resource/monitorpage/disc.png"));
 //    lineBtn->setMenu(lineMenu);
 //    toolBar->addWidget(lineBtn);
 
     //查找信号
-    QAction *findAction = toolBar->addAction(QIcon(":/resource/monitorpage/find.png"),"Find Signal");
+    QAction *findAction = toolBar->addAction(QIcon(":/resource/monitorpage/find.png"),tr("Find Signal"));
     connect(findAction,&QAction::triggered,this,&GraphicWidget::onFindActTriggered);
 
     //2.初始化tablewidget
@@ -205,7 +205,7 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     m_tableWidget->verticalHeader()->setVisible(false);
 
     m_tableWidget->setColumnCount(7);
-    const QVector<QString> textVec = {"Show","Color","Channel","Signal","Y","Min","Max"};
+    const QVector<QString> textVec = {tr("Show"),tr("Color"),tr("Channel"),tr("Signal"),tr("Y"),tr("Min"),tr("Max")};
     const QVector<int> widthVec = {52,50,72,56,31,39,40};
     for(int i =0;i<widthVec.size();++i)
     {
@@ -320,8 +320,8 @@ GraphicWidget::GraphicWidget(QWidget *parent)
 
     //初始化tablewidget的右击菜单
     m_menu = new QMenu(this);
-    m_menu->addAction(deleteSignalStr);
-    //m_menu->addAction(changeValueStr);
+    m_menu->addAction(tr("Delete Signal"));
+    //m_menu->addAction(tr("Change Value"));
     m_tableWidget->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_tableWidget,&QTreeWidget::customContextMenuRequested,this,&GraphicWidget::onTableWidgetCustomContextMenu);
 
@@ -366,31 +366,39 @@ bool GraphicWidget::addSignal(const QString &chnName, const QString &sigName)
     return true;
 }
 
-void GraphicWidget::showText(QMouseEvent *event)
+void GraphicWidget::showTextFile(QMouseEvent *event)
 {
-//    double coordX, coordY;
-//    for(auto rect : m_customPlot->axisRects()){
-//        if(rect != nullptr) {
-//            if(rect->graphs().isEmpty()){
-//                return;
-//            }
-//            QCPItemTracer *tracer = new QCPItemTracer(m_customPlot);
-//            QCPItemText *text = new QCPItemText(m_customPlot);
-//            tracer->setGraphKey(rect->axis(QCPAxis::atBottom)->pixelToCoord(event->x()));
-//            tracer->updatePosition();
-//            coordX = tracer->position->key();
-//            coordY = tracer->position->value();
-//            if(fabs(event->x() - tracer->position->pixelPosition().x()) < 8) {
-//                text->position->setPixelPosition(tracer->position->pixelPosition() + QPointF(27 , -8));
-//                tracer->setVisible(true);
-//                text->setVisible(true);
-//                text->setText(QString("%1,%2").arg(QString::number(coordX)).arg(QString::number(coordY)));
-//            } else {
-//                tracer->setVisible(false);
-//                text->setVisible(false);
-//            }
-//        }
-//    }
+    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart();
+    double coordX, coordY;
+    for(auto rect : m_customPlot->axisRects()){
+        if(rect != nullptr) {
+            if(rect->graphs().isEmpty()){
+                return;
+            }
+            if(m_tracer.contains(rect->graphs().at(0))) {
+                QCPItemTracer *tracer = m_tracer.value(rect->graphs().at(0));
+                QCPItemText *text = m_coordTexts.value(rect->graphs().at(0));
+                QFont font("Arial", 10);
+                text->setFont(font);
+                tracer->setGraphKey(rect->axis(QCPAxis::atBottom)->pixelToCoord(event->x()));
+                tracer->updatePosition();
+                coordX = tracer->position->key();
+                coordY = tracer->position->value();
+                if(fabs(event->x() - tracer->position->pixelPosition().x()) < 8) {
+                    text->position->setPixelPosition(tracer->position->pixelPosition() + QPointF(50 , 22));
+                    tracer->setVisible(true);
+                    text->setVisible(true);
+                    QDateTime currentDateTime = QDateTime::fromMSecsSinceEpoch(timeStart + coordX);
+//                    QString date = currentDateTime.toString("yyyy-MM-dd");
+                    QString time = currentDateTime.toString("hh:mm:ss.zzz");
+                    text->setText(QString("y:%1\n%2").arg(QString::number(coordY)).arg(time));
+                } else {
+                    tracer->setVisible(false);
+                    text->setVisible(false);
+                }
+            }
+        }
+    }
 }
 
 void GraphicWidget::removeSignal(int row)
@@ -406,6 +414,8 @@ void GraphicWidget::removeSignal(int row)
     m_tableWidget->removeRow(row);
 
     //删除图像和坐标
+    m_tracer.remove(m_graphMap[rName]);
+    m_coordTexts.remove(m_graphMap[rName]);
     m_customPlot->removeGraph(m_graphMap[rName]);
     m_graphMap.remove(rName);
     if(visable)
@@ -511,6 +521,27 @@ void GraphicWidget::addAxisRect(int row,const QColor &color,const QString &chnNa
     m_graphMap.insert(rName,graph);
     graph->setPen(color);
     graph->setScatterStyle(QCPScatterStyle(QCPScatterStyle::ssDisc,color,color,5));
+
+    //添加到tracer中
+    QCPItemTracer *tracer = new QCPItemTracer(m_customPlot);
+    tracer->setVisible(false);
+    tracer->setSelectable(true);
+    tracer->setSelectedPen(QPen(Qt::black));
+    tracer->setStyle(QCPItemTracer::tsPlus);
+    tracer->setClipToAxisRect(true);
+    tracer->setClipAxisRect(axisRect);
+    tracer->setInterpolating(false);
+    tracer->setGraph(graph);
+    m_tracer.insert(graph, tracer);
+    QCPItemText *text = new QCPItemText(m_customPlot);
+    text->position->setType(QCPItemPosition::ptAxisRectRatio);
+    text->setPen(QPen(Qt::black));
+    text->position->setParentAnchor(tracer->position);
+    text->position->setType(QCPItemPosition::ptAbsolute);
+    text->setVisible(false);
+    text->setClipToAxisRect(true);
+    text->setClipAxisRect(axisRect);
+    m_coordTexts.insert(graph, text);
 
     //设置x轴，曲线名称
     QCPAxis *topAxis = axisRect->axis(QCPAxis::atTop);
@@ -635,7 +666,6 @@ void GraphicWidget::resetAxisRectToUniaxial()
 
 void GraphicWidget::displayLatestData(qint64 currentX)
 {
-//    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart();
     if(m_stopAct->isChecked()) return;
 
     if(m_lastX > currentX)
@@ -649,11 +679,6 @@ void GraphicWidget::displayLatestData(qint64 currentX)
     else if(currentX - m_lastX >= 100)  //100毫秒刷新一次
     {
         m_lastX = currentX;
-//        QDateTime dateTime = QDateTime::fromMSecsSinceEpoch(currentX + timeStart);
-//        QDateTime dateTime1;
-//        dateTime1.setTime(QTime(dateTime.time().hour(), dateTime.time().minute(),
-//                                dateTime.time().second(), dateTime.time().msec()));
-//        double time = dateTime1.toMSecsSinceEpoch();
 
         for(auto it = m_axisRectMap.cbegin();it!=m_axisRectMap.cend();++it)
         {
@@ -778,7 +803,7 @@ void GraphicWidget::onDelActTriggered()
     const int rowCount = m_tableWidget->rowCount();
     if(rowCount == 0) return;
 
-    QStringList btnNames = {"Continue","Cancel"};
+    QStringList btnNames = {tr("Continue"),tr("Cancel")};
     QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete all content and cannot be undone. Please operate with caution."),btnNames);
     if(ret != btnNames[0]) return;
 
@@ -801,7 +826,7 @@ void GraphicWidget::onDelSigTriggered()
         return;
     }
 
-    QStringList btnNames = {"Continue","Cancel"};
+    QStringList btnNames = {tr("Continue"),tr("Cancel")};
     QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete this signal and cannot be undone. Please operate with caution."),btnNames);
     if(ret != btnNames[0]) return;
 
@@ -861,17 +886,17 @@ void GraphicWidget::switchCursorType()
 {
     QAction *action = static_cast<QAction*>(sender());
     const QString text = action->text();
-    if(text == nCursorStr)
+    if(text == tr("No Cursor"))
     {
         m_cursorBtn->setIcon(QIcon(":/resource/monitorpage/no_cursor.png"));
         m_cursorType = NoCursor;
     }
-    else if(text == mCursorStr)
+    else if(text == tr("Measurement Cursor"))
     {
         m_cursorBtn->setIcon(QIcon(":/resource/monitorpage/measurement_cursor.png"));
         m_cursorType = MeasurementCursor;
     }
-    else if(text == dCursorStr)
+    else if(text == tr("Difference Cursor"))
     {
         m_cursorBtn->setIcon(QIcon(":/resource/monitorpage/difference_cursor.png"));
         m_cursorType = DifferenceCursor;
@@ -881,6 +906,7 @@ void GraphicWidget::switchCursorType()
 
 void GraphicWidget::onPlotMousePress(QMouseEvent *event)
 {
+    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart();
     if(event->button() != Qt::LeftButton) return;
     QCustomPlot *plot = m_stackedWidget->currentIndex() == 0 ? m_displayPlot : m_customPlot;
     double range = plot->axisRect(0)->axis(QCPAxis::atBottom)->range().size();
@@ -898,7 +924,52 @@ void GraphicWidget::onPlotMousePress(QMouseEvent *event)
         setCursor(Qt::SizeHorCursor);
         plot->setInteractions(plot->interactions() & ~(QCP::iRangeDrag));
         m_line2V->setSelected(true);
+    }else {
+        double coordX, coordY;
+        QCPAxisRect *rect = getMouseInRect(event->x(), event->y());
+        if(rect != nullptr) {
+            if(rect->graphs().isEmpty()){
+                return;
+            }
+            if(m_tracer.contains(rect->graphs().at(0))) {
+                QCPItemTracer *tracer = m_tracer.value(rect->graphs().at(0));
+                QCPItemText *text = m_coordTexts.value(rect->graphs().at(0));
+                QFont font("Arial", 10);
+                text->setFont(font);
+                tracer->setGraphKey(rect->axis(QCPAxis::atBottom)->pixelToCoord(event->x()));
+                tracer->updatePosition();
+                coordX = tracer->position->key();
+                coordY = tracer->position->value();
+                if(fabs(event->y() - tracer->position->pixelPosition().y()) < 8) {
+                    text->position->setPixelPosition(tracer->position->pixelPosition() + QPointF(50 , 22));
+                    tracer->setVisible(true);
+                    text->setVisible(true);
+                    QDateTime currentDateTime = QDateTime::fromMSecsSinceEpoch(timeStart + coordX);
+//                    QString date = currentDateTime.toString("yyyy-MM-dd");
+                    QString time = currentDateTime.toString("hh:mm:ss.zzz");
+                    text->setText(QString("y:%1\n%2").arg(QString::number(coordY)).arg(time));
+                } else {
+                    tracer->setVisible(false);
+                    text->setVisible(false);
+                }
+            }
+        }
     }
+}
+
+QCPAxisRect* GraphicWidget::getMouseInRect(int x, int y)
+{
+    int startX, startY, width, height;
+    for(auto elem:m_customPlot->axisRects()) {
+        startX = elem->topLeft().x();
+        startY = elem->topLeft().y();
+        width = elem->width();
+        height = elem->height();
+        if(x > startX && x < startX + width && y > startY && y < startY + height) {
+            return elem;
+        }
+    }
+    return nullptr;
 }
 
 void GraphicWidget::onPlotMouseRelease(QMouseEvent *event)
@@ -960,7 +1031,9 @@ void GraphicWidget::onPlotMouseMove(QMouseEvent *event)
         QString DateTime = currentDateTime.toString("yyyy-MM-dd hh:mm:ss.zzz");
         m_tipText->setText(QString("t:%1\n%2").arg(QString::number(m_newXVal, 'f', 3),DateTime));
     }
-    showText(event);   //显示点的值
+    showTextFile(event);   //显示点的值/
+    //拖动同步修改坐标下时间
+    setNoCursorText();
     plot->replot();
 }
 
@@ -994,7 +1067,7 @@ void GraphicWidget::onTableWidgetCustomContextMenu(const QPoint &pos)
         QAction *act = m_menu->exec(QCursor::pos());
         if(!act) return;
 
-        if(act->text() == deleteSignalStr)
+        if(act->text() == tr("Delete Signal"))
         {
             QString title = "Delete Signal";
             QString content = "Signal will be deleted.Continue?";
@@ -1011,7 +1084,7 @@ void GraphicWidget::onTableWidgetCustomContextMenu(const QPoint &pos)
             removeSignal(row);
         }
         //can没有ChangeValue，暂时不需要
-        //else if(act->text() == changeValueStr)
+        //else if(act->text() == "Change Value")
         //{
         //}
     }

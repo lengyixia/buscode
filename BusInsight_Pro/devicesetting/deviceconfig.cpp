@@ -312,8 +312,10 @@ void DeviceConfig::on_btnRefresh_clicked()
 
 void DeviceConfig::on_btnSave_clicked()
 {
+    int ret = 0;
     QString curDevName = ui->availableDevice->currentText();
-    wbSaveUserConfig((char *)curDevName.toUtf8().constData());
+    ret = wbSaveUserConfig((char *)curDevName.toUtf8().constData());
+    qDebug() << __func__ << ret;
 }
 
 void DeviceConfig::on_btnRestore_clicked()
@@ -1087,7 +1089,7 @@ void DeviceConfig::queryLinSettings(int chnIdx)
     {
         quint16 rate = 0;
         ret = wbGetLinBaudrate(rChnName.toLatin1().data(),&rate);
-        if(ret != SUCCESS) qDebug() << __LINE__ << ret;
+        if(ret != SUCCESS) qDebug() << __LINE__ << ret << rate;
         ui->linSpeed1->setText(QString::number(rate));
     }
     //3.获取slave的配置
@@ -1098,7 +1100,7 @@ void DeviceConfig::queryLinSettings(int chnIdx)
                             ids,
                             &idNum,
                             1);
-        if(ret != SUCCESS) qDebug() << __LINE__ << ret;
+        if(ret != SUCCESS) return;
         for(int i =0;i<idNum;++i)
         {
             quint8 id = ids[i];

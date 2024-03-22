@@ -62,6 +62,7 @@ private slots:
 
 private:
     static const QStringList headerLabel;
+    QStringList header = {tr("Channel"),tr("Name"), tr("Value"), tr("Unit"), tr("Raw Value"), tr("Value Bar")};
     QTableWidget *tableWidget;
 
     QAction *add = NULL, *remove = NULL;
@@ -73,6 +74,8 @@ private:
 
     QMap<QString,Witem> delayTimeMap;
     void addSignal();
+    void deleteSignal();
+    void deleteAllsignal();
     void removeSignal();
     void findSignal();
 

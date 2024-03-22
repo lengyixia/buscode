@@ -27,7 +27,6 @@ void LogViewThread::setStartPageIdx(int pageIdx)
 
 void LogViewThread::resetLogPath(const QString &logpath)
 {
-    m_logCount = -1;
     m_logPath = logpath;
 }
 
@@ -35,16 +34,16 @@ void LogViewThread::run()
 {
     std::vector<std::shared_ptr<BusDataFrame>> dataframes;
 
-    //获取整个日志有多少条消息
-    if((m_logCount = getLogCount()) == -1)
-    {
-        emit stopParse(dataframes,false,"解析失败");
-        return;
-    }
+//    //获取整个日志有多少条消息
+//    if((m_logCount = getLogCount()) == -1)
+//    {
+//        emit stopParse(dataframes,false,"解析失败");
+//        return;
+//    }
 
-    //告诉界面一共有多少页
-    Q_ASSERT(m_startIdx < m_logCount);
-    emit getLogPage((m_logCount/CountPerPage)+1);
+//    //告诉界面一共有多少页
+//    Q_ASSERT(m_startIdx < m_logCount);
+//    emit getLogPage((m_logCount/CountPerPage)+1);
 
     //尝试打开文件
     HANDLE blfFile = INVALID_HANDLE_VALUE;
@@ -66,6 +65,10 @@ void LogViewThread::run()
                              , test.mMeasurementStartTime.wSecond,test.mMeasurementStartTime.wMilliseconds)); // 设置日期时间
     qint64 startTimeStamp = dateTime.toMSecsSinceEpoch(); // 获取时间戳（毫秒为单位）
     BlfLogParser blp(startTimeStamp);
+
+    //告诉界面一共有多少页
+    Q_ASSERT(m_startIdx < test.mObjectCount);
+    emit getLogPage((test.mObjectCount/CountPerPage)+1);
 
     //跳过不需要显示的数据
     for(int i =0;i<m_startIdx;++i)
@@ -136,21 +139,4 @@ void LogViewThread::run()
     }
     BLCloseHandle(blfFile);
     emit stopParse(dataframes,true,"解析完成");
-}
-
-int LogViewThread::getLogCount()
-{
-    if(m_logCount != -1) return m_logCount;
-
-    int count = 0;
-    HANDLE blfFile = INVALID_HANDLE_VALUE;
-    VBLObjectHeaderBase base;
-    blfFile = BLCreateFile(m_logPath.toLatin1().data(),GENERIC_READ);
-    if(blfFile==INVALID_HANDLE_VALUE) return -1;
-    while(BLPeekObject(blfFile,&base) && BLSkipObject(blfFile,&base))
-    {
-        ++count;
-    }
-    BLCloseHandle(blfFile);
-    return count;
 }

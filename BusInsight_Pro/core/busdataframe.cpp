@@ -26,7 +26,11 @@ public:
 
     qint64 calAbsoluteTime(qint64 curTime)
     {
-        if(m_startTime == 0) m_startTime = curTime;
+        if(m_startTime == 0)
+        {
+          m_startTime = curTime;
+          AppSingleton<ProjectObject>::instance().setTimeStart(m_startTime); //保存项目开始时间（jyq）
+        }
         return curTime - m_startTime;
     }
 
@@ -37,6 +41,7 @@ public:
         m_lastTimeMap[key] = absolutTime;
         return ret;
     }
+
 private:
     qint64 m_startTime;                 //项目开始的时间(收到第一帧算开始)
     QMap<QString,qint64> m_lastTimeMap; //<frameKey,time>

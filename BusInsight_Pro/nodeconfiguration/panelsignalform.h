@@ -40,7 +40,7 @@ public:
     void setCustomName(const QString &name);
 
     void setCanMove(bool canMove);
-    void setSelected(bool selected);
+    void setChecked(bool checked);
 
 signals:
     void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
@@ -57,11 +57,8 @@ private:
     QMenu m_menu;
     QAction *m_deleteSelf = nullptr;
     QAction *m_renameAct = nullptr;
-    QAction *m_uncheckAct = nullptr;
     SignalInfo m_signalInfo;
     QString m_value = "";
-
-    static bool m_selected;
 
     void CreateContextMenu();
     void DoContext(QAction *selectedAction);

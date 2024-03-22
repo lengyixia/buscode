@@ -37,6 +37,7 @@ public:
 
     static QList<quint32> getIdByDbNodeName(Vector::DBC::Network *network,const QString &dbNodeName);
     static QList<quint32> getIdByDbNodeName(ASAM::LDF::LdfNetwork *network,const QString &dbNodeName);
+    static QList<quint32> getIdByDbNodeName(ASAM::FIBEX::Fibex *network,const QString &dbNodeName);
 
 signals:
     void networkDbUpdated(void *,const Channel &);

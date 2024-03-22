@@ -156,7 +156,7 @@ void CanStatisticsWidget::resetCurveNum(int num)
         {
             TimeCurve *tc = new TimeCurve;
             tc->setYAxisText(QString("CAN-%1").arg(m_busLoadCurveVec.size()+1));
-            tc->setXAxisText(QString("Bus Load : 0.00%"));
+            tc->setXAxisText(QString(tr("Bus Load : 0.00%")));
             tc->setFixedHeight(150);
             ui->curveLayout->addWidget(tc);
             m_busLoadCurveVec.push_back(tc);
@@ -311,6 +311,7 @@ void CanStatisticsWidget::onUpdateBusLoad(const QString &rname,int time,double v
 
 void CanStatisticsWidget::onUpdateDiscardFrame(const QString &rname, int discardNum)
 {
+    //qDebug() << discardNum;
     auto pair = parseVirtualName(AppSingleton<ConnObject>::instance().getVirualName(rname));
     if(pair.first.isEmpty()) return;
 

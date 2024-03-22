@@ -188,7 +188,7 @@ void BlfLogWritter::writeLinFrame(const std::shared_ptr<BusDataFrame> &frame, in
 {
     m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mID = frame->rxMsg->m_Id.linId.linId;
     m_linFrm.mHeader.mObjectTimeStamp = (frame->absolutTime - m_firstTime) * 1000000;
-    qInfo() << "lin time : "<< m_linFrm.mHeader.mObjectTimeStamp;
+    //qInfo() << "lin time : "<< m_linFrm.mHeader.mObjectTimeStamp;
     m_linFrm.mDir = frame->rxMsg->isTx ? 1 : 0;
     m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mDLC = frame->rxMsg->dataLeng;
     memcpy(m_linFrm.mData,frame->rxMsg->data,frame->rxMsg->dataLeng);

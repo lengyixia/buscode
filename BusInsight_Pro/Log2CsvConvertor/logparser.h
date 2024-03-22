@@ -58,15 +58,18 @@ public:
     void clearAlldata();
 
     QList<BusDataFrame> getQueue();
+    void freeQueue();
 
 signals:
     void sigCurrentParseProgress(int value);
     void sigParseDone();
-public slots:
-    void cancelParse();
-protected:
-    const QString m_wizBusVersionName = "WIZBUS.L";
-    QList<BusDataFrame> allLogData;
+    void resolvedDate(QList<BusDataFrame>dataframes,bool ok);
+    void readFinish();
+    public slots:
+        void cancelParse();
+    protected:
+        const QString m_wizBusVersionName = "WIZBUS.L";
+        QList<BusDataFrame> allLogData;
     QString m_fileName;
     LogVersion m_logVersion = LogVersionInvalid;
     LogHeadVersion m_logHeadVersion;
@@ -113,12 +116,14 @@ class BLFLogParser : public LogParser
     qint64 calRelativeTime(qint64 cur);
 
 private:
-    HANDLE m_blfFile=nullptr;
+//    HANDLE m_blfFile=nullptr;
     quint64 totalObjectsNum = 0;
 //    VBLFileStatisticsEx m_Statistic;
 
     qint64 m_lastTime = 0;  //记录第一帧的相对时间
     qint64 m_firstTime = 0;
+
+    bool sendTime = true;
 
 
 public:

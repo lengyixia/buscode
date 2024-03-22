@@ -30,7 +30,7 @@ void Log2Csv::on_pbImportBinLogFile_clicked()
 {
     QFileDialog dialog(this);
         dialog.setFileMode(QFileDialog::ExistingFile);
-        dialog.setNameFilter(tr("BusInsight Log Files (*.blf)"));
+        dialog.setNameFilter(tr("Log Files (*.blf)"));
 
 
     if (dialog.exec()) {

@@ -368,46 +368,46 @@ void FxrMsgModel::fillHeaderModel(QStandardItemModel &headerModel)
     QList<QStandardItem*> l;
     QStandardItem *rootItem = nullptr;
 
-    rootItem = new QStandardItem("Message Name");
+    rootItem = new QStandardItem(tr("Message Name"));
     headerModel.setItem(0,0,rootItem);
 
-    rootItem = new QStandardItem("Message Parameters");
+    rootItem = new QStandardItem(tr("Message Parameters"));
     l.clear();
-    l.push_back(new QStandardItem("SlotID"));
+    l.push_back(new QStandardItem(tr("SlotID")));
     rootItem->appendColumn(l);
     l.clear();
-    l.push_back(new QStandardItem("Offset"));
+    l.push_back(new QStandardItem(tr("Offset")));
     rootItem->appendColumn(l);
     l.clear();
-    l.push_back(new QStandardItem("Repetition"));
+    l.push_back(new QStandardItem(tr("Repetition")));
     rootItem->appendColumn(l);
     l.clear();
-    l.push_back(new QStandardItem("Channel"));
+    l.push_back(new QStandardItem(tr("Channel")));
     rootItem->appendColumn(l);
     l.clear();
-    l.push_back(new QStandardItem("Sync"));
+    l.push_back(new QStandardItem(tr("Sync")));
     rootItem->appendColumn(l);
     l.clear();
-    l.push_back(new QStandardItem("NF"));
+    l.push_back(new QStandardItem(tr("NF")));
     rootItem->appendColumn(l);
     l.clear();
-    l.push_back(new QStandardItem("PP"));
+    l.push_back(new QStandardItem(tr("PP")));
     rootItem->appendColumn(l);
     l.clear();
-    l.push_back(new QStandardItem("DataLen"));
+    l.push_back(new QStandardItem(tr("DataLen")));
     rootItem->appendColumn(l);
     headerModel.setItem(0,1,rootItem);
 
-    rootItem = new QStandardItem("Triggering");
+    rootItem = new QStandardItem(tr("Triggering"));
     l.clear();
-    l.push_back(new QStandardItem("Enable"));
+    l.push_back(new QStandardItem(tr("Enable")));
     rootItem->appendColumn(l);
     l.clear();
-    l.push_back(new QStandardItem("Tx Flag"));
+    l.push_back(new QStandardItem(tr("Tx Flag")));
     rootItem->appendColumn(l);
     headerModel.setItem(0,2,rootItem);
 
-    rootItem =new QStandardItem("Data Field");
+    rootItem =new QStandardItem(tr("Data Field"));
     for(int i =0;i<8;++i)
     {
         l.clear();
@@ -419,6 +419,6 @@ void FxrMsgModel::fillHeaderModel(QStandardItemModel &headerModel)
     rootItem->appendColumn(l);
     headerModel.setItem(0,3,rootItem);
 
-    rootItem = new QStandardItem("Comment");
+    rootItem = new QStandardItem(tr("Comment"));
     headerModel.setItem(0,4,rootItem);
 }

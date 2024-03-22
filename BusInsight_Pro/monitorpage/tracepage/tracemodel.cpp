@@ -13,8 +13,8 @@ TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
     , m_view(view)
     , m_timeMode(TraceTimeMode::Absoule)
 {
-    m_headerList << "Time" << "Name" << "Chn" << "ID" << "Cycle" << "Frame Type"
-                 << "Brs" << "Dir"  << "Data Len" << "Info" << "Data";
+    m_headerList << tr("Time") << tr("Name") << tr("Chn") << tr("ID") << tr("Cycle") << tr("Frame Type")
+                 << tr("Brs") << tr("Dir")  << tr("Data Len") << tr("Info") << tr("Data");
     m_rootItem = new TraceItem(0,QList<QVariant>(),nullptr);
 }
 

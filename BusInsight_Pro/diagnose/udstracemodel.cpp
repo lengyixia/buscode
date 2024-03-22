@@ -3,7 +3,7 @@
 UdsTraceModel::UdsTraceModel(QObject *parent)
     : QAbstractTableModel(parent)
 {
-    headName<<"Time"<<"Type"<<"Result"<<"Data";
+    headName<<tr("Time")<<tr("Type")<<tr("Result")<<tr("Data");
 
 }
 
