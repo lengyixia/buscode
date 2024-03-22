@@ -237,3 +237,17 @@ QList<quint32> DataBaseManager::getIdByDbNodeName(ASAM::LDF::LdfNetwork *network
     }
     return idList;
 }
+
+QList<quint32> DataBaseManager::getIdByDbNodeName(ASAM::FIBEX::Fibex *network, const QString &dbNodeName)
+{
+    QList<quint32> idList;
+    if(!network) return idList;
+
+    auto *frNode = network->getNodeByName(dbNodeName);
+    if(!frNode) return idList;
+    for(const auto &frame : frNode->m_outputFrames)
+    {
+        idList.push_back(frame->m_slotId);
+    }
+    return idList;
+}

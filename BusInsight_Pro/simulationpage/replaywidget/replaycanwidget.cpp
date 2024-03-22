@@ -338,7 +338,8 @@ void ReplayCanWidget::on_pbSelectNodeFromDBC_clicked()
         }
         else if(chnName.startsWith("FlexRay"))
         {
-
+            auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
+            idList = DataBaseManager::getIdByDbNodeName(network,nodeName);
         }
 
 //        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
