@@ -127,7 +127,6 @@ void ReplayParseThread::run()
         }
         if(dataframe)
         {
-            QMutexLocker guard(&m_mutex);
             m_cacheList.push_back(dataframe);
         }
     }
@@ -303,7 +302,9 @@ void ReplaySendThread::sendOneRound()
     while(m_running)
     {
         //解析线程结束，队列中也没有数据了
-        if(!m_parseThread->isRunning() && !m_parseThread->getQueueSize())
+        //补充：要检查frames的大小
+        //原因：要等到1000ms才会发送frames，如果没有检查，最后几帧会丢
+        if(!m_parseThread->isRunning() && !m_parseThread->getQueueSize() && !frames.size())
         {
             ++m_completionTimes;
             break;
