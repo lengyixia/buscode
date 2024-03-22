@@ -18,6 +18,7 @@ enum class LinSigColumn
 class LinPeriodicMessage
 {
 public:
+    LinPeriodicMessage();
     LinPeriodicMessage(bool isMaster,quint8 id = 0,const QString &chnName = "LIN-1",bool enable = false,int delay = 15,int times = 0,const QByteArray &message = QByteArray(8,0),const QString &comment = "");
     LinPeriodicMessage(const LinPeriodicMessage &lpm);
     ~LinPeriodicMessage();
@@ -54,6 +55,8 @@ public:
     void removeSlaveMessage();
 
     void setDataFromDb(const QString &chnName,quint8 id);
+    QString toString() const;
+    void setFromString(const QString &dataStr);
 
 private:
     bool m_isMaster;

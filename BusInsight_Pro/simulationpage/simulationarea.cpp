@@ -45,7 +45,7 @@ SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     m_virtualNodeList.push_back(addNode);
 }
 
-QList<BusNode *> SimulationArea::getVirtualNode(bool)
+QList<BusNode *> SimulationArea::getVirtualNode()
 {
     auto ret = m_virtualNodeList;
     ret.pop_back();
@@ -62,6 +62,34 @@ CanPredefinedNode *SimulationArea::addEmptyCanEcuNode(const QString &name)
     });
     addVirtualNode(vnode);
     return vnode;
+}
+
+void SimulationArea::addLinNode(const QString &type, const QString &name, const QStringList dataRows)
+{
+    VirtualNode *vNode = nullptr;
+    if(type == "Ecu")
+    {
+        LinPredefinedNode *pn = new LinPredefinedNode(m_channel.name,"",m_centerWidget);
+        pn->setName(name);
+        pn->setMessageDatas(dataRows);
+        vNode = pn;
+    }
+    else if(type == "Custom")
+    {
+        LinCustomNode *cn = new LinCustomNode(m_channel.name,m_centerWidget);
+        cn->setMessageDatas(dataRows);
+        vNode = cn;
+    }
+    else if(type == "Schedule")
+    {
+        vNode = new LinScheduleNode(m_channel.name,m_centerWidget);
+    }
+    Q_ASSERT(vNode);
+    vNode->initDisplayBtn();
+    connect(vNode,&VirtualNode::removeThisNode,[this,vNode](){
+        delVirtualNode(vNode);
+    });
+    addVirtualNode(vNode);
 }
 
 void SimulationArea::addVirtualNode(BusNode *virtualNode)

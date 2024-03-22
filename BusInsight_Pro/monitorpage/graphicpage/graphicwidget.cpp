@@ -68,11 +68,21 @@ static std::tuple<bool,int,int,QMap<int,QString>> getSigLimitsAndDescriptions(co
     {
         auto network = obj.getLdfNetwork(chnName);
         if(!network) return ret;
-        auto sig = network->getSignalByName(chnName);
+        auto sig = network->getSignalByName(sigName);
         if(!sig) return ret;
+        qDebug() << sig << sig->maximumPhyValue();
         has = true;
         min = sig->minimumPhyValue();
         max = sig->maximumPhyValue();
+        for(const auto &description : sig->getValueDescriptionTextAll())
+        {
+            quint64 rawValue = 0;
+            if(sig->getRawValueByDescription(rawValue,description))
+            {
+                double pv = sig->rawToPhysicalValue(rawValue);
+                sigMap.insert(pv,description);
+            }
+        }
     }
     else if(type == Channel::FxrChannel)
     {

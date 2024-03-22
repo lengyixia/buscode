@@ -482,7 +482,7 @@ std::tuple<bool, double, double, QString, double> DataWindow::getLinSignalInfo(c
 {
     auto sigInfo = std::make_tuple<bool,double,double,QString,double>(false,-1,-1,QString(),-1);
     auto &[flag,min,max,unit,rawValue] = sigInfo;
-    {}
+
     auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnName);
     if(!network) return sigInfo;
     auto sig = network->getSignalByName(sigName);

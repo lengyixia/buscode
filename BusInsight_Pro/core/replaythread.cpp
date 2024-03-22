@@ -302,9 +302,7 @@ void ReplaySendThread::sendOneRound()
     while(m_running)
     {
         //解析线程结束，队列中也没有数据了
-        //补充：要检查frames的大小
-        //原因：要等到1000ms才会发送frames，如果没有检查，最后几帧会丢
-        if(!m_parseThread->isRunning() && !m_parseThread->getQueueSize() && !frames.size())
+        if(!m_parseThread->isRunning() && !m_parseThread->getQueueSize())
         {
             ++m_completionTimes;
             break;
@@ -341,4 +339,7 @@ void ReplaySendThread::sendOneRound()
             sendtime = 0;
         }
     }
+
+    //如果frames中还有缓存，需要发送出去
+    if(frames.size()!=0) emit emit logDataReadyRead(frames);
 }

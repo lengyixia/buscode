@@ -13,6 +13,7 @@
 #include "graphicwidget.h"
 #include "datawindow.h"
 #include "appmessagebox.h"
+#include "signaldisplaydialog.h"
 
 LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeriodicMessage *> &linPeriodicMsgs,bool isMaster, bool isCustom, QWidget *parent)
     : QWidget(parent)
@@ -381,4 +382,42 @@ void LinConfigurationWidget::onContextMenuRequested(const QPoint &pos)
 
     // 显示菜单栏
     contextMenu.exec(ui->sigTableView->viewport()->mapToGlobal(pos));
+}
+
+void LinConfigurationWidget::on_findBtn_clicked()
+{
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(m_channel);
+    if(sigInfoList.isEmpty()) return;
+    auto &[vName,sigName,id] = sigInfoList.last();
+    //先选择对应信号的消息
+    int msgIdx = -1;
+    for(int i =0;i<m_linPeriodicMsgs.size();++i)
+    {
+        if(m_linPeriodicMsgs[i]->getId()==id)
+        {
+            msgIdx = i;
+            break;
+        }
+    }
+    if(msgIdx==-1)
+    {
+        AppMessageBox::information(this,tr("Find failed"),QString(tr("There is no signal for %1")).arg(sigName));
+        return;
+    }
+    m_sigModel->setActivedMsgIdx(msgIdx);
+
+    //选择对应消息行
+    QModelIndex modelIdx;
+    modelIdx = ui->msgTableView->model()->index(msgIdx,0);
+    ui->msgTableView->setCurrentIndex(modelIdx);
+    ui->msgTableView->scrollTo(modelIdx);
+
+    //选择对应信号行
+    int sigIdx = m_sigModel->getCurrentIdxBySigName(sigName);
+    if(sigIdx != -1)
+    {
+        modelIdx = ui->sigTableView->model()->index(sigIdx,0);
+        ui->sigTableView->setCurrentIndex(modelIdx);
+        ui->sigTableView->scrollTo(modelIdx);
+    }
 }

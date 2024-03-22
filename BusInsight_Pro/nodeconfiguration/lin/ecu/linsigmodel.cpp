@@ -204,6 +204,24 @@ int LinSigModel::getActivedMsgIdx() const
     return m_activedMsgIdx;
 }
 
+int LinSigModel::getCurrentIdxBySigName(const QString &sigName)
+{
+    quint8 id = m_linPeriodicMsgs.at(m_activedMsgIdx)->getId();
+    auto frame = AppSingleton<DataBaseManager>::instance().getLdfFrame(m_chnName,id);
+    if(!frame) return -1;
+    auto sigMap = frame->mySignals();
+    int idx = 0;
+    for(auto it = sigMap.cbegin();it!=sigMap.cend();++it)
+    {
+        if(it->signal->name() == sigName)
+        {
+            return idx;
+        }
+        ++idx;
+    }
+    return -1;
+}
+
 void LinSigModel::fillHeaderModel(QStandardItemModel &headerModel)
 {
     QStandardItem *rootItem, *cell;

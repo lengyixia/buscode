@@ -11,6 +11,8 @@ class LinCustomNode : public VirtualNode
 public:
     explicit LinCustomNode(const QString &chnName,QWidget *parent = nullptr);
     ~LinCustomNode();
+    QStringList getMessageData();
+    void setMessageDatas(const QStringList &list);
 
     void initDisplayBtn() override {}
 
