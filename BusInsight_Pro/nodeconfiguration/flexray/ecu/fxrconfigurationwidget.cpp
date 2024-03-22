@@ -9,6 +9,7 @@
 #include "projectobject.h"
 #include "signaldisplaydialog.h"
 #include "databasemanager.h"
+#include "hexeditdialog.h"
 
 #include "projectsavehelper.h"
 #include "graphicwidget.h"
@@ -78,6 +79,13 @@ void FxrConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
             {
                 m_msgModel->addNewRow(index.row(),m_active);
             }
+            break;
+        }
+        case FxrMsgColumn::Add:
+        {
+            if(m_fxrPeriodicMsgs.count() <= index.row()) return;
+            HexEditDialog dialog(&m_fxrPeriodicMsgs[index.row()]->getMessageRef(), this);
+            dialog.exec();
             break;
         }
         default:

@@ -29,7 +29,7 @@ int HexItemModel::rowCount(const QModelIndex & parent) const
     int rows = m_byteSource->size()/m_hexColumnCount;
 
     //return (m_byteSource->size()%m_hexColumnCount)?(rows+1):rows;
-    return 8;
+    return 32;
 }
 
 QVariant HexItemModel::data(const QModelIndex &index, int role) const

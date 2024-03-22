@@ -1578,14 +1578,14 @@
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1596"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1620"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1642"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1598"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1622"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1644"/>
         <source>Input Error</source>
         <translation>填写失败</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1596"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1598"/>
         <source>Only values between 0 and 99999 can be entered.</source>
         <translation>只能输入0到99999之间的值。</translation>
     </message>
@@ -4948,8 +4948,19 @@ Console</source>
     </message>
     <message>
         <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="268"/>
-        <source>BusInsight Log Files (*.blf)</source>
-        <translation></translation>
+        <source>Log Files (*.blf)</source>
+        <translation>日志文件 (*.blf)</translation>
+    </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="296"/>
+        <source>continue</source>
+        <translation>继续</translation>
+    </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="301"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="309"/>
+        <source>pause</source>
+        <translation>暂停</translation>
     </message>
     <message>
         <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="360"/>
