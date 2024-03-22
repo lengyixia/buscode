@@ -387,7 +387,7 @@ void TracePage::onLogActTriggered()
 {
     if(m_logAct->isChecked()) //开始记录
     {
-        QString fileName = QFileDialog::getSaveFileName(this,"Save",QString("./log_%1").arg(Utils::Base::getDateTimeFormat1()),"BusInsight Log Files (*.blf)");
+        QString fileName = QFileDialog::getSaveFileName(this,tr("Save"),QString("./log_%1").arg(Utils::Base::getDateTimeFormat1()),tr("Log Files (*.blf)"));
         if(fileName.isEmpty())
         {
             m_logAct->setChecked(false);

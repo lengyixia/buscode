@@ -40,7 +40,7 @@ bool SignalDisplayDialog::buildModels()
     bool flag = false;  //如果m_chnList中有一个加载数据库就为true
 
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
-    m_model->setHorizontalHeaderLabels(QStringList()<<"Name"<<"Tx Node"<<"Id"<<"Comment");
+    m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Tx Node")<<tr("Id")<<tr("Comment"));
     for(const auto &chn : m_chnList)
     {
         if(dbObj.isLoadDatabase(chn)) flag = true;

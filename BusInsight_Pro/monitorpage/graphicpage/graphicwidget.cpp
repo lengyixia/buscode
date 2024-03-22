@@ -934,6 +934,8 @@ void GraphicWidget::onPlotMousePress(QMouseEvent *event)
             if(m_tracer.contains(rect->graphs().at(0))) {
                 QCPItemTracer *tracer = m_tracer.value(rect->graphs().at(0));
                 QCPItemText *text = m_coordTexts.value(rect->graphs().at(0));
+                QFont font("Arial", 10);
+                text->setFont(font);
                 tracer->setGraphKey(rect->axis(QCPAxis::atBottom)->pixelToCoord(event->x()));
                 tracer->updatePosition();
                 coordX = tracer->position->key();
