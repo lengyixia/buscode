@@ -747,6 +747,8 @@ int wbRecvDoCanData(const wb_int8_t *portname,
         memcpy(requestdata,arr.data(),arr.size());
         *requestLen=arr.size();
     }
+    else
+        *requestLen=0;
     return ret;
 }
 

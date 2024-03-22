@@ -131,6 +131,7 @@ void PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
         wb_uint8_t txErr=*(data->data()+8);
         wb_uint32_t lostNum=*(wb_uint32_t*)(data->data()+9);
         lostNum=changeEndian(lostNum);
+
         if(effCallback)
         {
             effCallback(rxErr,txErr,lostNum,stamp,(char*)portName.c_str());
