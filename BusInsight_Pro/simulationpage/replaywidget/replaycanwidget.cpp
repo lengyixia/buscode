@@ -266,7 +266,7 @@ void ReplayCanWidget::on_pbLoadReplayFile_clicked()
                 this,
                 tr("Open Log file"),
                 lastPath,
-                tr("BusInsight Log Files (*.blf)"));
+                tr("Log Files (*.blf)"));
     if(fileName.isEmpty()) return;
     lastPath = QFileInfo(fileName).path();
     ui->lineEdit->setText(fileName);
@@ -298,12 +298,12 @@ void ReplayCanWidget::on_pauseBtn_clicked()
     if(m_sendThread->isRunning())
     {
         m_sendThread->stopSend();
-        ui->pauseBtn->setText("continue");
+        ui->pauseBtn->setText(tr("continue"));
     }
     else
     {
         m_sendThread->startSend();
-        ui->pauseBtn->setText("pause");
+        ui->pauseBtn->setText(tr("pause"));
     }
 }
 
@@ -311,7 +311,7 @@ void ReplayCanWidget::on_stopBtn_clicked()
 {
     m_sendThread->stopSend();
 
-    ui->pauseBtn->setText("pause");
+    ui->pauseBtn->setText(tr("pause"));
     setBtnsEnable(true,false,false);
 }
 
@@ -343,7 +343,8 @@ void ReplayCanWidget::on_pbSelectNodeFromDBC_clicked()
         }
         else if(chnName.startsWith("FlexRay"))
         {
-
+            auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
+            idList = DataBaseManager::getIdByDbNodeName(network,nodeName);
         }
 
 //        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);

@@ -509,7 +509,7 @@ void DiagnoseWindow::sendServiceDiagnoseCmd(ModelItem *item)
         wb_uint8_t id ,nad;
         wb_uint8_t response[4096];
         wb_uint16_t respSz=sizeof(response);
-        ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,1000);
+        ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,3000);
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
         emit showDiagnoseData(time,QByteArray((char*)response,respSz),true,ret);
         return ;
@@ -694,6 +694,7 @@ void DiagnoseWindow::on_udsServiceManageTreeView_clicked(const QModelIndex &inde
             serviceItem->internalRequestId=ui->leTxReqId->text().toInt(nullptr,16);
             serviceItem->intermalResponseId=ui->leRxId->text().toInt(nullptr,16);
             model->AddNewService(item->m_parent,serviceItem);
+            ui->udsServiceManageTreeView->expandAll();
         });
     }
     break;

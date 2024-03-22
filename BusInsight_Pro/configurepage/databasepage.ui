@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Load Database</string>
+   <string>Database Loadding</string>
   </property>
   <property name="styleSheet">
    <string notr="true">QGroupBox 
@@ -49,7 +49,7 @@
         <x>0</x>
         <y>0</y>
         <width>640</width>
-        <height>292</height>
+        <height>296</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_2">
