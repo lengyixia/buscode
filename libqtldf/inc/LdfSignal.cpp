@@ -83,23 +83,15 @@ double LdfSignal::minimumRawValue() const
     if (m_encodingRule == nullptr) {
         return 0;
     }
-
-    /// @date: 2024.03.25 change by mahg
-    /// @brief:修改最大最小值获取方法
-    // return m_encodingRule->minimumRawValue();
-    return 0;
+    return m_encodingRule->minimumRawValue();
 }
 
 double LdfSignal::maximumRawValue() const
 {
-    /// @date: 2024.03.25 change by mahg
-    /// @brief:修改最大最小值获取方法
-    // if (m_encodingRule == nullptr) {
-    //     return 0;
-    // }
-    // return m_encodingRule->maximumRawValue();
-    //改为
-    return (2^m_size)-1;
+    if (m_encodingRule == nullptr) {
+        return 0;
+    }
+    return m_encodingRule->maximumRawValue();
 
 }
 
