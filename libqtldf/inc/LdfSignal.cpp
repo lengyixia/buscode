@@ -84,16 +84,23 @@ double LdfSignal::minimumRawValue() const
         return 0;
     }
 
-    return m_encodingRule->minimumRawValue();
+    /// @date: 2024.03.25 change by mahg
+    /// @brief:修改最大最小值获取方法
+    // return m_encodingRule->minimumRawValue();
+    return 0;
 }
 
 double LdfSignal::maximumRawValue() const
 {
-    if (m_encodingRule == nullptr) {
-        return 0;
-    }
+    /// @date: 2024.03.25 change by mahg
+    /// @brief:修改最大最小值获取方法
+    // if (m_encodingRule == nullptr) {
+    //     return 0;
+    // }
+    // return m_encodingRule->maximumRawValue();
+    //改为
+    return (2^m_size)-1;
 
-    return m_encodingRule->maximumRawValue();
 }
 
 double LdfSignal::minimumPhyValue() const
