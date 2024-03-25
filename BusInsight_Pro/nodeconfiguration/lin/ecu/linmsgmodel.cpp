@@ -276,11 +276,12 @@ QVariant LinMsgModel::headerData(int section, Qt::Orientation orientation, int r
     return QAbstractItemModel::headerData(section,orientation,role);
 }
 
-void LinMsgModel::addNewRow(int row)
+void LinMsgModel::addNewRow(int row,bool active)
 {
     if(row != m_linPeriodicMsgs.size()) return;
 
-    LinPeriodicMessage *linMsg = new LinPeriodicMessage(m_isMaster,0,m_chnName);
+    LinPeriodicMessage *linMsg = new LinPeriodicMessage(m_isMaster,0,m_chnName,false);
+    linMsg->setActive(active);
     m_linPeriodicMsgs.append(linMsg);
     emit dataChanged(index(row,0,QModelIndex()),index(row,columnCount()-1,QModelIndex()));
 }

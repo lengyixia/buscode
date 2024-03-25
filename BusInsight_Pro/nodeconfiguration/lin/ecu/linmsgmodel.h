@@ -19,7 +19,7 @@ public:
     bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole) override;
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
-    void addNewRow(int row);
+    void addNewRow(int row,bool active);
     void copyRow(int row);
 
 public slots:
