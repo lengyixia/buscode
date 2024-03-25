@@ -1351,7 +1351,7 @@ QVector<QString> DeviceConfig::queryFxrCfHelper(const QString &rChnName,bool isM
                                       response,
                                       &responseLen,
                                       1000);
-    if(ret != SUCCESS) qDebug() << __LINE__ << ret << "," << responseLen;
+    if(ret != SUCCESS) qDebug() << ret << "," << responseLen;
     parameterVec << parseFxrClusterRspParam(QByteArray((char*)response,responseLen));
 
     memset(response,0,sizeof(response));
@@ -1362,7 +1362,7 @@ QVector<QString> DeviceConfig::queryFxrCfHelper(const QString &rChnName,bool isM
                                       response,
                                       &responseLen,
                                       1000);
-    if(ret != SUCCESS) qDebug() << __LINE__ << ret << "," << responseLen;
+    if(ret != SUCCESS) qDebug() << ret << "," << responseLen;
     parameterVec << parseFxrNodeRspParam(QByteArray((char*)response,responseLen));
     return parameterVec;
 }

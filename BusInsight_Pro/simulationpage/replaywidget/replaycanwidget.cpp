@@ -287,10 +287,6 @@ void ReplayCanWidget::on_startBtn_clicked()
     m_sendThread->resetReplayInfo(m_replayInfo);
     m_sendThread->startSend();
     setBtnsEnable(false,true,true);
-
-    QTimer::singleShot(5000,[this](){
-        on_pauseBtn_clicked();
-    });
 }
 
 void ReplayCanWidget::on_pauseBtn_clicked()
