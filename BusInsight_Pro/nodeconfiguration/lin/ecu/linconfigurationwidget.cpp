@@ -22,7 +22,7 @@ LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeri
     , m_channel(chn)
     , m_isMaster(isMaster)
     , m_isCustom(isCustom)
-    , m_active(false)
+    , m_active(true)
 {
     ui->setupUi(this);
     initMsgView(chn,linPeriodicMsgs);

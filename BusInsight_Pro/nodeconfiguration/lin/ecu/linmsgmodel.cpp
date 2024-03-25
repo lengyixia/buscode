@@ -158,111 +158,118 @@ bool LinMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
     const LinMsgColumn enumCol = LinMsgColumn(curCol);
     switch (role)
     {
-    case Qt::EditRole:
-    {
-        switch (enumCol)
+        case Qt::EditRole:
         {
-            case LinMsgColumn::Id:
-        {
-            quint8 id = (quint8)value.toString().toInt(nullptr,16);
-            if(linMsg->isMaster())
+            switch (enumCol)
             {
-                linMsg->setId(id);
+                case LinMsgColumn::Id:
+                {
+                    quint8 id = (quint8)value.toString().toInt(nullptr,16);
+                    if(linMsg->isMaster())
+                    {
+                        linMsg->setId(id);
+                    }
+                    else
+                    {
+                        if(linMsg->isEnable())
+                        {
+                            linMsg->removeSlaveMessage();
+                            linMsg->setId(id);
+                            linMsg->configureSlaveMessage();
+                        }
+                        else
+                        {
+                            linMsg->setId(id);
+                        }
+                    }
+                    emit dataChanged(index,index);
+                    return true;
+                }
+                case LinMsgColumn::Channel:
+                {
+                    if(linMsg->isMaster())
+                    {
+                        linMsg->setChnName(value.toString());
+                    }
+                    else
+                    {
+                        linMsg->removeSlaveMessage();
+                        linMsg->setChnName(value.toString());
+                        linMsg->configureSlaveMessage();
+                    }
+                    emit dataChanged(index,index);
+                    return true;
+                }
+                case LinMsgColumn::DataLen:
+                {
+                    linMsg->setMessageLen(value.toInt());
+                    if(!linMsg->isMaster())
+                    {
+                        linMsg->configureSlaveMessage();
+                    }
+                    emit dataChanged(index,index);
+                    return true;
+                }
+                case LinMsgColumn::Delay:
+                {
+                    linMsg->setDelay(value.toInt());
+                    emit dataChanged(index,index);
+                    return true;
+                }
+                case LinMsgColumn::Times:
+                {
+                    linMsg->setTimes(value.toInt());
+                    emit dataChanged(index,index);
+                    return true;
+                }
+                case LinMsgColumn::Bit0:
+                case LinMsgColumn::Bit1:
+                case LinMsgColumn::Bit2:
+                case LinMsgColumn::Bit3:
+                case LinMsgColumn::Bit4:
+                case LinMsgColumn::Bit5:
+                case LinMsgColumn::Bit6:
+                case LinMsgColumn::Bit7:
+                {
+                    int idx = curCol - static_cast<int>(LinMsgColumn::Bit0);
+                    linMsg->setBitData(idx,(quint8)value.toString().toInt(nullptr,16));
+                    if(!linMsg->isMaster())
+                    {
+                        linMsg->configureSlaveMessage();
+                    }
+                    emit dataChanged(index,index);
+                    return true;
+                }
+                case LinMsgColumn::Comment:
+                {
+                    linMsg->setComment(value.toString());
+                    emit dataChanged(index, index);
+                    return true;
+                }
+                default:
+                {
+                    break;
+                }
             }
-            else
+            break;
+        }
+        case Qt::CheckStateRole:
+        {
+            if(enumCol == LinMsgColumn::Enable)
             {
-                linMsg->removeSlaveMessage();
-                linMsg->setId(id);
-                linMsg->configureSlaveMessage();
+                bool enable = (value.toInt()==Qt::Checked);
+                linMsg->setEnable(enable);
+                if(linMsg->isMaster()) return true;
+
+                enable ? linMsg->configureSlaveMessage() : linMsg->removeSlaveMessage();
+                emit dataChanged(index,index);
+                return true;
             }
-            emit dataChanged(index,index);
-            return true;
         }
-            case LinMsgColumn::Channel:
-        {
-            if(linMsg->isMaster())
-            {
-                linMsg->setChnName(value.toString());
-            }
-            else
-            {
-                linMsg->removeSlaveMessage();
-                linMsg->setChnName(value.toString());
-                linMsg->configureSlaveMessage();
-            }
-            emit dataChanged(index,index);
-            return true;
-        }
-            case LinMsgColumn::DataLen:
-        {
-            linMsg->setMessageLen(value.toInt());
-            if(!linMsg->isMaster())
-            {
-                linMsg->configureSlaveMessage();
-            }
-            emit dataChanged(index,index);
-            return true;
-        }
-            case LinMsgColumn::Delay:
-        {
-            linMsg->setDelay(value.toInt());
-            emit dataChanged(index,index);
-            return true;
-        }
-            case LinMsgColumn::Times:
-        {
-            linMsg->setTimes(value.toInt());
-            emit dataChanged(index,index);
-            return true;
-        }
-            case LinMsgColumn::Bit0:
-            case LinMsgColumn::Bit1:
-            case LinMsgColumn::Bit2:
-            case LinMsgColumn::Bit3:
-            case LinMsgColumn::Bit4:
-            case LinMsgColumn::Bit5:
-            case LinMsgColumn::Bit6:
-            case LinMsgColumn::Bit7:
-        {
-            int idx = curCol - static_cast<int>(LinMsgColumn::Bit0);
-            linMsg->setBitData(idx,(quint8)value.toString().toInt(nullptr,16));
-            if(!linMsg->isMaster())
-            {
-                linMsg->configureSlaveMessage();
-            }
-            emit dataChanged(index,index);
-            return true;
-        }
-            case LinMsgColumn::Comment:
-        {
-            linMsg->setComment(value.toString());
-            emit dataChanged(index, index);
-            return true;
-        }
-            default:
+        default:
         {
             break;
         }
-        }
-        break;
-    }
-    case Qt::CheckStateRole:
-    {
-        if(enumCol == LinMsgColumn::Enable)
-        {
-            bool enable = (value.toInt()==Qt::Checked);
-            linMsg->setEnable(enable);
-            if(linMsg->isMaster()) return true;
-
-            enable ? linMsg->configureSlaveMessage() : linMsg->removeSlaveMessage();
-            emit dataChanged(index,index);
-            return true;
-        }
-    }
-    default:
-    {
-        break;
-    }
     }
     return false;
 }

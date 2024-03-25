@@ -76,7 +76,6 @@ private:
     void addSignal();
     void deleteSignal();
     void deleteAllsignal();
-    void removeSignal();
     void findSignal();
 
     QWidget* createToolBar();
