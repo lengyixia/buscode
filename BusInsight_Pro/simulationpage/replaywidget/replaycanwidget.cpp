@@ -14,6 +14,7 @@
 #include <QComboBox>
 #include <QStandardItemModel>
 #include <QFileDialog>
+#include <QTimer>
 
 static QString lastPath = "./";
 extern bool isChinese;

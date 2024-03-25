@@ -9,6 +9,16 @@
 #include <QElapsedTimer>
 
 extern bool isChinese;
+LinPeriodicMessage::LinPeriodicMessage()
+    : m_enable(false)
+    , m_elapsed(0)
+    , m_active(true)
+    , m_finishTimes(0)
+
+{
+    LinTransmitter::appendMsgToTransmitter(this);
+}
+
 LinPeriodicMessage::LinPeriodicMessage(bool isMaster, quint8 id, const QString &chnName, bool enable, int delay,int times,const QByteArray &message, const QString &comment)
     : m_isMaster(isMaster)
     , m_id(id)
@@ -181,4 +191,48 @@ void LinPeriodicMessage::setDataFromDb(const QString &chnName, quint8 id)
         pMessage->encode((uint8_t*)m_message.data(),rawValue,pSignal->name());
     }
     m_enable = true;
+}
+
+QString LinPeriodicMessage::toString() const
+{
+    QString msgStr;
+    msgStr += QString("%1,%2,%3,%4,%5,").arg(m_id)
+                                        .arg(m_chnName)
+                                        .arg(m_message.size())
+                                        .arg(m_enable)
+                                        .arg(m_comment);
+    for(int i=0;i<m_message.size();++i)
+    {
+        msgStr += QString::number((unsigned char)m_message.at(i));
+        if(i+1!=m_message.size()) msgStr += ",";
+    }
+    return msgStr;
+}
+
+void LinPeriodicMessage::setFromString(const QString &dataStr)
+{
+    QStringList rawDataList = dataStr.split(",");
+    Q_ASSERT(rawDataList.size()>3);
+    int dataLen = rawDataList[2].toInt();
+    Q_ASSERT(dataLen+5==rawDataList.size());
+
+    quint8 id = rawDataList[0].toInt();
+    QString chnName = rawDataList[1];
+    bool enable = rawDataList[3].toInt();
+    QString comment = rawDataList[4];
+    int delay = 0;
+    int times = 0;
+    QByteArray ba;
+    for(int i =5;i<rawDataList.size();++i)
+    {
+        ba.push_back(rawDataList[i].toInt());
+    }
+
+    setId(id);
+    setChnName(chnName);
+    setComment(comment);
+    setDelay(delay);
+    setTimes(times);
+    m_message = ba;
+    setEnable(enable);
 }

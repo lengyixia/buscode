@@ -16,6 +16,26 @@ LinCustomNode::~LinCustomNode()
     qDeleteAll(m_linperiodicMsgs);
 }
 
+QStringList LinCustomNode::getMessageData()
+{
+    QStringList msgList;
+    for(int i =0;i<m_linperiodicMsgs.size();++i)
+    {
+        msgList << m_linperiodicMsgs[i]->toString();
+    }
+    return msgList;
+}
+
+void LinCustomNode::setMessageDatas(const QStringList &list)
+{
+    for(int i =0;i<list.size();++i)
+    {
+        LinPeriodicMessage *linMsg = new LinPeriodicMessage;
+        linMsg->setFromString(list[i]);
+        m_linperiodicMsgs.append(linMsg);
+    }
+}
+
 void LinCustomNode::onLeftButtonDoubleClicked()
 {
     m_nodeConfigureWidget->close();

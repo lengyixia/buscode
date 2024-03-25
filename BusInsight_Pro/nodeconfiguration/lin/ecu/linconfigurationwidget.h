@@ -45,6 +45,8 @@ private slots:
 
     void onContextMenuRequested(const QPoint &pos);
 
+    void on_findBtn_clicked();
+
 private:
     void initMsgView(const Channel &chn,QList<LinPeriodicMessage*> &linPeriodicMsgs);
     void initSigView(const Channel &chn,QList<LinPeriodicMessage*> &linPeriodicMsgs);

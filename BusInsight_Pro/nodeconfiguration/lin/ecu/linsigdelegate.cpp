@@ -50,6 +50,7 @@ QWidget *LinSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         case LinSigColumn::PhyValue:
         {
             QLineEdit *lineEdit = new QLineEdit(parent);
+            qDebug() << it->signal << it->signal->maximumPhyValue();
             QDoubleValidator *validator = new QDoubleValidator(
                 it->signal->minimumPhyValue(),
                 it->signal->maximumPhyValue(),

@@ -11,6 +11,8 @@ class LinPredefinedNode : public VirtualNode
 public:
     LinPredefinedNode(const QString &chnName,const QString &dbNodeName,QWidget *parent = nullptr);
     ~LinPredefinedNode();
+    QStringList getMessageData();
+    void setMessageDatas(const QStringList &list);
 
     void initDisplayBtn() override {}
     void addPeriodicMessageFromDb(const QString &dbNodeName);

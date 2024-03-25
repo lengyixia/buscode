@@ -13,7 +13,7 @@ public:
     explicit SimulationPage(Channel::ChannelType type,QWidget *parent = nullptr);
 
     Channel::ChannelType getChannelType() {return m_chnType;}
-    QList<SimulationArea*> getAllCanSimulationPages() {return m_simulationPages;}
+    QList<SimulationArea*> getAllSimulationPages() {return m_simulationPages;}
 
 private slots:
     void onCustomItemClicked(int row);

@@ -12,12 +12,14 @@
 #include "simulationarea.h"
 #include "canpredefinednode.h"
 #include "canpanelwidget.h"
+#include "linpredefinednode.h"
+#include "lincustomnode.h"
+#include "linschedulenode.h"
 
 #include "projectobject.h"
 #include "connobject.h"
 #include "databasemanager.h"
 #include "appmessagebox.h"
-
 
 using namespace WizbusPorject;
 extern bool isChinese;
@@ -424,11 +426,11 @@ void ProjectSaveHelper::saveEcuWindow()
         if(type==Channel::CanChannel)
         {
             pageArray->setAttribute("ChannelType","CAN");
-            QList<SimulationArea*> canAreaList = m_ecuList[i]->getAllCanSimulationPages();
+            QList<SimulationArea*> canAreaList = m_ecuList[i]->getAllSimulationPages();
             for(int j=0;j<canAreaList.size();++j)
             {
                 PAttriArray indexArray = pageArray->addChild(QString("Index%1").arg(j));
-                QList<BusNode*> canNodeList = canAreaList[j]->getVirtualNode(1);
+                QList<BusNode*> canNodeList = canAreaList[j]->getVirtualNode();
                 for(int k =0;k<canNodeList.size();++k)
                 {
                     PAttriArray posArray = indexArray->addChild(QString("Pos%1").arg(k));
@@ -445,6 +447,43 @@ void ProjectSaveHelper::saveEcuWindow()
         else if(type == Channel::LinChannel)
         {
             pageArray->setAttribute("ChannelType","LIN");
+            QList<SimulationArea*> linAreaList = m_ecuList[i]->getAllSimulationPages();
+            for(int j=0;j<linAreaList.size();++j)
+            {
+                PAttriArray indexArray = pageArray->addChild(QString("Index%1").arg(j));
+                QList<BusNode*> linNodeList = linAreaList[j]->getVirtualNode();
+                for(int k =0;k<linNodeList.size();++k)
+                {
+                    PAttriArray posArray = indexArray->addChild(QString("Pos%1").arg(k));
+                    QString className(linNodeList[k]->metaObject()->className());
+                    if(className=="LinPredefinedNode")
+                    {
+                        posArray->setAttribute("Type","Ecu");
+                        LinPredefinedNode *node = static_cast<LinPredefinedNode*>(linNodeList[k]);
+                        QStringList msgList = node->getMessageData();
+                        posArray->setAttribute("Name",node->getName());
+                        for(int l=0;l<msgList.size();++l)
+                        {
+                            posArray->setAttribute(QString("Row%1").arg(l),msgList[l]);
+                        }
+                    }
+                    else if(className=="LinCustomNode")
+                    {
+                        posArray->setAttribute("Type","Custom");
+                        LinCustomNode *node = static_cast<LinCustomNode*>(linNodeList[k]);
+                        QStringList msgList = node->getMessageData();
+                        posArray->setAttribute("Name",node->getName());
+                        for(int l=0;l<msgList.size();++l)
+                        {
+                            posArray->setAttribute(QString("Row%1").arg(l),msgList[l]);
+                        }
+                    }
+                    else if(className=="LinScheduleNode")
+                    {
+                        posArray->setAttribute("Type","Schedule");
+                    }
+                }
+            }
         }
     }
 }
