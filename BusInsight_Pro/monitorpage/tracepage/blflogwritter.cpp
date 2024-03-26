@@ -3,6 +3,7 @@
 #include "conversion.h"
 #include "logformat.h"
 
+
 #include <QDebug>
 #include <QTextCodec>
 #include <QFile>
@@ -35,6 +36,11 @@ bool BlfLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
     if(m_blfFile == INVALID_HANDLE_VALUE)
     {
         if(!openFile()) return false;
+        if(!setCurrentTime(frame->currentTime))
+        {
+            closeFile();
+            return false;
+        }
         m_firstTime = frame->absolutTime;
     }
 
@@ -98,12 +104,13 @@ bool BlfLogWritter::initCanHead()
     return true;
 }
 
-bool BlfLogWritter::setCurrentTime()
+bool BlfLogWritter::setCurrentTime(qint64 startTime)
 {
     /// @date: 2024.02.29 change by jyq
     /// @brief:blf设定绝对时间
-    // 获取当前系统时间
-    QDateTime currentDateTime = QDateTime::currentDateTime();
+    // 获取第一帧的时间
+    QDateTime currentDateTime = QDateTime::fromMSecsSinceEpoch(startTime);
+    qDebug() << currentDateTime;
     SYSTEMTIME sysTime;
 
     sysTime.wYear = currentDateTime.date().year();
@@ -112,6 +119,7 @@ bool BlfLogWritter::setCurrentTime()
     sysTime.wDay = currentDateTime.date().day();
 
     sysTime.wHour = currentDateTime.time().hour();
+
     sysTime.wMinute = currentDateTime.time().minute();
     sysTime.wSecond = currentDateTime.time().second();
     sysTime.wMilliseconds = currentDateTime.time().msec();
@@ -133,12 +141,6 @@ bool BlfLogWritter::openFile()
     QTextCodec *code = QTextCodec::codecForName("GB2312");
     m_blfFile = BLCreateFile(code->fromUnicode(fileName).data(), GENERIC_WRITE);
     if(INVALID_HANDLE_VALUE == m_blfFile) return false;
-
-    if(!setCurrentTime())
-    {
-        closeFile();
-        return false;
-    }
 
     if(!initCanHead())
     {

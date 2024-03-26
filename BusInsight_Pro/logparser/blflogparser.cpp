@@ -6,6 +6,7 @@
 BlfLogParser::BlfLogParser(qint64 recordTime)
     : m_recordTime(recordTime)
     , m_firstTime(0)
+    , m_isFirst(true)
 {
 }
 
@@ -91,9 +92,10 @@ qint64 BlfLogParser::calRelativeTime(const QString &key, qint64 absolutTime)
 
 qint64 BlfLogParser::calCurrentTime(qint64 absolutTime)
 {
-    if(m_firstTime == 0)
+    if(m_isFirst)
     {
         m_firstTime = absolutTime;
+        m_isFirst = false;
     }
     return m_recordTime + absolutTime - m_firstTime;
 }

@@ -5,7 +5,7 @@
 
 
 LogParser::LogParser(const QString &fileName, QObject *parent)
-        :m_fileName(fileName)
+    : m_fileName(fileName)
 {
 
 }
@@ -31,7 +31,8 @@ void LogParser::cancelParse()
 }
 
 BLFLogParser::BLFLogParser(const QString &fileName, QObject *parent)
-        :LogParser(fileName,parent)
+    : LogParser(fileName,parent)
+    , m_isFirst(false)
 {
     if(!allLogData.empty()){
         allLogData.clear();
@@ -140,7 +141,7 @@ bool BLFLogParser::parseFileToList()
                , m_Statistic.mMeasurementStartTime.wSecond,m_Statistic.mMeasurementStartTime.wMilliseconds);
     QDateTime dateTime(day,time); // 设置日期时间
     qint64 StartTimeStamp = dateTime.toMSecsSinceEpoch(); // 获取时间戳（毫秒为单位）
-
+    qDebug() << StartTimeStamp;
     bool send = false;
     while (m_running) {
         if(m_parseState == ParseStopped)
@@ -217,15 +218,16 @@ bool BLFLogParser::parseFileToList()
 qint64 BLFLogParser::calCurrentTime(qint64 cur,qint64 orignalTime)
 {
     qint64 ret = 0;
-    if(m_firstTime == 0)
+    if(m_isFirst)
     {
         m_firstTime = cur;
         ret = orignalTime;
-    }else
+        m_isFirst = false;
+    }
+    else
     {
         ret = orignalTime +  cur - m_firstTime;
     }
-
     return ret;
 }
 

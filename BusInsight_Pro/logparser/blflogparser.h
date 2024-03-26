@@ -24,6 +24,7 @@ private:
     qint64 m_recordTime;    //文件录制时间
     qint64 m_firstTime;     //第一帧的时间
     QMap<QString,qint64> m_lastTimeMap;
+    bool m_isFirst;
 };
 
 #endif // BLFLOGPARSER_H

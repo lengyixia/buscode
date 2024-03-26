@@ -18,7 +18,7 @@ public:
 
 private:
     bool initCanHead();
-    bool setCurrentTime();
+    bool setCurrentTime(qint64 startTime);
     bool openFile();
     void closeFile();
 
