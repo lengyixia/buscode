@@ -26,6 +26,8 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/msgsenderdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/ServiceInfo.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/diagnosewindow.o
+../../make-out/x86/mid/BusInsight_Pro/debug/doipadu.o
+../../make-out/x86/mid/BusInsight_Pro/debug/prot_iso13400.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/myservicedisplaywidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/customsevice.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/service_14.o
@@ -185,6 +187,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_msgsenderdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_tprogressdialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_diagnosewindow.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_prot_iso13400.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_myservicedisplaywidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_customsevice.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_service_14.o
