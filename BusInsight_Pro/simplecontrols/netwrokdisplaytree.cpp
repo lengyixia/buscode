@@ -13,19 +13,19 @@ NetWrokDisplayTree::NetWrokDisplayTree(Channel::ChannelType type,QWidget *parent
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     if(type == Channel::CanChannel)
     {
-        m_rootItem = new QTreeWidgetItem(this,QStringList()<<"CAN NetWorks");
+        m_rootItem = new QTreeWidgetItem(this,QStringList()<<tr("CAN NetWorks"));
         connect(&obj,&ProjectObject::canNumChange,this,&NetWrokDisplayTree::onCanNumChange);
         onCanNumChange(obj.getChannelNum(Channel::CanChannel));
     }
     else if(type == Channel::LinChannel)
     {
-        m_rootItem = new QTreeWidgetItem(this,QStringList()<<"LIN NetWorks");
+        m_rootItem = new QTreeWidgetItem(this,QStringList()<<tr("LIN NetWorks"));
         connect(&obj,&ProjectObject::linNumChange,this,&NetWrokDisplayTree::onLinNumChange);
         onLinNumChange(obj.getChannelNum(Channel::LinChannel));
     }
     else if(type == Channel::FxrChannel)
     {
-        m_rootItem = new QTreeWidgetItem(this,QStringList()<<"FlexRay NetWorks");
+        m_rootItem = new QTreeWidgetItem(this,QStringList()<<tr("FlexRay NetWorks"));
         connect(&obj,&ProjectObject::fxrNumChange,this,&NetWrokDisplayTree::onFxrNumChange);
         onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
     }

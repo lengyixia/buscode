@@ -129,8 +129,8 @@ void ReplayCanWidget::initFxrTableWidget()
 void ReplayCanWidget::initFilterTableView()
 {
     m_filterModel = new QStandardItemModel(0,2,this);
-    m_filterModel->setHeaderData(0,Qt::Horizontal,"Name");
-    m_filterModel->setHeaderData(1,Qt::Horizontal,"ID");
+    m_filterModel->setHeaderData(0,Qt::Horizontal,tr("Name"));
+    m_filterModel->setHeaderData(1,Qt::Horizontal,tr("ID"));
     ui->tblViewFilterList->setModel(m_filterModel);
 }
 

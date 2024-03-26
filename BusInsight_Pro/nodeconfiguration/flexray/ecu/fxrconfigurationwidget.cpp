@@ -336,6 +336,7 @@ void FxrConfigurationWidget::on_enablebtn_clicked()
     for(int i=0;i<m_fxrPeriodicMsgs.size();++i)
     {
         m_fxrPeriodicMsgs[i]->setEnable(true);
+        QThread::msleep(15);
     }
     m_msgModel->refresh();
 }
@@ -347,4 +348,48 @@ void FxrConfigurationWidget::on_disableBtn_clicked()
         m_fxrPeriodicMsgs[i]->setEnable(false);
     }
     m_msgModel->refresh();
+}
+
+void FxrConfigurationWidget::on_findBtn_clicked()
+{
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(m_channel);
+    if(sigInfoList.isEmpty()) return;
+    auto &[vName,sigName,id] = sigInfoList.last();
+
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vName);
+    auto frm = network->findSignalAndFrameByName(sigName);
+
+    //先选择对应信号的消息
+    int msgIdx = -1;
+    for(int i =0;i<m_fxrPeriodicMsgs.size();++i)
+    {
+        if(m_fxrPeriodicMsgs[i]->getId()==frm.second->m_slotId
+                && m_fxrPeriodicMsgs[i]->getOffset() == frm.second->m_baseCycle
+                && m_fxrPeriodicMsgs[i]->getRepetition() == frm.second->m_cycleRepetition)
+        {
+            msgIdx = i;
+            break;
+        }
+    }
+    if(msgIdx==-1)
+    {
+        AppMessageBox::information(this,tr("Find failed"),QString(tr("There is no signal for %1")).arg(sigName));
+        return;
+    }
+    m_sigModel->setActivedMsgIdx(msgIdx);
+
+    //选择对应消息行
+    QModelIndex modelIdx;
+    modelIdx = ui->msgTableView->model()->index(msgIdx,0);
+    ui->msgTableView->setCurrentIndex(modelIdx);
+    ui->msgTableView->scrollTo(modelIdx);
+
+    //选择对应信号行
+    int sigIdx = m_sigModel->getCurrentIdxBySigName(sigName);
+    if(sigIdx != -1)
+    {
+        modelIdx = ui->sigTableView->model()->index(sigIdx,0);
+        ui->sigTableView->setCurrentIndex(modelIdx);
+        ui->sigTableView->scrollTo(modelIdx);
+    }
 }

@@ -1843,32 +1843,32 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="183"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="191"/>
         <source>Tip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="183"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="191"/>
         <source>There are added signals that have been ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="248"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="256"/>
         <source>Add to Graphic Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="249"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="257"/>
         <source>Add to Data Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="253"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="261"/>
         <source>New Graphic Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="254"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="262"/>
         <source>New Data Window</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2025,155 +2025,170 @@
 <context>
     <name>GraphicWidget</name>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="130"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="140"/>
         <source>Add Signal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="134"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="144"/>
         <source>Delete selected Signals</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="138"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="148"/>
         <source>Delete All Signals</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="142"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="152"/>
         <source>Pause</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="151"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="161"/>
         <source>Set Cursor Mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="158"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="889"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="168"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="899"/>
         <source>No Cursor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="159"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="894"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="169"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="904"/>
         <source>Measurement Cursor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="160"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="899"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="170"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="909"/>
         <source>Difference Cursor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="165"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="175"/>
         <source>Set Axis Line</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="172"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="182"/>
         <source>Single Axis Mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="174"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="184"/>
         <source>Separate Axis Mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="196"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="206"/>
         <source>Find Signal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="208"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="218"/>
         <source>Show</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="208"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="218"/>
         <source>Color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="208"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="218"/>
         <source>Channel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="208"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="218"/>
         <source>Signal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="208"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="218"/>
         <source>Y</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="208"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="218"/>
         <source>Min</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="208"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="218"/>
         <source>Max</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="323"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1070"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="333"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1080"/>
         <source>Delete Signal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="797"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="807"/>
         <source>Tip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="797"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="807"/>
         <source>There are added signals that have been ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="806"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="829"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="816"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="839"/>
         <source>Continue</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="806"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="829"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="816"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="839"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="807"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="830"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="817"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="840"/>
         <source>Please confirm deletion</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="807"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="817"/>
         <source>This operation will permanently delete all content and cannot be undone. Please operate with caution.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="830"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="840"/>
         <source>This operation will permanently delete this signal and cannot be undone. Please operate with caution.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="856"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="866"/>
         <source>Find failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="856"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="866"/>
         <source>There is no signal for %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1166"/>
+        <source>Begin: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1167"/>
+        <source>End: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1168"/>
+        <source>Div: </source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2254,38 +2269,48 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="98"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="103"/>
         <source>Clone Message</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="112"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="117"/>
         <source>Add Message</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="126"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="131"/>
         <source>Delete Message</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="140"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="145"/>
         <source>Enable All Messages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="154"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="159"/>
         <source>Disable All Messages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="209"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="210"/>
         <source>Tip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="209"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="210"/>
         <source>There are added signals that have been ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="406"/>
+        <source>Find failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="406"/>
+        <source>There is no signal for %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2388,37 +2413,37 @@
 <context>
     <name>LinSigModel</name>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="212"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="230"/>
         <source>Signal Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="215"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="233"/>
         <source>Signal Parameters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="217"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="235"/>
         <source>Raw Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="221"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="239"/>
         <source>Phy Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="225"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="243"/>
         <source>Symbolic Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="229"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="247"/>
         <source>Unit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="233"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="251"/>
         <source>Comment</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2524,8 +2549,33 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="79"/>
+        <source>Write Csv Failed! Please check if this file is currently in use or if you have the access permissions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="82"/>
+        <source>Output file is %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../Log2CsvConvertor/log2csv.cpp" line="87"/>
         <source>Convert Info:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="92"/>
+        <source>Parsing log file ... %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="99"/>
+        <source>Collecting log Frame ... %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="105"/>
+        <source>Writing to file ... %1%</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2572,6 +2622,26 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="164"/>
+        <source>Absolute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="164"/>
+        <source>Relative</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="164"/>
+        <source>Currently</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="168"/>
+        <source>Toggle Time </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="239"/>
         <source>Tip</source>
         <translation type="unfinished"></translation>
@@ -2604,11 +2674,6 @@
 </context>
 <context>
     <name>MainWindow</name>
-    <message>
-        <location filename="../mainwindow.ui" line="26"/>
-        <source>BusInsight: New Project</source>
-        <translation type="unfinished"></translation>
-    </message>
     <message>
         <location filename="../mainwindow.ui" line="1447"/>
         <source>Database</source>
@@ -2672,6 +2737,11 @@
     <message>
         <location filename="../mainwindow.ui" line="281"/>
         <source>Simulation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui" line="26"/>
+        <source>BusInsight Pro: New Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2802,6 +2872,7 @@ Setting   </source>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="1586"/>
+        <location filename="../mainwindow.cpp" line="1335"/>
         <source>Open Project</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3199,6 +3270,24 @@ Setting   </source>
     </message>
 </context>
 <context>
+    <name>NetWrokDisplayTree</name>
+    <message>
+        <location filename="../simplecontrols/netwrokdisplaytree.cpp" line="16"/>
+        <source>CAN NetWorks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simplecontrols/netwrokdisplaytree.cpp" line="22"/>
+        <source>LIN NetWorks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simplecontrols/netwrokdisplaytree.cpp" line="28"/>
+        <source>FlexRay NetWorks</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>NodeDisplayDialog</name>
     <message>
         <location filename="../dbdisplaydialog/nodedisplaydialog.cpp" line="32"/>
@@ -3477,6 +3566,7 @@ Setting   </source>
     </message>
     <message>
         <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="575"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="133"/>
         <source>ID</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3536,66 +3626,84 @@ Setting   </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="266"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="132"/>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="267"/>
         <source>Open Log file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="268"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="269"/>
         <source>Log Files (*.blf)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="296"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="301"/>
         <source>continue</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="301"/>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="309"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="306"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="314"/>
         <source>pause</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="360"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="366"/>
         <source>Tip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="360"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="366"/>
         <source>There are added id that have been ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="420"/>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="427"/>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="432"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="426"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="433"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="438"/>
         <source>Input Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="420"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="426"/>
         <source>Please enter the number in hexadecimal format as &quot;0x**&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="427"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="433"/>
         <source>The format of the number input is incorrect.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="432"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="438"/>
         <source>The number cannot be zero.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="437"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="443"/>
         <source>Add Failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="437"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="443"/>
         <source>Message 0x%1 in the node already Exists in the list,the other same infos will not display!</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ServiceGroupModel</name>
+    <message>
+        <location filename="../diagnose/servicegroupmodel.cpp" line="18"/>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicegroupmodel.cpp" line="18"/>
+        <source>State</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6364,6 +6472,26 @@ Setting   </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="88"/>
+        <source>Absolute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="88"/>
+        <source>Relative</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="88"/>
+        <source>Currently</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="92"/>
+        <source>Toggle Time </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../monitorpage/tracepage/tracepage.cpp" line="105"/>
         <source>Clear All</source>
         <translation type="unfinished"></translation>
@@ -6695,6 +6823,11 @@ Setting   </source>
     <message>
         <location filename="../script/pythonIDE.cpp" line="740"/>
         <source>*.sapy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../script/pythonIDE.cpp" line="740"/>
+        <source>Open Demo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

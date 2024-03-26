@@ -737,7 +737,7 @@ void pythonIDE::on_actionSave_As_triggered()
 
 void pythonIDE::openDemos()
 {
-    QString filePath = QFileDialog::getOpenFileName(this, "Open Demo", QDir::currentPath() + "/Demos", tr("*.sapy"));
+    QString filePath = QFileDialog::getOpenFileName(this, tr("Open Demo"), QDir::currentPath() + "/Demos", tr("*.sapy"));
     if (filePath.isEmpty())
         return;
     setText(filePath);

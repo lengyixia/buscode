@@ -201,7 +201,7 @@ void FxrPeriodicMessage::configureToDev()
                                 m_repetition,
                                 (quint8*)m_message.data(),
                                 m_message.size());
-    if(ret != SUCCESS) qDebug() << ret;
+    qDebug() << ret << m_id << m_offset << m_repetition;
 }
 
 void FxrPeriodicMessage::removeFromDev()

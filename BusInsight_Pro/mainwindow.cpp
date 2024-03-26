@@ -1332,7 +1332,7 @@ void MainWindow::on_actionNew_Project_triggered()
 void MainWindow::on_actionOpen_Project_triggered()
 {
     isOpenPro = true;
-    QString fileName = QFileDialog::getOpenFileName(this,"Open Project","./","(*.xml)");
+    QString fileName = QFileDialog::getOpenFileName(this,tr("Open Project"),"./","(*.xml)");
     if(fileName.isEmpty()) return;
     if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
     m_projectLoadHelper->loadProject(fileName);
