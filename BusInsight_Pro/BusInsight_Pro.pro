@@ -112,6 +112,8 @@ HEADERS += \
     devicesetting/tprogressdialog.h \
     diagnose/ServiceInfo.h \
     diagnose/diagnosewindow.h \
+    diagnose/doip/doipadu.h \
+    diagnose/doip/prot_iso13400.h \
     diagnose/myservicedisplaywidget.h \
     diagnose/serviceType/customsevice.h \
     diagnose/serviceType/service_14.h \
@@ -279,6 +281,8 @@ SOURCES += \
     devicesetting/msgsenderdialog.cpp \
     diagnose/ServiceInfo.cpp \
     diagnose/diagnosewindow.cpp \
+    diagnose/doip/doipadu.cpp \
+    diagnose/doip/prot_iso13400.cpp \
     diagnose/myservicedisplaywidget.cpp \
     diagnose/serviceType/customsevice.cpp \
     diagnose/serviceType/service_14.cpp \
@@ -455,6 +459,7 @@ INCLUDEPATH += $$PWD/include/binlog
 INCLUDEPATH += $$PWD/libqcustomplot
 INCLUDEPATH += $$PWD/diagnose
 INCLUDEPATH += $$PWD/diagnose/serviceType
+INCLUDEPATH += $$PWD/diagnose/doip
 
 #pythonqt
 INCLUDEPATH += $$PWD/libpythonqt/src

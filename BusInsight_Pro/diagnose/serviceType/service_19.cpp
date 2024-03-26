@@ -7,6 +7,8 @@ Service_19::Service_19(ModelItem *item, QWidget *parent)
 {
     ui->setupUi(this);
 
+    ui->stkWidgetReadDTC->setCurrentIndex(0);
+
     for(int i=0x1A;i<=0x7f;i++)
     {
         QString base = QString("$%1: ").arg(i, 2, 16, QLatin1Char('0')).toUpper();
@@ -18,6 +20,7 @@ Service_19::Service_19(ModelItem *item, QWidget *parent)
                 ui->cmbSubFunction0x19->addItem(base);
             }
     }
+
     for(int i=0;i<=0xff;i++)
     {
       QString base = QString("$%1: ").arg(i, 2, 16, QLatin1Char('0')).toUpper();
@@ -57,6 +60,8 @@ Service_19::Service_19(ModelItem *item, QWidget *parent)
       ui->cmbDTCBytesLow0x04_0x19->addItem(base);
       ui->cmbDTCSnapShotRecord0x19->addItem(base);
 
+      ui->cmbDTCBytesLowExtDataRecord0x19->addItem(base);
+
     }
     ui->cmbSubFunction0x19->setCurrentIndex(item->serviceData.at(0)&0x7f);
     ui->ckSuppressPosRes0x19->setChecked(item->serviceData.at(0)&0x80);
@@ -68,6 +73,117 @@ Service_19::Service_19(ModelItem *item, QWidget *parent)
 
     ui->isFunctionalRequest->setChecked(item->isFunctionalRequest);
     connect(ui->isFunctionalRequest,&QRadioButton::toggled,this,&ServiceBase::setIsFunctional);
+
+    QList<QCheckBox*> boxList=ui->dtcMaskFieldFrame->findChildren<QCheckBox*>();
+    for(auto box:boxList)
+    {
+        connect(box,&QCheckBox::toggled,this,[&](bool ton)
+                {
+            QCheckBox* send=qobject_cast<QCheckBox*>(QObject::sender());
+            QString name=send->text();
+            name=name.left(5);
+            name.remove(0,4);
+            int index=name.toInt();
+
+            int value=ui->cmbDTCStatusMask0x17_0x19->currentIndex();
+
+            if(ton)
+                value|=(1<<index);
+            else
+                value&=~(1<<index);
+
+            ui->cmbDTCStatusMask0x17_0x19->setCurrentIndex(value);
+
+            QByteArray arr;
+            arr.append(value);
+            arr.append(ui->cmbMemorySelection0x17_0x19->currentIndex());
+            setUserDefineDataArray(arr);
+
+        });
+    }
+
+
+   boxList=ui->dtcmask2->findChildren<QCheckBox*>();
+    for(auto& box:boxList)
+    {
+        connect(box,&QCheckBox::toggled,this,[&](bool ton)
+                {
+                    QCheckBox* send=qobject_cast<QCheckBox*>(QObject::sender());
+                    QString name=send->text();
+                    name=name.left(5);
+                    name.remove(0,4);
+                    int index=name.toInt();
+
+                    int value=ui->cmbDTCStatusMask0x19->currentIndex();
+
+                    if(ton)
+                        value|=(1<<index);
+                    else
+                        value&=~(1<<index);
+
+                    ui->cmbDTCStatusMask0x19->setCurrentIndex(value);
+
+                    QByteArray arr;
+                    arr.append(value);
+                    setUserDefineDataArray(arr);
+
+                });
+    }
+
+    boxList=ui->serviceMaskleft->findChildren<QCheckBox*>();
+    for(auto& box:boxList)
+    {
+        connect(box,&QCheckBox::toggled,this,[&](bool ton)
+                {
+                    QCheckBox* send=qobject_cast<QCheckBox*>(QObject::sender());
+                    QString name=send->text();
+                    name=name.left(5);
+                    name.remove(0,4);
+                    int index=name.toInt();
+
+                    int value=ui->cmbDTCSeverityMask0x19->currentIndex();
+
+                    if(ton)
+                        value|=(1<<index);
+                    else
+                        value&=~(1<<index);
+
+                    ui->cmbDTCSeverityMask0x19->setCurrentIndex(value);
+
+                    QByteArray arr;
+                    arr.append(value);
+                    arr.append(ui->cmbDTCStatusMaskSeverity0x19->currentIndex());
+                    setUserDefineDataArray(arr);
+                });
+    }
+
+    boxList=ui->statusMskRight->findChildren<QCheckBox*>();
+    for(auto& box:boxList)
+    {
+        connect(box,&QCheckBox::toggled,this,[&](bool ton)
+                {
+                    QCheckBox* send=qobject_cast<QCheckBox*>(QObject::sender());
+                    QString name=send->text();
+                    name=name.left(5);
+                    name.remove(0,4);
+                    int index=name.toInt();
+
+                    int value=ui->cmbDTCStatusMaskSeverity0x19->currentIndex();
+
+                    if(ton)
+                        value|=(1<<index);
+                    else
+                        value&=~(1<<index);
+
+                    ui->cmbDTCStatusMaskSeverity0x19->setCurrentIndex(value);
+
+                    QByteArray arr;
+                    arr.append(ui->cmbDTCSeverityMask0x19->currentIndex());
+                    arr.append(value);
+                    setUserDefineDataArray(arr);
+
+                });
+    }
 }
 
 Service_19::~Service_19()
@@ -566,4 +682,5 @@ void Service_19::on_cmbDTCSnapShotRecord0x19_currentIndexChanged(int index)
     arr.append(ui->cmbDTCSnapShotRecord0x19->currentIndex());
     setUserDefineDataArray(arr);
 }
+
 

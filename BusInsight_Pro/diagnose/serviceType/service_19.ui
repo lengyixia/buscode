@@ -99,9 +99,9 @@
       <property name="geometry">
        <rect>
         <x>0</x>
-        <y>-110</y>
-        <width>663</width>
-        <height>626</height>
+        <y>0</y>
+        <width>678</width>
+        <height>633</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_83">
@@ -348,7 +348,7 @@
           <bool>true</bool>
          </property>
          <property name="currentIndex">
-          <number>0</number>
+          <number>16</number>
          </property>
          <widget class="QWidget" name="page_47"/>
          <widget class="QWidget" name="page_49">
@@ -800,64 +800,66 @@
               </spacer>
              </item>
              <item>
-              <layout class="QVBoxLayout" name="verticalLayout_84">
-               <item>
-                <widget class="QCheckBox" name="cbDTCStatusMaskBit0_0x17_0x19">
-                 <property name="text">
-                  <string>Bit 0: Test Failed</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCStatusMaskBit1_0x17_0x19">
-                 <property name="text">
-                  <string>Bit 1: Test Failed This Operation Cycle</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCStatusMaskBit2_0x17_0x19">
-                 <property name="text">
-                  <string>Bit 2: Pending DTC</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCStatusMaskBit3_0x17_0x19">
-                 <property name="text">
-                  <string>Bit 3: Confirmed DTC</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCStatusMaskBit4_0x17_0x19">
-                 <property name="text">
-                  <string>Bit 4: Test Not Completed Since Last Year</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCStatusMaskBit5_0x17_0x19">
-                 <property name="text">
-                  <string>Bit 5: Test Failed Since Last Year</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCStatusMaskBit6_0x17_0x19">
-                 <property name="text">
-                  <string>Bit 6: Test Not Completed This Operation Cycle</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCStatusMaskBit7_0x17_0x19">
-                 <property name="text">
-                  <string>Bit 7: Warning indicator Requested</string>
-                 </property>
-                </widget>
-               </item>
-              </layout>
+              <widget class="QFrame" name="dtcMaskFieldFrame">
+               <layout class="QVBoxLayout" name="verticalLayout_84">
+                <item>
+                 <widget class="QCheckBox" name="cbDTCStatusMaskBit0_0x17_0x19">
+                  <property name="text">
+                   <string>Bit 0: Test Failed</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCStatusMaskBit1_0x17_0x19">
+                  <property name="text">
+                   <string>Bit 1: Test Failed This Operation Cycle</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCStatusMaskBit2_0x17_0x19">
+                  <property name="text">
+                   <string>Bit 2: Pending DTC</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCStatusMaskBit3_0x17_0x19">
+                  <property name="text">
+                   <string>Bit 3: Confirmed DTC</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCStatusMaskBit4_0x17_0x19">
+                  <property name="text">
+                   <string>Bit 4: Test Not Completed Since Last Year</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCStatusMaskBit5_0x17_0x19">
+                  <property name="text">
+                   <string>Bit 5: Test Failed Since Last Year</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCStatusMaskBit6_0x17_0x19">
+                  <property name="text">
+                   <string>Bit 6: Test Not Completed This Operation Cycle</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCStatusMaskBit7_0x17_0x19">
+                  <property name="text">
+                   <string>Bit 7: Warning indicator Requested</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
              </item>
             </layout>
            </item>
@@ -1194,120 +1196,122 @@
            <item>
             <layout class="QHBoxLayout" name="horizontalLayout_39">
              <item>
-              <layout class="QVBoxLayout" name="verticalLayout_42">
-               <item>
-                <layout class="QHBoxLayout" name="horizontalLayout_40">
-                 <item>
-                  <widget class="QLabel" name="label_132">
-                   <property name="text">
-                    <string>DTC Severity Mask:</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QComboBox" name="cmbDTCSeverityMask0x19"/>
-                 </item>
-                </layout>
-               </item>
-               <item>
-                <widget class="Line" name="line_2">
-                 <property name="orientation">
-                  <enum>Qt::Horizontal</enum>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QLabel" name="label_70">
-                 <property name="text">
-                  <string>DTC Severity Mask fields</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCSeverityMaskBit0">
-                 <property name="enabled">
-                  <bool>true</bool>
-                 </property>
-                 <property name="text">
-                  <string>Bit 0: Reserved - UnAssigned</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCSeverityMaskBit1">
-                 <property name="enabled">
-                  <bool>true</bool>
-                 </property>
-                 <property name="text">
-                  <string>Bit 1: Reserved - UnAssigned</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCSeverityMaskBit2">
-                 <property name="enabled">
-                  <bool>true</bool>
-                 </property>
-                 <property name="text">
-                  <string>Bit 2: Reserved - UnAssigned</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCSeverityMaskBit3">
-                 <property name="enabled">
-                  <bool>true</bool>
-                 </property>
-                 <property name="text">
-                  <string>Bit 3: Reserved - UnAssigned</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCSeverityMaskBit4">
-                 <property name="enabled">
-                  <bool>true</bool>
-                 </property>
-                 <property name="text">
-                  <string>Bit 4: Reserved - UnAssigned</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCSeverityMaskBit5">
-                 <property name="text">
-                  <string>Bit 5: Failure requests maintenance only.</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCSeverityMaskBit6">
-                 <property name="text">
-                  <string>Bit 6: Failure require a check at the next halt.</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCSeverityMaskBit7">
-                 <property name="text">
-                  <string>Bit 7: Failure require immediate check</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <spacer name="verticalSpacer_13">
-                 <property name="orientation">
-                  <enum>Qt::Vertical</enum>
-                 </property>
-                 <property name="sizeHint" stdset="0">
-                  <size>
-                   <width>20</width>
-                   <height>40</height>
-                  </size>
-                 </property>
-                </spacer>
-               </item>
-              </layout>
+              <widget class="QFrame" name="serviceMaskleft">
+               <layout class="QVBoxLayout" name="verticalLayout_42">
+                <item>
+                 <layout class="QHBoxLayout" name="horizontalLayout_40">
+                  <item>
+                   <widget class="QLabel" name="label_132">
+                    <property name="text">
+                     <string>DTC Severity Mask:</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QComboBox" name="cmbDTCSeverityMask0x19"/>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <widget class="Line" name="line_2">
+                  <property name="orientation">
+                   <enum>Qt::Horizontal</enum>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="label_70">
+                  <property name="text">
+                   <string>DTC Severity Mask fields</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCSeverityMaskBit0">
+                  <property name="enabled">
+                   <bool>true</bool>
+                  </property>
+                  <property name="text">
+                   <string>Bit 0: Reserved - UnAssigned</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCSeverityMaskBit1">
+                  <property name="enabled">
+                   <bool>true</bool>
+                  </property>
+                  <property name="text">
+                   <string>Bit 1: Reserved - UnAssigned</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCSeverityMaskBit2">
+                  <property name="enabled">
+                   <bool>true</bool>
+                  </property>
+                  <property name="text">
+                   <string>Bit 2: Reserved - UnAssigned</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCSeverityMaskBit3">
+                  <property name="enabled">
+                   <bool>true</bool>
+                  </property>
+                  <property name="text">
+                   <string>Bit 3: Reserved - UnAssigned</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCSeverityMaskBit4">
+                  <property name="enabled">
+                   <bool>true</bool>
+                  </property>
+                  <property name="text">
+                   <string>Bit 4: Reserved - UnAssigned</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCSeverityMaskBit5">
+                  <property name="text">
+                   <string>Bit 5: Failure requests maintenance only.</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCSeverityMaskBit6">
+                  <property name="text">
+                   <string>Bit 6: Failure require a check at the next halt.</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCSeverityMaskBit7">
+                  <property name="text">
+                   <string>Bit 7: Failure require immediate check</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="verticalSpacer_13">
+                  <property name="orientation">
+                   <enum>Qt::Vertical</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>20</width>
+                    <height>40</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+               </layout>
+              </widget>
              </item>
              <item>
               <spacer name="horizontalSpacer_113">
@@ -1326,105 +1330,107 @@
               </spacer>
              </item>
              <item>
-              <layout class="QVBoxLayout" name="verticalLayout_43">
-               <item>
-                <layout class="QHBoxLayout" name="horizontalLayout_41">
-                 <item>
-                  <widget class="QLabel" name="label_133">
-                   <property name="text">
-                    <string>DTC Status Mask:</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QComboBox" name="cmbDTCStatusMaskSeverity0x19"/>
-                 </item>
-                </layout>
-               </item>
-               <item>
-                <widget class="Line" name="line_8">
-                 <property name="orientation">
-                  <enum>Qt::Horizontal</enum>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QLabel" name="label_71">
-                 <property name="text">
-                  <string>DTC Status Mask fields</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit0">
-                 <property name="text">
-                  <string>Bit 0: Test Failed</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit1">
-                 <property name="text">
-                  <string>Bit 1: Test Failed This Operation Cycle</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit2">
-                 <property name="text">
-                  <string>Bit 2: Pending DTC</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit3">
-                 <property name="text">
-                  <string>Bit 3: Confirmed DTC</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit4">
-                 <property name="text">
-                  <string>Bit 4: Test Not Completed Since Last Year</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit5">
-                 <property name="text">
-                  <string>Bit 5: Test Failed Since Last Year</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit6">
-                 <property name="text">
-                  <string>Bit 6: Test Not Completed This Operation Cycle</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit7">
-                 <property name="text">
-                  <string>Bit 7: Warning Indicator Requested</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <spacer name="verticalSpacer_14">
-                 <property name="orientation">
-                  <enum>Qt::Vertical</enum>
-                 </property>
-                 <property name="sizeHint" stdset="0">
-                  <size>
-                   <width>20</width>
-                   <height>40</height>
-                  </size>
-                 </property>
-                </spacer>
-               </item>
-              </layout>
+              <widget class="QFrame" name="statusMskRight">
+               <layout class="QVBoxLayout" name="verticalLayout_43">
+                <item>
+                 <layout class="QHBoxLayout" name="horizontalLayout_41">
+                  <item>
+                   <widget class="QLabel" name="label_133">
+                    <property name="text">
+                     <string>DTC Status Mask:</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QComboBox" name="cmbDTCStatusMaskSeverity0x19"/>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <widget class="Line" name="line_8">
+                  <property name="orientation">
+                   <enum>Qt::Horizontal</enum>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="label_71">
+                  <property name="text">
+                   <string>DTC Status Mask fields</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit0">
+                  <property name="text">
+                   <string>Bit 0: Test Failed</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit1">
+                  <property name="text">
+                   <string>Bit 1: Test Failed This Operation Cycle</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit2">
+                  <property name="text">
+                   <string>Bit 2: Pending DTC</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit3">
+                  <property name="text">
+                   <string>Bit 3: Confirmed DTC</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit4">
+                  <property name="text">
+                   <string>Bit 4: Test Not Completed Since Last Year</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit5">
+                  <property name="text">
+                   <string>Bit 5: Test Failed Since Last Year</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit6">
+                  <property name="text">
+                   <string>Bit 6: Test Not Completed This Operation Cycle</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="cbDTCStatusMaskSeverityBit7">
+                  <property name="text">
+                   <string>Bit 7: Warning Indicator Requested</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="verticalSpacer_14">
+                  <property name="orientation">
+                   <enum>Qt::Vertical</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>20</width>
+                    <height>40</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+               </layout>
+              </widget>
              </item>
             </layout>
            </item>
@@ -1893,64 +1899,66 @@
                 </spacer>
                </item>
                <item>
-                <layout class="QVBoxLayout" name="verticalLayout_50">
-                 <item>
-                  <widget class="QCheckBox" name="checkBox_55">
-                   <property name="text">
-                    <string>Bit 0: Test Failed</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QCheckBox" name="checkBox_56">
-                   <property name="text">
-                    <string>Bit 1: Test Failed This Operation Cycle</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QCheckBox" name="checkBox_57">
-                   <property name="text">
-                    <string>Bit 2: Pending DTC</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QCheckBox" name="checkBox_58">
-                   <property name="text">
-                    <string>Bit 3: Confirmed DTC</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QCheckBox" name="checkBox_59">
-                   <property name="text">
-                    <string>Bit 4: Test Not Completed Since Last Year</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QCheckBox" name="checkBox_60">
-                   <property name="text">
-                    <string>Bit 5: Test Failed Since Last Year</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QCheckBox" name="checkBox_61">
-                   <property name="text">
-                    <string>Bit 6: Test Not Completed This Operation Cycle</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QCheckBox" name="checkBox_62">
-                   <property name="text">
-                    <string>Bit 7: Warning indicator Requested</string>
-                   </property>
-                  </widget>
-                 </item>
-                </layout>
+                <widget class="QFrame" name="maskframe2">
+                 <layout class="QVBoxLayout" name="verticalLayout_50">
+                  <item>
+                   <widget class="QCheckBox" name="checkBox_55">
+                    <property name="text">
+                     <string>Bit 0: Test Failed</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBox_56">
+                    <property name="text">
+                     <string>Bit 1: Test Failed This Operation Cycle</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBox_57">
+                    <property name="text">
+                     <string>Bit 2: Pending DTC</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBox_58">
+                    <property name="text">
+                     <string>Bit 3: Confirmed DTC</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBox_59">
+                    <property name="text">
+                     <string>Bit 4: Test Not Completed Since Last Year</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBox_60">
+                    <property name="text">
+                     <string>Bit 5: Test Failed Since Last Year</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBox_61">
+                    <property name="text">
+                     <string>Bit 6: Test Not Completed This Operation Cycle</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBox_62">
+                    <property name="text">
+                     <string>Bit 7: Warning indicator Requested</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
                </item>
               </layout>
              </item>
@@ -2162,64 +2170,66 @@
                   </spacer>
                  </item>
                  <item>
-                  <layout class="QVBoxLayout" name="verticalLayout_59">
-                   <item>
-                    <widget class="QCheckBox" name="cbDTCStatusMaskBit0">
-                     <property name="text">
-                      <string>Bit 0: Test Failed</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QCheckBox" name="cbDTCStatusMaskBit1">
-                     <property name="text">
-                      <string>Bit 1: Test Failed This Operation Cycle</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QCheckBox" name="cbDTCStatusMaskBit2">
-                     <property name="text">
-                      <string>Bit 2: Pending DTC</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QCheckBox" name="cbDTCStatusMaskBit3">
-                     <property name="text">
-                      <string>Bit 3: Confirmed DTC</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QCheckBox" name="cbDTCStatusMaskBit4">
-                     <property name="text">
-                      <string>Bit 4: Test Not Completed Since Last Year</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QCheckBox" name="cbDTCStatusMaskBit5">
-                     <property name="text">
-                      <string>Bit 5: Test Failed Since Last Year</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QCheckBox" name="cbDTCStatusMaskBit6">
-                     <property name="text">
-                      <string>Bit 6: Test Not Completed This Operation Cycle</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QCheckBox" name="cbDTCStatusMaskBit7">
-                     <property name="text">
-                      <string>Bit 7: Warning indicator Requested</string>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
+                  <widget class="QFrame" name="dtcmask2">
+                   <layout class="QVBoxLayout" name="verticalLayout_59">
+                    <item>
+                     <widget class="QCheckBox" name="cbDTCStatusMaskBit0">
+                      <property name="text">
+                       <string>Bit 0: Test Failed</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QCheckBox" name="cbDTCStatusMaskBit1">
+                      <property name="text">
+                       <string>Bit 1: Test Failed This Operation Cycle</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QCheckBox" name="cbDTCStatusMaskBit2">
+                      <property name="text">
+                       <string>Bit 2: Pending DTC</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QCheckBox" name="cbDTCStatusMaskBit3">
+                      <property name="text">
+                       <string>Bit 3: Confirmed DTC</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QCheckBox" name="cbDTCStatusMaskBit4">
+                      <property name="text">
+                       <string>Bit 4: Test Not Completed Since Last Year</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QCheckBox" name="cbDTCStatusMaskBit5">
+                      <property name="text">
+                       <string>Bit 5: Test Failed Since Last Year</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QCheckBox" name="cbDTCStatusMaskBit6">
+                      <property name="text">
+                       <string>Bit 6: Test Not Completed This Operation Cycle</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QCheckBox" name="cbDTCStatusMaskBit7">
+                      <property name="text">
+                       <string>Bit 7: Warning indicator Requested</string>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
                  </item>
                 </layout>
                </item>

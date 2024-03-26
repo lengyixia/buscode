@@ -97,14 +97,14 @@ void Service_28::on_rbThisNetwork0x28_clicked()
 
 void Service_28::on_rbSpecificNetwork0x28_clicked()
 {
-    item->userDefineData[0]=item->userDefineData.at(0)|((ui->cbSpecificNetwork0x28->currentIndex()+1)<<4);
+    item->userDefineData[0]=(item->userDefineData.at(0)&0x0f)|((ui->cbSpecificNetwork0x28->currentIndex()+1)<<4);
     noticfyChange();
 }
 
 
 void Service_28::on_cbSpecificNetwork0x28_currentIndexChanged(int index)
 {
-    item->userDefineData[0]=item->userDefineData.at(0)|((ui->cbSpecificNetwork0x28->currentIndex()+1)<<4);
+    item->userDefineData[0]=(item->userDefineData.at(0)&0x0f)|((index+1)<<4);
     noticfyChange();
 }
 

@@ -232,7 +232,7 @@
              </widget>
             </item>
             <item>
-             <widget class="QPlainTextEdit" name="pteDataRecords0x2C">
+             <widget class="QPlainTextEdit" name="userRawData">
               <property name="minimumSize">
                <size>
                 <width>351</width>

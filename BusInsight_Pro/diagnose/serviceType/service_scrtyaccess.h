@@ -18,6 +18,12 @@ public:
 
 private slots:
 
+    void on_cmbAccessType0x27_currentIndexChanged(int index);
+
+    void on_ckSuppressPosRes0x27_toggled(bool checked);
+
+    void on_leSeedAndKey0x27_editingFinished();
+
 private:
     Ui::Service_ScrtyAccess *ui;
 };

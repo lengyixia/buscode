@@ -8,7 +8,7 @@ Service_14::Service_14(ModelItem *item, QWidget *parent)
     ui->setupUi(this);
     ui->rbPreDefinedClear0x14->setChecked(item->useDataKind==2) ;
     ui->leCustomDTCGroup0x14->setText(item->userDefineData.toHex());
-    ui->rbCustomDTCGroup0x14->setChecked(item->useDataKind==2);
+    ui->rbCustomDTCGroup0x14->setChecked(item->useDataKind==1);
     ui->cmbPreDefinedClearType0x14->setCurrentIndex(item->serviceData.at(0));
     ui->leCustomDTCGroup0x14->setText(item->userDefineData.toHex());
 
@@ -31,12 +31,14 @@ void Service_14::on_rbCustomDTCGroup0x14_clicked()
     item->useDataKind=1;
     QByteArray arr=QByteArray::fromHex(ui->leCustomDTCGroup0x14->text().toLatin1());
     setUserDefineDataArray(arr);
+    ui->leCustomDTCGroup0x14->setEnabled(true);
 }
 
 
 void Service_14::on_rbPreDefinedClear0x14_clicked()
 {
     item->useDataKind=2;
+    ui->leCustomDTCGroup0x14->setEnabled(false);
     noticfyChange();
 }
 

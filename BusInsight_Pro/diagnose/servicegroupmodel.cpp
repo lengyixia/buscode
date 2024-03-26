@@ -177,6 +177,23 @@ void ServiceGroupModel::appendNewService(ModelItem *group, ModelItem *serviceIte
     endResetModel();
 }
 
+void ServiceGroupModel::deleteItem(ModelItem *GroupItem)
+{
+    beginResetModel();
+    GroupItem->m_parent->child.removeOne(GroupItem) ;
+    endResetModel();
+}
+
+void ServiceGroupModel::moveUpItem(ModelItem *GroupItem)
+{
+
+}
+
+void ServiceGroupModel::moveDownItem(ModelItem *GroupItem)
+{
+
+}
+
 void ServiceGroupModel::update()
 {
  beginResetModel();

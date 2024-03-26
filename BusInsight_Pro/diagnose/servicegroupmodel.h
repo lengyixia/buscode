@@ -40,6 +40,10 @@ public:
     void appendNewGroup(ModelItem* GroupItem );
     void appendNewService(ModelItem* group,ModelItem* serviceItem);
 
+    void deleteItem(ModelItem* GroupItem);
+    void moveUpItem(ModelItem* GroupItem);
+    void moveDownItem(ModelItem* GroupItem);
+
     void update();
     ModelItem* getRootItem()const{return rootItem;}
 private:

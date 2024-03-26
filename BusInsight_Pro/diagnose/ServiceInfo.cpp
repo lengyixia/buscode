@@ -48,7 +48,7 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
             break;
         case 0x11:
         case 0x2a:
-            serviceData=QByteArrayLiteral("\x00");
+            serviceData=QByteArrayLiteral("\x01");
             break;
         case 0x27:
             serviceData=QByteArrayLiteral("\x01");
@@ -85,17 +85,21 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
         case 0x3d: 
             serviceData=QByteArrayLiteral("");
             break;
-        case 0xFB:
-        case 0xFC:
-        case 0xFD:
         case 0xFF: //此4个可能不需要发id，只发用户数据
             serviceData=QByteArrayLiteral("");
+            useServiceId=false;
+            break;
+        case 0xFB:
+        case 0xFC:
+        case 0xFD://此4个可能不需要发id，只发用户数据
+            serviceData=QByteArrayLiteral("");
+            useServiceId=false;
             break;
         case 0x23:
             serviceData=QByteArrayLiteral("\x11\x00\x00");
             break;
         case 0x2c:
-            serviceData=QByteArrayLiteral("\x01\x00\x00");
+            serviceData=QByteArrayLiteral("\x01\xF2\x00");
             break;
         case 0x31:
             serviceData=QByteArrayLiteral("\x00\x00\x00");

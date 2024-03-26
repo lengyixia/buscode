@@ -3,6 +3,7 @@
 
 #include <QWidget>
 #include "ServiceInfo.h"
+#include <QDebug>
 //注意：2A,2C,2F,22,FB,FC,FD,Service_scrtyaccess功能没实现
 class ServiceBase : public QWidget
 {

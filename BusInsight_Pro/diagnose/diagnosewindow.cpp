@@ -9,6 +9,7 @@
 #include <QThread>
 #include <QTime>
 #include <QMessageBox>
+#include <QMenu>
 
 #include "service_84.h"
 #include "service_85.h"
@@ -588,6 +589,9 @@ void DiagnoseWindow::on_pushButton_3_clicked()
 
 void DiagnoseWindow::on_applySettings_clicked()
 {
+    docanSetting.requestId=ui->leTxReqId->text();
+    docanSetting.responseId=ui->leRxId->text();
+
   ConnObject &connObj =  AppSingleton<ConnObject>::instance();
     switch(ui->protocalBox->currentIndex())
   {
@@ -601,12 +605,26 @@ void DiagnoseWindow::on_applySettings_clicked()
            return;
        wbEnableDoCanCanfd(name.data(),ui->CanfdDiagSetting->isChecked(),ui->canfdDLC->currentText().toInt());
        wbSetDoCanIds(name.data(),ui->leTxReqId->text().toInt(nullptr,16),ui->leRxId->text().toInt(nullptr,16));
-       wbSetDoCanReqExtId(name.data(),ui->ckIsTxExtIdIncluded->isChecked(),ui->leTxExtId->text().toInt(nullptr,16));
-       wbSetDoCanReqPaddingData(name.data(),ui->ckIsTxFramePadding->isChecked(),ui->leTxPaddingValue->text().toInt(nullptr,16));
-       wbSetDoCanRespExtId(name.data(),ui->ckIsRxExtIdIncluded->isChecked(),ui->leRxExtId->text().toInt(nullptr,16));
-       wbSetDoCanFlowControlPaddingData(name.data(),ui->ckIsTxFcPadding->isChecked(),ui->leTxFcPaddingValue->text().toInt(nullptr,16));
-       wbSetDoCanFlowControlSTmin(name.data(),ui->leTxFcStMin->text().toInt());
-       wbSetDoCanFlowControlBlockSize(name.data(),ui->leTxFcBlockSize->text().toInt());
+       bool ok=false;
+       int value=ui->leTxExtId->text().toInt(&ok,16);
+       if(ok)
+            wbSetDoCanReqExtId(name.data(),value,ui->ckIsTxExtIdIncluded->isChecked());
+       value=ui->leTxPaddingValue->text().toInt(&ok,16);
+       if(ok)
+        wbSetDoCanReqPaddingData(name.data(),value,ui->ckIsTxFramePadding->isChecked());
+       value=ui->leRxExtId->text().toInt(&ok,16);
+       if(ok)
+        wbSetDoCanRespExtId(name.data(),value,ui->ckIsRxExtIdIncluded->isChecked());
+
+       value=ui->leTxFcPaddingValue->text().toInt(&ok,16);
+       if(ok)
+        wbSetDoCanFlowControlPaddingData(name.data(),value,ui->ckIsTxFcPadding->isChecked());
+
+       value=ui->leTxFcStMin->text().toInt(&ok);
+        wbSetDoCanFlowControlSTmin(name.data(),value);
+
+       value=ui->leTxFcBlockSize->text().toInt(&ok);
+        wbSetDoCanFlowControlBlockSize(name.data(),value);
     }
   break;
       case 1:
@@ -618,8 +636,14 @@ void DiagnoseWindow::on_applySettings_clicked()
         if(!ui->DocanEnable->isChecked())
             return;
         wbSetDoLinMode(name.data(),ui->slave->isChecked());
-        wbSetDoLinPadding(name.data(),ui->padding2->isChecked(),ui->padding->text().toInt(nullptr,16));
-        wbSetDoLinStMin(name.data(),ui->stmin->text().toInt(nullptr,16));
+        bool ok=false;
+        int value=ui->padding->text().toInt(&ok,16);
+        if(ok)
+        wbSetDoLinPadding(name.data(),ui->padding2->isChecked(),value);
+
+        value=ui->stmin->text().toInt(&ok,16);
+        if(ok)
+            wbSetDoLinStMin(name.data(),value);
         if(ui->master->isChecked())
             wbSetDoLinMasterNad(name.data(),ui->nad->text().toInt(nullptr,16));
         else
@@ -1081,5 +1105,40 @@ void DiagnoseWindow::on_tcpip4_editingFinished()
     char c=ui->tcpip4->text().toInt();
     doipSetting.directConnectIp&=0xffffff00;
     doipSetting.directConnectIp|=(c);
+}
+
+
+void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(const QPoint &pos)
+{
+    QModelIndex curIndex = ui->udsServiceManageTreeView->indexAt(pos);      //当前点击的元素的index
+    if(!curIndex.isValid())
+        return;
+    ModelItem* item=static_cast<ModelItem*>(curIndex.internalPointer());
+    if(item->kind==ModelItem::RootItem||item->kind==ModelItem::NewGroup||item->kind==ModelItem::NewService)
+        return;
+    QMenu menu;
+    menu.addAction(tr("delete"),this,[=]() {
+        auto bt=QMessageBox::question(this,tr("Ensure"),"you will delete this service,continue?");
+        if(bt!=QMessageBox::Yes)
+            return;
+        model->deleteItem(item);
+        ui->udsServiceManageTreeView->expandAll();
+        delete item;
+    });
+    menu.addAction(tr("move up"),this,[=](){
+        model->moveUpItem(item);
+        ui->udsServiceManageTreeView->expandAll();
+    });
+    menu.addAction(tr("move down"),this,[=](){
+        model->moveDownItem(item);
+        ui->udsServiceManageTreeView->expandAll();
+    });
+    menu.exec(QCursor::pos());  //显示菜单
+}
+
+
+void DiagnoseWindow::on_udsTraceTblView_customContextMenuRequested(const QPoint &pos)
+{
+
 }
 

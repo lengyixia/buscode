@@ -193,6 +193,10 @@ private slots:
 
     void on_tcpip4_editingFinished();
 
+    void on_udsServiceManageTreeView_customContextMenuRequested(const QPoint &pos);
+
+    void on_udsTraceTblView_customContextMenuRequested(const QPoint &pos);
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;

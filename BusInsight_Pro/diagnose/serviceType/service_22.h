@@ -3,6 +3,12 @@
 
 #include <QWidget>
 #include "servicebase.h"
+#include <QStandardItemModel>
+
+#define SAPA_SUPPORT
+#include "writer.h"
+#include "stringdata.h"
+#include "notifier.h"
 
 namespace Ui {
 class Service_22;
@@ -19,8 +25,28 @@ public:
 private slots:
 
 
+    void on_pb_AddDataIdentifier_RDByIdentifier_clicked();
+
+    void on_pb_DeleteIdentifier_clicked();
+
+    void on_pbReadDIDDeleteAll_clicked();
+
+    void on_pbLoadDIDFromCsv_clicked();
+
+    void on_pbExportToCsv0x22_clicked();
+
+
+    void itemDataChanged();
+
 private:
     Ui::Service_22 *ui;
+
+    void updateReadDIDTableblViewIndex();
+
+    QStandardItemModel *m_readDIDModel;
+
+    void addItemsList(const QStringList&);
+    void collectDataToStrData(QtCSV::StringData &data);
 };
 
 #endif // SERVICE_22_H

@@ -123,6 +123,7 @@ private slots:
 
     void on_cmbDTCSnapShotRecord0x19_currentIndexChanged(int index);
 
+
 private:
     Ui::Service_19 *ui;
 };

@@ -1733,8 +1733,79 @@ void DeviceConfig::on_comboBox_2_currentIndexChanged(int)
     queryFxrSettings(chnIdx);
 }
 
+
 void DeviceConfig::on_btnCan1BtList_clicked()
 {
+    auto item=ui->treeWidget->currentItem();
+    int chnIdx=0;
+    if(item->parent()) //点击到子节点
+    {
+        int idx = ui->treeWidget->indexOfTopLevelItem(item->parent());
+        Q_ASSERT(kCanSettings <= idx && idx <= kFxrSettings);
+        chnIdx = item->parent()->indexOfChild(item);
+    }
+    else //点击到父节点
+    {
+        chnIdx=0;
+    }
+    const QString vChnName = QString("CAN-%1").arg(chnIdx+1);
+    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    if(rChnName.isEmpty()) return;
 
+    SamplePoint sample;
+    memset(&sample,0,sizeof(sample));
+    sample.baudrate=ui->cbCan1BtRate->currentData().toInt();
+    int num=getSampleList(rChnName,sample.baudrate,false);
+    if(num)
+    {
+      ui->leCan1BtSpt->clear();
+      for(int i=0;i<num;i++){
+            ui->leCan1BtSpt->addItem(QString::number(aSamplePoint[i].sample,'f',2),aSamplePoint[i].sample);
+        }
+      int index=ui->leCan1BtSpt->currentIndex();
+      ui->leCan1BtPrs->setText(QString::number(aSamplePoint[index].pro_seg,10));
+      ui->leCan1BtPs1->setText(QString::number(aSamplePoint[index].phase_seg1,10));
+      ui->leCan1BtPs2->setText(QString::number(aSamplePoint[index].phase_seg2,10));
+      ui->leCan1BtSjw->setText(QString::number(aSamplePoint[index].rJumpwidth,10));
+      ui->leCan1BtBrp->setText(QString::number(aSamplePoint[index].preDivider,10));
+    }
+}
+
+
+void DeviceConfig::on_btnCan1FDBtList_clicked()
+{
+    auto item=ui->treeWidget->currentItem();
+    int chnIdx=0;
+    if(item->parent()) //点击到子节点
+    {
+        int idx = ui->treeWidget->indexOfTopLevelItem(item->parent());
+        Q_ASSERT(kCanSettings <= idx && idx <= kFxrSettings);
+        chnIdx = item->parent()->indexOfChild(item);
+    }
+    else //点击到父节点
+    {
+        chnIdx=0;
+    }
+    const QString vChnName = QString("CAN-%1").arg(chnIdx+1);
+    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    if(rChnName.isEmpty()) return;
+
+    SamplePoint sample;
+    memset(&sample,0,sizeof(sample));
+    sample.baudrate=ui->cbCan1FDBtRate->currentData().toInt();
+    int num=getSampleList(rChnName,sample.baudrate,true);
+    if(num)
+    {
+        ui->leCan1FDBtSpt->clear();
+        for(int i=0;i<num;i++){
+            ui->leCan1FDBtSpt->addItem(QString::number(dSamplePoint[i].sample,'f',2),dSamplePoint[i].sample);
+        }
+        int index=ui->leCan1BtSpt->currentIndex();
+        ui->leCan1FDBtPrs->setText(QString::number(dSamplePoint[index].pro_seg,10));
+        ui->leCan1FDBtPs1->setText(QString::number(dSamplePoint[index].phase_seg1,10));
+        ui->leCan1FDBtPs2->setText(QString::number(dSamplePoint[index].phase_seg2,10));
+        ui->leCan1FDBtSjw->setText(QString::number(dSamplePoint[index].rJumpwidth,10));
+        ui->leCan1FDBtBrp->setText(QString::number(dSamplePoint[index].preDivider,10));
+    }
 }
 
