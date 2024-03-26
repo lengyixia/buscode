@@ -270,7 +270,7 @@ void ReplaySendThread::run()
     }
 
     m_running = false;
-    qDebug() << "发送结束";
+    qDebug() << "发送结束" << m_parseThread->getQueueSize();
     bool ispause = false;
     if(m_parseThread->getQueueSize()) ispause = true;
     emit replayOver(ispause);
@@ -341,5 +341,5 @@ void ReplaySendThread::sendOneRound()
     }
 
     //如果frames中还有缓存，需要发送出去
-    if(frames.size()!=0) emit emit logDataReadyRead(frames);
+    if(frames.size()!=0) emit logDataReadyRead(frames);
 }

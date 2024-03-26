@@ -169,6 +169,13 @@ void ConnObject::chnsChangeCbHelp(const char *nameList)
 {
     QList<Channel> chnList;
     QStringList tmpList = QString(nameList).split(",");
+    //排序
+    std::sort(tmpList.begin(),tmpList.end(),[](const QString &lhs,const QString &rhs){
+        if(lhs.size()<rhs.size()) return true;
+        else if(lhs.size()>rhs.size()) return false;
+        return lhs < rhs;
+    });
+
     for(int i =0;i<tmpList.size();++i)
     {
         wb_uint8_t protocol;

@@ -22,6 +22,7 @@ LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeri
     , m_channel(chn)
     , m_isMaster(isMaster)
     , m_isCustom(isCustom)
+    , m_active(true)
 {
     ui->setupUi(this);
     initMsgView(chn,linPeriodicMsgs);
@@ -60,15 +61,18 @@ void LinConfigurationWidget::setActive(bool active)
 {
     if(this->windowTitle() != "Schedule Table")
     {
+        m_active = active;
         QString realName = AppSingleton<ConnObject>::instance().getRealName(m_channel.name);
         if(realName.isEmpty()) return;
-        if(!active){
+        if(!active)
+        {
             for(int i=0;i < m_linPeriodicMsgs.size();++i)
             {
                 int ret = wbClearLinSlaveData(realName.toLatin1().data(),m_linPeriodicMsgs[i]->getId());
                 qDebug() << ret;
             }
-        }else
+        }
+        else
         {
             for(int i=0;i < m_linPeriodicMsgs.size();++i)
             {
@@ -240,14 +244,36 @@ void LinConfigurationWidget::addsignalDataWindow(const QString &winName, const Q
     }
 }
 
+void LinConfigurationWidget::setMessageFromDb()
+{
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(m_channel);
+    if(sigInfoList.isEmpty()) return;
+    quint32 id = std::get<2>(sigInfoList.last());
+
+    int row = ui->msgTableView->currentIndex().row();
+    if(row == m_linPeriodicMsgs.size())//创建
+    {
+        m_msgModel->addNewRow(m_linPeriodicMsgs.size(),m_active);
+    }
+    //修改数据内容
+    m_linPeriodicMsgs[row]->setDataFromDb(m_channel.name,id);
+}
+
 void LinConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &index)
 {
     switch (LinMsgColumn(index.column()))
     {
+        case LinMsgColumn::Name:
+        {
+            if(m_linPeriodicMsgs.count() < index.row()) return;
+            setMessageFromDb();
+            break;
+        }
         case LinMsgColumn::Id:
         {
             if(!m_isMaster && !m_isCustom) return;
-            m_msgModel->addNewRow(index.row());
+            m_msgModel->addNewRow(index.row(),m_active);
+            break;
         }
         default:
         {
@@ -264,7 +290,7 @@ void LinConfigurationWidget::on_copyBtn_clicked()
 
 void LinConfigurationWidget::on_addBtn_clicked()
 {
-    m_msgModel->addNewRow(m_linPeriodicMsgs.size());
+    m_msgModel->addNewRow(m_linPeriodicMsgs.size(),m_active);
 }
 
 void LinConfigurationWidget::on_delBtn_clicked()

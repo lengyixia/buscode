@@ -53,6 +53,8 @@ private:
 
     void addsignalselect(const QString& winName,const QString& signalName);
     void addsignalDataWindow(const QString& winName,const QString& signalName);
+    void setMessageFromDb();
+
 private:
     Ui::LinConfigurationWidget *ui;
     QList<LinPeriodicMessage*> &m_linPeriodicMsgs;
@@ -66,6 +68,7 @@ private:
     Channel m_channel;
     bool m_isMaster;
     bool m_isCustom;
+    bool m_active;
 };
 
 #endif // LINCONFIGURATIONWIDGET_H

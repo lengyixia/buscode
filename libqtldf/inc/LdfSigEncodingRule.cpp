@@ -92,7 +92,7 @@ void LdfSigEncodingRule::initializeExtremum()
     double minimumPhyValue = 0.0;
     double maximumPhyValue = 0.0;
 
-    for (auto physicalValue : m_physicalValues) {
+    for (auto& physicalValue : m_physicalValues) {
         maximumRawValue = std::max(maximumRawValue, static_cast<double>(physicalValue.maxValue));
         minimumRawValue = std::min(minimumRawValue, static_cast<double>(physicalValue.minValue));
         maximumPhyValue = std::max(maximumPhyValue, physicalValue.maxValue * physicalValue.scale + physicalValue.offset);
@@ -100,10 +100,10 @@ void LdfSigEncodingRule::initializeExtremum()
     }
 
     if (m_logicalValues.size() > 0) {
-        maximumRawValue = std::max(maximumRawValue, static_cast<double>(m_logicalValues.end().key()));
-        minimumRawValue = std::min(minimumRawValue, static_cast<double>(m_logicalValues.begin().key()));
-        maximumPhyValue = std::max(maximumPhyValue, static_cast<double>(m_logicalValues.end().key()));
-        minimumPhyValue = std::min(minimumPhyValue, static_cast<double>(m_logicalValues.begin().key()));
+        maximumRawValue = std::max(maximumRawValue, static_cast<double>(m_logicalValues.lastKey()));
+        minimumRawValue = std::min(minimumRawValue, static_cast<double>(m_logicalValues.firstKey()));
+        maximumPhyValue = std::max(maximumPhyValue, static_cast<double>(m_logicalValues.lastKey()));
+        minimumPhyValue = std::min(minimumPhyValue, static_cast<double>(m_logicalValues.firstKey()));
     }
 
     m_minimumRawValue = minimumRawValue;

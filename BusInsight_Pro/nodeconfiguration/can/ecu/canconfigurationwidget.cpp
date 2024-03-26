@@ -234,7 +234,6 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
     {
         case CanMsgColumn::Name:
         {
-//            if(m_canSetChannel) return;    //true表示是sendwidget窗口
             if(m_periodicMessages.count() < index.row()) return;
             setMessageFromDb();
             break;

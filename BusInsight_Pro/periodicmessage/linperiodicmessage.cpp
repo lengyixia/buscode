@@ -1,12 +1,15 @@
 #include "linperiodicmessage.h"
-#include <QDebug>
-#include "wizbus_lin.h"
 #include "connobject.h"
 #include "projectobject.h"
 #include "databasemanager.h"
 #include "lintransmitter.h"
 #include "appmessagebox.h"
+
+#include <QDebug>
 #include <QElapsedTimer>
+
+#include "wizbus_lin.h"
+#include "wizbus_error.h"
 
 extern bool isChinese;
 LinPeriodicMessage::LinPeriodicMessage()
@@ -149,16 +152,16 @@ void LinPeriodicMessage::configureSlaveMessage()
 
     int ret = 0;
     ret = wbSetLinSlaveData(realName.toLatin1().data(),
-                      m_id,
-                      (wb_uint8_t*)(m_message.data()),
-                      m_message.size(),
-                      1);
+                            m_id,
+                            (wb_uint8_t*)(m_message.data()),
+                            m_message.size(),
+                            1);
 
     qDebug() << __LINE__ << ret;
 
     ret = wbEnableLinSlaveData(realName.toLatin1().data(),
-                         m_id,
-                         1);
+                               m_id,
+                               1);
 
     qDebug() << __LINE__ << ret;
 }
@@ -196,11 +199,13 @@ void LinPeriodicMessage::setDataFromDb(const QString &chnName, quint8 id)
 QString LinPeriodicMessage::toString() const
 {
     QString msgStr;
-    msgStr += QString("%1,%2,%3,%4,%5,").arg(m_id)
-                                        .arg(m_chnName)
-                                        .arg(m_message.size())
-                                        .arg(m_enable)
-                                        .arg(m_comment);
+    msgStr += QString("%1,%2,%3,%4,%5,%6,%7,").arg(m_id)
+                                              .arg(m_chnName)
+                                              .arg(m_message.size())
+                                              .arg(m_enable)
+                                              .arg(m_delay)
+                                              .arg(m_times)
+                                              .arg(m_comment);
     for(int i=0;i<m_message.size();++i)
     {
         msgStr += QString::number((unsigned char)m_message.at(i));
@@ -212,18 +217,18 @@ QString LinPeriodicMessage::toString() const
 void LinPeriodicMessage::setFromString(const QString &dataStr)
 {
     QStringList rawDataList = dataStr.split(",");
-    Q_ASSERT(rawDataList.size()>3);
+    Q_ASSERT(rawDataList.size()>=3);
     int dataLen = rawDataList[2].toInt();
-    Q_ASSERT(dataLen+5==rawDataList.size());
+    Q_ASSERT(dataLen+7==rawDataList.size());
 
     quint8 id = rawDataList[0].toInt();
     QString chnName = rawDataList[1];
     bool enable = rawDataList[3].toInt();
-    QString comment = rawDataList[4];
-    int delay = 0;
-    int times = 0;
+    int delay = rawDataList[4].toInt();
+    int times = rawDataList[5].toInt();
+    QString comment = rawDataList[6];
     QByteArray ba;
-    for(int i =5;i<rawDataList.size();++i)
+    for(int i =7;i<rawDataList.size();++i)
     {
         ba.push_back(rawDataList[i].toInt());
     }

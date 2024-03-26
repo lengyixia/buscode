@@ -7,6 +7,7 @@
 #include "graphicWidget.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
+#include "sendlinmsgwidget.h"
 #include "simulationpage.h"
 #include "simulationarea.h"
 #include "canpredefinednode.h"
@@ -317,12 +318,13 @@ void ProjectLoadHelper::loadEcuWindow()
 void ProjectLoadHelper::loadMessagesWindow()
 {
     //加载can
-    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Messages");
+    PModule module = nullptr;
+    module = ProjectManager::instance()->getModule(NoTypeModule,"CanMessages");
     for(int i =0;;++i)
     {
         const QString pageName = QString("Page%1").arg(i);
         PAttriArray pageArray = module->getAttribudeArray(pageName);
-        if(!pageArray) return;
+        if(!pageArray) break;
         const QVariantMap &pageMap = pageArray->getAttriMap();
         QList<QString> dataList;
         for(int j=0;;++j)
@@ -331,10 +333,35 @@ void ProjectLoadHelper::loadMessagesWindow()
             if(!pageMap.contains(rowName)) break;
             dataList.push_back(pageMap[rowName].toString());
         }
-        if(dataList.size()==0) continue;
 
         const QString windowTitle = pageMap["Title"].toString();
         SendCanMsgWidget *s = new SendCanMsgWidget;
+        s->addNewPeriodicMessage(dataList);
+        m_mainWindow.createWorkWidnow(m_mainWindow.m_sendMsgMenu,
+                                      s,
+                                      windowTitle,
+                                      m_mainWindow.m_sendMsgNum);
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
+    }
+
+    //加载lin
+    module = ProjectManager::instance()->getModule(NoTypeModule,"LinMessages");
+    for(int i =0;;++i)
+    {
+        const QString pageName = QString("Page%1").arg(i);
+        PAttriArray pageArray = module->getAttribudeArray(pageName);
+        if(!pageArray) break;
+        const QVariantMap &pageMap = pageArray->getAttriMap();
+        QList<QString> dataList;
+        for(int j=0;;++j)
+        {
+            const QString rowName = QString("Row%1").arg(j);
+            if(!pageMap.contains(rowName)) break;
+            dataList.push_back(pageMap[rowName].toString());
+        }
+
+        const QString windowTitle = pageMap["Title"].toString();
+        SendLinMsgWidget *s = new SendLinMsgWidget;
         s->addNewPeriodicMessage(dataList);
         m_mainWindow.createWorkWidnow(m_mainWindow.m_sendMsgMenu,
                                       s,

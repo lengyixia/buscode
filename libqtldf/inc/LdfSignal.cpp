@@ -83,7 +83,6 @@ double LdfSignal::minimumRawValue() const
     if (m_encodingRule == nullptr) {
         return 0;
     }
-
     return m_encodingRule->minimumRawValue();
 }
 
@@ -92,8 +91,8 @@ double LdfSignal::maximumRawValue() const
     if (m_encodingRule == nullptr) {
         return 0;
     }
-
     return m_encodingRule->maximumRawValue();
+
 }
 
 double LdfSignal::minimumPhyValue() const
