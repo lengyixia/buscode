@@ -148,6 +148,7 @@ private slots:
     void on_actionMessage_Sender_triggered();
 
     void slotDel();
+    void reName();
 
     void showCustomMenu();
 
@@ -249,8 +250,6 @@ private:
     UpdateDialog* upgrade=nullptr;
 
     QSettings *settings = NULL;
-
-
-
+    QString curProPath;  //存储当前项目路径
 };
 #endif // MAINWINDOW_H
