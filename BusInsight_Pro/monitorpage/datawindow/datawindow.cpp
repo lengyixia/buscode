@@ -477,7 +477,7 @@ std::tuple<bool, double, double, QString, double> DataWindow::getFxrSignalInfo(c
 
     auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
     if(!network) return sigInfo;
-    auto sig = network->m_signalNameMap.value(sigName); //auto sig = network->findSignalByName(sigName);
+    auto sig = network->findSignalByName(sigName);
     if(!sig) return sigInfo;
 
     flag = true;
