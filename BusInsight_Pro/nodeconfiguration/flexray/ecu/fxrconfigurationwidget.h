@@ -42,6 +42,8 @@ private slots:
 
     void on_disableBtn_clicked();
 
+    void on_findBtn_clicked();
+
 private:
     void initMsgView(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs);
     void initSigView(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs);

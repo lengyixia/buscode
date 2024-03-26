@@ -1163,9 +1163,9 @@ void GraphicWidget::setNoCursorText()
         unit = " s";
     }
 
-    QString begin = blank + "Begin: " + QString::number(beginNum, 'f', 3) + unit + "\n";
-    QString end = blank + "End: " + QString::number(endNum, 'f', 3) + unit + "\n";
-    QString div = blank + "Div: " + QString::number(m_divDouble, 'f', 3) + unit;
+    QString begin = blank + tr("Begin: ") + QString::number(beginNum, 'f', 3) + unit + "\n";
+    QString end = blank + tr("End: ") + QString::number(endNum, 'f', 3) + unit + "\n";
+    QString div = blank + tr("Div: ") + QString::number(m_divDouble, 'f', 3) + unit;
     m_lbAxisInfo->setText(begin + end + div);
     if(timeStart != 0){
         m_preTime->setText(formattedDateTime);

@@ -490,13 +490,25 @@ void ProjectSaveHelper::saveEcuWindow()
 
 void ProjectSaveHelper::saveMessagesWindow()
 {
-    PModule module = ProjectManager::instance()->creatModule("Messages",NoTypeModule);
-
+    PModule module = nullptr;
+    module = ProjectManager::instance()->creatModule("CanMessages",NoTypeModule);
     for(int i =0;i<m_sendCanMsgList.size();++i)
     {
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
         QList<QString> msgList = m_sendCanMsgList[i]->getMessageData();
         pageArray->setAttribute("Title",m_sendCanMsgList[i]->windowTitle());
+        for(int j=0;j<msgList.size();++j)
+        {
+            pageArray->setAttribute(QString("Row%1").arg(j),msgList[j]);
+        }
+    }
+
+    module = ProjectManager::instance()->creatModule("LinMessages",NoTypeModule);
+    for(int i =0;i<m_sendLinMsgList.size();++i)
+    {
+        PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
+        QList<QString> msgList = m_sendLinMsgList[i]->getMessageData();
+        pageArray->setAttribute("Title",m_sendLinMsgList[i]->windowTitle());
         for(int j=0;j<msgList.size();++j)
         {
             pageArray->setAttribute(QString("Row%1").arg(j),msgList[j]);

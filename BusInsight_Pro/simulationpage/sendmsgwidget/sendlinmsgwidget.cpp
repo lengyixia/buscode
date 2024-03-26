@@ -12,3 +12,23 @@ SendLinMsgWidget::SendLinMsgWidget(QWidget *parent)
     layout->setMargin(0);
     layout->addWidget(m_configWidget);
 }
+
+QStringList SendLinMsgWidget::getMessageData()
+{
+    QStringList msgList;
+    for(int i =0;i<m_linperiodicMsgs.size();++i)
+    {
+        msgList << m_linperiodicMsgs[i]->toString();
+    }
+    return msgList;
+}
+
+void SendLinMsgWidget::addNewPeriodicMessage(const QStringList &list)
+{
+    for(int i =0;i<list.size();++i)
+    {
+        LinPeriodicMessage *linMsg = new LinPeriodicMessage(true);
+        linMsg->setFromString(list[i]);
+        m_linperiodicMsgs.append(linMsg);
+    }
+}

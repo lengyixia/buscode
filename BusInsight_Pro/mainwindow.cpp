@@ -486,10 +486,14 @@ MainWindow::MainWindow(QWidget *parent)
     m_menu = new QMenu(this);
 
     QString actionCHN = isChinese ? "删除":"Delete";
+    QString actionRename = isChinese ? "修改名字" : "ReName";
     QAction *m_actionDel = new QAction(actionCHN,m_menu);
+    QAction *m_actionRename = new QAction(actionRename,m_menu);
     connect(m_actionDel,&QAction::triggered,this,&MainWindow::slotDel);
+    connect(m_actionRename,&QAction::triggered,this,&MainWindow::reName);
 
     m_menu->addAction(m_actionDel);
+    m_menu->addAction(m_actionRename);
     connect(ui->tabWidget->tabBar(),&QTabBar::customContextMenuRequested,this,&MainWindow::slotPopMenu);
 
 //    QString addpageCHN = isChinese ? "+ 新建页":"+ NewPage";
@@ -753,6 +757,32 @@ void MainWindow::slotDel()
     {
         ui->tabWidget->removeTab(ui->tabWidget->currentIndex());
     }
+}
+
+void MainWindow::reName()
+{
+    qDebug() << "!";
+    bool ok = false;
+    QString windowName;
+    QString info;
+    if (isChinese)
+    {
+        windowName = "修改工作区名称";
+        info = "请输入新的工作区的名称";
+    }
+    else
+    {
+        windowName = "ReName Work Page";
+        info = "Please enter the new name of the work window";
+    }
+
+    QString tempName = AppInputDialog::getText(this,
+                                               windowName,
+                                               info,
+                                               ui->tabWidget->tabText(ui->tabWidget->currentIndex()),
+                                               &ok);
+    if (!ok) return;
+    ui->tabWidget->setTabText(ui->tabWidget->currentIndex(),tempName);
 }
 
 void MainWindow::slotPopMenu(const QPoint &)
@@ -1327,12 +1357,18 @@ void MainWindow::on_actionNew_Project_triggered()
 {
     if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
     setWindowTitle("Businsight_Pro: New Project");
+
+    /// @date: 2024.03.26 change by jyq
+    /// @brief:save一个项目以后，再new project
+    /// 再save不会弹出保存路径对话框问题
+    curProPath.clear();
+    AppSingleton<ProjectObject>::instance().setProjectPath(curProPath);
 }
 
 void MainWindow::on_actionOpen_Project_triggered()
 {
     isOpenPro = true;
-    QString fileName = QFileDialog::getOpenFileName(this,"Open Project","./","(*.xml)");
+    QString fileName = QFileDialog::getOpenFileName(this,tr("Open Project"),"./","(*.xml)");
     if(fileName.isEmpty()) return;
     if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
     m_projectLoadHelper->loadProject(fileName);
@@ -1520,7 +1556,7 @@ void MainWindow::keyPressEvent(QKeyEvent *event)
 
 bool MainWindow::saveProject()
 {
-    const QString curProPath = AppSingleton<ProjectObject>::instance().getProjectPath();
+    curProPath = AppSingleton<ProjectObject>::instance().getProjectPath();
     if(curProPath.isEmpty()) return saveAsProject();
     AppSingleton<ProjectSaveHelper>::instance().saveProject(curProPath);
     return true;

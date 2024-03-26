@@ -15,7 +15,7 @@ QVariant ServiceGroupModel::headerData(int section, Qt::Orientation orientation,
     {
         switch (role) {
         case Qt::DisplayRole:
-            return section==0?"Name":"State";
+            return section==0?tr("Name"):tr("State");
 
             break;
         default:

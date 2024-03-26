@@ -24,12 +24,8 @@ QWidget *LinSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     if(!message) return nullptr;
 
     auto sigMap = message->mySignals();
-    auto it = sigMap.cbegin();
-    for(int i=0;it!=sigMap.cend() && i<index.row();++i)
-    {
-        ++it;
-    }
-    if(it==sigMap.cend()) return nullptr;
+    if(index.row()>=sigMap.size()) return nullptr;
+    auto it = sigMap.cbegin() + index.row();
 
     QWidget *editor = nullptr;
     switch (LinSigColumn(index.column()))

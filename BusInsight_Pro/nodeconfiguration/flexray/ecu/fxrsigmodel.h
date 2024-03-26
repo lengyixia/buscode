@@ -3,6 +3,7 @@
 
 #include <QAbstractTableModel>
 #include <QStandardItemModel>
+#include "Fibex.h"
 class FxrPeriodicMessage;
 
 class FxrSigModel : public QAbstractTableModel
@@ -18,11 +19,14 @@ public:
     bool setData(const QModelIndex &index, const QVariant &value, int role) override;
     QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
 
+    QString getChnName() {return m_chnName;}
     void setActivedMsgIdx(int idx);
     int getActivedMsgIdx() const;
+    int getCurrentIdxBySigName(const QString &sigName);
 
 private:
     void fillHeaderModel(QStandardItemModel &headerModel);
+    QHash<QString, ASAM::FIBEX::FBSignal*> getFibexSignalMap(ASAM::FIBEX::Fibex *network,const QString &signalName) const;
 
     int m_activedMsgIdx;
     QStandardItemModel m_horizontalHeaderModel;

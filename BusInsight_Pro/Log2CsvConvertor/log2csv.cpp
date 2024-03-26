@@ -76,10 +76,10 @@ void Log2Csv::convertFinished(const ConvertFinishedState &state)
         info = "Stopped Writing!";
         break;
     case ConvertWriteFailed:
-        info = "Write Csv Failed! Please check if this file is currently in use or if you have the access permissions";
+        info = tr("Write Csv Failed! Please check if this file is currently in use or if you have the access permissions");
         break;
     case ConvertSuccess:
-        info = QString("Output file is %1").arg(m_logFileOutputName);
+        info = QString(tr("Output file is %1")).arg(m_logFileOutputName);
         break;
     default:
         break;
@@ -89,20 +89,20 @@ void Log2Csv::convertFinished(const ConvertFinishedState &state)
 
 void Log2Csv::currentParseProgress(int value)
 {
-    QString format = QString("Parsing log file ... %1%").arg(QString::number(value));
+    QString format = QString(tr("Parsing log file ... %1%")).arg(QString::number(value));
     qDebug() << format;
     setProgressFormat(format, value);
 }
 
 void Log2Csv::currentCollectingFrameProgress(int value)
 {
-    QString format = QString("Collecting log Frame ... %1%").arg(QString::number(value));
+    QString format = QString(tr("Collecting log Frame ... %1%")).arg(QString::number(value));
     setProgressFormat(format, value);
 }
 
 void Log2Csv::currentWriteProgress(int value)
 {
-    QString format = QString("Writing to file ... %1%").arg(QString::number(value));
+    QString format = QString(tr("Writing to file ... %1%")).arg(QString::number(value));
     setProgressFormat(format, value);
 }
 

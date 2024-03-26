@@ -85,11 +85,11 @@ void TracePage::initToolBar()
     timeBtn->setMenu(timeMenu);
     toolBar->addWidget(timeBtn);
 
-    QStringList timeModeList = {"Absolute","Relative","Currently"};
+    QStringList timeModeList = {tr("Absolute"),tr("Relative"),tr("Currently")};
     QActionGroup *timeActGroup = new QActionGroup(timeMenu);
     for(int i = 0;i < timeModeList.size();++i)
     {
-        QAction *act = timeMenu->addAction(QString("Toggle Time ").append(timeModeList[i]));
+        QAction *act = timeMenu->addAction(QString(tr("Toggle Time ")).append(timeModeList[i]));
         act->setCheckable(true);
         act->setChecked(i==0);
         timeActGroup->addAction(act);

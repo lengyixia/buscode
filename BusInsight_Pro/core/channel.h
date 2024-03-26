@@ -3,6 +3,7 @@
 
 #include <QString>
 #include <QHash>
+#include <QDebug>
 
 struct Channel
 {
@@ -30,6 +31,7 @@ public:
 
     static ChannelType getTypeByStr(const QString &str)
     {
+        qDebug() << "str : "<<str;
         if(str.startsWith("CAN")) return CanChannel;
         else if(str.startsWith("LIN")) return LinChannel;
         else if(str.startsWith("FlexRay")) return FxrChannel;

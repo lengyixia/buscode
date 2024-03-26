@@ -38,6 +38,12 @@ QTableView::item
 	border-left-color: rgb(255, 255, 255);
 	border-right-color: rgb(128, 128, 128);
 	background-color: rgb(220, 220, 220);
+}
+
+/*#sigTableView*/
+QTableView::item:selected
+{
+	background-color: #8B8B8B;
 }</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
@@ -163,13 +169,27 @@ QTableView::item
        </widget>
       </item>
       <item>
+       <widget class="QPushButton" name="findBtn">
+        <property name="toolTip">
+         <string>search signal</string>
+        </property>
+        <property name="text">
+         <string/>
+        </property>
+        <property name="icon">
+         <iconset resource="../../../resource.qrc">
+          <normaloff>:/resource/monitorpage/find.png</normaloff>:/resource/monitorpage/find.png</iconset>
+        </property>
+       </widget>
+      </item>
+      <item>
        <spacer name="horizontalSpacer">
         <property name="orientation">
          <enum>Qt::Horizontal</enum>
         </property>
         <property name="sizeHint" stdset="0">
          <size>
-          <width>308</width>
+          <width>425</width>
           <height>20</height>
          </size>
         </property>
@@ -187,6 +207,9 @@ QTableView::item
      </property>
      <property name="selectionMode">
       <enum>QAbstractItemView::SingleSelection</enum>
+     </property>
+     <property name="selectionBehavior">
+      <enum>QAbstractItemView::SelectRows</enum>
      </property>
      <attribute name="horizontalHeaderMinimumSectionSize">
       <number>45</number>
@@ -211,6 +234,9 @@ QTableView::item
      </property>
      <property name="selectionMode">
       <enum>QAbstractItemView::SingleSelection</enum>
+     </property>
+     <property name="selectionBehavior">
+      <enum>QAbstractItemView::SelectRows</enum>
      </property>
      <attribute name="horizontalHeaderMinimumSectionSize">
       <number>45</number>

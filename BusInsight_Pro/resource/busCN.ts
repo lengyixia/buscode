@@ -200,7 +200,7 @@
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="349"/>
         <source>Brs</source>
-        <translation>速率切换</translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="353"/>
@@ -1054,7 +1054,7 @@
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="37"/>
         <source>HardWare Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>硬件设置</translation>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="1594"/>
@@ -1064,7 +1064,7 @@
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="1605"/>
         <source>Brs</source>
-        <translation>速率切换</translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="1673"/>
@@ -3058,32 +3058,32 @@
         <translation>取消所有消息使能</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="183"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="191"/>
         <source>Tip</source>
         <translation>提示</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="183"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="191"/>
         <source>There are added signals that have been ignored.</source>
         <translation>已经添加了该信号</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="248"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="256"/>
         <source>Add to Graphic Windows</source>
         <translation>添加到图表窗口</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="249"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="257"/>
         <source>Add to Data Windows</source>
         <translation>添加到数据窗口</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="253"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="261"/>
         <source>New Graphic Window</source>
         <translation>新的图表窗口</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="254"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="262"/>
         <source>New Data Window</source>
         <translation>新的数据窗口</translation>
     </message>
@@ -3259,156 +3259,171 @@
 <context>
     <name>GraphicWidget</name>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="130"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="140"/>
         <source>Add Signal</source>
         <translation>添加信号</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="134"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="144"/>
         <source>Delete selected Signals</source>
         <translation>删除选择的信号</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="138"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="148"/>
         <source>Delete All Signals</source>
         <translation>删除所有信号</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="142"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="152"/>
         <source>Pause</source>
         <translation>暂停</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="151"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="161"/>
         <source>Set Cursor Mode</source>
         <translation>设置光标模式</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="158"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="889"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="168"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="899"/>
         <source>No Cursor</source>
         <translation>无光标</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="159"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="894"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="169"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="904"/>
         <source>Measurement Cursor</source>
         <translation>测量光标</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="160"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="899"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="170"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="909"/>
         <source>Difference Cursor</source>
         <translation>差异光标</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="165"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="175"/>
         <source>Set Axis Line</source>
         <translation>设置轴线</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="172"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="182"/>
         <source>Single Axis Mode</source>
         <translation>单轴模式</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="174"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="184"/>
         <source>Separate Axis Mode</source>
         <translation>多轴模式</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="196"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="206"/>
         <source>Find Signal</source>
         <translation>查找信号</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="208"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="218"/>
         <source>Show</source>
         <translation>显示</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="208"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="218"/>
         <source>Color</source>
         <translation>颜色</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="208"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="218"/>
         <source>Channel</source>
         <translation>通道</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="208"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="218"/>
         <source>Signal</source>
         <translation>信号</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="208"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="218"/>
         <source>Y</source>
         <translation>实时值</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="208"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="218"/>
         <source>Min</source>
         <translation>最小值</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="208"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="218"/>
         <source>Max</source>
         <translation>最大值</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="323"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1070"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="333"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1080"/>
         <source>Delete Signal</source>
         <translation>删除信号</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="797"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="807"/>
         <source>Tip</source>
         <translation>提示</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="797"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="807"/>
         <source>There are added signals that have been ignored.</source>
         <translation>已经添加了该信号.</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="806"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="829"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="816"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="839"/>
         <source>Continue</source>
         <translation>继续</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="806"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="829"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="816"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="839"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="807"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="830"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="817"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="840"/>
         <source>Please confirm deletion</source>
         <translation>确认删除</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="807"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="817"/>
         <source>This operation will permanently delete all content and cannot be undone. Please operate with caution.</source>
         <translation>这个操作将删除所有已加载的信号，且不可撤销，请小心操作。</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="830"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="840"/>
         <source>This operation will permanently delete this signal and cannot be undone. Please operate with caution.</source>
         <translation>此操作将永久删除此信号，且无法撤消。请小心操作。</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="856"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="866"/>
         <source>Find failed</source>
         <translation>查找失败</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="856"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="866"/>
         <source>There is no signal for %1</source>
         <translation>没有信号%1</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1166"/>
+        <source>Begin: </source>
+        <translation>开始: </translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1167"/>
+        <source>End: </source>
+        <translation>结束： </translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1168"/>
+        <source>Div: </source>
+        <translation>间隔： </translation>
     </message>
 </context>
 <context>
@@ -3492,39 +3507,49 @@
         <translation>窗体</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="98"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="103"/>
         <source>Clone Message</source>
         <translation>复制消息</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="112"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="117"/>
         <source>Add Message</source>
         <translation>添加消息</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="126"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="131"/>
         <source>Delete Message</source>
         <translation>删除消息</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="140"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="145"/>
         <source>Enable All Messages</source>
         <translation>使能所有消息</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="154"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="159"/>
         <source>Disable All Messages</source>
         <translation>取消所有消息使能</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="209"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="210"/>
         <source>Tip</source>
         <translation>提示</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="209"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="210"/>
         <source>There are added signals that have been ignored.</source>
         <translation>已经添加了该信号.</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="406"/>
+        <source>Find failed</source>
+        <translation>查找失败</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="406"/>
+        <source>There is no signal for %1</source>
+        <translation>没有找到信号%1</translation>
     </message>
 </context>
 <context>
@@ -3626,37 +3651,37 @@
 <context>
     <name>LinSigModel</name>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="212"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="230"/>
         <source>Signal Name</source>
         <translation>信号名</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="215"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="233"/>
         <source>Signal Parameters</source>
         <translation>信号参数</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="217"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="235"/>
         <source>Raw Value</source>
         <translation>原始值</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="221"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="239"/>
         <source>Phy Value</source>
         <translation>物理值</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="225"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="243"/>
         <source>Symbolic Value</source>
         <translation>符号值</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="229"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="247"/>
         <source>Unit</source>
         <translation>单位</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="233"/>
+        <location filename="../nodeconfiguration/lin/ecu/linsigmodel.cpp" line="251"/>
         <source>Comment</source>
         <translation>注释</translation>
     </message>
@@ -3762,9 +3787,34 @@
         <translation>不可以有中文路径！</translation>
     </message>
     <message>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="79"/>
+        <source>Write Csv Failed! Please check if this file is currently in use or if you have the access permissions</source>
+        <translation>写入Csv失败！请检查此文件当前是否正在使用中，或者您是否具有访问权限</translation>
+    </message>
+    <message>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="82"/>
+        <source>Output file is %1</source>
+        <translation>输出文件为%1</translation>
+    </message>
+    <message>
         <location filename="../Log2CsvConvertor/log2csv.cpp" line="87"/>
         <source>Convert Info:</source>
         <translation>转换信息:</translation>
+    </message>
+    <message>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="92"/>
+        <source>Parsing log file ... %1%</source>
+        <translation>解析日志文件 ... %1%</translation>
+    </message>
+    <message>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="99"/>
+        <source>Collecting log Frame ... %1%</source>
+        <translation>正在收集日志帧…%1%</translation>
+    </message>
+    <message>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="105"/>
+        <source>Writing to file ... %1%</source>
+        <translation>正在写入文件... %1%</translation>
     </message>
 </context>
 <context>
@@ -3810,6 +3860,26 @@
         <translation>绝对/相对触发时间</translation>
     </message>
     <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="164"/>
+        <source>Absolute</source>
+        <translation>相对时间</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="164"/>
+        <source>Relative</source>
+        <translation>间隔时间</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="164"/>
+        <source>Currently</source>
+        <translation>绝对时间</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="168"/>
+        <source>Toggle Time </source>
+        <translation>切换时间 </translation>
+    </message>
+    <message>
         <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="239"/>
         <source>Tip</source>
         <translation>提示</translation>
@@ -3843,9 +3913,8 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../mainwindow.ui" line="26"/>
         <source>BusInsight: New Project</source>
-        <translation>BusInsight：新项目</translation>
+        <translation type="vanished">BusInsight：新项目</translation>
     </message>
     <message>
         <source>DiagTask</source>
@@ -4012,6 +4081,11 @@ Mapping</source>
         <translation>设置</translation>
     </message>
     <message>
+        <location filename="../mainwindow.ui" line="26"/>
+        <source>BusInsight Pro: New Project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../mainwindow.ui" line="131"/>
         <source>START</source>
         <translation>开始</translation>
@@ -4109,6 +4183,7 @@ Console</source>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="1586"/>
+        <location filename="../mainwindow.cpp" line="1335"/>
         <source>Open Project</source>
         <translation>打开项目</translation>
     </message>
@@ -4550,6 +4625,24 @@ Console</source>
     </message>
 </context>
 <context>
+    <name>NetWrokDisplayTree</name>
+    <message>
+        <location filename="../simplecontrols/netwrokdisplaytree.cpp" line="16"/>
+        <source>CAN NetWorks</source>
+        <translation>CAN 网络</translation>
+    </message>
+    <message>
+        <location filename="../simplecontrols/netwrokdisplaytree.cpp" line="22"/>
+        <source>LIN NetWorks</source>
+        <translation>LIN 网络</translation>
+    </message>
+    <message>
+        <location filename="../simplecontrols/netwrokdisplaytree.cpp" line="28"/>
+        <source>FlexRay NetWorks</source>
+        <translation>FlexRay 网络</translation>
+    </message>
+</context>
+<context>
     <name>NodeDisplayDialog</name>
     <message>
         <location filename="../dbdisplaydialog/nodedisplaydialog.cpp" line="32"/>
@@ -4883,6 +4976,7 @@ Console</source>
     </message>
     <message>
         <location filename="../simulationpage/replaywidget/replaycanwidget.ui" line="575"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="133"/>
         <source>ID</source>
         <translation></translation>
     </message>
@@ -4942,65 +5036,70 @@ Console</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="266"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="132"/>
+        <source>Name</source>
+        <translation>帧名</translation>
+    </message>
+    <message>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="267"/>
         <source>Open Log file</source>
         <translation>打开日志文件</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="268"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="269"/>
         <source>Log Files (*.blf)</source>
         <translation>日志文件 (*.blf)</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="296"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="301"/>
         <source>continue</source>
         <translation>继续</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="301"/>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="309"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="306"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="314"/>
         <source>pause</source>
         <translation>暂停</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="360"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="366"/>
         <source>Tip</source>
         <translation>提示</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="360"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="366"/>
         <source>There are added id that have been ignored.</source>
         <translation>已经添加了此id。</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="420"/>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="427"/>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="432"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="426"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="433"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="438"/>
         <source>Input Error</source>
         <translation>输入错误</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="420"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="426"/>
         <source>Please enter the number in hexadecimal format as &quot;0x**&quot;.</source>
         <translation>请以十六进制格式将数字输入为“0x**”。</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="427"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="433"/>
         <source>The format of the number input is incorrect.</source>
         <translation>输入的数字格式不正确。</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="432"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="438"/>
         <source>The number cannot be zero.</source>
         <translation>数字不能为零。</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="437"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="443"/>
         <source>Add Failed</source>
         <translation>添加失败</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="437"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="443"/>
         <source>Message 0x%1 in the node already Exists in the list,the other same infos will not display!</source>
         <translation>节点中的消息0x%1已存在于列表中，其他相同的信息将不会显示！</translation>
     </message>
@@ -5244,6 +5343,19 @@ Console</source>
     <message>
         <source>Clear</source>
         <translation type="vanished">清空</translation>
+    </message>
+</context>
+<context>
+    <name>ServiceGroupModel</name>
+    <message>
+        <location filename="../diagnose/servicegroupmodel.cpp" line="18"/>
+        <source>Name</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/servicegroupmodel.cpp" line="18"/>
+        <source>State</source>
+        <translation>状态</translation>
     </message>
 </context>
 <context>
@@ -8945,7 +9057,7 @@ Console</source>
     <message>
         <location filename="../monitorpage/tracepage/tracemodel.cpp" line="17"/>
         <source>Brs</source>
-        <translation>速率切换</translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../monitorpage/tracepage/tracemodel.cpp" line="17"/>
@@ -8984,6 +9096,26 @@ Console</source>
         <location filename="../monitorpage/tracepage/tracepage.cpp" line="83"/>
         <source>Toggle Time Absolute/Relative</source>
         <translation>绝对/相对触发时间</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="88"/>
+        <source>Absolute</source>
+        <translation>相对时间</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="88"/>
+        <source>Relative</source>
+        <translation>间隔时间</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="88"/>
+        <source>Currently</source>
+        <translation>绝对时间</translation>
+    </message>
+    <message>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="92"/>
+        <source>Toggle Time </source>
+        <translation>切换时间 </translation>
     </message>
     <message>
         <location filename="../monitorpage/tracepage/tracepage.cpp" line="105"/>
@@ -9356,7 +9488,7 @@ Console</source>
         <location filename="../script/pythonIDE.cpp" line="221"/>
         <source>Cannot read file %1:
 %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法读取文件%1:%2.</translation>
     </message>
     <message>
         <location filename="../script/pythonIDE.cpp" line="539"/>
@@ -9369,6 +9501,11 @@ Console</source>
         <location filename="../script/pythonIDE.cpp" line="740"/>
         <source>*.sapy</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../script/pythonIDE.cpp" line="740"/>
+        <source>Open Demo</source>
+        <translation type="unfinished">打开范例</translation>
     </message>
     <message>
         <location filename="../script/pythonIDE.cpp" line="758"/>

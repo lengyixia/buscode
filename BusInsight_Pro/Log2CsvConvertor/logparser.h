@@ -122,12 +122,9 @@ private:
 
     qint64 m_lastTime = 0;  //记录第一帧的相对时间
     qint64 m_firstTime = 0;
+    bool m_isFirst;
 
     bool sendTime = true;
-
-
-public:
-
 };
 
 //解析CSV日志文件

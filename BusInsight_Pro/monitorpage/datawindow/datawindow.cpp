@@ -62,7 +62,7 @@ DataWindow::DataWindow(QWidget *parent)
     add = menu->addAction(tr("Add Signal"));
     remove = menu->addAction(tr("Delete Signal"));
     connect(add, &QAction::triggered, this, &DataWindow::addSignal);
-    connect(remove, &QAction::triggered, this, &DataWindow::removeSignal);
+    connect(remove, &QAction::triggered, this, &DataWindow::deleteSignal);
 
     time=new QTimer(this);
     time->callOnTimeout(this,[&](){
@@ -151,6 +151,9 @@ void DataWindow::addSignal()
 
 void DataWindow::deleteSignal()
 {
+    int row = tableWidget->currentRow();
+    if(row == -1) return;
+
     QString title = "Delete Signal";
     QString content = "Signal will be deleted.Continue?";
     QStringList btnNames = {"Yes","Cancel"};
@@ -164,7 +167,6 @@ void DataWindow::deleteSignal()
     QString ret = AppMessageBox::warning(this,tr("Delete Signal"),content,btnNames);
     if(ret != btnNames[0]) return;
 
-    int row = tableWidget->currentRow();
     const QString chnName = tableWidget->item(row,0)->text();
     const QString sigName = tableWidget->item(row,1)->text();
     const QString realName = chnName + ":" + sigName;
@@ -184,6 +186,11 @@ void DataWindow::deleteSignal()
 
 void DataWindow::deleteAllsignal()
 {
+    if(tableWidget->rowCount() == 0)
+    {
+        return;
+    }
+
     QString title = "Delete Signal";
     QString content = "ALL signal will be deleted.Continue?";
     QStringList btnNames = {"Yes","Cancel"};
@@ -206,39 +213,6 @@ void DataWindow::deleteAllsignal()
         delayTimeMap.remove(realName);
     }
     signalRowMap.clear();
-}
-
-void DataWindow::removeSignal()
-{
-    QString title = "Delete Signal";
-    QString content = "Signal will be deleted.Continue?";
-    QStringList btnNames = {"Yes","Cancel"};
-    if(isChinese)
-    {
-        title = "删除";
-        content = "信号将删除，是否继续？";
-        btnNames = (QStringList() << "确定" << "取消");
-    }
-
-    QString ret = AppMessageBox::warning(this,tr("Delete Signal"),content,btnNames);
-    if(ret != btnNames[0]) return;
-
-    int row = tableWidget->currentRow();
-    const QString chnName = tableWidget->item(row,0)->text();
-    const QString sigName = tableWidget->item(row,1)->text();
-    const QString realName = chnName + ":" + sigName;
-    tableWidget->removeRow(row);
-    delayTimeMap.remove(realName);
-
-    //重新建立映射
-    signalRowMap.clear();
-    for(int i=0;i<tableWidget->rowCount();i++)
-    {
-        const QString cn = tableWidget->item(i,0)->text();
-        const QString sn = tableWidget->item(i,1)->text();
-        const QString rn = cn + ":" + sn;
-        signalRowMap.insert(rn,i);
-    }
 }
 
 void DataWindow::findSignal()
@@ -503,7 +477,7 @@ std::tuple<bool, double, double, QString, double> DataWindow::getFxrSignalInfo(c
 
     auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
     if(!network) return sigInfo;
-    auto sig = network->m_signalNameMap.value(sigName); //auto sig = network->findSignalByName(sigName);
+    auto sig = network->findSignalByName(sigName);
     if(!sig) return sigInfo;
 
     flag = true;

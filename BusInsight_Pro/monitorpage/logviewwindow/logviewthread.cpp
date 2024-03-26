@@ -64,10 +64,11 @@ void LogViewThread::run()
                        QTime(test.mMeasurementStartTime.wHour, test.mMeasurementStartTime.wMinute
                              , test.mMeasurementStartTime.wSecond,test.mMeasurementStartTime.wMilliseconds)); // 设置日期时间
     qint64 startTimeStamp = dateTime.toMSecsSinceEpoch(); // 获取时间戳（毫秒为单位）
+    qDebug() << startTimeStamp;
     BlfLogParser blp(startTimeStamp);
 
     //告诉界面一共有多少页
-    Q_ASSERT(m_startIdx < test.mObjectCount);
+    Q_ASSERT(m_startIdx <= test.mObjectCount);
     emit getLogPage((test.mObjectCount/CountPerPage)+1);
 
     //跳过不需要显示的数据

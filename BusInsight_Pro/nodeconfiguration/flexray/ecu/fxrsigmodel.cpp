@@ -217,6 +217,27 @@ int FxrSigModel::getActivedMsgIdx() const
     return m_activedMsgIdx;
 }
 
+int FxrSigModel::getCurrentIdxBySigName(const QString &sigName)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_chnName);
+    if(!network) return -1;
+
+    auto frm = network->findSignalAndFrameByName(sigName);
+    if(frm.first == nullptr || frm.second == nullptr) return -1;
+    auto sigMap = frm.second->m_signals;
+
+    int i = 0;
+    for(auto it = sigMap.cbegin();it!=sigMap.cend();++it,++i)
+    {
+        if(it.value()->name()==sigName)
+        {
+            return i;
+            break;
+        }
+    }
+    return -1;
+}
+
 void FxrSigModel::fillHeaderModel(QStandardItemModel &headerModel)
 {
     QStandardItem *rootItem, *cell;
@@ -242,4 +263,10 @@ void FxrSigModel::fillHeaderModel(QStandardItemModel &headerModel)
 
     rootItem = new QStandardItem(tr("Comment"));
     headerModel.setItem(0, 2, rootItem);
+}
+
+QHash<QString, ASAM::FIBEX::FBSignal*> FxrSigModel::getFibexSignalMap(ASAM::FIBEX::Fibex *network,const QString &signalName) const
+{
+    ASAM::FIBEX::FBSignal *pMessage = network->findSignalByName(signalName);
+    return pMessage ? pMessage->m_fbSignalGroup->m_signals : QHash<QString,ASAM::FIBEX::FBSignal*>();
 }
