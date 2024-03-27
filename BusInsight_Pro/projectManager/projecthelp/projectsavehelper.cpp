@@ -8,10 +8,13 @@
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
 #include "sendlinmsgwidget.h"
+#include "sendfxrmsgwidget.h"
 #include "simulationpage.h"
 #include "simulationarea.h"
 #include "canpredefinednode.h"
+#include "fxrpredefinednode.h"
 #include "canpanelwidget.h"
+#include "fxrpanelwidget.h"
 #include "linpredefinednode.h"
 #include "lincustomnode.h"
 #include "linschedulenode.h"
@@ -128,6 +131,7 @@ void ProjectSaveHelper::saveProject(const QString &path)
     saveEcuWindow();
     saveMessagesWindow();
     saveCanPanelWindow();
+    saveFxrPanelWindow();
     saveReplayWindow();
     saveDiagnoseWindow();
 
@@ -236,6 +240,11 @@ void ProjectSaveHelper::addWidget(CanPanelWidget *w)
     m_canPanelList.push_back(w);
 }
 
+void ProjectSaveHelper::addWidget(FxrPanelWidget *w)
+{
+    m_fxrPanelList.push_back(w);
+}
+
 void ProjectSaveHelper::addWidget(ReplayCanWidget *w)
 {
     m_replayList.push_back(w);
@@ -300,6 +309,11 @@ void ProjectSaveHelper::removeWidget(SendFxrMsgWidget *w)
 void ProjectSaveHelper::removeWidget(CanPanelWidget *w)
 {
     m_canPanelList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(FxrPanelWidget *w)
+{
+    m_fxrPanelList.removeOne(w);
 }
 
 void ProjectSaveHelper::removeWidget(ReplayCanWidget *w)
@@ -485,6 +499,27 @@ void ProjectSaveHelper::saveEcuWindow()
                 }
             }
         }
+        else if(type==Channel::FxrChannel)
+        {
+            pageArray->setAttribute("ChannelType","FlexRay");
+            QList<SimulationArea*> fxrAreaList = m_ecuList[i]->getAllSimulationPages();
+            for(int j=0;j<fxrAreaList.size();++j)
+            {
+                PAttriArray indexArray = pageArray->addChild(QString("Index%1").arg(j));
+                QList<BusNode*> canNodeList = fxrAreaList[j]->getVirtualNode();
+                for(int k =0;k<canNodeList.size();++k)
+                {
+                    PAttriArray posArray = indexArray->addChild(QString("Pos%1").arg(k));
+                    FxrPredefinedNode *node = static_cast<FxrPredefinedNode*>(canNodeList[k]);
+                    QList<QString> msgList = node->getMessageData();
+                    posArray->setAttribute("Name",node->getName());
+                    for(int l=0;l<msgList.size();++l)
+                    {
+                        posArray->setAttribute(QString("Row%1").arg(l),msgList[l]);
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -514,17 +549,43 @@ void ProjectSaveHelper::saveMessagesWindow()
             pageArray->setAttribute(QString("Row%1").arg(j),msgList[j]);
         }
     }
+
+    module = ProjectManager::instance()->creatModule("FlexRayMessages",NoTypeModule);
+    for(int i =0;i<m_sendFxrMsgList.size();++i)
+    {
+        PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
+        QList<QString> msgList = m_sendFxrMsgList[i]->getMessageData();
+        pageArray->setAttribute("Title",m_sendFxrMsgList[i]->windowTitle());
+        for(int j=0;j<msgList.size();++j)
+        {
+            pageArray->setAttribute(QString("Row%1").arg(j),msgList[j]);
+        }
+    }
 }
 
 void ProjectSaveHelper::saveCanPanelWindow()
 {
     PModule module = ProjectManager::instance()->creatModule("CanPanel",NoTypeModule);
-
     for(int i =0;i<m_canPanelList.size();++i)
     {
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
         QStringList list = m_canPanelList[i]->getChannelAndSignals();
         pageArray->setAttribute("Title",m_canPanelList[i]->windowTitle());
+        for(int j =0;j<list.size();++j)
+        {
+            pageArray->setAttribute(QString("Row%1").arg(j),list[j]);
+        }
+    }
+}
+
+void ProjectSaveHelper::saveFxrPanelWindow()
+{
+    PModule module = ProjectManager::instance()->creatModule("FlexRayPanel",NoTypeModule);
+    for(int i =0;i<m_fxrPanelList.size();++i)
+    {
+        PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
+        QStringList list = m_fxrPanelList[i]->getChannelAndSignals();
+        pageArray->setAttribute("Title",m_fxrPanelList[i]->windowTitle());
         for(int j =0;j<list.size();++j)
         {
             pageArray->setAttribute(QString("Row%1").arg(j),list[j]);

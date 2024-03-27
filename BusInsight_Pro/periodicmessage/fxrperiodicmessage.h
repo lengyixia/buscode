@@ -61,6 +61,8 @@ public:
     bool isActive() { return m_active; }
 
     void setDataFromDb(const FibexFrameKey &key,ASAM::FIBEX::FBFrame *frame);
+    QString toString() const;
+    void setFromString(const QString &dataStr);
 
     //python获取数据，改为public（jyq）
     static QVector<FxrPeriodicMessage*> m_allFxrMsg;

@@ -127,6 +127,10 @@ void ReplayParseThread::run()
         }
         if(dataframe)
         {
+            if(m_replayInfo.isOnline)
+            {
+                dataframe->vChnName = m_replayInfo.channelMap[dataframe->vChnName];
+            }
             m_cacheList.push_back(dataframe);
         }
     }

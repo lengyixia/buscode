@@ -144,6 +144,52 @@ void FxrPeriodicMessage::setDataFromDb(const FibexFrameKey &key, ASAM::FIBEX::FB
     }
 }
 
+QString FxrPeriodicMessage::toString() const
+{
+    QStringList list;
+    list << QString::number(m_id)
+         << QString::number(m_offset)
+         << QString::number(m_repetition)
+         << m_chnName
+         << QString::number(m_sync)
+         << QString::number(m_nf)
+         << QString::number(m_pp)
+         << QString::number(m_message.size())
+         << QString::number(m_enable)
+         << QString::number(m_txFlag)
+         << m_comment;
+    for(int i =0;i<m_message.size();++i)
+    {
+        list << QString::number((unsigned char)m_message.at(i));
+    }
+    return list.join(",");
+}
+
+void FxrPeriodicMessage::setFromString(const QString &dataStr)
+{
+    QStringList rawDataList = dataStr.split(",");
+    Q_ASSERT(rawDataList.size()>=8);
+    int dataLen = rawDataList[7].toInt();
+    Q_ASSERT(dataLen+11==rawDataList.size());
+
+    m_id = rawDataList[0].toInt();
+    m_offset = rawDataList[1].toInt();
+    m_repetition = rawDataList[2].toInt();
+    m_chnName = rawDataList[3];
+    m_sync = rawDataList[4].toInt();
+    m_nf = rawDataList[5].toInt();
+    m_pp = rawDataList[6].toInt();
+    m_enable = rawDataList[8].toInt();
+    m_txFlag = rawDataList[9].toInt();
+    m_comment = rawDataList[10];
+    QByteArray ba;
+    for(int i =11;i<rawDataList.size();++i)
+    {
+        ba.push_back(rawDataList[i].toInt());
+    }
+    m_message = ba;
+}
+
 QVector<FxrPeriodicMessage *> FxrPeriodicMessage::initAllFxrMsg()
 {
     QObject::connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::proStatusChange,[](bool isRunning){
@@ -179,6 +225,8 @@ void FxrPeriodicMessage::sendEventFrame()
                       m_repetition,
                       (quint8*)m_message.data(),
                       m_message.size());
+    qDebug() << rChnName << option << m_id
+             << m_offset << m_repetition << m_message << m_message.size();
     if(ret != SUCCESS) qDebug() << ret;
 }
 

@@ -18,6 +18,8 @@ public:
     CanPredefinedNode *addEmptyCanEcuNode(const QString &name);
     //lin
     void addLinNode(const QString &type,const QString &name,const QStringList dataRows);
+    //flexray
+    void addFxrNode(const QString &name,const QStringList dataRows);
 
     void addVirtualNode(BusNode *virtualNode);
     void delVirtualNode(BusNode *virtualNode);
