@@ -310,6 +310,32 @@ void ProjectLoadHelper::loadEcuWindow()
                 }
             }
         }
+        else if(chnType == Channel::FxrChannel)
+        {
+            for(int j=0;;++j)
+            {
+                const QString indexName = QString("Index%1").arg(j);
+                PAttriArray indexArray = pageArray->getChild(indexName);
+                if(!indexArray) break;
+
+                SimulationArea *curArea = areaList[j];
+                for(int k=0;;++k)
+                {
+                    const QString posName = QString("Pos%1").arg(k);
+                    PAttriArray posArray = indexArray->getChild(posName);
+                    if(!posArray) break;
+                    const QVariantMap &posMap = posArray->getAttriMap();
+                    QStringList dataRows;
+                    for(int l=0;;++l)
+                    {
+                        const QString rowName = QString("Row%1").arg(l);
+                        if(!posMap.contains(rowName)) break;
+                        dataRows.append(posMap[rowName].toString());
+                    }
+                    curArea->addFxrNode(posMap["Name"].toString(),dataRows);
+                }
+            }
+        }
         m_mainWindow.createWorkWidnow(m_mainWindow.m_ecuMenu,
                                       s,
                                       windowTitle,

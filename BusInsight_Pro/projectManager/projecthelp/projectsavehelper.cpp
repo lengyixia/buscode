@@ -12,6 +12,7 @@
 #include "simulationpage.h"
 #include "simulationarea.h"
 #include "canpredefinednode.h"
+#include "fxrpredefinednode.h"
 #include "canpanelwidget.h"
 #include "fxrpanelwidget.h"
 #include "linpredefinednode.h"
@@ -494,6 +495,27 @@ void ProjectSaveHelper::saveEcuWindow()
                     else if(className=="LinScheduleNode")
                     {
                         posArray->setAttribute("Type","Schedule");
+                    }
+                }
+            }
+        }
+        else if(type==Channel::FxrChannel)
+        {
+            pageArray->setAttribute("ChannelType","FlexRay");
+            QList<SimulationArea*> fxrAreaList = m_ecuList[i]->getAllSimulationPages();
+            for(int j=0;j<fxrAreaList.size();++j)
+            {
+                PAttriArray indexArray = pageArray->addChild(QString("Index%1").arg(j));
+                QList<BusNode*> canNodeList = fxrAreaList[j]->getVirtualNode();
+                for(int k =0;k<canNodeList.size();++k)
+                {
+                    PAttriArray posArray = indexArray->addChild(QString("Pos%1").arg(k));
+                    FxrPredefinedNode *node = static_cast<FxrPredefinedNode*>(canNodeList[k]);
+                    QList<QString> msgList = node->getMessageData();
+                    posArray->setAttribute("Name",node->getName());
+                    for(int l=0;l<msgList.size();++l)
+                    {
+                        posArray->setAttribute(QString("Row%1").arg(l),msgList[l]);
                     }
                 }
             }

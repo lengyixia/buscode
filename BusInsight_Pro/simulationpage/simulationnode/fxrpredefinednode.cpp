@@ -20,6 +20,26 @@ FxrPredefinedNode::~FxrPredefinedNode()
     qDeleteAll(m_fxrperiodicMsgs);
 }
 
+QStringList FxrPredefinedNode::getMessageData()
+{
+    QStringList msgList;
+    for(int i =0;i<m_fxrperiodicMsgs.size();++i)
+    {
+        msgList << m_fxrperiodicMsgs[i]->toString();
+    }
+    return msgList;
+}
+
+void FxrPredefinedNode::setMessageDatas(const QStringList &list)
+{
+    for(int i =0;i<list.size();++i)
+    {
+        FxrPeriodicMessage *msg = new FxrPeriodicMessage;
+        msg->setFromString(list[i]);
+        m_fxrperiodicMsgs.append(msg);
+    }
+}
+
 void FxrPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
 {
     auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_chnName);
