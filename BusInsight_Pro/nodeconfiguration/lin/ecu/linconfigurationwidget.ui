@@ -169,6 +169,9 @@ QTableView::item:selected
       </item>
       <item>
        <widget class="QPushButton" name="findBtn">
+        <property name="toolTip">
+         <string>Search signal</string>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -200,6 +203,9 @@ QTableView::item:selected
       <font>
        <family>等线</family>
       </font>
+     </property>
+     <property name="toolTip">
+      <string/>
      </property>
      <property name="selectionMode">
       <enum>QAbstractItemView::SingleSelection</enum>

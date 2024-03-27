@@ -2,6 +2,7 @@
 
 #include <QApplication>
 #include <QPalette>
+#include <QDebug>
 
 int HexItemModel::INVALID_POSITION = -1;
 
@@ -27,9 +28,7 @@ int HexItemModel::rowCount(const QModelIndex & parent) const
     }
 
     int rows = m_byteSource->size()/m_hexColumnCount;
-
-    //return (m_byteSource->size()%m_hexColumnCount)?(rows+1):rows;
-    return 32;
+    return (m_byteSource->size()%m_hexColumnCount)?(rows+1):rows;
 }
 
 QVariant HexItemModel::data(const QModelIndex &index, int role) const

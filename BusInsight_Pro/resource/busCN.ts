@@ -116,8 +116,12 @@
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.ui" line="175"/>
-        <source>search signal</source>
+        <source>Search signal</source>
         <translation>查找信号</translation>
+    </message>
+    <message>
+        <source>search signal</source>
+        <translation type="vanished">查找信号</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="140"/>
@@ -130,32 +134,32 @@
         <translation>已经添加了改信号.</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="336"/>
+        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="335"/>
         <source>Add to Graphic Windows</source>
         <translation>添加到图表窗口</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="337"/>
+        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="336"/>
         <source>Add to Data Windows</source>
         <translation>添加到数据窗口</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="341"/>
+        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="340"/>
         <source>New Graphic Window</source>
         <translation>新的图表窗口</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="342"/>
+        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="341"/>
         <source>New Data Window</source>
         <translation>新的数据窗口</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="407"/>
+        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="406"/>
         <source>Find failed</source>
         <translation>查找失败</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="407"/>
+        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="406"/>
         <source>There is no signal for %1</source>
         <translation>没有信号%1</translation>
     </message>
@@ -615,15 +619,14 @@
     </message>
     <message>
         <location filename="../monitorpage/datawindow/datawindow.cpp" line="62"/>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="273"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="247"/>
         <source>Add Signal</source>
         <translation>添加信号</translation>
     </message>
     <message>
         <location filename="../monitorpage/datawindow/datawindow.cpp" line="63"/>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="164"/>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="197"/>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="223"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="167"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="204"/>
         <source>Delete Signal</source>
         <translation>删除信号</translation>
     </message>
@@ -638,27 +641,27 @@
         <translation>该信号已经添加.</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="263"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="237"/>
         <source>Find failed</source>
         <translation>查找失败</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="263"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="237"/>
         <source>There is no signal for %1</source>
         <translation>没有找到信号%1</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="276"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="250"/>
         <source>Delete Selected Signal</source>
         <translation>删除选择的信号</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="279"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="253"/>
         <source>Delete All Signal</source>
         <translation>删除所有信号</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="282"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="256"/>
         <source>Search Signals</source>
         <translation>查找信号</translation>
     </message>
@@ -2029,6 +2032,26 @@
         <source>Diagnose History</source>
         <translation>诊断历史记录</translation>
     </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1120"/>
+        <source>delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1121"/>
+        <source>Ensure</source>
+        <translation>确认</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1128"/>
+        <source>move up</source>
+        <translation>向上移动</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1132"/>
+        <source>move down</source>
+        <translation>向下移动</translation>
+    </message>
 </context>
 <context>
     <name>DiagnosticSettingDialog</name>
@@ -3033,29 +3056,34 @@
         <translation>窗体</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="98"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="104"/>
         <source>Clone Message</source>
         <translation>复制消息</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="112"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="118"/>
         <source>Add Message</source>
         <translation>添加消息</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="126"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="132"/>
         <source>Delete Message</source>
         <translation>删除消息</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="140"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="146"/>
         <source>Enable All Messages</source>
         <translation>使能所有消息</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="154"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="160"/>
         <source>Disable All Messages</source>
         <translation>取消所有消息使能</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui" line="174"/>
+        <source>Search signal</source>
+        <translation>查找信号</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="191"/>
@@ -3086,6 +3114,16 @@
         <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="262"/>
         <source>New Data Window</source>
         <translation>新的数据窗口</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="376"/>
+        <source>Find failed</source>
+        <translation>查找失败</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="376"/>
+        <source>There is no signal for %1</source>
+        <translation>没有找到信号%1</translation>
     </message>
 </context>
 <context>
@@ -3177,32 +3215,32 @@
 <context>
     <name>FxrSigModel</name>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="225"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="246"/>
         <source>Signal Name</source>
         <translation>信号名</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="228"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="249"/>
         <source>Signal Parameters</source>
         <translation>信号参数</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="230"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="251"/>
         <source>Raw Value</source>
         <translation>原始值</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="234"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="255"/>
         <source>Phy Value</source>
         <translation>物理值</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="238"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="259"/>
         <source>Unit</source>
         <translation>单位</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="243"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="264"/>
         <source>Comment</source>
         <translation>注释</translation>
     </message>
@@ -3532,22 +3570,27 @@
         <translation>取消所有消息使能</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="210"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.ui" line="173"/>
+        <source>Search signal</source>
+        <translation>查找信号</translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="214"/>
         <source>Tip</source>
         <translation>提示</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="210"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="214"/>
         <source>There are added signals that have been ignored.</source>
         <translation>已经添加了该信号.</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="406"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="432"/>
         <source>Find failed</source>
         <translation>查找失败</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="406"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="432"/>
         <source>There is no signal for %1</source>
         <translation>没有找到信号%1</translation>
     </message>
@@ -3555,57 +3598,57 @@
 <context>
     <name>LinMsgModel</name>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="309"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="317"/>
         <source>Message Name</source>
         <translation>消息名称</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="312"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="320"/>
         <source>Message Parameters</source>
         <translation>消息参数</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="314"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="322"/>
         <source>Identifier</source>
         <translation>标识符</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="317"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="325"/>
         <source>Channel</source>
         <translation>通道</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="320"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="328"/>
         <source>DataLen</source>
         <translation>数据长度</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="324"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="332"/>
         <source>Triggering</source>
         <translation>触发</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="326"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="334"/>
         <source>Enable</source>
         <translation>使能</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="329"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="337"/>
         <source>Delay</source>
         <translation>延时</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="332"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="340"/>
         <source>Times</source>
         <translation>次数</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="336"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="344"/>
         <source>Data Field</source>
         <translation>数据</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="345"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="353"/>
         <source>Comment</source>
         <translation>注释</translation>
     </message>
@@ -4183,13 +4226,13 @@ Console</source>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="1586"/>
-        <location filename="../mainwindow.cpp" line="1335"/>
+        <location filename="../mainwindow.cpp" line="1371"/>
         <source>Open Project</source>
         <translation>打开项目</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="1596"/>
-        <location filename="../mainwindow.cpp" line="1560"/>
+        <location filename="../mainwindow.cpp" line="1596"/>
         <source>Save</source>
         <translation>保存</translation>
     </message>
@@ -4242,57 +4285,57 @@ Console</source>
         <translation type="vanished">LIN LDF文件浏览器</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="599"/>
+        <location filename="../mainwindow.cpp" line="603"/>
         <source>Create DiagTask Window</source>
         <translation>创建诊断窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="605"/>
+        <location filename="../mainwindow.cpp" line="609"/>
         <source>Create Trace Window</source>
         <translation>创建监控窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="611"/>
+        <location filename="../mainwindow.cpp" line="615"/>
         <source>Create Graphic Window</source>
         <translation>创建图表窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="617"/>
+        <location filename="../mainwindow.cpp" line="621"/>
         <source>Create Data Window</source>
         <translation>创建数据窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="623"/>
+        <location filename="../mainwindow.cpp" line="627"/>
         <source>Create CAN Statistics Window</source>
         <translation>创建 CAN 统计窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="626"/>
+        <location filename="../mainwindow.cpp" line="630"/>
         <source>Create LIN Statistics Window</source>
         <translation>创建 LIN 统计窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="632"/>
+        <location filename="../mainwindow.cpp" line="636"/>
         <source>Create Logging Window</source>
         <translation>创建日志回放窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="638"/>
+        <location filename="../mainwindow.cpp" line="642"/>
         <source>Create CAN ECU Window</source>
         <translation>创建 CAN ECU 仿真窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="641"/>
+        <location filename="../mainwindow.cpp" line="645"/>
         <source>Create LIN ECU Window</source>
         <translation>创建 LIN ECU 仿真窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="650"/>
+        <location filename="../mainwindow.cpp" line="654"/>
         <source>Create CAN Message Window</source>
         <translation>创建 CAN 消息窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="653"/>
+        <location filename="../mainwindow.cpp" line="657"/>
         <source>Create LIN Message Window</source>
         <translation>创建 LIN 消息窗口</translation>
     </message>
@@ -4301,27 +4344,27 @@ Console</source>
         <translation type="vanished">创建仿真面板</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="671"/>
+        <location filename="../mainwindow.cpp" line="675"/>
         <source>Create Replay Window</source>
         <translation>创建消息回放窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="803"/>
+        <location filename="../mainwindow.cpp" line="833"/>
         <source>Page %1</source>
         <translation>页面%1</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="850"/>
+        <location filename="../mainwindow.cpp" line="880"/>
         <source>Trace Window %1</source>
         <translation>监控窗口%1</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="858"/>
+        <location filename="../mainwindow.cpp" line="888"/>
         <source>Graphic Window %1</source>
         <translation>图表窗口%1</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="866"/>
+        <location filename="../mainwindow.cpp" line="896"/>
         <source>Data Window %1</source>
         <translation>数据窗口%1</translation>
     </message>
@@ -4334,22 +4377,22 @@ Console</source>
         <translation type="vanished">创建LIN消息窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="644"/>
+        <location filename="../mainwindow.cpp" line="648"/>
         <source>Create FlexRay ECU Window</source>
         <translation>创建 FlexRay ECU 仿真窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="656"/>
+        <location filename="../mainwindow.cpp" line="660"/>
         <source>Create FlexRay Message Window</source>
         <translation>创建 FlexRay 消息窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="665"/>
+        <location filename="../mainwindow.cpp" line="669"/>
         <source>Create FlexRay Panel Window</source>
         <translation>创建 FlexRay 面板窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="662"/>
+        <location filename="../mainwindow.cpp" line="666"/>
         <source>Create CAN Panel Window</source>
         <translation>创建 CAN 面板窗口</translation>
     </message>
@@ -4369,109 +4412,109 @@ Console</source>
         <translation>您确定要删除吗？</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="877"/>
-        <location filename="../mainwindow.cpp" line="892"/>
+        <location filename="../mainwindow.cpp" line="907"/>
+        <location filename="../mainwindow.cpp" line="922"/>
         <source>Create Failed</source>
         <translation>创建失败</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="877"/>
+        <location filename="../mainwindow.cpp" line="907"/>
         <source>Cannot create multiple can statistic window.</source>
         <translation>无法创建多个CAN统计窗口。</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="884"/>
+        <location filename="../mainwindow.cpp" line="914"/>
         <source>CAN Statistics Window</source>
         <translation>CAN 统计窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="892"/>
+        <location filename="../mainwindow.cpp" line="922"/>
         <source>Cannot create multiple lin statistic window.</source>
         <translation>无法创建多个 LIN 统计窗口。</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="899"/>
+        <location filename="../mainwindow.cpp" line="929"/>
         <source>LIN Statistics Window</source>
         <translation>LIN 统计窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="904"/>
+        <location filename="../mainwindow.cpp" line="934"/>
         <source>Logging Window %1</source>
         <translation>日志窗口%1</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="912"/>
+        <location filename="../mainwindow.cpp" line="942"/>
         <source>CAN ECU Window %1</source>
         <translation>CAN ECU 窗口%1</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="920"/>
+        <location filename="../mainwindow.cpp" line="950"/>
         <source>LIN ECU Window %1</source>
         <translation>LIN ECU 窗口%1</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="928"/>
+        <location filename="../mainwindow.cpp" line="958"/>
         <source>FlexRay ECU Window %1</source>
         <translation>FlexRay ECU 窗口%1</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="936"/>
+        <location filename="../mainwindow.cpp" line="966"/>
         <source>Send CAN Message Window %1</source>
         <translation>CAN 消息发送窗口%1</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="944"/>
+        <location filename="../mainwindow.cpp" line="974"/>
         <source>Send LIN Message Window %1</source>
         <translation>LIN 消息发送窗口%1</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="952"/>
+        <location filename="../mainwindow.cpp" line="982"/>
         <source>Send FlexRay Message Window %1</source>
         <translation>FlexRay 消息发送窗口%1</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="960"/>
+        <location filename="../mainwindow.cpp" line="990"/>
         <source>Replay Window %1</source>
         <translation>回放窗口%1</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="969"/>
+        <location filename="../mainwindow.cpp" line="999"/>
         <source>Can Panel Window %1</source>
         <translation>CAN 面板窗口%1</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="977"/>
+        <location filename="../mainwindow.cpp" line="1007"/>
         <source>FlexRay Panel Window %1</source>
         <translation>FlexRay 面板窗口%1</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1001"/>
+        <location filename="../mainwindow.cpp" line="1031"/>
         <source>诊断窗口 %1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1001"/>
+        <location filename="../mainwindow.cpp" line="1031"/>
         <source>Diagnostic Window %1</source>
         <translation>诊断窗口%&amp;1</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1560"/>
+        <location filename="../mainwindow.cpp" line="1596"/>
         <source>Discard</source>
         <translation>忽略</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="133"/>
-        <location filename="../mainwindow.cpp" line="1560"/>
+        <location filename="../mainwindow.cpp" line="1596"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1562"/>
+        <location filename="../mainwindow.cpp" line="1598"/>
         <source>Quit</source>
         <translation>退出</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1563"/>
+        <location filename="../mainwindow.cpp" line="1599"/>
         <source>The running project is going to be closed, current settings will be lost.Do you want to save the settings?</source>
         <translation>软件将要关闭，已经设定的参数将被删除。是否需要保存当前项目？</translation>
     </message>
@@ -5051,55 +5094,55 @@ Console</source>
         <translation>日志文件 (*.blf)</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="301"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="297"/>
         <source>continue</source>
         <translation>继续</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="306"/>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="314"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="302"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="310"/>
         <source>pause</source>
         <translation>暂停</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="366"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="362"/>
         <source>Tip</source>
         <translation>提示</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="366"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="362"/>
         <source>There are added id that have been ignored.</source>
         <translation>已经添加了此id。</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="426"/>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="433"/>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="438"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="422"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="429"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="434"/>
         <source>Input Error</source>
         <translation>输入错误</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="426"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="422"/>
         <source>Please enter the number in hexadecimal format as &quot;0x**&quot;.</source>
         <translation>请以十六进制格式将数字输入为“0x**”。</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="433"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="429"/>
         <source>The format of the number input is incorrect.</source>
         <translation>输入的数字格式不正确。</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="438"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="434"/>
         <source>The number cannot be zero.</source>
         <translation>数字不能为零。</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="443"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="439"/>
         <source>Add Failed</source>
         <translation>添加失败</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="443"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="439"/>
         <source>Message 0x%1 in the node already Exists in the list,the other same infos will not display!</source>
         <translation>节点中的消息0x%1已存在于列表中，其他相同的信息将不会显示！</translation>
     </message>
@@ -6191,161 +6234,161 @@ Console</source>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="405"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="807"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1361"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1747"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1900"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2169"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2290"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2407"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="808"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1366"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1753"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1907"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2178"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2300"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2417"/>
         <source>Bit 0: Test Failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="412"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="814"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1368"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1754"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1907"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2176"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2297"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2414"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="815"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1373"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1760"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1914"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2185"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2307"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2424"/>
         <source>Bit 1: Test Failed This Operation Cycle</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="419"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="821"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1375"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1761"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1914"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2183"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2304"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2421"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="822"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1380"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1767"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1921"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2192"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2314"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2431"/>
         <source>Bit 2: Pending DTC</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="426"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="828"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1382"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1768"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1921"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2190"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2311"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2428"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="829"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1387"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1774"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1928"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2199"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2321"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2438"/>
         <source>Bit 3: Confirmed DTC</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="433"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="835"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1389"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1775"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1928"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2197"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2318"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2435"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="836"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1394"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1781"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1935"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2206"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2328"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2445"/>
         <source>Bit 4: Test Not Completed Since Last Year</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="440"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="842"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1396"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1782"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1935"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2204"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2325"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2442"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="843"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1401"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1788"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1942"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2213"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2335"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2452"/>
         <source>Bit 5: Test Failed Since Last Year</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="447"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="849"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1403"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1789"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1942"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2211"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2332"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2449"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="850"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1408"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1795"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1949"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2220"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2342"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2459"/>
         <source>Bit 6: Test Not Completed This Operation Cycle</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="454"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1410"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1796"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1415"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1802"/>
         <source>Bit 7: Warning Indicator Requested</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="478"/>
         <location filename="../diagnose/serviceType/service_19.ui" line="742"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1335"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1717"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2110"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1340"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1723"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2118"/>
         <source>DTC Status Mask:</source>
         <translation>DTC状态掩码：</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="485"/>
         <location filename="../diagnose/serviceType/service_19.ui" line="780"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1354"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1740"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1871"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2142"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2263"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2380"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1359"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1746"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1877"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2150"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2273"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2390"/>
         <source>DTC Status Mask fields</source>
         <translation>DTC状态掩码域</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="525"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1135"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2058"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1137"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2066"/>
         <source>DTCExtendedDataRecord:</source>
         <translation>DTC扩展数据记录：</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="595"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="935"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1078"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1458"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2003"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="937"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1080"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1464"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2011"/>
         <source>DTC Bytes:</source>
         <translation>DTC字节：</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="606"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="946"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1089"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1469"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="948"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1091"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1475"/>
         <source>High</source>
         <translation>高</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="620"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="960"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1103"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1483"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2028"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="962"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1105"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1489"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2036"/>
         <source>Medium</source>
         <translation>中</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="634"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="974"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1117"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1497"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2042"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="976"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1119"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1503"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2050"/>
         <source>Low</source>
         <translation>低</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_19.ui" line="650"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="992"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="994"/>
         <source>DTCSnapShotRecord:</source>
         <translation>DTC快照记录：</translation>
     </message>
@@ -6355,89 +6398,89 @@ Console</source>
         <translation>DTC存储数据记录数字：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="856"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1949"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2218"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2339"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2456"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="857"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1956"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2227"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2349"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2466"/>
         <source>Bit 7: Warning indicator Requested</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="869"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="999"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1142"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="871"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1001"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1144"/>
         <source>MemorySelection:</source>
         <translation>缓存选择：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1203"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1581"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1206"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1587"/>
         <source>DTC Severity Mask:</source>
         <translation>DTC重要掩码：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1222"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1604"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1225"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1610"/>
         <source>DTC Severity Mask fields</source>
         <translation>DTC重要掩码域</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1232"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1614"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1235"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1620"/>
         <source>Bit 0: Reserved - UnAssigned</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1242"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1624"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1245"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1630"/>
         <source>Bit 1: Reserved - UnAssigned</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1252"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1634"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1255"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1640"/>
         <source>Bit 2: Reserved - UnAssigned</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1262"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1644"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1265"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1650"/>
         <source>Bit 3: Reserved - UnAssigned</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1272"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1654"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1275"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1660"/>
         <source>Bit 4: Reserved - UnAssigned</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1279"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1661"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1282"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1667"/>
         <source>Bit 5: Failure requests maintenance only.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1286"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1668"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1289"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1674"/>
         <source>Bit 6: Failure require a check at the next halt.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1293"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1675"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1296"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1681"/>
         <source>Bit 7: Failure require immediate check</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1543"/>
-        <location filename="../diagnose/serviceType/service_19.ui" line="1826"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1549"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="1832"/>
         <source>FunctionalGroupIdentifier:</source>
         <translation>功能性分组ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2014"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2022"/>
         <source>Hight</source>
         <translation>高</translation>
     </message>
@@ -6450,7 +6493,7 @@ Console</source>
         <translation type="obsolete">数据记录：</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_19.ui" line="2510"/>
+        <location filename="../diagnose/serviceType/service_19.ui" line="2520"/>
         <source>Request Data:</source>
         <translation>请求数据：</translation>
     </message>
@@ -6684,6 +6727,36 @@ Console</source>
         <location filename="../diagnose/serviceType/service_22.ui" line="311"/>
         <source>Request Data:</source>
         <translation>请求数据：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.cpp" line="142"/>
+        <source>Open File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.cpp" line="179"/>
+        <source>Save File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.cpp" line="179"/>
+        <source>Files (*.csv)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.cpp" line="195"/>
+        <source>Output Finished!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.cpp" line="195"/>
+        <source>output:%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/serviceType/service_22.cpp" line="197"/>
+        <source>Output Failed!</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -7275,27 +7348,25 @@ Console</source>
         <translation type="unfinished">停止发送</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_2A.ui" line="246"/>
         <source>Index</source>
-        <translation type="unfinished">索引</translation>
+        <translation type="obsolete">索引</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_2A.ui" line="251"/>
         <source>ID</source>
-        <translation type="unfinished">标识符</translation>
+        <translation type="obsolete">标识符</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_2A.ui" line="259"/>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="224"/>
         <source>Add</source>
         <translation type="unfinished">添加</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_2A.ui" line="282"/>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="247"/>
         <source>Delete</source>
         <translation type="unfinished">删除</translation>
     </message>
     <message>
-        <location filename="../diagnose/serviceType/service_2A.ui" line="330"/>
+        <location filename="../diagnose/serviceType/service_2A.ui" line="311"/>
         <source>Request Data:</source>
         <translation type="unfinished">请求数据：</translation>
     </message>
