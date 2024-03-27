@@ -86,6 +86,7 @@ void FxrConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
             if(m_fxrPeriodicMsgs.count() <= index.row()) return;
             HexEditDialog dialog(&m_fxrPeriodicMsgs[index.row()]->getMessageRef(), this);
             dialog.exec();
+            m_msgModel->refresh();
             break;
         }
         default:
