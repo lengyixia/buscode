@@ -13,6 +13,11 @@ SendLinMsgWidget::SendLinMsgWidget(QWidget *parent)
     layout->addWidget(m_configWidget);
 }
 
+SendLinMsgWidget::~SendLinMsgWidget()
+{
+    qDeleteAll(m_linperiodicMsgs);
+}
+
 QStringList SendLinMsgWidget::getMessageData()
 {
     QStringList msgList;

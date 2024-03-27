@@ -27,6 +27,7 @@ private:
     void loadEcuWindow();
     void loadMessagesWindow();
     void loadCanPanelWindow();
+    void loadFxrPanelWindow();
     void loadReplayWindow();
     void loadDiagnoseWindow();
 

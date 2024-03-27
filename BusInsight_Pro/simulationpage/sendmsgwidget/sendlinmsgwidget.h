@@ -10,6 +10,7 @@ class SendLinMsgWidget : public QWidget
     Q_OBJECT
 public:
     explicit SendLinMsgWidget(QWidget *parent = nullptr);
+    ~SendLinMsgWidget();
 
     QStringList getMessageData();
     void addNewPeriodicMessage(const QStringList &list);
