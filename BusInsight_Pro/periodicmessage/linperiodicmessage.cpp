@@ -112,6 +112,7 @@ bool LinPeriodicMessage::addElapsed(int elapsed)
 
 void LinPeriodicMessage::sendMasterMessage()
 {
+    if(!m_isMaster) return;
     QString realName = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
     if(realName.isEmpty()) return;
 
@@ -198,20 +199,19 @@ void LinPeriodicMessage::setDataFromDb(const QString &chnName, quint8 id)
 
 QString LinPeriodicMessage::toString() const
 {
-    QString msgStr;
-    msgStr += QString("%1,%2,%3,%4,%5,%6,%7,").arg(m_id)
-                                              .arg(m_chnName)
-                                              .arg(m_message.size())
-                                              .arg(m_enable)
-                                              .arg(m_delay)
-                                              .arg(m_times)
-                                              .arg(m_comment);
-    for(int i=0;i<m_message.size();++i)
+    QStringList list;
+    list << QString::number(m_id)
+         << m_chnName
+         << QString::number(m_message.size())
+         << QString::number(m_enable)
+         << QString::number(m_delay)
+         << QString::number(m_times)
+         << m_comment;
+    for(int i =0;i<m_message.size();++i)
     {
-        msgStr += QString::number((unsigned char)m_message.at(i));
-        if(i+1!=m_message.size()) msgStr += ",";
+        list << QString::number((unsigned char)m_message[i]);
     }
-    return msgStr;
+    return list.join(",");
 }
 
 void LinPeriodicMessage::setFromString(const QString &dataStr)
@@ -233,11 +233,16 @@ void LinPeriodicMessage::setFromString(const QString &dataStr)
         ba.push_back(rawDataList[i].toInt());
     }
 
-    setId(id);
+    m_id = id;
     setChnName(chnName);
-    setComment(comment);
-    setDelay(delay);
-    setTimes(times);
+    m_comment = comment;
+    m_delay = delay;
+    m_times = times;
     m_message = ba;
     setEnable(enable);
+
+    if(enable && !m_isMaster)
+    {
+        configureSlaveMessage();
+    }
 }
