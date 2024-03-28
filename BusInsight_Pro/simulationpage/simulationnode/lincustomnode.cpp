@@ -30,7 +30,7 @@ void LinCustomNode::setMessageDatas(const QStringList &list)
 {
     for(int i =0;i<list.size();++i)
     {
-        LinPeriodicMessage *linMsg = new LinPeriodicMessage;
+        LinPeriodicMessage *linMsg = new LinPeriodicMessage(false);
         linMsg->setFromString(list[i]);
         m_linperiodicMsgs.append(linMsg);
     }

@@ -160,7 +160,7 @@ QString FxrPeriodicMessage::toString() const
          << m_comment;
     for(int i =0;i<m_message.size();++i)
     {
-        list << QString::number((unsigned char)m_message.at(i));
+        list << QString::number((unsigned char)m_message[i]);
     }
     return list.join(",");
 }
