@@ -5,6 +5,7 @@
 #include "utils.h"
 
 #include <QDebug>
+#include <QThread>
 
 #include "wizbus_flexray.h"
 #include "wizbus_error.h"
@@ -200,6 +201,7 @@ QVector<FxrPeriodicMessage *> FxrPeriodicMessage::initAllFxrMsg()
                 if(isRunning) msg->configureToDev();
                 else msg->removeFromDev();
             }
+            QThread::msleep(15);  //发慢一点
         }
     });
     return QVector<FxrPeriodicMessage*>();

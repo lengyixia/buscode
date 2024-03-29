@@ -47,6 +47,7 @@ void FxrConfigurationWidget::setActive(bool active)
     for(int i =0;i<m_fxrPeriodicMsgs.size();++i)
     {
         m_fxrPeriodicMsgs[i]->setActive(active);
+        QThread::msleep(15);
     }
 }
 

@@ -305,6 +305,10 @@ void TraceModel::recursivelySearching(QAbstractItemModel *model, const QModelInd
         for (int col = 0; col < colCount; ++col)
         {
             QModelIndex index = model->index(row, col, parent);
+//            if (index.isValid() && model->hasChildren(index))
+//            {
+//                model.
+//            }
             if (model->data(index).toString().contains(text, Qt::CaseInsensitive))
             {
                 result.push_back(index);
