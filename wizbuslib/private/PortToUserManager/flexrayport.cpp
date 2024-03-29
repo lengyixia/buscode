@@ -140,6 +140,15 @@ void FlexrayPort::packDataFrame(const TxDataMessage *message, bool isDiagnose, w
     dest.emplace_back(message->m_Id.flexrayId.offset);
     dest.emplace_back(message->m_Id.flexrayId.repetition);
     dest.insert(dest.end(),message->data,message->data+message->dataLen);
+    /// @date: 2024.03.27 change by mahg
+    /// @brief:添加对 flexray长帧的处理，添加长帧标识
+    if(message->dataLen>64)
+    {
+        dest.push_back(0xf8);
+        dest.push_back(0xcc);
+        dest.push_back(0x80);
+        dest.push_back(0x10);
+    }
 }
 
 wbByteArray FlexrayPort::packSendCommand(const wbByteArray &command, bool isDiagnose, wbByteArray &dest)
