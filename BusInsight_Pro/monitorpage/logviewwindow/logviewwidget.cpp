@@ -299,7 +299,7 @@ void LogViewWidget::onOpenActTriggered()
         QMessageBox::information(this, tr("Warning"),tr("There should be no Chinese characters in the path!"));
         return;
     }
-    if(logfileName.isEmpty() || m_pathLineEdit->text() == logfileName) return;
+    if(logfileName.isEmpty()) return;
     m_pathLineEdit->setText(logfileName);
 
     //清空

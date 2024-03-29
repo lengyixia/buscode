@@ -64,7 +64,7 @@ void FxrPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
     for(int i = 0;i<sortList.size();++i)
     {
         auto &[fbFrame,key] = sortList[i];
-        FxrPeriodicMessage *fpm = new FxrPeriodicMessage(m_chnName,key,fbFrame);
+        FxrPeriodicMessage *fpm = new FxrPeriodicMessage(m_chnName,key);
         fpm->setEnable(true);
         m_fxrperiodicMsgs.push_back(fpm);
     }

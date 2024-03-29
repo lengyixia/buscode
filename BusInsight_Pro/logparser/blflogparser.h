@@ -21,10 +21,8 @@ public:
 private:
     qint64 calRelativeTime(const QString &key,qint64 absolutTime);
     qint64 calCurrentTime(qint64 absolutTime);
-    qint64 m_recordTime;    //文件录制时间
-    qint64 m_firstTime;     //第一帧的时间
+    qint64 m_recordTime;  //文件录制时间(目前也是第一帧的时间)
     QMap<QString,qint64> m_lastTimeMap;
-    bool m_isFirst;
 };
 
 #endif // BLFLOGPARSER_H

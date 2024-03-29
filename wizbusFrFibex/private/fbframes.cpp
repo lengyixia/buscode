@@ -420,6 +420,13 @@ std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, 
     //BYTE[9-N]:数据
     auto data=generateData(fbFrame);
     cmd.insert(cmd.end(),data.begin(),data.end());
+    if(data.size()>64)
+    {
+        cmd.push_back(0xf8);
+        cmd.push_back(0xcc);
+        cmd.push_back(0x80);
+        cmd.push_back(0x10);
+    }
     return cmd;
 }
 
@@ -470,6 +477,15 @@ std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(const FibexFrameKey &key, int i
 
     //BYTE[9-N]:数据
     cmd.insert(cmd.end(),data.begin(),data.end());
+    /// @date: 2024.03.27 change by mahg
+    /// @brief:flexray长帧
+    if(data.size()>64)
+    {
+        cmd.push_back(0xf8);
+        cmd.push_back(0xcc);
+        cmd.push_back(0x80);
+        cmd.push_back(0x10);
+    }
     return cmd;
 }
 
@@ -520,6 +536,15 @@ std::vector<uint8_t> ChnFibex::mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, in
 
     //BYTE[9-N]:数据
     cmd.insert(cmd.end(),data.begin(),data.end());
+    /// @date: 2024.03.27 change by mahg
+    /// @brief:flexray长帧问题
+    if(data.size()>64)
+    {
+        cmd.push_back(0xf8);
+        cmd.push_back(0xcc);
+        cmd.push_back(0x80);
+        cmd.push_back(0x10);
+    }
     return cmd;
 }
 

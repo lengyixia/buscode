@@ -45,6 +45,7 @@ LinPeriodicMessage::LinPeriodicMessage(const LinPeriodicMessage &lpm)
     , m_chnName(lpm.m_chnName)
     , m_enable(lpm.m_enable)
     , m_delay(lpm.m_delay)
+    , m_times(lpm.m_times)
     , m_message(lpm.m_message)
     , m_comment(lpm.m_comment)
     , m_elapsed(0)
@@ -59,39 +60,75 @@ LinPeriodicMessage::~LinPeriodicMessage()
     LinTransmitter::removeMsgFromTransmitter(this);
 }
 
+void LinPeriodicMessage::setId(quint8 id)
+{
+    bool old = isEnable();
+    setEnable(false);
+    m_id = id;
+    setEnable(old);
+}
+
 void LinPeriodicMessage::setChnName(const QString &chnName)
 {
     m_elapsed = 0;
+    bool old = isEnable();
+    setEnable(false);
     LinTransmitter::removeMsgFromTransmitter(this);
     m_chnName = chnName;
+    setEnable(old);
     LinTransmitter::appendMsgToTransmitter(this);
 }
 
 void LinPeriodicMessage::setEnable(bool enable)
 {
+    if(m_enable == enable) return;
     m_enable = enable;
     m_finishTimes = 0;
     m_elapsed = 0;
+
+    if(m_isMaster) return;
+    if(m_enable) configureSlaveMessage();
+    else removeSlaveMessage();
+}
+
+void LinPeriodicMessage::setMessage(const QByteArray &msg)
+{
+    bool old = isEnable();
+    setEnable(false);
+    m_message = msg;
+    setEnable(old);
 }
 
 void LinPeriodicMessage::setMessageLen(int len)
 {
-    const int msgSize = m_message.size();
+    QByteArray msg = m_message;
+    const int msgSize = msg.size();
     if(len > msgSize)
     {
         QByteArray tmp(len - msgSize,0);
-        m_message.append(tmp);
+        msg.append(tmp);
     }
     else
     {
-        m_message.truncate(len);
+        msg.truncate(len);
     }
+    setMessage(msg);
 }
 
 void LinPeriodicMessage::setBitData(int column, quint8 data)
 {
     if(m_message.size()<=column || column<0) return;
-    m_message[column] = data;
+    QByteArray msg = m_message;
+    msg[column] = data;
+    setMessage(msg);
+}
+
+void LinPeriodicMessage::setActive(bool active)
+{
+    m_active = active;
+    if(m_isMaster) return;
+    if(active) configureSlaveMessage();
+    else removeSlaveMessage();
 }
 
 bool LinPeriodicMessage::isNeedSend()
@@ -112,6 +149,7 @@ bool LinPeriodicMessage::addElapsed(int elapsed)
 
 void LinPeriodicMessage::sendMasterMessage()
 {
+    if(!m_isMaster) return;
     QString realName = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
     if(realName.isEmpty()) return;
 
@@ -178,6 +216,7 @@ void LinPeriodicMessage::removeSlaveMessage()
 
 void LinPeriodicMessage::setDataFromDb(const QString &chnName, quint8 id)
 {
+    setEnable(false);
     m_chnName = chnName;
     m_id = id;
     auto pMessage = AppSingleton<DataBaseManager>::instance().getLdfFrame(chnName,id);
@@ -193,25 +232,24 @@ void LinPeriodicMessage::setDataFromDb(const QString &chnName, quint8 id)
         double rawValue = defValueVec.at(0);
         pMessage->encode((uint8_t*)m_message.data(),rawValue,pSignal->name());
     }
-    m_enable = true;
+    setEnable(true);
 }
 
 QString LinPeriodicMessage::toString() const
 {
-    QString msgStr;
-    msgStr += QString("%1,%2,%3,%4,%5,%6,%7,").arg(m_id)
-                                              .arg(m_chnName)
-                                              .arg(m_message.size())
-                                              .arg(m_enable)
-                                              .arg(m_delay)
-                                              .arg(m_times)
-                                              .arg(m_comment);
-    for(int i=0;i<m_message.size();++i)
+    QStringList list;
+    list << QString::number(m_id)
+         << m_chnName
+         << QString::number(m_message.size())
+         << QString::number(m_enable)
+         << QString::number(m_delay)
+         << QString::number(m_times)
+         << m_comment;
+    for(int i =0;i<m_message.size();++i)
     {
-        msgStr += QString::number((unsigned char)m_message.at(i));
-        if(i+1!=m_message.size()) msgStr += ",";
+        list << QString::number((unsigned char)m_message[i]);
     }
-    return msgStr;
+    return list.join(",");
 }
 
 void LinPeriodicMessage::setFromString(const QString &dataStr)
@@ -233,11 +271,11 @@ void LinPeriodicMessage::setFromString(const QString &dataStr)
         ba.push_back(rawDataList[i].toInt());
     }
 
-    setId(id);
+    m_id = id;
     setChnName(chnName);
-    setComment(comment);
-    setDelay(delay);
-    setTimes(times);
+    m_comment = comment;
+    m_delay = delay;
+    m_times = times;
     m_message = ba;
     setEnable(enable);
 }

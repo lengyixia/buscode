@@ -14,6 +14,7 @@
 #include "datawindow.h"
 #include "appmessagebox.h"
 #include "signaldisplaydialog.h"
+#include "linmsgdisplaydialog.h"
 
 LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeriodicMessage *> &linPeriodicMsgs,bool isMaster, bool isCustom, QWidget *parent)
     : QWidget(parent)
@@ -246,9 +247,12 @@ void LinConfigurationWidget::addsignalDataWindow(const QString &winName, const Q
 
 void LinConfigurationWidget::setMessageFromDb()
 {
-    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(m_channel);
-    if(sigInfoList.isEmpty()) return;
-    quint32 id = std::get<2>(sigInfoList.last());
+    auto &linMsgDialog = AppSingleton<LinMsgDisplayDialog>::instance();
+    std::tuple<bool,QString,QString,quint8> selectMsg;
+    if(m_isMaster) selectMsg = linMsgDialog.getMessage();
+    else selectMsg = linMsgDialog.getMessage(m_channel);
+    auto &[ret,chnName,msgName,id] = selectMsg;
+    if(!ret) return;
 
     int row = ui->msgTableView->currentIndex().row();
     if(row == m_linPeriodicMsgs.size())//创建
@@ -256,7 +260,7 @@ void LinConfigurationWidget::setMessageFromDb()
         m_msgModel->addNewRow(m_linPeriodicMsgs.size(),m_active);
     }
     //修改数据内容
-    m_linPeriodicMsgs[row]->setDataFromDb(m_channel.name,id);
+    m_linPeriodicMsgs[row]->setDataFromDb(chnName,id);
 }
 
 void LinConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &index)

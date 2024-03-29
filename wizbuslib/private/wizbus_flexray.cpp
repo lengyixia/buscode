@@ -475,6 +475,16 @@ int wbSetFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint8_t option, wb_uint16
 
     //BYTE[9-N]:数据
     cmd.insert(cmd.end(),data,data+datalen);
+    /// @date: 2024.03.27 change by mahg
+    /// @brief:添加对flexray长帧的支持
+    if(datalen>64)
+    {
+        cmd.push_back(0xf8);
+        cmd.push_back(0xcc);
+        cmd.push_back(0x80);
+        cmd.push_back(0x10);
+    }
+    //----------------------------------
     return Usermanager->sendChnSetCommand(port,cmd,false);
 }
 

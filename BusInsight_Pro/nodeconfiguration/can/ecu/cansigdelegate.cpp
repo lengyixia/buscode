@@ -76,7 +76,7 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
                 for (int i = 0;i<valueList.count();i++)
                 {
                     it->getValueDescriptionValue(valueList.at(i),p);
-                    QString pre = QString("[")+QString::number(it->physicalToRawValue(p))+QString("]");
+                    QString pre = QString("[")+QString::number(p)+QString("]");
                     cb->addItem(pre+valueList.at(i));
                 }
 //                cb->addItems(valueList);

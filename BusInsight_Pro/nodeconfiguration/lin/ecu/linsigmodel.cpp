@@ -61,16 +61,19 @@ QVariant LinSigModel::data(const QModelIndex &index, int role) const
         }
         case LinSigColumn::RawValue:
         {
-            return pMessage->decode((uint8_t*)linMsg->getMessageRef().data(),ldfSig->name());
+            QByteArray ba = linMsg->getMessage();
+            return pMessage->decode((uint8_t*)ba.data(),ldfSig->name());
         }
         case LinSigColumn::PhyValue:
         {
-            uint64_t rawValue = pMessage->decode((uint8_t*)linMsg->getMessageRef().data(),ldfSig->name());
+            QByteArray ba = linMsg->getMessage();
+            uint64_t rawValue = pMessage->decode((uint8_t*)ba.data(),ldfSig->name());
             return ldfSig->rawToPhysicalValue(rawValue);
         }
         case LinSigColumn::SymbolicValue:
         {
-            uint64_t rawValue = pMessage->decode((uint8_t*)linMsg->getMessageRef().data(),ldfSig->name());
+            QByteArray ba = linMsg->getMessage();
+            uint64_t rawValue = pMessage->decode((uint8_t*)ba.data(),ldfSig->name());
             QString s;
             ldfSig->getValueDescription(rawValue,s);
             return s.isEmpty() ? "-" : s;
@@ -148,8 +151,9 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
             bool ok;
             double r = value.toDouble(&ok);
             if(!ok) return false;
-            pMessage->encode((uint8_t*)linMsg->getMessageRef().data(),r,ldfSig->name());
-            linMsg->configureSlaveMessage();
+            QByteArray ba = linMsg->getMessage();
+            pMessage->encode((uint8_t*)ba.data(),r,ldfSig->name());
+            linMsg->setMessage(ba);
             emit dataChanged(index,index);
             return true;
         }
@@ -159,8 +163,9 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
             double p = value.toDouble(&ok);
             if(!ok) return false;
             double r = ldfSig->physicalToRawValue(p);
-            pMessage->encode((uint8_t*)linMsg->getMessageRef().data(),r,ldfSig->name());
-            linMsg->configureSlaveMessage();
+            QByteArray ba = linMsg->getMessage();
+            pMessage->encode((uint8_t*)ba.data(),r,ldfSig->name());
+            linMsg->setMessage(ba);
             emit dataChanged(index,index);
             return true;
         }
@@ -169,8 +174,9 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
             quint64 r = 0;
             if(ldfSig->getRawValueByDescription(r,value.toString()))
             {
-                pMessage->encode((uint8_t*)linMsg->getMessageRef().data(),r,ldfSig->name());
-                linMsg->configureSlaveMessage();
+                QByteArray ba = linMsg->getMessage();
+                pMessage->encode((uint8_t*)ba.data(),r,ldfSig->name());
+                linMsg->setMessage(ba);
                 emit dataChanged(index,index);
                 return true;
             }

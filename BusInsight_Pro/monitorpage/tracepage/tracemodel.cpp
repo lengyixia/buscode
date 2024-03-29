@@ -209,9 +209,9 @@ void TraceModel::expanded(const QModelIndex &index)
     {
         int startIdx = i * 16;
         int len = qMin(16,dataframe->rxMsg->dataLeng-startIdx);
-        QByteArray trunk((char*)(dataframe->rxMsg->data),dataframe->rxMsg->dataLeng);
+        QByteArray trunk((char*)(dataframe->rxMsg->data+startIdx),len);
         QList<QVariant> detaildata;
-        detaildata << QString("0x%1: %2").arg(startIdx/16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk));
+        detaildata << QString("0x%1: %2").arg(i*16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk));
         lengthitem->appendChild(new TraceItem(3,detaildata,lengthitem));
     }
     endInsertRows();
