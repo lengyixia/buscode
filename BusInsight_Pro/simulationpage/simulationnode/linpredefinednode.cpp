@@ -49,7 +49,6 @@ void LinPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
     {
         LinPeriodicMessage *lpm = new LinPeriodicMessage(false);
         lpm->setDataFromDb(m_chnName,id);
-        lpm->configureSlaveMessage();
         m_linperiodicMsgs.push_back(lpm);
     }
 }

@@ -2,6 +2,7 @@
 #define LINPERIODICMESSAGE_H
 
 #include <QString>
+#include <functional>
 
 enum class LinMsgColumn
 {
@@ -23,16 +24,16 @@ public:
     LinPeriodicMessage(const LinPeriodicMessage &lpm);
     ~LinPeriodicMessage();
 
-    void setId(quint8 id) { m_id = id; }
+    void setId(quint8 id);
     void setChnName(const QString &chnName);
     void setEnable(bool enable);
     void setDelay(int delay) { m_delay = delay; }
     void setTimes(int times) { m_times = times; }
-    //void setMessage(const QByteArray &msg); {m_message = msg;configureSlaveMessage();}
+    void setMessage(const QByteArray &msg);
     void setMessageLen(int len);
     void setBitData(int column,quint8 data);
     void setComment(const QString &comment) { m_comment = comment; }
-    void setActive(bool active) { m_active = active; }
+    void setActive(bool active);
 
     bool isMaster() const { return m_isMaster; }
     quint8 getId() const { return m_id; }
@@ -43,22 +44,22 @@ public:
     QByteArray getMessage() const { return m_message; }
     int getMessageLen() const { return m_message.size(); }
     quint8 getBitData(int column) const { return m_message[column]; }
-    QByteArray &getMessageRef() { return m_message; }
     QString getComment() const { return m_comment; }
     bool isActive() const { return m_active; }
-
-    bool isNeedSend();
-    bool addElapsed(int elapsed);
-
-    void sendMasterMessage();
-    void configureSlaveMessage();
-    void removeSlaveMessage();
 
     void setDataFromDb(const QString &chnName,quint8 id);
     QString toString() const;
     void setFromString(const QString &dataStr);
 
+    //master
+    bool isNeedSend();
+    bool addElapsed(int elapsed);
+    void sendMasterMessage();
+
 private:
+    //slave
+    void configureSlaveMessage();
+    void removeSlaveMessage();
     bool m_isMaster;
 
     quint8 m_id;

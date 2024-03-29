@@ -103,7 +103,10 @@ HEADERS += \
     core/replaythread.h \
     core/settingsmanager.h \
     customaction.h \
+    dbdisplaydialog/canmsgdisplaydialog.h \
     dbdisplaydialog/dbdisplaydialog.h \
+    dbdisplaydialog/fxrmsgdisplaydialog.h \
+    dbdisplaydialog/linmsgdisplaydialog.h \
     dbdisplaydialog/nodedisplaydialog.h \
     dbdisplaydialog/signaldisplaydialog.h \
     devicesetting/deviceconfig.h \
@@ -273,7 +276,10 @@ SOURCES += \
     core/replaythread.cpp \
     core/settingsmanager.cpp \
     customaction.cpp \
+    dbdisplaydialog/canmsgdisplaydialog.cpp \
     dbdisplaydialog/dbdisplaydialog.cpp \
+    dbdisplaydialog/fxrmsgdisplaydialog.cpp \
+    dbdisplaydialog/linmsgdisplaydialog.cpp \
     dbdisplaydialog/nodedisplaydialog.cpp \
     dbdisplaydialog/signaldisplaydialog.cpp \
     devicesetting/deviceconfig.cpp \

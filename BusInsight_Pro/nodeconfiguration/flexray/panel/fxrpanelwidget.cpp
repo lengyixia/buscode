@@ -112,7 +112,7 @@ void FxrPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
 
     //根据信号对应的帧创建一个周期性消息（如果没有创建的话）
     FibexFrameKey fk(frame->m_slotId,frame->m_baseCycle,frame->m_cycleRepetition);
-    auto fxrMsg = new FxrPeriodicMessage(vName,fk,frame);
+    auto fxrMsg = new FxrPeriodicMessage(vName,fk);
     m_msgMap.insert(rname,fxrMsg);
 }
 
