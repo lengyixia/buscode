@@ -96,7 +96,6 @@ void LogViewThread::run()
         }
 
         //目前数据不带展开项，等模型补充完全后，自动完成
-
         switch (base.mObjectType)
         {
             case BL_OBJ_TYPE_CAN_MESSAGE:

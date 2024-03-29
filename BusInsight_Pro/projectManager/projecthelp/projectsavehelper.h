@@ -21,6 +21,7 @@ class SendLinMsgWidget;
 class SendFxrMsgWidget;
 class ReplayCanWidget;
 class CanPanelWidget;
+class FxrPanelWidget;
 class DiagnosticWindow;
 
 
@@ -64,6 +65,7 @@ private:
     void addWidget(SendLinMsgWidget *w);
     void addWidget(SendFxrMsgWidget *w);
     void addWidget(CanPanelWidget *w);
+    void addWidget(FxrPanelWidget *w);
     void addWidget(ReplayCanWidget *w);
     void addWidget(DiagnoseWindow *w);
 
@@ -78,6 +80,7 @@ private:
     void removeWidget(SendLinMsgWidget *w);
     void removeWidget(SendFxrMsgWidget *w);
     void removeWidget(CanPanelWidget *w);
+    void removeWidget(FxrPanelWidget *w);
     void removeWidget(ReplayCanWidget *w);
     void removeWidget(DiagnoseWindow *w);
 
@@ -96,6 +99,7 @@ private:
     void saveEcuWindow();
     void saveMessagesWindow();
     void saveCanPanelWindow();
+    void saveFxrPanelWindow();
     void saveReplayWindow();
     void saveDiagnoseWindow();
 
@@ -117,10 +121,9 @@ private:
     QList<SendLinMsgWidget*> m_sendLinMsgList;
     QList<SendFxrMsgWidget*> m_sendFxrMsgList;
     QList<CanPanelWidget*> m_canPanelList;
+    QList<FxrPanelWidget*> m_fxrPanelList;
     QList<ReplayCanWidget*> m_replayList;
     QList<DiagnoseWindow*> m_diagnoseList;
-
-
 };
 
 #endif // PROJECTSAVEHELPER_H

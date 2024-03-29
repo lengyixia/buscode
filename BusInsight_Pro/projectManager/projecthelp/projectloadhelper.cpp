@@ -8,10 +8,12 @@
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
 #include "sendlinmsgwidget.h"
+#include "sendfxrmsgwidget.h"
 #include "simulationpage.h"
 #include "simulationarea.h"
 #include "canpredefinednode.h"
 #include "canpanelwidget.h"
+#include "fxrpanelwidget.h"
 
 #include "projectobject.h"
 #include "connobject.h"
@@ -46,6 +48,7 @@ void ProjectLoadHelper::loadProject(const QString &path)
     loadEcuWindow();
     loadMessagesWindow();
     loadCanPanelWindow();
+    loadFxrPanelWindow();
     loadReplayWindow();
     loadDiagnoseWindow();
 
@@ -307,6 +310,32 @@ void ProjectLoadHelper::loadEcuWindow()
                 }
             }
         }
+        else if(chnType == Channel::FxrChannel)
+        {
+            for(int j=0;;++j)
+            {
+                const QString indexName = QString("Index%1").arg(j);
+                PAttriArray indexArray = pageArray->getChild(indexName);
+                if(!indexArray) break;
+
+                SimulationArea *curArea = areaList[j];
+                for(int k=0;;++k)
+                {
+                    const QString posName = QString("Pos%1").arg(k);
+                    PAttriArray posArray = indexArray->getChild(posName);
+                    if(!posArray) break;
+                    const QVariantMap &posMap = posArray->getAttriMap();
+                    QStringList dataRows;
+                    for(int l=0;;++l)
+                    {
+                        const QString rowName = QString("Row%1").arg(l);
+                        if(!posMap.contains(rowName)) break;
+                        dataRows.append(posMap[rowName].toString());
+                    }
+                    curArea->addFxrNode(posMap["Name"].toString(),dataRows);
+                }
+            }
+        }
         m_mainWindow.createWorkWidnow(m_mainWindow.m_ecuMenu,
                                       s,
                                       windowTitle,
@@ -369,6 +398,32 @@ void ProjectLoadHelper::loadMessagesWindow()
                                       m_mainWindow.m_sendMsgNum);
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     }
+
+    //加载flexray
+    module = ProjectManager::instance()->getModule(NoTypeModule,"FlexRayMessages");
+    for(int i =0;;++i)
+    {
+        const QString pageName = QString("Page%1").arg(i);
+        PAttriArray pageArray = module->getAttribudeArray(pageName);
+        if(!pageArray) break;
+        const QVariantMap &pageMap = pageArray->getAttriMap();
+        QList<QString> dataList;
+        for(int j=0;;++j)
+        {
+            const QString rowName = QString("Row%1").arg(j);
+            if(!pageMap.contains(rowName)) break;
+            dataList.push_back(pageMap[rowName].toString());
+        }
+
+        const QString windowTitle = pageMap["Title"].toString();
+        SendFxrMsgWidget *s = new SendFxrMsgWidget;
+        s->addNewPeriodicMessage(dataList);
+        m_mainWindow.createWorkWidnow(m_mainWindow.m_sendMsgMenu,
+                                      s,
+                                      windowTitle,
+                                      m_mainWindow.m_sendMsgNum);
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
+    }
 }
 
 void ProjectLoadHelper::loadCanPanelWindow()
@@ -396,6 +451,34 @@ void ProjectLoadHelper::loadCanPanelWindow()
                                       windowTitle,
                                       m_mainWindow.m_panelNum);
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
+    }
+}
+
+void ProjectLoadHelper::loadFxrPanelWindow()
+{
+    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"FlexRayPanel");
+    for(int i =0;;++i)
+    {
+        const QString pageName = QString("Page%1").arg(i);
+        PAttriArray pageArray = module->getAttribudeArray(pageName);
+        if(!pageArray) return;
+        const QVariantMap &pageMap = pageArray->getAttriMap();
+        QStringList pageData;
+        for(int j=0;;++j)
+        {
+            const QString rowName = QString("Row%1").arg(j);
+            if(!pageMap.contains(rowName)) break;
+            pageData.push_back(pageMap[rowName].toString());
+        }
+
+        const QString windowTitle = pageMap["Title"].toString();
+        FxrPanelWidget *f = new FxrPanelWidget;
+        f->addNewSignals(pageData);
+        m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
+                                      f,
+                                      windowTitle,
+                                      m_mainWindow.m_panelNum);
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(f);
     }
 }
 

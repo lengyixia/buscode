@@ -12,6 +12,8 @@ class FxrPredefinedNode : public VirtualNode
 public:
     FxrPredefinedNode(const QString &chnName,const QString &dbNodeName,QWidget *parent = nullptr);
     ~FxrPredefinedNode();
+    QStringList getMessageData();
+    void setMessageDatas(const QStringList &list);
 
     void initDisplayBtn() override {}
     void addPeriodicMessageFromDb(const QString &dbNodeName);

@@ -8,6 +8,7 @@
 #include "wizbus_basic.h"
 #include "wizbus_lin.h"
 #include "wizbus_flexray.h"
+#include "wizbus_error.h"
 
 class BusDataFrameImpl
 {
@@ -72,6 +73,9 @@ BusDataFrame::BusDataFrame(const std::shared_ptr<RxDataMessage> &msg)
     currentTime = getTimestampFromTSP(msg->m_timestamp.stamp);
     absolutTime = impl.calAbsoluteTime(currentTime);
     relativeTime = impl.calRelativeTime(getFrameKey(),absolutTime);
+
+    //sdk传来的数据没有进行data没有进行memset，影响了后面信号的解析
+    memset(rxMsg->data+rxMsg->dataLeng,0,sizeof(rxMsg->data)-rxMsg->dataLeng);
 
     //去除lin的校验和
     if(rxMsg->protocol==BusLIN && rxMsg->dataLeng>=1)
@@ -228,6 +232,12 @@ void BusDataFrame::fillLinDbInfo()
         info.unit = sig->getUnit();
         sig->getValueDescription(info.rawValue,info.valueDescription);
         sigMap.insert(it.key(),info);
+        //test
+        if(it.key()=="StoAmbLiStngBlue_IHU_LIN2")
+        {
+            int aaa = 0;
+            aaa++;
+        }
     }
 }
 
@@ -284,7 +294,7 @@ void BusDataFrame::sendFxrMessage()
 
     quint8 option = 0x04;
     quint8 offset = 0;
-    quint8 repetition = 0;
+    quint8 repetition = 1;
     auto fxrFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(vChnName,rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
     if(fxrFrame)
     {
@@ -292,11 +302,15 @@ void BusDataFrame::sendFxrMessage()
         repetition = fxrFrame->m_cycleRepetition;
     }
 
-    wbSendFrMsg(realChannel.toLatin1().data(),
-                option,
-                rxMsg->m_Id.flexrayId.slotId,
-                offset,
-                repetition,
-                rxMsg->data,
-                rxMsg->dataLeng);
+    int ret = 0;
+    ret = wbSendFrMsg(realChannel.toLatin1().data(),
+                      option,
+                      rxMsg->m_Id.flexrayId.slotId,
+                      offset,
+                      repetition,
+                      rxMsg->data,
+                      rxMsg->dataLeng);
+    qDebug() << realChannel << option << rxMsg->m_Id.flexrayId.slotId
+             << offset << repetition << rxMsg->data << rxMsg->dataLeng;
+    if(ret != SUCCESS) qDebug() << ret;
 }

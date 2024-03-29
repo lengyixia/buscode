@@ -11,6 +11,9 @@ public:
     explicit SendFxrMsgWidget(QWidget *parent = nullptr);
     ~SendFxrMsgWidget();
 
+    QStringList getMessageData();
+    void addNewPeriodicMessage(const QStringList &list);
+
 private:
     QList<FxrPeriodicMessage*> m_fxrPeriodicMsgs;
 };

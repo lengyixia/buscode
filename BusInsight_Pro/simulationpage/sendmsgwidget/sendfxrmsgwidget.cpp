@@ -19,3 +19,23 @@ SendFxrMsgWidget::~SendFxrMsgWidget()
 {
     qDeleteAll(m_fxrPeriodicMsgs);
 }
+
+QStringList SendFxrMsgWidget::getMessageData()
+{
+    QStringList msgList;
+    for(int i =0;i<m_fxrPeriodicMsgs.size();++i)
+    {
+        msgList << m_fxrPeriodicMsgs[i]->toString();
+    }
+    return msgList;
+}
+
+void SendFxrMsgWidget::addNewPeriodicMessage(const QStringList &list)
+{
+    for(int i=0;i<list.size();++i)
+    {
+        FxrPeriodicMessage *fxrMsg = new FxrPeriodicMessage;
+        fxrMsg->setFromString(list[i]);
+        m_fxrPeriodicMsgs.append(fxrMsg);
+    }
+}

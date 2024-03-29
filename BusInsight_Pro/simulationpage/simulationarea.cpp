@@ -92,6 +92,18 @@ void SimulationArea::addLinNode(const QString &type, const QString &name, const 
     addVirtualNode(vNode);
 }
 
+void SimulationArea::addFxrNode(const QString &name, const QStringList dataRows)
+{
+    FxrPredefinedNode *vNode = new FxrPredefinedNode(m_channel.name,"",m_centerWidget);
+    vNode->setName(name);
+    vNode->setMessageDatas(dataRows);
+    vNode->initDisplayBtn();
+    connect(vNode,&VirtualNode::removeThisNode,[this,vNode](){
+        delVirtualNode(vNode);
+    });
+    addVirtualNode(vNode);
+}
+
 void SimulationArea::addVirtualNode(BusNode *virtualNode)
 {
     int idx = m_virtualNodeList.size() -1;

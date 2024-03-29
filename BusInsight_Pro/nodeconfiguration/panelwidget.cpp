@@ -108,11 +108,11 @@ void PanelWidget::onNeedDelete(const QString &name)
     QString ret = AppMessageBox::warning(this,title,content,btnNames);
     if(ret != btnNames[0]) return;
 
-    if(m_running)
-    {
-        AppMessageBox::warning(this,tr("Delete Failed"),tr("Please don't delete signal when running."));
-        return;
-    }
+//    if(m_running)
+//    {
+//        AppMessageBox::warning(this,tr("Delete Failed"),tr("Please don't delete signal when running."));
+//        return;
+//    }
     auto psf = m_formTable[name];
     m_formTable.remove(name);
     psf->deleteLater();
@@ -160,16 +160,16 @@ void PanelWidget::onRunActTriggered()
         startFunc();
         m_runAct->setToolTip("Stop");
         m_runAct->setIcon(QIcon(":/resource/trace/stop.png"));
-        m_addAct->setEnabled(false);
-        m_delAct->setEnabled(false);
+//        m_addAct->setEnabled(false);
+//        m_delAct->setEnabled(false);
     }
     else
     {
         sotpFunc();
         m_runAct->setToolTip("Start");
         m_runAct->setIcon(QIcon(":/resource/trace/start.png"));
-        m_addAct->setEnabled(true);
-        m_delAct->setEnabled(true);
+//        m_addAct->setEnabled(true);
+//        m_delAct->setEnabled(true);
     }
 }
 

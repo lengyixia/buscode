@@ -1006,6 +1006,7 @@ void MainWindow::newFxrPanelWindow()
 {
     QString windowName = tr("FlexRay Panel Window %1").arg(m_panelNum);
     FxrPanelWidget *f = new FxrPanelWidget;
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(f);
     createWorkWidnow(m_panelMenu,f,windowName,m_panelNum);
 }
 

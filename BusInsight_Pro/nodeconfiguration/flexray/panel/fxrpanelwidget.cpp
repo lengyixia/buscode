@@ -39,10 +39,9 @@ void FxrPanelWidget::updateSigValue(quint32 msgId, const QString &vName, const Q
         /// 所以要去掉sigValue前面的[值]
         QString sigText = sigValue;
         int pos = sigText.indexOf(']');
-        if(pos != -1) sigText = sigText.mid(pos+1);
+        if(pos != -1) sigText = sigText.mid(pos+2);
         sig->getValueDescriptionValue(sigText,rawValue);
     }
-
     //更改同chn，FibexFrameKey相同的数据
     const QString vsName = QString("%1:%2").arg(vName).arg(sigName);
     FxrPeriodicMessage *curMsg = m_msgMap[vsName];

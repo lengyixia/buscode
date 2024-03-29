@@ -171,7 +171,7 @@ QTableView::item:selected
       <item>
        <widget class="QPushButton" name="findBtn">
         <property name="toolTip">
-         <string>search signal</string>
+         <string>Search signal</string>
         </property>
         <property name="text">
          <string/>
