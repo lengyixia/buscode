@@ -183,7 +183,7 @@ public:
         m_Sig_PhyValue=value;
     }
     bool getSigCurRawValue(double & tar)const ;
-    double getSigCurPhyValue()const{return m_Sig_PhyValue;};
+    double getSigCurPhyValue()const{return m_Sig_PhyValue;}
 private:
 
     /** Raw Value of Signal */
