@@ -132,6 +132,7 @@ void LogViewThread::run()
             }
             default:
             {
+                bSuccess = bSuccess && BLSkipObject(blfFile, &base);
                 continue;
             }
         }

@@ -122,6 +122,7 @@ void ReplayParseThread::run()
             }
             default:
             {
+                bSuccess = bSuccess && BLSkipObject(m_blfFile, &base);
                 break;
             }
         }
