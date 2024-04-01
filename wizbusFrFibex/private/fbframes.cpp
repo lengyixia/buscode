@@ -1,5 +1,6 @@
 #include "fbframes.h"
 #include "wizbus_error.h"
+#include <QDebug>
 using namespace ASAM::FIBEX;
 
 static inline ASAM::FIBEX::FBSignal *getSignalFromFrame(const ASAM::FIBEX::FBFrame *pFrame, const std::string &sigName)
@@ -105,6 +106,11 @@ ASAM::FIBEX::File* ChnFibex::getFibex() const
     return fibexFile;
 }
 
+void coutVectorData(const std::vector<uint8_t> &data, const std::string &head)
+{
+    qDebug()<<QString::fromStdString(head)<<QByteArray((char*)data.data(),data.size()).toHex(' ');
+}
+
 void ChnFibex::setFibex(File *file)
 {
     fibexFile=file;
@@ -188,7 +194,6 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName, int index,wb_uint8_t opti
                 Data.append(counter);
                 for(auto& sig:signalList)
                 {
-
                     int s=(sig->m_bitSize) % 8==0?0:1;
                     int byteSize = sig->m_bitSize / 8 + s;
                     QByteArray mid(byteSize,0);
@@ -287,21 +292,16 @@ int ChnFibex::mkSendFrameCmd(const FibexFrameKey &key,
                             }
                         }
 
-                        /// @date: 2023.12.21 change by mahg
-                        /// @brief:信号按照在帧中先后顺序排列
                         std::sort(signalList.begin(),signalList.end(),isSignalEalear);
 
                         QByteArray Data;
                         Data.append(counter);
                         for(auto& sig:signalList)
                         {
-
                             int s=(sig->m_bitSize) % 8==0?0:1;
                             int byteSize = sig->m_bitSize / 8 + s;
                             QByteArray mid(byteSize,0);
-                            double rawValue;
-                            sig->getSigCurRawValue(rawValue);
-                            long long value = round(rawValue);
+                            long long value =sig->decode(data.data());
                             for(int i=0;i<byteSize;i++)
                             {
                                 mid[i]= value%256;
