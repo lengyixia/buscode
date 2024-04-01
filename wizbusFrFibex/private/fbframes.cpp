@@ -40,7 +40,8 @@ uint8_t CalculateCRC8(const uint8_t* buf, uint8_t len,uint8_t start,uint8_t poly
 
 bool isSignalEalear(FBSignal* siga,FBSignal* sigb)
 {
-    return siga->m_bitPosition<sigb->m_bitPosition;
+    // return siga->m_bitPosition<sigb->m_bitPosition;
+    return siga->name()<sigb->name();
 }
 
 ChnFibex::ChnFibex(const std::string &chname):fibexFile(),m_ChnName(chname)
