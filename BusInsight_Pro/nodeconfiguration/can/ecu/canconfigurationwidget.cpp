@@ -263,6 +263,7 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
 
 void CanConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)
 {
+    if(!index.isValid()) return;
     m_sigmodel->setActivedMsgIdx(index.row());
 }
 

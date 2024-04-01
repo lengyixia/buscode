@@ -333,6 +333,7 @@ void LinConfigurationWidget::on_disableBtn_clicked()
 
 void LinConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)
 {
+    if(!index.isValid()) return;
     m_sigModel->setActivedMsgIdx(index.row());
 }
 
