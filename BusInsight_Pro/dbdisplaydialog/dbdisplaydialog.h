@@ -39,16 +39,6 @@ protected:
     virtual bool buildModels() = 0;
     QList<Channel> getLoadDbChannels(ChannelFlag flag);
     void resetChnList(const QList<Channel> &chnList);
-    //使用下列函数要保证数据库已经加载
-    void fillCanNodeItem(QStandardItem *chnNameItem);
-    void fillCanMessageItem(QStandardItem *chnNameItem);
-    void fillCanSignalItem(QStandardItem *chnNameItem);
-    void fillLinNodeItem(QStandardItem *chnNameItem);
-    void fillLinMessageItem(QStandardItem *chnNameItem);
-    void fillLinSignalItem(QStandardItem *chnNameItem);
-    void fillFxrNodeItem(QStandardItem *chnNameItem);
-    void fillFxrMessageItem(QStandardItem *chnNameItem);
-    void fillFxrSignalItem(QStandardItem *chnNameItem);
 
 protected:
     Ui::DbDisplayDialog *ui;

@@ -37,20 +37,51 @@ bool NodeDisplayDialog::buildModels()
 
         QStandardItem *chnNameItem = new QStandardItem(chn.name);
         m_model->appendRow(chnNameItem);
-        if(chn.type==Channel::CanChannel) fillCanNodeItem(chnNameItem);
-        else if(chn.type==Channel::LinChannel) fillLinNodeItem(chnNameItem);
-        else if(chn.type==Channel::FxrChannel) fillFxrNodeItem(chnNameItem);
+        if(chn.type==Channel::CanChannel) createCanNodeItem(chnNameItem);
+        else if(chn.type==Channel::LinChannel) createLinNodeItem(chnNameItem);
+        else if(chn.type==Channel::FxrChannel) createFxrNodeItem(chnNameItem);
         else Q_ASSERT(false);
     }
-
-    m_sortModel->setSourceModel(m_model);
-    m_sortModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
-    m_sortModel->setFilterKeyColumn(-1);
-    ui->treeView->setModel(m_sortModel);
-    QHeaderView *header = ui->treeView->header();
-    header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
-
     return flag;
+}
+
+void NodeDisplayDialog::createCanNodeItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+    QStandardItem *nodesItem = new QStandardItem("Nodes");
+    chnNameItem->appendRow(nodesItem);
+    for(auto &node : network->nodes)
+    {
+        QStandardItem *nodeItem = new QStandardItem(node.name);
+        nodeItem->setData(node.name,Qt::UserRole+1);
+        nodesItem->appendRow(nodeItem);
+    }
+}
+
+void NodeDisplayDialog::createLinNodeItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
+    QStandardItem *nodesItem = new QStandardItem("Nodes");
+    chnNameItem->appendRow(nodesItem);
+    for(auto &node : network->nodes())
+    {
+        QStandardItem *nodeItem = new QStandardItem(node->name());
+        nodeItem->setData(node->name(),Qt::UserRole+1);
+        nodesItem->appendRow(nodeItem);
+    }
+}
+
+void NodeDisplayDialog::createFxrNodeItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
+    QStandardItem *nodesItem = new QStandardItem("Nodes");
+    chnNameItem->appendRow(nodesItem);
+    for(auto &node : network->m_channels.values().at(0)->m_ecus)
+    {
+        QStandardItem *nodeItem = new QStandardItem(node->name());
+        nodeItem->setData(node->name(),Qt::UserRole+1);
+        nodesItem->appendRow(nodeItem);
+    }
 }
 
 QList<QPair<QString,QString>> NodeDisplayDialog::getSelectResult()

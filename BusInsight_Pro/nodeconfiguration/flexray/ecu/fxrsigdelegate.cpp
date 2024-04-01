@@ -24,20 +24,25 @@ QWidget *FxrSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     FibexFrameKey key(fxrMsg->getId(),fxrMsg->getOffset(),fxrMsg->getRepetition());
     auto fbFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(chnName,key);
     if(!fbFrame) return nullptr;
+    const int curRow = index.row();
+    const int curCol = index.column();
 
-    auto sigMap = fbFrame->m_signals;
-    if(sigMap.count()<index.row()) return nullptr;
-    auto it = sigMap.cbegin() + index.row();
+    if(fbFrame->m_signals.size()<=curRow) return nullptr;
+    auto values = fbFrame->m_signals.values();
+    std::sort(values.begin(),values.end(),[](ASAM::FIBEX::FBSignal *lhs,ASAM::FIBEX::FBSignal *rhs){
+        return lhs->name() < rhs->name();
+    });
+    auto fbSig = values[curRow];
 
     QWidget *editor = nullptr;
-    switch (FxrSigColumn(index.column()))
+    switch (FxrSigColumn(curCol))
     {
         case FxrSigColumn::RawValue:
         {
             QLineEdit *lineEdit = new QLineEdit(parent);
             QDoubleValidator *validator = new QDoubleValidator(
-                it.value()->minimumRawValue(),
-                it.value()->maximumRawValue(),
+                fbSig->minimumRawValue(),
+                fbSig->maximumRawValue(),
                 2,
                 editor);
             validator->setNotation(QDoubleValidator::StandardNotation);
@@ -47,13 +52,13 @@ QWidget *FxrSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         }
         case FxrSigColumn::PhyValue:
         {
-            QStringList dl = it.value()->getValueDescriptionTextAll();
+            QStringList dl = fbSig->getValueDescriptionTextAll();
             if(dl.isEmpty())
             {
                 QLineEdit *lineEdit = new QLineEdit(parent);
                 QDoubleValidator *validator = new QDoubleValidator(
-                            it.value()->minimumPhyValue(),
-                            it.value()->maximumPhyValue(),
+                            fbSig->minimumPhyValue(),
+                            fbSig->maximumPhyValue(),
                             2,
                             editor);
                 validator->setNotation(QDoubleValidator::StandardNotation);

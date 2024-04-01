@@ -16,6 +16,9 @@ protected:
     bool buildModels() override;
 
 private:
+    void createCanNodeItem(QStandardItem *chnNameItem);
+    void createLinNodeItem(QStandardItem *chnNameItem);
+    void createFxrNodeItem(QStandardItem *chnNameItem);
     QList<QPair<QString,QString>> getSelectResult();
 };
 

@@ -49,11 +49,16 @@ QVariant FxrSigModel::data(const QModelIndex &index, int role) const
     FibexFrameKey key(msg->getId(),msg->getOffset(),msg->getRepetition());
     auto fbFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(m_chnName,key);
     if(!fbFrame) return QVariant();
-
     const int curRow = index.row();
     const int curCol = index.column();
 
-    auto fbSig = (fbFrame->m_signals.begin() + curRow).value();
+    if(fbFrame->m_signals.size()<=curRow) return QVariant();
+    auto values = fbFrame->m_signals.values();
+    std::sort(values.begin(),values.end(),[](ASAM::FIBEX::FBSignal *lhs,ASAM::FIBEX::FBSignal *rhs){
+        return lhs->name() < rhs->name();
+    });
+    auto fbSig = values[curRow];
+
     switch (FxrSigColumn(curCol))
     {
         case FxrSigColumn::Name:
@@ -144,14 +149,18 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     auto fbFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(chnName,key);
     if(!fbFrame) return false;
 
-    auto sigMap = fbFrame->m_signals;
-    if(sigMap.count()<index.row()) return false;
-    auto curSig = sigMap.cbegin() + index.row();
-
     const int curRow = index.row();
     const int curCol = index.column();
 
+    auto sigMap = fbFrame->m_signals;
+    if(sigMap.count()<curRow) return false;
+    auto values = fbFrame->m_signals.values();
+    std::sort(values.begin(),values.end(),[](ASAM::FIBEX::FBSignal *lhs,ASAM::FIBEX::FBSignal *rhs){
+        return lhs->name() < rhs->name();
+    });
+    auto curSig = values[curRow];
     bool hasModify = false;
+
     switch (FxrSigColumn(curCol))
     {
         case FxrSigColumn::RawValue:
@@ -159,7 +168,7 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
             bool ok;
             double r = value.toDouble(&ok);
             if(!ok) return false;
-            curSig.value()->encode((uint8_t*)fpm->getMessageRef().data(),r);
+            curSig->encode((uint8_t*)fpm->getMessageRef().data(),r);
             hasModify = true;
             break;
         }
@@ -171,15 +180,15 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
             double rawValue = 0;
             if(ok)  //lineedit
             {
-                rawValue = curSig.value()->physicalToRawValue(valueNum);
+                rawValue = curSig->physicalToRawValue(valueNum);
             }
             else    //combobox
             {
                 int i = value.toString().indexOf("]");
                 QString description = value.toString().mid(i+2); //描述格式为：[1] content.
-                if(!curSig.value()->getValueDescriptionValue(description,rawValue)) return false;
+                if(!curSig->getValueDescriptionValue(description,rawValue)) return false;
             }
-            curSig.value()->encode((uint8_t*)fpm->getMessageRef().data(),rawValue);
+            curSig->encode((uint8_t*)fpm->getMessageRef().data(),rawValue);
             hasModify = true;
             break;
         }
@@ -222,17 +231,18 @@ int FxrSigModel::getCurrentIdxBySigName(const QString &sigName)
     auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_chnName);
     if(!network) return -1;
 
-    auto frm = network->findSignalAndFrameByName(sigName);
-    if(frm.first == nullptr || frm.second == nullptr) return -1;
-    auto sigMap = frm.second->m_signals;
+    auto [fbSignal,fbFrame] = network->findSignalAndFrameByName(sigName);
+    if(fbSignal == nullptr || fbFrame == nullptr) return -1;
+    auto values = fbFrame->m_signals.values();
+        std::sort(values.begin(),values.end(),[](ASAM::FIBEX::FBSignal *lhs,ASAM::FIBEX::FBSignal *rhs){
+        return lhs->name() < rhs->name();
+    });
 
-    int i = 0;
-    for(auto it = sigMap.cbegin();it!=sigMap.cend();++it,++i)
+    for(int i =0;i<values.size();++i)
     {
-        if(it.value()->name()==sigName)
+        if(values[i]->name() == sigName)
         {
             return i;
-            break;
         }
     }
     return -1;

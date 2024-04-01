@@ -21,6 +21,13 @@ protected:
     bool buildModels() override;
 
 private:
+    void createCanMessageItem(QStandardItem *chnNameItem);
+    void createCanSignalItem(QStandardItem *chnNameItem);
+    void createLinMessageItem(QStandardItem *chnNameItem);
+    void createLinSignalItem(QStandardItem *chnNameItem);
+    void createFxrMessageItem(QStandardItem *chnNameItem);
+    void createFxrSignalItem(QStandardItem *chnNameItem);
+
     QList<std::pair<QString,QString>> getBaseResult();
     QList<std::tuple<QString,QString,quint32>> getAllResult();
 };
