@@ -3,6 +3,7 @@
 
 #include <QDialog>
 #include "channel.h"
+#include "appsingleton.h"
 class QStandardItem;
 class QStandardItemModel;
 class QSortFilterProxyModel;

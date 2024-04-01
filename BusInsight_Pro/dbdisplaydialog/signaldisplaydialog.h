@@ -3,7 +3,6 @@
 
 #include "dbdisplaydialog.h"
 #include "channel.h"
-#include "appsingleton.h"
 
 class SignalDisplayDialog : public DbDisplayDialog
 {

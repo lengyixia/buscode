@@ -3,7 +3,6 @@
 
 #include "dbdisplaydialog.h"
 
-
 class NodeDisplayDialog : public DbDisplayDialog
 {
     Q_OBJECT

@@ -3,8 +3,10 @@
 #include "connobject.h"
 #include "FibexFile.h"
 #include "utils.h"
+#include "databasemanager.h"
 
 #include <QDebug>
+#include <QThread>
 
 #include "wizbus_flexray.h"
 #include "wizbus_error.h"
@@ -27,7 +29,7 @@ FxrPeriodicMessage::FxrPeriodicMessage(quint16 id, quint8 offset, quint8 repetit
     m_allFxrMsg.push_back(this);
 }
 
-FxrPeriodicMessage::FxrPeriodicMessage(const QString &chnName,const FibexFrameKey &key,ASAM::FIBEX::FBFrame *frame)
+FxrPeriodicMessage::FxrPeriodicMessage(const QString &chnName,const FibexFrameKey &key)
     : m_chnName(chnName)
     , m_sync(0)
     , m_nf(false)
@@ -36,7 +38,7 @@ FxrPeriodicMessage::FxrPeriodicMessage(const QString &chnName,const FibexFrameKe
     , m_txFlag(1)
     , m_active(true)
 {
-    setDataFromDb(key,frame);
+    setDataFromDb(chnName,key);
     m_allFxrMsg.push_back(this);
 }
 
@@ -119,8 +121,10 @@ void FxrPeriodicMessage::setActive(bool active)
     }
 }
 
-void FxrPeriodicMessage::setDataFromDb(const FibexFrameKey &key, ASAM::FIBEX::FBFrame *frame)
+void FxrPeriodicMessage::setDataFromDb(const QString &chnName,const FibexFrameKey &key)
 {
+    m_chnName = chnName;
+    auto frame = AppSingleton<DataBaseManager>::instance().getFbFrame(chnName,key);
     if(frame)
     {
         setId(frame->m_slotId);
@@ -200,6 +204,7 @@ QVector<FxrPeriodicMessage *> FxrPeriodicMessage::initAllFxrMsg()
                 if(isRunning) msg->configureToDev();
                 else msg->removeFromDev();
             }
+            QThread::msleep(15);  //发慢一点
         }
     });
     return QVector<FxrPeriodicMessage*>();

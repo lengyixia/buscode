@@ -92,7 +92,7 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
             int len = qMin(16,dataframe->rxMsg->dataLeng-startIdx);
             TraceItem *detailItem = lengthItem->child(i);
             QByteArray trunk((char*)(dataframe->rxMsg->data+startIdx),len);
-            detailItem->setData(0,QString("0x%1: %2").arg(startIdx/16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk)));
+            detailItem->setData(0,QString("0x%1: %2").arg(i*16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk)));
         }
         emit dataChanged(index(0,0,lengthModelIdx),index(detailRowCount,0,lengthModelIdx));
     }
@@ -109,7 +109,7 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
             int len = qMin(16,dataframe->rxMsg->dataLeng-startIdx);
             QByteArray trunk((char*)(dataframe->rxMsg->data+startIdx),len);
             QList<QVariant> detaildata;
-            detaildata << QString("0x%1: %2").arg(startIdx/16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk));
+            detaildata << QString("0x%1: %2").arg(i*16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk));
             lengthItem->appendChild(new TraceItem(3,detaildata,lengthItem));
         }
         endInsertRows();

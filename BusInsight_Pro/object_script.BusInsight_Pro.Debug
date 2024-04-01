@@ -18,7 +18,10 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/replaythread.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/settingsmanager.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/customaction.o
+../../make-out/x86/mid/BusInsight_Pro/debug/canmsgdisplaydialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/dbdisplaydialog.o
+../../make-out/x86/mid/BusInsight_Pro/debug/fxrmsgdisplaydialog.o
+../../make-out/x86/mid/BusInsight_Pro/debug/linmsgdisplaydialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/nodedisplaydialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/signaldisplaydialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/deviceconfig.o
@@ -180,7 +183,10 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_replaythread.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_settingsmanager.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_customaction.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_canmsgdisplaydialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_dbdisplaydialog.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_fxrmsgdisplaydialog.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_linmsgdisplaydialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_nodedisplaydialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_signaldisplaydialog.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_deviceconfig.o
