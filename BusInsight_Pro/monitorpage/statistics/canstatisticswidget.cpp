@@ -86,7 +86,7 @@ QCheckBox *CanStatisticsWidget::createChannelCheckBox(const QString &text)
     connect(box,&QCheckBox::destroyed,[this,text](){
         m_startBoxMap.remove(text);
     });
-    connect(box,&QCheckBox::toggled,this,&CanStatisticsWidget::onCheckBoxToggled);
+    connect(box,&QCheckBox::clicked,this,&CanStatisticsWidget::onCheckBoxToggled);
     return box;
 }
 
@@ -359,7 +359,8 @@ void CanStatisticsWidget::onRealChnNumChange()
             //处理选中但设备被拔的情况
             if(!isConnect)
             {
-                box->setChecked(false); //触发onCheckBoxToggled(false)
+                box->setChecked(false);
+                onCheckBoxToggled(false);
             }
         }
     }
