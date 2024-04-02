@@ -1,6 +1,7 @@
 #include "signaldisplaydialog.h"
 #include "ui_dbdisplaydialog.h"
 #include "databasemanager.h"
+#include "utils.h"
 
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
@@ -50,30 +51,130 @@ bool SignalDisplayDialog::buildModels()
         m_model->appendRow(chnNameItem);
         if(chn.type==Channel::CanChannel)
         {
-            fillCanMessageItem(chnNameItem);
-            fillCanSignalItem(chnNameItem);
+            createCanMessageItem(chnNameItem);
+            createCanSignalItem(chnNameItem);
         }
         else if(chn.type==Channel::LinChannel)
         {
-            fillLinMessageItem(chnNameItem);
-            fillLinSignalItem(chnNameItem);
+            createLinMessageItem(chnNameItem);
+            createLinSignalItem(chnNameItem);
         }
         else if(chn.type==Channel::FxrChannel)
         {
-            fillFxrMessageItem(chnNameItem);
-            fillFxrSignalItem(chnNameItem);
+            createFxrMessageItem(chnNameItem);
+            createFxrSignalItem(chnNameItem);
         }
         else Q_ASSERT(false);
     }
-
-    m_sortModel->setSourceModel(m_model);
-    m_sortModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
-    m_sortModel->setFilterKeyColumn(-1);
-    ui->treeView->setModel(m_sortModel);
-    QHeaderView *header = ui->treeView->header();
-    header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
-
     return flag;
+}
+
+void SignalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Messages");
+    chnNameItem->appendRow(messagesItem);
+    for(const auto &message : network->messages)
+    {
+        QStandardItem *msgItem = new QStandardItem(message.name);
+        messagesItem->appendRow(msgItem);
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
+        for(const auto &sig : message.m_signals)
+        {
+            QStandardItem *signalItem = new QStandardItem(sig.name);
+            signalItem->setData(message.id, Qt::UserRole+1);
+            msgItem->appendRow(signalItem);
+        }
+    }
+}
+
+void SignalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+    QStandardItem *signalsItem = new QStandardItem("Signals");
+    chnNameItem->appendRow(signalsItem);
+    for(const auto &message : network->messages)
+    {
+        for(const auto &sig : message.m_signals)
+        {
+            QStandardItem *sigItem = new QStandardItem(sig.name);
+            sigItem->setData(message.id, Qt::UserRole+1);
+            signalsItem->appendRow(sigItem);
+            signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
+        }
+    }
+}
+
+void SignalDisplayDialog::createLinMessageItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Messages");
+    chnNameItem->appendRow(messagesItem);
+    for (const auto &message : network->frames())
+    {
+        QStandardItem *msgItem = new QStandardItem(message->name());
+        messagesItem->appendRow(msgItem);
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id())));
+        for(const auto &sig : message->mySignals())
+        {
+            QStandardItem *signalItem = new QStandardItem(sig.signal->name());
+            signalItem->setData(message->id(), Qt::UserRole+1);
+            msgItem->appendRow(signalItem);
+        }
+    }
+}
+
+void SignalDisplayDialog::createLinSignalItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
+    QStandardItem *signalsItem = new QStandardItem("Signals");
+    chnNameItem->appendRow(signalsItem);
+    for(const auto &message : network->frames())
+    {
+        for(const auto &sig : message->mySignals())
+        {
+            QStandardItem *sigItem = new QStandardItem(sig.signal->name());
+            sigItem->setData(message->id(), Qt::UserRole+1);
+            signalsItem->appendRow(sigItem);
+            signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id())));
+        }
+    }
+}
+
+void SignalDisplayDialog::createFxrMessageItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Messages");
+    chnNameItem->appendRow(messagesItem);
+    for(const auto &message : network->m_frames)
+    {
+        QStandardItem *msgItem = new QStandardItem(message->name());
+        messagesItem->appendRow(msgItem);
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
+        for(const auto &sig : message->m_signals)
+        {
+            QStandardItem *signalItem = new QStandardItem(sig->name());
+            signalItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
+            msgItem->appendRow(signalItem);
+        }
+    }
+}
+
+void SignalDisplayDialog::createFxrSignalItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
+    QStandardItem *signalsItem = new QStandardItem("Signals");
+    chnNameItem->appendRow(signalsItem);
+    for(const auto &message : network->m_frames)
+    {
+        for(const auto &sig : message->m_signals)
+        {
+            QStandardItem *sigItem = new QStandardItem(sig->name());
+            sigItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
+            signalsItem->appendRow(sigItem);
+            signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
+        }
+    }
 }
 
 QList<std::pair<QString, QString> > SignalDisplayDialog::getBaseResult()

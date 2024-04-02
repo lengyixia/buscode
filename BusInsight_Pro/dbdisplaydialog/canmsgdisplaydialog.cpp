@@ -44,13 +44,6 @@ bool CanMsgDisplayDialog::buildModels()
         }
         else Q_ASSERT(false);
     }
-
-    m_sortModel->setSourceModel(m_model);
-    m_sortModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
-    m_sortModel->setFilterKeyColumn(-1);
-    ui->treeView->setModel(m_sortModel);
-    QHeaderView *header = ui->treeView->header();
-    header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     return flag;
 }
 
