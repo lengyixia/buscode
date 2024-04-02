@@ -257,9 +257,10 @@ void CanStatisticsWidget::discardFrameCbHelp(quint8 rxnum, quint8 txnum, quint32
     emit updateDiscardFrame(QString(portname),lostNum);
 }
 
+#include <QDateTime>
 void CanStatisticsWidget::onCheckBoxToggled(bool checked)
 {
-    qDebug() << __func__ << checked;
+    qDebug() <<"tx cmd time:"<<QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss.zzz");
     QCheckBox *box = static_cast<QCheckBox*>(sender());
     const QString vname = box->text();
     if(checked)
@@ -270,6 +271,7 @@ void CanStatisticsWidget::onCheckBoxToggled(bool checked)
     {
         stopStatistics(vname);
     }
+    qDebug()<<"Function over time:"<<QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss.zzz");
 }
 
 void CanStatisticsWidget::onCanNumChange(int num)
