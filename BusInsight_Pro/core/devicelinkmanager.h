@@ -11,7 +11,7 @@
 /// @date: 2024.04.03 change by whm
 /// @brief:将原本的ConnObject类改为此类
 /// 该类为线程安全的类，可以在多个线程中访问
-/// 在mainwindow中调用AppSingleton<DeviceLinkManager>::instance().init(),确保在ui线程中创建
+/// 最好在mainwindow中调用AppSingleton<DeviceLinkManager>::instance().init(),确保在ui线程中创建
 class DeviceLinkManager : public QObject
 {
     Q_OBJECT

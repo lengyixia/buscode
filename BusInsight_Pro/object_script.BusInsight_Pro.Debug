@@ -15,7 +15,6 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/projectobject.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/recvhandle.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/recvthread.o
-../../make-out/x86/mid/BusInsight_Pro/debug/replaythread.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/settingsmanager.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/customaction.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/canmsgdisplaydialog.o
@@ -140,6 +139,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/timecurve.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/addnode.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/busnode.o
+../../make-out/x86/mid/BusInsight_Pro/debug/replaythread.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/sendfxrmsgwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/canpredefinednode.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/fxrpredefinednode.o
@@ -180,7 +180,6 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_projectobject.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_recvhandle.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_recvthread.o
-../../make-out/x86/mid/BusInsight_Pro/debug/moc_replaythread.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_settingsmanager.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_customaction.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_canmsgdisplaydialog.o
@@ -283,6 +282,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_tristatebutton.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_addnode.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_busnode.o
+../../make-out/x86/mid/BusInsight_Pro/debug/moc_replaythread.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_sendfxrmsgwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_canpredefinednode.o
 ../../make-out/x86/mid/BusInsight_Pro/debug/moc_fxrpredefinednode.o

@@ -223,25 +223,16 @@ void ReplayCanWidget::onReplayOver(bool isPause)
     }
 }
 
+/// @date: 2024.04.03 change by whm
+/// @brief:目前只有离线数据才会进入该槽
+/// 待到DataBaseManager改为线程安全的类后，将在回放线程中直接处理
 void ReplayCanWidget::onLogDataReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
 {
-    if(dataframes.size()<=0) return;
-
-    if(m_isOnline)
+    for(const auto &frame : dataframes)
     {
-        for(const auto &frame : dataframes)
-        {
-            frame->sendMessage();
-        }
+        frame->fillDbInfo();
     }
-    else
-    {
-        for(const auto &frame : dataframes)
-        {
-            frame->fillDbInfo();
-        }
-        emit AppSingleton<RecvHandle>::instance().readyRead(dataframes);
-    }
+    emit AppSingleton<RecvHandle>::instance().readyRead(dataframes);
 }
 
 void ReplayCanWidget::onCanNumChange(int canNum)
