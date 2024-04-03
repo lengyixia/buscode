@@ -41,10 +41,10 @@ private slots:
     void onSpxThreadToUiThread(QList<Channel> chnList);
 
 private:
-    //发送spxThreadTouiThread信号给ui线程
+    //将参数从skd线程中传出
     void chnsChangeCbHelp(const char *nameList);
     void connChangeCbHelp(bool enabled);
-    //如果连接了flexry端口，需要告诉其数据库
+    //如果连接了flexry端口，需要把数据库指针传给skd
     void dealNewFxrBind(const QString &vChnName,const QString &rChnName);
 
     QList<Channel> m_avilChnList;

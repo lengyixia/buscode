@@ -14,11 +14,10 @@ class LinStatisticsWidget;
 
 struct LinStatisticsData
 {
-    double busLoad = 0.0;           //负载率
-    quint32 allSendCount = 0;       //所有发送的帧
-    quint32 allRecvCount = 0;       //所有接收的帧
-    quint32 errorFrameCount = 0;    //错误帧
-    quint32 discardFrameCount = 0;  //丢弃帧
+    quint64 allSendCount = 0;       //所有发送的帧
+    quint64 allRecvCount = 0;       //所有接收的帧
+    quint64 errorFrameCount = 0;    //错误帧
+    quint64 discardFrameCount = 0;  //丢弃帧
 };
 
 class LinStatisticsWidget : public QWidget
@@ -50,7 +49,7 @@ private:
     void discardFrameCbHelp(quint8 rxnum,quint8 txnum,quint32 lostNum,wizbus::TIMESTAMP time,char* portname);
 
 private slots:
-    void onCheckBoxToggled(bool checked);
+    void onCheckBoxClicked(bool checked);
     void onLinNumChange(int num);
 
     void onUpdateTimerTimeout();

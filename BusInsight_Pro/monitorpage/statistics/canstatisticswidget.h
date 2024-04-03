@@ -16,14 +16,14 @@ class CanStatisticsWidget;
 struct CanStatisticsData
 {
     double busLoad = 0.0;           //负载率
-    quint32 allSendCount = 0;       //所有发送的帧
-    quint32 allRecvCount = 0;       //所有接收的帧
-    quint32 stdFrameCount = 0;      //标准帧
-    quint32 fdFrmaeCount = 0;       //fd帧
-    quint32 standardFrameCount = 0; //标准帧
-    quint32 extendedFrameCount = 0; //扩展帧
-    quint32 errorFrameCount = 0;    //错误帧
-    quint32 discardFrameCount = 0;  //丢弃帧
+    quint64 allSendCount = 0;       //所有发送的帧
+    quint64 allRecvCount = 0;       //所有接收的帧
+    quint64 stdFrameCount = 0;      //标准帧
+    quint64 fdFrmaeCount = 0;       //fd帧
+    quint64 standardFrameCount = 0; //标准帧
+    quint64 extendedFrameCount = 0; //扩展帧
+    quint64 errorFrameCount = 0;    //错误帧
+    quint64 discardFrameCount = 0;  //丢弃帧
 };
 
 class CanStatisticsWidget : public QWidget
@@ -60,7 +60,7 @@ private:
     void discardFrameCbHelp(quint8 rxnum,quint8 txnum,quint32 lostNum,wizbus::TIMESTAMP time,char* portname);
 
 private slots:
-    void onCheckBoxToggled(bool checked);
+    void onCheckBoxClicked(bool checked);
     void onCanNumChange(int num);
 
     void onUpdateTimerTimeout();

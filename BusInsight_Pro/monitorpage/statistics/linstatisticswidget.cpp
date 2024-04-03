@@ -83,7 +83,7 @@ QCheckBox *LinStatisticsWidget::createChannelCheckBox(const QString &text)
     connect(box,&QCheckBox::destroyed,[this,text](){
         m_startBoxMap.remove(text);
     });
-    connect(box,&QCheckBox::toggled,this,&LinStatisticsWidget::onCheckBoxToggled);
+    connect(box,&QCheckBox::clicked,this,&LinStatisticsWidget::onCheckBoxClicked);
     return box;
 }
 
@@ -175,7 +175,7 @@ void LinStatisticsWidget::discardFrameCbHelp(quint8 rxnum, quint8 txnum, quint32
     emit updateDiscardFrame(QString(portname),lostNum);
 }
 
-void LinStatisticsWidget::onCheckBoxToggled(bool checked)
+void LinStatisticsWidget::onCheckBoxClicked(bool checked)
 {
     qDebug() << __func__ << checked;
     QCheckBox *box = static_cast<QCheckBox*>(sender());
@@ -258,7 +258,8 @@ void LinStatisticsWidget::onRealChnNumChange()
             //处理选中但设备被拔的情况
             if(!isConnect)
             {
-                box->setChecked(false); //触发onCheckBoxToggled(false)
+                box->setChecked(false);
+                onCheckBoxClicked(false);
             }
         }
     }

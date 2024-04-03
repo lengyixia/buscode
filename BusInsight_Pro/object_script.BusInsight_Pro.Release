@@ -12,6 +12,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/busdataframe.o
 ../../make-out/x86/mid/BusInsight_Pro/release/connobject.o
 ../../make-out/x86/mid/BusInsight_Pro/release/databasemanager.o
+../../make-out/x86/mid/BusInsight_Pro/release/devicelinkmanager.o
 ../../make-out/x86/mid/BusInsight_Pro/release/projectobject.o
 ../../make-out/x86/mid/BusInsight_Pro/release/recvhandle.o
 ../../make-out/x86/mid/BusInsight_Pro/release/recvthread.o
@@ -177,6 +178,7 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_mappingpage.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_connobject.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_databasemanager.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_devicelinkmanager.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_projectobject.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_recvhandle.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_recvthread.o
