@@ -86,7 +86,7 @@ QCheckBox *CanStatisticsWidget::createChannelCheckBox(const QString &text)
     connect(box,&QCheckBox::destroyed,[this,text](){
         m_startBoxMap.remove(text);
     });
-    connect(box,&QCheckBox::clicked,this,&CanStatisticsWidget::onCheckBoxToggled);
+    connect(box,&QCheckBox::clicked,this,&CanStatisticsWidget::onCheckBoxClicked);
     return box;
 }
 
@@ -258,7 +258,7 @@ void CanStatisticsWidget::discardFrameCbHelp(quint8 rxnum, quint8 txnum, quint32
 }
 
 // #include <QDateTime>
-void CanStatisticsWidget::onCheckBoxToggled(bool checked)
+void CanStatisticsWidget::onCheckBoxClicked(bool checked)
 {
     // qDebug() <<"tx cmd time:"<<QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss.zzz");
     QCheckBox *box = static_cast<QCheckBox*>(sender());
@@ -362,7 +362,7 @@ void CanStatisticsWidget::onRealChnNumChange()
             if(!isConnect)
             {
                 box->setChecked(false);
-                onCheckBoxToggled(false);
+                onCheckBoxClicked(false);
             }
         }
     }

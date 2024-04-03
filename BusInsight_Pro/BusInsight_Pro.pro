@@ -97,6 +97,7 @@ HEADERS += \
     core/channel.h \
     core/connobject.h \
     core/databasemanager.h \
+    core/devicelinkmanager.h \
     core/projectobject.h \
     core/recvhandle.h \
     core/recvthread.h \
@@ -270,6 +271,7 @@ SOURCES += \
     core/busdataframe.cpp \
     core/connobject.cpp \
     core/databasemanager.cpp \
+    core/devicelinkmanager.cpp \
     core/projectobject.cpp \
     core/recvhandle.cpp \
     core/recvthread.cpp \
