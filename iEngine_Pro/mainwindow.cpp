@@ -472,7 +472,6 @@ bool MainWindow::nativeEvent(const QByteArray &eventType, void *message, long *r
             if(g_isWizbus4_Usb(vendorId,productid))
             {
                if(type == DBT_DEVICEREMOVECOMPLETE) {
-
                     return true;
                 }
                if(type == DBT_DEVICEARRIVAL)

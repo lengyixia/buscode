@@ -29,8 +29,10 @@ void XilinxUsbBackend::setEnable(bool b)
 {
     CANConnection::setEnable(b);
 
-    if(b)
-        startAutoRead();
+    /// @date: 2024.04.03 change by mahg
+    /// @brief: 现在 disable后不会关闭读线程，只是降低了读的频率，所以不用再重启读线程了
+    // if(b)
+    //     startAutoRead();
 }
 
 void XilinxUsbBackend::runRecv()
@@ -39,7 +41,16 @@ void XilinxUsbBackend::runRecv()
     {
         if(!m_Enable) //端口被禁用
         {
-            break;
+            bool ret=detectRxError();//设备被扒出
+            if(!ret)
+            {
+                commEnable=false;
+                emit CommError(ret,false);
+            }
+            else
+            {
+                QThread::msleep(1000);
+            }
         }
         recvAndDealData();
     }
@@ -82,6 +93,25 @@ void XilinxUsbBackend::recvAndDealData()
         break;
     }
     return ;
+}
+
+bool XilinxUsbBackend::detectRxError()
+{
+    int realRecieveNum = 0;
+    //read time 为0时为杜塞读取
+    int ret=libusb_bulk_transfer(handle,endpoint_in,(uchar*)rxBufferArray.data()+RXBUFFERHEAD,RXBUFFERBODY,&realRecieveNum,1);
+    switch(ret)
+    {
+    case LIBUSB_SUCCESS:
+    case LIBUSB_ERROR_TIMEOUT: //读超时
+        return true;
+    case LIBUSB_ERROR_PIPE:
+    case LIBUSB_ERROR_IO:
+    default:
+        return false;
+        break;
+    }
+    return false ;
 }
 
 void XilinxUsbBackend::setDeviceTime()
@@ -264,6 +294,7 @@ int XilinxUsbBackend::readAll(QByteArray & arr)
 
 void XilinxUsbBackend::startAutoRead()
 {
+
     if(recthread.joinable())
           recthread.join();
     recthread=std::thread(&XilinxUsbBackend::runRecv,this);
