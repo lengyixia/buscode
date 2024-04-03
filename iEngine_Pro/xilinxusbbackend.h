@@ -48,6 +48,7 @@ private:
     const QByteArray rxBufferArray;
     QByteArray lastLeft;
 
+    bool  detectRxError();//用于当disable时检测下位机是否被扒出
 
 #ifdef TEST_USB_PERFERMENCE
     int allSize=0;
