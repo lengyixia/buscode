@@ -11,7 +11,6 @@
 #include "tracemodel.h"
 #include "traceproxymodel.h"
 #include "logviewthread.h"
-#include "connobject.h"
 #include "filtertreewidget.h"
 #include <QDebug>
 #include "conversion.h"

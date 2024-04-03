@@ -16,7 +16,7 @@
 #include "fxrpanelwidget.h"
 
 #include "projectobject.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include "databasemanager.h"
 #include "appmessagebox.h"
 #include "projectsavehelper.h"
@@ -109,14 +109,17 @@ void ProjectLoadHelper::loadMappingWindow()
 
     PAttriArray chnArray = module->getAttribudeArray("vTor");
     const QVariantMap &content = chnArray->getAttriMap();
-    QList<Channel> avilChnList = AppSingleton<ConnObject>::instance().getAvilChnList();
+    DeviceLinkManager &dlManager = AppSingleton<DeviceLinkManager>::instance();
+    QList<Channel> avilChnList = dlManager.getValidChnList();
     QList<QPair<QString,QString>> pairList;
+    dlManager.unbindAllChannel();
+    bool flag = true;
     for(auto it = content.cbegin();it!=content.cend();++it)
     {
-        pairList.push_back(qMakePair(it.key(),it.value().toString()));
+        flag = dlManager.bindChannel(it.key(),it.value().toString()) && flag;
     }
+    emit dlManager.bindChnChanged();
 
-    bool flag = AppSingleton<ConnObject>::instance().bindChannels(pairList);
     if(!flag)
     {
         QString map = isChinese? "Mpping Failed" : "绑定失败";

@@ -2,7 +2,6 @@
 #include "ui_replaycanwidget.h"
 #include "interfacepage.h"
 #include "recvhandle.h"
-#include "connobject.h"
 #include "projectobject.h"
 #include "replaythread.h"
 #include "wizbus_basic.h"

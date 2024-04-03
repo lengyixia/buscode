@@ -7,7 +7,7 @@
 #include "linsigmodel.h"
 #include "linsigdelegate.h"
 #include "projectobject.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include "wizbus_lin.h"
 #include "projectsavehelper.h"
 #include "graphicwidget.h"
@@ -63,7 +63,7 @@ void LinConfigurationWidget::setActive(bool active)
     if(this->windowTitle() != "Schedule Table")
     {
         m_active = active;
-        QString realName = AppSingleton<ConnObject>::instance().getRealName(m_channel.name);
+        QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_channel.name);
         if(realName.isEmpty()) return;
         if(!active)
         {

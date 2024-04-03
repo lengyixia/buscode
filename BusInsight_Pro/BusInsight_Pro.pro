@@ -95,7 +95,6 @@ HEADERS += \
     conversion.h \
     core/busdataframe.h \
     core/channel.h \
-    core/connobject.h \
     core/databasemanager.h \
     core/devicelinkmanager.h \
     core/projectobject.h \
@@ -269,7 +268,6 @@ SOURCES += \
     configurepage/mappingpage.cpp \
     conversion.cpp \
     core/busdataframe.cpp \
-    core/connobject.cpp \
     core/databasemanager.cpp \
     core/devicelinkmanager.cpp \
     core/projectobject.cpp \

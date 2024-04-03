@@ -3,7 +3,7 @@
 #include "appmessagebox.h"
 #include "pulleyfilter.h"
 #include "projectobject.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include "databasemanager.h"
 
 #include <QDebug>
@@ -447,7 +447,7 @@ quint8 CarConfigWindow::getCCPConfigValue(quint32 ccp)
 void CarConfigWindow::updateFrMsgSignal(const QString &frameName, const QList<QString> sigNames, const QVector<double> sigPhyValue)
 {
     const QString vChnName = ui->chnComboBox->currentText();
-    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
     auto *network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vChnName);
     if(!network) return;
@@ -468,7 +468,7 @@ void CarConfigWindow::updateFrMsgSignal(const QString &frameName, const QList<QS
 void CarConfigWindow::sendStopCommand()
 {
     const QString vChnName = ui->chnComboBox->currentText();
-    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
     int ret = 0;
     ret = wbStopSendFrFrame(rChnName.toLatin1(),carCfgPrmFrameName.toLatin1().data());

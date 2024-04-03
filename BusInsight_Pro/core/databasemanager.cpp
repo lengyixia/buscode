@@ -1,7 +1,7 @@
 #include "databasemanager.h"
 #include "File.h"
 #include "LdfFile.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 
 #include <QApplication>
 
@@ -136,7 +136,7 @@ bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
         {
             m_dbFileMap[chn] = (void*)file;
             //把数据库指针交给sdk
-            const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(chn.name);
+            const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
             if(!rChnName.isEmpty())
             {
                 int ret = 0;

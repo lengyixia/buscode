@@ -34,8 +34,6 @@ public:
 
 signals:
     void proStatusChange(bool isRunning);
-    void bindNewChannel(const QString &rname,const QString &vname);
-    void unbindNewChannel(const QString &rname,const QString &vname);
     void canNumChange(int num);
     void linNumChange(int num);
     void fxrNumChange(int num);

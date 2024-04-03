@@ -20,7 +20,7 @@
 #include "linschedulenode.h"
 
 #include "projectobject.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include "databasemanager.h"
 #include "appmessagebox.h"
 
@@ -88,11 +88,11 @@ bool ProjectSaveHelper::newProject()
     proObj.resetChannelNum(Channel::FxrChannel,0);
     proObj.resetChannelNum(Channel::EthChannel,0);
 
-    ConnObject &connObj = AppSingleton<ConnObject>::instance();
-    QMap<QString,QString> vrMap =  connObj.getVToRMap();
+    DeviceLinkManager &dlManager = AppSingleton<DeviceLinkManager>::instance();
+    QMap<QString,QString> vrMap =  dlManager.getDevConnMap();
     for(auto it = vrMap.cbegin();it!=vrMap.cend();++it)
     {
-        connObj.unbindChnName(it.key());
+        dlManager.unbindChannel(it.key());
     }
 
     DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
@@ -357,7 +357,7 @@ void ProjectSaveHelper::saveMappingWindow()
     PModule module = ProjectManager::instance()->creatModule("Mapping",NoTypeModule);
 
     PAttriArray chnArray = module->creatAttribudeArray("vTor");
-    QMap<QString,QString> vToRMap = AppSingleton<ConnObject>::instance().getVToRMap();
+    QMap<QString,QString> vToRMap = AppSingleton<DeviceLinkManager>::instance().getDevConnMap();
     for(auto it = vToRMap.cbegin();it!=vToRMap.cend();++it)
     {
         chnArray->setAttribute(it.key(),it.value());

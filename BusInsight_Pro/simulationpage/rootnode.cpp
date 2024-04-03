@@ -2,8 +2,7 @@
 #include <QDebug>
 #include <QLabel>
 #include <QComboBox>
-#include "projectobject.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include <QTimer>
 
 RootNode::RootNode(const QString &chnName, QWidget *parent)
@@ -26,12 +25,11 @@ void RootNode::initUi()
     m_connectLabel = new QLabel(connbk);
     m_connectLabel->resize(m_connlabSize);
     //m_connectLabel->setPixmap(QPixmap(":/resource/simulation/lab_errconn.png").scaled(m_connlabSize));
-    const QString rname = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
+    const QString rname = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
     setConnStatus(!rname.isEmpty());
 
-    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
-    connect(&obj,&ProjectObject::bindNewChannel,this,&RootNode::onBindNewChannel);
-    connect(&obj,&ProjectObject::unbindNewChannel,this,&RootNode::onUnbindNewChannel);
+    DeviceLinkManager &obj = AppSingleton<DeviceLinkManager>::instance();
+    connect(&obj,&DeviceLinkManager::bindChnChanged,this,&RootNode::onBindChnChanged);
 }
 
 void RootNode::setConnStatus(bool isconn)
@@ -40,12 +38,8 @@ void RootNode::setConnStatus(bool isconn)
     else m_connectLabel->setPixmap(QPixmap(":/resource/simulation/lab_errconn.png").scaled(m_connlabSize));
 }
 
-void RootNode::onBindNewChannel(const QString &rname, const QString &vname)
+void RootNode::onBindChnChanged()
 {
-    if(vname == m_chnName) setConnStatus(true);
-}
-
-void RootNode::onUnbindNewChannel(const QString &rname, const QString &vname)
-{
-    if(vname == m_chnName) setConnStatus(false);
+    QString rName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
+    setConnStatus(!rName.isEmpty());
 }

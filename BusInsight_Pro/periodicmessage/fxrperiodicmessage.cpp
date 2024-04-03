@@ -1,6 +1,6 @@
 #include "fxrperiodicmessage.h"
 #include "projectobject.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include "FibexFile.h"
 #include "utils.h"
 #include "databasemanager.h"
@@ -213,7 +213,7 @@ QVector<FxrPeriodicMessage *> FxrPeriodicMessage::initAllFxrMsg()
 void FxrPeriodicMessage::sendEventFrame()
 {
     m_enable = false;
-    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
     if(rChnName.isEmpty()) return;
 
     quint8 option = 0x00;
@@ -237,7 +237,7 @@ void FxrPeriodicMessage::sendEventFrame()
 
 void FxrPeriodicMessage::configureToDev()
 {
-    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
     if(rChnName.isEmpty()) return;
 
     quint8 option = 0x00;
@@ -259,7 +259,7 @@ void FxrPeriodicMessage::configureToDev()
 
 void FxrPeriodicMessage::removeFromDev()
 {
-    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
     if(rChnName.isEmpty()) return;
 
     int ret = 0;
