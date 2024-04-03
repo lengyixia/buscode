@@ -271,7 +271,7 @@ void CanStatisticsWidget::onCheckBoxToggled(bool checked)
     {
         stopStatistics(vname);
     }
-    qDebug()<<"Function over time:"<<QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss.zzz");
+    // qDebug()<<"Function over time:"<<QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss.zzz");
 }
 
 void CanStatisticsWidget::onCanNumChange(int num)
