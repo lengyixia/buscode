@@ -16,13 +16,12 @@ public:
     ~DatabaseLoadRow();
 
     QPair<QString,QString> getRowData();
+    bool loadDbFile(const QString &fileName);
+    void unloadDbFile();
 
 private slots:
     void onLoadBtnClicked();
     void onUnloadBtnClicked();
-
-protected:
-    void showEvent(QShowEvent *event) override;
 
 private:
     QLabel *m_nameLabel = nullptr;

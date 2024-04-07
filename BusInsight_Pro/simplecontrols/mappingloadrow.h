@@ -14,20 +14,18 @@ class MappingLoadRow : public QWidget
 {
     Q_OBJECT
 public:
-    static QSet<QString> m_curUsedRname;
     explicit MappingLoadRow(const Channel &chn,QWidget *parent = nullptr);
     ~MappingLoadRow();
 
     QPair<QString,QString> getRowData();
+    bool bind(const QString &rChnName,bool needTip);
+    void unbind();
 
 private slots:
     void onBindBtnClicked();
     void onUnbindBtnClicked();
 
-protected:
-    void showEvent(QShowEvent *event) override;
-
-private:
+private:  
     QLabel *m_nameLabel = nullptr;
     QLineEdit *m_rChnLineEdit = nullptr;
     QPushButton *m_bindBtn = nullptr;

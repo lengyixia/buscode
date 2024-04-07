@@ -95,13 +95,11 @@ HEADERS += \
     conversion.h \
     core/busdataframe.h \
     core/channel.h \
-    core/connobject.h \
     core/databasemanager.h \
     core/devicelinkmanager.h \
     core/projectobject.h \
     core/recvhandle.h \
     core/recvthread.h \
-    core/replaythread.h \
     core/settingsmanager.h \
     customaction.h \
     dbdisplaydialog/canmsgdisplaydialog.h \
@@ -231,6 +229,7 @@ HEADERS += \
     simplecontrols/tristatebutton.h \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
+    simulationpage/replaywidget/replaythread.h \
     simulationpage/sendmsgwidget/sendfxrmsgwidget.h \
     simulationpage/simulationnode/canpredefinednode.h \
     simulationpage/simulationnode/fxrpredefinednode.h \
@@ -269,13 +268,11 @@ SOURCES += \
     configurepage/mappingpage.cpp \
     conversion.cpp \
     core/busdataframe.cpp \
-    core/connobject.cpp \
     core/databasemanager.cpp \
     core/devicelinkmanager.cpp \
     core/projectobject.cpp \
     core/recvhandle.cpp \
     core/recvthread.cpp \
-    core/replaythread.cpp \
     core/settingsmanager.cpp \
     customaction.cpp \
     dbdisplaydialog/canmsgdisplaydialog.cpp \
@@ -401,6 +398,7 @@ SOURCES += \
     simplecontrols/timecurve.cpp \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
+    simulationpage/replaywidget/replaythread.cpp \
     simulationpage/sendmsgwidget/sendfxrmsgwidget.cpp \
     simulationpage/simulationnode/canpredefinednode.cpp \
     simulationpage/simulationnode/fxrpredefinednode.cpp \

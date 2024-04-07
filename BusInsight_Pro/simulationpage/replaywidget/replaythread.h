@@ -63,7 +63,7 @@ public:
     void stopSend();
 
 signals:
-    void logDataReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+    void logDataReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataFrames);
     void replayOver(bool isPause);
 
 protected:
@@ -71,6 +71,7 @@ protected:
 
 private:
     void sendOneRound();
+    void sendLogFrame(std::vector<std::shared_ptr<BusDataFrame>> &dataFrames);
     ReplayParseThread *m_parseThread = nullptr;
     QMutex m_mutex;
     QQueue<std::shared_ptr<BusDataFrame>> m_dataQueue;

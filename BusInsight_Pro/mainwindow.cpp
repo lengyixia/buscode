@@ -20,7 +20,7 @@
 #include "sendcanmsgtask.h"
 #include "recvhandle.h"
 #include "recvthread.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include <QMdiArea>
 #include "aboutdialog.h"
 #include "databasemanager.h"
@@ -570,8 +570,8 @@ MainWindow::MainWindow(QWidget *parent)
     m_recvThread = new RecvThread(this);
     connect(m_recvThread,&RecvThread::recvNewMsg,&AppSingleton<RecvHandle>::instance(),&RecvHandle::onRecvNewMsg,Qt::QueuedConnection);
 
-    //实例化ConnObject,为了监听端口的连接
-    AppSingleton<ConnObject>::instance();
+    //初始化DeviceLinkManager,为了监听端口的连接
+    AppSingleton<DeviceLinkManager>::instance().init();
 
     //设置默认接口数量
     interfacepage = new InterfacePage(this);
@@ -585,9 +585,16 @@ MainWindow::MainWindow(QWidget *parent)
     ui->stackedWidget->setCurrentIndex(0);
 
     PythonQt::self()->init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
-
-
     ui->configureBtn->setFocus();
+
+    //创建端口映射和数据库加载窗口(项目加载要用)
+    mappingpage = new MappingPage(this);
+    mappingpage->setModal(false);
+    mappingpage->resize(590,400);
+
+    databasepage = new DatabasePage(this);
+    databasepage->setModal(false);
+    databasepage->resize(630,395);
 
     qInfo()<<"start";
 }
@@ -1243,23 +1250,11 @@ void MainWindow::on_interfaceBtn_clicked()
 
 void MainWindow::on_mappingBtn_clicked()
 {
-    if (mappingpage == nullptr)
-    {
-        mappingpage = new MappingPage(this);
-        mappingpage->setModal(false);
-        mappingpage->resize(590,400);
-    }
     mappingpage->show();
 }
 
 void MainWindow::on_loadDatabaseBtn_clicked()
 {
-    if (databasepage == nullptr)
-    {
-        databasepage = new DatabasePage(this);
-        databasepage->setModal(false);
-        databasepage->resize(630,395);
-    }
     databasepage->show();
 }
 
@@ -1321,7 +1316,7 @@ void MainWindow::on_projectStartBtn_clicked()
     else //开始项目
     {
         //如果绑定的channel数量不等于项目的channel数量，需要提示
-        if(proObj.getAllProjectChnNum() != AppSingleton<ConnObject>::instance().getUsedRealChnNum())
+        if(proObj.getAllProjectChnNum() != AppSingleton<DeviceLinkManager>::instance().getValidChnNum())
         {
             QString title = "Please confirm start";
             QString content = "Detected unbind ports in the project,do you want to continue starting the project?";

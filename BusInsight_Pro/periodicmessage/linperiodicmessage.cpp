@@ -1,5 +1,5 @@
 #include "linperiodicmessage.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include "projectobject.h"
 #include "databasemanager.h"
 #include "lintransmitter.h"
@@ -150,7 +150,7 @@ bool LinPeriodicMessage::addElapsed(int elapsed)
 void LinPeriodicMessage::sendMasterMessage()
 {
     if(!m_isMaster) return;
-    QString realName = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
+    QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
     if(realName.isEmpty()) return;
 
     const int size = m_message.size();
@@ -185,7 +185,7 @@ void LinPeriodicMessage::configureSlaveMessage()
         return;
     }
 
-    QString realName = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
+    QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
     if(realName.isEmpty()) return;
 
     int ret = 0;
@@ -207,7 +207,7 @@ void LinPeriodicMessage::configureSlaveMessage()
 void LinPeriodicMessage::removeSlaveMessage()
 {
     if(m_isMaster) return;
-    QString realName = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
+    QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
     if(realName.isEmpty()) return;
 
     int ret = wbClearLinSlaveData(realName.toLatin1().data(),m_id);

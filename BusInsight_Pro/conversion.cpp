@@ -1,5 +1,4 @@
 #include "conversion.h"
-#include "connobject.h"
 #include "utils.h"
 #include "busdataframe.h"
 

@@ -1,6 +1,6 @@
 #include "diagnosewindow.h"
 #include "ui_diagnosewindow.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include "wizbus_docan.h"
 #include "wizbus_dolin.h"
 #include "servicemnu.h"
@@ -392,7 +392,7 @@ bool DiagnoseWindow::sendDiagnoseCmd(ModelItem *item)
 {
     if(item->kind!=ModelItem::ServiceItem)
         return true;
-    ConnObject &connObj =  AppSingleton<ConnObject>::instance();
+    DeviceLinkManager &connObj =  AppSingleton<DeviceLinkManager>::instance();
     switch(ui->protocalBox->currentIndex())
     {
     case 0:
@@ -463,12 +463,12 @@ void DiagnoseWindow::sendServiceDiagnoseCmd(ModelItem *item)
         QThread::msleep(item->userDefineData.toInt());
         return;
     }
-    ConnObject &connObj =  AppSingleton<ConnObject>::instance();
+    DeviceLinkManager &obj =  AppSingleton<DeviceLinkManager>::instance();
     switch(ui->protocalBox->currentIndex())
     {
     case 0:
     {
-        QByteArray name=connObj.getRealName(ui->busChannel->currentText()).toLatin1();
+        QByteArray name=obj.getRealName(ui->busChannel->currentText()).toLatin1();
         if(name.isEmpty())
         {
             emit showDiagnoseError("运行诊断错误,请绑定端口");
@@ -495,7 +495,7 @@ void DiagnoseWindow::sendServiceDiagnoseCmd(ModelItem *item)
     break;
     case 1:
     {
-        QByteArray name=connObj.getRealName(ui->busChannel->currentText()).toLatin1();
+        QByteArray name=obj.getRealName(ui->busChannel->currentText()).toLatin1();
         QByteArray data=item->getTxData();
         if(name.isEmpty())
             return ;
@@ -592,70 +592,70 @@ void DiagnoseWindow::on_applySettings_clicked()
     docanSetting.requestId=ui->leTxReqId->text();
     docanSetting.responseId=ui->leRxId->text();
 
-  ConnObject &connObj =  AppSingleton<ConnObject>::instance();
+    DeviceLinkManager &obj =  AppSingleton<DeviceLinkManager>::instance();
     switch(ui->protocalBox->currentIndex())
-  {
-  case 0:
     {
-       QByteArray name=connObj.getRealName(ui->busChannel->currentText()).toLatin1();
-       if(name.isEmpty())
-            return;
-       wbEnableDoCanByChn(name.data(),ui->DocanEnable->isChecked());
-       if(!ui->DocanEnable->isChecked())
-           return;
-       wbEnableDoCanCanfd(name.data(),ui->CanfdDiagSetting->isChecked(),ui->canfdDLC->currentText().toInt());
-       wbSetDoCanIds(name.data(),ui->leTxReqId->text().toInt(nullptr,16),ui->leRxId->text().toInt(nullptr,16));
-       bool ok=false;
-       int value=ui->leTxExtId->text().toInt(&ok,16);
-       if(ok)
-            wbSetDoCanReqExtId(name.data(),value,ui->ckIsTxExtIdIncluded->isChecked());
-       value=ui->leTxPaddingValue->text().toInt(&ok,16);
-       if(ok)
-        wbSetDoCanReqPaddingData(name.data(),value,ui->ckIsTxFramePadding->isChecked());
-       value=ui->leRxExtId->text().toInt(&ok,16);
-       if(ok)
-        wbSetDoCanRespExtId(name.data(),value,ui->ckIsRxExtIdIncluded->isChecked());
+        case 0:
+        {
+            QByteArray name=obj.getRealName(ui->busChannel->currentText()).toLatin1();
+            if(name.isEmpty())
+                return;
+            wbEnableDoCanByChn(name.data(),ui->DocanEnable->isChecked());
+            if(!ui->DocanEnable->isChecked())
+                return;
+            wbEnableDoCanCanfd(name.data(),ui->CanfdDiagSetting->isChecked(),ui->canfdDLC->currentText().toInt());
+            wbSetDoCanIds(name.data(),ui->leTxReqId->text().toInt(nullptr,16),ui->leRxId->text().toInt(nullptr,16));
+            bool ok=false;
+            int value=ui->leTxExtId->text().toInt(&ok,16);
+            if(ok)
+                wbSetDoCanReqExtId(name.data(),value,ui->ckIsTxExtIdIncluded->isChecked());
+            value=ui->leTxPaddingValue->text().toInt(&ok,16);
+            if(ok)
+                wbSetDoCanReqPaddingData(name.data(),value,ui->ckIsTxFramePadding->isChecked());
+            value=ui->leRxExtId->text().toInt(&ok,16);
+            if(ok)
+                wbSetDoCanRespExtId(name.data(),value,ui->ckIsRxExtIdIncluded->isChecked());
 
-       value=ui->leTxFcPaddingValue->text().toInt(&ok,16);
-       if(ok)
-        wbSetDoCanFlowControlPaddingData(name.data(),value,ui->ckIsTxFcPadding->isChecked());
+            value=ui->leTxFcPaddingValue->text().toInt(&ok,16);
+            if(ok)
+                wbSetDoCanFlowControlPaddingData(name.data(),value,ui->ckIsTxFcPadding->isChecked());
 
-       value=ui->leTxFcStMin->text().toInt(&ok);
-        wbSetDoCanFlowControlSTmin(name.data(),value);
+            value=ui->leTxFcStMin->text().toInt(&ok);
+            wbSetDoCanFlowControlSTmin(name.data(),value);
 
-       value=ui->leTxFcBlockSize->text().toInt(&ok);
-        wbSetDoCanFlowControlBlockSize(name.data(),value);
+            value=ui->leTxFcBlockSize->text().toInt(&ok);
+            wbSetDoCanFlowControlBlockSize(name.data(),value);
+        }
+            break;
+        case 1:
+        {
+            QByteArray name=obj.getRealName(ui->busChannel->currentText()).toLatin1();
+            if(name.isEmpty())
+                return;
+            wbEnableDoLin(name.data(),ui->DocanEnable->isChecked());
+            if(!ui->DocanEnable->isChecked())
+                return;
+            wbSetDoLinMode(name.data(),ui->slave->isChecked());
+            bool ok=false;
+            int value=ui->padding->text().toInt(&ok,16);
+            if(ok)
+                wbSetDoLinPadding(name.data(),ui->padding2->isChecked(),value);
+
+            value=ui->stmin->text().toInt(&ok,16);
+            if(ok)
+                wbSetDoLinStMin(name.data(),value);
+            if(ui->master->isChecked())
+                wbSetDoLinMasterNad(name.data(),ui->nad->text().toInt(nullptr,16));
+            else
+                wbSetDoLinSlaveNad(name.data(),ui->nad->text().toInt(nullptr,16));
+
+        }
+            break;
+        case 2: //DOIP
+        {
+
+        }
     }
-  break;
-      case 1:
-    {
-        QByteArray name=connObj.getRealName(ui->busChannel->currentText()).toLatin1();
-        if(name.isEmpty())
-            return;
-        wbEnableDoLin(name.data(),ui->DocanEnable->isChecked());
-        if(!ui->DocanEnable->isChecked())
-            return;
-        wbSetDoLinMode(name.data(),ui->slave->isChecked());
-        bool ok=false;
-        int value=ui->padding->text().toInt(&ok,16);
-        if(ok)
-        wbSetDoLinPadding(name.data(),ui->padding2->isChecked(),value);
-
-        value=ui->stmin->text().toInt(&ok,16);
-        if(ok)
-            wbSetDoLinStMin(name.data(),value);
-        if(ui->master->isChecked())
-            wbSetDoLinMasterNad(name.data(),ui->nad->text().toInt(nullptr,16));
-        else
-            wbSetDoLinSlaveNad(name.data(),ui->nad->text().toInt(nullptr,16));
-
-    }
-      break;
-      case 2: //DOIP
-    {
-
-    }
-  }
 }
 
 void DiagnoseWindow::on_udsServiceManageTreeView_doubleClicked(const QModelIndex &index)

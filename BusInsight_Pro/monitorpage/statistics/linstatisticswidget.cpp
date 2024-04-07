@@ -1,7 +1,7 @@
 #include "linstatisticswidget.h"
 #include "ui_linstatisticswidget.h"
 #include "projectobject.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include "appmessagebox.h"
 #include "busdataframe.h"
 #include "recvhandle.h"
@@ -50,7 +50,7 @@ void LinStatisticsWidget::initSignal()
     updateTimer->start(1000);
 
     connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&LinStatisticsWidget::onDataFrameReadyRead);
-    connect(&AppSingleton<ConnObject>::instance(),&ConnObject::realChnNumChange,this,&LinStatisticsWidget::onRealChnNumChange);
+    connect(&AppSingleton<DeviceLinkManager>::instance(),&DeviceLinkManager::realChnNumChanged,this,&LinStatisticsWidget::onRealChnNumChange);
     //处理：先连接绑定，后创建该窗口的情况
     int linNum = obj.getChannelNum(Channel::LinChannel);
     onLinNumChange(linNum);
@@ -97,7 +97,7 @@ QTableWidgetItem *LinStatisticsWidget::createTextItem(const QString &text)
 void LinStatisticsWidget::startStatistics(const QString &vname)
 {
     bool flag = true;
-    const QString rname = AppSingleton<ConnObject>::instance().getRealName(vname);
+    const QString rname = AppSingleton<DeviceLinkManager>::instance().getRealName(vname);
     if(rname.isEmpty())
     {
         flag = false;
@@ -114,7 +114,7 @@ void LinStatisticsWidget::startStatistics(const QString &vname)
 
 void LinStatisticsWidget::stopStatistics(const QString &vname)
 {
-    const QString rname = AppSingleton<ConnObject>::instance().getRealName(vname);
+    const QString rname = AppSingleton<DeviceLinkManager>::instance().getRealName(vname);
     if(rname.isEmpty()) return;
 
     unsetDiscardFrameCallback(rname);
@@ -213,7 +213,7 @@ void LinStatisticsWidget::onUpdateTimerTimeout()
 
 void LinStatisticsWidget::onUpdateDiscardFrame(const QString &rname, int discardNum)
 {
-    auto pair = parseVirtualName(AppSingleton<ConnObject>::instance().getVirualName(rname));
+    auto pair = parseVirtualName(AppSingleton<DeviceLinkManager>::instance().getVirualName(rname));
     if(pair.first.isEmpty()) return;
 
     m_linDataVec[pair.second].discardFrameCount += discardNum;
@@ -236,7 +236,7 @@ void LinStatisticsWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr
 
 void LinStatisticsWidget::onRealChnNumChange()
 {
-    QList<Channel> realChnList = AppSingleton<ConnObject>::instance().getAvilChnList();
+    QList<Channel> realChnList = AppSingleton<DeviceLinkManager>::instance().getValidChnList();
     for(auto it = m_startBoxMap.begin();it!=m_startBoxMap.end();++it)
     {
         QString vName = it.key();
@@ -244,7 +244,7 @@ void LinStatisticsWidget::onRealChnNumChange()
 
         if(box->isChecked())
         {
-            QString rName = AppSingleton<ConnObject>::instance().getRealName(vName);
+            QString rName = AppSingleton<DeviceLinkManager>::instance().getRealName(vName);
             bool isConnect = false;
             for(int i =0; i<realChnList.size();++i)
             {

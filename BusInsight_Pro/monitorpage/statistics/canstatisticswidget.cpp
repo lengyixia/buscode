@@ -1,7 +1,7 @@
 #include "canstatisticswidget.h"
 #include "ui_canstatisticswidget.h"
 #include "projectobject.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include "timecurve.h"
 #include "appmessagebox.h"
 #include "busdataframe.h"
@@ -53,7 +53,7 @@ void CanStatisticsWidget::initSignal()
     updateTimer->start(1000);
 
     connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&CanStatisticsWidget::onDataFrameReadyRead);
-    connect(&AppSingleton<ConnObject>::instance(),&ConnObject::realChnNumChange,this,&CanStatisticsWidget::onRealChnNumChange);
+    connect(&AppSingleton<DeviceLinkManager>::instance(),&DeviceLinkManager::realChnNumChanged,this,&CanStatisticsWidget::onRealChnNumChange);
     //处理：先连接绑定，后创建该窗口的情况
     int canNum = obj.getChannelNum(Channel::CanChannel);
     onCanNumChange(canNum);
@@ -100,7 +100,7 @@ QTableWidgetItem *CanStatisticsWidget::createTextItem(const QString &text)
 void CanStatisticsWidget::startStatistics(const QString &vname)
 {
     bool flag = true;
-    const QString rname = AppSingleton<ConnObject>::instance().getRealName(vname);
+    const QString rname = AppSingleton<DeviceLinkManager>::instance().getRealName(vname);
     if(rname.isEmpty())
     {
         flag = false;
@@ -118,7 +118,7 @@ void CanStatisticsWidget::startStatistics(const QString &vname)
 
 void CanStatisticsWidget::stopStatistics(const QString &vname)
 {
-    const QString rname = AppSingleton<ConnObject>::instance().getRealName(vname);
+    const QString rname = AppSingleton<DeviceLinkManager>::instance().getRealName(vname);
     if(rname.isEmpty()) return;
 
     unsetBusLoadCallback(rname);
@@ -300,7 +300,7 @@ void CanStatisticsWidget::onUpdateTimerTimeout()
 
 void CanStatisticsWidget::onUpdateBusLoad(const QString &rname,int time,double value)
 {
-    auto pair = parseVirtualName(AppSingleton<ConnObject>::instance().getVirualName(rname));
+    auto pair = parseVirtualName(AppSingleton<DeviceLinkManager>::instance().getVirualName(rname));
     if(pair.first.isEmpty()) return;
 
     int idx = pair.second;
@@ -314,7 +314,7 @@ void CanStatisticsWidget::onUpdateBusLoad(const QString &rname,int time,double v
 void CanStatisticsWidget::onUpdateDiscardFrame(const QString &rname, int discardNum)
 {
     //qDebug() << discardNum;
-    auto pair = parseVirtualName(AppSingleton<ConnObject>::instance().getVirualName(rname));
+    auto pair = parseVirtualName(AppSingleton<DeviceLinkManager>::instance().getVirualName(rname));
     if(pair.first.isEmpty()) return;
 
     m_canDataVec[pair.second].discardFrameCount += discardNum;
@@ -339,7 +339,7 @@ void CanStatisticsWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr
 
 void CanStatisticsWidget::onRealChnNumChange()
 {
-    QList<Channel> realChnList = AppSingleton<ConnObject>::instance().getAvilChnList();
+    QList<Channel> realChnList = AppSingleton<DeviceLinkManager>::instance().getValidChnList();
     for(auto it = m_startBoxMap.begin();it!=m_startBoxMap.end();++it)
     {
         QString vName = it.key();
@@ -347,7 +347,7 @@ void CanStatisticsWidget::onRealChnNumChange()
 
         if(box->isChecked())
         {
-            QString rName = AppSingleton<ConnObject>::instance().getRealName(vName);
+            QString rName = AppSingleton<DeviceLinkManager>::instance().getRealName(vName);
             bool isConnect = false;
             for(int i =0; i<realChnList.size();++i)
             {
