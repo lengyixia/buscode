@@ -9,6 +9,8 @@
 #include "iEngineCommprotocol.h"
 #include "concurrentqueue.h"
 
+using UserList=QList<int>;
+
 //管理用户连接的客户端
 class UserClientManager : public QObject
 {
@@ -28,7 +30,7 @@ public:
         return inst.data();
     }
 
-    bool getPortIsListen(const QString& port);
+    UserList getPortListener(const QString& port);
     bool tryGetMsg(PChMessage&);
     void tryPushMsg(PChMessage &);
 
@@ -60,21 +62,20 @@ public:
 signals:
     void willFinishedManager();
     void reFreshPortConnectState();
-    void portLinkedChanged(const QStringList&);
     void deviceChanged();
 public slots:
     void newClientConnect(int socketDescriptor);
     void writeToSocketErr(int id);
-
     void recievedFrameFromDev(PLPChMessage msg);
     void recieveCommnadAnswerFromDev(PChMessage msg);
     void finishWork();
-    void addLinkPort(const QString&);
-    void removeLinkPort(const QStringList& list);
+    void addLinkPort(const QString&,int client);
+    void removeLinkPort(const QList<PortClient>);
 
 private:
+
     std::map<int,StaClient*> userClientList;
-    QMap<QString,qint16> PortLinkedInfo;
+    QMap<QString,UserList> PortLinkedInfo;
 
     //2个队列顺序不可以交换
     moodycamel::ConcurrentQueue<PByteArr> RawDataQueue;//已经为Rawdata 申请的指针列表

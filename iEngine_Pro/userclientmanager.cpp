@@ -7,15 +7,16 @@ UserClientManager::UserClientManager(QObject *parent)
     : QObject{parent}
 {
     qRegisterMetaType<QAbstractSocket::SocketError>();
+
 }
 
 UserClientManager::~UserClientManager()
 {
 }
 
-bool UserClientManager::getPortIsListen(const QString &port)
+UserList UserClientManager::getPortListener(const QString &port)
 {
-    return PortLinkedInfo.contains(port);
+    return PortLinkedInfo[port];
 }
 
 bool UserClientManager::tryGetMsg(PChMessage & msg)
@@ -72,24 +73,26 @@ void UserClientManager::writeToSocketErr(int id)
 void UserClientManager::recievedFrameFromDev(PLPChMessage msgList)
 {
     for(auto&msg : *msgList )
-    {
-        for(auto& client:userClientList)
-        {
-            if(client.second->ifIsListenPort(msg->name))
-            {
-                client.second->sendFrameToUser(msg);
-            }
-        }
+    {        
+        auto userclient=userClientList[msg->userid];
+        if(userclient)
+            userclient->sendFrameToUser(msg);
     }
 }
 
 void UserClientManager::recieveCommnadAnswerFromDev(PChMessage msg)
 {
-    if(userClientList.find(msg->userid)==userClientList.end())
-        return;
-    auto cl=userClientList.at(msg->userid);
+    /// @date: 2024.04.07 change by name
+    /// @brief:修改算法
+    // if(userClientList.find(msg->userid)==userClientList.end())
+    //     return;
+    // auto cl=userClientList.at(msg->userid);
+    // if(cl)
+    //     cl->sendFrameToUser(msg);
+    //改为
+    auto  cl=userClientList[msg->userid];
     if(cl)
-        cl->sendFrameToUser(msg);
+       cl->sendFrameToUser(msg);
 }
 
 void UserClientManager::finishWork()
@@ -103,23 +106,20 @@ void UserClientManager::finishWork()
     emit willFinishedManager();
 }
 
-void UserClientManager::addLinkPort(const QString & port)
+void UserClientManager::addLinkPort(const QString & port, int client)
 {
-    if(PortLinkedInfo.contains(port))
-        PortLinkedInfo[port]++;
+    if(PortLinkedInfo[port].contains(client))
+        return;
     else
-        PortLinkedInfo[port]=1;
+       PortLinkedInfo[port].append(client);
     emit reFreshPortConnectState();
 }
 
-void UserClientManager::removeLinkPort(const QStringList &list)
+void UserClientManager::removeLinkPort(const QList<PortClient> po)
 {
-    foreach(auto& str,list)
+    foreach(auto& port,po)
     {
-        if((--PortLinkedInfo[str])<=0)
-        {
-            PortLinkedInfo.remove(str);
-        }
+        PortLinkedInfo[port.first].removeOne(port.second);
     }
     emit reFreshPortConnectState();
 }

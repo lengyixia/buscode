@@ -5,13 +5,6 @@ ChMessage::ChMessage(int id, const QString &dn, const PByteArr &dt):userid(id),n
 {}
 
 
-
-ChMessage::ChMessage(const QString &dnconst,const PByteArr &dt):
-    name(dnconst),data(dt)
-{
-
-}
-
 ChMessage::ChMessage(int id, const QString &&name, const PByteArr &&dt):
     userid(id),name(name),data(dt)
 {

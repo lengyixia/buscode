@@ -57,7 +57,7 @@ struct ITEMDATA{
     int m_channel;
 };
 
-Q_DECLARE_METATYPE(ITEMDATA);
+Q_DECLARE_METATYPE(ITEMDATA)
 
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
@@ -72,6 +72,7 @@ MainWindow::MainWindow(QWidget *parent) :
     qRegisterMetaType<PByteArr>("PByteArr");
     qRegisterMetaType<PByteArr>("PByteArr&");
     qRegisterMetaType<PChMessage>("PChMessage");
+    qRegisterMetaType<QList<PortClient>>("QList<PortClient>");
 
     //初始化log
     readLogSettings();
@@ -654,7 +655,7 @@ void MainWindow::refreshDisplay()
                     {
                     if(iter.value()[i].second)
                     {
-                        if(UserClientManager::instance()->getPortIsListen(iter.value()[i].first))
+                        if(!UserClientManager::instance()->getPortListener(iter.value()[i].first).isEmpty())
                             brush.setColor(Qt::green);
                     }
                     else

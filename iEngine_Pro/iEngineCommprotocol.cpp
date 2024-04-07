@@ -195,7 +195,7 @@ void UserCommProtocol::packedDataToUser(Function func, IEngFunction func2, const
     return;
 }
 
-void UserCommProtocol::packedDataToUser(const PChMessage &msg, QByteArray &dest)
+void UserCommProtocol::packedDataToUser(PChMessage &msg, QByteArray &dest)
 {
     int size=0;
     dest.append(0xff).append(0xaa);
@@ -207,6 +207,8 @@ void UserCommProtocol::packedDataToUser(const PChMessage &msg, QByteArray &dest)
     dest.append(0xff);
     dest.append(0xbb);
 
+    USERMANAGER->tryPushPraw(msg->data);
+    USERMANAGER->tryPushMsg(msg);
 }
 
 void UserCommProtocol::packedDataToUser(QByteArray &data)
