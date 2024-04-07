@@ -153,8 +153,8 @@ bool CanMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
 
     int row = index.row();
     int col = index.column();
-
     if(m_periodicMessages.size() <= row) return false;
+
     CanPeriodicMessage *msgdata = m_periodicMessages[row];
     CanMsgColumn canMsgCol = CanMsgColumn(col);
     switch (role)

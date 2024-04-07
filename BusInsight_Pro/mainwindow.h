@@ -194,8 +194,6 @@ private slots:
     void on_panelWBtn_clicked();
 
     void on_tileSubWindow_clicked(bool checked);
-
-
     void on_actionCarConfigure_triggered();
 
 private:

@@ -1,5 +1,6 @@
 #include "fbframes.h"
 #include "wizbus_error.h"
+#include <QDebug>
 using namespace ASAM::FIBEX;
 
 static inline ASAM::FIBEX::FBSignal *getSignalFromFrame(const ASAM::FIBEX::FBFrame *pFrame, const std::string &sigName)
@@ -40,7 +41,8 @@ uint8_t CalculateCRC8(const uint8_t* buf, uint8_t len,uint8_t start,uint8_t poly
 
 bool isSignalEalear(FBSignal* siga,FBSignal* sigb)
 {
-    return siga->m_bitPosition<sigb->m_bitPosition;
+    // return siga->m_bitPosition<sigb->m_bitPosition;
+    return siga->name()<sigb->name();
 }
 
 ChnFibex::ChnFibex(const std::string &chname):fibexFile(),m_ChnName(chname)
@@ -102,6 +104,11 @@ double ChnFibex::getSignalPhyValue(const QString frameName, const QString sigNam
 ASAM::FIBEX::File* ChnFibex::getFibex() const
 {
     return fibexFile;
+}
+
+void coutVectorData(const std::vector<uint8_t> &data, const std::string &head)
+{
+    qDebug()<<QString::fromStdString(head)<<QByteArray((char*)data.data(),data.size()).toHex(' ');
 }
 
 void ChnFibex::setFibex(File *file)
@@ -187,7 +194,6 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName, int index,wb_uint8_t opti
                 Data.append(counter);
                 for(auto& sig:signalList)
                 {
-
                     int s=(sig->m_bitSize) % 8==0?0:1;
                     int byteSize = sig->m_bitSize / 8 + s;
                     QByteArray mid(byteSize,0);
@@ -286,21 +292,16 @@ int ChnFibex::mkSendFrameCmd(const FibexFrameKey &key,
                             }
                         }
 
-                        /// @date: 2023.12.21 change by mahg
-                        /// @brief:信号按照在帧中先后顺序排列
                         std::sort(signalList.begin(),signalList.end(),isSignalEalear);
 
                         QByteArray Data;
                         Data.append(counter);
                         for(auto& sig:signalList)
                         {
-
                             int s=(sig->m_bitSize) % 8==0?0:1;
                             int byteSize = sig->m_bitSize / 8 + s;
                             QByteArray mid(byteSize,0);
-                            double rawValue;
-                            sig->getSigCurRawValue(rawValue);
-                            long long value = round(rawValue);
+                            long long value =sig->decode(data.data());
                             for(int i=0;i<byteSize;i++)
                             {
                                 mid[i]= value%256;
@@ -420,6 +421,13 @@ std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, 
     //BYTE[9-N]:数据
     auto data=generateData(fbFrame);
     cmd.insert(cmd.end(),data.begin(),data.end());
+    if(data.size()>64)
+    {
+        cmd.push_back(0xf8);
+        cmd.push_back(0xcc);
+        cmd.push_back(0x80);
+        cmd.push_back(0x10);
+    }
     return cmd;
 }
 
@@ -470,6 +478,15 @@ std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(const FibexFrameKey &key, int i
 
     //BYTE[9-N]:数据
     cmd.insert(cmd.end(),data.begin(),data.end());
+    /// @date: 2024.03.27 change by mahg
+    /// @brief:flexray长帧
+    if(data.size()>64)
+    {
+        cmd.push_back(0xf8);
+        cmd.push_back(0xcc);
+        cmd.push_back(0x80);
+        cmd.push_back(0x10);
+    }
     return cmd;
 }
 
@@ -520,6 +537,15 @@ std::vector<uint8_t> ChnFibex::mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, in
 
     //BYTE[9-N]:数据
     cmd.insert(cmd.end(),data.begin(),data.end());
+    /// @date: 2024.03.27 change by mahg
+    /// @brief:flexray长帧问题
+    if(data.size()>64)
+    {
+        cmd.push_back(0xf8);
+        cmd.push_back(0xcc);
+        cmd.push_back(0x80);
+        cmd.push_back(0x10);
+    }
     return cmd;
 }
 

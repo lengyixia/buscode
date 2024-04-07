@@ -2,9 +2,9 @@
 #include "ui_deviceconfig.h"
 #include "tprogressdialog.h"
 #include "projectobject.h"
-#include "connobject.h"
-#include "appmessagebox.h"
+#include "devicelinkmanager.h"
 #include "databasemanager.h"
+#include "appmessagebox.h"
 #include "utils.h"
 #include "fxrparameterinfo.h"
 
@@ -196,8 +196,8 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     connect(ui->leCan1FDBtSpt, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &DeviceConfig::on_canfdsamplepoint);
 
-    connect(this,&DeviceConfig::sendCurname,
-            &AppSingleton<ConnObject>::instance(),&ConnObject::curname);
+//    connect(this,&DeviceConfig::sendCurname,
+//            &AppSingleton<ConnObject>::instance(),&ConnObject::curname);
 
     initIpPage();
     initCycMsgPage();
@@ -583,7 +583,7 @@ void DeviceConfig::queryCyclicMesssage()
     resetCycMsgPage();
     ui->tblPeriodicMsg->setEnabled(false);
     const QString vChnName = ui->cycChnNameCb->currentText();
-    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
 
     for(int i =0;i<kCycMsgMaxRow;++i)
@@ -630,7 +630,7 @@ void DeviceConfig::configureCyclicMessage()
 {
     if(!ui->tblPeriodicMsg->isEnabled()) return;
     const QString vChnName = ui->cycChnNameCb->currentText();
-    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
 
     int ret = 0;
@@ -824,7 +824,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
 {
     ui->canGroupBox->setEnabled(false);
     const QString vChnName = QString("CAN-%1").arg(chnIdx);
-    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     ui->canGroupBox->setTitle(vChnName);
     if(rChnName.isEmpty()) return;
     ui->canGroupBox->setEnabled(true);
@@ -937,7 +937,7 @@ void DeviceConfig::configureCanSettings()
 {
     if(!ui->canGroupBox->isEnabled()) return;
     const QString vChnName = ui->canGroupBox->title();
-    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
 
     int ret = 0;
@@ -1072,7 +1072,7 @@ void DeviceConfig::queryLinSettings(int chnIdx)
     on_pbLIN1SSTDeleteAll_clicked();
     ui->linGroupBox->setEnabled(false);
     const QString vChnName = QString("LIN-%1").arg(chnIdx);
-    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     ui->linGroupBox->setTitle(vChnName);
     if(rChnName.isEmpty()) return;
     ui->linGroupBox->setEnabled(true);
@@ -1128,7 +1128,7 @@ void DeviceConfig::configureLinSettings()
 {
     if(!ui->linGroupBox->isEnabled()) return;
     const QString vChnName = ui->linGroupBox->title();
-    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
 
     int ret = 0;
@@ -1211,7 +1211,7 @@ void DeviceConfig::initLinPage()
 void DeviceConfig::queryFxrSettings(int chnIdx)
 {
     const QString vChnName = QString("FlexRay-%1").arg(chnIdx);
-    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     ui->fxrGroupBox->setEnabled(false);
     ui->fxrGroupBox->setTitle(vChnName);
     ui->cbFR1DbName->clear();
@@ -1269,7 +1269,7 @@ void DeviceConfig::configureFxrSettings()
     bool isMaster = (ui->comboBox_2->currentIndex()==0);
 
     const QString vChnName = ui->fxrGroupBox->title();
-    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
 
     int ret = 0;
@@ -1464,7 +1464,7 @@ void DeviceConfig::queryFxrDbHelper(const QString &vChnName)
 QString DeviceConfig::getFxrControllerText(const QString &vChnName,bool isMaster)
 {
     QString res;
-    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return res;
 
     int ret = 0;
@@ -1749,7 +1749,7 @@ void DeviceConfig::on_btnCan1BtList_clicked()
         chnIdx=0;
     }
     const QString vChnName = QString("CAN-%1").arg(chnIdx+1);
-    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
 
     SamplePoint sample;
@@ -1787,7 +1787,7 @@ void DeviceConfig::on_btnCan1FDBtList_clicked()
         chnIdx=0;
     }
     const QString vChnName = QString("CAN-%1").arg(chnIdx+1);
-    const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
 
     SamplePoint sample;

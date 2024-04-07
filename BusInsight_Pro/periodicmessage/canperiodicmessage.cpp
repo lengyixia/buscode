@@ -1,6 +1,6 @@
 #include "canperiodicmessage.h"
 #include "wizbus_basic.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include "databasemanager.h"
 #include "projectobject.h"
 #include "DBCHelper.h"
@@ -138,7 +138,7 @@ void CanPeriodicMessage::sendMessage()
     message.option.CanOption.option = 0;
     if(m_fd) message.option.CanOption.option |= 1<<7;
     if(m_brs) message.option.CanOption.option |= 1<<6;
-    QString realChannel = AppSingleton<ConnObject>::instance().getRealName(m_chnName);
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
     wbSendMsg(realChannel.toLatin1().data(),&message);
 
     if(m_times != 0 && ++m_finishTimes >= m_times)

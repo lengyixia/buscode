@@ -7,13 +7,14 @@
 #include "linsigmodel.h"
 #include "linsigdelegate.h"
 #include "projectobject.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include "wizbus_lin.h"
 #include "projectsavehelper.h"
 #include "graphicwidget.h"
 #include "datawindow.h"
 #include "appmessagebox.h"
 #include "signaldisplaydialog.h"
+#include "linmsgdisplaydialog.h"
 
 LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeriodicMessage *> &linPeriodicMsgs,bool isMaster, bool isCustom, QWidget *parent)
     : QWidget(parent)
@@ -62,7 +63,7 @@ void LinConfigurationWidget::setActive(bool active)
     if(this->windowTitle() != "Schedule Table")
     {
         m_active = active;
-        QString realName = AppSingleton<ConnObject>::instance().getRealName(m_channel.name);
+        QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_channel.name);
         if(realName.isEmpty()) return;
         if(!active)
         {
@@ -103,7 +104,6 @@ void LinConfigurationWidget::onLinMsgModelDataChanged(const QModelIndex &topLeft
 
 void LinConfigurationWidget::onLinSigModelDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight)
 {
-
     if(topLeft!=bottomRight || !topLeft.isValid()) return;
     m_msgModel->refresh();
 }
@@ -136,7 +136,7 @@ void LinConfigurationWidget::initMsgView(const Channel &chn, QList<LinPeriodicMe
 
     m_msgModel = new LinMsgModel(chn.name,linPeriodicMsgs,m_isMaster,this);
     ui->msgTableView->setModel(m_msgModel);
-    m_msgDelegate = new LinMsgDelegate(linPeriodicMsgs,m_isMaster,this);
+    m_msgDelegate = new LinMsgDelegate(linPeriodicMsgs,m_isMaster,m_isCustom,this);
     ui->msgTableView->setItemDelegate(m_msgDelegate);
 
     //设置列宽
@@ -246,9 +246,12 @@ void LinConfigurationWidget::addsignalDataWindow(const QString &winName, const Q
 
 void LinConfigurationWidget::setMessageFromDb()
 {
-    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(m_channel);
-    if(sigInfoList.isEmpty()) return;
-    quint32 id = std::get<2>(sigInfoList.last());
+    auto &linMsgDialog = AppSingleton<LinMsgDisplayDialog>::instance();
+    std::tuple<bool,QString,QString,quint8> selectMsg;
+    if(m_isMaster) selectMsg = linMsgDialog.getMessage();
+    else selectMsg = linMsgDialog.getMessage(m_channel);
+    auto &[ret,chnName,msgName,id] = selectMsg;
+    if(!ret) return;
 
     int row = ui->msgTableView->currentIndex().row();
     if(row == m_linPeriodicMsgs.size())//创建
@@ -256,7 +259,7 @@ void LinConfigurationWidget::setMessageFromDb()
         m_msgModel->addNewRow(m_linPeriodicMsgs.size(),m_active);
     }
     //修改数据内容
-    m_linPeriodicMsgs[row]->setDataFromDb(m_channel.name,id);
+    m_linPeriodicMsgs[row]->setDataFromDb(chnName,id);
 }
 
 void LinConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &index)
@@ -329,6 +332,7 @@ void LinConfigurationWidget::on_disableBtn_clicked()
 
 void LinConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)
 {
+    if(!index.isValid()) return;
     m_sigModel->setActivedMsgIdx(index.row());
 }
 

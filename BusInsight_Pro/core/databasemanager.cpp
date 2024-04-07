@@ -1,7 +1,7 @@
 #include "databasemanager.h"
 #include "File.h"
 #include "LdfFile.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 
 #include <QApplication>
 
@@ -10,7 +10,6 @@
 
 DataBaseManager::DataBaseManager(QObject *parent):QObject(parent)
 {
-    fxrExternalPath=QApplication::applicationDirPath() + "/DCS.dat";
 }
 
 QMap<QString, QString> DataBaseManager::getDbFilePathMap()
@@ -132,11 +131,11 @@ bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
     else if(chn.type == Channel::FxrChannel)
     {
         ASAM::FIBEX::File *file = new ASAM::FIBEX::File;
-        if(file->load(dbName,fxrExternalPath))
+        if(file->load(dbName,QApplication::applicationDirPath() + "/DCS.dat"))
         {
             m_dbFileMap[chn] = (void*)file;
             //把数据库指针交给sdk
-            const QString rChnName = AppSingleton<ConnObject>::instance().getRealName(chn.name);
+            const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
             if(!rChnName.isEmpty())
             {
                 int ret = 0;

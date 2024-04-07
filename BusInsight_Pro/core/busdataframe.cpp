@@ -1,7 +1,7 @@
 #include "busdataframe.h"
 #include "conversion.h"
 #include "utils.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include "projectobject.h"
 #include "databasemanager.h"
 
@@ -69,7 +69,7 @@ BusDataFrame::BusDataFrame()
 BusDataFrame::BusDataFrame(const std::shared_ptr<RxDataMessage> &msg)
     : rxMsg(msg)
 {
-    vChnName = AppSingleton<ConnObject>::instance().getVirualName(QString(msg->chnName));
+    vChnName = AppSingleton<DeviceLinkManager>::instance().getVirualName(QString(msg->chnName));
     currentTime = getTimestampFromTSP(msg->m_timestamp.stamp);
     absolutTime = impl.calAbsoluteTime(currentTime);
     relativeTime = impl.calRelativeTime(getFrameKey(),absolutTime);
@@ -266,7 +266,7 @@ void BusDataFrame::fillFxrDbInfo()
 
 void BusDataFrame::sendCanMessage()
 {
-    QString realChannel = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(realChannel.isEmpty()) return;
     TxDataMessage message;
     message.m_Id.canId = rxMsg->m_Id.canId;
@@ -278,7 +278,7 @@ void BusDataFrame::sendCanMessage()
 
 void BusDataFrame::sendLinMessage()
 {
-    QString realChannel = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(realChannel.isEmpty()) return;
     wbLinMasterSendHeadWithData(realChannel.toLatin1().data(),
                                 rxMsg->m_Id.linId.linId,
@@ -289,7 +289,7 @@ void BusDataFrame::sendLinMessage()
 
 void BusDataFrame::sendFxrMessage()
 {
-    QString realChannel = AppSingleton<ConnObject>::instance().getRealName(vChnName);
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(realChannel.isEmpty()) return;
 
     quint8 option = 0x04;

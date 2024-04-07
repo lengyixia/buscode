@@ -63,6 +63,6 @@ void Service_31::on_leRoutineIdentifier0x31_editingFinished()
     QByteArray arr;
     arr.append(index);
     arr.append(data);
-    setUserDefineDataArray(arr);
+    setServiceData(arr);
 }
 

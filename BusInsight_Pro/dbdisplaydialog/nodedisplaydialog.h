@@ -3,7 +3,6 @@
 
 #include "dbdisplaydialog.h"
 
-
 class NodeDisplayDialog : public DbDisplayDialog
 {
     Q_OBJECT
@@ -17,6 +16,9 @@ protected:
     bool buildModels() override;
 
 private:
+    void createCanNodeItem(QStandardItem *chnNameItem);
+    void createLinNodeItem(QStandardItem *chnNameItem);
+    void createFxrNodeItem(QStandardItem *chnNameItem);
     QList<QPair<QString,QString>> getSelectResult();
 };
 

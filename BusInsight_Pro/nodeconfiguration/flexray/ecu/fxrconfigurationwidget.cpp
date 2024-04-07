@@ -8,6 +8,7 @@
 #include "fxrsigdelegate.h"
 #include "projectobject.h"
 #include "signaldisplaydialog.h"
+#include "fxrmsgdisplaydialog.h"
 #include "databasemanager.h"
 #include "hexeditdialog.h"
 
@@ -47,6 +48,7 @@ void FxrConfigurationWidget::setActive(bool active)
     for(int i =0;i<m_fxrPeriodicMsgs.size();++i)
     {
         m_fxrPeriodicMsgs[i]->setActive(active);
+        QThread::msleep(15);
     }
 }
 
@@ -151,9 +153,12 @@ void FxrConfigurationWidget::initSigView(const Channel &chn, QList<FxrPeriodicMe
 
 void FxrConfigurationWidget::setMessageFromDb()
 {
-    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo(m_channel);
-    if(sigInfoList.isEmpty()) return;
-    const auto &[vName,sigName] = sigInfoList.last();
+    auto &fxrMsgDialog = AppSingleton<FxrMsgDisplayDialog>::instance();
+    std::tuple<bool,QString,QString,FibexFrameKey> selectMsg;
+    if(m_fromEcu) selectMsg = fxrMsgDialog.getMessage(m_channel);
+    else selectMsg = fxrMsgDialog.getMessage();
+    auto &[ret,chnName,msgName,key] = selectMsg;
+    if(!ret) return;
 
     int row = ui->msgTableView->currentIndex().row();
     if(row == m_fxrPeriodicMsgs.size())//创建
@@ -161,11 +166,7 @@ void FxrConfigurationWidget::setMessageFromDb()
         m_msgModel->addNewRow(m_fxrPeriodicMsgs.size(),m_active);
     }
     //修改数据内容
-    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vName);
-    if(!network) return;
-    auto [sig,frame] = network->findSignalAndFrameByName(sigName);
-    if(!sig) return;
-    m_fxrPeriodicMsgs[row]->setDataFromDb(FibexFrameKey(frame->m_slotId,frame->m_baseCycle,frame->m_cycleRepetition),frame);
+    m_fxrPeriodicMsgs[row]->setDataFromDb(chnName,key);
 }
 
 void FxrConfigurationWidget::addsignalselect(const QString &winName, const QString &signalName)
@@ -224,6 +225,7 @@ void FxrConfigurationWidget::addsignalDataWindow(const QString &winName, const Q
 
 void FxrConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)
 {
+    if(!index.isValid()) return;
     m_sigModel->setActivedMsgIdx(index.row());
 }
 

@@ -15,7 +15,6 @@
 #include "traceproxymodel.h"
 #include "tracefoldmodel.h"
 #include "filtertreewidget.h"
-#include "connobject.h"
 #include "projectobject.h"
 #include "blflogwritter.h"
 #include "conversion.h"

@@ -339,7 +339,7 @@ void UpdateDevDialog::runUpdate()
     //等待下位机建立链接
     QElapsedTimer time;
     time.start();
-    updateClientp("SZUNNAME");
+    updateClientp("SZUNKNOWN");
     if(p_client.isNull()&&time.elapsed()>1000*10)
     {
         emit updateError("Update Err:Device lost link");

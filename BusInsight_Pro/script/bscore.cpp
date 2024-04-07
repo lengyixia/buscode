@@ -11,7 +11,7 @@
 #include <QMutexLocker>
 #include "wizbus_basic.h"
 #include "wizbus_can.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include "sendcanmsgwidget.h"
 #include "canconfigurationwidget.h"
 #include "canperiodicmessage.h"
@@ -142,7 +142,7 @@ int BsCore::deleteTimer(const QString &timerName, const QString &moduleName)
 int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
 {
     int bus = XCD_CONSTANTS::getBusIndex(busName);
-    QString realChannel = AppSingleton<ConnObject>::instance().getRealName(curChannel);
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(curChannel);
     TxDataMessage message;
     message.m_Id.canId = slotID;
     message.dataLen = data.count();

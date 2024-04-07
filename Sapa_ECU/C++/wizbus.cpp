@@ -46,7 +46,6 @@ void Wizbus::runSimulation()
     }
 }
 
-
 void Wizbus::getAllPort()
 {
     wb_int8_t portchar[1024];
@@ -81,8 +80,6 @@ void Wizbus::setCanfdEnable(const QString &port, bool enable, const QString &str
     wbSetCanfdOption(port.toLatin1().data(),enable,false);
     wbEnableDoCanCanfd(port.toLatin1().data(),enable,str.toInt());
 }
-
-
 
 void Wizbus::closePort()
 {

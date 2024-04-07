@@ -8,7 +8,7 @@
 #include <QSpacerItem>
 #include "appinputdialog.h"
 #include "appmessagebox.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include "wizbus_basic.h"
 #include "wizbus_error.h"
 
@@ -49,8 +49,7 @@ MappingLoadRow::MappingLoadRow(const Channel &chn,QWidget *parent)
 
 MappingLoadRow::~MappingLoadRow()
 {
-    ConnObject &obj = AppSingleton<ConnObject>::instance();
-    obj.unbindChnName(m_channel.name);
+    AppSingleton<DeviceLinkManager>::instance().unbindChannel(m_channel.name);
 }
 
 QPair<QString, QString> MappingLoadRow::getRowData()
@@ -62,8 +61,7 @@ void MappingLoadRow::onBindBtnClicked()
 {
     QString title = isChinese ? "绑定通道" : "Bind Channel";
     QString labText = isChinese ? QString("请选择真实通道 %1").arg(m_channel.name) : QString("Please select the real channel mapping to %1").arg(m_channel.name);
-    ConnObject &obj = AppSingleton<ConnObject>::instance();
-    QList<Channel> chnList = obj.getAvilChnList();
+    QList<Channel> chnList = AppSingleton<DeviceLinkManager>::instance().getValidChnList();
     QStringList itemList;
     for(int i =0;i<chnList.size();++i)
     {
@@ -97,7 +95,7 @@ void MappingLoadRow::onUnbindBtnClicked()
 
 void MappingLoadRow::showEvent(QShowEvent *event)
 {
-    QString rname = AppSingleton<ConnObject>::instance().getRealName(m_channel.name);
+    QString rname = AppSingleton<DeviceLinkManager>::instance().getRealName(m_channel.name);
     m_rChnLineEdit->setText(rname);
     return QWidget::showEvent(event);
 }

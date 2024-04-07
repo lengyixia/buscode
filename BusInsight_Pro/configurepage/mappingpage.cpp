@@ -2,7 +2,7 @@
 #include "ui_mappingpage.h"
 #include "projectobject.h"
 #include "mappingloadrow.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include "appmessagebox.h"
 #include <QSet>
 
@@ -55,13 +55,16 @@ void MappingPage::onEthNumChange(int num)
 
 void MappingPage::on_Ok_clicked()
 {
-    ConnObject &obj = AppSingleton<ConnObject>::instance();
-    QList<QPair<QString,QString>> pairList;
+    DeviceLinkManager &obj = AppSingleton<DeviceLinkManager>::instance();
+    obj.unbindAllChannel();
+    bool flag = true;
     for(int i =0;i<m_mappingLoadRowList.size();++i)
     {
-        pairList.append(m_mappingLoadRowList[i]->getRowData());
+        auto [vName,rName] = m_mappingLoadRowList[i]->getRowData();
+        if(rName.isEmpty()) continue;
+        flag = obj.bindChannel(vName,rName) && flag;
     }
-    bool flag = obj.bindChannels(pairList);
+    emit obj.bindChnChanged();
     close();
 
     if(!flag)
@@ -79,11 +82,11 @@ void MappingPage::on_Cancel_clicked()
 
 void MappingPage::showEvent(QShowEvent *)
 {
-    QMap<QString,QString> m = AppSingleton<ConnObject>::instance().getRToVMap();
+    QMap<QString,QString> m = AppSingleton<DeviceLinkManager>::instance().getDevConnMap();
     MappingLoadRow::m_curUsedRname.clear();
     for(auto it = m.cbegin();it!=m.cend();++it)
     {
-        MappingLoadRow::m_curUsedRname.insert(it.key());
+        MappingLoadRow::m_curUsedRname.insert(it.value());
     }
 }
 

@@ -15,8 +15,7 @@ private:
     void setConnStatus(bool isconn);
 
 private slots:
-    void onBindNewChannel(const QString &rname,const QString &vname);
-    void onUnbindNewChannel(const QString &rname,const QString &vname);
+    void onBindChnChanged();
 
 private:
     static constexpr QSize m_connlabSize = QSize(32,32);

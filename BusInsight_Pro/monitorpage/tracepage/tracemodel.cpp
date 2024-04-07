@@ -209,9 +209,9 @@ void TraceModel::expanded(const QModelIndex &index)
     {
         int startIdx = i * 16;
         int len = qMin(16,dataframe->rxMsg->dataLeng-startIdx);
-        QByteArray trunk((char*)(dataframe->rxMsg->data),dataframe->rxMsg->dataLeng);
+        QByteArray trunk((char*)(dataframe->rxMsg->data+startIdx),len);
         QList<QVariant> detaildata;
-        detaildata << QString("0x%1: %2").arg(startIdx/16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk));
+        detaildata << QString("0x%1: %2").arg(i*16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk));
         lengthitem->appendChild(new TraceItem(3,detaildata,lengthitem));
     }
     endInsertRows();
@@ -305,6 +305,10 @@ void TraceModel::recursivelySearching(QAbstractItemModel *model, const QModelInd
         for (int col = 0; col < colCount; ++col)
         {
             QModelIndex index = model->index(row, col, parent);
+//            if (index.isValid() && model->hasChildren(index))
+//            {
+//                model.
+//            }
             if (model->data(index).toString().contains(text, Qt::CaseInsensitive))
             {
                 result.push_back(index);

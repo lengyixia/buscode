@@ -1,5 +1,4 @@
 #include "blflogwritter.h"
-#include "connobject.h"
 #include "conversion.h"
 #include "logformat.h"
 

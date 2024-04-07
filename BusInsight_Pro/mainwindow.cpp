@@ -20,7 +20,7 @@
 #include "sendcanmsgtask.h"
 #include "recvhandle.h"
 #include "recvthread.h"
-#include "connobject.h"
+#include "devicelinkmanager.h"
 #include <QMdiArea>
 #include "aboutdialog.h"
 #include "databasemanager.h"
@@ -570,8 +570,8 @@ MainWindow::MainWindow(QWidget *parent)
     m_recvThread = new RecvThread(this);
     connect(m_recvThread,&RecvThread::recvNewMsg,&AppSingleton<RecvHandle>::instance(),&RecvHandle::onRecvNewMsg,Qt::QueuedConnection);
 
-    //实例化ConnObject,为了监听端口的连接
-    AppSingleton<ConnObject>::instance();
+    //初始化DeviceLinkManager,为了监听端口的连接
+    AppSingleton<DeviceLinkManager>::instance().init();
 
     //设置默认接口数量
     interfacepage = new InterfacePage(this);
@@ -1321,7 +1321,7 @@ void MainWindow::on_projectStartBtn_clicked()
     else //开始项目
     {
         //如果绑定的channel数量不等于项目的channel数量，需要提示
-        if(proObj.getAllProjectChnNum() != AppSingleton<ConnObject>::instance().getUsedRealChnNum())
+        if(proObj.getAllProjectChnNum() != AppSingleton<DeviceLinkManager>::instance().getValidChnNum())
         {
             QString title = "Please confirm start";
             QString content = "Detected unbind ports in the project,do you want to continue starting the project?";

@@ -122,6 +122,7 @@ void ReplayParseThread::run()
             }
             default:
             {
+                bSuccess = bSuccess && BLSkipObject(m_blfFile, &base);
                 break;
             }
         }
@@ -338,12 +339,27 @@ void ReplaySendThread::sendOneRound()
 
         if(sendtime > 1000000)//1毫秒
         {
-            emit logDataReadyRead(frames);
-            frames.clear();
+            sendLogFrame(frames);
             sendtime = 0;
         }
     }
 
     //如果frames中还有缓存，需要发送出去
-    if(frames.size()!=0) emit logDataReadyRead(frames);
+    if(frames.size()!=0) sendLogFrame(frames);
+}
+
+void ReplaySendThread::sendLogFrame(std::vector<std::shared_ptr<BusDataFrame> > &dataFrames)
+{
+    if(m_replayInfo.isOnline)
+    {
+        for(auto &frame : dataFrames)
+        {
+            frame->sendMessage();
+        }
+    }
+    else
+    {
+        emit logDataReadyRead(dataFrames);
+    }
+    dataFrames.clear();
 }

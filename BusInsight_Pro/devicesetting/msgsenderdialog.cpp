@@ -1,6 +1,5 @@
 ﻿#include "msgsenderdialog.h"
 #include "ui_msgsenderdialog.h"
-#include "connobject.h"
 #include "appmessagebox.h"
 
 #include <QDebug>
