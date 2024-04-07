@@ -10,7 +10,6 @@
 #include "lincustomnode.h"
 #include "linschedulenode.h"
 #include "fxrpredefinednode.h"
-#include "databasemanager.h"
 #include "appsingleton.h"
 #include "canconfigurationwidget.h"
 #include "projectobject.h"

@@ -1,6 +1,5 @@
 #include "linschedulenode.h"
 #include "linscheduledialog.h"
-#include "databasemanager.h"
 
 LinScheduleNode::LinScheduleNode(const QString &chnName, QWidget *parent)
     : VirtualNode(chnName,parent)
