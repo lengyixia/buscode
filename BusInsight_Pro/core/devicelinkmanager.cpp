@@ -26,6 +26,21 @@ QList<Channel> DeviceLinkManager::getValidChnList()
     return m_validChnList;
 }
 
+QList<Channel> DeviceLinkManager::getUnusedChnList()
+{
+    QReadLocker locker(&m_rwMutex);
+    QList<Channel> ret;
+    for(auto &chn : m_validChnList)
+    {
+        QString vChnName = m_devConnMap.key(chn.name,QString());
+        if(vChnName.isEmpty())
+        {
+            ret.push_back(chn);
+        }
+    }
+    return ret;
+}
+
 int DeviceLinkManager::getValidChnNum()
 {
     QReadLocker locker(&m_rwMutex);
@@ -76,14 +91,13 @@ void DeviceLinkManager::unbindAllChannel()
 QString DeviceLinkManager::getVirualName(const QString &rName)
 {
     QReadLocker locker(&m_rwMutex);
-    return m_devConnMap.value(rName,QString());
+    return m_devConnMap.key(rName,QString());
 }
 
 QString DeviceLinkManager::getRealName(const QString &vName)
 {
     QReadLocker locker(&m_rwMutex);
-    if(m_devConnMap.contains(vName)) return m_devConnMap[vName];
-    return QString();
+    return m_devConnMap.value(vName,QString());
 }
 
 QMap<QString, QString> DeviceLinkManager::getDevConnMap()

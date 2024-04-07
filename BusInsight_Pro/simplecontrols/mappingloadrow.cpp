@@ -9,12 +9,9 @@
 #include "appinputdialog.h"
 #include "appmessagebox.h"
 #include "devicelinkmanager.h"
+
 #include "wizbus_basic.h"
 #include "wizbus_error.h"
-
-
-extern bool isChinese;
-QSet<QString> MappingLoadRow::m_curUsedRname;
 
 MappingLoadRow::MappingLoadRow(const Channel &chn,QWidget *parent)
     : QWidget(parent)
@@ -25,16 +22,8 @@ MappingLoadRow::MappingLoadRow(const Channel &chn,QWidget *parent)
     m_rChnLineEdit = new QLineEdit;
     m_rChnLineEdit->setReadOnly(true);
     m_rChnLineEdit->setFixedWidth(200);
-    if (isChinese)
-    {
-        m_bindBtn = new QPushButton("选择");
-        m_unbindBtn = new QPushButton("取消选择");
-    }
-    else
-    {
-        m_bindBtn = new QPushButton("Select");
-        m_unbindBtn = new QPushButton("Deselect");
-    }
+    m_bindBtn = new QPushButton(tr("Select"));
+    m_unbindBtn = new QPushButton(tr("Deselect"));
     QHBoxLayout *mainLayout = new QHBoxLayout(this);
     mainLayout->setContentsMargins(0,0,0,0);
     mainLayout->addWidget(m_nameLabel);
@@ -57,10 +46,45 @@ QPair<QString, QString> MappingLoadRow::getRowData()
     return qMakePair(m_channel.name,m_rChnLineEdit->text());
 }
 
+bool MappingLoadRow::bind(const QString &rChnName,bool needTip)
+{
+    unbind();
+    QString vChnName = m_nameLabel->text();
+
+    DeviceLinkManager &dlManager = AppSingleton<DeviceLinkManager>::instance();
+    if(!dlManager.getVirualName(rChnName).isEmpty())
+    {
+        if(needTip)
+        {
+            QString title = tr("Bind Failed");
+            QString content = tr("Port %1 is already occupied.").arg(rChnName);
+            AppMessageBox::critical(this,title,content);
+        }
+        return false;
+    }
+    if(!dlManager.bindChannel(vChnName,rChnName))
+    {
+        if(needTip)
+        {
+            QString title = tr("Bind Failed");
+            QString content = tr("An error occurred while binding port %1.").arg(rChnName);
+            AppMessageBox::critical(this,title,content);
+        }
+        return false;
+    }
+    m_rChnLineEdit->setText(rChnName);
+    return true;
+}
+
+void MappingLoadRow::unbind()
+{
+    QString vChnName = m_nameLabel->text();
+    AppSingleton<DeviceLinkManager>::instance().unbindChannel(vChnName);
+    m_rChnLineEdit->clear();
+}
+
 void MappingLoadRow::onBindBtnClicked()
 {
-    QString title = isChinese ? "绑定通道" : "Bind Channel";
-    QString labText = isChinese ? QString("请选择真实通道 %1").arg(m_channel.name) : QString("Please select the real channel mapping to %1").arg(m_channel.name);
     QList<Channel> chnList = AppSingleton<DeviceLinkManager>::instance().getValidChnList();
     QStringList itemList;
     for(int i =0;i<chnList.size();++i)
@@ -68,34 +92,20 @@ void MappingLoadRow::onBindBtnClicked()
         if(m_channel.type != chnList[i].type) continue;
         itemList.push_back(chnList[i].name);
     }
-    const QString nochn = isChinese ? "未检测到物理端口" :"No channel have been detected";
+    const QString nochn = tr("No channel have been detected");
     if(itemList.size()==0) itemList << nochn;
+
+    QString title = tr("Bind Channel");
+    QString labText = tr("Please select the real channel mapping to %1").arg(m_channel.name);
     bool ok;
     QString rChnName = AppInputDialog::getItem(this,title,labText,itemList,&ok);
     QString letText = m_rChnLineEdit->text();
     if(!ok || rChnName==nochn || rChnName == letText) return;
 
-    if(m_curUsedRname.contains(rChnName))
-    {
-        QString name = isChinese ? "绑定失败" : "Mapping Failed";
-        QString info = isChinese ? QString("端口%1被占用。").arg(rChnName) : QString("Port %1 is already occupied.").arg(rChnName);
-        AppMessageBox::critical(this,name,info);
-        return;
-    }
-    m_rChnLineEdit->setText(rChnName);
-    m_curUsedRname.insert(rChnName);
-    m_curUsedRname.remove(letText);
+    bind(rChnName,true);
 }
 
 void MappingLoadRow::onUnbindBtnClicked()
 {
-    m_curUsedRname.remove(m_rChnLineEdit->text());
-    m_rChnLineEdit->clear();
-}
-
-void MappingLoadRow::showEvent(QShowEvent *event)
-{
-    QString rname = AppSingleton<DeviceLinkManager>::instance().getRealName(m_channel.name);
-    m_rChnLineEdit->setText(rname);
-    return QWidget::showEvent(event);
+    unbind();
 }
