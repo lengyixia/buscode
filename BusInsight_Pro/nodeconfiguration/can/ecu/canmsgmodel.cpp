@@ -309,13 +309,10 @@ void CanMsgModel::copyRow(int row, const QModelIndex &parent)
 {
     if(row<0 || row>=m_periodicMessages.size()) return;
 
-    beginInsertRows(parent, row, row);
     CanPeriodicMessage *cpm = new CanPeriodicMessage(*m_periodicMessages[row]);
     m_periodicMessages.insert(row,cpm);
+    beginInsertRows(parent, row, row);
     endInsertRows();
-
-    //结束时刷新界面
-    //connect(cpm,&CanPeriodicMessage::sendOver,this,&CanMsgModel::refresh);
 }
 
 void CanMsgModel::refresh()
