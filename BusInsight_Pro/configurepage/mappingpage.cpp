@@ -145,7 +145,7 @@ void MappingPage::on_okBtn_clicked()
 
     if(!flag)
     {
-        AppMessageBox::information(this,tr("Bind Error"),tr("%1 and %2 are bound to the same channel").arg(errorPair.first,errorPair.second));
+        AppMessageBox::information(this,tr("Bind Error"),tr("%1 and %2 are bound to the same channel.").arg(errorPair.first,errorPair.second));
         return;
     }
 

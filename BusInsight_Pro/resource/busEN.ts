@@ -153,82 +153,82 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="332"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="329"/>
         <source>Message Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="335"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="332"/>
         <source>Message Parameters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="337"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="334"/>
         <source>Identifier</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="341"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="338"/>
         <source>Channel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="345"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="342"/>
         <source>Format</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="349"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="346"/>
         <source>Brs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="353"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="350"/>
         <source>DataLen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="358"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="355"/>
         <source>Triggering</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="360"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="357"/>
         <source>Enable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="365"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="362"/>
         <source>Period</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="370"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="367"/>
         <source>Delay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="375"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="372"/>
         <source>Times</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="382"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="379"/>
         <source>Data Field</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="385"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="382"/>
         <source>%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="390"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="387"/>
         <source>+</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="396"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="393"/>
         <source>Comment</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3281,33 +3281,17 @@ Setting   </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="59"/>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="69"/>
-        <source>Bind Failed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="60"/>
-        <source>Port %1 is already occupied.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="70"/>
-        <source>An error occurred while binding port %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="95"/>
+        <location filename="../simplecontrols/mappingloadrow.cpp" line="98"/>
         <source>No channel have been detected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="98"/>
+        <location filename="../simplecontrols/mappingloadrow.cpp" line="101"/>
         <source>Bind Channel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="99"/>
+        <location filename="../simplecontrols/mappingloadrow.cpp" line="102"/>
         <source>Please select the real channel mapping to %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3351,28 +3335,37 @@ Setting   </source>
     </message>
     <message>
         <location filename="../configurepage/mappingpage.ui" line="195"/>
+        <source>Ok</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../configurepage/mappingpage.ui" line="202"/>
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../configurepage/mappingpage.cpp" line="53"/>
-        <location filename="../configurepage/mappingpage.cpp" line="147"/>
+        <location filename="../configurepage/mappingpage.cpp" line="148"/>
+        <location filename="../configurepage/mappingpage.cpp" line="190"/>
         <source>Bind Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../configurepage/mappingpage.cpp" line="53"/>
-        <location filename="../configurepage/mappingpage.cpp" line="147"/>
+        <location filename="../configurepage/mappingpage.cpp" line="148"/>
+        <source>%1 and %2 are bound to the same channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../configurepage/mappingpage.cpp" line="190"/>
         <source>Some ports failed to bind.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../configurepage/mappingpage.cpp" line="104"/>
+        <location filename="../configurepage/mappingpage.cpp" line="82"/>
         <source>Tip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../configurepage/mappingpage.cpp" line="104"/>
+        <location filename="../configurepage/mappingpage.cpp" line="82"/>
         <source>No idle ports detected.</source>
         <translation type="unfinished"></translation>
     </message>
