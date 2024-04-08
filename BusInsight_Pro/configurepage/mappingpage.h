@@ -17,19 +17,23 @@ public:
     explicit MappingPage(QWidget *parent = nullptr);
     ~MappingPage();
 
-public slots:
+    void resetMapping(const QMap<QString,QString> &vrMap);
+
+protected:
+    void showEvent(QShowEvent *) override;
+
+private slots:
     void onCanNumChange(int num);
     void onLinNumChange(int num);
     void onFxrNumChange(int num);
     void onEthNumChange(int num);
 
-    void on_Ok_clicked();
-    void on_Cancel_clicked();
-
-protected:
-    void showEvent(QShowEvent *) override;
+    void on_autoBtn_clicked();
+    void on_okBtn_clicked();
+    void on_closeBtn_clicked();
 
 private:
+    void bindAll();
     void setControlRowNum(Channel::ChannelType type,QVBoxLayout *layout,const QString &prefix,int num);
 
 private:

@@ -48,7 +48,7 @@ private:
     QStringList m_historyPath;          //最近访问的项目路径
     bool m_running = false;             //项目是否start
     QMap<int,int> m_channelNumMap;      //保存每种类型chn的数量
-    qint64 timeStart =0 ;                   //项目开始时间
+    qint64 timeStart =0 ;               //项目开始时间
 };
 
 #endif // PROJECTOBJECT_H

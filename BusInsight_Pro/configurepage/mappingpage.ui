@@ -183,16 +183,23 @@
       </spacer>
      </item>
      <item>
-      <widget class="QPushButton" name="Ok">
+      <widget class="QPushButton" name="autoBtn">
        <property name="text">
-        <string>OK</string>
+        <string>Auto Mapping</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QPushButton" name="Cancel">
+      <widget class="QPushButton" name="okBtn">
        <property name="text">
-        <string>Cancel</string>
+        <string>Ok</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="closeBtn">
+       <property name="text">
+        <string>Close</string>
        </property>
       </widget>
      </item>

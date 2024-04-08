@@ -135,8 +135,6 @@ private slots:
     void disConnectWizbus();//与下位机断开连接
     int  connectToWizbus(); //连接下位机
     void analysisCommandAnswer(QString &string, PByteArr &arr);
-
-
     //当正在升级固件时此函数不发任何数据
     int checkUnswerFunction(int userId, QByteArray head, QDateTime settime, QString &name, PByteArr& rec);
     void setIsUpgrade(bool toValue);

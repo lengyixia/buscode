@@ -5,6 +5,8 @@
 #include <QPushButton>
 #include <QHBoxLayout>
 #include <QFileDialog>
+
+#include "appmessagebox.h"
 #include "databasemanager.h"
 #include "appsingleton.h"
 
@@ -52,6 +54,19 @@ QPair<QString, QString> DatabaseLoadRow::getRowData()
     return qMakePair(m_channel.name,m_pathLineEdit->text());
 }
 
+bool DatabaseLoadRow::loadDbFile(const QString &fileName)
+{
+    bool ret = AppSingleton<DataBaseManager>::instance().loadDatabase(m_channel,fileName);
+    m_pathLineEdit->setText(ret ? fileName : QString());
+    return ret;
+}
+
+void DatabaseLoadRow::unloadDbFile()
+{
+    AppSingleton<DataBaseManager>::instance().unLoadDatabase(m_channel);
+    m_pathLineEdit->clear();
+}
+
 void DatabaseLoadRow::onLoadBtnClicked()
 {
     QString caption;
@@ -77,23 +92,19 @@ void DatabaseLoadRow::onLoadBtnClicked()
         Q_ASSERT(false);
     }
 
-    if(caption.isEmpty()) return;
     QString filepath = QFileDialog::getOpenFileName(this,caption,lastPath,filter);
     if(!filepath.isEmpty())
     {
-        m_pathLineEdit->setText(filepath);
         lastPath = QFileInfo(filepath).path();
+    }
+
+    if(!loadDbFile(filepath))
+    {
+        AppMessageBox::critical(this,tr("Database Load Error"),tr("An error occurred while loading database."));
     }
 }
 
 void DatabaseLoadRow::onUnloadBtnClicked()
 {
-    m_pathLineEdit->clear();
-}
-
-void DatabaseLoadRow::showEvent(QShowEvent *event)
-{
-    QString path = AppSingleton<DataBaseManager>::instance().getDbFilePath(m_channel.name);
-    m_pathLineEdit->setText(path);
-    return QWidget::showEvent(event);
+    unloadDbFile();
 }

@@ -482,16 +482,6 @@ void CANConnManager::getAllAvailblePorts(QByteArray &arr)
         for (int i=0;i<allkeys.size();i++)
         {
             QStringList protoc;
-            /// @date: 2023.11.21 change by mahg
-            /// @brief:iengine把端口的index也发给SDK
-//            for(auto& sf:protoMap[allkeys[i]])
-//            {
-//                if(!PortList.contains(sf))
-//                {
-//                    protoc<<sf;
-//                    PortList<<sf;
-//                }
-//            }
             auto& llst=protoMap[allkeys[i]];
             for(int i=0;i<llst.size();i++)
             {

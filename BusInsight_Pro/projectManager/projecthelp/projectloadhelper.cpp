@@ -16,7 +16,6 @@
 #include "fxrpanelwidget.h"
 
 #include "projectobject.h"
-#include "devicelinkmanager.h"
 #include "databasemanager.h"
 #include "appmessagebox.h"
 #include "projectsavehelper.h"
@@ -26,7 +25,6 @@ extern bool isChinese;
 ProjectLoadHelper::ProjectLoadHelper(MainWindow &mainWindow)
     : m_mainWindow(mainWindow)
 {
-
 }
 
 void ProjectLoadHelper::loadProject(const QString &path)
@@ -109,23 +107,12 @@ void ProjectLoadHelper::loadMappingWindow()
 
     PAttriArray chnArray = module->getAttribudeArray("vTor");
     const QVariantMap &content = chnArray->getAttriMap();
-    DeviceLinkManager &dlManager = AppSingleton<DeviceLinkManager>::instance();
-    QList<Channel> avilChnList = dlManager.getValidChnList();
-    QList<QPair<QString,QString>> pairList;
-    dlManager.unbindAllChannel();
-    bool flag = true;
-    for(auto it = content.cbegin();it!=content.cend();++it)
+    QMap<QString,QString> vrMap;
+    for(auto it=content.begin();it!=content.end();++it)
     {
-        flag = dlManager.bindChannel(it.key(),it.value().toString()) && flag;
+        vrMap.insert(it.key(),it.value().toString());
     }
-    emit dlManager.bindChnChanged();
-
-    if(!flag)
-    {
-        QString map = isChinese? "Mpping Failed" : "绑定失败";
-        QString title = isChinese? "Could not find some saved ports." : "找不到一些保存的端口.";
-        AppMessageBox::critical(nullptr,map,title);
-    }
+    m_mainWindow.mappingpage->resetMapping(vrMap);
 }
 
 void ProjectLoadHelper::loadDatabaseWindow(const QString &proPath)
@@ -134,8 +121,7 @@ void ProjectLoadHelper::loadDatabaseWindow(const QString &proPath)
 
     PAttriArray pathArray = module->getAttribudeArray("Path");
     const QVariantMap &content = pathArray->getAttriMap();
-    DataBaseManager &obj = AppSingleton<DataBaseManager>::instance();
-    bool flag = true;
+    QMap<QString,QString> pathMap;
     for(auto it = content.cbegin();it!=content.cend();++it)
     {
         const QString chnName = it.key();
@@ -148,22 +134,9 @@ void ProjectLoadHelper::loadDatabaseWindow(const QString &proPath)
                                    .arg(QFileInfo(path).fileName());
             if(QFileInfo(path).isFile()) { dbName = path;}
         }
-
-        if(dbName.isEmpty())
-        {
-            flag = false;
-            continue;
-        }
-
-        flag = obj.loadDatabase(Channel(Channel::getTypeByStr(chnName),chnName),dbName) && flag;
+        pathMap.insert(chnName,dbName);
     }
-
-    if(!flag)
-    {
-        QString map = isChinese? "Database Load Error" : "数据库加载失败";
-        QString title = isChinese? "An error occurred while loading database." : "加载数据库时出错.";
-        AppMessageBox::critical(nullptr,map,title);
-    }
+    m_mainWindow.databasepage->resetDbFilePath(pathMap);
 }
 
 void ProjectLoadHelper::loadHardwareWindow()

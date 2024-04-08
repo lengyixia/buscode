@@ -19,6 +19,8 @@ public:
     static QString getText(QWidget *parent,const QString &title,const QString &text,const QString &defaultInput = "",bool *ok = nullptr);
     static QString getItem(QWidget *parent,const QString &title,const QString &text,const QStringList &items,bool *ok = nullptr);
 
+    QString getInputText() { return m_inputText; }
+
 private:
     void initControl(const QString &title,const QString &text,QWidget *w);
 

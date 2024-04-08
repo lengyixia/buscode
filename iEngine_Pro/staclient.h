@@ -9,7 +9,7 @@
 
 class StaClientPrivate;
 class StaServer;
-
+using PortClient=QPair<QString,int>;
 //用户端连接类
 class StaClient : public QTcpSocket
 {
@@ -22,7 +22,6 @@ public:
     int getClientSocketDescriptor();
     QString getClientAddress();
 
-    bool ifIsListenPort(const QString& alias);
     bool ifIsMyId(int id);
 
 public slots:
@@ -41,8 +40,8 @@ signals:
     void clientDisconnect(int);
     void writeToSocketError(int);
     void finishWork();
-    void portAdded(const QString& str);
-    void portRemoved(const QStringList& str);
+    void portAdded(const QString& str,int);
+    void portRemoved(const QList<PortClient>&);
     void SendMessageToDev(PLPChMessage msg);
 protected:
 
@@ -53,7 +52,6 @@ private:
     QStringList listenPortList;
     QTimer* sendToUserDlay;
     moodycamel::ConcurrentQueue<PChMessage> TxBuffer;
-
 
     void addConnectAlias(const QString&);//增加监视的设备
     void removeConnectAlias(const QString&); //删除监视的设备

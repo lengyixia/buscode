@@ -188,8 +188,10 @@ void StaClient::quit()
     sendBufferToUser();
     sendToUserDlay->stop();
     sendToUserDlay->deleteLater();
-
-    emit portRemoved(listenPortList);
+    QList<PortClient> list;
+    for(auto& port:listenPortList)
+        list<<qMakePair(port,myClientId);
+    emit portRemoved(list);
     this->close();
     emit finishWork();
 }
@@ -239,7 +241,7 @@ void StaClient::addConnectAlias(const QString & name)
     if(listenPortList.contains(name))
         return;
     listenPortList<<name;
-    emit portAdded(name);
+    emit portAdded(name,myClientId);
 }
 
 void StaClient::removeConnectAlias(const QString & name)
@@ -247,8 +249,8 @@ void StaClient::removeConnectAlias(const QString & name)
     if(!listenPortList.contains(name))
         return;
     listenPortList.removeOne(name);
-    QStringList list;
-    list<<name;
+    QList<PortClient> list;
+    list<<qMakePair(name,myClientId);
     emit portRemoved(list);
 }
 
@@ -261,11 +263,6 @@ int StaClient::getClientSocketDescriptor()
 QString StaClient::getClientAddress()
 {
     return d_ptr->m_sAddress;
-}
-
-bool StaClient::ifIsListenPort(const QString &alias)
-{
-    return listenPortList.contains(alias);
 }
 
 bool StaClient::ifIsMyId(int id)

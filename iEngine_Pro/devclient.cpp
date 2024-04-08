@@ -503,22 +503,57 @@ void DevClient::recDevData(PBList list)
               }
               else //数据
               {
-                  if(!(getPortIsValid(portname)&&
-                        UserClientManager::instance()->getPortIsListen(portname)))
+                  if(!getPortIsValid(portname))
                       continue;
-                  PChMessage msg;
-                  if(USERMANAGER->tryGetMsg(msg))
+                  auto list=USERMANAGER->getPortListener(portname);
+                  int size=list.size();
+                  if(size==1) //只有一个设备收听该端口效率高
                   {
-                      msg->name=std::move(portname);
-                      msg->data=data;
-                      msg->isPortData=true;
+                      PChMessage msg;
+                      if(USERMANAGER->tryGetMsg(msg))
+                      {
+                          msg->name=std::move(portname);
+                          msg->data=std::move(data);
+                          msg->isPortData=true;
+                          msg->userid=list.at(0);
+                      }
+                      else
+                      {
+                          msg=std::make_shared<ChMessage>(list.at(0),std::move(portname),std::move(data));
+                          msg->isPortData=true;
+                      }
+                      msgList->append(msg);
                   }
-                  else
+                  else if(size>1)
                   {
-                      msg=std::make_shared<ChMessage>(std::move(portname),std::move(data));
-                      msg->isPortData=true;
+                  //多个用户收听该端口效率低,主要消耗在端口名和数据的拷贝
+                      for(auto& user:list)
+                      {
+                          PByteArr arrdata;
+                          if(USERMANAGER->tryGetPraw(arrdata))
+                          {
+                              *arrdata=*data;
+                          }
+                          else
+                              arrdata=std::make_shared<QByteArray>(*data);
+
+                          PChMessage msg;
+                          if(USERMANAGER->tryGetMsg(msg))
+                          {
+                              msg->name=portname;
+                              msg->data=arrdata;
+                              msg->isPortData=true;
+                              msg->userid=user;
+                          }
+                          else
+                          {
+                              msg=std::make_shared<ChMessage>(user,portname,arrdata);
+                              msg->isPortData=true;
+                          }
+                          msgList->append(msg);
+                      }
                   }
-                  msgList->append(msg);
+
               }
           }
         }

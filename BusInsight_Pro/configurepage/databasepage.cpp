@@ -30,6 +30,33 @@ DatabasePage::~DatabasePage()
     delete ui;
 }
 
+void DatabasePage::resetDbFilePath(const QMap<QString, QString> &pathMap)
+{
+    bool flag = true;
+    for(auto &dbRow : m_dbLoadRowList)
+    {
+        auto [vName,path] = dbRow->getRowData();
+        if(!path.isEmpty())
+        {
+            dbRow->unloadDbFile();
+        }
+        if(pathMap.contains(vName))
+        {
+            if(pathMap[vName].isEmpty())
+            {
+                flag = false;
+                continue;
+            }
+            flag = dbRow->loadDbFile(pathMap[vName]) && flag;
+        }
+    }
+
+    if(!flag)
+    {
+        AppMessageBox::critical(nullptr,tr("Database Load Error"),tr("An error occurred while loading database."));
+    }
+}
+
 void DatabasePage::onCanNumChange(int num)
 {
     setControlRowNum(Channel::CanChannel,ui->canLayout,"CAN",num);
@@ -50,32 +77,32 @@ void DatabasePage::onEthNumChange(int num)
     setControlRowNum(Channel::EthChannel,ui->ethernetLayout,"Ethernet",num);
 }
 
-void DatabasePage::on_ok_clicked()
-{
-    DataBaseManager &dbManager = AppSingleton<DataBaseManager>::instance();
-    bool flag = true;
-    for(int i =0;i<m_dbLoadRowList.size();++i)
-    {
-        QPair<QString,QString> rd = m_dbLoadRowList[i]->getRowData();
-        const QString &chnName = rd.first;
-        const QString &path = rd.second;
+//void DatabasePage::on_ok_clicked()
+//{
+//    DataBaseManager &dbManager = AppSingleton<DataBaseManager>::instance();
+//    bool flag = true;
+//    for(int i =0;i<m_dbLoadRowList.size();++i)
+//    {
+//        QPair<QString,QString> rd = m_dbLoadRowList[i]->getRowData();
+//        const QString &chnName = rd.first;
+//        const QString &path = rd.second;
 
-        if(dbManager.getDbFilePath(chnName)==path) continue;
-        Channel::ChannelType type = Channel::getTypeByStr(chnName);
-        if(!dbManager.loadDatabase(Channel(type,chnName),path))
-        {
-            flag = false;
-        }
-    }
-    close();
+//        if(dbManager.getDbFilePath(chnName)==path) continue;
+//        Channel::ChannelType type = Channel::getTypeByStr(chnName);
+//        if(!dbManager.loadDatabase(Channel(type,chnName),path))
+//        {
+//            flag = false;
+//        }
+//    }
+//    close();
 
-    if(!flag)
-    {
-        AppMessageBox::critical(this,tr("Database Load Error"),tr("An error occurred while loading database."));
-    }
-}
+//    if(!flag)
+//    {
+//        AppMessageBox::critical(this,tr("Database Load Error"),tr("An error occurred while loading database."));
+//    }
+//}
 
-void DatabasePage::on_cancel_clicked()
+void DatabasePage::on_closeBtn_clicked()
 {
     close();
 }

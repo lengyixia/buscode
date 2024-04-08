@@ -11,7 +11,6 @@ public:
     bool isPortData; //端口数据标识
     ChMessage(int id,const QString& name,const PByteArr& dt);
     ChMessage(int id,const QString&& name,const PByteArr&& dt);
-    ChMessage(const QString& name, const PByteArr& dt);
 
     ~ChMessage();
 

@@ -304,7 +304,7 @@ void FTUSBBackend::PackDataAndSendToDev(PByteArr data, uchar)
     if(USERMANAGER->tryGetPraw(ret))
         ret->clear();
     else
-        ret=std::make_shared<QByteArray>();
+        ret=std::make_shared<QByteArray>(0,'\0');
     Wizbus3USBCommProtocol::packDataToDev(data,ret);
     dataToTxDev.enqueue(ret);
 
@@ -317,6 +317,7 @@ void FTUSBBackend::PackDataAndSendToDev(PByteArr data, uchar)
     writeCv.notify_all();
 
     //回收动态申请的内存
+    data->clear();
     USERMANAGER->tryPushPraw(data);
 }
 
@@ -349,6 +350,7 @@ int FTUSBBackend::write(PByteArr arr)
 {
     Q_D(FTUSBBackend);
     int ret= d->startWrite(*arr);
+    arr->clear();
     USERMANAGER->tryPushPraw(arr);
     return ret;
 }
@@ -473,7 +475,7 @@ void FTUSBBackend::procRXChar(const QByteArray &mrxBuffer, size_t start, size_t 
             rmFFinByteArr(bef);//移除中间填充的 FF
             PByteArr dt;
             if(!USERMANAGER->tryGetPraw(dt))
-                dt=std::make_shared<QByteArray>();
+                dt=std::make_shared<QByteArray>(0,'\0');
             dt->swap(bef);
             list->append(dt);
             lastUseIter=iter+endTagV1Size;

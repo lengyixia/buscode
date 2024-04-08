@@ -165,12 +165,9 @@ void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,QList<PByteArr
             arr.remove(arr.size()-TAILSIZE,TAILSIZE);
             sorcedata.remove(0,willDataLeng);
             arr.remove(0,2);
-//            PByteArr dt(new QByteArray);
-            //改为
             PByteArr dt;
             if(!USERMANAGER->tryGetPraw(dt))
-                dt=std::make_shared<QByteArray>();
-            //-------
+                dt=std::make_shared<QByteArray>(0,'\0');
             dt->swap(arr);
             ret.append(dt);
         }
@@ -195,7 +192,7 @@ void UserCommProtocol::packedDataToUser(Function func, IEngFunction func2, const
     return;
 }
 
-void UserCommProtocol::packedDataToUser(const PChMessage &msg, QByteArray &dest)
+void UserCommProtocol::packedDataToUser(PChMessage &msg, QByteArray &dest)
 {
     int size=0;
     dest.append(0xff).append(0xaa);
@@ -207,6 +204,9 @@ void UserCommProtocol::packedDataToUser(const PChMessage &msg, QByteArray &dest)
     dest.append(0xff);
     dest.append(0xbb);
 
+    msg->data->clear();
+    USERMANAGER->tryPushPraw(msg->data);
+    USERMANAGER->tryPushMsg(msg);
 }
 
 void UserCommProtocol::packedDataToUser(QByteArray &data)

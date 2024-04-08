@@ -20,6 +20,7 @@ public:
 
     void init() {}
     QList<Channel> getValidChnList();
+    QList<Channel> getUnusedChnList();
     int getValidChnNum();
     bool bindChannel(const QString &vName,const QString &rName);
     void unbindChannel(const QString &vName);
