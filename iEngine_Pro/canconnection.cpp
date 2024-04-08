@@ -123,7 +123,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
                             seperateLongData.append(data);
                             PByteArr rt;
                             if(!USERMANAGER->tryGetPraw(rt))
-                                rt=std::make_shared<QByteArray>();
+                                rt=std::make_shared<QByteArray>(0,'\0');
                             rt->swap(seperateLongData);
                             list->append(rt);
                         }
@@ -145,7 +145,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
             }
             PByteArr dt;
             if(!USERMANAGER->tryGetPraw(dt))
-                dt=std::make_shared<QByteArray>();
+                dt=std::make_shared<QByteArray>(0,'\0');
             dt->swap(data);
             list->append(dt);
             lastUseIter=iter+willDataLeng;
@@ -235,7 +235,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
                             seperateLongData.append(data);
                             PByteArr rt;
                             if(!USERMANAGER->tryGetPraw(rt))
-                                rt=std::make_shared<QByteArray>();
+                                rt=std::make_shared<QByteArray>(0,'\0');
                             rt->swap(seperateLongData);
                             ret.append(rt);
                         }
@@ -257,7 +257,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
             }
             PByteArr dt;
             if(!USERMANAGER->tryGetPraw(dt))
-                dt=std::make_shared<QByteArray>();
+                dt=std::make_shared<QByteArray>(0,'\0');
             dt->swap(data);
             ret.append(dt);
             lastUseIter=iter+willDataLeng;
