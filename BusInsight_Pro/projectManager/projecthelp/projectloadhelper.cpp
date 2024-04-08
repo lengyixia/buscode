@@ -107,7 +107,12 @@ void ProjectLoadHelper::loadMappingWindow()
 
     PAttriArray chnArray = module->getAttribudeArray("vTor");
     const QVariantMap &content = chnArray->getAttriMap();
-    m_mainWindow.mappingpage->resetMapping(content);
+    QMap<QString,QString> vrMap;
+    for(auto it=content.begin();it!=content.end();++it)
+    {
+        vrMap.insert(it.key(),it.value().toString());
+    }
+    m_mainWindow.mappingpage->resetMapping(vrMap);
 }
 
 void ProjectLoadHelper::loadDatabaseWindow(const QString &proPath)

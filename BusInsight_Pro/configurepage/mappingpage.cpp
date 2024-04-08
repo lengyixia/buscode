@@ -6,7 +6,6 @@
 #include "appmessagebox.h"
 #include <QSet>
 
-extern bool isChinese;
 MappingPage::MappingPage(QWidget *parent) :
     QDialog(parent),
     ui(new Ui::MappingPage)
@@ -32,25 +31,26 @@ MappingPage::~MappingPage()
     delete ui;
 }
 
-void MappingPage::resetMapping(const QVariantMap &saveMap)
+void MappingPage::resetMapping(const QMap<QString,QString> &vrMap)
 {
-    bool flag = true;
     for(auto &mapRow : m_mappingLoadRowList)
     {
-        auto [vName,rName] = mapRow->getRowData();
-        if(!rName.isEmpty())
-        {
-            mapRow->unbind();
-        }
-        if(saveMap.contains(vName))
-        {
-            flag = mapRow->bind(saveMap[vName].toString(),false) && flag;
-        }
+        QString vName = mapRow->getVName();
+        mapRow->setRName(vrMap.value(vName,QString()));
     }
+    bindAll();
+}
 
-    if(!flag)
+void MappingPage::showEvent(QShowEvent *)
+{
+    QMap<QString,QString> connMap = AppSingleton<DeviceLinkManager>::instance().getDevConnMap();
+    for(auto &mapRow : m_mappingLoadRowList)
     {
-        AppMessageBox::warning(this,tr("Bind Error"),tr("Some ports failed to bind."));
+        QString vName = mapRow->getVName();
+        if(!connMap.contains(vName))
+        {
+            mapRow->setRName("");
+        }
     }
 }
 
@@ -74,28 +74,6 @@ void MappingPage::onEthNumChange(int num)
     setControlRowNum(Channel::EthChannel,ui->ethernetLayout,"Ethernet",num);
 }
 
-//void MappingPage::on_Ok_clicked()
-//{
-//    DeviceLinkManager &obj = AppSingleton<DeviceLinkManager>::instance();
-//    obj.unbindAllChannel();
-//    bool flag = true;
-//    for(int i =0;i<m_mappingLoadRowList.size();++i)
-//    {
-//        auto [vName,rName] = m_mappingLoadRowList[i]->getRowData();
-//        if(rName.isEmpty()) continue;
-//        flag = obj.bindChannel(vName,rName) && flag;
-//    }
-//    emit obj.bindChnChanged();
-//    close();
-
-//    if(!flag)
-//    {
-//        QString name = isChinese ? "绑定错误" : "Bind Error";
-//        QString info = isChinese ? "绑定时出现错误。" : "An error occurred while binding hardware.";
-//        AppMessageBox::critical(this,name,info);
-//    }
-//}
-
 void MappingPage::on_autoBtn_clicked()
 {
     QList<Channel> unusedList = AppSingleton<DeviceLinkManager>::instance().getUnusedChnList();
@@ -118,27 +96,92 @@ void MappingPage::on_autoBtn_clicked()
     int linIdx = 0;
     int fxrIdx = 0;
 
-    bool flag = true;
     for(auto &mapRow : m_mappingLoadRowList)
     {
-        auto [vName,rName] = mapRow->getRowData();
+        QString vName = mapRow->getVName();
+        QString rName = mapRow->getRName();
         if(!rName.isEmpty()) continue;
 
         Channel::ChannelType type = Channel::getTypeByStr(vName);
         if(type==Channel::CanChannel)
         {
             if(canIdx>=canList.size()) continue;
-            flag = mapRow->bind(canList[canIdx++].name,false) && flag;
+            mapRow->setRName(canList[canIdx++].name);
         }
         else if(type==Channel::LinChannel)
         {
             if(linIdx>=linList.size()) continue;
-            flag = mapRow->bind(linList[linIdx++].name,false) && flag;
+            mapRow->setRName(linList[linIdx++].name);
         }
         else if(type==Channel::FxrChannel)
         {
             if(fxrIdx>=fxrList.size()) continue;
-            flag = mapRow->bind(fxrList[fxrIdx++].name,false) && flag;
+            mapRow->setRName(fxrList[fxrIdx++].name);
+        }
+    }
+}
+
+void MappingPage::on_okBtn_clicked()
+{
+    bool flag = true;
+    QPair<QString,QString> errorPair;
+    QMap<QString,QString> rvMap;
+    for(auto &mapRow : m_mappingLoadRowList)
+    {
+        QString vName = mapRow->getVName();
+        QString rName = mapRow->getRName();
+        if(rName.isEmpty())
+        {
+            continue;
+        }
+        if(rvMap.contains(rName))
+        {
+            flag = false;
+            errorPair = qMakePair(rvMap[rName],vName);
+            break;
+        }
+        rvMap.insert(rName,vName);
+    }
+
+    if(!flag)
+    {
+        AppMessageBox::information(this,tr("Bind Error"),tr("%1 and %2 are bound to the same channel.").arg(errorPair.first,errorPair.second));
+        return;
+    }
+
+    close();
+    bindAll();
+}
+
+void MappingPage::on_closeBtn_clicked()
+{
+    close();
+}
+
+void MappingPage::bindAll()
+{
+    DeviceLinkManager &dlManager = AppSingleton<DeviceLinkManager>::instance();
+    QMap<QString,QString> connMap = dlManager.getDevConnMap();
+
+    bool flag = true;
+    for(auto &mapRow : m_mappingLoadRowList)
+    {
+        QString vName = mapRow->getVName();
+        QString rName = mapRow->getRName();
+        if(rName.isEmpty())
+        {
+            if(connMap.contains(vName))
+            {
+                dlManager.unbindChannel(vName);
+            }
+        }
+        else
+        {
+            if(rName != connMap[vName])
+            {
+                dlManager.unbindChannel(vName);
+                flag = dlManager.bindChannel(vName,rName) && flag;
+            }
         }
     }
 
@@ -146,11 +189,6 @@ void MappingPage::on_autoBtn_clicked()
     {
         AppMessageBox::warning(this,tr("Bind Error"),tr("Some ports failed to bind."));
     }
-}
-
-void MappingPage::on_closeBtn_clicked()
-{
-    close();
 }
 
 void MappingPage::setControlRowNum(Channel::ChannelType type, QVBoxLayout *layout, const QString &prefix,int num)

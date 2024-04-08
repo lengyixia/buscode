@@ -12,7 +12,7 @@
 #include <QTimer>
 #include <QHeaderView>
 #include "appmessagebox.h"
-#include "recvhandle.h"
+#include "periodicmsgreceiver.h"
 #define  ROW_HEIGHT 30
 
 
@@ -92,7 +92,7 @@ DataWindow::DataWindow(QWidget *parent)
     });
     time->start(1000);
 
-    connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&DataWindow::onDataFrameReadyRead);
+    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&DataWindow::onDataFrameReadyRead);
 }
 
 DataWindow::~DataWindow()

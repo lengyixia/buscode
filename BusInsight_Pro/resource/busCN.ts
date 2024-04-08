@@ -200,82 +200,82 @@
         <translation>如果周期为0，次数必须设置为1.</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="332"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="329"/>
         <source>Message Name</source>
         <translation>消息名称</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="335"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="332"/>
         <source>Message Parameters</source>
         <translation>消息参数</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="337"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="334"/>
         <source>Identifier</source>
         <translation>标识符</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="341"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="338"/>
         <source>Channel</source>
         <translation>通道</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="345"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="342"/>
         <source>Format</source>
         <translation>格式</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="349"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="346"/>
         <source>Brs</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="353"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="350"/>
         <source>DataLen</source>
         <translation>数据长度</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="358"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="355"/>
         <source>Triggering</source>
         <translation>触发</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="360"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="357"/>
         <source>Enable</source>
         <translation>使能</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="365"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="362"/>
         <source>Period</source>
         <translation>周期</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="370"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="367"/>
         <source>Delay</source>
         <translation>延时</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="375"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="372"/>
         <source>Times</source>
         <translation>次数</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="382"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="379"/>
         <source>Data Field</source>
         <translation>数据</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="385"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="382"/>
         <source>%1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="390"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="387"/>
         <source>+</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="396"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="393"/>
         <source>Comment</source>
         <translation>注释</translation>
     </message>
@@ -4624,33 +4624,29 @@ Console</source>
         <translation>取消选择</translation>
     </message>
     <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="59"/>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="69"/>
         <source>Bind Failed</source>
-        <translation>绑定失败</translation>
+        <translation type="vanished">绑定失败</translation>
     </message>
     <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="60"/>
         <source>Port %1 is already occupied.</source>
-        <translation>端口%1已被占用。</translation>
+        <translation type="vanished">端口%1已被占用。</translation>
     </message>
     <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="70"/>
         <source>An error occurred while binding port %1.</source>
-        <translation>绑定端口%1时出错。</translation>
+        <translation type="vanished">绑定端口%1时出错。</translation>
     </message>
     <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="95"/>
+        <location filename="../simplecontrols/mappingloadrow.cpp" line="68"/>
         <source>No channel have been detected</source>
         <translation>未检测到任何通道</translation>
     </message>
     <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="98"/>
+        <location filename="../simplecontrols/mappingloadrow.cpp" line="71"/>
         <source>Bind Channel</source>
         <translation>绑定通道</translation>
     </message>
     <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="99"/>
+        <location filename="../simplecontrols/mappingloadrow.cpp" line="72"/>
         <source>Please select the real channel mapping to %1</source>
         <translation>请选择映射到%1的真实通道</translation>
     </message>
@@ -4673,7 +4669,7 @@ Console</source>
         <translation>自动映射</translation>
     </message>
     <message>
-        <location filename="../configurepage/mappingpage.ui" line="195"/>
+        <location filename="../configurepage/mappingpage.ui" line="202"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
@@ -4682,8 +4678,9 @@ Console</source>
         <translation type="vanished">确定</translation>
     </message>
     <message>
+        <location filename="../configurepage/mappingpage.ui" line="195"/>
         <source>Ok</source>
-        <translation type="vanished">确定</translation>
+        <translation>确定</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -4730,26 +4727,34 @@ Console</source>
         <translation type="vanished">请选择对应该项目虚拟通道映射的真实的CEthernet通道。</translation>
     </message>
     <message>
-        <location filename="../configurepage/mappingpage.cpp" line="53"/>
-        <location filename="../configurepage/mappingpage.cpp" line="147"/>
+        <location filename="../configurepage/mappingpage.cpp" line="148"/>
+        <location filename="../configurepage/mappingpage.cpp" line="190"/>
         <source>Bind Error</source>
         <translation>绑定失败</translation>
     </message>
     <message>
-        <location filename="../configurepage/mappingpage.cpp" line="53"/>
-        <location filename="../configurepage/mappingpage.cpp" line="147"/>
+        <source>%1 and %2 are bound to the same channel</source>
+        <translation type="vanished">%1 和 %2 绑定到同一个通道。</translation>
+    </message>
+    <message>
+        <location filename="../configurepage/mappingpage.cpp" line="190"/>
         <source>Some ports failed to bind.</source>
         <translation>某些端口绑定失败。</translation>
     </message>
     <message>
-        <location filename="../configurepage/mappingpage.cpp" line="104"/>
+        <location filename="../configurepage/mappingpage.cpp" line="82"/>
         <source>Tip</source>
         <translation>提示</translation>
     </message>
     <message>
-        <location filename="../configurepage/mappingpage.cpp" line="104"/>
+        <location filename="../configurepage/mappingpage.cpp" line="82"/>
         <source>No idle ports detected.</source>
         <translation>未检测到空闲端口。</translation>
+    </message>
+    <message>
+        <location filename="../configurepage/mappingpage.cpp" line="148"/>
+        <source>%1 and %2 are bound to the same channel.</source>
+        <translation>%1 和 %2 绑定到同一个通道。</translation>
     </message>
 </context>
 <context>
@@ -5965,7 +5970,7 @@ Console</source>
     <message>
         <location filename="../diagnose/serviceType/service_14.ui" line="158"/>
         <source>Physical Request</source>
-        <translation type="unfinished">物理性请求</translation>
+        <translation>物理性请求</translation>
     </message>
     <message>
         <location filename="../diagnose/serviceType/service_14.ui" line="168"/>

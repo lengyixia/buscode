@@ -17,9 +17,9 @@ public:
     explicit MappingLoadRow(const Channel &chn,QWidget *parent = nullptr);
     ~MappingLoadRow();
 
-    QPair<QString,QString> getRowData();
-    bool bind(const QString &rChnName,bool needTip);
-    void unbind();
+    QString getVName();
+    QString getRName();
+    void setRName(const QString &rName);
 
 private slots:
     void onBindBtnClicked();

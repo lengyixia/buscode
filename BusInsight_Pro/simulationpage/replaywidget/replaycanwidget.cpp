@@ -1,7 +1,7 @@
 #include "replaycanwidget.h"
 #include "ui_replaycanwidget.h"
 #include "interfacepage.h"
-#include "recvhandle.h"
+#include "periodicmsgreceiver.h"
 #include "projectobject.h"
 #include "replaythread.h"
 #include "wizbus_basic.h"
@@ -232,7 +232,7 @@ void ReplayCanWidget::onLogDataReadyRead(const std::vector<std::shared_ptr<BusDa
     {
         frame->fillDbInfo();
     }
-    emit AppSingleton<RecvHandle>::instance().readyRead(dataframes);
+    emit AppSingleton<PeriodicMsgReceiver>::instance().readyRead(dataframes);
 }
 
 void ReplayCanWidget::onCanNumChange(int canNum)
