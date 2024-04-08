@@ -5,7 +5,7 @@
 #include "qscilexerpython.h"
 #include "qsciapis.h"
 #include "script/bscore.h"
-#include "gui/PythonQtScriptingConsole.h"
+#include "PythonQtScriptingConsole.h"
 #include "databasemanager.h"
 #include "appconfig.h"
 

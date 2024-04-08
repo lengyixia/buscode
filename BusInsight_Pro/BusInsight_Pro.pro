@@ -1,4 +1,4 @@
-QT += core gui xml printsupport
+QT += core gui xml printsupport concurrent
 QT += network
 QT += xlsx
 
@@ -326,7 +326,6 @@ SOURCES += \
     diagnose/udstracemodel.cpp \
     globalconstants.cpp \
     iconfig.cpp \
-#    logwriter.cpp \
     logparser/blflogparser.cpp \
     monitorpage/graphicpage/graphicwidget.cpp \
     monitorpage/logviewwindow/logviewthread.cpp \
@@ -468,13 +467,11 @@ INCLUDEPATH += $$PWD/diagnose/serviceType
 INCLUDEPATH += $$PWD/diagnose/doip
 
 #pythonqt
-INCLUDEPATH += $$PWD/libpythonqt/src
+INCLUDEPATH += $$PWD/include/pythonqt/PythonQt
+INCLUDEPATH += $$PWD/include/pythonqt/PythonQtGui
 INCLUDEPATH += $$PWD/libpythonqt/src/gui
 
 include($$PWD/libqcustomplot/libqcustomplot.pri)
-
-include($$PWD/libpythonqt/build/python.prf)
-include($$PWD/libpythonqt/libpythonqt.pri)
 include($$PWD/utils/utils.pri)
 
 #动态库头文件
@@ -486,7 +483,6 @@ INCLUDEPATH += $$PWD/../libqtldf/inc
 INCLUDEPATH += $$PWD/../libqxtbase
 INCLUDEPATH += $$PWD/../qtcsv/include/qtcsv
 INCLUDEPATH += $$PWD/../wizbuslib/publicheader
-
 DEPENDPATH += $$PWD/../libqScintilla/src/Qsci
 
 include($$PWD/../common.pri)
@@ -501,11 +497,26 @@ LIBS += -L$$lib_out_dir \
         -lwizbus_lib    \
 
 
-LIBS += -L$$PWD/lib     \
+PLAT= x86
+PYTHON_PATH = $$(PYTHON_PATH)
+contains(QT_ARCH, i386){
+        message("32-bit")
+        PLAT= x86
+    } else {
+        message("64-bit")
+        PYTHON_PATH = $$(PYTHON_64_PATH)
+        PLAT= x64
+    }
+
+LIBS += -L$$PWD/lib/$${PLAT}     \
         -lbinlog        \
-        -llibpythonqt   \
+        -llibPythonQt
+
+LIBS += -L$${PYTHON_PATH} \
+        -lpython38
 
 INCLUDEPATH += $$(BOOST)
+INCLUDEPATH += $${PYTHON_PATH}/include
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
