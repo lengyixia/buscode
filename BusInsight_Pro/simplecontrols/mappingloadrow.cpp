@@ -41,47 +41,50 @@ MappingLoadRow::~MappingLoadRow()
     AppSingleton<DeviceLinkManager>::instance().unbindChannel(m_channel.name);
 }
 
-QPair<QString, QString> MappingLoadRow::getRowData()
+QString MappingLoadRow::getVName()
 {
-    return qMakePair(m_channel.name,m_rChnLineEdit->text());
+    return m_nameLabel->text();
 }
 
-bool MappingLoadRow::bind(const QString &rChnName,bool needTip)
+QString MappingLoadRow::getRName()
 {
-    unbind();
-    QString vChnName = m_nameLabel->text();
-
-    DeviceLinkManager &dlManager = AppSingleton<DeviceLinkManager>::instance();
-    if(!dlManager.getVirualName(rChnName).isEmpty())
-    {
-        if(needTip)
-        {
-            QString title = tr("Bind Failed");
-            QString content = tr("Port %1 is already occupied.").arg(rChnName);
-            AppMessageBox::critical(this,title,content);
-        }
-        return false;
-    }
-    if(!dlManager.bindChannel(vChnName,rChnName))
-    {
-        if(needTip)
-        {
-            QString title = tr("Bind Failed");
-            QString content = tr("An error occurred while binding port %1.").arg(rChnName);
-            AppMessageBox::critical(this,title,content);
-        }
-        return false;
-    }
-    m_rChnLineEdit->setText(rChnName);
-    return true;
+    return m_rChnLineEdit->text();
 }
 
-void MappingLoadRow::unbind()
+void MappingLoadRow::setRName(const QString &rName)
 {
-    QString vChnName = m_nameLabel->text();
-    AppSingleton<DeviceLinkManager>::instance().unbindChannel(vChnName);
-    m_rChnLineEdit->clear();
+    m_rChnLineEdit->setText(rName);
 }
+
+//bool MappingLoadRow::bind(const QString &rChnName,bool needTip)
+//{
+//    unbind();
+//    QString vChnName = m_nameLabel->text();
+
+//    DeviceLinkManager &dlManager = AppSingleton<DeviceLinkManager>::instance();
+//    if(!dlManager.getVirualName(rChnName).isEmpty())
+//    {
+//        if(needTip)
+//        {
+//            QString title = tr("Bind Failed");
+//            QString content = tr("Port %1 is already occupied.").arg(rChnName);
+//            AppMessageBox::critical(this,title,content);
+//        }
+//        return false;
+//    }
+//    if(!dlManager.bindChannel(vChnName,rChnName))
+//    {
+//        if(needTip)
+//        {
+//            QString title = tr("Bind Failed");
+//            QString content = tr("An error occurred while binding port %1.").arg(rChnName);
+//            AppMessageBox::critical(this,title,content);
+//        }
+//        return false;
+//    }
+//    m_rChnLineEdit->setText(rChnName);
+//    return true;
+//}
 
 void MappingLoadRow::onBindBtnClicked()
 {
@@ -102,10 +105,10 @@ void MappingLoadRow::onBindBtnClicked()
     QString letText = m_rChnLineEdit->text();
     if(!ok || rChnName==nochn || rChnName == letText) return;
 
-    bind(rChnName,true);
+    m_rChnLineEdit->setText(rChnName);
 }
 
 void MappingLoadRow::onUnbindBtnClicked()
 {
-    unbind();
+    m_rChnLineEdit->clear();
 }
