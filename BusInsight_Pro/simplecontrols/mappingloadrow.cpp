@@ -56,36 +56,6 @@ void MappingLoadRow::setRName(const QString &rName)
     m_rChnLineEdit->setText(rName);
 }
 
-//bool MappingLoadRow::bind(const QString &rChnName,bool needTip)
-//{
-//    unbind();
-//    QString vChnName = m_nameLabel->text();
-
-//    DeviceLinkManager &dlManager = AppSingleton<DeviceLinkManager>::instance();
-//    if(!dlManager.getVirualName(rChnName).isEmpty())
-//    {
-//        if(needTip)
-//        {
-//            QString title = tr("Bind Failed");
-//            QString content = tr("Port %1 is already occupied.").arg(rChnName);
-//            AppMessageBox::critical(this,title,content);
-//        }
-//        return false;
-//    }
-//    if(!dlManager.bindChannel(vChnName,rChnName))
-//    {
-//        if(needTip)
-//        {
-//            QString title = tr("Bind Failed");
-//            QString content = tr("An error occurred while binding port %1.").arg(rChnName);
-//            AppMessageBox::critical(this,title,content);
-//        }
-//        return false;
-//    }
-//    m_rChnLineEdit->setText(rChnName);
-//    return true;
-//}
-
 void MappingLoadRow::onBindBtnClicked()
 {
     QList<Channel> chnList = AppSingleton<DeviceLinkManager>::instance().getValidChnList();

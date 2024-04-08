@@ -98,8 +98,6 @@ HEADERS += \
     core/databasemanager.h \
     core/devicelinkmanager.h \
     core/projectobject.h \
-    core/recvhandle.h \
-    core/recvthread.h \
     core/settingsmanager.h \
     customaction.h \
     dbdisplaydialog/canmsgdisplaydialog.h \
@@ -204,6 +202,8 @@ HEADERS += \
     periodicmessage/fxrperiodicmessage.h \
     periodicmessage/linperiodicmessage.h \
     periodicmessage/lintransmitter.h \
+    periodicmessage/recv/allmsgrecver.h \
+    periodicmessage/recv/periodicmsgreceiver.h \
     periodicmessage/sendcanmsgtask.h \
     projectManager/projecthelp/projectloadhelper.h \
     projectManager/projecthelp/projectsavehelper.h \
@@ -271,8 +271,6 @@ SOURCES += \
     core/databasemanager.cpp \
     core/devicelinkmanager.cpp \
     core/projectobject.cpp \
-    core/recvhandle.cpp \
-    core/recvthread.cpp \
     core/settingsmanager.cpp \
     customaction.cpp \
     dbdisplaydialog/canmsgdisplaydialog.cpp \
@@ -375,6 +373,8 @@ SOURCES += \
     periodicmessage/fxrperiodicmessage.cpp \
     periodicmessage/linperiodicmessage.cpp \
     periodicmessage/lintransmitter.cpp \
+    periodicmessage/recv/allmsgrecver.cpp \
+    periodicmessage/recv/periodicmsgreceiver.cpp \
     periodicmessage/sendcanmsgtask.cpp \
     projectManager/projecthelp/projectloadhelper.cpp \
     projectManager/projecthelp/projectsavehelper.cpp \
@@ -449,6 +449,7 @@ INCLUDEPATH += $$PWD/nodeconfiguration/lin/schedule
 INCLUDEPATH += $$PWD/nodeconfiguration/flexray/ecu
 INCLUDEPATH += $$PWD/nodeconfiguration/flexray/panel
 INCLUDEPATH += $$PWD/periodicmessage
+INCLUDEPATH += $$PWD/periodicmessage/recv
 INCLUDEPATH += $$PWD/projectManager
 INCLUDEPATH += $$PWD/projectManager/projecthelp
 INCLUDEPATH += $$PWD/devicesetting

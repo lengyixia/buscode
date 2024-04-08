@@ -3281,17 +3281,17 @@ Setting   </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="98"/>
+        <location filename="../simplecontrols/mappingloadrow.cpp" line="68"/>
         <source>No channel have been detected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="101"/>
+        <location filename="../simplecontrols/mappingloadrow.cpp" line="71"/>
         <source>Bind Channel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="102"/>
+        <location filename="../simplecontrols/mappingloadrow.cpp" line="72"/>
         <source>Please select the real channel mapping to %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3350,11 +3350,6 @@ Setting   </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../configurepage/mappingpage.cpp" line="148"/>
-        <source>%1 and %2 are bound to the same channel</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../configurepage/mappingpage.cpp" line="190"/>
         <source>Some ports failed to bind.</source>
         <translation type="unfinished"></translation>
@@ -3367,6 +3362,11 @@ Setting   </source>
     <message>
         <location filename="../configurepage/mappingpage.cpp" line="82"/>
         <source>No idle ports detected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../configurepage/mappingpage.cpp" line="148"/>
+        <source>%1 and %2 are bound to the same channel.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

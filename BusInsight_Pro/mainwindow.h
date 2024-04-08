@@ -21,7 +21,6 @@
 #include "pythonIDE.h"
 
 class QButtonGroup;
-class RecvThread;
 class ProjectSaveHelper;
 class ProjectLoadHelper;
 
@@ -234,7 +233,6 @@ private:
     QMap<QString,QWidget> map;
 
     QThread *m_canSendThread = nullptr;
-    RecvThread *m_recvThread = nullptr;
     MsgSenderDialog *m_msgsend = nullptr;
 
     QMenu *m_pMyMenu;

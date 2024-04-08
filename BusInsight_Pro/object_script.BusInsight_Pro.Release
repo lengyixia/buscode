@@ -13,8 +13,6 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/databasemanager.o
 ../../make-out/x86/mid/BusInsight_Pro/release/devicelinkmanager.o
 ../../make-out/x86/mid/BusInsight_Pro/release/projectobject.o
-../../make-out/x86/mid/BusInsight_Pro/release/recvhandle.o
-../../make-out/x86/mid/BusInsight_Pro/release/recvthread.o
 ../../make-out/x86/mid/BusInsight_Pro/release/settingsmanager.o
 ../../make-out/x86/mid/BusInsight_Pro/release/customaction.o
 ../../make-out/x86/mid/BusInsight_Pro/release/canmsgdisplaydialog.o
@@ -116,6 +114,8 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/fxrperiodicmessage.o
 ../../make-out/x86/mid/BusInsight_Pro/release/linperiodicmessage.o
 ../../make-out/x86/mid/BusInsight_Pro/release/lintransmitter.o
+../../make-out/x86/mid/BusInsight_Pro/release/allmsgrecver.o
+../../make-out/x86/mid/BusInsight_Pro/release/periodicmsgreceiver.o
 ../../make-out/x86/mid/BusInsight_Pro/release/sendcanmsgtask.o
 ../../make-out/x86/mid/BusInsight_Pro/release/projectloadhelper.o
 ../../make-out/x86/mid/BusInsight_Pro/release/projectsavehelper.o
@@ -178,8 +178,6 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_databasemanager.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_devicelinkmanager.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_projectobject.o
-../../make-out/x86/mid/BusInsight_Pro/release/moc_recvhandle.o
-../../make-out/x86/mid/BusInsight_Pro/release/moc_recvthread.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_settingsmanager.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_customaction.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_canmsgdisplaydialog.o
@@ -263,6 +261,8 @@
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_linscheduledialog.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_panelwidget.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_lintransmitter.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_allmsgrecver.o
+../../make-out/x86/mid/BusInsight_Pro/release/moc_periodicmsgreceiver.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_sendcanmsgtask.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_projectmanager.o
 ../../make-out/x86/mid/BusInsight_Pro/release/moc_bscore.o

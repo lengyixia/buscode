@@ -10,7 +10,7 @@
 
 #include "qcustomplot.h"
 #include "databasemanager.h"
-#include "recvhandle.h"
+#include "periodicmsgreceiver.h"
 #include "busdataframe.h"
 #include "appmessagebox.h"
 #include "signaldisplaydialog.h"
@@ -336,7 +336,7 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     connect(m_tableWidget,&QTreeWidget::customContextMenuRequested,this,&GraphicWidget::onTableWidgetCustomContextMenu);
 
     //连接接收数据的信号
-    connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&GraphicWidget::onDataFrameReadyRead);
+    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&GraphicWidget::onDataFrameReadyRead);
 }
 
 QList<QPair<QString, QString> > GraphicWidget::getChannelAndSignals()

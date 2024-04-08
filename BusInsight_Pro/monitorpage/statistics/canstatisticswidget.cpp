@@ -5,7 +5,7 @@
 #include "timecurve.h"
 #include "appmessagebox.h"
 #include "busdataframe.h"
-#include "recvhandle.h"
+#include "periodicmsgreceiver.h"
 
 #include <QDebug>
 #include <QTimer>
@@ -52,7 +52,7 @@ void CanStatisticsWidget::initSignal()
     connect(updateTimer,&QTimer::timeout,this,&CanStatisticsWidget::onUpdateTimerTimeout);
     updateTimer->start(1000);
 
-    connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&CanStatisticsWidget::onDataFrameReadyRead);
+    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&CanStatisticsWidget::onDataFrameReadyRead);
     connect(&AppSingleton<DeviceLinkManager>::instance(),&DeviceLinkManager::realChnNumChanged,this,&CanStatisticsWidget::onRealChnNumChange);
     //处理：先连接绑定，后创建该窗口的情况
     int canNum = obj.getChannelNum(Channel::CanChannel);
