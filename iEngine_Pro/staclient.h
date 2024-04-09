@@ -9,20 +9,20 @@
 
 class StaClientPrivate;
 class StaServer;
-using PortClient=QPair<QString,int>;
+using PortClient=QPair<QString,qintptr>;
 //用户端连接类
 class StaClient : public QTcpSocket
 {
     Q_OBJECT
     Q_DECLARE_PRIVATE(StaClient)
 public:
-    StaClient(int socketDescriptor,QObject* parent);
+    StaClient(qintptr socketDescriptor,QObject* parent);
     virtual ~StaClient();
 
-    int getClientSocketDescriptor();
-    QString getClientAddress();
+    qintptr getClientSocketDescriptor()const;
+    QString getClientAddress()const;
 
-    bool ifIsMyId(int id);
+    bool ifIsMyId(qintptr id)const;
 
 public slots:
     void freshDeviceInfo();
@@ -37,8 +37,8 @@ private slots:
     void sendBufferToUser();
 
 signals:
-    void clientDisconnect(int);
-    void writeToSocketError(int);
+    void clientDisconnect(qintptr);
+    void writeToSocketError(qintptr);
     void finishWork();
     void portAdded(const QString& str,int);
     void portRemoved(const QList<PortClient>&);
@@ -47,7 +47,7 @@ protected:
 
 private:
     StaClientPrivate * const d_ptr;
-    int myClientId;
+    qintptr myClientId;
     //接收什么协议的，哪个别名设备的消息
     QStringList listenPortList;
     QTimer* sendToUserDlay;

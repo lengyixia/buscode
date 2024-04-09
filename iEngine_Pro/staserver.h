@@ -17,9 +17,9 @@ public:
     ~StaServer();
 	
 protected:
-    void incomingConnection(int socketDescriptor);
+    void incomingConnection(qintptr socketDescriptor);
 signals:
-    void newComingConnection(int socketDescriptor);
+    void newComingConnection(qintptr socketDescriptor);
 
 };
 

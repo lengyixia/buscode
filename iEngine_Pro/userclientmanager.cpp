@@ -39,7 +39,7 @@ void UserClientManager::tryPushPraw(PByteArr & raw)
     RawDataQueue.enqueue(std::move(raw));
 }
 
-void UserClientManager::newClientConnect(int socketDescriptor)
+void UserClientManager::newClientConnect(qintptr socketDescriptor)
 {
     qDebug()<<"new connect is comming!"<<socketDescriptor;
     auto clinet=new StaClient(socketDescriptor,nullptr);
@@ -62,7 +62,7 @@ void UserClientManager::newClientConnect(int socketDescriptor)
     QTimer::singleShot(3000,clinet,&StaClient::freshDeviceInfo);
 }
 
-void UserClientManager::writeToSocketErr(int id)
+void UserClientManager::writeToSocketErr(qintptr id)
 {
     if(userClientList.find(id)==userClientList.end())
         return;
@@ -124,7 +124,7 @@ void UserClientManager::removeLinkPort(const QList<PortClient> po)
     emit reFreshPortConnectState();
 }
 
-void UserClientManager::userClientDisconnect(int id)
+void UserClientManager::userClientDisconnect(qintptr id)
 {
     QMetaObject::invokeMethod(userClientList[id],"quit");
     userClientList.erase(id);

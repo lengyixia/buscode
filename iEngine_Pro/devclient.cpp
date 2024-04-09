@@ -242,7 +242,7 @@ QString DevClient::getChannelNameByRec(const QByteArray &arr) const
     return  ProtocolChannel_AliasList[type][ch];
 }
 
-int DevClient::checkUnswerFunction(int userId, QByteArray head, QDateTime settime,QString& name, PByteArr &rec)
+int DevClient::checkUnswerFunction(qintptr userId, QByteArray head, QDateTime settime,QString& name, PByteArr &rec)
 {
     // QLOG_INFO()<<QString("[%1]rx cmd resp:%2").arg(m_DeviceName,rec->toHex(' '));
     if(settime.secsTo(QDateTime::currentDateTime())>=3)//消息超过3秒没回复
@@ -369,7 +369,7 @@ void DevClient::stopWork()
     emit finishedWork();
 }
 
-void DevClient::sendUserDataToDev(int userid, PByteArr arr)
+void DevClient::sendUserDataToDev(qintptr userid, PByteArr arr)
 {
     if(!m_isEnable)
         return;

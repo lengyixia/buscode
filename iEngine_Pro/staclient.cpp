@@ -115,7 +115,7 @@ void StaClientPrivate::_q_disconnected()
     emit q->clientDisconnect(m_descriptor);
 }
 
-StaClient::StaClient(int socketDescriptor, QObject *parent)
+StaClient::StaClient(qintptr socketDescriptor, QObject *parent)
     :QTcpSocket(parent),d_ptr(new StaClientPrivate(this)),myClientId(socketDescriptor),
     TxBuffer(MAX_TX_BUFFER_SIZE),vecTx(1000)
 {
@@ -193,6 +193,7 @@ void StaClient::quit()
         list<<qMakePair(port,myClientId);
     emit portRemoved(list);
     this->close();
+    qDebug()<<"user"<<myClientId<<"is closed";
     emit finishWork();
 }
 
@@ -255,17 +256,17 @@ void StaClient::removeConnectAlias(const QString & name)
 }
 
 
-int StaClient::getClientSocketDescriptor()
+qintptr StaClient::getClientSocketDescriptor() const
 {
     return d_ptr->m_descriptor;
 }
 
-QString StaClient::getClientAddress()
+QString StaClient::getClientAddress() const
 {
     return d_ptr->m_sAddress;
 }
 
-bool StaClient::ifIsMyId(int id)
+bool StaClient::ifIsMyId(qintptr id) const
 {
     return myClientId==id;
 }
