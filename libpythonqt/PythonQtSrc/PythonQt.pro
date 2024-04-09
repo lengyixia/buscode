@@ -5,7 +5,7 @@
 # --------------------------------------------------
 
 # TARGET   = PythonQt-QtXY-PythonXY
-TARGET   = libPythonQt
+TARGET   = libpythonqt
 TEMPLATE = lib
 PLAT =
 contains(QT_ARCH, i386){
