@@ -67,7 +67,7 @@ win32: {
         PLAT = x64
      PYTHON_PATH=$$(PYTHON_64_PATH)
     }
-    message($${PYTHON_PATH})
+    message(PYTHON_PATH:$${PYTHON_PATH})
     LIBS += -L$${PYTHON_PATH}\libs\ -lpython38
     INCLUDEPATH += $${PYTHON_PATH}\include
     DEPENDPATH += $${PYTHON_PATH}\include
