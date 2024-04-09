@@ -579,7 +579,7 @@ MainWindow::MainWindow(QWidget *parent)
     initProjectHelper();
     ui->stackedWidget->setCurrentIndex(0);
 
-    PythonQt::self()->init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
+    PythonQt::init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
     ui->configureBtn->setFocus();
 
     //创建端口映射和数据库加载窗口(项目加载要用)
