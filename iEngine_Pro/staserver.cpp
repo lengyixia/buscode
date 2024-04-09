@@ -3,14 +3,14 @@
 StaServer::StaServer(QObject *parent)
     : QTcpServer(parent)
 {
-
+    qRegisterMetaType<qintptr>("qintptr");
 }
 
 StaServer::~StaServer()
 {
 }
 
-void StaServer::incomingConnection(int socketDescriptor)
+void StaServer::incomingConnection(qintptr socketDescriptor)
 {
     emit newComingConnection(socketDescriptor);
 

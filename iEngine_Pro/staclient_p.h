@@ -24,7 +24,7 @@ public slots:
 public:
     StaClient * const q_ptr;
     QString m_sAddress;
-    int m_descriptor;
+    qintptr m_descriptor;
     QByteArray mRxBufer;
 private:
 

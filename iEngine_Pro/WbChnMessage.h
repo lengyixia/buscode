@@ -5,12 +5,12 @@
 class ChMessage{
 
 public:
-    int userid=0;
+    qintptr userid=0;
     QString name;
     PByteArr data; //实际携带的数据指针
     bool isPortData; //端口数据标识
-    ChMessage(int id,const QString& name,const PByteArr& dt);
-    ChMessage(int id,const QString&& name,const PByteArr&& dt);
+    ChMessage(qintptr id,const QString& name,const PByteArr& dt);
+    ChMessage(qintptr id,const QString&& name,const PByteArr&& dt);
 
     ~ChMessage();
 
