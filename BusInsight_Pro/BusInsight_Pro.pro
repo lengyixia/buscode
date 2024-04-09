@@ -511,7 +511,7 @@ contains(QT_ARCH, i386){
 
 LIBS += -L$$PWD/lib/$${PLAT}     \
         -lbinlog        \
-        -llibPythonQt
+        -llibpythonqt
 
 LIBS += -L$${PYTHON_PATH} \
         -lpython38

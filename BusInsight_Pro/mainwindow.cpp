@@ -579,7 +579,6 @@ MainWindow::MainWindow(QWidget *parent)
     initProjectHelper();
     ui->stackedWidget->setCurrentIndex(0);
 
-    PythonQt::init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
     ui->configureBtn->setFocus();
 
     //创建端口映射和数据库加载窗口(项目加载要用)
@@ -1505,6 +1504,7 @@ void MainWindow::on_actionNew_Version_triggered()
 
 void MainWindow::on_sapyide_clicked()
 {
+    PythonQt::init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
     if (msapyIDE == nullptr)
     {
         msapyIDE = new pythonIDE(this,cannums,linnums);
@@ -1523,6 +1523,7 @@ void MainWindow::on_sapyide_clicked()
 
 void MainWindow::on_pythonWBtn_clicked()
 {
+    PythonQt::init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
     if (consoleWindow == nullptr)
     {
         BsCore &bscore = AppSingleton<BsCore>::instance();
