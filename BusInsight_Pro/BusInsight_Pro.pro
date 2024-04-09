@@ -1,4 +1,4 @@
-QT += core gui xml printsupport
+QT += core gui xml printsupport concurrent
 QT += network
 QT += xlsx
 
@@ -98,8 +98,6 @@ HEADERS += \
     core/databasemanager.h \
     core/devicelinkmanager.h \
     core/projectobject.h \
-    core/recvhandle.h \
-    core/recvthread.h \
     core/settingsmanager.h \
     customaction.h \
     dbdisplaydialog/canmsgdisplaydialog.h \
@@ -204,6 +202,8 @@ HEADERS += \
     periodicmessage/fxrperiodicmessage.h \
     periodicmessage/linperiodicmessage.h \
     periodicmessage/lintransmitter.h \
+    periodicmessage/recv/allmsgrecver.h \
+    periodicmessage/recv/periodicmsgreceiver.h \
     periodicmessage/sendcanmsgtask.h \
     projectManager/projecthelp/projectloadhelper.h \
     projectManager/projecthelp/projectsavehelper.h \
@@ -271,8 +271,6 @@ SOURCES += \
     core/databasemanager.cpp \
     core/devicelinkmanager.cpp \
     core/projectobject.cpp \
-    core/recvhandle.cpp \
-    core/recvthread.cpp \
     core/settingsmanager.cpp \
     customaction.cpp \
     dbdisplaydialog/canmsgdisplaydialog.cpp \
@@ -326,7 +324,6 @@ SOURCES += \
     diagnose/udstracemodel.cpp \
     globalconstants.cpp \
     iconfig.cpp \
-#    logwriter.cpp \
     logparser/blflogparser.cpp \
     monitorpage/graphicpage/graphicwidget.cpp \
     monitorpage/logviewwindow/logviewthread.cpp \
@@ -375,6 +372,8 @@ SOURCES += \
     periodicmessage/fxrperiodicmessage.cpp \
     periodicmessage/linperiodicmessage.cpp \
     periodicmessage/lintransmitter.cpp \
+    periodicmessage/recv/allmsgrecver.cpp \
+    periodicmessage/recv/periodicmsgreceiver.cpp \
     periodicmessage/sendcanmsgtask.cpp \
     projectManager/projecthelp/projectloadhelper.cpp \
     projectManager/projecthelp/projectsavehelper.cpp \
@@ -449,6 +448,7 @@ INCLUDEPATH += $$PWD/nodeconfiguration/lin/schedule
 INCLUDEPATH += $$PWD/nodeconfiguration/flexray/ecu
 INCLUDEPATH += $$PWD/nodeconfiguration/flexray/panel
 INCLUDEPATH += $$PWD/periodicmessage
+INCLUDEPATH += $$PWD/periodicmessage/recv
 INCLUDEPATH += $$PWD/projectManager
 INCLUDEPATH += $$PWD/projectManager/projecthelp
 INCLUDEPATH += $$PWD/devicesetting
@@ -468,13 +468,11 @@ INCLUDEPATH += $$PWD/diagnose/serviceType
 INCLUDEPATH += $$PWD/diagnose/doip
 
 #pythonqt
-INCLUDEPATH += $$PWD/libpythonqt/src
+INCLUDEPATH += $$PWD/include/pythonqt/PythonQt
+INCLUDEPATH += $$PWD/include/pythonqt/PythonQtGui
 INCLUDEPATH += $$PWD/libpythonqt/src/gui
 
 include($$PWD/libqcustomplot/libqcustomplot.pri)
-
-include($$PWD/libpythonqt/build/python.prf)
-include($$PWD/libpythonqt/libpythonqt.pri)
 include($$PWD/utils/utils.pri)
 
 #动态库头文件
@@ -486,7 +484,6 @@ INCLUDEPATH += $$PWD/../libqtldf/inc
 INCLUDEPATH += $$PWD/../libqxtbase
 INCLUDEPATH += $$PWD/../qtcsv/include/qtcsv
 INCLUDEPATH += $$PWD/../wizbuslib/publicheader
-
 DEPENDPATH += $$PWD/../libqScintilla/src/Qsci
 
 include($$PWD/../common.pri)
@@ -501,11 +498,26 @@ LIBS += -L$$lib_out_dir \
         -lwizbus_lib    \
 
 
-LIBS += -L$$PWD/lib     \
+PLAT= x86
+PYTHON_PATH = $$(PYTHON_PATH)
+contains(QT_ARCH, i386){
+        message("32-bit")
+        PLAT= x86
+    } else {
+        message("64-bit")
+        PYTHON_PATH = $$(PYTHON_64_PATH)
+        PLAT= x64
+    }
+
+LIBS += -L$$PWD/lib/$${PLAT}     \
         -lbinlog        \
-        -llibpythonqt   \
+        -llibPythonQt
+
+LIBS += -L$${PYTHON_PATH} \
+        -lpython38
 
 INCLUDEPATH += $$(BOOST)
+INCLUDEPATH += $${PYTHON_PATH}/include
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

@@ -4,11 +4,16 @@
 # $Source$
 # --------------------------------------------------
 
-TARGET   = PythonQt-QtXY-PythonXY
+# TARGET   = PythonQt-QtXY-PythonXY
+TARGET   = libPythonQt
 TEMPLATE = lib
-
-
-DESTDIR    = ../lib
+PLAT =
+contains(QT_ARCH, i386){
+     PLAT = x86
+    } else {
+     PLAT = x64
+        }
+DESTDIR    = ../lib/$${PLAT}
 
 CONFIG += qt
 CONFIG -= flat
@@ -34,10 +39,10 @@ QMAKE_CXXFLAGS_RELEASE -= -Zc:strictStrings
  
 INCLUDEPATH += $$PWD
 
-include ( ../build/common.prf )  
+include ( ../build/common.prf )
 include ( ../build/python.prf )
-TARGET = $$replace(TARGET, PythonXY, Python$${PYTHON_VERSION})
-TARGET = $$replace(TARGET, QtXY, Qt$${QT_MAJOR_VERSION}$${QT_MINOR_VERSION})
+# TARGET = $$replace(TARGET, PythonXY, Python$${PYTHON_VERSION})
+# TARGET = $$replace(TARGET, QtXY, Qt$${QT_MAJOR_VERSION}$${QT_MINOR_VERSION})
 
 include ( src.pri )  
 
@@ -62,3 +67,4 @@ headers.files = $${HEADERS} $$PWD/PythonQtPythonInclude.h
 headers.path = /include
 
 INSTALLS += target headers
+

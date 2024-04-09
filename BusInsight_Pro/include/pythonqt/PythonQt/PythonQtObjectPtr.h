@@ -191,6 +191,7 @@ protected:
   
 private:
   PyObject* _object;
+
 };
 
 //! a smart pointer that stores a PyObject pointer and that handles reference counting automatically
@@ -300,6 +301,7 @@ protected:
 
 private:
   PyObject* _object;
+
 };
 
 // We don't want QVariant to take PythonQtObjectPtr via QVariant::fromValue, because it is unsafe when using multi-threading/GIL

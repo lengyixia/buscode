@@ -18,8 +18,7 @@
 #include "logviewwidget.h"
 #include "simulationpage.h"
 #include "sendcanmsgtask.h"
-#include "recvhandle.h"
-#include "recvthread.h"
+#include "periodicmsgreceiver.h"
 #include "devicelinkmanager.h"
 #include <QMdiArea>
 #include "aboutdialog.h"
@@ -566,10 +565,6 @@ MainWindow::MainWindow(QWidget *parent)
     connect(&proObj,&ProjectObject::proStatusChange,sendCanMsgTask,&SendCanMsgTask::onProStatusChange,Qt::QueuedConnection);
     m_canSendThread->start();
 
-    //初始化接收线程
-    m_recvThread = new RecvThread(this);
-    connect(m_recvThread,&RecvThread::recvNewMsg,&AppSingleton<RecvHandle>::instance(),&RecvHandle::onRecvNewMsg,Qt::QueuedConnection);
-
     //初始化DeviceLinkManager,为了监听端口的连接
     AppSingleton<DeviceLinkManager>::instance().init();
 
@@ -813,8 +808,7 @@ MainWindow::~MainWindow()
 
     m_canSendThread->quit();
     m_canSendThread->wait();
-    m_recvThread->setRunning(false);
-    m_recvThread->wait();
+    emit AppSingleton<PeriodicMsgReceiver>::instance().stopRecv();
     saveRecentOpenProject();
 }
 
@@ -1307,7 +1301,7 @@ void MainWindow::on_projectStartBtn_clicked()
     if(proObj.isRunning()) //停止项目
     {
         proObj.setRunning(false);
-        m_recvThread->setRunning(false);
+        emit AppSingleton<PeriodicMsgReceiver>::instance().stopRecv();
         BsCore &bscore = AppSingleton<BsCore>::instance();
         emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
         ui->projectStartBtn->setText(isChinese ? "开始" : "START");
@@ -1333,8 +1327,7 @@ void MainWindow::on_projectStartBtn_clicked()
             if(ret != yesStr) return;
         }
         proObj.setRunning(true);
-        m_recvThread->setRunning(true);
-        m_recvThread->start();
+        emit AppSingleton<PeriodicMsgReceiver>::instance().startRecv();
 
         /// @date: 2024.03.06 change by jyq
         /// @brief:保存项目开始时间

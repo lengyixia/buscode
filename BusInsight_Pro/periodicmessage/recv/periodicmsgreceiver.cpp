@@ -1,0 +1,42 @@
+#include "periodicmsgreceiver.h"
+#include "allmsgrecver.h"
+#include "busdataframe.h"
+
+#include <QDebug>
+#include <QThread>
+#include "wizbus_basic.h"
+
+PeriodicMsgReceiver::PeriodicMsgReceiver(QObject *parent)
+    : QObject(parent)
+    , m_thread(new QThread)
+    , m_allMsgRecver(new AllMsgRecver)
+{
+    int ret = wbCreateRecvHandle(&m_handle,20000);
+    qDebug() << "wbCreateRecvHandle:" << ret;
+
+    m_allMsgRecver->moveToThread(m_thread);
+    connect(this,&PeriodicMsgReceiver::startRecv,m_allMsgRecver,&AllMsgRecver::onStartRecv);
+    connect(this,&PeriodicMsgReceiver::stopRecv,m_allMsgRecver,&AllMsgRecver::onStopRecv);
+    connect(m_allMsgRecver,&AllMsgRecver::recvNewMsg,this,&PeriodicMsgReceiver::onRecvNewMsg);
+    m_thread->start();
+}
+
+PeriodicMsgReceiver::~PeriodicMsgReceiver()
+{
+    m_thread->quit();
+    m_thread->wait();
+    delete m_thread;
+    m_allMsgRecver->moveToThread(QThread::currentThread());
+    delete m_allMsgRecver;
+}
+
+void PeriodicMsgReceiver::onRecvNewMsg(const std::vector<std::shared_ptr<wizbus::RxDataMessage> > &msgs)
+{
+    std::vector<std::shared_ptr<BusDataFrame>> dataframes;
+    dataframes.reserve(msgs.size());
+    for(auto &msg : msgs)
+    {
+        dataframes.push_back(std::make_shared<BusDataFrame>(msg));
+    }
+    emit readyRead(dataframes);
+}

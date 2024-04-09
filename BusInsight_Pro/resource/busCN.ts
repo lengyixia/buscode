@@ -4636,17 +4636,17 @@ Console</source>
         <translation type="vanished">绑定端口%1时出错。</translation>
     </message>
     <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="98"/>
+        <location filename="../simplecontrols/mappingloadrow.cpp" line="68"/>
         <source>No channel have been detected</source>
         <translation>未检测到任何通道</translation>
     </message>
     <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="101"/>
+        <location filename="../simplecontrols/mappingloadrow.cpp" line="71"/>
         <source>Bind Channel</source>
         <translation>绑定通道</translation>
     </message>
     <message>
-        <location filename="../simplecontrols/mappingloadrow.cpp" line="102"/>
+        <location filename="../simplecontrols/mappingloadrow.cpp" line="72"/>
         <source>Please select the real channel mapping to %1</source>
         <translation>请选择映射到%1的真实通道</translation>
     </message>
@@ -4733,9 +4733,8 @@ Console</source>
         <translation>绑定失败</translation>
     </message>
     <message>
-        <location filename="../configurepage/mappingpage.cpp" line="148"/>
         <source>%1 and %2 are bound to the same channel</source>
-        <translation>%1 和 %2 绑定到同一个通道。</translation>
+        <translation type="vanished">%1 和 %2 绑定到同一个通道。</translation>
     </message>
     <message>
         <location filename="../configurepage/mappingpage.cpp" line="190"/>
@@ -4751,6 +4750,11 @@ Console</source>
         <location filename="../configurepage/mappingpage.cpp" line="82"/>
         <source>No idle ports detected.</source>
         <translation>未检测到空闲端口。</translation>
+    </message>
+    <message>
+        <location filename="../configurepage/mappingpage.cpp" line="148"/>
+        <source>%1 and %2 are bound to the same channel.</source>
+        <translation>%1 和 %2 绑定到同一个通道。</translation>
     </message>
 </context>
 <context>

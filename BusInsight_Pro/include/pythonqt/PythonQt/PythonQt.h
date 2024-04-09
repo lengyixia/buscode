@@ -398,7 +398,7 @@ public:
   //@{
 
   //! add the given \c qObject to the python \c object as a variable with \c name (it can be removed via clearVariable)
-  void addObject(PyObject* object, const QString& name, QObject* qObject);
+  void addObject(PyObject* object , const QString& name, QObject* qObject);
 
   //! add the given variable to the object
   void addVariable(PyObject* object, const QString& name, const QVariant& v);
@@ -866,6 +866,7 @@ private:
 
   bool _hadError;
   bool _systemExitExceptionHandlerEnabled;
+
 
   friend class PythonQt;
 };

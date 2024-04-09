@@ -81,7 +81,7 @@ public slots:
     void pauseWork();
     //停止，并将删除此设备
     void stopWork();
-    void sendUserDataToDev(int userid, PByteArr arr);
+    void sendUserDataToDev(qintptr userid, PByteArr arr);
     bool setAlias(BusType,int channel,const QString& alis);//修改某一通道别名
 
     //下发下位机升级包，升级专用
@@ -136,7 +136,7 @@ private slots:
     int  connectToWizbus(); //连接下位机
     void analysisCommandAnswer(QString &string, PByteArr &arr);
     //当正在升级固件时此函数不发任何数据
-    int checkUnswerFunction(int userId, QByteArray head, QDateTime settime, QString &name, PByteArr& rec);
+    int checkUnswerFunction(qintptr userId, QByteArray head, QDateTime settime, QString &name, PByteArr& rec);
     void setIsUpgrade(bool toValue);
     bool getPortIsValid(const QString& portname);//端口是否可用：端口没重名，或者在重名的第一个
 

@@ -454,7 +454,7 @@ void CANConnManager::UserSendMessageToDev(PLPChMessage list)
         if(cl)
         {
             QMetaObject::invokeMethod(cl,"sendUserDataToDev",
-                                      Q_ARG(int,msg->userid)
+                                      Q_ARG(qintptr,msg->userid)
                                       ,Q_ARG(PByteArr,std::move(msg->data))
                                       );
         }

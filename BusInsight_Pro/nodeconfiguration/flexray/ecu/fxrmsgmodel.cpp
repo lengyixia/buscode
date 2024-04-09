@@ -18,6 +18,7 @@ FxrMsgModel::FxrMsgModel(const QString &chnName, QList<FxrPeriodicMessage *> &fx
 
 int FxrMsgModel::rowCount(const QModelIndex &parent) const
 {
+
     return 256;
 }
 
@@ -102,7 +103,14 @@ QVariant FxrMsgModel::data(const QModelIndex &index, int role) const
                     return txFlagList[msgData->getTxFlag()];
                     break;
                 }
-                case FxrMsgColumn::Bit0 ... FxrMsgColumn::Bit7:
+                case FxrMsgColumn::Bit0:
+                case FxrMsgColumn::Bit1:
+                case FxrMsgColumn::Bit2:
+                case FxrMsgColumn::Bit3:
+                case FxrMsgColumn::Bit4:
+                case FxrMsgColumn::Bit5:
+                case FxrMsgColumn::Bit6:
+                 case FxrMsgColumn::Bit7:
                 {
                     int idx = curCol - static_cast<int>(FxrMsgColumn::Bit0);
                     if(msgData->getMessageLen() > idx) return Utils::Base::formatHexNumber(msgData->getBitData(idx)&0xFF);
@@ -263,7 +271,14 @@ bool FxrMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                     hasModify = true;
                     break;
                 }
-                case FxrMsgColumn::Bit0 ... FxrMsgColumn::Bit7:
+                case FxrMsgColumn::Bit0:
+                case FxrMsgColumn::Bit1:
+                case FxrMsgColumn::Bit2:
+                case FxrMsgColumn::Bit3:
+                case FxrMsgColumn::Bit4:
+                case FxrMsgColumn::Bit5:
+                case FxrMsgColumn::Bit6:
+                case FxrMsgColumn::Bit7:
                 {
                     int idx = curCol - static_cast<int>(FxrMsgColumn::Bit0);
                     fxrMsg->setBitData(idx,(quint8)value.toString().toInt(nullptr,16));

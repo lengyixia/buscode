@@ -149,8 +149,8 @@ void MappingPage::on_okBtn_clicked()
         return;
     }
 
-    bindAll();
     close();
+    bindAll();
 }
 
 void MappingPage::on_closeBtn_clicked()

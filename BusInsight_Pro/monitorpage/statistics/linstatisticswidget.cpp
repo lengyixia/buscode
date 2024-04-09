@@ -4,7 +4,7 @@
 #include "devicelinkmanager.h"
 #include "appmessagebox.h"
 #include "busdataframe.h"
-#include "recvhandle.h"
+#include "periodicmsgreceiver.h"
 
 #include <QDebug>
 #include <QTimer>
@@ -49,7 +49,7 @@ void LinStatisticsWidget::initSignal()
     connect(updateTimer,&QTimer::timeout,this,&LinStatisticsWidget::onUpdateTimerTimeout);
     updateTimer->start(1000);
 
-    connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&LinStatisticsWidget::onDataFrameReadyRead);
+    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&LinStatisticsWidget::onDataFrameReadyRead);
     connect(&AppSingleton<DeviceLinkManager>::instance(),&DeviceLinkManager::realChnNumChanged,this,&LinStatisticsWidget::onRealChnNumChange);
     //处理：先连接绑定，后创建该窗口的情况
     int linNum = obj.getChannelNum(Channel::LinChannel);

@@ -1,6 +1,6 @@
 #include "pycontainer.h"
 #include "PythonQt.h"
-#include "gui/PythonQtScriptingConsole.h"
+#include "PythonQtScriptingConsole.h"
 #include "bscore.h"
 //#include "qapplogging.h"
 

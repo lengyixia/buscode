@@ -1,5 +1,5 @@
 #include "devicelinkmanager.h"
-#include "recvhandle.h"
+#include "periodicmsgreceiver.h"
 #include "databasemanager.h"
 
 #include "wizbus_error.h"
@@ -60,7 +60,7 @@ bool DeviceLinkManager::bindChannel(const QString &vName, const QString &rName)
 
         ret = wbOpenChn(nameCh,10);
         if(ret != SUCCESS) return false;
-        ret = wbBindChnToHandle(AppSingleton<RecvHandle>::instance().m_handle,nameCh);
+        ret = wbBindChnToHandle(AppSingleton<PeriodicMsgReceiver>::instance().m_handle,nameCh);
         if(ret != SUCCESS)
         {
             wbCloseChn(nameCh);
@@ -145,7 +145,7 @@ void DeviceLinkManager::unbindChannel_unlock(const QString &vName)
     //将端口从handle中移除并关闭
     auto nameLatin1 = rName.toLatin1();
     auto nameCh = nameLatin1.data();
-    wbUnbindChnFromHandle(AppSingleton<RecvHandle>::instance().m_handle,nameCh);
+    wbUnbindChnFromHandle(AppSingleton<PeriodicMsgReceiver>::instance().m_handle,nameCh);
     wbCloseChn(nameCh);
 
     m_devConnMap.remove(vName);

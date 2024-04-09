@@ -21,19 +21,6 @@ LIB_NAME = $$qtLibraryTarget(libqScintilla)
 !win32:VERSION = 15.1.1
 CONFIG += qt warn_off thread exceptions hide_symbols
 
-#CONFIG(debug, debug|release) {
-#    mac: {
-#        TARGET = qscintilla2_qt$${QT_MAJOR_VERSION}_debug
-#    } else {
-#        win32: {
-#            TARGET = qscintilla2_qt$${QT_MAJOR_VERSION}d
-#        } else {
-#            TARGET = qscintilla2_qt$${QT_MAJOR_VERSION}
-#        }
-#    }
-#} else {
-#    TARGET = qscintilla2_qt$${QT_MAJOR_VERSION}
-#}
 
 macx:!CONFIG(staticlib) {
     QMAKE_POST_LINK += install_name_tool -id @rpath/$(TARGET1) $(TARGET)
@@ -69,15 +56,27 @@ unix:!macx {
     CONFIG += c++11
 }
 
-win32: PYTHON_PATH = $$(PYTHON_PATH)
-win32: LIBS += -L$${PYTHON_PATH}\libs\ -lpython38
-win32: INCLUDEPATH += $${PYTHON_PATH}\include
-win32: DEPENDPATH += $${PYTHON_PATH}\include
+win32: {
+    PYTHON_PATH = $$(PYTHON_PATH)
+    PLAT =
+    contains(QT_ARCH, i386){
+        message("32-bit")
+        PLAT = x86
+    } else {
+        message("64-bit")
+        PLAT = x64
+     PYTHON_PATH=$$(PYTHON_64_PATH)
+    }
+    message($${PYTHON_PATH})
+    LIBS += -L$${PYTHON_PATH}\libs\ -lpython38
+    INCLUDEPATH += $${PYTHON_PATH}\include
+    DEPENDPATH += $${PYTHON_PATH}\include
+    LIBS += -L$$PWD\..\BusInsight_Pro\lib\\$$PLAT -llibPythonQt
+    INCLUDEPATH += $$PWD\..\BusInsight_Pro\include\pythonqt
+    DEPENDPATH +=  $$PWD\..\BusInsight_Pro\include\pythonqt
 
-win32: LIBS += -L$$PWD\..\BusInsight_Pro\lib -llibpythonqt
-win32: INCLUDEPATH += $$PWD\..\BusInsight_Pro\include\pythonqt
-win32: DEPENDPATH +=  $$PWD\..\BusInsight_Pro\include\pythonqt
-
+    message(LIBS:$${LIBS})
+}
 # Comment this in if you want the internal Scintilla classes to be placed in a
 # Scintilla namespace rather than pollute the global namespace.
 #DEFINES += SCI_NAMESPACE

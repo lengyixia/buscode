@@ -1,6 +1,6 @@
 #include "pythonConsoleWindow.h"
 #include "ui_pythonConsoleWindow.h"
-#include "gui/PythonQtScriptingConsole.h"
+#include "PythonQtScriptingConsole.h"
 #include <QHBoxLayout>
 
 pythonConsoleWindow::pythonConsoleWindow(PythonQtScriptingConsole *console, QWidget *parent) :

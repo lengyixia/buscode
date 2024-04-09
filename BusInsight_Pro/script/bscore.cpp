@@ -17,7 +17,7 @@
 #include "canperiodicmessage.h"
 #include "projectobject.h"
 #include "tracepage.h"
-#include "recvhandle.h"
+#include "periodicmsgreceiver.h"
 #include "busdataframe.h"
 #include "fxrperiodicmessage.h"
 
@@ -52,8 +52,8 @@ BsCore::BsCore(QObject *parent)
     qRegisterMetaType<QList<BsMessage>>("QList<BsMessage>");
     initFucMap();
     //    qRegisterMetaType<TestMessage>("TestMessage");
-    connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&BsCore::recvRawMsg);
-    connect(&AppSingleton<RecvHandle>::instance(),&RecvHandle::readyRead,this,&BsCore::logRawMsg);
+    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&BsCore::recvRawMsg);
+    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&BsCore::logRawMsg);
 }
 
 BsCore::~BsCore()

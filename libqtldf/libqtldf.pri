@@ -30,11 +30,6 @@ LIB_NAME = $$qtLibraryTarget(libQtLdf)
         QMAKE_CXX = ccache g++
     }
 
-    win32 {
-        # windows only
-        QMAKE_CXXFLAGS += -march=i686
-    }
-
     !contains(DEFINES, LIB_STATIC) {
         DEFINES += LIBQTLDF_LIBRARY
     }

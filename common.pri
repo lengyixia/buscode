@@ -13,6 +13,7 @@ msvc*: {
     QMAKE_CXXFLAGS *= /utf-8
     DEFINES+= _WINSOCKAPI_
 }
+
 win32{
     contains(QT_ARCH,i386) {      
         out_dir = $$PWD/../make-out/x86
