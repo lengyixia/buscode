@@ -3,7 +3,7 @@
 
 #include <QAbstractTableModel>
 
-#include "libqtdbc/inc/DBC.h"
+#include "DBC.h"
 
 class DeltaModel : public QAbstractTableModel
 {

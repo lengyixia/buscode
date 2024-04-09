@@ -1,7 +1,7 @@
 #ifndef DBCPORT_H
 #define DBCPORT_H
 
-#include "libqtdbc/inc/DBC.h"
+#include "DBC.h"
 
 using Vector::DBC::Utility;
 

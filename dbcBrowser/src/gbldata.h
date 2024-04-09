@@ -10,7 +10,7 @@
 #include <map>
 #include <string>
 
-#include "libqtdbc/inc/DBC.h"
+#include "DBC.h"
 
 #define DBC_ATTR_DBNAME "DBName"
 

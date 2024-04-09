@@ -63,7 +63,7 @@ QString CCrashStack::GetCallStack(PEXCEPTION_POINTERS pException)
 
         if (pException)		//fake frame for exception address
         {
-                Stack.Ebp = (PSTACK)pException->ContextRecord->Ebp;
+                Stack.Ebp = (PSTACK)pException->ContextRecord->Rbp;
                 Stack.Ret_Addr = (PBYTE)pException->ExceptionRecord->ExceptionAddress;
                 Ebp = &Stack;
         }
@@ -82,7 +82,7 @@ QString CCrashStack::GetCallStack(PEXCEPTION_POINTERS pException)
         {
                 // If module with Ebp->Ret_Addr found.
                 memset(bufer,0, sizeof(0));
-                sprintf(bufer, "\n%08X  ", (unsigned int)Ebp->Ret_Addr);
+                sprintf(bufer, "\n%08X  ", (long long)Ebp->Ret_Addr);
                 sRet.append(bufer);
 
                 QString moduleName = this->GetModuleByRetAddr(Ebp->Ret_Addr, Module_Addr_1) ;
@@ -138,7 +138,7 @@ QString CCrashStack::GetExceptionInfo()
                 CONTEXT &			C = *m_pException->ContextRecord;
 
                 memset(buffer, 0, sizeof(buffer));
-                sprintf(buffer, "Exception Addr:  %08X  ", (int)E.ExceptionAddress);
+                sprintf(buffer, "Exception Addr:  %08X  ", (long long)E.ExceptionAddress);
                 sRet.append(buffer);
                 // If module with E.ExceptionAddress found - save its path and date.
                 QString module = GetModuleByRetAddr((PBYTE)E.ExceptionAddress, Module_Addr);

@@ -27,12 +27,6 @@ SOURCES += \
         src/main.cpp \
          src/mainwindow.cpp \
      src/File.cpp \
-#    SaveConfig.cpp \
-#    SignalGroups.cpp \
-#    signalGroup.cpp \
-#    signalEncodingType.cpp \
-#    SignalEncodingTypes.cpp \
-#    SignalRepresentation.cpp
     DialogScheduleTable.cpp
 
 HEADERS += \
@@ -74,3 +68,5 @@ FORMS += \
 
 RESOURCES += \
     resources/resources.qrc
+
+include(../common.pri)
