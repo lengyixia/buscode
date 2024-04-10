@@ -397,7 +397,7 @@ void FTUSBBackend::requestDeviceInfo()
                                               requestPowerList();
                                       });
     requestDevInfoTime->start(500);
-
+    setDeviceTime();
 }
 
 void FTUSBBackend::requestDeviceName()

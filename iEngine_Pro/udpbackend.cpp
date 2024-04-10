@@ -206,7 +206,6 @@ int UDPBackend::write(PByteArr arr)
     if(m_TxBuffer.size()>DELAYSENDSIZE)
      {
         int num=sendto(sockServer,m_TxBuffer.data(),DELAYSENDSIZE,0,(SOCKADDR*)&addr_dev,sizeof(SOCKADDR));
-//        int num=sendto(sockServer,m_TxBuffer.data(),m_TxBuffer.size(),0,(SOCKADDR*)&addr_dev,sizeof(SOCKADDR));
         if(num>0)
         {
             m_TxBuffer.remove(0,num);
@@ -280,6 +279,7 @@ void UDPBackend::requestDeviceInfo()
                              requestPowerList();
                                       });
     requestDevInfoTime->start(500);
+    setDeviceTime();
 }
 
 
