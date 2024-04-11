@@ -1,0 +1,14 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="tb_open">pics/tb_open16x16.png</file>
+        <file alias="mainwindow">pics/mainwindow.png</file>
+        <file alias="subwindow">pics/subwindow.png</file>
+        <file alias="network">pics/v2_network_14x14.png</file>
+        <file alias="ecu">pics/v2_ecu_14x14.png</file>
+        <file alias="message">pics/v2_message_14x14.png</file>
+        <file alias="env">pics/v2_env_14x14.png</file>
+        <file alias="node">pics/v2_node_14x14.png</file>
+        <file alias="signal">pics/v2_signal_14x14.png</file>
+        <file alias="val">pics/v2_val_14x14.png</file>
+    </qresource>
+</RCC>

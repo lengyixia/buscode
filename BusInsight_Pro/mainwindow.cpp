@@ -579,7 +579,6 @@ MainWindow::MainWindow(QWidget *parent)
     initProjectHelper();
     ui->stackedWidget->setCurrentIndex(0);
 
-    PythonQt::self()->init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
     ui->configureBtn->setFocus();
 
     //创建端口映射和数据库加载窗口(项目加载要用)
@@ -590,6 +589,8 @@ MainWindow::MainWindow(QWidget *parent)
     databasepage = new DatabasePage(this);
     databasepage->setModal(false);
     databasepage->resize(630,395);
+
+    PythonQt::init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
 
     qInfo()<<"start";
 }
@@ -1335,7 +1336,8 @@ void MainWindow::on_projectStartBtn_clicked()
         qint64 timeStart = currentDateTime.toMSecsSinceEpoch();
         AppSingleton<ProjectObject>::instance().setTimeStart(timeStart);
 
-        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eStart, QVariant("default"));
+        if(PythonQt::self())
+            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eStart, QVariant("default"));
         ui->projectStartBtn->setText(isChinese ? "停止" : "STOP");
         ui->projectStartBtn->setImagePath(":/resource/mainwindow/bs_stop.png");
     }
@@ -1505,6 +1507,7 @@ void MainWindow::on_actionNew_Version_triggered()
 
 void MainWindow::on_sapyide_clicked()
 {
+
     if (msapyIDE == nullptr)
     {
         msapyIDE = new pythonIDE(this,cannums,linnums);
@@ -1523,6 +1526,7 @@ void MainWindow::on_sapyide_clicked()
 
 void MainWindow::on_pythonWBtn_clicked()
 {
+
     if (consoleWindow == nullptr)
     {
         BsCore &bscore = AppSingleton<BsCore>::instance();

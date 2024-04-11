@@ -1,0 +1,11 @@
+<RCC>
+    <qresource prefix="/">
+        <file>icons/openFile_icon.jpg</file>
+        <file>icons/LDF_icon.jpg</file>
+        <file>icons/Node_icon.jpg</file>
+        <file>icons/Frame_icon.jpg</file>
+        <file>icons/Signal_icon.jpg</file>
+        <file>icons/DiagSignal_icon.jpg</file>
+        <file>icons/DiagFrame_icon.jpg</file>
+    </qresource>
+</RCC>
