@@ -80,6 +80,7 @@ private:
     bool m_completeDelay;   //是否延迟过了
     int m_delayProgress;    //已经延迟的时间
     bool m_active;          //所在节点是否激活
+    int m_canIdx;           //序号-1，如CAN-1为0
 };
 
 #endif // CANPERIODICMESSAGE_H

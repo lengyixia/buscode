@@ -170,7 +170,7 @@ private slots:
 
     void creatUpgradeWindow();
 
-    void  noticefyNewVersion();
+    void noticefyNewVersion();
 
 
     void on_actionchinese_triggered();

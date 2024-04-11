@@ -15,6 +15,7 @@ class CanStatisticsWidget;
 
 struct CanStatisticsData
 {
+    static std::atomic<quint64> allSendCounts[64];
     double busLoad = 0.0;           //负载率
     quint64 allSendCount = 0;       //所有发送的帧
     quint64 allRecvCount = 0;       //所有接收的帧

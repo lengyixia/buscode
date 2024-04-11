@@ -4,6 +4,7 @@
 #include "databasemanager.h"
 #include "projectobject.h"
 #include "DBCHelper.h"
+#include "canstatisticswidget.h"
 
 #include <DBCHelper.h>
 
@@ -12,7 +13,6 @@ QList<CanPeriodicMessage*> CanPeriodicMessage::m_allCycleMessage;
 
 CanPeriodicMessage::CanPeriodicMessage(quint32 id, const QString &chnName, bool fd, bool brs, const QByteArray &message, bool enable, int period, int delay, int times, const QString &comment)
     : m_id(id)
-    , m_chnName(chnName)
     , m_enable(enable)
     , m_period(period)
     , m_delay(delay)
@@ -27,13 +27,13 @@ CanPeriodicMessage::CanPeriodicMessage(quint32 id, const QString &chnName, bool 
     , m_delayProgress(0)
     , m_active(true)
 {
+    setChnName(chnName);
     QMutexLocker locker(&m_allMsgMutex);
     m_allCycleMessage.push_back(this);
 }
 
 CanPeriodicMessage::CanPeriodicMessage(const CanPeriodicMessage &msg)
     : m_id(msg.m_id)
-    , m_chnName(msg.m_chnName)
     , m_enable(msg.m_enable)
     , m_period(msg.m_period)
     , m_delay(msg.m_delay)
@@ -48,6 +48,7 @@ CanPeriodicMessage::CanPeriodicMessage(const CanPeriodicMessage &msg)
     , m_delayProgress(msg.m_delayProgress)
     , m_active(msg.m_active)
 {
+    setChnName(msg.m_chnName);
     QMutexLocker locker(&m_allMsgMutex);
     m_allCycleMessage.push_back(this);
 }
@@ -63,6 +64,10 @@ CanPeriodicMessage::~CanPeriodicMessage()
 void CanPeriodicMessage::setChnName(const QString &chnName)
 {
     m_chnName = chnName;
+
+    QStringList list = chnName.split("-");
+    Q_ASSERT(list.size()==2);
+    m_canIdx = list[1].toInt()-1;
 }
 
 void CanPeriodicMessage::setEnable(bool enable)
@@ -140,6 +145,7 @@ void CanPeriodicMessage::sendMessage()
     if(m_brs) message.option.CanOption.option |= 1<<6;
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
     wbSendMsg(realChannel.toLatin1().data(),&message);
+    ++CanStatisticsData::allSendCounts[m_canIdx];
 
     if(m_times != 0 && ++m_finishTimes >= m_times)
     {
@@ -156,7 +162,7 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
     if(!msg) return;
 
     this->m_id = msg->id;
-    this->m_chnName = chnName;
+    setChnName(chnName);
     this->m_fd = DBCHelper::isMessageForamtFD(msg, network);
     //通过每个信号获取对应位置的值
     QByteArray tmpdata(msg->size,'0');

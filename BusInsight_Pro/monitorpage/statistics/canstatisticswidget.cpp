@@ -17,6 +17,8 @@
 #include "wizbus_can.h"
 #include "wizbus_basic_c++.h"
 
+std::atomic<quint64> CanStatisticsData::allSendCounts[64] = {0};
+
 CanStatisticsWidget::CanStatisticsWidget(QWidget *parent) :
     QWidget(parent),
     ui(new Ui::CanStatisticsWidget)
@@ -107,7 +109,12 @@ void CanStatisticsWidget::startStatistics(const QString &vname)
     }
     flag = flag && setBusLoadCallback(rname);
     flag = flag && setDiscardFrameCallback(rname);
-    if(!flag)
+    if(flag)
+    {
+        int idx = parseVirtualName(vname).second;
+        CanStatisticsData::allSendCounts[idx] = 0;
+    }
+    else
     {
         stopStatistics(vname);
         Q_ASSERT(m_startBoxMap.contains(vname));
@@ -329,7 +336,8 @@ void CanStatisticsWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr
         if(pair.first == "CAN")
         {
             CanStatisticsData &d = m_canDataVec[pair.second];
-            frame->rxMsg->isTx ? ++d.allSendCount : ++d.allRecvCount;
+            d.allSendCount += CanStatisticsData::allSendCounts[pair.second].exchange(0);
+            if(!frame->rxMsg->isTx) ++d.allRecvCount;
             frame->rxMsg->option.CanOption.option & 0x80 ? ++d.fdFrmaeCount : ++d.stdFrameCount;
             (frame->rxMsg->m_Id.canId & 0x1FFFF800U) ? ++d.extendedFrameCount : ++d.standardFrameCount;
             if(frame->rxMsg->m_errCode.errCode != WB_SUCCESS) ++d.errorFrameCount;
