@@ -23,10 +23,12 @@ public slots:
     void onStopRecv();
 
 private slots:
-    void onTimeout();
+    void onRecvTimerTimeout();
+    void onDelayTimerTimeout();
 
 private:
-    QTimer *m_timer;
+    QTimer *m_recvTimer;
+    QTimer *m_delayTimer;   //延迟几秒再停止（防止回上来的数据收不到）
 };
 
 #endif // ALLMSGRECVER_H
