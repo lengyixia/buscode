@@ -27,7 +27,9 @@ public slots:
     void stopAutoRead()override;
     void requestDeviceInfo()override;
 
-    void setDeviceTime()override;
+    /// @date: 2024.04.10 change by mahg
+    /// @brief:设定设备时间所有设备通用，不再为虚函数
+    // void setDeviceTime()override;
 signals:
     void newDataCome();
 
