@@ -379,7 +379,7 @@ void DevClient::sendUserDataToDev(qintptr userid, PByteArr arr)
     if(arr->at(1)&0x80) //下发的命令
     {
         QByteArray left=arr->left(3);
-        QLOG_INFO()<<QString("[%1] tx cmd:%2").arg(m_DeviceName,arr->toHex(' '));
+        QLOG_INFO()<<QString("[%1] rx user cmd:%2").arg(m_DeviceName,arr->toHex(' '));
         auto  func=std::bind(&DevClient::checkUnswerFunction,this,userid,left,
                               QDateTime::currentDateTime(),std::placeholders::_1,std::placeholders::_2);
         functionList.append(func);

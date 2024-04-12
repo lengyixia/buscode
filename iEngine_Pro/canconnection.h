@@ -53,7 +53,7 @@ public slots:
     virtual void requestPowerList(); //请求下位机能力列表
     virtual void requestDeviceFirmWare(); //请求下位机软件版本
 
-    void setDeviceTime();
+    virtual void setDeviceTime();
 
 protected:
     const QString connectName; //下位机建立链接时的名字，重要字段，在构造函数中赋值，之后不再变更，作为标识下位机身份的手段
