@@ -453,6 +453,49 @@ bool MainWindow::nativeEvent(const QByteArray &eventType, void *message, long *r
             slv=sl.at(1).split("_");
             if(slv.size()!=2) return false;
             quint64 productid=slv.at(1).toULong(NULL,16);
+            /// @date: 2024.04.12 change by MAHG
+            /// @brief:调整USB识别的顺序，WIZBUS3 5282的VID改为和WIZBUS4一样
+            //             if (g_isVendorSupport(vendorId)) {  //FDTI 公司USB
+            //                 if(type == DBT_DEVICEREMOVECOMPLETE) {
+            // #ifndef F_NO_DEBUG
+            //                     QLOG_DEBUG() << "DBT_DEVICEREMOVECOMPLETE event received";
+            // #endif
+            //                     emit ftdi_usbDevRemoved();
+            //                     return true;
+            //                 } else if(type == DBT_DEVICEARRIVAL) {
+            // #ifndef F_NO_DEBUG
+            //                     QLOG_DEBUG() << "DBT_DEVICEARRIVAL event received";
+            // #endif
+            //                     emit ftdi_usbDevPlugged();
+            //                     return true;
+            //                 }
+            //                 return false;
+            //             }
+
+            //             if(g_isWizbus4_Usb(vendorId,productid))
+            //             {
+            //                if(type == DBT_DEVICEREMOVECOMPLETE) {
+            //                     return true;
+            //                 }
+            //                if(type == DBT_DEVICEARRIVAL)
+            //                 {
+            //                    QMetaObject::invokeMethod(m_connMgr,"detectXinlixUsb");
+            //                     return true;
+            //                 }
+            //             }
+            //改为
+            if(g_isWizbus4_Usb(vendorId,productid))
+            {
+                if(type == DBT_DEVICEREMOVECOMPLETE) {
+                    return true;
+                }
+                if(type == DBT_DEVICEARRIVAL)
+                {
+                    QMetaObject::invokeMethod(m_connMgr,"detectXinlixUsb");
+                    return true;
+                }
+            }
+
             if (g_isVendorSupport(vendorId)) {  //FDTI 公司USB
                 if(type == DBT_DEVICEREMOVECOMPLETE) {
 #ifndef F_NO_DEBUG
@@ -470,17 +513,7 @@ bool MainWindow::nativeEvent(const QByteArray &eventType, void *message, long *r
                 return false;
             }
 
-            if(g_isWizbus4_Usb(vendorId,productid))
-            {
-               if(type == DBT_DEVICEREMOVECOMPLETE) {
-                    return true;
-                }
-               if(type == DBT_DEVICEARRIVAL)
-                {
-                   QMetaObject::invokeMethod(m_connMgr,"detectXinlixUsb");
-                    return true;
-                }
-            }
+
         }
     }
     return false;

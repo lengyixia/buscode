@@ -10,6 +10,7 @@
 #include <QMutex>
 #include <QDebug>
 #include "userclientmanager.h"
+#include <QtEndian>
 
 #define MAX_TXDATA_BULK_SIZE        1024
 
@@ -372,6 +373,26 @@ void FTUSBBackend::stopAutoRead()
    Q_D(FTUSBBackend);
 
     d->stopAutoRead();
+}
+
+void FTUSBBackend::setDeviceTime()
+{
+    PByteArr arr;
+    if(USERMANAGER->tryGetPraw(arr))
+    {
+        *arr=QByteArrayLiteral("\xaf\x80\xfe");
+    }
+    else
+        arr=std::make_shared<QByteArray>("\xaf\x80\xfe");
+
+    std::chrono::microseconds ss = std::chrono::duration_cast< std::chrono::microseconds >(
+        std::chrono::system_clock::now().time_since_epoch()
+        );
+    uint64_t timet_us=ss.count();
+    timet_us=qToBigEndian(timet_us);
+    arr->append((char*)&timet_us,sizeof(timet_us));
+    Wizbus3USBCommProtocol::packDataToDev(arr);
+    write(arr);
 }
 
 void FTUSBBackend::requestDeviceInfo()
