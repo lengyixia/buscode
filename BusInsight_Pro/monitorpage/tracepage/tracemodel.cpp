@@ -249,7 +249,7 @@ QVariant TraceModel::getTimeStamp(TraceItem *item) const
 
     if(showTime != -1)
     {
-        return QString("%1.%2").arg(showTime/1000).arg(showTime%1000,3,10,QChar('0'));
+        return QString("%1.%2").arg(showTime/1000000).arg(showTime%1000000,6,10,QChar('0'));
     }
 
     //读取v1版本日志的数据，没有存系统时间，不显示该字段
@@ -258,8 +258,8 @@ QVariant TraceModel::getTimeStamp(TraceItem *item) const
         return QVariant();
     }
 
-    QDateTime curTime = QDateTime::fromMSecsSinceEpoch(frame->currentTime);
-    return curTime.toString("yyyy-MM-dd hh:mm:ss.zzz");
+    QDateTime curTime = QDateTime::fromMSecsSinceEpoch(frame->currentTime/1000);
+    return curTime.toString("yyyy-MM-dd hh:mm:ss.zzz") + QString::number(frame->currentTime%1000);
 }
 
 QModelIndex TraceModel::searchText(const QString &text,bool findNext)

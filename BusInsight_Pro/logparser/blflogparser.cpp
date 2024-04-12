@@ -20,7 +20,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToCanFrame(const VBLCANMe
     frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
     frame->rxMsg->dataLeng = dlc2DataSize(canMsg.mDLC);
     memcpy(frame->rxMsg->data,canMsg.mData,frame->rxMsg->dataLeng);
-    frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime);
     return frame;
@@ -40,7 +40,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToCanFdFrame(const VBLCAN
     frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
     frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
     memcpy(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
-    frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime);
     return frame;
@@ -57,7 +57,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToLinFrame(const VBLLINMe
     frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
     frame->rxMsg->dataLeng = linMsg.mLinTimestampEvent.mLinMsgDescrEvent.mDLC;
     memcpy(frame->rxMsg->data,linMsg.mData,frame->rxMsg->dataLeng);
-    frame->absolutTime = linMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->absolutTime = linMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime);
     return frame;
@@ -74,7 +74,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToFxrFrame(const VBLFLEXR
     frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
     frame->rxMsg->dataLeng = fxrMsg.mDataCount;
     memcpy(frame->rxMsg->data,fxrMsg.mDataBytes,frame->rxMsg->dataLeng);
-    frame->absolutTime = fxrMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->absolutTime = fxrMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime);
     return frame;

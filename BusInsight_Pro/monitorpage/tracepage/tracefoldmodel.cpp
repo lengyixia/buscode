@@ -38,7 +38,7 @@ void TraceFoldModel::updateUi()
         }
         else
         {
-            const int row = m_rootItem->row();
+            const int row = m_rootItem->childCount();
             beginInsertRows(QModelIndex(),row,row);
             TraceItem *pItem = new TraceItem(1,dataframe,m_rootItem);
             m_rootItem->appendChild(pItem);

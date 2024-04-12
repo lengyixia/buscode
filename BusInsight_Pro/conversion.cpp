@@ -40,8 +40,8 @@ qint64 getTimestampFromTSP(TSP tsp)
 {
     qint64 sec = tsp.time_t;
     qint64 ms = tsp.millisecond;
-    //qint64 us = tsp.microsecond;
+    qint64 us = tsp.microsecond;
     //qint64 timestamp =  sec * 1000000000 + ms * 1000000 + us * 1000;
-    qint64 timestamp = sec * 1000 + ms;
+    qint64 timestamp = sec * 1000000 + ms * 1000 + us;
     return timestamp;
 }

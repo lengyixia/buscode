@@ -20,7 +20,7 @@ signals:
 
 public slots:
     void onStartRecv();
-    void onStopRecv();
+    void onStopRecv(bool delay);
 
 private slots:
     void onRecvTimerTimeout();

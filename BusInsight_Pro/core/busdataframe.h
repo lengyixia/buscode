@@ -29,10 +29,10 @@ public:
 
     QString vChnName;
     QString nodeName;   //消息所在数据库的节点名称
-    //时间都精确到毫秒
+    //时间都精确到微秒
     qint64 absolutTime;         //项目的时间
     qint64 relativeTime;        //相对上一个id相同帧的时间间隔
-    qint64 currentTime = 0;     //系统时间
+    qint64 currentTime = 0;     //下位机回上来的时间戳
 
 private:
     void fillCanDbInfo();

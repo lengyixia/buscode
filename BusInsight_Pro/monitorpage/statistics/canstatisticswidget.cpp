@@ -30,12 +30,17 @@ CanStatisticsWidget::CanStatisticsWidget(QWidget *parent) :
 
 CanStatisticsWidget::~CanStatisticsWidget()
 {
+    for(auto &checkBox : m_startBoxMap)
+    {
+        const QString vName = checkBox->text();
+        stopStatistics(vName);
+    }
     delete ui;
 }
 
 void CanStatisticsWidget::initUi()
 {
-    QVector<int> colWidthVec = {76,76,87,97,113,103,125,128,95,117,94};
+    QVector<int> colWidthVec = {76,76,87,97,113,103,125,128,95,117,68,94};
     for(int i =0;i<colWidthVec.size();++i)
     {
         ui->tableWidget->setColumnWidth(i,colWidthVec[i]);
@@ -69,7 +74,10 @@ void CanStatisticsWidget::addRowControl(int row)
     const int columnCount = ui->tableWidget->columnCount();
     for(int i =1;i<columnCount-1;++i)
     {
-        QTableWidgetItem *item = createTextItem(i==1?"0%":"0");
+        QString text = "0";
+        if(i==1) text="0%";
+        else if(i+1==columnCount-1) text = "0/0";
+        QTableWidgetItem *item = createTextItem(text);
         ui->tableWidget->setItem(row,i,item);
     }
 
@@ -145,6 +153,18 @@ QPair<QString, int> CanStatisticsWidget::parseVirtualName(const QString &vname)
     return res;
 }
 
+void CanStatisticsWidget::resetTableRowNum(int num)
+{
+    int count = ui->tableWidget->rowCount();
+    ui->tableWidget->setRowCount(num);
+    m_canDataVec.resize(num);
+    if(num <= count) return;
+    for(int i = count;i<num;++i)
+    {
+        addRowControl(i);
+    }
+}
+
 void CanStatisticsWidget::resetCurveNum(int num)
 {
     int count = m_busLoadCurveVec.size();
@@ -174,15 +194,17 @@ void CanStatisticsWidget::resetCurveNum(int num)
 void CanStatisticsWidget::updateRowData(int row)
 {
     if(row<0 || row>=m_canDataVec.size()) return;
-    ui->tableWidget->item(row,1)->setText(QString::number(m_canDataVec[row].busLoad)+"%");
-    ui->tableWidget->item(row,2)->setText(QString::number(m_canDataVec[row].allSendCount));
-    ui->tableWidget->item(row,3)->setText(QString::number(m_canDataVec[row].allRecvCount));
-    ui->tableWidget->item(row,4)->setText(QString::number(m_canDataVec[row].stdFrameCount));
-    ui->tableWidget->item(row,5)->setText(QString::number(m_canDataVec[row].fdFrmaeCount));
-    ui->tableWidget->item(row,6)->setText(QString::number(m_canDataVec[row].standardFrameCount));
-    ui->tableWidget->item(row,7)->setText(QString::number(m_canDataVec[row].extendedFrameCount));
-    ui->tableWidget->item(row,8)->setText(QString::number(m_canDataVec[row].errorFrameCount));
-    ui->tableWidget->item(row,9)->setText(QString::number(m_canDataVec[row].discardFrameCount));
+    const CanStatisticsData &data = m_canDataVec[row];
+    ui->tableWidget->item(row,1)->setText(QString::number(data.busLoad)+"%");
+    ui->tableWidget->item(row,2)->setText(QString::number(data.allSendCount));
+    ui->tableWidget->item(row,3)->setText(QString::number(data.allRecvCount));
+    ui->tableWidget->item(row,4)->setText(QString::number(data.stdFrameCount));
+    ui->tableWidget->item(row,5)->setText(QString::number(data.fdFrmaeCount));
+    ui->tableWidget->item(row,6)->setText(QString::number(data.standardFrameCount));
+    ui->tableWidget->item(row,7)->setText(QString::number(data.extendedFrameCount));
+    ui->tableWidget->item(row,8)->setText(QString::number(data.errorFrameCount));
+    ui->tableWidget->item(row,9)->setText(QString::number(data.discardFrameCount));
+    ui->tableWidget->item(row,10)->setText(QString("%1/%2").arg(QString::number(data.recCount),QString::number(data.tecCount)));
 }
 
 bool CanStatisticsWidget::setBusLoadCallback(const QString &rname)
@@ -261,7 +283,7 @@ void CanStatisticsWidget::busLoadCbHelp(float rate, wizbus::TIMESTAMP timestamp,
 
 void CanStatisticsWidget::discardFrameCbHelp(quint8 rxnum, quint8 txnum, quint32 lostNum,wizbus::TIMESTAMP time, char *portname)
 {
-    emit updateDiscardFrame(QString(portname),lostNum);
+    emit updateDiscardFrame(QString(portname),rxnum,txnum,lostNum);
 }
 
 // #include <QDateTime>
@@ -283,18 +305,19 @@ void CanStatisticsWidget::onCheckBoxClicked(bool checked)
 
 void CanStatisticsWidget::onCanNumChange(int num)
 {
-    //处理负载率图表
-    resetCurveNum(num);
+    //如果num较小，就会删除行，删除前要全部关闭统计的回调
+    int curRow = ui->tableWidget->rowCount();
+    for(int i = curRow;i>num;--i)
+    {
+        QString vName = QString("CAN-%1").arg(i);
+        stopStatistics(vName);
+    }
 
     //处理帧统计
-    int count = ui->tableWidget->rowCount();
-    ui->tableWidget->setRowCount(num);
-    m_canDataVec.resize(num);
-    if(num <= count) return;
-    for(int i = count;i<num;++i)
-    {
-        addRowControl(i);
-    }
+    resetTableRowNum(num);
+
+    //处理负载率图表
+    resetCurveNum(num);
 }
 
 void CanStatisticsWidget::onUpdateTimerTimeout()
@@ -318,13 +341,14 @@ void CanStatisticsWidget::onUpdateBusLoad(const QString &rname,int time,double v
     m_busLoadCurveVec[idx]->setXAxisText(QString("Bus Load:%1%").arg(QString::number(m_canDataVec[idx].busLoad,'f',2)));
 }
 
-void CanStatisticsWidget::onUpdateDiscardFrame(const QString &rname, int discardNum)
+void CanStatisticsWidget::onUpdateDiscardFrame(const QString &rname,quint8 rxNum,quint8 txNum,int discardNum)
 {
-    //qDebug() << discardNum;
-    auto pair = parseVirtualName(AppSingleton<DeviceLinkManager>::instance().getVirualName(rname));
-    if(pair.first.isEmpty()) return;
+    auto [vName,idx] = parseVirtualName(AppSingleton<DeviceLinkManager>::instance().getVirualName(rname));
+    if(vName.isEmpty()) return;
 
-    m_canDataVec[pair.second].discardFrameCount += discardNum;
+    m_canDataVec[idx].recCount = rxNum;
+    m_canDataVec[idx].tecCount = txNum;
+    m_canDataVec[idx].discardFrameCount += discardNum;
 }
 
 void CanStatisticsWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes)
