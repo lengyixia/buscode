@@ -216,6 +216,7 @@ bool FxrMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
     FxrPeriodicMessage *fxrMsg = m_fxrPeriodicMsgs[curRow];
     const FxrMsgColumn enumCol = FxrMsgColumn(curCol);
     bool hasModify = false;
+    bool changeEnable = false;
     switch (role)
     {
         case Qt::EditRole:
@@ -319,6 +320,7 @@ bool FxrMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                 {
                     fxrMsg->setEnable(value.toInt()==Qt::Checked);
                     hasModify = true;
+                    changeEnable = true;
                     break;
                 }
                 default:
@@ -336,7 +338,7 @@ bool FxrMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
 
     if(hasModify)
     {
-        if(fxrMsg->isEnable()) fxrMsg->setEnable(true);
+        if(!changeEnable && fxrMsg->isEnable()) fxrMsg->setEnable(true);
         emit dataChanged(index, index);
         return true;
     }

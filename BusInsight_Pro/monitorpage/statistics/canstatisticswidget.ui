@@ -108,6 +108,11 @@
          </column>
          <column>
           <property name="text">
+           <string>REC/TEC</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
            <string/>
           </property>
          </column>

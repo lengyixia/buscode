@@ -809,7 +809,7 @@ MainWindow::~MainWindow()
 
     m_canSendThread->quit();
     m_canSendThread->wait();
-    emit AppSingleton<PeriodicMsgReceiver>::instance().stopRecv();
+    emit AppSingleton<PeriodicMsgReceiver>::instance().stopRecv(0);
     saveRecentOpenProject();
 }
 
@@ -913,7 +913,7 @@ void MainWindow::newCanStatisticWindow()
     CanStatisticsWidget *c = new CanStatisticsWidget;
     proSaveHelper.keepWorkWidget(c);
     int unused = 0;
-    createWorkWidnow(m_statisticsMenu,c,tr("CAN Statistics Window"),unused,QSize(1145,700));
+    createWorkWidnow(m_statisticsMenu,c,tr("CAN Statistics Window"),unused,QSize(1212,700));
 }
 
 void MainWindow::newLinStatisticWindow()
@@ -1302,7 +1302,7 @@ void MainWindow::on_projectStartBtn_clicked()
     if(proObj.isRunning()) //停止项目
     {
         proObj.setRunning(false);
-        emit AppSingleton<PeriodicMsgReceiver>::instance().stopRecv();
+        emit AppSingleton<PeriodicMsgReceiver>::instance().stopRecv(5000);
         BsCore &bscore = AppSingleton<BsCore>::instance();
         emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
         ui->projectStartBtn->setText(isChinese ? "开始" : "START");

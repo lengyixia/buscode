@@ -55,7 +55,7 @@ bool BLFLogParser::parseObjectToCanFrame(BusDataFrame *frame,const VBLCANMessage
 {
     if(canMsg.mDLC>8) return false;
 
-    frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime,StartTimeStamp);
     frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
@@ -72,7 +72,7 @@ bool BLFLogParser::parseObjectToCanFdFrame(BusDataFrame *frame,const VBLCANFDMes
 {
     if(canFdMsg.mDLC>15) return false;
 
-    frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000;
     frame->currentTime = calCurrentTime(frame->absolutTime,StartTimeStamp);
     frame->relativeTime = calRelativeTime(frame->absolutTime);
     frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
@@ -89,7 +89,7 @@ bool BLFLogParser::parseObjectToCanFdFrame(BusDataFrame *frame,const VBLCANFDMes
 
 bool BLFLogParser::parseObjectToFlexRayFrame(BusDataFrame *frame, const VBLFLEXRAYVFrReceiveMsgEx &flexRayMsg, qint64 StartTimeStamp)
 {
-    frame->absolutTime = flexRayMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->absolutTime = flexRayMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime,StartTimeStamp);
     frame->vChnName = QString("FlexRay-%1").arg(static_cast<int>(flexRayMsg.mChannel));
@@ -105,7 +105,7 @@ bool BLFLogParser::parseObjectToFlexRayFrame(BusDataFrame *frame, const VBLFLEXR
 
 bool BLFLogParser::parseObjectToLinFrame(BusDataFrame *frame, const VBLLINMessage &linMsg, qint64 StartTimeStamp)
 {
-    frame->absolutTime = linMsg.mHeader.mObjectTimeStamp / 1000000;
+    frame->absolutTime = linMsg.mHeader.mObjectTimeStamp / 1000;
     frame->currentTime = calCurrentTime(frame->absolutTime,StartTimeStamp);
     frame->relativeTime = calRelativeTime(frame->absolutTime);
     frame->vChnName = QString("LIN-%1").arg(static_cast<int>(linMsg.mChannel));
@@ -217,27 +217,13 @@ bool BLFLogParser::parseFileToList()
 
 qint64 BLFLogParser::calCurrentTime(qint64 cur,qint64 orignalTime)
 {
-    qint64 ret = 0;
-    if(m_isFirst)
-    {
-        m_firstTime = cur;
-        ret = orignalTime;
-        m_isFirst = false;
-    }
-    else
-    {
-        ret = orignalTime +  cur - m_firstTime;
-    }
-    return ret;
+    return orignalTime +  cur;
 }
 
 qint64 BLFLogParser::calRelativeTime(qint64 cur)
 {
     qint64 ret = 0;
-    if(m_lastTime != 0)
-    {
-        ret = cur - m_lastTime;
-    }
+    ret = cur - m_lastTime;
     m_lastTime = cur;
     return ret;
 }

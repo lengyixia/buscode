@@ -29,9 +29,9 @@ void AllMsgRecver::onStartRecv()
     m_recvTimer->start(1);
 }
 
-void AllMsgRecver::onStopRecv()
+void AllMsgRecver::onStopRecv(bool delay)
 {
-    m_delayTimer->start(5000);
+    m_delayTimer->start(delay);
 }
 
 void AllMsgRecver::onRecvTimerTimeout()

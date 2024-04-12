@@ -108,7 +108,7 @@ bool BlfLogWritter::setCurrentTime(qint64 startTime)
     /// @date: 2024.02.29 change by jyq
     /// @brief:blf设定绝对时间
     // 获取第一帧的时间
-    QDateTime currentDateTime = QDateTime::fromMSecsSinceEpoch(startTime);
+    QDateTime currentDateTime = QDateTime::fromMSecsSinceEpoch(startTime/1000);
     qDebug() << currentDateTime;
     SYSTEMTIME sysTime;
 
@@ -160,9 +160,10 @@ void BlfLogWritter::closeFile()
 
 void BlfLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int chnIdx)
 {
+
     if(frame->rxMsg->option.CanOption.option & 0x80)//canfd
     {
-        m_canFdFrm.mHeader.mObjectTimeStamp = (frame->absolutTime - m_firstTime) * 1000000;
+        m_canFdFrm.mHeader.mObjectTimeStamp = (frame->absolutTime >= m_firstTime) ? (frame->absolutTime - m_firstTime) * 1000 : 0;
         m_canFdFrm.mChannel = chnIdx;
         m_canFdFrm.mDLC = dataSize2Dlc(frame->rxMsg->dataLeng);
         m_canFdFrm.mID = frame->getId();
@@ -174,7 +175,7 @@ void BlfLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int
     }
     else//canstd
     {
-        m_canFrm.mHeader.mObjectTimeStamp = (frame->absolutTime - m_firstTime) * 1000000;
+        m_canFrm.mHeader.mObjectTimeStamp = (frame->absolutTime >= m_firstTime) ? (frame->absolutTime - m_firstTime) * 1000 : 0;;
         m_canFrm.mChannel = chnIdx;
         m_canFrm.mDLC = frame->rxMsg->dataLeng;
         memcpy(m_canFrm.mData, frame->rxMsg->data, m_canFrm.mDLC);
@@ -188,7 +189,7 @@ void BlfLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int
 void BlfLogWritter::writeLinFrame(const std::shared_ptr<BusDataFrame> &frame, int chnIdx)
 {
     m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mID = frame->rxMsg->m_Id.linId.linId;
-    m_linFrm.mHeader.mObjectTimeStamp = (frame->absolutTime - m_firstTime) * 1000000;
+    m_linFrm.mHeader.mObjectTimeStamp = (frame->absolutTime >= m_firstTime) ? (frame->absolutTime - m_firstTime) * 1000 : 0;;
     //qInfo() << "lin time : "<< m_linFrm.mHeader.mObjectTimeStamp;
     m_linFrm.mDir = frame->rxMsg->isTx ? 1 : 0;
     m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mDLC = frame->rxMsg->dataLeng;
@@ -199,7 +200,7 @@ void BlfLogWritter::writeLinFrame(const std::shared_ptr<BusDataFrame> &frame, in
 
 void BlfLogWritter::writeFxrFrame(const std::shared_ptr<BusDataFrame> &frame,int chnIdx)
 {
-    m_fxrFrm.mHeader.mObjectTimeStamp = (frame->absolutTime - m_firstTime) * 1000000;
+    m_fxrFrm.mHeader.mObjectTimeStamp = (frame->absolutTime >= m_firstTime) ? (frame->absolutTime - m_firstTime) * 1000 : 0;;
     m_fxrFrm.mChannelMask = chnIdx;
     m_fxrFrm.mChannel = m_fxrFrm.mChannelMask;
     m_fxrFrm.mClusterNo = 0;

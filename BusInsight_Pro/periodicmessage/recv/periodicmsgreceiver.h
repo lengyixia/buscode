@@ -18,7 +18,7 @@ public:
 
 signals:
     void startRecv();
-    void stopRecv();
+    void stopRecv(bool delay);
     void readyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
 
 public slots:

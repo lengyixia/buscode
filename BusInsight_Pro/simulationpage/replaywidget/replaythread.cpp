@@ -66,7 +66,6 @@ void ReplayParseThread::run()
     VBLLINMessage2 linFrm;
     VBLFLEXRAYVFrReceiveMsgEx fxrFrm;
     VBLObjectHeaderBase base;
-    std::shared_ptr<BusDataFrame> dataframe;
 
     while(m_running)
     {
@@ -86,6 +85,7 @@ void ReplayParseThread::run()
             break;
         }
 
+        std::shared_ptr<BusDataFrame> dataframe;
         switch (base.mObjectType)
         {
             case BL_OBJ_TYPE_CAN_MESSAGE:
@@ -293,7 +293,7 @@ void ReplaySendThread::sendOneRound()
     {
         QMutexLocker guard(&m_mutex);
         if(m_dataQueue.isEmpty()) m_running = false;
-        else lTime = m_dataQueue.head()->absolutTime * 1000000;
+        else lTime = m_dataQueue.head()->absolutTime * 1000;
     }
 
     std::vector<std::shared_ptr<BusDataFrame>> frames;    //一毫秒发送一次这个数组
@@ -324,7 +324,7 @@ void ReplaySendThread::sendOneRound()
             QMutexLocker guard(&m_mutex);
             while(!m_dataQueue.empty())
             {
-                quint64 rTime = m_dataQueue.head()->absolutTime*1000000;
+                quint64 rTime = m_dataQueue.head()->absolutTime*1000;
                 //if(lTime + sum * 1000 >= rTime)
 //                qDebug() << QString("lTime : %1,rTime : %2,sum : %3,speed : %4,queuesize : %5")
 //                            .arg(lTime).arg(rTime).arg(sum).arg(speed).arg(m_dataQueue.size());
