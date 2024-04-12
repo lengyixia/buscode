@@ -19,7 +19,7 @@ class CANConnection : public QObject
 {
     Q_OBJECT
 public:
-    CANConnection(QString connName, QObject* parent);
+    CANConnection(QString connName, QObject* parent,int maxpacksize);
     virtual ~CANConnection();
 
     bool getIsOpened()const{return m_isOpen;}
@@ -65,11 +65,14 @@ protected:
     std::condition_variable writeCv;
     bool sendEnable=true;
     QThread* writeThread=nullptr;
+    int maxPackSize;
+
 
 private:
     QByteArray seperateLongData;//含有分片包的数据缓存
     uchar nextSeperateNumber=0;
     virtual void sendPackedDataToDev();
+
 
 };
 

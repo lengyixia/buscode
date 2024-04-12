@@ -190,16 +190,16 @@ int FTUSBBackendPrivate::startWrite(const QByteArray& arr)
     if(arr.isEmpty())
         return 0;
     if(arr.size()>MAX_TXDATA_BULK_SIZE)
+    {
         return -1;
+    }
     FT_STATUS ftStatus = FT_OK;
     QByteArray txBa(arr);
-
     DWORD bytesWritten = 0;
     ftStatus = FT_Write(m_ftHandle, txBa.data(), txBa.size(), &bytesWritten);
 
     if (ftStatus == FT_OK) {
         QLOG_TRACE() << QObject::tr("FT USB [%1] tx %2").arg(q->connectName,Utils::Base::formatByteArray(&txBa));
-
         if (bytesWritten != static_cast<quint64>(txBa.size())) {
             QLOG_WARN() << "FT_Write error" << bytesWritten << txBa.size();
         }
@@ -238,7 +238,7 @@ int FTUSBBackendPrivate::readAll(QByteArray &arr)
 }
 
 FTUSBBackend::FTUSBBackend(QString devName, QObject *parent)
-    : CANConnection(devName, parent)
+    : CANConnection(devName, parent,FTUSB_MAX_PACK_SIZE_WRITE_TO_DEV)
     , d_ptr(new FTUSBBackendPrivate(this))
 {
 
@@ -308,7 +308,6 @@ void FTUSBBackend::PackDataAndSendToDev(PByteArr data, uchar)
         ret=std::make_shared<QByteArray>(0,'\0');
     Wizbus3USBCommProtocol::packDataToDev(data,ret);
     dataToTxDev.enqueue(ret);
-
     if(dataToTxDev.size_approx()>MAX_TX_BUFFER_COUNT)//超出最大条数限制
     {
         std::vector<PByteArr> throwAway(MAX_TX_OVER_COUNT);
@@ -316,7 +315,6 @@ void FTUSBBackend::PackDataAndSendToDev(PByteArr data, uchar)
         QLOG_ERROR()<<QString("[Tx Buffer Full:] device %1 tx buffer full,throw away 1000 buffer lines ").arg(connectName);
     }
     writeCv.notify_all();
-
     //回收动态申请的内存
     data->clear();
     USERMANAGER->tryPushPraw(data);

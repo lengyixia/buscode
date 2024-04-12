@@ -14,7 +14,7 @@
 
 
 XilinxUsbBackend::XilinxUsbBackend(QString name, libusb_device *dev, QObject *parent):
-    CANConnection(name,parent),deviceptr(dev),commEnable(0),
+    CANConnection(name,parent,XINLIX_MAX_PACK_SIZE_WRITE_TO_DEV),deviceptr(dev),commEnable(0),
     rxBufferArray(RXBUFFERHEAD+RXBUFFERBODY+UNUSERESERVED,'\0')
 {
 

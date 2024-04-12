@@ -1697,7 +1697,7 @@ void MainWindow::on_pushButton_107_clicked()
     if(ui->lineEdit_27->text().isEmpty())
         return ;
 
-    QString cmd("af80a6535a");
+    QString cmd("af80a65742");
 
     QByteArray arr=QByteArray::fromHex(cmd.toLatin1());
 
@@ -1768,7 +1768,7 @@ void MainWindow::on_pushButton_113_clicked()
 
 void MainWindow::on_pushButton_114_clicked()
 {
-    int ret=wbStartSendFrFrame(FRCHANEL,ui->comboBox_21->currentText().toLatin1().data());
+    int ret=wbStartSendFrFrame(FRCHANEL,ui->comboBox_21->currentText().toLatin1().data(),0);
     qDebug()<<"ret:"<<ret;
     if(ret==SUCCESS)
     {
@@ -1875,7 +1875,7 @@ void MainWindow::on_pushButton_122_clicked()
 
 void MainWindow::on_pushButton_123_clicked()
 {
-    int ret=wbSendFrFrameOnce(ui->comboBox_19->currentText().toLatin1().data(),ui->comboBox_21->currentText().toLatin1().data());
+    int ret=wbSendFrFrameOnce(ui->comboBox_19->currentText().toLatin1().data(),ui->comboBox_21->currentText().toLatin1().data(),0);
     qDebug()<<"ret:"<<ret;
 }
 

@@ -4,8 +4,8 @@
 #include "userclientmanager.h"
 #include "QsLog.h"
 
-CANConnection::CANConnection(QString connName,  QObject *parent)
-    :QObject(parent),connectName(connName), m_Enable(1),dataToTxDev(10)
+CANConnection::CANConnection(QString connName,  QObject *parent, int maxpacksize)
+    :QObject(parent),connectName(connName), m_Enable(1),dataToTxDev(10),maxPackSize(maxpacksize)
 {
 
 }
@@ -293,7 +293,7 @@ void CANConnection::sendPackedDataToDev()
        while(dataToTxDev.try_dequeue(arr))
        {
             int sz=txdata==nullptr?0:txdata->size();
-            if(sz+arr->size()>MAX_PACK_SIZE_WRITE_TO_DEV)
+            if(sz+arr->size()>maxPackSize)
             {
                 write(std::move(txdata));
                 txdata.reset();
