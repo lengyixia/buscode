@@ -15,6 +15,7 @@ class CanStatisticsWidget;
 
 struct CanStatisticsData
 {
+    static std::atomic<quint64> allSendCounts[64];
     double busLoad = 0.0;           //负载率
     quint64 allSendCount = 0;       //所有发送的帧
     quint64 allRecvCount = 0;       //所有接收的帧
@@ -24,6 +25,8 @@ struct CanStatisticsData
     quint64 extendedFrameCount = 0; //扩展帧
     quint64 errorFrameCount = 0;    //错误帧
     quint64 discardFrameCount = 0;  //丢弃帧
+    quint64 recCount = 0;
+    quint64 tecCount = 0;
 };
 
 class CanStatisticsWidget : public QWidget
@@ -35,7 +38,7 @@ public:
 
 signals:
     void updateBusLoad(const QString &rname,int time,double value);
-    void updateDiscardFrame(const QString &rname,int discardNum);
+    void updateDiscardFrame(const QString &rname,quint8 rxNum,quint8 txNum,int discardNum);
 
 private:
     void initUi();
@@ -48,6 +51,7 @@ private:
     void stopStatistics(const QString &vname);
 
     QPair<QString,int> parseVirtualName(const QString &vname);
+    void resetTableRowNum(int num);
     void resetCurveNum(int num);
     void updateRowData(int row);
 
@@ -66,7 +70,7 @@ private slots:
     void onUpdateTimerTimeout();
 
     void onUpdateBusLoad(const QString &rname,int time,double value);
-    void onUpdateDiscardFrame(const QString &rname,int discardNum);
+    void onUpdateDiscardFrame(const QString &rname,quint8 rxNum,quint8 txNum,int discardNum);
 
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
     void onRealChnNumChange();

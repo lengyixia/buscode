@@ -19,7 +19,7 @@ class CANConnection : public QObject
 {
     Q_OBJECT
 public:
-    CANConnection(QString connName, QObject* parent);
+    CANConnection(QString connName, QObject* parent,int maxpacksize);
     virtual ~CANConnection();
 
     bool getIsOpened()const{return m_isOpen;}
@@ -53,7 +53,7 @@ public slots:
     virtual void requestPowerList(); //请求下位机能力列表
     virtual void requestDeviceFirmWare(); //请求下位机软件版本
 
-    void setDeviceTime();
+    virtual void setDeviceTime();
 
 protected:
     const QString connectName; //下位机建立链接时的名字，重要字段，在构造函数中赋值，之后不再变更，作为标识下位机身份的手段
@@ -65,11 +65,14 @@ protected:
     std::condition_variable writeCv;
     bool sendEnable=true;
     QThread* writeThread=nullptr;
+    int maxPackSize;
+
 
 private:
     QByteArray seperateLongData;//含有分片包的数据缓存
     uchar nextSeperateNumber=0;
     virtual void sendPackedDataToDev();
+
 
 };
 

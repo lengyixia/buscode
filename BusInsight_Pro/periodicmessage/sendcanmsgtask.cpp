@@ -2,6 +2,7 @@
 #include <QTimer>
 #include <QDateTime>
 #include "canperiodicmessage.h"
+#include <QDebug>
 
 SendCanMsgTask::SendCanMsgTask(QObject *parent)
     : QObject(parent)

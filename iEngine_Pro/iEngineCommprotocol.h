@@ -20,7 +20,9 @@
 #define MAX_TX_BUFFER_COUNT 2100
 #define MAX_TX_OVER_COUNT 100
 
-#define MAX_PACK_SIZE_WRITE_TO_DEV 4096
+#define XINLIX_MAX_PACK_SIZE_WRITE_TO_DEV 4096
+#define UDP_MAX_PACK_SIZE_WRITE_TO_DEV 4096
+#define FTUSB_MAX_PACK_SIZE_WRITE_TO_DEV 1024
 
 extern const QByteArray endOfFrame;
 extern const QByteArray startOfFrame;

@@ -10,7 +10,7 @@
 #define DELAYSENDSIZE 1400
 std::atomic_int UDPBackend::serverport=10777;
 UDPBackend::UDPBackend(QString &devName, const QString &addr, int port, QObject *parent)
-    :CANConnection(devName,parent),rxBuffer(RXBUFFERHEAD+RXBUFFERBODY+RXBUFFERHEAD,'\0')
+    :CANConnection(devName,parent,UDP_MAX_PACK_SIZE_WRITE_TO_DEV),rxBuffer(RXBUFFERHEAD+RXBUFFERBODY+RXBUFFERHEAD,'\0')
 {
     memset(&addr_dev,0,sizeof(addr_dev));
     addr_dev.sin_family=AF_INET;
@@ -115,7 +115,7 @@ void UDPBackend::sendPackedDataToDev()
         while(dataToTxDev.try_dequeue(arr))
         {
           int sz=txdata==nullptr?0:txdata->size();
-          if(sz+arr->size()>MAX_PACK_SIZE_WRITE_TO_DEV)
+          if(sz+arr->size()>maxPackSize)
           {
               QMetaObject::invokeMethod(this,"write",Q_ARG(PByteArr,std::move(txdata)));
               txdata.swap(arr);

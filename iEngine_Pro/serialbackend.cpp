@@ -109,7 +109,7 @@ void SerialBackendPrivate::stopAutoRead()
 }
 
 SerialBackend::SerialBackend(QString devName, QObject *parent)
-    : CANConnection(devName,parent)
+    : CANConnection(devName,parent,FTUSB_MAX_PACK_SIZE_WRITE_TO_DEV)
     , d_ptr(new SerialBackendPrivate(this))
 {
 

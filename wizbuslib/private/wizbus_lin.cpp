@@ -742,6 +742,8 @@ int wbRecvDoLinData(const wb_int8_t *chnName,
         memcpy(recBuffer,arr.data(),arr.size());
         *leng=arr.size();
     }
+    else
+        *leng=0;
     return ret;
 }
 

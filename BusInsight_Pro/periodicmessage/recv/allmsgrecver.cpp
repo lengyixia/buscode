@@ -10,8 +10,12 @@
 AllMsgRecver::AllMsgRecver(QObject *parent)
     : QObject(parent)
 {
-    m_timer = new QTimer(this);
-    connect(m_timer,&QTimer::timeout,this,&AllMsgRecver::onTimeout);
+    m_recvTimer = new QTimer(this);
+    connect(m_recvTimer,&QTimer::timeout,this,&AllMsgRecver::onRecvTimerTimeout);
+
+    m_delayTimer = new QTimer(this);
+    m_delayTimer->setSingleShot(true);
+    connect(m_delayTimer,&QTimer::timeout,this,&AllMsgRecver::onDelayTimerTimeout);
 }
 
 AllMsgRecver::~AllMsgRecver()
@@ -21,15 +25,16 @@ AllMsgRecver::~AllMsgRecver()
 
 void AllMsgRecver::onStartRecv()
 {
-    m_timer->start(1);
+    m_delayTimer->stop();
+    m_recvTimer->start(1);
 }
 
-void AllMsgRecver::onStopRecv()
+void AllMsgRecver::onStopRecv(bool delay)
 {
-    m_timer->stop();
+    m_delayTimer->start(delay);
 }
 
-void AllMsgRecver::onTimeout()
+void AllMsgRecver::onRecvTimerTimeout()
 {
     int ret = 0;
     PRxMsgVec rxMsgVec;
@@ -41,3 +46,9 @@ void AllMsgRecver::onTimeout()
         emit recvNewMsg(rxMsgVec);
     }
 }
+
+void AllMsgRecver::onDelayTimerTimeout()
+{
+    m_recvTimer->stop();
+}
+

@@ -37,7 +37,7 @@ public slots:
     int readAll(QByteArray&)override;
     void startAutoRead()override;
     void stopAutoRead()override;
-
+    void setDeviceTime()override;
     virtual void requestDeviceInfo()override;
 
     virtual void requestDeviceName()override; //请求下位机名字
