@@ -599,8 +599,11 @@ void DeviceConfig::queryCyclicMesssage()
                                     &cycle,
                                     &delay,
                                     &rxMsg);
-        if(ret != SUCCESS) qDebug() << __LINE__ << ret;
-        if(ret != SUCCESS) continue;
+        if(ret != SUCCESS)
+            {
+            qDebug() << __LINE__ << ret;
+            continue;
+            }
 
         //填充每一列
         getPackageCb(ui->tblPeriodicMsg->cellWidget(i,0))->setChecked(enable);
@@ -1558,6 +1561,8 @@ void DeviceConfig::on_availableDevice_currentIndexChanged(int index)
 
 void DeviceConfig::on_cycChnNameCb_currentTextChanged(const QString &text)
 {
+    if(ui->treeWidget->currentIndex().column()!=kCyclicMessage)
+        return;
     if(!text.isEmpty())
     {
         Channel::ChannelType type = Channel::getTypeByStr(text);

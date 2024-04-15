@@ -34,17 +34,6 @@ void LogViewThread::run()
 {
     std::vector<std::shared_ptr<BusDataFrame>> dataframes;
 
-//    //获取整个日志有多少条消息
-//    if((m_logCount = getLogCount()) == -1)
-//    {
-//        emit stopParse(dataframes,false,"解析失败");
-//        return;
-//    }
-
-//    //告诉界面一共有多少页
-//    Q_ASSERT(m_startIdx < m_logCount);
-//    emit getLogPage((m_logCount/CountPerPage)+1);
-
     //尝试打开文件
     HANDLE blfFile = INVALID_HANDLE_VALUE;
     VBLObjectHeaderBase base;
