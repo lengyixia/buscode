@@ -258,8 +258,14 @@ QVariant TraceModel::getTimeStamp(TraceItem *item) const
         return QVariant();
     }
 
-    QDateTime curTime = QDateTime::fromMSecsSinceEpoch(frame->currentTime/1000);
-    return curTime.toString("yyyy-MM-dd hh:mm:ss.zzz") + QString::number(frame->currentTime%1000);
+//    QDateTime curTime = QDateTime::fromMSecsSinceEpoch(frame->currentTime/1000);
+//    return curTime.toString("yyyy-MM-dd hh:mm:ss.zzz") + QString::number(frame->currentTime%1000);
+
+    /// @date: 2024.04.15 change by jyq
+    /// @brief:多除了1000，时间戳显示错误。
+    QDateTime curTime = QDateTime::fromMSecsSinceEpoch(frame->currentTime);
+    QString milliseconds = QString::number(frame->currentTime % 1000).rightJustified(3, '0', true);
+    return curTime.toString("yyyy-MM-dd hh:mm:ss.zzz") + milliseconds;
 }
 
 QModelIndex TraceModel::searchText(const QString &text,bool findNext)
