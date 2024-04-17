@@ -149,7 +149,10 @@ void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 {
     m_lastSearchText.clear();
     m_rootItem->appendChild(new TraceItem(1,dataframe,m_rootItem));
+}
 
+void TraceModel::removeExcessData()
+{
     int count = m_rootItem->childCount();
     if(count>m_maxRow)
     {
