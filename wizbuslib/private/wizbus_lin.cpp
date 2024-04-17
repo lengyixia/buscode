@@ -29,7 +29,7 @@ int wbOpenLinChn(const wb_int8_t *chnName, wb_uint16_t buffersize)
 {
 
     std::string port(chnName);
-    if(Usermanager->isPortOpen(port))
+    if(Usermanager->portIsOpen(port))
         return SUCCESS;
     if(!CommInstance->isPortNameValid(port))
         return NO_PORT_FOUND;
@@ -43,7 +43,7 @@ int wbOpenLinChn(const wb_int8_t *chnName, wb_uint16_t buffersize)
 static int sendLinSetCommandCheckOk(const std::string &portname,const wbByteArray& command,bool isDiagnose)
 {
     wbByteArray response;
-    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,command,isDiagnose,response,MAX_RESPONSE_TIME);
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusLIN,command,isDiagnose,response,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(response.size()<13)
@@ -60,7 +60,7 @@ static int sendLinSetCommandCheckOk(const std::string &portname,const wbByteArra
 static int sendLinSetCommandWaitResponse(const std::string& portname,const wbByteArray& command,bool isDiagnose,wbByteArray& response,uint32_t maxwaittime)
 {
     wbByteArray res;
-    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,command,isDiagnose,res,MAX_RESPONSE_TIME);
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusLIN,command,isDiagnose,res,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(res.size()<13)
@@ -92,11 +92,6 @@ int wbSetLinBaudrate(const wb_int8_t *chnName, wb_uint16_t rate)
 {
 
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     if(rate<1000)
         rate=1000;
     if(rate>20000)
@@ -111,11 +106,6 @@ int wbSetLinBaudrate(const wb_int8_t *chnName, wb_uint16_t rate)
 int wbGetLinBaudrate(const wb_int8_t *chnName, wb_uint16_t *rate)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr{0x02};
     wbByteArray response;
     int ret=sendLinSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
@@ -133,11 +123,6 @@ int wbGetLinBaudrate(const wb_int8_t *chnName, wb_uint16_t *rate)
 int wbSetLinVersion(const wb_int8_t *chnName, wb_uint8_t version)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     if(version!=0)
         version=1;
     wbByteArray arr={0x01};
@@ -149,11 +134,6 @@ int wbSetLinVersion(const wb_int8_t *chnName, wb_uint8_t version)
 int wbGetLinVersion(const wb_int8_t *chnName, wb_uint8_t *version)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr{0x01};
     wbByteArray response;
     int ret=sendLinSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
@@ -170,28 +150,18 @@ int wbGetLinVersion(const wb_int8_t *chnName, wb_uint8_t *version)
 int wbLinMasterSendHead(const wb_int8_t *chnName, wb_uint8_t id)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     TxDataMessage txmess;
     txmess.m_Id.msgid=0;
     txmess.m_Id.linId.linId=id;
     txmess.dataLen=0;
     txmess.option.LinOption.needAddChecksum=0;
 
-    return Usermanager->sendMessage(port,&txmess,false);
+    return Usermanager->sendMessage(port,WizbusLIN,&txmess,false);
 }
 
 int wbLinMasterSendHeadWithData(const wb_int8_t *chnName, wb_uint8_t id, wb_uint8_t *data, wb_uint8_t length, wb_uint8_t addCheckSum)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     TxDataMessage txmess;
     txmess.m_Id.msgid=0;
     txmess.m_Id.linId.linId=id;
@@ -199,17 +169,12 @@ int wbLinMasterSendHeadWithData(const wb_int8_t *chnName, wb_uint8_t id, wb_uint
     txmess.data=data;
     txmess.option.LinOption.needAddChecksum=addCheckSum;
 
-    return Usermanager->sendMessage(port,&txmess,false);
+    return Usermanager->sendMessage(port,WizbusLIN,&txmess,false);
 }
 
 int wbSetLinSlaveData(const wb_int8_t *chnName, wb_uint8_t id, wb_uint8_t *data, wb_uint8_t length, wb_uint8_t autoCheckSum, wb_uint8_t saveFlag)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x10};
     arr.emplace_back(id);
     arr.emplace_back(saveFlag);
@@ -222,11 +187,6 @@ int wbSetLinSlaveData(const wb_int8_t *chnName, wb_uint8_t id, wb_uint8_t *data,
 int wbEnableLinSlaveData(const wb_int8_t *chnName, wb_uint8_t id, wb_uint8_t enable, wb_uint8_t saveFlag)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x12};
     arr.emplace_back(id);
     arr.emplace_back(saveFlag);
@@ -238,11 +198,6 @@ int wbEnableLinSlaveData(const wb_int8_t *chnName, wb_uint8_t id, wb_uint8_t ena
 int wbClearLinSlaveData(const wb_int8_t *chnName, wb_uint8_t id,wb_uint8_t saveFlag)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x11};
     arr.emplace_back(id);
     arr.emplace_back(saveFlag);
@@ -253,11 +208,6 @@ int wbClearLinSlaveData(const wb_int8_t *chnName, wb_uint8_t id,wb_uint8_t saveF
 int wbGetSlaveIds(const wb_int8_t *chnName, wb_uint8_t *ids, wb_uint8_t *idNum,wb_uint8_t saveFlag)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr{0x14};
     arr.emplace_back(saveFlag);
     wbByteArray response;
@@ -279,11 +229,6 @@ int wbGetSlaveIds(const wb_int8_t *chnName, wb_uint8_t *ids, wb_uint8_t *idNum,w
 int wbGetSlaveDataById(const wb_int8_t *chnName, wb_uint8_t id, wb_uint8_t *enable, wb_uint8_t *autoCheckSum, wb_uint8_t *data, wb_uint8_t *dataLen,wb_uint8_t saveFlag)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr{0x13};
     arr.emplace_back(id);
     arr.emplace_back(saveFlag);
@@ -310,15 +255,10 @@ int wbGetSlaveDataById(const wb_int8_t *chnName, wb_uint8_t id, wb_uint8_t *enab
 int wbRecvLinMsg(const wb_int8_t *chnName, wb_uint8_t *flag, wb_uint8_t *id, wb_uint8_t *data, wb_uint8_t *dataLen, wb_uint8_t *checkSum, wb_uint64_t *timestamp, wb_uint16_t *errorcode, wb_uint32_t maxWaitTime)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     RxDataMessage rxMess;
     memset(&rxMess,0,sizeof(RxDataMessage));
     wb_uint16_t leng=1;
-    int ret=Usermanager->readMessage(port,&rxMess,&leng,maxWaitTime);
+    int ret=Usermanager->readMessage(port,WizbusLIN,&rxMess,&leng,maxWaitTime);
     if(ret)
       return ret;
     memcpy(timestamp,&rxMess.m_timestamp,sizeof(wb_uint64_t));
@@ -362,57 +302,32 @@ static void analysisLindata(LinRecvCallBack callback,PRxMsg&& messag)
 int wbSetLinRecvCallBack(const wb_int8_t *chnName, LinRecvCallBack cb)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     auto func=std::bind(analysisLindata,cb,std::placeholders::_1);
-    return Usermanager->setRxMessageCallBack(port,func);
+    return Usermanager->setRxMessageCallBack(port,WizbusLIN,func);
 }
 
 int wbClearLinRecvQueue(const wb_int8_t *chnName)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->clearRxMessageBuffer(port);
+    return Usermanager->clearRxMessageBuffer(port,WizbusLIN);
 }
 
 int wbClearLinRecvCallBack(const wb_int8_t *chnName)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->clearRxMessageCallBack(port);
+    return Usermanager->clearRxMessageCallBack(port,WizbusLIN);
 }
 
 int wbSetLinRecvFilter(const wb_int8_t *chnName, const wbMessageFilter *filter)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->addmessageFilter(port,filter);
+    return Usermanager->addmessageFilter(port,WizbusLIN,filter);
 }
 
 int wbClearLinRecvFilter(const wb_int8_t *chnName)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->clearMessageFilter(port);
+    return Usermanager->clearMessageFilter(port,WizbusLIN);
 }
 
 int wbCreateLinRecvHandle(WB_HANDLE *phandle, wb_uint16_t bufferSize)
@@ -506,11 +421,6 @@ int wbRecvMsgByLinHandle(const WB_HANDLE handle, wb_uint8_t *flag, wb_uint8_t *i
 int wbSetLinRecvFilterParamit(const wb_int8_t *chnName, wb_uint8_t direction, wb_uint8_t filterType, wb_uint8_t filterMode, MessageID *idList, wb_uint32_t idLen, wb_uint8_t protocol)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbMessageFilter filter;
     filter.directionFilter=direction;
     filter.filterType=filterType;
@@ -518,7 +428,7 @@ int wbSetLinRecvFilterParamit(const wb_int8_t *chnName, wb_uint8_t direction, wb
     filter.idList=idList;
     filter.idLeng=idLen;
     filter.protocol=protocol;
-    return Usermanager->addmessageFilter(port,&filter);
+    return Usermanager->addmessageFilter(port,WizbusLIN,&filter);
 }
 
 int wbSeFilterParamitOfLinHandle(const WB_HANDLE handle, wb_uint8_t direction, wb_uint8_t filterType, wb_uint8_t filterMode, MessageID *filterPara1, wb_uint32_t filterPara2, wb_uint8_t protocol)
@@ -603,15 +513,13 @@ int wbEnableDoLin(const wb_int8_t *chnName,
     if(ret)
         return ret;
     }
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    wbEnableRecvByLinChn(chnName,true);
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+
     wbByteArray cmd{0x01};
     cmd.emplace_back(enable);
-    return sendLinSetCommandCheckOk(port,cmd,true);
+    int r= sendLinSetCommandCheckOk(port,cmd,true);
+    if(r==SUCCESS)
+         wbEnableRecvByLinChn(chnName,true);
+    return r;
 }
 
 int wbSetDoLinMode(const wb_int8_t *chnName,
@@ -619,11 +527,6 @@ int wbSetDoLinMode(const wb_int8_t *chnName,
                    )
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray cmd{0x02};
     cmd.emplace_back(mode);
     return sendLinSetCommandCheckOk(port,cmd,true);
@@ -635,11 +538,6 @@ int wbSetDoLinPadding(const wb_int8_t *chnName,
                       )
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray cmd{0x03};
     cmd.emplace_back(padding);
     cmd.emplace_back(enable);
@@ -651,11 +549,6 @@ int wbSetDoLinStMin(const wb_int8_t *chnName,
                     )
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray cmd{0x04};
     cmd.emplace_back(stValue);
     return sendLinSetCommandCheckOk(port,cmd,true);
@@ -666,11 +559,6 @@ int wbSetDoLinMasterNad(const wb_int8_t *chnName,
                          )
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray cmd{0x11};
     cmd.emplace_back(nadValue);
     return sendLinSetCommandCheckOk(port,cmd,true);
@@ -681,11 +569,6 @@ int wbSetDoLinSlaveNad(const wb_int8_t *chnName,
                        )
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray cmd{0x21};
     cmd.emplace_back(nadValue);
     return sendLinSetCommandCheckOk(port,cmd,true);
@@ -697,18 +580,13 @@ int wbSendDoLinData(const wb_int8_t *chnName,
                     )
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     TxDataMessage message;
     message.data=data;
     message.dataLen=dataLeng;
     message.m_Id.msgid=0;
     message.option.LinOption.needAddChecksum=0;
 
-    int ret=Usermanager->sendMessage(port,&message,true);
+    int ret=Usermanager->sendMessage(port,WizbusLIN,&message,true);
     return ret;
 }
 
@@ -721,11 +599,6 @@ int wbRecvDoLinData(const wb_int8_t *chnName,
                     )
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr;
     int ret=Usermanager->readOneDiagnoseMessage(port,arr,maxWaitTime);
     if(ret==SUCCESS)
@@ -751,13 +624,7 @@ int wbSetRecvDoLinDataCallBack(const wb_int8_t *chnName,
                                DOLINRECVFUNC callback
                                )
 {
-
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     auto cfunc=std::bind(callback,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
     return Usermanager->setDoLinRecvCallBack(port,cfunc);
 }
@@ -766,21 +633,11 @@ int wbClearRecvDoLinDataCallBack(const wb_int8_t *chnName
                                  )
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->clearDoLinRecvCallBack(port);
 }
 
 int wbEnableRecvByLinChn(const wb_int8_t *chnName, wb_int8_t enable)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->setEnablePolling(port,enable);
+    return Usermanager->setEnablePolling(port,WizbusLIN,enable);
 }

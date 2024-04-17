@@ -3,6 +3,7 @@
 #include <cstring>
 #include "factoryglobal.h"
 #include "usermanager.h"
+#include "icommunication.h"
 
 
 const wbByteArray IengineCommProtocol::endOfFrame={0xFF,0xBB};
@@ -48,18 +49,17 @@ void IengineCommProtocol::unpackDataFromEngine(wbByteArray &buffer, int begin, i
         //判断缓冲区总长度是否符合
         if(iter+willDataLeng>end)//长度过短,等待继续收
             break;
-        SMessage arr(new wbByteArray(iter,iter+willDataLeng));
-        if(endWith(*arr,IengineCommProtocol::endOfFrame))//数据正确
+        wbByteArray midarr(iter,iter+willDataLeng);
+        if(endWith(midarr,IengineCommProtocol::endOfFrame))//数据正确
         {
             //移除头部和长度字节
-            arr->erase(arr->begin(),arr->begin()+IengineCommProtocol::startOfFrame.size()+2);
+            midarr.erase(midarr.begin(),midarr.begin()+IengineCommProtocol::startOfFrame.size()+2);
             //移除尾部
-            arr->erase(arr->end()-IengineCommProtocol::endOfFrame.size(),arr->end());
-
-            dest.emplace_back(arr);
+            midarr.erase(midarr.end()-IengineCommProtocol::endOfFrame.size(),midarr.end());
+            SPData data=std::make_shared<wbByteArray>(std::move(midarr));
+            dest.emplace_back(data);
             lastUseIter=iter+willDataLeng;
             iter=std::search(lastUseIter,end,IengineCommProtocol::startOfFrame.begin(),IengineCommProtocol::startOfFrame.end());
-
         }
         else //数据不正确，移除到起始帧标志字段后继续重新找头部
         {

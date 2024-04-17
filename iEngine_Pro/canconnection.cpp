@@ -4,8 +4,8 @@
 #include "userclientmanager.h"
 #include "QsLog.h"
 
-CANConnection::CANConnection(QString connName,  QObject *parent)
-    :QObject(parent),connectName(connName), m_Enable(1),dataToTxDev(10)
+CANConnection::CANConnection(QString connName,  QObject *parent, int maxpacksize)
+    :QObject(parent),connectName(connName), m_Enable(1),dataToTxDev(10),maxPackSize(maxpacksize)
 {
 
 }
@@ -32,7 +32,7 @@ void CANConnection::PackDataAndSendToDev(PByteArr data, uchar version)
     while(data->size()>MAX_DATA_LENG)
     {
         PByteArr arr;
-        if(USERMANAGER->tryGetPraw(arr))
+        if(Q_LIKELY(USERMANAGER->tryGetPraw(arr)))
             *arr=data->left(MAX_DATA_LENG);
         else
             arr=std::make_shared<QByteArray>(data->left(MAX_DATA_LENG));
@@ -122,7 +122,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
                         {
                             seperateLongData.append(data);
                             PByteArr rt;
-                            if(!USERMANAGER->tryGetPraw(rt))
+                            if(!Q_LIKELY(USERMANAGER->tryGetPraw(rt)))
                                 rt=std::make_shared<QByteArray>(0,'\0');
                             rt->swap(seperateLongData);
                             list->append(rt);
@@ -144,7 +144,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
                 continue;
             }
             PByteArr dt;
-            if(!USERMANAGER->tryGetPraw(dt))
+            if(!Q_LIKELY(USERMANAGER->tryGetPraw(dt)))
                 dt=std::make_shared<QByteArray>(0,'\0');
             dt->swap(data);
             list->append(dt);
@@ -234,7 +234,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
                         {
                             seperateLongData.append(data);
                             PByteArr rt;
-                            if(!USERMANAGER->tryGetPraw(rt))
+                            if(!Q_LIKELY(USERMANAGER->tryGetPraw(rt)))
                                 rt=std::make_shared<QByteArray>(0,'\0');
                             rt->swap(seperateLongData);
                             ret.append(rt);
@@ -256,7 +256,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
                 continue;
             }
             PByteArr dt;
-            if(!USERMANAGER->tryGetPraw(dt))
+            if(!Q_LIKELY(USERMANAGER->tryGetPraw(dt)))
                 dt=std::make_shared<QByteArray>(0,'\0');
             dt->swap(data);
             ret.append(dt);
@@ -293,7 +293,7 @@ void CANConnection::sendPackedDataToDev()
        while(dataToTxDev.try_dequeue(arr))
        {
             int sz=txdata==nullptr?0:txdata->size();
-            if(sz+arr->size()>MAX_PACK_SIZE_WRITE_TO_DEV)
+            if(sz+arr->size()>maxPackSize)
             {
                 write(std::move(txdata));
                 txdata.reset();
@@ -325,7 +325,7 @@ void CANConnection::sendPackedDataToDev()
 void CANConnection::requestDeviceName()
 {
     PByteArr arr;
-    if(USERMANAGER->tryGetPraw(arr))
+    if(Q_LIKELY(USERMANAGER->tryGetPraw(arr)))
     {
        *arr=QByteArrayLiteral("\xaf\x80\xa5");
     }
@@ -338,7 +338,7 @@ void CANConnection::requestDeviceName()
 void CANConnection::requestPowerList()
 {    
     PByteArr arr;
-    if(USERMANAGER->tryGetPraw(arr))
+    if(Q_LIKELY(USERMANAGER->tryGetPraw(arr)))
     {
        *arr=QByteArrayLiteral("\xaf\x80\xfc");
     }
@@ -353,7 +353,7 @@ void CANConnection::requestPowerList()
 void CANConnection::requestDeviceFirmWare()
 {
     PByteArr arr;
-    if(USERMANAGER->tryGetPraw(arr))
+    if(Q_LIKELY(USERMANAGER->tryGetPraw(arr)))
     {
        *arr=QByteArrayLiteral("\xaf\x80\x92");
     }
@@ -366,7 +366,7 @@ void CANConnection::requestDeviceFirmWare()
 void CANConnection::setDeviceTime()
 {
     PByteArr arr;
-    if(USERMANAGER->tryGetPraw(arr))
+    if(Q_LIKELY(USERMANAGER->tryGetPraw(arr)))
     {
         *arr=QByteArrayLiteral("\xaf\x80\xfe");
     }

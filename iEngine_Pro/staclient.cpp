@@ -58,7 +58,7 @@ void StaClientPrivate::_q_dataRecived()
             QString name(by->data());
             by->remove(0,name.size()+1);
             PChMessage msg;
-            if(USERMANAGER->tryGetMsg(msg)) //优先从池子中申请
+            if(Q_LIKELY(USERMANAGER->tryGetMsg(msg))) //优先从池子中申请
             {
                 msg->userid=q->myClientId;
                 msg->name=std::move(name);

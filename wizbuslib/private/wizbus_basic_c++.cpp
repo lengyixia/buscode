@@ -50,31 +50,19 @@ static void analysisFrdataObj(FR_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
 int wbSetCanRecvCallBackObj(const wb_int8_t *portname, CAN_RECV_FUNCITON_OBJECT obj)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     auto func=std::bind(analysisCandataObj,obj,std::placeholders::_1);
-    return Usermanager->setRxMessageCallBack(port,func);
+    return Usermanager->setRxMessageCallBack(port,WizbusCAN,func);
 }
 
 int wbSetRecvCallBackObj(const wb_int8_t *portname, RECV_FUNCITON_OBJECT obj)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    return Usermanager->setRxMessageCallBack(port,obj);
+    return Usermanager->setRxMessageCallBack(port,NOT_CERTAIN,obj);
 }
 
 int wbSetDoCanRecvDataCallBackObj(const wb_int8_t *portname, DOCANDATA_FUNCTION_OBJ obj)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->setDoCanRecvCallBack(port,obj);
 }
 
@@ -94,20 +82,13 @@ int wbSetDevRawDataCallBackObj(const wb_int8_t *portName, DevRawDataRecvCallBack
 int wbSetCanErrorCallBackObj(const wb_int8_t *portName, BUS_ERROR_FUNCTION_OBJ obj)
 {
     std::string port(portName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->setRecvErrCallback(port,obj);
+    return Usermanager->setRecvErrCallback(port,WizbusCAN,obj);
 }
 
 
 int wbSetRecvBusLoadCallBackObj(const wb_int8_t *portname, BUSLOAD_FUNCTION_OBJ obj)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
     return Usermanager->setRecvBusLoadCallback(port,obj);
 }
 
@@ -146,21 +127,14 @@ int wbRecvHandleMsg(WB_HANDLE handle, PRxMsgVec& vec, wb_uint16_t* readNum, wb_u
 int wbReadPortMsg(const wb_int8_t *portName, PRxMsgVec& vec, wb_uint16_t* readNum, wb_uint16_t maxwaittime)
 {
     std::string port(portName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    return Usermanager->readMessage(port,vec,readNum,maxwaittime);
+    return Usermanager->readMessage(port,NOT_CERTAIN,vec,readNum,maxwaittime);
 }
 
 int wbSetLinRecvCallBackObj(const wb_int8_t *chnName, LIN_RECV_FUNCITON_OBJECT obj)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     auto func=std::bind(analysisLindataObj,obj,std::placeholders::_1);
-    return Usermanager->setRxMessageCallBack(port,func);
+    return Usermanager->setRxMessageCallBack(port,WizbusLIN,func);
 }
 
 int wbSetLinHandleRecvCallBackObj(WB_HANDLE handle, LIN_RECV_FUNCITON_OBJECT obj)
@@ -172,24 +146,14 @@ int wbSetLinHandleRecvCallBackObj(WB_HANDLE handle, LIN_RECV_FUNCITON_OBJECT obj
 int wbSetDoLinRecvDataCallBackObj(const wb_int8_t *portName, DOLINDATA_FUNCTION_OBJ obj)
 {
     std::string port(portName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->setDoLinRecvCallBack(port,obj);
 }
 
 int wbSetFrRecvCallBackObj(const wb_int8_t *portName, FR_RECV_FUNCITON_OBJECT obj)
 {
     std::string port(portName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     auto f=std::bind(analysisFrdataObj,obj,std::placeholders::_1);
-    return Usermanager->setRxMessageCallBack(port,f);
+    return Usermanager->setRxMessageCallBack(port,WizbusFLEXRAY,f);
 }
 
 int wbSetFrHandleRecvCallBackObj(WB_HANDLE handle, FR_RECV_FUNCITON_OBJECT obj)
