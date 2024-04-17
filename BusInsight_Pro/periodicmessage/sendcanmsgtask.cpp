@@ -8,6 +8,7 @@ SendCanMsgTask::SendCanMsgTask(QObject *parent)
     : QObject(parent)
 {
     m_timer = new QTimer(this);
+    //m_timer->setTimerType(Qt::PreciseTimer);
     connect(m_timer,&QTimer::timeout,this,&SendCanMsgTask::onTimeOut);
 }
 
