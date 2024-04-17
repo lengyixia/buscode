@@ -46,7 +46,7 @@ int wbGetAvaliableCanChns(wb_int8_t *portinfo, wb_uint16_t length)
 
 int wbOpenCanChn(const wb_int8_t *portname, wb_uint16_t buffersize)
 {
-    if(Usermanager->isPortOpen(portname))
+    if(Usermanager->portIsOpen(portname))
         return SUCCESS;
     if(!CommInstance->isPortNameValid(portname))
         return NO_PORT_FOUND;
@@ -68,7 +68,7 @@ int wbCloseCanChn(const wb_int8_t *portname)
 static int sendCanSetCommandCheckOk(const std::string& portname,const wbByteArray& command,bool isDiagnose)
 {
     wbByteArray response;
-    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,command,isDiagnose,response,MAX_RESPONSE_TIME);
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusCAN,command,isDiagnose,response,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(response.size()<13)
@@ -85,7 +85,7 @@ static int sendCanSetCommandCheckOk(const std::string& portname,const wbByteArra
 static int sendCanSetCommandWaitResponse(const std::string& portname,const wbByteArray& command,bool isDiagnose,wbByteArray& response,uint32_t maxwaittime)
 {
     wbByteArray res;
-    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,command,isDiagnose,res,MAX_RESPONSE_TIME);
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusCAN,command,isDiagnose,res,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(res.size()<13)
@@ -107,11 +107,6 @@ int wbSetCanBaudrate(const wb_int8_t *portname, wb_uint64_t baudrate)
 {
     if(CanRateMap.find((CanBaudrate)baudrate)==CanRateMap.end())
         return ERR_FUNCTION_WRONG_PARAMIT;
-    if(!Usermanager->isPortOpen(portname))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(portname);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x14};
     arr.emplace_back(CanRateMap[(CanBaudrate)baudrate]);
     int ret=sendCanSetCommandCheckOk(portname,arr,false);
@@ -123,11 +118,6 @@ int  wbSetCanDataBaudrate(const wb_int8_t *portname,
 {
     if(CanRateMap.find((CanBaudrate)baudrate)==CanRateMap.end())
         return ERR_FUNCTION_WRONG_PARAMIT;
-    if(!Usermanager->isPortOpen(portname))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(portname);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x15};
     arr.emplace_back(CanRateMap[(CanBaudrate)baudrate]);
     int ret=sendCanSetCommandCheckOk(portname,arr,false);
@@ -137,11 +127,6 @@ int  wbSetCanDataBaudrate(const wb_int8_t *portname,
 int    wbEnableCanBusloadCal(const wb_int8_t *portname,
                              wb_uint8_t enable)
 {
-    if(!Usermanager->isPortOpen(portname))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(portname);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray data{0x21};
     data.emplace_back(enable);
     int ret=sendCanSetCommandCheckOk(portname,data,false);
@@ -154,11 +139,6 @@ int    wbReadCanErrorStatistics(const wb_int8_t *chnName,
                        wb_uint64_t* time)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->readCanErrors(port,rxEffNumber,txEffNumber,lostNumber,time);
 }
 
@@ -166,11 +146,6 @@ int    wbGetCanBusloadCalState(const wb_int8_t *portname,
                              wb_uint8_t *enable)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr{0x21};
     wbByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
@@ -187,11 +162,6 @@ int    wbGetCanDataBaudrate(const wb_int8_t *portname,
                          wb_uint64_t* baudrate)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr{0x15};
     wbByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
@@ -216,11 +186,6 @@ int    wbGetCanDataBaudrate(const wb_int8_t *portname,
 int  wbGetCanBaudrate(const wb_int8_t *portname, wb_uint64_t* baudrate)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr{0x14};
     wbByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
@@ -248,11 +213,6 @@ int    wbSetCanfdOption(const wb_int8_t *portname,
                      )
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x11};
     arr.emplace_back(enable);
     arr.emplace_back(brsenbale);
@@ -266,11 +226,6 @@ int    wbGetCanfdOption(const wb_int8_t *portname,
                      )
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr{0x11};
     wbByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
@@ -289,11 +244,6 @@ int    wbSetCanWorkMode(const wb_int8_t *portname,
                      )
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x03};
     arr.emplace_back(mode);
     int ret=sendCanSetCommandCheckOk(port,arr,false);
@@ -305,11 +255,6 @@ int    wbGetCanWorkMode(const wb_int8_t *portname,
                      )
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr{0x03};
     wbByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
@@ -327,11 +272,6 @@ int    wbEnableCanResistor(const wb_int8_t *portname,
                           )
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x30};
     arr.emplace_back(enable);
     int ret=sendCanSetCommandCheckOk(port,arr,false);
@@ -343,11 +283,6 @@ int    wbGetCanResistorState(const wb_int8_t *portname,
                             )
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr{0x30};
     wbByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
@@ -365,12 +300,7 @@ int    wbSetCanRecvFilter(const wb_int8_t *portname,
                        )
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->addmessageFilter(port,filter);
+    return Usermanager->addmessageFilter(port,WizbusCAN,filter);
 }
 
 int    wbGetCanRecvFilter(const wb_int8_t *portname,
@@ -378,22 +308,12 @@ int    wbGetCanRecvFilter(const wb_int8_t *portname,
                        )
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->getmessageFilter(port,filter);
+    return Usermanager->getmessageFilter(port,WizbusCAN,filter);
 }
 int    wbClearCanRecvFilter(const wb_int8_t *portname)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->clearMessageFilter(port);
+    return Usermanager->clearMessageFilter(port,WizbusCAN);
 }
 
 int    wbSetCanSamplePoint(const wb_int8_t *portname,
@@ -402,11 +322,6 @@ int    wbSetCanSamplePoint(const wb_int8_t *portname,
     if(CanRateMap.find(CanBaudrate(samplePoint->baudrate))==CanRateMap.end())
         return ERR_FUNCTION_WRONG_PARAMIT;
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr;
     if(isDataField)
         arr.emplace_back(0x13);
@@ -432,11 +347,6 @@ int    wbGetCanSamplePoint(const wb_int8_t *chnName,
                         wb_uint8_t isDataField)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr;
     if(isDataField)
         arr.emplace_back(0x13);
@@ -540,11 +450,6 @@ int    wbEnableDoCanByChn(const wb_int8_t *portname,
     if(ret)
         return ret;
 
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x01};
     arr.emplace_back(enbale);
     ret=sendCanSetCommandCheckOk(port,arr,true);
@@ -556,11 +461,6 @@ int    wbEnableDoCanByChn(const wb_int8_t *portname,
 int    wbClearDoCanConfig(const wb_int8_t *portname)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0xc0};
     int ret=sendCanSetCommandCheckOk(port,arr,true);
     return ret;
@@ -570,11 +470,6 @@ int    wbEnableDoCanCanfd(const wb_int8_t *portname,
                        wb_uint8_t enbale, wb_uint8_t dlc)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x02};
     arr.emplace_back(enbale);
     arr.emplace_back(dlc);
@@ -588,11 +483,6 @@ int    wbSetDoCanIds(const wb_int8_t *portname,
                   )
 {
      std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x10};
     requestId=changeEndian(requestId);
     arr.insert(arr.end(),(char*)(&requestId),(char*)(&requestId)+4);
@@ -609,11 +499,6 @@ int    wbSetDoCanReqExtId(const wb_int8_t *portname,
                        )
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x11};
     arr.emplace_back(requestExtId);
     arr.emplace_back(enable);
@@ -626,11 +511,6 @@ int    wbSetDoCanReqPaddingData(const wb_int8_t *portname,
                              )
 {
      std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x12};
     arr.emplace_back(padding);
     arr.emplace_back(enable);
@@ -643,11 +523,6 @@ int    wbSetDoCanRespExtId(const wb_int8_t *portname,
                         )
 {
      std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x21};
     arr.emplace_back(respon_externId);
     arr.emplace_back(enable);
@@ -660,11 +535,6 @@ int    wbSetDoCanFlowControlSTmin(const wb_int8_t *portname,
                                )
 {
      std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x32};
     arr.emplace_back(stmin);
     return sendCanSetCommandCheckOk(port,arr,true);
@@ -675,12 +545,6 @@ int    wbSetDoCanFlowControlBlockSize(const wb_int8_t *portname,
                                    )
 {
     std::string port(portname);
-
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x33};
     arr.emplace_back(blocksize);
     return sendCanSetCommandCheckOk(port,arr,true);
@@ -692,11 +556,6 @@ int    wbSetDoCanFlowControlPaddingData(const wb_int8_t *portname,
                                      )
 {
      std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x34};
     arr.emplace_back(padding);
     arr.emplace_back(enable);
@@ -709,17 +568,12 @@ int    wbSendDoCanData(const wb_int8_t *portname,
                     wb_uint16_t dataLen, wb_uint8_t option)
 {
      std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     TxDataMessage message;
     message.data=data;
     message.dataLen=dataLen;
     message.option.CanOption.option=option<<6;
 
-    int ret=Usermanager->sendMessage(port,&message,true);
+    int ret=Usermanager->sendMessage(port,WizbusCAN,&message,true);
     return ret;
 }
 
@@ -730,11 +584,6 @@ int wbRecvDoCanData(const wb_int8_t *portname,
                     )
 {
      std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr;
     int ret=Usermanager->readOneDiagnoseMessage(port,arr,maxWaitTime);
     if(ret==SUCCESS)
@@ -757,11 +606,6 @@ int wbSetRecvDoCanDataCallBack(const wb_int8_t *portname,
                                )
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     auto cfunc=std::bind(func,std::placeholders::_1,std::placeholders::_2);
     return Usermanager->setDoCanRecvCallBack(port,cfunc);
 }
@@ -770,11 +614,6 @@ int wbClearRecvDoCanDataCallBack(const wb_int8_t *portname
                                  )
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->clearDoCanRecvCallBack(port);
 }
 
@@ -793,11 +632,6 @@ int    wbGetCanDataDefaultSamplePoint(const wb_int8_t *portname,
     if(CanRateMap.find(CanBaudrate(rate))==CanRateMap.end())
         return ERR_FUNCTION_WRONG_PARAMIT;
      std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr{0x13};
     arr.emplace_back(CanRateMap[(CanBaudrate(rate))]);
     wb_uint16_t samp=samplepoint*10;
@@ -827,17 +661,12 @@ int    wbSendCanDataMsg(const wb_int8_t *portname,
                          )
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     TxDataMessage txmess;
     txmess.m_Id.canId=id;
     txmess.data=data;
     txmess.dataLen=dataLen;
     txmess.option.CanOption.option=useCanFd;
-    return Usermanager->sendMessage(port,&txmess,false);
+    return Usermanager->sendMessage(port,WizbusCAN,&txmess,false);
 }
 
 int    wbSendCanRemoteMsg(const wb_int8_t *portname,
@@ -847,17 +676,12 @@ int    wbSendCanRemoteMsg(const wb_int8_t *portname,
                            )
 {
      std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     TxDataMessage txmess;
     txmess.m_Id.canId=id;
     txmess.dataLen=dlc;
     txmess.option.CanOption.option=useCanFd;
     txmess.option.CanOption.frameType=1;
-    return Usermanager->sendMessage(port,&txmess,false);
+    return Usermanager->sendMessage(port,WizbusCAN,&txmess,false);
 }
 
 int    wbRecvCanMsg(const wb_int8_t *portname,
@@ -871,15 +695,10 @@ int    wbRecvCanMsg(const wb_int8_t *portname,
                      )
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     RxDataMessage rxMess;
     memset(&rxMess,0,sizeof(RxDataMessage));
     wb_uint16_t leng=1;
-    int ret=Usermanager->readMessage(port,&rxMess,&leng,maxWaitTime);
+    int ret=Usermanager->readMessage(port,WizbusCAN,&rxMess,&leng,maxWaitTime);
     if(ret)
         return ret;
     if((*readDataLen)<rxMess.dataLeng)
@@ -902,12 +721,7 @@ int    wbRecvCanMsg(const wb_int8_t *portname,
 int    wbClearCanRecvQueue(wb_int8_t *portname)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->clearRxMessageBuffer(port);
+    return Usermanager->clearRxMessageBuffer(port,WizbusCAN);
 }
 
 static void analysisCandata(CanRecvCallBack callback,PRxMsg messag)
@@ -923,11 +737,6 @@ static void analysisCandata(CanRecvCallBack callback,PRxMsg messag)
 int   wbReadCanBusLoad(const wb_int8_t *chnName, wb_uint16_t* percent, wb_uint64_t *time)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->readCurrentBusLoad(port,percent,time);
 }
 
@@ -936,13 +745,8 @@ int    wbSetCanRecvCallBack(wb_int8_t *portname,
                          CanRecvCallBack callback)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     auto func=std::bind(analysisCandata,callback,std::placeholders::_1);
-    return Usermanager->setRxMessageCallBack(port,func);
+    return Usermanager->setRxMessageCallBack(port,WizbusCAN,func);
 }
 
 int    wbCreateCanRecvHandle(WB_HANDLE* handle,wb_uint16_t buffersize)
@@ -988,23 +792,13 @@ int    wbClearRecvQueueByCanHandle(const WB_HANDLE h)
 int    wbClearCanRecvCallBack(wb_int8_t *portname)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->clearRxMessageCallBack(port);
+    return Usermanager->clearRxMessageCallBack(port,WizbusCAN);
 }
 
 int  wbSetCanBusloadCallback(const wb_int8_t *portname,
                              BusLoadCallBack callback)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     auto func=std::bind(callback,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3);
     return Usermanager->setRecvBusLoadCallback(port,func);
 }
@@ -1012,11 +806,6 @@ int  wbSetCanBusloadCallback(const wb_int8_t *portname,
 int  wbClearCanBusloadCallback(const wb_int8_t *portname)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->clearRecvBusLoadCallback(port);
 }
 
@@ -1024,28 +813,18 @@ int    wbSetCanErrorCallback(const wb_int8_t *chnName,
                      BusErrorCallBack callback)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     auto func=std::bind(callback,std::placeholders::_1,
                           std::placeholders::_2,
                           std::placeholders::_3,
                           std::placeholders::_4,
                           std::placeholders::_5
                           );
-    return Usermanager->setRecvErrCallback(port,func);
+    return Usermanager->setRecvErrCallback(port,WizbusCAN,func);
 }
 
 int    wbClearCanErrorCallback(const wb_int8_t *chnName)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->clearRecvErrCallback(port);
 }
 
@@ -1095,11 +874,6 @@ int    wbRecvMsgByCanHandle(const WB_HANDLE h,
 int wbSetCanRecvFilterParamit(const wb_int8_t *chnName, wb_uint8_t direction, wb_uint8_t filterType, wb_uint8_t filterMode, MessageID *filterPara1, wb_uint32_t filterPara2, wb_uint8_t protocol)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto prdotocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=prdotocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbMessageFilter filter;
     filter.directionFilter=direction;
     filter.filterType=filterType;
@@ -1107,7 +881,7 @@ int wbSetCanRecvFilterParamit(const wb_int8_t *chnName, wb_uint8_t direction, wb
     filter.idList=filterPara1;
     filter.idLeng=filterPara2;
     filter.protocol=protocol;
-    return Usermanager->addmessageFilter(port,&filter);
+    return Usermanager->addmessageFilter(port,WizbusCAN,&filter);
 }
 
 int wbSetFilterParaOfCanHandle(const WB_HANDLE handle, wb_uint8_t direction, wb_uint8_t filterType, wb_uint8_t filterMode, MessageID *filterPara1, wb_uint32_t filterPara2, wb_uint8_t protocol)
@@ -1125,22 +899,12 @@ int wbSetFilterParaOfCanHandle(const WB_HANDLE handle, wb_uint8_t direction, wb_
 int wbEnableRecvByCanChn(const wb_int8_t *chnName, wb_int8_t enable)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto prdotocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=prdotocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-   return Usermanager->setEnablePolling(port,enable);
+   return Usermanager->setEnablePolling(port,WizbusCAN,enable);
 }
 
 int wbSetCanTxQueueType(const wb_int8_t *chnName, wb_uint8_t mode)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto prdotocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=prdotocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr={0x04};
     arr.emplace_back(0x00); //保留字节
     arr.emplace_back(mode);
@@ -1151,11 +915,6 @@ int wbSetCanTxQueueType(const wb_int8_t *chnName, wb_uint8_t mode)
 int wbGetCanTxQueueType(const wb_int8_t *chnName, wb_uint8_t *mode)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto prdotocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=prdotocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr{0x04};
     wbByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
@@ -1173,11 +932,6 @@ int wbGetCanSamplePointList(const wb_int8_t *chnName, wb_uint64_t rate, SamplePo
     if(CanRateMap.find(CanBaudrate(rate))==CanRateMap.end())
         return ERR_FUNCTION_WRONG_PARAMIT;
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr;
     if(isDataField)
         arr.emplace_back(0x13);

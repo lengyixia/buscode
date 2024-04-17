@@ -36,7 +36,7 @@ int wbGetAvaliableChns(wb_int8_t *Chns, wb_uint16_t length)
 int wbOpenChn(const wb_int8_t *portname, wb_uint16_t maxBuffer)
 {
     std::string port(portname);
-    if(Usermanager->isPortOpen(portname))
+    if(Usermanager->portIsOpen(portname))
         return SUCCESS;
     return Usermanager->OpenPort(port,maxBuffer);
 }
@@ -50,17 +50,13 @@ int wbCloseChn(const wb_int8_t *chnName)
 int wbClearRecvFilter(const wb_int8_t *portname)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    return Usermanager->clearMessageFilter(port);
+    return Usermanager->clearMessageFilter(port,NOT_CERTAIN);
 }
 
 int wbSendMsg(const wb_int8_t *portname, TxDataMessage* mess)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    return Usermanager->sendMessage(port,mess,false);
+    return Usermanager->sendMessage(port,NOT_CERTAIN,mess,false);
 }
 
 static void dealMsgRecvCallBakc(FUNCTIONCALLBACK callback,PRxMsg&& msg){
@@ -70,18 +66,14 @@ static void dealMsgRecvCallBakc(FUNCTIONCALLBACK callback,PRxMsg&& msg){
 int wbSetMsgRecvCallBack(const wb_int8_t *chnName, FUNCTIONCALLBACK callback)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
     RECV_FUNCITON_OBJECT obj=std::bind(dealMsgRecvCallBakc,callback,std::placeholders::_1);
-    return Usermanager->setRxMessageCallBack(port,obj);
+    return Usermanager->setRxMessageCallBack(port,NOT_CERTAIN,obj);
 }
 
 int wbClearMsgRecvCallBack(const wb_int8_t *portname)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    return Usermanager->clearRxMessageCallBack(port);
+    return Usermanager->clearRxMessageCallBack(port,NOT_CERTAIN);
 }
 
 int wbGetLibVersion(wb_int8_t *version, wb_uint16_t length)
@@ -105,15 +97,13 @@ int wbLibExit()
 int wbClearRecvQueue(const wb_int8_t *portname)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    return Usermanager->clearRxMessageBuffer(port);
+    return Usermanager->clearRxMessageBuffer(port,NOT_CERTAIN);
 }
 
 int wbLibInit()
 {
   if(!Usermanager)
-    Usermanager=std::make_shared<UserManager>();
+        Usermanager=std::make_shared<UserManager>();
   if(!CommInstance)
     CommInstance=std::make_shared<ICommunication>(Usermanager.get());
   return SUCCESS;
@@ -122,9 +112,7 @@ int wbLibInit()
 int wbRecvMsg(const wb_int8_t *portname, RxDataMessage *message, wb_uint16_t *realReadNum, wb_uint32_t maxWaitTime)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-  return Usermanager->readMessage(port,message,realReadNum,maxWaitTime);
+  return Usermanager->readMessage(port,NOT_CERTAIN,message,realReadNum,maxWaitTime);
 }
 
 int wbSetLogLevel(wb_uint8_t level)
@@ -135,18 +123,14 @@ int wbSetLogLevel(wb_uint8_t level)
 int wbSetRecvFilter(const wb_int8_t *portname, const wbMessageFilter *filter)
 {
    std::string name(portname);
-    if(!Usermanager->isPortOpen(name))
-        return PORT_NOT_OPEN;
-  return Usermanager->addmessageFilter(name,filter);
+  return Usermanager->addmessageFilter(name,NOT_CERTAIN,filter);
 
 }
 
 int wbGetRecvFilter(const wb_int8_t *portname, wbMessageFilter *filter)
 {
    std::string name(portname);
-    if(!Usermanager->isPortOpen(name))
-        return PORT_NOT_OPEN;
-   return Usermanager->getmessageFilter(name,filter);
+   return Usermanager->getmessageFilter(name,NOT_CERTAIN,filter);
 }
 
 int wbCreateRecvHandle(WB_HANDLE *h, wb_uint16_t maxBuffer)
@@ -285,8 +269,6 @@ int wbSetRecvFilterPara(const wb_int8_t *chnName,
                       wb_uint8_t protocol)
 {
      std::string name(chnName);
-    if(!Usermanager->isPortOpen(name))
-        return PORT_NOT_OPEN;
      wbMessageFilter filter;
      filter.directionFilter=direction;
      filter.filterType=filterType;
@@ -294,7 +276,7 @@ int wbSetRecvFilterPara(const wb_int8_t *chnName,
      filter.idList=idList;
      filter.idLeng=idLen;
      filter.protocol=protocol;
-     return Usermanager->addmessageFilter(name,&filter);
+     return Usermanager->addmessageFilter(name,NOT_CERTAIN,&filter);
 }
 
 int wbSetFilterParaOfHandle(const WB_HANDLE handle, PROTOCOL pt, wb_uint8_t direction, wb_uint8_t filterType, wb_uint8_t filterMode, MessageID *idList, wb_uint32_t idLen, wb_uint8_t protocol)
@@ -315,9 +297,7 @@ int wbSetFilterParaOfHandle(const WB_HANDLE handle, PROTOCOL pt, wb_uint8_t dire
 int wbEnableRecvByChn(const wb_int8_t *chnName, wb_int8_t value)
 {
    std::string port(chnName);
-   if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-   return Usermanager->setEnablePolling(port,value);
+   return Usermanager->setEnablePolling(port,NOT_CERTAIN,value);
 }
 
 int    wbEnableCycleMsgInHw(const wb_int8_t *portname,
@@ -328,8 +308,6 @@ int    wbEnableCycleMsgInHw(const wb_int8_t *portname,
 
     if(index>15)
         return ERR_FUNCTION_WRONG_PARAMIT;
-    if(!Usermanager->isPortOpen(portname))
-        return PORT_NOT_OPEN;
     wbByteArray data{0xd1};
 
     if(index>=0)
@@ -337,7 +315,7 @@ int    wbEnableCycleMsgInHw(const wb_int8_t *portname,
     else
         data.emplace_back(0xff);
     data.emplace_back(enable);
-    return Usermanager->sendChnSetCommand(portname,data,false);
+    return Usermanager->sendChnSetCommand(portname,NOT_CERTAIN,data,false);
 }
 
 int  wbSetCycleMsgInHw(const wb_int8_t *portname,
@@ -351,8 +329,6 @@ int  wbSetCycleMsgInHw(const wb_int8_t *portname,
         return ERR_FUNCTION_WRONG_PARAMIT;
 
     std::string name(portname);
-    if(!Usermanager->isPortOpen(name))
-        return PORT_NOT_OPEN;
     wbByteArray data{0xd2};
     data.emplace_back(index);
     wb_uint16_t t=changeEndian(cycle);
@@ -362,7 +338,7 @@ int  wbSetCycleMsgInHw(const wb_int8_t *portname,
     int ret=Usermanager->packDataMessage(name,message,false,data) ;
     if(ret)
         return ret;
-    ret=Usermanager->sendChnSetCommand(portname,data,false);
+    ret=Usermanager->sendChnSetCommand(portname,NOT_CERTAIN,data,false);
     return ret;
 }
 
@@ -372,14 +348,12 @@ int    wbDelCycleMsgInHw(const wb_int8_t *portname,
 {
     if(index>15)
         return ERR_FUNCTION_WRONG_PARAMIT;
-    if(!Usermanager->isPortOpen(portname))
-        return PORT_NOT_OPEN;
     wbByteArray data{0xd3};
     if(index>=0)
         data.emplace_back(index);
     else
         data.emplace_back(0xff);
-    return Usermanager->sendChnSetCommand(portname,data,false);
+    return Usermanager->sendChnSetCommand(portname,NOT_CERTAIN,data,false);
 }
 
 int    wbGetCycleMsgInHw(const wb_int8_t *portname,
@@ -393,12 +367,10 @@ int    wbGetCycleMsgInHw(const wb_int8_t *portname,
     if(index>15||index<0)
         return ERR_FUNCTION_WRONG_PARAMIT;
     std::string name(portname);
-    if(!Usermanager->isPortOpen(name))
-        return PORT_NOT_OPEN;
     wbByteArray data{0xd4};
     data.emplace_back(index);
     wbByteArray repsonse;
-    int ret=Usermanager->sendChnSetCommandWaitAnswer(name,data,false,repsonse,MAX_RESPONSE_TIME);
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(name,NOT_CERTAIN,data,false,repsonse,MAX_RESPONSE_TIME);
     if(ret==SUCCESS)
     {
         if(repsonse.size()<13)
@@ -431,8 +403,6 @@ int    wbGetCycleMsgInHw(const wb_int8_t *portname,
 
 int wbGetMsgNumInRecvQueue(const wb_int8_t *chnName, wb_uint32_t *number)
 {
-    if(!Usermanager->isPortOpen(chnName))
-        return PORT_NOT_OPEN;
     return Usermanager->getRxMsgNum(chnName,number);
 }
 
@@ -446,12 +416,9 @@ int wbGetMsgNumInRecvQueueByHandle(const WB_HANDLE handle, wb_uint32_t *num)
 int wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName, const wb_uint8_t *cmd, wb_uint16_t cmdLen, wb_uint8_t *resp, wb_uint16_t *respLen, wb_uint32_t maxWaitTime)
 {
     std::string name(chnName);
-    if(!Usermanager->isPortOpen(name))
-        return PORT_NOT_OPEN;
-
     wbByteArray data(cmd,cmd+cmdLen);
     wbByteArray repsonse;
-    int ret=Usermanager->sendChnSetCommandWaitAnswer(name,data,false,repsonse,MAX_RESPONSE_TIME);
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(name,NOT_CERTAIN,data,false,repsonse,MAX_RESPONSE_TIME);
     if(ret==SUCCESS)
     {
         if(repsonse.size()<13)
@@ -476,9 +443,6 @@ int wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName, const wb_uint8_t *cmd,
 int wbSendChnSetCmd(const wb_int8_t *chnName, const wb_uint8_t *cmd, wb_uint16_t cmdLen)
 {
     std::string name(chnName);
-    if(!Usermanager->isPortOpen(name))
-        return PORT_NOT_OPEN;
-
     wbByteArray data(cmd,cmd+cmdLen);
-    return Usermanager->sendChnSetCommand(name,data,false);
+    return Usermanager->sendChnSetCommand(name,NOT_CERTAIN,data,false);
 }

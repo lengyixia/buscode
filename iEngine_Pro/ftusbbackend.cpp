@@ -302,7 +302,7 @@ QStringList FTUSBBackend::getDeviceList(bool isNumberPrepend)
 void FTUSBBackend::PackDataAndSendToDev(PByteArr data, uchar)
 {
     PByteArr ret;
-    if(USERMANAGER->tryGetPraw(ret))
+    if(Q_LIKELY(USERMANAGER->tryGetPraw(ret)))
         ret->clear();
     else
         ret=std::make_shared<QByteArray>(0,'\0');
@@ -376,7 +376,7 @@ void FTUSBBackend::stopAutoRead()
 void FTUSBBackend::setDeviceTime()
 {
     PByteArr arr;
-    if(USERMANAGER->tryGetPraw(arr))
+    if(Q_LIKELY(USERMANAGER->tryGetPraw(arr)))
     {
         *arr=QByteArrayLiteral("\xaf\x80\xfe");
     }
@@ -422,7 +422,7 @@ void FTUSBBackend::requestDeviceInfo()
 void FTUSBBackend::requestDeviceName()
 {
     PByteArr arr;
-    if(USERMANAGER->tryGetPraw(arr))
+    if(Q_LIKELY(USERMANAGER->tryGetPraw(arr)))
     {
         *arr=QByteArrayLiteral("\xaf\x80\xa5");
     }
@@ -435,7 +435,7 @@ void FTUSBBackend::requestDeviceName()
 void FTUSBBackend::requestPowerList()
 {
     PByteArr arr;
-    if(USERMANAGER->tryGetPraw(arr))
+    if(Q_LIKELY(USERMANAGER->tryGetPraw(arr)))
     {
         *arr=QByteArrayLiteral("\xaf\x80\xfc");
     }
@@ -450,7 +450,7 @@ void FTUSBBackend::requestPowerList()
 void FTUSBBackend::requestDeviceFirmWare()
 {
     PByteArr arr;
-    if(USERMANAGER->tryGetPraw(arr))
+    if(Q_LIKELY(USERMANAGER->tryGetPraw(arr)))
     {
         *arr=QByteArrayLiteral("\xaf\x80\x92");
     }
@@ -493,7 +493,7 @@ void FTUSBBackend::procRXChar(const QByteArray &mrxBuffer, size_t start, size_t 
         {
             rmFFinByteArr(bef);//移除中间填充的 FF
             PByteArr dt;
-            if(!USERMANAGER->tryGetPraw(dt))
+            if(!Q_LIKELY(USERMANAGER->tryGetPraw(dt)))
                 dt=std::make_shared<QByteArray>(0,'\0');
             dt->swap(bef);
             list->append(dt);

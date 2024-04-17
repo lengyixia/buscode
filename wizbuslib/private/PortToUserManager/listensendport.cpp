@@ -21,7 +21,7 @@ int ListenSendPort::sendData(TxDataMessage *message, bool isDiagnose)
 {
     if(!CommInstance->isPortNameValid(m_portName))
         return NO_PORT_FOUND;
-    TxDataArray tx(new wbByteArray);
+    TxDataArray tx=std::make_shared<wbByteArray>(0);
     tx->reserve(1024);
     packSendData(message,isDiagnose,*tx);
     int ret=CommInstance->addDataToTxList(tx);
@@ -32,7 +32,7 @@ int ListenSendPort::sendCommand(const wbByteArray &message,bool isDiagnose)
 {
     if(!CommInstance->isPortNameValid(m_portName))
         return NO_PORT_FOUND;
-    SPData data(new wbByteArray);
+    SPData data=std::make_shared<wbByteArray>(0);
     packSendCommand(message,isDiagnose,*data);
     return CommInstance->addDataToTxList(data);
 }
@@ -42,7 +42,7 @@ int ListenSendPort::sendCommandWaitAnswer(const wbByteArray &command, bool isDia
 {
     if(!CommInstance->isPortNameValid(m_portName))
         return NO_PORT_FOUND;
-    SPData data(new wbByteArray);
+    SPData data=std::make_shared<wbByteArray>(0);
     auto head= packSendCommand(command,isDiagnose,*data);
     int state=CommInstance->addDataToTxList(data);
     if(state)
@@ -77,9 +77,10 @@ int ListenSendPort::readOneDiagnoseMessages(wbByteArray &msg, int waitTime)
 
 void ListenSendPort::recieveCommanAnswer(const SPData &answer)
 {
-    std::unique_lock<std::mutex> funcLock(funcExecMutex);
-    if(portCommadRequestFunction)
-        portCommadRequestFunction(answer);
+
+        std::unique_lock<std::mutex> funcLock(funcExecMutex);
+        if(portCommadRequestFunction)
+            portCommadRequestFunction(answer);
 }
 
 void ListenSendPort::setEnalbePolling(bool v)

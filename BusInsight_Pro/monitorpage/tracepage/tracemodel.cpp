@@ -259,7 +259,8 @@ QVariant TraceModel::getTimeStamp(TraceItem *item) const
     }
 
     QDateTime curTime = QDateTime::fromMSecsSinceEpoch(frame->currentTime/1000);
-    return curTime.toString("yyyy-MM-dd hh:mm:ss.zzz") + QString::number(frame->currentTime%1000);
+    // return curTime.toString("yyyy-MM-dd hh:mm:ss.zzz") + QString::number(frame->currentTime%1000);
+    return curTime.toString("yyyy-MM-dd hh:mm:ss.zzz") + QString("%1").arg(frame->currentTime%1000,3,10,QChar('0'));
 }
 
 QModelIndex TraceModel::searchText(const QString &text,bool findNext)
