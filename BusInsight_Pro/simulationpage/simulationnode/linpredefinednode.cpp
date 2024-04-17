@@ -53,6 +53,11 @@ void LinPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
     }
 }
 
+void LinPredefinedNode::setNodeConfigureWidgetName(const QString &name)
+{
+    m_nodeConfigureWidget->setWindowTitle(name);
+}
+
 void LinPredefinedNode::onLeftButtonDoubleClicked()
 {
     m_nodeConfigureWidget->close();

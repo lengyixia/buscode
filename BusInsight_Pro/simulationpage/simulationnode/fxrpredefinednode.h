@@ -17,6 +17,7 @@ public:
 
     void initDisplayBtn() override {}
     void addPeriodicMessageFromDb(const QString &dbNodeName);
+    void setNodeConfigureWidgetName(const QString& nodeConfigureWidgetName);
 
 protected:
     void onLeftButtonDoubleClicked() override;
