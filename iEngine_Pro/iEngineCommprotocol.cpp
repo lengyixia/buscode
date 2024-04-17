@@ -166,7 +166,7 @@ void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,QList<PByteArr
             sorcedata.remove(0,willDataLeng);
             arr.remove(0,2);
             PByteArr dt;
-            if(!USERMANAGER->tryGetPraw(dt))
+            if(!Q_LIKELY(USERMANAGER->tryGetPraw(dt)))
                 dt=std::make_shared<QByteArray>(0,'\0');
             dt->swap(arr);
             ret.append(dt);

@@ -80,20 +80,20 @@ bool DevClient::setAlias(BusType protocol, int channel, const QString &alis)
     }
 
     PByteArr tearr;
-    if(!USERMANAGER->tryGetPraw(tearr))
+    if(Q_LIKELY(USERMANAGER->tryGetPraw(tearr)))
+       *tearr="\xAF\x80\xFC";
+    else       
         tearr=std::make_shared<QByteArray>("\xAF\x80\xFC");
-    else
-        *tearr="\xAF\x80\xFC";
     tearr->append(txstr.toLatin1());
     connection->PackDataAndSendToDev(tearr,0);
 
     /// @date: 2024.03.20 change by mahg
     /// @brief:修改完别名必须发保存命令，让下位机保存别名参数，不然断电会消失
     PByteArr save;
-    if(!USERMANAGER->tryGetPraw(save))
+    if(Q_LIKELY(USERMANAGER->tryGetPraw(save)))
+       *save="\xAF\x80\xC0";
+    else        
         save=std::make_shared<QByteArray>("\xAF\x80\xC0");
-    else
-        *save="\xAF\x80\xC0";
     connection->PackDataAndSendToDev(save,0);
     //--------------------------------------------
 
@@ -152,10 +152,10 @@ void DevClient::changeEnable()
     connection->setEnable(m_isEnable);
     emit channelInfoChange();
     PByteArr tearr;
-    if(!USERMANAGER->tryGetPraw(tearr))
+    if(Q_LIKELY(USERMANAGER->tryGetPraw(tearr)))
+      *tearr="\xAF\x80\xA2";
+    else        
         tearr=std::make_shared<QByteArray>("\xAF\x80\xA2");
-    else
-        *tearr="\xAF\x80\xA2";
     tearr->append(m_isEnable?0x0C:0x1F);
     connection->PackDataAndSendToDev(tearr,0);
 }
@@ -258,16 +258,16 @@ int DevClient::checkUnswerFunction(qintptr userId, QByteArray head, QDateTime se
         if(name.isEmpty()) //af 设定回复时没有设备名
         {
           PChMessage mes;
-          if(!USERMANAGER->tryGetMsg(mes))
+            if(Q_LIKELY(USERMANAGER->tryGetMsg(mes)))
           {
-                mes=std::make_shared<ChMessage>(userId,m_DeviceName,std::move(rec));
-                mes->isPortData=0;
+              mes->userid= userId;
+              mes->name=m_DeviceName;
+              mes->data=std::move(rec);
+              mes->isPortData=0;
           }
           else
           {
-                mes->userid= userId;
-                mes->name=m_DeviceName;
-                mes->data=std::move(rec);
+                mes=std::make_shared<ChMessage>(userId,m_DeviceName,std::move(rec));
                 mes->isPortData=0;
           }
           emit recievedChannelSetMessage(std::move(mes));
@@ -275,21 +275,22 @@ int DevClient::checkUnswerFunction(qintptr userId, QByteArray head, QDateTime se
         }
         else
         {
-           PChMessage mes;
-           if(!USERMANAGER->tryGetMsg(mes)){
+            PChMessage mes;
+            if(Q_LIKELY(USERMANAGER->tryGetMsg(mes))){
+
+                mes->userid= userId;
+                mes->name=std::move(name);
+                mes->data=std::move(rec);
+                mes->isPortData=true;
+            }
+            else
+            {
                 mes=std::make_shared<ChMessage>(userId,std::move(name),std::move(rec));
                 mes->isPortData=true;
-             }
-                else
-                {
-                    mes->userid= userId;
-                    mes->name=std::move(name);
-                    mes->data=std::move(rec);
-                    mes->isPortData=true;
-                }
-                emit recievedChannelSetMessage(std::move(mes));
-              return 1;
-          }
+            }
+            emit recievedChannelSetMessage(std::move(mes));
+            return 1;
+        }
 
     }
 }
@@ -510,7 +511,7 @@ void DevClient::recDevData(PBList list)
                   if(size==1) //只有一个设备收听该端口效率高
                   {
                       PChMessage msg;
-                      if(USERMANAGER->tryGetMsg(msg))
+                      if(Q_LIKELY(USERMANAGER->tryGetMsg(msg)))
                       {
                           msg->name=std::move(portname);
                           msg->data=std::move(data);
@@ -530,7 +531,7 @@ void DevClient::recDevData(PBList list)
                       for(auto& user:list)
                       {
                           PByteArr arrdata;
-                          if(USERMANAGER->tryGetPraw(arrdata))
+                          if(Q_LIKELY(USERMANAGER->tryGetPraw(arrdata)))
                           {
                               *arrdata=*data;
                           }
@@ -538,7 +539,7 @@ void DevClient::recDevData(PBList list)
                               arrdata=std::make_shared<QByteArray>(*data);
 
                           PChMessage msg;
-                          if(USERMANAGER->tryGetMsg(msg))
+                          if(Q_LIKELY(USERMANAGER->tryGetMsg(msg)))
                           {
                               msg->name=portname;
                               msg->data=arrdata;

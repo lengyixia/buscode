@@ -114,26 +114,6 @@ bool XilinxUsbBackend::detectRxError()
     return false ;
 }
 
-// void XilinxUsbBackend::setDeviceTime()
-// {
-//     PByteArr arr;
-//     if(USERMANAGER->tryGetPraw(arr))
-//     {
-//         *arr=QByteArrayLiteral("\xaf\x80\xfe");
-//     }
-//     else
-//         arr=std::make_shared<QByteArray>("\xaf\x80\xfe");
-
-//     std::chrono::microseconds ss = std::chrono::duration_cast< std::chrono::microseconds >(
-//         std::chrono::system_clock::now().time_since_epoch()
-//         );
-//     uint64_t timet_us=ss.count();
-//     timet_us=qToBigEndian(timet_us);
-//     arr->append((char*)&timet_us,sizeof(timet_us));
-//     Wizbus4USBCommProtocol::packDataToDev(arr,0,false,false,0);
-//     write(arr);
-// }
-
 int XilinxUsbBackend::open()
 {
     if(commEnable)

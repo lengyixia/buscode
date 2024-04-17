@@ -9,7 +9,7 @@
 static int sendFrSetCommandCheckOk(const std::string &portname,const wbByteArray& command,bool isDiagnose)
 {
     wbByteArray response;
-    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,command,isDiagnose,response,MAX_RESPONSE_TIME);
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusFLEXRAY,command,isDiagnose,response,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(response.size()<13)
@@ -47,7 +47,7 @@ int wbOpenFrChn(const wb_int8_t *portname, wb_uint16_t buffersize)
 {
 
     std::string port(portname);
-    if(Usermanager->isPortOpen(port))
+    if(Usermanager->portIsOpen(port))
         return SUCCESS;
     if(!CommInstance->isPortNameValid(port))
         return NO_PORT_FOUND;
@@ -60,12 +60,7 @@ int wbOpenFrChn(const wb_int8_t *portname, wb_uint16_t buffersize)
 int wbEnableRecvByFrChn(const wb_int8_t *chnName, wb_int8_t enable)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->setEnablePolling(port,enable);
+    return Usermanager->setEnablePolling(port,WizbusFLEXRAY,enable);
 }
 
 int wbCloseFrChn(const wb_int8_t *portname)
@@ -80,11 +75,6 @@ int wbCloseFrChn(const wb_int8_t *portname)
 int wbSetFrControllerState(const wb_int8_t *chnName, wb_int8_t state)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray arr{0x01};
     arr.emplace_back(state);
 
@@ -94,11 +84,6 @@ int wbSetFrControllerState(const wb_int8_t *chnName, wb_int8_t state)
 int wbSendFrMsg(const wb_int8_t *portname, wb_uint8_t option, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition, wb_uint8_t *data, wb_uint8_t datalen)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     TxDataMessage txmess;
     txmess.m_Id.flexrayId.slotId=slotid;
     txmess.m_Id.flexrayId.offset=offset;
@@ -106,7 +91,7 @@ int wbSendFrMsg(const wb_int8_t *portname, wb_uint8_t option, wb_uint16_t slotid
     txmess.data=data;
     txmess.dataLen=datalen;
     txmess.option.FrOption.frOption=option;
-    return Usermanager->sendMessage(port,&txmess,false);
+    return Usermanager->sendMessage(port,WizbusFLEXRAY,&txmess,false);
 }
 
 static void analysisFrdata(FrRecvCallBack callback,PRxMsg&& messag)
@@ -122,23 +107,13 @@ static void analysisFrdata(FrRecvCallBack callback,PRxMsg&& messag)
 int wbSetFrRecvCallBack(const wb_int8_t *portname, FrRecvCallBack cb)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     auto func=std::bind(analysisFrdata,cb,std::placeholders::_1);
-    return Usermanager->setRxMessageCallBack(port,func);
+    return Usermanager->setRxMessageCallBack(port,WizbusFLEXRAY,func);
 }
 
 int wbEnableFrTimeTriggerMsg(const wb_int8_t *portname, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition, wb_uint8_t enable)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     MessageID id;
     id.flexrayId.slotId=slotid;
     id.flexrayId.offset=offset;
@@ -164,7 +139,7 @@ int wbEnableFrTimeTriggerMsg(const wb_int8_t *portname, wb_uint16_t slotid, wb_u
     //  - 0x30: Delete all messsages
     //  - 0xA0: Save all Time-Triggered messages
     cmd.emplace_back(enable?0x00:0x01);//操作编码
-    return Usermanager->sendChnSetCommand(portname,cmd,false);
+    return Usermanager->sendChnSetCommand(portname,WizbusFLEXRAY,cmd,false);
 }
 
 int wbRecvFrMsg(const wb_int8_t *portname,
@@ -181,15 +156,10 @@ int wbRecvFrMsg(const wb_int8_t *portname,
                      wb_uint32_t maxWaitTime)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     RxDataMessage rxMess;
     memset(&rxMess,0,sizeof(RxDataMessage));
     wb_uint16_t leng=1;
-    int ret=Usermanager->readMessage(port,&rxMess,&leng,maxWaitTime);
+    int ret=Usermanager->readMessage(port,WizbusFLEXRAY,&rxMess,&leng,maxWaitTime);
     if(ret)
         return ret;
     if((*readDataLen)<rxMess.dataLeng)
@@ -215,44 +185,24 @@ int wbRecvFrMsg(const wb_int8_t *portname,
 int wbClearFrRecvQueue(const wb_int8_t *portname)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->clearRxMessageBuffer(port);
+    return Usermanager->clearRxMessageBuffer(port,WizbusFLEXRAY);
 }
 
 int wbClearFrReadCallBack(const wb_int8_t *portname)
 {
     std::string port(portname);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->clearRxMessageCallBack(port);
+    return Usermanager->clearRxMessageCallBack(port,WizbusFLEXRAY);
 }
 
 int wbSetFrRecvFilter(const wb_int8_t *chnName, const wbMessageFilter *filter)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->addmessageFilter(port,filter);
+    return Usermanager->addmessageFilter(port,WizbusFLEXRAY,filter);
 }
 
 int wbSetFrRecvFilterParamit(const wb_int8_t *chnName, wb_uint8_t direction, wb_uint8_t filterType, wb_uint8_t filterMode, MessageID *filterPara1, wb_uint32_t filterPara2, wb_uint8_t protocol)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbMessageFilter filter;
     filter.directionFilter=direction;
     filter.filterType=filterType;
@@ -260,29 +210,19 @@ int wbSetFrRecvFilterParamit(const wb_int8_t *chnName, wb_uint8_t direction, wb_
     filter.idList=filterPara1;
     filter.idLeng=filterPara2;
     filter.protocol=protocol;
-    return Usermanager->addmessageFilter(port,&filter);
+    return Usermanager->addmessageFilter(port,WizbusFLEXRAY,&filter);
 }
 
 int wbGetFrRecvFilter(const wb_int8_t *chnName, wbMessageFilter *filter)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->getmessageFilter(port,filter);
+    return Usermanager->getmessageFilter(port,WizbusFLEXRAY,filter);
 }
 
 int wbClearFrRecvFilter(const wb_int8_t *chnName)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    return Usermanager->clearMessageFilter(port);
+    return Usermanager->clearMessageFilter(port,WizbusFLEXRAY);
 }
 
 int wbCreateFrRecvHandle(WB_HANDLE *phandle, wb_uint16_t bufferSize)
@@ -396,11 +336,6 @@ int wbRecvMsgByFrHandle(const WB_HANDLE handle,
 int wbSetFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint8_t option, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition, wb_uint8_t *data, wb_uint8_t datalen)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     MessageID id;
     id.flexrayId.slotId=slotid;
     id.flexrayId.offset=offset;
@@ -422,7 +357,7 @@ int wbSetFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint8_t option, wb_uint16
         {
             for(auto& cmd:cmdList)
             {
-                ret=Usermanager->sendChnSetCommand(port,cmd,false);
+                ret=Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
                 if(ret)
                     return ret;
             }
@@ -485,17 +420,12 @@ int wbSetFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint8_t option, wb_uint16
         cmd.push_back(0x10);
     }
     //----------------------------------
-    return Usermanager->sendChnSetCommand(port,cmd,false);
+    return Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
 }
 
 int wbDelFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     MessageID id;
     id.flexrayId.slotId=slotid;
     id.flexrayId.offset=offset;
@@ -521,17 +451,12 @@ int wbDelFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint16_t slotid, wb_uint8
     //  - 0x30: Delete all messsages
     //  - 0xA0: Save all Time-Triggered messages
     cmd.emplace_back(0x10);//操作编码
-    return Usermanager->sendChnSetCommand(port,cmd,false);
+    return Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
 }
 
 int wbDelAllFrTimeTriggerMsg(const wb_int8_t *chnName)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
 
     wbByteArray cmd{0x10};
     //flexray设定的index字段
@@ -548,7 +473,7 @@ int wbDelAllFrTimeTriggerMsg(const wb_int8_t *chnName)
     //  - 0x30: Delete all messsages
     //  - 0xA0: Save all Time-Triggered messages
     cmd.emplace_back(0x30);//操作编码
-    return Usermanager->sendChnSetCommand(port,cmd,false);
+    return Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
 }
 
 int wbLoadFibexFile(const char *chnName, const char *fibexPath)
@@ -621,11 +546,6 @@ int   wbSetFrProtocolPara( const char *chnName,
                         )
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     typedef int(*FUNC)(const char*,const char*,wb_uint8_t,std::vector<wbByteArray>&);
     FUNC func=(FUNC)Usermanager->getFibexFuncAddr("mkSetFrProtocolParaCmd");
     if(!func)
@@ -636,7 +556,7 @@ int   wbSetFrProtocolPara( const char *chnName,
     {
         for(auto& cmd:cmdlist)
         {
-           ret= Usermanager->sendChnSetCommand(port,cmd,false);
+           ret= Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
            if(ret)
                return ret;
         }
@@ -652,7 +572,7 @@ int   wbSetFrProtocolPara( const char *chnName,
     nm.emplace_back(0x13);
     nm.insert(nm.end(),ecuName,ecuName+strlen(ecuName)+1);
     nm.emplace_back(0x01);
-    ret=Usermanager->sendChnSetCommand(port,nm,false);
+    ret=Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,nm,false);
     return ret;
 
 }
@@ -680,11 +600,6 @@ int wbChangeFrSignalPhyValue(const char *chnName, const char *frameName, const c
 int wbStartSendFrFrame(const char *chnName, const char *frameName, wb_uint8_t option)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     MessageID id;
     typedef int(*FUNC2)(const char*,const char*,MessageID&);
     FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("getMsgIdByName");
@@ -704,7 +619,7 @@ int wbStartSendFrFrame(const char *chnName, const char *frameName, wb_uint8_t op
                 fun3(chnName,frameName,index,option,cmdList);
                 for(auto& cmd:cmdList)
                 {
-                    ret=Usermanager->sendChnSetCommand(port,cmd,false);
+                    ret=Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
                     if(ret)
                         return ret;
                 }
@@ -747,11 +662,6 @@ int wbSaveFrFrameToDevice(const char *chnName, const char *frameName)
 int wbSaveFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition)
 {
     std::string port(chnName);
-    if(!Usermanager->isPortOpen(port))
-        return PORT_NOT_OPEN;
-    auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protoocol)
-        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     wbByteArray cmd{0x10};
     //flexray设定的index字段
     cmd.emplace_back(0x01);
@@ -777,7 +687,7 @@ int wbSaveFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint16_t slotid, wb_uint
     //  - 0x30: Delete all messsages
     //  - 0xA0: Save all Time-Triggered messages
     cmd.emplace_back(0xA0);//操作编码
-    return Usermanager->sendChnSetCommand(port,cmd,false);
+    return Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
 }
 
 int  wbDelFrFrameFromDevice(const char* chnName,

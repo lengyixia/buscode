@@ -429,7 +429,9 @@ int ICommunication::sendDataToIengine(const std::vector<TxDataArray> &data, int 
     wbByteArray arr;
     arr.reserve(1024);
     for(int i=0;i<count;i++)
-        IengineCommProtocol::packDataToEngine(*(data[i]),arr);
+        {
+            IengineCommProtocol::packDataToEngine(*(data[i]),arr);
+        }
     txBytes+= m_EngConnect->writeData(arr);
     return SUCCESS;
 }
