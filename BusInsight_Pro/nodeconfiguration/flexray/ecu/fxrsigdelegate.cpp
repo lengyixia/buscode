@@ -68,11 +68,20 @@ QWidget *FxrSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             else
             {
                 QComboBox *cb = new QComboBox(parent);
+                qDebug()<<"creator";
                 for(const QString &s : dl)
                 {
                     cb->addItem(s);
                 }
                 editor = cb;
+//                QComboBox *cb = new QComboBox(parent);
+//                qDebug()<<"creator";
+//                for(const QString &s : dl)
+//                {
+//                    cb->addItem(s);
+//                }
+
+//                editor = cb;
             }
             break;
         }
@@ -104,6 +113,7 @@ void FxrSigDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
             else
             {
                 QComboBox *cb = qobject_cast<QComboBox *>(editor);
+                value=value.insert(value.indexOf(']')+1,' ');//从界面获取的字符串在]后差个空格导致setCurrentText失败
                 cb->setCurrentText(value);
             }
             break;
