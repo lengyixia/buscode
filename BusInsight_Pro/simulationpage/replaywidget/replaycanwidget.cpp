@@ -1,6 +1,5 @@
 #include "replaycanwidget.h"
 #include "ui_replaycanwidget.h"
-#include "interfacepage.h"
 #include "periodicmsgreceiver.h"
 #include "projectobject.h"
 #include "replaythread.h"
@@ -71,7 +70,7 @@ void ReplayCanWidget::initTableWidget(QTableWidget *w, int row, const QString &p
 
 void ReplayCanWidget::initCanTableWidget()
 {
-    initTableWidget(ui->canTableWidget,InterfacePage::m_canMaxNum,"CAN",m_canCbList);
+    initTableWidget(ui->canTableWidget,ProjectObject::m_canMaxNum,"CAN",m_canCbList);
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&ReplayCanWidget::onCanNumChange);
@@ -81,7 +80,7 @@ void ReplayCanWidget::initCanTableWidget()
 
 void ReplayCanWidget::initLinTableWidget()
 {
-    initTableWidget(ui->linTableWidget,InterfacePage::m_linMaxNum,"LIN",m_linCbList);
+    initTableWidget(ui->linTableWidget,ProjectObject::m_linMaxNum,"LIN",m_linCbList);
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::linNumChange,this,&ReplayCanWidget::onLinNumChange);
@@ -91,7 +90,7 @@ void ReplayCanWidget::initLinTableWidget()
 
 void ReplayCanWidget::initFxrTableWidget()
 {
-    initTableWidget(ui->fxrTableWidget,InterfacePage::m_fxrMaxNum,"FlexRay",m_fxrCbList);
+    initTableWidget(ui->fxrTableWidget,ProjectObject::m_fxrMaxNum,"FlexRay",m_fxrCbList);
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::fxrNumChange,this,&ReplayCanWidget::onFxrNumChange);

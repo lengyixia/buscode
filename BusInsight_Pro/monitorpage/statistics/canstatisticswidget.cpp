@@ -394,7 +394,7 @@ void CanStatisticsWidget::onRealChnNumChange()
             if(!isConnect)
             {
                 box->setChecked(false);
-                onCheckBoxClicked(false);
+                emit box->clicked(false);
             }
         }
     }

@@ -25,28 +25,28 @@ void InterfacePage::showEvent(QShowEvent *)
     int linNum = proObj.getChannelNum(Channel::LinChannel);
     int fxrNum = proObj.getChannelNum(Channel::FxrChannel);
     int ethNum = proObj.getChannelNum(Channel::EthChannel);
-    ui->canNumCmb->setCurrentIndex(canNum);
-    ui->linNumCmb->setCurrentIndex(linNum);
-    ui->fxrNumCmb->setCurrentIndex(fxrNum);
-    ui->ethNumCmb->setCurrentIndex(ethNum);
+    ui->canNumCmb->setCurrentText(QString::number(canNum));
+    ui->linNumCmb->setCurrentText(QString::number(linNum));
+    ui->fxrNumCmb->setCurrentText(QString::number(fxrNum));
+    ui->ethNumCmb->setCurrentText(QString::number(ethNum));
 }
 
 void InterfacePage::initBusNumGroupBox()
 {
     //设置各个总线的最大数量
-    for(int i =0;i<=m_canMaxNum;++i)
+    for(int i =0;i<=ProjectObject::m_canMaxNum;i+=2)
     {
         ui->canNumCmb->addItem(QString::number(i));
     }
-    for(int i =0;i<=m_linMaxNum;++i)
+    for(int i =0;i<=ProjectObject::m_linMaxNum;i+=2)
     {
         ui->linNumCmb->addItem(QString::number(i));
     }
-    for(int i =0;i<=m_fxrMaxNum;++i)
+    for(int i =0;i<=ProjectObject::m_fxrMaxNum;i++)
     {
         ui->fxrNumCmb->addItem(QString::number(i));
     }
-    for(int i =0;i<=m_ethMaxNum;++i)
+    for(int i =0;i<=ProjectObject::m_ethMaxNum;i+=2)
     {
         ui->ethNumCmb->addItem(QString::number(i));
     }
@@ -54,10 +54,10 @@ void InterfacePage::initBusNumGroupBox()
 
 void InterfacePage::on_ok_clicked()
 {
-    int canNum = ui->canNumCmb->currentIndex();
-    int linNum = ui->linNumCmb->currentIndex();
-    int fxrNum = ui->fxrNumCmb->currentIndex();
-    int ethNum = ui->ethNumCmb->currentIndex();
+    int canNum = ui->canNumCmb->currentText().toInt();
+    int linNum = ui->linNumCmb->currentText().toInt();
+    int fxrNum = ui->fxrNumCmb->currentText().toInt();
+    int ethNum = ui->ethNumCmb->currentText().toInt();
     AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,canNum);
     AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,linNum);
     AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,fxrNum);

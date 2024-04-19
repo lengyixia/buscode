@@ -51,4 +51,3 @@ void AllMsgRecver::onDelayTimerTimeout()
 {
     m_recvTimer->stop();
 }
-
