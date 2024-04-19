@@ -196,8 +196,8 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     connect(ui->leCan1FDBtSpt, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &DeviceConfig::on_canfdsamplepoint);
 
-//    connect(this,&DeviceConfig::sendCurname,
-//            &AppSingleton<ConnObject>::instance(),&ConnObject::curname);
+    //    connect(this,&DeviceConfig::sendCurname,
+    //            &AppSingleton<ConnObject>::instance(),&ConnObject::curname);
 
     initIpPage();
     initCycMsgPage();
@@ -216,7 +216,7 @@ void DeviceConfig::showEvent(QShowEvent *event)
 
 DeviceConfig::~DeviceConfig()
 {
-	delete ui;
+    delete ui;
 }
 
 void DeviceConfig::on_treeWidget_itemClicked(QTreeWidgetItem *item, int column)
@@ -265,28 +265,28 @@ void DeviceConfig::on_btnApply_clicked()
 {
     switch (ui->stackedWidget->currentIndex())
     {
-        case kDeviceInfo:
-            break;
-        case kIpSettings:
-            configureIpSetting();
-            break;
-        case kCyclicMessage:
-            configureCyclicMessage();
-            break;
-        case kCanSettings:
-            configureCanSettings();
-            break;
-        case kLinSettings:
-            configureLinSettings();
-            break;
-        case kFxrSettings:
-            configureFxrSettings();
-            break;
-        case kManagement:
-            break;
-        default:
-            Q_ASSERT(false);
-            break;
+    case kDeviceInfo:
+        break;
+    case kIpSettings:
+        configureIpSetting();
+        break;
+    case kCyclicMessage:
+        configureCyclicMessage();
+        break;
+    case kCanSettings:
+        configureCanSettings();
+        break;
+    case kLinSettings:
+        configureLinSettings();
+        break;
+    case kFxrSettings:
+        configureFxrSettings();
+        break;
+    case kManagement:
+        break;
+    default:
+        Q_ASSERT(false);
+        break;
     }
 }
 
@@ -328,9 +328,9 @@ void DeviceConfig::on_btnRestore_clicked()
     TProgressDialog dialog(1000, this);
     dialog.exec();
 
-//    QTimer::singleShot(500, this, [=](){
-//            presentDataInitialize();
-//            });
+    //    QTimer::singleShot(500, this, [=](){
+    //            presentDataInitialize();
+    //            });
 }
 
 void DeviceConfig::on_btnReboot_clicked()
@@ -341,19 +341,19 @@ void DeviceConfig::on_btnReboot_clicked()
     TProgressDialog dialog(1000, this);
     dialog.exec();
 
-//    QTimer::singleShot(500, this, [=](){
-//            presentDataInitialize();
-//            });
+    //    QTimer::singleShot(500, this, [=](){
+    //            presentDataInitialize();
+    //            });
 }
 
 void DeviceConfig::on_btnLoadConfig_clicked()
 {
-//     QString fileName = QFileDialog::getOpenFileName(this, tr("Open Config File"), QDir::currentPath(), tr("Document files (*.cfg);;All files(*.*)"));
-//     if (fileName.isEmpty())
-//         return;
-//     downloadThread=QThread::create(&DeviceConfig::sendcm,this,fileName);
-//     connect(downloadThread,&QThread::finished,downloadThread,&QThread::deleteLater);
-//     downloadThread->start();
+    //     QString fileName = QFileDialog::getOpenFileName(this, tr("Open Config File"), QDir::currentPath(), tr("Document files (*.cfg);;All files(*.*)"));
+    //     if (fileName.isEmpty())
+    //         return;
+    //     downloadThread=QThread::create(&DeviceConfig::sendcm,this,fileName);
+    //     connect(downloadThread,&QThread::finished,downloadThread,&QThread::deleteLater);
+    //     downloadThread->start();
 }
 
 
@@ -436,21 +436,23 @@ void DeviceConfig::queryParentItemData(int pageIdx)
 {
     switch (pageIdx)
     {
-        case kDeviceInfo:
-            queryDeviceInfo();
-            break;
-        case kIpSettings:
-            queryIpSetting();
-            break;
-        case kCyclicMessage:
-            queryCyclicMesssage();
-            break;
-        case kManagement:
-            //queryManagement(); 该页面没有数据不需要请求
-            break;
-        default:
-            Q_ASSERT(false);
-            break;
+    case kDeviceInfo:
+        queryDeviceInfo();
+        break;
+    case kIpSettings:
+        queryIpSetting();
+        break;
+    case kCyclicMessage:
+        queryCyclicMesssage();
+        ui->cycChnNameCb->setCurrentIndex(1);
+        ui->cycChnNameCb->setCurrentIndex(0);
+        break;
+    case kManagement:
+        //queryManagement(); 该页面没有数据不需要请求
+        break;
+    default:
+        Q_ASSERT(false);
+        break;
     }
     ui->stackedWidget->setCurrentIndex(pageIdx);
 }
@@ -459,18 +461,18 @@ void DeviceConfig::queryChildItemData(int pageIdx, int chnIdx)
 {
     switch (pageIdx)
     {
-        case kCanSettings:
-            queryCanSettings(chnIdx);
-            break;
-        case kLinSettings:
-            queryLinSettings(chnIdx);
-            break;
-        case kFxrSettings:
-            queryFxrSettings(chnIdx);
-            break;
-        default:
-            Q_ASSERT(false);
-            break;
+    case kCanSettings:
+        queryCanSettings(chnIdx);
+        break;
+    case kLinSettings:
+        queryLinSettings(chnIdx);
+        break;
+    case kFxrSettings:
+        queryFxrSettings(chnIdx);
+        break;
+    default:
+        Q_ASSERT(false);
+        break;
     }
     ui->stackedWidget->setCurrentIndex(pageIdx);
 }
@@ -600,10 +602,10 @@ void DeviceConfig::queryCyclicMesssage()
                                     &delay,
                                     &rxMsg);
         if(ret != SUCCESS)
-            {
+        {
             qDebug() << __LINE__ << ret;
             continue;
-            }
+        }
 
         //填充每一列
         getPackageCb(ui->tblPeriodicMsg->cellWidget(i,0))->setChecked(enable);
@@ -720,10 +722,10 @@ void DeviceConfig::initCycMsgPage()
 
         //can std不能点击brs
         connect(brsCb,&QCheckBox::clicked,[typeCb,brsCb](){
-           if(typeCb->currentText()=="CAN STD")
-           {
-               brsCb->setChecked(false);
-           }
+            if(typeCb->currentText()=="CAN STD")
+            {
+                brsCb->setChecked(false);
+            }
         });
 
         //can std不能点击brs(防止：在fd打勾后切换回std)
@@ -734,6 +736,7 @@ void DeviceConfig::initCycMsgPage()
             }
         });
     }
+
 }
 
 void DeviceConfig::resetCycMsgPage()
@@ -856,9 +859,9 @@ void DeviceConfig::queryCanSettings(int chnIdx)
         SamplePoint sample;
         memset(&sample,0,sizeof(sample));
         ret = wbGetCanSamplePoint(rChnName.toLatin1().data(),
-                            &option,
-                            &sample,
-                            0);
+                                  &option,
+                                  &sample,
+                                  0);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
         if(option)
         {
@@ -1561,8 +1564,10 @@ void DeviceConfig::on_availableDevice_currentIndexChanged(int index)
 
 void DeviceConfig::on_cycChnNameCb_currentTextChanged(const QString &text)
 {
-    if(ui->treeWidget->currentIndex().column()!=kCyclicMessage)
+    qDebug()<<"ui->tblPeriodicMsg->rowCount():"<<ui->tblPeriodicMsg->rowCount();
+    if(ui->treeWidget->currentIndex().row()!=kCyclicMessage)
         return;
+    qDebug()<<"ui->tblPeriodicMsg->rowCount()0:"<<ui->tblPeriodicMsg->rowCount();
     if(!text.isEmpty())
     {
         Channel::ChannelType type = Channel::getTypeByStr(text);
@@ -1612,7 +1617,7 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
     if(col == kCMId)
     {
         auto [idRegExp,errorTip] = getCycMsgIdReAndTip(typeStr);
-        if(idRegExp.exactMatch(text))
+                if(idRegExp.exactMatch(text))
         {
             QString idStr = text.toUpper();
             if(idStr.startsWith("0X"))
@@ -1631,10 +1636,10 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
     else if(col == kCMData)
     {
         auto [idRegExp,errorTip] = getCycMsgDataReAndTip(typeStr,getPackageCb(ui->tblPeriodicMsg->cellWidget(item->row(),kCMBrs))->isChecked());
-        QString dataStr = text.simplified();
-        dataStr.replace(" ","");
-        QString showStr;
-        if(idRegExp.exactMatch(dataStr))
+                QString dataStr = text.simplified();
+                dataStr.replace(" ","");
+                QString showStr;
+                if(idRegExp.exactMatch(dataStr))
         {
             const int size = dataStr.size();
             for(int i =0;i<size;i+=2)
@@ -1763,16 +1768,16 @@ void DeviceConfig::on_btnCan1BtList_clicked()
     int num=getSampleList(rChnName,sample.baudrate,false);
     if(num)
     {
-      ui->leCan1BtSpt->clear();
-      for(int i=0;i<num;i++){
+        ui->leCan1BtSpt->clear();
+        for(int i=0;i<num;i++){
             ui->leCan1BtSpt->addItem(QString::number(aSamplePoint[i].sample,'f',2),aSamplePoint[i].sample);
         }
-      int index=ui->leCan1BtSpt->currentIndex();
-      ui->leCan1BtPrs->setText(QString::number(aSamplePoint[index].pro_seg,10));
-      ui->leCan1BtPs1->setText(QString::number(aSamplePoint[index].phase_seg1,10));
-      ui->leCan1BtPs2->setText(QString::number(aSamplePoint[index].phase_seg2,10));
-      ui->leCan1BtSjw->setText(QString::number(aSamplePoint[index].rJumpwidth,10));
-      ui->leCan1BtBrp->setText(QString::number(aSamplePoint[index].preDivider,10));
+        int index=ui->leCan1BtSpt->currentIndex();
+        ui->leCan1BtPrs->setText(QString::number(aSamplePoint[index].pro_seg,10));
+        ui->leCan1BtPs1->setText(QString::number(aSamplePoint[index].phase_seg1,10));
+        ui->leCan1BtPs2->setText(QString::number(aSamplePoint[index].phase_seg2,10));
+        ui->leCan1BtSjw->setText(QString::number(aSamplePoint[index].rJumpwidth,10));
+        ui->leCan1BtBrp->setText(QString::number(aSamplePoint[index].preDivider,10));
     }
 }
 
