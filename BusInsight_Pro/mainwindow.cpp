@@ -790,7 +790,8 @@ void MainWindow::reName()
 
 void MainWindow::slotPopMenu(const QPoint &)
 {
-    m_menu->exec(mapFromGlobal(QCursor::pos()));
+    //m_menu->exec(mapFromGlobal(QCursor::pos()));
+    m_menu->exec(QCursor::pos());
 }
 
 void MainWindow::closeTab(const int& index)
