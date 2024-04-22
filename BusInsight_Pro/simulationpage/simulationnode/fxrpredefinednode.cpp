@@ -68,7 +68,12 @@ void FxrPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
         fpm->setEnable(true);
         m_fxrperiodicMsgs.push_back(fpm);
     }
-}
+    }
+
+                void FxrPredefinedNode::setNodeConfigureWidgetName(const QString &nodeConfigureWidgetName)
+        {
+            m_nodeConfigureWidget->setWindowTitle(nodeConfigureWidgetName);
+        }
 
 void FxrPredefinedNode::onLeftButtonDoubleClicked()
 {

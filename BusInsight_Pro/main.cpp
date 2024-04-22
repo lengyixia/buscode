@@ -92,7 +92,6 @@ static inline QString getConfigPath()
 
 int main(int argc, char *argv[])
 {
-
     QApplication a(argc, argv);
     QString path=getConfigPath()+a.applicationName() + ".RPT";
     ExcHndlInit(path.toLatin1().data());//设置崩溃转储

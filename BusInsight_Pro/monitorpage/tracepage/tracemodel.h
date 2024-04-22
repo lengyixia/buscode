@@ -36,6 +36,7 @@ public:
     void setViewColumnWidth();
     void setMaxRow(int row);
     virtual void appendData(const std::shared_ptr<BusDataFrame> &dataframe);
+    void removeExcessData();
     virtual void removeAllData();
     virtual void updateUi();
 

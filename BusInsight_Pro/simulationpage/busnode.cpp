@@ -42,6 +42,7 @@ BusNode::~BusNode()
 void BusNode::setName(const QString &name)
 {
     m_nameLabel->setText(name);
+
 }
 
 QString BusNode::getName()

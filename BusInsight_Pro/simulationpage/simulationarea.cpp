@@ -56,6 +56,7 @@ CanPredefinedNode *SimulationArea::addEmptyCanEcuNode(const QString &name)
     CanPredefinedNode *vnode = new CanPredefinedNode(m_channel.name,"",m_centerWidget);
     vnode->setName(name);
     vnode->initDisplayBtn();
+    vnode->getCanConfigurationWidget()->setWindowTitle(name);
     connect(vnode,&VirtualNode::removeThisNode,[this,vnode](){
         delVirtualNode(vnode);
     });
@@ -71,6 +72,7 @@ void SimulationArea::addLinNode(const QString &type, const QString &name, const 
         LinPredefinedNode *pn = new LinPredefinedNode(m_channel.name,"",m_centerWidget);
         pn->setName(name);
         pn->setMessageDatas(dataRows);
+        pn->setNodeConfigureWidgetName(name);
         vNode = pn;
     }
     else if(type == "Custom")
@@ -97,6 +99,7 @@ void SimulationArea::addFxrNode(const QString &name, const QStringList dataRows)
     vNode->setName(name);
     vNode->setMessageDatas(dataRows);
     vNode->initDisplayBtn();
+    vNode->setNodeConfigureWidgetName(name);
     connect(vNode,&VirtualNode::removeThisNode,[this,vNode](){
         delVirtualNode(vNode);
     });

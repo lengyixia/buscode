@@ -14,9 +14,9 @@ public:
     ~FxrPredefinedNode();
     QStringList getMessageData();
     void setMessageDatas(const QStringList &list);
-
     void initDisplayBtn() override {}
     void addPeriodicMessageFromDb(const QString &dbNodeName);
+    void setNodeConfigureWidgetName(const QString& nodeConfigureWidgetName);
 
 protected:
     void onLeftButtonDoubleClicked() override;

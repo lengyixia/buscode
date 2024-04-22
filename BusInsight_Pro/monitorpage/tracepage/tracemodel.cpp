@@ -149,7 +149,10 @@ void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 {
     m_lastSearchText.clear();
     m_rootItem->appendChild(new TraceItem(1,dataframe,m_rootItem));
+}
 
+void TraceModel::removeExcessData()
+{
     int count = m_rootItem->childCount();
     if(count>m_maxRow)
     {
@@ -249,7 +252,7 @@ QVariant TraceModel::getTimeStamp(TraceItem *item) const
 
     if(showTime != -1)
     {
-        return QString("%1.%2").arg(showTime/1000000).arg(showTime%1000000,6,10,QChar('0'));
+        return QString("%1.%2").arg(showTime/1000000).arg(qAbs(showTime%1000000),6,10,QChar('0'));
     }
 
     //读取v1版本日志的数据，没有存系统时间，不显示该字段
@@ -259,7 +262,6 @@ QVariant TraceModel::getTimeStamp(TraceItem *item) const
     }
 
     QDateTime curTime = QDateTime::fromMSecsSinceEpoch(frame->currentTime/1000);
-    // return curTime.toString("yyyy-MM-dd hh:mm:ss.zzz") + QString::number(frame->currentTime%1000);
     return curTime.toString("yyyy-MM-dd hh:mm:ss.zzz") + QString("%1").arg(frame->currentTime%1000,3,10,QChar('0'));
 }
 

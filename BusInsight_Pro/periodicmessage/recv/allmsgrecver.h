@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <memory>
+
 namespace wizbus{
     struct RxDataMessage;
 }

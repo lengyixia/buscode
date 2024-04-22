@@ -319,6 +319,7 @@ void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFr
             }
         }
     }
+    getCurModel()->removeExcessData();
     m_needUpdate = true;
 }
 

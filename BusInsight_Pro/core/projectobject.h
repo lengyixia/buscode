@@ -15,6 +15,10 @@ class ProjectObject : public QObject
 {
     Q_OBJECT;
 public:
+    static const int m_canMaxNum = 128;
+    static const int m_linMaxNum = 128;
+    static const int m_fxrMaxNum = 32;
+    static const int m_ethMaxNum = 0;
     ProjectObject(QObject *parent = nullptr);
     ~ProjectObject() = default;
 
