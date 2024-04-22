@@ -7,10 +7,10 @@ class ChMessage{
 public:
     qintptr userid=0;
     QString name;
-    PByteArr data; //实际携带的数据指针
+    QByteArray data;
     bool isPortData; //端口数据标识
-    ChMessage(qintptr id,const QString& name,const PByteArr& dt);
-    ChMessage(qintptr id,const QString&& name,const PByteArr&& dt);
+    ChMessage(qintptr id,const QString& name,const QByteArray& dt);
+    ChMessage(qintptr id,const QString&& name,QByteArray&& dt);
 
     ~ChMessage();
 

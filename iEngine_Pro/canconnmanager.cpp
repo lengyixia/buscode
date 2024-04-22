@@ -307,7 +307,7 @@ void CANConnManager::sendUdpDetectCommand()
     arr.append(0x80);
     arr.append(0xa5);
 
-    Wizbus4USBCommProtocol::packDataToDev(arr,0,false,false,0);
+    Wizbus4CommProtocol::packDataToDev(arr,0,false,false,0);
     for (auto& entry : m_interface) {
         QHostAddress hostAddr = entry.broadcast();
         m_UdpDetectSocket->writeDatagram(arr, hostAddr, m_UdpDetectPort);
@@ -455,7 +455,7 @@ void CANConnManager::UserSendMessageToDev(PLPChMessage list)
         {
             QMetaObject::invokeMethod(cl,"sendUserDataToDev",
                                       Q_ARG(qintptr,msg->userid)
-                                      ,Q_ARG(PByteArr,std::move(msg->data))
+                                      ,Q_ARG(QByteArray,std::move(msg->data))
                                       );
         }
     }

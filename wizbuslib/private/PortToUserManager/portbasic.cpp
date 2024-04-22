@@ -47,6 +47,8 @@ void PortBasic::clearFilter()
 
 void PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
 {
+    if(data->size()<17)
+        return;
     //下位机上传值为时间戳的微秒值
     wb_uint64_t time_Us;
     time_Us=changeEndian(*(wb_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
@@ -176,28 +178,32 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64
             return ERR_FUNCTION_WRONG_PARAMIT;
     std::vector<PPortNameData> data(*realnum);
     int num=0;
+    int truenumber=0;
     num=DeviceRawData.wait_dequeue_bulk_timed(data.begin(),data.size(),waitTime);
     if(num)
     {
         for(int i=0;i<num;i++)
         {
+            auto& pdt=data[i]->second;
+            if(pdt->size()<17) //数据不符合规则，丢弃
+                continue;
             wb_uint64_t time_Us;
-            time_Us=changeEndian(*(wb_uint64_t*)(data[i]->second->data()+data[i]->second->size()-sizeof(TIMESTAMP)));
-            msg[i].isTx=data[i]->second->at(1)&0x40;
-            if(data[i]->second->at(0)==WizbusFLEXRAY)
+            time_Us=changeEndian(*(wb_uint64_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)));
+            msg[i].isTx=pdt->at(1)&0x40;
+            if(pdt->at(0)==WizbusFLEXRAY)
             {
                 msg[i].protocol=getBusFromProtocol(WizbusFLEXRAY);
-                msg[i].m_Id.flexrayId.slotId=((data[i]->second->at(2)&0x7)<<8)+data[i]->second->at(3);
+                msg[i].m_Id.flexrayId.slotId=((pdt->at(2)&0x7)<<8)+pdt->at(3);
                 if(msg[i].isTx)
                 {
-                    msg[i].option.FrOption.frOption= data[i]->second->at(4);
-                    msg[i].m_Id.flexrayId.offset=data[i]->second->at(5);
-                    msg[i].m_Id.flexrayId.repetition=data[i]->second->at(6);
+                    msg[i].option.FrOption.frOption= pdt->at(4);
+                    msg[i].m_Id.flexrayId.offset=pdt->at(5);
+                    msg[i].m_Id.flexrayId.repetition=pdt->at(6);
                     msg[i].option.FrOption.cycleCount=msg[i].m_Id.flexrayId.offset;
                 }
                 else
                 {
-                    msg[i].option.FrOption.cycleCount=data[i]->second->at(5);
+                    msg[i].option.FrOption.cycleCount=pdt->at(5);
                     msg[i].m_Id.flexrayId.offset=0;
                     msg[i].m_Id.flexrayId.repetition=0;
                 }
@@ -212,23 +218,27 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64
             }
             else
             {
-             memcpy(&(msg[i].m_Id.canId),data[i]->second->data()+3,sizeof(MessageID));
+             memcpy(&(msg[i].m_Id.canId),pdt->data()+3,sizeof(MessageID));
              msg[i].m_Id.canId=changeEndian(msg[i].m_Id.canId);
-             msg[i].option.CanOption.option=data[i]->second->at(2);
-             msg[i].protocol=getBusFromProtocol((WizbusProtocol)data[i]->second->at(0));
+             msg[i].option.CanOption.option=pdt->at(2);
+             msg[i].protocol=getBusFromProtocol((WizbusProtocol)pdt->at(0));
             }
             strncpy((char*)msg[i].chnName,data[i]->first.c_str(),MAX_PORTNAME_LEN);
             msg[i].m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
             msg[i].m_timestamp.stamp.time_t=time_Us/1000000;
             msg[i].m_timestamp.stamp.microsecond=time_Us%1000;
-            msg[i].m_errCode.moduleName=(emModuleName)data[i]->second->at(data[i]->second->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
-            msg[i].m_errCode.errCode=(emErrorCode)data[i]->second->at(data[i]->second->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
-            int dataleng=data[i]->second->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
+            msg[i].m_errCode.moduleName=(emModuleName)pdt->at(pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
+            msg[i].m_errCode.errCode=(emErrorCode)pdt->at(pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
+            int dataleng=pdt->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
             msg[i].dataLeng=dataleng;
-            memcpy(msg[i].data,data[i]->second->data()+sizeof(MessageID)+3,dataleng);
+            memcpy(msg[i].data,pdt->data()+sizeof(MessageID)+3,dataleng);
+            truenumber++;
         }
-        *realnum=num;
-        return SUCCESS;
+        if(truenumber)
+        {
+            *realnum=truenumber;
+            return SUCCESS;
+        }
     }
     return NO_MESSAGE_RECIEVED;
 }
@@ -240,11 +250,15 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t w
     std::vector<PPortNameData> data(*realnum);
     int num=0;
     num=DeviceRawData.wait_dequeue_bulk_timed(data.begin(),*realnum,waitTime);
+    int truenumber=0;
     if(num)
     {
         vec.reserve(num);
         for(int i=0;i<num;i++)
         {
+            auto& pdt=data[i]->second;
+            if(pdt->size()<17) //数据不符合规则，丢弃
+                continue;
             PRxMsg msg;
             try{
                 msg.reset(new RxDataMessage);
@@ -252,31 +266,32 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t w
             catch(std::bad_alloc){
                 return  ERR_NO_ENOUGH_MEMORY;
             }
+
             wb_uint64_t time_Us;
-            time_Us=changeEndian(*(wb_uint64_t*)(data[i]->second->data()+data[i]->second->size()-sizeof(TIMESTAMP)));
-            msg->isTx=data[i]->second->at(1)&0x40;
-            msg->protocol=getBusFromProtocol((WizbusProtocol)data[i]->second->at(0));
-            if(data[i]->second->at(0)==WizbusFLEXRAY)
+            time_Us=changeEndian(*(wb_uint64_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)));
+            msg->isTx=pdt->at(1)&0x40;
+            msg->protocol=getBusFromProtocol((WizbusProtocol)pdt->at(0));
+            if(pdt->at(0)==WizbusFLEXRAY)
             {
-                msg->m_Id.flexrayId.slotId=((data[i]->second->at(2)&0x7)<<8)+data[i]->second->at(3);
+                msg->m_Id.flexrayId.slotId=((pdt->at(2)&0x7)<<8)+pdt->at(3);
 
                 if(msg->isTx)
                 {
-                    msg->option.FrOption.frOption= data[i]->second->at(4);
-                    msg->m_Id.flexrayId.offset=data[i]->second->at(5);
-                    msg->m_Id.flexrayId.repetition=data[i]->second->at(6);
+                    msg->option.FrOption.frOption= pdt->at(4);
+                    msg->m_Id.flexrayId.offset=pdt->at(5);
+                    msg->m_Id.flexrayId.repetition=pdt->at(6);
                     msg->option.FrOption.cycleCount=msg->m_Id.flexrayId.offset;
                 }
                 else
                 {
-                    msg->option.FrOption.cycleCount=data[i]->second->at(5);
+
+                    msg->option.FrOption.cycleCount=pdt->at(5);
                     msg->m_Id.flexrayId.offset=0;
                     msg->m_Id.flexrayId.repetition=0;
                 }
                 std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
                 if(FrIdCalcFuncMap[data[i]->first])
                 {
-
                     std::string msgName;
                     FrIdCalcFuncMap[data[i]->first](msg->option.FrOption.cycleCount,msg->m_Id,msgName);
                     strncpy(msg->frameName,msgName.c_str(),120);
@@ -284,24 +299,28 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t w
             }
             else
             {
-                memcpy(&(msg->m_Id.canId),data[i]->second->data()+3,sizeof(MessageID));
+                memcpy(&(msg->m_Id.canId),pdt->data()+3,sizeof(MessageID));
                 msg->m_Id.canId=changeEndian(msg->m_Id.canId);
-                msg->option.CanOption.option=data[i]->second->at(2);
+                msg->option.CanOption.option=pdt->at(2);
             }
             strncpy(msg->chnName,data[i]->first.c_str(),MAX_PORTNAME_LEN);
 
             msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
             msg->m_timestamp.stamp.time_t=time_Us/1000000;
             msg->m_timestamp.stamp.microsecond=time_Us%1000;
-            msg->m_errCode.moduleName=(emModuleName)data[i]->second->at(data[i]->second->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
-            msg->m_errCode.errCode=(emErrorCode)data[i]->second->at(data[i]->second->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
-            int dataleng=data[i]->second->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
+            msg->m_errCode.moduleName=(emModuleName)pdt->at(pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
+            msg->m_errCode.errCode=(emErrorCode)pdt->at(pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
+            int dataleng=pdt->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
             msg->dataLeng=dataleng;
-            memcpy(msg->data,data[i]->second->data()+sizeof(MessageID)+3,dataleng);
+            memcpy(msg->data,pdt->data()+sizeof(MessageID)+3,dataleng);
             vec.emplace_back(std::move(msg));
+            truenumber++;
         }
-        *realnum=num;
-        return SUCCESS;
+        if(truenumber)
+        {
+            *realnum=truenumber;
+            return SUCCESS;
+        }
     }
     return NO_MESSAGE_RECIEVED;
 }

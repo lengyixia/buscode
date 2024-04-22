@@ -79,21 +79,11 @@ bool DevClient::setAlias(BusType protocol, int channel, const QString &alis)
         txstr.append(str);
     }
 
-    PByteArr tearr;
-    if(Q_LIKELY(USERMANAGER->tryGetPraw(tearr)))
-       *tearr="\xAF\x80\xFC";
-    else       
-        tearr=std::make_shared<QByteArray>("\xAF\x80\xFC");
-    tearr->append(txstr.toLatin1());
+    QByteArray tearr("\xAF\x80\xFC");
+    tearr.append(txstr.toLatin1());
     connection->PackDataAndSendToDev(tearr,0);
 
-    /// @date: 2024.03.20 change by mahg
-    /// @brief:修改完别名必须发保存命令，让下位机保存别名参数，不然断电会消失
-    PByteArr save;
-    if(Q_LIKELY(USERMANAGER->tryGetPraw(save)))
-       *save="\xAF\x80\xC0";
-    else        
-        save=std::make_shared<QByteArray>("\xAF\x80\xC0");
+    QByteArray save("\xAF\x80\xC0");
     connection->PackDataAndSendToDev(save,0);
     //--------------------------------------------
 
@@ -151,13 +141,9 @@ void DevClient::changeEnable()
     m_isEnable=!m_isEnable;
     connection->setEnable(m_isEnable);
     emit channelInfoChange();
-    PByteArr tearr;
-    if(Q_LIKELY(USERMANAGER->tryGetPraw(tearr)))
-      *tearr="\xAF\x80\xA2";
-    else        
-        tearr=std::make_shared<QByteArray>("\xAF\x80\xA2");
-    tearr->append(m_isEnable?0x0C:0x1F);
-    connection->PackDataAndSendToDev(tearr,0);
+    QByteArray arr("\xAF\x80\xA2");
+    arr.append(m_isEnable?0x0C:0x1F);
+    connection->PackDataAndSendToDev(arr,0);
 }
 
 std::pair<BusType, int> DevClient::getAliasInfo(const QString & alais)
@@ -178,7 +164,7 @@ std::pair<BusType, int> DevClient::getAliasInfo(const QString & alais)
 void DevClient::disConnectWizbus()
 {
     connection->close();
-    QLOG_INFO()<<QString("[device %1] has been closed").arg(m_DeviceName);
+    QLOG_DEBUG()<<QString("Device[%1] has been closed").arg(m_DeviceName);
 }
 
 int DevClient::connectToWizbus()
@@ -262,12 +248,12 @@ int DevClient::checkUnswerFunction(qintptr userId, QByteArray head, QDateTime se
           {
               mes->userid= userId;
               mes->name=m_DeviceName;
-              mes->data=std::move(rec);
+              mes->data=std::move(*rec);
               mes->isPortData=0;
           }
           else
           {
-                mes=std::make_shared<ChMessage>(userId,m_DeviceName,std::move(rec));
+                mes=std::make_shared<ChMessage>(userId,m_DeviceName,std::move(*rec));
                 mes->isPortData=0;
           }
           emit recievedChannelSetMessage(std::move(mes));
@@ -280,12 +266,12 @@ int DevClient::checkUnswerFunction(qintptr userId, QByteArray head, QDateTime se
 
                 mes->userid= userId;
                 mes->name=std::move(name);
-                mes->data=std::move(rec);
+                mes->data=std::move(*rec);
                 mes->isPortData=true;
             }
             else
             {
-                mes=std::make_shared<ChMessage>(userId,std::move(name),std::move(rec));
+                mes=std::make_shared<ChMessage>(userId,std::move(name),std::move(*rec));
                 mes->isPortData=true;
             }
             emit recievedChannelSetMessage(std::move(mes));
@@ -365,32 +351,31 @@ void DevClient::stopWork()
     is_Valid=false;
     disConnectWizbus();
     stopWatchDog();
-    QLOG_INFO()<<QString("[Thread:%2,finish work:] device %1,will finish work,will removed").arg(m_DeviceName)
+    QLOG_DEBUG()<<QString("[Thread:%2,finish work:] device %1,will finish work,will removed").arg(m_DeviceName)
                        .arg(qlonglong(QThread::currentThreadId()));
     emit finishedWork();
 }
 
-void DevClient::sendUserDataToDev(qintptr userid, PByteArr arr)
+void DevClient::sendUserDataToDev(qintptr userid, QByteArray data)
 {
     if(!m_isEnable)
         return;
-    if(arr->size()<2)
+    if(data.size()<2)
         return;
-
-    if(arr->at(1)&0x80) //下发的命令
+    QLOG_DEBUG()<<QString("USER[%1] tx[%2] data:%3").arg(userid).arg(m_DeviceName,data.toHex(' '));
+    if(data.at(1)&0x80) //下发的命令
     {
-        QByteArray left=arr->left(3);
-        QLOG_INFO()<<QString("[%1] rx user cmd:%2").arg(m_DeviceName,arr->toHex(' '));
+        QByteArray left=data.left(3);
         auto  func=std::bind(&DevClient::checkUnswerFunction,this,userid,left,
                               QDateTime::currentDateTime(),std::placeholders::_1,std::placeholders::_2);
         functionList.append(func);
     }
-    connection->PackDataAndSendToDev(arr,0);
+    connection->PackDataAndSendToDev(data,0);
 }
 
-void DevClient::sendUpdateDataToDev(PByteArr upgradedata)
+void DevClient::sendUpdateDataToDev(const QByteArray &data)
 {
-    connection->write(upgradedata);
+    connection->write(data);
 }
 
 int DevClient::startWork()
@@ -514,13 +499,13 @@ void DevClient::recDevData(PBList list)
                       if(Q_LIKELY(USERMANAGER->tryGetMsg(msg)))
                       {
                           msg->name=std::move(portname);
-                          msg->data=std::move(data);
+                          msg->data=std::move(*data);
                           msg->isPortData=true;
                           msg->userid=list.at(0);
                       }
                       else
                       {
-                          msg=std::make_shared<ChMessage>(list.at(0),std::move(portname),std::move(data));
+                          msg=std::make_shared<ChMessage>(list.at(0),std::move(portname),std::move(*data));
                           msg->isPortData=true;
                       }
                       msgList->append(msg);
@@ -530,25 +515,17 @@ void DevClient::recDevData(PBList list)
                   //多个用户收听该端口效率低,主要消耗在端口名和数据的拷贝
                       for(auto& user:list)
                       {
-                          PByteArr arrdata;
-                          if(Q_LIKELY(USERMANAGER->tryGetPraw(arrdata)))
-                          {
-                              *arrdata=*data;
-                          }
-                          else
-                              arrdata=std::make_shared<QByteArray>(*data);
-
                           PChMessage msg;
                           if(Q_LIKELY(USERMANAGER->tryGetMsg(msg)))
                           {
                               msg->name=portname;
-                              msg->data=arrdata;
+                              msg->data=*data;
                               msg->isPortData=true;
                               msg->userid=user;
                           }
                           else
                           {
-                              msg=std::make_shared<ChMessage>(user,portname,arrdata);
+                              msg=std::make_shared<ChMessage>(user,portname,*data);
                               msg->isPortData=true;
                           }
                           msgList->append(msg);

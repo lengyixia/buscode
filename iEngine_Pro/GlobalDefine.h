@@ -61,7 +61,8 @@ enum Connect_Type
 }
 
 typedef std::shared_ptr<QByteArray> PByteArr;
-typedef moodycamel::ConcurrentQueue<PByteArr> PBConcurrentQue;
+typedef moodycamel::ConcurrentQueue<QByteArray> PBConcurrentQue
+    ;
 const QByteArray endTagV1 = QByteArrayLiteral("\xFF\x00");
 const int endTagV1Size=endTagV1.size();
 #define ICITS_VENDOR_ID         0x0630UL

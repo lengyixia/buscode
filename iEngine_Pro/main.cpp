@@ -10,15 +10,12 @@
 #include <QMessageBox>
 #include <QDebug>
 
+extern "C" void ExcHndlInit(const char *pCrashFileName);
 
 using namespace QsLogging;
 
 #include <QMessageBox>
 
-static QString getDatePrefixedName(QString baseName)
-{
-    return QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss_") + baseName;
-}
 
 int main(int argc, char *argv[])
 {
@@ -32,7 +29,8 @@ int main(int argc, char *argv[])
     if (a.sendMessage(a.applicationFilePath())) {
         return -1;
     }
-
+    QString path=SettingsManager::getLogDir(true)+a.applicationName() + ".RPT";
+    ExcHndlInit(path.toLatin1().data());//设置崩溃转储
     MainWindow w;
     QObject::connect(&a, &QtSingleApplication::messageReceived, &w, &MainWindow::qsaMessageReceived);
 

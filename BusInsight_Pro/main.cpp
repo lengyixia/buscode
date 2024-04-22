@@ -12,6 +12,7 @@
 #include "SettingsManager.h"
 #include <QThread>
 
+extern "C" void ExcHndlInit(const char *pCrashFileName);
 bool isChinese = false;
 //注册自定义类型的信号
 static const char ICITS_ENGINE_NAME[] = "iEngine_Pro.exe";
@@ -93,6 +94,9 @@ int main(int argc, char *argv[])
 {
 
     QApplication a(argc, argv);
+    QString path=getConfigPath()+a.applicationName() + ".RPT";
+    ExcHndlInit(path.toLatin1().data());//设置崩溃转储
+
     openBusEngine();
 
     registerAll();

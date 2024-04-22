@@ -148,11 +148,9 @@ int SerialBackend::close()
    return  d_ptr->close();
 }
 
-int SerialBackend::write(PByteArr arr)
+int SerialBackend::write(const QByteArray &arr)
 {
-   int ret=  d_ptr->startWrite(*arr);
-   arr->clear();
-   USERMANAGER->tryPushPraw(arr);
+   int ret=  d_ptr->startWrite(arr);
    return ret;
 }
 

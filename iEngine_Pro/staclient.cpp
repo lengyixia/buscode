@@ -41,7 +41,16 @@ void StaClientPrivate::init(int sd)
 void StaClientPrivate::_q_dataRecived()
 {
     Q_Q(StaClient);
-    mRxBufer.append(q->readAll());
+    /// @date: 2024.04.17 change by mahg
+    /// @brief:修改此处，减少一次拷贝
+    // mRxBufer.append(q->readAll());
+    // 改为
+    int num=q->bytesAvailable();
+    auto snum=mRxBufer.size();
+    mRxBufer.resize(num+snum);
+    q->read(mRxBufer.data()+snum,num);
+    QLOG_TRACE()<<QString("Recv User[%1] data:%2").arg(q->myClientId).arg(QString(mRxBufer.right(num).toHex(' ')));
+    //---------------------
     QList<PByteArr> ret;
     UserCommProtocol::analysisDataFromUser(mRxBufer,ret);
     PLPChMessage msgList=std::make_shared<LPChMessage>();
@@ -62,10 +71,10 @@ void StaClientPrivate::_q_dataRecived()
             {
                 msg->userid=q->myClientId;
                 msg->name=std::move(name);
-                msg->data=std::move(by);
+                msg->data=std::move(*by);
             }
             else
-                msg=std::make_shared<ChMessage>(q->myClientId,std::move(name),std::move(by));
+                msg=std::make_shared<ChMessage>(q->myClientId,std::move(name),std::move(*by));
 
             msgList->append(msg);
         }
@@ -124,7 +133,7 @@ StaClient::StaClient(qintptr socketDescriptor, QObject *parent)
     d_ptr->init(socketDescriptor);
 
     sendToUserDlay=new QTimer(this);
-    sendToUserDlay->start(3);
+    sendToUserDlay->start(10);
     sendToUserDlay->callOnTimeout(this,&StaClient::sendBufferToUser);
 }
 
@@ -164,7 +173,7 @@ void StaClient::writeFrame(const QByteArray &data)
     else
     {
     QLOG_TRACE()<<
-               QString("tx data to user %2:%1")
+               QString("Tx data to User[%2]:%1")
                            .arg(QString(data.toHex(' ')))
                            .arg(d_ptr->m_descriptor);
     }
@@ -193,7 +202,6 @@ void StaClient::quit()
         list<<qMakePair(port,myClientId);
     emit portRemoved(list);
     this->close();
-    qDebug()<<"user"<<myClientId<<"is closed";
     emit finishWork();
 }
 

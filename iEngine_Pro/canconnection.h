@@ -1,17 +1,18 @@
 #ifndef CANCONNECTION_H
 #define CANCONNECTION_H
 
-
 #include <QObject>
 #include <QHostAddress>
 #include "GlobalDefine.h"
 #include <QThread>
 
 #define RXBUFFERHEAD 1024
-#define RXBUFFERBODY 1024*16
+/// @date: 2024.04.18 change by mahg
+/// @brief:一次读取的消息字节数加大
+// #define RXBUFFERBODY 1024*16
+//改为
+#define RXBUFFERBODY 1024*64
 #define UNUSERESERVED 1024
-
-
 
 typedef QSharedPointer<QList<PByteArr>> PBList;
 //负责建立下位机的连接，并发送数据（接口类）
@@ -21,9 +22,7 @@ class CANConnection : public QObject
 public:
     CANConnection(QString connName, QObject* parent,int maxpacksize);
     virtual ~CANConnection();
-
     bool getIsOpened()const{return m_isOpen;}
-
     bool getDevnameResult=false;
     bool getFiremVersionResult=false;
     bool getDevPortListResult=false;
@@ -32,7 +31,7 @@ public:
     bool checkConnectName(const QString& nm)const{return connectName==nm;}
     void startWriteThread();
 
-    virtual void PackDataAndSendToDev(PByteArr data, uchar version);
+    virtual void PackDataAndSendToDev(QByteArray &data, uchar version);
 
 signals:
     void readyToRead();
@@ -42,17 +41,15 @@ signals:
     void recDevFirmware(const QString& alias);
 public slots:
     virtual int open()=0;
-    virtual int write(PByteArr)=0;
+    virtual int write(const QByteArray&)=0;
     virtual int close()=0;
     virtual int readAll(QByteArray&)=0;
     virtual void startAutoRead()=0;
     virtual void stopAutoRead()=0;
     virtual void requestDeviceInfo();
-
     virtual void requestDeviceName(); //请求下位机名字
     virtual void requestPowerList(); //请求下位机能力列表
     virtual void requestDeviceFirmWare(); //请求下位机软件版本
-
     virtual void setDeviceTime();
 
 protected:
@@ -67,12 +64,10 @@ protected:
     QThread* writeThread=nullptr;
     int maxPackSize;
 
-
 private:
     QByteArray seperateLongData;//含有分片包的数据缓存
     uchar nextSeperateNumber=0;
     virtual void sendPackedDataToDev();
-
 
 };
 

@@ -29,10 +29,10 @@ extern const QByteArray startOfFrame;
 extern const int StartFrameSize;
 extern const int EndFrameSize;
 extern const int headLeng;
-class Wizbus4USBCommProtocol  //WIZBUS4 USB层通信协议封装
+class Wizbus4CommProtocol  //WIZBUS4 USB层通信协议封装
 {
 public:
-    Wizbus4USBCommProtocol();
+    Wizbus4CommProtocol();
     //解析和封装和下位机通信数据函数
     //解析下位机数据函数放在 canconnection类
     static void packDataToDev(QByteArray &data  /*原始数据*/
@@ -57,14 +57,15 @@ public:
     Wizbus3USBCommProtocol();
     //解析和封装和下位机通信数据函数
     //解析下位机数据函数放在 canconnection类
-    static void packDataToDev(QByteArray &data  /*原始数据*/
+    static void packDataToDev(const
+                              QByteArray &data  /*原始数据*/
                               ,QByteArray& ret
                               );
 
     static void packDataToDev(PByteArr &data  /*原始数据*/
                               ,PByteArr& ret
                               );
-    static void packDataToDev(PByteArr &data  /*原始数据*/
+    static void packDataToDev(QByteArray &data  /*原始数据*/
 
                               );
 private:

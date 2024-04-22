@@ -157,3 +157,11 @@ else{
 }
 
 include($$PWD/../common.pri)
+
+
+LIBS += -L$$PWD/libs/miniDump/x64/ -lMiniDrMingw
+
+# QMAKE_CXXFLAGS_RELEASE = $$QMAKE_CFLAGS_RELEASE_WITH_DEBUGINFO
+# QMAKE_LFLAGS_RELEASE =   $$QMAKE_LFLAGS_RELEASE_WITH_DEBUGINFO
+
+QMAKE_LFLAGS += -Wl,-Map=$${fin_out_dir}'/'$$TARGET'.map'

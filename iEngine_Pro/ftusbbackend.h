@@ -26,14 +26,14 @@ public:
     virtual ~FTUSBBackend();
     FT_HANDLE getFtHandle() const;
     static QStringList getDeviceList(bool isNumberPrepend = false);
-    void PackDataAndSendToDev(PByteArr data, uchar version)override;
+    void PackDataAndSendToDev(QByteArray& data, uchar version)override;
 
 signals:
 
 public slots:
     int open()override;
     int close()override;
-    int write(PByteArr)override;
+    int write(const QByteArray& arr)override;
     int readAll(QByteArray&)override;
     void startAutoRead()override;
     void stopAutoRead()override;

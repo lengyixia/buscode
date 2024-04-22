@@ -29,16 +29,6 @@ void UserClientManager::tryPushMsg(PChMessage & msg)
     MsgExiste.enqueue(std::move(msg));
 }
 
-bool UserClientManager::tryGetPraw(PByteArr & raw)
-{
-    return RawDataQueue.try_dequeue(raw);
-}
-
-void UserClientManager::tryPushPraw(PByteArr & raw)
-{
-    RawDataQueue.enqueue(std::move(raw));
-}
-
 void UserClientManager::newClientConnect(qintptr socketDescriptor)
 {
     qDebug()<<"new connect is comming!"<<socketDescriptor;

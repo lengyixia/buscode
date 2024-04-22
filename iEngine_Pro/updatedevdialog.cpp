@@ -330,7 +330,7 @@ void UpdateDevDialog::runUpdate()
     QMetaObject::invokeMethod(this,"setStep",Q_ARG(int,1));
 
     BusnessDataPacket::packBunessData(*arr,0xae,0x80,0xe1);
-    Wizbus4USBCommProtocol::packDataToDev(*arr,0,false,false,0);
+    Wizbus4CommProtocol::packDataToDev(*arr,0,false,false,0);
     QMetaObject::invokeMethod(p_client,"sendUpdateDataToDev",Q_ARG(PByteArr,arr));
     QThread::msleep(3000);//休眠3000ms,等下位机重启重新链接
     qInfo()<<"start update";
@@ -369,7 +369,7 @@ void UpdateDevDialog::runUpdate()
         arr->append(allSizeByte.at(allSizeByte.size()-1-i));
     }
     BusnessDataPacket::packBunessData(*arr,0xae,0x80,0xe2);
-    Wizbus4USBCommProtocol::packDataToDev(*arr,0,false,false,0);
+    Wizbus4CommProtocol::packDataToDev(*arr,0,false,false,0);
     QMetaObject::invokeMethod(p_client,"sendUpdateDataToDev",Q_ARG(PByteArr,arr));
     QEventLoop loop;
     QMetaObject::invokeMethod(this,"startWaitHandShakeAnswer",Q_ARG(int,1000));
@@ -403,7 +403,7 @@ void UpdateDevDialog::runUpdate()
             }
             bytesHasSend+=byte;           
             BusnessDataPacket::packBunessData(*dataarr,0xae,0x80,0xee);
-            Wizbus4USBCommProtocol::packDataToDev(*dataarr,0,false,false,0);
+            Wizbus4CommProtocol::packDataToDev(*dataarr,0,false,false,0);
             QMetaObject::invokeMethod(p_client,"sendUpdateDataToDev",Q_ARG(PByteArr,dataarr));
             int persent=float(bytesHasSend)/float(size)*100.0;
             QMetaObject::invokeMethod(this,"setSendProgress",Q_ARG(int,persent));
@@ -422,7 +422,7 @@ void UpdateDevDialog::runUpdate()
     QMetaObject::invokeMethod(ui->pushButton,"setEnabled",Q_ARG(bool,false));
     PByteArr md5code(new QByteArray(hash.result()));
     BusnessDataPacket::packBunessData(*md5code,0xae,0x80,0xee);
-    Wizbus4USBCommProtocol::packDataToDev(*md5code,0,false,false,num);
+    Wizbus4CommProtocol::packDataToDev(*md5code,0,false,false,num);
     QMetaObject::invokeMethod(p_client,"sendUpdateDataToDev",Q_ARG(PByteArr,md5code));
     QMetaObject::invokeMethod(this,"startWaitHandShakeAnswer",Q_ARG(int,2000));
     QMetaObject::invokeMethod(this,"setStep",Q_ARG(int,3));
@@ -498,7 +498,7 @@ void UpdateDevDialog::sendCancelUpgrade()
 {
     PByteArr arr(new QByteArray);
     BusnessDataPacket::packBunessData(*arr,0xae,0x80,0xef);
-    Wizbus4USBCommProtocol::packDataToDev(*arr,0,false,false,0);
+    Wizbus4CommProtocol::packDataToDev(*arr,0,false,false,0);
     QMetaObject::invokeMethod(p_client,"sendUpdateDataToDev",Q_ARG(PByteArr,arr));
 }
 

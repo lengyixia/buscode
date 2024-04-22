@@ -20,7 +20,7 @@ public:
 public slots:
     int open()override;
     int close()override;
-    int write(PByteArr)override;
+    int write(const QByteArray& arr)override;
     //返回值大于=0表示读取的字节数，小于0代表错误码
     int readAll(QByteArray&)override;
     void startAutoRead()override;

@@ -81,11 +81,11 @@ public slots:
     void pauseWork();
     //停止，并将删除此设备
     void stopWork();
-    void sendUserDataToDev(qintptr userid, PByteArr arr);
+    void sendUserDataToDev(qintptr userid, QByteArray data);
     bool setAlias(BusType,int channel,const QString& alis);//修改某一通道别名
 
     //下发下位机升级包，升级专用
-    void sendUpdateDataToDev(PByteArr);
+    void sendUpdateDataToDev(const QByteArray& data);
     void feedDog();
     void updateValidPort(QStringList& list);
     void changeEnable();

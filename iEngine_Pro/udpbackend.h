@@ -20,7 +20,7 @@ public:
 public slots:
     int open()override;
     int close()override;
-    int write(PByteArr)override;
+    int write(const QByteArray& arr)override;
     int readAll(QByteArray&)override;
     void startAutoRead()override;
     void stopAutoRead()override;
@@ -42,13 +42,10 @@ protected:
     QByteArray getResponse(const QByteArray &prefix, QByteArray &rxData);
 
     int openWinUdpSocket();
-
-    QByteArray m_TxBuffer;
-
+    QTimer *readUdpTimer=nullptr;
     bool m_getDevInfo=false;
     bool m_getDevAlias=false;
     QTimer* requestDevInfoTime=nullptr;
-    QTimer* writeDlay=nullptr;
 
     QThread* analysisThread=nullptr;
     bool analysisEnable=false;
@@ -67,6 +64,7 @@ protected:
 
 private:
     void sendPackedDataToDev()override;
+    struct timeval timeout;
 };
 
 #endif // UDPBACKEND_H

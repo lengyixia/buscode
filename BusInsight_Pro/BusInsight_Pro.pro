@@ -511,7 +511,8 @@ contains(QT_ARCH, i386){
 
 LIBS += -L$$PWD/lib/$${PLAT}     \
         -lbinlog        \
-        -llibpythonqt
+        -llibpythonqt \
+        -llibMiniDrMingw
 
 LIBS += -L$${PYTHON_PATH} \
         -lpython38
@@ -537,3 +538,8 @@ TRANSLATIONS += \
     resource/busEN.ts
 
 RC_FILE = app.rc
+
+# QMAKE_CXXFLAGS_RELEASE = $$QMAKE_CFLAGS_RELEASE_WITH_DEBUGINFO
+# QMAKE_LFLAGS_RELEASE =   $$QMAKE_LFLAGS_RELEASE_WITH_DEBUGINFO
+
+QMAKE_LFLAGS += -Wl,-Map=$${fin_out_dir}'/'$$TARGET'.map'

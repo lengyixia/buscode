@@ -18,7 +18,7 @@ public:
 public slots:
      int open()override;
      int close()override;
-     int write(PByteArr )override;
+     int write(const QByteArray& arr )override;
      int readAll(QByteArray&)override;
      void startAutoRead()override;
      void stopAutoRead()override;

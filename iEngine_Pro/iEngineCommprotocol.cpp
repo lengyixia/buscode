@@ -10,12 +10,12 @@ const int EndFrameSize=endOfFrame.size();
 const int headLeng=StartFrameSize+DATALENGSIZE+OPERATIONSIZE;
 
 const int UserheadLeng=StartFrameSize+DATALENGSIZE;
-Wizbus4USBCommProtocol::Wizbus4USBCommProtocol()
+Wizbus4CommProtocol::Wizbus4CommProtocol()
 {
 
 }
 
-void Wizbus4USBCommProtocol::packDataToDev(QByteArray &data, uchar version, bool isSeprate, bool hasnext, uchar sequce)
+void Wizbus4CommProtocol::packDataToDev(QByteArray &data, uchar version, bool isSeprate, bool hasnext, uchar sequce)
 {
     if(data.isEmpty()||data.length()>MAX_DATA_LENG)
         return;
@@ -37,7 +37,7 @@ void Wizbus4USBCommProtocol::packDataToDev(QByteArray &data, uchar version, bool
 
 }
 
-void Wizbus4USBCommProtocol::packDataToDev(PByteArr &data, uchar version, bool isSeprate, bool hasnext, uchar sequce)
+void Wizbus4CommProtocol::packDataToDev(PByteArr &data, uchar version, bool isSeprate, bool hasnext, uchar sequce)
 {
     if(data->isEmpty()||data->length()>MAX_DATA_LENG)
         return;
@@ -165,9 +165,7 @@ void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,QList<PByteArr
             arr.remove(arr.size()-TAILSIZE,TAILSIZE);
             sorcedata.remove(0,willDataLeng);
             arr.remove(0,2);
-            PByteArr dt;
-            if(!Q_LIKELY(USERMANAGER->tryGetPraw(dt)))
-                dt=std::make_shared<QByteArray>(0,'\0');
+            PByteArr dt=std::make_shared<QByteArray>(0,'\0');
             dt->swap(arr);
             ret.append(dt);
         }
@@ -196,16 +194,14 @@ void UserCommProtocol::packedDataToUser(PChMessage &msg, QByteArray &dest)
 {
     int size=0;
     dest.append(0xff).append(0xaa);
-    size=msg->name.size()+1+1+msg->data->size();
+    size=msg->name.size()+1+1+msg->data.size();
     dest.append((char*)&size,2);
     dest.append(msg->isPortData);
     dest.append(msg->name).append('\0');
-    dest.append(*msg->data);
+    dest.append(msg->data);
     dest.append(0xff);
     dest.append(0xbb);
 
-    msg->data->clear();
-    USERMANAGER->tryPushPraw(msg->data);
     USERMANAGER->tryPushMsg(msg);
 }
 
@@ -219,7 +215,7 @@ void UserCommProtocol::packedDataToUser(QByteArray &data)
     data.append(0xbb);
 }
 
-void Wizbus3USBCommProtocol::packDataToDev(QByteArray &data, QByteArray &ret)
+void Wizbus3USBCommProtocol::packDataToDev(const QByteArray &data, QByteArray &ret)
 {
     for(auto& byte:data)
     {
@@ -243,17 +239,17 @@ void Wizbus3USBCommProtocol::packDataToDev(PByteArr &data, PByteArr &ret)
     ret->append(0xff).append((char)0x00);
 }
 
-void Wizbus3USBCommProtocol::packDataToDev(PByteArr &data)
+void Wizbus3USBCommProtocol::packDataToDev(QByteArray &data)
 {
-    if(!data)
+    if(data.isEmpty())
         return;
     QByteArray arr;
-    arr.swap(*data);
+    arr.swap(data);
     for(auto& byte:arr)
     {
-        data->append(byte);
+        data.append(byte);
         if((uchar)byte==0xff)
-            data->append(byte);
+            data.append(byte);
     }
-    data->append(0xff).append((char)0x00);
+    data.append(0xff).append((char)0x00);
 }

@@ -67,7 +67,7 @@ void XilinxUsbBackend::recvAndDealData()
     case LIBUSB_ERROR_TIMEOUT: //读超时
         if(realRecieveNum)
         {
-            QLOG_TRACE()<<QString("xinlix %1 recv data:%2")
+            QLOG_INFO()<<QString("xilinx[%1] recv data:%2")
                                 .arg(connectName,QString(QByteArray(rxBufferArray.data()+RXBUFFERHEAD,realRecieveNum).toHex(' ')))
                                 ;
 #ifdef TEST_USB_PERFERMENCE
@@ -195,20 +195,20 @@ int XilinxUsbBackend::close()
     return 0;
 }
 
-int XilinxUsbBackend::write(PByteArr arr)
+int XilinxUsbBackend::write(const QByteArray &arr)
 {
     int allsendsize=0;
-    int allsize=arr->size();
+    int allsize=arr.size();
     int trywritetimes=0;
     while(allsendsize<allsize)
     {
       if(!commEnable)
          return -1;
       int sendsize=0;
-      int ret=libusb_bulk_transfer(handle,endpoint_out,(uchar*)arr->data()+allsendsize,arr->size()-allsendsize,&sendsize,10);
+      int ret=libusb_bulk_transfer(handle,endpoint_out,(uchar*)arr.data()+allsendsize,arr.size()-allsendsize,&sendsize,10);
       switch (ret) {
       case LIBUSB_SUCCESS:
-          QLOG_TRACE()<<QString("write data to xilinx %1:%2").arg(connectName,QString((*arr).toHex(' ')));
+          QLOG_INFO()<<QString("xilinx[%1] tx data:%2").arg(connectName,QString(arr.toHex(' ')));
          allsendsize+=sendsize;
          break;
       case LIBUSB_ERROR_TIMEOUT:
@@ -233,7 +233,7 @@ int XilinxUsbBackend::write(PByteArr arr)
          }
          break;
       case LIBUSB_ERROR_PIPE:
-         QLOG_ERROR()<<QString("xinlix %1 write pipe error").arg(connectName);
+         QLOG_ERROR()<<QString("xinlix[%1] write pipe error").arg(connectName);
       default:
          commEnable=false;
          emit CommError(ret,true);
@@ -241,8 +241,6 @@ int XilinxUsbBackend::write(PByteArr arr)
          break;
       }
     }
-    arr->clear();
-    USERMANAGER->tryPushPraw(arr);
     return allsendsize;
 }
 
@@ -258,7 +256,7 @@ int XilinxUsbBackend::readAll(QByteArray & arr)
         arr.append(rxBufferArray.data()+RXBUFFERHEAD,realrRecieveNum);
         if(realrRecieveNum)
         {
-            QLOG_TRACE()<<QString("xinlix %1 recv data:%2").arg(connectName,QString(QByteArray(rxBufferArray.data()+RXBUFFERHEAD,realrRecieveNum).toHex(' ')));
+            QLOG_INFO()<<QString("xinlix[%1] recv data:%2").arg(connectName,QString(QByteArray(rxBufferArray.data()+RXBUFFERHEAD,realrRecieveNum).toHex(' ')));
         }
         return realrRecieveNum;
         break;

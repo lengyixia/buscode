@@ -153,7 +153,7 @@ void FTUSBBackendPrivate::startRead()
     if (rxBytes > 0) {
         ftStatus = FT_Read(m_ftHandle, rxBuffer.data()+RXBUFFERHEAD, rxBytes, &bytesReceived);
         if (ftStatus == FT_OK) {
-            QLOG_TRACE() << QObject::tr("FT USB [%1] rx %2").arg(q->connectName,QString(QByteArray(rxBuffer.data()+RXBUFFERHEAD,bytesReceived).toHex(' ')));
+            QLOG_INFO() << QObject::tr("FTUSB[%1] recv data:%2").arg(q->connectName,QString(QByteArray(rxBuffer.data()+RXBUFFERHEAD,bytesReceived).toHex(' ')));
             Q_ASSERT(bytesReceived < USB_CHUNK_LEN);
             int leftsize=lastLeft.size();
             int coeff=RXBUFFERHEAD;
@@ -199,7 +199,7 @@ int FTUSBBackendPrivate::startWrite(const QByteArray& arr)
     ftStatus = FT_Write(m_ftHandle, txBa.data(), txBa.size(), &bytesWritten);
 
     if (ftStatus == FT_OK) {
-        QLOG_TRACE() << QObject::tr("FT USB [%1] tx %2").arg(q->connectName,Utils::Base::formatByteArray(&txBa));
+        QLOG_INFO() << QObject::tr("FTUSB[%1] tx data:%2").arg(q->connectName,Utils::Base::formatByteArray(&txBa));
         if (bytesWritten != static_cast<quint64>(txBa.size())) {
             QLOG_WARN() << "FT_Write error" << bytesWritten << txBa.size();
         }
@@ -299,25 +299,18 @@ QStringList FTUSBBackend::getDeviceList(bool isNumberPrepend)
     return devNames;
 }
 
-void FTUSBBackend::PackDataAndSendToDev(PByteArr data, uchar)
+void FTUSBBackend::PackDataAndSendToDev(QByteArray &data, uchar)
 {
-    PByteArr ret;
-    if(Q_LIKELY(USERMANAGER->tryGetPraw(ret)))
-        ret->clear();
-    else
-        ret=std::make_shared<QByteArray>(0,'\0');
+    QByteArray ret;
     Wizbus3USBCommProtocol::packDataToDev(data,ret);
-    dataToTxDev.enqueue(ret);
+    dataToTxDev.enqueue(std::move(ret));
     if(dataToTxDev.size_approx()>MAX_TX_BUFFER_COUNT)//超出最大条数限制
     {
-        std::vector<PByteArr> throwAway(MAX_TX_OVER_COUNT);
+        std::vector<QByteArray> throwAway(MAX_TX_OVER_COUNT);
         dataToTxDev.try_dequeue_bulk(throwAway.begin(),MAX_TX_OVER_COUNT);
         QLOG_ERROR()<<QString("[Tx Buffer Full:] device %1 tx buffer full,throw away 1000 buffer lines ").arg(connectName);
     }
     writeCv.notify_all();
-    //回收动态申请的内存
-    data->clear();
-    USERMANAGER->tryPushPraw(data);
 }
 
 int FTUSBBackend::open()
@@ -345,12 +338,10 @@ int FTUSBBackend::close()
     return  d->close();
 }
 
-int FTUSBBackend::write(PByteArr arr)
+int FTUSBBackend::write(const QByteArray &arr)
 {
     Q_D(FTUSBBackend);
-    int ret= d->startWrite(*arr);
-    arr->clear();
-    USERMANAGER->tryPushPraw(arr);
+    int ret= d->startWrite(arr);
     return ret;
 }
 
@@ -375,20 +366,13 @@ void FTUSBBackend::stopAutoRead()
 
 void FTUSBBackend::setDeviceTime()
 {
-    PByteArr arr;
-    if(Q_LIKELY(USERMANAGER->tryGetPraw(arr)))
-    {
-        *arr=QByteArrayLiteral("\xaf\x80\xfe");
-    }
-    else
-        arr=std::make_shared<QByteArray>("\xaf\x80\xfe");
-
+    QByteArray arr("\xaf\x80\xfe");
     std::chrono::microseconds ss = std::chrono::duration_cast< std::chrono::microseconds >(
         std::chrono::system_clock::now().time_since_epoch()
         );
     uint64_t timet_us=ss.count();
     timet_us=qToBigEndian(timet_us);
-    arr->append((char*)&timet_us,sizeof(timet_us));
+    arr.append((char*)&timet_us,sizeof(timet_us));
     Wizbus3USBCommProtocol::packDataToDev(arr);
     write(arr);
 }
@@ -421,27 +405,14 @@ void FTUSBBackend::requestDeviceInfo()
 
 void FTUSBBackend::requestDeviceName()
 {
-    PByteArr arr;
-    if(Q_LIKELY(USERMANAGER->tryGetPraw(arr)))
-    {
-        *arr=QByteArrayLiteral("\xaf\x80\xa5");
-    }
-    else
-        arr=std::make_shared<QByteArray>("\xaf\x80\xa5");
+    QByteArray arr("\xaf\x80\xa5");
     Wizbus3USBCommProtocol::packDataToDev(arr);
     write(arr);
 }
 
 void FTUSBBackend::requestPowerList()
 {
-    PByteArr arr;
-    if(Q_LIKELY(USERMANAGER->tryGetPraw(arr)))
-    {
-        *arr=QByteArrayLiteral("\xaf\x80\xfc");
-    }
-    else
-        arr=std::make_shared<QByteArray>("\xaf\x80\xfc");
-
+    QByteArray arr("\xaf\x80\xfc");
     Wizbus3USBCommProtocol::packDataToDev(arr);
     write(arr);
 
@@ -449,13 +420,7 @@ void FTUSBBackend::requestPowerList()
 
 void FTUSBBackend::requestDeviceFirmWare()
 {
-    PByteArr arr;
-    if(Q_LIKELY(USERMANAGER->tryGetPraw(arr)))
-    {
-        *arr=QByteArrayLiteral("\xaf\x80\x92");
-    }
-    else
-        arr=std::make_shared<QByteArray>("\xaf\x80\x92");
+    QByteArray arr("\xaf\x80\x92");
     Wizbus3USBCommProtocol::packDataToDev(arr);
     write(arr);
 
@@ -492,9 +457,7 @@ void FTUSBBackend::procRXChar(const QByteArray &mrxBuffer, size_t start, size_t 
         else
         {
             rmFFinByteArr(bef);//移除中间填充的 FF
-            PByteArr dt;
-            if(!Q_LIKELY(USERMANAGER->tryGetPraw(dt)))
-                dt=std::make_shared<QByteArray>(0,'\0');
+            PByteArr dt=std::make_shared<QByteArray>(0,'\0');
             dt->swap(bef);
             list->append(dt);
             lastUseIter=iter+endTagV1Size;

@@ -34,21 +34,6 @@ public:
     bool tryGetMsg(PChMessage&);
     void tryPushMsg(PChMessage &);
 
-    bool tryGetPraw(PByteArr&);
-    void tryPushPraw(PByteArr&);
-
-    template<typename T>
-    void tryPushPraws(T& raws,int size)
-    {
-        RawDataQueue.enqueue_bulk(std::make_move_iterator(raws.begin()),size);
-    }
-
-    template<typename T>
-    void tryPushPraws(T& raws)
-    {
-        RawDataQueue.enqueue_bulk(std::make_move_iterator(raws.begin()),raws.size());
-    }
-
     template<typename T>
     void tryPushMsgs(T& msgs,int size)
     {
@@ -77,8 +62,6 @@ private:
     std::map<qintptr,StaClient*> userClientList;
     QMap<QString,UserList> PortLinkedInfo;
 
-    //2个队列顺序不可以交换
-    moodycamel::ConcurrentQueue<PByteArr> RawDataQueue;//已经为Rawdata 申请的指针列表
     moodycamel::ConcurrentQueue<PChMessage> MsgExiste; //已经动态申请的内存
 private slots:
     void userClientDisconnect(qintptr id);
