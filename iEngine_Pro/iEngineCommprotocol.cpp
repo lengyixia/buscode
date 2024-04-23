@@ -58,34 +58,7 @@ void Wizbus4CommProtocol::packDataToDev(PByteArr &data, uchar version, bool isSe
     data->append(0xbb);
 }
 
-/*
-void DeviceCommProtocol::seprateDataToLimitLengPack(PByteArr &data, PBConcurrentQue &que, uchar version)
-{
-    bool isSeperate=data->size()>MAX_DATA_LENG;
-    char sequce=0;
-    while(data->size()>MAX_DATA_LENG)
-    {
-//        PByteArr arr(new QByteArray(data.left(MAX_DATA_LENG)));
-        PByteArr arr;
-        if(USERMANAGER->tryGetPraw(arr))
-            *arr=data->left(MAX_DATA_LENG);
-        else
-            arr=std::make_shared<QByteArray>(data->left(MAX_DATA_LENG));
-        packDataToDev(*arr,version,isSeperate,true,sequce);
-        que.enqueue(arr);
-        data->remove(0,MAX_DATA_LENG);
-        sequce++;
-    }
-    packDataToDev(*data,version,isSeperate,false,sequce);
-    que.enqueue(data);
 
-    if(que.size_approx()>MAX_TX_BUFFER_COUNT)//超出最大条数限制
-    {
-        std::vector<PByteArr> throwAway(MAX_TX_OVER_COUNT);
-        que.try_dequeue_bulk(throwAway.begin(),MAX_TX_OVER_COUNT);
-    }
-}
-*/
 
 void UserCommProtocol::unpackDataFromUser(const QByteArray &mrxBuffer, size_t start, size_t leng, QList<PByteArr> &ret, QByteArray &left)
 {

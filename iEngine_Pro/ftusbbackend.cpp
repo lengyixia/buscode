@@ -238,7 +238,7 @@ int FTUSBBackendPrivate::readAll(QByteArray &arr)
 }
 
 FTUSBBackend::FTUSBBackend(QString devName, QObject *parent)
-    : CANConnection(devName, parent,FTUSB_MAX_PACK_SIZE_WRITE_TO_DEV)
+    : CANConnection(devName, parent,FTUSB_MAX_PACK_SIZE_WRITE_TO_DEV,2,0)
     , d_ptr(new FTUSBBackendPrivate(this))
 {
 
@@ -299,40 +299,23 @@ QStringList FTUSBBackend::getDeviceList(bool isNumberPrepend)
     return devNames;
 }
 
-void FTUSBBackend::PackDataAndSendToDev(QByteArray &data, uchar)
-{
-    QByteArray ret;
-    Wizbus3USBCommProtocol::packDataToDev(data,ret);
-    dataToTxDev.enqueue(std::move(ret));
-    if(dataToTxDev.size_approx()>MAX_TX_BUFFER_COUNT)//超出最大条数限制
-    {
-        std::vector<QByteArray> throwAway(MAX_TX_OVER_COUNT);
-        dataToTxDev.try_dequeue_bulk(throwAway.begin(),MAX_TX_OVER_COUNT);
-        QLOG_ERROR()<<QString("[Tx Buffer Full:] device %1 tx buffer full,throw away 1000 buffer lines ").arg(connectName);
-    }
-    writeCv.notify_all();
-}
-
 int FTUSBBackend::open()
 {
     Q_D(FTUSBBackend);
     int ret=d->open();
     if(ret<0)
         return -1;
+    connect(m_WriteTimer,&QTimer::timeout,this,&FTUSBBackend::PackDataAndSendToDev);
+    requestDeviceInfo();
     startAutoRead();
+    m_WriteTimer->start();
     return 0;
 }
 
 int FTUSBBackend::close()
 {
+    m_WriteTimer->stop();
     sendEnable=false;
-    writeCv.notify_all();
-    if(writeThread)
-    {
-        writeThread->wait();
-        writeThread->deleteLater();
-        writeThread= nullptr;
-    }
     stopAutoRead();
     Q_D(FTUSBBackend);
     return  d->close();
@@ -492,6 +475,26 @@ void FTUSBBackend::rmFFinByteArr(QByteArray &buffer)
             startpo=index+1;
         }
    }
+}
+
+void FTUSBBackend::PackDataAndSendToDev()
+{
+    QByteArray data;
+    QByteArray willTxData;
+    willTxData .reserve(maxPackSize);
+    while(dataToTxDev.try_dequeue(data))
+    {
+        QByteArray ret;
+        Wizbus3USBCommProtocol::packDataToDev(data,ret);
+        if(willTxData.size()+ret.size()>maxPackSize)
+        {
+            write(willTxData);
+            willTxData.clear();
+        }
+        willTxData.append(ret);
+    }
+    write(willTxData);
+
 }
 
 

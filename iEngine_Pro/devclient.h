@@ -81,7 +81,7 @@ public slots:
     void pauseWork();
     //停止，并将删除此设备
     void stopWork();
-    void sendUserDataToDev(qintptr userid, QByteArray data);
+    void sendUserDataToDev(qintptr userid, QByteArray& data);
     bool setAlias(BusType,int channel,const QString& alis);//修改某一通道别名
 
     //下发下位机升级包，升级专用
@@ -117,8 +117,6 @@ private:
     QMap<BusType,QStringList> ProtocolChannel_AliasList;
     QStringList ValidPortList; //有效端口列表,每次下位机列表变化都刷新
     QMutex chanelMutex;
-    bool sendEnable=true;
-
     bool m_isEnable=true; //新增
     bool is_Valid;
     QString getChannelNameByRec(const QByteArray& arr)const;

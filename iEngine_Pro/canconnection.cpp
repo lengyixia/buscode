@@ -4,43 +4,25 @@
 #include "userclientmanager.h"
 #include "QsLog.h"
 
-CANConnection::CANConnection(QString connName,  QObject *parent, int maxpacksize)
-    :QObject(parent),connectName(connName), m_Enable(1),dataToTxDev(10),maxPackSize(maxpacksize)
+CANConnection::CANConnection(QString connName,  QObject *parent, int maxpacksize, int period, int version)
+    :QObject(parent),connectName(connName), m_Enable(1),dataToTxDev(10),maxPackSize(maxpacksize),
+    m_sendPeriod(period),packedVersion(version)
 {
-
+    m_WriteTimer=new QTimer(this);
+    m_WriteTimer->setInterval(period);
 }
 
 CANConnection::~CANConnection()
 {
 }
 
-void CANConnection::startWriteThread()
-{
-    writeThread=QThread::create(&CANConnection::sendPackedDataToDev,this);
-    writeThread->start(QThread::NormalPriority);
-}
-
-void CANConnection::PackDataAndSendToDev(QByteArray &data, uchar version)
+void CANConnection::enquequeDataToSend(QByteArray &data)
 {
     if(!sendEnable)
     {
-        writeCv.notify_all();
         return;
     }
-    bool isSeperate=data.size()>MAX_DATA_LENG;
-    char sequce=0;
-    while(data.size()>MAX_DATA_LENG)
-    {
-        QByteArray arr=data.left(MAX_DATA_LENG);
-        Wizbus4CommProtocol::packDataToDev(arr,version,isSeperate,true,sequce);
-        dataToTxDev.enqueue(std::move(arr));
-        data.remove(0,MAX_DATA_LENG);
-        sequce++;
-    }
-
-    Wizbus4CommProtocol::packDataToDev(data,version,isSeperate,false,sequce);
     dataToTxDev.enqueue(std::move(data));
-
     if(dataToTxDev.size_approx()>MAX_TX_BUFFER_COUNT)//超出最大条数限制
     {
         std::vector<QByteArray> throwAway(MAX_TX_OVER_COUNT);
@@ -48,7 +30,6 @@ void CANConnection::PackDataAndSendToDev(QByteArray &data, uchar version)
         QLOG_ERROR()<<QString("[Tx Buffer Full:] device %1 tx buffer full,throw away 1000 buffer lines ")
                             .arg(connectName);
     }
-    writeCv.notify_all();
 }
 
 void CANConnection::requestDeviceInfo()
@@ -272,31 +253,6 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
        left.clear();
 }
 
-void CANConnection::sendPackedDataToDev()
-{
-    QByteArray arr;
-    while(true)
-    {
-       QByteArray txdata;
-       while(dataToTxDev.try_dequeue(arr))
-       {
-            int sz=txdata.size();
-            if(sz+arr.size()>maxPackSize)
-            {
-                write(std::move(txdata));
-                txdata.swap(arr);
-                continue;
-            }
-            txdata.append(arr);
-       }
-       write(txdata);
-       if(!sendEnable)
-       {
-            break;
-       }
-       QThread::msleep(1);
-    }
-}
 
 void CANConnection::requestDeviceName()
 {

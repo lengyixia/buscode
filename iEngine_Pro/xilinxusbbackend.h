@@ -23,8 +23,6 @@ public slots:
     int write(const QByteArray& arr)override;
     //返回值大于=0表示读取的字节数，小于0代表错误码
     int readAll(QByteArray&)override;
-    void startAutoRead()override;
-    void stopAutoRead()override;
     void requestDeviceInfo()override;
 
     /// @date: 2024.04.10 change by mahg
@@ -32,6 +30,10 @@ public slots:
     // void setDeviceTime()override;
 signals:
     void newDataCome();
+private slots:
+    void PackDataAndSendToDev();
+    void startAutoRead();
+    void stopAutoRead();
 
 private:
     libusb_device* const deviceptr;

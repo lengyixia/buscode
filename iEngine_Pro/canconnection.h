@@ -4,7 +4,7 @@
 #include <QObject>
 #include <QHostAddress>
 #include "GlobalDefine.h"
-#include <QThread>
+#include <QTimer>
 
 #define RXBUFFERHEAD 1024
 /// @date: 2024.04.18 change by mahg
@@ -20,7 +20,7 @@ class CANConnection : public QObject
 {
     Q_OBJECT
 public:
-    CANConnection(QString connName, QObject* parent,int maxpacksize);
+    CANConnection(QString connName, QObject* parent,int maxpacksize,int period,int version=0);
     virtual ~CANConnection();
     bool getIsOpened()const{return m_isOpen;}
     bool getDevnameResult=false;
@@ -29,9 +29,7 @@ public:
     virtual void setEnable(bool b){m_Enable=b;}
     const QString& getConnectName()const{return connectName;}
     bool checkConnectName(const QString& nm)const{return connectName==nm;}
-    void startWriteThread();
-
-    virtual void PackDataAndSendToDev(QByteArray &data, uchar version);
+    void enquequeDataToSend(QByteArray &data);
 
 signals:
     void readyToRead();
@@ -44,8 +42,6 @@ public slots:
     virtual int write(const QByteArray&)=0;
     virtual int close()=0;
     virtual int readAll(QByteArray&)=0;
-    virtual void startAutoRead()=0;
-    virtual void stopAutoRead()=0;
     virtual void requestDeviceInfo();
     virtual void requestDeviceName(); //请求下位机名字
     virtual void requestPowerList(); //请求下位机能力列表
@@ -59,15 +55,15 @@ protected:
     bool m_isOpen=false;
     std::atomic_int8_t m_Enable;
     PBConcurrentQue dataToTxDev;
-    std::condition_variable writeCv;
     bool sendEnable=true;
-    QThread* writeThread=nullptr;
     int maxPackSize;
+    int m_sendPeriod; //数据发送周期
+    int packedVersion=0;
+    QTimer* m_WriteTimer=nullptr;
 
 private:
     QByteArray seperateLongData;//含有分片包的数据缓存
     uchar nextSeperateNumber=0;
-    virtual void sendPackedDataToDev();
 
 };
 

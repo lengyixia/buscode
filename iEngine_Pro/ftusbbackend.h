@@ -26,8 +26,6 @@ public:
     virtual ~FTUSBBackend();
     FT_HANDLE getFtHandle() const;
     static QStringList getDeviceList(bool isNumberPrepend = false);
-    void PackDataAndSendToDev(QByteArray& data, uchar version)override;
-
 signals:
 
 public slots:
@@ -35,8 +33,8 @@ public slots:
     int close()override;
     int write(const QByteArray& arr)override;
     int readAll(QByteArray&)override;
-    void startAutoRead()override;
-    void stopAutoRead()override;
+    void startAutoRead();
+    void stopAutoRead();
     void setDeviceTime()override;
     virtual void requestDeviceInfo()override;
 
@@ -49,6 +47,9 @@ private:
     FTUSBBackendPrivate * const d_ptr;
     void rmFFinByteArr(QByteArray& buffer);
     QTimer* requestDevInfoTime=nullptr;
+
+private slots:
+    void PackDataAndSendToDev();
 
 };
 

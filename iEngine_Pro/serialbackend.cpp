@@ -19,9 +19,7 @@ SerialBackendPrivate::SerialBackendPrivate(SerialBackend *parent)
 
 SerialBackendPrivate::~SerialBackendPrivate()
 {
-//    Q_Q(SerialBackend);
     close();
-//    emit q->finished();
 }
 
 int SerialBackendPrivate::open()
@@ -47,6 +45,7 @@ int SerialBackendPrivate::open()
         QLOG_DEBUG() << m_serial->errorString();
     }
     connect(m_serial, &QSerialPort::readyRead, this, &SerialBackendPrivate::readSerialData);
+
     return 0;
 }
 
@@ -109,7 +108,7 @@ void SerialBackendPrivate::stopAutoRead()
 }
 
 SerialBackend::SerialBackend(QString devName, QObject *parent)
-    : CANConnection(devName,parent,FTUSB_MAX_PACK_SIZE_WRITE_TO_DEV)
+    : CANConnection(devName,parent,FTUSB_MAX_PACK_SIZE_WRITE_TO_DEV,0,2)
     , d_ptr(new SerialBackendPrivate(this))
 {
 
@@ -132,19 +131,22 @@ QStringList SerialBackend::getDeviceList()
 
 int SerialBackend::open()
 {
-   return  d_ptr->open();
+
+    int ret=d_ptr->open();
+    if(ret==0)
+    {
+        requestDeviceInfo();
+        m_WriteTimer->start();
+        startAutoRead();
+    }
+    return ret;
 }
 
 int SerialBackend::close()
 {
+   m_WriteTimer->stop();
    sendEnable=false;
-   writeCv.notify_all();
-   if(writeThread)
-   {
-        writeThread->wait();
-        writeThread->deleteLater();
-        writeThread= nullptr;
-   }
+   stopAutoRead();
    return  d_ptr->close();
 }
 

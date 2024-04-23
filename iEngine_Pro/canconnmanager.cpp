@@ -453,10 +453,7 @@ void CANConnManager::UserSendMessageToDev(PLPChMessage list)
         auto cl=getDevByName(msg->name);
         if(cl)
         {
-            QMetaObject::invokeMethod(cl,"sendUserDataToDev",
-                                      Q_ARG(qintptr,msg->userid)
-                                      ,Q_ARG(QByteArray,std::move(msg->data))
-                                      );
+            cl->sendUserDataToDev(msg->userid,msg->data);
         }
     }
     //把已经申请的内存放队列里，留着重复使用

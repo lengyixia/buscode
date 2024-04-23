@@ -14,7 +14,7 @@
 
 
 XilinxUsbBackend::XilinxUsbBackend(QString name, libusb_device *dev, QObject *parent):
-    CANConnection(name,parent,XINLIX_MAX_PACK_SIZE_WRITE_TO_DEV),deviceptr(dev),commEnable(0),
+    CANConnection(name,parent,XINLIX_MAX_PACK_SIZE_WRITE_TO_DEV,2,0),deviceptr(dev),commEnable(0),
     rxBufferArray(RXBUFFERHEAD+RXBUFFERBODY+UNUSERESERVED,'\0')
 {
 
@@ -168,23 +168,51 @@ int XilinxUsbBackend::open()
       }
     }
     commEnable=true;
+    requestDeviceInfo();
+    connect(m_WriteTimer,&QTimer::timeout,this,&XilinxUsbBackend::PackDataAndSendToDev);
+    m_WriteTimer->start();
     startAutoRead();    
     return 0;
+}
+
+void XilinxUsbBackend::PackDataAndSendToDev()
+{
+    QByteArray data;
+    QByteArray willTxData;
+    willTxData .reserve(maxPackSize);
+    while(dataToTxDev.try_dequeue(data))
+    {
+        bool isSeperate=data.size()>MAX_DATA_LENG;
+        char sequce=0;
+        while(data.size()>MAX_DATA_LENG)
+        {
+            QByteArray arr=data.left(MAX_DATA_LENG);
+            Wizbus4CommProtocol::packDataToDev(arr,packedVersion,isSeperate,true,sequce);
+            data.remove(0,MAX_DATA_LENG);
+            sequce++;
+            if(willTxData.size()+arr.size()>maxPackSize)
+            {
+                write(willTxData);
+                willTxData.clear();
+            }
+            willTxData.append(arr);
+        }
+       Wizbus4CommProtocol::packDataToDev(data,packedVersion,isSeperate,false,sequce);
+        if(willTxData.size()+data.size()>maxPackSize)
+        {
+            write(willTxData);
+            willTxData.clear();
+        }
+        willTxData.append(data);
+    }
+    write(willTxData);
 }
 
 int XilinxUsbBackend::close()
 {
     sendEnable=false;
-    writeCv.notify_all();
-    if(writeThread)
-    {
-      writeThread->wait();
-      writeThread->deleteLater();
-      writeThread= nullptr;
-    }
-
+    m_WriteTimer->stop();;
     stopAutoRead();   
-
     if(handle)
     {
       libusb_release_interface(handle,0);

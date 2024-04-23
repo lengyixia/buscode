@@ -22,8 +22,8 @@ public slots:
     int close()override;
     int write(const QByteArray& arr)override;
     int readAll(QByteArray&)override;
-    void startAutoRead()override;
-    void stopAutoRead()override;
+    void startAutoRead();
+    void stopAutoRead();
     void requestDeviceName()override;
     void requestDeviceInfo()override;
 
@@ -42,15 +42,13 @@ protected:
     QByteArray getResponse(const QByteArray &prefix, QByteArray &rxData);
 
     int openWinUdpSocket();
-    QTimer *readUdpTimer=nullptr;
     bool m_getDevInfo=false;
     bool m_getDevAlias=false;
     QTimer* requestDevInfoTime=nullptr;
 
-    QThread* analysisThread=nullptr;
+    QThread* readAndAnalysisThread=nullptr;
     bool analysisEnable=false;
 
-//    int writenum=0;
     QByteArray rxBuffer;
     QByteArray lastLeft;
     SOCKET sockServer;
@@ -63,8 +61,10 @@ protected:
 #endif
 
 private:
-    void sendPackedDataToDev()override;
     struct timeval timeout;
+
+private slots:
+    void PackDataAndSendToDev();
 };
 
 #endif // UDPBACKEND_H

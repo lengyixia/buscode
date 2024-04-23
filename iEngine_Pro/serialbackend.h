@@ -20,8 +20,8 @@ public slots:
      int close()override;
      int write(const QByteArray& arr )override;
      int readAll(QByteArray&)override;
-     void startAutoRead()override;
-     void stopAutoRead()override;
+     void startAutoRead();
+     void stopAutoRead();
 
 private:
 

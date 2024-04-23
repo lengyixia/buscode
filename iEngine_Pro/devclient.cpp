@@ -81,10 +81,10 @@ bool DevClient::setAlias(BusType protocol, int channel, const QString &alis)
 
     QByteArray tearr("\xAF\x80\xFC");
     tearr.append(txstr.toLatin1());
-    connection->PackDataAndSendToDev(tearr,0);
+    connection->enquequeDataToSend(tearr);
 
     QByteArray save("\xAF\x80\xC0");
-    connection->PackDataAndSendToDev(save,0);
+    connection->enquequeDataToSend(save);
     //--------------------------------------------
 
     emit channelInfoChange();
@@ -143,7 +143,7 @@ void DevClient::changeEnable()
     emit channelInfoChange();
     QByteArray arr("\xAF\x80\xA2");
     arr.append(m_isEnable?0x0C:0x1F);
-    connection->PackDataAndSendToDev(arr,0);
+    connection->enquequeDataToSend(arr);
 }
 
 std::pair<BusType, int> DevClient::getAliasInfo(const QString & alais)
@@ -356,7 +356,7 @@ void DevClient::stopWork()
     emit finishedWork();
 }
 
-void DevClient::sendUserDataToDev(qintptr userid, QByteArray data)
+void DevClient::sendUserDataToDev(qintptr userid, QByteArray& data)
 {
     if(!m_isEnable)
         return;
@@ -370,7 +370,7 @@ void DevClient::sendUserDataToDev(qintptr userid, QByteArray data)
                               QDateTime::currentDateTime(),std::placeholders::_1,std::placeholders::_2);
         functionList.append(func);
     }
-    connection->PackDataAndSendToDev(data,0);
+    connection->enquequeDataToSend(data);
 }
 
 void DevClient::sendUpdateDataToDev(const QByteArray &data)
@@ -384,8 +384,6 @@ int DevClient::startWork()
     if(ret<0)
         return ret;
     is_Valid=true;
-    connection->requestDeviceInfo();
-    connection->startWriteThread();
     return ret;
 }
 

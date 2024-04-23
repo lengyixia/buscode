@@ -10,70 +10,13 @@
 
 std::atomic_int UDPBackend::serverport=10777;
 UDPBackend::UDPBackend(QString &devName, const QString &addr, int port, QObject *parent)
-    :CANConnection(devName,parent,UDP_MAX_PACK_SIZE_WRITE_TO_DEV),rxBuffer(RXBUFFERHEAD+RXBUFFERBODY+RXBUFFERHEAD,'\0')
+    :CANConnection(devName,parent,UDP_MAX_PACK_SIZE_WRITE_TO_DEV,3,0),rxBuffer(RXBUFFERHEAD+RXBUFFERBODY+RXBUFFERHEAD,'\0')
     ,timeout{0,0}/*设置select不堵塞*/
 {
     memset(&addr_dev,0,sizeof(addr_dev));
     addr_dev.sin_family=AF_INET;
     addr_dev.sin_port=htons(port);
     addr_dev.sin_addr.S_un.S_addr=inet_addr(addr.toStdString().c_str());
-   /// @date: 2023.09.12 change by mahg
-   /// @brief:UDP 3 毫秒 发送一次
-   readUdpTimer=new QTimer(this);
-
-   readUdpTimer->callOnTimeout(this,[&](){
-       if(!openState)
-           return;
-
-       fd_set fds;
-       FD_ZERO(&fds);
-       FD_SET(sockServer, &fds);
-       int ret = select(sockServer + 1, &fds, NULL, NULL, &timeout);
-       if(ret>0)
-           {
-           int bytesRecved=recv(sockServer,rxBuffer.data()+RXBUFFERHEAD,RXBUFFERBODY,0);
-           if(bytesRecved>0)
-           {
-#ifdef TEST_USB_PERFERMENCE
-               allRecvBytes+=bytesRecved;
-               qDebug()<<QDateTime::currentMSecsSinceEpoch()<<bytesRecved<<allRecvBytes;
-#endif
-               QLOG_INFO()<<QString("UDP[%1] recv data:%2").arg(connectName,QString(QByteArray(rxBuffer.data()+RXBUFFERHEAD,bytesRecved).toHex(' ')));
-               PBList list(new QList<PByteArr>());
-               int leftsize=lastLeft.size();
-               int coeff=RXBUFFERHEAD;
-               if(leftsize&&leftsize<=RXBUFFERHEAD) //上次解析有遗留的数据
-               {
-                   coeff-=leftsize;
-                   bytesRecved+=leftsize;
-                   memcpy(rxBuffer.data()+coeff,lastLeft.data(),leftsize);
-               }
-               procRXChar(rxBuffer,coeff,bytesRecved,*list,lastLeft);
-
-#ifdef TEST_USB_PERFERMENCE
-               allRecvFrames+= list->size();
-               qDebug()<<"all recvFrames:"<<allRecvFrames;
-#endif
-               emit recievedFrameData(list);
-           }
-           else
-           {
-               int error=  WSAGetLastError();
-               QLOG_ERROR()<<QString("UDP[%1] recv error:%2").arg(connectName).arg(error);
-           }
-       }
-        else if (ret == 0) {
-
-            QLOG_DEBUG()<<QString("UDP[%1] select recv timeout").arg(connectName);
-
-        } else
-       {
-         int error=  WSAGetLastError();
-         QLOG_ERROR()<<QString("UDP[%1] select recv error:%2").arg(connectName).arg(error);
-       }
-
-   });
-   readUdpTimer->start(2);
 }
 
 UDPBackend::~UDPBackend()
@@ -86,6 +29,9 @@ int UDPBackend::open()
    int ret=openWinUdpSocket();
    if(ret<0)
        return ret;
+   connect(m_WriteTimer,&QTimer::timeout,this,&UDPBackend::PackDataAndSendToDev);
+   requestDeviceInfo();
+   m_WriteTimer->start();
    startAutoRead();
    return 0;
 }
@@ -140,29 +86,39 @@ int UDPBackend::openWinUdpSocket()
     return  -1;
 }
 
-void UDPBackend::sendPackedDataToDev()
+void UDPBackend::PackDataAndSendToDev()
 {
-
-    QByteArray arr;
-    while(true)
+    QByteArray data;
+    QByteArray willTxData;
+    willTxData .reserve(maxPackSize);
+    while(dataToTxDev.try_dequeue(data))
     {
-        QByteArray txdata;
-        while(dataToTxDev.try_dequeue(arr))
+        bool isSeperate=data.size()>MAX_DATA_LENG;
+        char sequce=0;
+        while(data.size()>MAX_DATA_LENG)
         {
-          txdata.append(arr);
+            QByteArray arr=data.left(MAX_DATA_LENG);
+            Wizbus4CommProtocol::packDataToDev(arr,packedVersion,isSeperate,true,sequce);
+            data.remove(0,MAX_DATA_LENG);
+            sequce++;
+            if(willTxData.size()+arr.size()>maxPackSize)
+            {
+                write(willTxData);
+                willTxData.clear();
+            }
+            willTxData.append(arr);
         }
-        if(!txdata.isEmpty())
+        Wizbus4CommProtocol::packDataToDev(data,packedVersion,isSeperate,false,sequce);
+        if(willTxData.size()+data.size()>maxPackSize)
         {
-            write(txdata);
-          // QMetaObject::invokeMethod(this,"write",Q_ARG(QByteArray,std::move(txdata)));
+            write(willTxData);
+            willTxData.clear();
         }
-        if(!sendEnable)
-        {
-          break;
-        }
-        QThread::msleep(3);
+        willTxData.append(data);
     }
+    write(willTxData);
 }
+
 
 void UDPBackend::readPendingDatagrams()
 {
@@ -200,25 +156,13 @@ void UDPBackend::recvAndAnalysisRxData()
     while(analysisEnable)
     {
         readPendingDatagrams();
-
-        /// @date: 2024.04.18 change by mahg
-        /// @brief:mahg添加
-        QThread::msleep(15);
     }
 }
 
 int UDPBackend::close()
 {
+    m_WriteTimer->stop();
     sendEnable=false;
-    writeCv.notify_all();
-    if(writeThread)
-    {
-        writeThread->wait();
-        writeThread->deleteLater();
-        writeThread= nullptr;
-    }
-    readUdpTimer->stop();
-    readUdpTimer->deleteLater();
     stopAutoRead();
     return 0;
 }
@@ -248,9 +192,9 @@ int UDPBackend::readAll(QByteArray &)
 void UDPBackend::startAutoRead()
 {
     //开始数据处理线程
-    // analysisEnable=true;
-    // analysisThread=QThread::create(&UDPBackend::recvAndAnalysisRxData,this);
-    // analysisThread->start(QThread::HighPriority);
+    analysisEnable=true;
+    readAndAnalysisThread=QThread::create(&UDPBackend::recvAndAnalysisRxData,this);
+    readAndAnalysisThread->start();
 
 }
 
@@ -263,15 +207,16 @@ void UDPBackend::stopAutoRead()
         requestDevInfoTime=nullptr;
     }
     //结束数据处理线程
+    closesocket(sockServer);
     analysisEnable=false;
-    if(analysisThread)
+    if(readAndAnalysisThread)
     {
-        analysisThread->wait(3000);
-        analysisThread->deleteLater();
-        analysisThread=nullptr;
+        readAndAnalysisThread->wait(3000);
+        readAndAnalysisThread->deleteLater();
+        readAndAnalysisThread=nullptr;
     }
     openState=false;
-    closesocket(sockServer);
+
 }
 
 void UDPBackend::requestDeviceName()
@@ -299,5 +244,6 @@ void UDPBackend::requestDeviceInfo()
     requestDevInfoTime->start(500);
     setDeviceTime();
 }
+
 
 
