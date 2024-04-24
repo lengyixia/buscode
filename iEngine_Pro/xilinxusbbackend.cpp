@@ -205,7 +205,8 @@ void XilinxUsbBackend::PackDataAndSendToDev()
         }
         willTxData.append(data);
     }
-    write(willTxData);
+    if(!willTxData.isEmpty())
+        write(willTxData);
 }
 
 int XilinxUsbBackend::close()

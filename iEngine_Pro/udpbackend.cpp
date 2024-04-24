@@ -116,7 +116,8 @@ void UDPBackend::PackDataAndSendToDev()
         }
         willTxData.append(data);
     }
-    write(willTxData);
+    if(!willTxData.isEmpty())
+        write(willTxData);
 }
 
 

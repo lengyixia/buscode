@@ -123,7 +123,6 @@ int FTUSBBackendPrivate::open()
     }
 
     m_readNotifier = new ReadNotifier(this, q);
-
     return 0;
 }
 
@@ -493,7 +492,8 @@ void FTUSBBackend::PackDataAndSendToDev()
         }
         willTxData.append(ret);
     }
-    write(willTxData);
+    if(!willTxData.isEmpty())
+        write(willTxData);
 
 }
 
