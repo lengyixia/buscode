@@ -8,6 +8,7 @@
 CanPanelWidget::CanPanelWidget(QWidget *parent)
     : PanelWidget(Channel::CanChannel,parent)
 {
+
 }
 
 void CanPanelWidget::updateSigValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
@@ -73,6 +74,8 @@ void CanPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
     sigInfo.m_minPhyValue = sig->minimumPhyValue();
     sigInfo.m_maxPhyValue = sig->maximumPhyValue();
     defaultValue = sig->rawToPhysicalValue(0);
+
+
 
     if(sigInfo.m_valueList.empty())
     {
