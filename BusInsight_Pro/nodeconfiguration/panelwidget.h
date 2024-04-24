@@ -3,6 +3,7 @@
 
 #include <QWidget>
 #include "channel.h"
+#include "canperiodicmessage.h"
 class PanelSignalForm;
 
 namespace Ui {

@@ -2,6 +2,8 @@
 #define CANPANELWIDGET_H
 
 #include "panelwidget.h"
+#include "canperiodicmessage.h"
+#include "canconfigurationwidget.h"
 
 class CanPanelWidget : public PanelWidget
 {
@@ -15,6 +17,10 @@ protected slots:
 protected:
     void addNewPanelSignalForm(quint32 id,const QString &vName,const QString &sigName,const QString &sigValue = "",const QString &customName = "") override;
     void startFunc() override;
+
+private:
+    QList<CanPeriodicMessage*> m_periodicMessages;
+    CanConfigurationWidget *m_configWidget = nullptr;
 };
 
 #endif // CANPANELWIDGET_H
