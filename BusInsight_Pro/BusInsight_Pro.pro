@@ -1,3 +1,4 @@
+TEMPLATE = app
 QT += core gui xml printsupport concurrent
 QT += network
 QT += xlsx

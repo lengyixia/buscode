@@ -17,9 +17,12 @@ protected slots:
 protected:
     void addNewPanelSignalForm(quint32 id,const QString &vName,const QString &sigName,const QString &sigValue = "",const QString &customName = "") override;
     void startFunc() override;
+    void sotpFunc() override;
+    void removeFunc(const QString &rName) override;
 
 private:
     QList<CanPeriodicMessage*> m_periodicMessages;
+    QMap<quint32,QList<QString>> m_signal;
     CanConfigurationWidget *m_configWidget = nullptr;
 };
 

@@ -23,6 +23,10 @@ public:
 
     void setActive(bool active);
     void setpythonValue(CanPeriodicMessage *msg);
+    void setMessage(const QString ,const QString,quint32);
+    void delesignal(quint32);
+    void panelDisbale();
+    void penelEnable();
 
 private:
     void initMsgView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages);

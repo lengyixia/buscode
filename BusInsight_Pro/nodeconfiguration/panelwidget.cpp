@@ -108,11 +108,6 @@ void PanelWidget::onNeedDelete(const QString &name)
     QString ret = AppMessageBox::warning(this,title,content,btnNames);
     if(ret != btnNames[0]) return;
 
-//    if(m_running)
-//    {
-//        AppMessageBox::warning(this,tr("Delete Failed"),tr("Please don't delete signal when running."));
-//        return;
-//    }
     auto psf = m_formTable[name];
     m_formTable.remove(name);
     psf->deleteLater();
@@ -207,8 +202,10 @@ void PanelWidget::onDelActTriggered()
     for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)
     {
         it.value()->deleteLater();
+        removeFunc(it.key());
     }
     m_formTable.clear();
+
 }
 
 void PanelWidget::onDelSignalTriggered()
@@ -229,6 +226,7 @@ void PanelWidget::onDelSignalTriggered()
         }
     }
     m_formTable.remove(m_lastSelectName);
+    removeFunc(m_lastSelectName);
 }
 
 void PanelWidget::onFindActTriggered()

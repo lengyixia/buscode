@@ -46,12 +46,20 @@ void CanConfigurationWidget::setActive(bool active)
     for(auto *msg : m_periodicMessages)
     {
         msg->setActive(active);
+        QThread::msleep(15);
     }
 }
 
 void CanConfigurationWidget::setpythonValue(CanPeriodicMessage *msg)
 {
     onUpdateMsgModel(msg,true);
+}
+
+void CanConfigurationWidget::setMessage(const QString chnName, const QString msgname, quint32 id)
+{
+    m_msgmodel->addNewRow(m_periodicMessages.size(),m_active);
+    //修改数据内容
+    m_periodicMessages.last()->setDataFromDb(chnName,id);
 }
 
 void CanConfigurationWidget::initMsgView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages)
@@ -169,6 +177,31 @@ void CanConfigurationWidget::addsignalDataWindow(const QString &winName, const Q
             }
         }
     }
+}
+
+void CanConfigurationWidget::delesignal(quint32 id)
+{
+    for (int i = 0; i < m_periodicMessages.size(); ++i)
+    {
+        if (m_periodicMessages[i]->getId() == id)
+        {
+            CanPeriodicMessage *m = m_periodicMessages[i];
+            m_periodicMessages.removeAt(i);
+            delete m;
+            m_msgmodel->refresh();
+            break;
+        }
+    }
+}
+
+void CanConfigurationWidget::penelEnable()
+{
+    on_enablebtn_clicked();
+}
+
+void CanConfigurationWidget::panelDisbale()
+{
+    on_disableBtn_clicked();
 }
 
 void CanConfigurationWidget::onCanMsgModelDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight)
