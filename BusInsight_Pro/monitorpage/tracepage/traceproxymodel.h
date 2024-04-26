@@ -5,6 +5,7 @@
 #include <QSet>
 class TraceFilterData;
 
+//trace模型的代理，用于过滤无需显示的内容
 class TraceProxyModel : public QSortFilterProxyModel
 {
 public:

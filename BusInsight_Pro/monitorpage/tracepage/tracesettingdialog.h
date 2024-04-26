@@ -7,10 +7,10 @@ namespace Ui {
 class TraceSettingDialog;
 }
 
+//trace的设置对话框，用于设置关于日志的一些参数
 class TraceSettingDialog : public QDialog
 {
     Q_OBJECT
-
 public:
     explicit TraceSettingDialog(int &fileNumbers,int &fileSize,int &lineNumber,QWidget *parent = nullptr);
     ~TraceSettingDialog();

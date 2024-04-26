@@ -6,6 +6,7 @@
 #include <QMutex>
 class TraceProxyModel;
 
+//折叠模式的trace模型
 class TraceFoldModel : public TraceModel
 {
     Q_OBJECT

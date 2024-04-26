@@ -21,6 +21,7 @@ enum TraceColumn
     DATA_COL,
 };
 
+//自定义的item用于实现TraceModel
 class TraceItem
 {
 public:
