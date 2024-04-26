@@ -12,11 +12,13 @@ DataBaseManager::DataBaseManager(QObject *parent):QObject(parent)
 {
 }
 
+//返回加载的数据库，格式<虚拟端口名称，数据库路径>
 QMap<QString, QString> DataBaseManager::getDbFilePathMap()
 {
     return m_dbFilePathMap;
 }
 
+//返回对应端口加载的数据库
 QString DataBaseManager::getDbFilePath(const QString &chnName)
 {
     if(!m_dbFilePathMap.contains(chnName)) return QString();
@@ -111,6 +113,7 @@ ASAM::FIBEX::FBFrame *DataBaseManager::getFbFrame(const QString &chnName,int slo
     return fxrFrame;
 }
 
+//根据端口名称和数据库路径进行数据库的加载
 bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
 {
     unLoadDatabase(chn);    //如果传入空路径，相当于解除绑定，返回true
@@ -155,6 +158,7 @@ bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
     return true;
 }
 
+//卸载对应端口的数据库
 void DataBaseManager::unLoadDatabase(const Channel &chn)
 {
     if(!m_dbFileMap.contains(chn)) return;
@@ -182,6 +186,7 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
     emit networkDbUpdated(nullptr,chn);
 }
 
+//卸载所有的数据库，加载新项目时使用
 void DataBaseManager::unLoadAllDatabases()
 {
     auto m = m_dbFileMap;
@@ -191,11 +196,13 @@ void DataBaseManager::unLoadAllDatabases()
     }
 }
 
+//判断一个端口是否加载数据库了
 bool DataBaseManager::isLoadDatabase(const Channel &chn)
 {
     return m_dbFileMap.contains(chn);
 }
 
+//返回CAN的ECU节点中的id列表
 QList<quint32> DataBaseManager::getIdByDbNodeName(Vector::DBC::Network *network, const QString &dbNodeName)
 {
     QList<quint32> idList;
@@ -221,6 +228,7 @@ QList<quint32> DataBaseManager::getIdByDbNodeName(Vector::DBC::Network *network,
     return idList;
 }
 
+//返回LIN的ECU节点中的id列表
 QList<quint32> DataBaseManager::getIdByDbNodeName(ASAM::LDF::LdfNetwork *network, const QString &dbNodeName)
 {
     QList<quint32> idList;
@@ -237,6 +245,7 @@ QList<quint32> DataBaseManager::getIdByDbNodeName(ASAM::LDF::LdfNetwork *network
     return idList;
 }
 
+//返回FlexRay的ECU节点中的id列表
 QList<quint32> DataBaseManager::getIdByDbNodeName(ASAM::FIBEX::Fibex *network, const QString &dbNodeName)
 {
     QList<quint32> idList;

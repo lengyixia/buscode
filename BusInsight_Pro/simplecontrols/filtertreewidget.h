@@ -5,6 +5,7 @@
 class BusDataFrame;
 class TraceFilterData;
 
+//用于trace中过滤数据的控件
 class FilterTreeWidget : public QTreeWidget
 {
     Q_OBJECT

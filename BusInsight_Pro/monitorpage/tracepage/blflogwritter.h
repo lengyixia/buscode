@@ -7,6 +7,7 @@
 #include "busdataframe.h"
 #include "binlog.h"
 
+//用于trace中记录日志的类
 class BlfLogWritter : public QObject
 {
     Q_OBJECT

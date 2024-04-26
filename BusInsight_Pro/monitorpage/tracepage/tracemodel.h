@@ -16,6 +16,7 @@ enum class TraceTimeMode
     Currently
 };
 
+//展开模式的trace模型
 class TraceModel : public QAbstractItemModel
 {
     Q_OBJECT

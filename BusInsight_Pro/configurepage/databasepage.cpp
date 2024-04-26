@@ -30,6 +30,9 @@ DatabasePage::~DatabasePage()
     delete ui;
 }
 
+/// @date: 2024.04.26 change by whm
+/// @brief:加载项目时才会调用，传入项目文件中保存的数据库加载情况
+/// 卸载当前所有的数据库，并加载项目文件中的数据库
 void DatabasePage::resetDbFilePath(const QMap<QString, QString> &pathMap)
 {
     bool flag = true;
@@ -57,56 +60,38 @@ void DatabasePage::resetDbFilePath(const QMap<QString, QString> &pathMap)
     }
 }
 
+//设置加载CAN数据库控件的行数
 void DatabasePage::onCanNumChange(int num)
 {
     setControlRowNum(Channel::CanChannel,ui->canLayout,"CAN",num);
 }
 
+//设置加载LIN数据库控件的行数
 void DatabasePage::onLinNumChange(int num)
 {
     setControlRowNum(Channel::LinChannel,ui->linLayout,"LIN",num);
 }
 
+//设置加载FlexRay数据库控件的行数
 void DatabasePage::onFxrNumChange(int num)
 {
     setControlRowNum(Channel::FxrChannel,ui->flexrayLayout,"FlexRay",num);
 }
 
+//设置加载Ethernet数据库控件的行数
 void DatabasePage::onEthNumChange(int num)
 {
     setControlRowNum(Channel::EthChannel,ui->ethernetLayout,"Ethernet",num);
 }
 
-//void DatabasePage::on_ok_clicked()
-//{
-//    DataBaseManager &dbManager = AppSingleton<DataBaseManager>::instance();
-//    bool flag = true;
-//    for(int i =0;i<m_dbLoadRowList.size();++i)
-//    {
-//        QPair<QString,QString> rd = m_dbLoadRowList[i]->getRowData();
-//        const QString &chnName = rd.first;
-//        const QString &path = rd.second;
-
-//        if(dbManager.getDbFilePath(chnName)==path) continue;
-//        Channel::ChannelType type = Channel::getTypeByStr(chnName);
-//        if(!dbManager.loadDatabase(Channel(type,chnName),path))
-//        {
-//            flag = false;
-//        }
-//    }
-//    close();
-
-//    if(!flag)
-//    {
-//        AppMessageBox::critical(this,tr("Database Load Error"),tr("An error occurred while loading database."));
-//    }
-//}
-
+//关闭窗口
 void DatabasePage::on_closeBtn_clicked()
 {
     close();
 }
 
+//传入协议类型前缀(如CAN、LIN)和接口数量
+//将加载数据库控件的行数增加或缩减至该数量
 void DatabasePage::setControlRowNum(Channel::ChannelType type, QVBoxLayout *layout, const QString &prefix, int num)
 {
     int count = layout->count();

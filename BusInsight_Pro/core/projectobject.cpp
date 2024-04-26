@@ -5,16 +5,19 @@ ProjectObject::ProjectObject(QObject *parent)
 {
 }
 
+//设置当前项目的路径
 void ProjectObject::setProjectPath(const QString &path)
 {
     m_projectPath = path;
 }
 
+//返回当前项目的路径
 QString ProjectObject::getProjectPath()
 {
     return m_projectPath;
 }
 
+//添加一个项目的历史路径
 void ProjectObject::addHistoryPath(const QString &path)
 {
     m_historyPath.removeOne(path);
@@ -22,37 +25,44 @@ void ProjectObject::addHistoryPath(const QString &path)
     m_historyPath = m_historyPath.mid(0,5);
 }
 
+//移除某个项目的历史路径
 void ProjectObject::removeHistoryPath(const QString &path)
 {
     m_historyPath.removeOne(path);
 }
 
+//返回所有历史项目的路径
 QStringList ProjectObject::getHistoryPath()
 {
     return m_historyPath;
 }
 
+//设置项目的运行状态
 void ProjectObject::setRunning(bool running)
 {
     m_running = running;
     emit proStatusChange(running);
 }
 
+//返回项目的运行状态
 bool ProjectObject::isRunning()
 {
     return m_running;
 }
 
+//设置项目开始的时间
 void ProjectObject::setTimeStart(qint64 time)
 {
     timeStart = time;
 }
 
+//返回项目开始的时间
 qint64 ProjectObject::getTimeStart()
 {
     return timeStart;
 }
 
+//返回项目中所有的端口数量
 int ProjectObject::getAllProjectChnNum()
 {
     int num = 0;
@@ -63,6 +73,7 @@ int ProjectObject::getAllProjectChnNum()
     return num;
 }
 
+//返回对应协议的当前数量
 int ProjectObject::getChannelNum(Channel::ChannelType type)
 {
     int key = static_cast<int>(type);
@@ -70,6 +81,7 @@ int ProjectObject::getChannelNum(Channel::ChannelType type)
     return 0;
 }
 
+//设置对应协议的最大接口数量
 void ProjectObject::resetChannelNum(Channel::ChannelType type, int num)
 {
     int key = static_cast<int>(type);
