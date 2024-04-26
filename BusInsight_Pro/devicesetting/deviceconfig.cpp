@@ -1617,7 +1617,7 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
     if(col == kCMId)
     {
         auto [idRegExp,errorTip] = getCycMsgIdReAndTip(typeStr);
-                if(idRegExp.exactMatch(text))
+        if(idRegExp.exactMatch(text))
         {
             QString idStr = text.toUpper();
             if(idStr.startsWith("0X"))
