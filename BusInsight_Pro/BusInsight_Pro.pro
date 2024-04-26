@@ -1,3 +1,4 @@
+TEMPLATE = app
 QT += core gui xml printsupport concurrent
 QT += network
 QT += xlsx
@@ -519,6 +520,8 @@ LIBS += -L$${PYTHON_PATH} \
 
 INCLUDEPATH += $$(BOOST)
 INCLUDEPATH += $${PYTHON_PATH}/include
+
+#message($$INCLUDEPATH)
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

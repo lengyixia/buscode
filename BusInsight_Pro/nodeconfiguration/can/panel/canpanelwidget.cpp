@@ -8,6 +8,8 @@
 CanPanelWidget::CanPanelWidget(QWidget *parent)
     : PanelWidget(Channel::CanChannel,parent)
 {
+    m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
+    m_configWidget->hide();
 }
 
 void CanPanelWidget::updateSigValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
@@ -74,6 +76,12 @@ void CanPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
     sigInfo.m_maxPhyValue = sig->maximumPhyValue();
     defaultValue = sig->rawToPhysicalValue(0);
 
+    if(!m_signal.contains(id))
+    {
+        m_configWidget->setMessage(vName,sigName,id);
+        m_signal[id].append(rname);
+    }
+
     if(sigInfo.m_valueList.empty())
     {
         QString tmp = sigValue.isEmpty() ? QString::number(defaultValue,'f',6)
@@ -106,6 +114,7 @@ void CanPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
 
 void CanPanelWidget::startFunc()
 {
+    m_configWidget->penelEnable();
     //启动时先发送一遍信号
     for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)
     {
@@ -113,5 +122,46 @@ void CanPanelWidget::startFunc()
                        it.value()->vName(),
                        it.value()->sigName(),
                        it.value()->value());
+    }
+}
+
+void CanPanelWidget::sotpFunc()
+{
+    m_configWidget->panelDisbale();
+}
+
+void CanPanelWidget::removeFunc(const QString &rName)
+{
+//    for(auto it = m_signal.cbegin();it!=m_signal.cend();++it)
+//    {
+//        if(it.value().contains(rName))
+//        {
+//            if(it.value().size() == 1){
+//                m_configWidget->delesignal(it.key());
+//                m_signal.remove(it.key());
+//                break;
+//            }
+
+//            break;
+//        }
+//    }
+
+    auto it = m_signal.begin();
+    while (it != m_signal.end()) {
+        // 检查当前 QList<QString> 是否包含特定的字符串 rName
+        if (it.value().contains(rName)) {
+            // 检查 QList 中元素的数量
+            if (it.value().size() == 1) {
+                // 如果 QList 只有一个元素，且为 rName，则移除整个键
+                m_configWidget->delesignal(it.key());
+                it = m_signal.erase(it); // erase 后 it 自动更新到下一个元素
+            } else {
+                // 如果 QList 中不止一个元素，需要删除特定的字符串 rName
+                it.value().removeOne(rName);
+                ++it; // 手动更新迭代器
+            }
+        } else {
+            ++it; // 如果不包含，直接移动到下一个元素
+        }
     }
 }

@@ -9,6 +9,14 @@
 #include <QSharedMemory>
 #include <QStandardItemModel>
 
+struct DevExpadState{
+    bool isExpade;
+    QMap<QString/*BusName*/,bool> BusExpadeState;
+    DevExpadState():isExpade(true),BusExpadeState(){}
+    explicit DevExpadState(bool b):isExpade(b){
+
+    }
+};
 
 class CANConnManager;
 class StaServer;
@@ -84,11 +92,8 @@ private:
 
     HANDLE hMap=nullptr;
     void* pMemBuffer=nullptr;
-
     void creatMMapWritePort(int port);
-
     StaServer* creatServer(int port,bool chooseOther);
-
     void readLogSettings();
 };
 

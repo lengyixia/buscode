@@ -37,7 +37,7 @@ AboutDialog::AboutDialog(QWidget *parent)
         "Copyright(c) 2018-%6 %7. All rights reserved.<br/>"
         "<br/>"
         )
-        .arg("ICITS Bus Engine "+QString(Core::Constants::APP_VERSION_LONG),
+        .arg("Engine_Pro "+QString(Core::Constants::APP_VERSION_LONG),
              "Based on Qt 5.14.2 (32bit)",
              buildDateInfo,
              ideRev,

@@ -85,7 +85,7 @@ public slots:
     bool setAlias(BusType,int channel,const QString& alis);//修改某一通道别名
 
     //下发下位机升级包，升级专用
-    void sendUpdateDataToDev(const QByteArray& data);
+    void sendUpdateDataToDev(const PByteArr& data);
     void feedDog();
     void updateValidPort(QStringList& list);
     void changeEnable();

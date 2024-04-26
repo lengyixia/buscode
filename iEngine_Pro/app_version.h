@@ -6,16 +6,14 @@ namespace Constants {
 #define STRINGIFY_INTERNAL(x) #x
 #define STRINGIFY(x) STRINGIFY_INTERNAL(x)
 
-#define APP_VERSION 2.0.11
+
+#define APP_VERSION 2.0.12
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)
 
-#define APP_VERSION_MAJOR   2
-#define APP_VERSION_MINOR   0
-#define APP_VERSION_RELEASE 11
 
 const char * const APP_VERSION_LONG      = APP_VERSION_STR;
 const char * const APP_AUTHOR            = "The Sapa Company Ltd";
-const char * const APP_YEAR              = "2020";
+const char * const APP_YEAR              = "2024";
 
 #ifdef APP_VERSION_DESCRIPTION
 const char * const APP_VERSION_DESCRIPTION_STR = STRINGIFY(APP_VERSION_DESCRIPTION);
