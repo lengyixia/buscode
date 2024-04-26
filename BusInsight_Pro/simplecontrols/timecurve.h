@@ -9,10 +9,10 @@ class TimeCurve;
 
 class QCPAxis;
 
+//用于统计界面中记录负载率的折线图
 class TimeCurve : public QWidget
 {
     Q_OBJECT
-
 public:
     explicit TimeCurve(QWidget *parent = nullptr);
     ~TimeCurve();

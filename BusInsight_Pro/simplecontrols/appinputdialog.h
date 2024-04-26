@@ -7,10 +7,11 @@ namespace Ui {
 class AppInputDialog;
 }
 
+/// @date: 2024.04.26 change by whm
+/// @brief:自定义的输入对话框
 class AppInputDialog : public QDialog
 {
     Q_OBJECT
-
 public:
     AppInputDialog(const QString &title,const QString &text,const QString &defaultInput,QWidget *parent = nullptr);
     AppInputDialog(const QString &title,const QString &text,const QStringList &items,QWidget *parent = nullptr);
