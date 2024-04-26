@@ -453,36 +453,7 @@ bool MainWindow::nativeEvent(const QByteArray &eventType, void *message, long *r
             slv=sl.at(1).split("_");
             if(slv.size()!=2) return false;
             quint64 productid=slv.at(1).toULong(NULL,16);
-            /// @date: 2024.04.12 change by MAHG
-            /// @brief:调整USB识别的顺序，WIZBUS3 5282的VID改为和WIZBUS4一样
-            //             if (g_isVendorSupport(vendorId)) {  //FDTI 公司USB
-            //                 if(type == DBT_DEVICEREMOVECOMPLETE) {
-            // #ifndef F_NO_DEBUG
-            //                     QLOG_DEBUG() << "DBT_DEVICEREMOVECOMPLETE event received";
-            // #endif
-            //                     emit ftdi_usbDevRemoved();
-            //                     return true;
-            //                 } else if(type == DBT_DEVICEARRIVAL) {
-            // #ifndef F_NO_DEBUG
-            //                     QLOG_DEBUG() << "DBT_DEVICEARRIVAL event received";
-            // #endif
-            //                     emit ftdi_usbDevPlugged();
-            //                     return true;
-            //                 }
-            //                 return false;
-            //             }
 
-            //             if(g_isWizbus4_Usb(vendorId,productid))
-            //             {
-            //                if(type == DBT_DEVICEREMOVECOMPLETE) {
-            //                     return true;
-            //                 }
-            //                if(type == DBT_DEVICEARRIVAL)
-            //                 {
-            //                    QMetaObject::invokeMethod(m_connMgr,"detectXinlixUsb");
-            //                     return true;
-            //                 }
-            //             }
             //改为
             if(g_isWizbus4_Usb(vendorId,productid))
             {
@@ -651,6 +622,24 @@ void MainWindow::refreshDeviceDisplay(PDeviceChannelInfo info)
 
 void MainWindow::refreshDisplay()
 {
+    //获取哪些节点是之前就展开的
+    QMap<QString,DevExpadState> DevExpadeState;
+    for(int i=0;i<model->rowCount();i++)
+    {
+        auto index=model->index(i,0);
+        auto item=model->itemFromIndex(index);
+        QString name=item->text();
+        bool expad=ui->DeviceListInfoTree->isExpanded(index);
+        DevExpadeState.insert(name,DevExpadState(expad));
+        for(int j=0;j<model->rowCount(index);j++)
+        {
+            auto dex= model->index(j,0,index);
+            auto itm=model->itemFromIndex(dex);
+            QString cnm=itm->text();
+            bool pad=ui->DeviceListInfoTree->isExpanded(dex);
+            DevExpadeState[name].BusExpadeState.insert(cnm,pad);
+        }
+    }
     model->removeRows(0,model->rowCount());
     if(!deviceInfo)
         return;
@@ -670,6 +659,8 @@ void MainWindow::refreshDisplay()
             it->setBackground(dev.isDevEnable?QBrush(Qt::white):QBrush(Qt::gray));
         }
         model->appendRow(itemList);
+        ui->DeviceListInfoTree->setExpanded(model->indexFromItem(item1),DevExpadeState.value(dev.deviceName).isExpade);
+        auto& chdMap=DevExpadeState[item1->text()].BusExpadeState;
         for(auto iter=dev.protocolChannels.begin();iter!=dev.protocolChannels.end();iter++)
         {
             QStandardItem* protocol= new QStandardItem(getBusName(iter.key()));
@@ -698,10 +689,11 @@ void MainWindow::refreshDisplay()
                     brush.setColor(Qt::gray) ;
                 chnname->setBackground(brush);
             }
+            ui->DeviceListInfoTree->setExpanded(model->indexFromItem(protocol),chdMap.value(protocol->text(),true));
         }
     }
+
     ui->DeviceListInfoTree->viewport()->update();
-    ui->DeviceListInfoTree->expandAll();
 }
 
 void MainWindow::setLocolTcpPort(int port)

@@ -10,7 +10,7 @@
 
 std::atomic_int UDPBackend::serverport=10777;
 UDPBackend::UDPBackend(QString &devName, const QString &addr, int port, QObject *parent)
-    :CANConnection(devName,parent,UDP_MAX_PACK_SIZE_WRITE_TO_DEV,3,0),rxBuffer(RXBUFFERHEAD+RXBUFFERBODY+RXBUFFERHEAD,'\0')
+    :CANConnection(devName,parent,UDP_MAX_PACK_SIZE_WRITE_TO_DEV,5,0),rxBuffer(RXBUFFERHEAD+RXBUFFERBODY+RXBUFFERHEAD,'\0')
     ,timeout{0,0}/*设置select不堵塞*/
 {
     memset(&addr_dev,0,sizeof(addr_dev));

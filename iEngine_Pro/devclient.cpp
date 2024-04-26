@@ -373,9 +373,9 @@ void DevClient::sendUserDataToDev(qintptr userid, QByteArray& data)
     connection->enquequeDataToSend(data);
 }
 
-void DevClient::sendUpdateDataToDev(const QByteArray &data)
+void DevClient::sendUpdateDataToDev(const PByteArr &data)
 {
-    connection->write(data);
+    connection->write(*data);
 }
 
 int DevClient::startWork()
@@ -472,11 +472,6 @@ void DevClient::recDevData(PBList list)
               continue;
           default:
               QString portname=getChannelNameByRec(data->left(2));
-              /// @date: 2024.01.23 change by mahg
-              /// @brief: 只打开端口，不开始接收会导致端口的设定命令反馈数据不发给上位机，改为不需判断端口是否打开
-              // if(!(getPortIsValid(portname)&&
-              //       UserClientManager::instance()->getPortIsListen(portname)))
-              //     continue;
               if(iscommand)
               {
                   /// @date: 2024.02.23 change by mahg
