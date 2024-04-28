@@ -48,7 +48,6 @@ private:
 
     bool isUpload =false;
     bool isDownload =false;
-    void sendHexStrCmd(const QString &hexStr);
 
     std::vector<wizbus::SamplePoint_T> aSamplePoint;
     std::vector<wizbus::SamplePoint_T> dSamplePoint;
