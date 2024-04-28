@@ -5,6 +5,8 @@
 #include "linperiodicmessage.h"
 class LinConfigurationWidget;
 
+//仿真页面中LIN的预定义节点
+//主要功能：绘制界面上的预定义节点，保存了节点对应的LIN的Slave消息列表
 class LinPredefinedNode : public VirtualNode
 {
     Q_OBJECT

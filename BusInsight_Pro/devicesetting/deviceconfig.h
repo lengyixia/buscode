@@ -11,6 +11,8 @@ namespace Ui {
 class DeviceConfig;
 }
 
+//界面中“硬件设置”对应的窗口
+//主要功能：设置可以保存至下位机中的一些参数
 class DeviceConfig : public QDialog
 {
 	Q_OBJECT

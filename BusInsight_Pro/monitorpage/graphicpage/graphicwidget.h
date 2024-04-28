@@ -21,6 +21,8 @@ class QCPItemStraightLine;
 class BusDataFrame;
 class SigValueInfo;
 
+//界面中对应的“信号图标”窗口
+//主要功能：根据收到的BusDataFrame来进行折线图的绘制
 class GraphicWidget : public QWidget
 {
     Q_OBJECT

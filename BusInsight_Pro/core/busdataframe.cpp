@@ -50,7 +50,6 @@ private:
 };
 static BusDataFrameImpl impl;
 
-//下位机协议中固定的错误信息map
 static QMap<quint8,QString> errorMap {
     {0x00,"Success"},
     //can
@@ -88,7 +87,6 @@ BusDataFrame::BusDataFrame(const std::shared_ptr<RxDataMessage> &msg)
     fillDbInfo();
 }
 
-//填充数据库信息
 void BusDataFrame::fillDbInfo()
 {
     if(!sigMap.isEmpty()) return;
@@ -98,7 +96,6 @@ void BusDataFrame::fillDbInfo()
     else if(rxMsg->protocol == BusFLEXRAY) fillFxrDbInfo();
 }
 
-//返回id
 quint32 BusDataFrame::getId()
 {
     if(rxMsg->protocol==BusCAN) return rxMsg->m_Id.canId;
@@ -107,7 +104,6 @@ quint32 BusDataFrame::getId()
     return -1;
 }
 
-//返回id的字符串
 QString BusDataFrame::getIdStr()
 {
     if(rxMsg->protocol==BusCAN) return Utils::Base::formatHexNum(rxMsg->m_Id.canId);
@@ -116,7 +112,6 @@ QString BusDataFrame::getIdStr()
     return QString();
 }
 
-//返回帧类型的字符串
 QString BusDataFrame::getFrameTypeStr()
 {
     QString typeStr;
@@ -136,7 +131,6 @@ QString BusDataFrame::getFrameTypeStr()
     return typeStr;
 }
 
-//判断该帧是否为CANFD的brs帧
 bool BusDataFrame::isBrs()
 {
     if(rxMsg->protocol==BusCAN && (rxMsg->option.CanOption.option & 0x40))
@@ -146,7 +140,6 @@ bool BusDataFrame::isBrs()
     return false;
 }
 
-//返回trace界面中brs列填充的字段
 QString BusDataFrame::getBrsStr()
 {
     if(rxMsg->protocol==BusCAN)
@@ -157,7 +150,6 @@ QString BusDataFrame::getBrsStr()
     return "";
 }
 
-//返回trace中Cycle列所填充的字段
 QString BusDataFrame::getCycleStr()
 {
     if(rxMsg->protocol==BusFLEXRAY)
@@ -167,7 +159,6 @@ QString BusDataFrame::getCycleStr()
     return "";
 }
 
-//返回帧对应的错误信息
 QString BusDataFrame::getInfo()
 {
     if(errorMap.contains(rxMsg->m_errCode.errCode))
@@ -198,7 +189,6 @@ QString BusDataFrame::getFrameKey()
     return "";
 }
 
-//发送数据的统一接口
 void BusDataFrame::sendMessage()
 {
     if(rxMsg->protocol == BusCAN) sendCanMessage();
@@ -207,7 +197,6 @@ void BusDataFrame::sendMessage()
     else Q_ASSERT(false);
 }
 
-//根据RawData和数据库加载can的信号信息
 void BusDataFrame::fillCanDbInfo()
 {
     bool ok = false;
@@ -230,7 +219,6 @@ void BusDataFrame::fillCanDbInfo()
     }
 }
 
-//根据RawData和数据库加载lin的信号信息
 void BusDataFrame::fillLinDbInfo()
 {
     auto ldfFrame = AppSingleton<DataBaseManager>::instance().getLdfFrame(vChnName,rxMsg->m_Id.linId.linId);
@@ -255,7 +243,6 @@ void BusDataFrame::fillLinDbInfo()
     }
 }
 
-//根据RawData和数据库加载flexray的信号信息
 void BusDataFrame::fillFxrDbInfo()
 {
     auto fxrFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(vChnName,rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
@@ -279,7 +266,6 @@ void BusDataFrame::fillFxrDbInfo()
     }
 }
 
-//发送一次CAN的数据给下位机
 void BusDataFrame::sendCanMessage()
 {
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
@@ -292,7 +278,6 @@ void BusDataFrame::sendCanMessage()
     wbSendMsg(realChannel.toLatin1().data(),&message);
 }
 
-//发送一次LIN的数据给下位机
 void BusDataFrame::sendLinMessage()
 {
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
@@ -304,7 +289,6 @@ void BusDataFrame::sendLinMessage()
                                 1);
 }
 
-//发送一次FlexRay的数据给下位机
 void BusDataFrame::sendFxrMessage()
 {
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);

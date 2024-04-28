@@ -4,6 +4,8 @@
 #include "busnode.h"
 class QMenu;
 
+//对应着总线上方的节点
+//主要功能：实现了右键、双击等功能
 class VirtualNode : public BusNode
 {
     Q_OBJECT

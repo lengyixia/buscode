@@ -9,6 +9,8 @@ namespace wizbus{
 }
 class QTimer;
 
+//在接收消息的线程中使用
+//主要功能：负责接收所有来自sdk的周期性消息
 class AllMsgRecver : public QObject
 {
     Q_OBJECT

@@ -4,6 +4,8 @@
 #include "virtualnode.h"
 class LinScheduleDialog;
 
+//仿真页面中LIN的时间表节点
+//主要功能：绘制界面上的时间表节点，保存了节点对应的LIN的Master消息列表
 class LinScheduleNode : public VirtualNode
 {
     Q_OBJECT

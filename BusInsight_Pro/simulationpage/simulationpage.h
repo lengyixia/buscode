@@ -6,6 +6,8 @@
 class QStackedWidget;
 class SimulationArea;
 
+//对应着程序中的“ECU节点”窗口
+//主要功能：存储了多个SimulationArea页面，使用QTreeWidget进行翻页
 class SimulationPage : public QWidget
 {
     Q_OBJECT

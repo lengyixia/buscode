@@ -3,6 +3,8 @@
 
 #include <QWidget>
 
+//仿真页面节点中，文本下方和竖线上放的区域
+//主要功能：实现了点击等功能
 class NodeDisplayWidget : public QWidget
 {
     Q_OBJECT

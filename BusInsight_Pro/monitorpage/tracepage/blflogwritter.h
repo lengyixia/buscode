@@ -8,6 +8,7 @@
 #include "binlog.h"
 
 //用于trace中记录日志的类
+//主要功能：将BusDataFrame对象以需要的格式保存到BLF文件
 class BlfLogWritter : public QObject
 {
     Q_OBJECT

@@ -41,7 +41,8 @@ private:
 };
 //-----------------------------------
 
-
+//界面中对应的“信号数据”窗口
+//主要功能：显示用户已添加的信号的各种数值
 class DataWindow : public QWidget
 {
     Q_OBJECT
@@ -93,7 +94,6 @@ private:
     std::tuple<bool,double,double,QString,double> getCanSignalInfo(const QString &chnName,const QString &sigName);
     std::tuple<bool,double,double,QString,double> getLinSignalInfo(const QString &chnName,const QString &sigName);
     std::tuple<bool,double,double,QString,double> getFxrSignalInfo(const QString &chnName,const QString &sigName);
-
 };
 
 #endif // DATAWINDOW_H

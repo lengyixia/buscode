@@ -6,6 +6,7 @@
 #include "framedata.h"
 
 //总线数据帧
+//主要功能：扩充从sdk中收到的RxDataMessage数据，添加了程序中会用到的3种时间，以及该帧对应的数据库中的信号信息
 struct BusDataFrame
 {
 public:

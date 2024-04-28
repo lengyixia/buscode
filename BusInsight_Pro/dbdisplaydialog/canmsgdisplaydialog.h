@@ -3,6 +3,8 @@
 
 #include "dbdisplaydialog.h"
 
+//CAN消息选择对话框
+//主要功能：在CAN消息配置界面中点击第一列可以通过该窗口来选择一条CAN消息
 class CanMsgDisplayDialog : public DbDisplayDialog
 {
     Q_OBJECT
