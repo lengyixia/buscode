@@ -1,0 +1,77 @@
+#ifndef ECUWIDGET_H
+#define ECUWIDGET_H
+#include"wizbus_types.h"
+#include"CellEditorDialog.h"
+#include <QWidget>
+#include<QMenu>
+#include<QHash>
+#include<QPointer>
+#include<QThread>
+
+QT_BEGIN_NAMESPACE
+namespace Ui { class EcuWidget; }
+QT_END_NAMESPACE
+/**
+ * @brief The EcuWidget class
+ * 主界面类
+ */
+class EcuWidget : public QWidget
+{
+    Q_OBJECT
+
+public:
+    EcuWidget(QWidget *parent = nullptr);
+    ~EcuWidget();
+
+private:
+    Ui::EcuWidget *ui;
+    //自动保存CAN界面编辑的请求数据和回复数据，界面有两个同样的请求值时只存储第二个，有请求时直接从这里查询回复
+    QHash<QString,QString> m_responseDataHash;
+    QHash<QString,QString> m_linResponseDataHash;//LIN
+    QPointer<CellEditorDialog> mp_cellEdtorDialog{nullptr};//编辑数据对话框
+    void initUi();
+    void initDevice();//注册端口变化回调函数
+    void recvDoCanDataCallBack(wb_uint8_t* data,wb_uint16_t dataLen);
+    void recvDoLinDataCallBack(wb_uint8_t id,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t dataLen);
+    void onIdChanged();//绑定requestID和responseID
+    void sendResponseData(const QString& resp);//发送CAN诊断回复
+    void sendLinResponseData(const QString& resp);//lin
+    void onGetNewDiagData(const QString& requestData);//往界面写收到的数据
+    void onGetNewLinDiagData(const QString& requestData);//lin
+    void on_comboBox_curLinPort_currentIndexChange(const QString &arg1);//使能端口DOLIN
+    void on_comboBox_curCanPort_currentIndexChange(const QString &arg1);//CAN
+    void on_tableWidget_canData_cellDoubleClicke(int row, int column);//弹出编辑单元格对话框
+    void on_tableWidget_linData_cellDoubleClicke(int row, int column);
+    void on_checkBox_enableCanFD_clicke(bool checked);//设置CAN FD相关参数
+    //void on_checkBox_enableBrs_clicke(bool checked);
+    void on_lineEdit_canPadding_textChange(const QString &arg1);//can 帧填充
+    void on_checkBox_canPadding_clicke();
+    void on_lineEdit_extdID_textChange(const QString &arg1);//设置发送扩展ID
+    void on_checkBox_extdID_clicke();
+    void on_lineEdit_respExtdID_textChange(const QString &arg1);//回复扩展ID
+    void on_checkBox_respExtdID_clicke();
+    void on_lineEdit_canFlowPadding_textChange(const QString &arg1);//CAN流控填充
+    void on_checkBox_canFlowPadding_clicke();
+    void on_lineEdit_STmin_textChange(const QString &arg1);
+    void on_lineEdit_blockSize_textChange(const QString &arg1);
+    void on_comboBox_canFdDataLen_currentIndexChange(const QString &arg1);//设置CAN FD帧数据长度
+    void setDoLinPadding(const char* chnName);//LIN数据填充
+    void setDoLinStMin(const char* chnName);
+     void setSlaveNad(const char* chnName);
+
+private slots:
+    void onChNamesChanged(const char* nameList);//端口变化处理
+    void on_pushButton_addNewCanResponse_clicked();//在界面上添加一行响应
+    void on_pushButton_addNewLinResponse_clicked();
+    void on_tableWidget_canData_customContextMenuRequested(const QPoint &pos);//右击编辑表格弹出菜单
+    void on_tableWidget_linData_customContextMenuRequested(const QPoint &pos);
+    void on_tableWidget_canData_cellChanged(int row, int column);//编辑表格后自动更新hash
+    void on_tableWidget_linData_cellChanged(int row, int column);
+    void on_pushButton_clearRecv_clicked();
+    void onLoadResponseFromFile();//从文件加载response
+    void onLoadLinResponseFromFile();
+    void on_pushButton_clearLinRecv_clicked();
+    void on_pushButton_apply_clicked();//can 应用按钮，所有设置点击应用后才会写到下位机
+    void on_pushButton_linApply_clicked();
+};
+#endif // ECUWIDGET_H

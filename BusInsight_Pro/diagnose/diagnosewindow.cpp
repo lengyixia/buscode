@@ -10,6 +10,7 @@
 #include <QTime>
 #include <QMessageBox>
 #include <QMenu>
+#include<QClipboard>
 
 #include "service_84.h"
 #include "service_85.h"
@@ -1139,6 +1140,22 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
 
 void DiagnoseWindow::on_udsTraceTblView_customContextMenuRequested(const QPoint &pos)
 {
+    QModelIndex curIndex = ui->udsTraceTblView->indexAt(pos);      //当前点击的元素的index
+    QMenu menu;
+    if(!curIndex.isValid())
+    {
 
+        menu.exec(QCursor::pos());
+        return;
+    }
+    else
+    {
+        menu.addAction(tr("Clear"),this,[&]() {
+            traceModel->clearData();});
+        menu.addAction(tr("Copy"),this,[&]() {
+            QApplication::clipboard()->setText(curIndex.data().toString());});
+        menu.exec(QCursor::pos());
+    }
 }
+
 

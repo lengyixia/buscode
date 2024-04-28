@@ -38,7 +38,7 @@ public:
     void repaintPage();
 
     void appendData(const pUTD&& data);
-
+    void clearData();
 
 private:
 

@@ -1,27 +1,78 @@
-#include <QGuiApplication>
-#include <QQmlApplicationEngine>
-#include "wizbus.h"
-#include "wizbus_basic.h"
+#include"EcuWidget.h"
+#include"wizbus_basic.h"
+#include"lasaLog.h"
+#include<QApplication>
+#include<QApplication>
+#include<QProcess>
+#include<QDir>
+#include<QMessageBox>
+#include<QStandardPaths>
+#include<QTranslator>
+#include<QThread>
+#include<QDebug>
+
+static const char ICITS_ENGINE_NAME[] = "iEngine_Pro.exe";
+
+//通过执行系统命令来检查任务是否存在
+static bool isTaskExist(QString taskName)
+{
+    QString cmdStr, resStr;
+    QProcess pros;
+
+    cmdStr = "tasklist -fi \"imagename eq " + taskName + "\"";
+    pros.start(cmdStr);
+    pros.waitForFinished();
+    resStr = pros.readAllStandardOutput();
+    if (resStr.contains(taskName)) {
+        return true;
+    }
+    return false;
+}
+
+bool executeFile(QString f)
+{
+    QFileInfo file(f);
+    qDebug() << QObject::tr("f = %1").arg(f);
+    if(file.exists()) {
+        QProcess busEngine;
+        busEngine.startDetached("\"" + f + "\"");
+        QThread::msleep(1000);
+        return true;
+    }
+    return false;
+}
+
+bool openBusEngine(){
+    if (isTaskExist(ICITS_ENGINE_NAME)) {
+        return true;
+    }
+
+    // not already exist, try to execute
+    //QSettings settings;
+    QString path = qApp->applicationDirPath()+"/";
+    if (executeFile(path + ICITS_ENGINE_NAME) == true) {
+        return true;
+    }
+
+    QString appPath=qApp->applicationDirPath();  //IENGINE 和businsight 放在同一个目录下
+    if (executeFile(appPath + ICITS_ENGINE_NAME)) {
+        return true;
+    }
+
+    return false;
+}
 
 int main(int argc, char *argv[])
 {
-    wbLibInit();
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
-#endif
-    QGuiApplication app(argc, argv);
-
-    QQmlApplicationEngine engine;
-    qmlRegisterType<Wizbus>("Wizbus.components",1,0,"Wizbus");
-    const QUrl url(QStringLiteral("qrc:/main.qml"));
-    QObject::connect(&engine, &QQmlApplicationEngine::objectCreated,
-        &app, [url](QObject *obj, const QUrl &objUrl) {
-            if (!obj && url == objUrl)
-                QCoreApplication::exit(-1);
-        }, Qt::QueuedConnection);
-    engine.load(url);
-
-    int ret= app.exec();
-    wbLibExit();
+    //qInstallMessageHandler(outputMessage);//安装日志输出函数
+    QApplication a(argc, argv);
+    openBusEngine();
+    auto initRet{wbLibInit()};
+    sainfo<<"wbLibInit:"<<initRet;
+    EcuWidget w;
+    w.show();
+    auto ret{a.exec()};
+    auto exitRet{wbLibExit()};
+    sainfo<<"wbLibExit:"<<exitRet;
     return ret;
 }
