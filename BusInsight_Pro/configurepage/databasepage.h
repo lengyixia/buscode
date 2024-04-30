@@ -10,6 +10,8 @@ class DatabasePage;
 class DatabaseLoadRow;
 class QVBoxLayout;
 
+//该类对应着程序的“数据库设定”界面
+//主要功能：给网络接口加载需要的数据库
 class DatabasePage : public QDialog
 {
     Q_OBJECT

@@ -6,6 +6,8 @@
 #include <QStandardItemModel>
 class CanPeriodicMessage;
 
+//CAN消息模型
+//主要功能：存储了CAN消息发送中可以修改的字段，搭配QTableView进行数据的显示
 class CanMsgModel : public QAbstractTableModel
 {
     Q_OBJECT

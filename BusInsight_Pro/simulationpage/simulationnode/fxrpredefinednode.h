@@ -5,7 +5,8 @@
 class FxrPeriodicMessage;
 class FxrConfigurationWidget;
 
-//FlexRay预定义节点
+//仿真页面中FlexRay的预定义节点
+//主要功能：绘制界面上的预定义节点，保存了节点对应的FlexRay周期性消息的列表
 class FxrPredefinedNode : public VirtualNode
 {
     Q_OBJECT

@@ -5,6 +5,8 @@
 #include "canperiodicmessage.h"
 #include "canconfigurationwidget.h"
 
+//对应程序中“CAN仿真面板”的窗口
+//主要功能：添加添加信号即可发送对应的CAN消息，还可以修改信号值来修改CAN消息的RawData
 class CanPanelWidget : public PanelWidget
 {
     Q_OBJECT

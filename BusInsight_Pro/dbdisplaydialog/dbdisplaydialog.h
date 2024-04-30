@@ -12,6 +12,8 @@ namespace Ui {
 class DbDisplayDialog;
 }
 
+//展示数据库信息的对话框的基类
+//子类需要重写buildModels函数，并添加获取选择结果的函数即可
 class DbDisplayDialog : public QDialog
 {
     Q_OBJECT

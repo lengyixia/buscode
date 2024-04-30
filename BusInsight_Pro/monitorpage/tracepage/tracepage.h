@@ -20,7 +20,8 @@ namespace Ui {
 class TracePage;
 }
 
-//Trace界面，用于显示从sdk中收到的数据
+//对应程序中的“消息监控窗口”
+//主要功能：显示从sdk中收到的数据
 class TracePage : public QWidget
 {
     Q_OBJECT

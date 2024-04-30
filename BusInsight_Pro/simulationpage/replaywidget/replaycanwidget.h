@@ -14,10 +14,11 @@ namespace Ui {
 class ReplayCanWidget;
 }
 
+//对应程序中“日志回放”窗口
+//主要功能：解析用户选择的日志，并根据用户的设置来回放日志中的数据
 class ReplayCanWidget : public QWidget
 {
     Q_OBJECT
-
 public:
     explicit ReplayCanWidget(QWidget *parent = nullptr);
     ~ReplayCanWidget();

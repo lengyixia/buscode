@@ -5,6 +5,8 @@
 class CanConfigurationWidget;
 class CanPeriodicMessage;
 
+//对应程序中的“CAN消息窗口”
+//主要功能：供用户发送自定义的CAN消息
 class SendCanMsgWidget : public QWidget
 {
     Q_OBJECT

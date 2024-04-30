@@ -4,6 +4,8 @@
 #include <QStyledItemDelegate>
 class CanPeriodicMessage;
 
+//CAN信号的代理
+//主要功能：配合CAN信号模型使用，方便用户操作
 class CanSigDelegate : public QStyledItemDelegate
 {
 public:

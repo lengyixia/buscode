@@ -11,6 +11,8 @@ namespace Ui {
 class DeviceConfig;
 }
 
+//界面中“硬件设置”对应的窗口
+//主要功能：设置可以保存至下位机中的一些参数
 class DeviceConfig : public QDialog
 {
 	Q_OBJECT
@@ -46,7 +48,6 @@ private:
 
     bool isUpload =false;
     bool isDownload =false;
-    void sendHexStrCmd(const QString &hexStr);
 
     std::vector<wizbus::SamplePoint_T> aSamplePoint;
     std::vector<wizbus::SamplePoint_T> dSamplePoint;

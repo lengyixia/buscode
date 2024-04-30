@@ -20,6 +20,8 @@ struct LinStatisticsData
     quint64 discardFrameCount = 0;  //丢弃帧
 };
 
+//对应着程序中的“LIN统计窗口”
+//主要功能：显示各个LIN接口的需要统计（对应着LINStatisticsData结构体中的字段）的内容
 class LinStatisticsWidget : public QWidget
 {
     Q_OBJECT

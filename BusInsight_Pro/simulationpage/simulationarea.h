@@ -7,6 +7,8 @@
 class CanPredefinedNode;
 class VirtualNode;
 
+//仿真区域，对应者仿真页面中的每一页
+//主要功能：控制总线和各个节点的显示位置
 class SimulationArea : public QScrollArea
 {
     Q_OBJECT

@@ -9,6 +9,8 @@ namespace Ui {
 class InterfacePage;
 }
 
+//该类对应着程序的“通道设置”界面
+//主要功能：设置当前项目中各种协议接口需要用到的最大数量
 class InterfacePage : public QDialog
 {
     Q_OBJECT

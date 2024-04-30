@@ -31,8 +31,8 @@ MappingPage::~MappingPage()
     delete ui;
 }
 
-/// @date: 2024.04.26 change by whm
-/// @brief:根据项目文件存储的映射信息，重新设置映射
+//加载新项目时会调用该函数
+//根据项目文件存储的映射信息，重新设置映射
 void MappingPage::resetMapping(const QMap<QString,QString> &vrMap)
 {
     for(auto &mapRow : m_mappingLoadRowList)
@@ -57,25 +57,29 @@ void MappingPage::showEvent(QShowEvent *)
     }
 }
 
-//设置Can映射控件的行数
+//当项目重新设置可用的CAN接口时会调用的槽函数
+//界面会重新设置加载CAN映射控件的行数
 void MappingPage::onCanNumChange(int num)
 {
     setControlRowNum(Channel::CanChannel,ui->canLayout,"CAN",num);
 }
 
-//设置LIN映射控件的行数
+//当项目重新设置可用的LIN接口时会调用的槽函数
+//界面会重新设置加载LIN映射控件的行数
 void MappingPage::onLinNumChange(int num)
 {
     setControlRowNum(Channel::LinChannel,ui->linLayout,"LIN",num);
 }
 
-//设置FlexRay映射控件的行数
+//当项目重新设置可用的FlexRay接口时会调用的槽函数
+//界面会重新设置加载FlexRay映射控件的行数
 void MappingPage::onFxrNumChange(int num)
 {
     setControlRowNum(Channel::FxrChannel,ui->flexrayLayout,"FlexRay",num);
 }
 
-//设置Ethernet映射控件的行数
+//当项目重新设置可用的Ethernet接口时会调用的槽函数
+//界面会重新设置加载Ethernet映射控件的行数
 void MappingPage::onEthNumChange(int num)
 {
     setControlRowNum(Channel::EthChannel,ui->ethernetLayout,"Ethernet",num);
@@ -162,7 +166,6 @@ void MappingPage::on_okBtn_clicked()
     bindAll();
 }
 
-//关闭窗口
 void MappingPage::on_closeBtn_clicked()
 {
     close();

@@ -8,6 +8,8 @@
 #include <QMap>
 class BusDataFrame;
 
+//解析BLF日志的类
+//主要功能：提供解析各种帧的函数，可以方便的计算出界面中需要显示的3种时间
 class BlfLogParser
 {
 public:

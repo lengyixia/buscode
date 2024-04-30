@@ -103,6 +103,8 @@ bool BlfLogWritter::initCanHead()
     return true;
 }
 
+//blf可以给日志设置一个开始的时间，方便replay和logView使用
+//但该时间只能精确到毫秒
 bool BlfLogWritter::setCurrentTime(qint64 startTime)
 {
     /// @date: 2024.02.29 change by jyq
@@ -160,9 +162,10 @@ void BlfLogWritter::closeFile()
 
 void BlfLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int chnIdx)
 {
-
     if(frame->rxMsg->option.CanOption.option & 0x80)//canfd
     {
+        //如果该帧的时间小于第一帧的时间，说明当前是多个设备再收发数据，直接记为0即可
+        //写入blf日志进行存储的时间单位为纳秒，BusDataFrame中存储的项目时间为微秒，需要转换
         m_canFdFrm.mHeader.mObjectTimeStamp = (frame->absolutTime >= m_firstTime) ? (frame->absolutTime - m_firstTime) * 1000 : 0;
         m_canFdFrm.mChannel = chnIdx;
         m_canFdFrm.mDLC = dataSize2Dlc(frame->rxMsg->dataLeng);

@@ -5,7 +5,8 @@
 class CanPeriodicMessage;
 class CanConfigurationWidget;
 
-//can预定义节点
+//仿真页面中CAN的预定义节点
+//主要功能：绘制界面上的预定义节点，保存了节点对应的CAN周期性消息的列表
 class CanPredefinedNode : public VirtualNode
 {
     Q_OBJECT

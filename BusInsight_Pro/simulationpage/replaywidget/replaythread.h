@@ -11,7 +11,8 @@
 #include <QMutex>
 #include <QQueue>
 
-//日志解析线程
+//日志解析线程，在“ReplayCanWidget”窗口中使用
+//主要功能：在独立的线程中，解析用户选择的日志文件
 class ReplayParseThread : public QThread
 {
     Q_OBJECT

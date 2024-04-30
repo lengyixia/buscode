@@ -3,6 +3,8 @@
 
 #include "dbdisplaydialog.h"
 
+//LIN消息选择对话框
+//主要功能：在LIN消息配置界面中点击第一列可以通过该窗口来选择一条LIN消息
 class LinMsgDisplayDialog : public DbDisplayDialog
 {
     Q_OBJECT

@@ -8,6 +8,8 @@
 class AllMsgRecver;
 class BusDataFrame;
 
+//使用AppSingleton封装成单例对象
+//主要功能：创建一个接收消息的线程，并不断的通过AllMsgRecver对象来接收sdk收到的周期性消息
 class PeriodicMsgReceiver : public QObject
 {
     Q_OBJECT

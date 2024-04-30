@@ -60,25 +60,29 @@ void DatabasePage::resetDbFilePath(const QMap<QString, QString> &pathMap)
     }
 }
 
-//设置加载CAN数据库控件的行数
+//当项目重新设置可用的CAN接口时会调用的槽函数
+//界面会重新设置加载CAN数据库控件的行数
 void DatabasePage::onCanNumChange(int num)
 {
     setControlRowNum(Channel::CanChannel,ui->canLayout,"CAN",num);
 }
 
-//设置加载LIN数据库控件的行数
+//当项目重新设置可用的LIN接口时会调用的槽函数
+//界面会重新设置加载LIN数据库控件的行数
 void DatabasePage::onLinNumChange(int num)
 {
     setControlRowNum(Channel::LinChannel,ui->linLayout,"LIN",num);
 }
 
-//设置加载FlexRay数据库控件的行数
+//当项目重新设置可用的FlexRay接口时会调用的槽函数
+//界面会重新设置加载FlexRay数据库控件的行数
 void DatabasePage::onFxrNumChange(int num)
 {
     setControlRowNum(Channel::FxrChannel,ui->flexrayLayout,"FlexRay",num);
 }
 
-//设置加载Ethernet数据库控件的行数
+//当项目重新设置可用的Ethernet接口时会调用的槽函数
+//界面会重新设置加载Ethernet数据库控件的行数
 void DatabasePage::onEthNumChange(int num)
 {
     setControlRowNum(Channel::EthChannel,ui->ethernetLayout,"Ethernet",num);
@@ -90,7 +94,7 @@ void DatabasePage::on_closeBtn_clicked()
     close();
 }
 
-//传入协议类型前缀(如CAN、LIN)和接口数量
+//传入协议类型前缀(如CAN、LIN等)和接口数量
 //将加载数据库控件的行数增加或缩减至该数量
 void DatabasePage::setControlRowNum(Channel::ChannelType type, QVBoxLayout *layout, const QString &prefix, int num)
 {

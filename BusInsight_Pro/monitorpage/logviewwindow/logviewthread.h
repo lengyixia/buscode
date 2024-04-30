@@ -7,6 +7,7 @@
 class BusDataFrame;
 
 //供日志查看界面使用
+//主要功能：解析出日志中所有的总线数据信息
 class LogViewThread : public QThread
 {
     Q_OBJECT

@@ -4,6 +4,8 @@
 #include "busnode.h"
 class QMenu;
 
+//根节点
+//主要功能：显示仿真总线对应的端口
 class RootNode : public BusNode
 {
     Q_OBJECT

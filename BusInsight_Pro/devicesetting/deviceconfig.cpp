@@ -237,7 +237,6 @@ void DeviceConfig::on_treeWidget_itemClicked(QTreeWidgetItem *item, int column)
     }
 }
 
-
 void DeviceConfig::on_cansamplepoint(int index)
 {
     ui->leCan1BtPrs->setText(QString::number(aSamplePoint[index].pro_seg,10));
@@ -371,17 +370,6 @@ void DeviceConfig::on_cbFR1Controller_currentIndexChanged(int index)
 {
     if(index==-1) return;
     queryFxrDbHelper(ui->fxrGroupBox->title());
-}
-
-void DeviceConfig::sendHexStrCmd(const QString &hexStr)
-{
-    QString baHexStr = hexStr.simplified().replace(" ", "");
-
-    if (baHexStr.isEmpty()) {
-        return;
-    }
-    QString curDevName = ui->availableDevice->currentText();
-    wbSendRawDataStrToDev((const wb_int8_t *)curDevName.toLatin1().data(),(wb_uint8_t*)baHexStr.toLatin1().data());
 }
 
 int DeviceConfig::getSampleList(const QString &rChnName,wb_uint64_t rate, bool isDataField)

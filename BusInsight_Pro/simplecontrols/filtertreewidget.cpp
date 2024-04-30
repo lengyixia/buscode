@@ -16,7 +16,7 @@ static void setItemData(QTreeWidgetItem *item, const QStringList &datas,bool che
     item->setCheckState(0,checked ? Qt::Checked : Qt::Unchecked);
 }
 
-void appendDataHelp(QMap<QString,QPair<int,QTreeWidgetItem*>> &m,const QString &key,bool isFiltered)
+void appendDataHelp(QMap<QString,QPair<quint64,QTreeWidgetItem*>> &m,const QString &key,bool isFiltered)
 {
     if(!m.contains(key)) m.insert(key,qMakePair(0,nullptr));
     if(!isFiltered) ++m[key].first;
@@ -60,7 +60,7 @@ void setParentItemChecked(QTreeWidgetItem *pItem)
         pItem->setCheckState(0,Qt::PartiallyChecked);
 }
 
-static void updateUiHelp(QMap<QString,QPair<int,QTreeWidgetItem*>> &m,QTreeWidgetItem *pItem,int idx,TraceFilterData &data)
+static void updateUiHelp(QMap<QString,QPair<quint64,QTreeWidgetItem*>> &m,QTreeWidgetItem *pItem,int idx,TraceFilterData &data)
 {
     for(auto it = m.begin();it!=m.end();++it)
     {
