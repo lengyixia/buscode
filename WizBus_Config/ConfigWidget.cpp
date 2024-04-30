@@ -215,6 +215,47 @@ void ConfigWidget::getFunctions()
     }
 }
 
+void ConfigWidget::setName()
+{
+    wb_int8_t callbackArray0[ARRAY_LEN]{0};
+    wb_uint16_t arrayLen0{ARRAY_LEN};
+    auto ret0{wbGetDevNames(callbackArray0,arrayLen0)};
+    sainfo<<"wbGetDevNames:"<<ret0;
+    if(ret0!=0)
+        return;
+    QString resp0{callbackArray0};
+    sainfo<<"resp:"<<resp0;
+    if(resp0.isEmpty())
+        return;
+    auto lastName{resp0};
+
+    QByteArray cmd;
+    cmd.append(0xaf);
+    cmd.append(0x80);
+    cmd.append(0xb7);
+    foreach(auto const& item,ui->comboBox_name->currentText())
+    {
+        cmd.append(item.toLatin1());
+    }
+    wb_uint8_t callbackArray[ARRAY_LEN]{0};
+    wb_uint16_t arrayLen{ARRAY_LEN};
+    auto ret{wbSendCommandWaitResponse(lastName.toLatin1().data(),
+                                       (wb_uint8_t*)cmd.data(),
+                                       cmd.size(),
+                                       callbackArray,
+                                       &arrayLen,
+                                       1000)};
+    sainfo<<"setName:"<<ret;
+    if(ret!=0)
+        return;
+    QByteArray resp{(char*)callbackArray,arrayLen};
+    resp.chop(10);
+    resp.remove(0,3);
+    sainfo<<"resp:"<<resp;
+
+    getName();
+}
+
 void ConfigWidget::setSerialNumb()
 {
     QByteArray cmd;
@@ -387,6 +428,7 @@ QString ConfigWidget::getMacFromUI()
 
 void ConfigWidget::on_pushButton_apply_clicked()
 {
+    setName();
     setSerialNumb();
     setMac();
     setModel();

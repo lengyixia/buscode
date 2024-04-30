@@ -21,13 +21,9 @@ public:
 
 private slots:
     void on_pushButton_refresh_clicked();
-
     void on_pushButton_apply_clicked();
-
     void on_pushButton_editModel_clicked();
-
     void on_pushButton_editCustom_clicked();
-
     void on_lineEdit_mac0_textChanged(const QString &arg1);
     void on_lineEdit_mac1_textChanged(const QString &arg1);
     void on_lineEdit_mac2_textChanged(const QString &arg1);
@@ -54,6 +50,7 @@ private:
     void getCustom();
     void getFunctions();
 
+    void setName();
     void setSerialNumb();
     void setMac();
     void setModel();
