@@ -119,6 +119,10 @@ void ReplayParseThread::ReplayBlfFrames()
             bSuccess = bSuccess && BLReadObjectSecure(m_blfFile,&fxrFrm.mHeader.mBase,sizeof(fxrFrm));
             if(needParse(fxrFrm)) dataframe = m_blp.parseObjectToFxrFrame(fxrFrm);
             bSuccess = bSuccess && BLFreeObject(m_blfFile,&fxrFrm.mHeader.mBase);
+
+            //跳过一帧
+            BLPeekObject(m_blfFile, &base);
+            BLSkipObject(m_blfFile, &base);
             break;
         }
         default:

@@ -242,9 +242,11 @@ AscLogWritter::AscLogWritter(const QString &fileName, int maxLogFileNumber, int 
     , m_fileName(fileName)
     , m_maxLogFileNumber(maxLogFileNumber)
     , m_maxLogFileSize(maxLogFileSize*1024*1024)
-    ,m_mode(QIODevice::WriteOnly | QIODevice::Text)
-    ,m_stream(new QTextStream)
+    , m_mode(QIODevice::WriteOnly | QIODevice::Text)
+    , m_stream(new QTextStream)
 {
+    openFile();
+    m_stream->setDevice(m_file);
 }
 
 AscLogWritter::~AscLogWritter()
@@ -266,14 +268,16 @@ bool AscLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
     }
 
     if (m_isFirstWrite) {
-        if (!openFile()) {
+//        if (!openFile()) {
+//            return false;
+//        }
+        if(m_file){
+//            m_stream->setDevice(m_file);
+            m_isFirstWrite = false;
+            m_firstTime = frame->currentTime;
+            writeHead();
+        }else
             return false;
-        }
-        m_stream->setDevice(m_file);
-        m_isFirstWrite = false;
-
-        m_firstTime = frame->currentTime;
-        writeHead();
     }
     QStringList list = frame->vChnName.split("-");
     if(list.size()!=2) return false;
@@ -286,11 +290,13 @@ bool AscLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
 
     //如果文件大小限制 m_maxFileSize 大于零，并且当前文件大小 m_fileSize 超过了设置的最大文件大小，
     //则需要进行文件滚动操作
-    if ((m_maxLogFileSize > 0) && (m_fileSize > m_maxLogFileSize)) {
-        if (!rollOver()) {
-            return false;
-        }
-    }
+//    if ((m_maxLogFileSize > 0) && (m_fileSize > m_maxLogFileSize)) {
+//        if (!rollOver()) {
+//            return false;
+//        }
+//    }
+
+    return true;
 }
 
 void AscLogWritter::closeFile()
@@ -320,8 +326,8 @@ bool AscLogWritter::openFile()
     }
     qInfo() << "filename : "<<m_fileName;
 
-    m_file = new QFile(m_fileName);
-    qInfo() << "filename : "<<m_fileName;
+    m_file = new QFile(fileName);
+    qInfo() << "filename : "<<fileName;
     if (!m_file->open(m_mode)) {
         return false;
     }
@@ -462,14 +468,87 @@ void AscLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame, in
     writeNewLine();
 }
 
-void AscLogWritter::writeLinFrame(const std::shared_ptr<BusDataFrame> &frame, int chnIdx)
+void AscLogWritter::writeLinFrame(const std::shared_ptr<BusDataFrame> &, int)
 {
-
+    //lin的asc格式暂未做，网上来看暂未找到lin的asc格式资料
+    return;
 }
 
 void AscLogWritter::writeFxrFrame(const std::shared_ptr<BusDataFrame> &frame, int chnIdx)
 {
+    QString space = " ";
 
+    QString timeStamp = QString("%1.%2").arg((frame->currentTime - m_firstTime)/1000000).arg((frame->currentTime - m_firstTime)%1000000,6,10,QChar('0'));
+    qInfo() << "timestamp : "<< timeStamp;
+    QString eventType = "RMSG";
+    QString busType = "Fr";
+    quint32 channelMask = chnIdx;
+
+//    //in xbusframe 1 means channelB, 2 means channelA.....
+//    if (channelMask == 2) {
+//        channelMask = 1;
+//    } else if (channelMask == 1) {
+//        channelMask = 2;
+//    }
+
+    quint32 channelNr = 1;
+    quint32 clusterNr = 0;
+    quint32 clientID = 0;
+    QString slotID = QString::number(frame->rxMsg->m_Id.flexrayId.slotId,16);
+    QString cycle = QString::number(frame->rxMsg->option.FrOption.cycleCount);
+    QString dir = frame->rxMsg->isTx ? "Tx" : "Rx";
+    quint32 reserved = 0;
+    quint32 flags = 0;
+    flags |= FLAG_DATA_VALID;
+    flags |= FLAG_SEPARATE_LOGGING;
+    QString strFlags = QString::number(flags, 16);
+    quint32 CC_Type = 0;
+    quint32 CC_Data = 0;
+    quint32 headerCRC = 0;
+    QString name = "x";
+    QString payloadLength = QString::number(frame->rxMsg->dataLeng,16);
+    QString bufLength = payloadLength;
+    QByteArray data = QByteArray::fromRawData(reinterpret_cast<const char*>(frame->rxMsg->data), frame->rxMsg->dataLeng);
+    QString msgData = formatByteArray(&data);
+
+    quint32 frameCRC = 0;
+    quint32 spyFlag = 0;
+    quint32 frameLengthNS = 0;
+
+    //11 means all temporarily fixed fileds size(because we don't need them now, maybe change in the future)
+    //22 means 22 blanks size
+    quint32 oneLineSize = timeStamp.size() + busType.size() + eventType.size() + 11 + slotID.size()
+                + cycle.size() + dir.size() + strFlags.size() + payloadLength.size() + bufLength.size()
+                + msgData.size() + 22;
+
+    m_fileSize += oneLineSize;
+
+    //adjust if need to add pdu log
+    {
+        quint32 pduFlags = flags;
+        pduFlags |= FLAG_PDU_EVENT;
+        pduFlags |= FLAG_PDU_VALID;
+        pduFlags &= ~FLAG_SEPARATE_LOGGING;
+        QString strPduFlags = QString::number(pduFlags, 16);
+
+        //the last "0" just fixed temporary means a pdu don't have an update bit
+        (*m_stream) << timeStamp << space << busType << space << "PDU" << space << clusterNr << space
+                    << clientID << space << channelNr << space << channelMask << space << slotID << space
+                    << cycle << space << dir << space << reserved << space << strPduFlags << space
+                    << CC_Type << space << CC_Data << space << headerCRC << space << name << space
+                    << payloadLength << space << bufLength << space << msgData << space << frameCRC << space
+                    << spyFlag << space << frameLengthNS << space << "0" << endl;
+
+        m_fileSize += oneLineSize;
+
+    }
+
+    (*m_stream) << timeStamp << space << busType << space << eventType << space << clusterNr << space
+                << clientID << space << channelNr << space << channelMask << space << slotID << space
+                << cycle << space << dir << space << reserved << space << strFlags << space
+                << CC_Type << space << CC_Data << space << headerCRC << space << name << space
+                << payloadLength << space << bufLength << space << msgData << space << frameCRC << space
+                << spyFlag << space << frameLengthNS << endl;
 }
 
 QString AscLogWritter::formatHexNumber(uint64_t input)
