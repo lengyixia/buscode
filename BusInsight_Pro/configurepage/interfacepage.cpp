@@ -18,6 +18,8 @@ InterfacePage::~InterfacePage()
     delete ui;
 }
 
+//窗口显示时调用，将控制各个接口数量的combox的当前值，设置为当前项目的数量
+//如果上一次修改了设置但点击了取消，再次打开会还原设置
 void InterfacePage::showEvent(QShowEvent *)
 {
     ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
@@ -31,9 +33,10 @@ void InterfacePage::showEvent(QShowEvent *)
     ui->ethNumCmb->setCurrentText(QString::number(ethNum));
 }
 
+//初始化项目接口可选择的数量
+//除了flexray，其他协议类型的接口数量都为2的倍速
 void InterfacePage::initBusNumGroupBox()
 {
-    //设置各个总线的最大数量
     for(int i =0;i<=ProjectObject::m_canMaxNum;i+=2)
     {
         ui->canNumCmb->addItem(QString::number(i));
@@ -52,6 +55,8 @@ void InterfacePage::initBusNumGroupBox()
     }
 }
 
+//点击确定按钮执行的槽函数
+//将项目的接口数量改为用户新设置的数量
 void InterfacePage::on_ok_clicked()
 {
     int canNum = ui->canNumCmb->currentText().toInt();

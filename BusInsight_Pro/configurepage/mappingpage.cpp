@@ -31,6 +31,8 @@ MappingPage::~MappingPage()
     delete ui;
 }
 
+//加载新项目时会调用该函数
+//根据项目文件存储的映射信息，重新设置映射
 void MappingPage::resetMapping(const QMap<QString,QString> &vrMap)
 {
     for(auto &mapRow : m_mappingLoadRowList)
@@ -41,6 +43,7 @@ void MappingPage::resetMapping(const QMap<QString,QString> &vrMap)
     bindAll();
 }
 
+//为了确保上一次修改了设置但点击了取消，再次打开会还原
 void MappingPage::showEvent(QShowEvent *)
 {
     QMap<QString,QString> connMap = AppSingleton<DeviceLinkManager>::instance().getDevConnMap();
@@ -54,26 +57,35 @@ void MappingPage::showEvent(QShowEvent *)
     }
 }
 
+//当项目重新设置可用的CAN接口时会调用的槽函数
+//界面会重新设置加载CAN映射控件的行数
 void MappingPage::onCanNumChange(int num)
 {
     setControlRowNum(Channel::CanChannel,ui->canLayout,"CAN",num);
 }
 
+//当项目重新设置可用的LIN接口时会调用的槽函数
+//界面会重新设置加载LIN映射控件的行数
 void MappingPage::onLinNumChange(int num)
 {
     setControlRowNum(Channel::LinChannel,ui->linLayout,"LIN",num);
 }
 
+//当项目重新设置可用的FlexRay接口时会调用的槽函数
+//界面会重新设置加载FlexRay映射控件的行数
 void MappingPage::onFxrNumChange(int num)
 {
     setControlRowNum(Channel::FxrChannel,ui->flexrayLayout,"FlexRay",num);
 }
 
+//当项目重新设置可用的Ethernet接口时会调用的槽函数
+//界面会重新设置加载Ethernet映射控件的行数
 void MappingPage::onEthNumChange(int num)
 {
     setControlRowNum(Channel::EthChannel,ui->ethernetLayout,"Ethernet",num);
 }
 
+//找到没有被绑定的真实端口，并根据协议类型，填写到真实端口为空的控件上
 void MappingPage::on_autoBtn_clicked()
 {
     QList<Channel> unusedList = AppSingleton<DeviceLinkManager>::instance().getUnusedChnList();
@@ -121,6 +133,7 @@ void MappingPage::on_autoBtn_clicked()
     }
 }
 
+//根据界面上的设置对端口的绑定重新设置
 void MappingPage::on_okBtn_clicked()
 {
     bool flag = true;
@@ -158,6 +171,8 @@ void MappingPage::on_closeBtn_clicked()
     close();
 }
 
+/// @date: 2024.04.26 change by whm
+/// @brief:遍历所有端口绑定的控件，如果真实Channel名称为空就解绑；如果没有重新设置就跳过；如果重新设置就绑定为新的Channel
 void MappingPage::bindAll()
 {
     DeviceLinkManager &dlManager = AppSingleton<DeviceLinkManager>::instance();
@@ -191,6 +206,9 @@ void MappingPage::bindAll()
     }
 }
 
+/// @date: 2024.04.26 change by whm
+/// @brief:传入协议类型前缀(如CAN、LIN)和接口数量
+/// 将加载数据库控件的行数增加或缩减至该数量
 void MappingPage::setControlRowNum(Channel::ChannelType type, QVBoxLayout *layout, const QString &prefix,int num)
 {
     int count = layout->count();

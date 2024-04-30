@@ -5,6 +5,8 @@
 #include "channel.h"
 class QMenu;
 
+//仿真页面中的添加节点
+//主要功能：左键单机时发出一个新号
 class AddNode : public BusNode
 {
     Q_OBJECT

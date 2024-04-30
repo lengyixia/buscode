@@ -4,6 +4,8 @@
 #include "dbdisplaydialog.h"
 #include "FibexKey.h"
 
+//FlexRay消息选择对话框
+//主要功能：在FlexRay消息配置界面中点击第一列可以通过该窗口来选择一条FlexRay消息
 class FxrMsgDisplayDialog : public DbDisplayDialog
 {
     Q_OBJECT

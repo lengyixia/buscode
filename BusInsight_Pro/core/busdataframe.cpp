@@ -10,6 +10,7 @@
 #include "wizbus_flexray.h"
 #include "wizbus_error.h"
 
+//用于计算项目时间和间隔时间的类
 class BusDataFrameImpl
 {
 public:
@@ -167,6 +168,7 @@ QString BusDataFrame::getInfo()
     return "Other Error";
 }
 
+//返回帧对应的key，该key可以区分是否为同一帧。计算和上一帧间隔的时间会用到
 QString BusDataFrame::getFrameKey()
 {
     if(rxMsg->protocol == BusCAN)

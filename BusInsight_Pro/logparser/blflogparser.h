@@ -8,6 +8,8 @@
 #include <QMap>
 class BusDataFrame;
 
+//解析BLF日志的类
+//主要功能：提供解析各种帧的函数，可以方便的计算出界面中需要显示的3种时间
 class BlfLogParser
 {
 public:
@@ -23,6 +25,20 @@ private:
     qint64 calCurrentTime(qint64 absolutTime);
     qint64 m_recordTime;  //文件录制时间(目前也是第一帧的时间)
     QMap<QString,qint64> m_lastTimeMap;
+};
+
+class AscLogParser
+{
+public:
+    AscLogParser();
+    std::shared_ptr<BusDataFrame> parseObjectToFrame(QString &line);
+private:
+    qint64 calRelativeTime(const QString &key, qint64 absolutTime);
+    qint64 calCurrentTime(qint64 absolutTime);
+    QMap<QString,qint64> m_lastTimeMap;
+
+    quint64 m_originalTimeStamp;
+    QMap<QString, int> monthMap;
 };
 
 #endif // BLFLOGPARSER_H

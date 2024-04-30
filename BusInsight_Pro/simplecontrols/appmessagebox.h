@@ -7,10 +7,11 @@ namespace Ui {
 class AppMessageBox;
 }
 
+/// @date: 2024.04.26 change by whm
+/// @brief:自定义的提示对话框
 class AppMessageBox : public QDialog
 {
     Q_OBJECT
-
 public:
     explicit AppMessageBox(const QString &title,const QString &content,const QStringList &btnNames,const QString &iconPath,QWidget *parent = nullptr);
     ~AppMessageBox();

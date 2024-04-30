@@ -5,6 +5,7 @@
 class BusDataFrame;
 class TraceFilterData;
 
+//用于trace中过滤数据的控件
 class FilterTreeWidget : public QTreeWidget
 {
     Q_OBJECT
@@ -33,10 +34,10 @@ private slots:
 private:
     TraceFilterData &m_filterData;
     QList<QTreeWidgetItem*> m_parentItemList;
-    QMap<QString,QPair<int,QTreeWidgetItem*>> m_chnMap;
-    QMap<QString,QPair<int,QTreeWidgetItem*>> m_typeMap;
-    QMap<QString,QPair<int,QTreeWidgetItem*>> m_dirMap;
-    QMap<QString,QPair<int,QTreeWidgetItem*>> m_idMap;
+    QMap<QString,QPair<quint64,QTreeWidgetItem*>> m_chnMap;
+    QMap<QString,QPair<quint64,QTreeWidgetItem*>> m_typeMap;
+    QMap<QString,QPair<quint64,QTreeWidgetItem*>> m_dirMap;
+    QMap<QString,QPair<quint64,QTreeWidgetItem*>> m_idMap;
 };
 
 #endif // FILTERTREEWIDGET_H

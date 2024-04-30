@@ -13,6 +13,8 @@ namespace Ui {
 class CanConfigurationWidget;
 }
 
+//修改can消息数据的窗口
+//主要功能：CANECU节点双击，或创建SendCanMsg窗口时会出现该widget,可以修改can周期性消息
 class CanConfigurationWidget : public QWidget
 {
     Q_OBJECT

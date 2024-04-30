@@ -11,7 +11,8 @@
 #include <QMutex>
 #include <QQueue>
 
-//日志解析线程
+//日志解析线程，在“ReplayCanWidget”窗口中使用
+//主要功能：在独立的线程中，解析用户选择的日志文件
 class ReplayParseThread : public QThread
 {
     Q_OBJECT
@@ -38,6 +39,9 @@ private:
     bool needParse(bool isTx,const QString &vname,quint32 id);
     void appendDataToQueue();
 
+    void ReplayAscFrames();
+    void ReplayBlfFrames();
+
 private:
     QMutex &m_mutex;
     QQueue<std::shared_ptr<BusDataFrame>> &m_dataQueue;
@@ -47,6 +51,7 @@ private:
     HANDLE m_blfFile = INVALID_HANDLE_VALUE;
     QList<std::shared_ptr<BusDataFrame>> m_cacheList;
     BlfLogParser m_blp;
+    AscLogParser m_asp;
 };
 
 //日志发送线程

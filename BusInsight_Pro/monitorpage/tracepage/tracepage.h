@@ -13,12 +13,15 @@ class BusDataFrame;
 
 class FilterTreeWidget;
 class BlfLogWritter;
+class AscLogWritter;
 class QLineEdit;
 
 namespace Ui {
 class TracePage;
 }
 
+//对应程序中的“消息监控窗口”
+//主要功能：显示从sdk中收到的数据
 class TracePage : public QWidget
 {
     Q_OBJECT
@@ -74,6 +77,8 @@ private:
 
     FilterTreeWidget *m_filterTreeWidget = nullptr;
     BlfLogWritter *m_blfLogger = nullptr;
+    AscLogWritter *m_ascLogger = nullptr;
+
 
     //QMap<QString,double> m_lastRecvTimeMap;
 

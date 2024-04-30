@@ -29,6 +29,8 @@ struct CanStatisticsData
     quint64 tecCount = 0;
 };
 
+//对应着程序中的“CAN统计窗口”
+//主要功能：显示各个CAN接口的需要统计（对应着CanStatisticsData结构体中的字段）的内容
 class CanStatisticsWidget : public QWidget
 {
     Q_OBJECT

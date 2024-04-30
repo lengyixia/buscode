@@ -61,6 +61,7 @@ CarConfigWindow::~CarConfigWindow()
     sendStopCommand();
 }
 
+//根据文件的后缀来调用对应的解析函数
 bool CarConfigWindow::parseFile(const QString &fileName)
 {
     qDeleteAll(m_configData);
@@ -75,6 +76,7 @@ bool CarConfigWindow::parseFile(const QString &fileName)
     return false;
 }
 
+//从ini文件中读取car config参数
 bool CarConfigWindow::parseIniFile(const QString &fileName)
 {
     QSettings settings(fileName,QSettings::IniFormat);
@@ -99,6 +101,7 @@ bool CarConfigWindow::parseIniFile(const QString &fileName)
     return true;
 }
 
+//从xlsx文件中读取car config参数
 bool CarConfigWindow::parseXlsxFile(const QString &fileName)
 {
     m_isXlsxFile = true;
@@ -163,6 +166,8 @@ bool CarConfigWindow::parseXlsxFile(const QString &fileName)
     return true;
 }
 
+//xlsx需要加载两次不同的文件，加载完成后才能取得对应参数
+//这函数是处理第二次加载xlsx的加载
 bool CarConfigWindow::calXlsxFileResult()
 {
     QString cfgName = QFileDialog::getOpenFileName(this,
@@ -241,6 +246,7 @@ bool CarConfigWindow::calXlsxFileResult()
     return true;
 }
 
+//从vsysvar文件中读取car config参数
 bool CarConfigWindow::parseVsysvarFile(const QString &fileName)
 {
     QDomDocument document;
@@ -295,6 +301,7 @@ bool CarConfigWindow::parseVsysvarFile(const QString &fileName)
     return true;
 }
 
+//从carconfig文件中读取car config参数
 bool CarConfigWindow::parseCarconfigFile(const QString &fileName)
 {
     QDomDocument document;
@@ -336,6 +343,7 @@ bool CarConfigWindow::parseCarconfigFile(const QString &fileName)
     return true;
 }
 
+//根据解析文件得到的car config数据来创建car confige的配置控件
 void CarConfigWindow::createConfigControls()
 {
     QVBoxLayout *areaLayout = new QVBoxLayout(ui->scrollArea->widget());
@@ -383,6 +391,7 @@ void CarConfigWindow::createConfigControls()
     ui->scrollArea->widget()->setLayout(areaLayout);
 }
 
+//销毁所有的car confige的配置控件
 void CarConfigWindow::destoryConfigControls()
 {
     if(ui->scrollArea->widget()->layout())
@@ -398,6 +407,7 @@ void CarConfigWindow::destoryConfigControls()
     }
 }
 
+//设置CarConfig的运行状态
 void CarConfigWindow::setSendStatus(bool running)
 {
     ui->startBtn->setVisible(!running);
@@ -419,6 +429,7 @@ void CarConfigWindow::setSendStatus(bool running)
     }
 }
 
+//通过ccp计算出对应的value
 quint8 CarConfigWindow::getCCPConfigValue(quint32 ccp)
 {
     if(!m_configData.contains(ccp)) return 0;
@@ -444,6 +455,8 @@ quint8 CarConfigWindow::getCCPConfigValue(quint32 ccp)
     return 0;
 }
 
+//carconfig的数据需要一直更新CemBackBoneFr06和CemBackBoneFr23信号的两个值
+//这个通过skd修改完数据后再通知skd继续发送
 void CarConfigWindow::updateFrMsgSignal(const QString &frameName, const QList<QString> sigNames, const QVector<double> sigPhyValue)
 {
     const QString vChnName = ui->chnComboBox->currentText();
@@ -465,6 +478,7 @@ void CarConfigWindow::updateFrMsgSignal(const QString &frameName, const QList<QS
     if(ret!=SUCCESS) qDebug() << ret << rChnName << frameName;
 }
 
+//通知sdk停止发送carconfig数据
 void CarConfigWindow::sendStopCommand()
 {
     const QString vChnName = ui->chnComboBox->currentText();
@@ -477,6 +491,7 @@ void CarConfigWindow::sendStopCommand()
     if(ret!=SUCCESS) qDebug() << ret;
 }
 
+//修改页面中可选Channel的数量
 void CarConfigWindow::onFxrChnNumChange(int num)
 {
     int curIdx = ui->chnComboBox->currentIndex();
@@ -493,6 +508,7 @@ void CarConfigWindow::onFxrChnNumChange(int num)
     ui->chnComboBox->setCurrentIndex(newIdx);
 }
 
+//根据用户修改carconfig控件的选项来修改carconfig参数
 void CarConfigWindow::updateConfigValue()
 {
     QComboBox *cmb = qobject_cast<QComboBox*>(sender());
@@ -501,6 +517,7 @@ void CarConfigWindow::updateConfigValue()
     item->currentText = cmb->currentText();
 }
 
+//根据用户设置的Update Interval来定时更新CemBackBoneFr06和CemBackBoneFr23信号的值
 void CarConfigWindow::onTimeOut()
 {
     //frame06
@@ -533,7 +550,7 @@ void CarConfigWindow::onTimeOut()
     if(++m_blkId >= 0x49) m_blkId = 1;
 }
 
-//load
+//弹出对话框，供用户选择carconfig文件
 void CarConfigWindow::on_loadBtn_clicked()
 {
     const QString fileName = QFileDialog::getOpenFileName(this,
@@ -553,7 +570,7 @@ void CarConfigWindow::on_loadBtn_clicked()
     ui->startBtn->setEnabled(ret);
 }
 
-//clear
+//停止发送、清空路径、并删除所有carconfig的控件
 void CarConfigWindow::on_clearBtn_clicked()
 {
     on_stopBtn_clicked();
@@ -562,7 +579,7 @@ void CarConfigWindow::on_clearBtn_clicked()
     destoryConfigControls();
 }
 
-//start
+//运行carconfig功能
 void CarConfigWindow::on_startBtn_clicked()
 {
     const QString vChnName = ui->chnComboBox->currentText();
@@ -583,12 +600,13 @@ void CarConfigWindow::on_startBtn_clicked()
     setSendStatus(true);
 }
 
-//stop
+//停止发送
 void CarConfigWindow::on_stopBtn_clicked()
 {
     setSendStatus(false);
 }
 
+//隐藏界面
 void CarConfigWindow::on_closeBtn_clicked()
 {
     hide();

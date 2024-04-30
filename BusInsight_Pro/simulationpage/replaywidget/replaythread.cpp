@@ -5,6 +5,7 @@
 #include "conversion.h"
 #include <QElapsedTimer>
 #include <QMutexLocker>
+#include <QFile>
 
 static const int MaxDataQueSize = 5000;
 static const int CacheSize = 2000;
@@ -34,7 +35,7 @@ void ReplayParseThread::resetReplayInfo(const ReplayInfo &info)
 void ReplayParseThread::startParse()
 {
     m_running = true;
-    this->start();
+    this->start(QThread::HighPriority);
 }
 
 void ReplayParseThread::stopParse()
@@ -57,7 +58,7 @@ void ReplayParseThread::appendDataToQueue()
     m_cacheList.clear();
 }
 
-void ReplayParseThread::run()
+void ReplayParseThread::ReplayBlfFrames()
 {
     if(!openLogFile()) m_running = false;
     BOOL bSuccess = true;
@@ -88,43 +89,47 @@ void ReplayParseThread::run()
         std::shared_ptr<BusDataFrame> dataframe;
         switch (base.mObjectType)
         {
-            case BL_OBJ_TYPE_CAN_MESSAGE:
-            {
-                canFrm1.mHeader.mBase = base;
-                bSuccess = bSuccess && BLReadObjectSecure(m_blfFile, &canFrm1.mHeader.mBase, sizeof(canFrm1));
-                if(needParse(canFrm1)) dataframe = m_blp.parseObjectToCanFrame(canFrm1);
-                bSuccess = bSuccess && BLFreeObject(m_blfFile, &canFrm1.mHeader.mBase);
-                break;
-            }
-            case BL_OBJ_TYPE_CAN_FD_MESSAGE_64:
-            {
-                canFdFrm1.mHeader.mBase = base;
-                bSuccess = bSuccess && BLReadObjectSecure(m_blfFile, &canFdFrm1.mHeader.mBase, sizeof(canFdFrm1));
-                if(needParse(canFdFrm1)) dataframe = m_blp.parseObjectToCanFdFrame(canFdFrm1);
-                bSuccess = bSuccess && BLFreeObject(m_blfFile, &canFdFrm1.mHeader.mBase);
-                break;
-            }
-            case BL_OBJ_TYPE_LIN_MESSAGE2:
-            {
-                linFrm.mHeader.mBase = base;
-                bSuccess = bSuccess && BLReadObjectSecure(m_blfFile,&linFrm.mHeader.mBase,sizeof(linFrm));
-                if(needParse(linFrm)) dataframe = m_blp.parseObjectToLinFrame(linFrm);
-                bSuccess = bSuccess && BLFreeObject(m_blfFile,&linFrm.mHeader.mBase);
-                break;
-            }
-            case BL_OBJ_TYPE_FR_RCVMESSAGE_EX:
-            {
-                fxrFrm.mHeader.mBase = base;
-                bSuccess = bSuccess && BLReadObjectSecure(m_blfFile,&fxrFrm.mHeader.mBase,sizeof(fxrFrm));
-                if(needParse(fxrFrm)) dataframe = m_blp.parseObjectToFxrFrame(fxrFrm);
-                bSuccess = bSuccess && BLFreeObject(m_blfFile,&fxrFrm.mHeader.mBase);
-                break;
-            }
-            default:
-            {
-                bSuccess = bSuccess && BLSkipObject(m_blfFile, &base);
-                break;
-            }
+        case BL_OBJ_TYPE_CAN_MESSAGE:
+        {
+            canFrm1.mHeader.mBase = base;
+            bSuccess = bSuccess && BLReadObjectSecure(m_blfFile, &canFrm1.mHeader.mBase, sizeof(canFrm1));
+            if(needParse(canFrm1)) dataframe = m_blp.parseObjectToCanFrame(canFrm1);
+            bSuccess = bSuccess && BLFreeObject(m_blfFile, &canFrm1.mHeader.mBase);
+            break;
+        }
+        case BL_OBJ_TYPE_CAN_FD_MESSAGE_64:
+        {
+            canFdFrm1.mHeader.mBase = base;
+            bSuccess = bSuccess && BLReadObjectSecure(m_blfFile, &canFdFrm1.mHeader.mBase, sizeof(canFdFrm1));
+            if(needParse(canFdFrm1)) dataframe = m_blp.parseObjectToCanFdFrame(canFdFrm1);
+            bSuccess = bSuccess && BLFreeObject(m_blfFile, &canFdFrm1.mHeader.mBase);
+            break;
+        }
+        case BL_OBJ_TYPE_LIN_MESSAGE2:
+        {
+            linFrm.mHeader.mBase = base;
+            bSuccess = bSuccess && BLReadObjectSecure(m_blfFile,&linFrm.mHeader.mBase,sizeof(linFrm));
+            if(needParse(linFrm)) dataframe = m_blp.parseObjectToLinFrame(linFrm);
+            bSuccess = bSuccess && BLFreeObject(m_blfFile,&linFrm.mHeader.mBase);
+            break;
+        }
+        case BL_OBJ_TYPE_FR_RCVMESSAGE_EX:
+        {
+            fxrFrm.mHeader.mBase = base;
+            bSuccess = bSuccess && BLReadObjectSecure(m_blfFile,&fxrFrm.mHeader.mBase,sizeof(fxrFrm));
+            if(needParse(fxrFrm)) dataframe = m_blp.parseObjectToFxrFrame(fxrFrm);
+            bSuccess = bSuccess && BLFreeObject(m_blfFile,&fxrFrm.mHeader.mBase);
+
+            //跳过一帧
+            BLPeekObject(m_blfFile, &base);
+            BLSkipObject(m_blfFile, &base);
+            break;
+        }
+        default:
+        {
+            bSuccess = bSuccess && BLSkipObject(m_blfFile, &base);
+            break;
+        }
         }
         if(dataframe)
         {
@@ -139,6 +144,82 @@ void ReplayParseThread::run()
     if(!m_cacheList.isEmpty()) appendDataToQueue();
     m_running = false;
     qDebug() << "解析结束";
+}
+
+void ReplayParseThread::ReplayAscFrames()
+{
+    QFile m_file;
+    m_file.setFileName(m_replayInfo.filePath);
+    if(!m_file.open(QIODevice::ReadOnly))
+    {
+        qInfo() << "open file failed";
+        return;
+    }
+
+    // 获取文件行数
+    int lineCount = 0;
+    QTextStream in(&m_file);
+    while (!in.atEnd())
+    {
+        in.readLine();
+        ++lineCount;
+    }
+
+    m_file.seek(0);
+    std::shared_ptr<BusDataFrame> dataframe = nullptr;
+    qint64 linesRead = 1;
+    char buf[1024] = {0};
+    while (m_running && linesRead < lineCount &&
+           m_file.pos() != m_file.size() &&
+           m_file.readLine(buf, sizeof(buf)) != -1) {
+        QString str = QString::fromLocal8Bit(buf);
+        linesRead++;
+
+        dataframe = m_asp.parseObjectToFrame(str);
+
+        if(dataframe && needParse(dataframe->rxMsg->isTx, dataframe->vChnName, dataframe->getId()))
+        {
+            qInfo() << "data frame vname : "<<dataframe->vChnName;
+            if(m_replayInfo.isOnline)
+            {
+                dataframe->vChnName = m_replayInfo.channelMap[dataframe->vChnName];
+            }
+
+            m_cacheList.push_back(dataframe);
+        }
+
+        if(m_cacheList.size() >= CacheSize)
+        {
+            if(getQueueSize() < MaxDataQueSize) appendDataToQueue();
+            else
+            {
+                QThread::usleep(100);
+                continue;
+            }
+        }
+    }
+
+    if(!m_cacheList.isEmpty()) appendDataToQueue();
+    m_running = false;
+    qDebug() << "解析结束";
+}
+
+void ReplayParseThread::run()
+{
+    if(m_replayInfo.filePath.endsWith("asc",Qt::CaseInsensitive))
+    {
+        ReplayAscFrames();
+    }else if(m_replayInfo.filePath.endsWith("blf",Qt::CaseInsensitive))
+    {
+        ReplayBlfFrames();
+    }else if(m_replayInfo.filePath.endsWith("bin",Qt::CaseInsensitive))
+    {
+
+    }else
+    {
+        qInfo() << "log format not supported!";
+        return;
+    }
 }
 
 bool ReplayParseThread::openLogFile()

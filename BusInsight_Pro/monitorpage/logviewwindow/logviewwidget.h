@@ -16,10 +16,11 @@ namespace Ui {
 class LogViewWidget;
 }
 
+//界面中对应的“日志查看”窗口
+//主要功能：解析用户选择的日志文件，并按行显示
 class LogViewWidget : public QWidget
 {
     Q_OBJECT
-
 public:
     explicit LogViewWidget(QWidget *parent = nullptr);
     ~LogViewWidget();

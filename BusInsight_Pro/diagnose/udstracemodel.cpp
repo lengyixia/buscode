@@ -89,3 +89,10 @@ void UdsTraceModel::appendData(const pUTD &&data)
   modelData.append(data);
   endResetModel();
 }
+
+void UdsTraceModel::clearData()
+{
+    beginResetModel();
+    modelData.clear();
+    endResetModel();
+}

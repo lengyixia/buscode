@@ -5,6 +5,7 @@
 #include "nodedisplaywidget.h"
 class QLabel;
 
+//仿真页面中所有节点的基类
 class BusNode : public QWidget
 {
     Q_OBJECT

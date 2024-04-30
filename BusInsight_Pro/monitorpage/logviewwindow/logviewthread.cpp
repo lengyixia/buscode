@@ -4,6 +4,7 @@
 #include "busdataframe.h"
 #include "blflogparser.h"
 
+#include <QFile>
 #include <QDebug>
 #include <QElapsedTimer>
 
@@ -30,10 +31,68 @@ void LogViewThread::resetLogPath(const QString &logpath)
     m_logPath = logpath;
 }
 
-void LogViewThread::run()
+void LogViewThread::readOneTextPageAscFramesToList()
 {
     std::vector<std::shared_ptr<BusDataFrame>> dataframes;
 
+    QFile m_file;
+    m_file.setFileName(m_logPath);
+    if(!m_file.open(QIODevice::ReadOnly))
+    {
+        qInfo() << "open file failed";
+        return;
+    }
+
+    // 获取文件行数
+    int lineCount = 0;
+    QTextStream in(&m_file);
+    while (!in.atEnd())
+    {
+        in.readLine();
+        ++lineCount;
+    }
+
+    emit getLogPage((lineCount/CountPerPage)+1);
+
+    m_file.seek(0);
+    if(m_startIdx >= 0 && m_startIdx <= lineCount)
+    {
+        char buf[1024] = {0};
+        int lineSize = 0;
+        int currentLine = 0;
+        while (currentLine < m_startIdx && m_file.readLine(buf, sizeof(buf)) != -1) {
+            lineSize = qstrlen(buf); // 获取当前行的大小
+            currentLine++;
+        }
+
+        // 将文件指针定位到第m_startIdx行处
+        if (currentLine == m_startIdx) {
+            m_file.seek(m_file.pos() - lineSize); // 将文件指针回退到m_startIdx行的起始位置
+        }
+    }else
+    {
+        return;
+    }
+
+    qint64 linesRead = 1;
+    std::shared_ptr<BusDataFrame> dataframe = nullptr;
+    AscLogParser asp;
+    char buf[1024] = {0};
+    while (linesRead < CountPerPage &&
+           m_file.pos() != m_file.size() &&
+           m_file.readLine(buf, sizeof(buf)) != -1) {
+        QString str = QString::fromLocal8Bit(buf);
+        linesRead++;
+
+        dataframe = asp.parseObjectToFrame(str);
+        if(dataframe) dataframes.push_back(dataframe);
+    }
+    emit stopParse(dataframes,true,"解析完成");
+}
+
+void LogViewThread::readOneTextPageBlfFramesToList()
+{
+    std::vector<std::shared_ptr<BusDataFrame>> dataframes;
     //尝试打开文件
     HANDLE blfFile = INVALID_HANDLE_VALUE;
     VBLObjectHeaderBase base;
@@ -52,7 +111,7 @@ void LogViewThread::run()
                              , test.mMeasurementStartTime.wDay),
                        QTime(test.mMeasurementStartTime.wHour, test.mMeasurementStartTime.wMinute
                              , test.mMeasurementStartTime.wSecond,test.mMeasurementStartTime.wMilliseconds)); // 设置日期时间
-    qint64 startTimeStamp = dateTime.toMSecsSinceEpoch(); // 获取时间戳（毫秒为单位）
+    qint64 startTimeStamp = dateTime.toMSecsSinceEpoch() * 1000; // 获取时间戳（毫秒为单位）
     qDebug() << startTimeStamp;
     BlfLogParser blp(startTimeStamp);
 
@@ -129,4 +188,22 @@ void LogViewThread::run()
     }
     BLCloseHandle(blfFile);
     emit stopParse(dataframes,true,"解析完成");
+}
+
+void LogViewThread::run()
+{
+    if(m_logPath.endsWith("asc",Qt::CaseInsensitive))
+    {
+        readOneTextPageAscFramesToList();
+    }else if(m_logPath.endsWith("blf",Qt::CaseInsensitive))
+    {
+        readOneTextPageBlfFramesToList();
+    }else if(m_logPath.endsWith("bin",Qt::CaseInsensitive))
+    {
+
+    }else
+    {
+        qInfo() << "log format not supported!";
+        return;
+    }
 }

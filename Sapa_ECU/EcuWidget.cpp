@@ -1,0 +1,717 @@
+#include"EcuWidget.h"
+#include"ui_EcuWidget.h"
+#include"wizbus_basic_c++.h"
+#include"wizbus_basic.h"
+#include"lasaLog.h"
+#include"wizbus_can.h"
+#include"wizbus_error.h"
+#include"wizbus_docan.h"
+#include"wizbus_dolin.h"
+#include"wizbus_lin.h"
+#include"DataReceiver.h"
+#include<QMenu>
+#include<QAction>
+#include<QMouseEvent>
+#include<QMessageBox>
+#include<QFileDialog>
+#include<QTimer>
+
+EcuWidget::EcuWidget(QWidget *parent)
+    : QWidget(parent)
+    , ui(new Ui::EcuWidget)
+    ,mp_cellEdtorDialog{new CellEditorDialog{this}}
+{
+    ui->setupUi(this);
+    setWindowTitle(tr("Sapa_ECU"));
+    ui->tableWidget_canData->setContextMenuPolicy(Qt::CustomContextMenu);
+    ui->tableWidget_linData->setContextMenuPolicy(Qt::CustomContextMenu);
+
+    initUi();
+    initDevice();
+}
+
+EcuWidget::~EcuWidget()
+{
+    delete mp_cellEdtorDialog;
+    delete ui;
+}
+
+void EcuWidget::onGetNewDiagData(const QString &requestData)
+{
+    ui->textBrowser_canData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toLatin1());
+    ui->textBrowser_canData->update();
+    if(m_responseDataHash.keys().contains(requestData))
+    {
+        sendResponseData(m_responseDataHash.value(requestData));
+    }
+}
+
+void EcuWidget::onGetNewLinDiagData(const QString &requestData)
+{
+    ui->textBrowser_linData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toLatin1());
+    ui->textBrowser_linData->update();
+    if(m_linResponseDataHash.keys().contains(requestData))
+    {
+        sendLinResponseData(m_linResponseDataHash.value(requestData));
+    }
+}
+
+void EcuWidget::initUi()
+{
+    ui->tableWidget_canData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->tableWidget_linData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    mp_cellEdtorDialog->setFont(this->font());
+}
+
+void EcuWidget::initDevice()
+{
+    auto setChChangedCallBackRet{wbSetChnsChangeCallBackOBj([&](const char* nameList){onChNamesChanged(nameList);})};
+    sainfo<<"wbSetChnsChangeCallBackOBj:"<<setChChangedCallBackRet;
+    auto getAvaliabeChnsRet{wbGetAvaliableChns(nullptr,0)};
+    sainfo<<"wbGetAvaliableChns:"<<getAvaliabeChnsRet;
+}
+
+void EcuWidget::recvDoCanDataCallBack(wb_uint8_t* data, wb_uint16_t dataLen)
+{
+    QByteArray byteArray{(char*)data,dataLen};
+    sabug<<"byteArray:"<<byteArray.toHex()<<"dataLen:"<<dataLen;
+    onGetNewDiagData(byteArray.toHex());
+}
+
+void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t *data, wb_uint16_t dataLen)
+{
+    Q_UNUSED(id);
+    Q_UNUSED(nad);
+    QByteArray byteArray{(char*)data,dataLen};
+    sabug<<"byteArray:"<<byteArray.toHex();
+    onGetNewLinDiagData(byteArray.toHex());
+}
+
+void EcuWidget::onIdChanged()
+{
+    if(ui->lineEdit_canRequestID->text().isEmpty()||ui->lineEdit_canResponseID->text().isEmpty())
+    {
+        sawarn<<"ID empty.";
+        return;
+    }
+    bool requestOK{false};
+    bool responseOK{false};
+    auto requestID{ui->lineEdit_canRequestID->text().toUInt(&requestOK,16)};
+    auto responseID{ui->lineEdit_canResponseID->text().toUInt(&responseOK,16)};
+    if(!(requestOK&&requestOK))
+    {
+        sawarn<<"Invalide ID.";
+        return;
+    }
+    auto setDoCanIdRet{wbSetDoCanIds(ui->comboBox_curCanPort->currentText().toLatin1().data(),requestID,responseID)};
+    sainfo<<"wbSetDoCanIds:"<<setDoCanIdRet;
+}
+
+void EcuWidget::sendResponseData(const QString &resp)
+{
+    if(resp.isEmpty())
+    {
+        sawarn<<"data empty.";
+        return;
+    }
+    QByteArray tx=QByteArray::fromHex(resp.toLatin1());
+    if(tx.isEmpty())
+    {
+        sawarn<<"converting QString to QBtyeArray failed.";
+    }
+    int ret=wbSendDoCanData(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                            (wb_uint8_t*)tx.data(),
+                            tx.size(),
+                            ui->checkBox_enableBrs->isChecked());
+    sainfo<<"wbSendDoCanData:"<<ret;
+    if(ret==SUCCESS)
+    {
+        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex()+'\n');
+        ui->textBrowser_canData->update();
+    }
+}
+
+void EcuWidget::sendLinResponseData(const QString &resp)
+{
+    if(resp.isEmpty())
+    {
+        sawarn<<"data empty.";
+        return;
+    }
+    QByteArray tx=QByteArray::fromHex(resp.toLatin1());
+    if(tx.isEmpty())
+    {
+        sawarn<<"converting QString to QBtyeArray failed.";
+    }
+    sainfo<<"(wb_uint8_t*)tx.data():"<<tx<<"tx.size():"<<tx.size();
+    int ret{wbSendDoLinData(ui->comboBox_curLinPort->currentText().toLatin1().data(),
+                            (wb_uint8_t*)tx.data(),
+                            tx.size())};
+    sainfo<<"wbSendDoLinData:"<<ret;
+    if(ret==SUCCESS)
+    {
+        ui->textBrowser_linData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex()+'\n');
+        ui->textBrowser_linData->update();
+    }
+}
+
+void EcuWidget::onChNamesChanged(const char *nameList)
+{
+    ui->comboBox_curCanPort->clear();
+    ui->comboBox_curLinPort->clear();
+    QString portNamesStr{nameList};
+    if(portNamesStr.isEmpty())
+    {
+        sawarn<<"no avaliable port";
+        return;
+    }
+    auto portNameList{portNamesStr.split(',')};
+    foreach(const auto& port,portNameList)
+    {
+        if(port[0]=='c'||port[0]=='C')
+        {
+            ui->comboBox_curCanPort->addItem(port);
+            continue;
+        }
+        if(port[0]=='l'||port[0]=='L')
+        {
+            ui->comboBox_curLinPort->addItem(port);
+        }
+    }
+    ui->comboBox_curCanPort->setCurrentIndex(0);
+    ui->comboBox_curLinPort->setCurrentIndex(0);
+}
+
+
+void EcuWidget::on_comboBox_curLinPort_currentIndexChange(const QString &portName)
+{
+    auto const chnName{portName.toLatin1()};
+    int ret{wbOpenLinChn(chnName,1000)};
+    sainfo<<"wbOpenLinChn:"<<ret;
+    if(ret==SUCCESS)
+    {
+        auto ret0{wbEnableRecvByChn(chnName.data(),1)};
+        sainfo<<"wbEnableRecvByChn:"<<ret0;
+        auto ret1{wbEnableDoLin(chnName.data(),true)};
+        sainfo<<"wbEnableDoLin:"<<ret1;
+        for(int i{0};i!=ui->comboBox_curLinPort->count();++i)
+        {
+            auto ret{wbClearRecvDoLinDataCallBack(ui->comboBox_curLinPort->itemText(i).toLatin1().data())};
+            sainfo<<"wbClearRecvDoLinDataCallBack:"<<ret;
+        }
+        auto ret2{wbSetDoLinRecvDataCallBackObj(chnName.data(),[&](wb_uint8_t id,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t dataLen){
+                recvDoLinDataCallBack(id,nad,data,dataLen);
+            })};
+        sabug<<"wbSetDoLinRecvDataCallBackObj:"<<ret2;
+    }
+    else
+    {
+        QMessageBox::warning(this,tr("打开端口警告！"),tr("端口%1打开失败:%2").arg(portName).arg(ret));
+    }
+    //onIdChanged();
+}
+
+void EcuWidget::on_comboBox_curCanPort_currentIndexChange(const QString &portName)
+{
+
+    int openCanChRet{wbOpenCanChn(portName.toLatin1().data(),1000)};
+    sainfo<<"wbOpenCanChn:"<<openCanChRet;
+    if(openCanChRet==SUCCESS)
+    {
+        int clearRet{wbClearDoCanConfig(portName.toLatin1().data())};
+        sainfo<<"wbClearDoCanConfig:"<<clearRet;
+        auto enableRecvByChn{wbEnableRecvByChn(portName.toLatin1().data(),1)};
+        sainfo<<"wbEnableRecvByChn:"<<enableRecvByChn;
+        auto enableDoCanRet{wbEnableDoCanByChn(portName.toLatin1().data(),true)};
+        sainfo<<"wbEnableDoCanByChn:"<<enableDoCanRet;
+        for(int i{0};i!=ui->comboBox_curCanPort->count();++i)
+        {
+            wbClearRecvDoCanDataCallBack(ui->comboBox_curCanPort->itemText(i).toLatin1().data());
+        }
+        auto setCallBackRet{wbSetDoCanRecvDataCallBackObj(portName.toLatin1().data(),
+                                                          [&](wb_uint8_t* data,wb_uint16_t dataLen){
+                recvDoCanDataCallBack(data,dataLen);
+            })};
+        sainfo<<"wbSetDoCanRecvDataCallBackObj:"<<setCallBackRet;
+    }
+    else
+    {
+        QMessageBox::warning(this,tr("打开端口警告！"),tr("端口%1打开失败:%2").arg(portName).arg(openCanChRet));
+    }
+}
+
+//void EcuWidget::on_lineEdit_canRequestID_editingFinished()
+//{
+//    onIdChanged();
+//}
+
+//void EcuWidget::on_lineEdit_canResponseID_editingFinished()
+//{
+//    onIdChanged();
+//}
+
+
+void EcuWidget::on_pushButton_addNewCanResponse_clicked()
+{
+    ui->tableWidget_canData->insertRow(ui->tableWidget_canData->rowCount());
+
+    QString defaultRequestDada{tr("1001")};
+    auto column0item{new QTableWidgetItem{defaultRequestDada}};
+    ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,0,column0item);
+    QString defaultResponseDada{tr("2233")};
+    auto column1item{new QTableWidgetItem{defaultResponseDada}};
+    ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,1,column1item);
+
+    auto selectFileBtn{new QPushButton{tr("打开文件")}};
+    connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadResponseFromFile);
+    ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1,2,selectFileBtn);
+}
+
+void EcuWidget::on_pushButton_addNewLinResponse_clicked()
+{
+    ui->tableWidget_linData->insertRow(ui->tableWidget_linData->rowCount());
+
+    QString defaultRequestDada{tr("1001")};
+    auto column0item{new QTableWidgetItem{defaultRequestDada}};
+    ui->tableWidget_linData->setItem(ui->tableWidget_linData->rowCount()-1,0,column0item);
+    QString defaultResponseDada{tr("2233")};
+    auto column1item{new QTableWidgetItem{defaultResponseDada}};
+    ui->tableWidget_linData->setItem(ui->tableWidget_linData->rowCount()-1,1,column1item);
+
+    auto selectFileBtn{new QPushButton{tr("打开文件")}};
+    connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadLinResponseFromFile);
+    ui->tableWidget_linData->setCellWidget(ui->tableWidget_linData->rowCount()-1,2,selectFileBtn);
+}
+
+void EcuWidget::on_tableWidget_canData_customContextMenuRequested(const QPoint &pos)
+{
+    auto item{ui->tableWidget_canData->itemAt(pos)};
+    if(item==nullptr)
+    {
+        return;
+    }
+    QMenu menu{ui->tableWidget_canData};
+    auto removeItemAction{new QAction{tr("Delete row"),ui->tableWidget_canData}};
+    menu.addAction(removeItemAction);
+    connect(removeItemAction,&QAction::triggered,[&](){
+        ui->tableWidget_canData->removeRow(item->row());
+        on_tableWidget_canData_cellChanged(0,0);});
+
+    auto editItemAction{new QAction{tr("Edit"),ui->tableWidget_canData}};
+    menu.addAction(editItemAction);
+    connect(editItemAction,&QAction::triggered,[&](){
+        on_tableWidget_canData_cellDoubleClicke(item->row(),item->column());
+    });
+
+    menu.exec(QCursor::pos());
+}
+
+void EcuWidget::on_tableWidget_linData_customContextMenuRequested(const QPoint &pos)
+{
+    auto item{ui->tableWidget_linData->itemAt(pos)};
+    if(item==nullptr)
+    {
+        return;
+    }
+    QMenu menu{ui->tableWidget_linData};
+    auto removeItemAction{new QAction{tr("Delete row"),ui->tableWidget_linData}};
+    menu.addAction(removeItemAction);
+    connect(removeItemAction,&QAction::triggered,[&](){
+        ui->tableWidget_linData->removeRow(item->row());
+        on_tableWidget_linData_cellChanged(0,0);});
+
+    auto editItemAction{new QAction{tr("Edit"),ui->tableWidget_linData}};
+    menu.addAction(editItemAction);
+    connect(editItemAction,&QAction::triggered,[&](){
+        on_tableWidget_linData_cellDoubleClicke(item->row(),item->column());
+    });
+
+    menu.exec(QCursor::pos());
+}
+
+void EcuWidget::on_tableWidget_canData_cellChanged(int row, int column)
+{
+    Q_UNUSED(row);
+    Q_UNUSED(column);
+    m_responseDataHash.clear();
+    for(int i{0};i<ui->tableWidget_canData->rowCount();++i)
+    {
+        if((ui->tableWidget_canData->item(i,0)==nullptr)||(ui->tableWidget_canData->item(i,1)==nullptr))
+            continue;
+        auto item0{ui->tableWidget_canData->item(i,0)->text()};
+        auto item1{ui->tableWidget_canData->item(i,1)->text()};
+        item0.remove(' ');
+        item0.remove(' ');
+        if(item0.isEmpty()||item1.isEmpty())
+            continue;
+        m_responseDataHash[item0]=item1;
+    }
+    //sabug<<m_responseDataHash;
+}
+
+void EcuWidget::on_tableWidget_linData_cellChanged(int row, int column)
+{
+    Q_UNUSED(row);
+    Q_UNUSED(column);
+    m_linResponseDataHash.clear();
+    for(int i{0};i<ui->tableWidget_linData->rowCount();++i)
+    {
+        if((ui->tableWidget_linData->item(i,0)==nullptr)||(ui->tableWidget_linData->item(i,1)==nullptr))
+            continue;
+        auto item0{ui->tableWidget_linData->item(i,0)->text()};
+        auto item1{ui->tableWidget_linData->item(i,1)->text()};
+        item0.remove(' ');
+        item0.remove(' ');
+        if(item0.isEmpty()||item1.isEmpty())
+            continue;
+        m_linResponseDataHash[item0]=item1;
+    }
+    //sabug<<m_linResponseDataHash;
+}
+
+void EcuWidget::on_pushButton_clearRecv_clicked()
+{
+    ui->textBrowser_canData->clear();
+}
+
+void EcuWidget::onLoadResponseFromFile()
+{
+    auto curRow{ui->tableWidget_canData->currentRow()};
+    auto filePath{QFileDialog::getOpenFileName(this,tr("Select CAN response file."),QDir::currentPath())};
+    if(filePath.isEmpty())
+        return;
+    QFileInfo info{filePath};
+    QDir::setCurrent(info.path());
+
+    QFile responseFile{filePath};
+    if(!responseFile.open(QIODevice::ReadOnly))
+    {
+        QMessageBox::warning(this,tr("Warning!"),tr("Open file %1 failed！！！").arg(info.fileName()));
+    }
+
+    QString fileContent{responseFile.readAll()};
+    responseFile.close();
+    fileContent.remove("\r\n");
+    ui->tableWidget_canData->item(curRow,1)->setText(fileContent);
+}
+
+void EcuWidget::onLoadLinResponseFromFile()
+{
+    auto curRow{ui->tableWidget_linData->currentRow()};
+    auto filePath{QFileDialog::getOpenFileName(this,tr("Select LIN response file."),QDir::currentPath())};
+    if(filePath.isEmpty())
+        return;
+    QFileInfo info{filePath};
+    QDir::setCurrent(info.path());
+
+    QFile responseFile{filePath};
+    if(!responseFile.open(QIODevice::ReadOnly))
+    {
+        QMessageBox::warning(this,tr("Warning!"),tr("Open file %1 failed！！！").arg(info.fileName()));
+    }
+
+    QString fileContent{responseFile.readAll()};
+    responseFile.close();
+    fileContent.remove("\r\n");
+    ui->tableWidget_linData->item(curRow,1)->setText(fileContent);
+}
+
+void EcuWidget::on_tableWidget_canData_cellDoubleClicke(int row, int column)
+{
+    if(mp_cellEdtorDialog==nullptr)
+    {
+        sawarn<<"dialog null.";
+        return;
+    }
+    mp_cellEdtorDialog->setContent(ui->tableWidget_canData->item(row,column)->text());
+    mp_cellEdtorDialog->setWindowTitle(tr("Cell(%1:%2)").arg(row).arg(column));
+    auto ret{mp_cellEdtorDialog->exec()};
+    if(ret==QDialog::Accepted)
+    {
+        ui->tableWidget_canData->item(row,column)->setText(mp_cellEdtorDialog->getContent());
+    }
+
+}
+
+void EcuWidget::on_tableWidget_linData_cellDoubleClicke(int row, int column)
+{
+    if(mp_cellEdtorDialog==nullptr)
+    {
+        sawarn<<"dialog null.";
+        return;
+    }
+    mp_cellEdtorDialog->setContent(ui->tableWidget_linData->item(row,column)->text());
+    mp_cellEdtorDialog->setWindowTitle(tr("Cell(%1:%2)").arg(row).arg(column));
+    auto ret{mp_cellEdtorDialog->exec()};
+    if(ret==QDialog::Accepted)
+    {
+        ui->tableWidget_linData->item(row,column)->setText(mp_cellEdtorDialog->getContent());
+    }
+
+}
+
+void EcuWidget::on_checkBox_enableCanFD_clicke(bool checked)
+{
+    auto canFdOptionRet{wbSetCanfdOption(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                                         true,
+                                         ui->checkBox_enableBrs->isChecked())};
+    sainfo<<"wbSetCanfdOption:"<<canFdOptionRet;
+    auto enableDoCanFdRet{wbEnableDoCanCanfd(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                                             checked,
+                                             ui->comboBox_canFdDataLen->currentText().toUShort())};
+    sainfo<<"wbEnableDoCanCanfd:"<<enableDoCanFdRet;
+}
+
+//void EcuWidget::on_checkBox_enableBrs_clicke(bool checked)
+//{
+//    auto canFdOptionRet{wbSetCanfdOption(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+//                                         ui->checkBox_enableCanFD->isChecked(),
+//                                         checked)};
+//    sainfo<<"wbSetCanfdOption:"<<canFdOptionRet;
+//}
+
+void EcuWidget::on_pushButton_apply_clicked()
+{
+    on_comboBox_curCanPort_currentIndexChange(ui->comboBox_curCanPort->currentText());
+    onIdChanged();
+    on_checkBox_enableCanFD_clicke(ui->checkBox_enableCanFD->isChecked());
+    //on_checkBox_enableBrs_clicke(ui->checkBox_enableBrs->isChecked());
+    on_checkBox_canPadding_clicke();
+    on_checkBox_extdID_clicke();
+    on_checkBox_respExtdID_clicke();
+    on_checkBox_canFlowPadding_clicke();
+    on_lineEdit_STmin_textChange(ui->lineEdit_STmin->text());
+    on_lineEdit_blockSize_textChange(ui->lineEdit_blockSize->text());
+    //on_comboBox_canFdDataLen_currentIndexChange(ui->comboBox_canFdDataLen->currentText());
+}
+
+void EcuWidget::on_checkBox_canPadding_clicke()
+{
+    on_lineEdit_canPadding_textChange(ui->lineEdit_canPadding->text());
+}
+
+void EcuWidget::on_lineEdit_canPadding_textChange(const QString &arg)
+{
+    auto arg1{arg};
+    if(arg1.isEmpty())
+        arg1="00";
+    bool ok{false};
+    auto data{arg1.toUShort(&ok,16)};
+    if(ok)
+    {
+        auto ret{wbSetDoCanReqPaddingData(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                                          data,
+                                          ui->checkBox_canPadding->isChecked())};
+        sainfo<<"wbSetDoCanReqPaddingData:"<<ret;
+    }
+    else
+    {
+        QMessageBox::information(this,tr("Padding提示！"),tr("请输入有效十六进制数字！"));
+    }
+
+}
+
+void EcuWidget::on_lineEdit_extdID_textChange(const QString &arg)
+{
+    auto arg1{arg};
+    if(arg1.isEmpty())
+        arg1="00";
+    bool ok{false};
+    auto data{arg1.toUShort(&ok,16)};
+    if(ok)
+    {
+        auto ret{wbSetDoCanReqExtId(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                                    data,
+                                    ui->checkBox_extdID->isChecked())};
+        sainfo<<"wbSetDoCanReqExtId:"<<ret;
+    }
+    else
+    {
+        QMessageBox::information(this,tr("发送扩展ID提示！"),tr("请输入有效十六进制数字！"));
+    }
+}
+
+void EcuWidget::on_lineEdit_respExtdID_textChange(const QString &arg)
+{
+    auto arg1{arg};
+    if(arg1.isEmpty())
+        arg1="00";
+    bool ok{false};
+    auto data{arg1.toUShort(&ok,16)};
+    if(ok)
+    {
+        auto ret{wbSetDoCanRespExtId(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                                     data,
+                                     ui->checkBox_respExtdID->isChecked())};
+        sainfo<<"wbSetDoCanRespExtId:"<<ret;
+    }
+    else
+    {
+        QMessageBox::information(this,tr("回复扩展ID提示！"),tr("请输入有效十六进制数字！"));
+    }
+}
+
+void EcuWidget::on_checkBox_extdID_clicke()
+{
+    on_lineEdit_extdID_textChange(ui->lineEdit_extdID->text());
+}
+
+void EcuWidget::on_checkBox_respExtdID_clicke()
+{
+    on_lineEdit_respExtdID_textChange(ui->lineEdit_respExtdID->text());
+}
+
+void EcuWidget::on_lineEdit_STmin_textChange(const QString &arg1)
+{
+    if(arg1.isEmpty())
+        return;
+    bool ok{false};
+    auto data{arg1.toUShort(&ok,16)};
+    if(ok)
+    {
+        auto ret{wbSetDoCanFlowControlSTmin(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                                            data)};
+        sainfo<<"wbSetDoCanFlowControlSTmin:"<<ret;
+    }
+    else
+    {
+        QMessageBox::information(this,tr("STmin值提示！"),tr("请输入有效十六进制数字！"));
+    }
+
+}
+
+void EcuWidget::on_lineEdit_blockSize_textChange(const QString &arg1)
+{
+    if(arg1.isEmpty())
+        return;
+    bool ok{false};
+    auto data{arg1.toUShort(&ok,16)};
+    if(ok)
+    {
+        auto ret{wbSetDoCanFlowControlBlockSize(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                                                data)};
+        sainfo<<"wbSetDoCanFlowControlBlockSize:"<<ret;
+    }
+    else
+    {
+        QMessageBox::information(this,tr("块大小值提示！"),tr("请输入有效十六进制数字！"));
+    }
+}
+
+void EcuWidget::on_lineEdit_canFlowPadding_textChange(const QString &arg)
+{
+    auto arg1{arg};
+    if(arg1.isEmpty())
+        arg1="00";
+    bool ok{false};
+    auto data{arg1.toUShort(&ok,16)};
+    if(ok)
+    {
+        auto ret{wbSetDoCanFlowControlPaddingData(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                                                  data,
+                                                  ui->checkBox_canFlowPadding->isChecked())};
+        sainfo<<"wbSetDoCanFlowControlPaddingData:"<<ret;
+    }
+    else
+    {
+        QMessageBox::information(this,tr("流控填充值提示！"),tr("请输入有效十六进制数字！"));
+    }
+}
+
+void EcuWidget::on_checkBox_canFlowPadding_clicke()
+{
+    on_lineEdit_canFlowPadding_textChange(ui->lineEdit_canFlowPadding->text());
+}
+
+void EcuWidget::on_comboBox_canFdDataLen_currentIndexChange(const QString &arg1)
+{
+    if(arg1.isEmpty())
+        return;
+    bool ok{false};
+    auto data{arg1.toUShort(&ok,10)};
+    if(ok)
+    {
+        auto ret{wbEnableDoCanCanfd(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                                    true,
+                                    data)};
+        sainfo<<"wbEnableDoCanCanfd:"<<ret;
+    }
+}
+
+void EcuWidget::setDoLinPadding(const char *chnName)
+{
+    auto arg1{ui->lineEdit_linPadding->text()};
+    if(arg1.isEmpty())
+        arg1="00";
+    bool ok{false};
+    auto data{arg1.toUShort(&ok,16)};
+    if(ok)
+    {
+        sabug<<"chnName:"<<chnName<<"ui->checkBox_linPadding->isChecked():"<<ui->checkBox_linPadding->isChecked()<<"data:"<<data;
+        auto ret1{wbSetDoLinPadding(chnName,ui->checkBox_linPadding->isChecked(),data)};
+        sainfo<<"wbSetDoLinPadding:"<<ret1;
+    }
+    else
+    {
+        QMessageBox::information(this,tr("流控填充值提示！"),tr("请输入有效十六进制数！"));
+    }
+
+}
+
+void EcuWidget::setDoLinStMin(const char *chnName)
+{
+    auto arg1{ui->lineEdit_linSTmin->text()};
+    if(arg1.isEmpty())
+        arg1="0";
+    bool ok{false};
+    auto data{arg1.toUShort(&ok,16)};
+    if(ok)
+    {
+        auto ret{wbSetDoLinStMin(chnName,data)};
+        sainfo<<"wbSetDoLinStMin:"<<ret;
+    }
+    else
+    {
+        QMessageBox::information(this,tr("STmin值提示！"),tr("请输入有效十六进制数！"));
+    }
+}
+
+void EcuWidget::setSlaveNad(const char *chnName)
+{
+    auto arg1{ui->lineEdit_slaveNad->text()};
+    if(arg1.isEmpty())
+        arg1="00";
+    bool ok{false};
+    auto data{arg1.toUShort(&ok,16)};
+    if(ok)
+    {
+        auto ret{wbSetDoLinSlaveNad(chnName,data)};
+        sainfo<<"wbSetDoLinSlaveNad:"<<ret;
+    }
+    else
+    {
+        QMessageBox::information(this,tr("SlaveNad值提示！"),tr("请输入有效十六进制数！"));
+    }
+}
+
+void EcuWidget::on_pushButton_clearLinRecv_clicked()
+{
+    ui->textBrowser_linData->clear();
+}
+
+void EcuWidget::on_pushButton_linApply_clicked()
+{
+    const auto chnName{ui->comboBox_curLinPort->currentText().toLatin1()};
+    on_comboBox_curLinPort_currentIndexChange(ui->comboBox_curLinPort->currentText());
+    auto openRet{wbOpenLinChn(chnName.data(),1000)};
+    sainfo<<"wbOpenLinChn:"<<openRet;
+    auto ret{wbEnableDoLin(chnName.data(),true)};
+    sainfo<<"wbEnableDoLin:"<<ret;
+    auto openRet0{wbOpenLinChn(chnName.data(),1000)};
+    sainfo<<"wbOpenLinChn:"<<openRet0;
+    auto ret0{wbSetDoLinMode(chnName.data(),ui->radioButton_slave->isChecked())};//slave mode
+    sainfo<<"wbSetDoLinMode:"<<ret0;
+    setDoLinPadding(chnName.data());
+    setDoLinStMin(chnName.data());
+    setSlaveNad(chnName.data());
+}
