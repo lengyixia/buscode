@@ -38,6 +38,9 @@ private:
     bool needParse(bool isTx,const QString &vname,quint32 id);
     void appendDataToQueue();
 
+    void ReplayAscFrames();
+    void ReplayBlfFrames();
+
 private:
     QMutex &m_mutex;
     QQueue<std::shared_ptr<BusDataFrame>> &m_dataQueue;
@@ -47,6 +50,7 @@ private:
     HANDLE m_blfFile = INVALID_HANDLE_VALUE;
     QList<std::shared_ptr<BusDataFrame>> m_cacheList;
     BlfLogParser m_blp;
+    AscLogParser m_asp;
 };
 
 //日志发送线程

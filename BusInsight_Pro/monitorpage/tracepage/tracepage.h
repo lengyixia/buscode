@@ -13,6 +13,7 @@ class BusDataFrame;
 
 class FilterTreeWidget;
 class BlfLogWritter;
+class AscLogWritter;
 class QLineEdit;
 
 namespace Ui {
@@ -75,6 +76,8 @@ private:
 
     FilterTreeWidget *m_filterTreeWidget = nullptr;
     BlfLogWritter *m_blfLogger = nullptr;
+    AscLogWritter *m_ascLogger = nullptr;
+
 
     //QMap<QString,double> m_lastRecvTimeMap;
 

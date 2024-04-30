@@ -255,7 +255,7 @@ void ReplayCanWidget::on_pbLoadReplayFile_clicked()
                 this,
                 tr("Open Log file"),
                 lastPath,
-                tr("Log Files (*.blf)"));
+                tr("Log Files (*.blf *.asc *.bin)"));
     if(fileName.isEmpty()) return;
     lastPath = QFileInfo(fileName).path();
     ui->lineEdit->setText(fileName);

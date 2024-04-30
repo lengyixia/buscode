@@ -233,3 +233,316 @@ void BlfLogWritter::writeFxrFrame(const std::shared_ptr<BusDataFrame> &frame,int
     m_fxrFrm.mFrameFlags = flag;
     m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile,&m_fxrFrm.mHeader.mBase);
 }
+
+AscLogWritter::AscLogWritter(const QString &fileName, int maxLogFileNumber, int maxLogFileSize, QObject *parent)
+    : QObject(parent)
+    , m_fileName(fileName)
+    , m_maxLogFileNumber(maxLogFileNumber)
+    , m_maxLogFileSize(maxLogFileSize*1024*1024)
+    ,m_mode(QIODevice::WriteOnly | QIODevice::Text)
+    ,m_stream(new QTextStream)
+{
+}
+
+AscLogWritter::~AscLogWritter()
+{
+    qDebug() << __func__;
+    closeFile();
+    if (m_stream) {
+        delete m_stream;
+        m_stream = nullptr;
+    }
+}
+
+bool AscLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
+{
+    if(!m_bSuccess)
+    {
+        closeFile();
+        return false;
+    }
+
+    if (m_isFirstWrite) {
+        if (!openFile()) {
+            return false;
+        }
+        m_stream->setDevice(m_file);
+        m_isFirstWrite = false;
+
+        m_firstTime = frame->currentTime;
+        writeHead();
+    }
+    QStringList list = frame->vChnName.split("-");
+    if(list.size()!=2) return false;
+    int chnIdx = list[1].toInt();
+
+    if(frame->rxMsg->protocol == BusCAN) writeCanFrame(frame,chnIdx);
+    else if(frame->rxMsg->protocol == BusLIN) writeLinFrame(frame,chnIdx);
+    else if(frame->rxMsg->protocol == BusFLEXRAY) writeFxrFrame(frame,chnIdx);
+    else return true;
+
+    //如果文件大小限制 m_maxFileSize 大于零，并且当前文件大小 m_fileSize 超过了设置的最大文件大小，
+    //则需要进行文件滚动操作
+    if ((m_maxLogFileSize > 0) && (m_fileSize > m_maxLogFileSize)) {
+        if (!rollOver()) {
+            return false;
+        }
+    }
+}
+
+void AscLogWritter::closeFile()
+{
+    if (m_file && m_file->isOpen()) {
+        writeTail();
+        m_stream->flush();
+        m_file->close();
+        delete m_file;
+        m_file = nullptr;
+    }
+}
+
+bool AscLogWritter::openFile()
+{
+    QString fileName = m_fileName;
+    if(m_curLogFileNumber != 0)
+    {
+        fileName.insert(fileName.size()-4,QString("_%1").arg(m_curLogFileNumber));
+    }
+    m_curLogFileNumber = (m_curLogFileNumber + 1) % m_maxLogFileNumber;
+
+    if(QFile::exists(fileName) && !QFile::remove(fileName))
+    {
+        qInfo() << "test ";
+        return false;
+    }
+    qInfo() << "filename : "<<m_fileName;
+
+    m_file = new QFile(m_fileName);
+    qInfo() << "filename : "<<m_fileName;
+    if (!m_file->open(m_mode)) {
+        return false;
+    }
+
+    return true;
+}
+
+bool AscLogWritter::rollOver()
+{
+    closeFile();
+    m_fileSize = 0;
+    m_isFirstWrite = true;
+    if (m_curFileIndex >= m_maxBackupFiles) {
+        m_curFileIndex = 0;
+        return false;
+    } else {
+        ++m_curFileIndex;
+        return true;
+    }
+}
+
+void AscLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame, int chnIdx)
+{
+    // CAN message format <Time> <Channel> <ID> <Dir> d <DLC> <D0> <D1>...<D8>
+    // <MessageFlags>
+
+    /* CAN FD log format
+     * 1.<Time> CANFD <Channel> <Dir> <ID> <SymbolicName> <BRS> <ESI> <DLC>
+     *   <DataLength> <D1> … <D64> <MessageDuration> <MessageLength> <Flags>
+     *   <CRC> <BitTimingConfArb> <BitTimingConfData> <BitTimingConfExtArb>
+     *   <BitTimingConfExtData>
+     * 2. SymbolicName can be omitted!
+     * 3. data after <D1> ... <D64> can be omitted!
+     */
+    QString trs_ts = QString("%1.%2").arg((frame->currentTime - m_firstTime)/1000000).arg((frame->currentTime - m_firstTime)%1000000,6,10,QChar('0'));
+    QString msgId = QString::number(frame->getIdStr().toUInt(nullptr, 16), 16);
+    m_stream->setFieldAlignment(QTextStream::AlignRight);
+    writeSpace();
+    writeWithFieldWidth(m_timeStampFieldWidth, trs_ts);
+    writeSpace();
+    if (frame->rxMsg->option.CanOption.option & 0x80) {
+        //QString msgId;
+
+        QString SymbolicName = "1";  //暂时没明白什么意思
+        QString BRS = (frame->rxMsg->option.CanOption.option & 0x40) ? "1" : "0";
+        QString ESI = "0";
+        QString DLC = QString::number(frame->rxMsg->dataLeng);
+
+        m_stream->setFieldAlignment(QTextStream::AlignLeft);
+        writeWithFieldWidth(m_canFdBusFieldWidth, m_canFdBusFormat);
+        writeSpace();
+
+        writeWithFieldWidth(m_channelFieldWidth, QString::number(chnIdx));
+        writeSpace();
+
+        QString TxoRx = frame->rxMsg->isTx ? "Tx" : "Rx";
+        writeWithFieldWidth(m_dirFieldWidth, TxoRx);
+        writeSpace();
+
+        m_stream->setFieldAlignment(QTextStream::AlignRight);
+
+        writeWithFieldWidth(m_canFdMsgIdFieldWidth, msgId);
+        writeSpace();
+        writeSpace();
+
+        m_stream->setFieldAlignment(QTextStream::AlignLeft);
+        writeWithFieldWidth(m_symbolicNameFieldWidth, SymbolicName);
+        writeSpace();
+
+        writeWithFieldWidth(m_canFdBRSFieldWidth, BRS);
+        writeSpace();
+
+        writeWithFieldWidth(m_canFdESIFieldWidth, ESI);
+        writeSpace();
+
+        writeWithFieldWidth(m_canFdDLCFieldWidth, DLC);
+        writeSpace();
+
+        m_stream->setFieldAlignment(QTextStream::AlignRight);
+        writeWithFieldWidth(m_canFdDataLenFieldWidth, DLC);
+
+    } else {
+        //f.chn "CAN 1" or "CAN 2"
+        // CAN 1 -> 1
+        // CAN 2 -> 2
+        m_stream->setFieldAlignment(QTextStream::AlignLeft);
+        writeWithFieldWidth(m_channelFieldWidth, QString::number(chnIdx));
+        writeSpace();
+        writeSpace();
+
+        m_stream->setFieldAlignment(QTextStream::AlignLeft);
+        writeWithFieldWidth(m_stdMsgIdFieldWidth, msgId);
+        writeSpace();
+
+        QString TxoRx = frame->rxMsg->isTx ? "Tx" : "Rx";
+        writeWithFieldWidth(m_dirFieldWidth, TxoRx);
+        writeSpace();
+        writeSpace();
+        writeSpace();
+        writeWithFieldWidth(m_stdDFieldWidth, "d");
+        writeSpace();
+        QString DLC = QString::number(dataSize2Dlc(frame->rxMsg->dataLeng), 16);
+        writeWithFieldWidth(m_stdDataLenFieldWidth, DLC);
+    }
+    writeSpace();
+
+    QByteArray byteArray = QByteArray::fromRawData(reinterpret_cast<const char*>(frame->rxMsg->data), frame->rxMsg->dataLeng);
+    QString msgData = formatByteArray(&byteArray);
+
+    m_stream->setFieldAlignment(QTextStream::AlignLeft);
+    writeWithFieldWidth(msgData.size(), msgData);
+    if(frame->rxMsg->option.CanOption.option & 0x80) {
+        QString MessageDuration = "100000";  //the current solution,the value is not right
+        QString MessageLength = "139";  //the current solution,the value is not right
+        QString Flags = "3000";  //hex value
+        writeSpace();
+        writeSpace();
+        writeSpace();
+        writeWithFieldWidth(m_canFdMsgDurationWidth, MessageDuration);
+        writeSpace();
+        writeSpace();
+        writeWithFieldWidth(m_canFdMsgLenWidth, MessageLength);
+        writeSpace();
+        writeSpace();
+        writeSpace();
+        writeWithFieldWidth(m_canFdFlagsWidth, Flags);
+        writeSpace();
+        writeWithFieldWidth(1, "0");
+        writeSpace();
+        writeWithFieldWidth(1, "0");
+        writeSpace();
+        writeWithFieldWidth(1, "0");
+        writeSpace();
+        writeWithFieldWidth(1, "0");
+        writeSpace();
+        writeWithFieldWidth(1, "0");
+    }
+    writeNewLine();
+}
+
+void AscLogWritter::writeLinFrame(const std::shared_ptr<BusDataFrame> &frame, int chnIdx)
+{
+
+}
+
+void AscLogWritter::writeFxrFrame(const std::shared_ptr<BusDataFrame> &frame, int chnIdx)
+{
+
+}
+
+QString AscLogWritter::formatHexNumber(uint64_t input)
+{
+    if (input < 256)
+        return QString::number(input, 16).toUpper().rightJustified(2,'0');
+    if (input < 65536)
+        return QString::number(input, 16).toUpper().rightJustified(4,'0');
+    if (input < 4294967296)
+        return QString::number(input, 16).toUpper().rightJustified(8,'0');
+    return QString::number(input, 16).toUpper().rightJustified(16,'0');
+}
+
+QString AscLogWritter::formatByteArray(const QByteArray *pba)
+{
+    QString tempStr;
+
+    for (int i = 0; i < pba->count(); i++)
+    {
+        tempStr.append(formatHexNumber(pba->at(i)&0xFF));
+        if (i < pba->count()-1)
+            tempStr.append(" ");
+    }
+    return tempStr;
+}
+
+void AscLogWritter::writeHead()
+{
+    //write the head lines
+//    QDateTime date = QDateTime::currentDateTime();
+    QDateTime data = QDateTime::fromMSecsSinceEpoch(m_firstTime/1000);
+    QLocale local = QLocale::English;
+    QString strFormat = "ddd MMM d hh:mm:ss.zzz ap yyyy";
+    QString strDatatime = local.toString(data, strFormat);
+    QString log_head;
+    log_head += "date";
+    log_head += " ";
+    log_head += strDatatime;
+    log_head += "\n";
+    log_head += "base";
+    log_head += " ";
+    log_head += "hex  timestamps absolute";
+    log_head += "\n";
+    log_head += "internal events logged";
+    log_head += "\n";
+    log_head += "// version 10.0.1";
+    log_head += "\n";
+    log_head += "Begin Triggerblock ";
+    log_head += strDatatime;
+    log_head += "\n";
+    log_head += "Start of measurement";
+    log_head += "\n";
+
+    (*m_stream) << log_head;
+    //m_stream->flush();
+}
+
+void AscLogWritter::writeTail()
+{
+    //write log tail to be compatible with CANOE log
+    QString tail("End TriggerBlock");
+    writeWithFieldWidth(tail.size(), tail);
+}
+
+void AscLogWritter::writeWithFieldWidth(int width, QString content)
+{
+    m_fileSize += width;
+    (*m_stream) << qSetFieldWidth(width) << content;
+}
+
+void AscLogWritter::writeSpace()
+{
+    writeWithFieldWidth(m_singleCharFieldWidth, m_space);
+}
+
+void AscLogWritter::writeNewLine()
+{
+    writeWithFieldWidth(m_singleCharFieldWidth, m_newLine);
+}

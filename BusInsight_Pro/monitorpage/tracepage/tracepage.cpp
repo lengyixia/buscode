@@ -207,6 +207,13 @@ void TracePage::stopRecording()
         m_blfLogger = nullptr;
         m_logAct->setChecked(false);
     }
+
+    if(m_ascLogger)
+    {
+        m_ascLogger->deleteLater();
+        m_ascLogger = nullptr;
+        m_logAct->setChecked(false);
+    }
 }
 
 void TracePage::addsignalselect(const QString &winName, const QString &signalName, const QString &chnname)
@@ -318,6 +325,14 @@ void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFr
                 stopRecording();
             }
         }
+
+        if(m_ascLogger)
+        {
+            if(!m_ascLogger->appendNewFrame(dataframes[i]))
+            {
+                stopRecording();
+            }
+        }
     }
     getCurModel()->removeExcessData();
     m_needUpdate = true;
@@ -387,14 +402,18 @@ void TracePage::onLogActTriggered()
 {
     if(m_logAct->isChecked()) //开始记录
     {
-        QString fileName = QFileDialog::getSaveFileName(this,tr("Save"),QString("./log_%1").arg(Utils::Base::getDateTimeFormat1()),tr("Log Files (*.blf)"));
+//        QString fileName = QFileDialog::getSaveFileName(this,tr("Save"),QString("./log_%1").arg(Utils::Base::getDateTimeFormat1()),tr("Log Files (*.blf)"));
+        QString fileName = QFileDialog::getSaveFileName(this, tr("Save"), QString("./log_%1").arg(Utils::Base::getDateTimeFormat1()), tr("Log Files (*.blf);;ASC Files (*.asc)"));
         if(fileName.isEmpty())
         {
             m_logAct->setChecked(false);
             return;
         }
 
-        m_blfLogger = new BlfLogWritter(fileName,m_maxLogFileNumber,m_maxLogFileSize,this);
+        if(fileName.endsWith("blf",Qt::CaseInsensitive))
+            m_blfLogger = new BlfLogWritter(fileName,m_maxLogFileNumber,m_maxLogFileSize,this);
+        else if(fileName.endsWith("asc",Qt::CaseInsensitive))
+            m_ascLogger = new AscLogWritter(fileName,m_maxLogFileNumber,m_maxLogFileSize,this);
     }
     else //停止记录
     {
