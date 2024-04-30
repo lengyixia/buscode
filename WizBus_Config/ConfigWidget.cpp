@@ -68,6 +68,8 @@ void ConfigWidget::initApp()
         ui->radioButton_pro->setChecked(true);
     }
 
+    mp_hashEditor->resize(mp_setting->value("editorSize").toSize());
+
 }
 
 void ConfigWidget::saveSettings()
@@ -80,6 +82,7 @@ void ConfigWidget::saveSettings()
     mp_setting->setValue("comboBox_model",ui->comboBox_model->currentText());
     mp_setting->setValue("comboBox_custom",ui->comboBox_custom->currentText());
     mp_setting->setValue("isAR",ui->radioButton_ar->isChecked());
+    mp_setting->setValue("editorSize",mp_hashEditor->size());
 }
 
 void ConfigWidget::getName()
@@ -445,9 +448,11 @@ void ConfigWidget::on_pushButton_editModel_clicked()
     if(ret==QDialog::Accepted)
     {
         m_modelHash=mp_hashEditor->getData();
+        mp_setting->setValue("m_modelHash",m_modelHash);
         ui->comboBox_model->clear();
         ui->comboBox_model->addItems(m_modelHash.keys());
     }
+    mp_setting->setValue("editorSize",mp_hashEditor->size());
 }
 
 void ConfigWidget::on_pushButton_editCustom_clicked()
@@ -459,9 +464,11 @@ void ConfigWidget::on_pushButton_editCustom_clicked()
     if(ret==QDialog::Accepted)
     {
         m_customHash=mp_hashEditor->getData();
+        mp_setting->setValue("m_customHash",m_customHash);
         ui->comboBox_custom->clear();
         ui->comboBox_custom->addItems(m_customHash.keys());
     }
+    mp_setting->setValue("editorSize",mp_hashEditor->size());
 }
 
 void ConfigWidget::on_lineEdit_mac0_textChanged(const QString &arg1)
