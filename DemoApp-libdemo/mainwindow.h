@@ -306,6 +306,8 @@ private slots:
 
     void on_pushButton_125_clicked();
 
+    void on_pushButton_126_clicked();
+
 signals:
     void stopTestLin();
     void stopTestRecvLin();
