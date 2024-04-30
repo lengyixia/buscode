@@ -9,9 +9,8 @@
 #define RXBUFFERHEAD 1024
 /// @date: 2024.04.18 change by mahg
 /// @brief:一次读取的消息字节数加大
-// #define RXBUFFERBODY 1024*16
-//改为
-#define RXBUFFERBODY 1024*64
+#define USBRXBUFFERBODY 1024*16
+#define UDPRXBUFFERBODY 1024*64
 #define UNUSERESERVED 1024
 
 typedef QSharedPointer<QList<PByteArr>> PBList;

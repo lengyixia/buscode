@@ -8,8 +8,8 @@ const QByteArray startOfFrame=QByteArrayLiteral("\xFF\xAA");
 const int StartFrameSize=startOfFrame.size();
 const int EndFrameSize=endOfFrame.size();
 const int headLeng=StartFrameSize+DATALENGSIZE+OPERATIONSIZE;
-
 const int UserheadLeng=StartFrameSize+DATALENGSIZE;
+
 Wizbus4CommProtocol::Wizbus4CommProtocol()
 {
 

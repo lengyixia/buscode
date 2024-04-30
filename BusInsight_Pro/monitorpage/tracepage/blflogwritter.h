@@ -73,7 +73,7 @@ private:
     QString m_fileName;
     int m_maxLogFileNumber; //日志个数（存满一个文件就往下一个文件存）
     int m_maxLogFileSize;   //每个日志文件的大小（单位：k）
-    quint32 m_fileSize = 0;  //当前文件大小
+    int m_fileSize = 0;  //当前文件大小
     int m_curLogFileNumber = 0;
     bool m_bSuccess = true;
     qint64 m_firstTime = 0; //记录录制得第一帧时间

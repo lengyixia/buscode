@@ -1909,3 +1909,26 @@ void MainWindow::on_pushButton_125_clicked()
 
 }
 
+struct Testsz
+{
+    int a;
+    char c1;
+    char c2[5];
+
+};
+
+void MainWindow::on_pushButton_126_clicked()
+{
+    qDebug()<<"rx data size:"<<sizeof(RxDataMessage);
+    qDebug()<<"tx data size:"<<sizeof(TxDataMessage);
+    qDebug()<<"errorcode size:"<<sizeof(tagErrCode);
+    qDebug()<<"time stamp size:"<<sizeof(TIMESTAMP);
+    qDebug()<<"msgid size:"<<sizeof(MessageID);
+    qDebug()<<"option size:"<<sizeof(OPTION);
+    qDebug()<<"protocol size:"<<sizeof(PROTOCOL);
+
+    qDebug()<<"tsssss:"<<sizeof(Testsz);
+
+    qDebug()<<"message filter:"<<sizeof(wbMessageFilter);
+}
+
