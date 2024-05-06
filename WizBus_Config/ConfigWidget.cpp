@@ -11,8 +11,8 @@ ConfigWidget::ConfigWidget(QWidget *parent) :
     mp_hashEditor{new EditHashDialog{this}},
     mp_setting{new QSettings{QApplication::applicationDirPath()+"/setting.ini",QSettings::IniFormat,this}}
 {
-    sabug<<"path:"<<QApplication::applicationDirPath()+"/setting.ini";
     ui->setupUi(this);
+    setWindowTitle(tr("WizBus_Config"));
     initUI();
     initApp();
     getName();

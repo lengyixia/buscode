@@ -478,7 +478,7 @@ void DiagnoseWindow::sendServiceDiagnoseCmd(ModelItem *item)
         wbSetDoCanIds(name.data(),item->internalRequestId,item->intermalResponseId);
         QByteArray data=item->getTxData();
 
-        int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),0);
+        int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),ui->enableCanfdBrs->isChecked());
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
         emit showDiagnoseData(time,data,false,ret);
         if(item->noResponse)
@@ -1117,24 +1117,40 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
     ModelItem* item=static_cast<ModelItem*>(curIndex.internalPointer());
     if(item->kind==ModelItem::RootItem||item->kind==ModelItem::NewGroup||item->kind==ModelItem::NewService)
         return;
-    QMenu menu;
-    menu.addAction(tr("delete"),this,[=]() {
-        auto bt=QMessageBox::question(this,tr("Ensure"),"you will delete this service,continue?");
-        if(bt!=QMessageBox::Yes)
-            return;
-        model->deleteItem(item);
-        ui->udsServiceManageTreeView->expandAll();
-        delete item;
-    });
-    menu.addAction(tr("move up"),this,[=](){
-        model->moveUpItem(item);
-        ui->udsServiceManageTreeView->expandAll();
-    });
-    menu.addAction(tr("move down"),this,[=](){
-        model->moveDownItem(item);
-        ui->udsServiceManageTreeView->expandAll();
-    });
-    menu.exec(QCursor::pos());  //显示菜单
+    if(item->kind==ModelItem::ServiceGroup)
+    {
+        QMenu menu;
+        menu.addAction(tr("Delete Services Group"),this,[=]() {
+            auto bt=QMessageBox::question(this,tr("Ensure"),"you will delete this group,continue?");
+            if(bt!=QMessageBox::Yes)
+                return;
+            model->deleteItem(item);
+            ui->udsServiceManageTreeView->expandAll();
+            delete item;
+        });
+         menu.exec(QCursor::pos());  //显示菜单
+    }
+    else
+    {
+        QMenu menu;
+        menu.addAction(tr("delete"),this,[=]() {
+            auto bt=QMessageBox::question(this,tr("Ensure"),"you will delete this service,continue?");
+            if(bt!=QMessageBox::Yes)
+                return;
+            model->deleteItem(item);
+            ui->udsServiceManageTreeView->expandAll();
+            delete item;
+        });
+        menu.addAction(tr("move up"),this,[=](){
+            model->moveUpItem(item);
+            ui->udsServiceManageTreeView->expandAll();
+        });
+        menu.addAction(tr("move down"),this,[=](){
+            model->moveDownItem(item);
+            ui->udsServiceManageTreeView->expandAll();
+        });
+        menu.exec(QCursor::pos());  //显示菜单
+    }
 }
 
 
