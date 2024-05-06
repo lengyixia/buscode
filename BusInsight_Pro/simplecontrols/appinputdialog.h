@@ -23,7 +23,7 @@ public:
     QString getInputText() { return m_inputText; }
 
 private:
-    void initControl(const QString &title,const QString &text,QWidget *w);
+    void initControl(const QString &title,const QString &text,QWidget *w,int width);
 
 private slots:
     void onGetTextOkBtnClicked();
