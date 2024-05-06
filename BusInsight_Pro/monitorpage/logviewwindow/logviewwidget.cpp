@@ -290,7 +290,7 @@ void LogViewWidget::onFilterDataChange()
 
 void LogViewWidget::onOpenActTriggered()
 {
-    QString logfileName = QFileDialog::getOpenFileName(this, tr("Open Log File"), "./", tr("Log (*.blf)"));
+    QString logfileName = QFileDialog::getOpenFileName(this, tr("Open Log File"), "./", tr("Log (*.asc *.bin *.blf)"));
     QRegularExpression re("[\u4e00-\u9fa5]");
     QRegularExpressionMatch match = re.match(logfileName);
     if(match.hasMatch())

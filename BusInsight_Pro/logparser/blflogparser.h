@@ -27,4 +27,18 @@ private:
     QMap<QString,qint64> m_lastTimeMap;
 };
 
+class AscLogParser
+{
+public:
+    AscLogParser();
+    std::shared_ptr<BusDataFrame> parseObjectToFrame(QString &line);
+private:
+    qint64 calRelativeTime(const QString &key, qint64 absolutTime);
+    qint64 calCurrentTime(qint64 absolutTime);
+    QMap<QString,qint64> m_lastTimeMap;
+
+    quint64 m_originalTimeStamp;
+    QMap<QString, int> monthMap;
+};
+
 #endif // BLFLOGPARSER_H

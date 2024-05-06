@@ -17,6 +17,8 @@ public:
     void setRunning(bool running);
     void setStartPageIdx(int pageIdx);
     void resetLogPath(const QString &logpath);
+    void readOneTextPageAscFramesToList();
+    void readOneTextPageBlfFramesToList();
 
 signals:
     void getLogPage(int page);

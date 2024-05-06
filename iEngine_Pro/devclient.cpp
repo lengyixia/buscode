@@ -7,7 +7,7 @@
 
 DevClient::DevClient(QString _name, CANCon::Connect_Type _type,QObject* parent)
     : QObject(parent),m_DeviceName(_name),
-    m_ConnectType(_type),dogTimer(nullptr)
+    m_ConnectType(_type),dogTimer(nullptr),is_Valid(false)
 {
     if(_type==CANCon::Connect_Type::NET_UDP||_type==CANCon::Connect_Type::NET_ALL)
         startWatchDog();
@@ -18,7 +18,8 @@ DevClient::DevClient(QString _name, CANCon::Connect_Type _type,QObject* parent)
 }
 
 DevClient::DevClient(QString _name, CANCon::Connect_Type _type, const QString &address, int port, QObject *parent):
-     QObject(parent),m_DeviceName(_name),m_ConnectType(_type),udpAddress(address),udpPort(port),dogTimer(nullptr)
+     QObject(parent),m_DeviceName(_name),m_ConnectType(_type),udpAddress(address),udpPort(port),dogTimer(nullptr),
+     is_Valid(false)
 {
     if(_type==CANCon::Connect_Type::NET_UDP||_type==CANCon::Connect_Type::NET_ALL)
         startWatchDog();
@@ -29,7 +30,7 @@ DevClient::DevClient(QString _name, CANCon::Connect_Type _type, const QString &a
 }
 
 DevClient::DevClient(libusb_device *dev, const QString &number, CANCon::Connect_Type ctype, QObject *parent)
-    : QObject(parent),m_DeviceName(number),m_ConnectType(ctype)
+    : QObject(parent),m_DeviceName(number),m_ConnectType(ctype),is_Valid(false)
 {
     connection.reset(CANConnFactory::creat(number,dev,this));
     connect(connection.data(),&CANConnection::recievedFrameData,this,&DevClient::recDevData);
@@ -169,7 +170,7 @@ void DevClient::disConnectWizbus()
 
 int DevClient::connectToWizbus()
 {
-    bool ret= connection->open();
+    int ret= connection->open();
     return ret;
 }
 
@@ -623,6 +624,8 @@ void DevClient::dealDevCommError(int errorcode,bool tx)
     default:;  //其他协议错误看情况处理
 
     }
+
+    //发送给upgrade页面使用
     emit devCommError(errorcode,tx);
 }
 

@@ -154,10 +154,24 @@ MainWindow::~MainWindow()
 
 void MainWindow::tvCustomContextMenu(const QPoint &point)
 {
-    auto index=ui->DeviceListInfoTree->currentIndex();
-    auto item=model->itemFromIndex(index);
-    if(!item)
+    auto index=ui->DeviceListInfoTree->indexAt(point);
+    if(!index.isValid())
+    {
+        m_contexMenu=new QMenu(this);
+        connect(m_contexMenu,&QMenu::aboutToHide,m_contexMenu,&QMenu::deleteLater);
+        auto expadeAction= m_contexMenu->addAction("expandAll");
+        connect(expadeAction,&QAction::triggered,this,[=](){
+          ui->DeviceListInfoTree->expandAll();
+        });
+
+        auto cols=  m_contexMenu->addAction("collapseAll");
+        connect(cols,&QAction::triggered,this,[=](){
+          ui->DeviceListInfoTree->collapseAll();
+        });
+        m_contexMenu->exec(ui->DeviceListInfoTree->mapToGlobal(point));
         return;
+    }
+    auto item=model->itemFromIndex(index);
     m_contexMenu=new QMenu(this);
     connect(m_contexMenu,&QMenu::aboutToHide,m_contexMenu,&QMenu::deleteLater);
     ITEMDATA data=item->data().value<ITEMDATA>();
