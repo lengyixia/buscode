@@ -15,6 +15,9 @@ public:
     explicit HexEditDialog(QByteArray *byteSource,QWidget *parent = nullptr);
     ~HexEditDialog();
 
+signals:
+    void dataChanged();
+
 private:
     Ui::HexEditDialog *ui;
     HexItemModel *m_hexItemModel;
