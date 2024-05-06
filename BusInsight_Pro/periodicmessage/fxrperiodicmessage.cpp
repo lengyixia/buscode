@@ -153,6 +153,7 @@ void FxrPeriodicMessage::setEnable(bool enable)
         if(!AppSingleton<ProjectObject>::instance().isRunning())
         {
             notifyUi();
+            m_enable = enable;
             return;
         }
         if(m_active)
