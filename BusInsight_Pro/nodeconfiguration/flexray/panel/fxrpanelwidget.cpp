@@ -52,7 +52,9 @@ void FxrPanelWidget::updateSigValue(quint32 msgId, const QString &vName, const Q
             FxrPeriodicMessage *msg = it.value();
             if(curMsg->getId()==msg->getId() && curMsg->getOffset()==msg->getOffset() && curMsg->getRepetition()==msg->getRepetition())
             {
-                sig->encode((quint8*)msg->getMessageRef().data(),rawValue);
+                QByteArray ba = msg->getMessage();
+                sig->encode((quint8*)ba.data(),rawValue);
+                msg->setMessage(ba);
             }
         }
     }

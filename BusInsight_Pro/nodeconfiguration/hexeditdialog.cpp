@@ -42,6 +42,8 @@ HexEditDialog::HexEditDialog(QByteArray *byteSource,QWidget *parent) :
 
     //QByteArray ba = QByteArrayLiteral("\x11\x22\x33\x44\x55\x66\x77\x88\x99");
     m_hexItemModel = new HexItemModel(byteSource, this);
+    //如果是flexray的话，会用到这个信号
+    connect(m_hexItemModel,&HexItemModel::dataChanged,this,&HexEditDialog::dataChanged);
     ui->tableView->setModel(m_hexItemModel);
 
     HexDelegate *delegate = new(std::nothrow) HexDelegate(8, this);

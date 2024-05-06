@@ -215,8 +215,6 @@ bool FxrMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
 
     FxrPeriodicMessage *fxrMsg = m_fxrPeriodicMsgs[curRow];
     const FxrMsgColumn enumCol = FxrMsgColumn(curCol);
-    bool hasModify = false;
-    bool changeEnable = false;
     switch (role)
     {
         case Qt::EditRole:
@@ -226,50 +224,53 @@ bool FxrMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                 case FxrMsgColumn::Id:
                 {
                     quint16 id = value.toString().toUShort(nullptr,16);
-                    if(fxrMsg->isEnable()) fxrMsg->setEnable(false);
                     fxrMsg->setId(id);
-                    hasModify = true;
+                    emit dataChanged(index, index);
+                    return true;
                     break;
                 }
                 case FxrMsgColumn::Offset:
                 {
-                    if(fxrMsg->isEnable()) fxrMsg->setEnable(false);
                     fxrMsg->setOffset(value.toInt());
-                    hasModify = true;
+                    emit dataChanged(index, index);
+                    return true;
                     break;
                 }
                 case FxrMsgColumn::Repetition:
                 {
-                    if(fxrMsg->isEnable()) fxrMsg->setEnable(false);
                     fxrMsg->setRepetition(value.toInt());
-                    hasModify = true;
+                    emit dataChanged(index, index);
+                    return true;
                     break;
                 }
                 case FxrMsgColumn::Channel:
                 {
-                    if(fxrMsg->isEnable()) fxrMsg->setEnable(false);
                     fxrMsg->setChnName(value.toString());
-                    hasModify = true;
+                    emit dataChanged(index, index);
+                    return true;
                     break;
                 }
                 case FxrMsgColumn::Sync:
                 {
                     int idx = syncList.indexOf(value.toString());
                     fxrMsg->setSync(idx);
-                    hasModify = true;
+                    emit dataChanged(index, index);
+                    return true;
                     break;
                 }
                 case FxrMsgColumn::DataLen:
                 {
                     fxrMsg->setMessageLen(value.toInt());
-                    hasModify = true;
+                    emit dataChanged(index, index);
+                    return true;
                     break;
                 }
                 case FxrMsgColumn::TxFlag:
                 {
                     int idx = txFlagList.indexOf(value.toString());
                     fxrMsg->setTxFlag(idx);
-                    hasModify = true;
+                    emit dataChanged(index, index);
+                    return true;
                     break;
                 }
                 case FxrMsgColumn::Bit0:
@@ -283,7 +284,8 @@ bool FxrMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                 {
                     int idx = curCol - static_cast<int>(FxrMsgColumn::Bit0);
                     fxrMsg->setBitData(idx,(quint8)value.toString().toInt(nullptr,16));
-                    hasModify = true;
+                    emit dataChanged(index, index);
+                    return true;
                     break;
                 }
                 case FxrMsgColumn::Comment:
@@ -307,20 +309,22 @@ bool FxrMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                 case FxrMsgColumn::NF:
                 {
                     fxrMsg->setNF(value.toInt()==Qt::Checked);
-                    hasModify = true;
+                    emit dataChanged(index, index);
+                    return true;
                     break;
                 }
                 case FxrMsgColumn::PP:
                 {
                     fxrMsg->setPP(value.toInt()==Qt::Checked);
-                    hasModify = true;
+                    emit dataChanged(index, index);
+                    return true;
                     break;
                 }
                 case FxrMsgColumn::Enable:
                 {
                     fxrMsg->setEnable(value.toInt()==Qt::Checked);
-                    hasModify = true;
-                    changeEnable = true;
+                    emit dataChanged(index, index);
+                    return true;
                     break;
                 }
                 default:
@@ -334,13 +338,6 @@ bool FxrMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
         {
             break;
         }
-    }
-
-    if(hasModify)
-    {
-        if(!changeEnable && fxrMsg->isEnable()) fxrMsg->setEnable(true);
-        emit dataChanged(index, index);
-        return true;
     }
     return false;
 }

@@ -89,7 +89,7 @@ private:
     QAction *m_logAct = nullptr;
 
     //限制性数据
-    int m_maxLogFileNumber = 1; //日志个数（存满一个文件就往下一个文件存）
+    int m_maxLogFileNumber = 2; //日志个数（存满一个文件就往下一个文件存）
     int m_maxLogFileSize = 100; //每个日志文件的大小（单位：M）
     int m_maxShowRow = 1000;    //窗口最多显示的行数
 };
