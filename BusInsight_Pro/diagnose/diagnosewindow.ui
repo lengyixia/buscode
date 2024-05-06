@@ -48,7 +48,7 @@
    <item>
     <widget class="QStackedWidget" name="rootSstackWidget">
      <property name="currentIndex">
-      <number>1</number>
+      <number>0</number>
      </property>
      <widget class="QWidget" name="page">
       <layout class="QVBoxLayout" name="verticalLayout_2">
@@ -352,7 +352,7 @@
                  <item>
                   <widget class="QStackedWidget" name="stackedWidget">
                    <property name="currentIndex">
-                    <number>0</number>
+                    <number>2</number>
                    </property>
                    <widget class="QWidget" name="page_6">
                     <layout class="QHBoxLayout" name="horizontalLayout_6">
@@ -671,7 +671,7 @@
                  <number>0</number>
                 </property>
                 <property name="currentIndex">
-                 <number>2</number>
+                 <number>0</number>
                 </property>
                 <widget class="QWidget" name="page_3">
                  <layout class="QVBoxLayout" name="verticalLayout_6">
@@ -697,8 +697,8 @@
                       <rect>
                        <x>0</x>
                        <y>0</y>
-                       <width>279</width>
-                       <height>272</height>
+                       <width>886</width>
+                       <height>323</height>
                       </rect>
                      </property>
                      <layout class="QVBoxLayout" name="verticalLayout_7">
@@ -1274,8 +1274,8 @@
                       <rect>
                        <x>0</x>
                        <y>0</y>
-                       <width>207</width>
-                       <height>168</height>
+                       <width>259</width>
+                       <height>173</height>
                       </rect>
                      </property>
                      <layout class="QVBoxLayout" name="verticalLayout_16">
@@ -2297,7 +2297,7 @@
              <item>
               <widget class="QPushButton" name="applySettings">
                <property name="text">
-                <string>apply</string>
+                <string>Apply</string>
                </property>
               </widget>
              </item>

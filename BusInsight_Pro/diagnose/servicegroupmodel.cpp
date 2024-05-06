@@ -186,12 +186,18 @@ void ServiceGroupModel::deleteItem(ModelItem *GroupItem)
 
 void ServiceGroupModel::moveUpItem(ModelItem *GroupItem)
 {
-
+    beginResetModel();
+    auto& itemList{GroupItem->m_parent->child};
+    GroupItem->m_parent->child.swapItemsAt(itemList.indexOf(GroupItem),(itemList.indexOf(GroupItem)-1)<0?0:itemList.indexOf(GroupItem)-1);
+    endResetModel();
 }
 
 void ServiceGroupModel::moveDownItem(ModelItem *GroupItem)
 {
-
+    beginResetModel();
+    auto& itemList{GroupItem->m_parent->child};
+    GroupItem->m_parent->child.swapItemsAt(itemList.indexOf(GroupItem),(itemList.indexOf(GroupItem)+1)>itemList.length()-2?itemList.length()-2:itemList.indexOf(GroupItem)+1);
+    endResetModel();
 }
 
 void ServiceGroupModel::update()
