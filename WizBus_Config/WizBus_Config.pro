@@ -40,3 +40,4 @@ win32: LIBS += -L$$PWD/../../make-out/x64/release/bin/ -lwizbus_lib
 
 INCLUDEPATH += $$PWD/../wizbuslib/publicheader
 DEPENDPATH += $$PWD/../wizbuslib/publicheader
+DEPENDPATH += $$PWD/../../make-out/x64/release/bin

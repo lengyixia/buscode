@@ -43,6 +43,10 @@ void ConfigWidget::initUI()
     m_macLineEditList.append(ui->lineEdit_mac3);
     m_macLineEditList.append(ui->lineEdit_mac4);
     m_macLineEditList.append(ui->lineEdit_mac5);
+    foreach(auto item,m_macLineEditList)
+    {
+        item->setValidator(new QRegExpValidator(QRegExp("([0-9A-Fa-f]{2})"),item));
+    }
 }
 
 void ConfigWidget::initApp()
@@ -69,7 +73,6 @@ void ConfigWidget::initApp()
     }
 
     mp_hashEditor->resize(mp_setting->value("editorSize").toSize());
-
 }
 
 void ConfigWidget::saveSettings()
@@ -89,6 +92,7 @@ void ConfigWidget::getName()
 {
     wb_int8_t callbackArray[ARRAY_LEN]{0};
     wb_uint16_t arrayLen{ARRAY_LEN};
+    sabug;
     auto ret{wbGetDevNames(callbackArray,arrayLen)};
     sainfo<<"wbGetDevNames:"<<ret;
     if(ret!=0)
