@@ -516,28 +516,28 @@ MainWindow::MainWindow(QWidget *parent)
     m_addPagebtn->setStyleSheet("QPushButton{background-color:#2F7AFF;}");
     ui->tabWidget->setCornerWidget(m_addPagebtn,Qt::BottomLeftCorner);
     connect(m_addPagebtn,SIGNAL(clicked()),this,SLOT(onAddPagebtnClicked()));
-    connect(ui->tabWidget, &QTabWidget::tabBarClicked, this, [=](int index)
-        {
-            ui->tabWidget->setCurrentIndex(index);
-        });
+//    connect(ui->tabWidget, &QTabWidget::tabBarClicked, this, [=](int index)
+//        {
+//            ui->tabWidget->setCurrentIndex(index);
+//        });
 
     connect(ui->tabWidget, &QTabWidget::currentChanged, this, [=](int index)
-        {
-            if(index<0) return;
-            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+    {
+        if(index<0) return;
+        auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
 
-            int i = 0;
-            mdi->closeAllSubWindows();
-            foreach (auto m_mdiwindow, mdi->subWidgetList)
-            {
-                mdi->addSubWindow(dynamic_cast<QMdiSubWindow*>(m_mdiwindow));
-                dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->setWidget(mdi->m_funcitonsession[i]);
-                i +=1;
-                m_mdiwindow->show();
-                dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->widget()->show();
-                mdi->activeSubWindow();
-            }
-        });
+        int i = 0;
+        mdi->closeAllSubWindows();
+        foreach (auto m_mdiwindow, mdi->subWidgetList)
+        {
+            mdi->addSubWindow(dynamic_cast<QMdiSubWindow*>(m_mdiwindow));
+            dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->setWidget(mdi->m_funcitonsession[i]);
+            i +=1;
+            m_mdiwindow->show();
+            dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->widget()->show();
+            mdi->activeSubWindow();
+        }
+    });
 
     //样式表，设置tab宽度间
     ui->tabWidget->tabBar()->setStyleSheet(
