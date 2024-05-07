@@ -7,7 +7,7 @@
 #include <QPainter>
 #include <QTextBlock>
 #include <QApplication>
-//#include <jedi.h>
+// #include <jedi.h>
 
 class QPaintEvent;
 class QResizeEvent;

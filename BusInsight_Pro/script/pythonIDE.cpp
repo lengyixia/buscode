@@ -35,9 +35,10 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum) :
     /// @brief:设定固定的字体大小
     QFont font;
     font.setPixelSize(16);
-    qApp->setFont(font);
+    this->setFont(font);
 
     QString rootPath = QDir::homePath() + "/AppData/Local/SapaProject/python/";
+
     QDir dir(rootPath);
     if (!dir.exists()) {
         dir.mkpath(rootPath);
@@ -47,15 +48,6 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum) :
     if (!ok) {
         qInfo()<<"Copy file fail!";
     }
-
-//    QFileInfoList fileInfoList = dir.entryInfoList(QDir::Files | QDir::NoDotAndDotDot | QDir::Dirs);
-//    for(auto fileInfo : fileInfoList) {
-//        if (fileInfo.fileName().endsWith(".py")) {
-//            qInfo()<<fileInfo.absoluteFilePath();
-////            removeTempPy(fileInfo.absoluteFilePath());
-//            QFile::remove(fileInfo.absoluteFilePath());
-//        }
-//    }
 
     BsCore &bscore = AppSingleton<BsCore>::instance();
     m_testConsole = bscore.container()->createNewConsole(this, Qt::WindowMinMaxButtonsHint);
@@ -101,17 +93,18 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum) :
     }
 
     ui->toolBar->addWidget(empty1);
-    QAction *cmba = ui->toolBar->addWidget(cmb);
-    QAction *openDemoAction = ui->toolBar->addWidget(openDemoButton);
+    ui->toolBar->addWidget(cmb);
+    ui->toolBar->addWidget(openDemoButton);
 
     connect(m_testConsole, &PythonQtScriptingConsole::error, this, &pythonIDE::notifyErrorLine);
     connect(ui->twCodeWindow, &QTabWidget::tabCloseRequested, this, &pythonIDE::closeOneTabWidget);
     connect(openDemoButton, &QPushButton::clicked, this, &pythonIDE::openDemos);
     connect(this, &pythonIDE::setAction, this, &pythonIDE::changeActionStatus);
     connect(ui->lwImport, &QListWidget::itemDoubleClicked, this, &pythonIDE::handleItemClicked);
+    connect(cmb,&QComboBox::currentTextChanged,&bscore,&BsCore::getCurChannel);
     ui->twCodeWindow->addTab(creatOneCodeEdit(), "new0.sapy");
 
-    connect(cmb,&QComboBox::currentTextChanged,&bscore,&BsCore::getCurChannel);
+
 }
 
 void pythonIDE::updateCAN(int nums)
@@ -162,6 +155,7 @@ void pythonIDE::updateFr(int nums)
 
 QsciScintilla *pythonIDE::creatOneCodeEdit()
 {
+        qDebug()<<"heeeeesss";
     QsciScintilla *codeEdit = new QsciScintilla();
     //设置语法
     QsciLexerPython *textLexer = new QsciLexerPython;//创建一个词法分析器
@@ -177,12 +171,18 @@ QsciScintilla *pythonIDE::creatOneCodeEdit()
     codeEdit->setShortcutEnabled(QKeySequence::Find,true);
     codeEdit->setShortcutEnabled(QKeySequence::SelectAll,true);
 
+    qDebug()<<"sffffff";
     //行号提示
     codeEdit->setMarginType(0, QsciScintilla::NumberMargin);//设置编号为0的页边显示行号。
     codeEdit->setMarginType(1, QsciScintilla::TextMargin);
     codeEdit->setMarginsFont(QFont("Courier New"));
     codeEdit->setMarginLineNumbers(0, true);//对该页边启用行号
-    codeEdit->setMarginWidth(0, 15 + fontMetrics().width(QLatin1Char('9')));//设置页边宽度
+    /// @date: 2024.05.06 change by mahg
+    /// @brief:mahg xiugai
+    // codeEdit->setMarginWidth(0, 15 + fontMetrics().width(QLatin1Char('9')));//设置页边宽度
+    //改为
+    codeEdit->setMarginWidth(0, 15 + fontMetrics().horizontalAdvance('9'));//设置页边宽度
+
 
     QFont margin_font;
     margin_font.setFamily("SimSun");
@@ -199,14 +199,12 @@ QsciScintilla *pythonIDE::creatOneCodeEdit()
     codeEdit->append("#coding = utf-8\n");
     //代码提示
     QsciAPIs *pythonApis = new QsciAPIs(textLexer);
-    pythonApis->load("C:/Users/lai/Desktop/businsight4/app/libqScintilla/api/python/Python-3.8.api");
+    pythonApis->load(":/resource/python_tips/Python-3.8.api");
     pythonApis->prepare();
     updateApisDatabase(pythonApis);
 
     connect(codeEdit, SIGNAL(linesChanged()), this, SLOT(updateLineNumberWidth()));
-//    connect(codeEdit, SIGNAL(modificationChanged(bool)), this, SLOT(textModified(bool)));
     connect(codeEdit, SIGNAL(textChanged()), this, SLOT(textModified()));
-//    connect(codeEdit, SIGNAL(cursorPositionChanged(int line, int index)), this, SLOT(handleCursorChanged(int line, int index)));
     connect(&AppSingleton<DataBaseManager>::instance(), &DataBaseManager::networkDbUpdated, this, &pythonIDE::handleDatabaseUpdated);
 
     return codeEdit;
@@ -219,8 +217,8 @@ QString pythonIDE::LoadFile(const QString &fileName)
     qInfo()<<fileName;
     if (!file.open(QFile::ReadOnly | QFile::Text)) {
         QMessageBox::warning(this, tr("pythonIDE"), tr("Cannot read file %1:\n%2.")
-                             .arg(fileName)
-                             .arg(file.errorString()));
+                                                        .arg(fileName,file.errorString()));
+
         return QByteArray();
     }
 
@@ -393,7 +391,7 @@ void pythonIDE::loadCompleteFile(QString filePath)
 bool pythonIDE::isNodeName(QString name, Vector::DBC::Node &node)
 {
     Vector::DBC::Network *DBCNetwork = AppSingleton<DataBaseManager>::instance().getDbcNetwork("CAN-1");//DataBaseManager::Instance()->getDbcNetwork(0);
-    for (auto nodeElem : DBCNetwork->nodes) {
+    for (auto &nodeElem : DBCNetwork->nodes) {
         if (nodeElem.name == name) {
             node = nodeElem;
             return true;
@@ -405,7 +403,7 @@ bool pythonIDE::isNodeName(QString name, Vector::DBC::Node &node)
 bool pythonIDE::isMsgName(QString name, Vector::DBC::Node &node, Vector::DBC::Message &message)
 {
 
-    for (auto messageElem : node.messages) {
+    for (auto &messageElem : node.messages) {
         if (messageElem.name == name) {
             message = messageElem;
             return true;
@@ -590,7 +588,7 @@ void pythonIDE::updateTabDatabase(int index)
 
     for(auto nodeIter = m_database.cbegin(); nodeIter != m_database.cend(); nodeIter++) {
         for (auto iter = nodeIter.value().cbegin(); iter != nodeIter.value().cend(); iter++) {
-            for(auto sigName : iter.value())
+            for(auto& sigName : iter.value())
                 apis->addDatabaseWord(nodeIter.key(), iter.key(), sigName);
         }
     }
@@ -604,7 +602,7 @@ void pythonIDE::updateApisDatabase(QsciAPIs *apis)
     }
     for(auto nodeIter = m_database.cbegin(); nodeIter != m_database.cend(); nodeIter++) {
         for (auto iter = nodeIter.value().cbegin(); iter != nodeIter.value().cend(); iter++) {
-            for(auto sigName : iter.value())
+            for(auto& sigName : iter.value())
                 apis->addDatabaseWord(nodeIter.key(), iter.key(), sigName);
         }
     }
@@ -616,7 +614,6 @@ void pythonIDE::saveFile(int tabIndex)
     qInfo() << "save file";
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex));
     QString filePath = codeEdit->getFilePath();
-    QString tabName = ui->twCodeWindow->tabText(tabIndex);
 
     QString title = "Save File";
     QString content = "Will you save the current file?";
@@ -690,17 +687,7 @@ void pythonIDE::notifyErrorLine(const QString& error)
     if (!ok)
         return;
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
-//    codeEdit->verticalScrollBar()->setMaximum(codeEdit->lines());
-//    codeEdit->verticalScrollBar()->setMinimum(0);
-//    codeEdit->verticalScrollBar()->setValue(line - 5);
-
-//    codeEdit->SendScintilla(QsciScintilla::SCI_LINESCROLL, 0, -10000); //scroll to the line 0;
-//    codeEdit->SendScintilla(QsciScintilla::SCI_LINESCROLL, 0, line - 3);
     codeEdit->SendScintilla(QsciScintilla::SCI_GOTOLINE, m_line - 1);
-//    codeEdit->SendScintilla(QsciScintilla::SCI_GETCURRENTPOS);
-//    int lineStart = codeEdit->SendScintilla(QsciScintilla::SCI_GETSELECTIONNSTART);
-//    int lineEnd = codeEdit->SendScintilla(QsciScintilla::SCI_GETSELECTIONNEND);
-//    codeEdit->SendScintilla(QsciScintilla::SCI_BRACEHIGHLIGHT, lineStart, lineEnd);
     int mark = codeEdit->markerDefine(QsciScintilla::RightArrow);
     codeEdit->setMarginMarkerMask(0, mark);
     codeEdit->setMarkerBackgroundColor(QColor("red")/*, mark*/);
