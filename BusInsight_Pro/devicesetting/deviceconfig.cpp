@@ -363,7 +363,38 @@ void DeviceConfig::SlotQMessageBox(QString _title, QString _text)
 
 void DeviceConfig::on_btnSaveConfig_clicked()
 {
+    constexpr int ARRAY_LEN{1024};
+    wb_int8_t callbackArray[ARRAY_LEN]{0};
+    wb_uint16_t arrayLen{ARRAY_LEN};
+    auto ret{wbGetDevNames(callbackArray,arrayLen)};
+    qDebug()<<"wbGetDevNames:"<<ret;
+    if(ret!=0)
+        return;
+    QString resp{callbackArray};
+    qInfo()<<"resp:"<<resp;
+    if(resp.isEmpty())
+        return;
+    QString deviceName{resp};
 
+    QByteArray cmd;
+    cmd.append(0xaf);
+    cmd.append(0x80);
+    cmd.append(0xcb);
+    wb_uint8_t callbackArray0[1024]{0};
+    wb_uint16_t arrayLen0{1024};
+    auto ret0{wbSendCommandWaitResponse(deviceName.toLatin1().data(),
+                                       (wb_uint8_t*)cmd.data(),
+                                       cmd.size(),
+                                       callbackArray0,
+                                       &arrayLen0,
+                                       1000)};
+    qDebug()<<"deviceInfo:"<<ret0;
+    if(ret!=0)
+        return;
+    QByteArray resp0{(char*)callbackArray,arrayLen};
+    resp0.chop(10);
+    resp0.remove(0,3);
+    qInfo()<<"resp:"<<resp;
 }
 
 void DeviceConfig::on_cbFR1Controller_currentIndexChanged(int index)
