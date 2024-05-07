@@ -2,6 +2,7 @@
 #define DIAGNOSEWINDOW_H
 
 #include <QWidget>
+#include<QTimer>
 #include "servicegroupmodel.h"
 #include "udstracemodel.h"
 #include "xmodule.h"
@@ -90,6 +91,7 @@ public slots:
 //发送诊断数据并等待回复
     bool sendDiagnoseCmd(ModelItem* item);
     void sendServiceDiagnoseCmd(ModelItem* item);
+    void sendCycServiceDiagnoseCmd();
 
 signals:
     void showDiagnoseError(const QString& error);
@@ -197,10 +199,15 @@ private slots:
 
     void on_udsTraceTblView_customContextMenuRequested(const QPoint &pos);
 
+    void on_gbTestPresentCyclic_toggled(bool arg1);
+
+    void on_pushButton_startCyclicService_clicked(bool checked);
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
     int linNum;
+    QTimer m_cyclicServiceTimer;
 
     ServiceGroupModel* model=nullptr;
     UdsTraceModel* traceModel=nullptr;

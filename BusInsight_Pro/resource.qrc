@@ -163,5 +163,18 @@
         <file>resource/monitorpage/deleteAllSignal.png</file>
         <file>resource/monitorpage/deleteSignal.png</file>
         <file>resource/monitorpage/newfile.png</file>
+        <file>resource/python_tips/Python-2.4.api</file>
+        <file>resource/python_tips/Python-2.5.api</file>
+        <file>resource/python_tips/Python-2.6.api</file>
+        <file>resource/python_tips/Python-2.7.api</file>
+        <file>resource/python_tips/Python-3.1.api</file>
+        <file>resource/python_tips/Python-3.2.api</file>
+        <file>resource/python_tips/Python-3.3.api</file>
+        <file>resource/python_tips/Python-3.4.api</file>
+        <file>resource/python_tips/Python-3.5.api</file>
+        <file>resource/python_tips/Python-3.6.api</file>
+        <file>resource/python_tips/Python-3.7.api</file>
+        <file>resource/python_tips/Python-3.8.api</file>
+        <file>resource/python_tips/Python-3.9.api</file>
     </qresource>
 </RCC>
