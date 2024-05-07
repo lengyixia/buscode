@@ -643,17 +643,6 @@ void pythonIDE::saveFile(int tabIndex)
         filePath =  QFileDialog::getSaveFileName(this, "Save file", QDir::currentPath(), tr("File(*.sapy)"));
         codeEdit->setFilePath(filePath);
     }
-//    if (tabName.endsWith('*')) {
-//        QFile file(filePath);
-//        if (!file.open(QFile::WriteOnly)) {
-//            qInfo()<<"文件打开失败";
-//            return;
-//        }
-
-//    }
-//    QFileInfo fileInfo(filePath);
-//    QString dir = fileInfo.absolutePath();
-//    appsk::utils::copyDir(dir, appsk::utils::execPyDir);
     emit saveCurFile(filePath);
 }
 
