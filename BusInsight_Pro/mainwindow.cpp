@@ -95,15 +95,6 @@ void MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QString &win
     widget->setStyle(new QProxyStyle()); //防止被subwindow设置的prox干扰
     QMdiSubWindow *sub = new QMdiSubWindow(dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget()));
     sub->setWindowTitle(windowName);
-    //添加修改窗口名称的功能
-    QMenu *systemMenu = sub->systemMenu();
-    QAction *renameAct = systemMenu->addAction(tr("Rename"));
-    connect(renameAct,&QAction::triggered,[sub,widget](){
-        QString newName = AppInputDialog::getText(nullptr,tr("Rename"),tr("Please input new window name."),sub->windowTitle());
-        sub->setWindowTitle(newName);
-        widget->setWindowTitle(newName);
-    });
-
     sub->setStyle(new Myproxystyle(sub));
     sub->setWidget(widget);
     sub->setGeometry(QRect(QPoint(0,0),size));
@@ -162,9 +153,18 @@ void MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QString &win
         menu->close();
         menu->removeAction(option);
     });
-
-    //    btn->setMenu(menu);
     menu->addAction(option);
+
+    /// @date: 2024.05.07 change by whm
+    /// @brief: 添加修改窗口名称的功能
+    QMenu *systemMenu = sub->systemMenu();
+    QAction *renameAct = systemMenu->addAction(tr("Rename"));
+    connect(renameAct,&QAction::triggered,[sub,widget,option](){
+        QString newName = AppInputDialog::getText(nullptr,tr("Rename"),tr("Please input new window name."),sub->windowTitle());
+        sub->setWindowTitle(newName);
+        widget->setWindowTitle(newName);
+        option->setLabelText(newName);
+    });
 }
 
 int m_udsResult;
