@@ -77,7 +77,7 @@ private:
     int m_curLogFileNumber = 0;
     bool m_bSuccess = true;
     qint64 m_firstTime = 0; //记录录制得第一帧时间
-    bool m_isFirstWrite;
+    bool m_isFirstWrite = true;
     quint32 m_curFileIndex;
     quint32 m_maxBackupFiles;
 

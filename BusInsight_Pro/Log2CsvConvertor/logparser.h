@@ -80,7 +80,7 @@ signals:
 //解析ASC日志文件
 class ASCLogParser : public LogParser
 {
-  public:
+public:
     ASCLogParser(const QString &fileName,QObject *parent = nullptr);
     virtual ~ASCLogParser();
     static bool parseLineToFrame(QString &line, BusDataFrame *frame);

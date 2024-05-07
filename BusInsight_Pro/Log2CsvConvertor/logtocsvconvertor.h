@@ -10,6 +10,7 @@
 #include "notifier.h"
 #include "busdataframe.h"
 #include "logparser.h"
+#include "replaythread.h"
 
 enum ConvertFinishedState {
     ConvertStoppedParsing,
@@ -21,74 +22,57 @@ enum ConvertFinishedState {
 
 class ConvertorWorker;
 
-class LogToCsvConvertor : public QObject
+class LogToCsvConvertor : public QThread
 {
     Q_OBJECT
 public:
-    explicit LogToCsvConvertor(QObject *parent = nullptr);
+    explicit LogToCsvConvertor(const ReplayInfo &info,QObject *parent = nullptr);
     ~LogToCsvConvertor();
     void startConvert();
     void cancelConvert();
     void setInputLogName(const QString &logName);
+
+    bool canSend();
+    void resetReplayInfo(const ReplayInfo &info);
+    void stopSend();
+
+protected:
+    void run() override;
+
 signals:
-    void sigCurrentParseProgress(int value);
-    void sigCollectingFrameProgress(int value);
     void sigCurrentWriteProgress(int value);
-    void sigStartConvert();
-    void sigCancelConvert();
     void sigSetInputLogName(const QString &logName);
     void sigConvertFinished(const ConvertFinishedState &state);
 
+    void replayOver(bool ispause);
 private:
     ConvertorWorker *m_convertorWorker;
-    QThread *m_workThread;
     QString m_logName;
-};
+    QString m_inputLogName;
+    const QString SUFFIX_CSV = ".csv";
 
-class ConvertorWorker : public QObject
-{
-    Q_OBJECT
-public:
-    enum ConvertState {
-        ConvertStopped,
-        ConvertParsing,
-        ConvertCollecting,
-        ConvertWriting
-    };
+    void readLinesFromeFile();
+    void readLineFromeAscFile();
+    void readLineFromeBlfFile();
+    void startParse();
+    void parseLogFrame(std::vector<std::shared_ptr<BusDataFrame>> &dataFrames);
 
-
-    explicit ConvertorWorker( QObject *parent = nullptr);
-    ~ConvertorWorker();
-
-    void startConvert();
-    void cancelConvert();
-
-signals:
-
-    void sigCurrentParseProgress(int value);
-    void sigCurrentCollectingFrameProgress(int value);
-    void sigCurrentWriteProgress(int value);
-    void sigCancelParsing();
-    void sigWorkerFinished(const ConvertFinishedState &state);
-public slots:
-    void setInputLogName(const QString &logName);
-    void writeData(QList<BusDataFrame>dataframes,bool ok);
-    void writeFinish();
-
-private:
-    bool collectFrameToStringData(QtCSV::StringData &strData, QList<BusDataFrame> &m_frameList,bool ok);
+    void collectFrameToStringData(QtCSV::StringData &strData,std::vector<std::shared_ptr<BusDataFrame> > &dataFrames);
     bool wirteToCsv(const QtCSV::StringData &strData);
-    void parseFromDBC(QtCSV::StringData &strData, BusDataFrame &fd);
     QString formatHexNumber(uint64_t input);
     QString formatByteArray(const void* data, int length);
-    const QString SUFFIX_CSV = ".csv";
-    QString m_inputLogName;
-    LogParser *m_logParser;
-    QtCSV::Notifier *m_notifier;
-    ConvertState m_convertState = ConvertStopped;
-    QList<BusDataFrame> m_frameList;
+
+    ReplayInfo m_replayInfo;
+    bool m_running = false;
+    ReplayParseThread *m_parseThread = nullptr;
+    QMutex m_mutex;
+    QQueue<std::shared_ptr<BusDataFrame>> m_dataQueue;
+
     QtCSV::StringData strData;
-    int m_time = 0;
+    QtCSV::Notifier *m_notifier;
+    bool isFirstWrite = true;
+    int index = 1;
+    quint64 TotalLines = 0;
 };
 Q_DECLARE_METATYPE(ConvertFinishedState)
 

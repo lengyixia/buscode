@@ -95,15 +95,6 @@ void MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QString &win
     widget->setStyle(new QProxyStyle()); //防止被subwindow设置的prox干扰
     QMdiSubWindow *sub = new QMdiSubWindow(dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget()));
     sub->setWindowTitle(windowName);
-    //添加修改窗口名称的功能
-    QMenu *systemMenu = sub->systemMenu();
-    QAction *renameAct = systemMenu->addAction(tr("Rename"));
-    connect(renameAct,&QAction::triggered,[sub,widget](){
-        QString newName = AppInputDialog::getText(nullptr,tr("Rename"),tr("Please input new window name."),sub->windowTitle());
-        sub->setWindowTitle(newName);
-        widget->setWindowTitle(newName);
-    });
-
     sub->setStyle(new Myproxystyle(sub));
     sub->setWidget(widget);
     sub->setGeometry(QRect(QPoint(0,0),size));
@@ -162,9 +153,18 @@ void MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QString &win
         menu->close();
         menu->removeAction(option);
     });
-
-    //    btn->setMenu(menu);
     menu->addAction(option);
+
+    /// @date: 2024.05.07 change by whm
+    /// @brief: 添加修改窗口名称的功能
+    QMenu *systemMenu = sub->systemMenu();
+    QAction *renameAct = systemMenu->addAction(tr("Rename"));
+    connect(renameAct,&QAction::triggered,[sub,widget,option](){
+        QString newName = AppInputDialog::getText(nullptr,tr("Rename"),tr("Please input new window name."),sub->windowTitle());
+        sub->setWindowTitle(newName);
+        widget->setWindowTitle(newName);
+        option->setLabelText(newName);
+    });
 }
 
 int m_udsResult;
@@ -516,28 +516,28 @@ MainWindow::MainWindow(QWidget *parent)
     m_addPagebtn->setStyleSheet("QPushButton{background-color:#2F7AFF;}");
     ui->tabWidget->setCornerWidget(m_addPagebtn,Qt::BottomLeftCorner);
     connect(m_addPagebtn,SIGNAL(clicked()),this,SLOT(onAddPagebtnClicked()));
-    connect(ui->tabWidget, &QTabWidget::tabBarClicked, this, [=](int index)
-        {
-            ui->tabWidget->setCurrentIndex(index);
-        });
+//    connect(ui->tabWidget, &QTabWidget::tabBarClicked, this, [=](int index)
+//        {
+//            ui->tabWidget->setCurrentIndex(index);
+//        });
 
     connect(ui->tabWidget, &QTabWidget::currentChanged, this, [=](int index)
-        {
-            if(index<0) return;
-            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
+    {
+        if(index<0) return;
+        auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
 
-            int i = 0;
-            mdi->closeAllSubWindows();
-            foreach (auto m_mdiwindow, mdi->subWidgetList)
-            {
-                mdi->addSubWindow(dynamic_cast<QMdiSubWindow*>(m_mdiwindow));
-                dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->setWidget(mdi->m_funcitonsession[i]);
-                i +=1;
-                m_mdiwindow->show();
-                dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->widget()->show();
-                mdi->activeSubWindow();
-            }
-        });
+        int i = 0;
+        mdi->closeAllSubWindows();
+        foreach (auto m_mdiwindow, mdi->subWidgetList)
+        {
+            mdi->addSubWindow(dynamic_cast<QMdiSubWindow*>(m_mdiwindow));
+            dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->setWidget(mdi->m_funcitonsession[i]);
+            i +=1;
+            m_mdiwindow->show();
+            dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->widget()->show();
+            mdi->activeSubWindow();
+        }
+    });
 
     //样式表，设置tab宽度间
     ui->tabWidget->tabBar()->setStyleSheet(
@@ -1315,7 +1315,8 @@ void MainWindow::on_projectStartBtn_clicked()
         proObj.setRunning(false);
         emit AppSingleton<PeriodicMsgReceiver>::instance().stopRecv(5000);
         BsCore &bscore = AppSingleton<BsCore>::instance();
-        emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
+        if(PythonQt::self())
+            emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
         ui->projectStartBtn->setText(isChinese ? "开始" : "START");
         ui->projectStartBtn->setImagePath(":/resource/mainwindow/bs_start.png");
     }
