@@ -68,12 +68,12 @@ QVariant FxrSigModel::data(const QModelIndex &index, int role) const
         }
         case FxrSigColumn::RawValue:
         {
-            return fbSig->decode((uint8_t*)msg->getMessageRef().data());
+            return fbSig->decode((uint8_t*)msg->getMessage().data());
             break;
         }
         case FxrSigColumn::PhyValue:
         {
-            qint64 rawValue = fbSig->decode((uint8_t*)msg->getMessageRef().data());
+            qint64 rawValue = fbSig->decode((uint8_t*)msg->getMessage().data());
             QString description = fbSig->getValueDescriptionText(rawValue);
             if(description.isEmpty())
             {
@@ -159,8 +159,6 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
         return lhs->name() < rhs->name();
     });
     auto curSig = values[curRow];
-    bool hasModify = false;
-
     switch (FxrSigColumn(curCol))
     {
         case FxrSigColumn::RawValue:
@@ -168,8 +166,11 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
             bool ok;
             double r = value.toDouble(&ok);
             if(!ok) return false;
-            curSig->encode((uint8_t*)fpm->getMessageRef().data(),r);
-            hasModify = true;
+            QByteArray ba = fpm->getMessage();
+            curSig->encode((uint8_t*)ba.data(),r);
+            fpm->setMessage(ba);
+            emit dataChanged(index, index);
+            return true;
             break;
         }
         case FxrSigColumn::PhyValue:
@@ -188,20 +189,17 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                 QString description = value.toString().mid(i+2); //描述格式为：[1] content.
                 if(!curSig->getValueDescriptionValue(description,rawValue)) return false;
             }
-            curSig->encode((uint8_t*)fpm->getMessageRef().data(),rawValue);
-            hasModify = true;
+            QByteArray ba = fpm->getMessage();
+            curSig->encode((uint8_t*)ba.data(),rawValue);
+            fpm->setMessage(ba);
+            emit dataChanged(index, index);
+            return true;
             break;
         }
         default:
         {
             break;
         }
-    }
-    if(hasModify)
-    {
-        if(fpm->isEnable()) fpm->setEnable(true);
-        emit dataChanged(index, index);
-        return true;
     }
     return false;
 }

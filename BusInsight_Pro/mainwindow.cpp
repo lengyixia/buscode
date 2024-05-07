@@ -42,9 +42,9 @@
 extern bool isChinese;
 int MainWindow::cannums=0;
 int MainWindow::linnums=0;
-Myproxystyle::Myproxystyle(const QString &titleName)
+Myproxystyle::Myproxystyle(QMdiSubWindow *sub)
     : QProxyStyle(QStyleFactory::create("Fusion"))
-    , m_titleName(titleName)
+    , m_sub(sub)
 {
 
 }
@@ -67,7 +67,7 @@ void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOpti
         editOpt.palette.setBrush(QPalette::Active,QPalette::Base,QBrush(QColor("transparent")));
 
         editOpt.titleBarFlags.setFlag(Qt::FramelessWindowHint,true);
-        editOpt.text = m_titleName;
+        editOpt.text = m_sub->windowTitle();
 
 
         return QProxyStyle::drawComplexControl(cc,&editOpt,p,w);
@@ -94,7 +94,17 @@ void MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QString &win
     widget->setWindowTitle(windowName);  //为了保存时后可以保存窗口名字
     widget->setStyle(new QProxyStyle()); //防止被subwindow设置的prox干扰
     QMdiSubWindow *sub = new QMdiSubWindow(dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget()));
-    sub->setStyle(new Myproxystyle(windowName));
+    sub->setWindowTitle(windowName);
+    //添加修改窗口名称的功能
+    QMenu *systemMenu = sub->systemMenu();
+    QAction *renameAct = systemMenu->addAction(tr("Rename"));
+    connect(renameAct,&QAction::triggered,[sub,widget](){
+        QString newName = AppInputDialog::getText(nullptr,tr("Rename"),tr("Please input new window name."),sub->windowTitle());
+        sub->setWindowTitle(newName);
+        widget->setWindowTitle(newName);
+    });
+
+    sub->setStyle(new Myproxystyle(sub));
     sub->setWidget(widget);
     sub->setGeometry(QRect(QPoint(0,0),size));
     sub->show();
@@ -1043,8 +1053,8 @@ QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
     m_diagNameNum +=1;
 
     QMdiSubWindow *m_mdiwindow = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
-
-    m_mdiwindow->setStyle(new Myproxystyle(tempName));
+    m_mdiwindow->setWindowTitle(tempName);
+    m_mdiwindow->setStyle(new Myproxystyle(m_mdiwindow));
     auto m_diag = new DiagnoseWindow(tempName,cannums,linnums);
     m_diag->setStyle(new QProxyStyle());
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(m_diag);
