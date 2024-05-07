@@ -42,6 +42,7 @@
 extern bool isChinese;
 int MainWindow::cannums=0;
 int MainWindow::linnums=0;
+int MainWindow::frnums=0;
 Myproxystyle::Myproxystyle(QMdiSubWindow *sub)
     : QProxyStyle(QStyleFactory::create("Fusion"))
     , m_sub(sub)
@@ -565,6 +566,7 @@ MainWindow::MainWindow(QWidget *parent)
     ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
     connect(&proObj,&ProjectObject::canNumChange,this,&MainWindow::setCANnum);
     connect(&proObj,&ProjectObject::linNumChange,this,&MainWindow::setLINnum);
+    connect(&proObj,&ProjectObject::fxrNumChange,this,&MainWindow::setFRnum);
 
     //初始化发送线程
     m_canSendThread = new QThread(this);
@@ -1249,6 +1251,11 @@ void MainWindow::setLINnum(int num)
     linnums = num;
 }
 
+void MainWindow::setFRnum(int num)
+{
+    frnums = num;
+}
+
 void MainWindow::on_interfaceBtn_clicked()
 {
     interfacepage->show();
@@ -1522,7 +1529,7 @@ void MainWindow::on_sapyide_clicked()
 
     if (msapyIDE == nullptr)
     {
-        msapyIDE = new pythonIDE(this,cannums,linnums);
+        msapyIDE = new pythonIDE(this,cannums,linnums,frnums);
         ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
         connect(&proObj,&ProjectObject::canNumChange,msapyIDE,&pythonIDE::updateCAN);
         connect(&proObj,&ProjectObject::linNumChange,msapyIDE,&pythonIDE::updateLIN);
