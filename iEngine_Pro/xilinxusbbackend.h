@@ -49,7 +49,7 @@ private:
     std::thread recthread;
     QTimer* requestDevInfoTime=nullptr; //获取设备端口列表和版本信息，获取到就停止
     QTimer* requestDevNameTime=nullptr; //获取设备名称，一直获取
-    const QByteArray rxBufferArray;
+    QByteArray rxBufferArray;
     QByteArray lastLeft;
 
     bool  detectRxError();//用于当disable时检测下位机是否被扒出

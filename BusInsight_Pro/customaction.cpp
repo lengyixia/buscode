@@ -40,13 +40,13 @@ CustomAction::CustomAction(const QString &text, bool hasBtn,QObject *parent)
     : QWidgetAction(parent)
 {
     QSizePolicy sizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    TestLabel *lab = new TestLabel("");
-    lab->setText(text);
-    lab->setFixedHeight(25);
-    lab->setSizePolicy(sizePolicy);
-    connect(lab,SIGNAL(clicked()),this,SIGNAL(labelClick()));
+    m_lab = new TestLabel("");
+    m_lab->setText(text);
+    m_lab->setFixedHeight(25);
+    m_lab->setSizePolicy(sizePolicy);
+    connect(m_lab,SIGNAL(clicked()),this,SIGNAL(labelClick()));
     QHBoxLayout *layout = initWidget();
-    layout->addWidget(lab);
+    layout->addWidget(m_lab);
     if(hasBtn)
     {
         QPushButton *btn = new QPushButton();
@@ -62,6 +62,11 @@ CustomAction::CustomAction(const QString &text, bool hasBtn,QObject *parent)
         connect(btn,SIGNAL(clicked(bool)),this,SIGNAL(delClick()));
         layout->addWidget(btn);
     }
+}
+
+void CustomAction::setLabelText(const QString &text)
+{
+    m_lab->setText(text);
 }
 
 QHBoxLayout *CustomAction::initWidget()

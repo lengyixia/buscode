@@ -13,17 +13,17 @@
 
 QVector<FxrPeriodicMessage*> FxrPeriodicMessage::m_allFxrMsg = initAllFxrMsg();
 
-FxrPeriodicMessage::FxrPeriodicMessage(quint16 id, quint8 offset, quint8 repetition, QString chnName, quint8 sync, bool nf, bool pp, QByteArray message, bool enable, quint8 txFlag)
-    : m_id(id)
-    , m_offset(offset)
-    , m_repetition(repetition)
-    , m_chnName(chnName)
-    , m_sync(sync)
-    , m_nf(nf)
-    , m_pp(pp)
-    , m_message(message)
-    , m_enable(enable)
-    , m_txFlag(txFlag)
+FxrPeriodicMessage::FxrPeriodicMessage()
+    : m_id(0)
+    , m_offset(0)
+    , m_repetition(1)
+    , m_chnName("FlexRay-1")
+    , m_sync(0)
+    , m_nf(false)
+    , m_pp(false)
+    , m_message(QByteArray(32,0))
+    , m_enable(false)
+    , m_txFlag(1)
     , m_active(true)
 {
     m_allFxrMsg.push_back(this);
@@ -65,6 +65,62 @@ FxrPeriodicMessage::~FxrPeriodicMessage()
     m_allFxrMsg.removeOne(this);
 }
 
+void FxrPeriodicMessage::setId(quint16 id)
+{
+    bool oldEnable = m_enable;
+    setEnable(false);
+    m_id = id;
+    setEnable(oldEnable);
+}
+
+void FxrPeriodicMessage::setOffset(quint8 offset)
+{
+    bool oldEnable = m_enable;
+    setEnable(false);
+    m_offset = offset;
+    setEnable(oldEnable);
+}
+
+void FxrPeriodicMessage::setRepetition(quint8 repetition)
+{
+    bool oldEnable = m_enable;
+    setEnable(false);
+    m_repetition = repetition;
+    setEnable(oldEnable);
+}
+
+void FxrPeriodicMessage::setChnName(const QString &chnName)
+{
+    bool oldEnable = m_enable;
+    setEnable(false);
+    m_chnName = chnName;
+    setEnable(oldEnable);
+}
+
+void FxrPeriodicMessage::setSync(quint8 sync)
+{
+    m_sync = sync;
+    setEnable(m_enable);
+}
+
+void FxrPeriodicMessage::setNF(bool nf)
+{
+    m_nf = nf;
+    setEnable(m_enable);
+}
+
+void FxrPeriodicMessage::setPP(bool pp)
+{
+    m_pp = pp;
+    setEnable(m_enable);
+}
+
+void FxrPeriodicMessage::setMessage(const QByteArray &message)
+{
+    m_message = message;
+    setEnable(m_enable);
+}
+
 void FxrPeriodicMessage::setMessageLen(int len)
 {
     const int msgSize = m_message.size();
@@ -77,22 +133,27 @@ void FxrPeriodicMessage::setMessageLen(int len)
     {
         m_message.truncate(len);
     }
+
+    setEnable(m_enable);
 }
 
 void FxrPeriodicMessage::setBitData(int column, quint8 data)
 {
     if(m_message.size()<=column || column<0) return;
     m_message[column] = data;
+    setEnable(m_enable);
 }
 
 void FxrPeriodicMessage::setEnable(bool enable)
 {
-    m_enable = enable;
-    if(m_enable)
+    if(enable == false && m_enable == false) return;
+
+    if(enable)
     {
         if(!AppSingleton<ProjectObject>::instance().isRunning())
         {
             notifyUi();
+            m_enable = enable;
             return;
         }
         if(m_active)
@@ -104,8 +165,18 @@ void FxrPeriodicMessage::setEnable(bool enable)
     }
     else
     {
-        removeFromDev();
+        if(m_enable)
+        {
+            removeFromDev();
+        }
     }
+    m_enable = enable;
+}
+
+void FxrPeriodicMessage::setTxFlag(quint8 txFlag)
+{
+    m_txFlag = txFlag;
+    setEnable(m_enable);
 }
 
 void FxrPeriodicMessage::setActive(bool active)
@@ -117,7 +188,7 @@ void FxrPeriodicMessage::setActive(bool active)
     }
     else
     {
-        removeFromDev();
+        if(m_enable) removeFromDev();
     }
 }
 
@@ -254,7 +325,7 @@ void FxrPeriodicMessage::configureToDev()
                                 m_repetition,
                                 (quint8*)m_message.data(),
                                 m_message.size());
-    qDebug() << ret << m_id << m_offset << m_repetition;
+    if(ret != SUCCESS) qDebug() << ret << m_id << m_offset << m_repetition;
 }
 
 void FxrPeriodicMessage::removeFromDev()

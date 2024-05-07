@@ -47,11 +47,11 @@ private:
 class Myproxystyle: public QProxyStyle
 {
 public:
-    Myproxystyle(const QString &titleName = "");
+    Myproxystyle(QMdiSubWindow *sub);
     void drawComplexControl(QStyle::ComplexControl cc,const QStyleOptionComplex *opt,QPainter *p, const QWidget *w) const override;
 
 private:
-    QString m_titleName;
+    QMdiSubWindow *m_sub;
 };
 
 class MainWindow : public QMainWindow

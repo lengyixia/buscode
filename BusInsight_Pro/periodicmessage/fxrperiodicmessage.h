@@ -20,24 +20,23 @@ enum class FxrSigColumn
 class FxrPeriodicMessage
 {
 public:
-    FxrPeriodicMessage(quint16 id = 0,quint8 offset = 0,quint8 repetition = 1,QString chnName = "FlexRay-1",quint8 sync = 0,
-                       bool nf = false,bool pp = false,QByteArray message = QByteArray(32,0),bool enable = false,quint8 txFlag = 1);
+    FxrPeriodicMessage();
     FxrPeriodicMessage(const QString &chnName,const FibexFrameKey &key);
     FxrPeriodicMessage(const FxrPeriodicMessage &fpm);
     ~FxrPeriodicMessage();
 
-    void setId(quint16 id) { m_id = id; }
-    void setOffset(quint8 offset) { m_offset = offset; }
-    void setRepetition(quint8 repetition) { m_repetition = repetition; }
-    void setChnName(const QString &chnName) { m_chnName = chnName; }
-    void setSync(quint8 sync) { m_sync = sync; }
-    void setNF(bool nf) { m_nf = nf; }
-    void setPP(bool pp) { m_pp = pp; }
-    void setMessage(const QByteArray &message) { m_message = message; }
+    void setId(quint16 id);
+    void setOffset(quint8 offset);
+    void setRepetition(quint8 repetition);
+    void setChnName(const QString &chnName);
+    void setSync(quint8 sync);
+    void setNF(bool nf);
+    void setPP(bool pp);
+    void setMessage(const QByteArray &message);
     void setMessageLen(int len);
     void setBitData(int column,quint8 data);
     void setEnable(bool enable);
-    void setTxFlag(quint8 txFlag) { m_txFlag = txFlag; }
+    void setTxFlag(quint8 txFlag);
     void setComment(const QString &comment) { m_comment = comment; }
     void setActive(bool active);
 
@@ -51,7 +50,6 @@ public:
     QByteArray getMessage() { return m_message; }
     int getMessageLen() { return m_message.size(); }
     quint8 getBitData(int column) const { return m_message[column]; }
-    QByteArray &getMessageRef() { return m_message; }
     bool isEnable() { return m_enable; }
     quint8 getTxFlag() { return m_txFlag; }
     QString getComment() { return m_comment; }

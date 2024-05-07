@@ -15,7 +15,7 @@
 
 XilinxUsbBackend::XilinxUsbBackend(QString name, libusb_device *dev, QObject *parent):
     CANConnection(name,parent,XINLIX_MAX_PACK_SIZE_WRITE_TO_DEV,2,0),deviceptr(dev),commEnable(0),
-    rxBufferArray(RXBUFFERHEAD+RXBUFFERBODY+UNUSERESERVED,'\0')
+    rxBufferArray(RXBUFFERHEAD+USBRXBUFFERBODY+UNUSERESERVED,'\0')
 {
 
 }
@@ -28,11 +28,6 @@ XilinxUsbBackend::~XilinxUsbBackend()
 void XilinxUsbBackend::setEnable(bool b)
 {
     CANConnection::setEnable(b);
-
-    /// @date: 2024.04.03 change by mahg
-    /// @brief: 现在 disable后不会关闭读线程，只是降低了读的频率，所以不用再重启读线程了
-    // if(b)
-    //     startAutoRead();
 }
 
 void XilinxUsbBackend::runRecv()
@@ -58,30 +53,26 @@ void XilinxUsbBackend::runRecv()
 
 void XilinxUsbBackend::recvAndDealData()
 {
-   int realRecieveNum = 0;
+    int realRecieveNum = 0;
     //read time 为0时为杜塞读取
-    int ret=libusb_bulk_transfer(handle,endpoint_in,(uchar*)rxBufferArray.data()+RXBUFFERHEAD,RXBUFFERBODY,&realRecieveNum,1);
+    int ret=libusb_bulk_transfer(handle,endpoint_in,(uchar*)rxBufferArray.data()+RXBUFFERHEAD,USBRXBUFFERBODY,&realRecieveNum,3);
     switch(ret)
     {
     case LIBUSB_SUCCESS:
     case LIBUSB_ERROR_TIMEOUT: //读超时
         if(realRecieveNum)
         {
-            QLOG_INFO()<<QString("xilinx[%1] recv data:%2")
-                                .arg(connectName,QString(QByteArray(rxBufferArray.data()+RXBUFFERHEAD,realRecieveNum).toHex(' ')))
-                                ;
-#ifdef TEST_USB_PERFERMENCE
-            qDebug()<<"all recv size:"<<(allSize+=realRecieveNum);
-#endif
-          int leftsize=lastLeft.size();
-          int coeff=RXBUFFERHEAD;
-          if(leftsize&&leftsize<=RXBUFFERHEAD)  //上次解析有遗留的数据
-          {
-              coeff-=leftsize;
-              realRecieveNum+=leftsize;
-              memcpy((uchar*)rxBufferArray.data()+coeff,lastLeft.data(),leftsize);
-          }
-          procRXChar(rxBufferArray,coeff,realRecieveNum,lastLeft);
+            QLOG_INFO()<<QString("xilinx[%1] recv %3 bytes data:%2")
+                               .arg(connectName,QString(QByteArray(rxBufferArray.data()+RXBUFFERHEAD,realRecieveNum).toHex(' '))).arg(realRecieveNum);
+            int leftsize=lastLeft.size();
+            int coeff=RXBUFFERHEAD;
+            if(leftsize&&leftsize<=RXBUFFERHEAD)  //上次解析有遗留的数据
+            {
+                coeff-=leftsize;
+                realRecieveNum+=leftsize;
+                memcpy((uchar*)rxBufferArray.data()+coeff,lastLeft.data(),leftsize);
+            }
+            procRXChar(rxBufferArray,coeff,realRecieveNum,lastLeft);
 
         }
         return;
@@ -99,7 +90,7 @@ bool XilinxUsbBackend::detectRxError()
 {
     int realRecieveNum = 0;
     //read time 为0时为杜塞读取
-    int ret=libusb_bulk_transfer(handle,endpoint_in,(uchar*)rxBufferArray.data()+RXBUFFERHEAD,RXBUFFERBODY,&realRecieveNum,1);
+    int ret=libusb_bulk_transfer(handle,endpoint_in,(uchar*)rxBufferArray.data()+RXBUFFERHEAD,USBRXBUFFERBODY,&realRecieveNum,1);
     switch(ret)
     {
     case LIBUSB_SUCCESS:
@@ -213,14 +204,14 @@ int XilinxUsbBackend::close()
 {
     sendEnable=false;
     m_WriteTimer->stop();;
-    stopAutoRead();   
+    stopAutoRead();
     if(handle)
     {
       libusb_release_interface(handle,0);
       libusb_close(handle);
       handle=nullptr;
     }
-    qInfo()<<"close Xilix USB!";
+    qInfo()<<QString("close Xilix USB:%1!").arg(connectName);
     return 0;
 }
 
@@ -277,7 +268,7 @@ int XilinxUsbBackend::readAll(QByteArray & arr)
 {
     int realrRecieveNum=0;
     //read time 为0时为杜塞读取
-    int ret=libusb_bulk_transfer(handle,endpoint_in,(uchar*)rxBufferArray.data()+RXBUFFERHEAD,RXBUFFERBODY,&realrRecieveNum,1);
+    int ret=libusb_bulk_transfer(handle,endpoint_in,(uchar*)rxBufferArray.data()+RXBUFFERHEAD,USBRXBUFFERBODY,&realrRecieveNum,1);
     switch(ret)
     {
     case LIBUSB_SUCCESS:
@@ -325,7 +316,6 @@ void XilinxUsbBackend::stopAutoRead()
     }
 
     commEnable=false;
-
     //因为是多线程，这里必须等到接收线程关闭才能继续往下走，
     if(recthread.joinable())
       recthread.join();

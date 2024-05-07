@@ -886,7 +886,6 @@ void DeviceConfig::queryCanSettings(int chnIdx)
                                &brsEnable);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
         ui->gpFdEnable->setChecked(fdEnable);
-        ui->fdBrsEnable1->setChecked(brsEnable);
     }
     //5.获取CAN FD的波特率和采样点参数
     if(ui->gpFdEnable->isChecked())
@@ -976,8 +975,7 @@ void DeviceConfig::configureCanSettings()
     //4.设置fd和brs的enable
     {
         quint8 fdEnable = ui->gpFdEnable->isChecked();
-        quint8 brsEnable = ui->fdBrsEnable1->isChecked();
-        ret = wbSetCanfdOption(rChnName.toLatin1().data(),fdEnable,brsEnable);
+        ret = wbSetCanfdOption(rChnName.toLatin1().data(),fdEnable,false);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
     }
     //5.设置CAN FD的波特率和采样点参数

@@ -275,7 +275,9 @@ int BsCore::updateFlexraySignal(QString frName, QString sigName, double phyValue
     {
         if(pmsg->getChnName() == moduleName && pmsg->getId() == frm->m_slotId)
         {
-            sig1->encode((uint8_t*)pmsg->getMessageRef().data(),phyValue);
+            QByteArray ba = pmsg->getMessage();
+            sig1->encode((uint8_t*)ba.data(),phyValue);
+            pmsg->setMessage(ba);
             //为了刷新对应的界面
             emit AppSingleton<ProjectObject>::instance().updateFxrMsgModel();
         }
@@ -295,7 +297,9 @@ int BsCore::updateFlexraySignal(quint32 slotId, qint16 baseCycle, qint16 cycleRe
                 && pmsg->getRepetition() == cycleRepetition
                 && pmsg->getOffset() == baseCycle)
         {
-            sig1->encode((uint8_t*)pmsg->getMessageRef().data(),phyValue);
+            QByteArray ba = pmsg->getMessage();
+            sig1->encode((uint8_t*)ba.data(),phyValue);
+            pmsg->setMessage(ba);
             //为了刷新对应的界面
             emit AppSingleton<ProjectObject>::instance().updateFxrMsgModel();
         }

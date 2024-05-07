@@ -12,7 +12,7 @@ AppInputDialog::AppInputDialog(const QString &title, const QString &text, const 
     QLineEdit *lineEdit = new QLineEdit(this);
     lineEdit->setText(defaultInput);
     connect(ui->okBtn,&QPushButton::clicked,this,&AppInputDialog::onGetTextOkBtnClicked);
-    initControl(title,text,lineEdit);
+    initControl(title,text,lineEdit,266);
 }
 
 AppInputDialog::AppInputDialog(const QString &title, const QString &text, const QStringList &items, QWidget *parent)
@@ -24,7 +24,7 @@ AppInputDialog::AppInputDialog(const QString &title, const QString &text, const 
     QComboBox *comboBox = new QComboBox(this);
     comboBox->addItems(items);
     connect(ui->okBtn,&QPushButton::clicked,this,&AppInputDialog::onGetItemOkBtnClicked);
-    initControl(title,text,comboBox);
+    initControl(title,text,comboBox,166);
 }
 
 AppInputDialog::~AppInputDialog()
@@ -54,13 +54,13 @@ QString AppInputDialog::getItem(QWidget *parent, const QString &title, const QSt
     return a.m_inputText;
 }
 
-void AppInputDialog::initControl(const QString &title,const QString &text,QWidget *w)
+void AppInputDialog::initControl(const QString &title,const QString &text,QWidget *w,int width)
 {
     setWindowFlags(this->windowFlags() | Qt::Drawer);
     setWindowTitle(title);
     ui->textLabel->setText(text);
 
-    w->setFixedWidth(166);
+    w->setFixedWidth(width);
     ui->controlLayout->addWidget(w);
     ui->controlLayout->addItem(new QSpacerItem(20, 20, QSizePolicy::Expanding, QSizePolicy::Minimum));
 

@@ -170,10 +170,12 @@ void CANConnManager::getAllPorts(QStringList & list)
 
 void CANConnManager::addXinlixUsb(libusb_device *dev, const QString &serNum)
 {
-    qDebug()<<"add xinlib usb:"<<serNum;
     auto ptr=getClientBySeriesNumber(serNum); //已经存在该设备
     if(ptr)
-        return;
+        {
+            QLOG_ERROR()<<QString("[Device: %1] already been open！ ").arg(serNum);
+            return;
+        }
     QLOG_INFO()<<QString("[new Xinlix device:] device %1 is added ").arg(serNum);
     manageDev(dev,serNum);
 }
@@ -630,7 +632,7 @@ void CANConnManager::detectXinlixUsb()
 
             int id_vendor =  dev_desc.idVendor;
             int id_product = dev_desc.idProduct;
-            qDebug()<<"vender:"<<id_vendor<<id_product;
+            qDebug()<<"usb vender:"<<id_vendor<<id_product;
             if(g_isWizbus4_Usb(id_vendor,id_product))
             {
 
@@ -655,6 +657,7 @@ void CANConnManager::detectXinlixUsb()
                     libusb_close(handle);
                     continue;
                 }
+
                 memset(str,0,sizeof(str));
                 ret=libusb_get_string_descriptor_ascii(handle,dev_desc.iSerialNumber,str,128);
                 if(ret<LIBUSB_SUCCESS)
