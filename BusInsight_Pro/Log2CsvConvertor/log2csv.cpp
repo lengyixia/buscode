@@ -26,7 +26,6 @@ void Log2Csv::on_pbImportBinLogFile_clicked()
     dialog.setFileMode(QFileDialog::ExistingFile);
     dialog.setNameFilter(tr("Log Files (*.blf *.asc)"));
 
-
     if (dialog.exec()) {
         QRegularExpression re("[\u4e00-\u9fa5]");
         QRegularExpressionMatch match = re.match(dialog.selectedFiles().at(0));
@@ -62,7 +61,6 @@ void Log2Csv::on_pbImportBinLogFile_clicked()
     } else {
         return;
     }
-
 }
 
 void Log2Csv::on_pbClose_clicked()

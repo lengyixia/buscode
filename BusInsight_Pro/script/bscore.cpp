@@ -328,6 +328,20 @@ void BsCore::addNodeFile(const QString &filePath, QString nodeName)
      m_container->evalFileByModuleName(filePath, nodeName);
 }
 
+void BsCore::deleTest(QString nodeName)
+{
+    //stopAllTimer
+    if (!m_modulesInfo.contains(nodeName))
+        return ;
+    for(auto it : m_modulesInfo[nodeName].timerMap)
+    {
+        it->blockSignals(true);
+    }
+
+    m_container->deleteModule(nodeName);
+    deleteModule(nodeName);
+}
+
 int BsCore::eventOperationByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para)
 {
     if (!m_eventOperationMap.contains(static_cast<eventType>(type))) {

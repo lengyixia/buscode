@@ -23,10 +23,11 @@
 
 
 extern bool isChinese;
-pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum) :
+pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
     QMainWindow(parent),
     CANNums(cannum),
     LINNums(linnum),
+    FRNums(frnum),
     ui(new Ui::pythonIDE)
 {
     ui->setupUi(this);
@@ -87,9 +88,9 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum) :
     {
         cmb->addItem(QString("LIN-%1").arg(i+1));
     }
-    for( int i = 0;i < FRNums;i++)
+    for( int i = 0;i<FRNums;i++)
     {
-        cmb->addItem(QString("FlexRay-%1").arg(i+1));
+        cmb->addItem(QString("FR-%1").arg(i+1));
     }
 
     ui->toolBar->addWidget(empty1);
@@ -119,6 +120,10 @@ void pythonIDE::updateCAN(int nums)
     {
         cmb->addItem(QString("LIN-%1").arg(i+1));
     }
+    for (int i=0;i<FRNums;i++)
+    {
+        cmb->addItem(QString("FR-%1").arg(i+1));
+    }
 }
 
 void pythonIDE::updateLIN(int nums)
@@ -132,6 +137,10 @@ void pythonIDE::updateLIN(int nums)
     for (int i = 0;i<LINNums;i++)
     {
         cmb->addItem(QString("LIN-%1").arg(i+1));
+    }
+    for (int i=0;i<FRNums;i++)
+    {
+        cmb->addItem(QString("FR-%1").arg(i+1));
     }
 }
 
@@ -149,7 +158,7 @@ void pythonIDE::updateFr(int nums)
     }
     for (int i = 0;i < FRNums;i++)
     {
-        cmb->addItem(QString("FlexRay-%1").arg(i+1));
+        cmb->addItem(QString("FR-%1").arg(i+1));
     }
 }
 
@@ -572,7 +581,6 @@ void pythonIDE::testRunSapy(int tabIndex)
 //    bsCore.container()->deleteModule(cmb->currentText());
 }
 
-
 void pythonIDE::on_actionSave_triggered()
 {
     saveFile(ui->twCodeWindow->currentIndex());
@@ -627,7 +635,14 @@ void pythonIDE::saveFile(int tabIndex)
     QString ret = AppMessageBox::question(this,title,content,btnNames);
     if(ret != btnNames[0]) return;
 
+    if(filePath == "")
+    {
+        on_actionSave_As_triggered();
+        return;
+    }
+
     QFile file(filePath);
+    qInfo() << __LINE__ << filePath;
     if (!file.open(QFile::WriteOnly)) {
         qInfo()<<"文件打开失败...";
         return;
@@ -687,7 +702,6 @@ void pythonIDE::on_pushButton_clicked()
 {
     m_testConsole->clear();
 }
-
 
 void pythonIDE::on_actionSave_As_triggered()
 {
@@ -782,4 +796,10 @@ void pythonIDE::changeActionStatus(int action) {
         ui->actionTest_Run->setEnabled(true);
         ui->actionTest_Run_All_Files->setEnabled(true);
     }
+}
+
+void pythonIDE::on_actionactionTest_Stop_triggered()
+{
+    BsCore &bsCore = AppSingleton<BsCore>::instance();
+    bsCore.deleTest(cmb->currentText());
 }
