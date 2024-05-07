@@ -40,7 +40,7 @@ namespace QtCSV
                           Notifier &ntf,
                           const QString& separator = QString(","),
                           const QString& textDelimiter = QString("\""),
-                          const WriteMode& mode = REWRITE,
+                          const WriteMode& mode = APPEND,
                           const QStringList& header = QStringList(),
                           const QStringList& footer = QStringList(),
                           QTextCodec* codec = QTextCodec::codecForName("UTF-8"));
@@ -50,7 +50,7 @@ namespace QtCSV
                         const AbstractData& data,
                         const QString& separator = QString(","),
                         const QString& textDelimiter = QString("\""),
-                        const WriteMode& mode = REWRITE,
+                        const WriteMode& mode = APPEND,
                         const QStringList& header = QStringList(),
                         const QStringList& footer = QStringList(),
                         QTextCodec* codec = QTextCodec::codecForName("UTF-8"));

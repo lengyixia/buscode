@@ -26,12 +26,15 @@ class CustomAction : public QWidgetAction
 public:
     CustomAction(const QString &text,bool hasBtn = false,QObject *parent = nullptr);
 
-private:
-    QHBoxLayout *initWidget();
+    void setLabelText(const QString &text);
 
 signals:
     void labelClick();
     void delClick();
+
+private:
+    QHBoxLayout *initWidget();
+    TestLabel *m_lab;
 };
 
 #endif // CUSTOMACTION_H

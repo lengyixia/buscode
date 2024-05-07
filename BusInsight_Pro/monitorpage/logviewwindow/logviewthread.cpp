@@ -88,6 +88,7 @@ void LogViewThread::readOneTextPageAscFramesToList()
         if(dataframe) dataframes.push_back(dataframe);
     }
     emit stopParse(dataframes,true,"解析完成");
+    m_file.close();
 }
 
 void LogViewThread::readOneTextPageBlfFramesToList()

@@ -268,11 +268,7 @@ bool AscLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
     }
 
     if (m_isFirstWrite) {
-//        if (!openFile()) {
-//            return false;
-//        }
         if(m_file){
-//            m_stream->setDevice(m_file);
             m_isFirstWrite = false;
             m_firstTime = frame->currentTime;
             writeHead();
