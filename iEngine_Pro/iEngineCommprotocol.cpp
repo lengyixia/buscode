@@ -126,12 +126,6 @@ void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,QList<PByteArr
         if((startindex+headleng)>sorcedata.size())//长度过短
             break;
         quint16 leng=*((quint16*)(sorcedata.data()+startindex+2));
-        if(leng>4096) //长度值不可能这么大，防止下面计算长度溢出
-        {
-            sorcedata.remove(0,headleng);
-            startindex=sorcedata.indexOf(startOfFrame);
-            continue;
-        }
         if(startindex+headleng+leng+HEADSIZE>sorcedata.size())//长度过短
             break;
         quint16 willDataLeng=startindex+headleng+leng+TAILSIZE;

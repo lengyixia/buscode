@@ -55,7 +55,7 @@
        <item>
         <widget class="QTabWidget" name="settingTabWidget">
          <property name="currentIndex">
-          <number>1</number>
+          <number>0</number>
          </property>
          <widget class="QWidget" name="tab">
           <attribute name="title">
@@ -1274,8 +1274,8 @@
                       <rect>
                        <x>0</x>
                        <y>0</y>
-                       <width>886</width>
-                       <height>323</height>
+                       <width>259</width>
+                       <height>173</height>
                       </rect>
                      </property>
                      <layout class="QVBoxLayout" name="verticalLayout_16">
@@ -1513,7 +1513,7 @@
                       <rect>
                        <x>0</x>
                        <y>0</y>
-                       <width>869</width>
+                       <width>579</width>
                        <height>373</height>
                       </rect>
                      </property>
