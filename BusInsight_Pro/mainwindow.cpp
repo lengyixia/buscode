@@ -1305,7 +1305,8 @@ void MainWindow::on_projectStartBtn_clicked()
         proObj.setRunning(false);
         emit AppSingleton<PeriodicMsgReceiver>::instance().stopRecv(5000);
         BsCore &bscore = AppSingleton<BsCore>::instance();
-        emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
+        if(PythonQt::self())
+            emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
         ui->projectStartBtn->setText(isChinese ? "开始" : "START");
         ui->projectStartBtn->setImagePath(":/resource/mainwindow/bs_start.png");
     }

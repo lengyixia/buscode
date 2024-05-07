@@ -330,7 +330,21 @@ int BsCore::eventOperationByModule(const QString &moduleName, BsCore::eventType 
         return -1;
     }
 
+    /// @date: 2024.05.06 change by jyq
+    /// @brief:stop时关闭所有的计时器
+    if(type == BsCore::eventType::eStop)
+    {
+        //stopAllTimer
+        if (!m_modulesInfo.contains(moduleName))
+            return -1;
+        for(auto it : m_modulesInfo[moduleName].timerMap)
+        {
+            it->blockSignals(true);
+        }
+    }
+
     m_eventOperationMap.value(static_cast<eventType>(type))(moduleName, type, para);
+
     return 0;
 }
 

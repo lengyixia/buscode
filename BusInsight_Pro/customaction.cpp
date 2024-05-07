@@ -14,7 +14,7 @@ TestLabel::TestLabel(QString str, QWidget *parent)
 
 void TestLabel::enterEvent(QEvent *event)
 {
-    this->setStyleSheet("QLabel{background-color:#FFA851}");
+    this->setStyleSheet("QLabel{background-color:#BBBBBB}");
     return QLabel::enterEvent(event);
 }
 
@@ -51,7 +51,7 @@ CustomAction::CustomAction(const QString &text, bool hasBtn,QObject *parent)
     {
         QPushButton *btn = new QPushButton();
         btn->setIcon(QIcon((":/resource/mainwindow/tb_clear.png")));
-        btn->setStyleSheet("QPushButton{border: 0px solid #ffffff;border-width:0px;}");
+        btn->setStyleSheet("QPushButton{border: 5px solid #ffffff;border-width:0px;}");
         QFont font;
         font.setFamily("等线");
         font.setPointSize(8);
@@ -67,7 +67,8 @@ CustomAction::CustomAction(const QString &text, bool hasBtn,QObject *parent)
 QHBoxLayout *CustomAction::initWidget()
 {
     QWidget *w = new QWidget;
-    w->setStyleSheet(".QWidget{background-color:#D7CCC8;color:#ffffff;border-radius:5px;}");
+    w->setStyleSheet("QComboBox{background-color:#008080;color:#ffffff;border: 1px solid #ffffff; border-radius:5px;}");
+//    w->setStyleSheet(".QWidget{background-color:#008080;color:#ffffff;border-radius:5px;}");
 //    w->setFixedWidth(50);
     QHBoxLayout *layout = new QHBoxLayout(w);
     layout->setSpacing(5);

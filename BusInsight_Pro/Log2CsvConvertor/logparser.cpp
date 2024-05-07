@@ -227,3 +227,35 @@ qint64 BLFLogParser::calRelativeTime(qint64 cur)
     m_lastTime = cur;
     return ret;
 }
+
+ASCLogParser::ASCLogParser(const QString &fileName, QObject *parent)
+     :LogParser(fileName,parent)
+{
+    ascFile = new QFile(m_fileName);
+    if (!ascFile->open(QIODevice::ReadOnly)) {
+        return;
+    }
+    stream = new QTextStream(ascFile) ;
+
+    if(!allLogData.empty()){
+        allLogData.clear();
+    }
+    qInfo()<<"stream file load";
+}
+
+ASCLogParser::~ASCLogParser()
+{
+    if (stream != nullptr) {
+        delete stream;
+    }
+    if (ascFile != nullptr && ascFile->isOpen()) {
+        ascFile->close();
+        delete ascFile;
+        ascFile = nullptr;
+    }
+}
+
+bool ASCLogParser::parseFileToList()
+{
+
+}
