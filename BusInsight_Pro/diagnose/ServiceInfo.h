@@ -30,6 +30,7 @@ public:
     //basic
     QString Name;
     ItemKind kind;
+    bool isExpand;
 
     //item
     int serviceId;
