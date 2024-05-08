@@ -1,5 +1,6 @@
 #include "ServiceInfo.h"
 #include "QThread"
+#include <QDebug>
 
 ModelItem::ModelItem()
 {
@@ -9,6 +10,7 @@ ModelItem::ModelItem()
 ModelItem::ModelItem(const QString &nm, ItemKind kd,ModelItem* parent,bool creatFromConfig)
     :Name(nm),kind(kd),isEnable(false),m_parent(parent)
 {
+    isExpand=false;
     if(creatFromConfig)
         return;
     switch(kd) {
@@ -16,8 +18,10 @@ ModelItem::ModelItem(const QString &nm, ItemKind kd,ModelItem* parent,bool creat
     {
         auto chd=new ModelItem("ServiceGroup1",ModelItem::ServiceGroup,this);
         chd->userDefineData="0";
+        chd->isExpand=true;
         this->child<<chd;
         chd=new ModelItem("New ServiceGroup",ModelItem::NewGroup,this);
+        chd->isExpand=false;
         this->child<<chd;
     }
     break;
@@ -25,6 +29,7 @@ ModelItem::ModelItem(const QString &nm, ItemKind kd,ModelItem* parent,bool creat
     {
         auto chd=new ModelItem("New Service",ModelItem::NewService,this);
         chd->userDefineData="0";
+        chd->isExpand=false;
         this->child<<chd;
     }
     break;
@@ -36,7 +41,7 @@ ModelItem::ModelItem(const QString &nm, ItemKind kd,ModelItem* parent,bool creat
 }
 
 ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, const QByteArray &userData):
-    Name(nm),kind(ServiceItem),
+    Name(nm),kind(ServiceItem),isExpand(false),
     serviceId(id),isFunctionalRequest(false),
     userDefineData(userData),isEnable(true),state(STOPPED)
 {
@@ -122,19 +127,37 @@ QByteArray ModelItem::getTxData() const
     QByteArray ret;
     if(useServiceId)
         ret.append(serviceId);
-    switch (useDataKind) {
-    case 0:
-        ret.append(serviceData).append(userDefineData);
-
-        break;
-    case 1:
-        ret.append(userDefineData);
-
-        break;
-    case 2:
+    switch(serviceId)
+    {
+    case 0x2f:
         ret.append(serviceData);
+        if(otherBool1)
+        {
+            qDebug()<<"RET:"<<ret.toHex(' ');
+            ret.append(comboxIndex);
+            if(comboxIndex==3)
+                ret.append(userDefineData2);
+            if(otherBool2)
+                ret.append(userDefineData);
+        }
+
         break;
     default:
+        switch (useDataKind) {
+        case 0:
+            ret.append(serviceData).append(userDefineData);
+            break;
+        case 1:
+            ret.append(userDefineData);
+
+            break;
+        case 2:
+            ret.append(serviceData);
+            break;
+        default:
+            break;
+        }
+
         break;
     }
     return ret;

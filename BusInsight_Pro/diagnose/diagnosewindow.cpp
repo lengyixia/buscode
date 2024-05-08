@@ -52,9 +52,9 @@ ServiceBase* makeServiceWidget(ModelItem* item,QWidget* parent)
 }
 
 DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidget *parent)
-    : QWidget(parent)
+    : QWidget(parent),windowName(titile)
     , ui(new Ui::DiagnoseWindow),
-    canNum(canm),linNum(linm),windowName(titile)
+    canNum(canm),linNum(linm)
 {
     ui->setupUi(this);
     setWindowTitle(titile);
@@ -279,7 +279,6 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     ui->udsServiceManageTreeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
 
 
-    qDebug()<<"set table";
     traceModel=new UdsTraceModel(this);
     ui->udsTraceTblView->setModel(traceModel);
     ui->udsTraceTblView->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -740,9 +739,11 @@ void DiagnoseWindow::on_udsServiceManageTreeView_doubleClicked(const QModelIndex
     break;
     case ModelItem::NewGroup:
     {
-        auto ServiceGroup=new ModelItem("ServiceGroup",ModelItem::ServiceGroup,nullptr);
+        QString groupName=QString("ServiceGroup%1").arg(serviceGroupNumber++);
+        auto ServiceGroup=new ModelItem(groupName,ModelItem::ServiceGroup,nullptr);
         ServiceGroup->userDefineData="0";
         model->AddNewGroup(ServiceGroup);
+        expandTreeView();
     }
     break;
     case ModelItem::ServiceItem:
@@ -780,7 +781,7 @@ void DiagnoseWindow::on_udsServiceManageTreeView_clicked(const QModelIndex &inde
             serviceItem->internalRequestId=ui->leTxReqId->text().toInt(nullptr,16);
             serviceItem->intermalResponseId=ui->leRxId->text().toInt(nullptr,16);
             model->AddNewService(item->m_parent,serviceItem);
-            ui->udsServiceManageTreeView->expandAll();
+            expandTreeView();
         });
     }
     break;
@@ -1186,8 +1187,8 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
             if(bt!=QMessageBox::Yes)
                 return;
             model->deleteItem(item);
-            ui->udsServiceManageTreeView->expandAll();
             delete item;
+            expandTreeView();
         });
          menu.exec(QCursor::pos());  //显示菜单
     }
@@ -1199,16 +1200,16 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
             if(bt!=QMessageBox::Yes)
                 return;
             model->deleteItem(item);
-            ui->udsServiceManageTreeView->expandAll();
+            expandTreeView();
             delete item;
         });
         menu.addAction(tr("move up"),this,[=](){
             model->moveUpItem(item);
-            ui->udsServiceManageTreeView->expandAll();
+            expandTreeView();
         });
         menu.addAction(tr("move down"),this,[=](){
             model->moveDownItem(item);
-            ui->udsServiceManageTreeView->expandAll();
+            expandTreeView();
         });
         menu.exec(QCursor::pos());  //显示菜单
     }
@@ -1241,79 +1242,12 @@ void DiagnoseWindow::on_gbTestPresentCyclic_toggled(bool arg1)
 {
     if(arg1)
     {
-        connect(&m_cyclicServiceTimer,&QTimer::timeout,this,&DiagnoseWindow::sendCycServiceDiagnoseCmd);
+        connect(&m_cyclicServiceTimer,&QTimer::timeout,this,&DiagnoseWindow::sendCycServiceDiagnoseCmd,Qt::UniqueConnection);
     }
     else
     {
         m_cyclicServiceTimer.stop();
     }
-//    docanSetting.requestId=ui->leTxReqId->text();
-//    docanSetting.responseId=ui->leRxId->text();
-
-//    DeviceLinkManager &obj =  AppSingleton<DeviceLinkManager>::instance();
-//    switch(ui->protocalBox->currentIndex())
-//    {
-//        case 0:
-//        {
-//            QByteArray name=obj.getRealName(ui->busChannel->currentText()).toLatin1();
-//            if(name.isEmpty())
-//                return;
-//            wbEnableDoCanByChn(name.data(),ui->DocanEnable->isChecked());
-//            if(!ui->DocanEnable->isChecked())
-//                return;
-//            wbEnableDoCanCanfd(name.data(),ui->CanfdDiagSetting->isChecked(),ui->canfdDLC->currentText().toInt());
-//            wbSetDoCanIds(name.data(),ui->leTxReqId->text().toInt(nullptr,16),ui->leRxId->text().toInt(nullptr,16));
-//            bool ok=false;
-//            int value=ui->leTxExtId->text().toInt(&ok,16);
-//            if(ok)
-//                wbSetDoCanReqExtId(name.data(),value,ui->ckIsTxExtIdIncluded->isChecked());
-//            value=ui->leTxPaddingValue->text().toInt(&ok,16);
-//            if(ok)
-//                wbSetDoCanReqPaddingData(name.data(),value,ui->ckIsTxFramePadding->isChecked());
-//            value=ui->leRxExtId->text().toInt(&ok,16);
-//            if(ok)
-//                wbSetDoCanRespExtId(name.data(),value,ui->ckIsRxExtIdIncluded->isChecked());
-
-//            value=ui->leTxFcPaddingValue->text().toInt(&ok,16);
-//            if(ok)
-//                wbSetDoCanFlowControlPaddingData(name.data(),value,ui->ckIsTxFcPadding->isChecked());
-
-//            value=ui->leTxFcStMin->text().toInt(&ok);
-//            wbSetDoCanFlowControlSTmin(name.data(),value);
-
-//            value=ui->leTxFcBlockSize->text().toInt(&ok);
-//            wbSetDoCanFlowControlBlockSize(name.data(),value);
-//        }
-//            break;
-//        case 1:
-//        {
-//            QByteArray name=obj.getRealName(ui->busChannel->currentText()).toLatin1();
-//            if(name.isEmpty())
-//                return;
-//            wbEnableDoLin(name.data(),ui->DocanEnable->isChecked());
-//            if(!ui->DocanEnable->isChecked())
-//                return;
-//            wbSetDoLinMode(name.data(),ui->slave->isChecked());
-//            bool ok=false;
-//            int value=ui->padding->text().toInt(&ok,16);
-//            if(ok)
-//                wbSetDoLinPadding(name.data(),ui->padding2->isChecked(),value);
-
-//            value=ui->stmin->text().toInt(&ok,16);
-//            if(ok)
-//                wbSetDoLinStMin(name.data(),value);
-//            if(ui->master->isChecked())
-//                wbSetDoLinMasterNad(name.data(),ui->nad->text().toInt(nullptr,16));
-//            else
-//                wbSetDoLinSlaveNad(name.data(),ui->nad->text().toInt(nullptr,16));
-
-//        }
-//            break;
-//        case 2: //DOIP
-//        {
-
-//        }
-//    }
 }
 
 void DiagnoseWindow::on_pushButton_startCyclicService_clicked(bool checked)
@@ -1329,3 +1263,28 @@ void DiagnoseWindow::on_pushButton_startCyclicService_clicked(bool checked)
         m_cyclicServiceTimer.stop();
     }
 }
+
+void DiagnoseWindow::on_udsServiceManageTreeView_collapsed(const QModelIndex &index)
+{
+    auto item=static_cast<ModelItem*>(index.internalPointer());
+    item->isExpand=false;
+}
+
+
+void DiagnoseWindow::on_udsServiceManageTreeView_expanded(const QModelIndex &index)
+{
+    auto item=static_cast<ModelItem*>(index.internalPointer());
+    item->isExpand=true;
+}
+
+void DiagnoseWindow::expandTreeView()
+{
+    auto row=model->rowCount();
+    for(int i=0;i<row;i++)
+    {
+      auto index=model->index(i,0);
+      auto item=static_cast<ModelItem*>(index.internalPointer());
+      ui->udsServiceManageTreeView->setExpanded(index,item->isExpand);
+    }
+}
+

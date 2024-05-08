@@ -60,8 +60,9 @@ int ServiceGroupModel::rowCount(const QModelIndex &parent) const
     return item->child.size();
 }
 
-int ServiceGroupModel::columnCount(const QModelIndex &parent) const
+int ServiceGroupModel::columnCount(const QModelIndex &index) const
 {
+    Q_UNUSED(index);
     return 2;
 }
 
