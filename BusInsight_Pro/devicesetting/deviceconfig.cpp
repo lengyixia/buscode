@@ -347,12 +347,58 @@ void DeviceConfig::on_btnReboot_clicked()
 
 void DeviceConfig::on_btnLoadConfig_clicked()
 {
-    //     QString fileName = QFileDialog::getOpenFileName(this, tr("Open Config File"), QDir::currentPath(), tr("Document files (*.cfg);;All files(*.*)"));
-    //     if (fileName.isEmpty())
-    //         return;
-    //     downloadThread=QThread::create(&DeviceConfig::sendcm,this,fileName);
-    //     connect(downloadThread,&QThread::finished,downloadThread,&QThread::deleteLater);
-    //     downloadThread->start();
+    constexpr int ARRAY_LEN{2048*10};
+    wb_int8_t callbackArray[ARRAY_LEN]{0};
+    wb_uint16_t arrayLen{ARRAY_LEN};
+    auto ret{wbGetDevNames(callbackArray,arrayLen)};
+    qDebug()<<"wbGetDevNames:"<<ret;
+    if(ret!=0)
+        return;
+    QString deviceName{callbackArray};
+    qInfo()<<"deviceName:"<<deviceName;
+    if(deviceName.isEmpty())
+        return;
+
+    QString fileName = QFileDialog::getOpenFileName(this, tr("Save Config File"), QDir::currentPath(), tr("Document files (*.cfg);;All files(*.*)"));
+    if (fileName.isEmpty())
+        return;
+    qDebug()<<"fileName:"<<fileName;
+
+    QFile file{fileName};
+    if(!file.open(QIODevice::ReadOnly))
+    {
+        qDebug()<<"open file failed.";
+    }
+    auto data{file.readAll()};
+    file.close();
+    qDebug()<<"data.length():"<<data.length();
+
+    QByteArray cmd1;
+    cmd1.append(0xaf);
+    cmd1.append(0x80);
+    cmd1.append(0xcc);
+    cmd1.append(data);
+
+    wb_uint8_t callbackArray1[ARRAY_LEN]{0};
+    wb_uint16_t arrayLen1{ARRAY_LEN};
+    qDebug()<<"cmd1:"<<cmd1;
+    qDebug()<<"cmd1.size():"<<cmd1.size();
+    auto ret1{wbSendCommandWaitResponse(deviceName.toLatin1().data(),
+                                        (wb_uint8_t*)cmd1.data(),
+                                        cmd1.size(),
+                                        callbackArray1,
+                                        &arrayLen1,
+                                        2000)};
+    qDebug()<<"deviceInfo1:"<<ret1;
+    if(ret1!=0)
+        return;
+    QByteArray resp1{(char*)callbackArray1,arrayLen1};
+    resp1.chop(10);
+    resp1.remove(0,3);
+    qInfo()<<"resp1:"<<resp1;
+    qInfo()<<"arrayLen1:"<<arrayLen1;
+
+
 }
 
 
@@ -363,6 +409,118 @@ void DeviceConfig::SlotQMessageBox(QString _title, QString _text)
 
 void DeviceConfig::on_btnSaveConfig_clicked()
 {
+
+
+    constexpr int ARRAY_LEN{2048*10};
+    wb_int8_t callbackArray[ARRAY_LEN]{0};
+    wb_uint16_t arrayLen{ARRAY_LEN};
+    auto ret{wbGetDevNames(callbackArray,arrayLen)};
+    qDebug()<<"wbGetDevNames:"<<ret;
+    if(ret!=0)
+        return;
+    QString deviceName{callbackArray};
+    qInfo()<<"deviceName:"<<deviceName;
+    if(deviceName.isEmpty())
+        return;
+
+    QByteArray cmd;
+    cmd.append(0xaf);
+    cmd.append(0x80);
+    cmd.append(0xcb);
+    wb_uint8_t callbackArray0[ARRAY_LEN]{0};
+    wb_uint16_t arrayLen0{ARRAY_LEN};
+    qInfo()<<"deviceName:"<<deviceName;
+    auto ret0{wbSendCommandWaitResponse(deviceName.toLatin1().data(),
+                                        (wb_uint8_t*)cmd.data(),
+                                        cmd.size(),
+                                        callbackArray0,
+                                        &arrayLen0,
+                                        1000)};
+    qDebug()<<"getDeviceInfo:"<<ret0;
+    if(ret0!=0)
+        return;
+    QByteArray resp0{(char*)callbackArray0,arrayLen0};
+    resp0.chop(10);
+    resp0.remove(0,3);
+    qInfo()<<"resp0:"<<resp0;
+    qInfo()<<"arrayLen0:"<<arrayLen0;
+    QString fileName = QFileDialog::getSaveFileName(this, tr("Save Config File"), QDir::currentPath(), tr("Document files (*.cfg);;All files(*.*)"));
+    if (fileName.isEmpty())
+        return;
+    qDebug()<<"fileName:"<<fileName;
+
+    QFile file{fileName};
+    if(!file.open(QIODevice::WriteOnly))
+    {
+        qDebug()<<"open file failed.";
+    }
+    qDebug()<<"file.exists():"<<file.exists();
+    QDataStream fout{&file};
+    fout<<resp0;
+    file.close();
+
+
+
+
+    //    constexpr int ARRAY_LEN{2048*10};
+    //    wb_int8_t callbackArray[ARRAY_LEN]{0};
+    //    wb_uint16_t arrayLen{ARRAY_LEN};
+    //    auto ret{wbGetDevNames(callbackArray,arrayLen)};
+    //    qDebug()<<"wbGetDevNames:"<<ret;
+    //    if(ret!=0)
+    //        return;
+    //    QString deviceName{callbackArray};
+    //    qInfo()<<"deviceName:"<<deviceName;
+    //    if(deviceName.isEmpty())
+    //        return;
+
+    //    QByteArray cmd;
+    //    cmd.append(0xaf);
+    //    cmd.append(0x80);
+    //    cmd.append(0xcb);
+    //    wb_uint8_t callbackArray0[ARRAY_LEN]{0};
+    //    wb_uint16_t arrayLen0{ARRAY_LEN};
+    //    qInfo()<<"deviceName:"<<deviceName;
+    //    auto ret0{wbSendCommandWaitResponse(deviceName.toLatin1().data(),
+    //                                        (wb_uint8_t*)cmd.data(),
+    //                                        cmd.size(),
+    //                                        callbackArray0,
+    //                                        &arrayLen0,
+    //                                        1000)};
+    //    qDebug()<<"getDeviceInfo:"<<ret0;
+    //    if(ret0!=0)
+    //        return;
+    //    QByteArray resp0{(char*)callbackArray0,arrayLen0};
+    //    resp0.chop(10);
+    //    resp0.remove(0,3);
+    //    qInfo()<<"resp0:"<<resp0;
+    //    qInfo()<<"arrayLen0:"<<arrayLen0;
+
+    //    QByteArray cmd1;
+    //    cmd1.append(0xaf);
+    //    cmd1.append(0x80);
+    //    cmd1.append(0xcc);
+    //   // QByteArray tmp{(char*)callbackArray0,arrayLen0};
+    //    cmd1.append(resp0);
+
+    //    wb_uint8_t callbackArray1[ARRAY_LEN]{0};
+    //    wb_uint16_t arrayLen1{ARRAY_LEN};
+    //    qDebug()<<"cmd1:"<<cmd1;
+    //    qDebug()<<"cmd1.size():"<<cmd1.size();
+    //    auto ret1{wbSendCommandWaitResponse(deviceName.toLatin1().data(),
+    //                                        (wb_uint8_t*)cmd1.data(),
+    //                                        cmd1.size(),
+    //                                        callbackArray1,
+    //                                        &arrayLen1,
+    //                                        2000)};
+    //    qDebug()<<"deviceInfo1:"<<ret1;
+    //    if(ret1!=0)
+    //        return;
+    //    QByteArray resp1{(char*)callbackArray1,arrayLen1};
+    //    resp1.chop(10);
+    //    resp1.remove(0,3);
+    //    qInfo()<<"resp1:"<<resp1;
+    //    qInfo()<<"arrayLen1:"<<arrayLen1;
 
 }
 
@@ -1603,7 +1761,7 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
     if(col == kCMId)
     {
         auto [idRegExp,errorTip] = getCycMsgIdReAndTip(typeStr);
-        if(idRegExp.exactMatch(text))
+                if(idRegExp.exactMatch(text))
         {
             QString idStr = text.toUpper();
             if(idStr.startsWith("0X"))

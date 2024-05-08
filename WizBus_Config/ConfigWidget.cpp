@@ -3,6 +3,7 @@
 #include "ui_ConfigWidget.h"
 #include"wizbus_devsetting.h"
 #include"wizbus_types.h"
+#include"wizbus_error.h"
 #include<QApplication>
 
 ConfigWidget::ConfigWidget(QWidget *parent) :

@@ -1,5 +1,6 @@
 #include "ServiceInfo.h"
 #include "QThread"
+#include <QDebug>
 
 ModelItem::ModelItem()
 {
@@ -126,19 +127,37 @@ QByteArray ModelItem::getTxData() const
     QByteArray ret;
     if(useServiceId)
         ret.append(serviceId);
-    switch (useDataKind) {
-    case 0:
-        ret.append(serviceData).append(userDefineData);
-
-        break;
-    case 1:
-        ret.append(userDefineData);
-
-        break;
-    case 2:
+    switch(serviceId)
+    {
+    case 0x2f:
         ret.append(serviceData);
+        if(otherBool1)
+        {
+            qDebug()<<"RET:"<<ret.toHex(' ');
+            ret.append(comboxIndex);
+            if(comboxIndex==3)
+                ret.append(userDefineData2);
+            if(otherBool2)
+                ret.append(userDefineData);
+        }
+
         break;
     default:
+        switch (useDataKind) {
+        case 0:
+            ret.append(serviceData).append(userDefineData);
+            break;
+        case 1:
+            ret.append(userDefineData);
+
+            break;
+        case 2:
+            ret.append(serviceData);
+            break;
+        default:
+            break;
+        }
+
         break;
     }
     return ret;

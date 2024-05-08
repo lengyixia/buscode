@@ -6,6 +6,7 @@ Service_ScrtyAccess::Service_ScrtyAccess(ModelItem *item, QWidget *parent)
     , ui(new Ui::Service_ScrtyAccess)
 {
     ui->setupUi(this);
+    ui->lbSeedAndKeySize0x27->hide();
     ui->spSizeOfKeyAndSeed0x27->hide();
     QString sendKey = "sendKey";
     QString requestSeed = "requestSeed";
