@@ -47,7 +47,6 @@
         <property name="font">
          <font>
           <pointsize>10</pointsize>
-          <weight>75</weight>
           <bold>true</bold>
          </font>
         </property>
@@ -78,7 +77,6 @@
            <property name="font">
             <font>
              <pointsize>9</pointsize>
-             <weight>50</weight>
              <bold>false</bold>
             </font>
            </property>
@@ -219,7 +217,7 @@
      <x>0</x>
      <y>0</y>
      <width>935</width>
-     <height>26</height>
+     <height>21</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuFile">
@@ -353,8 +351,8 @@
   </action>
   <action name="actionactionTest_Stop">
    <property name="icon">
-    <iconset>
-     <normaloff>../resource/monitorpage/tb_clear.png</normaloff>../resource/monitorpage/tb_clear.png</iconset>
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/trace/stop.png</normaloff>:/resource/trace/stop.png</iconset>
    </property>
    <property name="text">
     <string>actionTest_Stop</string>
