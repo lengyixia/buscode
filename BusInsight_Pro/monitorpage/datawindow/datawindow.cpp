@@ -97,7 +97,7 @@ DataWindow::DataWindow(QWidget *parent)
 
 DataWindow::~DataWindow()
 {
-
+    qDebug() << __func__;
 }
 
 QList<QPair<QString, QString> > DataWindow::getChannelAndSignals()

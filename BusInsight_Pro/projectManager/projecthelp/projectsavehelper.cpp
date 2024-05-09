@@ -66,6 +66,7 @@ bool ProjectSaveHelper::newProject()
     m_mainWindow->initbutton();
 
     //删除所有的sub窗口
+    deleteAllWorkWidget();
     for(int i =ui->tabWidget->count()-1;i>=0;--i)
     {
         QWidget *w = ui->tabWidget->currentWidget();
@@ -118,6 +119,7 @@ bool ProjectSaveHelper::newProject()
 //读取各个模块内容，最后保存到文件
 void ProjectSaveHelper::saveProject(const QString &path)
 {
+    initWorkAreaList();
     saveWorkArea();
     saveChannlWindow();
     saveMappingWindow();
@@ -153,6 +155,42 @@ void ProjectSaveHelper::setMainwindow(MainWindow &mainWindow)
 MainWindow *ProjectSaveHelper::getMainwindow()
 {
     return m_mainWindow;
+}
+
+void ProjectSaveHelper::switchTabPage(QMdiArea *curArea,QMdiArea *gotoArea)
+{
+    if(curArea)
+    {
+        m_workWindowManager.keep(curArea);
+        curArea->closeAllSubWindows();
+    }
+
+    if(gotoArea)
+    {
+        gotoArea->closeAllSubWindows();
+        m_workWindowManager.load(gotoArea);
+    }
+}
+
+void ProjectSaveHelper::removeWorkArea(QMdiArea *area)
+{
+    m_workWindowManager.removeWorkArea(area);
+}
+
+/// @date: 2024.05.08 change by whm
+/// @brief: 手动关闭所有subwindow,不然显示的subwindow会让其中的widget析构
+/// 我们希望自己来处理其中的widget
+void ProjectSaveHelper::deleteAllWorkWidget()
+{
+    QMdiArea *curArea = static_cast<QMdiArea*>(m_mainWindow->ui->tabWidget->currentWidget());
+    curArea->closeAllSubWindows();
+    m_workWindowManager.deleteAllWorkWidget();
+}
+
+void ProjectSaveHelper::addWorkWindowInfo(int idx, QWidget *w, bool isMax, const QRect &rect)
+{
+    QMdiArea *area = static_cast<QMdiArea*>(m_mainWindow->ui->tabWidget->widget(idx));
+    m_workWindowManager.addWorkWindowInfo(area,w,isMax,rect);
 }
 
 QList<GraphicWidget *> ProjectSaveHelper::getGraphicList()
@@ -326,6 +364,21 @@ void ProjectSaveHelper::removeWidget(DiagnoseWindow *w)
     m_diagnoseList.removeOne(w);
 }
 
+//存一份方便查询每个widget在area的位置
+//顺便记录当前页面（如果不计入的话会导致：没有从A页跳转到别的页，那么A页数据丢失）
+void ProjectSaveHelper::initWorkAreaList()
+{
+    m_workAreaList.clear();
+    QTabWidget *tabWidget = m_mainWindow->ui->tabWidget;
+    for(int i =0;i<tabWidget->count();++i)
+    {
+        QMdiArea *area = static_cast<QMdiArea*>(tabWidget->widget(i));
+        m_workAreaList.push_back(area);
+    }
+
+    //记录
+    m_workWindowManager.keep(static_cast<QMdiArea*>(tabWidget->currentWidget()));
+}
 
 //保存工作区域
 void ProjectSaveHelper::saveWorkArea()
@@ -393,11 +446,20 @@ void ProjectSaveHelper::saveGraphicWindow()
         QList<QPair<QString,QString>> list = m_graphicList[i]->getChannelAndSignals();
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
         pageArray->setAttribute("Title",m_graphicList[i]->windowTitle());
+        saveWorkWindowGeometry(pageArray,m_graphicList[i]);
         for(int j =0;j<list.size();++j)
         {
             const QString rowName = QString("Row%1").arg(j);
             pageArray->setAttribute(rowName,list[j].first+":"+list[j].second);
         }
+
+        //存geometry
+//        QStringList geometryList = m_workWindowManager.getWindowInfoToStringList(m_workAreaList,m_graphicList[i]);
+//        for(int j =0;j<geometryList.size();++j)
+//        {
+//            const QString geometryName = QString("Geometry%1").arg(j);
+//            pageArray->setAttribute(geometryName,geometryList[j]);
+//        }
     }
 }
 
@@ -410,6 +472,7 @@ void ProjectSaveHelper::saveDataWindow()
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
         QList<QPair<QString,QString>> list = m_dataList[i]->getChannelAndSignals();
         pageArray->setAttribute("Title",m_dataList[i]->windowTitle());
+        saveWorkWindowGeometry(pageArray,m_dataList[i]);
         for(int j =0;j<list.size();++j)
         {
             const QString rowName = QString("Row%1").arg(j);
@@ -420,12 +483,10 @@ void ProjectSaveHelper::saveDataWindow()
 
 void ProjectSaveHelper::saveStatisticsWindow()
 {
-
 }
 
 void ProjectSaveHelper::saveLoggingWindow()
 {
-
 }
 
 void ProjectSaveHelper::saveEcuWindow()
@@ -436,6 +497,7 @@ void ProjectSaveHelper::saveEcuWindow()
     {
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
         pageArray->setAttribute("Title",m_ecuList[i]->windowTitle());
+        saveWorkWindowGeometry(pageArray,m_ecuList[i]);
         Channel::ChannelType type = m_ecuList[i]->getChannelType();
         if(type==Channel::CanChannel)
         {
@@ -532,6 +594,7 @@ void ProjectSaveHelper::saveMessagesWindow()
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
         QList<QString> msgList = m_sendCanMsgList[i]->getMessageData();
         pageArray->setAttribute("Title",m_sendCanMsgList[i]->windowTitle());
+        saveWorkWindowGeometry(pageArray,m_sendCanMsgList[i]);
         for(int j=0;j<msgList.size();++j)
         {
             pageArray->setAttribute(QString("Row%1").arg(j),msgList[j]);
@@ -544,6 +607,7 @@ void ProjectSaveHelper::saveMessagesWindow()
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
         QList<QString> msgList = m_sendLinMsgList[i]->getMessageData();
         pageArray->setAttribute("Title",m_sendLinMsgList[i]->windowTitle());
+        saveWorkWindowGeometry(pageArray,m_sendLinMsgList[i]);
         for(int j=0;j<msgList.size();++j)
         {
             pageArray->setAttribute(QString("Row%1").arg(j),msgList[j]);
@@ -556,6 +620,7 @@ void ProjectSaveHelper::saveMessagesWindow()
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
         QList<QString> msgList = m_sendFxrMsgList[i]->getMessageData();
         pageArray->setAttribute("Title",m_sendFxrMsgList[i]->windowTitle());
+        saveWorkWindowGeometry(pageArray,m_sendFxrMsgList[i]);
         for(int j=0;j<msgList.size();++j)
         {
             pageArray->setAttribute(QString("Row%1").arg(j),msgList[j]);
@@ -571,6 +636,7 @@ void ProjectSaveHelper::saveCanPanelWindow()
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
         QStringList list = m_canPanelList[i]->getChannelAndSignals();
         pageArray->setAttribute("Title",m_canPanelList[i]->windowTitle());
+        saveWorkWindowGeometry(pageArray,m_canPanelList[i]);
         for(int j =0;j<list.size();++j)
         {
             pageArray->setAttribute(QString("Row%1").arg(j),list[j]);
@@ -586,6 +652,7 @@ void ProjectSaveHelper::saveFxrPanelWindow()
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
         QStringList list = m_fxrPanelList[i]->getChannelAndSignals();
         pageArray->setAttribute("Title",m_fxrPanelList[i]->windowTitle());
+        saveWorkWindowGeometry(pageArray,m_fxrPanelList[i]);
         for(int j =0;j<list.size();++j)
         {
             pageArray->setAttribute(QString("Row%1").arg(j),list[j]);
@@ -600,7 +667,6 @@ void ProjectSaveHelper::saveReplayWindow()
 
 void ProjectSaveHelper::saveDiagnoseWindow()
 {
-
     PModule module = ProjectManager::instance()->creatModule("Diagnostic",NoTypeModule);
     for (auto& wind:m_diagnoseList)
     {
@@ -650,6 +716,16 @@ void ProjectSaveHelper::saveDiagnoseWindow()
             child=countArray->addChild("ServiceTree");
             auto root=wind->getRootItem();
             saveModelItem(child,root);
+    }
+}
+
+void ProjectSaveHelper::saveWorkWindowGeometry(PAttriArray &array,QWidget *w)
+{
+    QStringList geometryList = m_workWindowManager.getWindowInfoToStringList(m_workAreaList,w);
+    for(int j =0;j<geometryList.size();++j)
+    {
+        const QString geometryName = QString("Geometry%1").arg(j);
+        array->setAttribute(geometryName,geometryList[j]);
     }
 }
 
