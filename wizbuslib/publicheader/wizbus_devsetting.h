@@ -96,7 +96,7 @@ WB_SHARED_EXPORT int    wbSendCommandWaitResponse(const wb_int8_t *devName,
                                                const wb_uint8_t* cmd,
                                                wb_uint16_t cmdLen,
                                                wb_uint8_t* resp,
-                                               wb_uint16_t* respLen,
+                                               wb_uint32_t* respLen,
                                                wb_uint32_t maxWaitTime
                                                );
 
@@ -114,7 +114,7 @@ WB_SHARED_EXPORT int    wbSendCommandWaitResponse(const wb_int8_t *devName,
 WB_SHARED_EXPORT int    wbSendCommandStrWaitResponse(const wb_int8_t *devName,
                                                   const wb_int8_t* cmd,
                                                   wb_uint8_t* resp,
-                                                  wb_uint16_t* respLen,
+                                                  wb_uint32_t* respLen,
                                                   wb_uint32_t maxWaitTime
                                                   );
 /*!

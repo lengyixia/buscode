@@ -6,7 +6,9 @@
 #include "File.h"
 #include "LdfFile.h"
 #include "FibexFile.h"
+#include <functional>
 
+using loadResultNotice=std::function<void(int)>;
 /// @date: 2023.10.16 change by whm
 /// @brief:管理加载数据库的类，该对象使用AppSingleton实现单例
 class DataBaseManager: public QObject
@@ -30,7 +32,7 @@ public:
     ASAM::FIBEX::FBFrame *getFbFrame(const QString &chnName,const FibexFrameKey &key);
     ASAM::FIBEX::FBFrame *getFbFrame(const QString &chnName,int slotId,quint8 cycle);
 
-    bool loadDatabase(const Channel &chn,const QString &dbName);
+    void loadDatabase(const Channel &chn,const QString &dbName,loadResultNotice noticeFunction );
     void unLoadDatabase(const Channel &chn);
     void unLoadAllDatabases();
     bool isLoadDatabase(const Channel &chn);

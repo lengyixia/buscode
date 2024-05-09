@@ -83,7 +83,7 @@ int wbSendRawDataStrToDev(const wb_int8_t *portname,
     return wbSendRawDataToDev(portname,arr.data(),arr.size());
 }
 
-int wbSendCommandWaitResponse(const wb_int8_t *devname, const wb_uint8_t *cmd, wb_uint16_t cmdlen, wb_uint8_t *answer, wb_uint16_t *realanswerlen,wb_uint32_t maxWaitTime)
+int wbSendCommandWaitResponse(const wb_int8_t *devname, const wb_uint8_t *cmd, wb_uint16_t cmdlen, wb_uint8_t *answer, wb_uint32_t *realanswerlen, wb_uint32_t maxWaitTime)
 {
     std::string port(devname);
     wbByteArray commandarr((char*)cmd,(char*)cmd+cmdlen);
@@ -106,7 +106,7 @@ int wbSendCommandWaitResponse(const wb_int8_t *devname, const wb_uint8_t *cmd, w
 int  wbSendCommandStrWaitResponse(const wb_int8_t *portname,
                                  const wb_int8_t* cmd,   //命令数据指针
                                  wb_uint8_t* response, //接收answer的缓冲区
-                                 wb_uint16_t* reslen, //实际收到回复的长度
+                                 wb_uint32_t *reslen, //实际收到回复的长度
                                  wb_uint32_t maxWaitTime /*最长等待时间 ms*/
                                  )
 {

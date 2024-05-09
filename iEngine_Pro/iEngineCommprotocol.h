@@ -77,7 +77,7 @@ class UserCommProtocol  //与上位机通信封装
 {
 public:
     //解析和封装和上位机通信数据
-    static void unpackDataFromUser(const QByteArray& data,size_t start,size_t leng, QList<PByteArr> &ret,QByteArray& left);
+    // static void unpackDataFromUser(const QByteArray& data,size_t start,size_t leng, QList<PByteArr> &ret,QByteArray& left);
     static void analysisDataFromUser(QByteArray& sorcedata,QList<PByteArr> &ret);
     static void packedDataToUser(Function func,IEngFunction func2 ,const QByteArray &data,QByteArray& dest);
     static void packedDataToUser(PChMessage& msg, QByteArray& dest);

@@ -21,13 +21,13 @@ public slots:
     void setUserDefineData();
     void setRequestId();
     void setResponseId();
-
     void setIsFunctional(bool b);
-
     void launch();
+    void startDiagnose(int protocol,const QString& name,int option);
 signals:
-    void startDiag(ModelItem*);
+    void requestDiagnose();
     void sendDataChanged(const QString& arr);
+    void showDiagnoseData(const QString &dateTime,const QByteArray& data,bool isResponse,int ret);
 
 protected:
     ModelItem* item;

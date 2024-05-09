@@ -4,6 +4,9 @@
 #include "devicelinkmanager.h"
 
 #include <QApplication>
+#include <QtConcurrent>
+#include <qtconcurrentmap.h>
+#include <functional>
 
 #include "wizbus_flexray.h"
 #include "wizbus_error.h"
@@ -114,48 +117,118 @@ ASAM::FIBEX::FBFrame *DataBaseManager::getFbFrame(const QString &chnName,int slo
 }
 
 //根据端口名称和数据库路径进行数据库的加载
-bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
+void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, loadResultNotice noticeFunction)
 {
     unLoadDatabase(chn);    //如果传入空路径，相当于解除绑定，返回true
-    if(dbName.isEmpty()) return true;
+    if(dbName.isEmpty())
+    {
+        noticeFunction(1);
+        return;
+    }
+
 
     if(chn.type == Channel::CanChannel)
     {
-        Vector::DBC::File *file = new Vector::DBC::File;
-        if(file->load(dbName)==Vector::DBC::Status::Ok) m_dbFileMap[chn] = (void*)file;
-        else { delete file; return false; }
+        using DBCFile=Vector::DBC::File;
+        /// @date: 2024.05.08 change by mahg
+        /// @brief:放在单独线程加载数据库，防止数据库过大导致卡顿
+        // Vector::DBC::File *file = new Vector::DBC::File;
+        // if(file->load(dbName)==Vector::DBC::Status::Ok) m_dbFileMap[chn] = (void*)file;
+        // else { delete file; return false; }
+        //改为
+        DBCFile *file = new DBCFile;
+        auto func=std::bind((Vector::DBC::Status(DBCFile::*)(const QString&))&DBCFile::load,file,dbName);
+        QFuture<Vector::DBC::Status> future=QtConcurrent::run(func);
+        QFutureWatcher<Vector::DBC::Status>* watcher(new QFutureWatcher<Vector::DBC::Status>());
+        connect(watcher,&QFutureWatcher<Vector::DBC::Status>::finished,this,[=](){
+            if(future.result()==Vector::DBC::Status::Ok)
+                {
+                qDebug()<<"load  dbc over!";
+
+                m_dbFileMap[chn] = (void*)file;
+                noticeFunction(1);
+            }
+            else
+                {
+                noticeFunction(0);
+                delete file;
+            }
+            watcher->deleteLater();
+        });
+        watcher->setFuture(future);
     }
     else if(chn.type == Channel::LinChannel)
     {
-        ASAM::LDF::File *file = new ASAM::LDF::File;
-        if(file->load(dbName)) m_dbFileMap[chn] = (void*)file;
-        else { delete file; return false; }
+        using LDFFile=ASAM::LDF::File;
+        LDFFile *file = new LDFFile;
+        auto func=std::bind((bool(LDFFile::*)(const QString&))&LDFFile::load,file,dbName);
+        QFuture<bool> result=QtConcurrent::run(func);
+        QFutureWatcher<bool>* watch(new QFutureWatcher<bool>());
+        connect(watch,&QFutureWatcher<bool>::finished,this,[=](){
+            if(result.result())
+                {
+                noticeFunction(1);
+                m_dbFileMap[chn] = (void*)file;
+            }
+            else
+            {
+                delete file;
+                noticeFunction(0);
+            }
+            watch->deleteLater();
+        });
+        watch->setFuture(result);
     }
     else if(chn.type == Channel::FxrChannel)
     {
-        ASAM::FIBEX::File *file = new ASAM::FIBEX::File;
-        if(file->load(dbName,QApplication::applicationDirPath() + "/DCS.dat"))
-        {
-            m_dbFileMap[chn] = (void*)file;
-            //把数据库指针交给sdk
-            const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-            if(!rChnName.isEmpty())
+        using FibexFile=ASAM::FIBEX::File;
+        FibexFile *file = new FibexFile;
+        QFuture<bool> result=QtConcurrent::run(file,&FibexFile::load,dbName,QApplication::applicationDirPath() + "/DCS.dat");
+        QFutureWatcher<bool>* watch(new QFutureWatcher<bool>());
+        connect(watch,&QFutureWatcher<bool>::finished,this,[=](){
+            if(result.result())
             {
-                int ret = 0;
-                ret = wbSetFibexHandle(rChnName.toLatin1().data(),file);
-                if(ret!=SUCCESS) qDebug() << __LINE__ << ret;
+                noticeFunction(1);
+                m_dbFileMap[chn] = (void*)file;
+                //把数据库指针交给sdk
+                const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
+                if(!rChnName.isEmpty())
+                {
+                    int ret = 0;
+                    ret = wbSetFibexHandle(rChnName.toLatin1().data(),file);
+                    if(ret!=SUCCESS) qDebug() << __LINE__ << ret;
+                }
             }
-        }
-        else { delete file; return false; }
+            else{
+                delete file;
+                noticeFunction(0);
+            }
+            watch->deleteLater();
+        });
+        watch->setFuture(result);
+        // if(file->load(dbName,QApplication::applicationDirPath() + "/DCS.dat"))
+        // {
+        //     m_dbFileMap[chn] = (void*)file;
+        //     //把数据库指针交给sdk
+        //     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
+        //     if(!rChnName.isEmpty())
+        //     {
+        //         int ret = 0;
+        //         ret = wbSetFibexHandle(rChnName.toLatin1().data(),file);
+        //         if(ret!=SUCCESS) qDebug() << __LINE__ << ret;
+        //     }
+        // }
+        // else { delete file; return false; }
     }
     else
     {
-        return false;
+        noticeFunction(1);
+        return;
     }
 
     m_dbFilePathMap.insert(chn.name,dbName);
     emit networkDbUpdated(m_dbFileMap[chn],chn);
-    return true;
+    return ;
 }
 
 //卸载对应端口的数据库

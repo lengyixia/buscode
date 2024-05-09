@@ -5,6 +5,7 @@
 #include <QByteArray>
 #include <QTextBlock>
 
+class DiagnoseWindow;
 enum ServiceState {
     RUNNING,
     STOPPED
@@ -22,11 +23,16 @@ public:
     };
 
     ModelItem();
-    ModelItem(const QString& nm, ItemKind kd, ModelItem *parent,bool creatFromConfig=false);
-    ModelItem(const QString& nm,int serviceId,const QByteArray& initdata,const QByteArray& userData);
+    ModelItem(const QString& nm, ItemKind kd, ModelItem *parent,DiagnoseWindow* window,bool creatFromConfig=false);
+    ModelItem(const QString& nm,int serviceId,const QByteArray& initdata,const QByteArray& userData,DiagnoseWindow* window);
     ~ModelItem();
+    DiagnoseWindow* m_window; //服务所在的window
+
+    void startDiagnose(int protocol, const QString& name, int option);
+
     //获取最终发送的数据
     QByteArray getTxData()const;
+
     //basic
     QString Name;
     ItemKind kind;

@@ -400,7 +400,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     getFcunctionCmd.append(0x80);
     getFcunctionCmd.append(0xb8);
     wb_uint8_t functionCashArr[100]{0};
-    wb_uint16_t functionCashLen{100};
+    wb_uint32_t functionCashLen{100};
     ret=wbSendCommandWaitResponse(deviceName.toLatin1().data(),
                                   (wb_uint8_t*)getFcunctionCmd.data(),
                                   getFcunctionCmd.size(),
@@ -476,7 +476,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
 
     constexpr int ARRAY_LEN{50*1024};
     wb_uint8_t callbackArray1[ARRAY_LEN]{0};
-    wb_uint16_t arrayLen1{ARRAY_LEN};
+    wb_uint32_t arrayLen1{ARRAY_LEN};
     qDebug()<<"cmd1:"<<cmd1;
     qDebug()<<"cmd1.size():"<<cmd1.size();
     auto ret1{wbSendCommandWaitResponse(deviceName.toLatin1().data(),
@@ -522,7 +522,7 @@ void DeviceConfig::on_btnSaveConfig_clicked()
     cmd.append(0x80);
     cmd.append(0xcb);
     wb_uint8_t callbackArray0[ARRAY_LEN]{0};
-    wb_uint16_t arrayLen0{ARRAY_LEN};
+    wb_uint32_t arrayLen0{ARRAY_LEN};
     auto ret0{wbSendCommandWaitResponse(deviceName.toLatin1().data(),
                                         (wb_uint8_t*)cmd.data(),
                                         cmd.size(),
@@ -1985,8 +1985,6 @@ void DeviceConfig::on_btnCan1BtList_clicked()
     int chnIdx=0;
     if(item->parent()) //点击到子节点
     {
-        int idx = ui->treeWidget->indexOfTopLevelItem(item->parent());
-        Q_ASSERT(kCanSettings <= idx && idx <= kFxrSettings);
         chnIdx = item->parent()->indexOfChild(item);
     }
     else //点击到父节点
@@ -2023,8 +2021,6 @@ void DeviceConfig::on_btnCan1FDBtList_clicked()
     int chnIdx=0;
     if(item->parent()) //点击到子节点
     {
-        int idx = ui->treeWidget->indexOfTopLevelItem(item->parent());
-        Q_ASSERT(kCanSettings <= idx && idx <= kFxrSettings);
         chnIdx = item->parent()->indexOfChild(item);
     }
     else //点击到父节点
@@ -2052,5 +2048,18 @@ void DeviceConfig::on_btnCan1FDBtList_clicked()
         ui->leCan1FDBtSjw->setText(QString::number(dSamplePoint[index].rJumpwidth,10));
         ui->leCan1FDBtBrp->setText(QString::number(dSamplePoint[index].preDivider,10));
     }
+}
+
+void DeviceConfig::on_cbCan1BtRate_activated(int index)
+{
+    Q_UNUSED(index);
+    on_btnCan1BtList_clicked();
+}
+
+
+void DeviceConfig::on_cbCan1FDBtRate_activated(int index)
+{
+    Q_UNUSED(index);
+    on_btnCan1FDBtList_clicked();
 }
 

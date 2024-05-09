@@ -114,6 +114,11 @@ void ServiceBase::setIsFunctional(bool b)
 
 void ServiceBase::launch()
 {
-    emit startDiag(item);
+    emit requestDiagnose();
+}
+
+void ServiceBase::startDiagnose(int protocol, const QString &name, int option)
+{
+  item->startDiagnose(protocol,name,option);
 }
 
