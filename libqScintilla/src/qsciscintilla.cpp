@@ -788,13 +788,17 @@ void QsciScintilla::startAutoCompletion(AutoCompletionSource acs,
 
         delete []orig_context;
     }
+
     int row,col;
     getCursorPosition(&row, &col);
+
     QStringList list = get3rdCompletion(text(), row, col);
+
     for (auto elem : list) {
         if (!wlist.contains(elem))
             wlist.append(elem);
     }
+
 //    qInfo()<< __LINE__ <<get3rdCompletion(text(), row, col);
     if (wlist.isEmpty())
         return;
@@ -3422,6 +3426,7 @@ QString QsciScintilla::loadFile(QString filePath)
 
 QStringList QsciScintilla::get3rdCompletion(const QString &code, long row, long col)
 {
+    qInfo() << __LINE__ << code << "row :"<< row <<"col :" << col;
     QStringList allCompletions;
     PyObject *pyPythonCode, *pyGetCompletionsFunc, *pyGetCompletionsArgs, *pyTemp, *pyCompletions, *pyMain;
 
@@ -3448,12 +3453,18 @@ QStringList QsciScintilla::get3rdCompletion(const QString &code, long row, long 
 
     pyTemp = PyModule_GetDict(PyImport_GetModule(pyMain));
 
+
     pyGetCompletionsFunc = PyDict_GetItemString(pyTemp, QString("get_completions").toUtf8().data());
     /// @date: 2024.02.28 change by whm
     /// @brief:程序到此如果pyGetCompletionsFunc为空，调用PyObject_CallObject会发生崩溃
     if(!pyGetCompletionsFunc) return allCompletions;
     pyCompletions = PyObject_CallObject(pyGetCompletionsFunc, pyGetCompletionsArgs);
+
+    /// @date: 2024.05.07 change by jyq
+    /// @brief:pyCompletions 可能为空，调用PyList_Size导致崩溃。
+    if(!pyCompletions) return allCompletions;
     int len = PyList_Size(pyCompletions);
+
     for (int i = 0; i < len; i++) {
         PyObject* completion = PyList_GetItem(pyCompletions, i);
         PyObject* asciiComp = PyUnicode_AsASCIIString(completion);
@@ -3463,6 +3474,7 @@ QStringList QsciScintilla::get3rdCompletion(const QString &code, long row, long 
             completionStr.truncate(completionStr.indexOf('('));
         allCompletions << completionStr.toUtf8().data();
     }
+
     Py_DECREF(pyPythonCode); // Delete PythonCode object
     PyGILState_Release(d_gstate);
     return allCompletions;

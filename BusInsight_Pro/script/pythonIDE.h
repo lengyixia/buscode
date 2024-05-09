@@ -25,7 +25,7 @@ class pythonIDE : public QMainWindow
     Q_OBJECT
 
 public:
-    explicit pythonIDE(QWidget *parent = nullptr,int cannum = 0,int linnum = 0);
+    explicit pythonIDE(QWidget *parent = nullptr,int cannum = 0,int linnum = 0,int frnum = 0);
     QsciScintilla *creatOneCodeEdit();
     void setText(QString filePath);
     ~pythonIDE();
@@ -66,6 +66,8 @@ private slots:
     void on_actionSave_As_triggered();
 
     void on_lwImport_customContextMenuRequested(const QPoint &pos);
+
+    void on_actionactionTest_Stop_triggered();
 
 protected:
 //    void

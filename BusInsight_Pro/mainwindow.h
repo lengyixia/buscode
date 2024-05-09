@@ -110,6 +110,7 @@ private slots:
 
     void setCANnum(int num);
     void setLINnum(int num);
+    void setFRnum(int num);
     void onAddPagebtnClicked();
 
     void closeTab(const int& index);
@@ -187,6 +188,7 @@ private:
     QMenu* m_windowbtn=nullptr;
     static int cannums;
     static int linnums;
+    static int frnums;
 
     QDialog *m_interfaceDialog = nullptr;
 

@@ -47,7 +47,6 @@
         <property name="font">
          <font>
           <pointsize>10</pointsize>
-          <weight>75</weight>
           <bold>true</bold>
          </font>
         </property>
@@ -78,7 +77,6 @@
            <property name="font">
             <font>
              <pointsize>9</pointsize>
-             <weight>50</weight>
              <bold>false</bold>
             </font>
            </property>
@@ -219,7 +217,7 @@
      <x>0</x>
      <y>0</y>
      <width>935</width>
-     <height>25</height>
+     <height>21</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuFile">
@@ -270,6 +268,7 @@
    <addaction name="actionOpen"/>
    <addaction name="actionSave"/>
    <addaction name="actionTest_Run"/>
+   <addaction name="actionactionTest_Stop"/>
    <addaction name="actionTest_Run_All_Files"/>
   </widget>
   <action name="actionSave">
@@ -282,6 +281,9 @@
    </property>
    <property name="shortcut">
     <string>Ctrl+S</string>
+   </property>
+   <property name="visible">
+    <bool>true</bool>
    </property>
   </action>
   <action name="actionNew_File">
@@ -341,10 +343,28 @@
   <action name="actionSave_As">
    <property name="icon">
     <iconset>
-     <normaloff>:/images/tb_fileSaveAs.png</normaloff>:/images/tb_fileSaveAs.png</iconset>
+     <normaloff>../resource/mainwindow/saveas.png</normaloff>../resource/mainwindow/saveas.png</iconset>
    </property>
    <property name="text">
     <string>Save As</string>
+   </property>
+  </action>
+  <action name="actionactionTest_Stop">
+   <property name="icon">
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/trace/stop.png</normaloff>:/resource/trace/stop.png</iconset>
+   </property>
+   <property name="text">
+    <string>actionTest_Stop</string>
+   </property>
+   <property name="toolTip">
+    <string>Test Stop</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+Z</string>
+   </property>
+   <property name="visible">
+    <bool>true</bool>
    </property>
   </action>
  </widget>

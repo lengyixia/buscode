@@ -2,7 +2,7 @@
 #define DEVICECONFIG_H
 
 #include "wizbus_message.h"
-
+#include"wizbus_error.h"
 #include <QDialog>
 class QTableWidgetItem;
 class QTreeWidgetItem;
@@ -52,6 +52,7 @@ private:
     std::vector<wizbus::SamplePoint_T> aSamplePoint;
     std::vector<wizbus::SamplePoint_T> dSamplePoint;
 
+    QByteArray getModuleFromDev();
     /// @date: 2024.02.22 change by whm
     /// @brief:添加新的内容
 protected:

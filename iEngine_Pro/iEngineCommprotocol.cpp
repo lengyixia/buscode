@@ -10,6 +10,10 @@ const int EndFrameSize=endOfFrame.size();
 const int headLeng=StartFrameSize+DATALENGSIZE+OPERATIONSIZE;
 const int UserheadLeng=StartFrameSize+DATALENGSIZE;
 
+/// @date: 2024.05.07 change by mahg
+/// @brief:Wizbus3超长帧标识
+const QByteArray FtUsbLongFrameIndicator=QByteArrayLiteral("\xF8\xcc\x80\x10");
+
 Wizbus4CommProtocol::Wizbus4CommProtocol()
 {
 
@@ -122,12 +126,6 @@ void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,QList<PByteArr
         if((startindex+headleng)>sorcedata.size())//长度过短
             break;
         quint16 leng=*((quint16*)(sorcedata.data()+startindex+2));
-        if(leng>4096) //长度值不可能这么大，防止下面计算长度溢出
-        {
-            sorcedata.remove(0,headleng);
-            startindex=sorcedata.indexOf(startOfFrame);
-            continue;
-        }
         if(startindex+headleng+leng+HEADSIZE>sorcedata.size())//长度过短
             break;
         quint16 willDataLeng=startindex+headleng+leng+TAILSIZE;
@@ -190,6 +188,8 @@ void UserCommProtocol::packedDataToUser(QByteArray &data)
 
 void Wizbus3USBCommProtocol::packDataToDev(const QByteArray &data, QByteArray &ret)
 {
+
+    int size=data.size();
     for(auto& byte:data)
     {
         ret.append(byte);
@@ -197,12 +197,19 @@ void Wizbus3USBCommProtocol::packDataToDev(const QByteArray &data, QByteArray &r
             ret.append(byte);
     }
     ret.append(0xff).append((char)0x00);
+    /// @date: 2024.05.07 change by mahg
+    /// @brief:下位机数据超长要加上超长帧标识
+    if(size>76)
+        ret.prepend(FtUsbLongFrameIndicator);
+
+
 }
 
 void Wizbus3USBCommProtocol::packDataToDev(PByteArr &data, PByteArr &ret)
 {
     if(!ret||!data)
         return;
+    int sz=data->size();
     for(auto& byte:*data)
     {
         ret->append(byte);
@@ -210,6 +217,8 @@ void Wizbus3USBCommProtocol::packDataToDev(PByteArr &data, PByteArr &ret)
             ret->append(byte);
     }
     ret->append(0xff).append((char)0x00);
+    if(sz>76)
+        ret->prepend(FtUsbLongFrameIndicator);
 }
 
 void Wizbus3USBCommProtocol::packDataToDev(QByteArray &data)
@@ -218,6 +227,7 @@ void Wizbus3USBCommProtocol::packDataToDev(QByteArray &data)
         return;
     QByteArray arr;
     arr.swap(data);
+    int sz=arr.size();
     for(auto& byte:arr)
     {
         data.append(byte);
@@ -225,4 +235,6 @@ void Wizbus3USBCommProtocol::packDataToDev(QByteArray &data)
             data.append(byte);
     }
     data.append(0xff).append((char)0x00);
+    if(sz>76)
+        data.prepend(FtUsbLongFrameIndicator);
 }

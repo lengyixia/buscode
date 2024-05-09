@@ -13,12 +13,6 @@ Log2Csv::Log2Csv(QWidget *parent) :
 {
     ui->setupUi(this);
     qRegisterMetaType<ConvertFinishedState>("ConvertFinishedState");
-
-    m_convertor = new LogToCsvConvertor(this);
-    connect(m_convertor, &LogToCsvConvertor::sigCurrentParseProgress, this, &Log2Csv::currentParseProgress);
-    connect(m_convertor, &LogToCsvConvertor::sigCollectingFrameProgress, this, &Log2Csv::currentCollectingFrameProgress);
-    connect(m_convertor, &LogToCsvConvertor::sigCurrentWriteProgress, this, &Log2Csv::currentWriteProgress);
-    connect(m_convertor, &LogToCsvConvertor::sigConvertFinished, this, &Log2Csv::convertFinished);
 }
 
 Log2Csv::~Log2Csv()
@@ -29,9 +23,8 @@ Log2Csv::~Log2Csv()
 void Log2Csv::on_pbImportBinLogFile_clicked()
 {
     QFileDialog dialog(this);
-        dialog.setFileMode(QFileDialog::ExistingFile);
-        dialog.setNameFilter(tr("Log Files (*.blf)"));
-
+    dialog.setFileMode(QFileDialog::ExistingFile);
+    dialog.setNameFilter(tr("Log Files (*.blf *.asc)"));
 
     if (dialog.exec()) {
         QRegularExpression re("[\u4e00-\u9fa5]");
@@ -47,18 +40,32 @@ void Log2Csv::on_pbImportBinLogFile_clicked()
         QFileInfo fileInfo(m_logFileInputName);
         m_logFileOutputName = fileInfo.absolutePath() +"/"+ fileInfo.baseName() + SUFFIX_CSV;
 
-            m_convertor->setInputLogName(m_logFileInputName);
-            m_convertor->startConvert();
-            qInfo()<<"output file"<<m_logFileOutputName;
-        } else {
-            // 用户选择取消，执行相应处理...
-            return;
-        }
+        if(!m_convertor)
+        {
+            m_replayInfo.filePath = m_logFileInputName;
+            m_replayInfo.dir = 3;
+            m_replayInfo.isInclude = false;
+            m_replayInfo.isOnline = false;
+            m_convertor = new LogToCsvConvertor(m_replayInfo,this);
 
+            connect(m_convertor, &LogToCsvConvertor::sigCurrentWriteProgress, this, &Log2Csv::currentWriteProgress);
+            connect(m_convertor, &LogToCsvConvertor::sigConvertFinished, this, &Log2Csv::convertFinished);
+
+            connect(m_convertor,&LogToCsvConvertor::replayOver,this,&Log2Csv::onReplayOver,Qt::QueuedConnection);
+        }
+        QString format = QString(tr("%1%")).arg(QString::number(0));
+        setProgressFormat(format, 0);
+        m_convertor->setInputLogName(m_logFileInputName);
+        m_convertor->startConvert();
+        qInfo()<<"output file"<<m_logFileOutputName;
+    } else {
+        return;
+    }
 }
 
 void Log2Csv::on_pbClose_clicked()
 {
+    m_convertor->stopSend();
     this->close();
 }
 
@@ -87,21 +94,9 @@ void Log2Csv::convertFinished(const ConvertFinishedState &state)
     QMessageBox::information(this, tr("Convert Info:"), info);
 }
 
-void Log2Csv::currentParseProgress(int value)
-{
-    QString format = QString(tr("Parsing log file ... %1%")).arg(QString::number(value));
-    qDebug() << format;
-    setProgressFormat(format, value);
-}
-
-void Log2Csv::currentCollectingFrameProgress(int value)
-{
-    QString format = QString(tr("Collecting log Frame ... %1%")).arg(QString::number(value));
-    setProgressFormat(format, value);
-}
-
 void Log2Csv::currentWriteProgress(int value)
 {
+    if(value > 100) value = 100;
     QString format = QString(tr("Writing to file ... %1%")).arg(QString::number(value));
     setProgressFormat(format, value);
 }
@@ -112,8 +107,25 @@ void Log2Csv::setProgressFormat(QString format, int value)
     ui->progressBar->setValue(value);
 }
 
-
 void Log2Csv::on_pbCancelConvert_clicked()
 {
-    m_convertor->cancelConvert();
+    if(m_convertor->isRunning())
+    {
+        m_convertor->stopSend();
+        ui->pbCancelConvert->setText(tr("continue"));
+    }
+    else
+    {
+        m_convertor->startConvert();
+        ui->pbCancelConvert->setText(tr("pause"));
+    }
+}
+
+void Log2Csv::onReplayOver(bool)
+{
+    int value = 100;
+    QString format = QString(tr("Writing to file ... %1%")).arg(QString::number(value));
+    setProgressFormat(format, value);
+    convertFinished(ConvertSuccess);
+    qDebug() << "转换结束";
 }

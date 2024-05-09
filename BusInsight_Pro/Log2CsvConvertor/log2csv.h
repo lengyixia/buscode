@@ -28,10 +28,10 @@ private slots:
 
     void convertFinished(const ConvertFinishedState &state);
 
-    void currentParseProgress(int value);
-    void currentCollectingFrameProgress(int value);
     void currentWriteProgress(int value);
     void on_pbCancelConvert_clicked();
+
+    void onReplayOver(bool isPause);
 
 private:
     void setProgressFormat(QString format, int value);
@@ -40,6 +40,7 @@ private:
     QString m_logFileInputName;
     QString m_logFileOutputName;
     LogToCsvConvertor *m_convertor = nullptr;
+    ReplayInfo m_replayInfo;
 };
 
 #endif // LOG2CSV_H

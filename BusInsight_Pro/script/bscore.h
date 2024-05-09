@@ -143,6 +143,7 @@ public:
     bool getRegisterFuc(const QString &moduleName, eventType type, QVariant para, QString &fucName);
     bool getRegisterFucByModule(const QString &moduleName, eventType type, QVariant para, QString &fucName);
     void addNodeFile(const QString &filePath, QString parent);
+    void deleTest(QString nodeName);
     void transToStrPara(BsCore::eventType type, const QVariant &para, QString &strPara);
     bool moduleExist(const QString &moduleName) { return m_modulesInfo.contains(moduleName); }
     void deleteModule(QString moduleName);

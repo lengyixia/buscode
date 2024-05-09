@@ -20,6 +20,16 @@ private slots:
 
     void on_leDataIdentifier0x2F_editingFinished();
 
+
+
+    void on_ckDataIdentifier0x2F_toggled(bool checked);
+
+    void on_ckControlMaskBits0x2F_toggled(bool checked);
+
+    void on_cmbIoControlParameter0x2F_currentIndexChanged(int index);
+
+    void on_pteControlState0x2F_textChanged();
+
 private:
     Ui::Service_2f *ui;
 };

@@ -203,11 +203,19 @@ private slots:
 
     void on_pushButton_startCyclicService_clicked(bool checked);
 
+    void on_udsServiceManageTreeView_collapsed(const QModelIndex &index);
+
+    void on_udsServiceManageTreeView_expanded(const QModelIndex &index);
+
+    void expandTreeView();
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
     int linNum;
     QTimer m_cyclicServiceTimer;
+
+    int serviceGroupNumber=2;
 
     ServiceGroupModel* model=nullptr;
     UdsTraceModel* traceModel=nullptr;
