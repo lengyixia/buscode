@@ -64,12 +64,12 @@ bool openBusEngine(){
 
 int main(int argc, char *argv[])
 {
-    qInstallMessageHandler(outputMessage);//安装日志输出函数
+    //qInstallMessageHandler(outputMessage);//安装日志输出函数
     QApplication a(argc, argv);
     openBusEngine();
     auto ret{wbLibInit()};
     sainfo<<"wbLibInit:"<<ret;
-    EcuWidget w;
+    FilterWidget w;
     w.show();
     auto appRet{a.exec()};
     ret=wbLibExit();

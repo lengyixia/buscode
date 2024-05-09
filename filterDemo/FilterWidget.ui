@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>EcuWidget</class>
- <widget class="QWidget" name="EcuWidget">
+ <class>FilterWidget</class>
+ <widget class="QWidget" name="FilterWidget">
   <property name="geometry">
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1204</width>
+    <width>1097</width>
     <height>793</height>
    </rect>
   </property>
@@ -18,9 +18,56 @@
    </font>
   </property>
   <property name="windowTitle">
-   <string>EcuWidget</string>
+   <string>FilterWidget</string>
   </property>
-  <layout class="QHBoxLayout" name="horizontalLayout_3"/>
+  <layout class="QHBoxLayout" name="horizontalLayout" stretch="0,1">
+   <property name="spacing">
+    <number>0</number>
+   </property>
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QTreeWidget" name="treeWidget_content">
+     <column>
+      <property name="text">
+       <string/>
+      </property>
+     </column>
+     <item>
+      <property name="text">
+       <string>CAN Settings</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>LIN Settings</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>FlexRay Settings</string>
+      </property>
+     </item>
+    </widget>
+   </item>
+   <item>
+    <widget class="QStackedWidget" name="stackedWidget_settings">
+     <widget class="QWidget" name="widget_can"/>
+     <widget class="QWidget" name="widget_lin"/>
+     <widget class="QWidget" name="widget_fxr"/>
+    </widget>
+   </item>
+  </layout>
  </widget>
  <resources/>
  <connections/>

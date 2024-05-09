@@ -348,9 +348,9 @@ void DeviceConfig::on_btnReboot_clicked()
 void DeviceConfig::on_btnLoadConfig_clicked()
 {
     //获取下位机名称
-    constexpr int ARRAY_LEN{2048*10};
-    wb_int8_t callbackArray[ARRAY_LEN]{0};
-    wb_uint16_t arrayLen{ARRAY_LEN};
+
+    wb_int8_t callbackArray[100]{0};
+    wb_uint16_t arrayLen{100};
     auto ret{wbGetDevNames(callbackArray,arrayLen)};
     qDebug()<<"wbGetDevNames:"<<ret;
     if(ret!=0)
@@ -419,14 +419,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     qInfo()<<"function:"<<function;
     if(function.isEmpty())
         return;
-    if(function=="ffff")
-    {
 
-    }
-    else
-    {
-
-    }
     //读取本地保存的配置
 
     QString fileName = QFileDialog::getOpenFileName(this, tr("Save Config File"), QDir::currentPath(), tr("Document files (*.cfg);;All files(*.*)"));
@@ -481,6 +474,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     cmd1.append(0xcc);
     cmd1.append(data);
 
+    constexpr int ARRAY_LEN{50*1024};
     wb_uint8_t callbackArray1[ARRAY_LEN]{0};
     wb_uint16_t arrayLen1{ARRAY_LEN};
     qDebug()<<"cmd1:"<<cmd1;
@@ -512,7 +506,7 @@ void DeviceConfig::SlotQMessageBox(QString _title, QString _text)
 
 void DeviceConfig::on_btnSaveConfig_clicked()
 {
-    constexpr int ARRAY_LEN{2048*10};
+    constexpr int ARRAY_LEN{50*1024};
     wb_int8_t callbackArray[ARRAY_LEN]{0};
     wb_uint16_t arrayLen{ARRAY_LEN};
     auto ret{wbGetDevNames(callbackArray,arrayLen)};
