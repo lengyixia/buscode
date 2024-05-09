@@ -354,7 +354,10 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     auto ret{wbGetDevNames(callbackArray,arrayLen)};
     qDebug()<<"wbGetDevNames:"<<ret;
     if(ret!=0)
+    {
+        QMessageBox::information(this,tr("上载提示！"),tr("读取设备名错误！！！\n错误码：%1").arg(ret));
         return;
+    }
     QString deviceName{callbackArray};
     if(deviceName.isEmpty())
         return;
@@ -365,17 +368,15 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     ret=wbGetModelName(deviceName.toLatin1().data(),
                        getModelCashArr,
                        &getModelCashLen);
-    qInfo()<<"wbGetModelName:"<<ret;
+    qInfo()<<"wbGetModuleName:"<<ret;
     if(ret!=0)
+    {
+        QMessageBox::information(this,tr("上载提示！"),tr("读取型号错误！！！\n错误码：%1").arg(ret));
         return;
+    }
     QByteArray module{(char*)getModelCashArr,getModelCashLen};
     qInfo()<<"module:"<<module;
     module.append(16-module.size(),0x00);
-    //    module.resize(16);
-    //    while(module.size()<16)
-    //    {
-    //        module.append((char)0x00);
-    //    }
 
     //获取custom
     wb_uint8_t customCashArr[100]{0};
@@ -385,7 +386,10 @@ void DeviceConfig::on_btnLoadConfig_clicked()
                         &customCashLen);
     qInfo()<<"wbGetCustomName:"<<ret;
     if(ret!=0)
+    {
+        QMessageBox::information(this,tr("上载提示！"),tr("读取用户类型错误！！！\n错误码：%1").arg(ret));
         return;
+    }
     QByteArray custom{(char*)customCashArr,customCashLen};
     qInfo()<<"custom:"<<custom;
     if(custom.isEmpty())
@@ -405,7 +409,10 @@ void DeviceConfig::on_btnLoadConfig_clicked()
                                   1000);
     qInfo()<<"getFunctions:"<<ret;
     if(ret!=0)
+    {
+        QMessageBox::information(this,tr("上载提示！"),tr("读取设备功能配置错误！！！\n错误码：%1").arg(ret));
         return;
+    }
     QByteArray function{(char*)functionCashArr,functionCashLen};
     function.chop(10);
     function.remove(0,3);
@@ -429,7 +436,8 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     QFile file{fileName};
     if(!file.open(QIODevice::ReadOnly))
     {
-        qDebug()<<"open file failed.";
+         QMessageBox::information(this,tr("上载提示！"),tr("打开文件失败!!!\n")+file.errorString());
+         return;
     }
     auto data{file.readAll()};
     file.close();
@@ -485,7 +493,10 @@ void DeviceConfig::on_btnLoadConfig_clicked()
                                         2000)};
     qDebug()<<"deviceInfo1:"<<ret1;
     if(ret1!=0)
+    {
+        QMessageBox::information(this,tr("上载提示！"),tr("写数据错误！！！\n错误码：%1").arg(ret1));
         return;
+    }
     QByteArray resp1{(char*)callbackArray1,arrayLen1};
     resp1.chop(10);
     resp1.remove(0,3);
@@ -526,7 +537,10 @@ void DeviceConfig::on_btnSaveConfig_clicked()
                                         1000)};
     qDebug()<<"getDeviceInfo:"<<ret0;
     if(ret0!=0)
+    {
+        QMessageBox::information(this,tr("下载提示！"),tr("下载错误！！！\n错误码：%1").arg(ret0));
         return;
+    }
     QByteArray resp0{(char*)callbackArray0,arrayLen0};
     resp0.chop(10);
     resp0.remove(0,3);
@@ -625,19 +639,6 @@ int DeviceConfig::getSampleList(const QString &rChnName,wb_uint64_t rate, bool i
         return 0;
 }
 
-QByteArray DeviceConfig::getModuleFromDev()
-{
-    //    constexpr int ARRAY_LEN{100};
-    //    wb_uint8_t callbackArray[ARRAY_LEN]{0};
-    //    wb_uint8_t arrayLen{ARRAY_LEN};
-    //    auto ret{wbGetModelName(ui->comboBox_name->currentText().toLatin1().data(),
-    //                            callbackArray,&arrayLen)};
-    //    sainfo<<"wbGetModelName:"<<ret;
-    //    if(ret!=0)
-    //        return;
-    //    QByteArray resp{(char*)callbackArray,arrayLen};
-    //    sainfo<<"resp:"<<resp;
-}
 
 void DeviceConfig::initChannelModule()
 {
