@@ -2,7 +2,9 @@
 #define PROJECTLOADHELPER_H
 
 #include <QString>
+#include <QVariantMap>
 class MainWindow;
+class WorkMdiSubWindow;
 
 class ProjectLoadHelper
 {
@@ -30,6 +32,8 @@ private:
     void loadFxrPanelWindow();
     void loadReplayWindow();
     void loadDiagnoseWindow();
+
+    void loadWorkWindowGeometry(const QVariantMap &pageMap,WorkMdiSubWindow *sub);
 
 private:
     MainWindow &m_mainWindow;

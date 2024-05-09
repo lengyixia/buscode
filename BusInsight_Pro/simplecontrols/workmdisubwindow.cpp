@@ -1,0 +1,57 @@
+#include "workmdisubwindow.h"
+#include "workwindowproxystyle.h"
+#include "appinputdialog.h"
+
+#include <QDebug>
+#include <QMdiArea>
+#include <QMenu>
+
+WorkMdiSubWindow::WorkMdiSubWindow(QWidget *parent)
+    : QMdiSubWindow(parent)
+{
+    setAttribute(Qt::WA_DeleteOnClose,true);
+}
+
+WorkMdiSubWindow::~WorkMdiSubWindow()
+{
+    qDebug() << __func__;
+}
+
+WorkMdiSubWindow *WorkMdiSubWindow::createSubWindow(QMdiArea *area, QWidget *w, const QSize &size)
+{
+    WorkMdiSubWindow *sub = new WorkMdiSubWindow(area);
+    sub->setWindowTitle(w->windowTitle());
+    sub->setStyle(new WorkWindowProxyStyle(sub));
+    sub->setWidget(w);
+    sub->setGeometry(QRect(QPoint(0,0),size));
+    sub->showNormal();
+    sub->widget()->show();
+
+    //添加修改窗口名字的功能
+    QMenu *systemMenu = sub->systemMenu();
+    QAction *renameAct = systemMenu->addAction(tr("Rename"));
+    connect(renameAct,&QAction::triggered,[w](){
+        QString newName = AppInputDialog::getText(nullptr,tr("Rename"),tr("Please input new window name."),w->windowTitle());
+        if(newName.isEmpty()) return;
+        w->setWindowTitle(newName);
+    });
+    return sub;
+}
+
+void WorkMdiSubWindow::closeSubWindow(QMdiArea *area, QWidget *w)
+{
+    for(auto sub : area->subWindowList())
+    {
+        if(sub->widget() == w)
+        {
+            sub->close();
+            return;
+        }
+    }
+}
+
+void WorkMdiSubWindow::closeEvent(QCloseEvent *closeEvent)
+{
+    setWidget(nullptr);
+    return QMdiSubWindow::closeEvent(closeEvent);
+}

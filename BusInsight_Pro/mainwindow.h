@@ -21,38 +21,13 @@
 #include "pythonIDE.h"
 
 class QButtonGroup;
+class WorkMdiSubWindow;
 class ProjectSaveHelper;
 class ProjectLoadHelper;
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
-
-class MyMdiArea:public QMdiArea
-{
-    Q_OBJECT
-public:
-    MyMdiArea(QWidget* parent=nullptr);
-    QList<QWidget*> subWidgetList;
-    QList<QWidget*> m_funcitonsession;
-    QMap<QWidget*,QWidget*> submap;
-    QMap<int,QMap<QWidget*,QWidget*>> subfunction;
-    int functionNum = 0;
-
-private:
-
-};
-
-
-class Myproxystyle: public QProxyStyle
-{
-public:
-    Myproxystyle(QMdiSubWindow *sub);
-    void drawComplexControl(QStyle::ComplexControl cc,const QStyleOptionComplex *opt,QPainter *p, const QWidget *w) const override;
-
-private:
-    QMdiSubWindow *m_sub;
-};
 
 class MainWindow : public QMainWindow
 {
@@ -64,10 +39,6 @@ public:
     ~MainWindow();
 
     void slotPopMenu(const QPoint &pos);
-    QMenu *m_menu = nullptr;
-
-    QMdiSubWindow * newDiagsession(QString titleName = "Diagnostic Window");
-
     bool isOpenPro = false;
 
     void quickCreateGraphic();
@@ -83,7 +54,7 @@ protected:
 
 private:
     void initAllWinNum();
-    int m_diagNameNum = 1;
+    int m_diagNum = 1;
     int m_tabNum = 2;
     int m_traceNum = 1;
     int m_graphicNum = 1;
@@ -97,7 +68,7 @@ private:
 
 private:
     QString getProtocolName(const QStringList &protocolList);
-    void createWorkWidnow(QMenu *menu,QWidget *widget,const QString &windowName,int &curWindowCount,const QSize &size = QSize(1000,700));
+    WorkMdiSubWindow *createWorkWidnow(QMenu *menu,QWidget *widget,const QString &windowName,int &curWindowCount,const QSize &size = QSize(1000,700));
     void initProjectHelper();
     void addPage(int idx,const QString &name);
     void setRecentProjectAction();
@@ -213,8 +184,6 @@ private:
     QMenu *m_sendMsgMenu = nullptr;
     QMenu *m_replayMenu = nullptr;
     QMenu *m_panelMenu = nullptr;
-    MyMdiArea *m_mdiArea = nullptr;
-    MyMdiArea *m_mdiArea1 = nullptr;
     QMenu* m_windowbtn=nullptr;
     static int cannums;
     static int linnums;
@@ -230,7 +199,9 @@ private:
     QMdiSubWindow *m_loaddatamdiwindow = nullptr;
 
     QPushButton *m_addPagebtn;
-    QMap<QString,QWidget> map;
+    QMenu *m_tabMenu = nullptr;
+    QMdiArea *m_curMdiArea = nullptr;
+    int m_clickedTabIdx;
 
     QThread *m_canSendThread = nullptr;
     MsgSenderDialog *m_msgsend = nullptr;

@@ -30,11 +30,12 @@
 #include <QAction>
 #include "appmessagebox.h"
 #include "appinputdialog.h"
+#include "workmdisubwindow.h"
 
 #include "projectsavehelper.h"
 #include "projectloadhelper.h"
 #include <QSettings>
-#include "SettingsManager.h"
+#include "settingsmanager.h"
 #include "bscore.h"
 #include "appmessagebox.h"
 #include "customaction.h"
@@ -42,40 +43,6 @@
 extern bool isChinese;
 int MainWindow::cannums=0;
 int MainWindow::linnums=0;
-Myproxystyle::Myproxystyle(QMdiSubWindow *sub)
-    : QProxyStyle(QStyleFactory::create("Fusion"))
-    , m_sub(sub)
-{
-
-}
-
-void Myproxystyle::drawComplexControl(QStyle::ComplexControl cc,const QStyleOptionComplex *opt,QPainter *p, const QWidget *w) const
-{
-    if(cc == QStyle::CC_TitleBar)
-    {
-        const QStyleOptionTitleBar* styleOpt = qstyleoption_cast<const QStyleOptionTitleBar*>(opt);
-        QStyleOptionTitleBar editOpt = *styleOpt;
-        QPixmap ico = QPixmap(3,3);
-        ico.fill(QColor("transparent"));
-        editOpt.icon = QIcon(ico);
-        //窗口激活中
-        editOpt.palette.setBrush(QPalette::Active,QPalette::Highlight,QBrush(QColor("#FFCC66")));//newColor
-
-        //按钮背景颜色
-        editOpt.palette.setBrush(QPalette::Active,QPalette::Button,QBrush(QColor("#FFFFFF")));
-
-        editOpt.palette.setBrush(QPalette::Active,QPalette::Base,QBrush(QColor("transparent")));
-
-        editOpt.titleBarFlags.setFlag(Qt::FramelessWindowHint,true);
-        editOpt.text = m_sub->windowTitle();
-
-
-        return QProxyStyle::drawComplexControl(cc,&editOpt,p,w);
-    }
-    return QProxyStyle::drawComplexControl(cc,opt,p,w);
-}
-
-
 
 QString MainWindow::getProtocolName(const QStringList &protocolList)
 {
@@ -87,84 +54,49 @@ QString MainWindow::getProtocolName(const QStringList &protocolList)
     return pn;
 }
 
-void MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QString &windowName,int &curWindowCount,const QSize &size)
+WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const QString &windowName,int &curWindowCount,const QSize &size)
 {
     ++curWindowCount;
+    CustomAction *customAction = new CustomAction(windowName,true);
+    menu->addAction(customAction);
+    connect(widget,&QWidget::windowTitleChanged,[customAction](const QString &title){
+        customAction->setLabelText(title);
+    });
 
     widget->setWindowTitle(windowName);  //为了保存时后可以保存窗口名字
     widget->setStyle(new QProxyStyle()); //防止被subwindow设置的prox干扰
-    QMdiSubWindow *sub = new QMdiSubWindow(dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget()));
-    sub->setWindowTitle(windowName);
-    sub->setStyle(new Myproxystyle(sub));
-    sub->setWidget(widget);
-    sub->setGeometry(QRect(QPoint(0,0),size));
-    sub->show();
-    sub->widget()->show();
+    QMdiArea *area = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
+    WorkMdiSubWindow *workSub = WorkMdiSubWindow::createSubWindow(area,widget,size);
 
-    auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
-    if(!mdi->subWidgetList.contains(sub))
-    {
-        mdi->subWidgetList.append(sub);
-        mdi->m_funcitonsession.append(widget);
-    }
-    CustomAction *option = new CustomAction(windowName,true);
-    connect(option,&CustomAction::labelClick,this,[=]()
-    {
-        auto temp_mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
-        if (dynamic_cast<MyMdiArea *>(sub->mdiArea()) != temp_mdi)
+    //连接lab点击的信号
+    connect(customAction,&CustomAction::labelClick,[widget,size,this](){
+        QMdiArea *curArea = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
+        for(auto msw : curArea->subWindowList())
         {
-            temp_mdi->addSubWindow(sub);
-
-            temp_mdi->activeSubWindow();
+            if(msw->widget() == widget) //存在
+            {
+                msw->showNormal();
+                return;
+            }
         }
-        sub->showNormal();
-        sub->widget()->show();
-        temp_mdi->setActiveSubWindow(sub);
-
-        if(!temp_mdi->subWidgetList.contains(sub))
-        {
-            temp_mdi->subWidgetList.append(sub);
-            temp_mdi->m_funcitonsession.append(widget);
-        }
-
+        //执行到此，说明不存在，创建subwindow
+        WorkMdiSubWindow::createSubWindow(curArea,widget,size);
     });
-    connect(option,&CustomAction::delClick,this,[=]()
-    {
+
+    //连接‘×’按钮点击的信号
+    connect(customAction,&CustomAction::delClick,[menu,widget,customAction,this](){
         QStringList btnNames = {tr("Continue"),tr("Cancel")};
         QString ret = AppMessageBox::information(this,tr("Confirmation"),tr("Are you sure you want to delete?"),btnNames);
         // 弹出对话框询问用户是否确定删除
+        if (ret != btnNames[0]) return;
 
-        if (ret != btnNames[0]) {
-            return;
-        }
-
-        for (int i = 0;i<ui->tabWidget->count();i++)
-        {
-            auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
-            if(mdi->m_funcitonsession.contains(widget))
-            {
-                mdi->removeSubWindow(sub);
-                mdi->subWidgetList.removeOne(sub);
-                mdi->m_funcitonsession.removeOne(widget);
-            }
-        }
-        delete widget;
-        delete sub;
         menu->close();
-        menu->removeAction(option);
+        menu->removeAction(customAction);
+        QMdiArea *curArea = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
+        WorkMdiSubWindow::closeSubWindow(curArea,widget);
+        delete widget;
     });
-    menu->addAction(option);
-
-    /// @date: 2024.05.07 change by whm
-    /// @brief: 添加修改窗口名称的功能
-    QMenu *systemMenu = sub->systemMenu();
-    QAction *renameAct = systemMenu->addAction(tr("Rename"));
-    connect(renameAct,&QAction::triggered,[sub,widget,option](){
-        QString newName = AppInputDialog::getText(nullptr,tr("Rename"),tr("Please input new window name."),sub->windowTitle());
-        sub->setWindowTitle(newName);
-        widget->setWindowTitle(newName);
-        option->setLabelText(newName);
-    });
+    return workSub;
 }
 
 int m_udsResult;
@@ -485,24 +417,15 @@ MainWindow::MainWindow(QWidget *parent)
     ui->line_21->setStyleSheet("QFrame#line_21{background-color:#8A8D90;color:#8A8D90}");
     ui->line_22->setStyleSheet("QFrame#line_22{background-color:#8A8D90;color:#8A8D90}");
 
-    m_mdiArea = new MyMdiArea();
-    m_mdiArea->setBackground(Qt::NoBrush);
-    ui->tabWidget->addTab(m_mdiArea,"Page 1");
     ui->tabWidget->setStyleSheet("QTabWidget::pane#tabWidget{border: 1px solid #D2DEE7;background:#F2F2F2;}");
-
     ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
+    addPage(0,"Page 1");
 
-    m_menu = new QMenu(this);
-
-    QString actionCHN = isChinese ? "删除":"Delete";
-    QString actionRename = isChinese ? "修改名字" : "ReName";
-    QAction *m_actionDel = new QAction(actionCHN,m_menu);
-    QAction *m_actionRename = new QAction(actionRename,m_menu);
-    connect(m_actionDel,&QAction::triggered,this,&MainWindow::slotDel);
+    m_tabMenu = new QMenu(this);
+    QAction *m_actionRename = m_tabMenu->addAction(tr("Rename"));
+    QAction *m_actionDel = m_tabMenu->addAction(tr("Delete"));
     connect(m_actionRename,&QAction::triggered,this,&MainWindow::reName);
-
-    m_menu->addAction(m_actionDel);
-    m_menu->addAction(m_actionRename);
+    connect(m_actionDel,&QAction::triggered,this,&MainWindow::slotDel);
     connect(ui->tabWidget->tabBar(),&QTabBar::customContextMenuRequested,this,&MainWindow::slotPopMenu);
 
 //    QString addpageCHN = isChinese ? "+ 新建页":"+ NewPage";
@@ -516,32 +439,19 @@ MainWindow::MainWindow(QWidget *parent)
     m_addPagebtn->setStyleSheet("QPushButton{background-color:#2F7AFF;}");
     ui->tabWidget->setCornerWidget(m_addPagebtn,Qt::BottomLeftCorner);
     connect(m_addPagebtn,SIGNAL(clicked()),this,SLOT(onAddPagebtnClicked()));
-//    connect(ui->tabWidget, &QTabWidget::tabBarClicked, this, [=](int index)
-//        {
-//            ui->tabWidget->setCurrentIndex(index);
-//        });
-
-    connect(ui->tabWidget, &QTabWidget::currentChanged, this, [=](int index)
-    {
+    connect(ui->tabWidget, &QTabWidget::currentChanged,[=](int index){
         if(index<0) return;
-        auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
 
-        int i = 0;
-        mdi->closeAllSubWindows();
-        foreach (auto m_mdiwindow, mdi->subWidgetList)
-        {
-            mdi->addSubWindow(dynamic_cast<QMdiSubWindow*>(m_mdiwindow));
-            dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->setWidget(mdi->m_funcitonsession[i]);
-            i +=1;
-            m_mdiwindow->show();
-            dynamic_cast<QMdiSubWindow*>(m_mdiwindow)->widget()->show();
-            mdi->activeSubWindow();
-        }
+        QMdiArea *gotoMdiArea = static_cast<QMdiArea*>(ui->tabWidget->widget(index));
+        if(m_curMdiArea==nullptr) m_curMdiArea = gotoMdiArea;
+        if(m_curMdiArea == gotoMdiArea) return;
+
+        AppSingleton<ProjectSaveHelper>::instance().switchTabPage(m_curMdiArea,gotoMdiArea);
+        m_curMdiArea = gotoMdiArea;
     });
 
     //样式表，设置tab宽度间
-    ui->tabWidget->tabBar()->setStyleSheet(
-                                           "QTabBar::tab { color: black; "
+    ui->tabWidget->tabBar()->setStyleSheet("QTabBar::tab { color: black; "
                                            "font-family:等线;"
                                            "font-size:8pt;"
                                            "background-color: #EEE5DE;"
@@ -551,12 +461,6 @@ MainWindow::MainWindow(QWidget *parent)
                                            " margin-right: 1px; }");
     ui->tabWidget->tabBar()->setMovable(true);
     ui->tabWidget->setTabShape(QTabWidget::Triangular);
-
-    //增加默认页，否则界面有拖影
-    QWidget *tempw = new QWidget;
-    QMdiSubWindow *tempsub = m_mdiArea->addSubWindow(tempw);
-    tempsub->show();// 可删除
-    tempsub->hide();
 
     //读取历史使用的项目
     loadRecentOpenProject();
@@ -688,7 +592,6 @@ void MainWindow::initbutton()
     pAct = new CustomAction(tr("Create Replay Window"));
     connect(pAct,&CustomAction::labelClick,this,[=](){newReplayWindow();});
     m_replayMenu->addAction(pAct);
-
 }
 
 /// @date: 2023-12-15  13:52 change by ly
@@ -766,42 +669,37 @@ void MainWindow::showCustomMenu()
 
 void MainWindow::slotDel()
 {
-    if (ui->tabWidget->currentIndex() != 0)
+    if(ui->tabWidget->count() == 1)
     {
-        ui->tabWidget->removeTab(ui->tabWidget->currentIndex());
+        AppMessageBox::information(this,tr("Delete Failed"),tr("Unable to delete last page."));
+        return;
     }
+    if(m_clickedTabIdx == ui->tabWidget->currentIndex())
+    {
+        m_curMdiArea = nullptr;
+    }
+    QMdiArea *delArea = static_cast<QMdiArea*>(ui->tabWidget->widget(ui->tabWidget->currentIndex()));
+    delArea->closeAllSubWindows();
+    AppSingleton<ProjectSaveHelper>::instance().removeWorkArea(delArea);
+    ui->tabWidget->removeTab(m_clickedTabIdx);
 }
 
 void MainWindow::reName()
 {
-    qDebug() << "!";
     bool ok = false;
-    QString windowName;
-    QString info;
-    if (isChinese)
-    {
-        windowName = "修改工作区名称";
-        info = "请输入新的工作区的名称";
-    }
-    else
-    {
-        windowName = "ReName Work Page";
-        info = "Please enter the new name of the work window";
-    }
-
-    QString tempName = AppInputDialog::getText(this,
-                                               windowName,
-                                               info,
-                                               ui->tabWidget->tabText(ui->tabWidget->currentIndex()),
-                                               &ok);
-    if (!ok) return;
-    ui->tabWidget->setTabText(ui->tabWidget->currentIndex(),tempName);
+    QString name = AppInputDialog::getText(this,
+                                           tr("Rename Work Page"),
+                                           tr("Please enter the new name of the work window."),
+                                           ui->tabWidget->tabText(ui->tabWidget->currentIndex()),
+                                           &ok);
+    if(!ok) return;
+    ui->tabWidget->setTabText(m_clickedTabIdx,name);
 }
 
-void MainWindow::slotPopMenu(const QPoint &)
+void MainWindow::slotPopMenu(const QPoint &pos)
 {
-    //m_menu->exec(mapFromGlobal(QCursor::pos()));
-    m_menu->exec(QCursor::pos());
+    m_clickedTabIdx = ui->tabWidget->tabBar()->tabAt(pos);
+    m_tabMenu->exec(QCursor::pos());
 }
 
 void MainWindow::closeTab(const int& index)
@@ -1026,94 +924,16 @@ void MainWindow::newFxrPanelWindow()
 //新建诊断会话
 void MainWindow::newDefaultDiagsession()
 {
-    newDiagsession();
+    QString windowName = tr("Diagnostic Window %1").arg(m_diagNum);
+    DiagnoseWindow *d = new DiagnoseWindow(windowName,cannums,linnums);
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(d);
+    createWorkWidnow(m_diagMenu,d,windowName,m_diagNum);
 }
 
 void MainWindow::getLineNumbers(int &m_cannum, int &m_linnum)
 {
     m_cannum=cannums;
     m_linnum=linnums;
-}
-
-QMdiSubWindow * MainWindow::newDiagsession(QString titleName)
-{
-
-    QString tempName = "Diagnostic Window";
-
-    if(!isOpenPro)
-    {
-        tempName = isChinese ? tr("诊断窗口 %1").arg(m_diagNameNum) : tr("Diagnostic Window %1").arg(m_diagNameNum);
-        if(tempName.isEmpty()) return nullptr;
-    }
-    else
-    {
-        tempName = titleName;
-    }
-
-    m_diagNameNum +=1;
-
-    QMdiSubWindow *m_mdiwindow = new QMdiSubWindow(dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget()));
-    m_mdiwindow->setWindowTitle(tempName);
-    m_mdiwindow->setStyle(new Myproxystyle(m_mdiwindow));
-    auto m_diag = new DiagnoseWindow(tempName,cannums,linnums);
-    m_diag->setStyle(new QProxyStyle());
-    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(m_diag);
-    m_diag->setStyle(new QProxyStyle());
-
-    m_mdiwindow->setWidget(m_diag);
-    m_mdiwindow->setGeometry(0,0,1000,800);
-    m_mdiwindow->show();
-
-    auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
-    if(!mdi->subWidgetList.contains(m_mdiwindow))
-    {
-        mdi->subWidgetList.append(m_mdiwindow);
-        mdi->m_funcitonsession.append(m_diag);
-    }
-    CustomAction *option = new CustomAction(tempName,true);
-    connect(option,&CustomAction::labelClick,[=]()
-                {
-                    auto temp_mdi = dynamic_cast<MyMdiArea *>(ui->tabWidget->currentWidget());
-
-                    if (dynamic_cast<MyMdiArea *>(m_mdiwindow->mdiArea()) != temp_mdi)
-                    {
-                        temp_mdi->addSubWindow(m_mdiwindow);
-                        m_mdiwindow->show();
-                        m_mdiwindow->widget()->show();
-                        temp_mdi->activeSubWindow();
-
-                    }
-                    else
-                    {
-                        m_mdiwindow->show();
-                        m_mdiwindow->widget()->show();
-                    }
-                    if(!temp_mdi->m_funcitonsession.contains(m_diag))
-                    {
-                        temp_mdi->subWidgetList.append(m_mdiwindow);
-                        temp_mdi->m_funcitonsession.append(m_diag);
-                    }
-
-                });
-
-    connect(option,&CustomAction::delClick,this,[=]()
-                {
-                    for (int i = 0;i<ui->tabWidget->count();i++)
-                    {
-                        auto mdi=dynamic_cast<MyMdiArea*>(ui->tabWidget->widget(i));
-                        if(mdi->m_funcitonsession.contains(m_diag))
-                        {
-                            mdi->removeSubWindow(m_mdiwindow);
-                            mdi->subWidgetList.removeOne(m_mdiwindow);
-                            mdi->m_funcitonsession.removeOne(m_diag);
-
-                        }
-                    }
-                    delete m_mdiwindow;
-                    m_diagMenu->removeAction(option);
-                });
-    m_diagMenu->addAction(option);
-    return m_mdiwindow;
 }
 
 void MainWindow::quickCreateGraphic()
@@ -1138,7 +958,7 @@ void MainWindow::quickShowDbWindow()
 
 void MainWindow::initAllWinNum()
 {
-    m_diagNameNum = 1;
+    m_diagNum = 1;
     m_tabNum = 2;
     m_traceNum = 1;
     m_graphicNum = 1;
@@ -1162,9 +982,14 @@ void MainWindow::initProjectHelper()
 
 void MainWindow::addPage(int idx, const QString &name)
 {
-    MyMdiArea *area = new MyMdiArea(ui->tabWidget);
+    QMdiArea *area = new QMdiArea(ui->tabWidget);
     area->setBackground(Qt::NoBrush);
     ui->tabWidget->insertTab(idx,area,name);
+
+    if(ui->tabWidget->count()==1)
+    {
+        m_curMdiArea = area;
+    }
 }
 
 void MainWindow::setRecentProjectAction()
@@ -1273,11 +1098,6 @@ void MainWindow::on_hardwareBtn_clicked()
     }
     m_devConfig->show();
     m_devConfig->resize(920,620);
-}
-
-MyMdiArea::MyMdiArea(QWidget *parent):QMdiArea(parent)
-{
-
 }
 
 void MainWindow::on_actionMessage_Sender_triggered()
@@ -1602,14 +1422,25 @@ void MainWindow::closeEvent(QCloseEvent *event)
                                           tr("Quit"),
                                           tr("The running project is going to be closed, current settings will be lost.Do you want to save the settings?"),
                                           btnNames);
+    bool isAccept = false;
     int idx = btnNames.indexOf(ret);
     if(idx == 0)
     {
-        if(!saveProject()) event->ignore();
-        else event->accept();
+        if(!saveProject()) isAccept = false;
+        else isAccept = true;
     }
     else if(idx == 1)
     {
+        isAccept = true;
+    }
+    else
+    {
+        isAccept = false;
+    }
+
+    if(isAccept)
+    {
+        AppSingleton<ProjectSaveHelper>::instance().deleteAllWorkWidget();
         event->accept();
     }
     else
@@ -1620,20 +1451,19 @@ void MainWindow::closeEvent(QCloseEvent *event)
 
 void MainWindow::on_tileSubWindow_clicked(bool checked)
 {
-    MyMdiArea *mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
-
+    QMdiArea *area = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
     if(checked)
     {
-        mdi->setMaximumSize(mdi->size());
-        mdi->tileSubWindows();
+        area->setMaximumSize(area->size());
+        area->tileSubWindows();
     }
     else
     {
-        foreach (auto m_mdi,mdi->subWidgetList)
+        foreach (auto m_mdi,area->subWindowList())
         {
-            dynamic_cast<QMdiSubWindow*>(m_mdi)->resize(700,500);
+            m_mdi->resize(700,500);
         }
-        mdi->cascadeSubWindows();
+        area->cascadeSubWindows();
     }
 }
 

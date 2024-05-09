@@ -208,6 +208,7 @@ HEADERS += \
     periodicmessage/sendcanmsgtask.h \
     projectManager/projecthelp/projectloadhelper.h \
     projectManager/projecthelp/projectsavehelper.h \
+    projectManager/projecthelp/workwindowmanager.h \
     projectManager/projectmanager.h \
     projectManager/xmodule.h \
     script/bscore.h \
@@ -228,6 +229,8 @@ HEADERS += \
     simplecontrols/sizesigscrollarea.h \
     simplecontrols/timecurve.h \
     simplecontrols/tristatebutton.h \
+    simplecontrols/workmdisubwindow.h \
+    simplecontrols/workwindowproxystyle.h \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
     simulationpage/replaywidget/replaythread.h \
@@ -378,6 +381,7 @@ SOURCES += \
     periodicmessage/sendcanmsgtask.cpp \
     projectManager/projecthelp/projectloadhelper.cpp \
     projectManager/projecthelp/projectsavehelper.cpp \
+    projectManager/projecthelp/workwindowmanager.cpp \
     projectManager/projectmanager.cpp \
     projectManager/xmodule.cpp \
     script/bscore.cpp \
@@ -396,6 +400,8 @@ SOURCES += \
     simplecontrols/pulleyfilter.cpp \
     simplecontrols/sizesigscrollarea.cpp \
     simplecontrols/timecurve.cpp \
+    simplecontrols/workmdisubwindow.cpp \
+    simplecontrols/workwindowproxystyle.cpp \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
     simulationpage/replaywidget/replaythread.cpp \
