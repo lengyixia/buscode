@@ -1,14 +1,18 @@
 #include "ServiceInfo.h"
 #include "QThread"
 #include <QDebug>
+#include "diagnosewindow.h"
+#include "wizbus_docan.h"
+#include "wizbus_dolin.h"
+#include <qdatetime.h>
 
 ModelItem::ModelItem()
 {
 
 }
 
-ModelItem::ModelItem(const QString &nm, ItemKind kd,ModelItem* parent,bool creatFromConfig)
-    :Name(nm),kind(kd),isEnable(false),m_parent(parent)
+ModelItem::ModelItem(const QString &nm, ItemKind kd, ModelItem* parent, DiagnoseWindow *window, bool creatFromConfig)
+    :m_window(window),Name(nm),kind(kd),isEnable(false),m_parent(parent)
 {
     isExpand=false;
     if(creatFromConfig)
@@ -16,18 +20,18 @@ ModelItem::ModelItem(const QString &nm, ItemKind kd,ModelItem* parent,bool creat
     switch(kd) {
     case RootItem:
     {
-        auto chd=new ModelItem("ServiceGroup1",ModelItem::ServiceGroup,this);
+        auto chd=new ModelItem("ServiceGroup1",ModelItem::ServiceGroup,this,m_window);
         chd->userDefineData="0";
         chd->isExpand=true;
         this->child<<chd;
-        chd=new ModelItem("New ServiceGroup",ModelItem::NewGroup,this);
+        chd=new ModelItem("New ServiceGroup",ModelItem::NewGroup,this,m_window);
         chd->isExpand=false;
         this->child<<chd;
     }
     break;
     case ServiceGroup:
     {
-        auto chd=new ModelItem("New Service",ModelItem::NewService,this);
+        auto chd=new ModelItem("New Service",ModelItem::NewService,this,m_window);
         chd->userDefineData="0";
         chd->isExpand=false;
         this->child<<chd;
@@ -40,8 +44,8 @@ ModelItem::ModelItem(const QString &nm, ItemKind kd,ModelItem* parent,bool creat
     }
 }
 
-ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, const QByteArray &userData):
-    Name(nm),kind(ServiceItem),isExpand(false),
+ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, const QByteArray &userData, DiagnoseWindow *window):
+    m_window(window),Name(nm),kind(ServiceItem),isExpand(false),
     serviceId(id),isFunctionalRequest(false),
     userDefineData(userData),isEnable(true),state(STOPPED)
 {
@@ -110,7 +114,7 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
             serviceData=QByteArrayLiteral("\x00\x00\x00");
             break;
         case 0xfe: //delay ,serviceData 转化成整形量
-            userDefineData="0";
+            serviceData="100";
             break;
         }
     }else
@@ -120,6 +124,81 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
 ModelItem::~ModelItem()
 {
     qDeleteAll(child);
+}
+
+void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*其他选项*/)
+{
+    if(kind!=ModelItem::ServiceItem)
+        return;
+    if(serviceId==0xfe)
+    {
+        QThread::msleep(serviceData.toInt());
+        return;
+    }
+    QByteArray name=namestr.toLatin1();
+    switch(protocol)
+    {
+    case 0:
+    {
+        wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
+        QByteArray data=getTxData();
+        int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),option);
+        QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QByteArray&,data),
+                                  Q_ARG(bool,false),
+                                  Q_ARG(int,ret));
+        if(noResponse)
+            return ;
+        QThread::msleep(100);
+        wb_uint8_t response[4096];
+        wb_uint16_t sz=sizeof(response);
+        ret=wbRecvDoCanData(name.data(),response,&sz,1000);
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                  Q_ARG(bool,true),
+                                  Q_ARG(int,ret));
+        return ;
+
+    }
+    break;
+    case 1:
+    {
+        QByteArray data=getTxData();
+        int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
+        QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QByteArray&,data),
+                                  Q_ARG(bool,false),
+                                  Q_ARG(int,ret));
+        if(noResponse)
+            return;
+        QThread::msleep(100);
+        wbSendDoLinData(name.data(),nullptr,0);
+        wb_uint8_t id ,nad;
+        wb_uint8_t response[4096];
+        wb_uint16_t respSz=sizeof(response);
+        ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,3000);
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                  Q_ARG(bool,true),
+                                  Q_ARG(int,ret));
+        return ;
+    }
+    break;
+    case 2: //DOIP
+    {
+
+        return ;
+    }
+    }
+    return;
 }
 
 QByteArray ModelItem::getTxData() const
@@ -133,7 +212,6 @@ QByteArray ModelItem::getTxData() const
         ret.append(serviceData);
         if(otherBool1)
         {
-            qDebug()<<"RET:"<<ret.toHex(' ');
             ret.append(comboxIndex);
             if(comboxIndex==3)
                 ret.append(userDefineData2);

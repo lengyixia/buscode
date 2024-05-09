@@ -1894,8 +1894,6 @@ void DeviceConfig::on_btnCan1BtList_clicked()
     int chnIdx=0;
     if(item->parent()) //点击到子节点
     {
-        int idx = ui->treeWidget->indexOfTopLevelItem(item->parent());
-        Q_ASSERT(kCanSettings <= idx && idx <= kFxrSettings);
         chnIdx = item->parent()->indexOfChild(item);
     }
     else //点击到父节点
@@ -1932,8 +1930,6 @@ void DeviceConfig::on_btnCan1FDBtList_clicked()
     int chnIdx=0;
     if(item->parent()) //点击到子节点
     {
-        int idx = ui->treeWidget->indexOfTopLevelItem(item->parent());
-        Q_ASSERT(kCanSettings <= idx && idx <= kFxrSettings);
         chnIdx = item->parent()->indexOfChild(item);
     }
     else //点击到父节点
@@ -1961,5 +1957,18 @@ void DeviceConfig::on_btnCan1FDBtList_clicked()
         ui->leCan1FDBtSjw->setText(QString::number(dSamplePoint[index].rJumpwidth,10));
         ui->leCan1FDBtBrp->setText(QString::number(dSamplePoint[index].preDivider,10));
     }
+}
+
+
+void DeviceConfig::on_cbCan1BtRate_currentIndexChanged(int index)
+{
+    Q_UNUSED(index);
+    on_btnCan1BtList_clicked();
+}
+
+
+void DeviceConfig::on_cbCan1FDBtRate_currentIndexChanged(int index)
+{
+    on_btnCan1FDBtList_clicked();
 }
 

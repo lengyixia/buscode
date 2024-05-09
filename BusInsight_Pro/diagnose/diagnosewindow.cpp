@@ -1,8 +1,6 @@
 #include "diagnosewindow.h"
 #include "ui_diagnosewindow.h"
 #include "devicelinkmanager.h"
-#include "wizbus_docan.h"
-#include "wizbus_dolin.h"
 #include "servicemnu.h"
 #include "servicegroupsetting.h"
 #include <QDebug>
@@ -11,7 +9,8 @@
 #include <QMessageBox>
 #include <QMenu>
 #include<QClipboard>
-
+#include "wizbus_docan.h"
+#include "wizbus_dolin.h"
 #include "service_84.h"
 #include "service_85.h"
 #include "service_28.h"
@@ -91,11 +90,7 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
       connect(this,&DiagnoseWindow::showDiagnoseError,this,[&](const QString& err){
           QMessageBox::warning(this,"Warning",err);
       });
-      connect(this,&DiagnoseWindow::showDiagnoseData,this,[&](const QString &dateTime,const QByteArray& data,bool isResponse,int ret){
-          pUTD dt;
-          dt.reset(new UdsTraceData{dateTime,isResponse,ret,data});
-          traceModel->appendData(std::move(dt));
-      });
+
 
       //初始化页面
       ui->protocalBox->setCurrentIndex(basicSetting.protocol);
@@ -164,12 +159,14 @@ ModelItem* makeItemByCfg(const WizbusPorject::PAttriArray& cfg){
     item->useServiceId= cfg->getAttriMap().value("useServiceId").toBool();
     item->otherBool1= cfg->getAttriMap().value("otherBool1").toBool();
     item->otherBool2= cfg->getAttriMap().value("otherBool2").toBool();
+    item->comboxIndex= cfg->getAttriMap().value("comboxIndex").toInt();
     item->internalRequestId= cfg->getAttriMap().value("internalRequestId").toInt();
     item->intermalResponseId= cfg->getAttriMap().value("intermalResponseId").toInt();
     item->useDataKind= cfg->getAttriMap().value("useDataKind").toInt();
     item->DllPath= cfg->getAttriMap().value("DllPath").toString();
     item->serviceData= QByteArray::fromHex(cfg->getAttriMap().value("serviceData").toString().toLatin1());
     item->userDefineData= QByteArray::fromHex(cfg->getAttriMap().value("userDefineData").toString().toLatin1());
+    item->userDefineData2= QByteArray::fromHex(cfg->getAttriMap().value("userDefineData2").toString().toLatin1());
 
     return item;
 
@@ -243,7 +240,6 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     }
 
     //创建model
-    qDebug()<<"heeeeeeeeeeeeeeee";
     item=  config->getChild("ServiceTree") ;
     model = new ServiceGroupModel(this,true);
     if(item)
@@ -292,12 +288,6 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     connect(this,&DiagnoseWindow::showDiagnoseError,this,[&](const QString& err){
         QMessageBox::warning(this,"Warning",err);
     });
-    connect(this,&DiagnoseWindow::showDiagnoseData,this,[&](const QString &dateTime,const QByteArray& data,bool isResponse,int ret){
-        pUTD dt;
-        dt.reset(new UdsTraceData{dateTime,isResponse,ret,data});
-        traceModel->appendData(std::move(dt));
-    });
-
     //初始化页面
     ui->protocalBox->setCurrentIndex(basicSetting.protocol);
     ui->busChannel->setCurrentIndex(basicSetting.chanel);
@@ -388,143 +378,6 @@ void DiagnoseWindow::setLinNum(int num)
     }
 }
 
-bool DiagnoseWindow::sendDiagnoseCmd(ModelItem *item)
-{
-    if(item->kind!=ModelItem::ServiceItem)
-        return true;
-    DeviceLinkManager &connObj =  AppSingleton<DeviceLinkManager>::instance();
-    switch(ui->protocalBox->currentIndex())
-    {
-    case 0:
-    {
-        QByteArray name=connObj.getRealName(ui->busChannel->currentText()).toLatin1();
-        if(name.isEmpty())
-        {
-            emit showDiagnoseError("运行诊断错误,请绑定端口");
-            return false;
-        }
-        wbSetDoCanIds(name.data(),item->internalRequestId,item->intermalResponseId);
-        QByteArray data=item->getTxData();
-
-        int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),0);
-        QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        emit showDiagnoseData(time,data,false,ret);
-        if(item->noResponse)
-            return true;
-        QThread::msleep(100);
-        wb_uint8_t response[4096];
-        wb_uint16_t sz=sizeof(response);
-        ret=wbRecvDoCanData(name.data(),response,&sz,1000);
-        time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        emit showDiagnoseData(time,QByteArray((char*)response,sz),true,ret);
-
-        return true;
-
-    }
-    break;
-    case 1:
-    {
-        QByteArray name=connObj.getRealName(ui->busChannel->currentText()).toLatin1();
-        QByteArray data=item->getTxData();
-        if(name.isEmpty())
-            return false;
-
-        int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
-        QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        emit showDiagnoseData(time,QByteArray(data),true,ret);
-        if(item->noResponse)
-            return true;
-        QThread::msleep(100);
-        wbSendDoLinData(name.data(),nullptr,0);
-        wb_uint8_t id ,nad;
-        wb_uint8_t response[4096];
-        wb_uint16_t respSz=sizeof(response);
-        ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,1000);
-        time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        emit showDiagnoseData(time,QByteArray((char*)response,respSz),true,ret);
-        return true;
-    }
-    break;
-    case 2: //DOIP
-    {
-
-        return true;
-    }
-    }
-    return false;
-}
-
-void DiagnoseWindow::sendServiceDiagnoseCmd(ModelItem *item)
-{
-    if(item->kind!=ModelItem::ServiceItem)
-        return;
-    if(item->serviceId==0xfe)
-    {
-        QThread::msleep(item->userDefineData.toInt());
-        return;
-    }
-    DeviceLinkManager &obj =  AppSingleton<DeviceLinkManager>::instance();
-    switch(ui->protocalBox->currentIndex())
-    {
-    case 0:
-    {
-        QByteArray name=obj.getRealName(ui->busChannel->currentText()).toLatin1();
-        if(name.isEmpty())
-        {
-            emit showDiagnoseError("运行诊断错误,请绑定端口");
-            return ;
-        }
-        wbSetDoCanIds(name.data(),item->internalRequestId,item->intermalResponseId);
-        QByteArray data=item->getTxData();
-
-        int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),ui->enableCanfdBrs->isChecked());
-        QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        emit showDiagnoseData(time,data,false,ret);
-        if(item->noResponse)
-            return ;
-        QThread::msleep(100);
-        wb_uint8_t response[4096];
-        wb_uint16_t sz=sizeof(response);
-        ret=wbRecvDoCanData(name.data(),response,&sz,1000);
-        time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        emit showDiagnoseData(time,QByteArray((char*)response,sz),true,ret);
-
-        return ;
-
-    }
-    break;
-    case 1:
-    {
-        QByteArray name=obj.getRealName(ui->busChannel->currentText()).toLatin1();
-        QByteArray data=item->getTxData();
-        if(name.isEmpty())
-            return ;
-
-        int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
-        QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        emit showDiagnoseData(time,QByteArray(data),true,ret);
-        if(item->noResponse)
-            return;
-        QThread::msleep(100);
-        wbSendDoLinData(name.data(),nullptr,0);
-        wb_uint8_t id ,nad;
-        wb_uint8_t response[4096];
-        wb_uint16_t respSz=sizeof(response);
-        ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,3000);
-        time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        emit showDiagnoseData(time,QByteArray((char*)response,respSz),true,ret);
-        return ;
-    }
-    break;
-    case 2: //DOIP
-    {
-
-        return ;
-    }
-    }
-    return;
-}
-
 void DiagnoseWindow::sendCycServiceDiagnoseCmd()
 {
     DeviceLinkManager &obj =  AppSingleton<DeviceLinkManager>::instance();
@@ -580,6 +433,13 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
     }
     }
     return;
+}
+
+void DiagnoseWindow::showDiagnoseData(const QString &dateTime, const QByteArray &data, bool isResponse, int ret)
+{
+    pUTD dt;
+    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data});
+    traceModel->appendData(std::move(dt));
 }
 
 
@@ -736,7 +596,7 @@ void DiagnoseWindow::on_udsServiceManageTreeView_doubleClicked(const QModelIndex
     case ModelItem::NewGroup:
     {
         QString groupName=QString("ServiceGroup%1").arg(serviceGroupNumber++);
-        auto ServiceGroup=new ModelItem(groupName,ModelItem::ServiceGroup,nullptr);
+        auto ServiceGroup=new ModelItem(groupName,ModelItem::ServiceGroup,nullptr,this);
         ServiceGroup->userDefineData="0";
         model->AddNewGroup(ServiceGroup);
         expandTreeView();
@@ -772,7 +632,7 @@ void DiagnoseWindow::on_udsServiceManageTreeView_clicked(const QModelIndex &inde
         ui->infoDisWidget->setDisplayWidget(serviceMenu);
         serviceMenu->show();
         connect(serviceMenu,&ServiceMnu::newSevcieAdd,this,[=](int id,const QString& name){
-            ModelItem* serviceItem=new  ModelItem(name,id,QByteArray(),QByteArray());
+            ModelItem* serviceItem=new  ModelItem(name,id,QByteArray(),QByteArray(),this);
             serviceItem->serviceId=id;
             serviceItem->internalRequestId=ui->leTxReqId->text().toInt(nullptr,16);
             serviceItem->intermalResponseId=ui->leRxId->text().toInt(nullptr,16);
@@ -886,7 +746,7 @@ void DiagnoseWindow::on_udsServiceManageTreeView_clicked(const QModelIndex &inde
         {
             ui->infoDisWidget->setDisplayWidget(widget);
             widget->initPage();
-            connect(widget,&ServiceBase::startDiag,this,&DiagnoseWindow::sendServiceDiagnoseCmd);
+            connect(widget,&ServiceBase::requestDiagnose,this,&DiagnoseWindow::requestDiagnose);
             widget->show();
         }
         }
@@ -1282,5 +1142,32 @@ void DiagnoseWindow::expandTreeView()
       auto item=static_cast<ModelItem*>(index.internalPointer());
       ui->udsServiceManageTreeView->setExpanded(index,item->isExpand);
     }
+}
+
+void DiagnoseWindow::requestDiagnose()
+{
+    DeviceLinkManager &obj =  AppSingleton<DeviceLinkManager>::instance();
+    QString name=obj.getRealName(ui->busChannel->currentText());
+    if(name.isEmpty()&&ui->protocalBox->currentIndex()==2)
+    {
+        emit showDiagnoseError("运行诊断错误,请绑定端口");
+        return ;
+    }
+    ServiceBase* base=qobject_cast<ServiceBase*>(sender());
+    base->startDiagnose(ui->protocalBox->currentIndex(),name,ui->enableCanfdBrs->isChecked());
+}
+
+bool DiagnoseWindow::getneededInfo(QString &name, int & proto, int & option)
+{
+    DeviceLinkManager &obj =  AppSingleton<DeviceLinkManager>::instance();
+    name=obj.getRealName(ui->busChannel->currentText());
+    if(name.isEmpty()&&ui->protocalBox->currentIndex()==2)
+    {
+        emit showDiagnoseError("运行诊断错误,请绑定端口");
+        return false;
+    }
+    proto=ui->protocalBox->currentIndex();
+    option=ui->enableCanfdBrs->isChecked();
+    return true;
 }
 

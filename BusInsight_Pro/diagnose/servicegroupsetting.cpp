@@ -33,12 +33,15 @@ void ServiceGroupSetting::on_pbLaunchGroupServices_clicked()
 
 void ServiceGroupSetting::runServiceGroup()
 {
-    foreach(auto item,groupItem->child)
+    QString name;
+    int pro,op;
+    if(mWndow->getneededInfo(name,pro,op))
     {
-
-        if(!mWndow->sendDiagnoseCmd(item))
-            break;
-        QThread::msleep(groupItem->userDefineData.toInt());
+        foreach(auto item,groupItem->child)
+        {
+            item->startDiagnose(pro,name,op);
+            QThread::msleep(groupItem->userDefineData.toInt());
+        }
     }
 }
 

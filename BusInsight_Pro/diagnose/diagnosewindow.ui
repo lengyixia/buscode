@@ -48,7 +48,7 @@
    <item>
     <widget class="QStackedWidget" name="rootSstackWidget">
      <property name="currentIndex">
-      <number>1</number>
+      <number>0</number>
      </property>
      <widget class="QWidget" name="page">
       <layout class="QVBoxLayout" name="verticalLayout_2">
@@ -1241,8 +1241,8 @@
                       <rect>
                        <x>0</x>
                        <y>0</y>
-                       <width>259</width>
-                       <height>173</height>
+                       <width>236</width>
+                       <height>163</height>
                       </rect>
                      </property>
                      <layout class="QVBoxLayout" name="verticalLayout_16">
@@ -1480,8 +1480,8 @@
                       <rect>
                        <x>0</x>
                        <y>0</y>
-                       <width>579</width>
-                       <height>373</height>
+                       <width>525</width>
+                       <height>335</height>
                       </rect>
                      </property>
                      <layout class="QVBoxLayout" name="verticalLayout_12">

@@ -694,6 +694,8 @@ static void saveModelItem(PAttriArray array, ModelItem *item)
     root->setAttribute("intermalResponseId",item->intermalResponseId);
     root->setAttribute("serviceData",QString(item->serviceData.toHex()));
     root->setAttribute("userDefineData",QString(item->userDefineData.toHex()));
+    root->setAttribute("userDefineData2",QString(item->userDefineData2.toHex()));
+    root->setAttribute("comboxIndex",item->comboxIndex);
     root->setAttribute("isEnable",item->isEnable);
     root->setAttribute("noResponse",item->noResponse);
     root->setAttribute("useServiceId",item->useServiceId);

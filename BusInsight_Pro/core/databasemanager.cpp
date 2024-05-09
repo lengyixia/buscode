@@ -4,6 +4,9 @@
 #include "devicelinkmanager.h"
 
 #include <QApplication>
+#include <QtConcurrent>
+#include <qtconcurrentmap.h>
+#include <functional>
 
 #include "wizbus_flexray.h"
 #include "wizbus_error.h"
@@ -121,9 +124,29 @@ bool DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName)
 
     if(chn.type == Channel::CanChannel)
     {
-        Vector::DBC::File *file = new Vector::DBC::File;
-        if(file->load(dbName)==Vector::DBC::Status::Ok) m_dbFileMap[chn] = (void*)file;
-        else { delete file; return false; }
+        using DBCFile=Vector::DBC::File;
+        /// @date: 2024.05.08 change by mahg
+        /// @brief:放在单独线程加载数据库，防止数据库过大导致卡顿
+        // Vector::DBC::File *file = new Vector::DBC::File;
+        // if(file->load(dbName)==Vector::DBC::Status::Ok) m_dbFileMap[chn] = (void*)file;
+        // else { delete file; return false; }
+        //改为
+        DBCFile *file = new DBCFile;
+        auto func=std::bind((Vector::DBC::Status(DBCFile::*)(const QString&))&DBCFile::load,file,dbName);
+        QFuture<Vector::DBC::Status> future=QtConcurrent::run(func);
+        QFutureWatcher<Vector::DBC::Status>* watcher(new QFutureWatcher<Vector::DBC::Status>());
+        connect(watcher,&QFutureWatcher<Vector::DBC::Status>::finished,this,[=](){
+            if(future.result()==Vector::DBC::Status::Ok)
+                {
+                qDebug()<<"load  dbc over!";
+                watcher->deleteLater();
+                m_dbFileMap[chn] = (void*)file;
+            }
+            else
+                delete file;
+        });
+        watcher->setFuture(future);
+        return true;
     }
     else if(chn.type == Channel::LinChannel)
     {

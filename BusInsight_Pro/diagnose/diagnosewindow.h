@@ -87,15 +87,15 @@ public:
     DoIpSetting doipSetting;
 
     ModelItem* getRootItem()const{return model->getRootItem();}
+    bool getneededInfo(QString& name,int&,int&);
 public slots:
 //发送诊断数据并等待回复
-    bool sendDiagnoseCmd(ModelItem* item);
-    void sendServiceDiagnoseCmd(ModelItem* item);
     void sendCycServiceDiagnoseCmd();
+    void showDiagnoseData(const QString &dateTime,const QByteArray& data,bool isResponse,int ret);
 
 signals:
     void showDiagnoseError(const QString& error);
-    void showDiagnoseData(const QString &dateTime,const QByteArray& data,bool isResponse,int ret);
+
 
 private slots:
     void on_DiagSetting_clicked();
@@ -209,18 +209,18 @@ private slots:
 
     void expandTreeView();
 
+    void requestDiagnose();
+
+
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
     int linNum;
     QTimer m_cyclicServiceTimer;
-
     int serviceGroupNumber=2;
-
     ServiceGroupModel* model=nullptr;
     UdsTraceModel* traceModel=nullptr;
-
-
 };
 
 #endif // DIAGNOSEWINDOW_H

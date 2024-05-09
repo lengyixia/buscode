@@ -12,7 +12,7 @@ typedef std::shared_ptr<wbByteArray> TxDataArray;
 
 #define DEBUG(x)  std::cout<<x<<std::endl
 
-#define MAX_RESPONSE_TIME 3000
+#define MAX_RESPONSE_TIME 1000
 
 typedef enum WizbusProtocol:unsigned char{
     NOT_CERTAIN=0,  //不关心

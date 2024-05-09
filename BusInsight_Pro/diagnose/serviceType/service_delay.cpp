@@ -6,9 +6,7 @@ Service_Delay::Service_Delay(ModelItem *item, QWidget *parent)
     , ui(new Ui::Service_Delay)
 {
     ui->setupUi(this);
-    int num=*(int*)item->userDefineData.data();
-    ui->leDelay0xFE->setText(QString::number(num));
-
+    ui->leDelay0xFE->setText(item->serviceData);
 
     ui->serviceName->setText(item->Name);
     connect(ui->serviceName,&QLineEdit::editingFinished,this,&ServiceBase::setName);
@@ -23,8 +21,6 @@ Service_Delay::~Service_Delay()
 
 void Service_Delay::on_leDelay0xFE_editingFinished()
 {
-    int num=ui->leDelay0xFE->text().toInt();
-    QByteArray arr((char*)&num,sizeof(num));
-    item->serviceData=arr;
+    item->serviceData=ui->leDelay0xFE->text().toLatin1();
 }
 

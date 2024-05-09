@@ -4,7 +4,7 @@ ServiceGroupModel::ServiceGroupModel(QObject *parent, bool creatFromConfig)
     : QAbstractItemModel(parent)
 {
     //初始化
-    rootItem=new ModelItem("Root",ModelItem::RootItem,nullptr,creatFromConfig);
+    rootItem=new ModelItem("Root",ModelItem::RootItem,nullptr,nullptr,creatFromConfig);
 }
 
 
