@@ -1,10 +1,11 @@
 #include "projectloadhelper.h"
 #include "projectmanager.h"
 #include "mainwindow.h"
-#include <QVariantMap>
+#include "ui_mainwindow.h"
+#include "workmdisubwindow.h"
 #include <QFileInfo>
 
-#include "graphicWidget.h"
+#include "graphicwidget.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
 #include "sendlinmsgwidget.h"
@@ -73,19 +74,27 @@ QString ProjectLoadHelper::filePathToProjectName(const QString &path)
 
 void ProjectLoadHelper::loadWorkArea()
 {
-//    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"WorkArea");
+    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"WorkArea");
 
-//    PAttriArray pnArray = module->getAttribudeArray("PageName");
-//    const QVariantMap &content = pnArray->getAttriMap();
-//    for(auto it = content.cbegin();it!=content.cend();++it)
-//    {
-//        int page = it.key().mid(4).toInt();
-//        QString name = it.value().toString();
-//        if(name !="default")
-//        {
-//            m_mainWindow.addPage(page,name);
-//        }
-//    }
+    PAttriArray pnArray = module->getAttribudeArray("PageName");
+    const QVariantMap &content = pnArray->getAttriMap();
+    QTabWidget *tabWidget = m_mainWindow.ui->tabWidget;
+    bool isFirstPage = true;
+    for(int i =0;;++i)
+    {
+        const QString pageName = QString("Page%1").arg(i);
+        if(!content.contains(pageName)) break;
+
+        if(isFirstPage)
+        {
+            tabWidget->setTabText(0,content[pageName].toString());
+            isFirstPage = false;
+        }
+        else
+        {
+            m_mainWindow.addPage(tabWidget->count(),content[pageName].toString());
+        }
+    }
 }
 
 void ProjectLoadHelper::loadChannlWindow()
@@ -168,11 +177,12 @@ void ProjectLoadHelper::loadGraphicWindow()
             g->addSignal(list[0],list[1]);
         }
         const QString windowTitle = pageMap["Title"].toString();
-        m_mainWindow.createWorkWidnow(m_mainWindow.m_graphicMenu,
-                                      g,
-                                      windowTitle,
-                                      m_mainWindow.m_graphicNum);
+        WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_graphicMenu,
+                                                                  g,
+                                                                  windowTitle,
+                                                                  m_mainWindow.m_graphicNum);
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(g);
+        loadWorkWindowGeometry(pageMap,workSub);
     }
 }
 
@@ -197,11 +207,12 @@ void ProjectLoadHelper::loadDataWindow()
         const QString windowTitle = pageMap["Title"].toString();
         DataWindow *d = new DataWindow;
         d->addNewSignals(vrList);
-        m_mainWindow.createWorkWidnow(m_mainWindow.m_dataMenu,
-                                      d,
-                                      windowTitle,
-                                      m_mainWindow.m_dataNum);
+        WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_dataMenu,
+                                                                  d,
+                                                                  windowTitle,
+                                                                  m_mainWindow.m_dataNum);
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(d);
+        loadWorkWindowGeometry(pageMap,workSub);
     }
 }
 
@@ -312,11 +323,12 @@ void ProjectLoadHelper::loadEcuWindow()
                 }
             }
         }
-        m_mainWindow.createWorkWidnow(m_mainWindow.m_ecuMenu,
-                                      s,
-                                      windowTitle,
-                                      m_mainWindow.m_ecuNum);
+        WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_ecuMenu,
+                                                                  s,
+                                                                  windowTitle,
+                                                                  m_mainWindow.m_ecuNum);
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
+        loadWorkWindowGeometry(pageMap,workSub);
     }
 }
 
@@ -342,11 +354,12 @@ void ProjectLoadHelper::loadMessagesWindow()
         const QString windowTitle = pageMap["Title"].toString();
         SendCanMsgWidget *s = new SendCanMsgWidget;
         s->addNewPeriodicMessage(dataList);
-        m_mainWindow.createWorkWidnow(m_mainWindow.m_sendMsgMenu,
-                                      s,
-                                      windowTitle,
-                                      m_mainWindow.m_sendMsgNum);
+        WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_sendMsgMenu,
+                                                                  s,
+                                                                  windowTitle,
+                                                                  m_mainWindow.m_sendMsgNum);
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
+        loadWorkWindowGeometry(pageMap,workSub);
     }
 
     //加载lin
@@ -368,11 +381,12 @@ void ProjectLoadHelper::loadMessagesWindow()
         const QString windowTitle = pageMap["Title"].toString();
         SendLinMsgWidget *s = new SendLinMsgWidget;
         s->addNewPeriodicMessage(dataList);
-        m_mainWindow.createWorkWidnow(m_mainWindow.m_sendMsgMenu,
-                                      s,
-                                      windowTitle,
-                                      m_mainWindow.m_sendMsgNum);
+        WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_sendMsgMenu,
+                                                                  s,
+                                                                  windowTitle,
+                                                                  m_mainWindow.m_sendMsgNum);
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
+        loadWorkWindowGeometry(pageMap,workSub);
     }
 
     //加载flexray
@@ -394,11 +408,12 @@ void ProjectLoadHelper::loadMessagesWindow()
         const QString windowTitle = pageMap["Title"].toString();
         SendFxrMsgWidget *s = new SendFxrMsgWidget;
         s->addNewPeriodicMessage(dataList);
-        m_mainWindow.createWorkWidnow(m_mainWindow.m_sendMsgMenu,
-                                      s,
-                                      windowTitle,
-                                      m_mainWindow.m_sendMsgNum);
+        WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_sendMsgMenu,
+                                                                  s,
+                                                                  windowTitle,
+                                                                  m_mainWindow.m_sendMsgNum);
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
+        loadWorkWindowGeometry(pageMap,workSub);
     }
 }
 
@@ -422,11 +437,12 @@ void ProjectLoadHelper::loadCanPanelWindow()
         const QString windowTitle = pageMap["Title"].toString();
         CanPanelWidget *c = new CanPanelWidget;
         c->addNewSignals(pageData);
-        m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
-                                      c,
-                                      windowTitle,
-                                      m_mainWindow.m_panelNum);
+        WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
+                                                                  c,
+                                                                  windowTitle,
+                                                                  m_mainWindow.m_panelNum);
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
+        loadWorkWindowGeometry(pageMap,workSub);
     }
 }
 
@@ -450,11 +466,12 @@ void ProjectLoadHelper::loadFxrPanelWindow()
         const QString windowTitle = pageMap["Title"].toString();
         FxrPanelWidget *f = new FxrPanelWidget;
         f->addNewSignals(pageData);
-        m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
-                                      f,
-                                      windowTitle,
-                                      m_mainWindow.m_panelNum);
+        WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
+                                                                  f,
+                                                                  windowTitle,
+                                                                  m_mainWindow.m_panelNum);
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(f);
+        loadWorkWindowGeometry(pageMap,workSub);
     }
 }
 
@@ -473,9 +490,38 @@ void ProjectLoadHelper::loadDiagnoseWindow()
         m_mainWindow.createWorkWidnow(m_mainWindow.m_diagMenu,
                                       window,
                                       items.second->getName(),
-                                      m_mainWindow.m_diagNameNum);
+                                      m_mainWindow.m_diagNum);
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(window);
     }
+}
 
+//加载保存的geometry字段
+void ProjectLoadHelper::loadWorkWindowGeometry(const QVariantMap &pageMap, WorkMdiSubWindow *sub)
+{
+    QRect firstGeometry;
+    for(int j=0;;++j)
+    {
+        const QString geometryName = QString("Geometry%1").arg(j);
+        if(!pageMap.contains(geometryName)) break;
 
+        const QStringList list = pageMap[geometryName].toString().split(",");
+        int tabIdx = list[0].toInt();
+        bool isMax = list[1].toInt();
+        QRect geometry(list[2].toInt(),list[3].toInt(),list[4].toInt(),list[5].toInt());
+
+        if(tabIdx==0)
+        {
+            firstGeometry = geometry;
+        }
+        AppSingleton<ProjectSaveHelper>::instance().addWorkWindowInfo(tabIdx,sub->widget(),isMax,geometry);
+    }
+
+    if(firstGeometry.isValid())
+    {
+        sub->setGeometry(firstGeometry);
+    }
+    else
+    {
+        sub->close();
+    }
 }

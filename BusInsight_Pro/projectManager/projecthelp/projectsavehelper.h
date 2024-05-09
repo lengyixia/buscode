@@ -6,8 +6,11 @@
 #include <QMenu>
 
 #include <QList>
+#include "xmodule.h"
+#include "projectmanager.h"
 #include "mainwindow.h"
 #include "diagnosewindow.h"
+#include "workwindowmanager.h"
 
 class TracePage;
 class GraphicWidget;
@@ -23,18 +26,20 @@ class ReplayCanWidget;
 class CanPanelWidget;
 class FxrPanelWidget;
 class DiagnosticWindow;
-
+class AttriArray;
 
 class ProjectSaveHelper
 {
 public:
-//    ProjectSaveHelper(MainWindow &mainWindow);
-
     bool newProject();
     void saveProject(const QString &path);
 
     void setMainwindow(MainWindow &mainWindow);
     MainWindow *getMainwindow();
+    void switchTabPage(QMdiArea *curArea,QMdiArea *gotoArea);
+    void removeWorkArea(QMdiArea *area);
+    void deleteAllWorkWidget();
+    void addWorkWindowInfo(int idx,QWidget *w,bool isMax,const QRect &rect);
     QList<GraphicWidget*> getGraphicList();
     QList<DataWindow*> getDataWindowList();
     QList<SendCanMsgWidget* >getCanMsgWidgetList();
@@ -48,8 +53,10 @@ public:
     void keepWorkWidget(T *w)
     {
         addWidget(w);
+        m_workWindowManager.addWidget(w);
         QObject::connect(w,&QObject::destroyed,[this,w](){
              removeWidget(w);
+             m_workWindowManager.removeWidget(w);
         });
     }
 private:
@@ -86,6 +93,7 @@ private:
 
 private:
     //void saveMainWindow();
+    void initWorkAreaList();
     void saveWorkArea();
     void saveChannlWindow();
     void saveMappingWindow();
@@ -103,10 +111,13 @@ private:
     void saveReplayWindow();
     void saveDiagnoseWindow();
 
+    void saveWorkWindowGeometry(WizbusPorject::PAttriArray &array,QWidget *w);
+
 private:
     void clearToolBtnAction(QMenu *menu);
     void closeDialog(QDialog *d);
     bool confirmCloseProject();
+
 private:
     MainWindow *m_mainWindow = nullptr;
     //名字以界面看到的文字命名
@@ -124,6 +135,9 @@ private:
     QList<FxrPanelWidget*> m_fxrPanelList;
     QList<ReplayCanWidget*> m_replayList;
     QList<DiagnoseWindow*> m_diagnoseList;
+
+    WorkWindowManager m_workWindowManager;
+    QList<QMdiArea*> m_workAreaList;    //按界面顺序存储area
 };
 
 #endif // PROJECTSAVEHELPER_H

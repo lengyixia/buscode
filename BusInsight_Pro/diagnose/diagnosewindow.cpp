@@ -395,12 +395,16 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
         QByteArray data;
         if(ui->ckSuppressPosRes0x3E_Cyclic->isChecked())
         {
+            data.append((wb_uint8_t)0x3e);
             data.append((wb_uint8_t)0x80);
+
         }
         else
         {
+            data.append((wb_uint8_t)0x3e);
             data.append((wb_uint8_t)0x00);
         }
+        qDebug()<<"data:"<<data.toHex();
         wbSendDoCanData(name.data(),
                         (wb_uint8_t*)data.data(),
                         data.size(),

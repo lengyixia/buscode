@@ -347,30 +347,132 @@ void DeviceConfig::on_btnReboot_clicked()
 
 void DeviceConfig::on_btnLoadConfig_clicked()
 {
+    //获取下位机名称
     constexpr int ARRAY_LEN{2048*10};
     wb_int8_t callbackArray[ARRAY_LEN]{0};
     wb_uint16_t arrayLen{ARRAY_LEN};
     auto ret{wbGetDevNames(callbackArray,arrayLen)};
     qDebug()<<"wbGetDevNames:"<<ret;
     if(ret!=0)
+    {
+        QMessageBox::information(this,tr("上载提示！"),tr("读取设备名错误！！！\n错误码：%1").arg(ret));
         return;
+    }
     QString deviceName{callbackArray};
-    qInfo()<<"deviceName:"<<deviceName;
     if(deviceName.isEmpty())
         return;
+
+    //获取model
+    wb_uint8_t getModelCashArr[100]{0};
+    wb_uint8_t getModelCashLen{100};
+    ret=wbGetModelName(deviceName.toLatin1().data(),
+                       getModelCashArr,
+                       &getModelCashLen);
+    qInfo()<<"wbGetModuleName:"<<ret;
+    if(ret!=0)
+    {
+        QMessageBox::information(this,tr("上载提示！"),tr("读取型号错误！！！\n错误码：%1").arg(ret));
+        return;
+    }
+    QByteArray module{(char*)getModelCashArr,getModelCashLen};
+    qInfo()<<"module:"<<module;
+    module.append(16-module.size(),0x00);
+
+    //获取custom
+    wb_uint8_t customCashArr[100]{0};
+    wb_uint8_t customCashLen{100};
+    ret=wbGetCustomName(deviceName.toLatin1().data(),
+                        customCashArr,
+                        &customCashLen);
+    qInfo()<<"wbGetCustomName:"<<ret;
+    if(ret!=0)
+    {
+        QMessageBox::information(this,tr("上载提示！"),tr("读取用户类型错误！！！\n错误码：%1").arg(ret));
+        return;
+    }
+    QByteArray custom{(char*)customCashArr,customCashLen};
+    qInfo()<<"custom:"<<custom;
+    if(custom.isEmpty())
+        return;
+    //获取功能配置
+    QByteArray getFcunctionCmd;
+    getFcunctionCmd.append(0xaf);
+    getFcunctionCmd.append(0x80);
+    getFcunctionCmd.append(0xb8);
+    wb_uint8_t functionCashArr[100]{0};
+    wb_uint16_t functionCashLen{100};
+    ret=wbSendCommandWaitResponse(deviceName.toLatin1().data(),
+                                  (wb_uint8_t*)getFcunctionCmd.data(),
+                                  getFcunctionCmd.size(),
+                                  functionCashArr,
+                                  &functionCashLen,
+                                  1000);
+    qInfo()<<"getFunctions:"<<ret;
+    if(ret!=0)
+    {
+        QMessageBox::information(this,tr("上载提示！"),tr("读取设备功能配置错误！！！\n错误码：%1").arg(ret));
+        return;
+    }
+    QByteArray function{(char*)functionCashArr,functionCashLen};
+    function.chop(10);
+    function.remove(0,3);
+    qInfo()<<"function:"<<function;
+    if(function.isEmpty())
+        return;
+    if(function=="ffff")
+    {
+
+    }
+    else
+    {
+
+    }
+    //读取本地保存的配置
 
     QString fileName = QFileDialog::getOpenFileName(this, tr("Save Config File"), QDir::currentPath(), tr("Document files (*.cfg);;All files(*.*)"));
     if (fileName.isEmpty())
         return;
-    qDebug()<<"fileName:"<<fileName;
 
     QFile file{fileName};
     if(!file.open(QIODevice::ReadOnly))
     {
-        qDebug()<<"open file failed.";
+         QMessageBox::information(this,tr("上载提示！"),tr("打开文件失败!!!\n")+file.errorString());
+         return;
     }
     auto data{file.readAll()};
     file.close();
+    auto fileModule{data.mid(0,16)};
+    auto fileCustom{data.mid(16,4)};
+    auto fileFunction{data.mid(20,4)};
+
+    qDebug()<<"fileModule:"<<fileModule;
+    qDebug()<<"fileModule.size():"<<fileModule.size();
+    qDebug()<<"module:"<<module;
+    qDebug()<<"module.size():"<<module.size();
+    qDebug()<<"fileCustom:"<<fileCustom;
+    qDebug()<<"fileCustom.size():"<<fileCustom.size();
+    qDebug()<<"custom:"<<custom;
+    qDebug()<<"custom.size():"<<custom.size();
+    qDebug()<<"fileFunction:"<<fileFunction;
+    qDebug()<<"fileFunction.size():"<<fileFunction.size();
+    qDebug()<<"function:"<<function;
+    qDebug()<<"function.size():"<<function.size();
+
+    if(fileModule!=module)
+    {
+        QMessageBox::information(this,tr("上载提示！"),tr("文件型号与设备型号不同！！！"));
+        return;
+    }
+    if(fileCustom!=custom)
+    {
+        QMessageBox::information(this,tr("上载提示！"),tr("文件客户型号与设备客户型号不同！！！"));
+        return;
+    }
+    if(fileFunction!=function)
+    {
+        QMessageBox::information(this,tr("上载提示！"),tr("文件型号功能与设备型号功能不同！！！"));
+        return;
+    }
     qDebug()<<"data.length():"<<data.length();
 
     QByteArray cmd1;
@@ -391,14 +493,15 @@ void DeviceConfig::on_btnLoadConfig_clicked()
                                         2000)};
     qDebug()<<"deviceInfo1:"<<ret1;
     if(ret1!=0)
+    {
+        QMessageBox::information(this,tr("上载提示！"),tr("写数据错误！！！\n错误码：%1").arg(ret1));
         return;
+    }
     QByteArray resp1{(char*)callbackArray1,arrayLen1};
     resp1.chop(10);
     resp1.remove(0,3);
     qInfo()<<"resp1:"<<resp1;
     qInfo()<<"arrayLen1:"<<arrayLen1;
-
-
 }
 
 
@@ -409,8 +512,6 @@ void DeviceConfig::SlotQMessageBox(QString _title, QString _text)
 
 void DeviceConfig::on_btnSaveConfig_clicked()
 {
-
-
     constexpr int ARRAY_LEN{2048*10};
     wb_int8_t callbackArray[ARRAY_LEN]{0};
     wb_uint16_t arrayLen{ARRAY_LEN};
@@ -419,7 +520,6 @@ void DeviceConfig::on_btnSaveConfig_clicked()
     if(ret!=0)
         return;
     QString deviceName{callbackArray};
-    qInfo()<<"deviceName:"<<deviceName;
     if(deviceName.isEmpty())
         return;
 
@@ -429,7 +529,6 @@ void DeviceConfig::on_btnSaveConfig_clicked()
     cmd.append(0xcb);
     wb_uint8_t callbackArray0[ARRAY_LEN]{0};
     wb_uint16_t arrayLen0{ARRAY_LEN};
-    qInfo()<<"deviceName:"<<deviceName;
     auto ret0{wbSendCommandWaitResponse(deviceName.toLatin1().data(),
                                         (wb_uint8_t*)cmd.data(),
                                         cmd.size(),
@@ -438,28 +537,25 @@ void DeviceConfig::on_btnSaveConfig_clicked()
                                         1000)};
     qDebug()<<"getDeviceInfo:"<<ret0;
     if(ret0!=0)
+    {
+        QMessageBox::information(this,tr("下载提示！"),tr("下载错误！！！\n错误码：%1").arg(ret0));
         return;
+    }
     QByteArray resp0{(char*)callbackArray0,arrayLen0};
     resp0.chop(10);
     resp0.remove(0,3);
     qInfo()<<"resp0:"<<resp0;
-    qInfo()<<"arrayLen0:"<<arrayLen0;
+    qInfo()<<"resp0.size():"<<resp0.size();
     QString fileName = QFileDialog::getSaveFileName(this, tr("Save Config File"), QDir::currentPath(), tr("Document files (*.cfg);;All files(*.*)"));
     if (fileName.isEmpty())
         return;
-    qDebug()<<"fileName:"<<fileName;
-
     QFile file{fileName};
     if(!file.open(QIODevice::WriteOnly))
     {
         qDebug()<<"open file failed.";
     }
-    qDebug()<<"file.exists():"<<file.exists();
-    QDataStream fout{&file};
-    fout<<resp0;
+    qDebug()<<"writed:"<<file.write(resp0.data(),resp0.size());
     file.close();
-
-
 
 
     //    constexpr int ARRAY_LEN{2048*10};
@@ -500,7 +596,7 @@ void DeviceConfig::on_btnSaveConfig_clicked()
     //    cmd1.append(0xaf);
     //    cmd1.append(0x80);
     //    cmd1.append(0xcc);
-    //   // QByteArray tmp{(char*)callbackArray0,arrayLen0};
+    //    // QByteArray tmp{(char*)callbackArray0,arrayLen0};
     //    cmd1.append(resp0);
 
     //    wb_uint8_t callbackArray1[ARRAY_LEN]{0};
@@ -542,6 +638,7 @@ int DeviceConfig::getSampleList(const QString &rChnName,wb_uint64_t rate, bool i
     else
         return 0;
 }
+
 
 void DeviceConfig::initChannelModule()
 {
