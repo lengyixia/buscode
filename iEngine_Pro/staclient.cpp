@@ -41,10 +41,6 @@ void StaClientPrivate::init(int sd)
 void StaClientPrivate::_q_dataRecived()
 {
     Q_Q(StaClient);
-    /// @date: 2024.04.17 change by mahg
-    /// @brief:修改此处，减少一次拷贝
-    // mRxBufer.append(q->readAll());
-    // 改为
     int num=q->bytesAvailable();
     auto snum=mRxBufer.size();
     mRxBufer.resize(num+snum);

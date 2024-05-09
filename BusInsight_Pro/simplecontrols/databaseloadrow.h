@@ -16,8 +16,10 @@ public:
     ~DatabaseLoadRow();
 
     QPair<QString,QString> getRowData();
-    bool loadDbFile(const QString &fileName);
+    void loadDbFile(const QString &fileName);
     void unloadDbFile();
+
+
 
 private slots:
     void onLoadBtnClicked();
@@ -30,6 +32,10 @@ private:
     QPushButton *m_unloadBtn = nullptr;
 
     Channel m_channel;
+
+    void loadDataBaseResult(int ret);
+
+
 };
 
 #endif // DATABASELOADROW_H

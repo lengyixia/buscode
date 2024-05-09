@@ -9,6 +9,17 @@
 const wbByteArray IengineCommProtocol::endOfFrame={0xFF,0xBB};
 const wbByteArray IengineCommProtocol::startOfFrame={0xFF,0xAA};
 
+constexpr int headleng=2;//startOfFrame.size();
+constexpr int tailLeng=2;
+constexpr int optionLen=1; //指示是否为超长字节
+constexpr int dataLenLen=4;
+
+constexpr int allHeadLen=headleng+optionLen+dataLenLen;
+constexpr int dataLenPosition=headleng+optionLen;
+constexpr int minFrameSize=allHeadLen+tailLeng;
+
+
+
 IengineCommProtocol::IengineCommProtocol()
 {
 
@@ -18,7 +29,8 @@ void IengineCommProtocol::packDataToEngine(const wbByteArray &data, wbByteArray 
 {
     ret.emplace_back(0xff);
     ret.emplace_back(0xaa);
-    uint16_t size=data.size();
+    uint32_t size=data.size();
+    ret.emplace_back(size>65535?1:0);
     char* ch=(char*)&size;
     ret.insert(ret.end(),ch,ch+sizeof(size));
     ret.insert(ret.end(),data.begin(),data.end());
@@ -31,21 +43,24 @@ void IengineCommProtocol::unpackDataFromEngine(wbByteArray &buffer, int begin, i
     using namespace std;
     decltype(buffer.begin()) end=buffer.begin()+begin+dataLen;
     decltype(buffer.begin()) lastUseIter=buffer.begin()+begin;
-    int ssize=startOfFrame.size();
-    int tsize=IengineCommProtocol::endOfFrame.size();
     auto iter=std::search(buffer.begin()+begin,end,IengineCommProtocol::startOfFrame.begin(),IengineCommProtocol::startOfFrame.end());
-    int headleng=IengineCommProtocol::startOfFrame.size()+2;
     while(iter!=end)
     {
         lastUseIter= iter;
-        if(iter+headleng>end)//长度过短
+        if(iter+allHeadLen>end)//长度过短
         {
             break;
         }
-
-        uint16_t dataleng=*(uint16_t*)((iter+ssize).base());
+        char option=*((iter+headleng).base());
+        uint32_t dataleng=*(uint32_t*)((iter+dataLenPosition).base());
+        if(dataleng>65535&&!option) //数据长度和标识位指示错误，为有问题的数据
+        {
+            lastUseIter=iter+headleng;
+            iter=std::search(lastUseIter,end,IengineCommProtocol::startOfFrame.begin(),IengineCommProtocol::startOfFrame.end());
+            continue;
+        }
         //想要收取的数据的长度
-        size_t willDataLeng=headleng+dataleng+tsize;
+        size_t willDataLeng=minFrameSize+dataleng;
         //判断缓冲区总长度是否符合
         if(iter+willDataLeng>end)//长度过短,等待继续收
             break;
@@ -53,9 +68,9 @@ void IengineCommProtocol::unpackDataFromEngine(wbByteArray &buffer, int begin, i
         if(endWith(midarr,IengineCommProtocol::endOfFrame))//数据正确
         {
             //移除头部和长度字节
-            midarr.erase(midarr.begin(),midarr.begin()+IengineCommProtocol::startOfFrame.size()+2);
+            midarr.erase(midarr.begin(),midarr.begin()+allHeadLen);
             //移除尾部
-            midarr.erase(midarr.end()-IengineCommProtocol::endOfFrame.size(),midarr.end());
+            midarr.erase(midarr.end()-tailLeng,midarr.end());
             SPData data=std::make_shared<wbByteArray>(std::move(midarr));
             dest.emplace_back(data);
             lastUseIter=iter+willDataLeng;
@@ -63,7 +78,7 @@ void IengineCommProtocol::unpackDataFromEngine(wbByteArray &buffer, int begin, i
         }
         else //数据不正确，移除到起始帧标志字段后继续重新找头部
         {
-            lastUseIter=iter+ssize;
+            lastUseIter=iter+headleng;
             iter=std::search(lastUseIter,end,IengineCommProtocol::startOfFrame.begin(),IengineCommProtocol::startOfFrame.end());
             continue;
         }

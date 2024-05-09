@@ -9,8 +9,8 @@
 #include <Windows.h>
 #include <GlobalDefine.h>
 
-#define  RXHEADERSIZE 1024
-#define  RXBODYSIZE   1024*16
+#define  RXHEADERSIZE 1024*256
+#define  RXBODYSIZE   1024*32
 
 //和engine建立连接并通信
 namespace wizbus {

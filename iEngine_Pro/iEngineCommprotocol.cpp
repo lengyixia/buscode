@@ -10,6 +10,17 @@ const int EndFrameSize=endOfFrame.size();
 const int headLeng=StartFrameSize+DATALENGSIZE+OPERATIONSIZE;
 const int UserheadLeng=StartFrameSize+DATALENGSIZE;
 
+
+//与SDK通信包格式
+constexpr int headleng=2;//startOfFrame.size();
+constexpr int tailLeng=2;
+constexpr int optionLen=1; //指示是否为超长字节
+constexpr int dataLenLen=4;
+
+constexpr int allHeadLen=headleng+optionLen+dataLenLen;
+constexpr int dataLenPosition=headleng+optionLen;
+constexpr int minFrameSize=allHeadLen+tailLeng;
+
 /// @date: 2024.05.07 change by mahg
 /// @brief:Wizbus3超长帧标识
 const QByteArray FtUsbLongFrameIndicator=QByteArrayLiteral("\xF8\xcc\x80\x10");
@@ -63,7 +74,7 @@ void Wizbus4CommProtocol::packDataToDev(PByteArr &data, uchar version, bool isSe
 }
 
 
-
+/*
 void UserCommProtocol::unpackDataFromUser(const QByteArray &mrxBuffer, size_t start, size_t leng, QList<PByteArr> &ret, QByteArray &left)
 {
     decltype(mrxBuffer.begin()) begin=mrxBuffer.begin()+start;
@@ -116,26 +127,33 @@ void UserCommProtocol::unpackDataFromUser(const QByteArray &mrxBuffer, size_t st
     else
         left.clear();
 }
+*/
 
 void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,QList<PByteArr> &ret)
 {
     int startindex=sorcedata.indexOf(startOfFrame);
-    int headleng=HEADSIZE+2;
     while(startindex!=-1)
     {
-        if((startindex+headleng)>sorcedata.size())//长度过短
+        if((startindex+allHeadLen)>sorcedata.size())//长度过短
             break;
-        quint16 leng=*((quint16*)(sorcedata.data()+startindex+2));
-        if(startindex+headleng+leng+HEADSIZE>sorcedata.size())//长度过短
+        char option=sorcedata.at(headleng);
+        quint32 leng=*((quint32*)(sorcedata.data()+startindex+dataLenPosition));
+        if(leng>65535&&!option)//长度格式错误，移除错误的数据，重新查找
+            {
+            sorcedata.remove(0,headleng+startindex);
+            startindex=sorcedata.indexOf(startOfFrame);
+            continue;
+        }
+        quint32 willDataLeng=startindex+minFrameSize+leng;
+        if(willDataLeng>sorcedata.size())//长度过短
             break;
-        quint16 willDataLeng=startindex+headleng+leng+TAILSIZE;
+
         QByteArray arr=sorcedata.left(willDataLeng);
         if(arr.endsWith(endOfFrame))//数据正确
         {
-            arr.remove(0,startindex+HEADSIZE);
-            arr.remove(arr.size()-TAILSIZE,TAILSIZE);
+            arr.remove(0,startindex+allHeadLen);
+            arr.remove(arr.size()-tailLeng,tailLeng);
             sorcedata.remove(0,willDataLeng);
-            arr.remove(0,2);
             PByteArr dt=std::make_shared<QByteArray>(0,'\0');
             dt->swap(arr);
             ret.append(dt);
@@ -166,7 +184,8 @@ void UserCommProtocol::packedDataToUser(PChMessage &msg, QByteArray &dest)
     int size=0;
     dest.append(0xff).append(0xaa);
     size=msg->name.size()+1+1+msg->data.size();
-    dest.append((char*)&size,2);
+    dest.append(size>65535?1:0);
+    dest.append((char*)&size,4);
     dest.append(msg->isPortData);
     dest.append(msg->name).append('\0');
     dest.append(msg->data);
@@ -178,8 +197,9 @@ void UserCommProtocol::packedDataToUser(PChMessage &msg, QByteArray &dest)
 
 void UserCommProtocol::packedDataToUser(QByteArray &data)
 {
-    quint16 size=data.size();
-    data.prepend((char*)&size,2);
+    quint32 size=data.size();
+    data.prepend((char*)&size,4);
+    data.prepend(size>65535?1:0);
     data.prepend(0xaa);
     data.prepend(0xff);
     data.append(0xff);

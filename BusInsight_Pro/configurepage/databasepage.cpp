@@ -35,29 +35,46 @@ DatabasePage::~DatabasePage()
 /// 卸载当前所有的数据库，并加载项目文件中的数据库
 void DatabasePage::resetDbFilePath(const QMap<QString, QString> &pathMap)
 {
-    bool flag = true;
-    for(auto &dbRow : m_dbLoadRowList)
-    {
-        auto [vName,path] = dbRow->getRowData();
-        if(!path.isEmpty())
-        {
-            dbRow->unloadDbFile();
-        }
-        if(pathMap.contains(vName))
-        {
-            if(pathMap[vName].isEmpty())
-            {
-                flag = false;
-                continue;
-            }
-            flag = dbRow->loadDbFile(pathMap[vName]) && flag;
-        }
-    }
+    // bool flag = true;
+    // for(auto &dbRow : m_dbLoadRowList)
+    // {
+    //     auto [vName,path] = dbRow->getRowData();
+    //     if(!path.isEmpty())
+    //     {
+    //         dbRow->unloadDbFile();
+    //     }
+    //     if(pathMap.contains(vName))
+    //     {
+    //         if(pathMap[vName].isEmpty())
+    //         {
+    //             flag = false;
+    //             continue;
+    //         }
+    //         flag = dbRow->loadDbFile(pathMap[vName]) && flag;
+    //     }
+    // }
 
-    if(!flag)
-    {
-        AppMessageBox::critical(nullptr,tr("Database Load Error"),tr("An error occurred while loading database."));
-    }
+    // if(!flag)
+    // {
+    //     AppMessageBox::critical(nullptr,tr("Database Load Error"),tr("An error occurred while loading database."));
+    // }
+    //mahg 改为
+    for(auto &dbRow : m_dbLoadRowList)
+        {
+            auto [vName,path] = dbRow->getRowData();
+            if(!path.isEmpty())
+            {
+                dbRow->unloadDbFile();
+            }
+            if(pathMap.contains(vName))
+            {
+                if(pathMap[vName].isEmpty())
+                {
+                    continue;
+                }
+                dbRow->loadDbFile(pathMap[vName]);
+            }
+        }
 }
 
 //当项目重新设置可用的CAN接口时会调用的槽函数

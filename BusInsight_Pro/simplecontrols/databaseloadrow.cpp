@@ -54,11 +54,13 @@ QPair<QString, QString> DatabaseLoadRow::getRowData()
     return qMakePair(m_channel.name,m_pathLineEdit->text());
 }
 
-bool DatabaseLoadRow::loadDbFile(const QString &fileName)
+void DatabaseLoadRow::loadDbFile(const QString &fileName)
 {
-    bool ret = AppSingleton<DataBaseManager>::instance().loadDatabase(m_channel,fileName);
-    m_pathLineEdit->setText(ret ? fileName : QString());
-    return ret;
+    using namespace std::placeholders;
+    m_pathLineEdit->setText(fileName);
+    auto result=std::bind(&DatabaseLoadRow::loadDataBaseResult,this,_1);
+    AppSingleton<DataBaseManager>::instance().loadDatabase(m_channel,fileName,result);
+    return ;
 }
 
 void DatabaseLoadRow::unloadDbFile()
@@ -97,14 +99,28 @@ void DatabaseLoadRow::onLoadBtnClicked()
     {
         lastPath = QFileInfo(filepath).path();
     }
+    loadDbFile(filepath);
+    m_loadBtn->setEnabled(false);
+    m_unloadBtn->setEnabled(false);
 
-    if(!loadDbFile(filepath))
-    {
-        AppMessageBox::critical(this,tr("Database Load Error"),tr("An error occurred while loading database."));
-    }
+    // if(!loadDbFile(filepath))
+    // {
+    //     AppMessageBox::critical(this,tr("Database Load Error"),tr("An error occurred while loading database."));
+    // }
 }
 
 void DatabaseLoadRow::onUnloadBtnClicked()
 {
     unloadDbFile();
+}
+
+void DatabaseLoadRow::loadDataBaseResult(int ret)
+{
+  m_loadBtn->setEnabled(true);
+  m_unloadBtn->setEnabled(true);
+  if(!ret)
+  {
+    AppMessageBox::critical(this,tr("Database Load Error"),QString("An error occurred while loading database on channel %1.").
+                                                               arg(m_channel.name));
+  }
 }

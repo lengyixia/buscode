@@ -117,8 +117,8 @@ private slots:
     void on_comboBox_2_currentIndexChanged(int index);
     void on_btnCan1BtList_clicked();
     void on_btnCan1FDBtList_clicked();
-    void on_cbCan1BtRate_currentIndexChanged(int index);
-    void on_cbCan1FDBtRate_currentIndexChanged(int index);
+    void on_cbCan1BtRate_activated(int index);
+    void on_cbCan1FDBtRate_activated(int index);
 };
 
 
