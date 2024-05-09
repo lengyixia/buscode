@@ -413,7 +413,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
         QMessageBox::information(this,tr("上载提示！"),tr("读取设备功能配置错误！！！\n错误码：%1").arg(ret));
         return;
     }
-    QByteArray function{(char*)functionCashArr,functionCashLen};
+    QByteArray function{(char*)functionCashArr,(int)functionCashLen};
     function.chop(10);
     function.remove(0,3);
     qInfo()<<"function:"<<function;
@@ -474,7 +474,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     cmd1.append(0xcc);
     cmd1.append(data);
 
-    constexpr int ARRAY_LEN{50*1024};
+    constexpr wb_uint32_t ARRAY_LEN{128*1024};
     wb_uint8_t callbackArray1[ARRAY_LEN]{0};
     wb_uint32_t arrayLen1{ARRAY_LEN};
     qDebug()<<"cmd1:"<<cmd1;
@@ -491,7 +491,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
         QMessageBox::information(this,tr("上载提示！"),tr("写数据错误！！！\n错误码：%1").arg(ret1));
         return;
     }
-    QByteArray resp1{(char*)callbackArray1,arrayLen1};
+    QByteArray resp1{(char*)callbackArray1,(int)arrayLen1};
     resp1.chop(10);
     resp1.remove(0,3);
     qInfo()<<"resp1:"<<resp1;
@@ -506,9 +506,9 @@ void DeviceConfig::SlotQMessageBox(QString _title, QString _text)
 
 void DeviceConfig::on_btnSaveConfig_clicked()
 {
-    constexpr int ARRAY_LEN{50*1024};
-    wb_int8_t callbackArray[ARRAY_LEN]{0};
-    wb_uint16_t arrayLen{ARRAY_LEN};
+
+    wb_int8_t callbackArray[100]{0};
+    wb_uint16_t arrayLen{100};
     auto ret{wbGetDevNames(callbackArray,arrayLen)};
     qDebug()<<"wbGetDevNames:"<<ret;
     if(ret!=0)
@@ -521,6 +521,7 @@ void DeviceConfig::on_btnSaveConfig_clicked()
     cmd.append(0xaf);
     cmd.append(0x80);
     cmd.append(0xcb);
+    constexpr wb_uint32_t ARRAY_LEN{128*1024};
     wb_uint8_t callbackArray0[ARRAY_LEN]{0};
     wb_uint32_t arrayLen0{ARRAY_LEN};
     auto ret0{wbSendCommandWaitResponse(deviceName.toLatin1().data(),
@@ -535,7 +536,7 @@ void DeviceConfig::on_btnSaveConfig_clicked()
         QMessageBox::information(this,tr("下载提示！"),tr("下载错误！！！\n错误码：%1").arg(ret0));
         return;
     }
-    QByteArray resp0{(char*)callbackArray0,arrayLen0};
+    QByteArray resp0{(char*)callbackArray0,(int)arrayLen0};
     resp0.chop(10);
     resp0.remove(0,3);
     qInfo()<<"resp0:"<<resp0;
