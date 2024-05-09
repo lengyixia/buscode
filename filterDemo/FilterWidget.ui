@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>EcuWidget</class>
+ <widget class="QWidget" name="EcuWidget">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1204</width>
+    <height>793</height>
+   </rect>
+  </property>
+  <property name="font">
+   <font>
+    <family>Microsoft YaHei</family>
+    <pointsize>12</pointsize>
+    <italic>false</italic>
+   </font>
+  </property>
+  <property name="windowTitle">
+   <string>EcuWidget</string>
+  </property>
+  <layout class="QHBoxLayout" name="horizontalLayout_3"/>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
