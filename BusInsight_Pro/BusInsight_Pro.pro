@@ -16,6 +16,7 @@ CONFIG += c++17
 
 FORMS += \
     Log2CsvConvertor/log2csv.ui \
+    busyindicator/busyindicator.ui \
     carconfig/carconfigwindow.ui \
     configurepage/databasepage.ui \
     configurepage/interfacepage.ui \
@@ -88,6 +89,8 @@ HEADERS += \
     Log2CsvConvertor/logtocsvconvertor.h \
     appconfig.h \
     appsingleton.h \
+    busyindicator/QProgressIndicator.h \
+    busyindicator/busyindicator.h \
     canbittiming.h \
     carconfig/carconfigwindow.h \
     configurepage/databasepage.h \
@@ -265,6 +268,8 @@ SOURCES += \
     Log2CsvConvertor/log2csv.cpp \
     Log2CsvConvertor/logtocsvconvertor.cpp \
     appconfig.cpp \
+    busyindicator/QProgressIndicator.cpp \
+    busyindicator/busyindicator.cpp \
     canbittiming.cpp \
     carconfig/carconfigwindow.cpp \
     configurepage/databasepage.cpp \
@@ -437,6 +442,7 @@ INCLUDEPATH += $$PWD/dbdisplaydialog
 INCLUDEPATH += $$PWD/simplecontrols
 INCLUDEPATH += $$PWD/configurepage
 INCLUDEPATH += $$PWD/monitorpage
+INCLUDEPATH += $$PWD/busyindicator
 INCLUDEPATH += $$PWD/monitorpage/tracepage
 INCLUDEPATH += $$PWD/monitorpage/graphicpage
 INCLUDEPATH += $$PWD/monitorpage/datawindow

@@ -95,18 +95,13 @@ void DatabaseLoadRow::onLoadBtnClicked()
     }
 
     QString filepath = QFileDialog::getOpenFileName(this,caption,lastPath,filter);
-    if(!filepath.isEmpty())
-    {
-        lastPath = QFileInfo(filepath).path();
-    }
+    if(filepath.isEmpty())
+        return;
+    lastPath = QFileInfo(filepath).path();
     loadDbFile(filepath);
     m_loadBtn->setEnabled(false);
     m_unloadBtn->setEnabled(false);
 
-    // if(!loadDbFile(filepath))
-    // {
-    //     AppMessageBox::critical(this,tr("Database Load Error"),tr("An error occurred while loading database."));
-    // }
 }
 
 void DatabaseLoadRow::onUnloadBtnClicked()

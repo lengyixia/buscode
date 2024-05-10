@@ -672,6 +672,7 @@ void ProjectSaveHelper::saveDiagnoseWindow()
     {
             const QString pageName = wind->windowName;
             PAttriArray countArray = module->creatAttribudeArray(pageName);
+            saveWorkWindowGeometry(countArray,wind);
             auto child=countArray->addChild("BaiscSetting");
             child->setAttribute("protocol",wind->basicSetting.protocol);
             child->setAttribute("chanel",wind->basicSetting.chanel);
