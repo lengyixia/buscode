@@ -378,7 +378,7 @@ bool GraphicWidget::addSignal(const QString &chnName, const QString &sigName)
 
 void GraphicWidget::showTextFile(QMouseEvent *event)
 {
-    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart();
+    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart() / 1000;
     double coordX, coordY;
     for(auto rect : m_customPlot->axisRects()){
         if(rect != nullptr) {
@@ -916,7 +916,7 @@ void GraphicWidget::switchCursorType()
 
 void GraphicWidget::onPlotMousePress(QMouseEvent *event)
 {
-    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart();
+    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart() / 1000;
     if(event->button() != Qt::LeftButton) return;
     QCustomPlot *plot = m_stackedWidget->currentIndex() == 0 ? m_displayPlot : m_customPlot;
     double range = plot->axisRect(0)->axis(QCPAxis::atBottom)->range().size();
@@ -1027,7 +1027,7 @@ void GraphicWidget::onPlotMouseMove(QMouseEvent *event)
         m_lbAxisInfo->setText("  Time:\n  t:" + QString::number(xVal, 'f', 3) + "ms");
     }
 
-    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart();
+    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart() / 1000;
     m_newXVal = xVal;
     if(m_oldXVal != m_newXVal) {
         m_oldXVal = m_newXVal;
@@ -1135,7 +1135,7 @@ void GraphicWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDa
 
 void GraphicWidget::setNoCursorText()
 {
-    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart();
+    qint64 timeStart = AppSingleton<ProjectObject>::instance().getTimeStart() / 1000;
     QString unit = " ms";
     QString blank = "  ";
 

@@ -237,6 +237,20 @@ void TraceModel::expanded(const QModelIndex &index)
     endInsertRows();
 }
 
+void TraceModel::expandAllItems()
+{
+    int rowCount = this->rowCount();
+    for(int row = 0; row < rowCount; ++row)
+    {
+        QModelIndex index = this->index(row, 0);
+        if (!index.parent().isValid()) // 如果父项无效，即没有父项
+        {
+            expanded(index); // 展开该行
+            rowCount = this->rowCount(); // 重新获取 rowCount
+        }
+    }
+}
+
 QVariant TraceModel::getTimeStamp(TraceItem *item) const
 {
     auto frame = item->getDataFrame();

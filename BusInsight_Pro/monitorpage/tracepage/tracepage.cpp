@@ -342,7 +342,7 @@ void TracePage::onFilterDataChange()
 {
     if(!m_pauseAct->isChecked())
     {
-        getCurModel()->updateUi();
+        getCurModel()->updateUi(); 
     }
     else
     {
@@ -402,7 +402,6 @@ void TracePage::onLogActTriggered()
 {
     if(m_logAct->isChecked()) //开始记录
     {
-//        QString fileName = QFileDialog::getSaveFileName(this,tr("Save"),QString("./log_%1").arg(Utils::Base::getDateTimeFormat1()),tr("Log Files (*.blf)"));
         QString fileName = QFileDialog::getSaveFileName(this, tr("Save"), QString("./log_%1").arg(Utils::Base::getDateTimeFormat1()), tr("Log Files (*.blf);;ASC Files (*.asc)"));
         if(fileName.isEmpty())
         {

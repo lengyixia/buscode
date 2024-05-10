@@ -39,14 +39,16 @@ public:
         Q_ASSERT(item->getLevel()==1);
         return !(hasChnName(item->data(CHNNAME_COL).toString()) ||
                  //hasId(item->data(ID_COL).toString()) || fxr的idString格式不一样，如0x11[0,1]
-                 hasId(Utils::Base::formatHexNum(item->getDataFrame()->getId())) ||
+//                 hasId(Utils::Base::formatHexNum(item->getDataFrame()->getId())) ||
+                 hasId(item->getDataFrame()->getIdStr()) ||
                  hasType(item->data(FRAMETYPE_COL).toString()) ||
                  hasDir(item->data(DIR_COL).toString()));
     }
     bool isNeedShow(const std::shared_ptr<BusDataFrame> &frame)
     {
         return !(hasChnName(frame->vChnName) ||
-                 hasId(Utils::Base::formatHexNum(frame->getId())) ||
+//                 hasId(Utils::Base::formatHexNum(frame->getId())) ||
+                 hasId(frame->getIdStr()) ||
                  hasType(frame->getFrameTypeStr()) ||
                  hasDir(frame->rxMsg->isTx ? "Tx" : "Rx"));
     }

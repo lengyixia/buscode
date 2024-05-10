@@ -83,11 +83,13 @@ void FxrPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
     sigInfo.m_maxPhyValue = sig->maximumPhyValue();
     defaultValue = sig->rawToPhysicalValue(0);
 
+    QString tmp;
     if(sigInfo.m_valueList.empty())
     {
-        QString tmp = sigValue.isEmpty() ? QString::number(defaultValue,'f',6)
+        tmp = sigValue.isEmpty() ? QString::number(defaultValue,'f',6)
                                        : sigValue;
         sigInfo.m_valueList.append(tmp);
+
     }
     else
     {
@@ -99,7 +101,8 @@ void FxrPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
     PanelSignalForm *sigForm = nullptr;
     if(sigInfo.m_valueList.size()==1)
     {
-        sigForm = new PanelSignalForm(SignalContinuous,sigInfo,nullptr,QString::number(defaultValue,'f',6));
+//        sigForm = new PanelSignalForm(SignalContinuous,sigInfo,nullptr,QString::number(defaultValue,'f',6));
+        sigForm = new PanelSignalForm(SignalContinuous,sigInfo,nullptr,tmp);
     }
     else
     {
@@ -120,10 +123,18 @@ void FxrPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
 
 void FxrPanelWidget::startFunc()
 {
-    for(auto &fmsg : m_msgMap)
+    for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)
     {
-        fmsg->setEnable(true);
+        updateSigValue(it.value()->msgId(),
+                       it.value()->vName(),
+                       it.value()->sigName(),
+                       it.value()->value());
     }
+
+//    for(auto &fmsg : m_msgMap)
+//    {
+//        fmsg->setEnable(true);
+//    }
 }
 
 void FxrPanelWidget::sotpFunc()

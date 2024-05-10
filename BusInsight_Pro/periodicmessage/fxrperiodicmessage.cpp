@@ -303,7 +303,7 @@ void FxrPeriodicMessage::sendEventFrame()
                       m_message.size());
     qDebug() << rChnName << option << m_id
              << m_offset << m_repetition << m_message << m_message.size();
-    if(ret != SUCCESS) qDebug() << ret;
+    if(ret != SUCCESS) qDebug() << __LINE__ << ret;
 }
 
 void FxrPeriodicMessage::configureToDev()
@@ -325,7 +325,7 @@ void FxrPeriodicMessage::configureToDev()
                                 m_repetition,
                                 (quint8*)m_message.data(),
                                 m_message.size());
-    if(ret != SUCCESS) qDebug() << ret << m_id << m_offset << m_repetition;
+    if(ret != SUCCESS) qDebug()<< __LINE__ << ret << m_id << m_offset << m_repetition;
 }
 
 void FxrPeriodicMessage::removeFromDev()
@@ -338,7 +338,7 @@ void FxrPeriodicMessage::removeFromDev()
                                 m_id,
                                 m_offset,
                                 m_repetition);
-    if(ret != SUCCESS) qDebug() << ret;
+    if(ret != SUCCESS) qDebug() << __LINE__ << ret << m_id << m_offset << m_repetition;
 }
 
 void FxrPeriodicMessage::notifyUi()

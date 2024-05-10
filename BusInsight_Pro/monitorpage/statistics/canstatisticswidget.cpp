@@ -34,7 +34,11 @@ CanStatisticsWidget::~CanStatisticsWidget()
     {
         const QString vName = checkBox->text();
         stopStatistics(vName);
+
+        //手动释放m_startBoxMap中得checkbox所占用得内存（jyq）
+        delete checkBox;
     }
+    m_startBoxMap.clear();
     delete ui;
 }
 

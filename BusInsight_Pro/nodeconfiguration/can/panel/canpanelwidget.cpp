@@ -82,9 +82,10 @@ void CanPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
         m_signal[id].append(rname);
     }
 
+    QString tmp;
     if(sigInfo.m_valueList.empty())
     {
-        QString tmp = sigValue.isEmpty() ? QString::number(defaultValue,'f',6)
+        tmp = sigValue.isEmpty() ? QString::number(defaultValue,'f',6)
                                        : sigValue;
         sigInfo.m_valueList.append(tmp);
     }
@@ -98,7 +99,8 @@ void CanPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
     PanelSignalForm *sigForm = nullptr;
     if(sigInfo.m_valueList.size()==1)
     {
-        sigForm = new PanelSignalForm(SignalContinuous,sigInfo,nullptr,QString::number(defaultValue,'f',6));
+//        sigForm = new PanelSignalForm(SignalContinuous,sigInfo,nullptr,QString::number(defaultValue,'f',6));
+        sigForm = new PanelSignalForm(SignalContinuous,sigInfo,nullptr,tmp);
     }
     else
     {
