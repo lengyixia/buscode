@@ -36,24 +36,20 @@ void FilterWidget::initUI()
     sainfo<<"wbSetChnsChangeCallBackOBj:"<<ret;
     ret=wbGetAvaliableChns(nullptr,0);
     sainfo<<"wbGetAvaliableChns:"<<ret;
-//    constexpr int ARRAY_LEN{1*1024};
-//    wb_int8_t portNameCache[ARRAY_LEN]{0};
-//    wb_uint16_t cacheLen{ARRAY_LEN};
-//    auto ret{wbGetAvaliableChns(portNameCache,cacheLen)};
-//    sabug<<"wbGetAvaliableChns:"<<ret;
-//    if(ret!=1)
-//        return;
-//    QByteArray namesArr{portNameCache,cacheLen};
-//    if(namesArr.isEmpty())
-//        return;
-//    auto nameList{namesArr.split(',')};
-//    foreach(const auto& item,nameList)
-//    {
-//        if(item[0]=='c'||item[0]=='C')
-//        {
-//            ui->treeWidget_content->topLevelItem(0)->addChild(new QTreeWidgetItem{ui->treeWidget_content->topLevelItem(0)});
-//        }
-    //    }
+    ui->treeWidget_content->header()->setVisible(false);
+
+    m_directionGroup.addButton(ui->radioButton_onlyRx);
+    m_directionGroup.addButton(ui->radioButton_onlyTx);
+    m_directionGroup.addButton(ui->radioButton_bothDirect);
+
+    m_typeGroup.addButton(ui->radioButton_id);
+    m_typeGroup.addButton(ui->radioButton_mask);
+    m_typeGroup.addButton(ui->radioButton_addrList);
+
+    m_modeGroup.addButton(ui->radioButton_whitelist);
+    m_modeGroup.addButton(ui->radioButton_blacklist);
+
+
 }
 
 void FilterWidget::onPortNamesChanged(const char *nameList)
@@ -61,7 +57,11 @@ void FilterWidget::onPortNamesChanged(const char *nameList)
     auto count{ui->treeWidget_content->topLevelItemCount()};
     for(int i{0};i!=count;++i)
     {
-        ui->treeWidget_content->topLevelItem(i)->takeChildren();
+        auto itemList{ui->treeWidget_content->topLevelItem(i)->takeChildren()};
+        foreach(auto item,itemList)
+        {
+            delete item;
+        }
     }
     QString portNamesStr{nameList};
     if(portNamesStr.isEmpty())
@@ -77,21 +77,21 @@ void FilterWidget::onPortNamesChanged(const char *nameList)
     {
         if(port[0]=='c'||port[0]=='C')
         {
-            auto item{new QTreeWidgetItem{0}};
+            auto item{new QTreeWidgetItem{ItemType::CanChild}};
             item->setText(0,port);
             m_canList.append(item);
             continue;
         }
         if(port[0]=='l'||port[0]=='L')
         {
-            auto item{new QTreeWidgetItem{1}};
+            auto item{new QTreeWidgetItem{ItemType::LinChild}};
             item->setText(0,port);
             m_linList.append(item);
             continue;
         }
         if(port[0]=='f'||port[0]=='F')
         {
-            auto item{new QTreeWidgetItem{2}};
+            auto item{new QTreeWidgetItem{ItemType::FxrChild}};
             item->setText(0,port);
             m_fxrList.append(item);
             continue;
@@ -100,4 +100,33 @@ void FilterWidget::onPortNamesChanged(const char *nameList)
     ui->treeWidget_content->topLevelItem(0)->insertChildren(0,m_canList);
     ui->treeWidget_content->topLevelItem(1)->insertChildren(0,m_linList);
     ui->treeWidget_content->topLevelItem(2)->insertChildren(0,m_fxrList);
+}
+
+void FilterWidget::on_treeWidget_content_currentItemChanged(QTreeWidgetItem *current, QTreeWidgetItem *previous)
+{
+
+    if(current->type()==ItemType::CanChild)
+    {
+        ui->stackedWidget_settings->setCurrentIndex(0);
+    }
+    if(current->type()==ItemType::LinChild)
+    {
+        ui->stackedWidget_settings->setCurrentIndex(1);
+    }
+    if(current->type()==ItemType::FxrChild)
+    {
+        ui->stackedWidget_settings->setCurrentIndex(2);
+    }
+}
+
+void FilterWidget::on_pushButton_canApply_clicked()
+{
+    const auto& curItem{ui->treeWidget_content->currentItem()};
+    if(curItem==nullptr)
+        return;
+    const auto&& curPortName {curItem->text(0).toLatin1()};
+    if(curPortName.isEmpty())
+        return;
+    wbMessageFilter filter;
+    wbSetRecvFilter(curPortName.data(),&filter);
 }

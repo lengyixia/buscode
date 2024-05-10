@@ -7,6 +7,8 @@
 #include<QPointer>
 #include<QThread>
 #include<QTreeWidgetItem>
+#include<QButtonGroup>
+
 QT_BEGIN_NAMESPACE
 namespace Ui { class FilterWidget; }
 QT_END_NAMESPACE
@@ -23,15 +25,22 @@ public:
     ~FilterWidget();
 
 private:
+    enum ItemType{CanTop=1,CanChild,LinTop,LinChild,FxrTop,FxrChild};
     Ui::FilterWidget *ui;
     QList<QTreeWidgetItem*> m_canList;
     QList<QTreeWidgetItem*> m_linList;
     QList<QTreeWidgetItem*> m_fxrList;
+    QButtonGroup m_directionGroup;
+    QButtonGroup m_typeGroup;
+    QButtonGroup m_modeGroup;
+
     void initUI();
     void onPortNamesChanged(const char* nameList);//端口变化处理
 
 
 private slots:
 
+    void on_treeWidget_content_currentItemChanged(QTreeWidgetItem *current, QTreeWidgetItem *previous);
+    void on_pushButton_canApply_clicked();
 };
 #endif // FilterWidget_H
