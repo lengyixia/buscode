@@ -54,6 +54,15 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         case CanSigColumn::PhyValue:
         {
             QStringList valueList = DBCHelper::getSignalDescriptionValues(&(it.value()));
+            auto valuelist = DBCHelper::getSignalDescriptionPairs(&(it.value()));
+            QStringList list;
+            for(auto& p:valuelist)
+            {
+               list<<QString("[%1]%2").arg(p.first).arg(p.second);
+            }
+
+            std::sort(list.begin(),list.end());
+
             if(valueList.isEmpty())
             {
                 QLineEdit *le = new QLineEdit(parent);
@@ -73,12 +82,18 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
 //                it->processAsDouble((uint8_t*)m_periodicMessages.at(msgIdx)->getMessageRef().data(),p);
                 QComboBox *cb = new QComboBox(parent);
 
-                for (int i = 0;i<valueList.count();i++)
+//                for (int i = 0;i<valueList.count();i++)
+//                {
+//                    it->getValueDescriptionValue(valueList.at(i),p);
+//                    QString pre = QString("[")+QString::number(p)+QString("]");
+//                    cb->addItem(pre+valueList.at(i));
+//                }
+
+                for(auto it : list)
                 {
-                    it->getValueDescriptionValue(valueList.at(i),p);
-                    QString pre = QString("[")+QString::number(p)+QString("]");
-                    cb->addItem(pre+valueList.at(i));
+                    cb->addItem(it);
                 }
+
 //                cb->addItems(valueList);
                 editor = cb;
             }

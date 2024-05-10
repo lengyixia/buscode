@@ -371,6 +371,7 @@ QStringList DBCHelper::getSignalDescriptionValues(const Vector::DBC::Signal *pSi
 				ci != pSignal->valueDescriptions.constEnd();
 				ci++)
 		{
+//            qDebug() << ci.value();
 			sl.append(ci.value());
 		}
 	}
