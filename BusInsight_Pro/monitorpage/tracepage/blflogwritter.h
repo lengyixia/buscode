@@ -109,7 +109,7 @@ private:
     const QString m_newLine = "\n";
     const QString m_canFdBusFormat = "CANFD";
 
-
+    QMap<int,QString> DLCMap;
 protected:
     QIODevice::OpenMode m_mode;
     QTextStream *m_stream;

@@ -174,6 +174,28 @@ void LogViewWidget::initToolBar()
             m_logViewModel->setTimeMode(mode);
         });
     }
+
+    //选择需要显示的列
+    QToolButton *showColumnBtn = new QToolButton(this);
+    showColumnBtn->setPopupMode(QToolButton::InstantPopup);
+    showColumnBtn->setIcon(QIcon(":/resource/monitorpage/showColumn.png"));
+    showColumnBtn->setToolTip(tr("Show Column"));
+    showColumnBtn->setStyleSheet(stylesheelt);
+    QMenu *showColumnMenu = new QMenu(this);
+    showColumnBtn->setMenu(showColumnMenu);
+    toolBar->addWidget(showColumnBtn);
+
+    QHeaderView *header = ui->treeView->header();
+    for(int i =0;i<header->count();++i)
+    {
+        QAction *act = showColumnMenu->addAction(header->model()->headerData(i, header->orientation()).toString());
+        act->setCheckable(true);
+        act->setChecked(true);
+
+        connect(act,&QAction::triggered,[i,header](bool checked){
+            header->setSectionHidden(i,!checked);
+        });
+    }
 }
 
 void LogViewWidget::startLoadAnimation()

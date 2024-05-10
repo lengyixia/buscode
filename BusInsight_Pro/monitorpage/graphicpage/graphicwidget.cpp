@@ -770,7 +770,7 @@ void GraphicWidget::updateCursor()
         double value = range.lower + (range.upper - range.lower) / 2;
         setCursorCoords(m_line1V,value);
         //增加左下角的数值记录
-        m_lbAxisInfo->setText("  Time:\n  t:" + QString::number(m_line1V->point1->key(), 'f', 3) + "ms");
+        m_lbAxisInfo->setText(tr("  Time:\n  t:") + QString::number(m_line1V->point1->key(), 'f', 3) + "ms");
     }
     else if(m_cursorType == DifferenceCursor)
     {
