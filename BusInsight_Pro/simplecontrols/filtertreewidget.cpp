@@ -1,6 +1,7 @@
 #include "filtertreewidget.h"
 #include <QDebug>
 #include <QHeaderView>
+#include <QThread>
 #include "busdataframe.h"
 #include "tracefilterdata.h"
 #include <math.h>
@@ -109,7 +110,8 @@ void FilterTreeWidget::appendData(const std::shared_ptr<BusDataFrame> &dataframe
     appendDataHelp(m_chnMap,dataframe->vChnName,isFiltered);
     appendDataHelp(m_typeMap,dataframe->getFrameTypeStr(),isFiltered);
     appendDataHelp(m_dirMap,dataframe->rxMsg->isTx ? "Tx" : "Rx",isFiltered);
-    appendDataHelp(m_idMap,Utils::Base::formatHexNum(dataframe->getId()),isFiltered);
+//    appendDataHelp(m_idMap,Utils::Base::formatHexNum(dataframe->getId()),isFiltered);
+    appendDataHelp(m_idMap,dataframe->getIdStr(),isFiltered);
 }
 
 void FilterTreeWidget::removeAllData()
@@ -170,6 +172,7 @@ void FilterTreeWidget::addDataToFilter(const QString &data, FilterColumns col)
         Q_ASSERT(false);
         break;
     }
+
     emit filterDataChange();
 }
 
@@ -193,6 +196,7 @@ void FilterTreeWidget::delDataToFilter(const QString &data, FilterColumns col)
         Q_ASSERT(false);
         break;
     }
+
     emit filterDataChange();
 }
 

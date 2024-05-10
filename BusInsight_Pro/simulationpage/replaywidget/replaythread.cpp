@@ -239,7 +239,7 @@ bool ReplayParseThread::openLogFile()
                              , test.mMeasurementStartTime.wDay),
                        QTime(test.mMeasurementStartTime.wHour, test.mMeasurementStartTime.wMinute
                              , test.mMeasurementStartTime.wSecond,test.mMeasurementStartTime.wMilliseconds)); // 设置日期时间
-    qint64 startTimeStamp = dateTime.toMSecsSinceEpoch(); // 获取时间戳（毫秒为单位）
+    qint64 startTimeStamp = dateTime.toMSecsSinceEpoch() * 1000; // 获取时间戳（毫秒为单位）
     m_blp = BlfLogParser(startTimeStamp);
     return true;
 }

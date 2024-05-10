@@ -92,8 +92,12 @@ PanelSignalForm::PanelSignalForm(SignalType type,
         edit->setPlaceholderText(QString("%1~%2").arg(m_signalInfo.m_minPhyValue).arg(m_signalInfo.m_maxPhyValue));
         edit->setContextMenuPolicy(Qt::NoContextMenu);
         m_value = QString("%1").arg(m_signalInfo.m_minPhyValue);
-        if (!currentValue.isEmpty()) {
+        if (!currentValue.isEmpty() && currentValue != "") {
             m_value = currentValue;
+            edit->setText(m_value);
+        }else{
+            m_value = sigInfo.m_valueList.first();
+            currentValue = m_value;
             edit->setText(m_value);
         }
 

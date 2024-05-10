@@ -43,6 +43,7 @@ public:
 
     void collapsed(const QModelIndex &index);
     void expanded(const QModelIndex &index);
+    void expandAllItems();
 
     void setTimeMode(TraceTimeMode mode) { m_timeMode = mode; }
     QVariant getTimeStamp(TraceItem *item) const;

@@ -49,6 +49,12 @@ void TraceFoldModel::updateUi()
     m_cacheMap.clear();
 }
 
+void TraceFoldModel::updata()
+{
+    beginResetModel();
+    endResetModel();
+}
+
 void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
 {
 //    //首行

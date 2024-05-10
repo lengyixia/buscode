@@ -234,12 +234,17 @@ std::shared_ptr<BusDataFrame> AscLogParser::parseObjectToFrame(QString &line)
                 dlcDeltOffset = 1;
             }
 
-            strDataLen = fields.at(8 + dlcDeltOffset);
-            data_offset = 9 + dlcDeltOffset;
+            strDataLen = fields.at(9 + dlcDeltOffset);
+            data_offset = 10 + dlcDeltOffset;
             dlcDeltOffset = 0;
 
             frame->rxMsg->option.CanOption.option |= 0x80;
             if(tmp == 1) frame->rxMsg->option.CanOption.option |= 0x40;
+
+            msgId = idStr.toUInt(&isOk,16);
+            if (!isOk || msgId == 0) {
+                return nullptr;
+            }
         } else {
             if (fields.size() < 6) {
                 return nullptr;
@@ -254,6 +259,11 @@ std::shared_ptr<BusDataFrame> AscLogParser::parseObjectToFrame(QString &line)
             dirStr = fields.at(3);
             strDataLen = fields.at(5);
             data_offset = 6;
+
+            msgId = idStr.toUInt(&isOk);
+            if (!isOk || msgId == 0) {
+                return nullptr;
+            }
         }
 
         bool isOk = false;
@@ -266,10 +276,11 @@ std::shared_ptr<BusDataFrame> AscLogParser::parseObjectToFrame(QString &line)
         if (idStr.endsWith("x", Qt::CaseInsensitive)) {
             idStr = idStr.mid(0, idStr.size() - 1);
         }
-        msgId = idStr.toUInt(&isOk, 16);
-        if (!isOk || msgId == 0) {
-            return nullptr;
-        }
+
+//        msgId = idStr.toUInt(&isOk, 16);
+//        if (!isOk || msgId == 0) {
+//            return nullptr;
+//        }
 
         int dataLen = strDataLen.toInt();
         QString dataHex;
@@ -362,6 +373,16 @@ std::shared_ptr<BusDataFrame> AscLogParser::parseObjectToFrame(QString &line)
 
         return frame;
     }
+}
+
+quint64 AscLogParser::getTimeStamp()
+{
+    return m_originalTimeStamp;
+}
+
+void AscLogParser::setTimeStamp(quint64 &time)
+{
+    m_originalTimeStamp = time;
 }
 
 qint64 AscLogParser::calRelativeTime(const QString &key, qint64 absolutTime)

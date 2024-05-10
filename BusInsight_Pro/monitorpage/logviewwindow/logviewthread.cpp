@@ -76,7 +76,10 @@ void LogViewThread::readOneTextPageAscFramesToList()
 
     qint64 linesRead = 1;
     std::shared_ptr<BusDataFrame> dataframe = nullptr;
+
     AscLogParser asp;
+    asp.setTimeStamp(m_orignalAsctime);
+
     char buf[1024] = {0};
     while (linesRead < CountPerPage &&
            m_file.pos() != m_file.size() &&
@@ -85,8 +88,13 @@ void LogViewThread::readOneTextPageAscFramesToList()
         linesRead++;
 
         dataframe = asp.parseObjectToFrame(str);
+
         if(dataframe) dataframes.push_back(dataframe);
     }
+
+    if(m_startIdx == 0)
+        m_orignalAsctime = asp.getTimeStamp();
+
     emit stopParse(dataframes,true,"解析完成");
     m_file.close();
 }

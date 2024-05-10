@@ -247,6 +247,21 @@ AscLogWritter::AscLogWritter(const QString &fileName, int maxLogFileNumber, int 
 {
     openFile();
     m_stream->setDevice(m_file);
+    DLCMap.insert(1,"1");
+    DLCMap.insert(2,"2");
+    DLCMap.insert(3,"3");
+    DLCMap.insert(4,"4");
+    DLCMap.insert(5,"5");
+    DLCMap.insert(6,"6");
+    DLCMap.insert(7,"7");
+    DLCMap.insert(8,"8");
+    DLCMap.insert(12,"9");
+    DLCMap.insert(16,"a");
+    DLCMap.insert(20,"b");
+    DLCMap.insert(24,"c");
+    DLCMap.insert(32,"d");
+    DLCMap.insert(48,"e");
+    DLCMap.insert(64,"f");
 }
 
 AscLogWritter::~AscLogWritter()
@@ -359,18 +374,24 @@ void AscLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame, in
      * 3. data after <D1> ... <D64> can be omitted!
      */
     QString trs_ts = QString("%1.%2").arg((frame->currentTime - m_firstTime)/1000000).arg((frame->currentTime - m_firstTime)%1000000,6,10,QChar('0'));
-    QString msgId = QString::number(frame->getIdStr().toUInt(nullptr, 16), 16);
+//    QString msgId = QString::number(frame->getIdStr().toUInt(nullptr, 16), 16);
+    QString msgId;
     m_stream->setFieldAlignment(QTextStream::AlignRight);
     writeSpace();
     writeWithFieldWidth(m_timeStampFieldWidth, trs_ts);
     writeSpace();
+
+    QByteArray byteArray = QByteArray::fromRawData(reinterpret_cast<const char*>(frame->rxMsg->data), frame->rxMsg->dataLeng);
+//    QString msgData = formatByteArray(&byteArray);
+    QString msgData;
     if (frame->rxMsg->option.CanOption.option & 0x80) {
         //QString msgId;
-
+        msgId = QString::number(frame->getIdStr().toUInt(nullptr, 16), 16);
         QString SymbolicName = "1";  //暂时没明白什么意思
         QString BRS = (frame->rxMsg->option.CanOption.option & 0x40) ? "1" : "0";
         QString ESI = "0";
-        QString DLC = QString::number(frame->rxMsg->dataLeng);
+        QString DLC = DLCMap.value(frame->rxMsg->dataLeng);
+        QString DateLength = QString::number(frame->rxMsg->dataLeng);
 
         m_stream->setFieldAlignment(QTextStream::AlignLeft);
         writeWithFieldWidth(m_canFdBusFieldWidth, m_canFdBusFormat);
@@ -403,9 +424,11 @@ void AscLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame, in
         writeSpace();
 
         m_stream->setFieldAlignment(QTextStream::AlignRight);
-        writeWithFieldWidth(m_canFdDataLenFieldWidth, DLC);
+        writeWithFieldWidth(m_canFdDataLenFieldWidth, DateLength);
 
+        msgData = formatByteArray(&byteArray);
     } else {
+        msgId = QString::number(frame->getId());
         //f.chn "CAN 1" or "CAN 2"
         // CAN 1 -> 1
         // CAN 2 -> 2
@@ -423,15 +446,14 @@ void AscLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame, in
         writeSpace();
         writeSpace();
         writeSpace();
-        writeWithFieldWidth(m_stdDFieldWidth, "d");
+        writeWithFieldWidth(m_stdDFieldWidth, "D");
         writeSpace();
-        QString DLC = QString::number(dataSize2Dlc(frame->rxMsg->dataLeng), 16);
-        writeWithFieldWidth(m_stdDataLenFieldWidth, DLC);
+        QString DateLength = QString::number(dataSize2Dlc(frame->rxMsg->dataLeng), 16);
+        writeWithFieldWidth(m_stdDataLenFieldWidth, DateLength);
+
+        msgData = formatArray(&byteArray);
     }
     writeSpace();
-
-    QByteArray byteArray = QByteArray::fromRawData(reinterpret_cast<const char*>(frame->rxMsg->data), frame->rxMsg->dataLeng);
-    QString msgData = formatByteArray(&byteArray);
 
     m_stream->setFieldAlignment(QTextStream::AlignLeft);
     writeWithFieldWidth(msgData.size(), msgData);
@@ -571,6 +593,20 @@ QString AscLogWritter::formatByteArray(const QByteArray *pba)
     return tempStr;
 }
 
+QString AscLogWritter::formatArray(const QByteArray *pba)
+{
+    QString tempStr;
+
+    for (int i = 0; i < pba->count(); i++)
+    {
+        tempStr.append(QString::number(pba->at(i)&0xFF));
+        if (i < pba->count()-1)
+            tempStr.append(" ");
+    }
+    return tempStr;
+}
+
+
 void AscLogWritter::writeHead()
 {
     //write the head lines
@@ -586,7 +622,7 @@ void AscLogWritter::writeHead()
     log_head += "\n";
     log_head += "base";
     log_head += " ";
-    log_head += "hex  timestamps absolute";
+    log_head += "dec  timestamps absolute";
     log_head += "\n";
     log_head += "internal events logged";
     log_head += "\n";
