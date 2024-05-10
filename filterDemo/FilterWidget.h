@@ -31,8 +31,10 @@ private:
     QList<QTreeWidgetItem*> m_linList;
     QList<QTreeWidgetItem*> m_fxrList;
     QButtonGroup m_directionGroup;
-    QButtonGroup m_typeGroup;
     QButtonGroup m_modeGroup;
+    QButtonGroup m_protocolGroup;
+    QButtonGroup m_typeGroup;
+
 
     void initUI();
     void onPortNamesChanged(const char* nameList);//端口变化处理
