@@ -63,7 +63,8 @@ QVariant TraceItem::data(int column)
             case 7: return m_dataFrame->rxMsg->isTx ? "Tx" : "Rx";
             case 8: return m_dataFrame->rxMsg->dataLeng;
             case 9: return m_dataFrame->getInfo();
-            case 10: return QByteArray((char*)m_dataFrame->rxMsg->data,m_dataFrame->rxMsg->dataLeng).toHex(' ');
+            case 10:return QByteArray((char*)m_dataFrame->rxMsg->data,m_dataFrame->rxMsg->dataLeng)
+                                                                        .toHex(' ').toUpper();
         }
     }
     return column < m_data.size() ? m_data[column] : QVariant();

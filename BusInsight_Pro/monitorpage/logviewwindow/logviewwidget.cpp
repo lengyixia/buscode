@@ -333,6 +333,7 @@ void LogViewWidget::onPrevSearchActTriggered()
 
 void LogViewWidget::onNextSearchActTriggered()
 {
+//    m_logViewModel->expandAllItems();
     searchText(true);
 }
 

@@ -1251,8 +1251,8 @@ typedef struct VBLLINDatabyteTimestampEvent_t
 /* HINT: this struct might be extended in future versions! */
 typedef struct VBLLINMessage2_t
 {
-  //VBLObjectHeader mHeader;                     /* object header */
-  VBLObjectHeader2 mHeader;
+  VBLObjectHeader mHeader;                     /* object header */
+//  VBLObjectHeader2 mHeader;
   VBLLINDatabyteTimestampEvent  mLinTimestampEvent;  /* LIN object header */
   BYTE            mData[8];                    /* data bytes. */
   WORD            mCRC;                        /* checksum byte */

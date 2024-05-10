@@ -235,7 +235,7 @@ std::shared_ptr<BusDataFrame> AscLogParser::parseObjectToFrame(QString &line)
             }
 
             strDataLen = fields.at(8 + dlcDeltOffset);
-            data_offset = 9 + dlcDeltOffset;
+            data_offset = 10 + dlcDeltOffset;
             dlcDeltOffset = 0;
 
             frame->rxMsg->option.CanOption.option |= 0x80;
@@ -362,6 +362,16 @@ std::shared_ptr<BusDataFrame> AscLogParser::parseObjectToFrame(QString &line)
 
         return frame;
     }
+}
+
+quint64 AscLogParser::getTimeStamp()
+{
+    return m_originalTimeStamp;
+}
+
+void AscLogParser::setTimeStamp(quint64 &time)
+{
+    m_originalTimeStamp = time;
 }
 
 qint64 AscLogParser::calRelativeTime(const QString &key, qint64 absolutTime)

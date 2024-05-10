@@ -364,6 +364,10 @@ void AscLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame, in
     writeSpace();
     writeWithFieldWidth(m_timeStampFieldWidth, trs_ts);
     writeSpace();
+
+    QByteArray byteArray = QByteArray::fromRawData(reinterpret_cast<const char*>(frame->rxMsg->data), frame->rxMsg->dataLeng);
+//    QString msgData = formatByteArray(&byteArray);
+    QString msgData;
     if (frame->rxMsg->option.CanOption.option & 0x80) {
         //QString msgId;
 
@@ -405,6 +409,7 @@ void AscLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame, in
         m_stream->setFieldAlignment(QTextStream::AlignRight);
         writeWithFieldWidth(m_canFdDataLenFieldWidth, DLC);
 
+        msgData = formatByteArray(&byteArray);
     } else {
         //f.chn "CAN 1" or "CAN 2"
         // CAN 1 -> 1
@@ -427,11 +432,10 @@ void AscLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame, in
         writeSpace();
         QString DLC = QString::number(dataSize2Dlc(frame->rxMsg->dataLeng), 16);
         writeWithFieldWidth(m_stdDataLenFieldWidth, DLC);
+
+        msgData = formatArray(&byteArray);
     }
     writeSpace();
-
-    QByteArray byteArray = QByteArray::fromRawData(reinterpret_cast<const char*>(frame->rxMsg->data), frame->rxMsg->dataLeng);
-    QString msgData = formatByteArray(&byteArray);
 
     m_stream->setFieldAlignment(QTextStream::AlignLeft);
     writeWithFieldWidth(msgData.size(), msgData);
@@ -570,6 +574,20 @@ QString AscLogWritter::formatByteArray(const QByteArray *pba)
     }
     return tempStr;
 }
+
+QString AscLogWritter::formatArray(const QByteArray *pba)
+{
+    QString tempStr;
+
+    for (int i = 0; i < pba->count(); i++)
+    {
+        tempStr.append(QString::number(pba->at(i)&0xFF));
+        if (i < pba->count()-1)
+            tempStr.append(" ");
+    }
+    return tempStr;
+}
+
 
 void AscLogWritter::writeHead()
 {

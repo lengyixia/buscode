@@ -28,6 +28,7 @@ protected:
     void run() override;
 
 private:
+    quint64 m_orignalAsctime = 0;
     bool m_running = true;
     QString m_logPath;
     int m_startIdx = 0;

@@ -69,6 +69,7 @@ private:
 
     QString formatHexNumber(uint64_t input);
     QString formatByteArray(const QByteArray *pba);
+    QString formatArray(const QByteArray* pba);
 private:
     QString m_fileName;
     int m_maxLogFileNumber; //日志个数（存满一个文件就往下一个文件存）
