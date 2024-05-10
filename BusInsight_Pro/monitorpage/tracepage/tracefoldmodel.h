@@ -16,6 +16,7 @@ public:
     void appendData(const std::shared_ptr<BusDataFrame> &dataframe) override;
     void removeAllData() override;
     void updateUi() override;
+    void updata();
 
 private:
     void updateChildItem(const QModelIndex &index);

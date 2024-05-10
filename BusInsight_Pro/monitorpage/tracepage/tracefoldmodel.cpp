@@ -24,8 +24,6 @@ void TraceFoldModel::removeAllData()
 
 void TraceFoldModel::updateUi()
 {
-    beginResetModel();
-
     for(auto it = m_cacheMap.begin();it!=m_cacheMap.end();++it)
     {
         const QString rName = it.key();
@@ -49,6 +47,11 @@ void TraceFoldModel::updateUi()
         }
     }
     m_cacheMap.clear();
+}
+
+void TraceFoldModel::updata()
+{
+    beginResetModel();
     endResetModel();
 }
 

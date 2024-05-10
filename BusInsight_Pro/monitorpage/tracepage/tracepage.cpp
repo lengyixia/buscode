@@ -342,7 +342,8 @@ void TracePage::onFilterDataChange()
 {
     if(!m_pauseAct->isChecked())
     {
-        getCurModel()->updateUi(); 
+        getCurModel()->updateUi();
+        m_foldModel->updata();
     }
     else
     {
