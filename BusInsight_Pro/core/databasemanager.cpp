@@ -119,14 +119,7 @@ ASAM::FIBEX::FBFrame *DataBaseManager::getFbFrame(const QString &chnName,int slo
 //根据端口名称和数据库路径进行数据库的加载
 void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, loadResultNotice noticeFunction)
 {
-    unLoadDatabase(chn);    //如果传入空路径，相当于解除绑定，返回true
-    if(dbName.isEmpty())
-    {
-        noticeFunction(1);
-        return;
-    }
-
-
+    unLoadDatabase(chn);    //解绑当前的数据库
     if(chn.type == Channel::CanChannel)
     {
         using DBCFile=Vector::DBC::File;
@@ -146,6 +139,8 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                 qDebug()<<"load  dbc over!";
 
                 m_dbFileMap[chn] = (void*)file;
+                m_dbFilePathMap.insert(chn.name,dbName);
+                emit networkDbUpdated(m_dbFileMap[chn],chn);
                 noticeFunction(1);
             }
             else
@@ -169,6 +164,8 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                 {
                 noticeFunction(1);
                 m_dbFileMap[chn] = (void*)file;
+                m_dbFilePathMap.insert(chn.name,dbName);
+                emit networkDbUpdated(m_dbFileMap[chn],chn);
             }
             else
             {
@@ -190,6 +187,8 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
             {
                 noticeFunction(1);
                 m_dbFileMap[chn] = (void*)file;
+                m_dbFilePathMap.insert(chn.name,dbName);
+                emit networkDbUpdated(m_dbFileMap[chn],chn);
                 //把数据库指针交给sdk
                 const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
                 if(!rChnName.isEmpty())
@@ -223,12 +222,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
     else
     {
         noticeFunction(1);
-        return;
     }
-
-    m_dbFilePathMap.insert(chn.name,dbName);
-    emit networkDbUpdated(m_dbFileMap[chn],chn);
-    return ;
 }
 
 //卸载对应端口的数据库
