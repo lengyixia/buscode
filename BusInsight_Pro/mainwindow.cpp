@@ -2,6 +2,7 @@
 #include "ui_mainwindow.h"
 #include <QDebug>
 #include <QButtonGroup>
+#include <QScopedPointer>
 
 #include "projectobject.h"
 #include "tracepage.h"
@@ -39,6 +40,8 @@
 #include "bscore.h"
 #include "appmessagebox.h"
 #include "customaction.h"
+#include "busyindicator.h"
+#include <qtconcurrentrun.h>
 
 extern bool isChinese;
 int MainWindow::cannums=0;
@@ -785,6 +788,14 @@ void MainWindow::openRecentProject(QAction *action)
         return;
     }
     if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
+    QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
+    // 计算居中位置
+    int xPos = (this->width() - indicator->width()) / 2;
+    int yPos = (this->height() - indicator->height()) / 2;
+
+    // 移动Widget到居中位置
+    indicator->move(xPos, yPos);
+    indicator->show();
     m_projectLoadHelper->loadProject(path);
 }
 
@@ -929,7 +940,7 @@ void MainWindow::newDefaultDiagsession()
     QString windowName = tr("Diagnostic Window %1").arg(m_diagNum);
     DiagnoseWindow *d = new DiagnoseWindow(windowName,cannums,linnums);
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(d);
-    createWorkWidnow(m_diagMenu,d,windowName,m_diagNum);
+    createWorkWidnow(m_diagMenu,d,windowName,m_diagNum,QSize(750,800));
 }
 
 void MainWindow::getLineNumbers(int &m_cannum, int &m_linnum)
@@ -986,12 +997,12 @@ void MainWindow::addPage(int idx, const QString &name)
 {
     QMdiArea *area = new QMdiArea(ui->tabWidget);
     area->setBackground(Qt::NoBrush);
-    ui->tabWidget->insertTab(idx,area,name);
 
     if(ui->tabWidget->count()==1)
     {
         m_curMdiArea = area;
     }
+    ui->tabWidget->insertTab(idx,area,name);
 }
 
 void MainWindow::setRecentProjectAction()
@@ -1201,6 +1212,14 @@ void MainWindow::on_actionOpen_Project_triggered()
     QString fileName = QFileDialog::getOpenFileName(this,tr("Open Project"),"./","(*.xml)");
     if(fileName.isEmpty()) return;
     if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
+    QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
+    // 计算居中位置
+    int xPos = (this->width() - indicator->width()) / 2;
+    int yPos = (this->height() - indicator->height()) / 2;
+
+    // 移动Widget到居中位置
+    indicator->move(xPos, yPos);
+    indicator->show();
     m_projectLoadHelper->loadProject(fileName);
     isOpenPro = false;
 }
@@ -1259,6 +1278,14 @@ void MainWindow::on_actionImport_Project_triggered()
         return;
     }
     if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
+    QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
+    // 计算居中位置
+    int xPos = (this->width() - indicator->width()) / 2;
+    int yPos = (this->height() - indicator->height()) / 2;
+
+    // 移动Widget到居中位置
+    indicator->move(xPos, yPos);
+    indicator->show();
     m_projectLoadHelper->loadProject(loadPath);
 }
 
