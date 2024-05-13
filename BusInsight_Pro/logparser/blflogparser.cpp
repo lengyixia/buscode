@@ -312,9 +312,9 @@ std::shared_ptr<BusDataFrame> AscLogParser::parseObjectToFrame(QString &line)
         frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
         frame->rxMsg->dataLeng = data.size();
         memcpy(frame->rxMsg->data,data,frame->rxMsg->dataLeng);
-        frame->absolutTime =  tsStr.toFloat() * 1000000;
+        frame->absolutTime =  tsStr.toDouble() * 1000000;
         frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
-        frame->currentTime = calCurrentTime(tsStr.toFloat() * 1000000);
+        frame->currentTime = calCurrentTime(tsStr.toDouble() * 1000000);
 
         return frame;
     }else {
@@ -367,9 +367,9 @@ std::shared_ptr<BusDataFrame> AscLogParser::parseObjectToFrame(QString &line)
         frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
         frame->rxMsg->dataLeng = data.size();
         memcpy(frame->rxMsg->data,data,frame->rxMsg->dataLeng);
-        frame->absolutTime =  tsStr.toFloat() * 1000000;
+        frame->absolutTime =  tsStr.toDouble() * 1000000;
         frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
-        frame->currentTime = calCurrentTime(tsStr.toFloat() * 1000000);
+        frame->currentTime = calCurrentTime(tsStr.toDouble() * 1000000);
 
         return frame;
     }
