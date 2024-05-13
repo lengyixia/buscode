@@ -74,14 +74,21 @@ void LogViewThread::readOneTextPageAscFramesToList()
         return;
     }
 
-    qint64 linesRead = 1;
+    qint64 linesRead = 0;
     std::shared_ptr<BusDataFrame> dataframe = nullptr;
 
     AscLogParser asp;
     asp.setTimeStamp(m_orignalAsctime);
 
     char buf[1024] = {0};
-    while (linesRead < CountPerPage &&
+    int CountPerPage1;
+    if(m_startIdx == 0)
+    {
+        CountPerPage1 = 9999;
+    }else{
+        CountPerPage1 = 10000;
+    }
+    while (linesRead < CountPerPage1 &&
            m_file.pos() != m_file.size() &&
            m_file.readLine(buf, sizeof(buf)) != -1) {
         QString str = QString::fromLocal8Bit(buf);
