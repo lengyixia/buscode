@@ -15,51 +15,29 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <layout class="QHBoxLayout" name="horizontalLayout">
-     <item>
-      <widget class="QPushButton" name="DiagSetting">
-       <property name="text">
-        <string>Setting</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="DiagnoseTask">
-       <property name="text">
-        <string>DiagnoseTask</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <spacer name="horizontalSpacer">
-       <property name="orientation">
-        <enum>Qt::Horizontal</enum>
-       </property>
-       <property name="sizeHint" stdset="0">
-        <size>
-         <width>40</width>
-         <height>20</height>
-        </size>
-       </property>
-      </spacer>
-     </item>
-    </layout>
-   </item>
-   <item>
-    <widget class="QStackedWidget" name="rootSstackWidget">
+    <widget class="QTabWidget" name="rootSstackWidget">
      <property name="currentIndex">
       <number>0</number>
      </property>
-     <widget class="QWidget" name="page">
+     <widget class="QWidget" name="rootSstackWidgetPage1" native="true">
+      <attribute name="title">
+       <string>Diagnostic Settings</string>
+      </attribute>
       <layout class="QVBoxLayout" name="verticalLayout_2">
        <item>
         <widget class="QTabWidget" name="settingTabWidget">
+         <property name="tabPosition">
+          <enum>QTabWidget::West</enum>
+         </property>
+         <property name="tabShape">
+          <enum>QTabWidget::Rounded</enum>
+         </property>
          <property name="currentIndex">
-          <number>1</number>
+          <number>0</number>
          </property>
          <widget class="QWidget" name="tab">
           <attribute name="title">
-           <string>TransferSetting</string>
+           <string> Protocol Setting</string>
           </attribute>
           <layout class="QVBoxLayout" name="verticalLayout_3">
            <item>
@@ -679,8 +657,8 @@
                       <rect>
                        <x>0</x>
                        <y>0</y>
-                       <width>888</width>
-                       <height>331</height>
+                       <width>860</width>
+                       <height>335</height>
                       </rect>
                      </property>
                      <layout class="QVBoxLayout" name="verticalLayout_7">
@@ -2254,7 +2232,7 @@
          </widget>
          <widget class="QWidget" name="tab_2">
           <attribute name="title">
-           <string>TesterSetting</string>
+           <string>Tester Setting</string>
           </attribute>
           <layout class="QVBoxLayout" name="verticalLayout_13">
            <item>
@@ -2463,7 +2441,10 @@
        </item>
       </layout>
      </widget>
-     <widget class="QWidget" name="page_2">
+     <widget class="QWidget" name="rootSstackWidgetPage2" native="true">
+      <attribute name="title">
+       <string>Diagnostic Task</string>
+      </attribute>
       <layout class="QVBoxLayout" name="verticalLayout_9" stretch="5,3">
        <property name="leftMargin">
         <number>0</number>

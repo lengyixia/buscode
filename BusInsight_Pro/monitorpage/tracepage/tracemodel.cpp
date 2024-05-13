@@ -288,6 +288,7 @@ QModelIndex TraceModel::searchText(const QString &text,bool findNext)
         m_modelIndexList.clear();
         m_curShowIndex = -1;
         qDebug() << "recursivelySearching";
+
         recursivelySearching(this,this->index(0,0).parent(),text,m_modelIndexList);
     }
     if(m_curShowIndex==-1) findNext = true;
