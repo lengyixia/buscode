@@ -71,11 +71,11 @@ void BsCore::log(const QString &msg)
 int BsCore::registerFuc(int type, const QString &fucName, const QString &para)
 {
     if (!m_registerFucMap.contains(static_cast<eventType>(type))) {
-        qDebug() << "registerFuc fail";
+        qDebug() << "registerFuc fail"<< fucName << para;
         return -1;
     }
     m_registerFucMap.value(static_cast<eventType>(type))(type, fucName, para);
-    qDebug() << "registerFuc success";
+    qDebug() << "registerFuc success" << fucName << para;
     return 0;
 }
 
@@ -142,7 +142,7 @@ int BsCore::deleteTimer(const QString &timerName, const QString &moduleName)
 int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
 {
     int bus = XCD_CONSTANTS::getBusIndex(busName);
-    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(curChannel);
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(busName);
     TxDataMessage message;
     message.m_Id.canId = slotID;
     message.dataLen = data.count();
@@ -536,7 +536,6 @@ void BsCore::registerSignalEvent(int /*type*/, const QString &fucName , const QS
             m_modulesInfo[m_currentModuleName].registerFucs[eSignal][elem] = fucName;
         }
     }
-
 }
 
 //! @param para formats example: "0x12", "0x12, 0x13", "messagename", "messagename1, messagename2"

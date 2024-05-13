@@ -57,7 +57,8 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
 {
     ui->setupUi(this);
     setWindowTitle(titile);
-    ui->stackedWidget_2->hide();
+//    ui->stackedWidget_2->hide();
+    ui->pushButton_3->hide();
     for(int i=0;i<canNum;i++){
         ui->busChannel->addItem(QString("CAN-%1").arg(i+1));
     }
@@ -95,6 +96,7 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
       //初始化页面
       ui->protocalBox->setCurrentIndex(basicSetting.protocol);
       ui->busChannel->setCurrentIndex(basicSetting.chanel);
+      ui->cmbTransportLayer->hide();
       ui->cmbTransportLayer->setCurrentIndex(basicSetting.udsprotocol);
       ui->DocanEnable->setChecked(basicSetting.enable);
 
@@ -291,6 +293,7 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     //初始化页面
     ui->protocalBox->setCurrentIndex(basicSetting.protocol);
     ui->busChannel->setCurrentIndex(basicSetting.chanel);
+    ui->cmbTransportLayer->hide();
     ui->cmbTransportLayer->setCurrentIndex(basicSetting.udsprotocol);
     ui->DocanEnable->setChecked(basicSetting.enable);
 
@@ -463,7 +466,7 @@ void DiagnoseWindow::on_protocalBox_currentIndexChanged(int index)
 {
     ui->busChannel->clear();
     ui->busChannel->setEnabled(index!=2);
-    ui->pushButton_3->setVisible(index!=2);
+//    ui->pushButton_3->setVisible(index!=2);
     ui->DocanEnable->setVisible(index!=2);
     ui->stackedWidget->setCurrentIndex(index);
 
@@ -478,6 +481,7 @@ void DiagnoseWindow::on_protocalBox_currentIndexChanged(int index)
 
         }
         ui->cmbTransportLayer->setCurrentIndex(0);
+        ui->cmbTransportLabel->setText("ISO15765-2");
         ui->stackedWidget_2->setCurrentIndex(0);
         ui->DocanEnable->setText("Enable Docan");
         break;
@@ -488,11 +492,13 @@ void DiagnoseWindow::on_protocalBox_currentIndexChanged(int index)
 
         }
         ui->cmbTransportLayer->setCurrentIndex(1);
+        ui->cmbTransportLabel->setText("ISO17987-2");
         ui->stackedWidget_2->setCurrentIndex(1);
         ui->DocanEnable->setText("Enable DoLin");
         break;
     case 2:
         ui->cmbTransportLayer->setCurrentIndex(2);
+        ui->cmbTransportLabel->setText("ISO13400-2");
         ui->stackedWidget_2->setCurrentIndex(2);
         ui->pushButton_3->hide();
         ui->groupBox_2->show();
