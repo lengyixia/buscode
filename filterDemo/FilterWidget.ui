@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>792</width>
-    <height>524</height>
+    <width>899</width>
+    <height>529</height>
    </rect>
   </property>
   <property name="font">
@@ -72,32 +72,58 @@
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_14">
           <item>
-           <layout class="QGridLayout" name="gridLayout">
-            <item row="1" column="0">
-             <widget class="QLabel" name="label_4">
-              <property name="text">
-               <string>Filter Mode:</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-              </property>
-             </widget>
-            </item>
+           <layout class="QFormLayout" name="formLayout_7">
             <item row="0" column="0">
              <widget class="QLabel" name="label">
               <property name="text">
                <string>Direction Filter:</string>
               </property>
               <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+               <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
               </property>
              </widget>
             </item>
-            <item row="1" column="2">
-             <widget class="QRadioButton" name="radioButton_blacklist">
+            <item row="0" column="1">
+             <widget class="QComboBox" name="comboBox_canDirection">
+              <item>
+               <property name="text">
+                <string>Only Send</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Only Rceive</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Both</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="label_4">
               <property name="text">
-               <string>Blacklist</string>
+               <string>Filter Mode:</string>
               </property>
+              <property name="alignment">
+               <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QComboBox" name="comboBox_canMode">
+              <item>
+               <property name="text">
+                <string>Whitelist</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Blacklist</string>
+               </property>
+              </item>
              </widget>
             </item>
             <item row="2" column="0">
@@ -106,56 +132,27 @@
                <string>Protocol:</string>
               </property>
               <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-              </property>
-             </widget>
-            </item>
-            <item row="0" column="1">
-             <widget class="QRadioButton" name="radioButton_onlyRx">
-              <property name="text">
-               <string>Only Receive</string>
-              </property>
-             </widget>
-            </item>
-            <item row="0" column="2">
-             <widget class="QRadioButton" name="radioButton_onlyTx">
-              <property name="text">
-               <string>Only Send</string>
+               <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
               </property>
              </widget>
             </item>
             <item row="2" column="1">
-             <widget class="QRadioButton" name="radioButton_onlyCan">
-              <property name="text">
-               <string>Only CAN</string>
-              </property>
-             </widget>
-            </item>
-            <item row="2" column="2">
-             <widget class="QRadioButton" name="radioButton_onlyCanFD">
-              <property name="text">
-               <string>Only CAN FD</string>
-              </property>
-             </widget>
-            </item>
-            <item row="1" column="1">
-             <widget class="QRadioButton" name="radioButton_whitelist">
-              <property name="text">
-               <string>Whitelist</string>
-              </property>
-              <property name="checked">
-               <bool>false</bool>
-              </property>
-             </widget>
-            </item>
-            <item row="0" column="3">
-             <widget class="QRadioButton" name="radioButton_bothDirect">
-              <property name="text">
-               <string>Both</string>
-              </property>
-              <property name="checked">
-               <bool>false</bool>
-              </property>
+             <widget class="QComboBox" name="comboBox_canProtocol">
+              <item>
+               <property name="text">
+                <string>Both</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Only CAN</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Only CAN FD</string>
+               </property>
+              </item>
              </widget>
             </item>
             <item row="3" column="0">
@@ -164,42 +161,27 @@
                <string>Filter Type:</string>
               </property>
               <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+               <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
               </property>
              </widget>
             </item>
             <item row="3" column="1">
-             <widget class="QRadioButton" name="radioButton_canIdSegment">
-              <property name="text">
-               <string>ID Segment</string>
-              </property>
-             </widget>
-            </item>
-            <item row="3" column="2">
-             <widget class="QRadioButton" name="radioButton_canMask">
-              <property name="text">
-               <string>Mask</string>
-              </property>
-             </widget>
-            </item>
-            <item row="3" column="3">
-             <widget class="QRadioButton" name="radioButton_canIdList">
-              <property name="text">
-               <string>ID List</string>
-              </property>
-              <property name="checked">
-               <bool>false</bool>
-              </property>
-             </widget>
-            </item>
-            <item row="2" column="3">
-             <widget class="QRadioButton" name="radioButton_bothProtocol">
-              <property name="text">
-               <string>Both</string>
-              </property>
-              <property name="checked">
-               <bool>false</bool>
-              </property>
+             <widget class="QComboBox" name="comboBox_canType">
+              <item>
+               <property name="text">
+                <string>ID Segment</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Mask</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>ID List</string>
+               </property>
+              </item>
              </widget>
             </item>
            </layout>
@@ -348,6 +330,11 @@
                      <string/>
                     </property>
                    </column>
+                   <column>
+                    <property name="text">
+                     <string/>
+                    </property>
+                   </column>
                   </widget>
                  </item>
                  <item>
@@ -368,22 +355,16 @@
                    <item>
                     <widget class="QPushButton" name="pushButton_newCanID">
                      <property name="text">
-                      <string>+</string>
+                      <string>Add ID</string>
                      </property>
                     </widget>
                    </item>
                    <item>
-                    <spacer name="horizontalSpacer_5">
-                     <property name="orientation">
-                      <enum>Qt::Horizontal</enum>
+                    <widget class="QPushButton" name="pushButton_clearCanIdList">
+                     <property name="text">
+                      <string>Clear List</string>
                      </property>
-                     <property name="sizeHint" stdset="0">
-                      <size>
-                       <width>40</width>
-                       <height>20</height>
-                      </size>
-                     </property>
-                    </spacer>
+                    </widget>
                    </item>
                   </layout>
                  </item>
@@ -462,71 +443,10 @@
          <layout class="QVBoxLayout" name="verticalLayout_19">
           <item>
            <layout class="QGridLayout" name="gridLayout_2">
-            <item row="0" column="3">
-             <widget class="QRadioButton" name="radioButton_linBothDirect">
-              <property name="text">
-               <string>Both</string>
-              </property>
-              <property name="checked">
-               <bool>false</bool>
-              </property>
-             </widget>
-            </item>
-            <item row="2" column="3">
-             <widget class="QRadioButton" name="radioButton_linIdList">
-              <property name="text">
-               <string>ID List</string>
-              </property>
-              <property name="checked">
-               <bool>false</bool>
-              </property>
-             </widget>
-            </item>
-            <item row="0" column="1">
-             <widget class="QRadioButton" name="radioButton_linOnlyRx">
-              <property name="text">
-               <string>Only Receive</string>
-              </property>
-             </widget>
-            </item>
-            <item row="2" column="2">
-             <widget class="QRadioButton" name="radioButton_linMask">
-              <property name="text">
-               <string>Mask</string>
-              </property>
-             </widget>
-            </item>
             <item row="2" column="0">
              <widget class="QLabel" name="label_12">
               <property name="text">
                <string>Filter Type:</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-              </property>
-             </widget>
-            </item>
-            <item row="1" column="1">
-             <widget class="QRadioButton" name="radioButton_linWhitelist">
-              <property name="text">
-               <string>Whitelist</string>
-              </property>
-              <property name="checked">
-               <bool>false</bool>
-              </property>
-             </widget>
-            </item>
-            <item row="2" column="1">
-             <widget class="QRadioButton" name="radioButton_linIdSegment">
-              <property name="text">
-               <string>ID Segment</string>
-              </property>
-             </widget>
-            </item>
-            <item row="1" column="0">
-             <widget class="QLabel" name="label_6">
-              <property name="text">
-               <string>Filter Mode:</string>
               </property>
               <property name="alignment">
                <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -550,11 +470,124 @@
               </property>
              </widget>
             </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="label_6">
+              <property name="text">
+               <string>Filter Mode:</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+              </property>
+             </widget>
+            </item>
             <item row="1" column="2">
              <widget class="QRadioButton" name="radioButton_linBlacklist">
               <property name="text">
                <string>Blacklist</string>
               </property>
+             </widget>
+            </item>
+            <item row="0" column="3">
+             <widget class="QRadioButton" name="radioButton_linBothDirect">
+              <property name="text">
+               <string>Both</string>
+              </property>
+              <property name="checked">
+               <bool>false</bool>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="2">
+             <widget class="QRadioButton" name="radioButton_linMask">
+              <property name="text">
+               <string>Mask</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QRadioButton" name="radioButton_linIdSegment">
+              <property name="text">
+               <string>ID Segment</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="3">
+             <widget class="QRadioButton" name="radioButton_linIdList">
+              <property name="text">
+               <string>ID List</string>
+              </property>
+              <property name="checked">
+               <bool>false</bool>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QRadioButton" name="radioButton_linOnlyRx">
+              <property name="text">
+               <string>Only Receive</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QRadioButton" name="radioButton_linWhitelist">
+              <property name="text">
+               <string>Whitelist</string>
+              </property>
+              <property name="checked">
+               <bool>false</bool>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="4">
+             <widget class="QComboBox" name="comboBox_canDirection_2">
+              <item>
+               <property name="text">
+                <string>Only Rceive</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Only Send</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Both</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item row="1" column="4">
+             <widget class="QComboBox" name="comboBox_canMode_2">
+              <item>
+               <property name="text">
+                <string>Whitelist</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Blacklist</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item row="2" column="4">
+             <widget class="QComboBox" name="comboBox_canType_2">
+              <item>
+               <property name="text">
+                <string>ID Segment</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Mask</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>ID List</string>
+               </property>
+              </item>
              </widget>
             </item>
            </layout>
@@ -817,6 +850,33 @@
          <layout class="QVBoxLayout" name="verticalLayout_24">
           <item>
            <layout class="QGridLayout" name="gridLayout_3">
+            <item row="2" column="0">
+             <widget class="QLabel" name="label_13">
+              <property name="text">
+               <string>Filter Type:</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="3">
+             <widget class="QRadioButton" name="radioButton_frIdList">
+              <property name="text">
+               <string>ID List</string>
+              </property>
+              <property name="checked">
+               <bool>false</bool>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QRadioButton" name="radioButton_frIdSegment">
+              <property name="text">
+               <string>ID Segment</string>
+              </property>
+             </widget>
+            </item>
             <item row="0" column="2">
              <widget class="QRadioButton" name="radioButton_frOnlyTx">
               <property name="text">
@@ -824,10 +884,30 @@
               </property>
              </widget>
             </item>
-            <item row="1" column="2">
-             <widget class="QRadioButton" name="radioButton_frBlacklist">
+            <item row="2" column="2">
+             <widget class="QRadioButton" name="radioButton_frMask">
               <property name="text">
-               <string>Blacklist</string>
+               <string>Mask</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="0">
+             <widget class="QLabel" name="label_10">
+              <property name="text">
+               <string>Direction Filter:</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="3">
+             <widget class="QRadioButton" name="radioButton_frBothDirect">
+              <property name="text">
+               <string>Both</string>
+              </property>
+              <property name="checked">
+               <bool>false</bool>
               </property>
              </widget>
             </item>
@@ -841,20 +921,10 @@
               </property>
              </widget>
             </item>
-            <item row="2" column="2">
-             <widget class="QRadioButton" name="radioButton_frMask">
+            <item row="1" column="2">
+             <widget class="QRadioButton" name="radioButton_frBlacklist">
               <property name="text">
-               <string>Mask</string>
-              </property>
-             </widget>
-            </item>
-            <item row="2" column="3">
-             <widget class="QRadioButton" name="radioButton_frIdList">
-              <property name="text">
-               <string>ID List</string>
-              </property>
-              <property name="checked">
-               <bool>false</bool>
+               <string>Blacklist</string>
               </property>
              </widget>
             </item>
@@ -875,41 +945,56 @@
               </property>
              </widget>
             </item>
-            <item row="0" column="0">
-             <widget class="QLabel" name="label_10">
-              <property name="text">
-               <string>Direction Filter:</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-              </property>
+            <item row="2" column="4">
+             <widget class="QComboBox" name="comboBox_canType_3">
+              <item>
+               <property name="text">
+                <string>ID Segment</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Mask</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>ID List</string>
+               </property>
+              </item>
              </widget>
             </item>
-            <item row="2" column="0">
-             <widget class="QLabel" name="label_13">
-              <property name="text">
-               <string>Filter Type:</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-              </property>
+            <item row="1" column="4">
+             <widget class="QComboBox" name="comboBox_canMode_3">
+              <item>
+               <property name="text">
+                <string>Whitelist</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Blacklist</string>
+               </property>
+              </item>
              </widget>
             </item>
-            <item row="2" column="1">
-             <widget class="QRadioButton" name="radioButton_frIdSegment">
-              <property name="text">
-               <string>ID Segment</string>
-              </property>
-             </widget>
-            </item>
-            <item row="0" column="3">
-             <widget class="QRadioButton" name="radioButton_frBothDirect">
-              <property name="text">
-               <string>Both</string>
-              </property>
-              <property name="checked">
-               <bool>false</bool>
-              </property>
+            <item row="0" column="4">
+             <widget class="QComboBox" name="comboBox_canDirection_3">
+              <item>
+               <property name="text">
+                <string>Only Rceive</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Only Send</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Both</string>
+               </property>
+              </item>
              </widget>
             </item>
            </layout>

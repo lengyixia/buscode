@@ -59,9 +59,6 @@ private slots:
     void on_pushButton_canUinstall_clicked();
     void on_pushButton_newCanID_clicked();
     void on_tableWidget_canIdList_customContextMenuRequested(const QPoint &pos);
-    void on_radioButton_canIdSegment_toggled(bool checked);
-    void on_radioButton_canMask_toggled(bool checked);
-    void on_radioButton_canIdList_toggled(bool checked);
     void on_radioButton_linIdSegment_toggled(bool checked);
     void on_radioButton_linMask_toggled(bool checked);
     void on_radioButton_linIdList_toggled(bool checked);
@@ -78,5 +75,7 @@ private slots:
     void on_pushButton_newLinID_clicked();
     void on_tableWidget_linIdList_customContextMenuRequested(const QPoint &pos);
     void on_tableWidget_frIdList_customContextMenuRequested(const QPoint &pos);
+    void on_comboBox_canType_currentIndexChanged(int index);
+    void on_pushButton_clearCanIdList_clicked();
 };
 #endif // FilterWidget_H
