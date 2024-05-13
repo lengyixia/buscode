@@ -701,7 +701,7 @@
                  <number>0</number>
                 </property>
                 <property name="currentIndex">
-                 <number>1</number>
+                 <number>2</number>
                 </property>
                 <widget class="QWidget" name="page_3">
                  <layout class="QVBoxLayout" name="verticalLayout_6">
@@ -728,7 +728,7 @@
                        <x>0</x>
                        <y>0</y>
                        <width>888</width>
-                       <height>354</height>
+                       <height>435</height>
                       </rect>
                      </property>
                      <layout class="QVBoxLayout" name="verticalLayout_7">
@@ -1292,10 +1292,10 @@
                        <x>0</x>
                        <y>0</y>
                        <width>888</width>
-                       <height>416</height>
+                       <height>435</height>
                       </rect>
                      </property>
-                     <widget class="QWidget" name="">
+                     <widget class="QWidget" name="layoutWidget">
                       <property name="geometry">
                        <rect>
                         <x>10</x>
@@ -1582,7 +1582,7 @@
                        <x>0</x>
                        <y>0</y>
                        <width>888</width>
-                       <height>416</height>
+                       <height>435</height>
                       </rect>
                      </property>
                      <layout class="QVBoxLayout" name="verticalLayout_12">
