@@ -245,8 +245,8 @@ AscLogWritter::AscLogWritter(const QString &fileName, int maxLogFileNumber, int 
     , m_mode(QIODevice::WriteOnly | QIODevice::Text)
     , m_stream(new QTextStream)
 {
-    openFile();
-    m_stream->setDevice(m_file);
+//    openFile();
+//    m_stream->setDevice(m_file);
     DLCMap.insert(1,"1");
     DLCMap.insert(2,"2");
     DLCMap.insert(3,"3");
@@ -276,13 +276,14 @@ AscLogWritter::~AscLogWritter()
 
 bool AscLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
 {
-    if(!m_bSuccess)
-    {
-        closeFile();
-        return false;
-    }
-
+//    if(!m_bSuccess)
+//    {
+//        closeFile();
+//        return false;
+//    }
     if (m_isFirstWrite) {
+        openFile();
+        m_stream->setDevice(m_file);
         if(m_file){
             m_isFirstWrite = false;
             m_firstTime = frame->currentTime;
@@ -299,13 +300,11 @@ bool AscLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
     else if(frame->rxMsg->protocol == BusFLEXRAY) writeFxrFrame(frame,chnIdx);
     else return true;
 
-    //如果文件大小限制 m_maxFileSize 大于零，并且当前文件大小 m_fileSize 超过了设置的最大文件大小，
-    //则需要进行文件滚动操作
-//    if ((m_maxLogFileSize > 0) && (m_fileSize > m_maxLogFileSize)) {
-//        if (!rollOver()) {
-//            return false;
-//        }
-//    }
+    //如果文件大小 m_fileSize 超过了设置的最大文件大小，
+    if(m_file->size() > m_maxLogFileSize * 1024 * 1024)
+    {
+        closeFile();
+    }
 
     return true;
 }
@@ -319,6 +318,9 @@ void AscLogWritter::closeFile()
         delete m_file;
         m_file = nullptr;
     }
+
+    m_isFirstWrite = true;
+    m_firstTime = 0;
 }
 
 bool AscLogWritter::openFile()
