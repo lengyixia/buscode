@@ -961,21 +961,22 @@ void BsCore::recvRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &dataf
 
 void BsCore::processMessage(const std::shared_ptr<BusDataFrame>& msg)
 {
-    FrameDataWrapper wrapper;
-    FrameData frame;
+    QByteArray test1(reinterpret_cast<char*>(msg->rxMsg->data),msg->rxMsg->dataLeng);
+    QString test = formatByteArray(&test1);
+    FrameData frame(QByteArray::fromStdString(test.toStdString()));
     frame.rid = msg->getId();
     frame.chn = msg->rxMsg->chnName;
     frame.name = msg->rxMsg->frameName;
     frame.dir = msg->rxMsg->isTx;
     frame.message_id = msg->getIdStr();
-    frame.data = QByteArray(reinterpret_cast<const char*>(msg->rxMsg->data), sizeof(msg->rxMsg->dataLeng));
+    frame.dataLen = QString::number(msg->rxMsg->dataLeng);
     frame.sigs = msg->sigMap;
     frame.brs = msg->getBrsStr();
     frame.error = msg->getInfo();
     frame.m_timestamp = msg->rxMsg->m_timestamp.alltime;
     frame.bus = msg->rxMsg->protocol;
-    wrapper.m_isRx = (bool)msg->rxMsg->isTx;
-    wrapper.m_fdPtr.reset(new FrameData(frame));
+    QSharedPointer<FrameData> framePtr = QSharedPointer<FrameData>::create(frame);
+    FrameDataWrapper wrapper(framePtr,(bool)msg->rxMsg->isTx);
 
     QString fucName = "";
     if (!getRegisterFucByModule(msg->vChnName, eMessage, wrapper.m_fdPtr->message_id, fucName)) {
@@ -987,21 +988,23 @@ void BsCore::processMessage(const std::shared_ptr<BusDataFrame>& msg)
 
 void BsCore::processSignal(const std::shared_ptr<BusDataFrame> &msg,const QString signame)
 {
-    FrameDataWrapper wrapper;
-    FrameData frame;
+    QByteArray test1(reinterpret_cast<char*>(msg->rxMsg->data),msg->rxMsg->dataLeng);
+    QString test = formatByteArray(&test1);
+    FrameData frame(QByteArray::fromStdString(test.toStdString()));
     frame.rid = msg->getId();
     frame.chn = msg->rxMsg->chnName;
     frame.name = msg->rxMsg->frameName;
     frame.dir = msg->rxMsg->isTx;
     frame.message_id = msg->getIdStr();
-    frame.data = QByteArray(reinterpret_cast<const char*>(msg->rxMsg->data), sizeof(msg->rxMsg->dataLeng));
+    frame.dataLen = QString::number(msg->rxMsg->dataLeng);
+    frame.data = QByteArray(reinterpret_cast<const char*>(msg->rxMsg->data), msg->rxMsg->dataLeng);
     frame.sigs = msg->sigMap;
     frame.brs = msg->getBrsStr();
     frame.error = msg->getInfo();
     frame.m_timestamp = msg->rxMsg->m_timestamp.alltime;
     frame.bus = msg->rxMsg->protocol;
-    wrapper.m_isRx = (bool)msg->rxMsg->isTx;
-    wrapper.m_fdPtr.reset(new FrameData(frame));
+    QSharedPointer<FrameData> framePtr = QSharedPointer<FrameData>::create(frame);
+    FrameDataWrapper wrapper(framePtr,(bool)msg->rxMsg->isTx);
 
     QString fucName = "";
     if (!getRegisterFucByModule(msg->vChnName, eSignal, signame, fucName)) {
@@ -1024,5 +1027,29 @@ void BsCore::logRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &datafr
             }
         }
     }
+}
+
+QString BsCore::formatHexNumber(uint64_t input)
+{
+    if (input < 256)
+        return QString::number(input, 16).toUpper().rightJustified(2,'0');
+    if (input < 65536)
+        return QString::number(input, 16).toUpper().rightJustified(4,'0');
+    if (input < 4294967296)
+        return QString::number(input, 16).toUpper().rightJustified(8,'0');
+    return QString::number(input, 16).toUpper().rightJustified(16,'0');
+}
+
+QString BsCore::formatByteArray(const QByteArray *pba)
+{
+    QString tempStr;
+
+    for (int i = 0; i < pba->count(); i++)
+    {
+        tempStr.append(formatHexNumber(pba->at(i)&0xFF));
+        if (i < pba->count()-1)
+            tempStr.append(" ");
+    }
+    return tempStr;
 }
 
