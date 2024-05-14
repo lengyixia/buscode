@@ -122,6 +122,8 @@ public:
 
     struct ModuleInfo
     {
+
+        ModuleInfo(const QString& name=""):m_currentModuleName(name){};
         // < key:eventType, value: < key:eventName, value:eventFucName > >
         QHash<BsCore::eventType, QHash<QString, QString>> registerFucs;
         // < key:timerName, value:QTimer pointer >
@@ -135,6 +137,7 @@ public:
         bool isLogging = false;
         QString logFileName;
         MsgFilter msgFilter;
+        QString m_currentModuleName;
 
     };
 

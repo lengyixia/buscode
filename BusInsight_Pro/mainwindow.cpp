@@ -1484,12 +1484,29 @@ void MainWindow::closeEvent(QCloseEvent *event)
     }
 }
 
+void MainWindow::resizeEvent(QResizeEvent *event)
+{
+    QMainWindow::resizeEvent(event);
+
+    QMdiArea *area = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
+    if(area)
+        area->setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
+    if (area)
+    {
+        if(ui->tileSubWindow->isChecked())
+            area->tileSubWindows();
+    }
+}
+
 void MainWindow::on_tileSubWindow_clicked(bool checked)
 {
     QMdiArea *area = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
+    if(area)
+        area->setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
     if(checked)
     {
         area->setMaximumSize(area->size());
+//        qDebug() << "area size : " << area->size();
         area->tileSubWindows();
     }
     else
