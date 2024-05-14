@@ -758,7 +758,7 @@ int BsCore::appendPassFilter(quint64 key, const QString &moduleName)
 
     m_modulesInfo[moduleName].msgFilter.appendBlockFilter(key);
 
-    QString stringNumber = "0x0" + QString::number(key,16).toUpper();
+    QString stringNumber = "0x" + QString::number(key,16).toUpper();
     auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
     QList<TracePage*> traceList = projectSave.getTracePageList();
     if(traceList.size() == 0)
@@ -784,7 +784,7 @@ int BsCore::removePassFilter(quint64 key, const QString &moduleName)
 
     m_modulesInfo[moduleName].msgFilter.removePassFilter(key);
 
-    QString stringNumber = "0x0" + QString::number(key,16).toUpper();
+    QString stringNumber = "0x" + QString::number(key,16).toUpper();
     auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
     QList<TracePage*> traceList = projectSave.getTracePageList();
     if(traceList.size() == 0)
@@ -809,7 +809,7 @@ int BsCore::clearPassFilter(const QString &moduleName)
 
     for(auto id : m_modulesInfo[moduleName].msgFilter.passFilters())
     {
-        QString stringNumber = "0x0" + QString::number(id,16).toUpper();
+        QString stringNumber = "0x" + QString::number(id,16).toUpper();
         auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
         QList<TracePage*> traceList = projectSave.getTracePageList();
         if(traceList.size() == 0)
@@ -835,7 +835,7 @@ int BsCore::appendBlockFilter(quint64 key, const QString &moduleName)
         return -1;
     }
 
-    QString stringNumber = "0x0" + QString::number(key,16).toUpper();
+    QString stringNumber = "0x" + QString::number(key,16).toUpper();
 
     qDebug() << "append block";
     m_modulesInfo[moduleName].msgFilter.appendBlockFilter(key);
@@ -867,7 +867,7 @@ int BsCore::removeBlockFilter(quint64 key, const QString &moduleName)
     qDebug() << "ublock event";
     m_modulesInfo[moduleName].msgFilter.removeBlockFilter(key);
 
-    QString stringNumber = "0x0" + QString::number(key,16).toUpper();
+    QString stringNumber = "0x" + QString::number(key,16).toUpper();
     auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
     QList<TracePage*> traceList = projectSave.getTracePageList();
     if(traceList.size() == 0)
@@ -894,7 +894,7 @@ int BsCore::clearBlockFilter(const QString &moduleName)
 
     for(auto id : m_modulesInfo[moduleName].msgFilter.blockFilters())
     {
-        QString stringNumber = "0x0" + QString::number(id,16).toUpper();
+        QString stringNumber = "0x" + QString::number(id,16).toUpper();
         auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
         QList<TracePage*> traceList = projectSave.getTracePageList();
         if(traceList.size() == 0)
@@ -997,7 +997,6 @@ void BsCore::processSignal(const std::shared_ptr<BusDataFrame> &msg,const QStrin
     frame.dir = msg->rxMsg->isTx;
     frame.message_id = msg->getIdStr();
     frame.dataLen = QString::number(msg->rxMsg->dataLeng);
-    frame.data = QByteArray(reinterpret_cast<const char*>(msg->rxMsg->data), msg->rxMsg->dataLeng);
     frame.sigs = msg->sigMap;
     frame.brs = msg->getBrsStr();
     frame.error = msg->getInfo();
