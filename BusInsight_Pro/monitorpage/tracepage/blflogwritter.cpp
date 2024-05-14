@@ -301,8 +301,10 @@ bool AscLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
     else return true;
 
     //如果文件大小 m_fileSize 超过了设置的最大文件大小，
-    if(m_file->size() > m_maxLogFileSize * 1024 * 1024)
+    if(m_file->size() > m_maxLogFileSize)
     {
+        qDebug() << "m_maxlogsize: "<<m_maxLogFileSize;
+        qDebug() << "size : "<< m_file->size();
         closeFile();
     }
 
