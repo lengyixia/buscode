@@ -21,7 +21,7 @@ FilterWidget::FilterWidget(QWidget *parent)
     , ui(new Ui::FilterWidget)
 {
     ui->setupUi(this);
-    setWindowTitle(tr("FilterWidget"));
+    setWindowTitle(tr("Filter Demo"));
     initUI();
 }
 
@@ -42,58 +42,14 @@ void FilterWidget::initUI()
     sainfo<<"wbGetAvaliableChns:"<<ret;
     ui->treeWidget_content->header()->setVisible(false);
 
+    ui->tableWidget_canIdList->horizontalHeader()->setSectionResizeMode(0,QHeaderView::Stretch);
+    ui->tableWidget_canIdList->horizontalHeader()->setSectionResizeMode(1,QHeaderView::Fixed);
 
-    m_directionGroup.addButton(ui->radioButton_onlyRx);
-    m_directionGroup.addButton(ui->radioButton_onlyTx);
-    ui->radioButton_bothDirect->setChecked(true);
-    m_directionGroup.addButton(ui->radioButton_bothDirect);
+    ui->tableWidget_linIdList->horizontalHeader()->setSectionResizeMode(0,QHeaderView::Stretch);
+    ui->tableWidget_linIdList->horizontalHeader()->setSectionResizeMode(1,QHeaderView::Fixed);
 
-    ui->radioButton_whitelist->setChecked(true);
-    m_modeGroup.addButton(ui->radioButton_whitelist);
-    m_modeGroup.addButton(ui->radioButton_blacklist);
-
-    m_protocolGroup.addButton(ui->radioButton_onlyCan);
-    m_protocolGroup.addButton(ui->radioButton_onlyCanFD);
-    ui->radioButton_bothProtocol->setChecked(true);
-    m_protocolGroup.addButton(ui->radioButton_bothProtocol);
-
-    m_typeGroup.addButton(ui->radioButton_canIdSegment);
-    m_typeGroup.addButton(ui->radioButton_canMask);
-    ui->radioButton_canIdList->setChecked(true);
-    m_typeGroup.addButton(ui->radioButton_canIdList);
-    //lin
-    m_linDirectionGroup.addButton(ui->radioButton_linOnlyRx);
-    m_linDirectionGroup.addButton(ui->radioButton_linOnlyTx);
-    ui->radioButton_linBothDirect->setChecked(true);
-    m_linDirectionGroup.addButton(ui->radioButton_linBothDirect);
-
-    ui->radioButton_linWhitelist->setChecked(true);
-    m_linModeGroup.addButton(ui->radioButton_linWhitelist);
-    m_linModeGroup.addButton(ui->radioButton_linBlacklist);
-
-    m_linTypeGroup.addButton(ui->radioButton_linIdSegment);
-    m_linTypeGroup.addButton(ui->radioButton_linMask);
-    ui->radioButton_linIdList->setChecked(true);
-    m_linTypeGroup.addButton(ui->radioButton_linIdList);
-
-    //fr
-    m_frDirectionGroup.addButton(ui->radioButton_frOnlyRx);
-    m_frDirectionGroup.addButton(ui->radioButton_frOnlyTx);
-    ui->radioButton_frBothDirect->setChecked(true);
-    m_frDirectionGroup.addButton(ui->radioButton_frBothDirect);
-
-    ui->radioButton_frWhitelist->setChecked(true);
-    m_frModeGroup.addButton(ui->radioButton_frWhitelist);
-    m_frModeGroup.addButton(ui->radioButton_frBlacklist);
-
-    m_frTypeGroup.addButton(ui->radioButton_frIdSegment);
-    m_frTypeGroup.addButton(ui->radioButton_frMask);
-    ui->radioButton_frIdList->setChecked(true);
-    m_frTypeGroup.addButton(ui->radioButton_frIdList);
-
-    ui->tableWidget_canIdList->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-    ui->tableWidget_linIdList->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-    ui->tableWidget_frIdList->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->tableWidget_frIdList->horizontalHeader()->setSectionResizeMode(0,QHeaderView::Stretch);
+    ui->tableWidget_frIdList->horizontalHeader()->setSectionResizeMode(1,QHeaderView::Fixed);
 
     ui->tableWidget_canIdList->horizontalHeader()->hide();
     ui->tableWidget_linIdList->horizontalHeader()->hide();
@@ -179,12 +135,20 @@ void FilterWidget::on_treeWidget_content_currentItemChanged(QTreeWidgetItem *cur
 {
     Q_UNUSED(previous);
 
-    //    if(current->type()==0)
-    //    {
-    //        ui->treeWidget_content->setCurrentItem(previous);
-    //        return;
-    //        //ui->stackedWidget_settings->setCurrentIndex(0);
-    //    }
+//    if(current->type()==0)
+//    {
+//        sabug;
+//        if(current->isExpanded())
+//        {
+//            ui->treeWidget_content->collapseItem(current);
+//        }
+//        else
+//        {
+//            ui->treeWidget_content->expandItem(current);
+//        }
+
+//        return;
+//    }
     if(current->type()==ItemType::CanChild)
     {
         ui->groupBox_canMain->setTitle(current->text(0));
@@ -208,27 +172,20 @@ void FilterWidget::on_treeWidget_content_currentItemChanged(QTreeWidgetItem *cur
 
 void FilterWidget::on_pushButton_canApply_clicked()
 {
-
     const auto&& curPortName{ui->groupBox_canMain->title().toLatin1()};
-
     wbMessageFilter filter;
+
     //direction filter
-    if(ui->radioButton_bothDirect->isChecked())
-    {
-        filter.directionFilter=2;
-    }
-    else if(ui->radioButton_onlyRx->isChecked())
-    {
-        filter.directionFilter=1;
-    }
-    else
-    {
-        filter.directionFilter=0;
-    }
+    filter.directionFilter=ui->comboBox_canDirection->currentIndex();
+    //filter mode
+    filter.filterMode=ui->comboBox_canMode->currentIndex();
+    //protocol
+    filter.protocol=ui->comboBox_canProtocol->currentIndex();
     //filter type
-    if(ui->radioButton_canIdList->isChecked())
+    filter.filterType=ui->comboBox_canType->currentIndex();
+    if(filter.filterType==2)
     {
-        filter.filterType=2;
+
         const auto&& idLen{ui->tableWidget_canIdList->rowCount()};
         if(idLen==0)
         {
@@ -251,7 +208,7 @@ void FilterWidget::on_pushButton_canApply_clicked()
         filter.idLeng=idLen;
         filter.idList=filterIDList;
     }
-    else if(ui->radioButton_canMask->isChecked())
+    else if(filter.filterType==1)
     {
         filter.filterType=1;
 
@@ -274,7 +231,7 @@ void FilterWidget::on_pushButton_canApply_clicked()
         filter.idLeng=2;
         filter.idList=filterIDList;
     }
-    else if(ui->radioButton_canIdSegment->isChecked())
+    else if(filter.filterType==0)
     {
         filter.filterType=0;
 
@@ -298,36 +255,6 @@ void FilterWidget::on_pushButton_canApply_clicked()
         filter.idList=filterIDList;
     }
 
-    //filter mode
-    if(ui->radioButton_blacklist->isChecked())
-    {
-        filter.filterMode=1;
-    }
-    else if(ui->radioButton_whitelist->isChecked())
-    {
-        filter.filterMode=0;
-    }
-    //protocol
-    if(ui->radioButton_onlyCanFD->isChecked())
-    {
-        filter.protocol=2;
-    }
-    else if(ui->radioButton_onlyCan->isChecked())
-    {
-        filter.protocol=1;
-    }
-    else if(ui->radioButton_bothProtocol->isChecked())
-    {
-        filter.protocol=0;//both
-    }
-
-//    MessageID filterIDList[3];
-//    filterIDList[0].canId=1;
-//    filterIDList[1].canId=2;
-//    filterIDList[2].canId=3;
-//    filter.idList=filterIDList;
-//    filter.idLeng=3;
-    //sabug<<"filter.idList[3]:"<<Qt::hex<<filter.idList[3].canId;
     auto ret{wbOpenChn(curPortName.data(),1000)};
     sainfo<<"wbOpenChn:"<<ret;
     sabug<<"curPortName:"<<curPortName;
@@ -341,67 +268,41 @@ void FilterWidget::canRefresh()
     auto ret{wbOpenChn(ui->groupBox_canMain->title().toLatin1().data(),1000)};
     sainfo<<"wbOpenChn:"<<ret;
     wbMessageFilter filter;
-    ret=wbGetCanRecvFilter(ui->groupBox_canMain->title().toLatin1().data(),&filter);
+    ret=wbGetRecvFilter(ui->groupBox_canMain->title().toLatin1().data(),&filter);
     sabug<<"wbGetCanRecvFilter:"<<ret;
     if(ret!=0)
         return;
-
-    if(filter.directionFilter==2)
-    {
-        ui->radioButton_bothDirect->setChecked(true);
-    }
-    else if(filter.directionFilter==1)
-    {
-        ui->radioButton_onlyRx->setChecked(true);
-    }
-    else
-    {
-        ui->radioButton_onlyTx->setChecked(true);
-    }
-
+    //direction
+    ui->comboBox_canDirection->setCurrentIndex(filter.directionFilter);
+    ui->comboBox_canMode->setCurrentIndex(filter.filterMode);
+    ui->comboBox_canProtocol->setCurrentIndex(filter.protocol);
+    ui->comboBox_canType->setCurrentIndex(filter.filterType);
     sabug<<"filter.filterType:"<<filter.filterType;
+
     if(filter.filterType==2)
     {
         clearIdListTable(ui->tableWidget_canIdList);
-        ui->radioButton_canIdList->setChecked(true);
         for(wb_uint32_t i{0};i!=filter.idLeng;++i)
         {
             ui->tableWidget_canIdList->insertRow(ui->tableWidget_canIdList->rowCount());
             auto newItem{new QTableWidgetItem{QString::number(filter.idList[i].canId,16)}};
             ui->tableWidget_canIdList->setItem(ui->tableWidget_canIdList->rowCount()-1,0,newItem);
+            auto deleteItem{new QPushButton{tr("Delete")}};
+            connect(deleteItem,&QPushButton::clicked,[&](){
+                ui->tableWidget_canIdList->removeRow(ui->tableWidget_canIdList->currentRow());
+            });
+            ui->tableWidget_canIdList->setCellWidget(ui->tableWidget_canIdList->rowCount()-1,1,deleteItem);
         }
     }
     else if(filter.filterType==1)
     {
-        ui->radioButton_canMask->setChecked(true);
         ui->lineEdit_idMask->setText(QString::number(filter.idList[1].canId,16));
         ui->lineEdit_idTemplate->setText(QString::number(filter.idList[0].canId,16));
     }
     else if(filter.filterType==0)
     {
-        ui->radioButton_canIdSegment->setChecked(true);
         ui->lineEdit_beginID->setText(QString::number(filter.idList[0].canId,16));
         ui->lineEdit_endID->setText(QString::number(filter.idList[1].canId,16));
-    }
-
-    if(filter.filterMode==1)
-    {
-        ui->radioButton_blacklist->setChecked(true);
-    }
-    else
-        ui->radioButton_whitelist->setChecked(true);
-
-    if(filter.protocol==2)
-    {
-        ui->radioButton_onlyCanFD->setChecked(true);
-    }
-    else if(filter.protocol==1)
-    {
-        ui->radioButton_onlyCan->setChecked(true);
-    }
-    else if(filter.protocol)
-    {
-        ui->radioButton_bothProtocol->setChecked(true);
     }
 }
 
@@ -442,6 +343,11 @@ void FilterWidget::on_pushButton_newCanID_clicked()
     ui->tableWidget_canIdList->insertRow(ui->tableWidget_canIdList->rowCount());
     auto newItem{new QTableWidgetItem};
     ui->tableWidget_canIdList->setItem(ui->tableWidget_canIdList->rowCount()-1,0,newItem);
+    auto deleteItem{new QPushButton{tr("Delete")}};
+    connect(deleteItem,&QPushButton::clicked,[&](){
+        ui->tableWidget_canIdList->removeRow(ui->tableWidget_canIdList->currentRow());
+    });
+    ui->tableWidget_canIdList->setCellWidget(ui->tableWidget_canIdList->rowCount()-1,1,deleteItem);
 }
 
 void FilterWidget::on_tableWidget_canIdList_customContextMenuRequested(const QPoint &pos)
@@ -460,76 +366,18 @@ void FilterWidget::on_tableWidget_canIdList_customContextMenuRequested(const QPo
 
 }
 
-void FilterWidget::on_radioButton_canIdSegment_toggled(bool checked)
-{
-    if(checked)
-    {
-        ui->stackedWidget_filterType->setCurrentIndex(0);
-    }
-}
-
-void FilterWidget::on_radioButton_canMask_toggled(bool checked)
-{
-    if(checked)
-    {
-        ui->stackedWidget_filterType->setCurrentIndex(1);
-    }
-}
-
-void FilterWidget::on_radioButton_canIdList_toggled(bool checked)
-{
-    if(checked)
-    {
-        ui->stackedWidget_filterType->setCurrentIndex(2);
-    }
-}
-
-void FilterWidget::on_radioButton_linIdSegment_toggled(bool checked)
-{
-    if(checked)
-    {
-        ui->stackedWidget_linFilterType->setCurrentIndex(0);
-    }
-}
-
-void FilterWidget::on_radioButton_linMask_toggled(bool checked)
-{
-    if(checked)
-    {
-        ui->stackedWidget_linFilterType->setCurrentIndex(1);
-    }
-}
-
-void FilterWidget::on_radioButton_linIdList_toggled(bool checked)
-{
-    if(checked)
-    {
-        ui->stackedWidget_linFilterType->setCurrentIndex(2);
-    }
-}
-
 void FilterWidget::on_pushButton_linInstall_clicked()
-{
+{ 
     const auto&& curPortName{ui->groupBox_linMain->title().toLatin1()};
-
     wbMessageFilter filter;
     //direction filter
-    if(ui->radioButton_linBothDirect->isChecked())
-    {
-        filter.directionFilter=2;
-    }
-    else if(ui->radioButton_linOnlyRx->isChecked())
-    {
-        filter.directionFilter=1;
-    }
-    else
-    {
-        filter.directionFilter=0;
-    }
+    filter.directionFilter=ui->comboBox_linDirection->currentIndex();
+    //filter mode
+    filter.filterMode=ui->comboBox_linMode->currentIndex();
     //filter type
-    if(ui->radioButton_linIdList->isChecked())
+    filter.filterType=ui->comboBox_linType->currentIndex();
+    if(filter.filterType==2)
     {
-        filter.filterType=2;
         const auto&& idLen{ui->tableWidget_linIdList->rowCount()};
         if(idLen==0)
         {
@@ -552,12 +400,9 @@ void FilterWidget::on_pushButton_linInstall_clicked()
         filter.idLeng=idLen;
         filter.idList=filterIDList;
     }
-    else if(ui->radioButton_linMask->isChecked())
+    else if(filter.filterType==1)
     {
-        filter.filterType=1;
-
         auto filterIDList{new MessageID[2]};
-
         bool castOK{false};
         filterIDList[0].linId.linId=ui->lineEdit_linIdTemplate->text().toUInt(&castOK,16);//***
         if(castOK==false)
@@ -575,7 +420,7 @@ void FilterWidget::on_pushButton_linInstall_clicked()
         filter.idLeng=2;
         filter.idList=filterIDList;
     }
-    else if(ui->radioButton_linIdSegment->isChecked())
+    else if(filter.filterType==0)
     {
         filter.filterType=0;
         auto filterIDList{new MessageID[2]};
@@ -597,21 +442,8 @@ void FilterWidget::on_pushButton_linInstall_clicked()
         filter.idLeng=2;
         filter.idList=filterIDList;
     }
-
-    //filter mode
-    if(ui->radioButton_linBlacklist->isChecked())
-    {
-        filter.filterMode=1;
-    }
-    else if(ui->radioButton_linWhitelist->isChecked())
-    {
-        filter.filterMode=0;
-    }
-
     auto ret{wbOpenChn(curPortName.data(),1000)};
     sainfo<<"wbOpenChn:"<<ret;
-    sabug<<"curPortName:"<<curPortName;
-    sabug<<"filter.filterType:"<<filter.filterType;
     ret=wbSetLinRecvFilter(curPortName.data(),&filter);
     sainfo<<"wbSetRecvFilter:"<<ret;
 }
@@ -621,55 +453,42 @@ void FilterWidget::on_pushButton_linRefresh_clicked()
     auto ret{wbOpenChn(ui->groupBox_linMain->title().toLatin1().data(),1000)};
     sainfo<<"wbOpenChn:"<<ret;
     wbMessageFilter filter;
-    ret=wbGetCanRecvFilter(ui->groupBox_linMain->title().toLatin1().data(),&filter);//***
+    ret=wbGetRecvFilter(ui->groupBox_linMain->title().toLatin1().data(),&filter);//***
     sabug<<"wbGetCanRecvFilter:"<<ret;
     if(ret!=0)
         return;
 
-    if(filter.directionFilter==2)
-    {
-        ui->radioButton_linBothDirect->setChecked(true);
-    }
-    else if(filter.directionFilter==1)
-    {
-        ui->radioButton_linOnlyRx->setChecked(true);
-    }
-    else
-    {
-        ui->radioButton_linOnlyTx->setChecked(true);
-    }
+    //direction
+    ui->comboBox_linDirection->setCurrentIndex(filter.directionFilter);
+    ui->comboBox_linMode->setCurrentIndex(filter.filterMode);
+    ui->comboBox_linType->setCurrentIndex(filter.filterType);
 
     sabug<<"filter.filterType:"<<filter.filterType;
     if(filter.filterType==2)
     {
         clearIdListTable(ui->tableWidget_linIdList);
-        ui->radioButton_linIdList->setChecked(true);
         for(wb_uint32_t i{0};i!=filter.idLeng;++i)
         {
             ui->tableWidget_linIdList->insertRow(ui->tableWidget_linIdList->rowCount());
             auto newItem{new QTableWidgetItem{QString::number(filter.idList[i].linId.linId,16)}};
             ui->tableWidget_linIdList->setItem(ui->tableWidget_linIdList->rowCount()-1,0,newItem);
+            auto deleteItem{new QPushButton{tr("Delete")}};
+            connect(deleteItem,&QPushButton::clicked,[&](){
+                ui->tableWidget_linIdList->removeRow(ui->tableWidget_linIdList->currentRow());
+            });
+            ui->tableWidget_linIdList->setCellWidget(ui->tableWidget_linIdList->rowCount()-1,1,deleteItem);
         }
     }
     else if(filter.filterType==1)
     {
-        ui->radioButton_linMask->setChecked(true);
         ui->lineEdit_linIdMask->setText(QString::number(filter.idList[1].linId.linId,16));
         ui->lineEdit_linIdTemplate->setText(QString::number(filter.idList[0].linId.linId,16));
     }
     else if(filter.filterType==0)
     {
-        ui->radioButton_linIdSegment->setChecked(true);
         ui->lineEdit_linBeginID->setText(QString::number(filter.idList[0].linId.linId,16));
         ui->lineEdit_linEndID->setText(QString::number(filter.idList[1].linId.linId,16));
     }
-
-    if(filter.filterMode==1)
-    {
-        ui->radioButton_linBlacklist->setChecked(true);
-    }
-    else
-        ui->radioButton_linWhitelist->setChecked(true);
 }
 
 void FilterWidget::on_pushButton_linUinstall_clicked()
@@ -685,55 +504,42 @@ void FilterWidget::on_pushButton_frRefresh_clicked()
     auto ret{wbOpenChn(ui->groupBox_frMain->title().toLatin1().data(),1000)};
     sainfo<<"wbOpenChn:"<<ret;
     wbMessageFilter filter;
-    ret=wbGetFrRecvFilter(ui->groupBox_frMain->title().toLatin1().data(),&filter);//***
+    ret=wbGetRecvFilter(ui->groupBox_frMain->title().toLatin1().data(),&filter);//***
     sabug<<"wbGetCanRecvFilter:"<<ret;
     if(ret!=0)
         return;
 
-    if(filter.directionFilter==2)
-    {
-        ui->radioButton_frBothDirect->setChecked(true);
-    }
-    else if(filter.directionFilter==1)
-    {
-        ui->radioButton_frOnlyRx->setChecked(true);
-    }
-    else
-    {
-        ui->radioButton_frOnlyTx->setChecked(true);
-    }
-
+    //direction
+    ui->comboBox_frDirection->setCurrentIndex(filter.directionFilter);
+    ui->comboBox_frMode->setCurrentIndex(filter.filterMode);
+    ui->comboBox_frType->setCurrentIndex(filter.filterType);
     sabug<<"filter.filterType:"<<filter.filterType;
     if(filter.filterType==2)
     {
         clearIdListTable(ui->tableWidget_frIdList);
-        ui->radioButton_frIdList->setChecked(true);
         for(wb_uint32_t i{0};i!=filter.idLeng;++i)
         {
             ui->tableWidget_frIdList->insertRow(ui->tableWidget_frIdList->rowCount());
             auto newItem{new QTableWidgetItem{QString::number(filter.idList[i].flexrayId.slotId,16)}};
             ui->tableWidget_frIdList->setItem(ui->tableWidget_frIdList->rowCount()-1,0,newItem);
+            auto deleteItem{new QPushButton{tr("Delete")}};
+            connect(deleteItem,&QPushButton::clicked,[&](){
+                ui->tableWidget_frIdList->removeRow(ui->tableWidget_frIdList->currentRow());
+            });
+            ui->tableWidget_frIdList->setCellWidget(ui->tableWidget_frIdList->rowCount()-1,1,deleteItem);
+
         }
     }
     else if(filter.filterType==1)
     {
-        ui->radioButton_frMask->setChecked(true);
         ui->lineEdit_frIdMask->setText(QString::number(filter.idList[1].flexrayId.slotId,16));
         ui->lineEdit_frIdTemplate->setText(QString::number(filter.idList[0].flexrayId.slotId,16));
     }
     else if(filter.filterType==0)
     {
-        ui->radioButton_frIdSegment->setChecked(true);
         ui->lineEdit_frBeginID->setText(QString::number(filter.idList[0].flexrayId.slotId,16));
         ui->lineEdit_frEndID->setText(QString::number(filter.idList[1].flexrayId.slotId,16));
     }
-
-    if(filter.filterMode==1)
-    {
-        ui->radioButton_frBlacklist->setChecked(true);
-    }
-    else
-        ui->radioButton_frWhitelist->setChecked(true);
 }
 
 void FilterWidget::on_pushButton_frUinstall_clicked()
@@ -750,22 +556,14 @@ void FilterWidget::on_pushButton_frInstall_clicked()
 
     wbMessageFilter filter;
     //direction filter
-    if(ui->radioButton_frBothDirect->isChecked())
-    {
-        filter.directionFilter=2;
-    }
-    else if(ui->radioButton_frOnlyRx->isChecked())
-    {
-        filter.directionFilter=1;
-    }
-    else
-    {
-        filter.directionFilter=0;
-    }
+    filter.directionFilter=ui->comboBox_frDirection->currentIndex();
+    //filter mode
+    filter.filterMode=ui->comboBox_frMode->currentIndex();
     //filter type
-    if(ui->radioButton_frIdList->isChecked())
+    filter.filterType=ui->comboBox_frType->currentIndex();
+    //filter type
+    if(filter.filterType==2)
     {
-        filter.filterType=2;
         const auto&& idLen{ui->tableWidget_frIdList->rowCount()};
         if(idLen==0)
         {
@@ -788,9 +586,8 @@ void FilterWidget::on_pushButton_frInstall_clicked()
         filter.idLeng=idLen;
         filter.idList=filterIDList;
     }
-    else if(ui->radioButton_frMask->isChecked())
+    else if(filter.filterType==1)
     {
-        filter.filterType=1;
 
         auto filterIDList{new MessageID[2]};
 
@@ -811,9 +608,8 @@ void FilterWidget::on_pushButton_frInstall_clicked()
         filter.idLeng=2;
         filter.idList=filterIDList;
     }
-    else if(ui->radioButton_frIdSegment->isChecked())
+    else if(filter.filterType==0)
     {
-        filter.filterType=0;
         auto filterIDList{new MessageID[2]};
 
         bool castOK{false};
@@ -833,47 +629,10 @@ void FilterWidget::on_pushButton_frInstall_clicked()
         filter.idLeng=2;
         filter.idList=filterIDList;
     }
-
-    //filter mode
-    if(ui->radioButton_frBlacklist->isChecked())
-    {
-        filter.filterMode=1;
-    }
-    else if(ui->radioButton_frWhitelist->isChecked())
-    {
-        filter.filterMode=0;
-    }
-
     auto ret{wbOpenChn(curPortName.data(),1000)};
-    sainfo<<"wbOpenChn:"<<ret;
-    sabug<<"curPortName:"<<curPortName;
     sabug<<"filter.filterType:"<<filter.filterType;
     ret=wbSetFrRecvFilter(curPortName.data(),&filter);
     sainfo<<"wbSetRecvFilter:"<<ret;
-}
-
-void FilterWidget::on_radioButton_frIdList_toggled(bool checked)
-{
-    if(checked)
-    {
-        ui->stackedWidget_frFilterType->setCurrentIndex(2);
-    }
-}
-
-void FilterWidget::on_radioButton_frMask_toggled(bool checked)
-{
-    if(checked)
-    {
-        ui->stackedWidget_frFilterType->setCurrentIndex(1);
-    }
-}
-
-void FilterWidget::on_radioButton_frIdSegment_toggled(bool checked)
-{
-    if(checked)
-    {
-        ui->stackedWidget_frFilterType->setCurrentIndex(0);
-    }
 }
 
 void FilterWidget::on_pushButton_newfrID_clicked()
@@ -881,6 +640,11 @@ void FilterWidget::on_pushButton_newfrID_clicked()
     ui->tableWidget_frIdList->insertRow(ui->tableWidget_frIdList->rowCount());
     auto newItem{new QTableWidgetItem};
     ui->tableWidget_frIdList->setItem(ui->tableWidget_frIdList->rowCount()-1,0,newItem);
+    auto deleteItem{new QPushButton{tr("Delete")}};
+    connect(deleteItem,&QPushButton::clicked,[&](){
+        ui->tableWidget_frIdList->removeRow(ui->tableWidget_frIdList->currentRow());
+    });
+    ui->tableWidget_frIdList->setCellWidget(ui->tableWidget_frIdList->rowCount()-1,1,deleteItem);
 }
 
 void FilterWidget::on_pushButton_newLinID_clicked()
@@ -888,6 +652,11 @@ void FilterWidget::on_pushButton_newLinID_clicked()
     ui->tableWidget_linIdList->insertRow(ui->tableWidget_linIdList->rowCount());
     auto newItem{new QTableWidgetItem};
     ui->tableWidget_linIdList->setItem(ui->tableWidget_linIdList->rowCount()-1,0,newItem);
+    auto deleteItem{new QPushButton{tr("Delete")}};
+    connect(deleteItem,&QPushButton::clicked,[&](){
+        ui->tableWidget_linIdList->removeRow(ui->tableWidget_linIdList->currentRow());
+    });
+    ui->tableWidget_linIdList->setCellWidget(ui->tableWidget_linIdList->rowCount()-1,1,deleteItem);
 }
 
 void FilterWidget::on_tableWidget_linIdList_customContextMenuRequested(const QPoint &pos)
@@ -918,4 +687,45 @@ void FilterWidget::on_tableWidget_frIdList_customContextMenuRequested(const QPoi
         clearIdListTable(ui->tableWidget_frIdList);
     });
     menu.exec(QCursor::pos());
+}
+
+void FilterWidget::on_comboBox_canType_currentIndexChanged(int index)
+{
+    ui->stackedWidget_filterType->setCurrentIndex(index);
+}
+
+void FilterWidget::on_pushButton_clearCanIdList_clicked()
+{
+    clearIdListTable(ui->tableWidget_canIdList);
+}
+
+void FilterWidget::on_pushButton_clearLinIdList_clicked()
+{
+    clearIdListTable(ui->tableWidget_linIdList);
+}
+
+void FilterWidget::on_comboBox_linType_currentIndexChanged(int index)
+{
+    ui->stackedWidget_linFilterType->setCurrentIndex(index);
+}
+
+void FilterWidget::on_pushButton_clearFrIdList_clicked()
+{
+    clearIdListTable(ui->tableWidget_frIdList);
+}
+
+void FilterWidget::on_comboBox_frType_currentIndexChanged(int index)
+{
+    ui->stackedWidget_frFilterType->setCurrentIndex(index);
+}
+
+void FilterWidget::on_treeWidget_content_itemClicked(QTreeWidgetItem *item, int column)
+{
+    if(column==0)
+    {
+        if(item->isExpanded())
+        item->setExpanded(false);
+        else
+            item->setExpanded(true);
+    }
 }

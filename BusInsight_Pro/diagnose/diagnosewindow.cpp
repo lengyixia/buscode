@@ -56,6 +56,7 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     canNum(canm),linNum(linm)
 {
     ui->setupUi(this);
+    ui->rootSstackWidget->setCurrentIndex(0);
     setWindowTitle(titile);
     for(int i=0;i<canNum;i++){
         ui->busChannel->addItem(QString("CAN-%1").arg(i+1));

@@ -1057,7 +1057,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
             ui->canFreq1->setCurrentIndex(ui->canFreq1->findData(sample.baudrate));
         }
 
-        ui->cbCan1BtRate->setCurrentIndex(ui->cbCan1BtRate->findData(sample.baudrate));
+//        ui->cbCan1BtRate->setCurrentIndex(ui->cbCan1BtRate->findData(sample.baudrate));
         int num=getSampleList(rChnName,sample.baudrate,false);
         if(num)
         {
@@ -1104,7 +1104,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
             ui->fdDataFreq1->setCurrentIndex(ui->fdDataFreq1->findData(sample.baudrate));
         }
 
-        ui->cbCan1FDBtRate->setCurrentIndex(ui->cbCan1FDBtRate->findData(sample.baudrate));
+//        ui->cbCan1FDBtRate->setCurrentIndex(ui->cbCan1FDBtRate->findData(sample.baudrate));
         int num=getSampleList(rChnName,sample.baudrate,true);
         if(num)
         {
@@ -1154,7 +1154,7 @@ void DeviceConfig::configureCanSettings()
         {
             SamplePoint sample;
             memset(&sample,0,sizeof(sample));
-            sample.baudrate = ui->cbCan1BtRate->currentData().toLongLong();
+            sample.baudrate = ui->canFreq1->currentData().toLongLong();
             sample.sample = ui->leCan1BtSpt->currentData().toFloat();
             sample.pro_seg = ui->leCan1BtPrs->text().toUInt();
             sample.phase_seg1 = ui->leCan1BtPs1->text().toUInt();
@@ -1188,7 +1188,7 @@ void DeviceConfig::configureCanSettings()
         {
             SamplePoint sample;
             memset(&sample,0,sizeof(sample));
-            sample.baudrate = ui->cbCan1FDBtRate->currentData().toULongLong();
+            sample.baudrate = ui->fdDataFreq1->currentData().toULongLong();
             sample.sample = ui->leCan1FDBtSpt->currentData().toFloat();
             sample.pro_seg = ui->leCan1FDBtPrs->text().toUInt();
             sample.phase_seg1 = ui->leCan1FDBtPs1->text().toUInt();
@@ -1218,7 +1218,7 @@ void DeviceConfig::initCanPage()
                 << qMakePair(QString("1M"),BAUDRATE_1000000);
     for(auto& pair:listStrRate)
     {
-        ui->cbCan1BtRate->addItem(pair.first,pair.second);
+//        ui->cbCan1BtRate->addItem(pair.first,pair.second);
         ui->canFreq1->addItem(pair.first,pair.second);
     }
 
@@ -1231,7 +1231,7 @@ void DeviceConfig::initCanPage()
     for (auto& pair : listStrRate)
     {
         ui->fdDataFreq1->addItem(pair.first,pair.second);
-        ui->cbCan1FDBtRate->addItem(pair.first,pair.second);
+//        ui->cbCan1FDBtRate->addItem(pair.first,pair.second);
     }
 
     QButtonGroup *stdBtnGroup = new QButtonGroup(this);
@@ -1239,8 +1239,7 @@ void DeviceConfig::initCanPage()
     stdBtnGroup->addButton(ui->rbCan1StdRateCtv, 1);
     connect(stdBtnGroup,QOverload<QAbstractButton*>::of(&QButtonGroup::buttonClicked),[&](QAbstractButton *btn){
         bool enable = (ui->rbCan1StdRateCtv == btn);
-        ui->canFreq1->setEnabled(!enable);
-        ui->gpCan1BtConfig->setEnabled(enable);
+        ui->groupBox1->setEnabled(enable);
     });
     ui->rbCan1StdRatePdv->click();
 
@@ -1249,8 +1248,7 @@ void DeviceConfig::initCanPage()
     fdBtnGroup->addButton(ui->rbCan1FDRateCtv, 1);
     connect(fdBtnGroup,QOverload<QAbstractButton *>::of(&QButtonGroup::buttonClicked),[&](QAbstractButton *btn){
         bool enable = (ui->rbCan1FDRateCtv == btn);
-        ui->fdDataFreq1->setEnabled(!enable);
-        ui->gpCan1FDBtConfig->setEnabled(enable);
+        ui->groupBox->setEnabled(enable);
     });
     ui->rbCan1FDRatePdv->click();
 }
@@ -1944,7 +1942,7 @@ void DeviceConfig::on_btnCan1BtList_clicked()
 
     SamplePoint sample;
     memset(&sample,0,sizeof(sample));
-    sample.baudrate=ui->cbCan1BtRate->currentData().toInt();
+    sample.baudrate=ui->canFreq1->currentData().toInt();
     int num=getSampleList(rChnName,sample.baudrate,false);
     if(num)
     {
@@ -1980,7 +1978,7 @@ void DeviceConfig::on_btnCan1FDBtList_clicked()
 
     SamplePoint sample;
     memset(&sample,0,sizeof(sample));
-    sample.baudrate=ui->cbCan1FDBtRate->currentData().toInt();
+    sample.baudrate=ui->fdDataFreq1->currentData().toInt();
     int num=getSampleList(rChnName,sample.baudrate,true);
     if(num)
     {

@@ -114,6 +114,7 @@ bool BsCore::getRegisterFucByModule(const QString &moduleName, eventType type, Q
 
 QString BsCore::newTimer(const QString &timerName, const QString &moduleName)
 {
+    qDebug() << "new timer " << timerName << moduleName;
     m_modulesInfo[moduleName].timerMap[timerName] = new QTimer(this);
     m_modulesInfo[moduleName].timerMap[timerName]->setSingleShot(true);
     return timerName;
@@ -124,6 +125,8 @@ int BsCore::setTimer(const QString &timerName, int msecs, const QString &moduleN
     if (!m_modulesInfo.contains(moduleName) || !m_modulesInfo[moduleName].timerMap.contains(timerName)) {
         return -1;
     }
+
+//    qDebug() << "set timer " << timerName << msecs <<moduleName;
     m_modulesInfo[moduleName].timerMap[timerName]->blockSignals(false);
     m_modulesInfo[moduleName].timerMap[timerName]->start(msecs);
     return 0;
@@ -136,6 +139,7 @@ int BsCore::deleteTimer(const QString &timerName, const QString &moduleName)
     if (!m_modulesInfo[moduleName].timerMap.contains(timerName))
         return -1;
     m_modulesInfo[moduleName].timerMap[timerName]->blockSignals(true);
+//    qDebug() << "del timer " << timerName <<moduleName;
     return 0;
 }
 
@@ -150,7 +154,8 @@ int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
     message.option.CanOption.option = 0;
 //    if(m_isFd) message.option.CanOption.option |= 1<<7;
 //    if(m_isBrs) message.option.CanOption.option |= 1<<6;
-    wbSendMsg(realChannel.toLatin1().data(),&message);
+    int ret = wbSendMsg(realChannel.toLatin1().data(),&message);
+//    qDebug() << "send frame ret : "<< ret << realChannel << busName << slotID;
     if (bus == -1)
         return -1;
     return 0;
@@ -322,7 +327,7 @@ void BsCore::addNodeFile(const QString &filePath, QString nodeName)
          m_container->deleteModule(nodeName);
          deleteModule(nodeName);
      }
-     m_modulesInfo.insert(nodeName, ModuleInfo());
+     m_modulesInfo.insert(nodeName, ModuleInfo(nodeName));
      m_modulesInfo[nodeName].parent = nodeName;
      m_modulesInfo[nodeName].scriptPath = filePath;
      m_container->evalFileByModuleName(filePath, nodeName);
@@ -511,10 +516,12 @@ void BsCore::registerDefaultEvent(int type, const QString &fucName, const QStrin
 
 void BsCore::registerTimerEvent(int /*type*/, const QString &fucName, const QString &para)
 {
-    qDebug() << "registerTimerEvent";
+    qDebug() << "registerTimerEvent"<<m_currentModuleName;
     m_modulesInfo[m_currentModuleName].registerFucs[eTimer][para] = fucName;
+    QString nm=m_modulesInfo[m_currentModuleName].m_currentModuleName;
     connect(m_modulesInfo[m_currentModuleName].timerMap[para], &QTimer::timeout, [=] () {
-        eventOperationByModule(m_currentModuleName, eTimer, para);
+//        qDebug() << "mode" << m_currentModuleName << para;
+        eventOperationByModule(nm, eTimer, para);
     });
 }
 
@@ -922,28 +929,31 @@ int BsCore::setActivedFilter(int t, const QString &)
 
 void BsCore::recvRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
 {
-    for(auto it = m_modulesInfo[m_currentModuleName].registerFucs[eMessage].begin();
-             it != m_modulesInfo[m_currentModuleName].registerFucs[eMessage].end();
-             it++)
+    for(auto node : m_modulesInfo)
     {
-        for(auto &msg : dataframes)
+        for(auto it = node.registerFucs[eMessage].begin();
+            it != node.registerFucs[eMessage].end();
+            it++)
         {
-            if(it.key()==msg->getIdStr())
+            for(auto &msg : dataframes)
             {
-                processMessage(msg);
+                if(it.key()==msg->getIdStr())
+                {
+                    processMessage(msg);
+                }
             }
         }
-    }
 
-    for(auto it = m_modulesInfo[m_currentModuleName].registerFucs[eSignal].begin();
-             it != m_modulesInfo[m_currentModuleName].registerFucs[eSignal].end();
-             it++)
-    {
-        for(auto &msg : dataframes)
+        for(auto it = node.registerFucs[eSignal].begin();
+            it != node.registerFucs[eSignal].end();
+            it++)
         {
-            if(msg->sigMap.contains(it.key()))
+            for(auto &msg : dataframes)
             {
-                processSignal(msg,it.key());
+                if(msg->sigMap.contains(it.key()))
+                {
+                    processSignal(msg,it.key());
+                }
             }
         }
     }
@@ -998,7 +1008,7 @@ void BsCore::processSignal(const std::shared_ptr<BusDataFrame> &msg,const QStrin
         return;
     }
     BsSignalInfo msg1(wrapper,signame);
-    m_container->callByModuleName(msg->vChnName, fucName, {QVariant::fromValue(&msg1)});
+    m_container->callByModuleName(msg->vChnName, fucName,  QVariantList() << QVariant::fromValue(&msg1));
 }
 
 void BsCore::logRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)

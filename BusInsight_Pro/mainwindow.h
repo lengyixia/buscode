@@ -51,6 +51,7 @@ public:
 
 protected:
     void closeEvent(QCloseEvent *event);
+    void resizeEvent(QResizeEvent *event) override;
 
 private:
     void initAllWinNum();
@@ -82,6 +83,7 @@ private:
 public slots:
     void newDefaultDiagsession();
     static void getLineNumbers(int& cannum,int& linnum);
+
 
 private slots:
     void onLeftBtnsClicked(int idx);
