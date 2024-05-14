@@ -4,6 +4,7 @@
 #include "wizbus_message.h"
 #include"wizbus_error.h"
 #include <QDialog>
+#include<QTableWidget>
 class QTableWidgetItem;
 class QTreeWidgetItem;
 
@@ -58,6 +59,7 @@ protected:
     void showEvent(QShowEvent *) override;
 
 private:
+    //WB_HANDLE m_handle;
     void initChannelModule();
     void setRowItemCount(QTreeWidgetItem *item,int count,const QString &prefix);
 
@@ -74,11 +76,21 @@ private:
     void initIpPage();
 
     //CyclicMessage页面
-    void queryCyclicMesssage();
+    void queryLinCyclicMesssage(int index);
+    void queryCyclicMesssage(int index);
     void configureCyclicMessage();
     void initCycMsgPage();
+    void initCanFilterPage();
+    void initLinFilterPage();
     void resetCycMsgPage();
-    void setCycChnNameCb();
+    //can filter
+    void queryCanFilter(int index);
+    void clearIdListTable(QTableWidget* idListTable);
+    void configureCanFilter();
+    //lin filter
+    void queryLinFilter(int index);
+    void configureLinFilter();
+    //void setCycChnNameCb();
     QPair<QRegExp,QString> getCycMsgIdReAndTip(const QString &typeStr);
     QPair<QRegExp,QString> getCycMsgDataReAndTip(const QString &typeStr,bool useChecksum);
 
@@ -107,7 +119,7 @@ private slots:
     void onFxrNumChange(int num);
     void onDevCbIdxChange();
     void on_availableDevice_currentIndexChanged(int index);
-    void on_cycChnNameCb_currentTextChanged(const QString &text);
+    void onPortNameChanged(const QString &text);
     void on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item);
     void on_tblLIN1SST_itemChanged(QTableWidgetItem *item);
     void on_btnPmTblEnAll_clicked();
@@ -119,6 +131,12 @@ private slots:
     void on_btnCan1FDBtList_clicked();
     void on_cbCan1BtRate_activated(int index);
     void on_cbCan1FDBtRate_activated(int index);
+    void on_pushButton_newCanID_clicked();
+    void on_pushButton_clearCanIdList_clicked();
+    void on_comboBox_canType_currentIndexChanged(int index);
+    void on_comboBox_linType_currentIndexChanged(int index);
+    void on_pushButton_newLinID_clicked();
+    void on_pushButton_clearLinIdList_clicked();
 };
 
 
