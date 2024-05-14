@@ -522,79 +522,79 @@ void MainWindow::initbutton()
 
     //diag
     if(!m_diagMenu) m_diagMenu = new QMenu(this);
-    pAct = new CustomAction(tr("Create DiagTask Window"));
+    pAct = new CustomAction(tr("New Diagnostic Window"));
     connect(pAct,&CustomAction::labelClick,this,[=](){newDefaultDiagsession();});
     m_diagMenu->addAction(pAct);
 
     //trace
     if(!m_traceMenu) m_traceMenu = new QMenu(this);
-    pAct = new CustomAction(tr("Create Trace Window"));
+    pAct = new CustomAction(tr("New Trace Window"));
     connect(pAct,&CustomAction::labelClick,this,[=](){newTraceWindow();});
     m_traceMenu->addAction(pAct);
 
     //graphic
     if(!m_graphicMenu) m_graphicMenu = new QMenu(this);
-    pAct = new CustomAction(tr("Create Graphic Window"));
+    pAct = new CustomAction(tr("New Graphic Window"));
     connect(pAct,&CustomAction::labelClick,this,[=](){newGraphicWindow();});
     m_graphicMenu->addAction(pAct);
 
     //data
     if(!m_dataMenu) m_dataMenu = new QMenu(this);
-    pAct = new CustomAction(tr("Create Data Window"));
+    pAct = new CustomAction(tr("New Data Window"));
     connect(pAct,&CustomAction::labelClick,this,[=](){newDataWindow();});
     m_dataMenu->addAction(pAct);
 
     //statistics
     if(!m_statisticsMenu) m_statisticsMenu = new QMenu(this);
-    pAct = new CustomAction(tr("Create CAN Statistics Window"));
+    pAct = new CustomAction(tr("New CAN Statistics Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanStatisticWindow);
     m_statisticsMenu->addAction(pAct);
-    pAct = new CustomAction(tr("Create LIN Statistics Window"));
+    pAct = new CustomAction(tr("New LIN Statistics Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newLinStatisticWindow);
     m_statisticsMenu->addAction(pAct);
 
     //logging
     if(!m_logViewMenu) m_logViewMenu = new QMenu(this);
-    pAct = new CustomAction(tr("Create Logging Window"));
+    pAct = new CustomAction(tr("New Logging Window"));
     connect(pAct,&CustomAction::labelClick,this,[=](){newLogViewWindow();});
     m_logViewMenu->addAction(pAct);
 
     //ecu nodes [can,lin,flexRay]
     if(!m_ecuMenu) m_ecuMenu = new QMenu(this);
-    pAct = new CustomAction(tr("Create CAN ECU Window"));
+    pAct = new CustomAction(tr("New CAN ECU Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanEcuWindow);
     m_ecuMenu->addAction(pAct);
-    pAct = new CustomAction(tr("Create LIN ECU Window"));
+    pAct = new CustomAction(tr("New LIN ECU Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newLinEcuWindow);
     m_ecuMenu->addAction(pAct);
-    pAct = new CustomAction(tr("Create FlexRay ECU Window"));
+    pAct = new CustomAction(tr("New FlexRay ECU Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFlexRayEcuWindow);
     m_ecuMenu->addAction(pAct);
 
     //sendmessage   [can,lin,flexRay]
     if(!m_sendMsgMenu) m_sendMsgMenu = new QMenu(this);
-    pAct = new CustomAction(tr("Create CAN Message Window"));
+    pAct = new CustomAction(tr("New CAN Message Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanMsgWindow);
     m_sendMsgMenu->addAction(pAct);
-    pAct = new CustomAction(tr("Create LIN Message Window"));
+    pAct = new CustomAction(tr("New LIN Message Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newLinMsgWindow);
     m_sendMsgMenu->addAction(pAct);
-    pAct = new CustomAction(tr("Create FlexRay Message Window"));
+    pAct = new CustomAction(tr("New FlexRay Message Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFxrMsgWindow);
     m_sendMsgMenu->addAction(pAct);
 
     //panel [can,flexRay]
     if(!m_panelMenu) m_panelMenu = new QMenu(this);
-    pAct = new CustomAction(tr("Create CAN Panel Window"));
+    pAct = new CustomAction(tr("New CAN Panel Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanPanelWindow);
     m_panelMenu->addAction(pAct);
-    pAct = new CustomAction(tr("Create FlexRay Panel Window"));
+    pAct = new CustomAction(tr("New FlexRay Panel Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFxrPanelWindow);
     m_panelMenu->addAction(pAct);
 
     //replay
     if(!m_replayMenu) m_replayMenu = new QMenu(this);
-    pAct = new CustomAction(tr("Create Replay Window"));
+    pAct = new CustomAction(tr("New Replay Window"));
     connect(pAct,&CustomAction::labelClick,this,[=](){newReplayWindow();});
     m_replayMenu->addAction(pAct);
 }
@@ -812,7 +812,7 @@ void MainWindow::newGraphicWindow()
     QString windowName = tr("Graphic Window %1").arg(m_graphicNum);
     GraphicWidget *g = new GraphicWidget;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(g);
-    createWorkWidnow(m_graphicMenu,g,windowName,m_graphicNum);
+    createWorkWidnow(m_graphicMenu,g,windowName,m_graphicNum,QSize(1200,700));
 }
 
 void MainWindow::newDataWindow()
@@ -940,7 +940,7 @@ void MainWindow::newDefaultDiagsession()
     QString windowName = tr("Diagnostic Window %1").arg(m_diagNum);
     DiagnoseWindow *d = new DiagnoseWindow(windowName,cannums,linnums);
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(d);
-    createWorkWidnow(m_diagMenu,d,windowName,m_diagNum,QSize(750,800));
+    createWorkWidnow(m_diagMenu,d,windowName,m_diagNum,QSize(750,590));
 }
 
 void MainWindow::getLineNumbers(int &m_cannum, int &m_linnum)
@@ -1502,43 +1502,6 @@ void MainWindow::on_tileSubWindow_clicked(bool checked)
     }
 }
 
-//void MainWindow::on_tileSubWindow_clicked(bool checked)
-//{
-//    MyMdiArea *mdi = dynamic_cast<MyMdiArea*>(ui->tabWidget->currentWidget());
-
-//    if (checked)
-//    {
-//        int totalSubWindows = mdi->subWidgetList.size();
-//        int rowCount = qSqrt(totalSubWindows); // 计算行数
-//        int columnCount = (totalSubWindows + rowCount - 1) / rowCount; // 计算列数，保证可以容纳所有子窗口
-
-
-//        int subWindowWidth = (mdi->size().width()-1000) / columnCount; // 计算每个子窗口的宽度
-//        qDebug() << "width : " << mdi->size().width();
-//        qDebug() << "subWindowWidth : " << subWindowWidth;
-//        qDebug() << "columnCount :" << columnCount;
-//        int subWindowHeight = mdi->size().height() / rowCount; // 计算每个子窗口的高度
-//        qDebug() << "height : " << mdi->size().height();
-//        qDebug() << "subWindowHeight : " << subWindowHeight;
-
-//        foreach (auto m_mdi, mdi->subWidgetList)
-//        {
-//            dynamic_cast<QMdiSubWindow*>(m_mdi)->resize(subWindowWidth, subWindowHeight);
-//            qDebug() << m_mdi->windowTitle();
-//        }
-
-//        mdi->setMaximumSize(mdi->size());
-//        mdi->tileSubWindows();
-//    }
-//    else
-//    {
-//        foreach (auto m_mdi, mdi->subWidgetList)
-//        {
-//            dynamic_cast<QMdiSubWindow*>(m_mdi)->resize(700, 500);
-//        }
-//        mdi->cascadeSubWindows();
-//    }
-//}
 
 //显示car configure窗口
 void MainWindow::on_actionCarConfigure_triggered()

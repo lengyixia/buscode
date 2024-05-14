@@ -11,7 +11,6 @@ struct BasicSetting{
     int protocol=0;
     int chanel=0;
     int udsprotocol=0;
-    bool enable=false;
 };
 
 struct DocanSetting{
@@ -34,20 +33,20 @@ struct DocanSetting{
     bool enableFCPading=false;
     QString FCPading="0x0";
 
-    QString blockSize=0;
-    QString stMin=0;
+    int blockSize=0;
+    int stMin=0;
 
 };
 
 struct DoLinSetting{
     bool ismaster=true;
     int serviceType=0;
-    QString P2Time="0x0";
+    int P2Time=0;
 
     bool enablePading=false;
     QString pading="0x0";
 
-    QString stMin="0";
+    int stMin=0;
     QString nad="0x0";
 
 };
@@ -56,8 +55,6 @@ struct DoIpSetting{
     int ecuAddrType=0;
     int unicastPort=13400;
     int unicastIp=0xC0A80101;
-    int multicastIp=0Xc0a80100;
-    int multicastPort=13400;
     int directConnectIp=0x0;
 };
 
@@ -98,13 +95,8 @@ signals:
 
 
 private slots:
-    void on_DiagSetting_clicked();
-
-    void on_DiagnoseTask_clicked();
 
     void on_protocalBox_currentIndexChanged(int index);
-
-    void on_pushButton_3_clicked();
 
     void on_applySettings_clicked();
 
@@ -112,10 +104,7 @@ private slots:
 
     void on_udsServiceManageTreeView_clicked(const QModelIndex &index);
 
-
     void on_busChannel_currentIndexChanged(int index);
-
-    void on_DocanEnable_toggled(bool checked);
 
     void on_leTxReqId_editingFinished();
 
@@ -143,21 +132,13 @@ private slots:
 
     void on_leTxFcPaddingValue_editingFinished();
 
-    void on_leTxFcBlockSize_editingFinished();
-
-    void on_leTxFcStMin_editingFinished();
-
     void on_master_toggled(bool checked);
 
     void on_servicetype_currentIndexChanged(int index);
 
-    void on_p2time_editingFinished();
-
     void on_padding2_toggled(bool checked);
 
     void on_padding_editingFinished();
-
-    void on_stmin_editingFinished();
 
     void on_nad_editingFinished();
 
@@ -169,14 +150,6 @@ private slots:
 
     void on_port_editingFinished();
 
-    void on_ip1_editingFinished();
-
-    void on_ip2_editingFinished();
-
-    void on_ip3_editingFinished();
-
-    void on_ip4_editingFinished();
-
     void on_muip1_editingFinished();
 
     void on_muip2_editingFinished();
@@ -184,8 +157,6 @@ private slots:
     void on_muip3_editingFinished();
 
     void on_muip4_editingFinished();
-
-    void on_lineEdit_3_editingFinished();
 
     void on_tcpip1_editingFinished();
 
@@ -211,7 +182,13 @@ private slots:
 
     void requestDiagnose();
 
+    void on_blocSize_valueChanged(int arg1);
 
+    void on_Stmminvalue_valueChanged(int arg1);
+
+    void on_linp2time_valueChanged(int arg1);
+
+    void on_linstmin_valueChanged(int arg1);
 
 private:
     Ui::DiagnoseWindow *ui;
@@ -221,6 +198,7 @@ private:
     int serviceGroupNumber=2;
     ServiceGroupModel* model=nullptr;
     UdsTraceModel* traceModel=nullptr;
+    QMap<int,QString> protocolLayerMap;
 };
 
 #endif // DIAGNOSEWINDOW_H

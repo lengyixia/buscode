@@ -119,7 +119,7 @@
              </size>
             </property>
             <property name="text">
-             <string> Launch Group </string>
+             <string> Launch Task </string>
             </property>
            </widget>
           </item>

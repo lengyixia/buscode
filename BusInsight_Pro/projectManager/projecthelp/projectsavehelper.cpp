@@ -677,7 +677,6 @@ void ProjectSaveHelper::saveDiagnoseWindow()
             child->setAttribute("protocol",wind->basicSetting.protocol);
             child->setAttribute("chanel",wind->basicSetting.chanel);
             child->setAttribute("udsprotocol",wind->basicSetting.udsprotocol);
-            child->setAttribute("enable",wind->basicSetting.enable);
 
             child=countArray->addChild("DocanSetting");
             child->setAttribute("requestId",wind->docanSetting.requestId);
@@ -709,8 +708,6 @@ void ProjectSaveHelper::saveDiagnoseWindow()
             child->setAttribute("ecuAddrType",wind->doipSetting.ecuAddrType);
             child->setAttribute("unicastPort",wind->doipSetting.unicastPort);
             child->setAttribute("unicastIp",wind->doipSetting.unicastIp);
-            child->setAttribute("multicastIp",wind->doipSetting.multicastIp);
-            child->setAttribute("multicastPort",wind->doipSetting.multicastPort);
             child->setAttribute("directConnectIp",wind->doipSetting.directConnectIp);
 
             //service
