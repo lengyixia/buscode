@@ -349,49 +349,49 @@ void DeviceConfig::on_btnApply_clicked()
 void DeviceConfig::on_btnRefresh_clicked()
 {
     on_treeWidget_itemClicked(ui->treeWidget->currentItem(),0);
-//    int idx = ui->stackedWidget->currentIndex();
-//    qDebug()<<"idx:"<<idx;
-//    Q_ASSERT( IndexDeviceInfo<= idx && idx <= IndexManagement);
+    //    int idx = ui->stackedWidget->currentIndex();
+    //    qDebug()<<"idx:"<<idx;
+    //    Q_ASSERT( IndexDeviceInfo<= idx && idx <= IndexManagement);
 
-//    if(IndexCyclicMessage <= idx && idx <= IndexFxrSettings)
-//    {
-//        int chnIdx = -1;
-//        switch (idx) {
-//        case IndexCyclicMessage:
-//            chnIdx = ui->cycMsgListGb->title().split("-").at(1).toInt();
-//            break;
-//        case IndexCanFilter:
-//            chnIdx = ui->groupBox_canMain->title().split("-").at(1).toInt();
-//            break;
-//        case IndexLinFilter:
-//            chnIdx = ui->groupBox_linMain->title().split("-").at(1).toInt();
-//            break;
-//        case IndexCanSettings:
-//            chnIdx = ui->canGroupBox->title().split("-").at(1).toInt();
-//            break;
-//        case IndexLinSettings:
-//            chnIdx = ui->linGroupBox->title().split("-").at(1).toInt();
-//            break;
-//        case IndexFxrSettings:
-//            chnIdx = ui->fxrGroupBox->title().split("-").at(1).toInt();
-//            break;
-//        default:
-//            qWarning()<<"invalid index";
-//            break;
-//        }
+    //    if(IndexCyclicMessage <= idx && idx <= IndexFxrSettings)
+    //    {
+    //        int chnIdx = -1;
+    //        switch (idx) {
+    //        case IndexCyclicMessage:
+    //            chnIdx = ui->cycMsgListGb->title().split("-").at(1).toInt();
+    //            break;
+    //        case IndexCanFilter:
+    //            chnIdx = ui->groupBox_canMain->title().split("-").at(1).toInt();
+    //            break;
+    //        case IndexLinFilter:
+    //            chnIdx = ui->groupBox_linMain->title().split("-").at(1).toInt();
+    //            break;
+    //        case IndexCanSettings:
+    //            chnIdx = ui->canGroupBox->title().split("-").at(1).toInt();
+    //            break;
+    //        case IndexLinSettings:
+    //            chnIdx = ui->linGroupBox->title().split("-").at(1).toInt();
+    //            break;
+    //        case IndexFxrSettings:
+    //            chnIdx = ui->fxrGroupBox->title().split("-").at(1).toInt();
+    //            break;
+    //        default:
+    //            qWarning()<<"invalid index";
+    //            break;
+    //        }
 
-////        if(idx == kCanSettings) chnIdx = ui->canGroupBox->title().split("-").at(1).toInt();
-////        else if(idx == kLinSettings) chnIdx = ui->linGroupBox->title().split("-").at(1).toInt();
-////        else if(idx == kFxrSettings) chnIdx = ui->fxrGroupBox->title().split("-").at(1).toInt();
-////        else Q_ASSERT(false);
-//        qDebug()<<"idx:"<<idx<<"chnIdx:"<<chnIdx;
-//        queryChildItemData(idx,chnIdx);
-//    }
-//    else
-//    {
-//        queryParentItemData(idx);
-//    }
-//    ui->stackedWidget->setCurrentIndex(idx);
+    ////        if(idx == kCanSettings) chnIdx = ui->canGroupBox->title().split("-").at(1).toInt();
+    ////        else if(idx == kLinSettings) chnIdx = ui->linGroupBox->title().split("-").at(1).toInt();
+    ////        else if(idx == kFxrSettings) chnIdx = ui->fxrGroupBox->title().split("-").at(1).toInt();
+    ////        else Q_ASSERT(false);
+    //        qDebug()<<"idx:"<<idx<<"chnIdx:"<<chnIdx;
+    //        queryChildItemData(idx,chnIdx);
+    //    }
+    //    else
+    //    {
+    //        queryParentItemData(idx);
+    //    }
+    //    ui->stackedWidget->setCurrentIndex(idx);
 }
 
 void DeviceConfig::on_btnSave_clicked()
@@ -1040,7 +1040,7 @@ void DeviceConfig::configureCyclicMessage()
         QByteArray dataBa = QByteArray::fromHex(dataStr.toUtf8());
         txMsg.dataLen = dataBa.size();
         txMsg.data = (quint8*)dataBa.data();
-qDebug()<<"rChnName:"<<rChnName;
+        qDebug()<<"rChnName:"<<rChnName;
         ret = wbSetCycleMsgInHw(rChnName.toLatin1().data(),
                                 i,
                                 cycle,
@@ -1643,7 +1643,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
             ui->canFreq1->setCurrentIndex(ui->canFreq1->findData(sample.baudrate));
         }
 
-//        ui->cbCan1BtRate->setCurrentIndex(ui->cbCan1BtRate->findData(sample.baudrate));
+        //        ui->cbCan1BtRate->setCurrentIndex(ui->cbCan1BtRate->findData(sample.baudrate));
         int num=getSampleList(rChnName,sample.baudrate,false);
         if(num)
         {
@@ -1667,10 +1667,12 @@ void DeviceConfig::queryCanSettings(int chnIdx)
                                &fdEnable,
                                &brsEnable);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
-        ui->gpFdEnable->setChecked(fdEnable);
+        //ui->gpFdEnable->setChecked(fdEnable);
+        ui->checkBox_enableCanFD->setChecked(fdEnable);
+        ui->gpCan1FDBtConfig->setEnabled(fdEnable);
     }
     //5.获取CAN FD的波特率和采样点参数
-    if(ui->gpFdEnable->isChecked())
+    if(ui->checkBox_enableCanFD->isChecked())
     {
         quint8 option = 0;
         SamplePoint sample;
@@ -1691,7 +1693,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
             ui->fdDataFreq1->setCurrentIndex(ui->fdDataFreq1->findData(sample.baudrate));
         }
 
-//        ui->cbCan1FDBtRate->setCurrentIndex(ui->cbCan1FDBtRate->findData(sample.baudrate));
+        //        ui->cbCan1FDBtRate->setCurrentIndex(ui->cbCan1FDBtRate->findData(sample.baudrate));
         int num=getSampleList(rChnName,sample.baudrate,true);
         if(num)
         {
@@ -1757,12 +1759,12 @@ void DeviceConfig::configureCanSettings()
     }
     //4.设置fd和brs的enable
     {
-        quint8 fdEnable = ui->gpFdEnable->isChecked();
+        quint8 fdEnable = ui->checkBox_enableCanFD->isChecked();
         ret = wbSetCanfdOption(rChnName.toLatin1().data(),fdEnable,false);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
     }
     //5.设置CAN FD的波特率和采样点参数
-    if(ui->gpFdEnable->isChecked())
+    if(ui->checkBox_enableCanFD->isChecked())
     {
         if(ui->rbCan1FDRatePdv->isChecked()) //pre-define
         {
@@ -1805,7 +1807,7 @@ void DeviceConfig::initCanPage()
                 << qMakePair(QString("1M"),BAUDRATE_1000000);
     for(auto& pair:listStrRate)
     {
-//        ui->cbCan1BtRate->addItem(pair.first,pair.second);
+        //        ui->cbCan1BtRate->addItem(pair.first,pair.second);
         ui->canFreq1->addItem(pair.first,pair.second);
     }
 
@@ -1818,25 +1820,25 @@ void DeviceConfig::initCanPage()
     for (auto& pair : listStrRate)
     {
         ui->fdDataFreq1->addItem(pair.first,pair.second);
-//        ui->cbCan1FDBtRate->addItem(pair.first,pair.second);
+        //        ui->cbCan1FDBtRate->addItem(pair.first,pair.second);
     }
 
     QButtonGroup *stdBtnGroup = new QButtonGroup(this);
     stdBtnGroup->addButton(ui->rbCan1StdRatePdv, 0);
     stdBtnGroup->addButton(ui->rbCan1StdRateCtv, 1);
-    connect(stdBtnGroup,QOverload<QAbstractButton*>::of(&QButtonGroup::buttonClicked),[&](QAbstractButton *btn){
-        bool enable = (ui->rbCan1StdRateCtv == btn);
-        ui->groupBox1->setEnabled(enable);
-    });
+    //    connect(stdBtnGroup,QOverload<QAbstractButton*>::of(&QButtonGroup::buttonClicked),[&](QAbstractButton *btn){
+    //        bool enable = (ui->rbCan1StdRateCtv == btn);
+    //        ui->groupBox1->setEnabled(enable);
+    //    });//yls
     ui->rbCan1StdRatePdv->click();
 
     QButtonGroup *fdBtnGroup = new QButtonGroup(this);
     fdBtnGroup->addButton(ui->rbCan1FDRatePdv, 0);
     fdBtnGroup->addButton(ui->rbCan1FDRateCtv, 1);
-    connect(fdBtnGroup,QOverload<QAbstractButton *>::of(&QButtonGroup::buttonClicked),[&](QAbstractButton *btn){
-        bool enable = (ui->rbCan1FDRateCtv == btn);
-        ui->groupBox->setEnabled(enable);
-    });
+    //    connect(fdBtnGroup,QOverload<QAbstractButton *>::of(&QButtonGroup::buttonClicked),[&](QAbstractButton *btn){
+    //        bool enable = (ui->rbCan1FDRateCtv == btn);
+    //        ui->groupBox->setEnabled(enable);
+    //    });//yls
     ui->rbCan1FDRatePdv->click();
 }
 
@@ -2287,6 +2289,42 @@ void DeviceConfig::setFxrControllerText(const QString &rChnName, bool isMaster)
     if(ret != SUCCESS) qDebug() << __LINE__ << ret;
 }
 
+void DeviceConfig::enableTheseWidget(bool enable)
+{
+    ui->leCan1BtSpt->setEnabled(enable);
+    ui->btnCan1BtList->setEnabled(enable);
+    ui->leCan1BtPrs->setEnabled(enable);
+    ui->leCan1BtPs1->setEnabled(enable);
+    ui->leCan1BtPs2->setEnabled(enable);
+    ui->leCan1BtSjw->setEnabled(enable);
+    ui->leCan1BtBrp->setEnabled(enable);
+
+    ui->label_18->setEnabled(enable);
+    ui->label_22->setEnabled(enable);
+    ui->label_23->setEnabled(enable);
+    ui->label_25->setEnabled(enable);
+    ui->label_26->setEnabled(enable);
+    ui->label_27->setEnabled(enable);
+}
+
+void DeviceConfig::enableTheseCanFdWidget(bool enable)
+{
+    ui->leCan1FDBtSpt->setEnabled(enable);
+    ui->btnCan1FDBtList->setEnabled(enable);
+    ui->leCan1FDBtPrs->setEnabled(enable);
+    ui->leCan1FDBtPs1->setEnabled(enable);
+    ui->leCan1FDBtPs2->setEnabled(enable);
+    ui->leCan1FDBtSjw->setEnabled(enable);
+    ui->leCan1FDBtBrp->setEnabled(enable);
+
+    ui->label_44->setEnabled(enable);
+    ui->label_38->setEnabled(enable);
+    ui->label_39->setEnabled(enable);
+    ui->label_45->setEnabled(enable);
+    ui->label_46->setEnabled(enable);
+    ui->label_37->setEnabled(enable);
+}
+
 void DeviceConfig::onCanNumChange(int num)
 {
     setRowItemCount(ui->treeWidget->topLevelItem(kCanSettings),num,"CAN");
@@ -2647,6 +2685,21 @@ void DeviceConfig::on_pushButton_newLinID_clicked()
 void DeviceConfig::on_pushButton_clearLinIdList_clicked()
 {
     clearIdListTable(ui->tableWidget_linIdList);
+}
+
+void DeviceConfig::on_checkBox_enableCanFD_toggled(bool checked)
+{
+    ui->gpCan1FDBtConfig->setEnabled(checked);
+}
+
+void DeviceConfig::on_rbCan1StdRateCtv_toggled(bool checked)
+{
+    enableTheseWidget(checked);
+}
+
+void DeviceConfig::on_rbCan1FDRateCtv_toggled(bool checked)
+{
+    enableTheseCanFdWidget(checked);
 }
 
 void DeviceConfig::on_canFreq1_activated(int index)

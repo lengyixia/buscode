@@ -28,6 +28,7 @@ public:
     ~ModelItem();
     DiagnoseWindow* m_window; //服务所在的window
 
+    //参数op:当为CAN诊断时为是否brs，当为lin诊断时是 P2Time
     void startDiagnose(int protocol, const QString& name, int option);
 
     //获取最终发送的数据
