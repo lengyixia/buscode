@@ -2008,3 +2008,4 @@ void DeviceConfig::on_cbCan1FDBtRate_activated(int index)
     on_btnCan1FDBtList_clicked();
 }
 
+
