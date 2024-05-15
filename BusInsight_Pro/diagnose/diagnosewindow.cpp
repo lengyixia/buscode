@@ -931,7 +931,7 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
     else
     {
         QMenu menu;
-        menu.addAction(tr("delete"),this,[=]() {
+        menu.addAction(tr("Delete"),this,[=]() {
             auto bt=QMessageBox::question(this,tr("Ensure"),"you will delete this service,continue?");
             if(bt!=QMessageBox::Yes)
                 return;
@@ -939,11 +939,11 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
             expandTreeView();
             delete item;
         });
-        menu.addAction(tr("move up"),this,[=](){
+        menu.addAction(tr("Move up"),this,[=](){
             model->moveUpItem(item);
             expandTreeView();
         });
-        menu.addAction(tr("move down"),this,[=](){
+        menu.addAction(tr("Move down"),this,[=](){
             model->moveDownItem(item);
             expandTreeView();
         });

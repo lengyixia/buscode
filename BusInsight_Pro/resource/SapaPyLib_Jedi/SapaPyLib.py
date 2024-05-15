@@ -119,7 +119,7 @@ def clearBlockFilter(moduleName:str) -> int:
     m_bscore.clearBlockFilter(moduleName)
 
 def setActivedFilter(filterType:FilterType, moduleName:str) -> int:
-    m_bscore.setActivedFilter(filterType, moduleName)
+    m_bscore.setActivedFilter(int(filterType.value), moduleName)
 
 def setCmd(cmd:str)->str:
     return m_bscore.setCmd(cmd);

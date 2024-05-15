@@ -145,7 +145,6 @@ int BsCore::deleteTimer(const QString &timerName, const QString &moduleName)
 
 int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
 {
-    int bus = XCD_CONSTANTS::getBusIndex(busName);
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(busName);
     TxDataMessage message;
     message.m_Id.canId = slotID;
@@ -155,9 +154,7 @@ int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
 //    if(m_isFd) message.option.CanOption.option |= 1<<7;
 //    if(m_isBrs) message.option.CanOption.option |= 1<<6;
     int ret = wbSendMsg(realChannel.toLatin1().data(),&message);
-//    qDebug() << "send frame ret : "<< ret << realChannel << busName << slotID;
-    if (bus == -1)
-        return -1;
+
     return 0;
 }
 
@@ -752,177 +749,230 @@ int BsCore::stopLogging(const QString &)
 
 int BsCore::appendPassFilter(quint64 key, const QString &moduleName)
 {
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(moduleName);
+
     if (m_modulesInfo.find(moduleName) == m_modulesInfo.end()) {
         return -1;
     }
-
     m_modulesInfo[moduleName].msgFilter.appendBlockFilter(key);
 
-    QString stringNumber = "0x0" + QString::number(key,16).toUpper();
-    auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
-    QList<TracePage*> traceList = projectSave.getTracePageList();
-    if(traceList.size() == 0)
-    {
-        ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-        obj.getMainwindow()->quickCrateTrace();
-        projectSave = AppSingleton<ProjectSaveHelper>::instance();
-        traceList = projectSave.getTracePageList();
+    //设置filter
+    wbMessageFilter filter;
+    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
+    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
+    filter.filterMode = 0;      //过滤模式：0时为白名单（white），1时为black
+    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
+
+    int size = m_modulesInfo[moduleName].msgFilter.passFilters().size();
+    MessageID idlist[size];
+
+//    const quint64* datastr = m_modulesInfo[moduleName].msgFilter.passFilters().data();
+//    std::copy(idlist,datastr+size,idlist)
+
+//    int i = 0;
+//    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
+//    {
+//        idlist[i].msgid = it;
+//        ++i;
+//    }
+
+    auto passFilters = m_modulesInfo[moduleName].msgFilter.passFilters();
+    for(int i = 0; i < size; ++i) {
+        idlist[i].msgid = passFilters[i];
     }
 
-    for(auto temp : traceList)
-    {
-        temp->removePythonFilter(stringNumber);
-    }
+    filter.idList = idlist;
+    filter.idLeng = size;
+
+    int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
+    if(ret != 0) return -1;
+
     return 0;
 }
 
 int BsCore::removePassFilter(quint64 key, const QString &moduleName)
 {
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(moduleName);
+
     if (m_modulesInfo.find(moduleName) == m_modulesInfo.end()) {
         return -1;
     }
 
     m_modulesInfo[moduleName].msgFilter.removePassFilter(key);
 
-    QString stringNumber = "0x0" + QString::number(key,16).toUpper();
-    auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
-    QList<TracePage*> traceList = projectSave.getTracePageList();
-    if(traceList.size() == 0)
-    {
-        ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-        obj.getMainwindow()->quickCrateTrace();
-        projectSave = AppSingleton<ProjectSaveHelper>::instance();
-        traceList = projectSave.getTracePageList();
+    //设置filter
+    wbMessageFilter filter;
+    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
+    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
+    filter.filterMode = 0;      //过滤模式：0时为白名单（white），1时为black
+    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
+
+    int size = m_modulesInfo[moduleName].msgFilter.passFilters().size();
+    MessageID idlist[size];
+//    int i = 0;
+//    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
+//    {
+//        idlist[i].msgid = it;
+//        ++i;
+//    }
+
+    auto passFilters = m_modulesInfo[moduleName].msgFilter.passFilters();
+    for(int i = 0; i < size; ++i) {
+        idlist[i].msgid = passFilters[i];
     }
-    for(auto temp : traceList)
-    {
-        temp->setpythonFilter(stringNumber);
-    }
+
+    filter.idList = idlist;
+    filter.idLeng = size;
+
+    int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
+    if(ret != 0) return -1;
+
     return 0;
 }
 
 int BsCore::clearPassFilter(const QString &moduleName)
 {
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(moduleName);
+
     if (m_modulesInfo.find(moduleName) == m_modulesInfo.end()) {
         return -1;
     }
 
-    for(auto id : m_modulesInfo[moduleName].msgFilter.passFilters())
-    {
-        QString stringNumber = "0x0" + QString::number(id,16).toUpper();
-        auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
-        QList<TracePage*> traceList = projectSave.getTracePageList();
-        if(traceList.size() == 0)
-        {
-            ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-            obj.getMainwindow()->quickCrateTrace();
-            projectSave = AppSingleton<ProjectSaveHelper>::instance();
-            traceList = projectSave.getTracePageList();
-        }
-        for(auto temp : traceList)
-        {
-            temp->setpythonFilter(stringNumber);
-        }
-    }
-
     m_modulesInfo[moduleName].msgFilter.clearPassFilter();
+    wbClearRecvFilter(realChannel.toLatin1().data());
     return 0;
 }
 
 int BsCore::appendBlockFilter(quint64 key, const QString &moduleName)
 {
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(moduleName);
+
     if (m_modulesInfo.find(moduleName) == m_modulesInfo.end()) {
         return -1;
     }
-
-    QString stringNumber = "0x0" + QString::number(key,16).toUpper();
-
-    qDebug() << "append block";
     m_modulesInfo[moduleName].msgFilter.appendBlockFilter(key);
 
-    auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
-    QList<TracePage*> traceList = projectSave.getTracePageList();
-    if(traceList.size() == 0)
-    {
-        ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-        obj.getMainwindow()->quickCrateTrace();
-        projectSave = AppSingleton<ProjectSaveHelper>::instance();
-        traceList = projectSave.getTracePageList();
+    //设置filter
+    wbMessageFilter filter;
+    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
+    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
+    filter.filterMode = 1;      //过滤模式：0时为白名单（white），1时为black
+    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
+
+    int size = m_modulesInfo[moduleName].msgFilter.blockFilters().size();
+    MessageID idlist[size];
+//    int i = 0;
+//    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
+//    {
+//        idlist[i].msgid = it;
+//        ++i;
+//    }
+
+    auto blockFilters = m_modulesInfo[moduleName].msgFilter.blockFilters();
+    for(int i = 0; i < size; ++i) {
+        idlist[i].msgid = blockFilters[i];
     }
 
-    for(auto temp : traceList)
-    {
-        temp->setpythonFilter(stringNumber);
-    }
+    filter.idList = idlist;
+    filter.idLeng = size;
+
+    int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
+    if(ret != 0) return -1;
 
     return 0;
 }
 
 int BsCore::removeBlockFilter(quint64 key, const QString &moduleName)
 {
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(moduleName);
+
     if (m_modulesInfo.find(moduleName) == m_modulesInfo.end()) {
         return -1;
     }
 
-    qDebug() << "ublock event";
     m_modulesInfo[moduleName].msgFilter.removeBlockFilter(key);
 
-    QString stringNumber = "0x0" + QString::number(key,16).toUpper();
-    auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
-    QList<TracePage*> traceList = projectSave.getTracePageList();
-    if(traceList.size() == 0)
-    {
-        ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-        obj.getMainwindow()->quickCrateTrace();
-        projectSave = AppSingleton<ProjectSaveHelper>::instance();
-        traceList = projectSave.getTracePageList();
+    //设置filter
+    wbMessageFilter filter;
+    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
+    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
+    filter.filterMode = 1;      //过滤模式：0时为白名单（white），1时为black
+    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
+
+    int size = m_modulesInfo[moduleName].msgFilter.blockFilters().size();
+    MessageID idlist[size];
+//    int i = 0;
+//    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
+//    {
+//        idlist[i].msgid = it;
+//        ++i;
+//    }
+    auto blockFilters = m_modulesInfo[moduleName].msgFilter.blockFilters();
+    for(int i = 0; i < size; ++i) {
+        idlist[i].msgid = blockFilters[i];
     }
-    for(auto temp : traceList)
-    {
-        temp->removePythonFilter(stringNumber);
-    }
+
+    filter.idList = idlist;
+    filter.idLeng = size;
+
+    int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
+    if(ret != 0) return -1;
 
     return 0;
 }
 
 int BsCore::clearBlockFilter(const QString &moduleName)
 {
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(moduleName);
+
     if (m_modulesInfo.find(moduleName) == m_modulesInfo.end()) {
         return -1;
     }
 
-
-    for(auto id : m_modulesInfo[moduleName].msgFilter.blockFilters())
-    {
-        QString stringNumber = "0x0" + QString::number(id,16).toUpper();
-        auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
-        QList<TracePage*> traceList = projectSave.getTracePageList();
-        if(traceList.size() == 0)
-        {
-            ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-            obj.getMainwindow()->quickCrateTrace();
-            projectSave = AppSingleton<ProjectSaveHelper>::instance();
-            traceList = projectSave.getTracePageList();
-        }
-        for(auto temp : traceList)
-        {
-            temp->removePythonFilter(stringNumber);
-        }
-    }
-
     m_modulesInfo[moduleName].msgFilter.clearBlockFilter();
+    wbClearRecvFilter(realChannel.toLatin1().data());
     return 0;
 }
 
-int BsCore::setActivedFilter(int t, const QString &)
-{
-    //下面代码不起实质性作用
-    qDebug() << "setActivedFilter";
-//    if (m_modulesInfo.find(moduleName) == m_modulesInfo.end()) {
-//        return -1;
-//    }
 
-//    m_modulesInfo[moduleName].msgFilter.setActivedFilter(MsgFilter::FilterType(t));
+int BsCore::setActivedFilter(int t, const QString &moduleName)
+{
+    qDebug() << "setActivedFilter";
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(moduleName);
+    if (m_modulesInfo.find(moduleName) == m_modulesInfo.end()) {
+        return -1;
+    }
+
+    m_modulesInfo[moduleName].msgFilter.setActivedFilter(MsgFilter::FilterType(t));
+
+    //设置filter
+    wbMessageFilter filter;
+    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
+    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
+    filter.filterMode = (t == 0? 1: 0);      //过滤模式：0时为白名单（white），1时为black
+    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
+
+    auto passFilters = m_modulesInfo[moduleName].msgFilter.passFilters();
+    auto blockFilters = m_modulesInfo[moduleName].msgFilter.blockFilters();
+
+    int size = passFilters.size() + blockFilters.size();
+    MessageID idlist[size];
+    int i = 0;
+
+    // Fill idlist with passFilters
+    for (auto it : passFilters) {
+        idlist[i].msgid = it;
+        ++i;
+    }
+
+    // Fill idlist with blockFilters
+    for (auto it : blockFilters) {
+        idlist[i].msgid = it;
+        ++i;
+    }
+
+    int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
+    if(ret != 0) return -1;
 
     return 0;
 }
@@ -961,21 +1011,22 @@ void BsCore::recvRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &dataf
 
 void BsCore::processMessage(const std::shared_ptr<BusDataFrame>& msg)
 {
-    FrameDataWrapper wrapper;
-    FrameData frame;
+    QByteArray test1(reinterpret_cast<char*>(msg->rxMsg->data),msg->rxMsg->dataLeng);
+    QString test = formatByteArray(&test1);
+    FrameData frame(QByteArray::fromStdString(test.toStdString()));
     frame.rid = msg->getId();
     frame.chn = msg->rxMsg->chnName;
     frame.name = msg->rxMsg->frameName;
     frame.dir = msg->rxMsg->isTx;
     frame.message_id = msg->getIdStr();
-    frame.data = QByteArray(reinterpret_cast<const char*>(msg->rxMsg->data), sizeof(msg->rxMsg->dataLeng));
+    frame.dataLen = QString::number(msg->rxMsg->dataLeng);
     frame.sigs = msg->sigMap;
     frame.brs = msg->getBrsStr();
     frame.error = msg->getInfo();
     frame.m_timestamp = msg->rxMsg->m_timestamp.alltime;
     frame.bus = msg->rxMsg->protocol;
-    wrapper.m_isRx = (bool)msg->rxMsg->isTx;
-    wrapper.m_fdPtr.reset(new FrameData(frame));
+    QSharedPointer<FrameData> framePtr = QSharedPointer<FrameData>::create(frame);
+    FrameDataWrapper wrapper(framePtr,(bool)msg->rxMsg->isTx);
 
     QString fucName = "";
     if (!getRegisterFucByModule(msg->vChnName, eMessage, wrapper.m_fdPtr->message_id, fucName)) {
@@ -987,21 +1038,22 @@ void BsCore::processMessage(const std::shared_ptr<BusDataFrame>& msg)
 
 void BsCore::processSignal(const std::shared_ptr<BusDataFrame> &msg,const QString signame)
 {
-    FrameDataWrapper wrapper;
-    FrameData frame;
+    QByteArray test1(reinterpret_cast<char*>(msg->rxMsg->data),msg->rxMsg->dataLeng);
+    QString test = formatByteArray(&test1);
+    FrameData frame(QByteArray::fromStdString(test.toStdString()));
     frame.rid = msg->getId();
     frame.chn = msg->rxMsg->chnName;
     frame.name = msg->rxMsg->frameName;
     frame.dir = msg->rxMsg->isTx;
     frame.message_id = msg->getIdStr();
-    frame.data = QByteArray(reinterpret_cast<const char*>(msg->rxMsg->data), sizeof(msg->rxMsg->dataLeng));
+    frame.dataLen = QString::number(msg->rxMsg->dataLeng);
     frame.sigs = msg->sigMap;
     frame.brs = msg->getBrsStr();
     frame.error = msg->getInfo();
     frame.m_timestamp = msg->rxMsg->m_timestamp.alltime;
     frame.bus = msg->rxMsg->protocol;
-    wrapper.m_isRx = (bool)msg->rxMsg->isTx;
-    wrapper.m_fdPtr.reset(new FrameData(frame));
+    QSharedPointer<FrameData> framePtr = QSharedPointer<FrameData>::create(frame);
+    FrameDataWrapper wrapper(framePtr,(bool)msg->rxMsg->isTx);
 
     QString fucName = "";
     if (!getRegisterFucByModule(msg->vChnName, eSignal, signame, fucName)) {
@@ -1024,5 +1076,29 @@ void BsCore::logRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &datafr
             }
         }
     }
+}
+
+QString BsCore::formatHexNumber(uint64_t input)
+{
+    if (input < 256)
+        return QString::number(input, 16).toUpper().rightJustified(2,'0');
+    if (input < 65536)
+        return QString::number(input, 16).toUpper().rightJustified(4,'0');
+    if (input < 4294967296)
+        return QString::number(input, 16).toUpper().rightJustified(8,'0');
+    return QString::number(input, 16).toUpper().rightJustified(16,'0');
+}
+
+QString BsCore::formatByteArray(const QByteArray *pba)
+{
+    QString tempStr;
+
+    for (int i = 0; i < pba->count(); i++)
+    {
+        tempStr.append(formatHexNumber(pba->at(i)&0xFF));
+        if (i < pba->count()-1)
+            tempStr.append(" ");
+    }
+    return tempStr;
 }
 

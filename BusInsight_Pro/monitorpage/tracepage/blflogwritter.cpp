@@ -610,7 +610,6 @@ QString AscLogWritter::formatArray(const QByteArray *pba)
     return tempStr;
 }
 
-
 void AscLogWritter::writeHead()
 {
     //write the head lines
