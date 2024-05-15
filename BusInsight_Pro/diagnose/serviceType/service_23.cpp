@@ -44,7 +44,6 @@ void Service_23::on_cmbMemoryAddrLength0x23_currentIndexChanged(int index)
     setServiceData(arr);
 }
 
-
 void Service_23::on_memoryAddr_editingFinished()
 {
     char leng=ui->cmbMemoryAddrLength0x23->currentIndex()+1;
