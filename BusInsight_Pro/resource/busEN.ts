@@ -743,192 +743,197 @@
 <context>
     <name>DeviceConfig</name>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="134"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="748"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="767"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="786"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="894"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="913"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="932"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1040"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1059"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1078"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="659"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="678"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="697"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="805"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="824"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="843"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="951"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="970"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="989"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4468"/>
         <source>.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="153"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4487"/>
         <source>Device Info</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="166"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="539"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="450"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4500"/>
         <source>IP Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="179"/>
-        <source>Cyclic Message</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="192"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4533"/>
         <source>CAN Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="204"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4545"/>
         <source>LIN Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="221"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3562"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4063"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4562"/>
         <source>Management</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="267"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="178"/>
         <source>Device Information</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="313"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="224"/>
         <source>Device Name:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="292"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="203"/>
         <source>Firmware Version:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="216"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4513"/>
+        <source>CAN Cyclic Message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="4518"/>
+        <source>LIN Cyclic Message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="4523"/>
+        <source>CAN Filter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="4528"/>
+        <source>LIN Filter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="4557"/>
         <source>FlexRay Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="334"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="245"/>
         <source>Serial Number:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="355"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="266"/>
         <source>Release Date:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="555"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="466"/>
         <source>DHCP Client:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="570"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="481"/>
         <source>IP Address:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="585"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="496"/>
         <source>Network Mask:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="600"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="511"/>
         <source>Default Gateway:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="615"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="526"/>
         <source>User Interface Port:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="636"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="547"/>
         <source>Disabled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="671"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="725"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="817"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="871"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="963"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1017"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1109"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1136"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1163"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="582"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="636"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="728"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="782"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="874"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="928"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1020"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1047"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1074"/>
         <source>0</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="698"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="844"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="990"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="609"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="755"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="901"/>
         <source>255</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1194"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1105"/>
         <source>8093</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1246"/>
-        <source>Cyclic Messages List</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1272"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1293"/>
         <source>Disable All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1299"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3260"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1335"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3761"/>
         <source>Delete All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1326"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1375"/>
         <source>Enable All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1355"/>
-        <source>Select Channel:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1467"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1210"/>
         <source>Delay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1478"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1221"/>
         <source>Period</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1511"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3311"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1254"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3812"/>
         <source>ID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1522"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3333"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1265"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3834"/>
         <source>Data</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1538"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1308"/>
         <source>This cyclic message will be transmitted periodically by hardware in real time system.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1456"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3300"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1199"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3801"/>
         <source>Enable</source>
         <translation type="unfinished"></translation>
     </message>
@@ -938,378 +943,619 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1489"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1232"/>
         <source>Frame Type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1500"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1243"/>
         <source>Brs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1568"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1157"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2069"/>
         <source>CAN-1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1753"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2254"/>
         <source>Frequency / Arbitration Phase Baudrate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1860"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2531"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2361"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3032"/>
         <source>Use Pre-defined Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1881"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2555"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2382"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3056"/>
         <source>Use Customized Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2415"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2916"/>
         <source>Bitrate Configuration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1796"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2458"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2297"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2959"/>
         <source>Baudrate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1997"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2498"/>
         <source>Get Sample list</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1955"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2626"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2456"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3127"/>
         <source>Sample Point</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2063"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2737"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2564"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3238"/>
         <source>PROP_SEG</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2120"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2800"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2621"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3301"/>
         <source>PHASE_SEG1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2165"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2851"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2666"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3352"/>
         <source>PHASE_SEG2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2255"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2947"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2756"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3448"/>
         <source>SJW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2318"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3004"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2819"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3505"/>
         <source>BRP</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1664"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2165"/>
         <source>Traffic Control</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1690"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2191"/>
         <source>Turbo Mode（Transmit as fast as possible）</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1720"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2221"/>
         <source>FIFO Mode (Keep transmitting sequence as first-in-first-out)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2665"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3166"/>
         <source>Get Sample List</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3100"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3601"/>
         <source>Basic Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3213"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3714"/>
         <source>Version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3186"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3687"/>
         <source>Baud Rate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3234"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3735"/>
         <source>Slave Simulation Table</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3322"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3823"/>
         <source>Checksum</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3590"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4091"/>
         <source>Save user settings to flash</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3617"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4118"/>
         <source>Reboot the device</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3644"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4145"/>
         <source>Upload saved settings to device</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1631"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2132"/>
         <source>Enable Terminal Resistance(120Ω)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2389"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1389"/>
+        <source>CAN1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1397"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1748"/>
+        <source>Filter Type:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1408"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1546"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1759"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1861"/>
+        <source>ID Segment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1608"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1764"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1923"/>
+        <source>Mask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1418"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1670"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1769"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1985"/>
+        <source>ID List</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1435"/>
+        <source>Protocol:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1446"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1840"/>
+        <source>Both</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1451"/>
+        <source>Only CAN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1456"/>
+        <source>Only CAN FD</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1473"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1786"/>
+        <source>Filter Mode:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1797"/>
+        <source>Whitelist</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1802"/>
+        <source>Blacklist</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1506"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1819"/>
+        <source>Direction Filter:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1830"/>
+        <source>Only Rceive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1835"/>
+        <source>Only Send</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1560"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1875"/>
+        <source>Start ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1413"/>
+        <source>ID&amp;Mask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1484"/>
+        <source>White</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1489"/>
+        <source>Black</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1517"/>
+        <source>RX</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1522"/>
+        <source>TX</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1527"/>
+        <source>Both </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1576"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1891"/>
+        <source>End ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1622"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1937"/>
+        <source>ID Template:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1638"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1953"/>
+        <source>Mask:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1708"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2023"/>
+        <source>Add ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1715"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2030"/>
+        <source>Clear List</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1738"/>
+        <source>LIN1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="2890"/>
         <source>FD Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3077"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3578"/>
         <source>LIN-1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3118"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3619"/>
         <source>LIN version 1.3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3123"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3624"/>
         <source>LIN version 2.0</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3381"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3882"/>
         <source>FlexRay-1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3534"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4035"/>
         <source>Channel-1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3539"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4040"/>
         <source>Channel-2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3671"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4172"/>
         <source>Download current settings from device</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3698"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4199"/>
         <source>Restore factory settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3729"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4230"/>
         <source>Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3756"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4257"/>
         <source>Reboot</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3783"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4284"/>
         <source>Upload</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3810"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4311"/>
         <source>Download</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3837"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4338"/>
         <source>Restore</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3413"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3914"/>
         <source>Use database settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3455"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3956"/>
         <source>Controller</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3434"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3503"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3935"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4004"/>
         <source>Database</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3493"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3994"/>
         <source>Parameter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3498"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3999"/>
         <source>Custom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3508"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4009"/>
         <source>Unit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3513"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4014"/>
         <source>Description</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3892"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="62"/>
         <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3969"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="139"/>
         <source>Apply</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3916"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="86"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="358"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="374"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="390"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="413"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="432"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="456"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="461"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="466"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="493"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="443"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="459"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="475"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="498"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="517"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="541"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="546"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="551"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="578"/>
         <source>Upload information</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="358"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="443"/>
         <source>Get device name failed!!!
 Error code：%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="374"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="459"/>
         <source>Get device model failed!!!
 Error code：%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="390"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="475"/>
         <source>Get custom failed!!!
 Error code：%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="413"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="498"/>
         <source>Get device functions failed!!!
 Error code：%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="425"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="551"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="510"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="636"/>
         <source>Save Config File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="425"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="551"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="510"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="636"/>
         <source>Document files (*.cfg);;All files(*.*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="432"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="517"/>
         <source>Open file failed!!!
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="456"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="541"/>
         <source>File model different from device model!!!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="461"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="546"/>
         <source>File custom different from device custom!!!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="466"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="551"/>
         <source>File function different from device function!!!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="493"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="578"/>
         <source>Invoke error!!!
 Error code：%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="501"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="544"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="586"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="629"/>
         <source>Download information</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="501"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="586"/>
         <source>Download failed,data incorrect.
 Error code：</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="544"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="629"/>
         <source>Invoke error！！！
 Error code：%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1788"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1812"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1834"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1194"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1398"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2609"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2640"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1238"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1245"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1252"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1259"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1282"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1300"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1307"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1323"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1330"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1433"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1440"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1447"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1467"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1482"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1489"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1504"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1511"/>
+        <source>Apply Warning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1238"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1433"/>
+        <source>Direction Filter can&apos;t empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1245"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1440"/>
+        <source>Filter Mode can&apos;t empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1252"/>
+        <source>Protocol can&apos;t empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1259"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1447"/>
+        <source>Filter Type can&apos;t empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1282"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1467"/>
+        <source>Invalid ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1300"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1482"/>
+        <source>Invalid ID Template:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1307"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1489"/>
+        <source>Invalid Mask:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1323"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1504"/>
+        <source>Invalid start ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1330"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1511"/>
+        <source>Invalid end ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2379"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2405"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2427"/>
         <source>Input Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1788"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2379"/>
         <source>Only values between 0 and 99999 can be entered.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3466,24 +3712,6 @@ Setting   </source>
     <message>
         <location filename="../configurepage/mappingpage.cpp" line="161"/>
         <source>%1 and %2 are bound to the same channel.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>ModelItem</name>
-    <message>
-        <location filename="../diagnose/ServiceInfo.cpp" line="23"/>
-        <source>Diagnostic Task 1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/ServiceInfo.cpp" line="27"/>
-        <source>New Diagnostic Task</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/ServiceInfo.cpp" line="34"/>
-        <source>New Diagnostic Service</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
