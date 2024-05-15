@@ -996,12 +996,10 @@ void MainWindow::initProjectHelper()
 void MainWindow::addPage(int idx, const QString &name)
 {
     QMdiArea *area = new QMdiArea(ui->tabWidget);
+    connect(area,&QMdiArea::destroyed,[=](){
+       qDebug() << area;
+    });
     area->setBackground(Qt::NoBrush);
-
-    if(ui->tabWidget->count()==1)
-    {
-        m_curMdiArea = area;
-    }
     ui->tabWidget->insertTab(idx,area,name);
 }
 
