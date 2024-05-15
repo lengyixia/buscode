@@ -159,14 +159,33 @@ void UserManager::messageFromDev(SMessage mess)
                 }
                 else
                 {
+                    if(mess->at(2)&0x01)//负载率数据
                     {
                         std::shared_lock<std::shared_mutex> lock(portMutex);
                         if(userPortMap.find(name)!=userPortMap.end())
-                            userPortMap[name].second->recvDataMessage(mess,name);
+                            userPortMap[name].second->recvBusLoadMessage(mess,name);
                     }
-                    for(auto& handle:RecvHandleMap)
-                        handle.first->recvDataMessage(mess,name);
+                    else  if(mess->at(2)&0x02)//CAN错误数据
+                    {
+                        std::shared_lock<std::shared_mutex> lock(portMutex);
+                        if(userPortMap.find(name)!=userPortMap.end())
+                            userPortMap[name].second->recvBusErrorMessage(mess,name);
+                    }
+                    else
+                    {
+                        PortBasic::RecvResult result{PortBasic::RecvSuccess};
+                        std::shared_lock<std::shared_mutex> lock(portMutex);
+                        if(userPortMap.find(name)!=userPortMap.end())
+                            result=userPortMap[name].second->recvDataMessage(mess,name);
+                        if(result==PortBasic::RecvSuccess||result==PortBasic::NotListend)
+                        {
+                            for(auto& handle:RecvHandleMap)
+                                handle.first->recvDataMessage(mess,name);
+                        }
+                    }
+
                 }
+
                 break;
             }
 

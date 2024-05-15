@@ -1635,6 +1635,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
         if(option)
         {
             ui->rbCan1StdRateCtv->click();
+            ui->canFreq1->setCurrentIndex(ui->canFreq1->findData(sample.baudrate));
         }
         else
         {
@@ -1684,6 +1685,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
         if(option)
         {
             ui->rbCan1FDRateCtv->click();
+            ui->fdDataFreq1->setCurrentIndex(ui->fdDataFreq1->findData(sample.baudrate));
         }
         else
         {
@@ -2698,4 +2700,16 @@ void DeviceConfig::on_rbCan1StdRateCtv_toggled(bool checked)
 void DeviceConfig::on_rbCan1FDRateCtv_toggled(bool checked)
 {
     enableTheseCanFdWidget(checked);
+}
+
+void DeviceConfig::on_canFreq1_activated(int index)
+{
+     Q_UNUSED(index);
+    on_btnCan1BtList_clicked();
+}
+
+void DeviceConfig::on_fdDataFreq1_activated(int index)
+{
+    Q_UNUSED(index);
+    on_btnCan1FDBtList_clicked();
 }

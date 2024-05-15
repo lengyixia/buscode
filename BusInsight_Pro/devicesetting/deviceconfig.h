@@ -142,6 +142,8 @@ private slots:
     void on_checkBox_enableCanFD_toggled(bool checked);
     void on_rbCan1StdRateCtv_toggled(bool checked);
     void on_rbCan1FDRateCtv_toggled(bool checked);
+    void on_canFreq1_activated(int index);
+    void on_fdDataFreq1_activated(int index);
 };
 
 

@@ -59,7 +59,7 @@ public:
         default:
             break;
         }
-    };
+    }
     ~Filter(){}
     wb_uint8_t directionFilter;
     wb_uint8_t filterType;
@@ -73,12 +73,20 @@ public:
 class PortBasic
 {
 public:
+    enum RecvResult{
+        RecvSuccess=0,
+        DataLengthError=1,
+        NotListend=2,
+        FilterNotMatch=3
+    };
     PortBasic(uint16_t maxbuffer,bool enablePolling);
     virtual ~PortBasic();
     void addMessageFilter(WizbusProtocol,const wbMessageFilter*);
     bool getMessageFilter(WizbusProtocol p, wbMessageFilter*);
     void clearFilter();
-    void recvDataMessage(const SPData& data,const std::string& portName);
+    RecvResult recvDataMessage(const SPData& data,const std::string& portName);
+    void recvBusLoadMessage(const SPData& data,const std::string& portName);
+    void recvBusErrorMessage(const SPData& data,const std::string& portName);
     int readDataMessages(RxDataMessage* msg, wb_uint16_t *realnum,uint64_t waitTime);//读取数据
     int readDataMessages(PRxMsgVec& vec,wb_uint16_t *realnum,uint64_t waitTime);//读取数据
     int getMsgNum()const;

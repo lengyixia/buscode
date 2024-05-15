@@ -40,7 +40,6 @@ struct DocanSetting{
 
 struct DoLinSetting{
     bool ismaster=true;
-    int serviceType=0;
     int P2Time=0;
 
     bool enablePading=false;
@@ -133,8 +132,6 @@ private slots:
     void on_leTxFcPaddingValue_editingFinished();
 
     void on_master_toggled(bool checked);
-
-    void on_servicetype_currentIndexChanged(int index);
 
     void on_padding2_toggled(bool checked);
 

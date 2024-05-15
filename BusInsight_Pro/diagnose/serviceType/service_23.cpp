@@ -33,7 +33,7 @@ Service_23::~Service_23()
 
 void Service_23::on_cmbMemoryAddrLength0x23_currentIndexChanged(int index)
 {
-    char ch=(index+1)&0xf|((ui->cmbMemorySizeLength0x23->currentIndex()+1)<<4);
+    char ch=((index+1)&0xf)|((ui->cmbMemorySizeLength0x23->currentIndex()+1)<<4);
     QByteArray arr;
     arr.append(ch);
     QByteArray text=QByteArray::fromHex(ui->memoryAddr->text().trimmed().toLatin1());
