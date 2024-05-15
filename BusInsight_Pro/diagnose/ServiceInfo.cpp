@@ -177,7 +177,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                   Q_ARG(int,ret));
         if(noResponse)
             return;
-        QThread::msleep(100);
+        QThread::msleep(option);
         wbSendDoLinData(name.data(),nullptr,0);
         wb_uint8_t id ,nad;
         wb_uint8_t response[4096];

@@ -696,7 +696,6 @@ void ProjectSaveHelper::saveDiagnoseWindow()
             child->setAttribute("stMin",wind->docanSetting.stMin);
 
             child=countArray->addChild("DolinSetting");
-            child->setAttribute("serviceType",wind->dolinSetting.serviceType);
             child->setAttribute("P2Time",wind->dolinSetting.P2Time);
             child->setAttribute("enablePading",wind->dolinSetting.enablePading);
             child->setAttribute("pading",wind->dolinSetting.pading);

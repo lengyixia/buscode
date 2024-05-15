@@ -122,7 +122,6 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
       //LIN
       ui->master->setChecked(dolinSetting.ismaster);
       ui->slave->setChecked(!dolinSetting.ismaster);
-      ui->servicetype->setCurrentIndex(dolinSetting.serviceType);
       ui->linp2time->setValue(dolinSetting.P2Time);
       ui->padding2->setChecked(dolinSetting.enablePading);
       ui->padding->setText(dolinSetting.pading);
@@ -216,7 +215,6 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     if(item)
     {
         dolinSetting.ismaster=item->getAttriMap().value("ismaster").toInt();
-        dolinSetting.serviceType=item->getAttriMap().value("serviceType").toInt();
         dolinSetting.P2Time=item->getAttriMap().value("P2Time").toInt();
         dolinSetting.enablePading=item->getAttriMap().value("enablePading").toBool();
         dolinSetting.pading=item->getAttriMap().value("pading").toString();
@@ -308,7 +306,6 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     //LIN
     ui->master->setChecked(dolinSetting.ismaster);
     ui->slave->setChecked(!dolinSetting.ismaster);
-    ui->servicetype->setCurrentIndex(dolinSetting.serviceType);
     ui->linp2time->setValue(dolinSetting.P2Time);
     ui->padding2->setChecked(dolinSetting.enablePading);
     ui->padding->setText(dolinSetting.pading);
@@ -804,12 +801,6 @@ void DiagnoseWindow::on_master_toggled(bool checked)
 }
 
 
-
-void DiagnoseWindow::on_servicetype_currentIndexChanged(int index)
-{
-    dolinSetting.serviceType=index;
-}
-
 void DiagnoseWindow::on_padding2_toggled(bool checked)
 {
     dolinSetting.enablePading=checked;
@@ -1056,7 +1047,7 @@ bool DiagnoseWindow::getneededInfo(QString &name, int & proto, int & option)
         return false;
     }
     proto=ui->protocalBox->currentIndex();
-    option=ui->enableCanfdBrs->isChecked();
+    option=ui->protocalBox->currentIndex()==0?ui->enableCanfdBrs->isChecked():ui->linp2time->value();
     return true;
 }
 

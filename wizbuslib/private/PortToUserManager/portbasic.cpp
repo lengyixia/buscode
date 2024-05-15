@@ -45,19 +45,19 @@ void PortBasic::clearFilter()
 }
 
 
-void PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
+PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
 {
     if(data->size()<17)
-        return;
+        return DataLengthError;
     //下位机上传值为时间戳的微秒值
     wb_uint64_t time_Us;
     time_Us=changeEndian(*(wb_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
     if(data->at(0)==WizbusFLEXRAY)
     {
-        if(!ifPortListened(portName))
-            return;
         if(!ifMessageMatchFilter(data))
-            return;
+            return FilterNotMatch;
+        if(!ifPortListened(portName))
+            return NotListend;
         if(callBackFunction!=nullptr)
         {
             PRxMsg msg(new RxDataMessage);
@@ -95,58 +95,19 @@ void PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
             memcpy(msg->data,data->data()+sizeof(MessageID)+3,dataleng);
             strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
             callBackFunction(std::move(msg));
-            return;
+            return RecvSuccess;
         }
         PPortNameData dt(std::make_shared<PortNameData>(portName,data));
         DeviceRawData.enqueue(std::move(dt));
         checkRxBufferSize();
-        return;
+        return RecvSuccess;
     }
 
     //非flexray数据
-    if(data->at(2)&0x01)//负载率数据
-    {
-        wb_uint16_t busload=*(wb_uint16_t*)(data->data()+7);
-        busload=changeEndian(busload);
-        TIMESTAMP stamp;
-        stamp.stamp.time_t=time_Us/1000000;
-        stamp.stamp.millisecond=(time_Us/1000)%1000;
-        stamp.stamp.microsecond=time_Us%1000;
-        if(busLoadCallback)
-        {            
-            float rate=busload/100.0;
-            busLoadCallback(rate,stamp,(char*)portName.c_str());
-            return;
-        }
-        busLoad.first=stamp.alltime;
-        busLoad.second=busload;
-        return;
-    }
-
-    if(data->at(2)&0x02)//CAN错误数据
-    {
-        TIMESTAMP stamp;
-        stamp.stamp.time_t=time_Us/1000000;
-        stamp.stamp.millisecond=(time_Us/1000)%1000;
-        stamp.stamp.microsecond=time_Us%1000;
-        wb_uint8_t rxErr=*(data->data()+7);
-        wb_uint8_t txErr=*(data->data()+8);
-        wb_uint32_t lostNum=*(wb_uint32_t*)(data->data()+9);
-        lostNum=changeEndian(lostNum);
-
-        if(effCallback)
-        {
-            effCallback(rxErr,txErr,lostNum,stamp,(char*)portName.c_str());
-            return;
-        }
-        busError=std::make_tuple(stamp.alltime,rxErr,txErr,lostNum);
-        return;
-    }
-
-    if(!ifPortListened(portName))
-        return;
     if(!ifMessageMatchFilter(data))
-        return;
+        return FilterNotMatch;
+    if(!ifPortListened(portName))
+        return NotListend;
     if(callBackFunction!=nullptr)
     {
         PRxMsg msg(new RxDataMessage);
@@ -165,11 +126,59 @@ void PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
         memcpy(msg->data,data->data()+sizeof(MessageID)+3,dataleng);
         strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
         callBackFunction(std::move(msg));
-        return;
+        return RecvSuccess;
     }
     PPortNameData dt(std::make_shared<PortNameData>(portName,data));
     DeviceRawData.enqueue(std::move(dt));
     checkRxBufferSize();
+    return RecvSuccess;
+}
+
+void PortBasic::recvBusLoadMessage(const SPData &data, const std::string &portName)
+{
+      if(data->size()<17)
+        return;
+       wb_uint64_t time_Us;
+       time_Us=changeEndian(*(wb_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
+        wb_uint16_t busload=*(wb_uint16_t*)(data->data()+7);
+        busload=changeEndian(busload);
+        TIMESTAMP stamp;
+        stamp.stamp.time_t=time_Us/1000000;
+        stamp.stamp.millisecond=(time_Us/1000)%1000;
+        stamp.stamp.microsecond=time_Us%1000;
+        if(busLoadCallback)
+        {
+            float rate=busload/100.0;
+            busLoadCallback(rate,stamp,(char*)portName.c_str());
+            return;
+        }
+        busLoad.first=stamp.alltime;
+        busLoad.second=busload;
+        return;
+}
+
+void PortBasic::recvBusErrorMessage(const SPData &data, const std::string &portName)
+{
+      if(data->size()<17)
+        return;
+      wb_uint64_t time_Us;
+      time_Us=changeEndian(*(wb_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
+        TIMESTAMP stamp;
+        stamp.stamp.time_t=time_Us/1000000;
+        stamp.stamp.millisecond=(time_Us/1000)%1000;
+        stamp.stamp.microsecond=time_Us%1000;
+        wb_uint8_t rxErr=*(data->data()+7);
+        wb_uint8_t txErr=*(data->data()+8);
+        wb_uint32_t lostNum=*(wb_uint32_t*)(data->data()+9);
+        lostNum=changeEndian(lostNum);
+
+        if(effCallback)
+        {
+            effCallback(rxErr,txErr,lostNum,stamp,(char*)portName.c_str());
+            return;
+        }
+        busError=std::make_tuple(stamp.alltime,rxErr,txErr,lostNum);
+        return;
 }
 
 int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64_t waitTime)
