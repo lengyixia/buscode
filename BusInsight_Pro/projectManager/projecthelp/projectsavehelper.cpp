@@ -73,6 +73,7 @@ bool ProjectSaveHelper::newProject()
         ui->tabWidget->removeTab(i);
         delete w;
     }
+    m_mainWindow->m_curMdiArea = nullptr;
     m_mainWindow->addPage(0,"Page 1");
     m_mainWindow->initAllWinNum();
 
