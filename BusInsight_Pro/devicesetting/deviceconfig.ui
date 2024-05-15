@@ -1506,6 +1506,11 @@ QTreeWidget {
                <widget class="QComboBox" name="comboBox_canType">
                 <item>
                  <property name="text">
+                  <string>No Filter</string>
+                 </property>
+                </item>
+                <item>
+                 <property name="text">
                   <string>ID Segment</string>
                  </property>
                 </item>
@@ -1517,11 +1522,6 @@ QTreeWidget {
                 <item>
                  <property name="text">
                   <string>ID List</string>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string/>
                  </property>
                 </item>
                </widget>
@@ -1857,6 +1857,11 @@ QTreeWidget {
                  <widget class="QComboBox" name="comboBox_linType">
                   <item>
                    <property name="text">
+                    <string>No Filter</string>
+                   </property>
+                  </item>
+                  <item>
+                   <property name="text">
                     <string>ID Segment</string>
                    </property>
                   </item>
@@ -1868,11 +1873,6 @@ QTreeWidget {
                   <item>
                    <property name="text">
                     <string>ID List</string>
-                   </property>
-                  </item>
-                  <item>
-                   <property name="text">
-                    <string/>
                    </property>
                   </item>
                  </widget>
