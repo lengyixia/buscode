@@ -914,7 +914,6 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
                                     &rxMsg);
         if(ret != SUCCESS)
         {
-            qDebug() << __LINE__ << ret;
             continue;
         }
 
@@ -969,7 +968,6 @@ void DeviceConfig::queryCyclicMesssage(int index)
                                     &rxMsg);
         if(ret != SUCCESS)
         {
-            qDebug() << __LINE__ << ret;
             continue;
         }
 
@@ -1643,7 +1641,6 @@ void DeviceConfig::queryCanSettings(int chnIdx)
             ui->canFreq1->setCurrentIndex(ui->canFreq1->findData(sample.baudrate));
         }
 
-        //        ui->cbCan1BtRate->setCurrentIndex(ui->cbCan1BtRate->findData(sample.baudrate));
         int num=getSampleList(rChnName,sample.baudrate,false);
         if(num)
         {
@@ -1807,7 +1804,6 @@ void DeviceConfig::initCanPage()
                 << qMakePair(QString("1M"),BAUDRATE_1000000);
     for(auto& pair:listStrRate)
     {
-        //        ui->cbCan1BtRate->addItem(pair.first,pair.second);
         ui->canFreq1->addItem(pair.first,pair.second);
     }
 
@@ -2624,19 +2620,6 @@ void DeviceConfig::on_btnCan1FDBtList_clicked()
         ui->leCan1FDBtSjw->setText(QString::number(dSamplePoint[index].rJumpwidth,10));
         ui->leCan1FDBtBrp->setText(QString::number(dSamplePoint[index].preDivider,10));
     }
-}
-
-void DeviceConfig::on_cbCan1BtRate_activated(int index)
-{
-    Q_UNUSED(index);
-    on_btnCan1BtList_clicked();
-}
-
-
-void DeviceConfig::on_cbCan1FDBtRate_activated(int index)
-{
-    Q_UNUSED(index);
-    on_btnCan1FDBtList_clicked();
 }
 
 void DeviceConfig::on_pushButton_newCanID_clicked()
