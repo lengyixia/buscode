@@ -445,17 +445,12 @@ void GraphicWidget::removeSignal(int row)
 
 void GraphicWidget::addCoordinatePoint(const QString realName, const SigValueInfo &sigInfo, double timeStamp)
 {
-    for(auto it = m_graphMap.cbegin();it!=m_graphMap.cend();++it)
-    {
-        if(it.key() == realName)
-        {
-            auto graph = it.value();
-            displayLatestData(timeStamp);
-            graph->addData(timeStamp,sigInfo.phyValue);
-            m_valueMap[realName] = sigInfo.phyValue;
-            return;
-        }
-    }
+    QCPGraph *graph = m_graphMap.value(realName);
+    if(!graph) return;
+
+    m_valueMap[realName] = sigInfo.phyValue;
+    displayLatestData(timeStamp);
+    graph->addData(timeStamp,sigInfo.phyValue);
 }
 
 void GraphicWidget::addTableRow(int row,const QColor &color,const QString &chnName,const QString sigName,const QString &minStr,const QString &maxStr)

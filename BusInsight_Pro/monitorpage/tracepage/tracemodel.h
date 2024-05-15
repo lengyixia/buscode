@@ -50,6 +50,7 @@ public:
     QModelIndex searchText(const QString &text,bool findNext);
 
 private:
+    //搜索所有含有该字符串的index，存在reslut中
     void recursivelySearching(QAbstractItemModel* model, const QModelIndex& parent,const QString& text,QModelIndexList &result);
     QString m_lastSearchText;   //展开，收缩，添加，删除，时应该更新为空
     QModelIndexList m_modelIndexList;

@@ -20,18 +20,18 @@ ModelItem::ModelItem(const QString &nm, ItemKind kd, ModelItem* parent, Diagnose
     switch(kd) {
     case RootItem:
     {
-        auto chd=new ModelItem("ServiceGroup1",ModelItem::ServiceGroup,this,m_window);
+        auto chd=new ModelItem("Diagnostic Task 1",ModelItem::ServiceGroup,this,m_window);
         chd->userDefineData="0";
         chd->isExpand=true;
         this->child<<chd;
-        chd=new ModelItem("New ServiceGroup",ModelItem::NewGroup,this,m_window);
+        chd=new ModelItem("New Diagnostic Task",ModelItem::NewGroup,this,m_window);
         chd->isExpand=false;
         this->child<<chd;
     }
     break;
     case ServiceGroup:
     {
-        auto chd=new ModelItem("New Service",ModelItem::NewService,this,m_window);
+        auto chd=new ModelItem("New Diagnostic Service",ModelItem::NewService,this,m_window);
         chd->userDefineData="0";
         chd->isExpand=false;
         this->child<<chd;

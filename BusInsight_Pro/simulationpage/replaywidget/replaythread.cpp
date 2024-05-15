@@ -426,7 +426,8 @@ void ReplaySendThread::sendOneRound()
     }
 
     //如果frames中还有缓存，需要发送出去
-    if(frames.size()!=0) sendLogFrame(frames);
+    if(frames.size()!=0)
+        sendLogFrame(frames);
 }
 
 void ReplaySendThread::sendLogFrame(std::vector<std::shared_ptr<BusDataFrame> > &dataFrames)

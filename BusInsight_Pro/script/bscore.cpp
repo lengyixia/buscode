@@ -114,6 +114,7 @@ bool BsCore::getRegisterFucByModule(const QString &moduleName, eventType type, Q
 
 QString BsCore::newTimer(const QString &timerName, const QString &moduleName)
 {
+    qDebug() << "new timer " << timerName << moduleName;
     m_modulesInfo[moduleName].timerMap[timerName] = new QTimer(this);
     m_modulesInfo[moduleName].timerMap[timerName]->setSingleShot(true);
     return timerName;
@@ -124,6 +125,8 @@ int BsCore::setTimer(const QString &timerName, int msecs, const QString &moduleN
     if (!m_modulesInfo.contains(moduleName) || !m_modulesInfo[moduleName].timerMap.contains(timerName)) {
         return -1;
     }
+
+//    qDebug() << "set timer " << timerName << msecs <<moduleName;
     m_modulesInfo[moduleName].timerMap[timerName]->blockSignals(false);
     m_modulesInfo[moduleName].timerMap[timerName]->start(msecs);
     return 0;
@@ -136,6 +139,7 @@ int BsCore::deleteTimer(const QString &timerName, const QString &moduleName)
     if (!m_modulesInfo[moduleName].timerMap.contains(timerName))
         return -1;
     m_modulesInfo[moduleName].timerMap[timerName]->blockSignals(true);
+//    qDebug() << "del timer " << timerName <<moduleName;
     return 0;
 }
 
@@ -150,7 +154,8 @@ int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
     message.option.CanOption.option = 0;
 //    if(m_isFd) message.option.CanOption.option |= 1<<7;
 //    if(m_isBrs) message.option.CanOption.option |= 1<<6;
-    wbSendMsg(realChannel.toLatin1().data(),&message);
+    int ret = wbSendMsg(realChannel.toLatin1().data(),&message);
+//    qDebug() << "send frame ret : "<< ret << realChannel << busName << slotID;
     if (bus == -1)
         return -1;
     return 0;
@@ -322,7 +327,7 @@ void BsCore::addNodeFile(const QString &filePath, QString nodeName)
          m_container->deleteModule(nodeName);
          deleteModule(nodeName);
      }
-     m_modulesInfo.insert(nodeName, ModuleInfo());
+     m_modulesInfo.insert(nodeName, ModuleInfo(nodeName));
      m_modulesInfo[nodeName].parent = nodeName;
      m_modulesInfo[nodeName].scriptPath = filePath;
      m_container->evalFileByModuleName(filePath, nodeName);
@@ -511,10 +516,12 @@ void BsCore::registerDefaultEvent(int type, const QString &fucName, const QStrin
 
 void BsCore::registerTimerEvent(int /*type*/, const QString &fucName, const QString &para)
 {
-    qDebug() << "registerTimerEvent";
+    qDebug() << "registerTimerEvent"<<m_currentModuleName;
     m_modulesInfo[m_currentModuleName].registerFucs[eTimer][para] = fucName;
+    QString nm=m_modulesInfo[m_currentModuleName].m_currentModuleName;
     connect(m_modulesInfo[m_currentModuleName].timerMap[para], &QTimer::timeout, [=] () {
-        eventOperationByModule(m_currentModuleName, eTimer, para);
+//        qDebug() << "mode" << m_currentModuleName << para;
+        eventOperationByModule(nm, eTimer, para);
     });
 }
 
@@ -751,7 +758,7 @@ int BsCore::appendPassFilter(quint64 key, const QString &moduleName)
 
     m_modulesInfo[moduleName].msgFilter.appendBlockFilter(key);
 
-    QString stringNumber = "0x0" + QString::number(key,16).toUpper();
+    QString stringNumber = "0x" + QString::number(key,16).toUpper();
     auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
     QList<TracePage*> traceList = projectSave.getTracePageList();
     if(traceList.size() == 0)
@@ -777,7 +784,7 @@ int BsCore::removePassFilter(quint64 key, const QString &moduleName)
 
     m_modulesInfo[moduleName].msgFilter.removePassFilter(key);
 
-    QString stringNumber = "0x0" + QString::number(key,16).toUpper();
+    QString stringNumber = "0x" + QString::number(key,16).toUpper();
     auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
     QList<TracePage*> traceList = projectSave.getTracePageList();
     if(traceList.size() == 0)
@@ -802,7 +809,7 @@ int BsCore::clearPassFilter(const QString &moduleName)
 
     for(auto id : m_modulesInfo[moduleName].msgFilter.passFilters())
     {
-        QString stringNumber = "0x0" + QString::number(id,16).toUpper();
+        QString stringNumber = "0x" + QString::number(id,16).toUpper();
         auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
         QList<TracePage*> traceList = projectSave.getTracePageList();
         if(traceList.size() == 0)
@@ -828,7 +835,7 @@ int BsCore::appendBlockFilter(quint64 key, const QString &moduleName)
         return -1;
     }
 
-    QString stringNumber = "0x0" + QString::number(key,16).toUpper();
+    QString stringNumber = "0x" + QString::number(key,16).toUpper();
 
     qDebug() << "append block";
     m_modulesInfo[moduleName].msgFilter.appendBlockFilter(key);
@@ -860,7 +867,7 @@ int BsCore::removeBlockFilter(quint64 key, const QString &moduleName)
     qDebug() << "ublock event";
     m_modulesInfo[moduleName].msgFilter.removeBlockFilter(key);
 
-    QString stringNumber = "0x0" + QString::number(key,16).toUpper();
+    QString stringNumber = "0x" + QString::number(key,16).toUpper();
     auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
     QList<TracePage*> traceList = projectSave.getTracePageList();
     if(traceList.size() == 0)
@@ -887,7 +894,7 @@ int BsCore::clearBlockFilter(const QString &moduleName)
 
     for(auto id : m_modulesInfo[moduleName].msgFilter.blockFilters())
     {
-        QString stringNumber = "0x0" + QString::number(id,16).toUpper();
+        QString stringNumber = "0x" + QString::number(id,16).toUpper();
         auto projectSave = AppSingleton<ProjectSaveHelper>::instance();
         QList<TracePage*> traceList = projectSave.getTracePageList();
         if(traceList.size() == 0)
@@ -922,28 +929,31 @@ int BsCore::setActivedFilter(int t, const QString &)
 
 void BsCore::recvRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
 {
-    for(auto it = m_modulesInfo[m_currentModuleName].registerFucs[eMessage].begin();
-             it != m_modulesInfo[m_currentModuleName].registerFucs[eMessage].end();
-             it++)
+    for(auto node : m_modulesInfo)
     {
-        for(auto &msg : dataframes)
+        for(auto it = node.registerFucs[eMessage].begin();
+            it != node.registerFucs[eMessage].end();
+            it++)
         {
-            if(it.key()==msg->getIdStr())
+            for(auto &msg : dataframes)
             {
-                processMessage(msg);
+                if(it.key()==msg->getIdStr())
+                {
+                    processMessage(msg);
+                }
             }
         }
-    }
 
-    for(auto it = m_modulesInfo[m_currentModuleName].registerFucs[eSignal].begin();
-             it != m_modulesInfo[m_currentModuleName].registerFucs[eSignal].end();
-             it++)
-    {
-        for(auto &msg : dataframes)
+        for(auto it = node.registerFucs[eSignal].begin();
+            it != node.registerFucs[eSignal].end();
+            it++)
         {
-            if(msg->sigMap.contains(it.key()))
+            for(auto &msg : dataframes)
             {
-                processSignal(msg,it.key());
+                if(msg->sigMap.contains(it.key()))
+                {
+                    processSignal(msg,it.key());
+                }
             }
         }
     }
@@ -951,21 +961,22 @@ void BsCore::recvRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &dataf
 
 void BsCore::processMessage(const std::shared_ptr<BusDataFrame>& msg)
 {
-    FrameDataWrapper wrapper;
-    FrameData frame;
+    QByteArray test1(reinterpret_cast<char*>(msg->rxMsg->data),msg->rxMsg->dataLeng);
+    QString test = formatByteArray(&test1);
+    FrameData frame(QByteArray::fromStdString(test.toStdString()));
     frame.rid = msg->getId();
     frame.chn = msg->rxMsg->chnName;
     frame.name = msg->rxMsg->frameName;
     frame.dir = msg->rxMsg->isTx;
     frame.message_id = msg->getIdStr();
-    frame.data = QByteArray(reinterpret_cast<const char*>(msg->rxMsg->data), sizeof(msg->rxMsg->dataLeng));
+    frame.dataLen = QString::number(msg->rxMsg->dataLeng);
     frame.sigs = msg->sigMap;
     frame.brs = msg->getBrsStr();
     frame.error = msg->getInfo();
     frame.m_timestamp = msg->rxMsg->m_timestamp.alltime;
     frame.bus = msg->rxMsg->protocol;
-    wrapper.m_isRx = (bool)msg->rxMsg->isTx;
-    wrapper.m_fdPtr.reset(new FrameData(frame));
+    QSharedPointer<FrameData> framePtr = QSharedPointer<FrameData>::create(frame);
+    FrameDataWrapper wrapper(framePtr,(bool)msg->rxMsg->isTx);
 
     QString fucName = "";
     if (!getRegisterFucByModule(msg->vChnName, eMessage, wrapper.m_fdPtr->message_id, fucName)) {
@@ -977,28 +988,29 @@ void BsCore::processMessage(const std::shared_ptr<BusDataFrame>& msg)
 
 void BsCore::processSignal(const std::shared_ptr<BusDataFrame> &msg,const QString signame)
 {
-    FrameDataWrapper wrapper;
-    FrameData frame;
+    QByteArray test1(reinterpret_cast<char*>(msg->rxMsg->data),msg->rxMsg->dataLeng);
+    QString test = formatByteArray(&test1);
+    FrameData frame(QByteArray::fromStdString(test.toStdString()));
     frame.rid = msg->getId();
     frame.chn = msg->rxMsg->chnName;
     frame.name = msg->rxMsg->frameName;
     frame.dir = msg->rxMsg->isTx;
     frame.message_id = msg->getIdStr();
-    frame.data = QByteArray(reinterpret_cast<const char*>(msg->rxMsg->data), sizeof(msg->rxMsg->dataLeng));
+    frame.dataLen = QString::number(msg->rxMsg->dataLeng);
     frame.sigs = msg->sigMap;
     frame.brs = msg->getBrsStr();
     frame.error = msg->getInfo();
     frame.m_timestamp = msg->rxMsg->m_timestamp.alltime;
     frame.bus = msg->rxMsg->protocol;
-    wrapper.m_isRx = (bool)msg->rxMsg->isTx;
-    wrapper.m_fdPtr.reset(new FrameData(frame));
+    QSharedPointer<FrameData> framePtr = QSharedPointer<FrameData>::create(frame);
+    FrameDataWrapper wrapper(framePtr,(bool)msg->rxMsg->isTx);
 
     QString fucName = "";
     if (!getRegisterFucByModule(msg->vChnName, eSignal, signame, fucName)) {
         return;
     }
     BsSignalInfo msg1(wrapper,signame);
-    m_container->callByModuleName(msg->vChnName, fucName, {QVariant::fromValue(&msg1)});
+    m_container->callByModuleName(msg->vChnName, fucName,  QVariantList() << QVariant::fromValue(&msg1));
 }
 
 void BsCore::logRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
@@ -1014,5 +1026,29 @@ void BsCore::logRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &datafr
             }
         }
     }
+}
+
+QString BsCore::formatHexNumber(uint64_t input)
+{
+    if (input < 256)
+        return QString::number(input, 16).toUpper().rightJustified(2,'0');
+    if (input < 65536)
+        return QString::number(input, 16).toUpper().rightJustified(4,'0');
+    if (input < 4294967296)
+        return QString::number(input, 16).toUpper().rightJustified(8,'0');
+    return QString::number(input, 16).toUpper().rightJustified(16,'0');
+}
+
+QString BsCore::formatByteArray(const QByteArray *pba)
+{
+    QString tempStr;
+
+    for (int i = 0; i < pba->count(); i++)
+    {
+        tempStr.append(formatHexNumber(pba->at(i)&0xFF));
+        if (i < pba->count()-1)
+            tempStr.append(" ");
+    }
+    return tempStr;
 }
 

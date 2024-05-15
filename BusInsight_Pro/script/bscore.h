@@ -24,10 +24,14 @@
 class BsMessage
 {
 public:
-    BsMessage(const FrameDataWrapper &frameWrapper) { m_frameData = frameWrapper.m_fdPtr; }
+    BsMessage(const FrameDataWrapper &frameWrapper)
+    {
+        m_frameData = frameWrapper.m_fdPtr;
+        m_data = frameWrapper.m_fdPtr.data()->data;
+    }
     BsMessage() {}
 
-    QByteArray m_data = {65, 65};
+    QByteArray m_data = {65,64};
     int m_type = 1;
     QSharedPointer<FrameData> m_frameData;
 };
@@ -122,6 +126,8 @@ public:
 
     struct ModuleInfo
     {
+
+        ModuleInfo(const QString& name=""):m_currentModuleName(name){};
         // < key:eventType, value: < key:eventName, value:eventFucName > >
         QHash<BsCore::eventType, QHash<QString, QString>> registerFucs;
         // < key:timerName, value:QTimer pointer >
@@ -135,6 +141,7 @@ public:
         bool isLogging = false;
         QString logFileName;
         MsgFilter msgFilter;
+        QString m_currentModuleName;
 
     };
 
@@ -202,6 +209,8 @@ public slots:
     void processSignal(const std::shared_ptr<BusDataFrame>& msg,const QString signame);
     void logRawMsg(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
 
+    QString formatHexNumber(uint64_t input);
+    QString formatByteArray(const QByteArray *pba);
     bool byteArrayPy2Cpp(QByteArray data)
     {
         m_byteArrayData = data;
