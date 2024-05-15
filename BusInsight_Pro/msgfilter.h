@@ -21,8 +21,8 @@ public:
         m_activedFilter = isTrue ? PassFilter : BlockFilter;
     }
     bool isPassed(quint64 key);
-    const QList<quint64> &passFilters() const {return m_passFilters;}
-    const QList<quint64> &blockFilters() const {return m_blockFilters;}
+    const QVector<quint64> &passFilters() const {return m_passFilters;}
+    const QVector<quint64> &blockFilters() const {return m_blockFilters;}
     void appendPassFilter(quint64 key);
     void removePassFilter(quint64 key);
     void clearPassFilter();
@@ -32,8 +32,8 @@ public:
 
 private:
     FilterType m_activedFilter;
-    QList<quint64> m_passFilters;
-    QList<quint64> m_blockFilters;
+    QVector<quint64> m_passFilters;
+    QVector<quint64> m_blockFilters;
 };
 
 #endif // MSGFILTER_H
