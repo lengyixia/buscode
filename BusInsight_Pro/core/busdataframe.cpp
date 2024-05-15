@@ -185,7 +185,6 @@ QString BusDataFrame::getFrameKey()
                                                    .arg(rxMsg->m_Id.flexrayId.offset)
                                                    .arg(rxMsg->m_Id.flexrayId.repetition);
     }
-    Q_ASSERT(false);
     return "";
 }
 

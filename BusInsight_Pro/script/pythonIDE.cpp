@@ -90,7 +90,7 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
     }
     for( int i = 0;i<FRNums;i++)
     {
-        cmb->addItem(QString("FR-%1").arg(i+1));
+        cmb->addItem(QString("FlexRay-%1").arg(i+1));
     }
 
     ui->toolBar->addWidget(empty1);
@@ -122,7 +122,7 @@ void pythonIDE::updateCAN(int nums)
     }
     for (int i=0;i<FRNums;i++)
     {
-        cmb->addItem(QString("FR-%1").arg(i+1));
+        cmb->addItem(QString("FlexRay-%1").arg(i+1));
     }
 }
 
@@ -140,7 +140,7 @@ void pythonIDE::updateLIN(int nums)
     }
     for (int i=0;i<FRNums;i++)
     {
-        cmb->addItem(QString("FR-%1").arg(i+1));
+        cmb->addItem(QString("FlexRay-%1").arg(i+1));
     }
 }
 
@@ -158,7 +158,7 @@ void pythonIDE::updateFr(int nums)
     }
     for (int i = 0;i < FRNums;i++)
     {
-        cmb->addItem(QString("FR-%1").arg(i+1));
+        cmb->addItem(QString("FlexRay-%1").arg(i+1));
     }
 }
 

@@ -1746,382 +1746,330 @@ Error code：%1</source>
         <translation type="unfinished">窗体</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="22"/>
         <source>Setting</source>
-        <translation>设置</translation>
+        <translation type="vanished">设置</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="29"/>
         <source>DiagnoseTask</source>
-        <translation>诊断任务</translation>
+        <translation type="vanished">诊断任务</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="62"/>
         <source>TransferSetting</source>
-        <translation>传输设置</translation>
+        <translation type="vanished">传输设置</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="80"/>
         <source>Protocol Select</source>
-        <translation>协议选择</translation>
+        <translation type="vanished">协议选择</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="109"/>
         <source>Bus Type:</source>
-        <translation>总线类型：</translation>
+        <translation type="vanished">总线类型：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="125"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="129"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="134"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="138"/>
         <source>CAN</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="134"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="143"/>
         <source>LIN</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="139"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="148"/>
         <source>Ethernet</source>
         <translation>以太网</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="172"/>
         <source>Channel:</source>
-        <translation>通道：</translation>
+        <translation type="vanished">通道：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="203"/>
         <source>EnableDocan</source>
-        <translation>使能DoCan</translation>
+        <translation type="vanished">使能DoCan</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="235"/>
         <source>Transport Protocal:</source>
-        <translation>传输层协议：</translation>
+        <translation type="vanished">传输层协议：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="249"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="271"/>
-        <source>ISO15765-2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="276"/>
-        <source>ISO17987-2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="281"/>
-        <source>ISO13400-2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="313"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="72"/>
         <source>Protocol Settings</source>
         <translation>协议设置</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="364"/>
         <source>General Settings</source>
-        <translation>通用设置</translation>
+        <translation type="vanished">通用设置</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="418"/>
         <source>Request ID:</source>
-        <translation>请求ID：</translation>
+        <translation type="vanished">请求ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="475"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="505"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="508"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="337"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="366"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="369"/>
         <source>What CAN IDs should be interpreted as ISO15765-2 transport protocol frames?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="478"/>
         <source>Response ID:</source>
-        <translation>回复ID：</translation>
+        <translation type="vanished">回复ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="558"/>
         <source>MODE:</source>
-        <translation>模式：</translation>
+        <translation type="vanished">模式：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="573"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="432"/>
         <source>Master</source>
         <translation>主节点</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="591"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="449"/>
         <source>Slave</source>
         <translation>从节点</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="641"/>
         <source>Network Interface:</source>
-        <translation>网络接口：</translation>
+        <translation type="vanished">网络接口：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="664"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="532"/>
         <source>Refresh</source>
         <translation>刷新</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="688"/>
         <source>Advance Setting</source>
-        <translation>高级设置</translation>
+        <translation type="vanished">高级设置</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="848"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1167"/>
         <source>STmin Value:</source>
         <translation>STmin值：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1091"/>
         <source>Eanble CAN FD</source>
-        <translation>使能 CAN FD</translation>
+        <translation type="vanished">使能 CAN FD</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1120"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="695"/>
         <source>CAN FD DLC:</source>
         <translation>CAN FD长度:</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1128"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="709"/>
         <source>8</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1133"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="714"/>
         <source>12</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1138"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="719"/>
         <source>16</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1143"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="724"/>
         <source>20</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1148"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="729"/>
         <source>24</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1153"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="734"/>
         <source>32</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1158"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="739"/>
         <source>48</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1163"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="744"/>
         <source>64</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1186"/>
         <source>enable BRS</source>
-        <translation>使能 BRS</translation>
+        <translation type="vanished">使能 BRS</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="792"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1095"/>
         <source>Block Size:</source>
         <translation>块大小：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1034"/>
         <source>Flow Control Padding With</source>
-        <translation>流控帧填充值</translation>
+        <translation type="vanished">流控帧填充值</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="969"/>
         <source>Tx Extended ID:</source>
-        <translation>发送扩展ID：</translation>
+        <translation type="vanished">发送扩展ID：</translation>
     </message>
     <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="1023"/>
         <source>Response Extended ID:</source>
-        <translation type="vanished">回复扩展ID：</translation>
+        <translation>回复扩展ID：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="904"/>
         <source>Frame Padding With</source>
-        <translation>帧填充值</translation>
+        <translation type="vanished">帧填充值</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1209"/>
-        <source>Rx Extended ID:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1337"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1272"/>
         <source>ServiceType</source>
         <translation>服务类型</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1345"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1298"/>
         <source>3C</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1350"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1303"/>
         <source>3D</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1355"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1308"/>
         <source>3C&amp;3D</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1386"/>
-        <source>P2time:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1426"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1514"/>
         <source>Padding</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1466"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1437"/>
         <source>STmin:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1506"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1578"/>
         <source>NAD:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1612"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1659"/>
         <source>DoIP Settings</source>
         <translation>DoIP设置</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1639"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2178"/>
         <source>Logic Address:</source>
         <translation>逻辑地址：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1646"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2008"/>
         <source>Request Vehicle ID</source>
         <translation>请求车辆编号</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1661"/>
         <source>Multicast IP:</source>
-        <translation>组播IP：</translation>
+        <translation type="vanished">组播IP：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1676"/>
         <source>Multicst Port:</source>
-        <translation>组播端口：</translation>
+        <translation type="vanished">组播端口：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1683"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="1752"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="1759"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="1787"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="2304"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2185"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2225"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2238"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2284"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2291"/>
         <source>NULL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1696"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2218"/>
         <source>EID:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1717"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1945"/>
         <source>ECU Address:</source>
         <translation>ECU地址：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1732"/>
         <source>Unicast Port:</source>
-        <translation>单播端口：</translation>
+        <translation type="vanished">单播端口：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1745"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2304"/>
         <source>GID:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1780"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2205"/>
         <source>Device Status:</source>
         <translation>设备状态：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1823"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="1854"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="1885"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="1953"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="1984"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="2015"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="2171"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="2208"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="2245"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1724"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1760"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1796"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2062"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2092"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2122"/>
         <source>.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1910"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1981"/>
         <source>Unicast</source>
         <translation>单播</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1917"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1988"/>
         <source>Multicast</source>
         <translation>组播</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2046"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1898"/>
         <source>13400</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2061"/>
         <source>TCP Connect:</source>
-        <translation>TCP连接：</translation>
+        <translation type="vanished">TCP连接：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2068"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2158"/>
         <source>Connect</source>
         <translation>连接</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2095"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1971"/>
         <source>Broadcast</source>
         <translation>广播</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2123"/>
         <source>Unicast IP :</source>
-        <translation>单播IP地址：</translation>
+        <translation type="vanished">单播IP地址：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2276"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2251"/>
         <source>VIN:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2297"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2277"/>
         <source>Device Info:</source>
         <translation>设备信息：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2319"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2032"/>
         <source>Connect TCP Directly:</source>
         <translation>TCP直连模式：</translation>
     </message>
@@ -2130,106 +2078,219 @@ Error code：%1</source>
         <translation type="vanished">应用</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2365"/>
         <source>TesterSetting</source>
-        <translation>测试设置</translation>
+        <translation type="vanished">测试设置</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2382"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2377"/>
         <source>Tester Present Request</source>
         <translation>发送测试在线请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2476"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1213"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1395"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1472"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2469"/>
         <source>ms</source>
         <translation>毫秒</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2485"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="36"/>
+        <source>Diagnostic Settings</source>
+        <translation>诊断设置</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="46"/>
+        <source>Diagnostic Protocol Settings</source>
+        <translation>诊断协议设置</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="101"/>
+        <source>Protocol Type:</source>
+        <translation>协议类型：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="195"/>
+        <source>Channel:      </source>
+        <translation>通道：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="266"/>
+        <source>Request ID:     </source>
+        <translation>请求ID:     </translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="340"/>
+        <source>Response ID:       </source>
+        <translation>回复ID：       </translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="418"/>
+        <source>Mode:</source>
+        <translation>模式：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="504"/>
+        <source>Interface:</source>
+        <translation>接口：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="564"/>
+        <source>Additional Paramit Settings</source>
+        <translation>其他参数设置</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="654"/>
+        <source>Enable CAN FD Diagnostic</source>
+        <translation>使能CAN FD诊断</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="773"/>
+        <source>Enable BRS</source>
+        <translation>使能BRS</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="801"/>
+        <source>FC Padding:</source>
+        <translation>FC 填充：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="879"/>
+        <source> Request Extended ID:</source>
+        <translation> 请求扩展ID:</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="954"/>
+        <source>Check for padding:</source>
+        <translation>检查填充：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="1351"/>
+        <source>P2 timeout:</source>
+        <translation>P2 超时：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="1683"/>
+        <source>IP:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="1873"/>
+        <source>Port:</source>
+        <translation>端口：</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="2361"/>
+        <source>Tester Present Settings</source>
+        <translation>测试准备设置</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="2478"/>
         <source>Send Interval:</source>
         <translation>发送间隔：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2493"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2486"/>
         <source>$00: zeroSubfunction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2514"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2507"/>
         <source>Suppress positive response</source>
         <translation>无需正响应</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2521"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2514"/>
         <source>Subfunction:</source>
         <translation>子功能：</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2408"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2585"/>
+        <source>Diagnostic Task</source>
+        <translation>诊断任务</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="2666"/>
+        <source>Diagnostic Data</source>
+        <translation>诊断数据</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="2402"/>
         <source>Physical Request</source>
         <translation>物理性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2355"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2351"/>
         <source>Apply</source>
-        <translation type="unfinished">应用</translation>
+        <translation>应用</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2418"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2412"/>
         <source>Functional Request</source>
         <translation>功能性请求</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2546"/>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1128"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2539"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1007"/>
         <source>Start</source>
-        <translation type="unfinished">开始</translation>
+        <translation>开始</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2657"/>
         <source>Diagnose History</source>
-        <translation>诊断历史记录</translation>
+        <translation type="vanished">诊断历史记录</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1064"/>
         <source>delete</source>
-        <translation>删除</translation>
+        <translation type="vanished">删除</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1052"/>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1065"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="931"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="944"/>
         <source>Ensure</source>
         <translation>确认</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1051"/>
-        <source>Delete Services Group</source>
-        <translation type="unfinished"></translation>
+        <source>move up</source>
+        <translation type="vanished">向上移动</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1072"/>
-        <source>move up</source>
+        <source>move down</source>
+        <translation type="vanished">向下移动</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.cpp" line="930"/>
+        <source>Delete Diagnostic Task</source>
+        <translation>删除诊断任务</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.cpp" line="943"/>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.cpp" line="951"/>
+        <source>Move up</source>
         <translation>向上移动</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1076"/>
-        <source>move down</source>
+        <location filename="../diagnose/diagnosewindow.cpp" line="955"/>
+        <source>Move down</source>
         <translation>向下移动</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1097"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="976"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>清除</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1099"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="978"/>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>拷贝</translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1123"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1002"/>
         <source>Stop</source>
-        <translation type="unfinished">停止</translation>
+        <translation>停止</translation>
     </message>
 </context>
 <context>
@@ -3535,19 +3596,19 @@ Error code：%1</source>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="168"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="899"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="894"/>
         <source>No Cursor</source>
         <translation>无光标</translation>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="169"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="904"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="899"/>
         <source>Measurement Cursor</source>
         <translation>测量光标</translation>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="170"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="909"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="904"/>
         <source>Difference Cursor</source>
         <translation>差异光标</translation>
     </message>
@@ -3608,77 +3669,77 @@ Error code：%1</source>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="333"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1080"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1075"/>
         <source>Delete Signal</source>
         <translation>删除信号</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="773"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="768"/>
         <source>  Time:
   t:</source>
         <translation>  时间:
   t：</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="807"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="802"/>
         <source>Tip</source>
         <translation>提示</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="807"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="802"/>
         <source>There are added signals that have been ignored.</source>
         <translation>已经添加了该信号.</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="816"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="839"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="811"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="834"/>
         <source>Continue</source>
         <translation>继续</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="816"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="839"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="811"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="834"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="817"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="840"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="812"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="835"/>
         <source>Please confirm deletion</source>
         <translation>确认删除</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="817"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="812"/>
         <source>This operation will permanently delete all content and cannot be undone. Please operate with caution.</source>
         <translation>这个操作将删除所有已加载的信号，且不可撤销，请小心操作。</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="840"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="835"/>
         <source>This operation will permanently delete this signal and cannot be undone. Please operate with caution.</source>
         <translation>此操作将永久删除此信号，且无法撤消。请小心操作。</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="866"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="861"/>
         <source>Find failed</source>
         <translation>查找失败</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="866"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="861"/>
         <source>There is no signal for %1</source>
         <translation>没有信号%1</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1166"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1161"/>
         <source>Begin: </source>
         <translation>开始: </translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1167"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1162"/>
         <source>End: </source>
         <translation>结束： </translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1168"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1163"/>
         <source>Div: </source>
         <translation>间隔： </translation>
     </message>
@@ -4253,14 +4314,13 @@ Error code：%1</source>
         <translation type="vanished">通道</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1447"/>
+        <location filename="../mainwindow.ui" line="1425"/>
         <source>Database</source>
         <translation>数据库</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="811"/>
         <source>Graphic</source>
-        <translation>信号图表</translation>
+        <translation type="vanished">信号图表</translation>
     </message>
     <message>
         <source>Hardware Setting</source>
@@ -4279,27 +4339,27 @@ Error code：%1</source>
         <translation type="vanished">数据库加载</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="762"/>
+        <location filename="../mainwindow.ui" line="751"/>
         <source>Trace</source>
         <translation>消息监控</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="885"/>
+        <location filename="../mainwindow.ui" line="871"/>
         <source>Statistics</source>
         <translation>数据统计</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="922"/>
+        <location filename="../mainwindow.ui" line="907"/>
         <source>Logging</source>
         <translation>日志查看</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="848"/>
+        <location filename="../mainwindow.ui" line="835"/>
         <source>Data</source>
         <translation>信号数据</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="542"/>
+        <location filename="../mainwindow.ui" line="535"/>
         <source>Channel
 Setting </source>
         <translation>通道设置</translation>
@@ -4310,34 +4370,39 @@ Mapping</source>
         <translation type="vanished">通道映射</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="636"/>
+        <location filename="../mainwindow.ui" line="627"/>
         <source>Database
 Loadding</source>
         <translation>数据库设定</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="683"/>
+        <location filename="../mainwindow.ui" line="673"/>
         <source>Hardware
 Setting   </source>
         <translation>硬件设置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="985"/>
+        <location filename="../mainwindow.ui" line="799"/>
+        <source>Graphics</source>
+        <translation>图表数据</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui" line="969"/>
         <source>ECU Nodes</source>
         <translation>ECU节点</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1022"/>
+        <location filename="../mainwindow.ui" line="1005"/>
         <source>Messages</source>
         <translation>消息配置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1059"/>
+        <location filename="../mainwindow.ui" line="1041"/>
         <source>Panel</source>
         <translation>仿真面板</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1096"/>
+        <location filename="../mainwindow.ui" line="1077"/>
         <source>Replay</source>
         <translation>日志回放</translation>
     </message>
@@ -4346,7 +4411,7 @@ Setting   </source>
         <translation type="vanished">新建任务</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1222"/>
+        <location filename="../mainwindow.ui" line="1201"/>
         <source>SapyIDE</source>
         <translation>Sapy开发</translation>
     </message>
@@ -4359,18 +4424,18 @@ Setting   </source>
         <translation type="vanished">平铺</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="589"/>
+        <location filename="../mainwindow.ui" line="581"/>
         <source>Channels
 Mapping</source>
         <translation>通道映射</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="281"/>
+        <location filename="../mainwindow.ui" line="277"/>
         <source>Simulation</source>
         <translation>仿真</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="238"/>
+        <location filename="../mainwindow.ui" line="235"/>
         <source>Analysis</source>
         <translation>分析</translation>
     </message>
@@ -4383,104 +4448,104 @@ Mapping</source>
         <translation type="vanished">设置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="324"/>
+        <location filename="../mainwindow.ui" line="319"/>
+        <location filename="../mainwindow.ui" line="1139"/>
         <source>Diagnostic</source>
         <translation>诊断</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="192"/>
+        <location filename="../mainwindow.ui" line="190"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="26"/>
         <source>BusInsight Pro: New Project</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="131"/>
+        <location filename="../mainwindow.ui" line="130"/>
         <source>START</source>
         <translation>开始</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="367"/>
+        <location filename="../mainwindow.ui" line="361"/>
         <source>AutoTest</source>
         <translation>自动测试</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1159"/>
         <source>Diagnose</source>
-        <translation>诊断</translation>
+        <translation type="vanished">诊断</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1259"/>
+        <location filename="../mainwindow.ui" line="1237"/>
         <source>Python
 Console</source>
         <translation>Python控制台</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1408"/>
+        <location filename="../mainwindow.ui" line="1386"/>
         <source>Project</source>
         <translation>项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1472"/>
+        <location filename="../mainwindow.ui" line="1450"/>
         <source>Tools</source>
         <translation>工具</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1498"/>
+        <location filename="../mainwindow.ui" line="1476"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1523"/>
+        <location filename="../mainwindow.ui" line="1501"/>
         <source>Help</source>
         <translation>帮助</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1536"/>
+        <location filename="../mainwindow.ui" line="1514"/>
         <source>Message Sender</source>
         <translation>消息发送中心</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1546"/>
+        <location filename="../mainwindow.ui" line="1524"/>
         <source>Firmware Upgrade</source>
         <translation>固件升级</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1556"/>
-        <location filename="../mainwindow.ui" line="1729"/>
+        <location filename="../mainwindow.ui" line="1534"/>
+        <location filename="../mainwindow.ui" line="1707"/>
         <source>Car Config Window</source>
         <translation>CarConfig窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1566"/>
+        <location filename="../mainwindow.ui" line="1544"/>
         <source>On-board Application</source>
         <translation>板载触摸屏应用</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1679"/>
+        <location filename="../mainwindow.ui" line="1657"/>
         <source>CAN DB</source>
         <translation>CAN数据库</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1689"/>
+        <location filename="../mainwindow.ui" line="1667"/>
         <source>LIN DB</source>
         <translation>LIN数据库</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1699"/>
+        <location filename="../mainwindow.ui" line="1677"/>
         <source>New Version</source>
         <translation>软件升级</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1709"/>
+        <location filename="../mainwindow.ui" line="1687"/>
         <source>Chinese</source>
         <translation>中文</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1719"/>
+        <location filename="../mainwindow.ui" line="1697"/>
         <source>English</source>
         <translation>英文</translation>
     </message>
@@ -4489,59 +4554,59 @@ Console</source>
         <translation type="vanished">重启设备</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1576"/>
+        <location filename="../mainwindow.ui" line="1554"/>
         <source>New Project</source>
         <translation>新建项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1586"/>
+        <location filename="../mainwindow.ui" line="1564"/>
         <location filename="../mainwindow.cpp" line="1212"/>
         <source>Open Project</source>
         <translation>打开项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1596"/>
+        <location filename="../mainwindow.ui" line="1574"/>
         <location filename="../mainwindow.cpp" line="1455"/>
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1606"/>
+        <location filename="../mainwindow.ui" line="1584"/>
         <source>Save As</source>
         <translation>另存为</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1616"/>
+        <location filename="../mainwindow.ui" line="1594"/>
         <source>Export Project</source>
         <translation>导出项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1626"/>
+        <location filename="../mainwindow.ui" line="1604"/>
         <source>Import Porject</source>
         <translation>导入项目</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1636"/>
+        <location filename="../mainwindow.ui" line="1614"/>
         <source>Open Recent</source>
         <translation>最近打开</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1646"/>
+        <location filename="../mainwindow.ui" line="1624"/>
         <source>Exit</source>
         <translation>退出</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1656"/>
+        <location filename="../mainwindow.ui" line="1634"/>
         <source>Log2Csv Convertor</source>
         <translation>数据文件格式转换工具</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1659"/>
+        <location filename="../mainwindow.ui" line="1637"/>
         <source>Log2Csv</source>
         <translation>CSV文件转换</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1669"/>
+        <location filename="../mainwindow.ui" line="1647"/>
         <source>About</source>
         <translation>关于</translation>
     </message>
@@ -4554,68 +4619,56 @@ Console</source>
         <translation type="vanished">LIN LDF文件浏览器</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="525"/>
         <source>Create DiagTask Window</source>
-        <translation>创建诊断窗口</translation>
+        <translation type="vanished">创建诊断窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="531"/>
         <source>Create Trace Window</source>
-        <translation>创建监控窗口</translation>
+        <translation type="vanished">创建监控窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="537"/>
         <source>Create Graphic Window</source>
-        <translation>创建图表窗口</translation>
+        <translation type="vanished">创建图表窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="543"/>
         <source>Create Data Window</source>
-        <translation>创建数据窗口</translation>
+        <translation type="vanished">创建数据窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="549"/>
         <source>Create CAN Statistics Window</source>
-        <translation>创建 CAN 统计窗口</translation>
+        <translation type="vanished">创建 CAN 统计窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="552"/>
         <source>Create LIN Statistics Window</source>
-        <translation>创建 LIN 统计窗口</translation>
+        <translation type="vanished">创建 LIN 统计窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="558"/>
         <source>Create Logging Window</source>
-        <translation>创建日志回放窗口</translation>
+        <translation type="vanished">创建日志回放窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="564"/>
         <source>Create CAN ECU Window</source>
-        <translation>创建 CAN ECU 仿真窗口</translation>
+        <translation type="vanished">创建 CAN ECU 仿真窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="567"/>
         <source>Create LIN ECU Window</source>
-        <translation>创建 LIN ECU 仿真窗口</translation>
+        <translation type="vanished">创建 LIN ECU 仿真窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="576"/>
         <source>Create CAN Message Window</source>
-        <translation>创建 CAN 消息窗口</translation>
+        <translation type="vanished">创建 CAN 消息窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="579"/>
         <source>Create LIN Message Window</source>
-        <translation>创建 LIN 消息窗口</translation>
+        <translation type="vanished">创建 LIN 消息窗口</translation>
     </message>
     <message>
         <source>Create Panel Window</source>
         <translation type="vanished">创建仿真面板</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="597"/>
         <source>Create Replay Window</source>
-        <translation>创建消息回放窗口</translation>
+        <translation type="vanished">创建消息回放窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="679"/>
@@ -4666,24 +4719,20 @@ Console</source>
         <translation type="vanished">创建LIN消息窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="570"/>
         <source>Create FlexRay ECU Window</source>
-        <translation>创建 FlexRay ECU 仿真窗口</translation>
+        <translation type="vanished">创建 FlexRay ECU 仿真窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="582"/>
         <source>Create FlexRay Message Window</source>
-        <translation>创建 FlexRay 消息窗口</translation>
+        <translation type="vanished">创建 FlexRay 消息窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="591"/>
         <source>Create FlexRay Panel Window</source>
-        <translation>创建 FlexRay 面板窗口</translation>
+        <translation type="vanished">创建 FlexRay 面板窗口</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="588"/>
         <source>Create CAN Panel Window</source>
-        <translation>创建 CAN 面板窗口</translation>
+        <translation type="vanished">创建 CAN 面板窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="92"/>
@@ -4704,6 +4753,86 @@ Console</source>
         <location filename="../mainwindow.cpp" line="429"/>
         <source>Rename</source>
         <translation>重命名</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="525"/>
+        <source>New Diagnostic Window</source>
+        <translation>新的诊断窗口</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="531"/>
+        <source>New Trace Window</source>
+        <translation>新的跟踪窗口</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="537"/>
+        <source>New Graphic Window</source>
+        <translation>新的图表窗口</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="543"/>
+        <source>New Data Window</source>
+        <translation>新的数据窗口</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="549"/>
+        <source>New CAN Statistics Window</source>
+        <translation>新的CAN统计窗口</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="552"/>
+        <source>New LIN Statistics Window</source>
+        <translation>新的LIN统计窗口</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="558"/>
+        <source>New Logging Window</source>
+        <translation>新的日志窗口</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="564"/>
+        <source>New CAN ECU Window</source>
+        <translation>新的 CAN ECU 装口</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="567"/>
+        <source>New LIN ECU Window</source>
+        <translation>新的 LIN ECU 窗口</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="570"/>
+        <source>New FlexRay ECU Window</source>
+        <translation>新的 FlexRay ECU 窗口</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="576"/>
+        <source>New CAN Message Window</source>
+        <translation>新的 CAN 消息窗口</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="579"/>
+        <source>New LIN Message Window</source>
+        <translation>新的 LIN 消息窗口</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="582"/>
+        <source>New FlexRay Message Window</source>
+        <translation>新的 FlexRay 消息窗口</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="588"/>
+        <source>New CAN Panel Window</source>
+        <translation>新的 CAN 面板窗口</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="591"/>
+        <source>New FlexRay Panel Window</source>
+        <translation>新的 FlexRay 面板窗口</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="597"/>
+        <source>New Replay Window</source>
+        <translation>新的回放窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="831"/>
@@ -4957,6 +5086,24 @@ Console</source>
         <location filename="../configurepage/mappingpage.cpp" line="161"/>
         <source>%1 and %2 are bound to the same channel.</source>
         <translation>%1 和 %2 绑定到同一个通道。</translation>
+    </message>
+</context>
+<context>
+    <name>ModelItem</name>
+    <message>
+        <location filename="../diagnose/ServiceInfo.cpp" line="23"/>
+        <source>Diagnostic Task 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/ServiceInfo.cpp" line="27"/>
+        <source>New Diagnostic Task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/ServiceInfo.cpp" line="34"/>
+        <source>New Diagnostic Service</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -5795,8 +5942,12 @@ Console</source>
     </message>
     <message>
         <location filename="../diagnose/servicegroupsetting.ui" line="122"/>
+        <source> Launch Task </source>
+        <translation> 启动任务 </translation>
+    </message>
+    <message>
         <source> Launch Group </source>
-        <translation> 运行任务组 </translation>
+        <translation type="vanished"> 运行任务组 </translation>
     </message>
     <message>
         <location filename="../diagnose/servicegroupsetting.ui" line="141"/>

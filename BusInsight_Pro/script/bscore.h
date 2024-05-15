@@ -20,6 +20,7 @@
 #include <QSharedPointer>
 #include <functional>
 #include <QMetaType>
+#include <algorithm>
 
 class BsMessage
 {
