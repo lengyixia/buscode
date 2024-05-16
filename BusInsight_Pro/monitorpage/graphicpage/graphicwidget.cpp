@@ -312,12 +312,29 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     QWidget *rightWidget = new QWidget;
     rightWidget->setLayout(rvLayout);
 
+//    // 创建左右布局的 QSplitter，放入 m_stackedWidget 和 前面创建的水平布局
+//    QSplitter *hSplitter = new QSplitter;
+//    hSplitter->addWidget(vLayoutWidget);
+//    hSplitter->addWidget(rightWidget); // 将 m_tableWidget 添加到左右布局的 QSplitter
+//    const int tableWidth = 340;
+//    hSplitter->setSizes(QList<int>()<<tableWidth<<width()-tableWidth);
+//    hSplitter->setStretchFactor(0, 0);
+//    hSplitter->setStretchFactor(1, 1);
+
     // 创建左右布局的 QSplitter，放入 m_stackedWidget 和 前面创建的水平布局
     QSplitter *hSplitter = new QSplitter;
     hSplitter->addWidget(vLayoutWidget);
-    hSplitter->addWidget(rightWidget); // 将 m_tableWidget 添加到左右布局的 QSplitter
+
+    // 创建右边的布局
+    QWidget *rightLayoutWidget = new QWidget;
+    QHBoxLayout *rightLayout = new QHBoxLayout(rightLayoutWidget);
+    rightLayout->addWidget(rightWidget);
+    rightLayout->addSpacing(10); // 添加右边的边距，这里假设为 10 像素
+
+    hSplitter->addWidget(rightLayoutWidget); // 将右边的布局添加到左右布局的 QSplitter
+
     const int tableWidth = 340;
-    hSplitter->setSizes(QList<int>()<<tableWidth<<width()-tableWidth);
+    hSplitter->setSizes(QList<int>() << tableWidth << width() - tableWidth);
     hSplitter->setStretchFactor(0, 0);
     hSplitter->setStretchFactor(1, 1);
 

@@ -732,7 +732,18 @@ int BsCore::startLogging(const QString &moduleName)
         return -1;
     }
 
-    m_blfLogger = new BlfLogWritter(m_modulesInfo[moduleName].logFileName,m_maxLogFileNumber,m_maxLogFileSize,this);
+    if(m_modulesInfo[moduleName].logFileName.endsWith("blf",Qt::CaseInsensitive))
+    {
+        m_blfLogger = new BlfLogWritter(m_modulesInfo[moduleName].logFileName,m_maxLogFileNumber,m_maxLogFileSize,this);
+
+    }else if(m_modulesInfo[moduleName].logFileName.endsWith("asc",Qt::CaseInsensitive))
+    {
+        m_ascLogger = new AscLogWritter(m_modulesInfo[moduleName].logFileName,m_maxLogFileNumber,m_maxLogFileSize,this);
+
+    }else{
+        return -1;
+    }
+
     m_isLogging = true;
     return 0;
 }
@@ -744,6 +755,13 @@ int BsCore::stopLogging(const QString &)
         m_blfLogger->deleteLater();
         m_blfLogger = nullptr;
     }
+
+    if(m_ascLogger)
+    {
+        m_ascLogger->deleteLater();
+        m_ascLogger = nullptr;
+    }
+
     return 0;
 }
 
@@ -934,7 +952,6 @@ int BsCore::clearBlockFilter(const QString &moduleName)
     return 0;
 }
 
-
 int BsCore::setActivedFilter(int t, const QString &moduleName)
 {
     qDebug() << "setActivedFilter";
@@ -1072,7 +1089,15 @@ void BsCore::logRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &datafr
         {
             if(!m_blfLogger->appendNewFrame(dataframes[i]))
             {
-                m_isLogging = false;
+                stopLogging("");
+            }
+        }
+
+        if(m_ascLogger)
+        {
+            if(!m_ascLogger->appendNewFrame(dataframes[i]))
+            {
+                stopLogging("");
             }
         }
     }

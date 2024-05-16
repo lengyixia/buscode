@@ -312,6 +312,7 @@ private:
     QMap<QString, QList<ThreadFunctionBinding *>> threadsManager;
     bool m_isLogging = false;
     BlfLogWritter *m_blfLogger = nullptr;
+    AscLogWritter *m_ascLogger = nullptr;
     int m_maxLogFileNumber = 1; //日志个数（存满一个文件就往下一个文件存）
     int m_maxLogFileSize = 100; //每个日志文件的大小（单位：M）
 };

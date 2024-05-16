@@ -102,6 +102,7 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
     connect(openDemoButton, &QPushButton::clicked, this, &pythonIDE::openDemos);
     connect(this, &pythonIDE::setAction, this, &pythonIDE::changeActionStatus);
     connect(ui->lwImport, &QListWidget::itemDoubleClicked, this, &pythonIDE::handleItemClicked);
+    connect(ui->lwImport, &QListWidget::itemClicked,this,&pythonIDE::handleItemClicked);
     connect(cmb,&QComboBox::currentTextChanged,&bscore,&BsCore::getCurChannel);
     ui->twCodeWindow->addTab(creatOneCodeEdit(), "new0.sapy");
 
