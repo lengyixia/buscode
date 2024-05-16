@@ -131,6 +131,7 @@ class Base
 
 		static QString formatHexNumber(uint64_t input)
 		{
+            qDebug()<<"input:"<<input;
 			if (input < 256)
 				return QString::number(input, 16).toUpper().rightJustified(2,'0');
 			if (input < 65536)
