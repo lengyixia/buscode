@@ -16,7 +16,7 @@
 #include <QSignalMapper>
 #include <QtMath>
 #include <QButtonGroup>
-
+#include<vector>
 #include "wizbus_basic.h"
 #include "wizbus_error.h"
 #include "wizbus_can.h"
@@ -914,7 +914,6 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
                                     &rxMsg);
         if(ret != SUCCESS)
         {
-            qDebug() << __LINE__ << ret;
             continue;
         }
 
@@ -969,7 +968,6 @@ void DeviceConfig::queryCyclicMesssage(int index)
                                     &rxMsg);
         if(ret != SUCCESS)
         {
-            qDebug() << __LINE__ << ret;
             continue;
         }
 
@@ -1167,16 +1165,16 @@ void DeviceConfig::queryCanFilter(int index)
         ui->groupBox_canMain->setEnabled(true);
         return;
     }
-    qInfo()<<"rChnName:"<<rChnName;
-    qInfo()<<"filter.directionFilter:"<<filter.directionFilter;
-    qInfo()<<"filter.filterType:"<<filter.filterType;
-    qInfo()<<"filter.filterMode:"<<filter.filterMode;
-    qInfo()<<"filter.protocol:"<<filter.protocol;
-    for(int i{0};i!=filter.idLeng;++i)
-    {
-        qInfo()<<Qt::hex<<"filter.idList->canId:"<<filter.idList[i].canId;
-    }
-    qInfo()<<"filter.idLeng:"<<filter.idLeng;
+    //    qInfo()<<"rChnName:"<<rChnName;
+    //    qInfo()<<"filter.directionFilter:"<<filter.directionFilter;
+    //    qInfo()<<"filter.filterType:"<<filter.filterType;
+    //    qInfo()<<"filter.filterMode:"<<filter.filterMode;
+    //    qInfo()<<"filter.protocol:"<<filter.protocol;
+    //    for(int i{0};i!=filter.idLeng;++i)
+    //    {
+    //        qInfo()<<Qt::hex<<"filter.idList->canId:"<<filter.idList[i].canId;
+    //    }
+    //    qInfo()<<"filter.idLeng:"<<filter.idLeng;
     //direction
     ui->comboBox_canDirection->setCurrentIndex(filter.directionFilter);
     ui->comboBox_canMode->setCurrentIndex(filter.filterMode);
@@ -1230,35 +1228,7 @@ void DeviceConfig::configureCanFilter()
     if(rChnName.isEmpty()) return;
 
     const auto&& curPortName{rChnName.toLatin1()};
-    wbMessageFilter filter;
 
-    //direction filter
-    if(ui->comboBox_canDirection->currentText().isEmpty())
-    {
-        QMessageBox::warning(this,tr("Apply Warning"),tr("Direction Filter can't empty."));
-        return;
-    }
-    filter.directionFilter=ui->comboBox_canDirection->currentIndex();
-    //filter mode
-    if(ui->comboBox_canMode->currentText().isEmpty())
-    {
-        QMessageBox::warning(this,tr("Apply Warning"),tr("Filter Mode can't empty."));
-        return;
-    }
-    filter.filterMode=ui->comboBox_canMode->currentIndex();
-    //protocol
-    if(ui->comboBox_canProtocol->currentText().isEmpty())
-    {
-        QMessageBox::warning(this,tr("Apply Warning"),tr("Protocol can't empty."));
-        return;
-    }
-    filter.protocol=ui->comboBox_canProtocol->currentIndex();
-    //filter type
-    if(ui->comboBox_canType->currentText().isEmpty())
-    {
-        QMessageBox::warning(this,tr("Apply Warning"),tr("Filter Type can't empty."));
-        return;
-    }
     if(ui->comboBox_canType->currentIndex()==0)
     {
         auto ret{wbClearRecvFilter(curPortName.data())};
@@ -1270,18 +1240,47 @@ void DeviceConfig::configureCanFilter()
         on_treeWidget_itemClicked(ui->treeWidget->currentItem(),0);
         return;
     }
+    if(ui->comboBox_canDirection->currentText().isEmpty())
+    {
+        QMessageBox::warning(this,tr("Apply Warning"),tr("Direction Filter can't empty."));
+        return;
+    }
+    if(ui->comboBox_canMode->currentText().isEmpty())
+    {
+        QMessageBox::warning(this,tr("Apply Warning"),tr("Filter Mode can't empty."));
+        return;
+    }
+    if(ui->comboBox_canProtocol->currentText().isEmpty())
+    {
+        QMessageBox::warning(this,tr("Apply Warning"),tr("Protocol can't empty."));
+        return;
+    }
+    if(ui->comboBox_canType->currentText().isEmpty())
+    {
+        QMessageBox::warning(this,tr("Apply Warning"),tr("Filter Type can't empty."));
+        return;
+    }
+
+    wbMessageFilter filter;
+    std::vector<MessageID> filterIDList;
+    //direction filter
+    filter.directionFilter=ui->comboBox_canDirection->currentIndex();
+    //filter mode
+    filter.filterMode=ui->comboBox_canMode->currentIndex();
+    //protocol
+    filter.protocol=ui->comboBox_canProtocol->currentIndex();
+    //filter type
     filter.filterType=ui->comboBox_canType->currentIndex()-1;
     if(filter.filterType==2)
     {
-
         const auto&& idLen{ui->tableWidget_canIdList->rowCount()};
         if(idLen==0)
         {
             filter.idLeng=0;
             //return;
         }
-        auto filterIDList{new MessageID[idLen]};
-
+        //auto filterIDList{new MessageID[idLen]};
+        filterIDList.resize(idLen);
         bool castOK{false};
         //qDebug()<<"idLen:"<<idLen;
         for(int i{0};i!=idLen;++i)
@@ -1296,13 +1295,14 @@ void DeviceConfig::configureCanFilter()
             castOK=false;
         }
         filter.idLeng=idLen;
-        filter.idList=filterIDList;
+        filter.idList=filterIDList.data();
     }
     else if(filter.filterType==1)
     {
         filter.filterType=1;
 
-        auto filterIDList{new MessageID[2]};
+        // auto filterIDList{new MessageID[2]};
+        filterIDList.resize(2);
 
         bool castOK{false};
         filterIDList[0].canId=ui->lineEdit_idTemplate->text().toUInt(&castOK,16);//***
@@ -1319,14 +1319,14 @@ void DeviceConfig::configureCanFilter()
             return;
         }
         filter.idLeng=2;
-        filter.idList=filterIDList;
+        filter.idList=filterIDList.data();
     }
     else if(filter.filterType==0)
     {
         filter.filterType=0;
 
-        auto filterIDList{new MessageID[2]};
-
+        // auto filterIDList{new MessageID[2]};
+        filterIDList.resize(2);
         bool castOK{false};
         filterIDList[0].canId=ui->lineEdit_beginID->text().toUInt(&castOK,16);//***
         if(castOK==false)
@@ -1342,23 +1342,11 @@ void DeviceConfig::configureCanFilter()
             return;
         }
         filter.idLeng=2;
-        filter.idList=filterIDList;
+        filter.idList=filterIDList.data();
     }
 
-    auto ret{wbOpenChn(curPortName.data(),1000)};
-//    qInfo()<<"wbOpenChn:"<<ret;
-//    qInfo()<<"curPortName:"<<curPortName;
-//    qInfo()<<"filter.directionFilter:"<<filter.directionFilter;
-//    qInfo()<<"filter.filterType:"<<filter.filterType;
-//    qInfo()<<"filter.filterMode:"<<filter.filterMode;
-//    qInfo()<<"filter.protocol:"<<filter.protocol;
-//    for(int i{0};i!=filter.idLeng;++i)
-//    {
-//        qInfo()<<Qt::hex<<"filter.idList->canId:"<<filter.idList[i].canId;
-//    }
-//    qInfo()<<"filter.idLeng:"<<filter.idLeng;
-    ret=wbSetCanRecvFilter(curPortName.data(),&filter);
-    qInfo()<<"wbSetRecvFilter:"<<ret;
+    //auto ret{wbOpenChn(curPortName.data(),1000)};
+    auto ret{wbSetCanRecvFilter(curPortName.data(),&filter)};
     if(ret!=0)
     {
         QMessageBox::warning(this,tr("Apply Warning"),tr("Set filter failed:%1").arg(ret));
@@ -1440,28 +1428,6 @@ void DeviceConfig::configureLinFilter()
     if(rChnName.isEmpty()) return;
 
     const auto&& curPortName{rChnName.toLatin1()};
-
-    wbMessageFilter filter;
-    //direction filter
-    if(ui->comboBox_linDirection->currentText().isEmpty())
-    {
-        QMessageBox::warning(this,tr("Apply Warning"),tr("Direction Filter can't empty."));
-        return;
-    }
-    filter.directionFilter=ui->comboBox_linDirection->currentIndex();
-    //filter mode
-    if(ui->comboBox_linMode->currentText().isEmpty())
-    {
-        QMessageBox::warning(this,tr("Apply Warning"),tr("Filter Mode can't empty."));
-        return;
-    }
-    filter.filterMode=ui->comboBox_linMode->currentIndex();
-    //filter type
-    if(ui->comboBox_linType->currentText().isEmpty())
-    {
-        QMessageBox::warning(this,tr("Apply Warning"),tr("Filter Type can't empty."));
-        return;
-    }
     if(ui->comboBox_linType->currentIndex()==0)
     {
         auto ret{wbClearRecvFilter(curPortName.data())};
@@ -1473,7 +1439,31 @@ void DeviceConfig::configureLinFilter()
         on_treeWidget_itemClicked(ui->treeWidget->currentItem(),0);
         return;
     }
+    if(ui->comboBox_linDirection->currentText().isEmpty())
+    {
+        QMessageBox::warning(this,tr("Apply Warning"),tr("Direction Filter can't empty."));
+        return;
+    }
+    if(ui->comboBox_linMode->currentText().isEmpty())
+    {
+        QMessageBox::warning(this,tr("Apply Warning"),tr("Filter Mode can't empty."));
+        return;
+    }
+    if(ui->comboBox_linType->currentText().isEmpty())
+    {
+        QMessageBox::warning(this,tr("Apply Warning"),tr("Filter Type can't empty."));
+        return;
+    }
+
+    wbMessageFilter filter;
+    std::vector<MessageID> filterIDList;
+    //direction filter
+    filter.directionFilter=ui->comboBox_linDirection->currentIndex();
+    //filter mode
+    filter.filterMode=ui->comboBox_linMode->currentIndex();
+    //filter type
     filter.filterType=ui->comboBox_linType->currentIndex()-1;
+
     if(filter.filterType==2)
     {
         const auto&& idLen{ui->tableWidget_linIdList->rowCount()};
@@ -1482,7 +1472,7 @@ void DeviceConfig::configureLinFilter()
             filter.idLeng=0;
             //return;
         }
-        auto filterIDList{new MessageID[idLen]};
+        filterIDList.resize(idLen);
 
         bool castOK{false};
         for(int i{0};i!=idLen;++i)
@@ -1496,11 +1486,11 @@ void DeviceConfig::configureLinFilter()
             castOK=false;
         }
         filter.idLeng=idLen;
-        filter.idList=filterIDList;
+        filter.idList=filterIDList.data();
     }
     else if(filter.filterType==1)
     {
-        auto filterIDList{new MessageID[2]};
+        filterIDList.resize(2);
         bool castOK{false};
         filterIDList[0].linId.linId=ui->lineEdit_linIdTemplate->text().toUInt(&castOK,16);//***
         if(castOK==false)
@@ -1516,12 +1506,12 @@ void DeviceConfig::configureLinFilter()
             return;
         }
         filter.idLeng=2;
-        filter.idList=filterIDList;
+        filter.idList=filterIDList.data();
     }
     else if(filter.filterType==0)
     {
         filter.filterType=0;
-        auto filterIDList{new MessageID[2]};
+        filterIDList.resize(2);
 
         bool castOK{false};
         filterIDList[0].linId.linId=ui->lineEdit_linBeginID->text().toUInt(&castOK,16);//***
@@ -1538,12 +1528,17 @@ void DeviceConfig::configureLinFilter()
             return;
         }
         filter.idLeng=2;
-        filter.idList=filterIDList;
+        filter.idList=filterIDList.data();
     }
-    auto ret{wbOpenChn(curPortName.data(),1000)};
-    qInfo()<<"wbOpenChn:"<<ret;
-    ret=wbSetLinRecvFilter(curPortName.data(),&filter);
+//    auto ret{wbOpenChn(curPortName.data(),1000)};
+//    qInfo()<<"wbOpenChn:"<<ret;
+    auto ret{wbSetLinRecvFilter(curPortName.data(),&filter)};
     qInfo()<<"wbSetRecvFilter:"<<ret;
+    if(ret!=0)
+    {
+        QMessageBox::warning(this,tr("Apply Warning"),tr("Set filter failed:%1").arg(ret));
+    }
+
 }
 
 //void DeviceConfig::setCycChnNameCb()
@@ -1669,7 +1664,6 @@ void DeviceConfig::queryCanSettings(int chnIdx)
             ui->canFreq1->setCurrentIndex(ui->canFreq1->findData(sample.baudrate));
         }
 
-        //        ui->cbCan1BtRate->setCurrentIndex(ui->cbCan1BtRate->findData(sample.baudrate));
         int num=getSampleList(rChnName,sample.baudrate,false);
         if(num)
         {
@@ -1833,7 +1827,6 @@ void DeviceConfig::initCanPage()
                 << qMakePair(QString("1M"),BAUDRATE_1000000);
     for(auto& pair:listStrRate)
     {
-        //        ui->cbCan1BtRate->addItem(pair.first,pair.second);
         ui->canFreq1->addItem(pair.first,pair.second);
     }
 
@@ -2478,13 +2471,8 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
                 QString showStr;
                 if(idRegExp.exactMatch(dataStr))
         {
-            const int size = dataStr.size();
-            for(int i =0;i<size;i+=2)
-            {
-                showStr += dataStr[i];
-                showStr += i+1<size ? dataStr[i+1] : QChar('0');
-                if(i+2<size) showStr += " ";
-            }
+            QByteArray arr=QByteArray::fromHex(dataStr.toLatin1());
+            showStr=QString(arr.toHex(' '));
         }
         else
         {
@@ -2522,14 +2510,8 @@ void DeviceConfig::on_tblLIN1SST_itemChanged(QTableWidgetItem *item)
         QString showStr;
         if(rx.exactMatch(dataStr))
         {
-            const int size = dataStr.size();
-
-            for(int i =0;i<size;i+=2)
-            {
-                showStr += dataStr[i];
-                showStr += i+1<size ? dataStr[i+1] : QChar('0');
-                if(i+2<size) showStr += " ";
-            }
+            QByteArray arr=QByteArray::fromHex(dataStr.toLatin1());
+            showStr=QString(arr.toHex(' '));
         }else {
             QMessageBox::warning(this, "Warning", "Input is not a valid hexadecimal string or Input exceeds 16 characters!");
         }
@@ -2652,19 +2634,6 @@ void DeviceConfig::on_btnCan1FDBtList_clicked()
     }
 }
 
-void DeviceConfig::on_cbCan1BtRate_activated(int index)
-{
-    Q_UNUSED(index);
-    on_btnCan1BtList_clicked();
-}
-
-
-void DeviceConfig::on_cbCan1FDBtRate_activated(int index)
-{
-    Q_UNUSED(index);
-    on_btnCan1FDBtList_clicked();
-}
-
 void DeviceConfig::on_pushButton_newCanID_clicked()
 {
     ui->tableWidget_canIdList->insertRow(ui->tableWidget_canIdList->rowCount());
@@ -2734,7 +2703,7 @@ void DeviceConfig::on_rbCan1FDRateCtv_toggled(bool checked)
 
 void DeviceConfig::on_canFreq1_activated(int index)
 {
-     Q_UNUSED(index);
+    Q_UNUSED(index);
     on_btnCan1BtList_clicked();
 }
 

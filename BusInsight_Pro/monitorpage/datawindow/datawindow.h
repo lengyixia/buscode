@@ -34,7 +34,7 @@ public:
     void setMaximum(int max);
     void setValue(int toValue);
 private:
-    int currentVlaue = -1;;
+    int currentVlaue = -1;
     bool isEnable=false;
     int m_min=0,m_max=100;
     int range=100;

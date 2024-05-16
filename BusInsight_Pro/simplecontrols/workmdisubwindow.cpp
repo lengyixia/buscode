@@ -5,6 +5,8 @@
 #include <QDebug>
 #include <QMdiArea>
 #include <QMenu>
+#include <windows.h>
+#include <windowsx.h>
 
 WorkMdiSubWindow::WorkMdiSubWindow(QWidget *parent)
     : QMdiSubWindow(parent)
@@ -56,3 +58,4 @@ void WorkMdiSubWindow::closeEvent(QCloseEvent *closeEvent)
     setWidget(nullptr);
     return QMdiSubWindow::closeEvent(closeEvent);
 }
+
