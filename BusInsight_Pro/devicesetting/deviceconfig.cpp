@@ -1347,7 +1347,6 @@ void DeviceConfig::configureCanFilter()
 
     //auto ret{wbOpenChn(curPortName.data(),1000)};
     auto ret{wbSetCanRecvFilter(curPortName.data(),&filter)};
-    qInfo()<<"wbSetRecvFilter:"<<ret;
     if(ret!=0)
     {
         QMessageBox::warning(this,tr("Apply Warning"),tr("Set filter failed:%1").arg(ret));
