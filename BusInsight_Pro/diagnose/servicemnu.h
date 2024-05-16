@@ -3,6 +3,7 @@
 
 #include <QWidget>
 #include <QListWidgetItem>
+#include <QDebug>
 
 namespace Ui {
 class ServiceMnu;

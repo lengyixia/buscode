@@ -1136,24 +1136,30 @@
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="1509"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1647"/>
         <location filename="../devicesetting/deviceconfig.ui" line="1860"/>
+        <source>No Filter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1514"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1647"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1865"/>
         <location filename="../devicesetting/deviceconfig.ui" line="1962"/>
         <source>ID Segment</source>
         <translation>ID段</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1514"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1519"/>
         <location filename="../devicesetting/deviceconfig.ui" line="1709"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1865"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1870"/>
         <location filename="../devicesetting/deviceconfig.ui" line="2024"/>
         <source>Mask</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1519"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1524"/>
         <location filename="../devicesetting/deviceconfig.ui" line="1771"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1870"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1875"/>
         <location filename="../devicesetting/deviceconfig.ui" line="2086"/>
         <source>ID List</source>
         <translation>ID 列表</translation>
@@ -1165,8 +1171,6 @@
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="1547"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1628"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1941"/>
         <source>Both</source>
         <translation>发送CAN和CANFD</translation>
     </message>
@@ -1239,8 +1243,10 @@
         <translation type="vanished">发送消息</translation>
     </message>
     <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1628"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1941"/>
         <source>Both </source>
-        <translation type="vanished">接收和发送消息 </translation>
+        <translation>接收和发送消息 </translation>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="1677"/>
@@ -1400,9 +1406,9 @@
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.cpp" line="1194"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1398"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2647"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2678"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1413"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2673"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2708"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
@@ -1935,31 +1941,34 @@ Error code：%1</source>
         <location filename="../devicesetting/deviceconfig.cpp" line="1245"/>
         <location filename="../devicesetting/deviceconfig.cpp" line="1252"/>
         <location filename="../devicesetting/deviceconfig.cpp" line="1259"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1282"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1300"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1307"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1323"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1330"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1433"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1440"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1447"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1467"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1482"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1489"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1504"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1511"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1268"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1293"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1311"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1318"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1334"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1341"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1364"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1448"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1455"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1462"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1471"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1493"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1508"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1515"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1530"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1537"/>
         <source>Apply Warning</source>
         <translation>应用警告</translation>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.cpp" line="1238"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1433"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1448"/>
         <source>Direction Filter can&apos;t empty.</source>
         <translation>方向过滤不能为空。</translation>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.cpp" line="1245"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1440"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1455"/>
         <source>Filter Mode can&apos;t empty.</source>
         <translation>过滤模式不能为空。</translation>
     </message>
@@ -1970,49 +1979,60 @@ Error code：%1</source>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.cpp" line="1259"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1447"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1462"/>
         <source>Filter Type can&apos;t empty.</source>
         <translation>过滤类型不能为空。</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1282"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1467"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1268"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1471"/>
+        <source>Remove filter failed:%1</source>
+        <translation>删除过滤器失败：%1</translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1293"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1493"/>
         <source>Invalid ID:</source>
         <translation>无效ID:</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1300"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1482"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1311"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1508"/>
         <source>Invalid ID Template:</source>
         <translation>无效 ID Template:</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1307"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1489"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1318"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1515"/>
         <source>Invalid Mask:</source>
         <translation>无效 Mask：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1323"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1504"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1334"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1530"/>
         <source>Invalid start ID:</source>
         <translation>无效 起始ID：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1330"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1511"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1341"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1537"/>
         <source>Invalid end ID:</source>
         <translation>无效 终止ID：</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2417"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1364"/>
+        <source>Set filter failed:%1</source>
+        <translation>设置过滤器失败：%1</translation>
+    </message>
+    <message>
         <location filename="../devicesetting/deviceconfig.cpp" line="2443"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2465"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2469"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2491"/>
         <source>Input Error</source>
         <translation>填写失败</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2417"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2443"/>
         <source>Only values between 0 and 99999 can be entered.</source>
         <translation>只能输入0到99999之间的值。</translation>
     </message>
@@ -4405,27 +4425,27 @@ Error code：%1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../Log2CsvConvertor/log2csv.cpp" line="86"/>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="87"/>
         <source>Write Csv Failed! Please check if this file is currently in use or if you have the access permissions</source>
         <translation>写入Csv失败！请检查此文件当前是否正在使用中，或者您是否具有访问权限</translation>
     </message>
     <message>
-        <location filename="../Log2CsvConvertor/log2csv.cpp" line="89"/>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="90"/>
         <source>Output file is %1</source>
         <translation>输出文件为%1</translation>
     </message>
     <message>
-        <location filename="../Log2CsvConvertor/log2csv.cpp" line="94"/>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="95"/>
         <source>Convert Info:</source>
         <translation>转换信息:</translation>
     </message>
     <message>
-        <location filename="../Log2CsvConvertor/log2csv.cpp" line="115"/>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="118"/>
         <source>continue</source>
         <translation>继续</translation>
     </message>
     <message>
-        <location filename="../Log2CsvConvertor/log2csv.cpp" line="120"/>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="123"/>
         <source>pause</source>
         <translation>暂停</translation>
     </message>
@@ -4438,8 +4458,8 @@ Error code：%1</source>
         <translation type="vanished">正在收集日志帧…%1%</translation>
     </message>
     <message>
-        <location filename="../Log2CsvConvertor/log2csv.cpp" line="100"/>
-        <location filename="../Log2CsvConvertor/log2csv.cpp" line="127"/>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="101"/>
+        <location filename="../Log2CsvConvertor/log2csv.cpp" line="130"/>
         <source>Writing to file ... %1%</source>
         <translation>正在写入文件... %1%</translation>
     </message>
