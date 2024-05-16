@@ -2472,21 +2472,8 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
                 QString showStr;
                 if(idRegExp.exactMatch(dataStr))
         {
-            const int size = dataStr.size();
-            for(int i =0;i<size;i+=2)
-            {
-                showStr += dataStr[i];
-                //showStr += i+1<size ? dataStr[i+1] : QChar('0');
-                if(i+1<size)
-                {
-                    showStr.append(dataStr[i+1]);
-                }
-                else
-                {
-                    showStr.insert(showStr.length()-1,QChar('0'));
-                }
-                if(i+2<size) showStr += " ";
-            }
+            QByteArray arr=QByteArray::fromHex(dataStr.toLatin1());
+            showStr=QString(arr.toHex(' '));
         }
         else
         {
@@ -2524,14 +2511,8 @@ void DeviceConfig::on_tblLIN1SST_itemChanged(QTableWidgetItem *item)
         QString showStr;
         if(rx.exactMatch(dataStr))
         {
-            const int size = dataStr.size();
-
-            for(int i =0;i<size;i+=2)
-            {
-                showStr += dataStr[i];
-                showStr += i+1<size ? dataStr[i+1] : QChar('0');
-                if(i+2<size) showStr += " ";
-            }
+            QByteArray arr=QByteArray::fromHex(dataStr.toLatin1());
+            showStr=QString(arr.toHex(' '));
         }else {
             QMessageBox::warning(this, "Warning", "Input is not a valid hexadecimal string or Input exceeds 16 characters!");
         }
