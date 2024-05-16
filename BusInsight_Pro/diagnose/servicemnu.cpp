@@ -1,6 +1,8 @@
 #include "servicemnu.h"
 #include "ui_servicemnu.h"
 #include <QDebug>
+#include <QEvent>
+#include <QMouseEvent>
 
 ServiceMnu::ServiceMnu(QWidget *parent)
     : QWidget(parent)
