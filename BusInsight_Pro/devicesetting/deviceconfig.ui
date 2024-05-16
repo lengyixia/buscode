@@ -1531,7 +1531,7 @@ QTreeWidget {
                 </item>
                 <item>
                  <property name="text">
-                  <string>Both</string>
+                  <string>Both </string>
                  </property>
                 </item>
                 <item>
@@ -1844,7 +1844,7 @@ QTreeWidget {
                   </item>
                   <item>
                    <property name="text">
-                    <string>Both</string>
+                    <string>Both </string>
                    </property>
                   </item>
                   <item>

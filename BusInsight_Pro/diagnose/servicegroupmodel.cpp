@@ -82,7 +82,7 @@ QVariant ServiceGroupModel::data(const QModelIndex &index, int role) const
                 if(kd==ModelItem::ServiceGroup||kd==ModelItem::NewGroup)
                     ret=item->Name;
                 if(kd==ModelItem::ServiceItem)
-                    ret=QString::number(item->serviceId,16)+"_"+item->Name;
+                    ret=QString::number(item->serviceId,16).toUpper()+"_"+item->Name;
                 if(kd==ModelItem::NewService)
                     ret=QString("+%1").arg(item->Name);
                 return ret;
