@@ -65,7 +65,8 @@ void Log2Csv::on_pbImportBinLogFile_clicked()
 
 void Log2Csv::on_pbClose_clicked()
 {
-    m_convertor->stopSend();
+    if(m_convertor)
+        m_convertor->stopSend();
     this->close();
 }
 
@@ -109,6 +110,8 @@ void Log2Csv::setProgressFormat(QString format, int value)
 
 void Log2Csv::on_pbCancelConvert_clicked()
 {
+    if(!m_convertor) return;
+
     if(m_convertor->isRunning())
     {
         m_convertor->stopSend();

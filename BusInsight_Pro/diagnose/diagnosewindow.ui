@@ -29,7 +29,7 @@
    <item>
     <widget class="QTabWidget" name="rootSstackWidget">
      <property name="currentIndex">
-      <number>0</number>
+      <number>1</number>
      </property>
      <widget class="QWidget" name="rootSstackWidgetPage1">
       <attribute name="title">
@@ -65,6 +65,7 @@
              </property>
              <property name="font">
               <font>
+               <weight>75</weight>
                <bold>true</bold>
               </font>
              </property>
@@ -94,6 +95,7 @@
                   <property name="font">
                    <font>
                     <family>等线</family>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -124,6 +126,7 @@
                   </property>
                   <property name="font">
                    <font>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -188,6 +191,7 @@
                    <font>
                     <family>等线</family>
                     <pointsize>9</pointsize>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -208,6 +212,7 @@
                    <font>
                     <family>等线</family>
                     <pointsize>9</pointsize>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -259,6 +264,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -285,6 +291,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -330,6 +337,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -359,6 +367,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -417,6 +426,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -431,6 +441,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -448,6 +459,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -489,6 +501,7 @@
                     <property name="font">
                      <font>
                       <family>等线</family>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -508,6 +521,7 @@
                     <property name="font">
                      <font>
                       <family>等线</family>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -560,6 +574,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -588,6 +603,7 @@
                    <widget class="QPushButton" name="pbRefreshBtn">
                     <property name="font">
                      <font>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -620,6 +636,7 @@
             <widget class="QGroupBox" name="groupBox_2">
              <property name="font">
               <font>
+               <weight>75</weight>
                <bold>true</bold>
               </font>
              </property>
@@ -691,6 +708,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>75</weight>
                       <bold>true</bold>
                      </font>
                     </property>
@@ -710,6 +728,7 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -857,6 +876,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -886,6 +906,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -935,6 +956,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -970,6 +992,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1010,6 +1033,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1039,6 +1063,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1079,6 +1104,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1108,6 +1134,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1151,6 +1178,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1177,6 +1205,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1223,6 +1252,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1249,6 +1279,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1269,6 +1300,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1318,6 +1350,7 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -1343,6 +1376,7 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -1362,6 +1396,7 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -1404,6 +1439,7 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -1423,6 +1459,7 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -1442,6 +1479,7 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -1484,6 +1522,7 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -1509,6 +1548,7 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
+                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -1567,6 +1607,7 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1591,6 +1632,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1632,6 +1674,7 @@
                             <font>
                              <family>等线</family>
                              <pointsize>11</pointsize>
+                             <weight>75</weight>
                              <bold>true</bold>
                             </font>
                            </property>
@@ -1668,6 +1711,7 @@
                             <font>
                              <family>等线</family>
                              <pointsize>11</pointsize>
+                             <weight>75</weight>
                              <bold>true</bold>
                             </font>
                            </property>
@@ -1704,6 +1748,7 @@
                             <font>
                              <family>等线</family>
                              <pointsize>11</pointsize>
+                             <weight>75</weight>
                              <bold>true</bold>
                             </font>
                            </property>
@@ -1781,6 +1826,7 @@
                            <font>
                             <family>等线</family>
                             <pointsize>9</pointsize>
+                            <weight>50</weight>
                             <bold>false</bold>
                            </font>
                           </property>
@@ -1853,6 +1899,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1879,6 +1926,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1940,6 +1988,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1970,6 +2019,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>11</pointsize>
+                           <weight>75</weight>
                            <bold>true</bold>
                           </font>
                          </property>
@@ -2000,6 +2050,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>11</pointsize>
+                           <weight>75</weight>
                            <bold>true</bold>
                           </font>
                          </property>
@@ -2030,6 +2081,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>11</pointsize>
+                           <weight>75</weight>
                            <bold>true</bold>
                           </font>
                          </property>
@@ -2113,6 +2165,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -2185,6 +2238,7 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
+                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -2285,6 +2339,7 @@
               <font>
                <family>等线</family>
                <pointsize>9</pointsize>
+               <weight>75</weight>
                <bold>true</bold>
               </font>
              </property>
@@ -2304,6 +2359,7 @@
                  <font>
                   <family>等线</family>
                   <pointsize>9</pointsize>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -2353,6 +2409,7 @@
                  <font>
                   <family>等线</family>
                   <pointsize>9</pointsize>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>

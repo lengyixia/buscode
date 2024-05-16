@@ -1,8 +1,6 @@
 #include "servicemnu.h"
 #include "ui_servicemnu.h"
 #include <QDebug>
-#include <QEvent>
-#include <QMouseEvent>
 
 ServiceMnu::ServiceMnu(QWidget *parent)
     : QWidget(parent)
@@ -27,4 +25,5 @@ void ServiceMnu::on_udsStdMenuListWidget_itemDoubleClicked(QListWidgetItem *item
 
     emit newSevcieAdd(list.at(0).trimmed().toInt(nullptr,16),list.at(1).trimmed());
 }
+
 

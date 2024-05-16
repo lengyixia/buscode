@@ -58,9 +58,11 @@ void LogToCsvConvertor::resetReplayInfo(const ReplayInfo &info)
 
 void LogToCsvConvertor::stopSend()
 {
-    m_parseThread->stopParse();
-    m_running = false;
-    this->wait();
+    if(m_parseThread){
+        m_parseThread->stopParse();
+        m_running = false;
+        this->wait();
+    }
 }
 
 void LogToCsvConvertor::run()
