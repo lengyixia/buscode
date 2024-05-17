@@ -216,7 +216,6 @@ private:
     pythonIDE *msapyIDE = nullptr;
 
     ProjectLoadHelper *m_projectLoadHelper = nullptr;
-
     //
     UpdateDialog* upgrade=nullptr;
 
