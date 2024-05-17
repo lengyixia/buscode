@@ -54,11 +54,30 @@ static QMap<quint8,QString> errorMap {
     {0x00,"Success"},
     //can
     {0x1C,"Wrong Length"},
-    {0x22,"ACK Error"},{0x23,"Bit0 Error"},{0x24,"Stuff Error"},{0x25,"Form Error"},{0x26,"CRC Error"},
-    {0x41,"Data Bit Error"},{0x42,"Data Stuff Error"},{0x43,"Data Form Error"},{0x44,"Data CRC Error"},
+    {0x22,"ACK Error"},
+    {0x23,"Bit0 Error"},
+    {0x24,"Stuff Error"},
+    {0x25,"Form Error"},
+    {0x26,"CRC Error"},
+    {0x41,"Data Bit Error"},
+    {0x42,"Data Stuff Error"},
+    {0x43,"Data Form Error"},
+    {0x44,"Data CRC Error"},
     {0x61,"Time Out"},
     //lin
-    {0x5A,"Get Wrong Pid"},{0x5B,"Wrong Frame Format"},{0x5C,"Wrong Checksum"},{0x5D,"No Response"},
+    {0x5A,"Get Wrong Pid"},
+    {0x5B,"Wrong Frame Format"},
+    {0x5C,"Wrong Checksum"},
+    {0x5D,"No Response"},
+    {0x64,"LIN Send Response Error"},
+    {0x52,"LIN Wrong Version"},
+    {0x53,"LIN Wrong ID"},
+    {0x57,"LIN Wrong Baudrate"},
+    {0x58,"LIN Wrong Sync"},
+    {0x59,"LIN Get Header Timeout"},
+    {0x5E,"LIN ID Message Not Config"},
+    {0x60,"LIN Queue Full"},
+    {0x6D,"LIN Static Table Full"}
 };
 
 BusDataFrame::BusDataFrame()
@@ -165,6 +184,7 @@ QString BusDataFrame::getInfo()
     {
         return errorMap[rxMsg->m_errCode.errCode];
     }
+    qDebug()<<"rxMsg->m_errCode.errCode:"<<Qt::hex<<rxMsg->m_errCode.errCode;
     return "Other Error";
 }
 
