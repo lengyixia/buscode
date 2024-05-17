@@ -31,6 +31,7 @@ WorkMdiSubWindow *WorkMdiSubWindow::createSubWindow(QMdiArea *area, QWidget *w, 
 
     //添加修改窗口名字的功能
     QMenu *systemMenu = sub->systemMenu();
+    systemMenu->clear();
     QAction *renameAct = systemMenu->addAction(tr("Rename"));
     connect(renameAct,&QAction::triggered,[w](){
         QString newName = AppInputDialog::getText(nullptr,tr("Rename"),tr("Please input new window name."),w->windowTitle());

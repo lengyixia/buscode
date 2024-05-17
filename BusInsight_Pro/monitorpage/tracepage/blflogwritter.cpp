@@ -245,8 +245,7 @@ AscLogWritter::AscLogWritter(const QString &fileName, int maxLogFileNumber, int 
     , m_mode(QIODevice::WriteOnly | QIODevice::Text)
     , m_stream(new QTextStream)
 {
-//    openFile();
-//    m_stream->setDevice(m_file);
+
     DLCMap.insert(1,"1");
     DLCMap.insert(2,"2");
     DLCMap.insert(3,"3");

@@ -46,7 +46,7 @@ QVariant TraceModel::data(const QModelIndex &index, int role) const
         const int col = index.column();
         if(col == TraceColumn::TIME_COL && item->getLevel() == 1)
         {
-            return getTimeStamp(item);
+            return getTimeStamp(index,item);
         }
         return item->data(col);
     }
@@ -251,7 +251,7 @@ void TraceModel::expandAllItems()
     }
 }
 
-QVariant TraceModel::getTimeStamp(TraceItem *item) const
+QVariant TraceModel::getTimeStamp(const QModelIndex &index,TraceItem *item) const
 {
     auto frame = item->getDataFrame();
     qint64 showTime = -1;
@@ -261,7 +261,16 @@ QVariant TraceModel::getTimeStamp(TraceItem *item) const
     }
     else if(m_timeMode == TraceTimeMode::Relative)
     {
-        showTime = frame->relativeTime;
+        quint64 tsPrev = 0;
+        QModelIndex prevIndex = index.sibling(index.row()-1, index.column());
+        if (prevIndex.isValid()) {
+            TraceItem *prevItem = static_cast<TraceItem*>(prevIndex.internalPointer());
+            tsPrev = prevItem->getDataFrame()->absolutTime;
+            showTime = frame->absolutTime - tsPrev;
+        }else{
+            showTime = 0;
+        }
+//        showTime = frame->absolutTime - tsPrev;
     }
 
     if(showTime != -1)
