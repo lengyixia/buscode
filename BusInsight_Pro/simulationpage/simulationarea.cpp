@@ -121,15 +121,18 @@ void SimulationArea::delVirtualNode(BusNode *virtualNode)
 {
     QString title = "Delete Node";
     QString content = "Node will be deleted.Continue?";
-    QStringList btnNames = {"Yes","Cancel"};
+    ButtonNames btnNames;
     if(isChinese)
     {
         title = "删除节点";
         content = "节点将删除，是否继续？";
-        btnNames = (QStringList() << "确定" << "取消");
+        btnNames<<qMakePair(QString("确定"),ButtonValue::Yes)<<qMakePair(QString("取消"),ButtonValue::Cacel);
     }
-    QString ret = AppMessageBox::warning(this,title,content,btnNames);
-    if(ret != btnNames[0]) return;
+    else
+        btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+
+    auto ret = AppMessageBox::warning(this,title,content,btnNames);
+    if(ret != ButtonValue::Yes) return;
 
     m_virtualNodeList.removeOne(virtualNode);
     virtualNode->deleteLater();

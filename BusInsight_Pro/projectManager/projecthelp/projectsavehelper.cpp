@@ -739,19 +739,20 @@ void ProjectSaveHelper::closeDialog(QDialog *d)
 
 bool ProjectSaveHelper::confirmCloseProject()
 {
-    QString ret;
     QString saveStr = isChinese? "保存" : "Save";
     QString noSaveStr = isChinese? "不保存" : "No save";
     QString cancelStr = isChinese? "取消" : "Cancel";
     QString title = isChinese? "您想要保存这个项目吗？" : "Do you want to save the project?";
     QString title1 = isChinese? "当前项目即将关闭。你需要保存吗?" : "The current project is about to close. Do you need to save it.";
+    ButtonNames btnNames;
+    btnNames<<qMakePair(saveStr,ButtonValue::Yes)<<qMakePair(noSaveStr,ButtonValue::NoSave)<<qMakePair(QString("取消"),ButtonValue::Cacel);
 
-    ret = AppMessageBox::information(m_mainWindow,title,title1,QStringList()<<saveStr<<noSaveStr<<cancelStr);
-    if(ret == saveStr)
+    auto ret = AppMessageBox::information(m_mainWindow,title,title1,btnNames);
+    if(ret == ButtonValue::Save)
     {
         return m_mainWindow->saveAsProject();;
     }
-    else if(ret == noSaveStr)
+    else if(ret == ButtonValue::NoSave)
     {
         return true;
     }

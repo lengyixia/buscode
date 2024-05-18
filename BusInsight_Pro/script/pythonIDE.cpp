@@ -626,15 +626,18 @@ void pythonIDE::saveFile(int tabIndex)
 
     QString title = "Save File";
     QString content = "Will you save the current file?";
-    QStringList btnNames = {"Yes","No"};
+    ButtonNames btnNames;
     if(isChinese)
     {
         title = "文件保存";
         content = "是否保存当前文件？";
-        btnNames = (QStringList() << "是" << "否");
+        btnNames<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::Cacel);
     }
-    QString ret = AppMessageBox::question(this,title,content,btnNames);
-    if(ret != btnNames[0]) return;
+    else
+        btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::Cacel);
+
+    auto ret = AppMessageBox::question(this,title,content,btnNames);
+    if(ret != ButtonValue::Yes) return;
 
     if(filePath == "")
     {

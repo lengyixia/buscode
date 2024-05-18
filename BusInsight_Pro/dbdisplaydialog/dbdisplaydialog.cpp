@@ -44,9 +44,10 @@ int DbDisplayDialog::exec()
         ui->lineEdit->clear();
         if(!buildModels())
         {
-            QStringList btnNames = {tr("Yes"),tr("No")};
-            QString ret = AppMessageBox::information(this,tr("Tip"),tr("You should load a database before using this feature.Do you want to load database file?"),btnNames);
-            if(ret==btnNames[0])
+            ButtonNames list;
+            list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
+            ButtonValue ret = AppMessageBox::information(this,tr("Tip"),tr("You should load a database before using this feature.Do you want to load database file?"),list);
+            if(ret==ButtonValue::Yes)
             {
                 AppSingleton<ProjectSaveHelper>::instance().getMainwindow()->quickShowDbWindow();
             }

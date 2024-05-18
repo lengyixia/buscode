@@ -21,6 +21,8 @@ public:
     QString getRName();
     void setRName(const QString &rName);
 
+    bool hasBeenBind()const;
+
 private slots:
     void onBindBtnClicked();
     void onUnbindBtnClicked();

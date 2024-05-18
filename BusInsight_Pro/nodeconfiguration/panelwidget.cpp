@@ -104,9 +104,10 @@ void PanelWidget::onNeedDelete(const QString &name)
 {
     QString title = tr("Delete Signal");
     QString content = tr("Signal will be deleted.Continue?");
-    QStringList btnNames = {tr("Yes"),tr("Cancel")};
-    QString ret = AppMessageBox::warning(this,title,content,btnNames);
-    if(ret != btnNames[0]) return;
+    ButtonNames btnNames;
+    btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+    auto ret = AppMessageBox::warning(this,title,content,btnNames);
+    if(ret != ButtonValue::Yes) return;
 
     auto psf = m_formTable[name];
     m_formTable.remove(name);
@@ -195,9 +196,10 @@ void PanelWidget::onAddActTriggered()
 void PanelWidget::onDelActTriggered()
 {
     if(m_formTable.isEmpty()) return;
-    QStringList btnNames = {tr("Continue"),tr("Cancel")};
-    QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete all content and cannot be undone. Please operate with caution."),btnNames);
-    if(ret != btnNames[0]) return;
+    ButtonNames btnNames;
+    btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+    auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete all content and cannot be undone. Please operate with caution."),btnNames);
+    if(ret != ButtonValue::Yes) return;
 
     for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)
     {
@@ -213,9 +215,10 @@ void PanelWidget::onDelSignalTriggered()
     if(m_formTable.isEmpty()) return;
     if(!m_formTable.contains(m_lastSelectName)) return;
 
-    QStringList btnNames = {tr("Continue"),tr("Cancel")};
-    QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete the signal and cannot be undone. Please operate with caution."),btnNames);
-    if(ret != btnNames[0]) return;
+    ButtonNames btnNames;
+    btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+    auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete the signal and cannot be undone. Please operate with caution."),btnNames);
+    if(ret != ButtonValue::Yes) return;
 
     for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)
     {

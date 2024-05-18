@@ -825,9 +825,11 @@ void GraphicWidget::onDelActTriggered()
     const int rowCount = m_tableWidget->rowCount();
     if(rowCount == 0) return;
 
-    QStringList btnNames = {tr("Continue"),tr("Cancel")};
-    QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete all content and cannot be undone. Please operate with caution."),btnNames);
-    if(ret != btnNames[0]) return;
+    ButtonNames btnNames;
+    btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+
+    auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete all content and cannot be undone. Please operate with caution."),btnNames);
+    if(ret != ButtonValue::Yes) return;
 
     for(int i =rowCount-1;i>=0;--i)
     {
@@ -848,9 +850,11 @@ void GraphicWidget::onDelSigTriggered()
         return;
     }
 
-    QStringList btnNames = {tr("Continue"),tr("Cancel")};
-    QString ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete this signal and cannot be undone. Please operate with caution."),btnNames);
-    if(ret != btnNames[0]) return;
+    ButtonNames btnNames;
+    btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+
+    auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete this signal and cannot be undone. Please operate with caution."),btnNames);
+    if(ret != ButtonValue::Yes) return;
 
     removeSignal(selectedRow);
 }
@@ -1093,15 +1097,18 @@ void GraphicWidget::onTableWidgetCustomContextMenu(const QPoint &pos)
         {
             QString title = "Delete Signal";
             QString content = "Signal will be deleted.Continue?";
-            QStringList btnNames = {"Yes","Cancel"};
+            ButtonNames btnNames;
             if(isChinese)
             {
                 title = "删除";
                 content = "信号将删除，是否继续？";
-                btnNames = (QStringList() << "确定" << "取消");
+                btnNames<<qMakePair(QString("确定"),ButtonValue::Yes)<<qMakePair(QString("取消"),ButtonValue::Cacel);
             }
-            QString ret = AppMessageBox::warning(this,title,content,btnNames);
-            if(ret != btnNames[0]) return;
+            else
+                btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+
+            auto ret = AppMessageBox::warning(this,title,content,btnNames);
+            if(ret != ButtonValue::Yes) return;
 
             removeSignal(row);
         }

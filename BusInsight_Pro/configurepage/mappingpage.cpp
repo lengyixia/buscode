@@ -43,6 +43,53 @@ void MappingPage::resetMapping(const QMap<QString,QString> &vrMap)
     bindAll();
 }
 
+void MappingPage::setBindChannelWhenOpen(Channel::ChannelType tp,const QStringList& list)
+{
+
+    int index=0;
+    for(auto &mapRow : m_mappingLoadRowList)
+    {
+        QString vName = mapRow->getVName();
+        QString rName = mapRow->getRName();
+        if(!rName.isEmpty()) continue;
+
+        Channel::ChannelType type = Channel::getTypeByStr(vName);
+        if(type!=tp)
+            continue;
+
+        if(index>=list.size()) break;
+        mapRow->setRName(list[index++]);
+    }
+}
+
+void MappingPage::autoBind()
+{
+    DeviceLinkManager &dlManager = AppSingleton<DeviceLinkManager>::instance();
+    QMap<QString,QString> connMap = dlManager.getDevConnMap();
+
+    bool flag = true;
+    for(auto &mapRow : m_mappingLoadRowList)
+    {
+        QString vName = mapRow->getVName();
+        QString rName = mapRow->getRName();
+        if(rName.isEmpty())
+        {
+            if(connMap.contains(vName))
+            {
+                dlManager.unbindChannel(vName);
+            }
+        }
+        else
+        {
+            if(rName != connMap[vName])
+            {
+                dlManager.unbindChannel(vName);
+                flag = dlManager.bindChannel(vName,rName) && flag;
+            }
+        }
+    }
+}
+
 //为了确保上一次修改了设置但点击了取消，再次打开会还原
 void MappingPage::showEvent(QShowEvent *)
 {
@@ -88,6 +135,21 @@ void MappingPage::onEthNumChange(int num)
 //找到没有被绑定的真实端口，并根据协议类型，填写到真实端口为空的控件上
 void MappingPage::on_autoBtn_clicked()
 {
+    bool hasPortBeenBind=false;
+    for(auto & item:m_mappingLoadRowList)
+        if(item->hasBeenBind())
+        {
+            hasPortBeenBind = true;
+            break;
+        }
+    if(hasPortBeenBind)
+    {
+        ButtonNames list;
+        list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
+        auto bt=AppMessageBox::question(this,tr("rebind?"),tr("Some channel has been bind,would you like to rebind?"),list);
+        if(bt==ButtonValue::No)
+            return;
+    }
     QList<Channel> unusedList = AppSingleton<DeviceLinkManager>::instance().getUnusedChnList();
     if(unusedList.isEmpty())
     {

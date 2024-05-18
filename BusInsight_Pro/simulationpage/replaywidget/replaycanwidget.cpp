@@ -365,15 +365,18 @@ void ReplayCanWidget::on_pbDeleteSingleMsgInFilterList_clicked()
 
     QString title = "Delete Message";
     QString content = "Message will be clear.Continue?";
-    QStringList btnNames = {"Yes","Cancel"};
+    ButtonNames btnNames;
     if(isChinese)
     {
         title = "删除";
         content = "该消息将删除，是否继续？";
-        btnNames = (QStringList() << "确定" << "取消");
+        btnNames<<qMakePair(QString("确定"),ButtonValue::Yes)<<qMakePair(QString("取消"),ButtonValue::Cacel);
     }
-    QString ret = AppMessageBox::warning(this,title,content,btnNames);
-    if(ret != btnNames[0]) return;
+    else
+        btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+
+    auto ret = AppMessageBox::warning(this,title,content,btnNames);
+    if(ret != ButtonValue::Yes) return;
 
     m_filterModel->removeRow(row);
     m_replayInfo.filterIdSet.remove(id);
@@ -386,15 +389,17 @@ void ReplayCanWidget::on_pbClearFilterList_clicked()
     {
         QString title = "Delete filter";
         QString content = "Filter will be clear.Continue?";
-        QStringList btnNames = {"Yes","Cancel"};
+        ButtonNames btnNames;
         if(isChinese)
         {
             title = "删除";
             content = "过滤器将清空，是否继续？";
-            btnNames = (QStringList() << "确定" << "取消");
+            btnNames<<qMakePair(QString("确定"),ButtonValue::Yes)<<qMakePair(QString("取消"),ButtonValue::Cacel);
         }
-        QString ret = AppMessageBox::warning(this,title,content,btnNames);
-        if(ret != btnNames[0]) return;
+        else
+            btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+        auto ret = AppMessageBox::warning(this,title,content,btnNames);
+        if(ret != ButtonValue::Yes) return;
     }
 
     m_filterModel->removeRows(0,m_filterModel->rowCount());

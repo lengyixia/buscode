@@ -21,6 +21,9 @@ public:
 
     void resetMapping(const QMap<QString,QString> &vrMap);
 
+    void setBindChannelWhenOpen(Channel::ChannelType, const QStringList &list);
+    void autoBind();
+
 protected:
     void showEvent(QShowEvent *) override;
 
