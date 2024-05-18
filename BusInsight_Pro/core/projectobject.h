@@ -13,7 +13,7 @@ class LinPeriodicMessage;
 /// 用于整个项目中传递一些信号
 class ProjectObject : public QObject
 {
-    Q_OBJECT;
+    Q_OBJECT
 public:
     static const int m_canMaxNum = 128;
     static const int m_linMaxNum = 128;

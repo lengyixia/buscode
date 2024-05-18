@@ -43,6 +43,11 @@
 #include "busyindicator.h"
 #include <qtconcurrentrun.h>
 
+#include "wizbus_lin.h"
+#include "wizbus_flexray.h"
+#include "wizbus_can.h"
+#include "wizbus_error.h"
+
 extern bool isChinese;
 int MainWindow::cannums=0;
 int MainWindow::linnums=0;
@@ -89,10 +94,11 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
 
     //连接‘×’按钮点击的信号
     connect(customAction,&CustomAction::delClick,[menu,widget,customAction,this](){
-        QStringList btnNames = {tr("Continue"),tr("Cancel")};
-        QString ret = AppMessageBox::information(this,tr("Confirmation"),tr("Are you sure you want to delete?"),btnNames);
+        ButtonNames btnNames;
+        btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+        auto ret = AppMessageBox::information(this,tr("Confirmation"),tr("Are you sure you want to delete?"),btnNames);
         // 弹出对话框询问用户是否确定删除
-        if (ret != btnNames[0]) return;
+        if (ret != ButtonValue::Yes) return;
 
         menu->close();
         menu->removeAction(customAction);
@@ -101,6 +107,13 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
         delete widget;
     });
     return workSub;
+}
+
+bool isBigString(const QString& str1,const QString& str2)
+{
+    if(str1.length()<str2.length())
+        return true;
+    return str1<str2;
 }
 
 int m_udsResult;
@@ -487,24 +500,66 @@ MainWindow::MainWindow(QWidget *parent)
     //初始化DeviceLinkManager,为了监听端口的连接
     AppSingleton<DeviceLinkManager>::instance().init();
 
-    //设置默认接口数量
+    //创建端口映射界面
+    mappingpage = new MappingPage(this);
+    mappingpage->setModal(false);
+    mappingpage->resize(590,400);
+
+    //设置默认接口数量，默认接口数量为刚打开软件时，能监测到的接口数量
     interfacepage = new InterfacePage(this);
     interfacepage->setModal(false);
     interfacepage->resize(410,237);
-    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
-    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,2);
-    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,1);
 
+    /// @date: 2024.05.18 change by MAHG
+    /// @brief:添加端口自动绑定功能
+    char ch[2048];
+    int ret=wbGetAvaliableCanChns(ch,2048);
+    QStringList CanList,LinList,FrList;
+    if(ret==SUCCESS)
+    {
+        CanList=QString(ch).split(",");
+        std::sort(CanList.begin(),CanList.end(),isBigString);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,CanList.size());
+        mappingpage->setBindChannelWhenOpen(Channel::CanChannel,CanList);
+    }
+    else{
+       AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
+    }
+
+    ret=wbGetAvaliableLinChns(ch,2048);
+    if(ret==SUCCESS)
+    {
+        LinList=QString(ch).split(",");
+        std::sort(LinList.begin(),LinList.end(),isBigString);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,LinList.size());
+        mappingpage->setBindChannelWhenOpen(Channel::LinChannel,LinList);
+    }
+    else
+    {
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,2);
+    }
+
+    ret=wbGetAvaliableFrChns(ch,2048);
+    if(ret==SUCCESS)
+    {
+        FrList=QString(ch).split(",");
+        std::sort(FrList.begin(),FrList.end(),isBigString);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,FrList.size());
+        mappingpage->setBindChannelWhenOpen(Channel::FxrChannel,FrList);
+    }
+    else
+    {
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,1);
+
+    }
+    mappingpage->autoBind();
+    //=================================================
     initProjectHelper();
     ui->stackedWidget->setCurrentIndex(0);
 
     ui->configureBtn->setFocus();
 
-    //创建端口映射和数据库加载窗口(项目加载要用)
-    mappingpage = new MappingPage(this);
-    mappingpage->setModal(false);
-    mappingpage->resize(590,400);
-
+    //创建数据库加载窗口(项目加载要用)
     databasepage = new DatabasePage(this);
     databasepage->setModal(false);
     databasepage->resize(630,395);
@@ -769,20 +824,20 @@ void MainWindow::openRecentProject(QAction *action)
     {
         QString windowName;
         QString info;
-        QStringList btn;
+        ButtonNames list;
         if (isChinese)
         {
             windowName = "加载错误";
             info = "历史项目已被移除";
-            btn <<"确定";
+            list<<qMakePair(QString("确定"),ButtonValue::Ok);
         }
         else
         {
             windowName = "Load Error";
             info = "The historical project you selected has been removed.";
-            btn <<"OK";
+            list<<qMakePair(QString("Ok"),ButtonValue::Ok);
         }
-        AppMessageBox::critical(this,windowName,info,btn);
+        AppMessageBox::critical(this,windowName,info,list);
         AppSingleton<ProjectObject>::instance().removeHistoryPath(path);
         setRecentProjectAction();
         return;
@@ -1163,17 +1218,20 @@ void MainWindow::on_projectStartBtn_clicked()
         {
             QString title = "Please confirm start";
             QString content = "Detected unbind ports in the project,do you want to continue starting the project?";
-            QString yesStr = "Yes";
-            QString noStr = "No";
+            ButtonNames list;
+            list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
             if(isChinese)
             {
                 title = "请确认运行项目";
                 content = "检测到有未绑定的端口,您需要继续启动该项目吗？";
-                yesStr = "是";
-                noStr = "否";
+                list<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::No);
+
             }
-            QString ret = AppMessageBox::question(this,title,content,{yesStr,noStr});
-            if(ret != yesStr) return;
+            else
+                list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
+
+            auto ret = AppMessageBox::question(this,title,content,list);
+            if(ret != ButtonValue::Yes) return;
         }
         proObj.setRunning(true);
         emit AppSingleton<PeriodicMsgReceiver>::instance().startRecv();
@@ -1195,6 +1253,51 @@ void MainWindow::on_projectStartBtn_clicked()
 void MainWindow::on_actionNew_Project_triggered()
 {
     if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
+
+    /// @date: 2024.05.18 change by mahg
+    /// @brief:添加端口自动绑定功能
+    char ch[2048];
+    int ret=wbGetAvaliableCanChns(ch,2048);
+    QStringList CanList,LinList,FrList;
+    if(ret==SUCCESS)
+    {
+        CanList=QString(ch).split(",");
+        std::sort(CanList.begin(),CanList.end(),isBigString);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,CanList.size());
+        mappingpage->setBindChannelWhenOpen(Channel::CanChannel,CanList);
+    }
+    else{
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
+    }
+
+    ret=wbGetAvaliableLinChns(ch,2048);
+    if(ret==SUCCESS)
+    {
+        LinList=QString(ch).split(",");
+        std::sort(LinList.begin(),LinList.end(),isBigString);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,LinList.size());
+        mappingpage->setBindChannelWhenOpen(Channel::LinChannel,LinList);
+    }
+    else
+    {
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,2);
+    }
+
+    ret=wbGetAvaliableFrChns(ch,2048);
+    if(ret==SUCCESS)
+    {
+        FrList=QString(ch).split(",");
+        std::sort(FrList.begin(),FrList.end(),isBigString);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,FrList.size());
+        mappingpage->setBindChannelWhenOpen(Channel::FxrChannel,FrList);
+    }
+    else
+    {
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,1);
+
+    }
+    mappingpage->autoBind();
+    //----------------------------------
     setWindowTitle("Businsight_Pro: New Project");
 
     /// @date: 2024.03.26 change by jyq
@@ -1266,11 +1369,11 @@ void MainWindow::on_actionImport_Project_triggered()
     {
         if (isChinese)
         {
-            AppMessageBox::critical(this,"导入项目失败","未找到当前路径下的项目。",{"确定"});
+            AppMessageBox::critical(this,"导入项目失败","未找到当前路径下的项目。",{{"确定",ButtonValue::Yes}});
         }
         else
         {
-            AppMessageBox::critical(this,"Import project failed","There are no project files in this path.",{"Yes"});
+            AppMessageBox::critical(this,"Import project failed","There are no project files in this path.",{{"Yes",ButtonValue::Yes}});
         }
 
         return;
@@ -1345,7 +1448,7 @@ void MainWindow::on_actionchinese_triggered()
         QSettings *settings = SettingsManager::settings();
         settings->setValue("languagesetting", QVariant(true));
 
-        AppMessageBox::information(this,"Attention","New language will be applied after reboot!",{"Ok"});
+        AppMessageBox::information(this,"Attention","New language will be applied after reboot!",{{"Ok",ButtonValue::Ok}});
     }
 
 }
@@ -1357,7 +1460,7 @@ void MainWindow::on_actionEnglish_triggered()
         QSettings *settings = SettingsManager::settings();
         settings->setValue("languagesetting", QVariant(false));
 
-        AppMessageBox::information(this,"注意","新语言将在软件重启后生效！",{"确定"});
+        AppMessageBox::information(this,"注意","新语言将在软件重启后生效！",{{"确定",ButtonValue::Ok}});
     }
 }
 
@@ -1450,19 +1553,19 @@ pythonConsoleWindow *MainWindow::mconsoleWindow() const
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-    QStringList btnNames = {tr("Save"),tr("Discard"),tr("Cancel")};
-    QString ret = AppMessageBox::question(this,
+    ButtonNames btnNames;
+    btnNames<<qMakePair(tr("Save"),ButtonValue::Save)<<qMakePair(tr("Discard"),ButtonValue::NoSave)<<qMakePair(tr("Cancel"),ButtonValue::Cacel);
+    auto ret = AppMessageBox::question(this,
                                           tr("Quit"),
                                           tr("The running project is going to be closed, current settings will be lost.Do you want to save the settings?"),
                                           btnNames);
     bool isAccept = false;
-    int idx = btnNames.indexOf(ret);
-    if(idx == 0)
+    if(ret == ButtonValue::Save)
     {
         if(!saveProject()) isAccept = false;
         else isAccept = true;
     }
-    else if(idx == 1)
+    else if(ret == ButtonValue::NoSave)
     {
         isAccept = true;
     }

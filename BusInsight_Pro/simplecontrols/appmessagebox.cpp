@@ -2,7 +2,7 @@
 #include "ui_appmessagebox.h"
 #include <QPushButton>
 
-AppMessageBox::AppMessageBox(const QString &title, const QString &content, const QStringList &btnNames, const QString &iconPath, QWidget *parent) :
+AppMessageBox::AppMessageBox(const QString &title, const QString &content, const ButtonNames &btnNames, const QString &iconPath, QWidget *parent) :
     QDialog(parent),
     ui(new Ui::AppMessageBox)
 {
@@ -14,7 +14,8 @@ AppMessageBox::AppMessageBox(const QString &title, const QString &content, const
 
     for(int i =0;i<btnNames.size();++i)
     {
-        QPushButton *btn = new QPushButton(btnNames[i],this);
+        QPushButton *btn = new QPushButton(btnNames[i].first,this);
+        btn->setProperty("Value",btnNames[i].second);
         ui->btnLayout->addWidget(btn);
         connect(btn,&QPushButton::clicked,this,&AppMessageBox::onBtnClicked);
     }
@@ -25,38 +26,38 @@ AppMessageBox::~AppMessageBox()
     delete ui;
 }
 
-QString AppMessageBox::information(QWidget *parent, const QString &title, const QString &content, const QStringList &btnNames)
+ButtonValue AppMessageBox::information(QWidget *parent, const QString &title, const QString &content, const ButtonNames &btnNames)
 {
     AppMessageBox m(title,content,btnNames,":/resource/simplecontrols/infomation.png",parent);
     m.exec();
-    return m.m_selectText;
+    return m.clickValue;
 }
 
-QString AppMessageBox::question(QWidget *parent, const QString &title, const QString &content, const QStringList &btnNames)
+ButtonValue AppMessageBox::question(QWidget *parent, const QString &title, const QString &content, const ButtonNames &btnNames)
 {
     AppMessageBox m(title,content,btnNames,":/resource/simplecontrols/question.png",parent);
     m.exec();
-    return m.m_selectText;
+    return m.clickValue;
 }
 
-QString AppMessageBox::warning(QWidget *parent, const QString &title, const QString &content, const QStringList &btnNames)
+ButtonValue AppMessageBox::warning(QWidget *parent, const QString &title, const QString &content, const ButtonNames &btnNames)
 {
     AppMessageBox m(title,content,btnNames,":/resource/simplecontrols/warning.png",parent);
     m.exec();
-    return m.m_selectText;
+    return m.clickValue;
 }
 
-QString AppMessageBox::critical(QWidget *parent, const QString &title, const QString &content, const QStringList &btnNames)
+ButtonValue AppMessageBox::critical(QWidget *parent, const QString &title, const QString &content, const ButtonNames &btnNames)
 {
     AppMessageBox m(title,content,btnNames,":/resource/simplecontrols/critical.png",parent);
     m.exec();
-    return m.m_selectText;
+    return m.clickValue;
 }
 
 void AppMessageBox::onBtnClicked()
 {
     QPushButton *btn = static_cast<QPushButton*>(sender());
     Q_ASSERT(btn);
-    m_selectText = btn->text();
+    clickValue = ButtonValue(btn->property("Value").toInt());
     close();
 }

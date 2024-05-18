@@ -85,24 +85,21 @@ int ProjectObject::getChannelNum(Channel::ChannelType type)
 void ProjectObject::resetChannelNum(Channel::ChannelType type, int num)
 {
     int key = static_cast<int>(type);
+    num+=num%2;
     if(m_channelNumMap[key] == num) return;
     m_channelNumMap[key] = num;
     switch (type)
     {
         case Channel::CanChannel:
-            Q_ASSERT(num%2==0 && 0<=num && num<=m_canMaxNum);
-            emit canNumChange(num);
+        emit canNumChange(num);
             break;
         case Channel::LinChannel:
-            Q_ASSERT(num%2==0 && 0<=num && num<=m_linMaxNum);
             emit linNumChange(num);
             break;
         case Channel::FxrChannel:
-            Q_ASSERT(0<=num && num<=m_fxrMaxNum);
             emit fxrNumChange(num);
             break;
         case Channel::EthChannel:
-            Q_ASSERT(num==0);
             emit ethNumChange(num);
         default:
             break;

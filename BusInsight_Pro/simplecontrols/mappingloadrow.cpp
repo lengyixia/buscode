@@ -56,6 +56,11 @@ void MappingLoadRow::setRName(const QString &rName)
     m_rChnLineEdit->setText(rName);
 }
 
+bool MappingLoadRow::hasBeenBind() const
+{
+    return !m_rChnLineEdit->text().isEmpty();
+}
+
 void MappingLoadRow::onBindBtnClicked()
 {
     QList<Channel> chnList = AppSingleton<DeviceLinkManager>::instance().getValidChnList();
