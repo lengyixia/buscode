@@ -854,9 +854,6 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
 
         //填充每一列
         getPackageCb(ui->tblPeriodicMsg->cellWidget(i,0))->setChecked(enable);
-        ui->tblPeriodicMsg->item(i,1)->setText(QString::number(delay));
-        ui->tblPeriodicMsg->item(i,2)->setText(QString::number(cycle));
-        ui->tblPeriodicMsg->item(i,6)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
         Channel::ChannelType type = Channel::getTypeByStr(vChnName);
         if(type == Channel::CanChannel)
         {
@@ -875,6 +872,9 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
             getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(isEnableCheckSum);
             ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(rxMsg.m_Id.linId.linId));
         }
+        ui->tblPeriodicMsg->item(i,1)->setText(QString::number(delay));
+        ui->tblPeriodicMsg->item(i,2)->setText(QString::number(cycle));
+        ui->tblPeriodicMsg->item(i,6)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
     }
     ui->cycMsgListGb->setEnabled(true);
 
@@ -912,10 +912,10 @@ void DeviceConfig::queryCyclicMesssage(int index)
         }
 
         //填充每一列
+        /// @date: 2024.05.18 change by lasa
+        /// @brief:填数据顺序在设置帧类型后，不然超过8字节的CAN FD数据有报错
         getPackageCb(ui->tblPeriodicMsg->cellWidget(i,0))->setChecked(enable);
-        ui->tblPeriodicMsg->item(i,1)->setText(QString::number(delay));
-        ui->tblPeriodicMsg->item(i,2)->setText(QString::number(cycle));
-        ui->tblPeriodicMsg->item(i,6)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
+
         Channel::ChannelType type = Channel::getTypeByStr(vChnName);
         if(type == Channel::CanChannel)
         {
@@ -933,6 +933,9 @@ void DeviceConfig::queryCyclicMesssage(int index)
             getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(false);
             ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(rxMsg.m_Id.linId.linId));
         }
+        ui->tblPeriodicMsg->item(i,1)->setText(QString::number(delay));
+        ui->tblPeriodicMsg->item(i,2)->setText(QString::number(cycle));
+        ui->tblPeriodicMsg->item(i,6)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
     }
     ui->cycMsgListGb->setEnabled(true);
 
