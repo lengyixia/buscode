@@ -925,6 +925,7 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
         Channel::ChannelType type = Channel::getTypeByStr(vChnName);
         if(type == Channel::CanChannel)
         {
+
             bool isFd = rxMsg.option.CanOption.option & 0x80;
             bool isBrs = rxMsg.option.CanOption.option & 0x40;
             quint32 id = rxMsg.m_Id.canId;
@@ -946,7 +947,7 @@ void DeviceConfig::queryCyclicMesssage(int index)
 {
     resetCycMsgPage();
     const QString vChnName = QString("CAN-%1").arg(index);
-    qDebug()<<"vChnName:"<<vChnName;
+    //qDebug()<<"vChnName:"<<vChnName;
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     ui->cycMsgListGb->setEnabled(false);
     ui->cycMsgListGb->setTitle(vChnName);
@@ -979,8 +980,11 @@ void DeviceConfig::queryCyclicMesssage(int index)
         Channel::ChannelType type = Channel::getTypeByStr(vChnName);
         if(type == Channel::CanChannel)
         {
+            qDebug()<<"rxMsg.option.CanOption.option:"<<Qt::hex<<rxMsg.option.CanOption.option;
             bool isFd = rxMsg.option.CanOption.option & 0x80;
             bool isBrs = rxMsg.option.CanOption.option & 0x40;
+            qDebug()<<"isFd"<<isFd;
+            qDebug()<<"isBrs"<<isBrs;
             quint32 id = rxMsg.m_Id.canId;
             static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3))->setCurrentIndex(isFd?1:0);
             getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(isBrs);
