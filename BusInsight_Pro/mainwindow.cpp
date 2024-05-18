@@ -509,6 +509,9 @@ MainWindow::MainWindow(QWidget *parent)
     interfacepage = new InterfacePage(this);
     interfacepage->setModal(false);
     interfacepage->resize(410,237);
+
+    /// @date: 2024.05.18 change by MAHG
+    /// @brief:添加端口自动绑定功能
     char ch[2048];
     int ret=wbGetAvaliableCanChns(ch,2048);
     QStringList CanList,LinList,FrList;
@@ -550,6 +553,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     }
     mappingpage->autoBind();
+    //=================================================
     initProjectHelper();
     ui->stackedWidget->setCurrentIndex(0);
 
@@ -1249,6 +1253,51 @@ void MainWindow::on_projectStartBtn_clicked()
 void MainWindow::on_actionNew_Project_triggered()
 {
     if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
+
+    /// @date: 2024.05.18 change by mahg
+    /// @brief:添加端口自动绑定功能
+    char ch[2048];
+    int ret=wbGetAvaliableCanChns(ch,2048);
+    QStringList CanList,LinList,FrList;
+    if(ret==SUCCESS)
+    {
+        CanList=QString(ch).split(",");
+        std::sort(CanList.begin(),CanList.end(),isBigString);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,CanList.size());
+        mappingpage->setBindChannelWhenOpen(Channel::CanChannel,CanList);
+    }
+    else{
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
+    }
+
+    ret=wbGetAvaliableLinChns(ch,2048);
+    if(ret==SUCCESS)
+    {
+        LinList=QString(ch).split(",");
+        std::sort(LinList.begin(),LinList.end(),isBigString);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,LinList.size());
+        mappingpage->setBindChannelWhenOpen(Channel::LinChannel,LinList);
+    }
+    else
+    {
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,2);
+    }
+
+    ret=wbGetAvaliableFrChns(ch,2048);
+    if(ret==SUCCESS)
+    {
+        FrList=QString(ch).split(",");
+        std::sort(FrList.begin(),FrList.end(),isBigString);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,FrList.size());
+        mappingpage->setBindChannelWhenOpen(Channel::FxrChannel,FrList);
+    }
+    else
+    {
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,1);
+
+    }
+    mappingpage->autoBind();
+    //----------------------------------
     setWindowTitle("Businsight_Pro: New Project");
 
     /// @date: 2024.03.26 change by jyq

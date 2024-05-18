@@ -90,6 +90,7 @@ bool ProjectSaveHelper::newProject()
     proObj.resetChannelNum(Channel::FxrChannel,0);
     proObj.resetChannelNum(Channel::EthChannel,0);
 
+
     DeviceLinkManager &dlManager = AppSingleton<DeviceLinkManager>::instance();
     QMap<QString,QString> vrMap =  dlManager.getDevConnMap();
     for(auto it = vrMap.cbegin();it!=vrMap.cend();++it)
