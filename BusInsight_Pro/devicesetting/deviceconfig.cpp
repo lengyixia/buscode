@@ -833,7 +833,7 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
     ui->cycMsgListGb->setTitle(vChnName);
     //ui->tblPeriodicMsg->setEnabled(false);
     if(rChnName.isEmpty()) return;
-
+    onPortNameChanged(vChnName);
     for(int i =0;i<kCycMsgMaxRow;++i)
     {
         quint8 enable = 0;
@@ -860,6 +860,7 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
         Channel::ChannelType type = Channel::getTypeByStr(vChnName);
         if(type == Channel::CanChannel)
         {
+
             bool isFd = rxMsg.option.CanOption.option & 0x80;
             bool isBrs = rxMsg.option.CanOption.option & 0x40;
             quint32 id = rxMsg.m_Id.canId;
@@ -869,24 +870,28 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
         }
         else if(type == Channel::LinChannel)
         {
-            getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(false);
+           // qDebug()<<"rxMsg.option.LinOption.needAddChecksum:"<<rxMsg.option.LinOption.needAddChecksum;
+            bool isEnableCheckSum = rxMsg.option.LinOption.needAddChecksum&0x80;
+            getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(isEnableCheckSum);
             ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(rxMsg.m_Id.linId.linId));
         }
     }
     ui->cycMsgListGb->setEnabled(true);
-    onPortNameChanged(vChnName);
+
 }
 
 void DeviceConfig::queryCyclicMesssage(int index)
 {
     resetCycMsgPage();
     const QString vChnName = QString("CAN-%1").arg(index);
-    qDebug()<<"vChnName:"<<vChnName;
+    //qDebug()<<"vChnName:"<<vChnName;
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     ui->cycMsgListGb->setEnabled(false);
     ui->cycMsgListGb->setTitle(vChnName);
     //ui->tblPeriodicMsg->setEnabled(false);
     if(rChnName.isEmpty()) return;
+
+    onPortNameChanged(vChnName);
 
     for(int i =0;i<kCycMsgMaxRow;++i)
     {
@@ -918,7 +923,9 @@ void DeviceConfig::queryCyclicMesssage(int index)
             bool isBrs = rxMsg.option.CanOption.option & 0x40;
             quint32 id = rxMsg.m_Id.canId;
             static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3))->setCurrentIndex(isFd?1:0);
+            //qDebug()<<"currentText"<<static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3))->currentText();
             getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(isBrs);
+            //qDebug()<<"isChecked"<<getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->isChecked();
             ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(id));
         }
         else if(type == Channel::LinChannel)
@@ -928,7 +935,7 @@ void DeviceConfig::queryCyclicMesssage(int index)
         }
     }
     ui->cycMsgListGb->setEnabled(true);
-    onPortNameChanged(vChnName);
+
 }
 
 void DeviceConfig::configureCyclicMessage()
@@ -1465,8 +1472,8 @@ void DeviceConfig::configureLinFilter()
         filter.idLeng=2;
         filter.idList=filterIDList.data();
     }
-//    auto ret{wbOpenChn(curPortName.data(),1000)};
-//    qInfo()<<"wbOpenChn:"<<ret;
+    //    auto ret{wbOpenChn(curPortName.data(),1000)};
+    //    qInfo()<<"wbOpenChn:"<<ret;
     auto ret{wbSetLinRecvFilter(curPortName.data(),&filter)};
     qInfo()<<"wbSetRecvFilter:"<<ret;
     if(ret!=0)
@@ -1655,7 +1662,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
 
         /// @date: 2024.05.17 change by mahg
         /// @brief:CAN 采样点设置有2种标准，
-           ui->leCan1FDBtPrs->setVisible(option&0x02);
+        ui->leCan1FDBtPrs->setVisible(option&0x02);
 
         int num=getSampleList(rChnName,sample.baudrate,true);
         if(num)
