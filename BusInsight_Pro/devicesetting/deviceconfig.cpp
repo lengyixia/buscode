@@ -349,49 +349,6 @@ void DeviceConfig::on_btnApply_clicked()
 void DeviceConfig::on_btnRefresh_clicked()
 {
     on_treeWidget_itemClicked(ui->treeWidget->currentItem(),0);
-    //    int idx = ui->stackedWidget->currentIndex();
-    //    qDebug()<<"idx:"<<idx;
-    //    Q_ASSERT( IndexDeviceInfo<= idx && idx <= IndexManagement);
-
-    //    if(IndexCyclicMessage <= idx && idx <= IndexFxrSettings)
-    //    {
-    //        int chnIdx = -1;
-    //        switch (idx) {
-    //        case IndexCyclicMessage:
-    //            chnIdx = ui->cycMsgListGb->title().split("-").at(1).toInt();
-    //            break;
-    //        case IndexCanFilter:
-    //            chnIdx = ui->groupBox_canMain->title().split("-").at(1).toInt();
-    //            break;
-    //        case IndexLinFilter:
-    //            chnIdx = ui->groupBox_linMain->title().split("-").at(1).toInt();
-    //            break;
-    //        case IndexCanSettings:
-    //            chnIdx = ui->canGroupBox->title().split("-").at(1).toInt();
-    //            break;
-    //        case IndexLinSettings:
-    //            chnIdx = ui->linGroupBox->title().split("-").at(1).toInt();
-    //            break;
-    //        case IndexFxrSettings:
-    //            chnIdx = ui->fxrGroupBox->title().split("-").at(1).toInt();
-    //            break;
-    //        default:
-    //            qWarning()<<"invalid index";
-    //            break;
-    //        }
-
-    ////        if(idx == kCanSettings) chnIdx = ui->canGroupBox->title().split("-").at(1).toInt();
-    ////        else if(idx == kLinSettings) chnIdx = ui->linGroupBox->title().split("-").at(1).toInt();
-    ////        else if(idx == kFxrSettings) chnIdx = ui->fxrGroupBox->title().split("-").at(1).toInt();
-    ////        else Q_ASSERT(false);
-    //        qDebug()<<"idx:"<<idx<<"chnIdx:"<<chnIdx;
-    //        queryChildItemData(idx,chnIdx);
-    //    }
-    //    else
-    //    {
-    //        queryParentItemData(idx);
-    //    }
-    //    ui->stackedWidget->setCurrentIndex(idx);
 }
 
 void DeviceConfig::on_btnSave_clicked()
@@ -412,9 +369,6 @@ void DeviceConfig::on_btnRestore_clicked()
     TProgressDialog dialog(1000, this);
     dialog.exec();
 
-    //    QTimer::singleShot(500, this, [=](){
-    //            presentDataInitialize();
-    //            });
 }
 
 void DeviceConfig::on_btnReboot_clicked()
@@ -425,9 +379,6 @@ void DeviceConfig::on_btnReboot_clicked()
     TProgressDialog dialog(1000, this);
     dialog.exec();
 
-    //    QTimer::singleShot(500, this, [=](){
-    //            presentDataInitialize();
-    //            });
 }
 
 void DeviceConfig::on_btnLoadConfig_clicked()
@@ -522,19 +473,6 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     auto fileModule{data.mid(0,16)};
     auto fileCustom{data.mid(16,4)};
     auto fileFunction{data.mid(20,4)};
-
-    //    qDebug()<<"fileModule:"<<fileModule;
-    //    qDebug()<<"fileModule.size():"<<fileModule.size();
-    //    qDebug()<<"module:"<<module;
-    //    qDebug()<<"module.size():"<<module.size();
-    //    qDebug()<<"fileCustom:"<<fileCustom;
-    //    qDebug()<<"fileCustom.size():"<<fileCustom.size();
-    //    qDebug()<<"custom:"<<custom;
-    //    qDebug()<<"custom.size():"<<custom.size();
-    //    qDebug()<<"fileFunction:"<<fileFunction;
-    //    qDebug()<<"fileFunction.size():"<<fileFunction.size();
-    //    qDebug()<<"function:"<<function;
-    //    qDebug()<<"function.size():"<<function.size();
 
     if(fileModule!=module)
     {
@@ -719,9 +657,6 @@ void DeviceConfig::queryParentItemData(int pageIdx)
         break;
     case kCanCyclicMessage:
     {
-        //        queryCyclicMesssage();
-        //        ui->cycChnNameCb->setCurrentIndex(1);
-        //        ui->cycChnNameCb->setCurrentIndex(0);
         ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
     }
         break;
@@ -1657,7 +1592,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
                                   &sample,
                                   0);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
-        if(option)
+        if(option&0x01)
         {
             ui->rbCan1StdRateCtv->click();
             ui->canFreq1->setCurrentIndex(ui->canFreq1->findData(sample.baudrate));
@@ -1667,6 +1602,11 @@ void DeviceConfig::queryCanSettings(int chnIdx)
             ui->rbCan1StdRatePdv->click();
             ui->canFreq1->setCurrentIndex(ui->canFreq1->findData(sample.baudrate));
         }
+
+
+        /// @date: 2024.05.17 change by mahg
+        /// @brief:CAN 采样点有2中标准，wizbus4 采用4个参数的标准
+        ui->leCan1BtPrs->setVisible(option&0x02);
 
         int num=getSampleList(rChnName,sample.baudrate,false);
         if(num)
@@ -1706,7 +1646,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
                                   &sample,
                                   1);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
-        if(option)
+        if(option&0x01)
         {
             ui->rbCan1FDRateCtv->click();
             ui->fdDataFreq1->setCurrentIndex(ui->fdDataFreq1->findData(sample.baudrate));
@@ -1717,7 +1657,10 @@ void DeviceConfig::queryCanSettings(int chnIdx)
             ui->fdDataFreq1->setCurrentIndex(ui->fdDataFreq1->findData(sample.baudrate));
         }
 
-        //        ui->cbCan1FDBtRate->setCurrentIndex(ui->cbCan1FDBtRate->findData(sample.baudrate));
+        /// @date: 2024.05.17 change by mahg
+        /// @brief:CAN 采样点设置有2种标准，
+           ui->leCan1FDBtPrs->setVisible(option&0x02);
+
         int num=getSampleList(rChnName,sample.baudrate,true);
         if(num)
         {
