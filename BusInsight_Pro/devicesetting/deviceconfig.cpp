@@ -1598,16 +1598,23 @@ void DeviceConfig::queryCanSettings(int chnIdx)
                                   &sample,
                                   0);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
-        if(option&0x01)
-        {
-            ui->rbCan1StdRateCtv->click();
-            ui->canFreq1->setCurrentIndex(ui->canFreq1->findData(sample.baudrate));
-        }
-        else
-        {
-            ui->rbCan1StdRatePdv->click();
-            ui->canFreq1->setCurrentIndex(ui->canFreq1->findData(sample.baudrate));
-        }
+        /// @date: 2024.05.20 change by mahg
+        /// @brief:写的不好，改为
+        // if(option&0x01)
+        // {
+        //     ui->rbCan1StdRateCtv->click();
+        //     ui->canFreq1->setCurrentIndex(ui->canFreq1->findData(sample.baudrate));
+        // }
+        // else
+        // {
+        //     ui->rbCan1StdRatePdv->click();
+        //     ui->canFreq1->setCurrentIndex(ui->canFreq1->findData(sample.baudrate));
+        // }
+        //改为
+        ui->rbCan1StdRateCtv->setChecked(option&0x01);
+        ui->rbCan1StdRatePdv->setChecked(!(bool(option&0x01)));
+        ui->canFreq1->setCurrentIndex(ui->canFreq1->findData(sample.baudrate));
+        //=================================
 
 
         /// @date: 2024.05.17 change by mahg
@@ -1652,16 +1659,23 @@ void DeviceConfig::queryCanSettings(int chnIdx)
                                   &sample,
                                   1);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
-        if(option&0x01)
-        {
-            ui->rbCan1FDRateCtv->click();
-            ui->fdDataFreq1->setCurrentIndex(ui->fdDataFreq1->findData(sample.baudrate));
-        }
-        else
-        {
-            ui->rbCan1FDRatePdv->click();
-            ui->fdDataFreq1->setCurrentIndex(ui->fdDataFreq1->findData(sample.baudrate));
-        }
+        /// @date: 2024.05.20 change by mahg
+        /// @brief:写的不好，改为
+        // if(option&0x01)
+        // {
+        //     ui->rbCan1FDRateCtv->click();
+        //     ui->fdDataFreq1->setCurrentIndex(ui->fdDataFreq1->findData(sample.baudrate));
+        // }
+        // else
+        // {
+        //     ui->rbCan1FDRatePdv->click();
+        //     ui->fdDataFreq1->setCurrentIndex(ui->fdDataFreq1->findData(sample.baudrate));
+        // }
+        //改为
+        ui->rbCan1FDRateCtv->setChecked(option&0x01);
+        ui->rbCan1FDRatePdv->setChecked(!(bool(option&0x01)));
+        ui->fdDataFreq1->setCurrentIndex(ui->fdDataFreq1->findData(sample.baudrate));
+        //=========================================
 
         /// @date: 2024.05.17 change by mahg
         /// @brief:CAN 采样点设置有2种标准，
@@ -1792,7 +1806,6 @@ void DeviceConfig::initCanPage()
     for (auto& pair : listStrRate)
     {
         ui->fdDataFreq1->addItem(pair.first,pair.second);
-        //        ui->cbCan1FDBtRate->addItem(pair.first,pair.second);
     }
 
     QButtonGroup *stdBtnGroup = new QButtonGroup(this);
@@ -2518,6 +2531,7 @@ void DeviceConfig::on_comboBox_2_currentIndexChanged(int)
 
 void DeviceConfig::on_btnCan1BtList_clicked()
 {
+    clearSamplePointText(false);
     auto item=ui->treeWidget->currentItem();
     int chnIdx=0;
     if(item->parent()) //点击到子节点
@@ -2554,6 +2568,7 @@ void DeviceConfig::on_btnCan1BtList_clicked()
 
 void DeviceConfig::on_btnCan1FDBtList_clicked()
 {
+    clearSamplePointText(true);
     auto item=ui->treeWidget->currentItem();
     int chnIdx=0;
     if(item->parent()) //点击到子节点
@@ -2664,4 +2679,24 @@ void DeviceConfig::on_fdDataFreq1_activated(int index)
 {
     Q_UNUSED(index);
     on_btnCan1FDBtList_clicked();
+}
+
+void DeviceConfig::clearSamplePointText(bool isCanfd)
+{
+    if(isCanfd)
+    {
+        ui->leCan1FDBtSpt->clear();
+        ui->leCan1FDBtPrs->clear();
+        ui->leCan1FDBtPs1->clear();
+        ui->leCan1FDBtPs2->clear();
+        ui->leCan1FDBtSjw->clear();
+        ui->leCan1FDBtBrp->clear();
+        return;
+    }
+    ui->leCan1BtSpt->clear();
+    ui->leCan1BtPrs->clear();
+    ui->leCan1BtPs1->clear();
+    ui->leCan1BtPs2->clear();
+    ui->leCan1BtSjw->clear();
+    ui->leCan1BtBrp->clear();
 }
