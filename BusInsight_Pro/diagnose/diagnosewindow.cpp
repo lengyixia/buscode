@@ -1051,27 +1051,34 @@ bool DiagnoseWindow::getneededInfo(QString &name, int & proto, int & option)
     return true;
 }
 
-
-void DiagnoseWindow::on_blocSize_valueChanged(int arg1)
+void DiagnoseWindow::on_linp2time_textChanged(const QString &arg1)
 {
-    docanSetting.blockSize=arg1;
+    int value=arg1.toInt();
+    dolinSetting.P2Time=value;
+    ui->linp2time->setValue(value);
 }
 
 
-void DiagnoseWindow::on_Stmminvalue_valueChanged(int arg1)
+void DiagnoseWindow::on_linstmin_textChanged(const QString &arg1)
 {
-    docanSetting.stMin=arg1;
+    int value=arg1.toInt();
+    dolinSetting.stMin=value;
+    ui->linstmin->setValue(value);
 }
 
 
-void DiagnoseWindow::on_linp2time_valueChanged(int arg1)
+void DiagnoseWindow::on_blocSize_textChanged(const QString &arg1)
 {
-    dolinSetting.P2Time=arg1;
+    int value=arg1.toInt();
+    docanSetting.blockSize=value;
+    ui->blocSize->setValue(value);
 }
 
 
-void DiagnoseWindow::on_linstmin_valueChanged(int arg1)
+void DiagnoseWindow::on_Stmminvalue_textChanged(const QString &arg1)
 {
-    dolinSetting.stMin=arg1;
+    int value=arg1.toInt();
+    docanSetting.stMin=value;
+    ui->Stmminvalue->setValue(value);
 }
 

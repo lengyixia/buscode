@@ -255,7 +255,7 @@ QTreeWidget {
         </size>
        </property>
        <property name="currentIndex">
-        <number>6</number>
+        <number>5</number>
        </property>
        <widget class="QWidget" name="deviceInfo">
         <layout class="QVBoxLayout" name="verticalLayout" stretch="0,1">

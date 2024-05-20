@@ -179,13 +179,13 @@ private slots:
 
     void requestDiagnose();
 
-    void on_blocSize_valueChanged(int arg1);
+    void on_linp2time_textChanged(const QString &arg1);
 
-    void on_Stmminvalue_valueChanged(int arg1);
+    void on_linstmin_textChanged(const QString &arg1);
 
-    void on_linp2time_valueChanged(int arg1);
+    void on_blocSize_textChanged(const QString &arg1);
 
-    void on_linstmin_valueChanged(int arg1);
+    void on_Stmminvalue_textChanged(const QString &arg1);
 
 private:
     Ui::DiagnoseWindow *ui;
