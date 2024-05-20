@@ -63,15 +63,15 @@ private:
     void initChannelModule();
     void setRowItemCount(QTreeWidgetItem *item,int count,const QString &prefix);
 
-    void queryParentItemData(int pageIdx);
+   // void queryParentItemData(int pageIdx);
     void queryChildItemData(int pageIdx,int chnIdx);
 
     //DeviceInfo页面
-    void queryDeviceInfo();
+    void queryDeviceInfo(int index);
     //void configureDeviceInfo();   //不需要配置
 
     //IpSettings页面
-    void queryIpSetting();
+    void queryIpSetting(int index);
     void configureIpSetting();
     void initIpPage();
 
@@ -119,8 +119,9 @@ private slots:
     void onCanNumChange(int num);
     void onLinNumChange(int num);
     void onFxrNumChange(int num);
+    void onDeviceNumChange(const char *deviceNames);
     void onDevCbIdxChange();
-    void on_availableDevice_currentIndexChanged(int index);
+    //void on_availableDevice_currentIndexChanged(int index);
     void onPortNameChanged(const QString &text);
     void on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item);
     void on_tblLIN1SST_itemChanged(QTableWidgetItem *item);

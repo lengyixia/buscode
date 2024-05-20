@@ -112,7 +112,7 @@ void ConfigWidget::getSerialNumb()
     cmd.append(0x80);
     cmd.append(0xa5);
     wb_uint8_t callbackArray[ARRAY_LEN]{0};
-    wb_uint16_t arrayLen{ARRAY_LEN};
+    wb_uint32_t arrayLen{ARRAY_LEN};
     auto ret{wbSendCommandWaitResponse(ui->comboBox_name->currentText().toLatin1().data(),
                                        (wb_uint8_t*)cmd.data(),
                                        cmd.size(),
@@ -122,7 +122,7 @@ void ConfigWidget::getSerialNumb()
     sainfo<<"getSerialNumb:"<<ret;
     if(ret!=0)
         return;
-    QByteArray resp{(char*)callbackArray,arrayLen};
+    QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
     sainfo<<"resp:"<<resp;
@@ -197,7 +197,7 @@ void ConfigWidget::getFunctions()
     cmd.append(0x80);
     cmd.append(0xb8);
     wb_uint8_t callbackArray[ARRAY_LEN]{0};
-    wb_uint16_t arrayLen{ARRAY_LEN};
+    wb_uint32_t arrayLen{ARRAY_LEN};
     auto ret{wbSendCommandWaitResponse(ui->comboBox_name->currentText().toLatin1().data(),
                                        (wb_uint8_t*)cmd.data(),
                                        cmd.size(),
@@ -207,7 +207,7 @@ void ConfigWidget::getFunctions()
     sainfo<<"getFunctions:"<<ret;
     if(ret!=0)
         return;
-    QByteArray resp{(char*)callbackArray,arrayLen};
+    QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
     sainfo<<"resp:"<<resp;
@@ -246,7 +246,7 @@ void ConfigWidget::setName()
         cmd.append(item.toLatin1());
     }
     wb_uint8_t callbackArray[ARRAY_LEN]{0};
-    wb_uint16_t arrayLen{ARRAY_LEN};
+    wb_uint32_t arrayLen{ARRAY_LEN};
     auto ret{wbSendCommandWaitResponse(lastName.toLatin1().data(),
                                        (wb_uint8_t*)cmd.data(),
                                        cmd.size(),
@@ -256,7 +256,7 @@ void ConfigWidget::setName()
     sainfo<<"setName:"<<ret;
     if(ret!=0)
         return;
-    QByteArray resp{(char*)callbackArray,arrayLen};
+    QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
     sainfo<<"resp:"<<resp;
@@ -275,7 +275,7 @@ void ConfigWidget::setSerialNumb()
         cmd.append(item.toLatin1());
     }
     wb_uint8_t callbackArray[ARRAY_LEN]{0};
-    wb_uint16_t arrayLen{ARRAY_LEN};
+    wb_uint32_t arrayLen{ARRAY_LEN};
     auto ret{wbSendCommandWaitResponse(ui->comboBox_name->currentText().toLatin1().data(),
                                        (wb_uint8_t*)cmd.data(),
                                        cmd.size(),
@@ -302,7 +302,7 @@ void ConfigWidget::setMac()
         cmd.append(item->text().toUShort(nullptr,16));
     }
     wb_uint8_t callbackArray[ARRAY_LEN]{0};
-    wb_uint16_t arrayLen{ARRAY_LEN};
+    wb_uint32_t arrayLen{ARRAY_LEN};
     auto ret{wbSendCommandWaitResponse(ui->comboBox_name->currentText().toLatin1().data(),
                                        (wb_uint8_t*)cmd.data(),
                                        cmd.size(),
@@ -312,7 +312,7 @@ void ConfigWidget::setMac()
     sainfo<<"setMac:"<<ret;
     if(ret!=0)
         return;
-    QByteArray resp{(char*)callbackArray,arrayLen};
+    QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
     sainfo<<"resp:"<<resp;
@@ -331,7 +331,7 @@ void ConfigWidget::setModel()
         cmd.append(item.toLatin1());
     }
     wb_uint8_t callbackArray[ARRAY_LEN]{0};
-    wb_uint16_t arrayLen{ARRAY_LEN};
+    wb_uint32_t arrayLen{ARRAY_LEN};
     auto ret{wbSendCommandWaitResponse(ui->comboBox_name->currentText().toLatin1().data(),
                                        (wb_uint8_t*)cmd.data(),
                                        cmd.size(),
@@ -341,7 +341,7 @@ void ConfigWidget::setModel()
     sainfo<<"setModel:"<<ret;
     if(ret!=0)
         return;
-    QByteArray resp{(char*)callbackArray,arrayLen};
+    QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
     sainfo<<"resp:"<<resp;
@@ -360,7 +360,7 @@ void ConfigWidget::setCustom()
         cmd.append(item.toLatin1());
     }
     wb_uint8_t callbackArray[ARRAY_LEN]{0};
-    wb_uint16_t arrayLen{ARRAY_LEN};
+    wb_uint32_t arrayLen{ARRAY_LEN};
     auto ret{wbSendCommandWaitResponse(ui->comboBox_name->currentText().toLatin1().data(),
                                        (wb_uint8_t*)cmd.data(),
                                        cmd.size(),
@@ -370,7 +370,7 @@ void ConfigWidget::setCustom()
     sainfo<<"setCustom:"<<ret;
     if(ret!=0)
         return;
-    QByteArray resp{(char*)callbackArray,arrayLen};
+    QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
     sainfo<<"resp:"<<resp;
@@ -396,7 +396,7 @@ void ConfigWidget::setFunctions()
         cmd.append(item.toLatin1());
     }
     wb_uint8_t callbackArray[ARRAY_LEN]{0};
-    wb_uint16_t arrayLen{ARRAY_LEN};
+    wb_uint32_t arrayLen{ARRAY_LEN};
     auto ret{wbSendCommandWaitResponse(ui->comboBox_name->currentText().toLatin1().data(),
                                        (wb_uint8_t*)cmd.data(),
                                        cmd.size(),
@@ -406,7 +406,7 @@ void ConfigWidget::setFunctions()
     sainfo<<"setFunctions:"<<ret;
     if(ret!=0)
         return;
-    QByteArray resp{(char*)callbackArray,arrayLen};
+    QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
     sainfo<<"resp:"<<resp;
