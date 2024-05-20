@@ -30,10 +30,10 @@ FORMS += \
     ConfigWidget.ui \
     EditHashDialog.ui
 
-# Default rules for deployment.
-qnx: target.path = /tmp/$${TARGET}/bin
-else: unix:!android: target.path = /opt/$${TARGET}/bin
-!isEmpty(target.path): INSTALLS += target
+## Default rules for deployment.
+#qnx: target.path = /tmp/$${TARGET}/bin
+#else: unix:!android: target.path = /opt/$${TARGET}/bin
+#!isEmpty(target.path): INSTALLS += target
 
 
 win32: LIBS += -L$$PWD/../../make-out/x64/release/bin/ -lwizbus_lib
@@ -41,3 +41,5 @@ win32: LIBS += -L$$PWD/../../make-out/x64/release/bin/ -lwizbus_lib
 INCLUDEPATH += $$PWD/../wizbuslib/publicheader
 DEPENDPATH += $$PWD/../wizbuslib/publicheader
 DEPENDPATH += $$PWD/../../make-out/x64/release/bin
+
+include($$PWD/../common.pri)
