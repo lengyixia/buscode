@@ -6,6 +6,7 @@
 #include "servicegroupmodel.h"
 #include "udstracemodel.h"
 #include "xmodule.h"
+#include "prot_iso13400.h"
 
 struct BasicSetting{
     int protocol=0;
@@ -55,6 +56,9 @@ struct DoIpSetting{
     int unicastPort=13400;
     int unicastIp=0xC0A80101;
     int directConnectIp=0x0;
+
+    int sourceAddress=0;
+    int targetAddress=0;
 };
 
 namespace Ui {
@@ -187,6 +191,8 @@ private slots:
 
     void on_Stmminvalue_textChanged(const QString &arg1);
 
+    void on_pbRefreshBtn_clicked();
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
@@ -196,6 +202,8 @@ private:
     ServiceGroupModel* model=nullptr;
     UdsTraceModel* traceModel=nullptr;
     QMap<int,QString> protocolLayerMap;
+    DoIPClient* m_doip=nullptr;
+
 };
 
 #endif // DIAGNOSEWINDOW_H

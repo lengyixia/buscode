@@ -59,7 +59,7 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     ui->rootSstackWidget->setCurrentIndex(0);
     setWindowTitle(titile);
     for(int i=0;i<canNum;i++){
-        ui->busChannel->addItem(QString("CAN-%1").arg(i+1));
+        ui->busCanChannel->addItem(QString("CAN-%1").arg(i+1));
     }
     protocolLayerMap.insert(0,"ISO15765-2");
     protocolLayerMap.insert(1,"ISO17987-2");
@@ -97,7 +97,7 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
 
       //初始化页面
       ui->protocalBox->setCurrentIndex(basicSetting.protocol);
-      ui->busChannel->setCurrentIndex(basicSetting.chanel);
+      ui->busCanChannel->setCurrentIndex(basicSetting.chanel);
 
 
       ui->stackedWidget->setCurrentIndex(basicSetting.protocol);
@@ -143,6 +143,9 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
       ui->tcpip2->setText(QString::number(doipSetting.directConnectIp>>16&0xff));
       ui->tcpip3->setText(QString::number(doipSetting.directConnectIp>>8&0xff));
       ui->tcpip4->setText(QString::number(doipSetting.directConnectIp&0xff));
+
+      //doip
+      m_doip=new DoIPClient(this);
 }
 
 ModelItem* makeItemByCfg(const WizbusPorject::PAttriArray& cfg){
@@ -177,7 +180,7 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     ui->stackedWidget_2->hide();
     MainWindow::getLineNumbers(canNum,linNum);
     for(int i=0;i<canNum;i++){
-        ui->busChannel->addItem(QString("CAN-%1").arg(i+1));
+        ui->busCanChannel->addItem(QString("CAN-%1").arg(i+1));
     }
 
     auto item=  config->getChild("BaiscSetting");
@@ -283,7 +286,7 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     });
     //初始化页面
     ui->protocalBox->setCurrentIndex(basicSetting.protocol);
-    ui->busChannel->setCurrentIndex(basicSetting.chanel);
+    ui->busCanChannel->setCurrentIndex(basicSetting.chanel);
 
     ui->stackedWidget->setCurrentIndex(basicSetting.protocol);
 
@@ -332,6 +335,7 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
 
 DiagnoseWindow::~DiagnoseWindow()
 {
+    m_doip->deleteLater();
     delete ui;
 }
 
@@ -340,12 +344,12 @@ void DiagnoseWindow::setCanNum(int num)
     canNum=num;
     if(ui->protocalBox->currentIndex()==0)
     {
-    QString cur=ui->busChannel->currentText();
-        ui->busChannel->clear();
+    QString cur=ui->busCanChannel->currentText();
+        ui->busCanChannel->clear();
     for(int i=0;i<canNum;i++){
-            ui->busChannel->addItem(QString("CAN-%1").arg(i+1));
+            ui->busCanChannel->addItem(QString("CAN-%1").arg(i+1));
         }
-    ui->busChannel->setCurrentIndex(ui->busChannel->findText(cur));
+    ui->busCanChannel->setCurrentIndex(ui->busCanChannel->findText(cur));
     }
 
 }
@@ -355,12 +359,12 @@ void DiagnoseWindow::setLinNum(int num)
     linNum=num;
     if(ui->protocalBox->currentIndex()==1)
     {
-        QString cur=ui->busChannel->currentText();
-        ui->busChannel->clear();
+        QString cur=ui->busLinChannel->currentText();
+        ui->busLinChannel->clear();
         for(int i=0;i<linNum;i++){
-            ui->busChannel->addItem(QString("LIN-%1").arg(i+1));
+            ui->busLinChannel->addItem(QString("LIN-%1").arg(i+1));
         }
-        ui->busChannel->setCurrentIndex(ui->busChannel->findText(cur));
+        ui->busLinChannel->setCurrentIndex(ui->busLinChannel->findText(cur));
     }
 }
 
@@ -371,7 +375,7 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
     {
     case 0:
     {
-        QByteArray name=obj.getRealName(ui->busChannel->currentText()).toLatin1();
+        QByteArray name=obj.getRealName(ui->busCanChannel->currentText()).toLatin1();
         if(name.isEmpty())
         {
             emit showDiagnoseError("运行诊断错误,请绑定端口");
@@ -400,7 +404,7 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
     break;
     case 1:
     {
-        QByteArray name=obj.getRealName(ui->busChannel->currentText()).toLatin1();
+        QByteArray name=obj.getRealName(ui->busLinChannel->currentText()).toLatin1();
         QByteArray data;
         if(ui->ckSuppressPosRes0x3E_Cyclic->isChecked())
         {
@@ -435,8 +439,6 @@ void DiagnoseWindow::showDiagnoseData(const QString &dateTime, const QByteArray 
 
 void DiagnoseWindow::on_protocalBox_currentIndexChanged(int index)
 {
-    ui->busChannel->clear();
-    ui->busChannel->setEnabled(index!=2);
     ui->stackedWidget->setCurrentIndex(index);
 
     basicSetting.protocol=index;
@@ -444,17 +446,19 @@ void DiagnoseWindow::on_protocalBox_currentIndexChanged(int index)
     switch(index)
     {
     case 0:
+        ui->busCanChannel->clear();
         for(int i=0;i<canNum;i++)
         {
-            ui->busChannel->addItem(QString("CAN-%1").arg(i+1));
+            ui->busCanChannel->addItem(QString("CAN-%1").arg(i+1));
 
         }
         ui->stackedWidget_2->setCurrentIndex(0);
         break;
     case 1:
+        ui->busLinChannel->clear();
         for(int i=0;i<linNum;i++)
         {
-            ui->busChannel->addItem(QString("LIN-%1").arg(i+1));
+            ui->busLinChannel->addItem(QString("LIN-%1").arg(i+1));
 
         }
         ui->stackedWidget_2->setCurrentIndex(1);
@@ -477,7 +481,7 @@ void DiagnoseWindow::on_applySettings_clicked()
     {
         case 0:
         {
-            QByteArray name=obj.getRealName(ui->busChannel->currentText()).toLatin1();
+            QByteArray name=obj.getRealName(ui->busCanChannel->currentText()).toLatin1();
             if(name.isEmpty())
                 return;
             wbEnableDoCanByChn(name.data(),true);
@@ -505,7 +509,7 @@ void DiagnoseWindow::on_applySettings_clicked()
             break;
         case 1:
         {
-            QByteArray name=obj.getRealName(ui->busChannel->currentText()).toLatin1();
+            QByteArray name=obj.getRealName(ui->busLinChannel->currentText()).toLatin1();
             if(name.isEmpty())
                 return;
             wbEnableDoLin(name.data(),true);
@@ -526,6 +530,8 @@ void DiagnoseWindow::on_applySettings_clicked()
             break;
         case 2: //DOIP
         {
+            m_doip->setSourceAddress(doipSetting.sourceAddress);
+            m_doip->setTargetAddress(doipSetting.targetAddress);
 
         }
     }
@@ -1027,7 +1033,7 @@ void DiagnoseWindow::expandTreeView()
 void DiagnoseWindow::requestDiagnose()
 {
     DeviceLinkManager &obj =  AppSingleton<DeviceLinkManager>::instance();
-    QString name=obj.getRealName(ui->busChannel->currentText());
+    QString name=obj.getRealName(ui->protocalBox->currentIndex()==0?ui->busCanChannel->currentText():ui->busLinChannel->currentText());
     if(name.isEmpty()&&ui->protocalBox->currentIndex()==2)
     {
         emit showDiagnoseError("运行诊断错误,请绑定端口");
@@ -1040,7 +1046,7 @@ void DiagnoseWindow::requestDiagnose()
 bool DiagnoseWindow::getneededInfo(QString &name, int & proto, int & option)
 {
     DeviceLinkManager &obj =  AppSingleton<DeviceLinkManager>::instance();
-    name=obj.getRealName(ui->busChannel->currentText());
+    name=obj.getRealName(ui->protocalBox->currentIndex()==0?ui->busCanChannel->currentText():ui->busLinChannel->currentText());
     if(name.isEmpty()&&ui->protocalBox->currentIndex()==2)
     {
         emit showDiagnoseError("运行诊断错误,请绑定端口");
@@ -1080,5 +1086,18 @@ void DiagnoseWindow::on_Stmminvalue_textChanged(const QString &arg1)
     int value=arg1.toInt();
     docanSetting.stMin=value;
     ui->Stmminvalue->setValue(value);
+}
+
+
+void DiagnoseWindow::on_pbRefreshBtn_clicked()
+{
+    ui->cmbNetWorkInterfaces->blockSignals(true);
+    m_doip->scanNetWorkInterfaces();
+    QList<QHostAddress> l = m_doip->getAllIPv4Addresses();
+    ui->cmbNetWorkInterfaces->clear();
+    for (int i = 0; i < l.size(); i++) {
+        ui->cmbNetWorkInterfaces->addItem(l.at(i).toString());
+    }
+    ui->cmbNetWorkInterfaces->blockSignals(false);
 }
 
