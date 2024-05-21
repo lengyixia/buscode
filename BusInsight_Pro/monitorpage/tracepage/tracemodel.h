@@ -52,9 +52,15 @@ public:
 private:
     //搜索所有含有该字符串的index，存在reslut中
     void recursivelySearching(QAbstractItemModel* model, const QModelIndex& parent,const QString& text,QModelIndexList &result);
+    bool findMatcherItem(const QModelIndex &start,const QVariant &value);
     QString m_lastSearchText;   //展开，收缩，添加，删除，时应该更新为空
     QModelIndexList m_modelIndexList;
     int m_curShowIndex = -1;
+
+    int m_lastUpdatedRow;
+    QString m_searchTextCached;
+    bool m_presentContentUpdated;
+    QModelIndex m_indexesCached;
 
 protected:
     bool m_hasLimit = false;
