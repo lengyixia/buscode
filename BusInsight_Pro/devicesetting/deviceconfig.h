@@ -63,7 +63,7 @@ private:
     void initChannelModule();
     void setRowItemCount(QTreeWidgetItem *item,int count,const QString &prefix);
 
-   // void queryParentItemData(int pageIdx);
+    void queryParentItemData(int pageIdx);
     void queryChildItemData(int pageIdx,int chnIdx);
 
     //DeviceInfo页面

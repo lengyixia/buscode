@@ -284,6 +284,11 @@ void DeviceConfig::on_treeWidget_itemClicked(QTreeWidgetItem *item, int column)
             int chnIdx = item->indexOfChild(item->child(0));
             queryChildItemData(curTopLevelIndex,chnIdx+1);
         }
+        else
+        {
+            queryParentItemData(curTopLevelIndex);
+
+        }
     }
 }
 
@@ -649,47 +654,63 @@ void DeviceConfig::setRowItemCount(QTreeWidgetItem *item,int count, const QStrin
     ui->treeWidget->collapseAll();
 }
 
-//void DeviceConfig::queryParentItemData(int pageIdx)
-//{
-//    switch (pageIdx)
-//    {
-//    case kDeviceList:
-//        //queryDeviceInfo(pageIdx);
-//        ui->stackedWidget->setCurrentIndex(IndexDeviceInfo);
-//        break;
-//        //    case kIpSettings:
-//        //        queryIpSetting();
-//        //        ui->stackedWidget->setCurrentIndex(IndexIpSettings);
-//        //        break;
-////    case kManagement:
-////        ui->stackedWidget->setCurrentIndex(IndexManagement);
-//        //queryManagement(); 该页面没有数据不需要请求
-//        break;
-//    case kCanCyclicMessage:
-//    {
-//        ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
-//    }
-//        break;
-//    case kLinCyclicMessage:
-//    {
-//        //        queryCyclicMesssage();
-//        //        ui->cycChnNameCb->setCurrentIndex(1);
-//        //        ui->cycChnNameCb->setCurrentIndex(0);
-//        ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
-//    }
-//        break;
-//        //    case kFxrSettings:
-//        //    {
-//        //        if(ui->treeWidget->currentItem()->childCount()>0)
-//        //        queryChildItemData(pageIdx,1);
-//        //    }
-//        //        break;
-//    default:
-//        Q_ASSERT(false);
-//        break;
-//    }
+void DeviceConfig::queryParentItemData(int pageIdx)
+{
+    switch (pageIdx)
+    {
+    case kDeviceList:
+    {
+        ui->stackedWidget->setCurrentIndex(IndexDeviceInfo);
+        ui->groupBox_curDevice->setEnabled(false);
+        break;
+    }
+    case kCanCyclicMessage:
+    {
+        queryCyclicMesssage(1);
+        ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
+        ui->cycMsgListGb->setEnabled(false);
+        break;
+    }
+    case kLinCyclicMessage:
+    {
+        queryLinCyclicMesssage(1);
+        ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
+        ui->cycMsgListGb->setEnabled(false);
+        break;
+    }
+    case kCanFilter:
+    {
+        ui->stackedWidget->setCurrentIndex(IndexCanFilter);
+        ui->groupBox_canMain->setEnabled(false);
+        break;
+    }
+    case kLinFilter:
+    {
+        ui->stackedWidget->setCurrentIndex(IndexLinFilter);
+        ui->groupBox_linMain->setEnabled(false);
+        break;
+    }
+    case kCanSettings:
+    {
+        ui->stackedWidget->setCurrentIndex(IndexCanSettings);
+        ui->canGroupBox->setEnabled(false);
+        break;
+    }
+    case kLinSettings:
+    {
+        ui->stackedWidget->setCurrentIndex(IndexLinSettings);
+        ui->linGroupBox->setEnabled(false);
+        break;
+    }
+    case kFxrSettings:
+    {
+        ui->stackedWidget->setCurrentIndex(IndexFxrSettings);
+        ui->fxrGroupBox->setEnabled(false);
+        break;
+    }
 
-//}
+    }
+}
 
 void DeviceConfig::queryChildItemData(int pageIdx, int chnIdx)
 {
@@ -854,9 +875,8 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     ui->cycMsgListGb->setEnabled(false);
     ui->cycMsgListGb->setTitle(vChnName);
-    //ui->tblPeriodicMsg->setEnabled(false);
-    if(rChnName.isEmpty()) return;
     onPortNameChanged(vChnName);
+    if(rChnName.isEmpty()) return;
     for(int i =0;i<kCycMsgMaxRow;++i)
     {
         quint8 enable = 0;
@@ -907,15 +927,11 @@ void DeviceConfig::queryCyclicMesssage(int index)
 {
     resetCycMsgPage();
     const QString vChnName = QString("CAN-%1").arg(index);
-    //qDebug()<<"vChnName:"<<vChnName;
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     ui->cycMsgListGb->setEnabled(false);
     ui->cycMsgListGb->setTitle(vChnName);
-    //ui->tblPeriodicMsg->setEnabled(false);
-    if(rChnName.isEmpty()) return;
-
     onPortNameChanged(vChnName);
-
+    if(rChnName.isEmpty()) return;
     for(int i =0;i<kCycMsgMaxRow;++i)
     {
         quint8 enable = 0;
@@ -2335,6 +2351,7 @@ void DeviceConfig::enableTheseCanFdWidget(bool enable)
 
 void DeviceConfig::onCanNumChange(int num)
 {
+    qDebug()<<"can num:"<<num;
     setRowItemCount(ui->treeWidget->topLevelItem(kCanSettings),num,"CAN");
     setRowItemCount(ui->treeWidget->topLevelItem(kCanCyclicMessage),num,"CAN");
     setRowItemCount(ui->treeWidget->topLevelItem(kCanFilter),num,"CAN");
@@ -2343,6 +2360,7 @@ void DeviceConfig::onCanNumChange(int num)
 
 void DeviceConfig::onLinNumChange(int num)
 {
+    qDebug()<<"lin num:"<<num;
     setRowItemCount(ui->treeWidget->topLevelItem(kLinSettings),num,"LIN");
     setRowItemCount(ui->treeWidget->topLevelItem(kLinCyclicMessage),num,"LIN");
     setRowItemCount(ui->treeWidget->topLevelItem(kLinFilter),num,"LIN");
@@ -2351,6 +2369,7 @@ void DeviceConfig::onLinNumChange(int num)
 
 void DeviceConfig::onFxrNumChange(int num)
 {
+    qDebug()<<"fxr num:"<<num;
     setRowItemCount(ui->treeWidget->topLevelItem(kFxrSettings),num,"FlexRay");
 }
 
@@ -2359,19 +2378,21 @@ void DeviceConfig::onDeviceNumChange(const char *deviceNames)
     auto topItem{ui->treeWidget->topLevelItem(kDeviceList)};
     if(topItem==nullptr)
         return;
-    qDebug()<<"topItem->text(0):"<<topItem->text(0);
-    QString names{deviceNames};
-    if(names.isEmpty())
-    {
-        qWarning()<<"device name empty.";
-    }
-
+    //qDebug()<<"topItem->text(0):"<<topItem->text(0);
     auto childCount{topItem->childCount()};
     for(int i{childCount};i>0;--i)
     {
         auto child{topItem->takeChild(i-1)};
         topItem->removeChild(child);
         delete child;
+    }
+
+    QString names{deviceNames};
+    if(names.isEmpty())
+    {
+        qWarning()<<"device name empty.";
+        ui->groupBox_curDevice->setEnabled(false);
+        return;
     }
     auto nameList{names.split(',')};
     foreach(const auto &itemName,nameList)
