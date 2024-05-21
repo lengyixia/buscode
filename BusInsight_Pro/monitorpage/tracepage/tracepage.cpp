@@ -282,6 +282,9 @@ void TracePage::searchText(bool findNext)
         ui->treeView->setFocus();
         ui->treeView->setCurrentIndex(getCurProxyModel()->mapFromSource(index));
     }
+    else{
+        AppMessageBox::warning(this,tr("Search Error"),tr("Can not find frame that contains text \"%1\"!").arg(text));
+    }
 }
 
 void TracePage::setpythonFilter(const QString &data)
