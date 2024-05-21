@@ -32,7 +32,7 @@ public:
     ASAM::FIBEX::FBFrame *getFbFrame(const QString &chnName,const FibexFrameKey &key);
     ASAM::FIBEX::FBFrame *getFbFrame(const QString &chnName,int slotId,quint8 cycle);
 
-    void loadDatabase(const Channel &chn,const QString &dbName,loadResultNotice noticeFunction );
+    void loadDatabase(const Channel &chn, const QString &dbName, loadResultNotice noticeFunction , bool issync);
     void unLoadDatabase(const Channel &chn);
     void unLoadAllDatabases();
     bool isLoadDatabase(const Channel &chn);

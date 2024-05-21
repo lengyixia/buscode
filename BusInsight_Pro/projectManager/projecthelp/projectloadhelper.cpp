@@ -420,59 +420,66 @@ void ProjectLoadHelper::loadMessagesWindow()
 void ProjectLoadHelper::loadCanPanelWindow()
 {
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"CanPanel");
-    for(int i =0;;++i)
+    for(auto &item:module->getAttriMap())
     {
-        const QString pageName = QString("Page%1").arg(i);
-        PAttriArray pageArray = module->getAttribudeArray(pageName);
-        if(!pageArray) return;
-        const QVariantMap &pageMap = pageArray->getAttriMap();
-        QStringList pageData;
-        for(int j=0;;++j)
-        {
-            const QString rowName = QString("Row%1").arg(j);
-            if(!pageMap.contains(rowName)) break;
-            pageData.push_back(pageMap[rowName].toString());
-        }
+        CanPanelWidget *cpanel = new CanPanelWidget;
+        QString windowNm=item.first;
 
-        const QString windowTitle = pageMap["Title"].toString();
-        CanPanelWidget *c = new CanPanelWidget;
-        c->addNewSignals(pageData);
+        auto children=item.second.get()->getChildren();
+        QList<SigInfo> signalList;
+        for(auto &child:children)
+        {
+            SigInfo info;
+            info.sigName=child.second->getName();
+            auto& atti=child.second.get()->getAttriMap();
+            info.customname=atti.value("customName").toString();
+            info.msgid=atti.value("msgid").toInt();
+            info.vname=atti.value("chnName").toString();
+            info.value=atti.value("msgValue").toString();
+
+            signalList<<info;
+        }
+        cpanel->addNewSignals(signalList);
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
-                                                                  c,
-                                                                  windowTitle,
+                                                                  cpanel,
+                                                                  windowNm,
                                                                   m_mainWindow.m_panelNum);
-        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
-        loadWorkWindowGeometry(pageMap,workSub);
+        auto amp=item.second->getAttriMap();
+        loadWorkWindowGeometry(amp,workSub);
     }
 }
 
 void ProjectLoadHelper::loadFxrPanelWindow()
 {
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"FlexRayPanel");
-    for(int i =0;;++i)
+    for(auto &item:module->getAttriMap())
     {
-        const QString pageName = QString("Page%1").arg(i);
-        PAttriArray pageArray = module->getAttribudeArray(pageName);
-        if(!pageArray) return;
-        const QVariantMap &pageMap = pageArray->getAttriMap();
-        QStringList pageData;
-        for(int j=0;;++j)
-        {
-            const QString rowName = QString("Row%1").arg(j);
-            if(!pageMap.contains(rowName)) break;
-            pageData.push_back(pageMap[rowName].toString());
-        }
+        CanPanelWidget *fpanel = new CanPanelWidget;
+        QString windowNm=item.first;
 
-        const QString windowTitle = pageMap["Title"].toString();
-        FxrPanelWidget *f = new FxrPanelWidget;
-        f->addNewSignals(pageData);
+        auto children=item.second.get()->getChildren();
+        QList<SigInfo> signalList;
+        for(auto &child:children)
+        {
+            SigInfo info;
+            info.sigName=child.second->getName();
+            auto& atti=child.second.get()->getAttriMap();
+            info.customname=atti.value("customName").toString();
+            info.msgid=atti.value("msgid").toInt();
+            info.vname=atti.value("chnName").toString();
+            info.value=atti.value("msgValue").toString();
+
+            signalList<<info;
+        }
+        fpanel->addNewSignals(signalList);
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
-                                                                  f,
-                                                                  windowTitle,
+                                                                  fpanel,
+                                                                  windowNm,
                                                                   m_mainWindow.m_panelNum);
-        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(f);
-        loadWorkWindowGeometry(pageMap,workSub);
+        auto amp=item.second->getAttriMap();
+        loadWorkWindowGeometry(amp,workSub);
     }
+
 }
 
 void ProjectLoadHelper::loadReplayWindow()

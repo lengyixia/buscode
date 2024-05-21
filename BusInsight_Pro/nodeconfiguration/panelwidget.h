@@ -10,14 +10,23 @@ namespace Ui {
 class PanelWidget;
 }
 
+struct SigInfo{
+    quint32 msgid;
+    QString vname;
+    QString sigName;
+    QString customname;
+    QString value;
+
+};
+
 class PanelWidget : public QWidget
 {
     Q_OBJECT
 public:
     explicit PanelWidget(Channel::ChannelType chnType,QWidget *parent = nullptr);
     ~PanelWidget();
-    QStringList getChannelAndSignals();
-    void addNewSignals(const QStringList &sigList);
+    QList<PanelSignalForm*> getChannelAndSignals();
+    void addNewSignals(const QList<SigInfo> &sigList);
     bool isRunning() { return m_running; }
 
 private:
@@ -39,8 +48,8 @@ protected slots:
 protected:
     QHash<QString, PanelSignalForm*> m_formTable;
     virtual void addNewPanelSignalForm(quint32 id,const QString &vname,const QString &sigName,const QString &sigValue = "",const QString &customName = "") = 0;
-    virtual void startFunc() {};
-    virtual void sotpFunc() {};
+    virtual void startFunc() {}
+    virtual void sotpFunc() {}
     virtual void removeFunc(const QString &rName) {}
 
 private:

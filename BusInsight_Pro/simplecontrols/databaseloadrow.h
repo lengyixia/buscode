@@ -16,7 +16,7 @@ public:
     ~DatabaseLoadRow();
 
     QPair<QString,QString> getRowData();
-    void loadDbFile(const QString &fileName);
+    void loadDbFile(const QString &fileName, bool isSync);
     void unloadDbFile();
 
 

@@ -532,6 +532,7 @@ void DiagnoseWindow::on_applySettings_clicked()
         {
             m_doip->setSourceAddress(doipSetting.sourceAddress);
             m_doip->setTargetAddress(doipSetting.targetAddress);
+            m_doip->setInterfaceIndex(ui->cmbNetWorkInterfaces->currentIndex());
 
         }
     }
