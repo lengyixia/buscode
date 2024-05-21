@@ -49,7 +49,7 @@ bool executeFile(QString f)
     if(file.exists()) {
         QProcess busEngine;
         busEngine.startDetached("\"" + f + "\"");
-        QThread::msleep(1000);
+        QThread::msleep(2000);
         return true;
     }
     return false;

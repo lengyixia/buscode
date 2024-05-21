@@ -514,6 +514,7 @@ MainWindow::MainWindow(QWidget *parent)
     /// @brief:添加端口自动绑定功能
     char ch[2048];
     int ret=wbGetAvaliableCanChns(ch,2048);
+    qDebug()<<"retttt:"<<ret;
     QStringList CanList,LinList,FrList;
     if(ret==SUCCESS)
     {
@@ -1219,7 +1220,6 @@ void MainWindow::on_projectStartBtn_clicked()
             QString title = "Please confirm start";
             QString content = "Detected unbind ports in the project,do you want to continue starting the project?";
             ButtonNames list;
-            list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
             if(isChinese)
             {
                 title = "请确认运行项目";

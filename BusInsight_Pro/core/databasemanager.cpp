@@ -117,7 +117,7 @@ ASAM::FIBEX::FBFrame *DataBaseManager::getFbFrame(const QString &chnName,int slo
 }
 
 //根据端口名称和数据库路径进行数据库的加载
-void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, loadResultNotice noticeFunction)
+void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, loadResultNotice noticeFunction,bool isSync)
 {
     unLoadDatabase(chn);    //解绑当前的数据库
     if(chn.type == Channel::CanChannel)
@@ -128,7 +128,23 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
         // Vector::DBC::File *file = new Vector::DBC::File;
         // if(file->load(dbName)==Vector::DBC::Status::Ok) m_dbFileMap[chn] = (void*)file;
         // else { delete file; return false; }
-        //改为
+        if(isSync)
+        {
+         DBCFile *file = new DBCFile;
+         if(file->load(dbName)==Vector::DBC::Status::Ok)
+         {
+             m_dbFileMap[chn] = (void*)file;
+             m_dbFilePathMap.insert(chn.name,dbName);
+             emit networkDbUpdated(m_dbFileMap[chn],chn);
+             noticeFunction(1);
+         }
+        else
+         {
+             noticeFunction(0);
+             delete file;
+         }
+        }
+        else{
         DBCFile *file = new DBCFile;
         auto func=std::bind((Vector::DBC::Status(DBCFile::*)(const QString&))&DBCFile::load,file,dbName);
         QFuture<Vector::DBC::Status> future=QtConcurrent::run(func);
@@ -151,17 +167,16 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
             watcher->deleteLater();
         });
         watcher->setFuture(future);
+        }
     }
     else if(chn.type == Channel::LinChannel)
     {
         using LDFFile=ASAM::LDF::File;
         LDFFile *file = new LDFFile;
-        auto func=std::bind((bool(LDFFile::*)(const QString&))&LDFFile::load,file,dbName);
-        QFuture<bool> result=QtConcurrent::run(func);
-        QFutureWatcher<bool>* watch(new QFutureWatcher<bool>());
-        connect(watch,&QFutureWatcher<bool>::finished,this,[=](){
-            if(result.result())
-                {
+        if(isSync)//同步
+        {
+            if(file->load(dbName))
+            {
                 noticeFunction(1);
                 m_dbFileMap[chn] = (void*)file;
                 m_dbFilePathMap.insert(chn.name,dbName);
@@ -172,18 +187,37 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                 delete file;
                 noticeFunction(0);
             }
-            watch->deleteLater();
-        });
-        watch->setFuture(result);
+        }
+        else//异步
+        {
+            auto func=std::bind((bool(LDFFile::*)(const QString&))&LDFFile::load,file,dbName);
+            QFuture<bool> result=QtConcurrent::run(func);
+            QFutureWatcher<bool>* watch(new QFutureWatcher<bool>());
+            connect(watch,&QFutureWatcher<bool>::finished,this,[=](){
+                if(result.result())
+                {
+                    noticeFunction(1);
+                    m_dbFileMap[chn] = (void*)file;
+                    m_dbFilePathMap.insert(chn.name,dbName);
+                    emit networkDbUpdated(m_dbFileMap[chn],chn);
+                }
+                else
+                {
+                    delete file;
+                    noticeFunction(0);
+                }
+                watch->deleteLater();
+            });
+            watch->setFuture(result);
+        }
     }
     else if(chn.type == Channel::FxrChannel)
     {
         using FibexFile=ASAM::FIBEX::File;
         FibexFile *file = new FibexFile;
-        QFuture<bool> result=QtConcurrent::run(file,&FibexFile::load,dbName,QApplication::applicationDirPath() + "/DCS.dat");
-        QFutureWatcher<bool>* watch(new QFutureWatcher<bool>());
-        connect(watch,&QFutureWatcher<bool>::finished,this,[=](){
-            if(result.result())
+        if(isSync)
+        {
+            if(file->load(dbName,QApplication::applicationDirPath() + "/DCS.dat"))
             {
                 noticeFunction(1);
                 m_dbFileMap[chn] = (void*)file;
@@ -198,26 +232,40 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                     if(ret!=SUCCESS) qDebug() << __LINE__ << ret;
                 }
             }
-            else{
+            else
+            {
                 delete file;
                 noticeFunction(0);
             }
-            watch->deleteLater();
-        });
-        watch->setFuture(result);
-        // if(file->load(dbName,QApplication::applicationDirPath() + "/DCS.dat"))
-        // {
-        //     m_dbFileMap[chn] = (void*)file;
-        //     //把数据库指针交给sdk
-        //     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-        //     if(!rChnName.isEmpty())
-        //     {
-        //         int ret = 0;
-        //         ret = wbSetFibexHandle(rChnName.toLatin1().data(),file);
-        //         if(ret!=SUCCESS) qDebug() << __LINE__ << ret;
-        //     }
-        // }
-        // else { delete file; return false; }
+        }
+        else
+        {
+            QFuture<bool> result=QtConcurrent::run(file,&FibexFile::load,dbName,QApplication::applicationDirPath() + "/DCS.dat");
+            QFutureWatcher<bool>* watch(new QFutureWatcher<bool>());
+            connect(watch,&QFutureWatcher<bool>::finished,this,[=](){
+                if(result.result())
+                {
+                    noticeFunction(1);
+                    m_dbFileMap[chn] = (void*)file;
+                    m_dbFilePathMap.insert(chn.name,dbName);
+                    emit networkDbUpdated(m_dbFileMap[chn],chn);
+                    //把数据库指针交给sdk
+                    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
+                    if(!rChnName.isEmpty())
+                    {
+                        int ret = 0;
+                        ret = wbSetFibexHandle(rChnName.toLatin1().data(),file);
+                        if(ret!=SUCCESS) qDebug() << __LINE__ << ret;
+                    }
+                }
+                else{
+                    delete file;
+                    noticeFunction(0);
+                }
+                watch->deleteLater();
+            });
+            watch->setFuture(result);
+        }
     }
     else
     {

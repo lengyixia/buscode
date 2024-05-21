@@ -10,6 +10,7 @@ CanPanelWidget::CanPanelWidget(QWidget *parent)
 {
     m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
     m_configWidget->hide();
+    m_configWidget->panelDisbale();
 }
 
 void CanPanelWidget::updateSigValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
@@ -99,7 +100,6 @@ void CanPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
     PanelSignalForm *sigForm = nullptr;
     if(sigInfo.m_valueList.size()==1)
     {
-//        sigForm = new PanelSignalForm(SignalContinuous,sigInfo,nullptr,QString::number(defaultValue,'f',6));
         sigForm = new PanelSignalForm(SignalContinuous,sigInfo,nullptr,tmp);
     }
     else
@@ -134,20 +134,6 @@ void CanPanelWidget::sotpFunc()
 
 void CanPanelWidget::removeFunc(const QString &rName)
 {
-//    for(auto it = m_signal.cbegin();it!=m_signal.cend();++it)
-//    {
-//        if(it.value().contains(rName))
-//        {
-//            if(it.value().size() == 1){
-//                m_configWidget->delesignal(it.key());
-//                m_signal.remove(it.key());
-//                break;
-//            }
-
-//            break;
-//        }
-//    }
-
     auto it = m_signal.begin();
     while (it != m_signal.end()) {
         // 检查当前 QList<QString> 是否包含特定的字符串 rName

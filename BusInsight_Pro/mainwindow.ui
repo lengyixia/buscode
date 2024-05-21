@@ -1355,7 +1355,7 @@ QPushButton:checked{
      <x>0</x>
      <y>0</y>
      <width>1332</width>
-     <height>25</height>
+     <height>22</height>
     </rect>
    </property>
    <property name="font">
@@ -1397,9 +1397,9 @@ QPushButton:checked{
    <widget class="QMenu" name="menuDatabase">
     <property name="geometry">
      <rect>
-      <x>304</x>
+      <x>329</x>
       <y>101</y>
-      <width>125</width>
+      <width>146</width>
       <height>94</height>
      </rect>
     </property>
@@ -1654,7 +1654,7 @@ QPushButton:checked{
   </action>
   <action name="actionCAN_Db_Browser">
    <property name="text">
-    <string>CAN DB</string>
+    <string>CANdb Browser</string>
    </property>
    <property name="font">
     <font>
@@ -1664,7 +1664,7 @@ QPushButton:checked{
   </action>
   <action name="actionLIN_LDF_Browser">
    <property name="text">
-    <string>LIN DB</string>
+    <string>LINdb Browser</string>
    </property>
    <property name="font">
     <font>

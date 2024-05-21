@@ -54,12 +54,12 @@ QPair<QString, QString> DatabaseLoadRow::getRowData()
     return qMakePair(m_channel.name,m_pathLineEdit->text());
 }
 
-void DatabaseLoadRow::loadDbFile(const QString &fileName)
+void DatabaseLoadRow::loadDbFile(const QString &fileName,bool isSync)
 {
     using namespace std::placeholders;
     m_pathLineEdit->setText(fileName);
     auto result=std::bind(&DatabaseLoadRow::loadDataBaseResult,this,_1);
-    AppSingleton<DataBaseManager>::instance().loadDatabase(m_channel,fileName,result);
+    AppSingleton<DataBaseManager>::instance().loadDatabase(m_channel,fileName,result,isSync);
     return ;
 }
 
@@ -98,7 +98,7 @@ void DatabaseLoadRow::onLoadBtnClicked()
     if(filepath.isEmpty())
         return;
     lastPath = QFileInfo(filepath).path();
-    loadDbFile(filepath);
+    loadDbFile(filepath,false);
     m_loadBtn->setEnabled(false);
     m_unloadBtn->setEnabled(false);
 
