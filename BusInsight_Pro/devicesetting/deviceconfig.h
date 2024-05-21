@@ -67,11 +67,11 @@ private:
     void queryChildItemData(int pageIdx,int chnIdx);
 
     //DeviceInfo页面
-    void queryDeviceInfo(int index);
+    void queryDeviceInfo();
     //void configureDeviceInfo();   //不需要配置
 
     //IpSettings页面
-    void queryIpSetting(int index);
+    void queryIpSetting();
     void configureIpSetting();
     void initIpPage();
 

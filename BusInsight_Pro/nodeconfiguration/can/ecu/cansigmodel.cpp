@@ -42,6 +42,7 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
     }
 
     DataBaseManager &obj = AppSingleton<DataBaseManager>::instance();
+
     auto network = obj.getDbcNetwork(m_channel.name);
     if(!network) return QVariant();
 
