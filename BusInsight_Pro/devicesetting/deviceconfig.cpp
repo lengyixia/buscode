@@ -214,6 +214,7 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     connect(ui->leCan1FDBtSpt, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &DeviceConfig::on_canfdsamplepoint);
 
+    connect(this,&DeviceConfig::deviceNumChanged,this,&DeviceConfig::onDeviceNumChange);
     //    connect(this,&DeviceConfig::sendCurname,
     //            &AppSingleton<ConnObject>::instance(),&ConnObject::curname);
 
@@ -227,6 +228,8 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     //queryParentItemData(kDeviceList);
     initChannelModule();
     ui->treeWidget->setCurrentItem(ui->treeWidget->topLevelItem(0));
+    char chnNameList[1024] = {0};
+    wbGetDevNames(chnNameList,sizeof(chnNameList));
 }
 
 void DeviceConfig::showEvent(QShowEvent *event)
@@ -391,25 +394,25 @@ void DeviceConfig::on_btnLoadConfig_clicked()
 {
     //获取下位机名称
 
-    wb_int8_t callbackArray[100]{0};
-    wb_uint16_t arrayLen{100};
-    auto ret{wbGetDevNames(callbackArray,arrayLen)};
-    //qDebug()<<"wbGetDevNames:"<<ret;
-    if(ret!=0)
-    {
-        QMessageBox::information(this,tr("Upload information"),tr("Get device name failed!!!\nError code：%1").arg(ret));
-        return;
-    }
-    QString deviceName{callbackArray};
+    //    wb_int8_t callbackArray[100]{0};
+    //    wb_uint16_t arrayLen{100};
+    //    auto ret{wbGetDevNames(callbackArray,arrayLen)};
+    //    //qDebug()<<"wbGetDevNames:"<<ret;
+    //    if(ret!=0)
+    //    {
+    //        QMessageBox::information(this,tr("Upload information"),tr("Get device name failed!!!\nError code：%1").arg(ret));
+    //        return;
+    //    }
+    QString deviceName{ui->groupBox_curDevice->title()};
     if(deviceName.isEmpty())
         return;
 
     //获取model
     wb_uint8_t getModelCashArr[100]{0};
     wb_uint8_t getModelCashLen{100};
-    ret=wbGetModelName(deviceName.toLatin1().data(),
-                       getModelCashArr,
-                       &getModelCashLen);
+    auto ret{wbGetModelName(deviceName.toLatin1().data(),
+                            getModelCashArr,
+                            &getModelCashLen)};
     //qInfo()<<"wbGetModuleName:"<<ret;
     if(ret!=0)
     {
@@ -544,13 +547,14 @@ void DeviceConfig::SlotQMessageBox(QString _title, QString _text)
 void DeviceConfig::on_btnSaveConfig_clicked()
 {
 
-    wb_int8_t callbackArray[100]{0};
-    wb_uint16_t arrayLen{100};
-    auto ret{wbGetDevNames(callbackArray,arrayLen)};
-    //qDebug()<<"wbGetDevNames:"<<ret;
-    if(ret!=0)
-        return;
-    QString deviceName{callbackArray};
+    //    wb_int8_t callbackArray[100]{0};
+    //    wb_uint16_t arrayLen{100};
+    //    auto ret{wbGetDevNames(callbackArray,arrayLen)};
+    //    //qDebug()<<"wbGetDevNames:"<<ret;
+    //    if(ret!=0)
+    //        return;
+
+    QString deviceName{ui->groupBox_curDevice->title()};
     if(deviceName.isEmpty())
         return;
 
@@ -621,7 +625,7 @@ void DeviceConfig::initChannelModule()
     onLinNumChange(obj.getChannelNum(Channel::LinChannel));
     onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
 
-    auto ret{wbSetDevChangeCallBackOBj([&](const char* deviceNames){onDeviceNumChange(deviceNames);})};
+    auto ret{wbSetDevChangeCallBackOBj([&](const char* deviceNames){QString names{deviceNames};emit deviceNumChanged(names);})};
     if(ret!=0)
 
     {
@@ -2373,7 +2377,7 @@ void DeviceConfig::onFxrNumChange(int num)
     setRowItemCount(ui->treeWidget->topLevelItem(kFxrSettings),num,"FlexRay");
 }
 
-void DeviceConfig::onDeviceNumChange(const char *deviceNames)
+void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
 {
     auto topItem{ui->treeWidget->topLevelItem(kDeviceList)};
     if(topItem==nullptr)
@@ -2391,7 +2395,8 @@ void DeviceConfig::onDeviceNumChange(const char *deviceNames)
     if(names.isEmpty())
     {
         qWarning()<<"device name empty.";
-        ui->groupBox_curDevice->setEnabled(false);
+        //ui->groupBox_curDevice->setEnabled(false);
+        //QMetaObject::invokeMethod(ui->groupBox_curDevice,"setEnabled",Q_ARG(bool,false));
         return;
     }
     auto nameList{names.split(',')};

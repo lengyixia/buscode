@@ -119,7 +119,7 @@ private slots:
     void onCanNumChange(int num);
     void onLinNumChange(int num);
     void onFxrNumChange(int num);
-    void onDeviceNumChange(const char *deviceNames);
+    void onDeviceNumChange(const QString deviceNames);
     void onDevCbIdxChange();
     //void on_availableDevice_currentIndexChanged(int index);
     void onPortNameChanged(const QString &text);
@@ -143,9 +143,9 @@ private slots:
     void on_rbCan1FDRateCtv_toggled(bool checked);
     void on_canFreq1_activated(int index);
     void on_fdDataFreq1_activated(int index);
-
-
     void clearSamplePointText(bool isCanfd);
+signals:
+    void deviceNumChanged(const QString  names);
 };
 
 
