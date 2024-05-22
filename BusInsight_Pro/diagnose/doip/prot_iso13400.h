@@ -58,8 +58,9 @@ public:
     quint16 gotTargetAddress();
     void setInterfaceIndex(int index);
     void scanNetWorkInterfaces();
+    void setIsMuticast(bool b){isMultcastsig=b;}
 
-    void send(quint32 id, const QByteArray &data);
+    int send(const QByteArray &data);
 
     bool isDeviceActived() const;
     QByteArray getVIN() const;
@@ -78,13 +79,13 @@ public:
     void setUseManuset(bool toValue){m_UseManuset=toValue;}
     void setRemoteIp(const QString& ip){m_remoteIp=ip;}
     void setRemotePort(quint16 port){m_remotePort=port;}
-    void tcpParseData();
-    bool multcastsig;
+    void directConnectHost(const QString& hostIp);
+
 
 signals:
     void sigGotUdpAnnounceMents();
-    void sigEntityIsReady(bool);
-    void sigDeviceIsReady();
+    void sigEntityIsReady(bool);   
+    void recvDoipDiagnoseMsg(NetworkNotification_t msg);
 
 public slots:
     void sendRawData(const QByteArray &ba);
@@ -147,8 +148,7 @@ private:
     bool m_UseManuset;
     QString m_remoteIp;
     quint16 m_remotePort;
-
-
+    bool isMultcastsig=false;
 };
 
 #endif // PROT_ISO13400_H

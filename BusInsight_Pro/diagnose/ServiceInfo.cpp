@@ -189,8 +189,6 @@ int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadCo
 
                 quint8 memAddrSizeLength = (m_addressAndLengthFormatIdentifier >> 4) & 0x0F;
                 tmpDownloadContent->memSize = tmpDownloadContent->memSize.rightJustified(memAddrSizeLength, 0, true);
-//                setMemoryAddress(tmpDownloadContent->memAddress);
-//                setMemorySize(tmpDownloadContent->memSize);
             }
             else
             {
@@ -201,25 +199,6 @@ int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadCo
                 tmpDownloadContent->data.append(block);
             }
             ret.push_back(tmpDownloadContent);
-
-            // if (index == 0) {
-            //     tmpDownloadContent = m_downloadInfo[0];
-            // } else {
-            //     tmpDownloadContent = new DownloadContent;
-            //     tmpDownloadContent->dataFormatIdentifier = m_reqDownloadService->dataFormatIdentifier();
-            //     tmpDownloadContent->addressIdentifier = m_reqDownloadService->addressAndLengthFormatIdentifier();
-            // }
-
-            // tmpDownloadContent->memAddress = Utils::Base::hexString2ByteArray(QString::number(startAddr, 16));
-            // tmpDownloadContent->memSize = Utils::Base::hexString2ByteArray(QString::number(block.size(), 16));
-            // tmpDownloadContent->data.append(block);
-            // if (index != 0) {
-            //     m_downloadInfo.push_back(tmpDownloadContent);
-            // }
-            // if (index == 0) {
-            //     setMemoryAddress(tmpDownloadContent->memAddress);
-            //     setMemorySize(tmpDownloadContent->memSize);
-            // }
             startAddr = startAddr + block.size();
 
             index++;
@@ -232,7 +211,7 @@ int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadCo
 
 void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*其他选项*/)
 {
-    qDebug() << "service if : " << serviceId;
+    qDebug() << "service id : " << serviceId;
     if(kind!=ModelItem::ServiceItem)
         return;
     if(serviceId==0xfe)
@@ -250,7 +229,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
         {
             return;
         }
-        for(auto data:dataTotx)
+        for(auto& data:dataTotx)
         {
             //发送"$34 - Request Download"服务
             ModelItem item;
@@ -578,6 +557,19 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
         break;
     case 2: //DOIP
     {
+        QByteArray data=getTxData();
+        int ret;
+        QMetaObject::invokeMethod(m_window,"sendDoipData",Qt::BlockingQueuedConnection,
+                                  Q_RETURN_ARG(int,ret),
+                                  Q_ARG(const QByteArray&,data));
+
+        QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QByteArray&,data),
+                                  Q_ARG(bool,false),
+                                  Q_ARG(int,ret));
 
         return ;
     }

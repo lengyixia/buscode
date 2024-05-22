@@ -446,6 +446,11 @@ void DiagnoseWindow::showDiagnoseData(const QString &dateTime, const QByteArray 
     traceModel->appendData(std::move(dt));
 }
 
+int DiagnoseWindow::sendDoipData(const QByteArray &data)
+{
+    return m_doip->send(data);
+}
+
 
 void DiagnoseWindow::on_protocalBox_currentIndexChanged(int index)
 {
@@ -1178,6 +1183,12 @@ QString DiagnoseWindow::getIp() const
     return str;
 }
 
+QString DiagnoseWindow::getDirectConnectIp() const
+{
+    QString str=ui->tcpip1->text()+"."+ui->tcpip2->text()+"."+ui->tcpip3->text()+"."+ui->tcpip4->text();
+    return str;
+}
+
 void DiagnoseWindow::updateDoippage()
 {
     QByteArray m_vin = m_doip->getVIN();
@@ -1209,6 +1220,21 @@ void DiagnoseWindow::doipEntityRoutineActivationChanged(bool b)
 
 void DiagnoseWindow::on_connectDirect_clicked()
 {
+    QString ip=getDirectConnectIp();
+    m_doip->directConnectHost(ip);
+}
 
+
+void DiagnoseWindow::on_multicast_toggled(bool checked)
+{
+    m_doip->setIsMuticast(checked);
+}
+
+void DiagnoseWindow::recvDoipData(NetworkNotification_t msg)
+{
+    pUTD dt;
+    QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+    dt.reset(new UdsTraceData{time,true,msg.N_Resut,msg.MessageData});
+    traceModel->appendData(std::move(dt));
 }
 

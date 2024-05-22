@@ -93,6 +93,8 @@ public slots:
     void sendCycServiceDiagnoseCmd();
     void showDiagnoseData(const QString &dateTime,const QByteArray& data,bool isResponse,int ret);
 
+    int sendDoipData(const QByteArray& data);
+
 signals:
     void showDiagnoseError(const QString& error);
 
@@ -206,6 +208,10 @@ private slots:
 
     void on_connectDirect_clicked();
 
+    void on_multicast_toggled(bool checked);
+
+    void recvDoipData(NetworkNotification_t msg);
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
@@ -218,6 +224,7 @@ private:
     DoIPClient* m_doip=nullptr;
 
     QString getIp()const;
+    QString getDirectConnectIp()const;
 
 };
 

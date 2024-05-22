@@ -52,7 +52,7 @@ void DoIPClient::destructTCPSocket()
 
 void DoIPClient::constructUDPSocket()
 {
-    if (multcastsig)
+    if (isMultcastsig)
     {
         m_udpSocket = new QUdpSocket(this);
         m_udpSocket->setSocketOption(QAbstractSocket::MulticastTtlOption,1);
@@ -175,7 +175,7 @@ void DoIPClient::sendVehicleIdentificationRequest()
         int udpwritten=-1;
         /// @date: 2023.09.15 change by ly
         /// @brief: UDP socket add multicast function
-        if (multcastsig)
+        if (isMultcastsig)
         {
             QHostAddress addr(m_remoteIp);
             udpwritten = m_udpSocket->writeDatagram(header, addr, m_remotePort);
@@ -215,15 +215,6 @@ void DoIPClient::setInterfaceIndex(int index)
     m_interfaceIndex = index;
     m_rebuilConnection = true;
     m_bindAddress = newAddress;
-}
-
-void DoIPClient::tcpParseData()
-{
-    m_tcpSocket = new QTcpSocket(this);
-    m_tcpSocket->connectToHost("192.168.0.124", DOIP_PORT_TCP_DATA);
-    constructUDPSocket();
-    connect(m_tcpSocket, &QTcpSocket::connected, this, &DoIPClient::tcpConnected);
-    connect(m_tcpSocket, &QTcpSocket::readyRead, this, &DoIPClient::readPendingTCPDatagrams);
 }
 
 void DoIPClient::parseReceivedData(const QByteArray &data)
@@ -301,7 +292,7 @@ void DoIPClient::parseReceivedData(const QByteArray &data)
     {
         break;
         QByteArray sourceAddress = payloadData.mid(0, 2);
-        QByteArray targetAddress = payloadData.mid(2, 4);
+        // QByteArray targetAddress = payloadData.mid(2, 4);
         QByteArray udsData = payloadData.mid(4); // this is a one byte ack
 
         NetworkNotification_t notify;
@@ -311,8 +302,7 @@ void DoIPClient::parseReceivedData(const QByteArray &data)
         notify.NotificationType = CONFIRM;
         notify.N_Resut = N_OK;
         notify.MessageData = udsData;
-
-       // emit indication(notify);
+        emit recvDoipDiagnoseMsg(notify);
     }
     break;
 
@@ -320,7 +310,7 @@ void DoIPClient::parseReceivedData(const QByteArray &data)
     case DOIPAdu::DOIP_PT_DIAG_MESSAGE:
     {
         QByteArray sourceAddress = payloadData.mid(0, 2);
-        QByteArray targetAddress = payloadData.mid(2, 4);
+        // QByteArray targetAddress = payloadData.mid(2, 4);
         QByteArray udsData = payloadData.mid(6,payLoadLength); // this is a uds response msg
 
         if ((udsData.at(0) == 0x50 && udsData.at(1) == 0x02) || udsData.at(0) == 0x51) {
@@ -334,6 +324,7 @@ void DoIPClient::parseReceivedData(const QByteArray &data)
         notify.NotificationType = INDICATION;
         notify.N_Resut = N_OK;
         notify.MessageData = udsData;
+        emit recvDoipDiagnoseMsg(notify);
 
         break;
     }        
@@ -348,7 +339,6 @@ void DoIPClient::parseReceivedData(const QByteArray &data)
         // }
         m_isDeviceActived = true;
         emit sigEntityIsReady(true);
-        emit sigDeviceIsReady();
          break;
     }
     case DOIPAdu::DOIP_PT_ALIVE_CHECK_RSP:
@@ -488,9 +478,19 @@ void DoIPClient::closeConnection()
     emit sigEntityIsReady(false);
 }
 
-void DoIPClient::send(quint32 id, const QByteArray &data)
+void DoIPClient::directConnectHost(const QString &hostIp)
 {
-//    checkConnection();
+    destructTCPSocket();
+    m_tcpSocket = new QTcpSocket(this);
+    m_tcpSocket->connectToHost(hostIp, DOIP_PORT_TCP_DATA);
+    connect(m_tcpSocket, &QTcpSocket::connected, this, &DoIPClient::tcpConnected);
+    connect(m_tcpSocket, &QTcpSocket::readyRead, this, &DoIPClient::readPendingTCPDatagrams);
+}
+
+int DoIPClient::send(const QByteArray &data)
+{
+    if(!m_tcpSocket)
+        return -1;
     quint32 msgLen = sizeof(m_sourceAddress) + sizeof(m_targetAddress) + data.length();
     QByteArray header = buildDoIPHeader(DOIP_GENERIC_HEADER_VERSION, DOIP_GENERIC_HEADER_VERSION^0xFF, DOIPAdu::DOIP_PT_DIAG_MESSAGE, msgLen);
     //1. build with doip header
@@ -502,9 +502,7 @@ void DoIPClient::send(quint32 id, const QByteArray &data)
     qint64 writenBytes = 0;
     writenBytes = m_tcpSocket->write(header);
     if (writenBytes == header.size()) {
-        qDebug() << __func__ << header.toHex(' ');
-    } else {
-        qDebug() << "write to tcp socket failed";
-        qInfo()<< "write to tcp socket failed";
+        return 0;
     }
+    return -2;
 }
