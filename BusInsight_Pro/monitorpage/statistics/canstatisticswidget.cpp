@@ -6,16 +6,15 @@
 #include "appmessagebox.h"
 #include "busdataframe.h"
 #include "periodicmsgreceiver.h"
-
+#include "wizbus_error.h"
+#include "wizbus_can.h"
+#include "wizbus_basic_c++.h"
 #include <QDebug>
 #include <QTimer>
 #include <QCheckBox>
 #include <QPushButton>
 #include <QDateTime>
-
-#include "wizbus_error.h"
-#include "wizbus_can.h"
-#include "wizbus_basic_c++.h"
+#include<QMessageBox>
 
 std::atomic<quint64> CanStatisticsData::allSendCounts[64] = {0};
 
@@ -217,6 +216,11 @@ bool CanStatisticsWidget::setBusLoadCallback(const QString &rname)
     const wb_int8_t *chnName = tmp.data();
     int ret = 0;
     ret = wbEnableCanBusloadCal(chnName,1);
+    if(ret==DEVICE_NOT_SUPORT)
+    {
+        QMessageBox::information(this,tr("Statistics Information"),tr("Your WizBus not support Statistics."));
+        return false;
+    }
     if(ret!=SUCCESS)
     {
         //QString log = QString("wbEnableCanBusloadCal(%1,%2) = %3").arg(chnName).arg(1).arg(ret);

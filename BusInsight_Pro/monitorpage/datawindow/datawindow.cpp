@@ -314,7 +314,7 @@ void DataWindow::addTableWidgetItem(const QString &vname, const QString &signame
     tableWidget->setItem(row, 1, new QTableWidgetItem(signame));
     tableWidget->setItem(row,2,new QTableWidgetItem(""));
     tableWidget->setItem(row,3,new QTableWidgetItem(unit.isEmpty()?"-":unit));
-    tableWidget->setItem(row,4,new QTableWidgetItem(""));
+    tableWidget->setItem(row,4,new QTableWidgetItem(QString::number(rawValue,'f',6)));
     if(rawValue<0) return;
 
     if(min==0 && max==1)
@@ -433,10 +433,12 @@ void MProgress::setMaximum(int max)
 
 void MProgress::setValue(int toValue)
 {
+    //qDebug()<<"toValue:"<<toValue;
    if(currentVlaue!=toValue)
    {
       currentVlaue=toValue;
-      QProgressBar::setValue(float(currentVlaue-m_min)/float(range)*100);
+      //qDebug()<<"currentVlaue:"<<currentVlaue;
+      QProgressBar::setValue((float(currentVlaue-m_min)/float(range))*100);
    }
 }
 

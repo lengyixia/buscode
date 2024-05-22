@@ -3,6 +3,7 @@
 #include "devicelinkmanager.h"
 #include "servicemnu.h"
 #include "servicegroupsetting.h"
+#include"wizbus_error.h"
 #include <QDebug>
 #include <QThread>
 #include <QTime>
@@ -55,7 +56,7 @@ ServiceBase* makeServiceWidget(ModelItem* item,QWidget* parent)
 DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidget *parent)
     : QWidget(parent),windowName(titile)
     , ui(new Ui::DiagnoseWindow),
-    canNum(canm),linNum(linm)
+      canNum(canm),linNum(linm)
 {
     ui->setupUi(this);
     ui->rootSstackWidget->setCurrentIndex(0);
@@ -66,96 +67,96 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     protocolLayerMap.insert(0,"ISO15765-2");
     protocolLayerMap.insert(1,"ISO17987-2");
     protocolLayerMap.insert(2,"ISO13400-2");
-      model = new ServiceGroupModel(this);
+    model = new ServiceGroupModel(this);
 
-      ui->udsServiceManageTreeView->setModel(model);
-      ui->udsServiceManageTreeView->setColumnWidth(0,280);
-      //init
-      ui->udsServiceManageTreeView->header()->setDefaultAlignment(Qt::AlignCenter);
-      ui->udsServiceManageTreeView->setAnimated(true);
-      ui->udsServiceManageTreeView->header()->setVisible(true);
-      ui->udsServiceManageTreeView->expandAll();
-      ui->udsServiceManageTreeView->setContextMenuPolicy(Qt::CustomContextMenu);
-      ui->udsServiceManageTreeView->setColumnWidth(0, 200);
-      ui->udsServiceManageTreeView->setColumnWidth(1, 50);
-      ui->udsServiceManageTreeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
-
-
-      qDebug()<<"set table";
-      traceModel=new UdsTraceModel(this);
-      ui->udsTraceTblView->setModel(traceModel);
-      ui->udsTraceTblView->setContextMenuPolicy(Qt::CustomContextMenu);
-      ui->udsTraceTblView->setSelectionMode(QAbstractItemView::ExtendedSelection);
-      ui->udsTraceTblView->horizontalHeader()->setStretchLastSection(true);
-      ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Time, 100);
-      ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Type, 60);
-      ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Result, 60);
-      ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Data, 500);
-
-      connect(this,&DiagnoseWindow::showDiagnoseError,this,[&](const QString& err){
-          QMessageBox::warning(this,"Warning",err);
-      });
+    ui->udsServiceManageTreeView->setModel(model);
+    ui->udsServiceManageTreeView->setColumnWidth(0,280);
+    //init
+    ui->udsServiceManageTreeView->header()->setDefaultAlignment(Qt::AlignCenter);
+    ui->udsServiceManageTreeView->setAnimated(true);
+    ui->udsServiceManageTreeView->header()->setVisible(true);
+    ui->udsServiceManageTreeView->expandAll();
+    ui->udsServiceManageTreeView->setContextMenuPolicy(Qt::CustomContextMenu);
+    ui->udsServiceManageTreeView->setColumnWidth(0, 200);
+    ui->udsServiceManageTreeView->setColumnWidth(1, 50);
+    ui->udsServiceManageTreeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
 
 
-      //初始化页面
-      ui->protocalBox->setCurrentIndex(basicSetting.protocol);
-      ui->busCanChannel->setCurrentIndex(basicSetting.chanel);
+    qDebug()<<"set table";
+    traceModel=new UdsTraceModel(this);
+    ui->udsTraceTblView->setModel(traceModel);
+    ui->udsTraceTblView->setContextMenuPolicy(Qt::CustomContextMenu);
+    ui->udsTraceTblView->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    ui->udsTraceTblView->horizontalHeader()->setStretchLastSection(true);
+    ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Time, 100);
+    ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Type, 60);
+    ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Result, 60);
+    ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Data, 500);
+
+    connect(this,&DiagnoseWindow::showDiagnoseError,this,[&](const QString& err){
+        QMessageBox::warning(this,"Warning",err);
+    });
 
 
-      ui->stackedWidget->setCurrentIndex(basicSetting.protocol);
-      ui->stackedWidget_2->setCurrentIndex(basicSetting.protocol);
+    //初始化页面
+    ui->protocalBox->setCurrentIndex(basicSetting.protocol);
+    ui->busCanChannel->setCurrentIndex(basicSetting.chanel);
 
-      //CAN
-      ui->leTxReqId->setText(docanSetting.requestId);
-      ui->leRxId->setText(docanSetting.responseId);
-      ui->CanfdDiagSetting->setChecked(docanSetting.canFdEnable);
-      ui->enableCanfdBrs->setChecked(docanSetting.brsEnable);
-      ui->ckIsTxExtIdIncluded->setChecked(docanSetting.enableReqExtId);
-      ui->leTxExtId->setText(docanSetting.reqExtId);
-      ui->ckIsTxFramePadding->setChecked(docanSetting.enableFramePading);
-      ui->leTxPaddingValue->setText(docanSetting.framePading);
-      ui->ckIsRxExtIdIncluded->setChecked(docanSetting.enableRespExtId);
-      ui->leRxExtId->setText(docanSetting.reqExtId);
-      ui->ckIsTxFcPadding->setChecked(docanSetting.enableFCPading);
-      ui->leTxFcPaddingValue->setText(docanSetting.FCPading);
-      ui->blocSize->setValue(docanSetting.blockSize);
-      ui->Stmminvalue->setValue(docanSetting.stMin);
 
-      //LIN
-      ui->master->setChecked(dolinSetting.ismaster);
-      ui->slave->setChecked(!dolinSetting.ismaster);
-      ui->linp2time->setValue(dolinSetting.P2Time);
-      ui->padding2->setChecked(dolinSetting.enablePading);
-      ui->padding->setText(dolinSetting.pading);
-      ui->linstmin->setValue(dolinSetting.stMin);
-      ui->nad->setText(dolinSetting.nad);
+    ui->stackedWidget->setCurrentIndex(basicSetting.protocol);
+    ui->stackedWidget_2->setCurrentIndex(basicSetting.protocol);
 
-      //DOIP
-      ui->autoDetect->setChecked(doipSetting.ecuAddrType==0);
-      ui->manuset->setChecked(doipSetting.ecuAddrType==1);
-      ui->multicast->setChecked(doipSetting.ecuAddrType==2);
-      ui->port->setText(QString::number(doipSetting.unicastPort));
+    //CAN
+    ui->leTxReqId->setText(docanSetting.requestId);
+    ui->leRxId->setText(docanSetting.responseId);
+    ui->CanfdDiagSetting->setChecked(docanSetting.canFdEnable);
+    ui->enableCanfdBrs->setChecked(docanSetting.brsEnable);
+    ui->ckIsTxExtIdIncluded->setChecked(docanSetting.enableReqExtId);
+    ui->leTxExtId->setText(docanSetting.reqExtId);
+    ui->ckIsTxFramePadding->setChecked(docanSetting.enableFramePading);
+    ui->leTxPaddingValue->setText(docanSetting.framePading);
+    ui->ckIsRxExtIdIncluded->setChecked(docanSetting.enableRespExtId);
+    ui->leRxExtId->setText(docanSetting.reqExtId);
+    ui->ckIsTxFcPadding->setChecked(docanSetting.enableFCPading);
+    ui->leTxFcPaddingValue->setText(docanSetting.FCPading);
+    ui->blocSize->setValue(docanSetting.blockSize);
+    ui->Stmminvalue->setValue(docanSetting.stMin);
 
-      ui->muip1->setText(QString::number(doipSetting.unicastIp>>24&0xff));
-      ui->muip2->setText(QString::number(doipSetting.unicastIp>>16&0xff));
-      ui->muip3->setText(QString::number(doipSetting.unicastIp>>8&0xff));
-      ui->muip4->setText(QString::number(doipSetting.unicastIp&0xff));
+    //LIN
+    ui->master->setChecked(dolinSetting.ismaster);
+    ui->slave->setChecked(!dolinSetting.ismaster);
+    ui->linp2time->setValue(dolinSetting.P2Time);
+    ui->padding2->setChecked(dolinSetting.enablePading);
+    ui->padding->setText(dolinSetting.pading);
+    ui->linstmin->setValue(dolinSetting.stMin);
+    ui->nad->setText(dolinSetting.nad);
 
-      ui->tcpip1->setText(QString::number(doipSetting.directConnectIp>>24&0xff));
-      ui->tcpip2->setText(QString::number(doipSetting.directConnectIp>>16&0xff));
-      ui->tcpip3->setText(QString::number(doipSetting.directConnectIp>>8&0xff));
-      ui->tcpip4->setText(QString::number(doipSetting.directConnectIp&0xff));
+    //DOIP
+    ui->autoDetect->setChecked(doipSetting.ecuAddrType==0);
+    ui->manuset->setChecked(doipSetting.ecuAddrType==1);
+    ui->multicast->setChecked(doipSetting.ecuAddrType==2);
+    ui->port->setText(QString::number(doipSetting.unicastPort));
 
-      //doip
-      m_doip=new DoIPClient(this);
-      connect(m_doip, &DoIPClient::sigGotUdpAnnounceMents, this, &DiagnoseWindow::updateDoippage);
-      connect(m_doip, &DoIPClient::sigEntityIsReady, this, &DiagnoseWindow::doipEntityRoutineActivationChanged);
+    ui->muip1->setText(QString::number(doipSetting.unicastIp>>24&0xff));
+    ui->muip2->setText(QString::number(doipSetting.unicastIp>>16&0xff));
+    ui->muip3->setText(QString::number(doipSetting.unicastIp>>8&0xff));
+    ui->muip4->setText(QString::number(doipSetting.unicastIp&0xff));
 
-      doipEntityRoutineActivationChanged(false);
-      QList<QHostAddress> addresses = m_doip->getAllIPv4Addresses();
-      for (auto address : addresses) {
-          ui->cmbNetWorkInterfaces->addItem(address.toString());
-      }
+    ui->tcpip1->setText(QString::number(doipSetting.directConnectIp>>24&0xff));
+    ui->tcpip2->setText(QString::number(doipSetting.directConnectIp>>16&0xff));
+    ui->tcpip3->setText(QString::number(doipSetting.directConnectIp>>8&0xff));
+    ui->tcpip4->setText(QString::number(doipSetting.directConnectIp&0xff));
+
+    //doip
+    m_doip=new DoIPClient(this);
+    connect(m_doip, &DoIPClient::sigGotUdpAnnounceMents, this, &DiagnoseWindow::updateDoippage);
+    connect(m_doip, &DoIPClient::sigEntityIsReady, this, &DiagnoseWindow::doipEntityRoutineActivationChanged);
+
+    doipEntityRoutineActivationChanged(false);
+    QList<QHostAddress> addresses = m_doip->getAllIPv4Addresses();
+    for (auto address : addresses) {
+        ui->cmbNetWorkInterfaces->addItem(address.toString());
+    }
 }
 
 ModelItem* makeItemByCfg(const WizbusPorject::PAttriArray& cfg){
@@ -182,7 +183,7 @@ ModelItem* makeItemByCfg(const WizbusPorject::PAttriArray& cfg){
 
 }
 DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget *parent): QWidget(parent)
-    , ui(new Ui::DiagnoseWindow)
+  , ui(new Ui::DiagnoseWindow)
 {
     ui->setupUi(this);
     setWindowTitle(config->getName());
@@ -354,12 +355,12 @@ void DiagnoseWindow::setCanNum(int num)
     canNum=num;
     if(ui->protocalBox->currentIndex()==0)
     {
-    QString cur=ui->busCanChannel->currentText();
+        QString cur=ui->busCanChannel->currentText();
         ui->busCanChannel->clear();
-    for(int i=0;i<canNum;i++){
+        for(int i=0;i<canNum;i++){
             ui->busCanChannel->addItem(QString("CAN-%1").arg(i+1));
         }
-    ui->busCanChannel->setCurrentIndex(ui->busCanChannel->findText(cur));
+        ui->busCanChannel->setCurrentIndex(ui->busCanChannel->findText(cur));
     }
 
 }
@@ -411,7 +412,7 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
                         ui->enableCanfdBrs->isChecked());
         return ;
     }
-    break;
+        break;
     case 1:
     {
         QByteArray name=obj.getRealName(ui->busLinChannel->currentText()).toLatin1();
@@ -429,7 +430,7 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
         wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
         return ;
     }
-    break;
+        break;
     case 2: //DOIP
     {
 
@@ -494,62 +495,67 @@ void DiagnoseWindow::on_applySettings_clicked()
     DeviceLinkManager &obj =  AppSingleton<DeviceLinkManager>::instance();
     switch(ui->protocalBox->currentIndex())
     {
-        case 0:
+    case 0:
+    {
+        QByteArray name=obj.getRealName(ui->busCanChannel->currentText()).toLatin1();
+        if(name.isEmpty())
+            return;
+        auto ret{wbEnableDoCanByChn(name.data(),true)};
+        if(ret==DEVICE_NOT_SUPORT)
         {
-            QByteArray name=obj.getRealName(ui->busCanChannel->currentText()).toLatin1();
-            if(name.isEmpty())
-                return;
-            wbEnableDoCanByChn(name.data(),true);
-            wbEnableDoCanCanfd(name.data(),ui->CanfdDiagSetting->isChecked(),ui->canfdDLC->currentText().toInt());
-            wbSetDoCanIds(name.data(),ui->leTxReqId->text().toInt(nullptr,16),ui->leRxId->text().toInt(nullptr,16));
-            bool ok=false;
-            int value=ui->leTxExtId->text().toInt(&ok,16);
-            if(ok)
-                wbSetDoCanReqExtId(name.data(),value,ui->ckIsTxExtIdIncluded->isChecked());
-            value=ui->leTxPaddingValue->text().toInt(&ok,16);
-            if(ok)
-                wbSetDoCanReqPaddingData(name.data(),value,ui->ckIsTxFramePadding->isChecked());
-            value=ui->leRxExtId->text().toInt(&ok,16);
-            if(ok)
-                wbSetDoCanRespExtId(name.data(),value,ui->ckIsRxExtIdIncluded->isChecked());
-
-            value=ui->leTxFcPaddingValue->text().toInt(&ok,16);
-            if(ok)
-                wbSetDoCanFlowControlPaddingData(name.data(),value,ui->ckIsTxFcPadding->isChecked());
-
-            wbSetDoCanFlowControlSTmin(name.data(),ui->Stmminvalue->value());
-
-            wbSetDoCanFlowControlBlockSize(name.data(),ui->blocSize->value());
+            QMessageBox::information(this,tr("Apply Information"),tr("Your WizBus not support Diagnostic."));
+            return;
         }
-            break;
-        case 1:
-        {
-            QByteArray name=obj.getRealName(ui->busLinChannel->currentText()).toLatin1();
-            if(name.isEmpty())
-                return;
-            wbEnableDoLin(name.data(),true);
-            wbSetDoLinMode(name.data(),ui->slave->isChecked());
-            bool ok=false;
-            int value=ui->padding->text().toInt(&ok,16);
-            if(ok)
-                wbSetDoLinPadding(name.data(),ui->padding2->isChecked(),value);
+        wbEnableDoCanCanfd(name.data(),ui->CanfdDiagSetting->isChecked(),ui->canfdDLC->currentText().toInt());
+        wbSetDoCanIds(name.data(),ui->leTxReqId->text().toInt(nullptr,16),ui->leRxId->text().toInt(nullptr,16));
+        bool ok=false;
+        int value=ui->leTxExtId->text().toInt(&ok,16);
+        if(ok)
+            wbSetDoCanReqExtId(name.data(),value,ui->ckIsTxExtIdIncluded->isChecked());
+        value=ui->leTxPaddingValue->text().toInt(&ok,16);
+        if(ok)
+            wbSetDoCanReqPaddingData(name.data(),value,ui->ckIsTxFramePadding->isChecked());
+        value=ui->leRxExtId->text().toInt(&ok,16);
+        if(ok)
+            wbSetDoCanRespExtId(name.data(),value,ui->ckIsRxExtIdIncluded->isChecked());
 
-            value=ui->linstmin->value();
-            wbSetDoLinStMin(name.data(),value);
-            if(ui->master->isChecked())
-                wbSetDoLinMasterNad(name.data(),ui->nad->text().toInt(nullptr,16));
-            else
-                wbSetDoLinSlaveNad(name.data(),ui->nad->text().toInt(nullptr,16));
+        value=ui->leTxFcPaddingValue->text().toInt(&ok,16);
+        if(ok)
+            wbSetDoCanFlowControlPaddingData(name.data(),value,ui->ckIsTxFcPadding->isChecked());
 
-        }
-            break;
-        case 2: //DOIP
-        {
-            m_doip->setSourceAddress(doipSetting.sourceAddress);
-            m_doip->setTargetAddress(doipSetting.targetAddress);
-            m_doip->setInterfaceIndex(ui->cmbNetWorkInterfaces->currentIndex());
+        wbSetDoCanFlowControlSTmin(name.data(),ui->Stmminvalue->value());
 
-        }
+        wbSetDoCanFlowControlBlockSize(name.data(),ui->blocSize->value());
+    }
+        break;
+    case 1:
+    {
+        QByteArray name=obj.getRealName(ui->busLinChannel->currentText()).toLatin1();
+        if(name.isEmpty())
+            return;
+        wbEnableDoLin(name.data(),true);
+        wbSetDoLinMode(name.data(),ui->slave->isChecked());
+        bool ok=false;
+        int value=ui->padding->text().toInt(&ok,16);
+        if(ok)
+            wbSetDoLinPadding(name.data(),ui->padding2->isChecked(),value);
+
+        value=ui->linstmin->value();
+        wbSetDoLinStMin(name.data(),value);
+        if(ui->master->isChecked())
+            wbSetDoLinMasterNad(name.data(),ui->nad->text().toInt(nullptr,16));
+        else
+            wbSetDoLinSlaveNad(name.data(),ui->nad->text().toInt(nullptr,16));
+
+    }
+        break;
+    case 2: //DOIP
+    {
+        m_doip->setSourceAddress(doipSetting.sourceAddress);
+        m_doip->setTargetAddress(doipSetting.targetAddress);
+        m_doip->setInterfaceIndex(ui->cmbNetWorkInterfaces->currentIndex());
+
+    }
     }
 }
 
@@ -565,12 +571,12 @@ void DiagnoseWindow::on_udsServiceManageTreeView_doubleClicked(const QModelIndex
     case   ModelItem::ServiceGroup:
     {
     }
-    break;
+        break;
 
     case ModelItem::NewService:
     {
     }
-    break;
+        break;
     case ModelItem::NewGroup:
     {
         QString groupName=QString("Diagnostic Task %1").arg(serviceGroupNumber++);
@@ -579,7 +585,7 @@ void DiagnoseWindow::on_udsServiceManageTreeView_doubleClicked(const QModelIndex
         model->AddNewGroup(ServiceGroup);
         expandTreeView();
     }
-    break;
+        break;
     case ModelItem::ServiceItem:
 
         break;
@@ -602,7 +608,7 @@ void DiagnoseWindow::on_udsServiceManageTreeView_clicked(const QModelIndex &inde
         serviceGroupSet->show();
         return;
     }
-    break;
+        break;
 
     case ModelItem::NewService:
     {
@@ -618,18 +624,18 @@ void DiagnoseWindow::on_udsServiceManageTreeView_clicked(const QModelIndex &inde
             expandTreeView();
         });
     }
-    break;
+        break;
     case ModelItem::NewGroup:
-    break;
+        break;
     case ModelItem::ServiceItem:
-        {
+    {
         ServiceBase* widget=nullptr;
         switch(item->serviceId)
         {
         case 0x10:
-            {
+        {
             widget=makeServiceWidget<Service_DiagSessionCtrl>(item,ui->infoDisWidget);
-            }
+        }
             break;
         case 0x11:
             widget=makeServiceWidget<Service_ECUReset>(item,ui->infoDisWidget);
@@ -727,7 +733,7 @@ void DiagnoseWindow::on_udsServiceManageTreeView_clicked(const QModelIndex &inde
             connect(widget,&ServiceBase::requestDiagnose,this,&DiagnoseWindow::requestDiagnose);
             widget->show();
         }
-        }
+    }
 
         break;
     }
@@ -849,13 +855,13 @@ void DiagnoseWindow::on_autoDetect_clicked()
 
 void DiagnoseWindow::on_manuset_clicked()
 {
-   doipSetting.ecuAddrType=1;
+    doipSetting.ecuAddrType=1;
 }
 
 
 void DiagnoseWindow::on_multicast_clicked()
 {
-   doipSetting.ecuAddrType=2;
+    doipSetting.ecuAddrType=2;
 }
 
 
@@ -948,7 +954,7 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
             delete item;
             expandTreeView();
         });
-         menu.exec(QCursor::pos());  //显示菜单
+        menu.exec(QCursor::pos());  //显示菜单
     }
     else
     {
@@ -1040,9 +1046,9 @@ void DiagnoseWindow::expandTreeView()
     auto row=model->rowCount();
     for(int i=0;i<row;i++)
     {
-      auto index=model->index(i,0);
-      auto item=static_cast<ModelItem*>(index.internalPointer());
-      ui->udsServiceManageTreeView->setExpanded(index,item->isExpand);
+        auto index=model->index(i,0);
+        auto item=static_cast<ModelItem*>(index.internalPointer());
+        ui->udsServiceManageTreeView->setExpanded(index,item->isExpand);
     }
 }
 
@@ -1136,25 +1142,25 @@ void DiagnoseWindow::on_spinBox_2_textChanged(const QString &arg1)
 
 void DiagnoseWindow::on_pbReqVehicleId_clicked()
 {
-        if(ui->manuset->isChecked())
+    if(ui->manuset->isChecked())
+    {
+        QHostAddress addr;
+        QString str=getIp();
+        if(!addr.setAddress(str))
         {
-            QHostAddress addr;
-            QString str=getIp();
-            if(!addr.setAddress(str))
-            {
-                QMessageBox::critical(this,"Error","Invalid IP address!");
-                return;
-            }
-            if(ui->port->text().isEmpty())
-            {
-                QMessageBox::critical(this,"Error","Port ss not set!");
-                return;
-            }
-            m_doip->setRemoteIp(str);
-            m_doip->setRemotePort(ui->port->text().toUInt());
-            m_doip->setUseManuset(true);
+            QMessageBox::critical(this,"Error","Invalid IP address!");
+            return;
         }
-        else
+        if(ui->port->text().isEmpty())
+        {
+            QMessageBox::critical(this,"Error","Port ss not set!");
+            return;
+        }
+        m_doip->setRemoteIp(str);
+        m_doip->setRemotePort(ui->port->text().toUInt());
+        m_doip->setUseManuset(true);
+    }
+    else
         if(ui->multicast->isChecked())
         {
             QHostAddress addr;
@@ -1174,7 +1180,7 @@ void DiagnoseWindow::on_pbReqVehicleId_clicked()
             m_doip->setUseManuset(true);
         }
 
-        QMetaObject::invokeMethod(m_doip,"sendVehicleIdentificationRequest");
+    QMetaObject::invokeMethod(m_doip,"sendVehicleIdentificationRequest");
 }
 
 QString DiagnoseWindow::getIp() const
