@@ -20,9 +20,10 @@ Service_FD::Service_FD(ModelItem* item,QWidget *parent)
     ui->serviceName->setText(item->Name);
     connect(ui->serviceName,&QLineEdit::editingFinished,this,&ServiceBase::setName);
 
-    ui->label_185->setVisible(false);
-    ui->label_186->setVisible(false);
-
+//    ui->label_185->setVisible(false);
+//    ui->label_186->setVisible(false);
+//    ui->leMemoryAddress0xFD->setVisible(false);
+//    ui->leMemorySize0xFD->setVisible(false);
 }
 
 Service_FD::~Service_FD()

@@ -133,7 +133,6 @@ ModelItem::~ModelItem()
 
 int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadContent>& ret)
 {
-
     if (fileName.endsWith("bin", Qt::CaseInsensitive)) {
         PDownloadContent dt(new DownloadContent);
         QFile file(fileName);
@@ -166,10 +165,9 @@ int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadCo
         parseFileToDownloadInfo(outputfileName,ret);
     } else if (fileName.endsWith("s19", Qt::CaseInsensitive)){
         QSharedPointer<SrecFile> m_pFullSrecordFile(new SrecFile());
-        if (m_pFullSrecordFile->load(fileName) == -1) {
+        if (m_pFullSrecordFile->load(DllPath) == -1) {
             return -1;
         }
-
 
         QByteArray block;
         quint32 startAddr = 0;
