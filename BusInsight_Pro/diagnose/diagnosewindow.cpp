@@ -43,6 +43,8 @@
 #include "customsevice.h"
 #include "mainwindow.h"
 
+#include "utils.h"
+
 template<typename T>
 ServiceBase* makeServiceWidget(ModelItem* item,QWidget* parent)
 {
@@ -146,6 +148,14 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
 
       //doip
       m_doip=new DoIPClient(this);
+      connect(m_doip, &DoIPClient::sigGotUdpAnnounceMents, this, &DiagnoseWindow::updateDoIPSettings);
+      connect(m_doip, &DoIPClient::sigEntityIsReady, this, &DiagnoseWindow::doipEntityRoutineActivationChanged);
+
+      doipEntityRoutineActivationChanged(false);
+      QList<QHostAddress> addresses = m_doip->getAllIPv4Addresses();
+      for (auto address : addresses) {
+          ui->cmbNetWorkInterfaces->addItem(address.toString());
+      }
 }
 
 ModelItem* makeItemByCfg(const WizbusPorject::PAttriArray& cfg){
@@ -1100,5 +1110,99 @@ void DiagnoseWindow::on_pbRefreshBtn_clicked()
         ui->cmbNetWorkInterfaces->addItem(l.at(i).toString());
     }
     ui->cmbNetWorkInterfaces->blockSignals(false);
+}
+
+
+void DiagnoseWindow::on_spinBox_textChanged(const QString &arg1)
+{
+    int value=arg1.toInt();
+    doipSetting.sourceAddress=value;
+    ui->spinBox->setValue(value);
+}
+
+
+void DiagnoseWindow::on_spinBox_2_textChanged(const QString &arg1)
+{
+    int value=arg1.toInt();
+    doipSetting.targetAddress=value;
+    ui->spinBox_2->setValue(value);
+}
+
+
+void DiagnoseWindow::on_pbReqVehicleId_clicked()
+{
+        if(ui->manuset->isChecked())
+        {
+            QHostAddress addr;
+            QString str=getIp();
+            if(!addr.setAddress(str))
+            {
+                QMessageBox::critical(this,"Error","Invalid IP address!");
+                return;
+            }
+            if(ui->port->text().isEmpty())
+            {
+                QMessageBox::critical(this,"Error","Port ss not set!");
+                return;
+            }
+            m_doip->setRemoteIp(str);
+            m_doip->setRemotePort(ui->port->text().toUInt());
+            m_doip->setUseManuset(true);
+        }
+        else
+        if(ui->multicast->isChecked())
+        {
+            QHostAddress addr;
+            QString str=getMulticastIp();
+            if(!addr.setAddress(str))
+            {
+                QMessageBox::critical(this,"Error","Invalid IP address!");
+                return;
+            }
+            if(ui->port->text().isEmpty())
+            {
+                QMessageBox::critical(this,"Error","Port ss not set!");
+                return;
+            }
+            m_doip->setRemoteIp(str);
+            m_doip->setRemotePort(ui->lineEdit_3->text().toUInt());
+            m_doip->setUseManuset(true);
+        }
+
+        QMetaObject::invokeMethod(m_doip,"sendVehicleIdentificationRequest");
+}
+
+QString DiagnoseWindow::getIp() const
+{
+    QString str=ui->muip1->text()+"."+ui->muip2->text()+"."+ui->muip3->text()+"."+ui->muip4->text();
+    return str;
+}
+
+void DiagnoseWindow::updateDoippage()
+{
+    QByteArray m_vin = m_doip->getVIN();
+    QByteArray m_logicAddress = m_doip->getLogicAddress();
+    QByteArray m_eid = m_doip->getEID();
+    QByteArray m_gid = m_doip->getGID();
+
+    ui->lbDoIPVIN->setText(QString::fromLatin1(m_vin.data()));
+    ui->lbDoIPGID->setText(Utils::Base::formatByteArrayWithNoSpace(&m_gid));
+    ui->lbDoIPEID->setText(Utils::Base::formatByteArrayWithNoSpace(&m_eid));
+    ui->lbDoIPLogicAddress->setText(Utils::Base::formatByteArrayWithNoSpace(&m_logicAddress));
+    ui->leTxReqId->setText("0x" + QString::number(m_doip->getTargetAddress(), 16).toUpper());
+}
+
+void DiagnoseWindow::doipEntityRoutineActivationChanged(bool b)
+{
+    if (ui->protocalBox->currentIndex() == 2) {
+        if (isReady) {
+            ui->lbDoIPRoutineActtiveStatus->setText("Available");
+            ui->lbDoIPRoutineActtiveStatus->setStyleSheet("color: rgb(85, 255, 127);");
+
+        } else {
+            ui->lbDoIPRoutineActtiveStatus->setText("Not Available");
+            ui->lbDoIPRoutineActtiveStatus->setStyleSheet("color: rgb(255, 0, 0);");
+        }
+    }
 }
 

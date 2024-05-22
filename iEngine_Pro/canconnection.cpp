@@ -127,8 +127,8 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
         }
         else //数据不正确，移除到head字段后继续重新找头部
         {
-            QLOG_ERROR()<<QString("!!!!find wrong data: %1 ,index:%2").arg(QString(mrxBuffer.mid(start,dtleng).toHex(' ')))
-                .arg(iter-begin);
+            QLOG_ERROR()<<QString("!!!!find wrong data:position:%2,datalen:%3,data: %1").arg(QString(data.toHex(' ')))
+                .arg(iter-begin).arg(willDataLeng);
             lastUseIter=iter+StartFrameSize;
             if(lastUseIter>=end-headLeng) //剩余的数据不足
                 break;
@@ -235,6 +235,8 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
        }
        else //数据不正确，移除到head字段后继续重新找头部
        {
+           QLOG_ERROR()<<QString("!!!!find wrong data:position:%2,datalen:%3,data: %1").arg(QString(data.toHex(' ')))
+                               .arg(iter-begin).arg(willDataLeng);
             lastUseIter=iter+StartFrameSize;
             if(lastUseIter>=end-headLeng) //剩余的数据不足
                 break;
