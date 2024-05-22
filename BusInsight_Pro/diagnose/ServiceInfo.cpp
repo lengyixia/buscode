@@ -178,6 +178,8 @@ int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadCo
             PDownloadContent tmpDownloadContent(new DownloadContent);
             if(index==0)
             {
+                tmpDownloadContent->dataFormatIdentifier = m_addressAndLengthFormatIdentifier;
+                tmpDownloadContent->addressIdentifier = m_dataFormatIdentifier;
                 tmpDownloadContent->memAddress = Utils::Base::hexString2ByteArray(QString::number(startAddr, 16));
                 tmpDownloadContent->memSize = Utils::Base::hexString2ByteArray(QString::number(block.size(), 16));
                 tmpDownloadContent->data.append(block);
@@ -193,7 +195,7 @@ int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadCo
             else
             {
                 tmpDownloadContent->dataFormatIdentifier = m_addressAndLengthFormatIdentifier;
-                tmpDownloadContent->addressIdentifier = m_addressAndLengthFormatIdentifier;
+                tmpDownloadContent->addressIdentifier = m_dataFormatIdentifier;
                 tmpDownloadContent->memAddress = Utils::Base::hexString2ByteArray(QString::number(startAddr, 16));
                 tmpDownloadContent->memSize = Utils::Base::hexString2ByteArray(QString::number(block.size(), 16));
                 tmpDownloadContent->data.append(block);
@@ -243,7 +245,6 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
     if(serviceId==0xfd)
     {
         setServiceState(RUNNING);
-        int state = -1;
         QList<PDownloadContent> dataTotx;
         if(parseFileToDownloadInfo(DllPath,dataTotx)!=0)//解析失败
         {
@@ -251,6 +252,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
         }
         for(auto data:dataTotx)
         {
+            //发送"$34 - Request Download"服务
             ModelItem item;
             item.serviceId=0x34;
             item.useDataKind=0;
@@ -262,45 +264,260 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
 
             switch(protocol){
             case 0:
-               wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
-               int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option);
-               QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-               QMetaObject::invokeMethod(m_window,"showDiagnoseData",
-                                         Q_ARG(const QString&,time),
-                                         Q_ARG(const QByteArray&,name),
-                                         Q_ARG(bool,false),
-                                         Q_ARG(int,ret));
-               QThread::msleep(100);
-               wb_uint8_t response[4096];
-               wb_uint16_t sz=sizeof(response);
-               ret=wbRecvDoCanData(name.data(),response,&sz,1000);
+            {
+                wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
+                int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option);
+                QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                          Q_ARG(const QString&,time),
+                                          Q_ARG(const QByteArray&,name),
+                                          Q_ARG(bool,false),
+                                          Q_ARG(int,ret));
+                QThread::msleep(100);
+                wb_uint8_t response[4096];
+                wb_uint16_t sz=sizeof(response);
+                ret=wbRecvDoCanData(name.data(),response,&sz,1000);
+                time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                          Q_ARG(const QString&,time),
+                                          Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                          Q_ARG(bool,true),
+                                          Q_ARG(int,ret));
+
+
+                //判断是否正反馈
+                if(ret != 0) return;
+                quint8 m_serviceId;
+                QByteArray m_data;
+                QByteArray byteArray(reinterpret_cast<char*>(response), sz);
+                if (byteArray.at(0) != UDS_NEGATIVE_RESPONSE_SID) { // 正响应
+                    // e.g. 71(0x31+0x40) 01 02 03
+                    m_serviceId = byteArray.at(0) - 0x40;
+                    if (byteArray.size() > 1) {
+                        m_data = byteArray.mid(1);
+                    }
+                } else {
+                    if (byteArray.size() < 3) {  //负响应
+                        return;
+                    }
+                }
+
+                if (m_data.size() <= 2) {
+                    return;
+                }
+
+                QByteArray maxNumberOfBlockLengthBa = m_data.right(m_data.size() - 2);
+                quint32 maxNumberOfBlockLength = Utils::Base::byteArray2Ux(maxNumberOfBlockLengthBa, maxNumberOfBlockLengthBa.size());
+                if (maxNumberOfBlockLength == 0) {
+                    return;
+                }
+
+                //发送"$36 - Transfer Data"服务
+                item.serviceId = 0x36;
+                item.useDataKind=0;
+                item.serviceData.clear();
+                int pos = 0;
+                quint8 blockSequence = 1;
+                while (pos < data->data.size()) {
+                    QByteArray rawData = data->data.mid(pos, maxNumberOfBlockLength - 2);
+                    pos += (maxNumberOfBlockLength - 2);
+
+                    item.serviceData.append(blockSequence);
+                    item.serviceData.append(rawData);
+                    QByteArray arr=item.getTxData();
+
+                    wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
+                    int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option);
+                    QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                    QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,name),
+                                              Q_ARG(bool,false),
+                                              Q_ARG(int,ret));
+                    QThread::msleep(100);
+                    wb_uint8_t response[4096];
+                    wb_uint16_t sz=sizeof(response);
+                    ret=wbRecvDoCanData(name.data(),response,&sz,1000);
+                    time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                    QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret));
+
+                    //判断是否超时
+                    if(ret != 0)
+                        return;
+                    //                   int state = m_transferDataService->sendCmd(ret);
+                    //                   handleNegativeResponseState(ret, state);
+
+                    // parse ret
+                    // if failed send out error
+                    //                   if (state != (int)UDSReply::NoError) {
+                    //                       break;
+                    //                   }
+                    blockSequence++;
+                    if (blockSequence % 0xFF == 0) {
+                        QCoreApplication::processEvents();
+                    }
+                }
+
+                //发送$37 - Request Transfer Exit服务
+                item.serviceId = 0x37;
+                item.useDataKind=0;
+                item.serviceData.clear();
+                QByteArray arr=item.getTxData();
+                {
+                    wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
+                    ret=wbSendDoCanData(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option);
+                    time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                    QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,name),
+                                              Q_ARG(bool,false),
+                                              Q_ARG(int,ret));
+                    QThread::msleep(100);
+                    wb_uint8_t response[4096];
+                    wb_uint16_t sz=sizeof(response);
+                    ret=wbRecvDoCanData(name.data(),response,&sz,1000);
+                    time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                    QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret));
+
+                    //判断是否是正反馈
+                    if(ret != 0)
+                        return;
+                }
 
             }
+                break;
+            case 1:
+            {
+                int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)arr.data(),arr.size());
+                QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                          Q_ARG(const QString&,time),
+                                          Q_ARG(const QByteArray&,name),
+                                          Q_ARG(bool,false),
+                                          Q_ARG(int,ret));
+                QThread::msleep(100);
+                wb_uint8_t id ,nad;
+                wb_uint8_t response[4096];
+                wb_uint16_t sz=sizeof(response);
+                ret=wbRecvDoLinData(name.data(),&id,&nad,response,&sz,3000);
+                time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                          Q_ARG(const QString&,time),
+                                          Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                          Q_ARG(bool,true),
+                                          Q_ARG(int,ret));
 
 
+                //判断是否正反馈
+                if(ret != 0) return;
+                quint8 m_serviceId;
+                QByteArray m_data;
+                QByteArray byteArray(reinterpret_cast<char*>(response), sz);
+                if (byteArray.at(0) != UDS_NEGATIVE_RESPONSE_SID) { // 正响应
+                    // e.g. 71(0x31+0x40) 01 02 03
+                    m_serviceId = byteArray.at(0) - 0x40;
+                    if (byteArray.size() > 1) {
+                        m_data = byteArray.mid(1);
+                    }
+                } else {
+                    if (byteArray.size() < 3) {  //负响应
+                        return;
+                    }
+                }
+
+                if (m_data.size() <= 2) {
+                    return;
+                }
+
+                QByteArray maxNumberOfBlockLengthBa = m_data.right(m_data.size() - 2);
+                quint32 maxNumberOfBlockLength = Utils::Base::byteArray2Ux(maxNumberOfBlockLengthBa, maxNumberOfBlockLengthBa.size());
+                if (maxNumberOfBlockLength == 0) {
+                    return;
+                }
+
+                //发送"$36 - Transfer Data"服务
+                item.serviceId = 0x36;
+                item.useDataKind=0;
+                item.serviceData.clear();
+                int pos = 0;
+                quint8 blockSequence = 1;
+                while (pos < data->data.size()) {
+                    QByteArray rawData = data->data.mid(pos, maxNumberOfBlockLength - 2);
+                    pos += (maxNumberOfBlockLength - 2);
+
+                    item.serviceData.append(blockSequence);
+                    item.serviceData.append(rawData);
+                    QByteArray arr=item.getTxData();
+
+                    int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)arr.data(),arr.size());
+                    QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                    QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,name),
+                                              Q_ARG(bool,false),
+                                              Q_ARG(int,ret));
+                    QThread::msleep(100);
+                    wb_uint8_t id ,nad;
+                    wb_uint8_t response[4096];
+                    wb_uint16_t sz=sizeof(response);
+                    ret=wbRecvDoLinData(name.data(),&id,&nad,response,&sz,3000);
+                    time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                    QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret));
+
+                    //判断是否超时
+                    if(ret != 0)
+                        return;
+                    blockSequence++;
+                    if (blockSequence % 0xFF == 0) {
+                        QCoreApplication::processEvents();
+                    }
+                }
+
+                //发送$37 - Request Transfer Exit服务
+                item.serviceId = 0x37;
+                item.useDataKind=0;
+                item.serviceData.clear();
+                QByteArray arr=item.getTxData();
+                {
+                    int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)arr.data(),arr.size());
+                    time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                    QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,name),
+                                              Q_ARG(bool,false),
+                                              Q_ARG(int,ret));
+                    QThread::msleep(100);
+                    wb_uint8_t id ,nad;
+                    wb_uint8_t response[4096];
+                    wb_uint16_t sz=sizeof(response);
+                    ret=wbRecvDoLinData(name.data(),&id,&nad,response,&sz,3000);
+                    time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                    QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret));
+
+                    //判断是否是正反馈
+                    if(ret != 0)
+                        return;
+                }
+            }
+            }
         }
-
-        // for (int i = 0; i < m_downloadInfo.size(); i++) {
-        //     state = requestDownload(m_downloadInfo.at(i), ret);
-        //     if (state == (int)UDSReply::NoError) {
-        //         int maxNumberOfBlockLength = parsemaxNumberOfBlockLength(ret);
-        //         if (maxNumberOfBlockLength == -1) {
-        //             state = (int)UDSReply::UnknownError;
-        //         } else {
-        //             state = transferData(m_downloadInfo.at(i), maxNumberOfBlockLength);
-        //             state = transferExit(ret);
-        //         }
-        //     }
-        // }
-
-
-        // if (state == (int)UDSReply::NoError) {
-        //     setServiceState(SUCCESSED);
-        // } else {
-        //     setServiceState(FAILED);
-        // }
-        // return state;
-        // return;
+        return;
     }
 
     switch(protocol)
@@ -331,7 +548,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
         return ;
 
     }
-    break;
+        break;
     case 1:
     {
         QByteArray data=getTxData();
@@ -358,7 +575,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                   Q_ARG(int,ret));
         return ;
     }
-    break;
+        break;
     case 2: //DOIP
     {
 

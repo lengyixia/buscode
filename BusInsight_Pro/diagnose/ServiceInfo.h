@@ -5,6 +5,9 @@
 #include <QByteArray>
 #include <QTextBlock>
 
+
+#define UDS_NEGATIVE_RESPONSE_SID       0x7F
+
 class DiagnoseWindow;
 enum ServiceState {
     RUNNING,
@@ -46,7 +49,7 @@ public:
     //获取最终发送的数据
     QByteArray getTxData()const;
 
-    //
+    //0xfd
     int parseFileToDownloadInfo(const QString &fileName,QList<PDownloadContent>& ret);
 
     //basic
@@ -80,5 +83,8 @@ public:
     ServiceState state;
     QList<ModelItem*> child;
     ModelItem* m_parent;
+
+    quint8 m_dataFormatIdentifier;
+    quint8 m_addressAndLengthFormatIdentifier;
 };
 #endif // SERVICEINFO_H
