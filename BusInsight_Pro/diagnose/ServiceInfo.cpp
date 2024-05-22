@@ -5,6 +5,7 @@
 #include "wizbus_docan.h"
 #include "wizbus_dolin.h"
 #include <qdatetime.h>
+#include "srecfile.h"
 
 ModelItem::ModelItem()
 {
@@ -126,6 +127,103 @@ ModelItem::~ModelItem()
     qDeleteAll(child);
 }
 
+struct DownloadContent {
+    quint8 dataFormatIdentifier;
+    quint8 addressIdentifier;
+    QByteArray memAddress;
+    QByteArray memSize;
+    QByteArray data;
+    QString fileName;
+};
+typedef QSharedPointer<DownloadContent> PDownloadContent;
+int parseFileToDownloadInfo(const QString &fileName,QList<PDownloadContent>& ret)
+{
+    if (fileName.endsWith("bin", Qt::CaseInsensitive)) {
+        QByteArray &rawData = m_downloadInfo[0]->data;
+        QFile file(fileName);
+        if (!file.open(QIODevice::ReadOnly)) {
+            return -1;
+        }
+        QDataStream stream(&file);
+        rawData.resize(file.size());
+        stream.readRawData(rawData.data(), file.size());
+    } else if (fileName.endsWith("hex", Qt::CaseInsensitive)) {
+
+        QString program = "srec_cat.exe";
+        QFileInfo fileInfo(fileName);
+        QFileInfo programInfo(program);
+        if (!programInfo.exists()) {
+            QMessageBox::information(nullptr, tr("Tranlate Info"), tr("Cannot Find srec_cat.exe tools!"));
+            return -1;
+        }
+        QString outputfileName = fileInfo.absolutePath() +"/"+ fileInfo.baseName() + ".s19";
+        QStringList args;
+        args.append(fileName);
+        args.append("-intel");
+        args.append("-output");
+        args.append(outputfileName);
+        args.append("-Motorola");
+        args.append("-address-length=3");
+        m_process->start(program, args);
+        parseFileToDownloadInfo(outputfileName,ret);
+    } else if (fileName.endsWith("s19", Qt::CaseInsensitive)){
+        QSharedPointer<SrecFile> m_pFullSrecordFile(new SrecFile());
+        if (m_pFullSrecordFile->load(m_fileName) == -1) {
+            return -1;
+        }
+
+
+        QByteArray block;
+        quint32 startAddr = 0;
+        int index = 0;
+        while (m_pFullSrecordFile->getNextContinuousBlock(&startAddr, &block) != -1) {
+            PDownloadContent tmpDownloadContent(new DownloadContent);
+            if(index==0)
+            {
+                tmpDownloadContent->memAddress = Utils::Base::hexString2ByteArray(QString::number(startAddr, 16));
+                tmpDownloadContent->memSize = Utils::Base::hexString2ByteArray(QString::number(block.size(), 16));
+                tmpDownloadContent->data.append(block);
+                setMemoryAddress(tmpDownloadContent->memAddress);
+                setMemorySize(tmpDownloadContent->memSize);
+            }
+            else
+            {
+                tmpDownloadContent->dataFormatIdentifier = m_reqDownloadService->dataFormatIdentifier();
+                tmpDownloadContent->addressIdentifier = m_reqDownloadService->addressAndLengthFormatIdentifier();
+                tmpDownloadContent->memAddress = Utils::Base::hexString2ByteArray(QString::number(startAddr, 16));
+                tmpDownloadContent->memSize = Utils::Base::hexString2ByteArray(QString::number(block.size(), 16));
+                tmpDownloadContent->data.append(block);
+            }
+            ret.push_back(tmpDownloadContent);
+
+            // if (index == 0) {
+            //     tmpDownloadContent = m_downloadInfo[0];
+            // } else {
+            //     tmpDownloadContent = new DownloadContent;
+            //     tmpDownloadContent->dataFormatIdentifier = m_reqDownloadService->dataFormatIdentifier();
+            //     tmpDownloadContent->addressIdentifier = m_reqDownloadService->addressAndLengthFormatIdentifier();
+            // }
+
+            // tmpDownloadContent->memAddress = Utils::Base::hexString2ByteArray(QString::number(startAddr, 16));
+            // tmpDownloadContent->memSize = Utils::Base::hexString2ByteArray(QString::number(block.size(), 16));
+            // tmpDownloadContent->data.append(block);
+            // if (index != 0) {
+            //     m_downloadInfo.push_back(tmpDownloadContent);
+            // }
+            // if (index == 0) {
+            //     setMemoryAddress(tmpDownloadContent->memAddress);
+            //     setMemorySize(tmpDownloadContent->memSize);
+            // }
+            startAddr = startAddr + block.size();
+
+            index++;
+        }
+    }
+    return 0;
+}
+
+
+
 void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*其他选项*/)
 {
     if(kind!=ModelItem::ServiceItem)
@@ -136,6 +234,42 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
         return;
     }
     QByteArray name=namestr.toLatin1();
+    if(serviceId==0xfd)
+    {
+        setServiceState(RUNNING);
+        int state = -1;
+        QList<PDownloadContent> dataTotx;
+        if(parseFileToDownloadInfo(DllPath,dataTotx)!=0)//解析失败
+        {
+            return;
+        }
+        for(auto data:dataTotx)
+        {
+
+        }
+
+        for (int i = 0; i < m_downloadInfo.size(); i++) {
+            state = requestDownload(m_downloadInfo.at(i), ret);
+            if (state == (int)UDSReply::NoError) {
+                int maxNumberOfBlockLength = parsemaxNumberOfBlockLength(ret);
+                if (maxNumberOfBlockLength == -1) {
+                    state = (int)UDSReply::UnknownError;
+                } else {
+                    state = transferData(m_downloadInfo.at(i), maxNumberOfBlockLength);
+                    state = transferExit(ret);
+                }
+            }
+        }
+
+
+        if (state == (int)UDSReply::NoError) {
+            setServiceState(SUCCESSED);
+        } else {
+            setServiceState(FAILED);
+        }
+        return state;
+        return;
+    }
     switch(protocol)
     {
     case 0:
@@ -199,6 +333,11 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
     }
     }
     return;
+}
+
+void ModelItem::setServiceState(ServiceState s)
+{
+    state=s;
 }
 
 QByteArray ModelItem::getTxData() const
