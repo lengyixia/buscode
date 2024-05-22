@@ -193,6 +193,17 @@ private slots:
 
     void on_pbRefreshBtn_clicked();
 
+    void on_spinBox_textChanged(const QString &arg1);
+
+    void on_spinBox_2_textChanged(const QString &arg1);
+
+    void on_pbReqVehicleId_clicked();
+
+
+
+    void updateDoippage();
+    void doipEntityRoutineActivationChanged(bool b);
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
@@ -203,6 +214,8 @@ private:
     UdsTraceModel* traceModel=nullptr;
     QMap<int,QString> protocolLayerMap;
     DoIPClient* m_doip=nullptr;
+
+    QString getIp()const;
 
 };
 

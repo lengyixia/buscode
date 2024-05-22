@@ -124,10 +124,8 @@ void Service_22::on_pb_DeleteIdentifier_clicked()
     }
     //处理删除数据
     itemDataChanged();
-
     updateReadDIDTableblViewIndex();
 }
-
 
 void Service_22::on_pbReadDIDDeleteAll_clicked()
 {
