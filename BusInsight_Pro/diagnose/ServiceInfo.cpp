@@ -245,30 +245,55 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
         }
         for(auto data:dataTotx)
         {
+            ModelItem item;
+            item.serviceId=0x34;
+            item.useDataKind=0;
+            item.serviceData.append(data->dataFormatIdentifier);
+            item.serviceData.append(data->addressIdentifier);
+            item.serviceData.append(data->memAddress);
+            item.serviceData.append(data->memSize);
+            QByteArray arr=item.getTxData();
 
-        }
+            switch(protocol){
+            case 0:
+               wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
+               int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option);
+               QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+               QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                         Q_ARG(const QString&,time),
+                                         Q_ARG(const QByteArray&,data),
+                                         Q_ARG(bool,false),
+                                         Q_ARG(int,ret));
+               QThread::msleep(100);
+               wb_uint8_t response[4096];
+               ret=wbRecvDoCanData(name.data(),response,&sz,1000);
 
-        for (int i = 0; i < m_downloadInfo.size(); i++) {
-            state = requestDownload(m_downloadInfo.at(i), ret);
-            if (state == (int)UDSReply::NoError) {
-                int maxNumberOfBlockLength = parsemaxNumberOfBlockLength(ret);
-                if (maxNumberOfBlockLength == -1) {
-                    state = (int)UDSReply::UnknownError;
-                } else {
-                    state = transferData(m_downloadInfo.at(i), maxNumberOfBlockLength);
-                    state = transferExit(ret);
-                }
             }
-        }
 
 
-        if (state == (int)UDSReply::NoError) {
-            setServiceState(SUCCESSED);
-        } else {
-            setServiceState(FAILED);
         }
-        return state;
-        return;
+
+        // for (int i = 0; i < m_downloadInfo.size(); i++) {
+        //     state = requestDownload(m_downloadInfo.at(i), ret);
+        //     if (state == (int)UDSReply::NoError) {
+        //         int maxNumberOfBlockLength = parsemaxNumberOfBlockLength(ret);
+        //         if (maxNumberOfBlockLength == -1) {
+        //             state = (int)UDSReply::UnknownError;
+        //         } else {
+        //             state = transferData(m_downloadInfo.at(i), maxNumberOfBlockLength);
+        //             state = transferExit(ret);
+        //         }
+        //     }
+        // }
+
+
+        // if (state == (int)UDSReply::NoError) {
+        //     setServiceState(SUCCESSED);
+        // } else {
+        //     setServiceState(FAILED);
+        // }
+        // return state;
+        // return;
     }
     switch(protocol)
     {
