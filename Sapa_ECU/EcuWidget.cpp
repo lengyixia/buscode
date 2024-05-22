@@ -20,6 +20,7 @@ EcuWidget::EcuWidget(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::EcuWidget)
     ,mp_cellEdtorDialog{new CellEditorDialog{this}}
+    ,mp_setting{new QSettings{QApplication::applicationDirPath()+"/Sapa_Ecu setting.ini",QSettings::IniFormat,this}}
 {
     ui->setupUi(this);
     setWindowTitle(tr("Sapa_ECU"));
@@ -27,11 +28,21 @@ EcuWidget::EcuWidget(QWidget *parent)
     ui->tableWidget_linData->setContextMenuPolicy(Qt::CustomContextMenu);
 
     initUi();
+    initApp();
     initDevice();
 }
 
 EcuWidget::~EcuWidget()
 {
+    QStringList canID{m_responseDataHash.keys()};
+    mp_setting->setValue("m_responseDataHashID",canID);
+    QStringList canData{m_responseDataHash.values()};
+    mp_setting->setValue("m_responseDataHashData",canData);
+    QStringList linID{m_linResponseDataHash.keys()};
+    mp_setting->setValue("m_linResponseDataHashID",linID);
+    QStringList linData{m_linResponseDataHash.values()};
+    mp_setting->setValue("m_linResponseDataHashData",linData);
+    delete mp_setting;
     delete mp_cellEdtorDialog;
     delete ui;
 }
@@ -61,6 +72,39 @@ void EcuWidget::initUi()
     ui->tableWidget_canData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     ui->tableWidget_linData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     mp_cellEdtorDialog->setFont(this->font());
+}
+
+void EcuWidget::initApp()
+{
+    auto canID{mp_setting->value("m_responseDataHashID").toStringList()};
+    auto canData{mp_setting->value("m_responseDataHashData").toStringList()};
+    auto linID{mp_setting->value("m_linResponseDataHashID").toStringList()};
+    auto linData{mp_setting->value("m_linResponseDataHashData").toStringList()};
+    for(int i{0};i!=canID.length();++i)
+    {
+        ui->tableWidget_canData->insertRow(ui->tableWidget_canData->rowCount());
+        auto column0item{new QTableWidgetItem{canID[i]}};
+        ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,0,column0item);
+        auto column1item{new QTableWidgetItem{canData[i]}};
+        ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,1,column1item);
+
+        auto selectFileBtn{new QPushButton{tr("打开文件")}};
+        connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadResponseFromFile);
+        ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1,2,selectFileBtn);
+    }
+    for(int i{0};i!=linID.length();++i)
+    {
+        ui->tableWidget_linData->insertRow(ui->tableWidget_linData->rowCount());
+
+        auto column0item{new QTableWidgetItem{linID[i]}};
+        ui->tableWidget_linData->setItem(ui->tableWidget_linData->rowCount()-1,0,column0item);
+        auto column1item{new QTableWidgetItem{linData[i]}};
+        ui->tableWidget_linData->setItem(ui->tableWidget_linData->rowCount()-1,1,column1item);
+
+        auto selectFileBtn{new QPushButton{tr("打开文件")}};
+        connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadLinResponseFromFile);
+        ui->tableWidget_linData->setCellWidget(ui->tableWidget_linData->rowCount()-1,2,selectFileBtn);
+    }
 }
 
 void EcuWidget::initDevice()
