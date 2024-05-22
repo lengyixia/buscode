@@ -22,6 +22,7 @@ ConfigWidget::ConfigWidget(QWidget *parent) :
 ConfigWidget::~ConfigWidget()
 {
     saveSettings();
+    delete mp_setting;
     delete mp_hashEditor;
     delete ui;
 }
