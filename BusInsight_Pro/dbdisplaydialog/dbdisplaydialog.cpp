@@ -49,8 +49,10 @@ int DbDisplayDialog::exec()
             ButtonValue ret = AppMessageBox::information(this,tr("Tip"),tr("You should load a database before using this feature.Do you want to load database file?"),list);
             if(ret==ButtonValue::Yes)
             {
+                qDebug()<<"Yes";
                 AppSingleton<ProjectSaveHelper>::instance().getMainwindow()->quickShowDbWindow();
             }
+            qDebug()<<"No";
             return QDialog::Rejected;
         }
 

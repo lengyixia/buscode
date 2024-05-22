@@ -24,7 +24,7 @@ public:
     static QList<CanPeriodicMessage*> m_allCycleMessage;
 
     CanPeriodicMessage(quint32 id = 0,const QString &chnName = "CAN-1",bool fd = false,bool brs = false,const QByteArray &message = QByteArray(8,0),
-                       bool enable = false,int period = 0,int delay = 0,int times = 1,const QString &comment = "");
+                       bool enable = false,int period = 15,int delay = 0,int times = 0,const QString &comment = "");
     CanPeriodicMessage(const CanPeriodicMessage &msg);
     ~CanPeriodicMessage();
 

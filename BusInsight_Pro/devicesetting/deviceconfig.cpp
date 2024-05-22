@@ -589,7 +589,7 @@ void DeviceConfig::on_btnSaveConfig_clicked()
     {
         qDebug()<<"open file failed.";
     }
-    auto writtend{file.write(resp0.data(),resp0.size())};
+    file.write(resp0.data(),resp0.size());
     //qDebug()<<"writtend:"<<writtend;
     file.close();
 }
@@ -721,7 +721,7 @@ void DeviceConfig::queryChildItemData(int pageIdx, int chnIdx)
     switch (pageIdx)
     {
     case kDeviceList:
-        queryDeviceInfo(chnIdx);
+        queryDeviceInfo();
         ui->stackedWidget->setCurrentIndex(IndexDeviceInfo);
         break;
     case kCanCyclicMessage:
@@ -752,15 +752,13 @@ void DeviceConfig::queryChildItemData(int pageIdx, int chnIdx)
         queryFxrSettings(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexFxrSettings);
         break;
-
     default:
         Q_ASSERT(false);
         break;
     }
-
 }
 
-void DeviceConfig::queryDeviceInfo(int index)
+void DeviceConfig::queryDeviceInfo()
 {
     ui->groupBox_curDevice->setEnabled(false);
     ui->groupBox_curDevice->setTitle(ui->treeWidget->currentItem()->text(0));
@@ -777,11 +775,11 @@ void DeviceConfig::queryDeviceInfo(int index)
     //ui->lblReleaseDate; 没有命令获取，待补充
     emit sendCurname(devName);
 
-    queryIpSetting(index);
+    queryIpSetting();
     ui->groupBox_curDevice->setEnabled(true);
 }
 
-void DeviceConfig::queryIpSetting(int index)
+void DeviceConfig::queryIpSetting()
 {
     ui->gpEthIPSettings->setEnabled(false);
     QString curDevName = ui->groupBox_curDevice->title();
@@ -2355,7 +2353,7 @@ void DeviceConfig::enableTheseCanFdWidget(bool enable)
 
 void DeviceConfig::onCanNumChange(int num)
 {
-    qDebug()<<"can num:"<<num;
+   // qDebug()<<"can num:"<<num;
     setRowItemCount(ui->treeWidget->topLevelItem(kCanSettings),num,"CAN");
     setRowItemCount(ui->treeWidget->topLevelItem(kCanCyclicMessage),num,"CAN");
     setRowItemCount(ui->treeWidget->topLevelItem(kCanFilter),num,"CAN");
@@ -2364,7 +2362,7 @@ void DeviceConfig::onCanNumChange(int num)
 
 void DeviceConfig::onLinNumChange(int num)
 {
-    qDebug()<<"lin num:"<<num;
+    //qDebug()<<"lin num:"<<num;
     setRowItemCount(ui->treeWidget->topLevelItem(kLinSettings),num,"LIN");
     setRowItemCount(ui->treeWidget->topLevelItem(kLinCyclicMessage),num,"LIN");
     setRowItemCount(ui->treeWidget->topLevelItem(kLinFilter),num,"LIN");
@@ -2373,7 +2371,7 @@ void DeviceConfig::onLinNumChange(int num)
 
 void DeviceConfig::onFxrNumChange(int num)
 {
-    qDebug()<<"fxr num:"<<num;
+   // qDebug()<<"fxr num:"<<num;
     setRowItemCount(ui->treeWidget->topLevelItem(kFxrSettings),num,"FlexRay");
 }
 
@@ -2405,9 +2403,6 @@ void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
         auto item{new QTreeWidgetItem(topItem,1)};
         item->setText(0,itemName);
     }
-    //qDebug()<<"names:"<<names;
-    // ui->treeWidget->collapseAll();
-    //qDebug()<<"topItem->childCount():"<<topItem->childCount();
 }
 
 void DeviceConfig::onDevCbIdxChange()
