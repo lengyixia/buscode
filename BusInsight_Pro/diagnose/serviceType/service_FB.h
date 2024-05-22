@@ -11,11 +11,6 @@ namespace Ui {
 class Service_FB;
 }
 
-struct DIDData {
-      quint16 id;
-      QByteArray data;
-};
-
 class Service_FB :public ServiceBase
 {
     Q_OBJECT
