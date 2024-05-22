@@ -155,6 +155,7 @@ HEADERS += \
     diagnose/servicemnu.h \
     diagnose/srecfile.h \
     diagnose/udstracemodel.h \
+    diagnose/utils.h \
     framedata.h \
     globalconstants.h \
     iconfig.h \
@@ -333,6 +334,7 @@ SOURCES += \
     diagnose/servicemnu.cpp \
     diagnose/srecfile.cpp \
     diagnose/udstracemodel.cpp \
+    diagnose/utils.cpp \
     globalconstants.cpp \
     iconfig.cpp \
     logparser/blflogparser.cpp \

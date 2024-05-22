@@ -5,7 +5,11 @@
 #include "wizbus_docan.h"
 #include "wizbus_dolin.h"
 #include <qdatetime.h>
+#include <QFileInfo>
 #include "srecfile.h"
+#include "utils.h"
+#include "appmessagebox.h"
+#include "qprocess.h"
 
 ModelItem::ModelItem()
 {
@@ -127,37 +131,31 @@ ModelItem::~ModelItem()
     qDeleteAll(child);
 }
 
-struct DownloadContent {
-    quint8 dataFormatIdentifier;
-    quint8 addressIdentifier;
-    QByteArray memAddress;
-    QByteArray memSize;
-    QByteArray data;
-    QString fileName;
-};
-typedef QSharedPointer<DownloadContent> PDownloadContent;
-int parseFileToDownloadInfo(const QString &fileName,QList<PDownloadContent>& ret)
+int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadContent>& ret)
 {
+
     if (fileName.endsWith("bin", Qt::CaseInsensitive)) {
-        QByteArray &rawData = m_downloadInfo[0]->data;
+        PDownloadContent dt(new DownloadContent);
         QFile file(fileName);
         if (!file.open(QIODevice::ReadOnly)) {
             return -1;
         }
         QDataStream stream(&file);
-        rawData.resize(file.size());
-        stream.readRawData(rawData.data(), file.size());
+        dt->data.resize(file.size());
+        stream.readRawData(dt->data.data(), file.size());
+        ret.append(dt);
     } else if (fileName.endsWith("hex", Qt::CaseInsensitive)) {
 
         QString program = "srec_cat.exe";
         QFileInfo fileInfo(fileName);
         QFileInfo programInfo(program);
         if (!programInfo.exists()) {
-            QMessageBox::information(nullptr, tr("Tranlate Info"), tr("Cannot Find srec_cat.exe tools!"));
+//            AppMessageBox::information(nullptr,tr("Tip"),tr("There are added signals that have been ignored."));
             return -1;
         }
         QString outputfileName = fileInfo.absolutePath() +"/"+ fileInfo.baseName() + ".s19";
         QStringList args;
+        QSharedPointer<QProcess> m_process(new QProcess());
         args.append(fileName);
         args.append("-intel");
         args.append("-output");
@@ -168,7 +166,7 @@ int parseFileToDownloadInfo(const QString &fileName,QList<PDownloadContent>& ret
         parseFileToDownloadInfo(outputfileName,ret);
     } else if (fileName.endsWith("s19", Qt::CaseInsensitive)){
         QSharedPointer<SrecFile> m_pFullSrecordFile(new SrecFile());
-        if (m_pFullSrecordFile->load(m_fileName) == -1) {
+        if (m_pFullSrecordFile->load(fileName) == -1) {
             return -1;
         }
 
@@ -183,13 +181,19 @@ int parseFileToDownloadInfo(const QString &fileName,QList<PDownloadContent>& ret
                 tmpDownloadContent->memAddress = Utils::Base::hexString2ByteArray(QString::number(startAddr, 16));
                 tmpDownloadContent->memSize = Utils::Base::hexString2ByteArray(QString::number(block.size(), 16));
                 tmpDownloadContent->data.append(block);
-                setMemoryAddress(tmpDownloadContent->memAddress);
-                setMemorySize(tmpDownloadContent->memSize);
+
+                quint8 memAddressLength = m_addressAndLengthFormatIdentifier & 0x0F;
+                tmpDownloadContent->memAddress = tmpDownloadContent->memAddress.rightJustified(memAddressLength, 0, true);
+
+                quint8 memAddrSizeLength = (m_addressAndLengthFormatIdentifier >> 4) & 0x0F;
+                tmpDownloadContent->memSize = tmpDownloadContent->memSize.rightJustified(memAddrSizeLength, 0, true);
+//                setMemoryAddress(tmpDownloadContent->memAddress);
+//                setMemorySize(tmpDownloadContent->memSize);
             }
             else
             {
-                tmpDownloadContent->dataFormatIdentifier = m_reqDownloadService->dataFormatIdentifier();
-                tmpDownloadContent->addressIdentifier = m_reqDownloadService->addressAndLengthFormatIdentifier();
+                tmpDownloadContent->dataFormatIdentifier = m_addressAndLengthFormatIdentifier;
+                tmpDownloadContent->addressIdentifier = m_addressAndLengthFormatIdentifier;
                 tmpDownloadContent->memAddress = Utils::Base::hexString2ByteArray(QString::number(startAddr, 16));
                 tmpDownloadContent->memSize = Utils::Base::hexString2ByteArray(QString::number(block.size(), 16));
                 tmpDownloadContent->data.append(block);
@@ -235,11 +239,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
         return;
     }
     QByteArray name=namestr.toLatin1();
-<<<<<<< HEAD
 
-
-
-=======
     if(serviceId==0xfd)
     {
         setServiceState(RUNNING);
@@ -267,11 +267,12 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                          Q_ARG(const QString&,time),
-                                         Q_ARG(const QByteArray&,data),
+                                         Q_ARG(const QByteArray&,name),
                                          Q_ARG(bool,false),
                                          Q_ARG(int,ret));
                QThread::msleep(100);
                wb_uint8_t response[4096];
+               wb_uint16_t sz=sizeof(response);
                ret=wbRecvDoCanData(name.data(),response,&sz,1000);
 
             }
@@ -301,7 +302,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
         // return state;
         // return;
     }
->>>>>>> dc2010e3aac75b9b6c5f1cdabf748e1b5540cc74
+
     switch(protocol)
     {
     case 0:

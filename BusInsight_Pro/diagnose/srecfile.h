@@ -48,8 +48,4 @@ public:
 private:
     bool parseLine(QString &line, int lineNumber);
 };
-<<<<<<< HEAD
-=======
-
->>>>>>> dc2010e3aac75b9b6c5f1cdabf748e1b5540cc74
 #endif // SRECFILE_H
