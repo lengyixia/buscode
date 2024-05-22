@@ -128,6 +128,7 @@ ModelItem::~ModelItem()
 
 void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*其他选项*/)
 {
+    qDebug() << "service if : " << serviceId;
     if(kind!=ModelItem::ServiceItem)
         return;
     if(serviceId==0xfe)
@@ -136,6 +137,9 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
         return;
     }
     QByteArray name=namestr.toLatin1();
+
+
+
     switch(protocol)
     {
     case 0:

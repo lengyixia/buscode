@@ -14,7 +14,7 @@ Service_DiagSessionCtrl::Service_DiagSessionCtrl(ModelItem *item, QWidget *paren
     ui->cmbDiagSession0x10->setCurrentIndex((item->serviceData.at(0)&0x7f)-1);
     ui->ckSuppressPosRes0x10->setChecked(item->serviceData.at(0)&0x80);
 
-   connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
+    connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
     ui->serviceName->setText(item->Name);
     connect(ui->serviceName,&QLineEdit::editingFinished,this,&ServiceBase::setName);
 
