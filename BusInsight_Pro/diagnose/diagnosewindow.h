@@ -204,6 +204,8 @@ private slots:
     void updateDoippage();
     void doipEntityRoutineActivationChanged(bool b);
 
+    void on_connectDirect_clicked();
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;

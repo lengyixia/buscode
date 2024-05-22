@@ -75,7 +75,7 @@ void DoIPClient::constructTCPSocket()
     if (!m_tcpSocket) {
         m_tcpSocket = new QTcpSocket(this);
         connect(m_tcpSocket, &QTcpSocket::connected, this, &DoIPClient::tcpConnected);
-        //connect(m_tcpSocket, &QTcpSocket::disconnected, this, &DoIPClient::tcpDisConnected);
+        // connect(m_tcpSocket, &QTcpSocket::disconnected, this, &DoIPClient::tcpDisConnected);
         connect(m_tcpSocket, &QTcpSocket::readyRead, this, &DoIPClient::readPendingTCPDatagrams);
         m_tcpSocket->bind(m_bindAddress);
     }
@@ -98,7 +98,7 @@ void DoIPClient::scanNetWorkInterfaces()
 {
     m_allIPv4Addresses.clear();
     auto addresses = QNetworkInterface::allAddresses();
-    for (auto item : addresses) {
+    for (auto& item : addresses) {
         if (item.protocol() == QAbstractSocket::IPv4Protocol) {
             m_allIPv4Addresses.append(item);
         }
@@ -217,48 +217,17 @@ void DoIPClient::setInterfaceIndex(int index)
     m_bindAddress = newAddress;
 }
 
-/// @date: 2023.09.12 change by ly
-/// @brief:used for tcp connect and receive data directly
-
-void DoIPClient::passdata(m_reqandresID &mreqres)
-{
-    bool o = true;
-    m_sourceAddress = mreqres.reqid.toUInt(&o,16);
-    m_targetAddress = mreqres.resid.toUInt(&o,16);
-}
-
 void DoIPClient::tcpParseData()
 {
-//    m_tcpSocket->disconnectFromHost();
-//    disconnect(m_tcpSocket, &QTcpSocket::connected, this, &DoIPClient::tcpConnected);
-//    disconnect(m_tcpSocket, &QTcpSocket::readyRead, this, &DoIPClient::readPendingTCPDatagrams);
-
-//    m_tcpSocket->close();
-//    delete m_tcpSocket;
-//    m_tcpSocket = nullptr;
     m_tcpSocket = new QTcpSocket(this);
     m_tcpSocket->connectToHost("192.168.0.124", DOIP_PORT_TCP_DATA);
     constructUDPSocket();
-//    m_tcpSocket = new QTcpSocket(this);
     connect(m_tcpSocket, &QTcpSocket::connected, this, &DoIPClient::tcpConnected);
-    //connect(m_tcpSocket, &QTcpSocket::disconnected, this, &DoIPClient::tcpDisConnected);
     connect(m_tcpSocket, &QTcpSocket::readyRead, this, &DoIPClient::readPendingTCPDatagrams);
-//    m_tcpSocket->bind(m_bindAddress);
-//    QByteArray data;
-//    data.resize(5);
-//    data[0] = 0x31;
-//    data[1] = 0x32;
-//    data[2] = 0x33;
-//    data[3] = 0x34;
-//    data[4] = 0x35;
-////    buildRoutingActivationRequest(data);
-//    m_tcpSocket->write(data);
-
 }
 
 void DoIPClient::parseReceivedData(const QByteArray &data)
 {
-//    QString data1 = QString::fromLatin1(data.toHex());
     quint8 doipVersion;
     quint8 doipInverseVersion;
     quint16 payLoadType;
@@ -271,12 +240,6 @@ void DoIPClient::parseReceivedData(const QByteArray &data)
     }
     QDataStream stream(data);
     stream >> doipVersion >> doipInverseVersion >> payLoadType >> payLoadLength;
-//    QByteArray alldata = data;
-//    doipVersion = data1.at(0).toLatin1();
-//    doipInverseVersion = data1.at(1).toLatin1();
-//    bool ok = true;
-//    payLoadType = data1.mid(2,2).toUInt(&ok,16);
-//    payLoadLength = data.mid(4,4).toUInt(&ok,16);
 
     if (data.size() < (headLen + payLoadLength)) {
         return;

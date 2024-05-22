@@ -21,12 +21,6 @@ class QUdpSocket;
 #define FutureActionIndex 31
 #define FutureActionLength 1
 
-typedef struct {
-
-    QString reqid;
-    QString resid;
-    char brsCheck;
-} m_reqandresID;
 
 typedef enum {
     CONFIRM,
@@ -85,7 +79,6 @@ public:
     void setRemoteIp(const QString& ip){m_remoteIp=ip;}
     void setRemotePort(quint16 port){m_remotePort=port;}
     void tcpParseData();
-    void passdata(m_reqandresID &mreqres);
     bool multcastsig;
 
 signals:

@@ -148,7 +148,7 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
 
       //doip
       m_doip=new DoIPClient(this);
-      connect(m_doip, &DoIPClient::sigGotUdpAnnounceMents, this, &DiagnoseWindow::updateDoIPSettings);
+      connect(m_doip, &DoIPClient::sigGotUdpAnnounceMents, this, &DiagnoseWindow::updateDoippage);
       connect(m_doip, &DoIPClient::sigEntityIsReady, this, &DiagnoseWindow::doipEntityRoutineActivationChanged);
 
       doipEntityRoutineActivationChanged(false);
@@ -1153,7 +1153,7 @@ void DiagnoseWindow::on_pbReqVehicleId_clicked()
         if(ui->multicast->isChecked())
         {
             QHostAddress addr;
-            QString str=getMulticastIp();
+            QString str=getIp();
             if(!addr.setAddress(str))
             {
                 QMessageBox::critical(this,"Error","Invalid IP address!");
@@ -1165,7 +1165,7 @@ void DiagnoseWindow::on_pbReqVehicleId_clicked()
                 return;
             }
             m_doip->setRemoteIp(str);
-            m_doip->setRemotePort(ui->lineEdit_3->text().toUInt());
+            m_doip->setRemotePort(ui->port->text().toUInt());
             m_doip->setUseManuset(true);
         }
 
@@ -1195,7 +1195,7 @@ void DiagnoseWindow::updateDoippage()
 void DiagnoseWindow::doipEntityRoutineActivationChanged(bool b)
 {
     if (ui->protocalBox->currentIndex() == 2) {
-        if (isReady) {
+        if (b) {
             ui->lbDoIPRoutineActtiveStatus->setText("Available");
             ui->lbDoIPRoutineActtiveStatus->setStyleSheet("color: rgb(85, 255, 127);");
 
@@ -1204,5 +1204,11 @@ void DiagnoseWindow::doipEntityRoutineActivationChanged(bool b)
             ui->lbDoIPRoutineActtiveStatus->setStyleSheet("color: rgb(255, 0, 0);");
         }
     }
+}
+
+
+void DiagnoseWindow::on_connectDirect_clicked()
+{
+
 }
 
