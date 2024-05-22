@@ -10,15 +10,6 @@ namespace Ui {
 class Service_FD;
 }
 
-struct DownloadContent {
-    quint8 dataFormatIdentifier;
-    quint8 addressIdentifier;
-    QByteArray memAddress;
-    QByteArray memSize;
-    QByteArray data;
-    QString fileName;
-};
-
 class Service_FD :public ServiceBase
 {
     Q_OBJECT

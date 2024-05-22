@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>719</width>
-    <height>583</height>
+    <height>588</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -2250,7 +2250,7 @@
                         </spacer>
                        </item>
                        <item>
-                        <widget class="QPushButton" name="pushButton_2">
+                        <widget class="QPushButton" name="connectDirect">
                          <property name="minimumSize">
                           <size>
                            <width>104</width>
