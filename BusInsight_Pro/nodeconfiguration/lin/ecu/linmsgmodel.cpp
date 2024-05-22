@@ -267,6 +267,13 @@ void LinMsgModel::copyRow(int row)
     endInsertRows();
 }
 
+QString LinMsgModel::getCurChnName(const QModelIndex &index)
+{
+    if(!index.isValid()||index.row()>=m_linPeriodicMsgs.size())
+        return "";
+    return m_linPeriodicMsgs.at(index.row())->getChnName();
+}
+
 void LinMsgModel::refresh()
 {
     beginResetModel();

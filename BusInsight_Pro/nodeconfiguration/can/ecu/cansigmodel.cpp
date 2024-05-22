@@ -226,6 +226,11 @@ int CanSigModel::getCurrentIdxBySigName(const QString &sigName)
     return -1;
 }
 
+void CanSigModel::setChannel(const Channel &ch)
+{
+    m_channel=ch;
+}
+
 void CanSigModel::fillHeaderModel(QStandardItemModel &headerModel)
 {
     QStandardItem *rootItem, *cell;

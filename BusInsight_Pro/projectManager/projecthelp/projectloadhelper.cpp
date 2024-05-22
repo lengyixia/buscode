@@ -444,6 +444,7 @@ void ProjectLoadHelper::loadCanPanelWindow()
                                                                   cpanel,
                                                                   windowNm,
                                                                   m_mainWindow.m_panelNum);
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(cpanel);
         auto amp=item.second->getAttriMap();
         loadWorkWindowGeometry(amp,workSub);
     }
@@ -454,7 +455,7 @@ void ProjectLoadHelper::loadFxrPanelWindow()
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"FlexRayPanel");
     for(auto &item:module->getAttriMap())
     {
-        CanPanelWidget *fpanel = new CanPanelWidget;
+        FxrPanelWidget *fpanel = new FxrPanelWidget;
         QString windowNm=item.first;
 
         auto children=item.second.get()->getChildren();
@@ -476,6 +477,7 @@ void ProjectLoadHelper::loadFxrPanelWindow()
                                                                   fpanel,
                                                                   windowNm,
                                                                   m_mainWindow.m_panelNum);
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(fpanel);
         auto amp=item.second->getAttriMap();
         loadWorkWindowGeometry(amp,workSub);
     }

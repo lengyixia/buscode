@@ -24,6 +24,8 @@ public:
     int getActivedMsgIdx() const;
     int getCurrentIdxBySigName(const QString &sigName);
 
+    void setChnName(const QString& str){m_chnName=str;}
+
 private:
     void fillHeaderModel(QStandardItemModel &headerModel);
     QHash<QString, ASAM::FIBEX::FBSignal*> getFibexSignalMap(ASAM::FIBEX::Fibex *network,const QString &signalName) const;

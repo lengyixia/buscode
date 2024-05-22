@@ -297,6 +297,11 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
 void CanConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)
 {
     if(!index.isValid()) return;
+    QString chn=m_msgmodel->getCurChnName(index);
+    if(chn.isEmpty())
+        return;
+    Channel c(m_channel.type,chn);
+    m_sigmodel->setChannel(c);
     m_sigmodel->setActivedMsgIdx(index.row());
 }
 

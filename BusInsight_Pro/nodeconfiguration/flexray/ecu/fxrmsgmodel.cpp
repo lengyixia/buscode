@@ -371,6 +371,13 @@ void FxrMsgModel::copyRow(int row)
     endInsertRows();
 }
 
+QString FxrMsgModel::getMsgChnName(const QModelIndex &index)
+{
+    if(!index.isValid()||index.row()>=m_fxrPeriodicMsgs.size())
+        return "";
+    return m_fxrPeriodicMsgs.at(index.row())->getChnName();
+}
+
 void FxrMsgModel::refresh()
 {
     beginResetModel();

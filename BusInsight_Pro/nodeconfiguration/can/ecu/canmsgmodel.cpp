@@ -315,6 +315,13 @@ void CanMsgModel::copyRow(int row, const QModelIndex &parent)
     endInsertRows();
 }
 
+QString CanMsgModel::getCurChnName(const QModelIndex &index)
+{
+    if(!index.isValid()||index.row()>=m_periodicMessages.size())
+        return "";
+    return m_periodicMessages.at(index.row())->getChnName();
+}
+
 void CanMsgModel::refresh()
 {
     beginResetModel();
