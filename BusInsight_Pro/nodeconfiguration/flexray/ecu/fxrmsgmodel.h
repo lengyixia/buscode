@@ -23,6 +23,8 @@ public:
     void addNewRow(int row,bool active);
     void copyRow(int row);
 
+    QString getMsgChnName(const QModelIndex& index);
+
 public slots:
     void refresh();
 

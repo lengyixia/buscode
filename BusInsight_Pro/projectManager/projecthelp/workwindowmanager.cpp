@@ -8,7 +8,7 @@
 void WorkWindowManager::keep(QMdiArea *area)
 {
     QList<WindowInfo> infoList;
-    for(auto sub : area->subWindowList())
+    for(auto& sub : area->subWindowList())
     {
         infoList.append(WindowInfo(sub->widget(),sub->isMaximized(),sub->geometry()));
     }

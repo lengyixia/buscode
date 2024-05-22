@@ -249,6 +249,7 @@ void CanConfigurationWidget::onUpdateMsgModel(CanPeriodicMessage* msg,bool updat
 void CanConfigurationWidget::setMessageFromDb()
 {
     auto &canMsgDialog = AppSingleton<CanMsgDisplayDialog>::instance();
+    qDebug()<<"after instace";
     std::tuple<bool,QString,QString,quint32> selectMsg;
     if(m_canSetChannel) selectMsg = canMsgDialog.getMessage();
     else selectMsg = canMsgDialog.getMessage(m_channel);
@@ -297,6 +298,11 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
 void CanConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)
 {
     if(!index.isValid()) return;
+    QString chn=m_msgmodel->getCurChnName(index);
+    if(chn.isEmpty())
+        return;
+    Channel c(m_channel.type,chn);
+    m_sigmodel->setChannel(c);
     m_sigmodel->setActivedMsgIdx(index.row());
 }
 

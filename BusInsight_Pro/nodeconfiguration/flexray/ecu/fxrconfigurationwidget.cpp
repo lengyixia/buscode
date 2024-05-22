@@ -231,6 +231,10 @@ void FxrConfigurationWidget::addsignalDataWindow(const QString &winName, const Q
 void FxrConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)
 {
     if(!index.isValid()) return;
+    auto str=m_msgModel->getMsgChnName(index);
+    if(str.isEmpty())
+        return;
+    m_sigModel->setChnName(str);
     m_sigModel->setActivedMsgIdx(index.row());
 }
 

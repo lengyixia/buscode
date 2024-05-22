@@ -22,6 +22,8 @@ public:
     int getActivedMsgIdx() const;
     int getCurrentIdxBySigName(const QString &sigName);
 
+    void setChnName(const QString& name){m_chnName=name;}
+
 private:
     void fillHeaderModel(QStandardItemModel &headerModel);
 

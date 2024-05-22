@@ -1,5 +1,4 @@
 #include "srecfile.h"
-
 #include <QFile>
 #include <QFileInfo>
 #include <QByteArray>

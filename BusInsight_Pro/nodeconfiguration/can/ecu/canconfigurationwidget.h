@@ -73,6 +73,8 @@ protected:
     CanSigModel *m_sigmodel = nullptr;
     CanSigDelegate *m_sigdelegate = nullptr;
 
+
+
     Channel m_channel;
     bool m_canSetChannel;
     bool m_active = true;

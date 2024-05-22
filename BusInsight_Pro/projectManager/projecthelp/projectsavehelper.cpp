@@ -23,6 +23,7 @@
 #include "devicelinkmanager.h"
 #include "databasemanager.h"
 #include "appmessagebox.h"
+#include "panelsignalform.h"
 
 using namespace WizbusPorject;
 extern bool isChinese;
@@ -635,13 +636,19 @@ void ProjectSaveHelper::saveCanPanelWindow()
     PModule module = ProjectManager::instance()->creatModule("CanPanel",NoTypeModule);
     for(int i =0;i<m_canPanelList.size();++i)
     {
-        PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
-        QStringList list = m_canPanelList[i]->getChannelAndSignals();
-        pageArray->setAttribute("Title",m_canPanelList[i]->windowTitle());
+        const QString pageName=m_canPanelList[i]->windowTitle();
+        PAttriArray pageArray = module->creatAttribudeArray(pageName);
         saveWorkWindowGeometry(pageArray,m_canPanelList[i]);
+        auto list = m_canPanelList[i]->getChannelAndSignals();
+
         for(int j =0;j<list.size();++j)
         {
-            pageArray->setAttribute(QString("Row%1").arg(j),list[j]);
+            auto &&sig=list.at(j);
+            auto child=pageArray->addChild(sig->sigName());
+            child->setAttribute("msgid",sig->msgId());
+            child->setAttribute("chnName",sig->vName());
+            child->setAttribute("customName",sig->customName());
+            child->setAttribute("msgValue",sig->value());
         }
     }
 }
@@ -651,13 +658,18 @@ void ProjectSaveHelper::saveFxrPanelWindow()
     PModule module = ProjectManager::instance()->creatModule("FlexRayPanel",NoTypeModule);
     for(int i =0;i<m_fxrPanelList.size();++i)
     {
-        PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
-        QStringList list = m_fxrPanelList[i]->getChannelAndSignals();
-        pageArray->setAttribute("Title",m_fxrPanelList[i]->windowTitle());
+        const QString pageName=m_fxrPanelList[i]->windowTitle();
+        PAttriArray pageArray = module->creatAttribudeArray(pageName);
         saveWorkWindowGeometry(pageArray,m_fxrPanelList[i]);
+        auto list = m_fxrPanelList[i]->getChannelAndSignals();
         for(int j =0;j<list.size();++j)
         {
-            pageArray->setAttribute(QString("Row%1").arg(j),list[j]);
+            auto &&sig=list.at(j);
+            auto child=pageArray->addChild(sig->sigName());
+            child->setAttribute("msgid",sig->msgId());
+            child->setAttribute("chnName",sig->vName());
+            child->setAttribute("customName",sig->customName());
+            child->setAttribute("msgValue",sig->value());
         }
     }
 }
@@ -746,7 +758,7 @@ bool ProjectSaveHelper::confirmCloseProject()
     QString title = isChinese? "您想要保存这个项目吗？" : "Do you want to save the project?";
     QString title1 = isChinese? "当前项目即将关闭。你需要保存吗?" : "The current project is about to close. Do you need to save it.";
     ButtonNames btnNames;
-    btnNames<<qMakePair(saveStr,ButtonValue::Yes)<<qMakePair(noSaveStr,ButtonValue::NoSave)<<qMakePair(QString("取消"),ButtonValue::Cacel);
+    btnNames<<qMakePair(saveStr,ButtonValue::Yes)<<qMakePair(noSaveStr,ButtonValue::NoSave)<<qMakePair(cancelStr,ButtonValue::Cacel);
 
     auto ret = AppMessageBox::information(m_mainWindow,title,title1,btnNames);
     if(ret == ButtonValue::Save)

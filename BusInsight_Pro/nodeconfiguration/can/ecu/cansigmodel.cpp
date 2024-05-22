@@ -42,6 +42,7 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
     }
 
     DataBaseManager &obj = AppSingleton<DataBaseManager>::instance();
+
     auto network = obj.getDbcNetwork(m_channel.name);
     if(!network) return QVariant();
 
@@ -224,6 +225,11 @@ int CanSigModel::getCurrentIdxBySigName(const QString &sigName)
         }
     }
     return -1;
+}
+
+void CanSigModel::setChannel(const Channel &ch)
+{
+    m_channel=ch;
 }
 
 void CanSigModel::fillHeaderModel(QStandardItemModel &headerModel)

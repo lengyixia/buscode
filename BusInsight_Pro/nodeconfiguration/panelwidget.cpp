@@ -44,35 +44,17 @@ PanelWidget::~PanelWidget()
 }
 
 //(vname,signame,customname,value)
-QStringList PanelWidget::getChannelAndSignals()
+QList<PanelSignalForm *> PanelWidget::getChannelAndSignals()
 {
-    QStringList list;
-    for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)
-    {
-        quint32 id = it.value()->msgId();
-        QString vname = it.value()->vName();
-        QString signame  = it.value()->sigName();
-        QString customname = it.value()->customName();
-        QString value = it.value()->value();
-        QString lineData = QString("%1,%2,%3,%4,%5").arg(id)
-                                                    .arg(vname,signame,customname,value);
-        list.push_back(lineData);
-    }
-    return list;
+    return m_formTable.values();
 }
 
-void PanelWidget::addNewSignals(const QStringList &sigList)
+void PanelWidget::addNewSignals(const QList<SigInfo> &sigList)
 {
     for(int i =0;i<sigList.size();++i)
     {
-        QStringList lineData = sigList[i].split(",");
-        if(lineData.size()!=5) continue;
-        const quint32 id = lineData[0].toUInt();
-        const QString vName = lineData[1];
-        const QString sigName = lineData[2];
-        const QString customname = lineData[3];
-        const QString value = lineData[4];
-        addNewPanelSignalForm(id,vName,sigName,value,customname);
+        auto && sig=sigList.at(i);
+        addNewPanelSignalForm(sig.msgid,sig.vname,sig.sigName,sig.value,sig.customname);
     }
 }
 
@@ -156,16 +138,12 @@ void PanelWidget::onRunActTriggered()
         startFunc();
         m_runAct->setToolTip("Stop");
         m_runAct->setIcon(QIcon(":/resource/trace/stop.png"));
-//        m_addAct->setEnabled(false);
-//        m_delAct->setEnabled(false);
     }
     else
     {
         sotpFunc();
         m_runAct->setToolTip("Start");
         m_runAct->setIcon(QIcon(":/resource/trace/start.png"));
-//        m_addAct->setEnabled(true);
-//        m_delAct->setEnabled(true);
     }
 }
 

@@ -24,6 +24,8 @@ public:
     void addNewRow(int row,bool active);
     void copyRow(int row,const QModelIndex &parent = QModelIndex());
 
+    QString getCurChnName(const QModelIndex& index);
+
 public slots:
     void refresh();
 

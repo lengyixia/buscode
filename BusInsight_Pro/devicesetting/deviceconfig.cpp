@@ -214,6 +214,7 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     connect(ui->leCan1FDBtSpt, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &DeviceConfig::on_canfdsamplepoint);
 
+    connect(this,&DeviceConfig::deviceNumChanged,this,&DeviceConfig::onDeviceNumChange);
     //    connect(this,&DeviceConfig::sendCurname,
     //            &AppSingleton<ConnObject>::instance(),&ConnObject::curname);
 
@@ -227,6 +228,8 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     //queryParentItemData(kDeviceList);
     initChannelModule();
     ui->treeWidget->setCurrentItem(ui->treeWidget->topLevelItem(0));
+    char chnNameList[1024] = {0};
+    wbGetDevNames(chnNameList,sizeof(chnNameList));
 }
 
 void DeviceConfig::showEvent(QShowEvent *event)
@@ -283,6 +286,11 @@ void DeviceConfig::on_treeWidget_itemClicked(QTreeWidgetItem *item, int column)
         {
             int chnIdx = item->indexOfChild(item->child(0));
             queryChildItemData(curTopLevelIndex,chnIdx+1);
+        }
+        else
+        {
+            queryParentItemData(curTopLevelIndex);
+
         }
     }
 }
@@ -386,25 +394,25 @@ void DeviceConfig::on_btnLoadConfig_clicked()
 {
     //获取下位机名称
 
-    wb_int8_t callbackArray[100]{0};
-    wb_uint16_t arrayLen{100};
-    auto ret{wbGetDevNames(callbackArray,arrayLen)};
-    //qDebug()<<"wbGetDevNames:"<<ret;
-    if(ret!=0)
-    {
-        QMessageBox::information(this,tr("Upload information"),tr("Get device name failed!!!\nError code：%1").arg(ret));
-        return;
-    }
-    QString deviceName{callbackArray};
+    //    wb_int8_t callbackArray[100]{0};
+    //    wb_uint16_t arrayLen{100};
+    //    auto ret{wbGetDevNames(callbackArray,arrayLen)};
+    //    //qDebug()<<"wbGetDevNames:"<<ret;
+    //    if(ret!=0)
+    //    {
+    //        QMessageBox::information(this,tr("Upload information"),tr("Get device name failed!!!\nError code：%1").arg(ret));
+    //        return;
+    //    }
+    QString deviceName{ui->groupBox_curDevice->title()};
     if(deviceName.isEmpty())
         return;
 
     //获取model
     wb_uint8_t getModelCashArr[100]{0};
     wb_uint8_t getModelCashLen{100};
-    ret=wbGetModelName(deviceName.toLatin1().data(),
-                       getModelCashArr,
-                       &getModelCashLen);
+    auto ret{wbGetModelName(deviceName.toLatin1().data(),
+                            getModelCashArr,
+                            &getModelCashLen)};
     //qInfo()<<"wbGetModuleName:"<<ret;
     if(ret!=0)
     {
@@ -539,13 +547,14 @@ void DeviceConfig::SlotQMessageBox(QString _title, QString _text)
 void DeviceConfig::on_btnSaveConfig_clicked()
 {
 
-    wb_int8_t callbackArray[100]{0};
-    wb_uint16_t arrayLen{100};
-    auto ret{wbGetDevNames(callbackArray,arrayLen)};
-    //qDebug()<<"wbGetDevNames:"<<ret;
-    if(ret!=0)
-        return;
-    QString deviceName{callbackArray};
+    //    wb_int8_t callbackArray[100]{0};
+    //    wb_uint16_t arrayLen{100};
+    //    auto ret{wbGetDevNames(callbackArray,arrayLen)};
+    //    //qDebug()<<"wbGetDevNames:"<<ret;
+    //    if(ret!=0)
+    //        return;
+
+    QString deviceName{ui->groupBox_curDevice->title()};
     if(deviceName.isEmpty())
         return;
 
@@ -580,7 +589,7 @@ void DeviceConfig::on_btnSaveConfig_clicked()
     {
         qDebug()<<"open file failed.";
     }
-    auto writtend{file.write(resp0.data(),resp0.size())};
+    file.write(resp0.data(),resp0.size());
     //qDebug()<<"writtend:"<<writtend;
     file.close();
 }
@@ -616,7 +625,7 @@ void DeviceConfig::initChannelModule()
     onLinNumChange(obj.getChannelNum(Channel::LinChannel));
     onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
 
-    auto ret{wbSetDevChangeCallBackOBj([&](const char* deviceNames){onDeviceNumChange(deviceNames);})};
+    auto ret{wbSetDevChangeCallBackOBj([&](const char* deviceNames){QString names{deviceNames};emit deviceNumChanged(names);})};
     if(ret!=0)
 
     {
@@ -649,54 +658,70 @@ void DeviceConfig::setRowItemCount(QTreeWidgetItem *item,int count, const QStrin
     ui->treeWidget->collapseAll();
 }
 
-//void DeviceConfig::queryParentItemData(int pageIdx)
-//{
-//    switch (pageIdx)
-//    {
-//    case kDeviceList:
-//        //queryDeviceInfo(pageIdx);
-//        ui->stackedWidget->setCurrentIndex(IndexDeviceInfo);
-//        break;
-//        //    case kIpSettings:
-//        //        queryIpSetting();
-//        //        ui->stackedWidget->setCurrentIndex(IndexIpSettings);
-//        //        break;
-////    case kManagement:
-////        ui->stackedWidget->setCurrentIndex(IndexManagement);
-//        //queryManagement(); 该页面没有数据不需要请求
-//        break;
-//    case kCanCyclicMessage:
-//    {
-//        ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
-//    }
-//        break;
-//    case kLinCyclicMessage:
-//    {
-//        //        queryCyclicMesssage();
-//        //        ui->cycChnNameCb->setCurrentIndex(1);
-//        //        ui->cycChnNameCb->setCurrentIndex(0);
-//        ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
-//    }
-//        break;
-//        //    case kFxrSettings:
-//        //    {
-//        //        if(ui->treeWidget->currentItem()->childCount()>0)
-//        //        queryChildItemData(pageIdx,1);
-//        //    }
-//        //        break;
-//    default:
-//        Q_ASSERT(false);
-//        break;
-//    }
+void DeviceConfig::queryParentItemData(int pageIdx)
+{
+    switch (pageIdx)
+    {
+    case kDeviceList:
+    {
+        ui->stackedWidget->setCurrentIndex(IndexDeviceInfo);
+        ui->groupBox_curDevice->setEnabled(false);
+        break;
+    }
+    case kCanCyclicMessage:
+    {
+        queryCyclicMesssage(1);
+        ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
+        ui->cycMsgListGb->setEnabled(false);
+        break;
+    }
+    case kLinCyclicMessage:
+    {
+        queryLinCyclicMesssage(1);
+        ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
+        ui->cycMsgListGb->setEnabled(false);
+        break;
+    }
+    case kCanFilter:
+    {
+        ui->stackedWidget->setCurrentIndex(IndexCanFilter);
+        ui->groupBox_canMain->setEnabled(false);
+        break;
+    }
+    case kLinFilter:
+    {
+        ui->stackedWidget->setCurrentIndex(IndexLinFilter);
+        ui->groupBox_linMain->setEnabled(false);
+        break;
+    }
+    case kCanSettings:
+    {
+        ui->stackedWidget->setCurrentIndex(IndexCanSettings);
+        ui->canGroupBox->setEnabled(false);
+        break;
+    }
+    case kLinSettings:
+    {
+        ui->stackedWidget->setCurrentIndex(IndexLinSettings);
+        ui->linGroupBox->setEnabled(false);
+        break;
+    }
+    case kFxrSettings:
+    {
+        ui->stackedWidget->setCurrentIndex(IndexFxrSettings);
+        ui->fxrGroupBox->setEnabled(false);
+        break;
+    }
 
-//}
+    }
+}
 
 void DeviceConfig::queryChildItemData(int pageIdx, int chnIdx)
 {
     switch (pageIdx)
     {
     case kDeviceList:
-        queryDeviceInfo(chnIdx);
+        queryDeviceInfo();
         ui->stackedWidget->setCurrentIndex(IndexDeviceInfo);
         break;
     case kCanCyclicMessage:
@@ -727,15 +752,13 @@ void DeviceConfig::queryChildItemData(int pageIdx, int chnIdx)
         queryFxrSettings(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexFxrSettings);
         break;
-
     default:
         Q_ASSERT(false);
         break;
     }
-
 }
 
-void DeviceConfig::queryDeviceInfo(int index)
+void DeviceConfig::queryDeviceInfo()
 {
     ui->groupBox_curDevice->setEnabled(false);
     ui->groupBox_curDevice->setTitle(ui->treeWidget->currentItem()->text(0));
@@ -752,11 +775,11 @@ void DeviceConfig::queryDeviceInfo(int index)
     //ui->lblReleaseDate; 没有命令获取，待补充
     emit sendCurname(devName);
 
-    queryIpSetting(index);
+    queryIpSetting();
     ui->groupBox_curDevice->setEnabled(true);
 }
 
-void DeviceConfig::queryIpSetting(int index)
+void DeviceConfig::queryIpSetting()
 {
     ui->gpEthIPSettings->setEnabled(false);
     QString curDevName = ui->groupBox_curDevice->title();
@@ -854,9 +877,8 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     ui->cycMsgListGb->setEnabled(false);
     ui->cycMsgListGb->setTitle(vChnName);
-    //ui->tblPeriodicMsg->setEnabled(false);
-    if(rChnName.isEmpty()) return;
     onPortNameChanged(vChnName);
+    if(rChnName.isEmpty()) return;
     for(int i =0;i<kCycMsgMaxRow;++i)
     {
         quint8 enable = 0;
@@ -907,15 +929,11 @@ void DeviceConfig::queryCyclicMesssage(int index)
 {
     resetCycMsgPage();
     const QString vChnName = QString("CAN-%1").arg(index);
-    //qDebug()<<"vChnName:"<<vChnName;
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     ui->cycMsgListGb->setEnabled(false);
     ui->cycMsgListGb->setTitle(vChnName);
-    //ui->tblPeriodicMsg->setEnabled(false);
-    if(rChnName.isEmpty()) return;
-
     onPortNameChanged(vChnName);
-
+    if(rChnName.isEmpty()) return;
     for(int i =0;i<kCycMsgMaxRow;++i)
     {
         quint8 enable = 0;
@@ -2335,6 +2353,7 @@ void DeviceConfig::enableTheseCanFdWidget(bool enable)
 
 void DeviceConfig::onCanNumChange(int num)
 {
+   // qDebug()<<"can num:"<<num;
     setRowItemCount(ui->treeWidget->topLevelItem(kCanSettings),num,"CAN");
     setRowItemCount(ui->treeWidget->topLevelItem(kCanCyclicMessage),num,"CAN");
     setRowItemCount(ui->treeWidget->topLevelItem(kCanFilter),num,"CAN");
@@ -2343,6 +2362,7 @@ void DeviceConfig::onCanNumChange(int num)
 
 void DeviceConfig::onLinNumChange(int num)
 {
+    //qDebug()<<"lin num:"<<num;
     setRowItemCount(ui->treeWidget->topLevelItem(kLinSettings),num,"LIN");
     setRowItemCount(ui->treeWidget->topLevelItem(kLinCyclicMessage),num,"LIN");
     setRowItemCount(ui->treeWidget->topLevelItem(kLinFilter),num,"LIN");
@@ -2351,21 +2371,16 @@ void DeviceConfig::onLinNumChange(int num)
 
 void DeviceConfig::onFxrNumChange(int num)
 {
+   // qDebug()<<"fxr num:"<<num;
     setRowItemCount(ui->treeWidget->topLevelItem(kFxrSettings),num,"FlexRay");
 }
 
-void DeviceConfig::onDeviceNumChange(const char *deviceNames)
+void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
 {
     auto topItem{ui->treeWidget->topLevelItem(kDeviceList)};
     if(topItem==nullptr)
         return;
-    qDebug()<<"topItem->text(0):"<<topItem->text(0);
-    QString names{deviceNames};
-    if(names.isEmpty())
-    {
-        qWarning()<<"device name empty.";
-    }
-
+    //qDebug()<<"topItem->text(0):"<<topItem->text(0);
     auto childCount{topItem->childCount()};
     for(int i{childCount};i>0;--i)
     {
@@ -2373,15 +2388,21 @@ void DeviceConfig::onDeviceNumChange(const char *deviceNames)
         topItem->removeChild(child);
         delete child;
     }
+
+    QString names{deviceNames};
+    if(names.isEmpty())
+    {
+        qWarning()<<"device name empty.";
+        //ui->groupBox_curDevice->setEnabled(false);
+        //QMetaObject::invokeMethod(ui->groupBox_curDevice,"setEnabled",Q_ARG(bool,false));
+        return;
+    }
     auto nameList{names.split(',')};
     foreach(const auto &itemName,nameList)
     {
         auto item{new QTreeWidgetItem(topItem,1)};
         item->setText(0,itemName);
     }
-    //qDebug()<<"names:"<<names;
-    // ui->treeWidget->collapseAll();
-    //qDebug()<<"topItem->childCount():"<<topItem->childCount();
 }
 
 void DeviceConfig::onDevCbIdxChange()
