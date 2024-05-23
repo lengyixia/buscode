@@ -14,8 +14,10 @@ public:
     TraceFoldModel(QTreeView *view,TraceProxyModel *prxModel,QObject *parent = nullptr,bool hasLimit = false);
 
     void appendData(const std::shared_ptr<BusDataFrame> &dataframe) override;
+    QVariant getTimeStamp(const QModelIndex &index,TraceItem *item) const override;
     void removeAllData() override;
     void updateUi() override;
+
     void updata();
 
 private:
