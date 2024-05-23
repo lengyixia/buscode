@@ -46,7 +46,7 @@ public:
     void expandAllItems();
 
     void setTimeMode(TraceTimeMode mode) { m_timeMode = mode; }
-    QVariant getTimeStamp(const QModelIndex &index,TraceItem *item) const;
+    virtual QVariant getTimeStamp(const QModelIndex &index,TraceItem *item) const;
     QModelIndex searchText(const QString &text,bool findNext);
 
 private:
