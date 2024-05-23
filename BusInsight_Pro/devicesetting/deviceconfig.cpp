@@ -102,7 +102,7 @@ static QVector<FrItemInfo> g_frClusterItemInfos = {
 };
 
 enum TreeWidgetRow {
-    kDeviceList,
+    kDeviceList=0,
     // kIpSettings,
     kCanCyclicMessage,
     kLinCyclicMessage,
@@ -234,7 +234,7 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
 
 void DeviceConfig::showEvent(QShowEvent *event)
 {
-    on_btnRefresh_clicked();
+    //on_btnRefresh_clicked();
     return QDialog::showEvent(event);
 }
 
@@ -245,7 +245,9 @@ DeviceConfig::~DeviceConfig()
 
 void DeviceConfig::on_treeWidget_itemClicked(QTreeWidgetItem *item, int column)
 {
-    qDebug()<<"item->childCount():"<<item->childCount();
+    if(item==nullptr)
+        return;
+    //qDebug()<<"item->childCount():"<<item->childCount();
     int curTopLevelIndex{-1};
     if(item->type()==1)//child
     {
@@ -1569,7 +1571,7 @@ QPair<QRegExp, QString> DeviceConfig::getCycMsgIdReAndTip(const QString &typeStr
 
 QPair<QRegExp, QString> DeviceConfig::getCycMsgDataReAndTip(const QString &typeStr,bool useChecksum)
 {
-    qDebug()<<"typeStr:"<<typeStr;
+    //qDebug()<<"typeStr:"<<typeStr;
     QRegExp dataRegExp;
     QString errorTip;
     if(typeStr == "CAN STD")
@@ -2382,6 +2384,7 @@ void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
         return;
     //qDebug()<<"topItem->text(0):"<<topItem->text(0);
     auto childCount{topItem->childCount()};
+    qDebug()<<"names:";
     for(int i{childCount};i>0;--i)
     {
         auto child{topItem->takeChild(i-1)};
@@ -2397,12 +2400,14 @@ void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
         //QMetaObject::invokeMethod(ui->groupBox_curDevice,"setEnabled",Q_ARG(bool,false));
         return;
     }
+    qDebug()<<"names:"<<names;
     auto nameList{names.split(',')};
     foreach(const auto &itemName,nameList)
     {
         auto item{new QTreeWidgetItem(topItem,1)};
         item->setText(0,itemName);
     }
+    on_treeWidget_itemClicked(ui->treeWidget->topLevelItem(0), 0);
 }
 
 void DeviceConfig::onDevCbIdxChange()
@@ -2417,10 +2422,10 @@ void DeviceConfig::onDevCbIdxChange()
 
 void DeviceConfig::onPortNameChanged(const QString &text)
 {
-    qDebug()<<"ui->tblPeriodicMsg->rowCount():"<<ui->tblPeriodicMsg->rowCount();
+    //qDebug()<<"ui->tblPeriodicMsg->rowCount():"<<ui->tblPeriodicMsg->rowCount();
     //    if(ui->treeWidget->currentIndex().row()!=kCyclicMessage)
     //        return;
-    qDebug()<<"ui->tblPeriodicMsg->rowCount()0:"<<ui->tblPeriodicMsg->rowCount();
+   // qDebug()<<"ui->tblPeriodicMsg->rowCount()0:"<<ui->tblPeriodicMsg->rowCount();
     if(!text.isEmpty())
     {
         Channel::ChannelType type = Channel::getTypeByStr(text);
