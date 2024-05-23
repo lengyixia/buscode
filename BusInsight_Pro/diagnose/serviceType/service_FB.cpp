@@ -135,16 +135,19 @@ void Service_FB::itemDataChanged()
         list.append(didData);
     }
 
-    QByteArray data;
-    for (auto did : list) {
-        quint16 dataLen = did.data.size();
-        data.append((did.id >> 8) & 0xFF);
-        data.append((did.id) & 0xFF);
-        data.append((dataLen >> 8) & 0xFF);
-        data.append((dataLen) & 0xFF);
-        data.append(did.data);
-    }
-    setUserDefineDataArray(data);
+    item->m_didList = list;
+
+//    QByteArray data;
+//    for (auto did : list) {
+//        quint16 dataLen = did.data.size();
+//        data.append((did.id >> 8) & 0xFF);
+//        data.append((did.id) & 0xFF);
+//        data.append((dataLen >> 8) & 0xFF);
+//        data.append((dataLen) & 0xFF);
+//        data.append(did.data);
+//    }
+//    setUserDefineDataArray(data);
+
 }
 
 void Service_FB::collectDataToStrData(QtCSV::StringData &data)

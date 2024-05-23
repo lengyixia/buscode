@@ -23,6 +23,11 @@ struct DownloadContent {
     QString fileName;
 };
 
+struct DIDData {
+      quint16 id;
+      QByteArray data;
+};
+
 typedef QSharedPointer<DownloadContent> PDownloadContent;
 
 class ModelItem
@@ -84,7 +89,11 @@ public:
     QList<ModelItem*> child;
     ModelItem* m_parent;
 
+    //fd数据
     quint8 m_dataFormatIdentifier;
     quint8 m_addressAndLengthFormatIdentifier;
+
+    //fb数据
+    QList<DIDData> m_didList;
 };
 #endif // SERVICEINFO_H

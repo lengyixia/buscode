@@ -226,8 +226,6 @@ int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadCo
     return 0;
 }
 
-
-
 void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*其他选项*/)
 {
     qDebug() << "service if : " << serviceId;
@@ -513,6 +511,80 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                         return;
                 }
             }
+            }
+        }
+        return;
+    }
+
+    if(serviceId==0xfb)
+    {
+        setServiceState(RUNNING);
+        for(auto data : m_didList)
+        {
+            //"$2E - Write Data By Identifier"
+            ModelItem item;
+            item.serviceId=0x2e;
+            item.useDataKind=0;
+
+            quint16 dataLen = data.data.size();
+            item.serviceData.append((data.id >> 8) & 0xFF);
+            item.serviceData.append((data.id) & 0xFF);
+            item.serviceData.append((dataLen >> 8) & 0xFF);
+            item.serviceData.append((dataLen) & 0xFF);
+            item.serviceData.append(data.data);
+            QByteArray arr=item.getTxData();
+
+            switch(protocol){
+            case 0:
+            {
+                wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
+                int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option);
+                QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                          Q_ARG(const QString&,time),
+                                          Q_ARG(const QByteArray&,name),
+                                          Q_ARG(bool,false),
+                                          Q_ARG(int,ret));
+                QThread::msleep(100);
+                wb_uint8_t response[4096];
+                wb_uint16_t sz=sizeof(response);
+                ret=wbRecvDoCanData(name.data(),response,&sz,1000);
+                time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                          Q_ARG(const QString&,time),
+                                          Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                          Q_ARG(bool,true),
+                                          Q_ARG(int,ret));
+                return;
+            }
+            break;
+            case 1:
+            {
+                int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)arr.data(),arr.size());
+                QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                          Q_ARG(const QString&,time),
+                                          Q_ARG(const QByteArray&,name),
+                                          Q_ARG(bool,false),
+                                          Q_ARG(int,ret));
+                if(noResponse)
+                    return;
+                QThread::msleep(option);
+                wbSendDoLinData(name.data(),nullptr,0);
+                wb_uint8_t id ,nad;
+                wb_uint8_t response[4096];
+                wb_uint16_t respSz=sizeof(response);
+                ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,3000);
+                time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                          Q_ARG(const QString&,time),
+                                          Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                          Q_ARG(bool,true),
+                                          Q_ARG(int,ret));
+                return ;
+            }
+            break;
+
             }
         }
         return;
