@@ -2384,7 +2384,7 @@ void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
         return;
     //qDebug()<<"topItem->text(0):"<<topItem->text(0);
     auto childCount{topItem->childCount()};
-    qDebug()<<"names:";
+    //qDebug()<<"names:";
     for(int i{childCount};i>0;--i)
     {
         auto child{topItem->takeChild(i-1)};
@@ -2400,7 +2400,7 @@ void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
         //QMetaObject::invokeMethod(ui->groupBox_curDevice,"setEnabled",Q_ARG(bool,false));
         return;
     }
-    qDebug()<<"names:"<<names;
+    //qDebug()<<"names:"<<names;
     auto nameList{names.split(',')};
     foreach(const auto &itemName,nameList)
     {
