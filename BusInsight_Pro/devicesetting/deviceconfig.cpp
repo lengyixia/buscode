@@ -1545,12 +1545,7 @@ QPair<QRegExp, QString> DeviceConfig::getCycMsgIdReAndTip(const QString &typeStr
 
     QRegExp idRegExp;
     QString errorTip;
-    if(typeStr == "CAN STD")
-    {
-        idRegExp.setPattern("^(0x|0X)?[0-7]?[0-9A-Fa-f]{0,2}$");
-        errorTip = "The id range of CAN STD should be [0x00,0x7FF].";
-    }
-    else if(typeStr == "CAN FD")
+    if(typeStr == "CAN STD"||typeStr == "CAN FD")
     {
         idRegExp.setPattern("^(0x|0X)?[0-1]?[0-9A-Fa-f]{0,7}$");
         errorTip = "The id range of CAN FD should be [0x00,0x1FFFFFFF].";
