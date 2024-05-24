@@ -292,17 +292,15 @@ QVariant CanMsgModel::headerData(int section, Qt::Orientation orientation, int r
     return QAbstractItemModel::headerData(section, orientation, role);
 }
 
-void CanMsgModel::addNewRow(int row,bool active)
+void CanMsgModel::addNewRow(int row, bool active, bool isenable)
 {
     if(row != m_periodicMessages.size()) return;
 
     CanPeriodicMessage *cpm = new CanPeriodicMessage;
     cpm->setActive(active);
+    cpm->setEnable(isenable);
     m_periodicMessages.append(cpm);
     emit dataChanged(index(row,0,QModelIndex()),index(row,columnCount()-1,QModelIndex()));
-
-    //结束时刷新界面
-    //connect(cpm,&CanPeriodicMessage::sendOver,this,&CanMsgModel::refresh);
 }
 
 void CanMsgModel::copyRow(int row, const QModelIndex &parent)

@@ -57,7 +57,7 @@ void CanConfigurationWidget::setpythonValue(CanPeriodicMessage *msg)
 
 void CanConfigurationWidget::setMessage(const QString chnName, const QString msgname, quint32 id)
 {
-    m_msgmodel->addNewRow(m_periodicMessages.size(),m_active);
+    m_msgmodel->addNewRow(m_periodicMessages.size(),m_active,isEnable);
     //修改数据内容
     m_periodicMessages.last()->setDataFromDb(chnName,id);
 }
@@ -259,7 +259,7 @@ void CanConfigurationWidget::setMessageFromDb()
     int row = ui->msgTableView->currentIndex().row();
     if(row == m_periodicMessages.size())//创建
     {
-        m_msgmodel->addNewRow(m_periodicMessages.size(),m_active);
+        m_msgmodel->addNewRow(m_periodicMessages.size(),m_active,false);
     }
     //修改数据内容
     m_periodicMessages[row]->setDataFromDb(chnName,id);
@@ -278,7 +278,7 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
         }
         case CanMsgColumn::Id:
         {
-            m_msgmodel->addNewRow(index.row(),m_active);
+            m_msgmodel->addNewRow(index.row(),m_active,false);
             break;
         }
         case CanMsgColumn::Add:
@@ -314,7 +314,7 @@ void CanConfigurationWidget::on_copyBtn_clicked()
 
 void CanConfigurationWidget::on_addBtn_clicked()
 {
-    m_msgmodel->addNewRow(m_periodicMessages.size(),m_active);
+    m_msgmodel->addNewRow(m_periodicMessages.size(),m_active,false);
 }
 
 void CanConfigurationWidget::on_delBtn_clicked()
@@ -337,6 +337,7 @@ void CanConfigurationWidget::on_enablebtn_clicked()
     {
         m_periodicMessages[i]->setEnable(true);
     }
+    isEnable=true;
     m_msgmodel->refresh();
 }
 
@@ -346,6 +347,7 @@ void CanConfigurationWidget::on_disableBtn_clicked()
     {
         m_periodicMessages[i]->setEnable(false);
     }
+    isEnable=false;
     m_msgmodel->refresh();
 }
 

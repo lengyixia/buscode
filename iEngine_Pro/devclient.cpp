@@ -67,7 +67,7 @@ bool DevClient::setAlias(BusType protocol, int channel, const QString &alis)
             str="LIN";
             break;
         case BUS_ETHERNET:
-            str="ETHERNET";
+            str="ETH";
             break;
         case BUS_FLEXRAY:
             str="FR";
@@ -573,7 +573,7 @@ void DevClient::analisisCapabilityData(const QByteArray &data)
                     ProtocolChannel_AliasList[BusType::BUS_FLEXRAY]=ch.at(1).split(",",Qt::SkipEmptyParts);
                 }
             else
-                 if(ch.at(0).compare("Ethernet",Qt::CaseInsensitive)==0)
+                 if(ch.at(0).compare("Eth",Qt::CaseInsensitive)==0)
             {
                 ProtocolChannel_AliasList[BUS_ETHERNET]= ch.at(1).split(",",Qt::SkipEmptyParts);
             }

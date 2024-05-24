@@ -154,7 +154,7 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
 
     doipEntityRoutineActivationChanged(false);
     QList<QHostAddress> addresses = m_doip->getAllIPv4Addresses();
-    for (auto address : addresses) {
+    for (auto& address : addresses) {
         ui->cmbNetWorkInterfaces->addItem(address.toString());
     }
 }
@@ -188,11 +188,12 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     ui->setupUi(this);
     setWindowTitle(config->getName());
     windowName=config->getName();
-    ui->stackedWidget_2->hide();
     MainWindow::getLineNumbers(canNum,linNum);
     for(int i=0;i<canNum;i++){
         ui->busCanChannel->addItem(QString("CAN-%1").arg(i+1));
     }
+    for(int i=0;i<linNum;i++)
+        ui->busLinChannel->addItem(QString("LIN-%1").arg(i+1));
 
     auto item=  config->getChild("BaiscSetting");
     if(item)
@@ -204,8 +205,8 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     item=  config->getChild("DocanSetting") ;
     if(item)
     {
-        docanSetting.requestId=item->getAttriMap().value("requestId").toInt();
-        docanSetting.responseId=item->getAttriMap().value("responseId").toInt();
+        docanSetting.requestId=item->getAttriMap().value("requestId").toString();
+        docanSetting.responseId=item->getAttriMap().value("responseId").toString();
         docanSetting.canFdEnable=item->getAttriMap().value("canFdEnable").toBool();
         docanSetting.canfdDlc=item->getAttriMap().value("canfdDlc").toInt();
         docanSetting.brsEnable=item->getAttriMap().value("brsEnable").toBool();
@@ -243,6 +244,9 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
         doipSetting.unicastPort=item->getAttriMap().value("unicastPort").toInt();
         doipSetting.unicastIp=item->getAttriMap().value("unicastIp").toInt();
         doipSetting.directConnectIp=item->getAttriMap().value("directConnectIp").toInt();
+        doipSetting.sourceAddress=item->getAttriMap().value("sourceAddress").toInt();
+        doipSetting.targetAddress=item->getAttriMap().value("targetAddress").toInt();
+
 
     }
 
@@ -298,8 +302,10 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     //初始化页面
     ui->protocalBox->setCurrentIndex(basicSetting.protocol);
     ui->busCanChannel->setCurrentIndex(basicSetting.chanel);
+    ui->busLinChannel->setCurrentIndex(basicSetting.chanel);
 
     ui->stackedWidget->setCurrentIndex(basicSetting.protocol);
+    ui->stackedWidget_2->setCurrentIndex(basicSetting.protocol);
 
     //CAN
     ui->leTxReqId->setText(docanSetting.requestId);
@@ -330,6 +336,8 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     ui->autoDetect->setChecked(doipSetting.ecuAddrType==0);
     ui->manuset->setChecked(doipSetting.ecuAddrType==1);
     ui->multicast->setChecked(doipSetting.ecuAddrType==2);
+    ui->spinBox->setValue(doipSetting.sourceAddress);
+    ui->spinBox_2->setValue(doipSetting.targetAddress);
     ui->port->setText(QString::number(doipSetting.unicastPort));
 
     ui->muip1->setText(QString::number(doipSetting.unicastIp>>24&0xff));
@@ -341,6 +349,17 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     ui->tcpip2->setText(QString::number(doipSetting.directConnectIp>>16&0xff));
     ui->tcpip3->setText(QString::number(doipSetting.directConnectIp>>8&0xff));
     ui->tcpip4->setText(QString::number(doipSetting.directConnectIp&0xff));
+
+    //doip
+    m_doip=new DoIPClient(this);
+    connect(m_doip, &DoIPClient::sigGotUdpAnnounceMents, this, &DiagnoseWindow::updateDoippage);
+    connect(m_doip, &DoIPClient::sigEntityIsReady, this, &DiagnoseWindow::doipEntityRoutineActivationChanged);
+
+    doipEntityRoutineActivationChanged(false);
+    QList<QHostAddress> addresses = m_doip->getAllIPv4Addresses();
+    for (auto& address : addresses) {
+        ui->cmbNetWorkInterfaces->addItem(address.toString());
+    }
 
 }
 
@@ -739,12 +758,6 @@ void DiagnoseWindow::on_udsServiceManageTreeView_clicked(const QModelIndex &inde
     }
 }
 
-
-void DiagnoseWindow::on_busChannel_currentIndexChanged(int index)
-{
-    basicSetting.chanel=index;
-}
-
 void DiagnoseWindow::on_leTxReqId_editingFinished()
 {
     docanSetting.requestId=ui->leTxReqId->text();
@@ -755,7 +768,6 @@ void DiagnoseWindow::on_leRxId_editingFinished()
 {
     docanSetting.responseId=ui->leRxId->text();
 }
-
 
 void DiagnoseWindow::on_CanfdDiagSetting_toggled(bool arg1)
 {
@@ -1062,7 +1074,10 @@ void DiagnoseWindow::requestDiagnose()
         return ;
     }
     ServiceBase* base=qobject_cast<ServiceBase*>(sender());
-    base->startDiagnose(ui->protocalBox->currentIndex(),name,ui->enableCanfdBrs->isChecked());
+    QString nm;
+    int protocl,option;
+    if(getneededInfo(nm,protocl,option))
+        base->startDiagnose(protocl,nm,option);
 }
 
 bool DiagnoseWindow::getneededInfo(QString &name, int & proto, int & option)

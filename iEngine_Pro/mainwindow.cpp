@@ -199,11 +199,13 @@ void MainWindow::tvCustomContextMenu(const QPoint &point)
         }
             m_multiFuncAction = m_contexMenu->addAction("update dev rom");
             connect(m_multiFuncAction, &QAction::triggered,this,[=](){
-                if(ctype==CANCon::Connect_Type::NET_UDP)
-                {
-                    QMessageBox::warning(this,"Error","Unable to up date Wizbus rom through EtherNet,\n please try link it by USB");
-                    return ;
-                }
+                /// @date: 2024.05.24 change by mahg
+                /// @brief:网关产品可以通过udp更新程序
+//                if(ctype==CANCon::Connect_Type::NET_UDP)
+//                {
+//                    QMessageBox::warning(this,"Error","Unable to up date Wizbus rom through EtherNet,\n please try link it by USB");
+//                    return ;
+//                }
                 showUpdateDevRomWindow(name,ctype);
             });
 
@@ -370,10 +372,9 @@ StaServer *MainWindow::creatServer(int port, bool chooseOther)
                              tr("Warning"),
                              tr("Failed to start the Engine Server on configured port %1, we will auto choose "
                                 "another one. \nPlease change the client app port by mannual also.").arg(port),
-                             QMessageBox::Ok,
                              QMessageBox::Ok);
 
-        while (!server->listen(QHostAddress::LocalHost, port++));
+        while (!server->listen(QHostAddress::LocalHost, ++port));
 
     }
     if(port!=INIT_LISTEN_PORT)
@@ -502,6 +503,13 @@ bool MainWindow::nativeEvent(const QByteArray &eventType, void *message, long *r
         }
     }
     return false;
+}
+
+void MainWindow::showEvent(QShowEvent *ev)
+{
+    if(m_staServer)
+        ui->statusBar->showMessage(tr("Server started listening on port %1").arg(m_staServer->serverPort()), 0);
+    return QMainWindow::showEvent(ev);
 }
 
 void MainWindow::errorSetAlias(const QString &)

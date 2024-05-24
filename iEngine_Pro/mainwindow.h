@@ -48,6 +48,8 @@ protected:
     void closeEvent(QCloseEvent *event);
     //捕获操作系统消息
     bool nativeEvent(const QByteArray &eventType, void *message, long *result);
+
+    void showEvent(QShowEvent* ev);
 	
 private slots:
     void errorSetAlias(const QString&);

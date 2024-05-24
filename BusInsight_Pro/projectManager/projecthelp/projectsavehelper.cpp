@@ -722,6 +722,8 @@ void ProjectSaveHelper::saveDiagnoseWindow()
             child->setAttribute("unicastPort",wind->doipSetting.unicastPort);
             child->setAttribute("unicastIp",wind->doipSetting.unicastIp);
             child->setAttribute("directConnectIp",wind->doipSetting.directConnectIp);
+            child->setAttribute("sourceAddress",wind->doipSetting.sourceAddress);
+            child->setAttribute("targetAddress",wind->doipSetting.targetAddress);
 
             //service
             child=countArray->addChild("ServiceTree");

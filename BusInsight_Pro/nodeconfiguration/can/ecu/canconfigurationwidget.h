@@ -78,6 +78,8 @@ protected:
     Channel m_channel;
     bool m_canSetChannel;
     bool m_active = true;
+
+    bool isEnable=false;
 };
 
 #endif // CANCONFIGURATIONWIDGET_H

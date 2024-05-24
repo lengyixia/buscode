@@ -51,7 +51,7 @@
         <x>0</x>
         <y>0</y>
         <width>651</width>
-        <height>300</height>
+        <height>305</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout">
@@ -199,7 +199,7 @@
      <item>
       <widget class="QPushButton" name="closeBtn">
        <property name="text">
-        <string>Close</string>
+        <string>Cancel</string>
        </property>
       </widget>
      </item>

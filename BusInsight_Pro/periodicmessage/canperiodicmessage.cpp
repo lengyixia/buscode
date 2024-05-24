@@ -176,5 +176,7 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
     this->m_message = tmpdata;
     setPeriod(DBCHelper::getMessageCycleTime(msg, network, (quint8 *)tmpdata.data()));
     setDelay(qMax(0,DBCHelper::getMessageDelayTime(msg,network)));
-    if(getPeriod()!=0) setEnable(true);
+    /// @date: 2024.05.23 change by mahg
+    /// @brief:解决panel添加信号会自动启动发送问题
+//    if(getPeriod()!=0) setEnable(true);
 }

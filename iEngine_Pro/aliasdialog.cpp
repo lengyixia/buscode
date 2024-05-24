@@ -10,7 +10,7 @@ AliasDialog::AliasDialog(QWidget *parent) :
     ui(new Ui::AliasDialog)
 {
     ui->setupUi(this);
-    QRegExp rx("^[^0-9]\\w{0,15}$");
+    QRegExp rx("^[A-Za-z]\\w{0,15}$");
     ui->lineEdit->setValidator(new QRegExpValidator(rx, this));
 }
 

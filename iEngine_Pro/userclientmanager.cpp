@@ -31,7 +31,7 @@ void UserClientManager::tryPushMsg(PChMessage & msg)
 
 void UserClientManager::newClientConnect(qintptr socketDescriptor)
 {
-    qDebug()<<"new connect is comming!"<<socketDescriptor;
+    QLOG_INFO()<<QString("new connect %1 is comming!").arg(socketDescriptor);
     auto clinet=new StaClient(socketDescriptor,nullptr);
     QThread* thread=new QThread();
     connect(clinet,&StaClient::finishWork,thread,&QThread::quit);
@@ -46,7 +46,7 @@ void UserClientManager::newClientConnect(qintptr socketDescriptor)
 
     connect(this,&UserClientManager::deviceChanged,clinet,&StaClient::freshDeviceInfo);
 
-    userClientList.emplace(socketDescriptor,clinet);
+    userClientList.emplace(std::make_pair(socketDescriptor,clinet));
     clinet->moveToThread(thread);
     thread->start();
     QTimer::singleShot(3000,clinet,&StaClient::freshDeviceInfo);

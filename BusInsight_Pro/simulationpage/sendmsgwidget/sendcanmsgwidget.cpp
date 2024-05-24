@@ -55,7 +55,7 @@ void SendCanMsgWidget::addNewPeriodicMessage(const QList<QString> &list)
 {
     for(int i =0;i<list.size();++i)
     {
-        m_configWidget->m_msgmodel->addNewRow(m_periodicMessages.size(),true);
+        m_configWidget->m_msgmodel->addNewRow(m_periodicMessages.size(),true,false);
 
         QStringList rawDataList = list[i].split(",");
         int id = rawDataList[0].toInt();

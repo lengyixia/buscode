@@ -97,10 +97,7 @@ void MappingPage::showEvent(QShowEvent *)
     for(auto &mapRow : m_mappingLoadRowList)
     {
         QString vName = mapRow->getVName();
-        if(!connMap.contains(vName))
-        {
-            mapRow->setRName("");
-        }
+        mapRow->setRName(connMap.value(vName,""));
     }
 }
 

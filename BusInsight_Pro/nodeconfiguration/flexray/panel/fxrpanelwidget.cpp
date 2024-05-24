@@ -131,10 +131,6 @@ void FxrPanelWidget::startFunc()
                        it.value()->value());
     }
 
-//    for(auto &fmsg : m_msgMap)
-//    {
-//        fmsg->setEnable(true);
-//    }
 }
 
 void FxrPanelWidget::sotpFunc()

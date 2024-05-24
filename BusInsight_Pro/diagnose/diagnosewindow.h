@@ -109,8 +109,6 @@ private slots:
 
     void on_udsServiceManageTreeView_clicked(const QModelIndex &index);
 
-    void on_busChannel_currentIndexChanged(int index);
-
     void on_leTxReqId_editingFinished();
 
     void on_leRxId_editingFinished();

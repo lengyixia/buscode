@@ -207,7 +207,6 @@ int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadCo
 
 void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*其他选项*/)
 {
-    qDebug() << "service id : " << serviceId;
     if(kind!=ModelItem::ServiceItem)
         return;
     if(serviceId==0xfe)
@@ -611,6 +610,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
         if(noResponse)
             return;
         QThread::msleep(option);
+        qDebug()<<"option:"<<option;
         wbSendDoLinData(name.data(),nullptr,0);
         wb_uint8_t id ,nad;
         wb_uint8_t response[4096];
