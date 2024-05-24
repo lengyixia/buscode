@@ -16,6 +16,34 @@ void TraceFoldModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
     m_cacheMap[dataframe->getFrameKey()] = dataframe;
 }
 
+QVariant TraceFoldModel::getTimeStamp(const QModelIndex &index, TraceItem *item) const
+{
+    auto frame = item->getDataFrame();
+    qint64 showTime = -1;
+    if(m_timeMode == TraceTimeMode::Absoule)
+    {
+        showTime = frame->absolutTime;
+    }
+    else if(m_timeMode == TraceTimeMode::Relative)
+    {
+        showTime = frame->relativeTime;
+    }
+
+    if(showTime != -1)
+    {
+        return QString("%1.%2").arg(showTime/1000000).arg(qAbs(showTime%1000000),6,10,QChar('0'));
+    }
+
+    //读取v1版本日志的数据，没有存系统时间，不显示该字段
+    if(frame->currentTime==0)
+    {
+        return QVariant();
+    }
+
+    QDateTime curTime = QDateTime::fromMSecsSinceEpoch(frame->currentTime/1000);
+    return curTime.toString("yyyy-MM-dd hh:mm:ss.zzz") + QString("%1").arg(frame->currentTime%1000,3,10,QChar('0'));
+}
+
 void TraceFoldModel::removeAllData()
 {
     TraceModel::removeAllData();

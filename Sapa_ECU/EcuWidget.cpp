@@ -28,20 +28,14 @@ EcuWidget::EcuWidget(QWidget *parent)
     ui->tableWidget_linData->setContextMenuPolicy(Qt::CustomContextMenu);
 
     initUi();
-    initApp();
+    loadSetting();
     initDevice();
 }
 
 EcuWidget::~EcuWidget()
 {
-    QStringList canID{m_responseDataHash.keys()};
-    mp_setting->setValue("m_responseDataHashID",canID);
-    QStringList canData{m_responseDataHash.values()};
-    mp_setting->setValue("m_responseDataHashData",canData);
-    QStringList linID{m_linResponseDataHash.keys()};
-    mp_setting->setValue("m_linResponseDataHashID",linID);
-    QStringList linData{m_linResponseDataHash.values()};
-    mp_setting->setValue("m_linResponseDataHashData",linData);
+
+    saveSetting();
     delete mp_setting;
     delete mp_cellEdtorDialog;
     delete ui;
@@ -74,7 +68,7 @@ void EcuWidget::initUi()
     mp_cellEdtorDialog->setFont(this->font());
 }
 
-void EcuWidget::initApp()
+void EcuWidget::loadSetting()
 {
     auto canID{mp_setting->value("m_responseDataHashID").toStringList()};
     auto canData{mp_setting->value("m_responseDataHashData").toStringList()};
@@ -105,6 +99,86 @@ void EcuWidget::initApp()
         connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadLinResponseFromFile);
         ui->tableWidget_linData->setCellWidget(ui->tableWidget_linData->rowCount()-1,2,selectFileBtn);
     }
+    //can
+    auto requestID{mp_setting->value("requestID",2).toString()};
+    ui->lineEdit_canRequestID->setText(requestID);
+    auto responseID{mp_setting->value("responseID",1).toString()};
+    ui->lineEdit_canResponseID->setText(responseID);
+    auto enableCanFD{mp_setting->value("enableCanFD",false).toBool()};
+    ui->checkBox_enableCanFD->setChecked(enableCanFD);
+    auto enableBrs{mp_setting->value("enableBrs",false).toBool()};
+    ui->checkBox_enableBrs->setChecked(enableBrs);
+
+    auto frameLen{mp_setting->value("frameLen","8").toString()};
+    ui->comboBox_canFdDataLen->setCurrentText(frameLen);
+    auto canExtdID{mp_setting->value("canExtdID","4").toString()};
+    ui->lineEdit_extdID->setText(canExtdID);
+
+    auto enableExtdID{mp_setting->value("enableExtdID",false).toBool()};
+    ui->checkBox_extdID->setChecked(enableExtdID);
+
+    auto canRespExtdID{mp_setting->value("canRespExtdID","3").toString()};
+    ui->lineEdit_respExtdID->setText(canRespExtdID);
+    auto enableRespExtdID{mp_setting->value("enableRespExtdID",false).toBool()};
+    ui->checkBox_respExtdID->setChecked(enableRespExtdID);
+    auto enableCanPadding{mp_setting->value("enableCanPadding",false).toBool()};
+    ui->checkBox_canPadding->setChecked(enableCanPadding);
+    auto enableCanFlowPadding{mp_setting->value("enableCanFlowPadding",false).toBool()};
+    ui->checkBox_canFlowPadding->setChecked(enableCanFlowPadding);
+
+    auto canPadding{mp_setting->value("canPadding","FF").toString()};
+    ui->lineEdit_canPadding->setText(canPadding);
+    auto canFlowPadding{mp_setting->value("canFlowPadding","FF").toString()};
+    ui->lineEdit_canFlowPadding->setText(canFlowPadding);
+    auto canBlockSize{mp_setting->value("canBlockSize","32").toString()};
+    ui->lineEdit_blockSize->setText(canBlockSize);
+    auto canSTmin{mp_setting->value("canSTmin","DD").toString()};
+    ui->lineEdit_STmin->setText(canSTmin);
+
+    //lin
+    auto linPadding{mp_setting->value("linPadding","FF").toString()};
+    ui->lineEdit_linPadding->setText(linPadding);
+    auto linSTmin{mp_setting->value("linSTmin","DD").toString()};
+    ui->lineEdit_linSTmin->setText(linSTmin);
+    auto slaveNad{mp_setting->value("slaveNad","DD").toString()};
+    ui->lineEdit_slaveNad->setText(linSTmin);
+    auto enableLinPadding{mp_setting->value("enableLinPadding",false).toBool()};
+    ui->checkBox_linPadding->setChecked(enableLinPadding);
+
+}
+
+void EcuWidget::saveSetting()
+{
+    //can
+    QStringList canID{m_responseDataHash.keys()};
+    mp_setting->setValue("m_responseDataHashID",canID);
+    QStringList canData{m_responseDataHash.values()};
+    mp_setting->setValue("m_responseDataHashData",canData);
+    mp_setting->setValue("requestID",ui->lineEdit_canRequestID->text());
+    mp_setting->setValue("responseID",ui->lineEdit_canResponseID->text());
+    mp_setting->setValue("enableCanFD",ui->checkBox_enableCanFD->isChecked());
+    mp_setting->setValue("enableBrs",ui->checkBox_enableBrs->isChecked());
+    mp_setting->setValue("frameLen",ui->comboBox_canFdDataLen->currentText());
+    mp_setting->setValue("canExtdID",ui->lineEdit_extdID->text());
+    mp_setting->setValue("enableExtdID",ui->checkBox_extdID->isChecked());
+    mp_setting->setValue("canRespExtdID",ui->lineEdit_respExtdID->text());
+    mp_setting->setValue("enableRespExtdID",ui->checkBox_respExtdID->isChecked());
+    mp_setting->setValue("enableCanPadding",ui->checkBox_canPadding->isChecked());
+    mp_setting->setValue("enableCanFlowPadding",ui->checkBox_canFlowPadding->isChecked());
+    mp_setting->setValue("canPadding",ui->lineEdit_canPadding->text());
+    mp_setting->setValue("canFlowPadding",ui->lineEdit_canFlowPadding->text());
+    mp_setting->setValue("canBlockSize",ui->lineEdit_blockSize->text());
+    mp_setting->setValue("canSTmin",ui->lineEdit_STmin->text());
+
+    //lin
+    QStringList linID{m_linResponseDataHash.keys()};
+    mp_setting->setValue("m_linResponseDataHashID",linID);
+    QStringList linData{m_linResponseDataHash.values()};
+    mp_setting->setValue("m_linResponseDataHashData",linData);
+    mp_setting->setValue("linPadding",ui->lineEdit_linPadding->text());
+    mp_setting->setValue("linSTmin",ui->lineEdit_linSTmin->text());
+    mp_setting->setValue("slaveNad",ui->lineEdit_slaveNad->text());
+    mp_setting->setValue("enableLinPadding",ui->checkBox_linPadding->isChecked());
 }
 
 void EcuWidget::initDevice()

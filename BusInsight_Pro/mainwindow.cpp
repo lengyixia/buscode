@@ -294,7 +294,7 @@ MainWindow::MainWindow(QWidget *parent)
 
         ui->projectStartBtn->setTextColor("#ffffff");
 
-//设置窗口
+        //设置窗口
 
         ui->interfaceBtn->setImagePath(":/resource/mainwindow/chnsetting.png");
         ui->interfaceBtn->setImagePosition(30);
@@ -312,7 +312,7 @@ MainWindow::MainWindow(QWidget *parent)
 
 
 
-//调试窗口
+        //调试窗口
 
         ui->traceWBtn->setImagePath(":/resource/mainwindow/traceWin.png");
         ui->traceWBtn->setImagePosition(45);
@@ -330,12 +330,12 @@ MainWindow::MainWindow(QWidget *parent)
         ui->logviewWBtn->setImagePosition(28);
 
 
-//诊断
-    //diagsession
+        //诊断
+        //diagsession
         ui->diagnoseTask->setImagePath(":/resource/mainwindow/diagnoseWin.png");
         ui->diagnoseTask->setImagePosition(25);
 
-//自动测试
+        //自动测试
         ui->pythonWBtn->setImagePath(":/resource/mainwindow/sapyWin.png");
         ui->pythonWBtn->setImagePosition(30);
 
@@ -343,20 +343,20 @@ MainWindow::MainWindow(QWidget *parent)
         ui->sapyide->setImagePosition(32);
 
 
- //仿真页面
-    //ecu
+        //仿真页面
+        //ecu
         ui->ecuWBtn->setImagePath(":/resource/mainwindow/ecuNodeWin.png");
         ui->ecuWBtn->setImagePosition(15);
 
-    //SMS
+        //SMS
         ui->sendMsgWBtn->setImagePath(":/resource/mainwindow/sendMsgWin.png");
         ui->sendMsgWBtn->setImagePosition(23);
 
-    //replay
+        //replay
         ui->replayWBtn->setImagePath(":/resource/mainwindow/replayWin.png");
         ui->replayWBtn->setImagePosition(34);
 
-    //panel
+        //panel
         ui->panelWBtn->setImagePath(":/resource/mainwindow/panelWin.png");
         ui->panelWBtn->setImagePosition(40);
 
@@ -377,16 +377,16 @@ MainWindow::MainWindow(QWidget *parent)
             mbt->setTextColor(Qt::white);
         }
 
-  //左侧5个按键
-    //project
+        //左侧5个按键
+        //project
         ui->configureBtn->setImagePath(":/resource/mainwindow/SettingMenu.png");
-      //monitor
+        //monitor
         ui->monitorBtn->setImagePath(":/resource/mainwindow/AnalyssisMenu.png");
-      //simulate
+        //simulate
         ui->simulationBtn->setImagePath(":/resource/mainwindow/SimulationMenu.png");
-     //diagnoses
+        //diagnoses
         ui->diagnosisBtn->setImagePath(":/resource/mainwindow/DiagnoseMenu.png");
-      //auto
+        //auto
         ui->autoTestBt->setImagePath(":/resource/mainwindow/AutotestMenu.png");
 
         auto llist=ui->leftwidget->findChildren<MyButton*>();
@@ -445,7 +445,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_actionDel,&QAction::triggered,this,&MainWindow::slotDel);
     connect(ui->tabWidget->tabBar(),&QTabBar::customContextMenuRequested,this,&MainWindow::slotPopMenu);
 
-//    QString addpageCHN = isChinese ? "+ 新建页":"+ NewPage";
+    //    QString addpageCHN = isChinese ? "+ 新建页":"+ NewPage";
     m_addPagebtn = new QPushButton("+ NewPage", this);
     m_addPagebtn->setFixedSize(90,28);
 
@@ -524,7 +524,7 @@ MainWindow::MainWindow(QWidget *parent)
         mappingpage->setBindChannelWhenOpen(Channel::CanChannel,CanList);
     }
     else{
-       AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
     }
 
     ret=wbGetAvaliableLinChns(ch,2048);
@@ -1053,7 +1053,7 @@ void MainWindow::addPage(int idx, const QString &name)
 {
     QMdiArea *area = new QMdiArea(ui->tabWidget);
     connect(area,&QMdiArea::destroyed,[=](){
-       qDebug() << area;
+        qDebug() << area;
     });
     area->setBackground(Qt::NoBrush);
     ui->tabWidget->insertTab(idx,area,name);
@@ -1556,9 +1556,9 @@ void MainWindow::closeEvent(QCloseEvent *event)
     ButtonNames btnNames;
     btnNames<<qMakePair(tr("Save"),ButtonValue::Save)<<qMakePair(tr("Discard"),ButtonValue::NoSave)<<qMakePair(tr("Cancel"),ButtonValue::Cacel);
     auto ret = AppMessageBox::question(this,
-                                          tr("Quit"),
-                                          tr("The running project is going to be closed, current settings will be lost.Do you want to save the settings?"),
-                                          btnNames);
+                                       tr("Quit"),
+                                       tr("The running project is going to be closed, current settings will be lost.Do you want to save the settings?"),
+                                       btnNames);
     bool isAccept = false;
     if(ret == ButtonValue::Save)
     {
@@ -1607,7 +1607,7 @@ void MainWindow::on_tileSubWindow_clicked(bool checked)
     if(checked)
     {
         area->setMaximumSize(area->size());
-//        qDebug() << "area size : " << area->size();
+        //        qDebug() << "area size : " << area->size();
         area->tileSubWindows();
     }
     else

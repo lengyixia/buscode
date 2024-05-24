@@ -32,7 +32,8 @@ private:
     QPointer<CellEditorDialog> mp_cellEdtorDialog{nullptr};//编辑数据对话框
     QPointer<QSettings> mp_setting{nullptr};
     void initUi();
-    void initApp();
+    void loadSetting();
+    void saveSetting();
     void initDevice();//注册端口变化回调函数
     void recvDoCanDataCallBack(wb_uint8_t* data,wb_uint16_t dataLen);
     void recvDoLinDataCallBack(wb_uint8_t id,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t dataLen);

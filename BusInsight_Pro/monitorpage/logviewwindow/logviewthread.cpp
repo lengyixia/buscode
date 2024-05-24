@@ -160,6 +160,7 @@ void LogViewThread::readOneTextPageBlfFramesToList()
         }
 
         //目前数据不带展开项，等模型补充完全后，自动完成
+        qDebug() << "BASE TYPE : "<<base.mObjectType;
         switch (base.mObjectType)
         {
             case BL_OBJ_TYPE_CAN_MESSAGE:

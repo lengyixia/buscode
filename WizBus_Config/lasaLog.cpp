@@ -11,7 +11,7 @@ void outputMessage(QtMsgType type, const QMessageLogContext &context, const QStr
     //日志保存在软件所在路径
     static QReadWriteLock lock;
     QWriteLocker locker(&lock);
-    QFile file(QCoreApplication::applicationDirPath() + "/Sapa_Ecu log.txt");
+    QFile file(QCoreApplication::applicationDirPath() + "/WizBus_Config log.txt");
     file.open(QIODevice::WriteOnly | QIODevice::Append);
     QTextStream textStream(&file);
     textStream << msg << "\r\n";

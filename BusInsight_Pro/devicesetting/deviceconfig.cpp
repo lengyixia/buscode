@@ -102,7 +102,7 @@ static QVector<FrItemInfo> g_frClusterItemInfos = {
 };
 
 enum TreeWidgetRow {
-    kDeviceList,
+    kDeviceList=0,
     // kIpSettings,
     kCanCyclicMessage,
     kLinCyclicMessage,
@@ -234,7 +234,7 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
 
 void DeviceConfig::showEvent(QShowEvent *event)
 {
-    on_btnRefresh_clicked();
+    //on_btnRefresh_clicked();
     return QDialog::showEvent(event);
 }
 
@@ -245,7 +245,9 @@ DeviceConfig::~DeviceConfig()
 
 void DeviceConfig::on_treeWidget_itemClicked(QTreeWidgetItem *item, int column)
 {
-    qDebug()<<"item->childCount():"<<item->childCount();
+    if(item==nullptr)
+        return;
+    //qDebug()<<"item->childCount():"<<item->childCount();
     int curTopLevelIndex{-1};
     if(item->type()==1)//child
     {
@@ -925,6 +927,7 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
 
 }
 
+#include <QElapsedTimer>
 void DeviceConfig::queryCyclicMesssage(int index)
 {
     resetCycMsgPage();
@@ -934,6 +937,8 @@ void DeviceConfig::queryCyclicMesssage(int index)
     ui->cycMsgListGb->setTitle(vChnName);
     onPortNameChanged(vChnName);
     if(rChnName.isEmpty()) return;
+
+
     for(int i =0;i<kCycMsgMaxRow;++i)
     {
         quint8 enable = 0;
@@ -949,6 +954,7 @@ void DeviceConfig::queryCyclicMesssage(int index)
                                     &rxMsg);
         if(ret != SUCCESS)
         {
+            qDebug()<<"query fail!!!"<<ret;
             continue;
         }
 
@@ -978,6 +984,7 @@ void DeviceConfig::queryCyclicMesssage(int index)
         ui->tblPeriodicMsg->item(i,2)->setText(QString::number(cycle));
         ui->tblPeriodicMsg->item(i,6)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
     }
+
     ui->cycMsgListGb->setEnabled(true);
 
 }
@@ -1547,13 +1554,13 @@ QPair<QRegExp, QString> DeviceConfig::getCycMsgIdReAndTip(const QString &typeStr
     QString errorTip;
     if(typeStr == "CAN STD"||typeStr == "CAN FD")
     {
-        idRegExp.setPattern("^(0x|0X)?[0-1]?[0-9A-Fa-f]{0,7}$");
-        errorTip = "The id range of CAN FD should be [0x00,0x1FFFFFFF].";
+            idRegExp.setPattern("^(0x|0X)?[0-1]?[0-9A-Fa-f]{0,7}$");
+            errorTip = "The id range of CAN should be in range[0x00,0x1FFFFFFF].";
     }
     else if(typeStr == "LIN STD")
     {
         idRegExp.setPattern("^(0x|0X)?[0-3]?[0-9A-Fa-f]$");
-        errorTip = "The id range of LIN STD should be [0x00,0x3F].";
+        errorTip = "The id range of LIN should be in range [0x00,0x3F].";
     }
     else
     {
@@ -1564,7 +1571,7 @@ QPair<QRegExp, QString> DeviceConfig::getCycMsgIdReAndTip(const QString &typeStr
 
 QPair<QRegExp, QString> DeviceConfig::getCycMsgDataReAndTip(const QString &typeStr,bool useChecksum)
 {
-    qDebug()<<"typeStr:"<<typeStr;
+    //qDebug()<<"typeStr:"<<typeStr;
     QRegExp dataRegExp;
     QString errorTip;
     if(typeStr == "CAN STD")
@@ -2377,6 +2384,7 @@ void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
         return;
     //qDebug()<<"topItem->text(0):"<<topItem->text(0);
     auto childCount{topItem->childCount()};
+    //qDebug()<<"names:";
     for(int i{childCount};i>0;--i)
     {
         auto child{topItem->takeChild(i-1)};
@@ -2392,12 +2400,14 @@ void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
         //QMetaObject::invokeMethod(ui->groupBox_curDevice,"setEnabled",Q_ARG(bool,false));
         return;
     }
+    //qDebug()<<"names:"<<names;
     auto nameList{names.split(',')};
     foreach(const auto &itemName,nameList)
     {
         auto item{new QTreeWidgetItem(topItem,1)};
         item->setText(0,itemName);
     }
+    on_treeWidget_itemClicked(ui->treeWidget->topLevelItem(0), 0);
 }
 
 void DeviceConfig::onDevCbIdxChange()
@@ -2412,10 +2422,6 @@ void DeviceConfig::onDevCbIdxChange()
 
 void DeviceConfig::onPortNameChanged(const QString &text)
 {
-    qDebug()<<"ui->tblPeriodicMsg->rowCount():"<<ui->tblPeriodicMsg->rowCount();
-    //    if(ui->treeWidget->currentIndex().row()!=kCyclicMessage)
-    //        return;
-    qDebug()<<"ui->tblPeriodicMsg->rowCount()0:"<<ui->tblPeriodicMsg->rowCount();
     if(!text.isEmpty())
     {
         Channel::ChannelType type = Channel::getTypeByStr(text);
@@ -2438,7 +2444,6 @@ void DeviceConfig::onPortNameChanged(const QString &text)
             cb->addItems(itemList);
         }
     }
-    //queryCyclicMesssage();
 }
 
 void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
