@@ -20,6 +20,7 @@ public:
     ~DatabasePage();
 
     void resetDbFilePath(const QMap<QString,QString> &pathMap);
+    void clearAllPathDisp();
 
 private slots:
     void onCanNumChange(int num);
@@ -28,6 +29,7 @@ private slots:
     void onEthNumChange(int num);
 
     void on_closeBtn_clicked();
+
 
 private:
     void setControlRowNum(Channel::ChannelType type,QVBoxLayout *layout,const QString &prefix,int num);

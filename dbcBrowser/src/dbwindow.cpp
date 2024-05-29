@@ -641,7 +641,12 @@ void DbWindow::insertSignalAttributesValue2Model(
     }
     m_modelTable->setItem(row, col++, item);
 
-    item = new QStandardItem(QString::number(pSignal->startBit, 10));
+    /// @date: 2024.05.29 change by mahg
+    /// @brief:我们软件显示的startbit和 canoe显示的不一致，通过算法，处理，显示一致
+//    item = new QStandardItem(QString::number(pSignal->startBit, 10));
+    //改为
+    item = new QStandardItem(QString::number(pSignal->getSignalRealStartBit(), 10));
+    //--------------------------------
     m_modelTable->setItem(row, col++, item);
 /*
     if (pMessage->transmitter.empty())

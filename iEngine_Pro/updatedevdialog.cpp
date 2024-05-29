@@ -120,7 +120,7 @@ void UpdateDevDialog::dealDevUnswer(UPGRADESTEP fucntion, quint8 code)
                 emit stopWait();
             }
             else
-                startWriteTime(1000);
+                startWriteTime(3000);
         }
 
     else
@@ -424,7 +424,7 @@ void UpdateDevDialog::runUpdate()
     BusnessDataPacket::packBunessData(*md5code,0xae,0x80,0xee);
     Wizbus4CommProtocol::packDataToDev(*md5code,0,false,false,num);
     QMetaObject::invokeMethod(p_client,"sendUpdateDataToDev",Q_ARG(PByteArr,md5code));
-    QMetaObject::invokeMethod(this,"startWaitHandShakeAnswer",Q_ARG(int,2000));
+    QMetaObject::invokeMethod(this,"startWaitHandShakeAnswer",Q_ARG(int,4000));
     QMetaObject::invokeMethod(this,"setStep",Q_ARG(int,3));
     loop.exec();
     if(devRunRet)

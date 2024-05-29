@@ -117,6 +117,13 @@ public:
      */
     double physicalToRawValue(double physicalValue) const;
 
+    /// @date: 2024.05.29 change by mahg
+    /// @brief:获取在CANOE软件中显示的startbit
+    int getStartBitCanoe(int dbcStartBit,int bitLeng)const;
+    /// @date: 2024.05.29 change by mahg
+    /// @brief:我们软件显示的startbit和 canoe显示的不一致，通过算法，处理，显示一致
+    int getSignalRealStartBit()const;
+
 #if 0
     /**
      * @brief Get minimum Physical Value

@@ -152,8 +152,8 @@ WB_SHARED_EXPORT int  wbRebootDevice(const wb_int8_t *devName);
 /*!
  *  Get the chn state of a device.
  * \param@in devName: the device's name to be operate
- * \param@in/out crc: a pointer of a byte array and function will put the state in it.
- * \param@in/out leng: input the array size and output the real state size.
+ * \param@in/out state: a pointer of a byte array and function will put the state in it.
+ * \param@in/out len: input the array size and output the real state size.
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbGetDevChnState(const wb_int8_t *devName,wb_uint8_t* state,wb_uint8_t* len);

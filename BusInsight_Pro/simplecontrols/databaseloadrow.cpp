@@ -69,6 +69,11 @@ void DatabaseLoadRow::unloadDbFile()
     m_pathLineEdit->clear();
 }
 
+void DatabaseLoadRow::clearPathDisp()
+{
+   m_pathLineEdit->clear();
+}
+
 void DatabaseLoadRow::onLoadBtnClicked()
 {
     QString caption;

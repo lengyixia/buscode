@@ -331,6 +331,36 @@ double Signal::physicalToRawValue(double physicalValue) const
     return (physicalValue - offset) / factor;
 }
 
+int Signal::getSignalRealStartBit() const
+{
+    return getStartBitCanoe(startBit,bitSize);
+}
+
+int Signal::getStartBitCanoe(int dbcStartBit,int bitLeng) const
+{
+    int startPositionByte=dbcStartBit/8;
+    int startPostionByteRightBitNum=startPositionByte*8;
+    if(dbcStartBit-bitLeng+1>=startPostionByteRightBitNum)//没有跨字节
+    {
+        return dbcStartBit-bitLeng+1;
+    }
+    else//跨字节了
+    {
+      int bitInStartLine=  dbcStartBit-startPositionByte*8+1;//本行用去了多少字节
+      int bitLeft=bitLeng-bitInStartLine;//还剩多少字节
+      bool notIntergerByte=(bitLeft%8!=0); //剩下的是否是整数字节
+      int bitLeftNeedBytes=bitLeft/8+notIntergerByte;//剩下的需要占用几个字节
+
+      //计算出来要用的最后一行的最左边的bit 序号
+      int bitLftLastLineLeftBitNumber=startPositionByte*8+bitLeftNeedBytes*8+8-1;
+      //计算出来最后一行需要占用多少bit
+      int bitLeftInLastLine=bitLeft-(bitLeftNeedBytes-1)*8;
+
+      return bitLftLastLineLeftBitNumber-bitLeftInLastLine+1;
+
+    }
+}
+
 double Signal::minimumPhyValue(bool isOutputDirectly) const
 {
     if ((minimumPhysicalValue) || (isOutputDirectly))

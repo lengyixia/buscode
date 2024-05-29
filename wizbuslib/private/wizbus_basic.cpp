@@ -446,3 +446,13 @@ int wbSendChnSetCmd(const wb_int8_t *chnName, const wb_uint8_t *cmd, wb_uint16_t
     wbByteArray data(cmd,cmd+cmdLen);
     return Usermanager->sendChnSetCommand(name,NOT_CERTAIN,data,false);
 }
+
+int wbSetCycleMsgInHw_2(const wb_int8_t *chnName, wb_int16_t index, wb_uint16_t cycle, wb_uint16_t delay, MessageID id, wb_uint16_t dataLen, wb_uint8_t *dataPtr, OPTION option)
+{
+    TxDataMessage msg;
+    msg.m_Id=id;
+    msg.dataLen=dataLen;
+    msg.data=dataPtr;
+    msg.option=option;
+    return wbSetCycleMsgInHw(chnName,index,cycle,delay,&msg);
+}

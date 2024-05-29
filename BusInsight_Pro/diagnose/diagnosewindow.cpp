@@ -408,7 +408,7 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
         QByteArray name=obj.getRealName(ui->busCanChannel->currentText()).toLatin1();
         if(name.isEmpty())
         {
-            emit showDiagnoseError("运行诊断错误,请绑定端口");
+            emit showDiagnoseError(tr("Run diagnostic fail,please bind a port!"));
             return ;
         }
         wbSetDoCanIds(name.data(),ui->leTxReqId->text().toInt(nullptr,16),ui->leRxId->text().toInt(nullptr,16));
@@ -763,7 +763,6 @@ void DiagnoseWindow::on_leTxReqId_editingFinished()
     docanSetting.requestId=ui->leTxReqId->text();
 }
 
-
 void DiagnoseWindow::on_leRxId_editingFinished()
 {
     docanSetting.responseId=ui->leRxId->text();
@@ -1068,9 +1067,9 @@ void DiagnoseWindow::requestDiagnose()
 {
     DeviceLinkManager &obj =  AppSingleton<DeviceLinkManager>::instance();
     QString name=obj.getRealName(ui->protocalBox->currentIndex()==0?ui->busCanChannel->currentText():ui->busLinChannel->currentText());
-    if(name.isEmpty()&&ui->protocalBox->currentIndex()==2)
+    if(name.isEmpty()&&ui->protocalBox->currentIndex()!=2)
     {
-        emit showDiagnoseError("运行诊断错误,请绑定端口");
+        emit showDiagnoseError(tr("Run diagnostic fail,please bind a port!"));
         return ;
     }
     ServiceBase* base=qobject_cast<ServiceBase*>(sender());
@@ -1084,9 +1083,9 @@ bool DiagnoseWindow::getneededInfo(QString &name, int & proto, int & option)
 {
     DeviceLinkManager &obj =  AppSingleton<DeviceLinkManager>::instance();
     name=obj.getRealName(ui->protocalBox->currentIndex()==0?ui->busCanChannel->currentText():ui->busLinChannel->currentText());
-    if(name.isEmpty()&&ui->protocalBox->currentIndex()==2)
+    if(name.isEmpty()&&ui->protocalBox->currentIndex()!=2)
     {
-        emit showDiagnoseError("运行诊断错误,请绑定端口");
+        emit showDiagnoseError(tr("Run diagnostic fail,please bind a port!"));
         return false;
     }
     proto=ui->protocalBox->currentIndex();

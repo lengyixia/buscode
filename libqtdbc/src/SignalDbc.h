@@ -117,6 +117,11 @@ public:
      */
     double physicalToRawValue(double physicalValue) const;
 
+    int getSignalRealStartBit() const;
+
+    int getStartBitCanoe(int dbcStartBit,int bitLeng) const;
+
+
 #if 0
     /**
      * @brief Get minimum Physical Value

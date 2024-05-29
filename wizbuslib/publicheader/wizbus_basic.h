@@ -183,6 +183,16 @@ WB_SHARED_EXPORT int    wbSetCycleMsgInHw(const wb_int8_t *chnName,
                                           TxDataMessage* message
                                           );
 
+WB_SHARED_EXPORT int    wbSetCycleMsgInHw_2(const wb_int8_t *chnName,
+                                          wb_int16_t  index,
+                                          wb_uint16_t cycle,
+                                          wb_uint16_t delay,
+                                          MessageID  id,
+                                          wb_uint16_t  dataLen,
+                                          wb_uint8_t* dataPtr,
+                                          OPTION option
+                                          );
+
 /*!
  *  Enable periodic messages
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'

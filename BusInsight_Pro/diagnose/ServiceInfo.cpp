@@ -629,7 +629,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
     {
         QByteArray data=getTxData();
         int ret;
-        QMetaObject::invokeMethod(m_window,"sendDoipData",Qt::BlockingQueuedConnection,
+        QMetaObject::invokeMethod(m_window,"sendDoipData",
                                   Q_RETURN_ARG(int,ret),
                                   Q_ARG(const QByteArray&,data));
 

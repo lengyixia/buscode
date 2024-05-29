@@ -161,7 +161,7 @@ void Dialog_Message::updateTableViewSignals()
         }
         m_modelSignals->setItem(row, col++, item);
 
-        item = new QStandardItem(QString::number(pSignal->startBit, 10));
+        item = new QStandardItem(QString::number(pSignal->getSignalRealStartBit(), 10));
         m_modelSignals->setItem(row, col++, item);
 
         item = new QStandardItem(QString::number(pSignal->bitSize, 10));

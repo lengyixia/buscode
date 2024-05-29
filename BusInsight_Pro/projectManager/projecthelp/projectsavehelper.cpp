@@ -84,6 +84,8 @@ bool ProjectSaveHelper::newProject()
     closeDialog(m_mainWindow->databasepage);
     closeDialog(m_mainWindow->m_devConfig);
 
+    m_mainWindow->databasepage->clearAllPathDisp();
+
     //清空channel、mapping和database的设置
     ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
     proObj.resetChannelNum(Channel::CanChannel,2);
@@ -101,6 +103,7 @@ bool ProjectSaveHelper::newProject()
 
     DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
     dbObj.unLoadAllDatabases();
+
 
     //清空保存的指针
     m_traceList.clear();

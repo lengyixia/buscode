@@ -333,7 +333,7 @@ MainWindow::MainWindow(QWidget *parent)
         //诊断
         //diagsession
         ui->diagnoseTask->setImagePath(":/resource/mainwindow/diagnoseWin.png");
-        ui->diagnoseTask->setImagePosition(25);
+        ui->diagnoseTask->setImagePosition(20);
 
         //自动测试
         ui->pythonWBtn->setImagePath(":/resource/mainwindow/sapyWin.png");
@@ -394,7 +394,7 @@ MainWindow::MainWindow(QWidget *parent)
             bt->setBorderRadios(15);
             bt->setColor("#DEDEDE","#BEBEBE","#F9A726","#55ff7f");
             bt->setDeWidth(5);
-            bt->setImagePosition(18);
+            bt->setImagePosition(13);
             bt->setBorderWidth(2);
             bt->setFont(ft);
         }
@@ -1217,13 +1217,13 @@ void MainWindow::on_projectStartBtn_clicked()
         //如果绑定的channel数量不等于项目的channel数量，需要提示
         if(proObj.getAllProjectChnNum() != AppSingleton<DeviceLinkManager>::instance().getValidChnNum())
         {
-            QString title = "Please confirm start";
-            QString content = "Detected unbind ports in the project,do you want to continue starting the project?";
+            QString title = "Confirm";
+            QString content = "No ports binded in the project. Do you want to continue??";
             ButtonNames list;
             if(isChinese)
             {
-                title = "请确认运行项目";
-                content = "检测到有未绑定的端口,您需要继续启动该项目吗？";
+                title = "确认";
+                content = "检测到有未绑定的端口,您要继续启动该项目吗？";
                 list<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::No);
 
             }
@@ -1550,6 +1550,7 @@ pythonConsoleWindow *MainWindow::mconsoleWindow() const
 {
     return consoleWindow;
 }
+
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {

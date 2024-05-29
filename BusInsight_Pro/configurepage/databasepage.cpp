@@ -87,6 +87,12 @@ void DatabasePage::on_closeBtn_clicked()
     close();
 }
 
+void DatabasePage::clearAllPathDisp()
+{
+    for(auto& p:m_dbLoadRowList)
+        p->clearPathDisp();
+}
+
 //传入协议类型前缀(如CAN、LIN等)和接口数量
 //将加载数据库控件的行数增加或缩减至该数量
 void DatabasePage::setControlRowNum(Channel::ChannelType type, QVBoxLayout *layout, const QString &prefix, int num)
