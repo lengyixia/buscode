@@ -269,7 +269,7 @@ void TracePage::addsignalDataWindow(const QString &winName, const QString &signa
 
 void TracePage::searchText(bool findNext)
 {
-    if(!m_pauseAct->isChecked())
+    if(!m_pauseAct->isChecked() && !m_foldAct->isChecked())
     {
         AppMessageBox::information(this,tr("Tip"),tr("The search function only supports use in pause mode."));
         return;

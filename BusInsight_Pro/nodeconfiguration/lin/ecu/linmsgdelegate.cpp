@@ -21,7 +21,14 @@ QWidget *LinMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     {
         case LinMsgColumn::Id:
         {
-            editor = new QLineEdit(parent);
+            /// @date: 2024.05.30 change by jyq
+            /// @brief:增加输入限制
+            QLineEdit *lineEdit = new QLineEdit(parent);
+            QRegularExpressionValidator *validator = new QRegularExpressionValidator(QRegularExpression("^[0-3][0-9a-fA-F]*$"), lineEdit);
+            lineEdit->setValidator(validator);
+            editor = lineEdit;
+
+            //editor = new QLineEdit(parent);
             break;
         }
         case LinMsgColumn::Channel:
