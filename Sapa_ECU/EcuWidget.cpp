@@ -15,6 +15,8 @@
 #include<QMessageBox>
 #include<QFileDialog>
 #include<QTimer>
+#include<QNetworkInterface>
+#include<QNetworkDatagram>
 
 EcuWidget::EcuWidget(QWidget *parent)
     : QWidget(parent)
@@ -30,6 +32,8 @@ EcuWidget::EcuWidget(QWidget *parent)
     initUi();
     loadSetting();
     initDevice();
+
+    connect(&m_udpSocket,&QUdpSocket::readyRead,this,&EcuWidget::onUdpReadyRead);
 }
 
 EcuWidget::~EcuWidget()
@@ -66,6 +70,7 @@ void EcuWidget::initUi()
     ui->tableWidget_canData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     ui->tableWidget_linData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     mp_cellEdtorDialog->setFont(this->font());
+    ui->comboBox_curIP->addItems(getAvailableIP());
 }
 
 void EcuWidget::loadSetting()
@@ -187,6 +192,8 @@ void EcuWidget::initDevice()
     sainfo<<"wbSetChnsChangeCallBackOBj:"<<setChChangedCallBackRet;
     auto getAvaliabeChnsRet{wbGetAvaliableChns(nullptr,0)};
     sainfo<<"wbGetAvaliableChns:"<<getAvaliabeChnsRet;
+
+
 }
 
 void EcuWidget::recvDoCanDataCallBack(wb_uint8_t* data, wb_uint16_t dataLen)
@@ -812,6 +819,20 @@ void EcuWidget::setSlaveNad(const char *chnName)
     }
 }
 
+QStringList EcuWidget::getAvailableIP()
+{
+    QStringList ipv4Andipv6;
+    QList<QHostAddress> interfaces{QNetworkInterface::allAddresses()};
+    foreach (const auto &address, interfaces)
+    {
+        if (address.protocol() == QAbstractSocket::IPv4Protocol)
+        {
+            ipv4Andipv6<< address.toString();
+        }
+    }
+    return ipv4Andipv6;
+}
+
 void EcuWidget::on_pushButton_clearLinRecv_clicked()
 {
     ui->textBrowser_linData->clear();
@@ -832,4 +853,128 @@ void EcuWidget::on_pushButton_linApply_clicked()
     setDoLinPadding(chnName.data());
     setDoLinStMin(chnName.data());
     setSlaveNad(chnName.data());
+}
+
+void EcuWidget::on_pushButton_listen_clicked()
+{
+    if (!m_udpSocket.bind(QHostAddress{ui->comboBox_curIP->currentText()}, 13400))
+    {
+        qDebug() << "Failed to bind to port 13400: " << m_udpSocket.errorString();
+        return;
+    }
+    qDebug() << "Listening on UDP port 13400...";
+}
+
+void EcuWidget::onUdpReadyRead()
+{
+    auto datagram{m_udpSocket.receiveDatagram(10*1024)};
+    auto data{datagram.data()};
+    ui->textBrowser_ipData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+data.toHex(' '));
+    if(!isHeaderRight(data))
+    {
+        sawarn<<"Wrong header.";
+    }
+
+}
+
+void EcuWidget::on_tableWidget_ipData_cellChanged(int row, int column)
+{
+    Q_UNUSED(row);
+    Q_UNUSED(column);
+    m_responseDataHash.clear();
+    for(int i{0};i<ui->tableWidget_canData->rowCount();++i)
+    {
+        if((ui->tableWidget_ipData->item(i,0)==nullptr)||(ui->tableWidget_ipData->item(i,1)==nullptr))
+            continue;
+        auto item0{ui->tableWidget_ipData->item(i,0)->text()};
+        auto item1{ui->tableWidget_ipData->item(i,1)->text()};
+        item0.remove(' ');
+        item0.remove(' ');
+        if(item0.isEmpty()||item1.isEmpty())
+            continue;
+        m_responseDataHash[item0]=item1;
+    }
+}
+
+bool EcuWidget::isHeaderRight(const QByteArray &data)
+{
+    if(data.length()<8)
+    {
+        sawarn<<"Frame length wrong.";
+        return false;
+    }
+    if(data[1]!=~data[0])
+    {
+        sawarn<<"Wrong protocol header.";
+        return false;
+    }
+
+    auto &&frameType{data.mid(2,2)};
+    if(!isAvailableFrameType(frameType))
+    {
+        sawarn<<"Wrong frame type.";
+         return false;
+    }
+    return true;
+}
+
+bool EcuWidget::isAvailableFrameType(const QByteArray &frameType)
+{
+    QDataStream in{frameType};
+    quint16 data{256};
+    in>>data;
+    switch (data)
+    {
+    case (quint16)FrameType::DenyType:
+    {
+        sabug<<"DenyType";
+        return true;
+    }
+    case (quint16)FrameType::IdentifyType:
+    {
+       sabug<<"IdentifyType";
+        return true;
+    }
+    case (quint16)FrameType::EidType:
+    {
+        sabug<<"EidType";
+        return true;
+    }
+    case (quint16)FrameType::VidType:
+    {
+        sabug<<"VidType";
+        return true;
+    }
+    case (quint16)FrameType::VResponseType:
+    {
+        sabug<<"VResponseType";
+        return true;
+    }
+    case (quint16)FrameType::ActivityType:
+    {
+        sabug<<"ActivityType";
+        return true;
+    }
+    case (quint16)FrameType::ActivityResponse:
+    {
+        sabug<<"ActivityResponse";
+        return true;
+    }
+    case (quint16)FrameType::OnlineType:
+    {
+        sabug<<"OnlineType";
+        return true;
+    }
+    case (quint16)FrameType::OnlineResponseType:
+    {
+        sabug<<"OnlineResponseType";
+        return true;
+    }
+    default:
+    {
+        sabug<<"default";
+        return false;
+    }
+    }
+
 }

@@ -8,6 +8,7 @@
 #include<QPointer>
 #include<QThread>
 #include<QSettings>
+#include<QUdpSocket>
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class EcuWidget; }
@@ -62,6 +63,24 @@ private:
     void setDoLinPadding(const char* chnName);//LIN数据填充
     void setDoLinStMin(const char* chnName);
      void setSlaveNad(const char* chnName);
+     //ip
+     QUdpSocket m_udpSocket;
+     enum class FrameType
+     {
+         DenyType=0x0000,
+         IdentifyType=0x0001,
+         EidType=0x0002,
+         VidType=0x0003,
+         VResponseType=0x0004,
+         ActivityType=0x0005,
+         ActivityResponse=0x0006,
+         OnlineType=0x0007,
+         OnlineResponseType=0x0008
+     };
+     QHash<QString,QString> m_ipResponseDataHash;
+     bool isHeaderRight(const QByteArray& data);
+     bool isAvailableFrameType( const QByteArray& frameType);
+     QStringList getAvailableIP();
 
 private slots:
     void onChNamesChanged(const char* nameList);//端口变化处理
@@ -77,5 +96,12 @@ private slots:
     void on_pushButton_clearLinRecv_clicked();
     void on_pushButton_apply_clicked();//can 应用按钮，所有设置点击应用后才会写到下位机
     void on_pushButton_linApply_clicked();
+
+    //ip
+    void on_pushButton_listen_clicked();
+    void onUdpReadyRead();
+    void on_tableWidget_ipData_cellChanged(int row, int column);//编辑表格后自动更新hash
+
+
 };
 #endif // ECUWIDGET_H
