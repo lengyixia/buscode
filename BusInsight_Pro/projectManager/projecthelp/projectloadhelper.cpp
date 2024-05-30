@@ -56,7 +56,7 @@ void ProjectLoadHelper::loadProject(const QString &path)
     //设置项目名称
     AppSingleton<ProjectObject>::instance().setProjectPath(path);
     QString projectName = filePathToProjectName(path);
-    m_mainWindow.setWindowTitle(QString("BusInsight: %1").arg(projectName));
+    m_mainWindow.setWindowTitle(QString("BusInsight_Pro: %1").arg(projectName));
     AppSingleton<ProjectObject>::instance().addHistoryPath(path);
     m_mainWindow.setRecentProjectAction();
 }
