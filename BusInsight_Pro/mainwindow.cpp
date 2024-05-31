@@ -84,12 +84,15 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
         {
             if(msw->widget() == widget) //存在
             {
+                QSize test = msw->size();
                 msw->showNormal();
+                msw->setWindowState(Qt::WindowActive); //使得该窗口置于最前（jyq）
+                msw->resize(test);
                 return;
             }
         }
         //执行到此，说明不存在，创建subwindow
-        WorkMdiSubWindow::createSubWindow(curArea,widget,size);
+        WorkMdiSubWindow::createSubWindow(curArea,widget,widget->size());
     });
 
     //连接‘×’按钮点击的信号
@@ -976,7 +979,7 @@ void MainWindow::newReplayWindow()
 
 void MainWindow::newCanPanelWindow()
 {
-    QString windowName = tr("Can Panel Window %1").arg(m_panelNum);
+    QString windowName = tr("CAN Panel Window %1").arg(m_panelNum);
     CanPanelWidget *c = new CanPanelWidget;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
     createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
@@ -1298,7 +1301,7 @@ void MainWindow::on_actionNew_Project_triggered()
     }
     mappingpage->autoBind();
     //----------------------------------
-    setWindowTitle("Businsight_Pro: New Project");
+    setWindowTitle("BusInsight_Pro: New Project");
 
     /// @date: 2024.03.26 change by jyq
     /// @brief:save一个项目以后，再new project
@@ -1536,7 +1539,7 @@ bool MainWindow::saveAsProject()
     {
         proName = proName.left(proName.size()-4);
     }
-    this->setWindowTitle("Businsight_Pro: "+proName);
+    this->setWindowTitle("BusInsight_Pro: "+proName);
 
     return true;
 }

@@ -28,17 +28,17 @@ EcuWidget::EcuWidget(QWidget *parent)
     setWindowTitle(tr("Sapa_ECU"));
     ui->tableWidget_canData->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->tableWidget_linData->setContextMenuPolicy(Qt::CustomContextMenu);
+    ui->tableWidget_ipData->setContextMenuPolicy(Qt::CustomContextMenu);
 
     initUi();
     loadSetting();
     initDevice();
-
     connect(&m_udpSocket,&QUdpSocket::readyRead,this,&EcuWidget::onUdpReadyRead);
+    connect(&m_tcpServer,&QTcpServer::newConnection,this,&EcuWidget::onNewConnection);
 }
 
 EcuWidget::~EcuWidget()
 {
-
     saveSetting();
     delete mp_setting;
     delete mp_cellEdtorDialog;
@@ -69,16 +69,16 @@ void EcuWidget::initUi()
 {
     ui->tableWidget_canData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     ui->tableWidget_linData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->tableWidget_ipData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     mp_cellEdtorDialog->setFont(this->font());
     ui->comboBox_curIP->addItems(getAvailableIP());
 }
 
 void EcuWidget::loadSetting()
 {
+    //can
     auto canID{mp_setting->value("m_responseDataHashID").toStringList()};
     auto canData{mp_setting->value("m_responseDataHashData").toStringList()};
-    auto linID{mp_setting->value("m_linResponseDataHashID").toStringList()};
-    auto linData{mp_setting->value("m_linResponseDataHashData").toStringList()};
     for(int i{0};i!=canID.length();++i)
     {
         ui->tableWidget_canData->insertRow(ui->tableWidget_canData->rowCount());
@@ -91,20 +91,6 @@ void EcuWidget::loadSetting()
         connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadResponseFromFile);
         ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1,2,selectFileBtn);
     }
-    for(int i{0};i!=linID.length();++i)
-    {
-        ui->tableWidget_linData->insertRow(ui->tableWidget_linData->rowCount());
-
-        auto column0item{new QTableWidgetItem{linID[i]}};
-        ui->tableWidget_linData->setItem(ui->tableWidget_linData->rowCount()-1,0,column0item);
-        auto column1item{new QTableWidgetItem{linData[i]}};
-        ui->tableWidget_linData->setItem(ui->tableWidget_linData->rowCount()-1,1,column1item);
-
-        auto selectFileBtn{new QPushButton{tr("打开文件")}};
-        connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadLinResponseFromFile);
-        ui->tableWidget_linData->setCellWidget(ui->tableWidget_linData->rowCount()-1,2,selectFileBtn);
-    }
-    //can
     auto requestID{mp_setting->value("requestID",2).toString()};
     ui->lineEdit_canRequestID->setText(requestID);
     auto responseID{mp_setting->value("responseID",1).toString()};
@@ -141,6 +127,22 @@ void EcuWidget::loadSetting()
     ui->lineEdit_STmin->setText(canSTmin);
 
     //lin
+    auto linID{mp_setting->value("m_linResponseDataHashID").toStringList()};
+    auto linData{mp_setting->value("m_linResponseDataHashData").toStringList()};
+
+    for(int i{0};i!=linID.length();++i)
+    {
+        ui->tableWidget_linData->insertRow(ui->tableWidget_linData->rowCount());
+
+        auto column0item{new QTableWidgetItem{linID[i]}};
+        ui->tableWidget_linData->setItem(ui->tableWidget_linData->rowCount()-1,0,column0item);
+        auto column1item{new QTableWidgetItem{linData[i]}};
+        ui->tableWidget_linData->setItem(ui->tableWidget_linData->rowCount()-1,1,column1item);
+
+        auto selectFileBtn{new QPushButton{tr("打开文件")}};
+        connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadLinResponseFromFile);
+        ui->tableWidget_linData->setCellWidget(ui->tableWidget_linData->rowCount()-1,2,selectFileBtn);
+    }
     auto linPadding{mp_setting->value("linPadding","FF").toString()};
     ui->lineEdit_linPadding->setText(linPadding);
     auto linSTmin{mp_setting->value("linSTmin","DD").toString()};
@@ -149,6 +151,32 @@ void EcuWidget::loadSetting()
     ui->lineEdit_slaveNad->setText(linSTmin);
     auto enableLinPadding{mp_setting->value("enableLinPadding",false).toBool()};
     ui->checkBox_linPadding->setChecked(enableLinPadding);
+
+    //ip
+    auto ipID{mp_setting->value("m_ipResponseDataHashID").toStringList()};
+    auto ipData{mp_setting->value("m_ipResponseDataHashData").toStringList()};
+
+    for(int i{0};i!=ipID.length();++i)
+    {
+        ui->tableWidget_ipData->insertRow(ui->tableWidget_ipData->rowCount());
+
+        auto column0item{new QTableWidgetItem{ipID[i]}};
+        ui->tableWidget_ipData->setItem(ui->tableWidget_ipData->rowCount()-1,0,column0item);
+        auto column1item{new QTableWidgetItem{ipData[i]}};
+        ui->tableWidget_ipData->setItem(ui->tableWidget_ipData->rowCount()-1,1,column1item);
+
+        auto selectFileBtn{new QPushButton{tr("打开文件")}};
+        connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadIpResponseFromFile);
+        ui->tableWidget_ipData->setCellWidget(ui->tableWidget_ipData->rowCount()-1,2,selectFileBtn);
+    }
+//    auto linPadding{mp_setting->value("linPadding","FF").toString()};
+//    ui->lineEdit_linPadding->setText(linPadding);
+//    auto linSTmin{mp_setting->value("linSTmin","DD").toString()};
+//    ui->lineEdit_linSTmin->setText(linSTmin);
+//    auto slaveNad{mp_setting->value("slaveNad","DD").toString()};
+//    ui->lineEdit_slaveNad->setText(linSTmin);
+//    auto enableLinPadding{mp_setting->value("enableLinPadding",false).toBool()};
+//    ui->checkBox_linPadding->setChecked(enableLinPadding);
 
 }
 
@@ -184,6 +212,12 @@ void EcuWidget::saveSetting()
     mp_setting->setValue("linSTmin",ui->lineEdit_linSTmin->text());
     mp_setting->setValue("slaveNad",ui->lineEdit_slaveNad->text());
     mp_setting->setValue("enableLinPadding",ui->checkBox_linPadding->isChecked());
+
+    //ip
+    QStringList ipID{m_ipResponseDataHash.keys()};
+    mp_setting->setValue("m_ipResponseDataHashID",ipID);
+    QStringList ipData{m_ipResponseDataHash.values()};
+    mp_setting->setValue("m_ipResponseDataHashData",ipData);
 }
 
 void EcuWidget::initDevice()
@@ -192,6 +226,7 @@ void EcuWidget::initDevice()
     sainfo<<"wbSetChnsChangeCallBackOBj:"<<setChChangedCallBackRet;
     auto getAvaliabeChnsRet{wbGetAvaliableChns(nullptr,0)};
     sainfo<<"wbGetAvaliableChns:"<<getAvaliabeChnsRet;
+
 
 
 }
@@ -869,6 +904,22 @@ QStringList EcuWidget::getAvailableIP()
     return ipv4Andipv6;
 }
 
+void EcuWidget::on_tableWidget_ipData_cellDoubleClicke(int row, int column)
+{
+    if(mp_cellEdtorDialog==nullptr)
+    {
+        sawarn<<"dialog null.";
+        return;
+    }
+    mp_cellEdtorDialog->setContent(ui->tableWidget_ipData->item(row,column)->text());
+    mp_cellEdtorDialog->setWindowTitle(tr("Cell(%1:%2)").arg(row).arg(column));
+    auto ret{mp_cellEdtorDialog->exec()};
+    if(ret==QDialog::Accepted)
+    {
+        ui->tableWidget_ipData->item(row,column)->setText(mp_cellEdtorDialog->getContent());
+    }
+}
+
 void EcuWidget::on_pushButton_clearLinRecv_clicked()
 {
     ui->textBrowser_linData->clear();
@@ -892,34 +943,162 @@ void EcuWidget::on_pushButton_linApply_clicked()
     setSlaveNad(chnName.data());
 }
 
-void EcuWidget::on_pushButton_listen_clicked()
+void EcuWidget::onLoadIpResponseFromFile()
 {
-    if (!m_udpSocket.bind(QHostAddress{ui->comboBox_curIP->currentText()}, 13400))
-    {
-        qDebug() << "Failed to bind to port 13400: " << m_udpSocket.errorString();
+    auto curRow{ui->tableWidget_ipData->currentRow()};
+    auto filePath{QFileDialog::getOpenFileName(this,tr("Select IP response file."),QDir::currentPath())};
+    if(filePath.isEmpty())
         return;
+    QFileInfo info{filePath};
+    QDir::setCurrent(info.path());
+
+    QFile responseFile{filePath};
+    if(!responseFile.open(QIODevice::ReadOnly))
+    {
+        QMessageBox::warning(this,tr("Warning!"),tr("Open file %1 failed！！！").arg(info.fileName()));
     }
-    qDebug() << "Listening on UDP port 13400...";
+
+    QString fileContent{responseFile.readAll()};
+    responseFile.close();
+    fileContent.remove("\r\n");
+    ui->tableWidget_ipData->item(curRow,1)->setText(fileContent);
 }
+
 
 void EcuWidget::onUdpReadyRead()
 {
     auto datagram{m_udpSocket.receiveDatagram(10*1024)};
     auto data{datagram.data()};
     ui->textBrowser_ipData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+data.toHex(' '));
-    if(!isHeaderRight(data))
+    auto&& senderIP{datagram.senderAddress()};
+    auto&& senderPort{datagram.senderPort()};
+
+    if(data.length()<8)
     {
-        sawarn<<"Wrong header.";
+        QString formatErrorStr{"02FD000000000100"};
+        auto formatErrorArray{QByteArray::fromHex(formatErrorStr.toLatin1())};
+        auto sendNum{m_udpSocket.writeDatagram(formatErrorArray,senderIP,senderPort)};
+        if(sendNum==formatErrorArray.length())
+        {
+             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+formatErrorArray.toHex(' ')+'\n');
+        }
+        sawarn<<"Frame length wrong.";
+        return;
+    }
+    if(data[1]!=(char)(~data[0]))
+    {
+        QString formatErrorStr{"02FD000000000100"};
+        auto formatErrorArray{QByteArray::fromHex(formatErrorStr.toLatin1())};
+        auto sendNum{m_udpSocket.writeDatagram(formatErrorArray,senderIP,senderPort)};
+        if(sendNum==formatErrorArray.length())
+        {
+             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+formatErrorArray.toHex(' ')+'\n');
+        }
+        sawarn<<"Wrong protocol header.";
+        return;
+    }
+    auto &&frameType{data.mid(2,2)};
+    QDataStream in{frameType};
+    quint16 frameTypeUint{256};
+    in>>frameTypeUint;
+    if(!isAvailableFrameType(frameTypeUint))
+    {
+        QString unknowFrameTypeStr{"02FD000000000101"};
+        auto unknowFrameTypeArray{QByteArray::fromHex(unknowFrameTypeStr.toLatin1())};
+        auto sendNum{m_udpSocket.writeDatagram(unknowFrameTypeArray,senderIP,senderPort)};
+        if(sendNum==unknowFrameTypeArray.length())
+        {
+             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+unknowFrameTypeArray.toHex(' ')+'\n');
+        }
+        sawarn<<"unknow frame type.";
+         return ;
     }
 
+    //QString frameTypeStr{frameType.toHex()};
+
+        QString response{"02fd000400000020"};
+        auto vin{ui->textEdit_vin->toPlainText()};
+        sabug<<"vin:"<<vin;
+        vin.remove('\n');
+        sabug<<"vin:"<<vin;
+//        if(vin.length()<34)
+//        {
+//            QString tmp{'0',34-vin.length()};
+//            vin.append(tmp);
+//        }
+//        else if(vin.length()>34)
+//        {
+//            vin.chop(vin.length()-34);
+//        }
+        response.append(vin);
+        response.append(ui->lineEdit_logicalAddress->text());
+        response.append(ui->lineEdit_eid->text());
+        response.append(ui->lineEdit_gid->text());
+        response.append(ui->lineEdit_furtherAction->text());
+        sabug<<"response:"<<response;
+        if(response.length()%2)
+        {
+            sawarn<<"wrong frame length.";\
+            return;
+            //response.insert(response.length()-1,QChar('0'));
+        }
+        auto respArray{QByteArray::fromHex(response.toLatin1())};
+        auto sendNum{m_udpSocket.writeDatagram(respArray,datagram.senderAddress(),datagram.senderPort())};
+        if(sendNum==respArray.length())
+        {
+             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
+        }
+
+}
+
+void EcuWidget::onTcpReadyRead()
+{
+    auto data{m_tcpSocket->readAll()};
+    ui->textBrowser_ipData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+data.toHex(' '));
+//    if(!isHeaderRight(data))
+//    {
+//        sawarn<<"Ivalid header.";
+//        return;
+//    }
+    auto &&frameType{data.mid(2,2)};
+    QString frameTypeStr{frameType.toHex()};
+    if(m_ipResponseDataHash.keys().contains(frameTypeStr))
+    {
+        auto response{QByteArray::fromHex("02fd8002")};
+        auto uiData{m_ipResponseDataHash[frameTypeStr]};
+        QDataStream out{response};
+
+
+        out<<uiData.length()/2;
+        qDebug()<<"response:"<<response;
+        if(response.length()%2)
+        {
+            response.insert(response.length()-1,QChar('0'));
+        }
+        qDebug()<<"response:"<<response;
+        response.append(QByteArray::fromHex(uiData.toLatin1()));
+        qDebug()<<"response:"<<response;
+        auto sendNum{m_tcpSocket->write(response)};
+        if(sendNum==response.length())
+        {
+             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+        }
+    }
+}
+
+void EcuWidget::onNewConnection()
+{
+    m_tcpSocket=m_tcpServer.nextPendingConnection();
+    connect(m_tcpSocket,&QTcpSocket::readyRead,this,&EcuWidget::onTcpReadyRead);
+    sabug<<"new connection";
 }
 
 void EcuWidget::on_tableWidget_ipData_cellChanged(int row, int column)
 {
     Q_UNUSED(row);
     Q_UNUSED(column);
-    m_responseDataHash.clear();
-    for(int i{0};i<ui->tableWidget_canData->rowCount();++i)
+    m_ipResponseDataHash.clear();
+    for(int i{0};i<ui->tableWidget_ipData->rowCount();++i)
     {
         if((ui->tableWidget_ipData->item(i,0)==nullptr)||(ui->tableWidget_ipData->item(i,1)==nullptr))
             continue;
@@ -929,8 +1108,30 @@ void EcuWidget::on_tableWidget_ipData_cellChanged(int row, int column)
         item0.remove(' ');
         if(item0.isEmpty()||item1.isEmpty())
             continue;
-        m_responseDataHash[item0]=item1;
+        m_ipResponseDataHash[item0]=item1;
     }
+}
+
+void EcuWidget::on_tableWidget_ipData_customContextMenuRequested(const QPoint &pos)
+{
+    auto item{ui->tableWidget_ipData->itemAt(pos)};
+    if(item==nullptr)
+    {
+        return;
+    }
+    QMenu menu{ui->tableWidget_ipData};
+    auto removeItemAction{new QAction{tr("Delete row"),ui->tableWidget_ipData}};
+    menu.addAction(removeItemAction);
+    connect(removeItemAction,&QAction::triggered,[&](){
+        ui->tableWidget_ipData->removeRow(item->row());
+        on_tableWidget_ipData_cellChanged(0,0);});
+
+    auto editItemAction{new QAction{tr("Edit"),ui->tableWidget_ipData}};
+    menu.addAction(editItemAction);
+    connect(editItemAction,&QAction::triggered,[&](){
+        on_tableWidget_ipData_cellDoubleClicke(item->row(),item->column());
+    });
+    menu.exec(QCursor::pos());
 }
 
 bool EcuWidget::isHeaderRight(const QByteArray &data)
@@ -940,14 +1141,16 @@ bool EcuWidget::isHeaderRight(const QByteArray &data)
         sawarn<<"Frame length wrong.";
         return false;
     }
-    if(data[1]!=~data[0])
+    if(data[1]!=(char)(~data[0]))
     {
         sawarn<<"Wrong protocol header.";
         return false;
     }
-
     auto &&frameType{data.mid(2,2)};
-    if(!isAvailableFrameType(frameType))
+    QDataStream in{frameType};
+    quint16 frameTypeUint{256};
+    in>>frameTypeUint;
+    if(!isAvailableFrameType(frameTypeUint))
     {
         sawarn<<"Wrong frame type.";
          return false;
@@ -955,12 +1158,10 @@ bool EcuWidget::isHeaderRight(const QByteArray &data)
     return true;
 }
 
-bool EcuWidget::isAvailableFrameType(const QByteArray &frameType)
+bool EcuWidget::isAvailableFrameType(const quint16 &frameType)
 {
-    QDataStream in{frameType};
-    quint16 data{256};
-    in>>data;
-    switch (data)
+
+    switch (frameType)
     {
     case (quint16)FrameType::DenyType:
     {
@@ -1007,6 +1208,13 @@ bool EcuWidget::isAvailableFrameType(const QByteArray &frameType)
         sabug<<"OnlineResponseType";
         return true;
     }
+    case (quint16)FrameType::DiagnosticSessionControl:
+    {
+        sabug<<"DiagnosticSessionControl";
+        return true;
+    }
+
+
     default:
     {
         sabug<<"default";
@@ -1014,4 +1222,53 @@ bool EcuWidget::isAvailableFrameType(const QByteArray &frameType)
     }
     }
 
+}
+
+void EcuWidget::on_pushButton_addNewIpResponse_clicked()
+{
+    ui->tableWidget_ipData->insertRow(ui->tableWidget_ipData->rowCount());
+
+    QString defaultRequestDada{tr("0001")};
+    auto column0item{new QTableWidgetItem{defaultRequestDada}};
+    ui->tableWidget_ipData->setItem(ui->tableWidget_ipData->rowCount()-1,0,column0item);
+    QString defaultResponseDada{tr("2233")};
+    auto column1item{new QTableWidgetItem{defaultResponseDada}};
+    ui->tableWidget_ipData->setItem(ui->tableWidget_ipData->rowCount()-1,1,column1item);
+
+    auto selectFileBtn{new QPushButton{tr("打开文件")}};
+    connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadIpResponseFromFile);
+    ui->tableWidget_ipData->setCellWidget(ui->tableWidget_ipData->rowCount()-1,2,selectFileBtn);
+}
+
+void EcuWidget::on_pushButton_clearIpRecv_clicked()
+{
+    ui->textBrowser_ipData->clear();
+}
+
+void EcuWidget::on_pushButton_listen_clicked(bool checked)
+{
+    if(checked)
+    {
+        if (!m_udpSocket.bind(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
+        {
+            qDebug() << "Failed to bind to port 13400: " << m_udpSocket.errorString();
+            return;
+        }
+        if (!m_tcpServer.listen(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
+        {
+            qDebug() << "TCP Failed listen to port 13400: " << m_udpSocket.errorString();
+            return;
+        }
+        qDebug() << "Listening on UDP port 13400...";
+    }
+    else
+    {
+        m_udpSocket.disconnectFromHost();
+        m_tcpServer.close();
+        if(m_tcpSocket!=nullptr)
+        {
+            m_tcpSocket->disconnectFromHost();
+            delete m_tcpSocket;
+        }
+    }
 }

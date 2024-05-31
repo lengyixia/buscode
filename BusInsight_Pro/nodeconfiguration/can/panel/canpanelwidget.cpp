@@ -13,6 +13,11 @@ CanPanelWidget::CanPanelWidget(QWidget *parent)
     m_configWidget->panelDisbale();
 }
 
+CanPanelWidget::~CanPanelWidget()
+{
+    sotpFunc();
+}
+
 void CanPanelWidget::updateSigValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
 {
     int j = sigName.indexOf("]");

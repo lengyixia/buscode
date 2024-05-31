@@ -939,6 +939,11 @@ void GraphicWidget::onPlotMousePress(QMouseEvent *event)
     double ratio = range / 40;
     double xVal = plot->axisRect(0)->axis(QCPAxis::atBottom)->pixelToCoord(event->x());
 
+    //拖动图像，可能测量数轴不会随同拖动，造成光标失去焦点，暂未复现（5.30）
+    qDebug() << __LINE__ << xVal;
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << xVal;
+
+
     if(m_line1V && fabs(xVal - m_line1V->point1->key()) < ratio)
     {
         setCursor(Qt::SizeHorCursor);

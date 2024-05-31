@@ -9,7 +9,9 @@
 #include<QThread>
 #include<QSettings>
 #include<QUdpSocket>
-
+#include<QTcpSocket>
+#include<QTcpServer>
+#include<QSharedPointer>
 QT_BEGIN_NAMESPACE
 namespace Ui { class EcuWidget; }
 QT_END_NAMESPACE
@@ -68,6 +70,8 @@ private:
      void setSlaveNad(const char* chnName);
      //ip
      QUdpSocket m_udpSocket;
+     QPointer<QTcpSocket> m_tcpSocket{nullptr};
+     QTcpServer m_tcpServer;
      enum class FrameType
      {
          DenyType=0x0000,
@@ -78,12 +82,14 @@ private:
          ActivityType=0x0005,
          ActivityResponse=0x0006,
          OnlineType=0x0007,
-         OnlineResponseType=0x0008
+         OnlineResponseType=0x0008,
+         DiagnosticSessionControl=0x8001
      };
      QHash<QString,QString> m_ipResponseDataHash;
      bool isHeaderRight(const QByteArray& data);
-     bool isAvailableFrameType( const QByteArray& frameType);
+     bool isAvailableFrameType( const quint16& frameType);
      QStringList getAvailableIP();
+     void on_tableWidget_ipData_cellDoubleClicke(int row, int column);
 
 private slots:
     void onChNamesChanged(const char* nameList);//端口变化处理
@@ -101,10 +107,14 @@ private slots:
     void on_pushButton_linApply_clicked();
 
     //ip
-    void on_pushButton_listen_clicked();
+    void onLoadIpResponseFromFile();
     void onUdpReadyRead();
+    void onTcpReadyRead();
+    void onNewConnection();
     void on_tableWidget_ipData_cellChanged(int row, int column);//编辑表格后自动更新hash
-
-
+    void on_tableWidget_ipData_customContextMenuRequested(const QPoint &pos);
+    void on_pushButton_addNewIpResponse_clicked();
+    void on_pushButton_clearIpRecv_clicked();
+    void on_pushButton_listen_clicked(bool checked);
 };
 #endif // ECUWIDGET_H
