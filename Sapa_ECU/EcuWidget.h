@@ -110,6 +110,8 @@ private slots:
     void onLoadIpResponseFromFile();
     void onUdpReadyRead();
     void onTcpReadyRead();
+    void activateResponse(const QByteArray& frame);
+    void diagnosticResponse(const QByteArray& frame);
     void onNewConnection();
     void on_tableWidget_ipData_cellChanged(int row, int column);//编辑表格后自动更新hash
     void on_tableWidget_ipData_customContextMenuRequested(const QPoint &pos);

@@ -169,14 +169,14 @@ void EcuWidget::loadSetting()
         connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadIpResponseFromFile);
         ui->tableWidget_ipData->setCellWidget(ui->tableWidget_ipData->rowCount()-1,2,selectFileBtn);
     }
-//    auto linPadding{mp_setting->value("linPadding","FF").toString()};
-//    ui->lineEdit_linPadding->setText(linPadding);
-//    auto linSTmin{mp_setting->value("linSTmin","DD").toString()};
-//    ui->lineEdit_linSTmin->setText(linSTmin);
-//    auto slaveNad{mp_setting->value("slaveNad","DD").toString()};
-//    ui->lineEdit_slaveNad->setText(linSTmin);
-//    auto enableLinPadding{mp_setting->value("enableLinPadding",false).toBool()};
-//    ui->checkBox_linPadding->setChecked(enableLinPadding);
+    //    auto linPadding{mp_setting->value("linPadding","FF").toString()};
+    //    ui->lineEdit_linPadding->setText(linPadding);
+    //    auto linSTmin{mp_setting->value("linSTmin","DD").toString()};
+    //    ui->lineEdit_linSTmin->setText(linSTmin);
+    //    auto slaveNad{mp_setting->value("slaveNad","DD").toString()};
+    //    ui->lineEdit_slaveNad->setText(linSTmin);
+    //    auto enableLinPadding{mp_setting->value("enableLinPadding",false).toBool()};
+    //    ui->checkBox_linPadding->setChecked(enableLinPadding);
 
 }
 
@@ -980,7 +980,7 @@ void EcuWidget::onUdpReadyRead()
         auto sendNum{m_udpSocket.writeDatagram(formatErrorArray,senderIP,senderPort)};
         if(sendNum==formatErrorArray.length())
         {
-             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+formatErrorArray.toHex(' ')+'\n');
+            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+formatErrorArray.toHex(' ')+'\n');
         }
         sawarn<<"Frame length wrong.";
         return;
@@ -992,7 +992,7 @@ void EcuWidget::onUdpReadyRead()
         auto sendNum{m_udpSocket.writeDatagram(formatErrorArray,senderIP,senderPort)};
         if(sendNum==formatErrorArray.length())
         {
-             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+formatErrorArray.toHex(' ')+'\n');
+            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+formatErrorArray.toHex(' ')+'\n');
         }
         sawarn<<"Wrong protocol header.";
         return;
@@ -1008,46 +1008,46 @@ void EcuWidget::onUdpReadyRead()
         auto sendNum{m_udpSocket.writeDatagram(unknowFrameTypeArray,senderIP,senderPort)};
         if(sendNum==unknowFrameTypeArray.length())
         {
-             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+unknowFrameTypeArray.toHex(' ')+'\n');
+            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+unknowFrameTypeArray.toHex(' ')+'\n');
         }
         sawarn<<"unknow frame type.";
-         return ;
+        return ;
     }
 
     //QString frameTypeStr{frameType.toHex()};
 
-        QString response{"02fd000400000020"};
-        auto vin{ui->textEdit_vin->toPlainText()};
-        sabug<<"vin:"<<vin;
-        vin.remove('\n');
-        sabug<<"vin:"<<vin;
-//        if(vin.length()<34)
-//        {
-//            QString tmp{'0',34-vin.length()};
-//            vin.append(tmp);
-//        }
-//        else if(vin.length()>34)
-//        {
-//            vin.chop(vin.length()-34);
-//        }
-        response.append(vin);
-        response.append(ui->lineEdit_logicalAddress->text());
-        response.append(ui->lineEdit_eid->text());
-        response.append(ui->lineEdit_gid->text());
-        response.append(ui->lineEdit_furtherAction->text());
-        sabug<<"response:"<<response;
-        if(response.length()%2)
-        {
-            sawarn<<"wrong frame length.";\
-            return;
-            //response.insert(response.length()-1,QChar('0'));
-        }
-        auto respArray{QByteArray::fromHex(response.toLatin1())};
-        auto sendNum{m_udpSocket.writeDatagram(respArray,datagram.senderAddress(),datagram.senderPort())};
-        if(sendNum==respArray.length())
-        {
-             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
-        }
+    QString response{"02fd000400000020"};
+    auto vin{ui->textEdit_vin->toPlainText()};
+    sabug<<"vin:"<<vin;
+    vin.remove('\n');
+    sabug<<"vin:"<<vin;
+    //        if(vin.length()<34)
+    //        {
+    //            QString tmp{'0',34-vin.length()};
+    //            vin.append(tmp);
+    //        }
+    //        else if(vin.length()>34)
+    //        {
+    //            vin.chop(vin.length()-34);
+    //        }
+    response.append(vin);
+    response.append(ui->lineEdit_logicalAddress->text());
+    response.append(ui->lineEdit_eid->text());
+    response.append(ui->lineEdit_gid->text());
+    response.append(ui->lineEdit_furtherAction->text());
+    sabug<<"response:"<<response;
+    if(response.length()%2)
+    {
+        sawarn<<"wrong frame length.";\
+        return;
+        //response.insert(response.length()-1,QChar('0'));
+    }
+    auto respArray{QByteArray::fromHex(response.toLatin1())};
+    auto sendNum{m_udpSocket.writeDatagram(respArray,datagram.senderAddress(),datagram.senderPort())};
+    if(sendNum==respArray.length())
+    {
+        ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
+    }
 
 }
 
@@ -1055,20 +1055,56 @@ void EcuWidget::onTcpReadyRead()
 {
     auto data{m_tcpSocket->readAll()};
     ui->textBrowser_ipData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+data.toHex(' '));
-//    if(!isHeaderRight(data))
-//    {
-//        sawarn<<"Ivalid header.";
-//        return;
-//    }
+    //    if(!isHeaderRight(data))
+    //    {
+    //        sawarn<<"Ivalid header.";
+    //        return;
+    //    }
     auto &&frameType{data.mid(2,2)};
     QString frameTypeStr{frameType.toHex()};
+    QDataStream in{frameType};
+    quint16 frameTypeUint{256};
+    in>>frameTypeUint;
+    switch (frameTypeUint)
+    {
+    case (quint16)FrameType::ActivityType:
+    {
+        sabug<<"ActivityType";
+        activateResponse(data);
+        break;
+    }
+    case (quint16)FrameType::ActivityResponse:
+    {
+        sabug<<"ActivityResponse";
+        break;
+    }
+    case (quint16)FrameType::OnlineType:
+    {
+        sabug<<"OnlineType";
+        break;
+    }
+    case (quint16)FrameType::OnlineResponseType:
+    {
+        sabug<<"OnlineResponseType";
+        break;
+    }
+    case (quint16)FrameType::DiagnosticSessionControl:
+    {
+        sabug<<"DiagnosticSessionControl";
+        diagnosticResponse(data);
+        break;
+    }
+
+    default:
+    {
+        sabug<<"default";
+    }
+    }
     if(m_ipResponseDataHash.keys().contains(frameTypeStr))
     {
         auto response{QByteArray::fromHex("02fd8002")};
         auto uiData{m_ipResponseDataHash[frameTypeStr]};
         QDataStream out{response};
-
-
         out<<uiData.length()/2;
         qDebug()<<"response:"<<response;
         if(response.length()%2)
@@ -1081,7 +1117,91 @@ void EcuWidget::onTcpReadyRead()
         auto sendNum{m_tcpSocket->write(response)};
         if(sendNum==response.length())
         {
-             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+        }
+    }
+}
+
+void EcuWidget::activateResponse(const QByteArray& frame)
+{
+    auto response{QByteArray::fromHex("02fd000600000009")};
+    response.append(frame.mid(8,2));//external SA
+    response.append(QByteArray::fromHex((ui->lineEdit_sourceAddress->text()+"10ffffffff").toLatin1()));//activating success
+    qDebug()<<"response:"<<response;
+//    if(response.length()%2)
+//    {
+//        response.append(QChar('f'));
+//    }
+//    qDebug()<<"response:"<<response;
+    auto sendNum{m_tcpSocket->write(response)};
+    if(sendNum==response.length())
+    {
+        ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+    }
+}
+
+void EcuWidget::diagnosticResponse(const QByteArray &frame)
+{
+    auto &&frameType{frame.mid(2,2)};
+    QString frameTypeStr{frameType.toHex()};
+    QDataStream in{frameType};
+    quint16 frameTypeUint{256};
+    in>>frameTypeUint;
+
+    auto &&externalSA{frame.mid(8,2)};
+    QDataStream in0{externalSA};
+    quint16 externalSAInt{256};
+    in0>>externalSAInt;
+
+    auto &&externalTA{frame.mid(8,2)};
+    QDataStream in1{externalTA};
+    quint16 externalTAInt{256};
+    in0>>externalTAInt;
+    QString ackCode;
+    if(externalSAInt!=ui->lineEdit_sourceAddress->text().toUInt(nullptr,16))
+    {
+        ackCode="02";
+    }
+    else if(externalTAInt!=ui->lineEdit_targetAddress->text().toUInt(nullptr,16))
+    {
+        ackCode="03";
+    }
+    else if(m_ipResponseDataHash.keys().contains(frameTypeStr))
+    {
+        ackCode="00";
+    }
+    else
+    {
+       ackCode="06";
+    }
+    if(m_ipResponseDataHash.keys().contains(frameTypeStr)&&ackCode=="00")
+    {
+        auto response{QByteArray::fromHex("02fd8002")};
+        auto userDataStr{ui->lineEdit_sourceAddress->text()+ui->lineEdit_targetAddress->text()+ackCode+m_ipResponseDataHash[frameTypeStr]};
+        auto userData{QByteArray::fromHex(userDataStr.toLatin1())};
+        QDataStream out{response};//***
+        out<<userData.length();
+        out<<userData;
+        sabug<<"response:"<<response;
+        auto sendNum{m_tcpSocket->write(response)};
+        if(sendNum==response.length())
+        {
+            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+        }
+    }
+    else
+    {
+        auto response{QByteArray::fromHex("02fd8003")};
+        auto userDataStr{ui->lineEdit_sourceAddress->text()+ui->lineEdit_targetAddress->text()+ackCode};
+        auto userData{QByteArray::fromHex(userDataStr.toLatin1())};
+        QDataStream out{response};
+        out<<userData.length();
+        out<<userData;
+        sabug<<"response:"<<response;
+        auto sendNum{m_tcpSocket->write(response)};
+        if(sendNum==response.length())
+        {
+            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
         }
     }
 }
@@ -1153,7 +1273,7 @@ bool EcuWidget::isHeaderRight(const QByteArray &data)
     if(!isAvailableFrameType(frameTypeUint))
     {
         sawarn<<"Wrong frame type.";
-         return false;
+        return false;
     }
     return true;
 }
@@ -1170,7 +1290,7 @@ bool EcuWidget::isAvailableFrameType(const quint16 &frameType)
     }
     case (quint16)FrameType::IdentifyType:
     {
-       sabug<<"IdentifyType";
+        sabug<<"IdentifyType";
         return true;
     }
     case (quint16)FrameType::EidType:
