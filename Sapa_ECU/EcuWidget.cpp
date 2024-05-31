@@ -33,15 +33,12 @@ EcuWidget::EcuWidget(QWidget *parent)
     initUi();
     loadSetting();
     initDevice();
-
     connect(&m_udpSocket,&QUdpSocket::readyRead,this,&EcuWidget::onUdpReadyRead);
-
     connect(&m_tcpServer,&QTcpServer::newConnection,this,&EcuWidget::onNewConnection);
 }
 
 EcuWidget::~EcuWidget()
 {
-
     saveSetting();
     delete mp_setting;
     delete mp_cellEdtorDialog;
@@ -936,12 +933,50 @@ void EcuWidget::onUdpReadyRead()
     auto datagram{m_udpSocket.receiveDatagram(10*1024)};
     auto data{datagram.data()};
     ui->textBrowser_ipData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+data.toHex(' '));
-    if(!isHeaderRight(data))
+    auto&& senderIP{datagram.senderAddress()};
+    auto&& senderPort{datagram.senderPort()};
+
+    if(data.length()<8)
     {
-        sawarn<<"Ivalid header.";
+        QString formatErrorStr{"02FD000000000100"};
+        auto formatErrorArray{QByteArray::fromHex(formatErrorStr.toLatin1())};
+        auto sendNum{m_udpSocket.writeDatagram(formatErrorArray,senderIP,senderPort)};
+        if(sendNum==formatErrorArray.length())
+        {
+             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+formatErrorArray.toHex(' ')+'\n');
+        }
+        sawarn<<"Frame length wrong.";
+        return;
+    }
+    if(data[1]!=(char)(~data[0]))
+    {
+        QString formatErrorStr{"02FD000000000100"};
+        auto formatErrorArray{QByteArray::fromHex(formatErrorStr.toLatin1())};
+        auto sendNum{m_udpSocket.writeDatagram(formatErrorArray,senderIP,senderPort)};
+        if(sendNum==formatErrorArray.length())
+        {
+             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+formatErrorArray.toHex(' ')+'\n');
+        }
+        sawarn<<"Wrong protocol header.";
         return;
     }
     auto &&frameType{data.mid(2,2)};
+    QDataStream in{frameType};
+    quint16 frameTypeUint{256};
+    in>>frameTypeUint;
+    if(!isAvailableFrameType(frameTypeUint))
+    {
+        QString unknowFrameTypeStr{"02FD000000000101"};
+        auto unknowFrameTypeArray{QByteArray::fromHex(unknowFrameTypeStr.toLatin1())};
+        auto sendNum{m_udpSocket.writeDatagram(unknowFrameTypeArray,senderIP,senderPort)};
+        if(sendNum==unknowFrameTypeArray.length())
+        {
+             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+unknowFrameTypeArray.toHex(' ')+'\n');
+        }
+        sawarn<<"unknow frame type.";
+         return ;
+    }
+
     QString frameTypeStr{frameType.toHex()};
     if(m_ipResponseDataHash.keys().contains(frameTypeStr))
     {
