@@ -31,7 +31,7 @@
       </font>
      </property>
      <property name="currentIndex">
-      <number>2</number>
+      <number>0</number>
      </property>
      <widget class="QWidget" name="widget_canEcu">
       <attribute name="title">
@@ -41,48 +41,58 @@
        <item>
         <widget class="QGroupBox" name="groupBox_canSetting">
          <property name="title">
-          <string>参数设置</string>
+          <string>Protocol Settings</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_5">
           <item>
            <layout class="QFormLayout" name="formLayout">
-            <item row="0" column="0">
+            <item row="1" column="0">
              <widget class="QLabel" name="Label_currentPort">
               <property name="text">
-               <string>端口：</string>
+               <string>Channel:</string>
               </property>
              </widget>
             </item>
-            <item row="0" column="1">
+            <item row="1" column="1">
              <widget class="QComboBox" name="comboBox_curCanPort"/>
             </item>
-            <item row="1" column="0">
+            <item row="2" column="0">
              <widget class="QLabel" name="label_canRequestID">
               <property name="text">
                <string>RquestID:</string>
               </property>
              </widget>
             </item>
-            <item row="1" column="1">
+            <item row="2" column="1">
              <widget class="QLineEdit" name="lineEdit_canRequestID">
               <property name="text">
                <string>2</string>
               </property>
              </widget>
             </item>
-            <item row="2" column="0">
+            <item row="3" column="0">
              <widget class="QLabel" name="label_canResponseID">
               <property name="text">
                <string>ResponseID:</string>
               </property>
              </widget>
             </item>
-            <item row="2" column="1">
+            <item row="3" column="1">
              <widget class="QLineEdit" name="lineEdit_canResponseID">
               <property name="text">
                <string>1</string>
               </property>
              </widget>
+            </item>
+            <item row="0" column="0">
+             <widget class="QLabel" name="label_20">
+              <property name="text">
+               <string>Baudrate:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QComboBox" name="comboBox_canBaudrate"/>
             </item>
            </layout>
           </item>
@@ -101,6 +111,16 @@
                 <string>Enable CAN FD</string>
                </property>
               </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="label_19">
+               <property name="text">
+                <string>Baudrate:</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QComboBox" name="comboBox_canFdBaudrate"/>
              </item>
              <item>
               <widget class="QCheckBox" name="checkBox_enableBrs">
@@ -184,7 +204,7 @@
           <item>
            <widget class="QGroupBox" name="groupBox_2">
             <property name="title">
-             <string> 高级设置</string>
+             <string>Additional Paramit Settings</string>
             </property>
             <layout class="QVBoxLayout" name="verticalLayout_2">
              <item>
@@ -195,7 +215,7 @@
                   <enum>Qt::LeftToRight</enum>
                  </property>
                  <property name="text">
-                  <string> 发送扩展ID：</string>
+                  <string> Request Extended ID：</string>
                  </property>
                  <property name="alignment">
                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -208,7 +228,7 @@
                   <enum>Qt::LeftToRight</enum>
                  </property>
                  <property name="text">
-                  <string> 流控帧填充值：</string>
+                  <string> FC Padding：</string>
                  </property>
                  <property name="alignment">
                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -254,7 +274,7 @@
                   <enum>Qt::LeftToRight</enum>
                  </property>
                  <property name="text">
-                  <string>帧填充值：</string>
+                  <string>Check for padding：</string>
                  </property>
                  <property name="alignment">
                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -267,7 +287,7 @@
                   <enum>Qt::LeftToRight</enum>
                  </property>
                  <property name="text">
-                  <string>块大小：</string>
+                  <string>Block Size：</string>
                  </property>
                  <property name="alignment">
                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -293,7 +313,7 @@
                   <enum>Qt::LeftToRight</enum>
                  </property>
                  <property name="text">
-                  <string>STmin 值：</string>
+                  <string>STmin Value：</string>
                  </property>
                  <property name="alignment">
                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -356,7 +376,7 @@
                   <enum>Qt::LeftToRight</enum>
                  </property>
                  <property name="text">
-                  <string> 回复扩展ID：</string>
+                  <string>Response Extended ID：</string>
                  </property>
                  <property name="alignment">
                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -383,7 +403,7 @@ color: rgb(0, 0, 0);
 </string>
             </property>
             <property name="text">
-             <string> 应用</string>
+             <string>Apply</string>
             </property>
            </widget>
           </item>
@@ -473,7 +493,7 @@ color: rgb(0, 0, 0);
              <item>
               <widget class="QPushButton" name="pushButton_clearRecv">
                <property name="text">
-                <string> 清空接收</string>
+                <string>Clear</string>
                </property>
               </widget>
              </item>
@@ -509,27 +529,37 @@ color: rgb(0, 0, 0);
        <item>
         <widget class="QGroupBox" name="groupBox_canSetting_2">
          <property name="title">
-          <string>参数设置</string>
+          <string>Protocol Settings</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_8">
           <item>
            <layout class="QFormLayout" name="formLayout_3">
-            <item row="0" column="0">
+            <item row="1" column="0">
              <widget class="QLabel" name="Label_currentPort_2">
               <property name="text">
-               <string>端口：</string>
+               <string>Channel：</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QComboBox" name="comboBox_curLinPort"/>
+            </item>
+            <item row="0" column="0">
+             <widget class="QLabel" name="label_21">
+              <property name="text">
+               <string>TextLabel</string>
               </property>
              </widget>
             </item>
             <item row="0" column="1">
-             <widget class="QComboBox" name="comboBox_curLinPort"/>
+             <widget class="QComboBox" name="comboBox_linBaudrate"/>
             </item>
            </layout>
           </item>
           <item>
            <widget class="QGroupBox" name="groupBox_4">
             <property name="title">
-             <string> 高级设置</string>
+             <string>Additional Paramit Settings</string>
             </property>
             <layout class="QVBoxLayout" name="verticalLayout_10">
              <item>
@@ -560,7 +590,7 @@ color: rgb(0, 0, 0);
                   <enum>Qt::LeftToRight</enum>
                  </property>
                  <property name="text">
-                  <string>帧填充值：</string>
+                  <string>Padding：</string>
                  </property>
                  <property name="alignment">
                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -593,7 +623,7 @@ color: rgb(0, 0, 0);
                   <enum>Qt::LeftToRight</enum>
                  </property>
                  <property name="text">
-                  <string>STmin 值：</string>
+                  <string>STmin Value：</string>
                  </property>
                  <property name="alignment">
                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -643,7 +673,7 @@ color: rgb(0, 0, 0);
 </string>
             </property>
             <property name="text">
-             <string> 应用</string>
+             <string>Apply</string>
             </property>
            </widget>
           </item>
@@ -733,7 +763,7 @@ color: rgb(0, 0, 0);
              <item>
               <widget class="QPushButton" name="pushButton_clearLinRecv">
                <property name="text">
-                <string> 清空接收</string>
+                <string>Clear</string>
                </property>
               </widget>
              </item>
