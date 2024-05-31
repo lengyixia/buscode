@@ -849,7 +849,7 @@ color: rgb(0, 0, 0);
             <item row="5" column="1">
              <widget class="QLineEdit" name="lineEdit_furtherAction">
               <property name="text">
-               <string>99</string>
+               <string>00</string>
               </property>
               <property name="placeholderText">
                <string>Further Address</string>
@@ -899,7 +899,7 @@ color: rgb(0, 0, 0);
              </widget>
             </item>
             <item row="8" column="1">
-             <widget class="QTextEdit" name="textEdit">
+             <widget class="QTextEdit" name="textEdit_vin">
               <property name="sizePolicy">
                <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
                 <horstretch>0</horstretch>

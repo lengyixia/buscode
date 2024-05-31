@@ -977,14 +977,33 @@ void EcuWidget::onUdpReadyRead()
          return ;
     }
 
-    QString frameTypeStr{frameType.toHex()};
-    if(m_ipResponseDataHash.keys().contains(frameTypeStr))
-    {
+    //QString frameTypeStr{frameType.toHex()};
+
         QString response{"02fd000400000020"};
-        response.append(m_ipResponseDataHash[frameTypeStr]);
+        auto vin{ui->textEdit_vin->toPlainText()};
+        sabug<<"vin:"<<vin;
+        vin.remove('\n');
+        sabug<<"vin:"<<vin;
+//        if(vin.length()<34)
+//        {
+//            QString tmp{'0',34-vin.length()};
+//            vin.append(tmp);
+//        }
+//        else if(vin.length()>34)
+//        {
+//            vin.chop(vin.length()-34);
+//        }
+        response.append(vin);
+        response.append(ui->lineEdit_logicalAddress->text());
+        response.append(ui->lineEdit_eid->text());
+        response.append(ui->lineEdit_gid->text());
+        response.append(ui->lineEdit_furtherAction->text());
+        sabug<<"response:"<<response;
         if(response.length()%2)
         {
-            response.insert(response.length()-1,QChar('0'));
+            sawarn<<"wrong frame length.";\
+            return;
+            //response.insert(response.length()-1,QChar('0'));
         }
         auto respArray{QByteArray::fromHex(response.toLatin1())};
         auto sendNum{m_udpSocket.writeDatagram(respArray,datagram.senderAddress(),datagram.senderPort())};
@@ -992,7 +1011,7 @@ void EcuWidget::onUdpReadyRead()
         {
              ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
         }
-    }
+
 }
 
 void EcuWidget::onTcpReadyRead()
