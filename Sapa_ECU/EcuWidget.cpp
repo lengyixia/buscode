@@ -585,6 +585,12 @@ void EcuWidget::on_checkBox_enableCanFD_clicke(bool checked)
                                              checked,
                                              ui->comboBox_canFdDataLen->currentText().toUShort())};
     sainfo<<"wbEnableDoCanCanfd:"<<enableDoCanFdRet;
+    auto enableCanFdRet{wbEnableDoCanCanfd(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                                           checked,
+                                           ui->comboBox_canFdBaudrate->currentText().toUShort())};
+    sainfo<<"wbEnableCanFd"<<enableCanFdRet;
+
+
 }
 
 //void EcuWidget::on_checkBox_enableBrs_clicke(bool checked)
@@ -598,6 +604,7 @@ void EcuWidget::on_checkBox_enableCanFD_clicke(bool checked)
 void EcuWidget::on_pushButton_apply_clicked()
 {
     on_comboBox_curCanPort_currentIndexChange(ui->comboBox_curCanPort->currentText());
+    setCanBaudrate();
     onIdChanged();
     on_checkBox_enableCanFD_clicke(ui->checkBox_enableCanFD->isChecked());
     //on_checkBox_enableBrs_clicke(ui->checkBox_enableBrs->isChecked());
@@ -722,6 +729,35 @@ void EcuWidget::on_lineEdit_blockSize_textChange(const QString &arg1)
         QMessageBox::information(this,tr("块大小值提示！"),tr("请输入有效十六进制数字！"));
     }
 }
+void EcuWidget::setCanBaudrate()
+{
+    auto ret{wbSetCanDataBaudrate(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                                  ui->comboBox_canBaudrate->currentText().toULongLong())};
+    if(ret!=0)
+    {
+        QMessageBox::information(this,tr("比特率设置提示"),tr("设置失败，请重试"));
+    }
+}
+
+void EcuWidget::setCanfdBaudrate()
+{
+    auto ret{wbSetCanDataBaudrate(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                                  ui->comboBox_canFdBaudrate->currentText().toULongLong())};
+    if(ret!=0)
+    {
+        QMessageBox::information(this,tr("比特率设置提示"),tr("设置失败，请重试"));
+    }
+}
+
+void EcuWidget::setLinBaudrate()
+{
+    auto ret{wbSetLinBaudrate(ui->comboBox_curLinPort->currentText().toLatin1().data(),
+                              ui->comboBox_linBaudrate->currentText().toULongLong())};
+    if(ret!=0)
+    {
+        QMessageBox::information(this,tr("比特率设置提示"),tr("设置失败，请重试"));
+    }
+}
 
 void EcuWidget::on_lineEdit_canFlowPadding_textChange(const QString &arg)
 {
@@ -842,6 +878,7 @@ void EcuWidget::on_pushButton_linApply_clicked()
 {
     const auto chnName{ui->comboBox_curLinPort->currentText().toLatin1()};
     on_comboBox_curLinPort_currentIndexChange(ui->comboBox_curLinPort->currentText());
+    setLinBaudrate();
     auto openRet{wbOpenLinChn(chnName.data(),1000)};
     sainfo<<"wbOpenLinChn:"<<openRet;
     auto ret{wbEnableDoLin(chnName.data(),true)};

@@ -35,10 +35,10 @@ FORMS += \
 #else: unix:!android: target.path = /opt/$${TARGET}/bin
 #!isEmpty(target.path): INSTALLS += target
 
+include($$PWD/../common.pri)
 
-win32: LIBS += -L$$PWD/../../make-out/x64/release/bin/ -lwizbus_lib
+win32: LIBS += -L$$APP_LIB_PATH/ -lwizbus_lib
 
 INCLUDEPATH += $$PWD/../wizbuslib/publicheader
 DEPENDPATH += $$PWD/../wizbuslib/publicheader
 
-include($$PWD/../common.pri)

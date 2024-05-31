@@ -59,6 +59,9 @@ private:
     void on_checkBox_canFlowPadding_clicke();
     void on_lineEdit_STmin_textChange(const QString &arg1);
     void on_lineEdit_blockSize_textChange(const QString &arg1);
+    void setCanBaudrate();//设置can波特率
+    void setCanfdBaudrate();//设置canfd波特率
+    void setLinBaudrate();//设置lin波特率
     void on_comboBox_canFdDataLen_currentIndexChange(const QString &arg1);//设置CAN FD帧数据长度
     void setDoLinPadding(const char* chnName);//LIN数据填充
     void setDoLinStMin(const char* chnName);
