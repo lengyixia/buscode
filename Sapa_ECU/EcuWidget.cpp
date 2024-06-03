@@ -1086,6 +1086,8 @@ void EcuWidget::onUdpReadyRead()
 
 void EcuWidget::onTcpReadyRead()
 {
+    sabug<<"m_tcpSocket->peerAddress():"<<m_tcpSocket->peerAddress();
+    sabug<<"m_tcpSocket->peerPort():"<<m_tcpSocket->peerPort();
     auto data{m_tcpSocket->readAll()};
     ui->textBrowser_ipData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+data.toHex(' '));
     //    if(!isHeaderRight(data))
@@ -1245,6 +1247,9 @@ void EcuWidget::onlineResponse(const QByteArray& frame)
 
 void EcuWidget::diagnosticResponse(const QByteArray &frame)
 {
+    auto sender{m_tcpSocket->peerAddress()};
+    auto m_tcpSocket{new QTcpSocket};
+    m_tcpSocket->connectToHost(sender,13400);
     auto &&frameType{frame.mid(2,2)};
     QString diagnosticID{frame.mid(12).toHex()};
     QDataStream in{frameType};
@@ -1321,6 +1326,8 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
         }
     }
+    m_tcpSocket->disconnectFromHost();
+    delete m_tcpSocket;
 }
 
 void EcuWidget::onNewConnection()
