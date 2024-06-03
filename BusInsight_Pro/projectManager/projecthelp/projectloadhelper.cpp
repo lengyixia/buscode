@@ -28,12 +28,14 @@ ProjectLoadHelper::ProjectLoadHelper(MainWindow &mainWindow)
 {
 }
 
-void ProjectLoadHelper::loadProject(const QString &path)
+bool ProjectLoadHelper::loadProject(const QString &path)
 {
     ProjectManager *manager = ProjectManager::instance();
-    manager->clearAllModule();
-    manager->loadConfigFromFile(path);
+   return manager->loadConfigFromFile(path);
+}
 
+void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
+{
     loadWorkArea();
     loadChannlWindow();
     loadMappingWindow();
@@ -51,12 +53,12 @@ void ProjectLoadHelper::loadProject(const QString &path)
     loadReplayWindow();
     loadDiagnoseWindow();
 
-    manager->clearAllModule();
+    ProjectManager::instance()->clearAllModule();
 
     //设置项目名称
     AppSingleton<ProjectObject>::instance().setProjectPath(path);
     QString projectName = filePathToProjectName(path);
-    m_mainWindow.setWindowTitle(QString("BusInsight: %1").arg(projectName));
+    m_mainWindow.setWindowTitle(QString("BusInsight_Pro: %1").arg(projectName));
     AppSingleton<ProjectObject>::instance().addHistoryPath(path);
     m_mainWindow.setRecentProjectAction();
 }

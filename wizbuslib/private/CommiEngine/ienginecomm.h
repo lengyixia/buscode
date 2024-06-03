@@ -29,7 +29,7 @@ public:
     ~IEngineConnect();
 
     void disconnectToServer();
-    ConnectState getConnectState()const{return connectState.load(std::memory_order_relaxed);}
+    ConnectState getConnectState()const;
     void startRead();
     int  writeData(const wbByteArray& data);
     std::pair<uint16_t,bool> getPortAndState()const;

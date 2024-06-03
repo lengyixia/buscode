@@ -194,6 +194,14 @@ WB_SHARED_EXPORT int  wbGetModelName(const wb_int8_t *devName, wb_uint8_t* model
 WB_SHARED_EXPORT int  wbGetCustomName(const wb_int8_t *devName, wb_uint8_t* customName, wb_uint8_t* len);
 
 /*!
+ *  Get function list of a device.
+ * \param@in devName: the device's name to be operate
+ * \param@in/out function: a pointer of wb_uint32_t and function will put the result in it.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbGetDeviceFunciton(const wb_int8_t *devName, wb_uint32_t* function);
+
+/*!
  *  Tell the device to save config.
  * \param@in devName: the device's name to be operate
  * \return Function execution result，see wizbus_error.h defined.

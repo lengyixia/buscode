@@ -435,7 +435,18 @@ void DevClient::recDevData(PBList list)
                   arr.remove(arr.size()-10,10);
                   wizbusVersion=QString(arr);
                   connection->getFiremVersionResult=true;
-                  emit channelInfoChange();
+                  continue;
+              }
+              if(iscommand&&command==0xb8){
+                  if(arr.size()<10)
+                      continue;
+                  arr.remove(arr.size()-10,10);
+                  devFunction=*(int*)arr.data();
+                  connection->getDevFunctionResult=true;
+                  //上位机可能发送  AF 80 B8命令
+                  QString dname="";
+                  analysisCommandAnswer(dname,data);
+                  //-------------------
                   continue;
               }
               if(iscommand&&command==0xa5)
@@ -447,7 +458,6 @@ void DevClient::recDevData(PBList list)
                   {
                       m_DeviceName=QString(arr).toLatin1();
                       connection->getDevnameResult=true;
-                      emit channelInfoChange();
                   }
                   /// @date: 2024.03.13 change by mahg
                   /// @brief:上位机可能发送  af80a5命令
@@ -579,6 +589,8 @@ void DevClient::analisisCapabilityData(const QByteArray &data)
             }
     }
     connection->getDevPortListResult=true;
+    /// @date: 2024.05.31 change by name
+    /// @brief:
     emit channelInfoChange();
 }
 

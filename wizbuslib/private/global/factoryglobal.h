@@ -86,18 +86,18 @@ bool endWith(const T& t1,const T& t2)
 template <typename T>
 bool contains(const T& t1,const T& t2)
 {
-    if(t1.empty())
-        return false;
-    return std::search(t1.begin(),t1.end(),t2.begin(),t2.end())!=t1.end();
+    return std::find(t1.begin(),t1.end(),t2)!=t1.end();
+//    if(t1.empty())
+//        return false;
+//    return std::search(t1.begin(),t1.end(),t2.begin(),t2.end())!=t1.end();
 }
 
 template <typename T1,typename T2>
 bool contains(const T1& t1,const T2& t2)
 {
-    if(t1.empty())
-        return false;
     return std::find(t1.begin(),t1.end(),t2)!=t1.end();
 }
+
 WizbusProtocol getBusProtocol(PROTOCOL_T t);
 
 PROTOCOL_T getBusFromProtocol(WizbusProtocol p);

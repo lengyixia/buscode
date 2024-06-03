@@ -48,7 +48,6 @@ private:
     libusb_device_descriptor usbdiscriptor;
     std::thread recthread;
     QTimer* requestDevInfoTime=nullptr; //获取设备端口列表和版本信息，获取到就停止
-    QTimer* requestDevNameTime=nullptr; //获取设备名称，一直获取
     QByteArray rxBufferArray;
     QByteArray lastLeft;
 

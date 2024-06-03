@@ -61,6 +61,14 @@ struct DoIpSetting{
     int targetAddress=0;
 };
 
+struct TestPresentSetting{
+    bool testPresentEnable=false;
+    bool isFunctionAddr=false;
+    int  interval=4000;
+    int  subFunction=0;
+    bool isPositive=false;
+};
+
 namespace Ui {
 class DiagnoseWindow;
 }
@@ -85,6 +93,7 @@ public:
     DocanSetting docanSetting;
     DoLinSetting dolinSetting;
     DoIpSetting doipSetting;
+    TestPresentSetting presentSetting;
 
     ModelItem* getRootItem()const{return model->getRootItem();}
     bool getneededInfo(QString& name,int&,int&);
@@ -209,6 +218,14 @@ private slots:
     void on_multicast_toggled(bool checked);
 
     void recvDoipData(NetworkNotification_t msg);
+
+    void on_rbFunctionalRequest0x3E_Cyclic_toggled(bool checked);
+
+    void on_spinBox_3_valueChanged(int arg1);
+
+    void on_cmbSubFunction0x3E_Cyclic_currentIndexChanged(int index);
+
+    void on_ckSuppressPosRes0x3E_Cyclic_toggled(bool checked);
 
 private:
     Ui::DiagnoseWindow *ui;
