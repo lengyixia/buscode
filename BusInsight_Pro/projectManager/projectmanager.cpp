@@ -2,6 +2,8 @@
 #include <QDomDocument>
 #include <QtXml>
 
+const QString WizBusProjectRoot("WizbusProject");
+
 using namespace WizbusPorject;
 PModule ProjectManager::creatModule(const QString &p, ModuleType t)
 {
@@ -78,7 +80,7 @@ void ProjectManager::clearAllModule()
     m_AllModule.clear();
 }
 
-void ProjectManager::loadConfigFromFile(const QString &path)
+bool ProjectManager::loadConfigFromFile(const QString &path)
 {
     QDomDocument doc;
     // 指定读取的 xml 文件路径
@@ -86,18 +88,20 @@ void ProjectManager::loadConfigFromFile(const QString &path)
     // xml 文件以只读的方式打开
     if(!file.open(QIODevice::ReadOnly))
     {
-        return;
+        return false;
     }
 
     if(!doc.setContent(&file))
     {
         file.close();
-        return;
+        return false;
     }
     file.close();
-    readConfig(doc);
+    bool ret =readConfig(doc);
+    if(ret){
     hasChange=false;
-    emit projectReloaded();
+    emit projectReloaded();}
+    return ret;
 }
 
 void ProjectManager::saveConfgiToFile(const QString &path)
@@ -118,7 +122,7 @@ void ProjectManager::saveConfgiToFile(const QString &path)
     // 文件头
     QDomProcessingInstruction instruction = doc.createProcessingInstruction("xml", "version = \'1.0\' encoding = \'UTF-8\'");
     doc.appendChild(instruction);
-    QDomElement Project=doc.createElement("WizbusProject"); //根节点
+    QDomElement Project=doc.createElement(WizBusProjectRoot); //根节点
     doc.appendChild(Project);
 
     QDomElement Modules=doc.createElement("Modules");
@@ -143,11 +147,16 @@ ProjectManager::ProjectManager(QObject *parent)
 
 }
 
-void ProjectManager::readConfig(const QDomDocument &dom)
+bool ProjectManager::readConfig(const QDomDocument &dom)
 {
+    QDomElement root = dom.documentElement();
+    if(root.isNull())
+        return false;
+    if(WizBusProjectRoot!=root.tagName())
+        return false;
+
     m_AllModule.clear();
-    QDomElement domElement = dom.documentElement();
-    auto Modules=domElement.firstChildElement("Modules");
+    auto Modules=root.firstChildElement("Modules");
     auto module=Modules.firstChildElement("Module");
     while(!module.isNull())
     {
@@ -157,11 +166,12 @@ void ProjectManager::readConfig(const QDomDocument &dom)
     if(!pmod)
     {
         qDebug()<<"no more memry";
-        return;
+        return false;
     }
     pmod->loadConfig(module);
     module=module.nextSiblingElement("Module");
     }
+    return true;
 }
 
 

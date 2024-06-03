@@ -379,3 +379,9 @@ int wbGetChnsByDev(wb_int8_t *devName, ChannelInfo *info, wb_uint16_t *len)
     *len=infoList.size();
     return SUCCESS;
 }
+
+int wbGetDeviceFunciton(const wb_int8_t *devName, wb_uint32_t *function)
+{
+   *function= CommInstance->getDevFunction(devName);
+    return SUCCESS;
+}

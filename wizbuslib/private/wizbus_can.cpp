@@ -127,6 +127,11 @@ int  wbSetCanDataBaudrate(const wb_int8_t *portname,
 int    wbEnableCanBusloadCal(const wb_int8_t *portname,
                              wb_uint8_t enable)
 {
+    std::string port(portname);
+    PortOption option;
+    bool su=CommInstance->getPortOption(port,option);
+    if(!su)
+        return NO_PORT_FOUND;
     wbByteArray data{0x21};
     data.emplace_back(enable);
     int ret=sendCanSetCommandCheckOk(portname,data,false);

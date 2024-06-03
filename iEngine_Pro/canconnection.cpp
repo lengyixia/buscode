@@ -37,6 +37,7 @@ void CANConnection::requestDeviceInfo()
     requestDeviceName();
     requestDeviceFirmWare();
     requestPowerList();
+    requestDeviceFunction();
 }
 
 void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t dtleng,QByteArray& left)
@@ -271,6 +272,13 @@ void CANConnection::requestPowerList()
 void CANConnection::requestDeviceFirmWare()
 {
     QByteArray arr("\xaf\x80\x92");
+    Wizbus4CommProtocol::packDataToDev(arr,0,false,false,0);
+    write(arr);
+}
+
+void CANConnection::requestDeviceFunction()
+{
+    QByteArray arr("\xaf\x80\xb8");
     Wizbus4CommProtocol::packDataToDev(arr,0,false,false,0);
     write(arr);
 }

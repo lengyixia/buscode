@@ -145,15 +145,19 @@ void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLe
                 std::vector<std::string> list;
                 std::string devs;
                 Stringsplit(str,";",list);
-                std::vector<DevPair> nameList;
+                DMap nameList;
                 for(auto &dev:list)
                 {
+                    if(dev.empty())
+                        continue;
                   std::vector<std::string> devIfo;
                   Stringsplit(dev,",",devIfo);
-                  if(!devIfo.empty()&&devIfo.size()<2)
-                      nameList.emplace_back(std::make_pair(devIfo[0],"-"));
+                  if(devIfo.size()<2)
+                      nameList[devIfo[0]]=std::make_pair("-",0);
+                  else if(devIfo.size()<3)
+                      nameList[devIfo[0]]=std::make_pair(devIfo[1],0);
                   else
-                       nameList.emplace_back(std::make_pair(devIfo[0],devIfo[1]));
+                      nameList[devIfo[0]]=std::make_pair(devIfo[1],atoi(devIfo[2].c_str()));
 
                   if(!devs.empty())
                         devs.append(",");
@@ -261,15 +265,20 @@ int ICommunication::getAllDevices(std::list<std::string> &list)
     return SUCCESS;
 }
 
-std::string ICommunication::getDevFirmware(const std::string &name)
+string ICommunication::getDevFirmware(const string &name)
 {
-    for(auto& dev:m_deviceList)
-    {
-        if(dev.first==name)
-            return dev.second;
-    }
-    return "";
+    if(m_deviceList.find(name)==m_deviceList.end())
+        return "";
+    return m_deviceList[name].first;
 }
+
+int ICommunication::getDevFunction(const string &name)
+{
+    if(m_deviceList.find(name)==m_deviceList.end())
+        return 0;
+    return m_deviceList[name].second;
+}
+
 
 void ICommunication::getAllDevices()
 {
@@ -287,7 +296,6 @@ int ICommunication::addDataToTxList(TxDataArray data)
     writeCv.notify_all();
     return SUCCESS;
 }
-
 
 bool ICommunication::getPortOption(const std::string &name, PortOption & option)
 {

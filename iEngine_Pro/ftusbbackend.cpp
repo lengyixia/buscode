@@ -374,12 +374,13 @@ void FTUSBBackend::requestDeviceInfo()
                                               requestDevInfoTime=nullptr;
                                               return;
                                           }
-                                          if(!getDevnameResult)
-                                              requestDeviceName();
+
                                           if(!getFiremVersionResult)
                                               requestDeviceFirmWare();
                                           if(!getDevPortListResult)
                                               requestPowerList();
+                                          if(!getDevnameResult)
+                                              requestDeviceName();
                                       });
     requestDevInfoTime->start(500);
     setDeviceTime();

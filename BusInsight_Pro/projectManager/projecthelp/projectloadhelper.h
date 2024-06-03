@@ -12,7 +12,8 @@ public:
     ProjectLoadHelper(MainWindow &mainWindow);
 
 public:
-    void loadProject(const QString &path);
+    bool loadProject(const QString &path);
+    void makeModuleFromConfig(const QString &path);
     QString filePathToProjectName(const QString &path);
 
 private:

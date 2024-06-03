@@ -229,19 +229,24 @@ void UDPBackend::requestDeviceInfo()
 {
     requestDevInfoTime=new QTimer(this);
     requestDevInfoTime->callOnTimeout(this,
-       [&](){
-              if(getDevPortListResult&&getFiremVersionResult)
-                    {
-                       requestDevInfoTime->stop();
-                       requestDevInfoTime->deleteLater();
-                       requestDevInfoTime=nullptr;
-                       return;
-                     }
-                     if(!getFiremVersionResult)
-                          requestDeviceFirmWare();
-                      if(!getDevPortListResult)
-                             requestPowerList();
-                                      });
+                                      [&](){
+        if(getFiremVersionResult&&getDevFunctionResult)
+        {
+            if(!getDevPortListResult)
+                requestPowerList();
+        }
+        else{
+            requestDevInfoTime->stop();
+            requestDevInfoTime->deleteLater();
+            requestDevInfoTime=nullptr;
+            return;
+        }
+    });
+    if(!getFiremVersionResult)
+        requestDeviceFirmWare();
+    if(!getDevFunctionResult)
+        requestDeviceFunction();
+
     requestDevInfoTime->start(500);
     setDeviceTime();
 }
