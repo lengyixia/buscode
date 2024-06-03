@@ -12,6 +12,7 @@ class CanPanelWidget : public PanelWidget
     Q_OBJECT
 public:
     explicit CanPanelWidget(QWidget *parent = nullptr);
+    ~CanPanelWidget();
 
 protected slots:
     void updateSigValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue) override;
