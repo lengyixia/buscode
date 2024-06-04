@@ -22,6 +22,7 @@ SOURCES += \
     $$PWD/private/wizbus_basic_c++.cpp \
     $$PWD/private/wizbus_can.cpp \
     $$PWD/private/wizbus_devsetting.cpp \
+    $$PWD/private/wizbus_ethernet.cpp \
     $$PWD/private/wizbus_flexray.cpp \
     $$PWD/private/wizbus_lin.cpp \
 
@@ -51,6 +52,7 @@ HEADERS += \
     $$PWD/publicheader/wizbus_docan.h \
     $$PWD/publicheader/wizbus_dolin.h \
     $$PWD/publicheader/wizbus_error.h \
+    $$PWD/publicheader/wizbus_ethernet.h \
     $$PWD/publicheader/wizbus_flexray.h \
     $$PWD/publicheader/wizbus_lin.h \
     $$PWD/publicheader/wizbus_message.h \

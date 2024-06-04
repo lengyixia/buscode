@@ -289,6 +289,19 @@ WB_SHARED_EXPORT int  wbSetUserTimeToDevice(const wb_int8_t *devName,
                                            wb_int8_t* time
                                            );
 
+/**
+ * @brief set guard tested device's ip. this function is only used for Device Guard.
+ * @param devName
+ * @param ip
+ * @return Function execution result，see wizbus_error.h defined.
+ */
+WB_SHARED_EXPORT int  wbSetTestedDeviceIp(const wb_int8_t *devName,
+                                            wb_int8_t* ip
+                                            );
+WB_SHARED_EXPORT int  wbGetTestedDeviceIp(const wb_int8_t *devName,
+                                          wb_int8_t* ip,wb_uint16_t len
+                                          );
+
 #ifdef __cplusplus
 } // extern "C"
 #endif

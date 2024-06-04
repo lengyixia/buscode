@@ -159,8 +159,9 @@ MainWindow::MainWindow(QWidget *parent)
     ui->actionchinese->setIcon(QIcon(":/resource/mainwindow/chn.png"));
     ui->actionMessage_Sender->setIcon(QIcon(":/resource/mainwindow/messagesender.png"));
     ui->actionExit->setIcon(QIcon(":/resource/mainwindow/exit.png"));
-    ui->actionCAN_Db_Browser->setIcon(QIcon(":/resource/mainwindow/canlin.png"));
-    ui->actionLIN_LDF_Browser->setIcon(QIcon(":/resource/mainwindow/canlin.png"));
+    ui->actionCAN_Db_Browser->setIcon(QIcon(":/resource/mainwindow/dbcbrowser.png"));
+    ui->actionLIN_LDF_Browser->setIcon(QIcon(":/resource/mainwindow/ldfbrowser.png"));
+    ui->actionCarConfigure->setIcon(QIcon(":/resource/mainwindow/mapping.png"));
 
 
     if(isChinese)
