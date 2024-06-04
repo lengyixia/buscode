@@ -40,9 +40,9 @@ EcuWidget::EcuWidget(QWidget *parent)
     ui->checkBox_enableBrs->setEnabled(false);
     ui->comboBox_canFdDataLen->setEnabled(false);
     ui->comboBox_canFdBaudrate->setEnabled(false);
-    ui->label_19->setEnabled(false);
     ui->label->setEnabled(false);
-     connect(ui->checkBox_enableCanFD,SIGNAL(clicked()),this,SLOT(on_CanfdcheckboxClicked()));
+    ui->label_19->setEnabled(false);
+    connect(ui->checkBox_enableCanFD,SIGNAL(clicked()),this,SLOT(on_CanfdcheckboxClicked()));
 }
 
 EcuWidget::~EcuWidget()
@@ -620,7 +620,6 @@ void EcuWidget::on_tableWidget_linData_cellDoubleClicke(int row, int column)
 
 void EcuWidget::on_checkBox_enableCanFD_clicke(bool checked)
 {
-
     auto canFdOptionRet{wbSetCanfdOption(ui->comboBox_curCanPort->currentText().toLatin1().data(),
                                          true,
                                          ui->checkBox_enableBrs->isChecked())};
@@ -628,10 +627,10 @@ void EcuWidget::on_checkBox_enableCanFD_clicke(bool checked)
     auto enableDoCanFdRet{wbEnableDoCanCanfd(ui->comboBox_curCanPort->currentText().toLatin1().data(),
                                              checked,
                                              ui->comboBox_canFdDataLen->currentText().toUShort())};
-
     sainfo<<"wbEnableDoCanCanfd:"<<enableDoCanFdRet;
-
-
+    auto enableCanfdBaudrate{wbSetCanDataBaudrate(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                                  ui->comboBox_canFdBaudrate->currentText().toULongLong())};
+    sainfo<<"wbSetCanDataBaudrate:"<<enableCanfdBaudrate;
 }
 
 //void EcuWidget::on_checkBox_enableBrs_clicke(bool checked)
@@ -776,7 +775,7 @@ void EcuWidget::setCanBaudrate()
                                   ui->comboBox_canBaudrate->currentText().toULongLong())};
     if(ret!=0)
     {
-        QMessageBox::information(this,tr("比特率设置提示"),tr("设置失败，请重试"));
+        QMessageBox::information(this,tr("can比特率设置提示"),tr("设置失败，请重试!"));
     }
 }
 
@@ -786,17 +785,23 @@ void EcuWidget::setCanfdBaudrate()
                                   ui->comboBox_canFdBaudrate->currentText().toULongLong())};
     if(ret!=0)
     {
-        QMessageBox::information(this,tr("比特率设置提示"),tr("设置失败，请重试"));
+        QMessageBox::information(this,tr("canfd波特率设置提示"),tr("设置失败，请重试!"));
     }
 }
 
 void EcuWidget::setLinBaudrate()
 {
+    bool ok;
+    wb_uint16_t baudrate=ui->lineEdit_linBaudrate->text().toUShort(&ok);
+
+    if (!ok || baudrate < 1000 || baudrate > 20000) {
+        QMessageBox::information(this,tr("lin波特率范围提示"),tr("请输入有效的波特率!"));
+    }
     auto ret{wbSetLinBaudrate(ui->comboBox_curLinPort->currentText().toLatin1().data(),
-                              ui->comboBox_linBaudrate->currentText().toULongLong())};
+                              baudrate)};
     if(ret!=0)
     {
-        QMessageBox::information(this,tr("比特率设置提示"),tr("设置失败，请重试"));
+        QMessageBox::information(this,tr("lin波特率设置提示"),tr("设置失败，请重试!"));
     }
 }
 
