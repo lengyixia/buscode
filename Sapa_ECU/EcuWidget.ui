@@ -31,7 +31,7 @@
       </font>
      </property>
      <property name="currentIndex">
-      <number>2</number>
+      <number>0</number>
      </property>
      <widget class="QWidget" name="widget_canEcu">
       <attribute name="title">
@@ -92,7 +92,53 @@
              </widget>
             </item>
             <item row="0" column="1">
-             <widget class="QComboBox" name="comboBox_canBaudrate"/>
+             <widget class="QComboBox" name="comboBox_canBaudrate">
+              <item>
+               <property name="text">
+                <string>100K</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>125K</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>160K</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>200K</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>250K</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>400K</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>500K</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>800K</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>1M</string>
+               </property>
+              </item>
+             </widget>
             </item>
            </layout>
           </item>
@@ -120,7 +166,83 @@
               </widget>
              </item>
              <item>
-              <widget class="QComboBox" name="comboBox_canFdBaudrate"/>
+              <widget class="QComboBox" name="comboBox_canFdBaudrate">
+               <item>
+                <property name="text">
+                 <string>100K</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>125K</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>160K</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>200K</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>250K</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>400K</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>500K</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>800K</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>1M</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>1.25M</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>1.6M</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>2M</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>2.5M</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>4M</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>5M</string>
+                </property>
+               </item>
+              </widget>
              </item>
              <item>
               <widget class="QCheckBox" name="checkBox_enableBrs">
@@ -537,7 +659,7 @@ color: rgb(0, 0, 0);
             <item row="1" column="0">
              <widget class="QLabel" name="Label_currentPort_2">
               <property name="text">
-               <string>Channel：</string>
+               <string>Channel:</string>
               </property>
              </widget>
             </item>
@@ -547,7 +669,7 @@ color: rgb(0, 0, 0);
             <item row="0" column="0">
              <widget class="QLabel" name="label_21">
               <property name="text">
-               <string>TextLabel</string>
+               <string>Baudrate:</string>
               </property>
              </widget>
             </item>
@@ -1047,7 +1169,7 @@ color: rgb(0, 0, 0);
              <item>
               <widget class="QPushButton" name="pushButton_clearIpRecv">
                <property name="text">
-                <string> 清空接收</string>
+                <string>Clear</string>
                </property>
               </widget>
              </item>

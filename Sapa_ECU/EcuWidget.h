@@ -110,6 +110,7 @@ private slots:
     void on_pushButton_apply_clicked();//can 应用按钮，所有设置点击应用后才会写到下位机
     void on_pushButton_linApply_clicked();
 
+    void on_CanfdcheckboxClicked();//canfd使能
     //ip
     void onLoadIpResponseFromFile();
     void onUdpReadyRead();

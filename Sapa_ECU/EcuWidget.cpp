@@ -35,6 +35,14 @@ EcuWidget::EcuWidget(QWidget *parent)
     initDevice();
     connect(&m_udpSocket,&QUdpSocket::readyRead,this,&EcuWidget::onUdpReadyRead);
     connect(&m_tcpServer,&QTcpServer::newConnection,this,&EcuWidget::onNewConnection);
+
+    ui->checkBox_enableCanFD->setEnabled(true);
+    ui->checkBox_enableBrs->setEnabled(false);
+    ui->comboBox_canFdDataLen->setEnabled(false);
+    ui->comboBox_canFdBaudrate->setEnabled(false);
+    ui->label_19->setEnabled(false);
+    ui->label->setEnabled(false);
+     connect(ui->checkBox_enableCanFD,SIGNAL(clicked()),this,SLOT(on_CanfdcheckboxClicked()));
 }
 
 EcuWidget::~EcuWidget()
@@ -612,6 +620,7 @@ void EcuWidget::on_tableWidget_linData_cellDoubleClicke(int row, int column)
 
 void EcuWidget::on_checkBox_enableCanFD_clicke(bool checked)
 {
+
     auto canFdOptionRet{wbSetCanfdOption(ui->comboBox_curCanPort->currentText().toLatin1().data(),
                                          true,
                                          ui->checkBox_enableBrs->isChecked())};
@@ -619,11 +628,8 @@ void EcuWidget::on_checkBox_enableCanFD_clicke(bool checked)
     auto enableDoCanFdRet{wbEnableDoCanCanfd(ui->comboBox_curCanPort->currentText().toLatin1().data(),
                                              checked,
                                              ui->comboBox_canFdDataLen->currentText().toUShort())};
+
     sainfo<<"wbEnableDoCanCanfd:"<<enableDoCanFdRet;
-    auto enableCanFdRet{wbEnableDoCanCanfd(ui->comboBox_curCanPort->currentText().toLatin1().data(),
-                                           checked,
-                                           ui->comboBox_canFdBaudrate->currentText().toUShort())};
-    sainfo<<"wbEnableCanFd"<<enableCanFdRet;
 
 
 }
@@ -941,6 +947,30 @@ void EcuWidget::on_pushButton_linApply_clicked()
     setDoLinPadding(chnName.data());
     setDoLinStMin(chnName.data());
     setSlaveNad(chnName.data());
+}
+
+void EcuWidget::on_CanfdcheckboxClicked()
+{
+    if(ui->checkBox_enableCanFD->isChecked()==true)
+        ui->checkBox_enableBrs->setEnabled(true);
+    else
+        ui->checkBox_enableBrs->setEnabled(false);
+    if(ui->checkBox_enableCanFD->isChecked()==true)
+        ui->comboBox_canFdBaudrate->setEnabled(true);
+    else
+        ui->comboBox_canFdBaudrate->setEnabled(false);
+   if(ui->checkBox_enableCanFD->isChecked()==true)
+       ui->comboBox_canFdDataLen->setEnabled(true);
+   else
+        ui->comboBox_canFdDataLen->setEnabled(false);
+   if(ui->checkBox_enableCanFD->isChecked()==true)
+       ui->label_19->setEnabled(true);
+   else
+        ui->label_19->setEnabled(false);
+   if(ui->checkBox_enableCanFD->isChecked()==true)
+       ui->label->setEnabled(true);
+   else
+        ui->label->setEnabled(false);
 }
 
 void EcuWidget::onLoadIpResponseFromFile()
