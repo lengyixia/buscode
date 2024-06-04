@@ -1240,16 +1240,10 @@ void EcuWidget::onlineResponse(const QByteArray& frame)
             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
         }
     }
-
-
-
 }
 
 void EcuWidget::diagnosticResponse(const QByteArray &frame)
 {
-    auto sender{m_tcpSocket->peerAddress()};
-    auto m_tcpSocket{new QTcpSocket};
-    m_tcpSocket->connectToHost(sender,13400);
     auto &&frameType{frame.mid(2,2)};
     QString diagnosticID{frame.mid(12).toHex()};
     QDataStream in{frameType};
@@ -1292,6 +1286,13 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
         sabug<<"response:"<<response;
         out<<userData;
         sabug<<"response:"<<response;
+        auto ip{m_tcpSocket->peerAddress()};
+        m_tcpSocket->disconnectFromHost();
+        //m_tcpSocket->waitForDisconnected();
+        sabug<<"ip.toString():"<<ip.toString();
+        m_tcpSocket->connectToHost(ip.toString(),13400);
+        m_tcpSocket->waitForConnected();
+        sabug<<"m_tcpSocket->state():"<<m_tcpSocket->state();
         auto sendNum{m_tcpSocket->write(response)};
         if(sendNum==response.length())
         {
@@ -1307,6 +1308,8 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
         out0<<userData0;
         sabug<<"response0:"<<response0;
         auto sendNum0{m_tcpSocket->write(response0)};
+        sabug<<"m_tcpSocket->peerAddress():"<<m_tcpSocket->peerAddress();
+        sabug<<"m_tcpSocket->peerPort():"<<m_tcpSocket->peerPort();
         if(sendNum0==response0.length())
         {
             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response0.toHex(' ')+'\n');
@@ -1326,8 +1329,8 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
         }
     }
-    m_tcpSocket->disconnectFromHost();
-    delete m_tcpSocket;
+    sabug<<"m_tcpSocket->peerAddress():"<<m_tcpSocket->peerAddress();
+    sabug<<"m_tcpSocket->peerPort():"<<m_tcpSocket->peerPort();
 }
 
 void EcuWidget::onNewConnection()
