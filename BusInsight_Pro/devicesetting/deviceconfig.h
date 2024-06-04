@@ -115,10 +115,14 @@ private:
     void enableTheseWidget(bool enable);
     void enableTheseCanFdWidget(bool enable);
 
+    //EthSettings页面
+    void queryEthSettings(int chnIdx);
+
 private slots:
     void onCanNumChange(int num);
     void onLinNumChange(int num);
     void onFxrNumChange(int num);
+    void onEthNumChange(int num);
     void onDeviceNumChange(const QString deviceNames);
     void onDevCbIdxChange();
     //void on_availableDevice_currentIndexChanged(int index);

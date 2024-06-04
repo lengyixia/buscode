@@ -518,7 +518,7 @@ MainWindow::MainWindow(QWidget *parent)
     char ch[2048];
     int ret=wbGetAvaliableCanChns(ch,2048);
     qDebug()<<"retttt:"<<ret;
-    QStringList CanList,LinList,FrList;
+    QStringList CanList,LinList,FrList,EthList;
     if(ret==SUCCESS)
     {
         CanList=QString(ch).split(",");
@@ -544,6 +544,7 @@ MainWindow::MainWindow(QWidget *parent)
     }
 
     ret=wbGetAvaliableFrChns(ch,2048);
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ch;
     if(ret==SUCCESS)
     {
         FrList=QString(ch).split(",");
@@ -556,6 +557,24 @@ MainWindow::MainWindow(QWidget *parent)
         AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,1);
 
     }
+
+    /// @date: 2024.06.04 change by jyq
+    /// @brief:增加ethernet端口
+    ret=wbGetAvaliableChns(ch,2048);
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ch;
+    if(ret==SUCCESS)
+    {
+        EthList=QString(ch).split(",");
+        std::sort(EthList.begin(),EthList.end(),isBigString);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,EthList.size());
+        mappingpage->setBindChannelWhenOpen(Channel::EthChannel,EthList);
+    }
+    else
+    {
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,1);
+
+    }
+
     mappingpage->autoBind();
     //=================================================
     initProjectHelper();
@@ -1261,7 +1280,7 @@ void MainWindow::on_actionNew_Project_triggered()
     /// @brief:添加端口自动绑定功能
     char ch[2048];
     int ret=wbGetAvaliableCanChns(ch,2048);
-    QStringList CanList,LinList,FrList;
+    QStringList CanList,LinList,FrList,EthList;
     if(ret==SUCCESS)
     {
         CanList=QString(ch).split(",");
@@ -1299,6 +1318,22 @@ void MainWindow::on_actionNew_Project_triggered()
         AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,1);
 
     }
+
+    /// @date: 2024.06.04 change by jyq
+    /// @brief:增加ethnernet 端口获取
+    ret=wbGetAvaliableChns(ch,2048);
+    if(ret==SUCCESS)
+    {
+        EthList=QString(ch).split(",");
+        std::sort(EthList.begin(),EthList.end(),isBigString);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,EthList.size());
+        mappingpage->setBindChannelWhenOpen(Channel::EthChannel,EthList);
+    }
+    else
+    {
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,1);
+    }
+
     mappingpage->autoBind();
     //----------------------------------
     setWindowTitle("BusInsight_Pro: New Project");
@@ -1633,4 +1668,13 @@ void MainWindow::on_actionCarConfigure_triggered()
         m_carconfig = new CarConfigWindow(this);
     }
     m_carconfig->showNormal();
+}
+
+void MainWindow::on_actionCAN_E2E_Settings_triggered()
+{
+    if (m_e2eSetting == nullptr)
+    {
+        m_e2eSetting = new CanE2e(this);
+    }
+    m_e2eSetting->showNormal();
 }

@@ -110,7 +110,8 @@ enum TreeWidgetRow {
     kLinFilter,
     kCanSettings,
     kLinSettings,
-    kFxrSettings
+    kFxrSettings,
+    kEthSettings
     //kManagement
 };
 
@@ -121,6 +122,7 @@ enum CycMsgColumn {
     kCMFrameType,
     kCMBrs,
     kCMId,
+    kCME2e,
     kCMData,
     kCMCount
 };
@@ -152,6 +154,7 @@ enum MainStackedWidgetIndex
     IndexCanSettings,
     IndexLinSettings,
     IndexFxrSettings,
+    IndexEthSettings
     //IndexManagement
 };
 
@@ -348,6 +351,9 @@ void DeviceConfig::on_btnApply_clicked()
         break;
     case IndexFxrSettings:
         configureFxrSettings();
+        break;
+    case IndexEthSettings:
+//        configureEthSettings();
         break;
         //    case IndexManagement:
         //        break;
@@ -622,10 +628,12 @@ void DeviceConfig::initChannelModule()
     connect(&obj,&ProjectObject::canNumChange,this,&DeviceConfig::onCanNumChange);
     connect(&obj,&ProjectObject::linNumChange,this,&DeviceConfig::onLinNumChange);
     connect(&obj,&ProjectObject::fxrNumChange,this,&DeviceConfig::onFxrNumChange);
+    connect(&obj,&ProjectObject::ethNumChange,this,&DeviceConfig::onEthNumChange);
 
     onCanNumChange(obj.getChannelNum(Channel::CanChannel));
     onLinNumChange(obj.getChannelNum(Channel::LinChannel));
     onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
+    onEthNumChange(obj.getChannelNum(Channel::EthChannel));
 
     auto ret{wbSetDevChangeCallBackOBj([&](const char* deviceNames){QString names{deviceNames};emit deviceNumChanged(names);})};
     if(ret!=0)
@@ -714,6 +722,12 @@ void DeviceConfig::queryParentItemData(int pageIdx)
         ui->fxrGroupBox->setEnabled(false);
         break;
     }
+    case kEthSettings:
+    {
+        ui->stackedWidget->setCurrentIndex(IndexEthSettings);
+        ui->EthGroupBox->setEnabled(false);
+        break;
+    }
 
     }
 }
@@ -753,6 +767,10 @@ void DeviceConfig::queryChildItemData(int pageIdx, int chnIdx)
     case kFxrSettings:
         queryFxrSettings(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexFxrSettings);
+        break;
+    case kEthSettings:
+        queryEthSettings(chnIdx);
+        ui->stackedWidget->setCurrentIndex(IndexEthSettings);
         break;
     default:
         Q_ASSERT(false);
@@ -1051,7 +1069,7 @@ void DeviceConfig::initCycMsgPage()
                                       "QTableCornerButton::section{background:#C6C6C6;}");
     ui->tblPeriodicMsg->setRowCount(kCycMsgMaxRow);
     QVector<int> widths = {
-        56,56,56,100,80,70
+        56,56,56,100,80,70,80
     };
     for(int i =0;i<widths.size();++i)
     {
@@ -1067,6 +1085,7 @@ void DeviceConfig::initCycMsgPage()
         periodItem->setTextAlignment(Qt::AlignCenter);
         QComboBox *typeCb = new QComboBox;
         QCheckBox *brsCb = new QCheckBox;
+        QCheckBox *e2eCb = new QCheckBox;
         QTableWidgetItem *idItem = new QTableWidgetItem;
         idItem->setTextAlignment(Qt::AlignCenter);
         QTableWidgetItem *dataItem = new QTableWidgetItem;
@@ -1077,7 +1096,8 @@ void DeviceConfig::initCycMsgPage()
         ui->tblPeriodicMsg->setCellWidget(i,3,typeCb);
         ui->tblPeriodicMsg->setCellWidget(i,4,packageCb(brsCb));
         ui->tblPeriodicMsg->setItem(i,5,idItem);
-        ui->tblPeriodicMsg->setItem(i,6,dataItem);
+        ui->tblPeriodicMsg->setCellWidget(i,6,packageCb(e2eCb));
+        ui->tblPeriodicMsg->setItem(i,7,dataItem);
 
         //can std不能点击brs
         connect(brsCb,&QCheckBox::clicked,[typeCb,brsCb](){
@@ -1123,6 +1143,7 @@ void DeviceConfig::resetCycMsgPage()
         ui->tblPeriodicMsg->item(i,kCMPeriod)->setText("");
         static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,kCMFrameType))->setCurrentIndex(0);
         getPackageCb(ui->tblPeriodicMsg->cellWidget(i,kCMBrs))->setChecked(false);
+        getPackageCb(ui->tblPeriodicMsg->cellWidget(i,kCME2e))->setChecked(false);
         ui->tblPeriodicMsg->item(i,kCMId)->setText("");
         ui->tblPeriodicMsg->item(i,kCMData)->setText("");
     }
@@ -2353,6 +2374,14 @@ void DeviceConfig::enableTheseCanFdWidget(bool enable)
     ui->label_37->setEnabled(enable);
 }
 
+void DeviceConfig::queryEthSettings(int chnIdx)
+{
+    const QString vChnName = QString("Ethernet-%1").arg(chnIdx);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
+    ui->EthGroupBox->setEnabled(false);
+    ui->EthGroupBox->setTitle(vChnName);
+}
+
 void DeviceConfig::onCanNumChange(int num)
 {
    // qDebug()<<"can num:"<<num;
@@ -2375,6 +2404,12 @@ void DeviceConfig::onFxrNumChange(int num)
 {
    // qDebug()<<"fxr num:"<<num;
     setRowItemCount(ui->treeWidget->topLevelItem(kFxrSettings),num,"FlexRay");
+}
+
+void DeviceConfig::onEthNumChange(int num)
+{
+    qDebug() << "eth num: "<<num;
+    setRowItemCount(ui->treeWidget->topLevelItem(kEthSettings),num,"Ethernet");
 }
 
 void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
@@ -2430,11 +2465,15 @@ void DeviceConfig::onPortNameChanged(const QString &text)
         {
             itemList << "CAN STD" << "CAN FD";
             ui->tblPeriodicMsg->horizontalHeaderItem(kCMBrs)->setText("Brs");
+            ui->tblPeriodicMsg->showColumn(kCME2e);
         }
         else if(type == Channel::LinChannel)
         {
             itemList << "LIN STD";
             ui->tblPeriodicMsg->horizontalHeaderItem(kCMBrs)->setText("Checksum");
+
+            //lin 隐藏e2e列
+            ui->tblPeriodicMsg->hideColumn(kCME2e);
         }
 
         for(int i =0;i<ui->tblPeriodicMsg->rowCount();++i)

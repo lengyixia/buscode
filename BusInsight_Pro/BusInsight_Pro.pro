@@ -17,6 +17,7 @@ CONFIG += c++17
 FORMS += \
     Log2CsvConvertor/log2csv.ui \
     busyindicator/busyindicator.ui \
+    canE2eSetting/cane2e.ui \
     carconfig/carconfigwindow.ui \
     configurepage/databasepage.ui \
     configurepage/interfacepage.ui \
@@ -91,6 +92,7 @@ HEADERS += \
     appsingleton.h \
     busyindicator/QProgressIndicator.h \
     busyindicator/busyindicator.h \
+    canE2eSetting/cane2e.h \
     canbittiming.h \
     carconfig/carconfigwindow.h \
     configurepage/databasepage.h \
@@ -272,6 +274,7 @@ SOURCES += \
     appconfig.cpp \
     busyindicator/QProgressIndicator.cpp \
     busyindicator/busyindicator.cpp \
+    canE2eSetting/cane2e.cpp \
     canbittiming.cpp \
     carconfig/carconfigwindow.cpp \
     configurepage/databasepage.cpp \

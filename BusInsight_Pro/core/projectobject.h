@@ -8,6 +8,13 @@
 class CanPeriodicMessage;
 class LinPeriodicMessage;
 
+struct CanE2EParm
+{
+    quint16 poly;
+    quint16 init;
+    quint16 xorout;
+    quint16 Endian = 1; //1 : 大端 2：小端 （默认大端）
+};
 /// @date: 2023.09.28 change by whm
 /// @brief:该对象使用AppSingleton实现单例
 /// 用于整个项目中传递一些信号
@@ -15,6 +22,7 @@ class ProjectObject : public QObject
 {
     Q_OBJECT
 public:
+    static CanE2EParm e2ePram;
     static const int m_canMaxNum = 128;
     static const int m_linMaxNum = 128;
     static const int m_fxrMaxNum = 32;
