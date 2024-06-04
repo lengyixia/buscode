@@ -865,6 +865,12 @@ void MainWindow::openRecentProject(QAction *action)
         setRecentProjectAction();
         return;
     }
+    if(!m_projectLoadHelper->loadProject(path))
+    {
+        AppMessageBox::information(this,tr("Load Failed"),tr("Load project file fail!"
+                                                             " Please make sure the file is saved by BusInsight_Pro!"));
+        return;
+    }
     if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
     QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
     // 计算居中位置
@@ -874,7 +880,7 @@ void MainWindow::openRecentProject(QAction *action)
     // 移动Widget到居中位置
     indicator->move(xPos, yPos);
     indicator->show();
-    m_projectLoadHelper->loadProject(path);
+    m_projectLoadHelper->makeModuleFromConfig(path);
 }
 
 void MainWindow::newTraceWindow()
@@ -1350,6 +1356,12 @@ void MainWindow::on_actionOpen_Project_triggered()
     isOpenPro = true;
     QString fileName = QFileDialog::getOpenFileName(this,tr("Open Project"),"./","(*.xml)");
     if(fileName.isEmpty()) return;
+    if(!m_projectLoadHelper->loadProject(fileName))
+    {
+        AppMessageBox::information(this,tr("Load Failed"),tr("Load project file fail!"
+                                                             " Please make sure the file is saved by BusInsight_Pro!"));
+        return;
+    }
     if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
     QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
     // 计算居中位置
@@ -1359,7 +1371,7 @@ void MainWindow::on_actionOpen_Project_triggered()
     // 移动Widget到居中位置
     indicator->move(xPos, yPos);
     indicator->show();
-    m_projectLoadHelper->loadProject(fileName);
+    m_projectLoadHelper->makeModuleFromConfig(fileName);
     isOpenPro = false;
 }
 
@@ -1416,6 +1428,12 @@ void MainWindow::on_actionImport_Project_triggered()
 
         return;
     }
+    if(!m_projectLoadHelper->loadProject(loadPath))
+    {
+        AppMessageBox::information(this,tr("Load Failed"),tr("Load project file fail!"
+                                                             " Please make sure the file is saved by BusInsight_Pro!"));
+        return;
+    }
     if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
     QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
     // 计算居中位置
@@ -1425,7 +1443,7 @@ void MainWindow::on_actionImport_Project_triggered()
     // 移动Widget到居中位置
     indicator->move(xPos, yPos);
     indicator->show();
-    m_projectLoadHelper->loadProject(loadPath);
+    m_projectLoadHelper->makeModuleFromConfig(loadPath);
 }
 
 void MainWindow::on_actionExit_triggered()

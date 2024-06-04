@@ -307,14 +307,6 @@ void XilinxUsbBackend::stopAutoRead()
       requestDevInfoTime->deleteLater();
       requestDevInfoTime=nullptr;
     }
-
-    if(requestDevNameTime)
-    {
-      requestDevNameTime->stop();
-      requestDevNameTime->deleteLater();
-      requestDevNameTime=nullptr;
-    }
-
     commEnable=false;
     //因为是多线程，这里必须等到接收线程关闭才能继续往下走，
     if(recthread.joinable())
@@ -323,30 +315,29 @@ void XilinxUsbBackend::stopAutoRead()
 
 void XilinxUsbBackend::requestDeviceInfo()
 {
-    requestDeviceName();//获取设备名
+    //设备名
     requestDevInfoTime=new QTimer(this);
     requestDevInfoTime->callOnTimeout(this,
                                       [&](){
-     if(getDevPortListResult&&getFiremVersionResult)
+     if(getDevnameResult&&getFiremVersionResult&&getDevFunctionResult)
+     {
+         if(!getDevPortListResult)
+             requestPowerList();
+         else
          {
-            requestDevInfoTime->stop();
-            requestDevInfoTime->deleteLater();
-            requestDevInfoTime=nullptr;
-            return;
-         }       
+             requestDevInfoTime->stop();
+             requestDevInfoTime->deleteLater();
+             requestDevInfoTime=nullptr;
+             return;
+         }
+     }
+     if(!getDevnameResult)
+        requestDeviceName();//获取设备名
      if(!getFiremVersionResult)
       requestDeviceFirmWare();
-     if(!getDevPortListResult)
-        requestPowerList();
+     if(!getDevFunctionResult)
+        requestDeviceFunction();
                                  });
-    requestDevInfoTime->start(1000);
-
-    //设备名
-    requestDevNameTime=new QTimer(this);
-    requestDevNameTime->callOnTimeout(this,[&]()
-                                      {
-       requestDeviceName();//获取设备名, 作为心跳使用
-    });
-    // requestDevNameTime->start(5000);
+    requestDevInfoTime->start(100);
     setDeviceTime();//同步下位机时间
 }

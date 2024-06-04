@@ -65,6 +65,12 @@ void DatabaseLoadRow::loadDbFile(const QString &fileName,bool isSync)
 
 void DatabaseLoadRow::unloadDbFile()
 {
+    if(AppSingleton<DataBaseManager>::instance().isLoadDatabase(m_channel))
+    {
+        auto bt=AppMessageBox::question(this,tr("Confirm"),QString("You will unload database in channel %1,continue?").arg(m_channel.name));
+        if(bt!=ButtonValue::Yes)
+            return;
+    }
     AppSingleton<DataBaseManager>::instance().unLoadDatabase(m_channel);
     m_pathLineEdit->clear();
 }

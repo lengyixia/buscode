@@ -547,6 +547,9 @@ void CANConnManager::getAllDevice(QByteArray &arr)
         ret.append(cl->getDevName());
         ret.append(",");
         ret.append(cl->getWizbusVersion());
+        int func=cl->getDeviceFunction();
+        ret.append(',');
+        ret.append(QString::number(func));
     }
    arr.swap(ret);
 }

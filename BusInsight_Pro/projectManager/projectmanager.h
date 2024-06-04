@@ -35,7 +35,7 @@ public:
     void clearAllModule();
 
     //加载配置
-    void loadConfigFromFile(const QString& path);
+    bool loadConfigFromFile(const QString& path);
     void saveConfgiToFile(const QString& path);
 
 
@@ -44,7 +44,7 @@ private:
     typedef QMap<QString,PModule> ModMap;
     QMap<ModuleType,ModMap> m_AllModule;
 
-    void readConfig(const QDomDocument& dom);
+    bool readConfig(const QDomDocument& dom);
     bool hasChange=false;
 
 signals:

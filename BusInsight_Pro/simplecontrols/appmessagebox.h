@@ -32,7 +32,7 @@ public:
     ~AppMessageBox();
 
     static ButtonValue information(QWidget *parent,const QString &title,const QString &content,const ButtonNames &btnNames=ButtonNames{{"Ok",ButtonValue::Ok}});
-    static ButtonValue question(QWidget *parent,const QString &title,const QString &content,const ButtonNames &btnNames=ButtonNames{{"Ok",ButtonValue::Ok}} );
+    static ButtonValue question(QWidget *parent,const QString &title,const QString &content,const ButtonNames &btnNames=ButtonNames{{"Yes",ButtonValue::Yes},{"No",ButtonValue::No}} );
     static ButtonValue warning(QWidget *parent,const QString &title,const QString &content,const ButtonNames &btnNames=ButtonNames{{"Ok",ButtonValue::Ok}});
     static ButtonValue critical(QWidget *parent,const QString &title,const QString &content,const ButtonNames &btnNames=ButtonNames{{"Ok",ButtonValue::Ok}});
 

@@ -25,6 +25,7 @@ public:
     bool getDevnameResult=false;
     bool getFiremVersionResult=false;
     bool getDevPortListResult=false;
+    bool getDevFunctionResult=false;
     virtual void setEnable(bool b){m_Enable=b;}
     const QString& getConnectName()const{return connectName;}
     bool checkConnectName(const QString& nm)const{return connectName==nm;}
@@ -45,6 +46,7 @@ public slots:
     virtual void requestDeviceName(); //请求下位机名字
     virtual void requestPowerList(); //请求下位机能力列表
     virtual void requestDeviceFirmWare(); //请求下位机软件版本
+    virtual void requestDeviceFunction();//请求下位机功能版本（高配版或低配版）
     virtual void setDeviceTime();
 
 protected:

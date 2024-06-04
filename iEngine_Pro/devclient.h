@@ -53,6 +53,7 @@ public:
 
     void setWizbusVersion(const QString& wizbusV){wizbusVersion=wizbusV;}
     QString getWizbusVersion()const{return wizbusVersion;}
+    int getDeviceFunction()const{return devFunction;}
 
     void startWatchDog();
     void stopWatchDog();
@@ -123,6 +124,8 @@ private:
 #ifdef TEST_USB_PERFERMENCE
     int allRecvFrames=0;
 #endif
+
+    int devFunction=0;
 
 private slots:
     //下位机发送的数据

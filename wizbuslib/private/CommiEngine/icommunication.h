@@ -13,9 +13,10 @@
 #include <functional>
 #include "wizbus_basic_c++.h"
 #include <shared_mutex>
-
+using namespace std;
 namespace wizbus {
-
+typedef std::pair<std::string/*固件版本*/,int> DevInfo;
+typedef map<string,DevInfo> DMap;
 class UserManager;
 //与iengine通信创建和协议解析
 class ICommunication
@@ -38,6 +39,7 @@ public:
     int getAllPorts(WizbusProtocol type,std::list<std::string>& list);
     int getAllDevices(std::list<std::string>& list);
     std::string getDevFirmware(const std::string& name);
+    int getDevFunction(const std::string& name);
     int addDataToTxList(TxDataArray data);
     bool getPortOption(const std::string& name,PortOption&);
     WizbusProtocol getPortProtocol(const std::string& name);
@@ -57,8 +59,8 @@ public:
 private:
     IEngineConnect* m_EngConnect=nullptr;
     PortInfoMap m_PortMap;
-    typedef std::pair<std::string/*设备名*/,std::string/*固件版本*/> DevPair;
-    std::vector<DevPair>m_deviceList;
+
+    DMap m_deviceList;
     moodycamel::ConcurrentQueue<TxDataArray> dataToTxDev;
     mutable std::shared_mutex portMapMutex;
     //发送数据到 iengine,参数分别为 操作名字，数据,是否只发送给 iengine
