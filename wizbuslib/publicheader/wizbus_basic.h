@@ -237,6 +237,16 @@ WB_SHARED_EXPORT int    wbGetCycleMsgInHw(const wb_int8_t *portname,
                                        RxDataMessage* msg
                                        );
 
+WB_SHARED_EXPORT int    wbGetCycleMsgInHw_2(const wb_int8_t *portname,
+                                       wb_int16_t  index,
+                                       wb_uint8_t* enable,
+                                       wb_uint16_t *cycle,
+                                       wb_uint16_t *delay,
+                                       MessageID* id,
+                                       wb_uint8_t* data,
+                                       wb_uint16_t* dataLen,
+                                       OPTION* option
+                                       );
 
 /*!
  *  Set the filtering parameters for a port to receive messages. Only one filter can be set for each port at the same time,

@@ -123,6 +123,11 @@ void IEngineConnect::disconnectToServer()
     closeSocketWhenQuit();   //关闭 socket
 }
 
+IEngineConnect::ConnectState IEngineConnect::getConnectState() const
+{
+    return connectState.load(std::memory_order_relaxed);
+}
+
 void IEngineConnect::startRead()
 {
     readThread=std::thread(&IEngineConnect::readTask,this);
@@ -237,6 +242,7 @@ void IEngineConnect::connectEngineWhenStart()
         m_socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
         if (m_socket == INVALID_SOCKET) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                connectState.store(ConnectFail,std::memory_order_relaxed);
                 goto CERROR;
         }
     }
@@ -250,6 +256,7 @@ void IEngineConnect::connectEngineWhenStart()
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
         bool ret=readPortFromShanm(m_serverPort);
         if(!ret){
+            connectState.store(ConnectFail,std::memory_order_relaxed);
                 goto CERROR;
         }
         serverAddr.sin_port = htons(m_serverPort);

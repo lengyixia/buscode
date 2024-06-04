@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1204</width>
-    <height>841</height>
+    <height>895</height>
    </rect>
   </property>
   <property name="font">
@@ -31,7 +31,7 @@
       </font>
      </property>
      <property name="currentIndex">
-      <number>1</number>
+      <number>0</number>
      </property>
      <widget class="QWidget" name="widget_canEcu">
       <attribute name="title">
@@ -92,7 +92,53 @@
              </widget>
             </item>
             <item row="0" column="1">
-             <widget class="QComboBox" name="comboBox_canBaudrate"/>
+             <widget class="QComboBox" name="comboBox_canBaudrate">
+              <item>
+               <property name="text">
+                <string>100K</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>125K</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>160K</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>200K</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>250K</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>400K</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>500K</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>800K</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>1M</string>
+               </property>
+              </item>
+             </widget>
             </item>
            </layout>
           </item>
@@ -120,7 +166,83 @@
               </widget>
              </item>
              <item>
-              <widget class="QComboBox" name="comboBox_canFdBaudrate"/>
+              <widget class="QComboBox" name="comboBox_canFdBaudrate">
+               <item>
+                <property name="text">
+                 <string>100K</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>125K</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>160K</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>200K</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>250K</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>400K</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>500K</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>800K</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>1M</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>1.25M</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>1.6M</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>2M</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>2.5M</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>4M</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>5M</string>
+                </property>
+               </item>
+              </widget>
              </item>
              <item>
               <widget class="QCheckBox" name="checkBox_enableBrs">
@@ -537,7 +659,7 @@ color: rgb(0, 0, 0);
             <item row="1" column="0">
              <widget class="QLabel" name="Label_currentPort_2">
               <property name="text">
-               <string>Channel：</string>
+               <string>Channel:</string>
               </property>
              </widget>
             </item>
@@ -547,7 +669,7 @@ color: rgb(0, 0, 0);
             <item row="0" column="0">
              <widget class="QLabel" name="label_21">
               <property name="text">
-               <string>Baudrate</string>
+               <string>Baudrate:</string>
               </property>
              </widget>
             </item>
@@ -831,17 +953,20 @@ color: rgb(0, 0, 0);
               </property>
              </widget>
             </item>
-            <item row="2" column="1">
-             <widget class="QLineEdit" name="lineEdit">
-              <property name="placeholderText">
-               <string>Source Address</string>
-              </property>
-             </widget>
-            </item>
             <item row="2" column="0">
              <widget class="QLabel" name="label_9">
               <property name="text">
                <string>SA:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QLineEdit" name="lineEdit_sourceAddress">
+              <property name="text">
+               <string>0002</string>
+              </property>
+              <property name="placeholderText">
+               <string>Source Address</string>
               </property>
              </widget>
             </item>
@@ -853,30 +978,23 @@ color: rgb(0, 0, 0);
              </widget>
             </item>
             <item row="3" column="1">
-             <widget class="QLineEdit" name="lineEdit_2">
+             <widget class="QLineEdit" name="lineEdit_targetAddress">
+              <property name="text">
+               <string>0001</string>
+              </property>
               <property name="placeholderText">
                <string>Target Address</string>
               </property>
              </widget>
             </item>
-            <item row="4" column="1">
-             <widget class="QLineEdit" name="lineEdit_logicalAddress">
-              <property name="text">
-               <string>BBBB</string>
-              </property>
-              <property name="placeholderText">
-               <string>Logical Address</string>
-              </property>
-             </widget>
-            </item>
             <item row="4" column="0">
-             <widget class="QLabel" name="label_10">
+             <widget class="QLabel" name="label_16">
               <property name="text">
-               <string>LA:</string>
+               <string>FA:</string>
               </property>
              </widget>
             </item>
-            <item row="5" column="1">
+            <item row="4" column="1">
              <widget class="QLineEdit" name="lineEdit_furtherAction">
               <property name="text">
                <string>00</string>
@@ -887,13 +1005,13 @@ color: rgb(0, 0, 0);
              </widget>
             </item>
             <item row="5" column="0">
-             <widget class="QLabel" name="label_16">
+             <widget class="QLabel" name="label_11">
               <property name="text">
-               <string>FA:</string>
+               <string>EID:</string>
               </property>
              </widget>
             </item>
-            <item row="6" column="1">
+            <item row="5" column="1">
              <widget class="QLineEdit" name="lineEdit_eid">
               <property name="text">
                <string>DDDDDDDDDDDD</string>
@@ -901,13 +1019,13 @@ color: rgb(0, 0, 0);
              </widget>
             </item>
             <item row="6" column="0">
-             <widget class="QLabel" name="label_11">
+             <widget class="QLabel" name="label_13">
               <property name="text">
-               <string>EID:</string>
+               <string>GID:</string>
               </property>
              </widget>
             </item>
-            <item row="7" column="1">
+            <item row="6" column="1">
              <widget class="QLineEdit" name="lineEdit_gid">
               <property name="text">
                <string>CCCCCCCCCCCCCC</string>
@@ -915,20 +1033,13 @@ color: rgb(0, 0, 0);
              </widget>
             </item>
             <item row="7" column="0">
-             <widget class="QLabel" name="label_13">
-              <property name="text">
-               <string>GID:</string>
-              </property>
-             </widget>
-            </item>
-            <item row="8" column="0">
              <widget class="QLabel" name="label_18">
               <property name="text">
                <string>VIN:</string>
               </property>
              </widget>
             </item>
-            <item row="8" column="1">
+            <item row="7" column="1">
              <widget class="QTextEdit" name="textEdit_vin">
               <property name="sizePolicy">
                <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
@@ -939,7 +1050,7 @@ color: rgb(0, 0, 0);
               <property name="maximumSize">
                <size>
                 <width>16777215</width>
-                <height>130</height>
+                <height>140</height>
                </size>
               </property>
               <property name="html">
@@ -950,7 +1061,8 @@ p, li { white-space: pre-wrap; }
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;11112222&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;33334444&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;55556666&lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;77778888&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;77778888&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;99&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
               </property>
              </widget>
             </item>
@@ -1057,7 +1169,7 @@ color: rgb(0, 0, 0);
              <item>
               <widget class="QPushButton" name="pushButton_clearIpRecv">
                <property name="text">
-                <string> 清空接收</string>
+                <string>Clear</string>
                </property>
               </widget>
              </item>

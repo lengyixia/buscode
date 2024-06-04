@@ -260,7 +260,7 @@ int wbGetLastDeviceErrorCode(wb_uint8_t *errorH, wb_uint8_t *errorL)
 }
 
 
-int wbSetRecvFilterPara(const wb_int8_t *chnName,
+int wbSetRecvFilterParamit(const wb_int8_t *chnName,
                       wb_uint8_t direction,
                       wb_uint8_t filterType,
                       wb_uint8_t filterMode,
@@ -455,4 +455,23 @@ int wbSetCycleMsgInHw_2(const wb_int8_t *chnName, wb_int16_t index, wb_uint16_t 
     msg.data=dataPtr;
     msg.option=option;
     return wbSetCycleMsgInHw(chnName,index,cycle,delay,&msg);
+}
+
+int wbGetCycleMsgInHw_2(const wb_int8_t *portname, wb_int16_t index, wb_uint8_t *enable, wb_uint16_t *cycle, wb_uint16_t *delay, MessageID *id, wb_uint8_t *data, wb_uint16_t *dataLen, OPTION *option)
+{
+    RxDataMessage msg;
+    int ret=wbGetCycleMsgInHw(portname,index,enable,cycle,delay,&msg);
+    if(ret==SUCCESS)
+    {
+        *id=msg.m_Id;
+        if(*dataLen<msg.dataLeng)
+        {
+            *dataLen=msg.dataLeng;
+            return ERR_NO_ENOUGH_SPACE;
+        }
+        *dataLen=msg.dataLeng;
+        memcpy(data,msg.data,msg.dataLeng);
+        *option=msg.option;
+    }
+    return ret;
 }

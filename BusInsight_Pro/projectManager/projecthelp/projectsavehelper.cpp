@@ -728,6 +728,12 @@ void ProjectSaveHelper::saveDiagnoseWindow()
             child->setAttribute("sourceAddress",wind->doipSetting.sourceAddress);
             child->setAttribute("targetAddress",wind->doipSetting.targetAddress);
 
+            child=countArray->addChild("TesterPresentSetting");
+            child->setAttribute("testPresentEnable",wind->presentSetting.testPresentEnable);
+            child->setAttribute("isFunctionAddr",wind->presentSetting.isFunctionAddr);
+            child->setAttribute("interval",wind->presentSetting.interval);
+            child->setAttribute("subFunction",wind->presentSetting.subFunction);
+            child->setAttribute("isPositive",wind->presentSetting.isPositive);
             //service
             child=countArray->addChild("ServiceTree");
             auto root=wind->getRootItem();

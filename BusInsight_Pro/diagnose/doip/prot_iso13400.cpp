@@ -54,12 +54,9 @@ void DoIPClient::constructUDPSocket()
 {
     if (isMultcastsig)
     {
-        qDebug()<<"aaaaaaaaaaa";
         m_udpSocket = new QUdpSocket(this);
         m_udpSocket->setSocketOption(QAbstractSocket::MulticastTtlOption,1);
-        /// @date: 2024.05.29 change by mahg
-        /// @brief:诊断端不需要绑定端口
-//        m_udpSocket->bind(m_remotePort,QUdpSocket::ShareAddress);
+        m_udpSocket->bind(m_remotePort,QUdpSocket::ShareAddress);
         m_udpSocket->joinMulticastGroup(QHostAddress(m_remoteIp));
         connect(m_udpSocket, &QUdpSocket::readyRead, this, &DoIPClient::readPendingUDPDatagrams);
     }

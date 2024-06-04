@@ -60,6 +60,7 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
 {
     ui->setupUi(this);
     ui->rootSstackWidget->setCurrentIndex(0);
+    ui->settingTabWidget->setCurrentIndex(0);
     setWindowTitle(titile);
     for(int i=0;i<canNum;i++){
         ui->busCanChannel->addItem(QString("CAN-%1").arg(i+1));
@@ -157,6 +158,14 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     for (auto& address : addresses) {
         ui->cmbNetWorkInterfaces->addItem(address.toString());
     }
+
+    //present
+    ui->gbTestPresentCyclic->setChecked(presentSetting.testPresentEnable);
+    ui->rbFunctionalRequest0x3E_Cyclic->setChecked(presentSetting.isFunctionAddr);
+    ui->rbPhysicalRequest0x3E_Cyclic->setChecked(!presentSetting.isFunctionAddr);
+    ui->spinBox_3->setValue(presentSetting.interval);
+    ui->cmbSubFunction0x3E_Cyclic->setCurrentIndex(presentSetting.subFunction);
+    ui->ckSuppressPosRes0x3E_Cyclic->setChecked(presentSetting.isPositive);
 }
 
 ModelItem* makeItemByCfg(const WizbusPorject::PAttriArray& cfg){
@@ -186,6 +195,7 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
   , ui(new Ui::DiagnoseWindow)
 {
     ui->setupUi(this);
+    ui->settingTabWidget->setCurrentIndex(0);
     setWindowTitle(config->getName());
     windowName=config->getName();
     MainWindow::getLineNumbers(canNum,linNum);
@@ -248,6 +258,16 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
         doipSetting.targetAddress=item->getAttriMap().value("targetAddress").toInt();
 
 
+    }
+
+    item = config->getChild("TesterPresentSetting");
+    if(item)
+    {
+        presentSetting.testPresentEnable=item->getAttriMap().value("testPresentEnable").toBool();
+        presentSetting.isFunctionAddr=item->getAttriMap().value("isFunctionAddr").toBool();
+        presentSetting.interval=item->getAttriMap().value("interval").toInt();
+        presentSetting.subFunction=item->getAttriMap().value("subFunction").toInt();
+        presentSetting.isPositive=item->getAttriMap().value("isPositive").toBool();
     }
 
     //创建model
@@ -361,6 +381,13 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
         ui->cmbNetWorkInterfaces->addItem(address.toString());
     }
 
+    //testpresent
+    ui->gbTestPresentCyclic->setChecked(presentSetting.testPresentEnable);
+    ui->rbFunctionalRequest0x3E_Cyclic->setChecked(presentSetting.isFunctionAddr);
+    ui->rbPhysicalRequest0x3E_Cyclic->setChecked(!presentSetting.isFunctionAddr);
+    ui->spinBox_3->setValue(presentSetting.interval);
+    ui->cmbSubFunction0x3E_Cyclic->setCurrentIndex(presentSetting.subFunction);
+    ui->ckSuppressPosRes0x3E_Cyclic->setChecked(presentSetting.isPositive);
 }
 
 DiagnoseWindow::~DiagnoseWindow()
@@ -1015,6 +1042,7 @@ void DiagnoseWindow::on_udsTraceTblView_customContextMenuRequested(const QPoint 
 
 void DiagnoseWindow::on_gbTestPresentCyclic_toggled(bool arg1)
 {
+    presentSetting.testPresentEnable=arg1;
     if(arg1)
     {
         connect(&m_cyclicServiceTimer,&QTimer::timeout,this,&DiagnoseWindow::sendCycServiceDiagnoseCmd,Qt::UniqueConnection);
@@ -1023,6 +1051,7 @@ void DiagnoseWindow::on_gbTestPresentCyclic_toggled(bool arg1)
     {
         m_cyclicServiceTimer.stop();
     }
+
 }
 
 void DiagnoseWindow::on_pushButton_startCyclicService_clicked(bool checked)
@@ -1030,7 +1059,7 @@ void DiagnoseWindow::on_pushButton_startCyclicService_clicked(bool checked)
     if(checked)
     {
         ui->pushButton_startCyclicService->setText(tr("Stop"));
-        m_cyclicServiceTimer.start(ui->leTPRIntervalaca->text().toInt());
+        m_cyclicServiceTimer.start(ui->spinBox_3->value());
     }
     else
     {
@@ -1258,3 +1287,23 @@ void DiagnoseWindow::recvDoipData(NetworkNotification_t msg)
     traceModel->appendData(std::move(dt));
 }
 
+
+void DiagnoseWindow::on_rbFunctionalRequest0x3E_Cyclic_toggled(bool checked)
+{
+    presentSetting.isFunctionAddr=checked;
+}
+
+void DiagnoseWindow::on_spinBox_3_valueChanged(int arg1)
+{
+    presentSetting.interval=arg1;
+}
+
+void DiagnoseWindow::on_cmbSubFunction0x3E_Cyclic_currentIndexChanged(int index)
+{
+    presentSetting.subFunction=index;
+}
+
+void DiagnoseWindow::on_ckSuppressPosRes0x3E_Cyclic_toggled(bool checked)
+{
+   presentSetting.isPositive= checked;
+}

@@ -77,13 +77,17 @@ private:
          DenyType=0x0000,
          IdentifyType=0x0001,
          EidType=0x0002,
-         VidType=0x0003,
+         VinType=0x0003,
          VResponseType=0x0004,
          ActivityType=0x0005,
          ActivityResponse=0x0006,
          OnlineType=0x0007,
          OnlineResponseType=0x0008,
-         DiagnosticSessionControl=0x8001
+         NodeType=0x4001,
+         DiagnosticPowerMode=0x4003,
+         DiagnosticSessionControl=0x8001,
+         DiagnosticsResponse=0x8002,
+         DiagnosticsDenyResponse=0x8003
      };
      QHash<QString,QString> m_ipResponseDataHash;
      bool isHeaderRight(const QByteArray& data);
@@ -106,10 +110,15 @@ private slots:
     void on_pushButton_apply_clicked();//can 应用按钮，所有设置点击应用后才会写到下位机
     void on_pushButton_linApply_clicked();
 
+    void on_CanfdcheckboxClicked();//canfd使能
     //ip
     void onLoadIpResponseFromFile();
     void onUdpReadyRead();
     void onTcpReadyRead();
+    void activateResponse(const QByteArray& frame);
+    bool checkAddress(const QByteArray& frame);
+    void onlineResponse(const QByteArray& frame);
+    void diagnosticResponse(const QByteArray& frame);
     void onNewConnection();
     void on_tableWidget_ipData_cellChanged(int row, int column);//编辑表格后自动更新hash
     void on_tableWidget_ipData_customContextMenuRequested(const QPoint &pos);
