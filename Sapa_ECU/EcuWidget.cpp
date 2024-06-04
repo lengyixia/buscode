@@ -1316,12 +1316,15 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
         sabug<<"response:"<<response;
         out<<userData;
         sabug<<"response:"<<response;
-        auto ip{m_tcpSocket->peerAddress()};
-        m_tcpSocket->disconnectFromHost();
-        //m_tcpSocket->waitForDisconnected();
-        sabug<<"ip.toString():"<<ip.toString();
-        m_tcpSocket->connectToHost(ip.toString(),13400);
-        m_tcpSocket->waitForConnected();
+//        auto ip{m_tcpSocket->peerAddress()};
+//        auto port{m_tcpSocket->peerPort()};
+//        sabug<<"ip.toString():"<<ip.toString();
+//        sabug<<"port:"<<port;
+//        m_tcpSocket->disconnectFromHost();
+//        delete m_tcpSocket;
+//        m_tcpSocket=new QTcpSocket{this};
+//        m_tcpSocket->connectToHost(ip.toString(),13400);
+//        m_tcpSocket->waitForConnected();
         sabug<<"m_tcpSocket->state():"<<m_tcpSocket->state();
         auto sendNum{m_tcpSocket->write(response)};
         if(sendNum==response.length())
