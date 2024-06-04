@@ -38,6 +38,10 @@ EcuWidget::EcuWidget(QWidget *parent)
 
     ui->checkBox_enableCanFD->setEnabled(true);
     ui->checkBox_enableBrs->setEnabled(false);
+    ui->comboBox_canFdDataLen->setEnabled(false);
+    ui->comboBox_canFdBaudrate->setEnabled(false);
+    ui->label_19->setEnabled(false);
+    ui->label->setEnabled(false);
      connect(ui->checkBox_enableCanFD,SIGNAL(clicked()),this,SLOT(on_CanfdcheckboxClicked()));
 }
 
@@ -959,6 +963,14 @@ void EcuWidget::on_CanfdcheckboxClicked()
        ui->comboBox_canFdDataLen->setEnabled(true);
    else
         ui->comboBox_canFdDataLen->setEnabled(false);
+   if(ui->checkBox_enableCanFD->isChecked()==true)
+       ui->label_19->setEnabled(true);
+   else
+        ui->label_19->setEnabled(false);
+   if(ui->checkBox_enableCanFD->isChecked()==true)
+       ui->label->setEnabled(true);
+   else
+        ui->label->setEnabled(false);
 }
 
 void EcuWidget::onLoadIpResponseFromFile()
