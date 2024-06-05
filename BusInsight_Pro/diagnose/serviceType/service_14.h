@@ -26,6 +26,8 @@ private slots:
 
     void on_leCustomDTCGroup0x14_editingFinished();
 
+    void on_launch_clicked();
+
 private:
     Ui::Service_14 *ui;
 };

@@ -17,6 +17,7 @@
 #include<QTimer>
 #include<QNetworkInterface>
 #include<QNetworkDatagram>
+#include<QHostInfo>
 
 EcuWidget::EcuWidget(QWidget *parent)
     : QWidget(parent)
@@ -629,7 +630,7 @@ void EcuWidget::on_checkBox_enableCanFD_clicke(bool checked)
                                              ui->comboBox_canFdDataLen->currentText().toUShort())};
     sainfo<<"wbEnableDoCanCanfd:"<<enableDoCanFdRet;
     auto enableCanfdBaudrate{wbSetCanDataBaudrate(ui->comboBox_curCanPort->currentText().toLatin1().data(),
-                                  ui->comboBox_canFdBaudrate->currentText().toULongLong())};
+                                                  ui->comboBox_canFdBaudrate->currentText().toULongLong())};
     sainfo<<"wbSetCanDataBaudrate:"<<enableCanfdBaudrate;
 }
 
@@ -904,12 +905,27 @@ void EcuWidget::setSlaveNad(const char *chnName)
 QStringList EcuWidget::getAvailableIP()
 {
     QStringList ipv4Andipv6;
-    QList<QHostAddress> interfaces{QNetworkInterface::allAddresses()};
-    foreach (const auto &address, interfaces)
+    QHostInfo hostInfo = QHostInfo::fromName(QHostInfo::localHostName());
+    if (hostInfo.addresses().isEmpty())
     {
-        if (address.protocol() == QAbstractSocket::IPv4Protocol)
+        sawarn << "No addresses found";
+    }
+    else
+    {
+        foreach (QHostAddress addr, hostInfo.addresses())
         {
-            ipv4Andipv6<< address.toString();
+            if ((addr.protocol() == QAbstractSocket::IPv4Protocol)&&addr.isGlobal())
+            {
+                ipv4Andipv6.append(addr.toString());
+            }
+        }
+        foreach (QHostAddress addr, hostInfo.addresses())
+        {
+
+            if ((addr.protocol() == QAbstractSocket::IPv6Protocol))
+            {
+                ipv4Andipv6.append(addr.toString());
+            }
         }
     }
     return ipv4Andipv6;
@@ -964,17 +980,17 @@ void EcuWidget::on_CanfdcheckboxClicked()
         ui->comboBox_canFdBaudrate->setEnabled(true);
     else
         ui->comboBox_canFdBaudrate->setEnabled(false);
-   if(ui->checkBox_enableCanFD->isChecked()==true)
-       ui->comboBox_canFdDataLen->setEnabled(true);
-   else
+    if(ui->checkBox_enableCanFD->isChecked()==true)
+        ui->comboBox_canFdDataLen->setEnabled(true);
+    else
         ui->comboBox_canFdDataLen->setEnabled(false);
-   if(ui->checkBox_enableCanFD->isChecked()==true)
-       ui->label_19->setEnabled(true);
-   else
+    if(ui->checkBox_enableCanFD->isChecked()==true)
+        ui->label_19->setEnabled(true);
+    else
         ui->label_19->setEnabled(false);
-   if(ui->checkBox_enableCanFD->isChecked()==true)
-       ui->label->setEnabled(true);
-   else
+    if(ui->checkBox_enableCanFD->isChecked()==true)
+        ui->label->setEnabled(true);
+    else
         ui->label->setEnabled(false);
 }
 
@@ -1171,26 +1187,26 @@ void EcuWidget::onTcpReadyRead()
         sabug<<"default";
     }
     }
-//    if(m_ipResponseDataHash.keys().contains(frameTypeStr))
-//    {
-//        auto response{QByteArray::fromHex("02fd8002")};
-//        auto uiData{m_ipResponseDataHash[frameTypeStr]};
-//        QDataStream out{response};
-//        out<<uiData.length()/2;
-//        qDebug()<<"response:"<<response;
-//        if(response.length()%2)
-//        {
-//            response.insert(response.length()-1,QChar('0'));
-//        }
-//        qDebug()<<"response:"<<response;
-//        response.append(QByteArray::fromHex(uiData.toLatin1()));
-//        qDebug()<<"response:"<<response;
-//        auto sendNum{m_tcpSocket->write(response)};
-//        if(sendNum==response.length())
-//        {
-//            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
-//        }
-//    }
+    //    if(m_ipResponseDataHash.keys().contains(frameTypeStr))
+    //    {
+    //        auto response{QByteArray::fromHex("02fd8002")};
+    //        auto uiData{m_ipResponseDataHash[frameTypeStr]};
+    //        QDataStream out{response};
+    //        out<<uiData.length()/2;
+    //        qDebug()<<"response:"<<response;
+    //        if(response.length()%2)
+    //        {
+    //            response.insert(response.length()-1,QChar('0'));
+    //        }
+    //        qDebug()<<"response:"<<response;
+    //        response.append(QByteArray::fromHex(uiData.toLatin1()));
+    //        qDebug()<<"response:"<<response;
+    //        auto sendNum{m_tcpSocket->write(response)};
+    //        if(sendNum==response.length())
+    //        {
+    //            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+    //        }
+    //    }
 }
 
 void EcuWidget::activateResponse(const QByteArray& frame)
