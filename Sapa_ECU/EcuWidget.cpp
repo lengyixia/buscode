@@ -772,12 +772,30 @@ void EcuWidget::on_lineEdit_blockSize_textChange(const QString &arg1)
     }
 }
 void EcuWidget::setCanBaudrate()
-{   bool ok=true;
-    wb_uint64_t baudrate=ui->comboBox_canBaudrate->currentText().toULongLong(&ok);
-    sainfo<<"给个机会"<<baudrate;
-    sainfo<<"给我看看"<<ok;
+{
+    bool ok=false;
+    QString baudrateText=ui->comboBox_canBaudrate->currentText();
+    wb_uint64_t baudrate=0;
+    if(baudrateText.endsWith("K",Qt::CaseInsensitive))
+    {
+        QString numberString=baudrateText.left(baudrateText.length()-1);
+        long long baseBaudrate=numberString.toULongLong(&ok);
+        if(ok)
+        {
+            baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000);
+        }
+    }
+    else if(baudrateText.endsWith("M",Qt::CaseInsensitive))
+    {
+        QString numberString1=baudrateText.left(baudrateText.length()-1);
+        long long baseBaudrate=numberString1.toULongLong(&ok);
+        if(ok)
+        {
+            baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000000);
+        }
+    }
     auto ret{wbSetCanBaudrate(ui->comboBox_curCanPort->currentText().toLatin1().data(),
-                              ui->comboBox_canBaudrate->currentText().toULongLong())};
+                              baudrate)};
     sainfo<<"wbSetCanBaudrate:"<<ret;
     if(ret!=0)
     {
