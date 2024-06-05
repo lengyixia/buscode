@@ -37,6 +37,7 @@ EcuWidget::EcuWidget(QWidget *parent)
     connect(&m_tcpServer,&QTcpServer::newConnection,this,&EcuWidget::onNewConnection);
 
     ui->checkBox_enableCanFD->setEnabled(true);
+    ui->checkBox_enableCanFD->setCheckState(Qt::Unchecked);
     ui->checkBox_enableBrs->setEnabled(false);
     ui->comboBox_canFdDataLen->setEnabled(false);
     ui->comboBox_canFdBaudrate->setEnabled(false);
@@ -629,7 +630,7 @@ void EcuWidget::on_checkBox_enableCanFD_clicke(bool checked)
                                              ui->comboBox_canFdDataLen->currentText().toUShort())};
     sainfo<<"wbEnableDoCanCanfd:"<<enableDoCanFdRet;
     auto enableCanfdBaudrate{wbSetCanDataBaudrate(ui->comboBox_curCanPort->currentText().toLatin1().data(),
-                                  ui->comboBox_canFdBaudrate->currentText().toULongLong())};
+                                                  ui->comboBox_canFdBaudrate->currentText().toULongLong())};
     sainfo<<"wbSetCanDataBaudrate:"<<enableCanfdBaudrate;
 }
 
@@ -770,9 +771,13 @@ void EcuWidget::on_lineEdit_blockSize_textChange(const QString &arg1)
     }
 }
 void EcuWidget::setCanBaudrate()
-{
-    auto ret{wbSetCanDataBaudrate(ui->comboBox_curCanPort->currentText().toLatin1().data(),
-                                  ui->comboBox_canBaudrate->currentText().toULongLong())};
+{   bool ok=true;
+    wb_uint64_t baudrate=ui->comboBox_canBaudrate->currentText().toULongLong(&ok);
+    sainfo<<"给个机会"<<baudrate;
+    sainfo<<"给我看看"<<ok;
+    auto ret{wbSetCanBaudrate(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                              ui->comboBox_canBaudrate->currentText().toULongLong())};
+    sainfo<<"wbSetCanBaudrate:"<<ret;
     if(ret!=0)
     {
         QMessageBox::information(this,tr("can比特率设置提示"),tr("设置失败，请重试!"));
@@ -957,25 +962,21 @@ void EcuWidget::on_pushButton_linApply_clicked()
 void EcuWidget::on_CanfdcheckboxClicked()
 {
     if(ui->checkBox_enableCanFD->isChecked()==true)
+    {
         ui->checkBox_enableBrs->setEnabled(true);
-    else
-        ui->checkBox_enableBrs->setEnabled(false);
-    if(ui->checkBox_enableCanFD->isChecked()==true)
         ui->comboBox_canFdBaudrate->setEnabled(true);
+        ui->comboBox_canFdDataLen->setEnabled(true);
+        ui->label_19->setEnabled(true);
+        ui->label->setEnabled(true);
+    }
     else
+    {
+        ui->checkBox_enableBrs->setEnabled(false);
         ui->comboBox_canFdBaudrate->setEnabled(false);
-   if(ui->checkBox_enableCanFD->isChecked()==true)
-       ui->comboBox_canFdDataLen->setEnabled(true);
-   else
         ui->comboBox_canFdDataLen->setEnabled(false);
-   if(ui->checkBox_enableCanFD->isChecked()==true)
-       ui->label_19->setEnabled(true);
-   else
         ui->label_19->setEnabled(false);
-   if(ui->checkBox_enableCanFD->isChecked()==true)
-       ui->label->setEnabled(true);
-   else
         ui->label->setEnabled(false);
+    }
 }
 
 void EcuWidget::onLoadIpResponseFromFile()
@@ -1050,48 +1051,48 @@ void EcuWidget::onUdpReadyRead()
     }
     switch (frameTypeUint)
     {
-    case (quint16)FrameType::EidType:
-    {
-        auto myEid{QByteArray::fromHex(ui->lineEdit_eid->text().toLatin1())};
-        if(myEid!=data.right(6))
+        case (quint16)FrameType::EidType:
         {
-            sainfo<<"Get unknow EID.";
-            return;
+            auto myEid{QByteArray::fromHex(ui->lineEdit_eid->text().toLatin1())};
+            if(myEid!=data.right(6))
+            {
+                sainfo<<"Get unknow EID.";
+                return;
+            }
+            break;
         }
-        break;
-    }
-    case (quint16)FrameType::VinType:
-    {
-        auto myVin{QByteArray::fromHex(ui->textEdit_vin->toPlainText().toLatin1())};
-        if(myVin!=data.right(17))
+        case (quint16)FrameType::VinType:
         {
-            sainfo<<"Get unknow VIN.";
-            return;
+            auto myVin{QByteArray::fromHex(ui->textEdit_vin->toPlainText().toLatin1())};
+            if(myVin!=data.right(17))
+            {
+                sainfo<<"Get unknow VIN.";
+                return;
+            }
         }
-    }
-    case (quint16)FrameType::NodeType:
-    {
-        QString response{"02FD400200000003010101"};
-        auto respArray{QByteArray::fromHex(response.toLatin1())};
-        auto sendNum{m_udpSocket.writeDatagram(respArray,datagram.senderAddress(),datagram.senderPort())};
-        if(sendNum==respArray.length())
+        case (quint16)FrameType::NodeType:
         {
-            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
+            QString response{"02FD400200000003010101"};
+            auto respArray{QByteArray::fromHex(response.toLatin1())};
+            auto sendNum{m_udpSocket.writeDatagram(respArray,datagram.senderAddress(),datagram.senderPort())};
+            if(sendNum==respArray.length())
+            {
+                ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
+            }
         }
-    }
-    case (quint16)FrameType::DiagnosticPowerMode:
-    {
-        QString response{"02FD40040000000101"};
-        auto respArray{QByteArray::fromHex(response.toLatin1())};
-        auto sendNum{m_udpSocket.writeDatagram(respArray,datagram.senderAddress(),datagram.senderPort())};
-        if(sendNum==respArray.length())
+        case (quint16)FrameType::DiagnosticPowerMode:
         {
-            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
+            QString response{"02FD40040000000101"};
+            auto respArray{QByteArray::fromHex(response.toLatin1())};
+            auto sendNum{m_udpSocket.writeDatagram(respArray,datagram.senderAddress(),datagram.senderPort())};
+            if(sendNum==respArray.length())
+            {
+                ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
+            }
         }
-    }
-    default:
-    {
-    }
+        default:
+        {
+        }
     }
     QString response{"02fd000400000020"};
     auto vin{ui->textEdit_vin->toPlainText()};
@@ -1137,60 +1138,60 @@ void EcuWidget::onTcpReadyRead()
     in>>frameTypeUint;
     switch (frameTypeUint)
     {
-    case (quint16)FrameType::ActivityType:
-    {
-        sabug<<"ActivityType";
-        activateResponse(data);
-        break;
-    }
-    case (quint16)FrameType::ActivityResponse:
-    {
-        sabug<<"ActivityResponse";
-        break;
-    }
-    case (quint16)FrameType::OnlineType:
-    {
-        onlineResponse(data);
-        sabug<<"OnlineType";
-        break;
-    }
-    case (quint16)FrameType::OnlineResponseType:
-    {
-        sabug<<"OnlineResponseType";
-        break;
-    }
-    case (quint16)FrameType::DiagnosticSessionControl:
-    {
-        sabug<<"DiagnosticSessionControl";
-        diagnosticResponse(data);
-        break;
-    }
+        case (quint16)FrameType::ActivityType:
+        {
+            sabug<<"ActivityType";
+            activateResponse(data);
+            break;
+        }
+        case (quint16)FrameType::ActivityResponse:
+        {
+            sabug<<"ActivityResponse";
+            break;
+        }
+        case (quint16)FrameType::OnlineType:
+        {
+            onlineResponse(data);
+            sabug<<"OnlineType";
+            break;
+        }
+        case (quint16)FrameType::OnlineResponseType:
+        {
+            sabug<<"OnlineResponseType";
+            break;
+        }
+        case (quint16)FrameType::DiagnosticSessionControl:
+        {
+            sabug<<"DiagnosticSessionControl";
+            diagnosticResponse(data);
+            break;
+        }
 
-    default:
-    {
-        sabug<<"default";
+        default:
+        {
+            sabug<<"default";
+        }
     }
-    }
-//    if(m_ipResponseDataHash.keys().contains(frameTypeStr))
-//    {
-//        auto response{QByteArray::fromHex("02fd8002")};
-//        auto uiData{m_ipResponseDataHash[frameTypeStr]};
-//        QDataStream out{response};
-//        out<<uiData.length()/2;
-//        qDebug()<<"response:"<<response;
-//        if(response.length()%2)
-//        {
-//            response.insert(response.length()-1,QChar('0'));
-//        }
-//        qDebug()<<"response:"<<response;
-//        response.append(QByteArray::fromHex(uiData.toLatin1()));
-//        qDebug()<<"response:"<<response;
-//        auto sendNum{m_tcpSocket->write(response)};
-//        if(sendNum==response.length())
-//        {
-//            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
-//        }
-//    }
+    //    if(m_ipResponseDataHash.keys().contains(frameTypeStr))
+    //    {
+    //        auto response{QByteArray::fromHex("02fd8002")};
+    //        auto uiData{m_ipResponseDataHash[frameTypeStr]};
+    //        QDataStream out{response};
+    //        out<<uiData.length()/2;
+    //        qDebug()<<"response:"<<response;
+    //        if(response.length()%2)
+    //        {
+    //            response.insert(response.length()-1,QChar('0'));
+    //        }
+    //        qDebug()<<"response:"<<response;
+    //        response.append(QByteArray::fromHex(uiData.toLatin1()));
+    //        qDebug()<<"response:"<<response;
+    //        auto sendNum{m_tcpSocket->write(response)};
+    //        if(sendNum==response.length())
+    //        {
+    //            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+    //        }
+    //    }
 }
 
 void EcuWidget::activateResponse(const QByteArray& frame)
@@ -1433,63 +1434,63 @@ bool EcuWidget::isAvailableFrameType(const quint16 &frameType)
 
     switch (frameType)
     {
-    case (quint16)FrameType::DenyType:
-    {
-        sabug<<"DenyType";
-        return true;
-    }
-    case (quint16)FrameType::IdentifyType:
-    {
-        sabug<<"IdentifyType";
-        return true;
-    }
-    case (quint16)FrameType::EidType:
-    {
-        sabug<<"EidType";
-        return true;
-    }
-    case (quint16)FrameType::VinType:
-    {
-        sabug<<"VinType";
-        return true;
-    }
-    case (quint16)FrameType::VResponseType:
-    {
-        sabug<<"VResponseType";
-        return true;
-    }
-    case (quint16)FrameType::ActivityType:
-    {
-        sabug<<"ActivityType";
-        return true;
-    }
-    case (quint16)FrameType::ActivityResponse:
-    {
-        sabug<<"ActivityResponse";
-        return true;
-    }
-    case (quint16)FrameType::OnlineType:
-    {
-        sabug<<"OnlineType";
-        return true;
-    }
-    case (quint16)FrameType::OnlineResponseType:
-    {
-        sabug<<"OnlineResponseType";
-        return true;
-    }
-    case (quint16)FrameType::DiagnosticSessionControl:
-    {
-        sabug<<"DiagnosticSessionControl";
-        return true;
-    }
+        case (quint16)FrameType::DenyType:
+        {
+            sabug<<"DenyType";
+            return true;
+        }
+        case (quint16)FrameType::IdentifyType:
+        {
+            sabug<<"IdentifyType";
+            return true;
+        }
+        case (quint16)FrameType::EidType:
+        {
+            sabug<<"EidType";
+            return true;
+        }
+        case (quint16)FrameType::VinType:
+        {
+            sabug<<"VinType";
+            return true;
+        }
+        case (quint16)FrameType::VResponseType:
+        {
+            sabug<<"VResponseType";
+            return true;
+        }
+        case (quint16)FrameType::ActivityType:
+        {
+            sabug<<"ActivityType";
+            return true;
+        }
+        case (quint16)FrameType::ActivityResponse:
+        {
+            sabug<<"ActivityResponse";
+            return true;
+        }
+        case (quint16)FrameType::OnlineType:
+        {
+            sabug<<"OnlineType";
+            return true;
+        }
+        case (quint16)FrameType::OnlineResponseType:
+        {
+            sabug<<"OnlineResponseType";
+            return true;
+        }
+        case (quint16)FrameType::DiagnosticSessionControl:
+        {
+            sabug<<"DiagnosticSessionControl";
+            return true;
+        }
 
 
-    default:
-    {
-        sabug<<"default";
-        return false;
-    }
+        default:
+        {
+            sabug<<"default";
+            return false;
+        }
     }
 
 }
