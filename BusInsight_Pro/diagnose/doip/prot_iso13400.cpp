@@ -219,6 +219,7 @@ void DoIPClient::setInterfaceIndex(int index)
 
 void DoIPClient::parseReceivedData(const QByteArray &data)
 {
+    qDebug()<<"data:"<<data.toHex(' ');
     quint8 doipVersion;
     quint8 doipInverseVersion;
     quint16 payLoadType;
@@ -244,6 +245,7 @@ void DoIPClient::parseReceivedData(const QByteArray &data)
     switch (payLoadType) {
     case DOIPAdu::DOIP_PT_VID_ANNOUNCE:
     {
+        qDebug()<<"DOIP_PT_VID_ANNOUNCE";
         //if (!m_isAnnounceMentAlready) {
         // parse vin
         // pasre logical address
@@ -290,7 +292,8 @@ void DoIPClient::parseReceivedData(const QByteArray &data)
     */
     case DOIPAdu::DOIP_PT_DIAG_MESSAGE_PACK:
     {
-        break;
+        qDebug()<<"DOIP_PT_DIAG_MESSAGE_PACK";
+        //break;
         QByteArray sourceAddress = payloadData.mid(0, 2);
         // QByteArray targetAddress = payloadData.mid(2, 4);
         QByteArray udsData = payloadData.mid(4); // this is a one byte ack
@@ -303,12 +306,14 @@ void DoIPClient::parseReceivedData(const QByteArray &data)
         notify.N_Resut = N_OK;
         notify.MessageData = udsData;
         emit recvDoipDiagnoseMsg(notify);
+        break;
     }
-    break;
+
 
 
     case DOIPAdu::DOIP_PT_DIAG_MESSAGE:
     {
+        qDebug()<<"DOIP_PT_DIAG_MESSAGE";
         QByteArray sourceAddress = payloadData.mid(0, 2);
         // QByteArray targetAddress = payloadData.mid(2, 4);
         QByteArray udsData = payloadData.mid(6,payLoadLength); // this is a uds response msg
@@ -330,6 +335,7 @@ void DoIPClient::parseReceivedData(const QByteArray &data)
     }        
     case DOIPAdu::DOIP_PT_RA_RSP:
     {
+        qDebug()<<"DOIP_PT_RA_RSP";
         // QByteArray teLogicAddress = payloadData.mid(0, 2);
         // QByteArray entityLogicAddress = payloadData.mid(2, 2);
         // QByteArray routingActionRespCode = payloadData.mid(4, 1);
@@ -343,10 +349,12 @@ void DoIPClient::parseReceivedData(const QByteArray &data)
     }
     case DOIPAdu::DOIP_PT_ALIVE_CHECK_RSP:
     {
+        qDebug()<<"DOIP_PT_ALIVE_CHECK_RSP";
         qInfo() << __func__ << "alive checke response:" << payloadData.toHex(' ');
         break;
     }
     default:
+        qDebug()<<"default";
         break;
     }
 
