@@ -266,7 +266,7 @@ void EcuWidget::onIdChanged()
     bool responseOK{false};
     auto requestID{ui->lineEdit_canRequestID->text().toUInt(&requestOK,16)};
     auto responseID{ui->lineEdit_canResponseID->text().toUInt(&responseOK,16)};
-    if(!(requestOK&&requestOK))
+    if(!(requestOK&&responseOK))
     {
         sawarn<<"Invalide ID.";
         return;
@@ -791,7 +791,7 @@ void EcuWidget::setCanfdBaudrate()
 
 void EcuWidget::setLinBaudrate()
 {
-    bool ok;
+    bool ok=true;
     wb_uint16_t baudrate=ui->lineEdit_linBaudrate->text().toUShort(&ok);
 
     if (!ok || baudrate < 1000 || baudrate > 20000) {
