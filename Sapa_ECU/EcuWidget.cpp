@@ -1188,7 +1188,6 @@ void EcuWidget::onTcpReadyRead()
             sabug<<"default";
         }
     }
-
 }
 
 void EcuWidget::activateResponse(const QByteArray& frame)

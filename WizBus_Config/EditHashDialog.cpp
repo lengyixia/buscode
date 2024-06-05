@@ -55,7 +55,7 @@ void EditHashDialog::on_tableWidget_customContextMenuRequested(const QPoint &pos
         return;
     QMenu menu;
     menu.addAction(tr("Delete row"),[&](){ui->tableWidget->removeRow(item->row());});
-    menu.exec(pos);
+    menu.exec(QCursor::pos());
 }
 
 void EditHashDialog::on_pushButton_add_clicked()
