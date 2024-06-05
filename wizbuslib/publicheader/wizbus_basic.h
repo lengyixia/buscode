@@ -193,6 +193,25 @@ WB_SHARED_EXPORT int    wbSetCycleMsgInHw_2(const wb_int8_t *chnName,
                                           OPTION option
                                           );
 
+/**
+ * @brief wbSetCycleMsgE2EInHw ,this function only used for CAN message
+ * @param chnName:chnName：the chn's name to operate,which is a string end with '\0'
+ * @param index :index of cycle message
+ * @param enable : 0: disable,1:enable
+ * @param crcValue  :the pointer of crc, which is a 512 byte array. the value can be nullptr when enable = 0
+ * @return
+ */
+WB_SHARED_EXPORT int    wbSetCycleMsgE2EOptionInHw(const wb_int8_t *chnName,
+                                          wb_int16_t  index,
+                                          wb_uint8_t  enable,
+                                          wb_uint8_t* crcValue
+                                          );
+
+WB_SHARED_EXPORT int    wbGetCycleMsgE2EOptionInHw(const wb_int8_t *chnName,
+                                          wb_int16_t  index,
+                                          wb_uint8_t*  enable
+                                          );
+
 /*!
  *  Enable periodic messages
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
