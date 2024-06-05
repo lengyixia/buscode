@@ -475,3 +475,46 @@ int wbGetCycleMsgInHw_2(const wb_int8_t *portname, wb_int16_t index, wb_uint8_t 
     }
     return ret;
 }
+
+int wbSetCycleMsgE2EOptionInHw(const wb_int8_t *chnName, wb_int16_t index, wb_uint8_t enable, wb_uint8_t *crcValue)
+{
+    if(index>15||index<0)
+        return ERR_FUNCTION_WRONG_PARAMIT;
+    std::string name(chnName);
+    wbByteArray data{0xd5};
+    data.emplace_back(enable);
+    if(enable)
+    {
+        data.insert(data.end(),crcValue,crcValue+512);
+    }
+    int ret= Usermanager->sendChnSetCommand(name,NOT_CERTAIN,data,false);
+    return ret;
+}
+
+int wbGetCycleMsgE2EOptionInHw(const wb_int8_t *chnName, wb_int16_t index, wb_uint8_t *enable)
+{
+    if(index>15||index<0)
+        return ERR_FUNCTION_WRONG_PARAMIT;
+    std::string name(chnName);
+    wbByteArray data{0xd5};
+    data.emplace_back(index);
+    wbByteArray repsonse;
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(name,NOT_CERTAIN,data,false,repsonse,MAX_RESPONSE_TIME);
+    if(ret==SUCCESS)
+    {
+        if(repsonse.size()<14)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        repsonse.erase(repsonse.end()-8,repsonse.end());
+        if(repsonse.at(repsonse.size()-1)!=0)
+        {
+            Usermanager->setLastErrorCode(wbByteArray(repsonse.end()-2,repsonse.end()));
+            return ERR_DEVICE_EXEC_COMMAND_FAIL;
+        }
+        repsonse.erase(repsonse.end()-2,repsonse.end());
+        repsonse.erase(repsonse.begin(),repsonse.begin()+3);
+
+        *enable=repsonse.at(0);
+    }
+    return ret;
+
+}
