@@ -104,7 +104,16 @@ void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLe
                         Stringsplit(p,"=",pinfo);
                         if(pinfo.size()<2)
                             continue;
-                        auto protocol=pinfo.at(0)=="can"?WizbusProtocol::WizbusCAN:(pinfo.at(0)=="lin"?WizbusProtocol::WizbusLIN:WizbusProtocol::WizbusFLEXRAY);
+                        WizbusProtocol protocol=WizbusUNKNOWN;
+                        if(pinfo.at(0)=="can")
+                           protocol= WizbusCAN;
+                        else if(pinfo.at(0)=="lin")
+                           protocol= WizbusLIN;
+                        else if(pinfo.at(0)=="flexray")
+                            protocol=WizbusFLEXRAY;
+                        else if(pinfo.at(0)=="ethernet"){
+                            protocol= WizbusETHERNET;
+                        }
                         std::vector<std::string> plist;
                         Stringsplit(pinfo[1],",",plist);
                         for(auto& pp:plist)

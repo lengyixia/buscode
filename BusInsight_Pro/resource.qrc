@@ -176,5 +176,7 @@
         <file>resource/python_tips/Python-3.7.api</file>
         <file>resource/python_tips/Python-3.8.api</file>
         <file>resource/python_tips/Python-3.9.api</file>
+        <file>resource/mainwindow/dbcbrowser.png</file>
+        <file>resource/mainwindow/ldfbrowser.png</file>
     </qresource>
 </RCC>

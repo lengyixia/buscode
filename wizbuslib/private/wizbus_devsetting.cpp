@@ -385,3 +385,40 @@ int wbGetDeviceFunciton(const wb_int8_t *devName, wb_uint32_t *function)
    *function= CommInstance->getDevFunction(devName);
     return SUCCESS;
 }
+
+int wbSetTestedDeviceIp(const wb_int8_t *devName, wb_int8_t *ipstr)
+{
+    wbByteArray arr{0xaf,0x80,0xc7};
+    int ipArray[4];
+    sscanf(ipstr,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
+    arr.emplace_back(ipArray[0]);
+    arr.emplace_back(ipArray[1]);
+    arr.emplace_back(ipArray[2]);
+    arr.emplace_back(ipArray[3]);
+    int ret= sendSetCommandCheckResult(devName,arr);
+    return ret;
+}
+
+int wbGetTestedDeviceIp(const wb_int8_t *devName, wb_int8_t *ip, wb_uint16_t len)
+{
+    wbByteArray arr{0xaf,0x80,0xc7};
+    std::string ports(devName);
+    wbByteArray response;
+    int ret= Usermanager->sendDevSettingCommandWaitAnswer(ports,arr,response,MAX_RESPONSE_TIME);
+    if(!ret)
+    {
+        if(response.size()<17)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        response.erase(response.begin(),response.begin()+3);
+        response.erase(response.end()-10,response.end());
+
+        char ip[128]={0};
+        sprintf(ip,"%d.%d.%d.%d",response[0],response[1],response[2],response[3]);
+        string ipstr(ip);
+        if(ipstr.size()>=len)
+            return ERR_NO_ENOUGH_SPACE;
+        strcpy(ip,ipstr.data());
+    }
+    return ret;
+
+}
