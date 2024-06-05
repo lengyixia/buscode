@@ -815,7 +815,23 @@ void EcuWidget::setCanfdBaudrate()
 
 void EcuWidget::setLinBaudrate()
 {
-    bool ok=true;
+    QString linbaudrateText=ui->lineEdit_linBaudrate->text();
+    bool ok=false;
+    if(linbaudrateText.endsWith("K",Qt::CaseInsensitive))
+    {
+        QString numberString=linbaudrateText.left(linbaudrateText.length()-1);
+        uint16_t baseBaudrate=numberString.toUShort(&ok,10);
+        if(ok&&baseBaudrate>=1&&baseBaudrate<=20)
+        {
+           sainfo<<"baseBaudrate:"<<baseBaudrate;
+        }
+        else
+        {
+            QMessageBox::information(this,tr("lin波特率范围提示"),tr("请输入有效的波特率!"));
+        }
+    }
+    else
+    {
     wb_uint16_t baudrate=ui->lineEdit_linBaudrate->text().toUShort(&ok);
 
     if (!ok || baudrate < 1000 || baudrate > 20000) {
@@ -826,6 +842,7 @@ void EcuWidget::setLinBaudrate()
     if(ret!=0)
     {
         QMessageBox::information(this,tr("lin波特率设置提示"),tr("设置失败，请重试!"));
+    }
     }
 }
 
