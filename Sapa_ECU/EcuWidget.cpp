@@ -968,6 +968,7 @@ QStringList EcuWidget::getAvailableIP()
             }
         }
     }
+    sabug<<"ipv4Andipv6:"<<ipv4Andipv6;
     return ipv4Andipv6;
 }
 
@@ -1553,15 +1554,14 @@ void EcuWidget::on_pushButton_listen_clicked(bool checked)
     {
         if (!m_udpSocket.bind(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
         {
-            qDebug() << "Failed to bind to port 13400: " << m_udpSocket.errorString();
+            QMessageBox::information(this,tr("Listen Information"),tr("Bind UDP port 13400 failed.\n")+m_udpSocket.errorString());
             return;
         }
         if (!m_tcpServer.listen(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
         {
-            qDebug() << "TCP Failed listen to port 13400: " << m_udpSocket.errorString();
+            QMessageBox::information(this,tr("Listen Information"),tr("Listen TCP port 13400 failed.\n")+m_tcpServer.errorString());
             return;
         }
-        qDebug() << "Listening on UDP port 13400...";
     }
     else
     {
