@@ -1185,6 +1185,7 @@ void EcuWidget::onUdpReadyRead()
                 sainfo<<"Get unknow VIN.";
                 return;
             }
+            break;
         }
         case (quint16)FrameType::NodeType:
         {
@@ -1195,6 +1196,7 @@ void EcuWidget::onUdpReadyRead()
             {
                 ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
             }
+            break;
         }
         case (quint16)FrameType::DiagnosticPowerMode:
         {
@@ -1205,34 +1207,25 @@ void EcuWidget::onUdpReadyRead()
             {
                 ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
             }
+            break;
         }
         default:
         {
         }
     }
-    QString response{"02fd000400000020"};
+    auto response{QByteArray::fromHex("02fd000400000020")};
     auto vin{ui->textEdit_vin->toPlainText()};
-    sabug<<"vin:"<<vin;
     vin.remove('\n');
-    sabug<<"vin:"<<vin;
     response.append(vin);
-    response.append(ui->lineEdit_sourceAddress->text());
-    response.append(ui->lineEdit_eid->text());
-    response.append(ui->lineEdit_gid->text());
-    response.append(ui->lineEdit_furtherAction->text());
+    response.append(QByteArray::fromHex(ui->lineEdit_sourceAddress->text().toLatin1()));
+    response.append(QByteArray::fromHex(ui->lineEdit_eid->text().toLatin1()));
+    response.append(QByteArray::fromHex(ui->lineEdit_gid->text().toLatin1()));
+    response.append(QByteArray::fromHex(ui->lineEdit_furtherAction->text().toLatin1()));
     sabug<<"response:"<<response;
-    if(response.length()%2)
+    auto sendNum{m_udpSocket.writeDatagram(response,datagram.senderAddress(),datagram.senderPort())};
+    if(sendNum==response.length())
     {
-        sawarn<<"wrong frame length.";\
-        return;
-        //response.insert(response.length()-1,QChar('0'));
-    }
-
-    auto respArray{QByteArray::fromHex(response.toLatin1())};
-    auto sendNum{m_udpSocket.writeDatagram(respArray,datagram.senderAddress(),datagram.senderPort())};
-    if(sendNum==respArray.length())
-    {
-        ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
+        ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
     }
 }
 
