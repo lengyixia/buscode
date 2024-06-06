@@ -17,16 +17,10 @@ public:
     ~Service_14();
 
 private slots:
-
     void on_rbCustomDTCGroup0x14_clicked();
-
     void on_rbPreDefinedClear0x14_clicked();
-
     void on_cmbPreDefinedClearType0x14_currentIndexChanged(int index);
-
     void on_leCustomDTCGroup0x14_editingFinished();
-
-//    void on_launch_clicked();
 
 private:
     Ui::Service_14 *ui;

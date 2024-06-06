@@ -31,7 +31,7 @@
       </font>
      </property>
      <property name="currentIndex">
-      <number>0</number>
+      <number>2</number>
      </property>
      <widget class="QWidget" name="widget_canEcu">
       <attribute name="title">
@@ -1105,13 +1105,13 @@ color: rgb(0, 0, 0);
         <widget class="QGroupBox" name="groupBox_canSetting_3">
          <property name="minimumSize">
           <size>
-           <width>362</width>
+           <width>400</width>
            <height>0</height>
           </size>
          </property>
          <property name="maximumSize">
           <size>
-           <width>362</width>
+           <width>400</width>
            <height>16777215</height>
           </size>
          </property>
@@ -1160,8 +1160,11 @@ color: rgb(0, 0, 0);
               <property name="text">
                <string>0002</string>
               </property>
+              <property name="maxLength">
+               <number>4</number>
+              </property>
               <property name="placeholderText">
-               <string>Source Address</string>
+               <string>0~FFFF</string>
               </property>
              </widget>
             </item>
@@ -1177,8 +1180,11 @@ color: rgb(0, 0, 0);
               <property name="text">
                <string>0001</string>
               </property>
+              <property name="maxLength">
+               <number>4</number>
+              </property>
               <property name="placeholderText">
-               <string>Target Address</string>
+               <string>0~FFFF</string>
               </property>
              </widget>
             </item>
@@ -1193,6 +1199,9 @@ color: rgb(0, 0, 0);
              <widget class="QLineEdit" name="lineEdit_furtherAction">
               <property name="text">
                <string>00</string>
+              </property>
+              <property name="maxLength">
+               <number>2</number>
               </property>
               <property name="placeholderText">
                <string>Further Address</string>
@@ -1211,6 +1220,12 @@ color: rgb(0, 0, 0);
               <property name="text">
                <string>DDDDDDDDDDDD</string>
               </property>
+              <property name="maxLength">
+               <number>12</number>
+              </property>
+              <property name="placeholderText">
+               <string>12位0~F</string>
+              </property>
              </widget>
             </item>
             <item row="6" column="0">
@@ -1223,7 +1238,13 @@ color: rgb(0, 0, 0);
             <item row="6" column="1">
              <widget class="QLineEdit" name="lineEdit_gid">
               <property name="text">
-               <string>CCCCCCCCCCCCCC</string>
+               <string>CCCCCCCCCCCC</string>
+              </property>
+              <property name="maxLength">
+               <number>12</number>
+              </property>
+              <property name="placeholderText">
+               <string>12位0~F</string>
               </property>
              </widget>
             </item>
@@ -1255,9 +1276,7 @@ p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'Microsoft YaHei','Microsoft YaHei'; font-size:12pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;11112222&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;33334444&lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;55556666&lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;77778888&lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;99&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;5&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
               </property>
              </widget>
             </item>
@@ -1290,6 +1309,13 @@ color: rgb(0, 0, 0);
              </size>
             </property>
            </spacer>
+          </item>
+          <item>
+           <widget class="QLabel" name="label_connectedIP">
+            <property name="text">
+             <string>Stoped.</string>
+            </property>
+           </widget>
           </item>
          </layout>
         </widget>
