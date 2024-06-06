@@ -21,6 +21,7 @@ private slots:
     void on_rbPreDefinedClear0x14_clicked();
     void on_cmbPreDefinedClearType0x14_currentIndexChanged(int index);
     void on_leCustomDTCGroup0x14_editingFinished();
+
 private:
     Ui::Service_14 *ui;
 };

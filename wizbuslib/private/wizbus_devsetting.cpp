@@ -389,17 +389,22 @@ int wbGetDeviceFunciton(const wb_int8_t *devName, wb_uint32_t *function)
 int wbSetTestedDeviceIp(const wb_int8_t *devName, wb_int8_t *ipstr)
 {
     wbByteArray arr{0xaf,0x80,0xc7};
-    int ipArray[4];
-    sscanf(ipstr,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
+    int ipArray[8];
+    sscanf(ipstr,"%d.%d.%d.%d.%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3],
+            &ipArray[4],&ipArray[5],&ipArray[6],&ipArray[7]);
     arr.emplace_back(ipArray[0]);
     arr.emplace_back(ipArray[1]);
     arr.emplace_back(ipArray[2]);
     arr.emplace_back(ipArray[3]);
+    arr.emplace_back(ipArray[4]);
+    arr.emplace_back(ipArray[5]);
+    arr.emplace_back(ipArray[6]);
+    arr.emplace_back(ipArray[7]);
     int ret= sendSetCommandCheckResult(devName,arr);
     return ret;
 }
 
-int wbGetTestedDeviceIp(const wb_int8_t *devName, wb_int8_t *ip, wb_uint16_t len)
+int wbGetTestedDeviceIp(const wb_int8_t *devName, wb_int8_t *ip1, wb_uint16_t len)
 {
     wbByteArray arr{0xaf,0x80,0xc7};
     std::string ports(devName);
@@ -413,11 +418,12 @@ int wbGetTestedDeviceIp(const wb_int8_t *devName, wb_int8_t *ip, wb_uint16_t len
         response.erase(response.end()-10,response.end());
 
         char ip[128]={0};
-        sprintf(ip,"%d.%d.%d.%d",response[0],response[1],response[2],response[3]);
+        sprintf(ip,"%d.%d.%d.%d.%d.%d.%d.%d",response[0],response[1],response[2],response[3],
+                response[4],response[5],response[6],response[7]);
         string ipstr(ip);
         if(ipstr.size()>=len)
             return ERR_NO_ENOUGH_SPACE;
-        strcpy(ip,ipstr.data());
+        strcpy(ip1,ipstr.data());
     }
     return ret;
 

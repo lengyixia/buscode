@@ -79,6 +79,10 @@ private:
     void queryLinCyclicMesssage(int index);
     void queryCyclicMesssage(int index);
     void configureCyclicMessage();
+
+    void e2eVerification(QByteArray &res, QByteArray data,quint32 id);    //canE2E计算算法
+    quint16 calculateCRC16(const QByteArray &data,quint16 poly,quint16 init,quint16 xorout);
+
     void initCycMsgPage();
     void initCanFilterPage();
     void initLinFilterPage();
@@ -115,10 +119,16 @@ private:
     void enableTheseWidget(bool enable);
     void enableTheseCanFdWidget(bool enable);
 
+    //EthSettings页面
+    void queryEthSettings(int chnIdx);
+    void configureEthSettings();
+    void hideLanMAC();
+
 private slots:
     void onCanNumChange(int num);
     void onLinNumChange(int num);
     void onFxrNumChange(int num);
+    void onEthNumChange(int num);
     void onDeviceNumChange(const QString deviceNames);
     void onDevCbIdxChange();
     //void on_availableDevice_currentIndexChanged(int index);
@@ -144,6 +154,7 @@ private slots:
     void on_canFreq1_activated(int index);
     void on_fdDataFreq1_activated(int index);
     void clearSamplePointText(bool isCanfd);
+
 signals:
     void deviceNumChanged(const QString  names);
 };

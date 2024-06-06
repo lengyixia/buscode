@@ -294,7 +294,28 @@ void BusDataFrame::sendCanMessage()
     message.dataLen = rxMsg->dataLeng;
     message.data = rxMsg->data;
     memcpy(&message.option,&rxMsg->option,sizeof(message.option));
+
+    //回放的时候解析出来的数据已经包含e2e数据，不需要再进行计算
+//    auto rawData = QByteArray(reinterpret_cast<const char*>(rxMsg->data), rxMsg->dataLeng);
+//    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vChnName);
+//    if(network)
+//    {
+
+//        network->e2eVerification(rxMsg->m_Id.canId,rawData,AppSingleton<ProjectObject>::instance().e2ePram.poly,
+//                                 AppSingleton<ProjectObject>::instance().e2ePram.init,
+//                                 AppSingleton<ProjectObject>::instance().e2ePram.xorout);
+
+//        message.dataLen = rawData.length();
+//        message.data = new wb_uint8_t[rawData.size()];
+//        memcpy(message.data, rawData.constData(), rawData.size());
+//    }
+
     wbSendMsg(realChannel.toLatin1().data(),&message);
+
+//    if (network)
+//    {
+//        delete[] message.data;
+//    }
 }
 
 void BusDataFrame::sendLinMessage()
