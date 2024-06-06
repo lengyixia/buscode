@@ -3,6 +3,7 @@
 #include "factoryglobal.h"
 #include "usermanager.h"
 #include "icommunication.h"
+#include "wizbus_ethernet.h"
 
 static int sendEthSetCommandCheckOk(const std::string& portname,const wbByteArray& command,bool isDiagnose)
 {

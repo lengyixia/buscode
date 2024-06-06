@@ -1,6 +1,8 @@
 #ifndef WIZBUS_ETHERNET_H
 #define WIZBUS_ETHERNET_H
 #include "wizbus_types.h"
+#include "wizbus_message.h"
+
 using namespace wizbus;
 #ifdef __cplusplus
 extern "C" {
@@ -30,7 +32,7 @@ WB_SHARED_EXPORT int wbGetEthChnMode(const wb_int8_t *chnName,wb_int8_t* selfNeg
                                      );
 
 #ifdef __cplusplus
-extern "C" }
+}//extern "C"
 #endif
 
 #endif // WIZBUS_ETHERNET_H

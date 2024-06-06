@@ -47,6 +47,7 @@
 #include "wizbus_flexray.h"
 #include "wizbus_can.h"
 #include "wizbus_error.h"
+#include "wizbus_ethernet.h"
 
 extern bool isChinese;
 int MainWindow::cannums=0;
@@ -561,7 +562,8 @@ MainWindow::MainWindow(QWidget *parent)
 
     /// @date: 2024.06.04 change by jyq
     /// @brief:增加ethernet端口
-    ret=wbGetAvaliableChns(ch,2048);
+
+    ret=wbGetAvaliableEthChns(ch,2048);
     qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ch;
     if(ret==SUCCESS)
     {
@@ -1328,7 +1330,7 @@ void MainWindow::on_actionNew_Project_triggered()
 
     /// @date: 2024.06.04 change by jyq
     /// @brief:增加ethnernet 端口获取
-    ret=wbGetAvaliableChns(ch,2048);
+    ret=wbGetAvaliableEthChns(ch,2048);
     if(ret==SUCCESS)
     {
         EthList=QString(ch).split(",");
