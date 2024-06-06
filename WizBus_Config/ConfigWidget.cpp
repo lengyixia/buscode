@@ -1,9 +1,10 @@
-#include "ConfigWidget.h"
+#include"ConfigWidget.h"
 #include"lasaLog.h"
-#include "ui_ConfigWidget.h"
+#include"ui_ConfigWidget.h"
 #include"wizbus_devsetting.h"
 #include"wizbus_types.h"
 #include"wizbus_error.h"
+#include"wizbus_ethernet.h"
 #include<QApplication>
 #include<QMessageBox>
 
