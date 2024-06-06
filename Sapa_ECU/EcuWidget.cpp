@@ -824,7 +824,13 @@ void EcuWidget::setCanfdBaudrate()
     }
     else if(fdbaudrateText.endsWith("M",Qt::CaseInsensitive))
     {
+
         QString numberString1=fdbaudrateText.left(fdbaudrateText.length()-1);
+        // 检查是否存在小数点，并处理
+                int dotIndex = numberString1.indexOf('.');
+                if (dotIndex != -1) {
+
+                }
         long long baseBaudrate=numberString1.toULongLong(&ok);
         if(ok)
         {
