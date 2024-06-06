@@ -622,17 +622,21 @@ void EcuWidget::on_tableWidget_linData_cellDoubleClicke(int row, int column)
 
 void EcuWidget::on_checkBox_enableCanFD_clicke(bool checked)
 {
-    auto canFdOptionRet{wbSetCanfdOption(ui->comboBox_curCanPort->currentText().toLatin1().data(),
-                                         true,
-                                         ui->checkBox_enableBrs->isChecked())};
-    sainfo<<"wbSetCanfdOption:"<<canFdOptionRet;
-    auto enableDoCanFdRet{wbEnableDoCanCanfd(ui->comboBox_curCanPort->currentText().toLatin1().data(),
-                                             checked,
-                                             ui->comboBox_canFdDataLen->currentText().toUShort())};
-    sainfo<<"wbEnableDoCanCanfd:"<<enableDoCanFdRet;
-    auto enableCanfdBaudrate{wbSetCanDataBaudrate(ui->comboBox_curCanPort->currentText().toLatin1().data(),
-                                                  ui->comboBox_canFdBaudrate->currentText().toULongLong())};
-    sainfo<<"wbSetCanDataBaudrate:"<<enableCanfdBaudrate;
+    if(ui->checkBox_enableCanFD->isChecked()==true)
+    {
+        auto canFdOptionRet{wbSetCanfdOption(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                                          true,
+                                          ui->checkBox_enableBrs->isChecked())};
+        sainfo<<"wbSetCanfdOption:"<<canFdOptionRet;
+        auto enableDoCanFdRet{wbEnableDoCanCanfd(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                                                 checked,
+                                                 ui->comboBox_canFdDataLen->currentText().toUShort())};
+        sainfo<<"wbEnableDoCanCanfd:"<<enableDoCanFdRet;
+        //    auto enableCanfdBaudrate{wbSetCanDataBaudrate(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+        //                                                  ui->comboBox_canFdBaudrate->currentText().toULongLong())};
+        //    sainfo<<"wbSetCanDataBaudrate:"<<enableCanfdBaudrate;
+        setCanfdBaudrate();
+    }
 }
 
 //void EcuWidget::on_checkBox_enableBrs_clicke(bool checked)
@@ -805,8 +809,32 @@ void EcuWidget::setCanBaudrate()
 
 void EcuWidget::setCanfdBaudrate()
 {
+    bool ok=false;
+    QString fdbaudrateText=ui->comboBox_canFdBaudrate->currentText();
+    wb_uint64_t baudrate=0;
+    if(fdbaudrateText.endsWith("K",Qt::CaseInsensitive))
+    {
+        QString numberString=fdbaudrateText.left(fdbaudrateText.length()-1);
+        long long baseBaudrate=numberString.toULongLong(&ok);
+        if(ok)
+        {
+            baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000);
+            sainfo<<"东看看："<<baudrate;
+        }
+    }
+    else if(fdbaudrateText.endsWith("M",Qt::CaseInsensitive))
+    {
+        QString numberString1=fdbaudrateText.left(fdbaudrateText.length()-1);
+        long long baseBaudrate=numberString1.toULongLong(&ok);
+        if(ok)
+        {
+            baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000000);
+            sainfo<<"西看看："<<baudrate;
+        }
+    }
     auto ret{wbSetCanDataBaudrate(ui->comboBox_curCanPort->currentText().toLatin1().data(),
-                                  ui->comboBox_canFdBaudrate->currentText().toULongLong())};
+                                  baudrate)};
+    sainfo<<"fdbaudrate"<<ret;
     if(ret!=0)
     {
         QMessageBox::information(this,tr("canfd波特率设置提示"),tr("设置失败，请重试!"));
@@ -823,7 +851,7 @@ void EcuWidget::setLinBaudrate()
         uint16_t baseBaudrate=numberString.toUShort(&ok,10);
         if(ok&&baseBaudrate>=1&&baseBaudrate<=20)
         {
-           sainfo<<"baseBaudrate:"<<baseBaudrate;
+            sainfo<<"baseBaudrate:"<<baseBaudrate;
         }
         else
         {
@@ -832,17 +860,17 @@ void EcuWidget::setLinBaudrate()
     }
     else
     {
-    wb_uint16_t baudrate=ui->lineEdit_linBaudrate->text().toUShort(&ok);
+        wb_uint16_t baudrate=ui->lineEdit_linBaudrate->text().toUShort(&ok);
 
-    if (!ok || baudrate < 1000 || baudrate > 20000) {
-        QMessageBox::information(this,tr("lin波特率范围提示"),tr("请输入有效的波特率!"));
-    }
-    auto ret{wbSetLinBaudrate(ui->comboBox_curLinPort->currentText().toLatin1().data(),
-                              baudrate)};
-    if(ret!=0)
-    {
-        QMessageBox::information(this,tr("lin波特率设置提示"),tr("设置失败，请重试!"));
-    }
+        if (!ok || baudrate < 1000 || baudrate > 20000) {
+            QMessageBox::information(this,tr("lin波特率范围提示"),tr("请输入有效的波特率!"));
+        }
+        auto ret{wbSetLinBaudrate(ui->comboBox_curLinPort->currentText().toLatin1().data(),
+                                  baudrate)};
+        if(ret!=0)
+        {
+            QMessageBox::information(this,tr("lin波特率设置提示"),tr("设置失败，请重试!"));
+        }
     }
 }
 
