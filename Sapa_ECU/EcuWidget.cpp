@@ -82,6 +82,20 @@ void EcuWidget::initUi()
     ui->tableWidget_ipData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     mp_cellEdtorDialog->setFont(this->font());
     ui->comboBox_curIP->addItems(getAvailableIP());
+    setLineEditValidator(ui->lineEdit_sourceAddress);
+    setLineEditValidator(ui->lineEdit_targetAddress);
+    setLineEditValidator(ui->lineEdit_eid);
+    setLineEditValidator(ui->lineEdit_gid);
+    setLineEditValidator(ui->lineEdit_furtherAction);
+}
+
+void EcuWidget::setLineEditValidator(QLineEdit *lineEdit)
+{
+    if(lineEdit==nullptr)
+        return;
+    QRegExp hexRegExp("[0-9a-fA-F]+"); //十六进制数正则表达式
+    QRegExpValidator *hexValidator = new QRegExpValidator(hexRegExp, lineEdit);
+    lineEdit->setValidator(hexValidator);
 }
 
 void EcuWidget::loadSetting()
@@ -1283,6 +1297,14 @@ void EcuWidget::onTcpReadyRead()
     }
 }
 
+void EcuWidget::onTcpSocketStatusChanged(QAbstractSocket::SocketState socketState)
+{
+    if(socketState==QAbstractSocket::UnconnectedState)
+    {
+        ui->label_connectedIP->setText(tr("Listening..."));
+    }
+}
+
 void EcuWidget::activateResponse(const QByteArray& frame)
 {
     auto &&externalSA{frame.mid(8,2)};
@@ -1450,7 +1472,9 @@ void EcuWidget::onNewConnection()
 {
     m_tcpSocket=m_tcpServer.nextPendingConnection();
     connect(m_tcpSocket,&QTcpSocket::readyRead,this,&EcuWidget::onTcpReadyRead);
-    sabug<<"new connection";
+    connect(m_tcpSocket,&QTcpSocket::stateChanged,this,&EcuWidget::onTcpSocketStatusChanged);
+    ui->label_connectedIP->setText(tr("Connected IP:")+m_tcpSocket->peerAddress().toString());
+    //sabug<<"new connection";
 }
 
 void EcuWidget::on_tableWidget_ipData_cellChanged(int row, int column)
@@ -1612,13 +1636,18 @@ void EcuWidget::on_pushButton_listen_clicked(bool checked)
         if (!m_udpSocket.bind(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
         {
             QMessageBox::information(this,tr("Listen Information"),tr("Bind UDP port 13400 failed.\n")+m_udpSocket.errorString());
+            ui->pushButton_listen->setChecked(false);
             return;
         }
         if (!m_tcpServer.listen(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
         {
             QMessageBox::information(this,tr("Listen Information"),tr("Listen TCP port 13400 failed.\n")+m_tcpServer.errorString());
+            ui->pushButton_listen->setChecked(false);
             return;
         }
+        ui->label_connectedIP->setText(tr("Listening..."));
+        ui->comboBox_curIP->setEnabled(false);
+        ui->lineEdit_port->setEnabled(false);
     }
     else
     {
@@ -1629,5 +1658,55 @@ void EcuWidget::on_pushButton_listen_clicked(bool checked)
             m_tcpSocket->disconnectFromHost();
             delete m_tcpSocket;
         }
+        ui->label_connectedIP->setText(tr("Stoped."));
+        ui->comboBox_curIP->setEnabled(true);
+        ui->lineEdit_port->setEnabled(true);
     }
 }
+
+void EcuWidget::on_lineEdit_sourceAddress_editingFinished()
+{
+    QString tmp=ui->lineEdit_sourceAddress->text();
+    while(tmp.length()<4)
+    {
+        tmp.prepend('0');
+    }
+    ui->lineEdit_sourceAddress->setText(tmp);
+}
+
+void EcuWidget::on_lineEdit_targetAddress_editingFinished()
+{
+    QString tmp=ui->lineEdit_targetAddress->text();
+    while(tmp.length()<4)
+    {
+        tmp.prepend('0');
+    }
+    ui->lineEdit_targetAddress->setText(tmp);
+}
+
+void EcuWidget::on_lineEdit_furtherAction_editingFinished()
+{
+    QString tmp=ui->lineEdit_furtherAction->text();
+    while(tmp.length()<2)
+    {
+        tmp.prepend('0');
+    }
+    ui->lineEdit_furtherAction->setText(tmp);
+}
+
+void EcuWidget::on_lineEdit_eid_editingFinished()
+{
+   if(ui->lineEdit_eid->text().length()<12)
+   {
+       QMessageBox::information(this,tr("EID information"),tr("EID too Short!!!"));
+   }
+}
+
+void EcuWidget::on_lineEdit_gid_editingFinished()
+{
+    if(ui->lineEdit_gid->text().length()<12)
+    {
+        QMessageBox::information(this,tr("GID information"),tr("GID too Short!!!"));
+    }
+}
+

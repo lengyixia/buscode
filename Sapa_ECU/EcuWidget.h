@@ -12,6 +12,8 @@
 #include<QTcpSocket>
 #include<QTcpServer>
 #include<QSharedPointer>
+#include<QLineEdit>
+
 QT_BEGIN_NAMESPACE
 namespace Ui { class EcuWidget; }
 QT_END_NAMESPACE
@@ -35,6 +37,7 @@ private:
     QPointer<CellEditorDialog> mp_cellEdtorDialog{nullptr};//编辑数据对话框
     QPointer<QSettings> mp_setting{nullptr};
     void initUi();
+    void setLineEditValidator(QLineEdit *lineEdit);
     void loadSetting();
     void saveSetting();
     void initDevice();//注册端口变化回调函数
@@ -115,6 +118,7 @@ private slots:
     void onLoadIpResponseFromFile();
     void onUdpReadyRead();
     void onTcpReadyRead();
+    void onTcpSocketStatusChanged(QAbstractSocket::SocketState socketState);
     void activateResponse(const QByteArray& frame);
     bool checkAddress(const QByteArray& frame);
     void onlineResponse(const QByteArray& frame);
@@ -125,5 +129,10 @@ private slots:
     void on_pushButton_addNewIpResponse_clicked();
     void on_pushButton_clearIpRecv_clicked();
     void on_pushButton_listen_clicked(bool checked);
+    void on_lineEdit_sourceAddress_editingFinished();
+    void on_lineEdit_targetAddress_editingFinished();
+    void on_lineEdit_furtherAction_editingFinished();
+    void on_lineEdit_eid_editingFinished();
+    void on_lineEdit_gid_editingFinished();
 };
 #endif // ECUWIDGET_H
