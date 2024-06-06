@@ -5,6 +5,8 @@
 #include"wizbus_types.h"
 #include"wizbus_error.h"
 #include<QApplication>
+#include<QMessageBox>
+
 
 ConfigWidget::ConfigWidget(QWidget *parent) :
     QWidget(parent),
@@ -29,12 +31,40 @@ ConfigWidget::~ConfigWidget()
 
 void ConfigWidget::on_pushButton_refresh_clicked()
 {
-    getName();
-    getSerialNumb();
-    getMac();
-    getModel();
-    getCustom();
+    ui->pushButton_refresh->setEnabled(false);
+    bool isSuccess=false;
+    isSuccess=getName();
+    if(!isSuccess)
+    {
+        ui->pushButton_refresh->setEnabled(true);
+        return;
+    }
+    isSuccess=getSerialNumb();
+    if(!isSuccess)
+    {
+        ui->pushButton_refresh->setEnabled(true);
+        return;
+    }
+    isSuccess=getMac();
+    if(!isSuccess)
+    {
+        ui->pushButton_refresh->setEnabled(true);
+        return;
+    }
+    isSuccess=getModel();
+    if(!isSuccess)
+    {
+        ui->pushButton_refresh->setEnabled(true);
+        return;
+    }
+    isSuccess=getCustom();
+    if(!isSuccess)
+    {
+        ui->pushButton_refresh->setEnabled(true);
+        return;
+    }
     getFunctions();
+    ui->pushButton_refresh->setEnabled(true);
 }
 
 void ConfigWidget::initUI()
@@ -90,23 +120,25 @@ void ConfigWidget::saveSettings()
     mp_setting->setValue("editorSize",mp_hashEditor->size());
 }
 
-void ConfigWidget::getName()
+bool ConfigWidget::getName()
 {
     wb_int8_t callbackArray[ARRAY_LEN]{0};
     wb_uint16_t arrayLen{ARRAY_LEN};
     sabug;
     auto ret{wbGetDevNames(callbackArray,arrayLen)};
     sainfo<<"wbGetDevNames:"<<ret;
-    if(ret!=0)
-        return;
+    if(ret!=SUCCESS)
+    {
+        QMessageBox::information(this,tr("Apply information"),tr("Get device name failed.\nReturn code %1").arg(ret));
+        return false;
+    }
     QString resp{callbackArray};
     sainfo<<"resp:"<<resp;
-    if(resp.isEmpty())
-        return;
     ui->comboBox_name->setCurrentText(resp);
+    return true;
 }
 
-void ConfigWidget::getSerialNumb()
+bool ConfigWidget::getSerialNumb()
 {
     QByteArray cmd;
     cmd.append(0xaf);
@@ -121,77 +153,116 @@ void ConfigWidget::getSerialNumb()
                                        &arrayLen,
                                        1000)};
     sainfo<<"getSerialNumb:"<<ret;
-    if(ret!=0)
-        return;
+    if(ret!=SUCCESS)
+    {
+        QMessageBox::information(this,tr("Refresh information"),tr("Get serial number failed.\nReturn code %1").arg(ret));
+        return false;
+    }
     QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
     sainfo<<"resp:"<<resp;
-    if(resp.isEmpty())
-        return;
     ui->comboBox_serialNumb->setCurrentText(resp);
+    return true;
 }
 
-void ConfigWidget::getMac()
+bool ConfigWidget::getMac()
 {
     wb_uint8_t callbackArray[ARRAY_LEN]{0};
     wb_uint8_t arrayLen{ARRAY_LEN};
     auto ret{wbGetMacAddr(ui->comboBox_name->currentText().toLatin1().data(),
                           callbackArray,&arrayLen)};
     sainfo<<"wbGetDevNames:"<<ret;
-    if(ret!=0)
-        return;
+    if(ret!=SUCCESS)
+    {
+        QMessageBox::information(this,tr("Refresh information"),tr("Get mac failed.\nReturn code %1").arg(ret));
+        return false;
+    }
     QStringList resp;
     for(int i{0};i!=arrayLen;++i)
     {
         resp.append(QString::number(callbackArray[i],16));
     }
     sainfo<<"resp:"<<resp;
-    if(resp.isEmpty())
-        return;
     setMac2UI(resp);
+    return true;
 }
 
-void ConfigWidget::getModel()
+bool ConfigWidget::getModel()
 {
     wb_uint8_t callbackArray[ARRAY_LEN]{0};
     wb_uint8_t arrayLen{ARRAY_LEN};
     auto ret{wbGetModelName(ui->comboBox_name->currentText().toLatin1().data(),
                             callbackArray,&arrayLen)};
     sainfo<<"wbGetModelName:"<<ret;
-    if(ret!=0)
-        return;
+    if(ret!=SUCCESS)
+    {
+        QMessageBox::information(this,tr("Refresh information"),tr("Get model number failed.\nReturn code %1").arg(ret));
+        return false;
+    }
     QByteArray resp{(char*)callbackArray,arrayLen};
     sainfo<<"resp:"<<resp;
     if(resp.isEmpty())
-        return;
+    {
+        ui->comboBox_model->setCurrentText("");
+        return true;
+    }
     if(m_modelHash.values().contains(resp))
     {
         ui->comboBox_model->setCurrentText(m_modelHash.key(resp));
     }
-
+    else
+    {
+        QString respStr=QString::number(resp.toUInt(nullptr,16),16);
+        QString modelName=tr("Unknow")+respStr;
+        m_modelHash[modelName]=respStr;
+        ui->comboBox_model->clear();
+        ui->comboBox_model->addItems(m_modelHash.keys());
+        ui->comboBox_model->setCurrentText(m_modelHash.key(resp));
+    }
+    return true;
 }
 
-void ConfigWidget::getCustom()
+bool ConfigWidget::getCustom()
 {
     wb_uint8_t callbackArray[ARRAY_LEN]{0};
     wb_uint8_t arrayLen{ARRAY_LEN};
     auto ret{wbGetCustomName(ui->comboBox_name->currentText().toLatin1().data(),
                              callbackArray,&arrayLen)};
     sainfo<<"wbGetCustomName:"<<ret;
-    if(ret!=0)
-        return;
+    if(ret!=SUCCESS)
+    {
+        QMessageBox::information(this,tr("Refresh information"),tr("Get custom failed.\nReturn code %1").arg(ret));
+        return false;
+    }
     QByteArray resp{(char*)callbackArray,arrayLen};
     sainfo<<"resp:"<<resp;
     if(resp.isEmpty())
-        return;
+    {
+        ui->comboBox_custom->setCurrentText("");
+        return true;
+    }
     if(m_customHash.values().contains(resp))
     {
         ui->comboBox_custom->setCurrentText(m_customHash.key(resp));
     }
+    else
+    {
+        QString respStr=QString::number(resp.toUInt(nullptr,16),16);
+        while(respStr.length()<4)
+        {
+            respStr.prepend('0');
+        }
+        QString modelName=tr("Unknow")+respStr;
+        m_customHash[modelName]=respStr;
+        ui->comboBox_custom->clear();
+        ui->comboBox_custom->addItems(m_customHash.keys());
+        ui->comboBox_custom->setCurrentText(m_customHash.key(resp));
+    }
+    return true;
 }
 
-void ConfigWidget::getFunctions()
+bool ConfigWidget::getFunctions()
 {
     QByteArray cmd;
     cmd.append(0xaf);
@@ -206,14 +277,21 @@ void ConfigWidget::getFunctions()
                                        &arrayLen,
                                        1000)};
     sainfo<<"getFunctions:"<<ret;
-    if(ret!=0)
-        return;
+    if(ret!=SUCCESS)
+    {
+        QMessageBox::information(this,tr("Refresh information"),tr("Get functions failed.\nReturn code %1").arg(ret));
+        return false;
+    }
     QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
     sainfo<<"resp:"<<resp;
     if(resp.isEmpty())
-        return;
+    {
+        ui->radioButton_ar->setChecked(false);
+        ui->radioButton_pro->setChecked(false);
+        return true;
+    }
     if(resp=="ffff")
     {
         ui->radioButton_ar->setChecked(true);
@@ -222,20 +300,24 @@ void ConfigWidget::getFunctions()
     {
         ui->radioButton_pro->setChecked(true);
     }
+    return true;
 }
 
-void ConfigWidget::setName()
+bool ConfigWidget::setName()
 {
     wb_int8_t callbackArray0[ARRAY_LEN]{0};
     wb_uint16_t arrayLen0{ARRAY_LEN};
     auto ret0{wbGetDevNames(callbackArray0,arrayLen0)};
     sainfo<<"wbGetDevNames:"<<ret0;
-    if(ret0!=0)
-        return;
+    if(ret0!=SUCCESS)
+    {
+        QMessageBox::information(this,tr("Apply information"),tr("Get device name failed.\nReturn code %1").arg(ret0));
+        return false;
+    }
     QString resp0{callbackArray0};
     sainfo<<"resp:"<<resp0;
     if(resp0.isEmpty())
-        return;
+        return true;
     auto lastName{resp0};
 
     QByteArray cmd;
@@ -255,17 +337,21 @@ void ConfigWidget::setName()
                                        &arrayLen,
                                        1000)};
     sainfo<<"setName:"<<ret;
-    if(ret!=0)
-        return;
+    if(ret!=SUCCESS)
+    {
+        QMessageBox::information(this,tr("Apply information"),tr("Set name failed.\nReturn code %1").arg(ret));
+        return false;
+    }
     QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
     sainfo<<"resp:"<<resp;
 
     getName();
+    return true;
 }
 
-void ConfigWidget::setSerialNumb()
+bool ConfigWidget::setSerialNumb()
 {
     QByteArray cmd;
     cmd.append(0xaf);
@@ -284,15 +370,19 @@ void ConfigWidget::setSerialNumb()
                                        &arrayLen,
                                        1000)};
     sainfo<<"setSerialNumb:"<<ret;
-    if(ret!=0)
-        return;
+    if(ret!=SUCCESS)
+    {
+        QMessageBox::information(this,tr("Apply information"),tr("Set serial number failed.\nReturn code %1").arg(ret));
+        return false;
+    }
     QByteArray resp{(char*)callbackArray,arrayLen};
     resp.chop(10);
     resp.remove(0,3);
     sainfo<<"resp:"<<resp;
+    return true;
 }
 
-void ConfigWidget::setMac()
+bool ConfigWidget::setMac()
 {
     QByteArray cmd;
     cmd.append(0xaf);
@@ -311,22 +401,26 @@ void ConfigWidget::setMac()
                                        &arrayLen,
                                        1000)};
     sainfo<<"setMac:"<<ret;
-    if(ret!=0)
-        return;
+    if(ret!=SUCCESS)
+    {
+        QMessageBox::information(this,tr("Apply information"),tr("Set mac failed.\nReturn code %1").arg(ret));
+        return false;
+    }
     QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
     sainfo<<"resp:"<<resp;
+    return true;
 }
 
-void ConfigWidget::setModel()
+bool ConfigWidget::setModel()
 {
     QByteArray cmd;
     cmd.append(0xaf);
     cmd.append(0x80);
     cmd.append(0xb3);
     if(!m_modelHash.keys().contains(ui->comboBox_model->currentText()))
-        return;
+        return false;
     foreach(auto const& item,m_modelHash.value(ui->comboBox_model->currentText()).toString())
     {
         cmd.append(item.toLatin1());
@@ -340,22 +434,26 @@ void ConfigWidget::setModel()
                                        &arrayLen,
                                        1000)};
     sainfo<<"setModel:"<<ret;
-    if(ret!=0)
-        return;
+    if(ret!=SUCCESS)
+    {
+        QMessageBox::information(this,tr("Apply information"),tr("Set model failed.\nReturn code %1").arg(ret));
+        return false;
+    }
     QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
     sainfo<<"resp:"<<resp;
+    return true;
 }
 
-void ConfigWidget::setCustom()
+bool ConfigWidget::setCustom()
 {
     QByteArray cmd;
     cmd.append(0xaf);
     cmd.append(0x80);
     cmd.append(0xb5);
     if(!m_customHash.keys().contains(ui->comboBox_custom->currentText()))
-        return;
+        return false;
     foreach(auto const& item,m_customHash.value(ui->comboBox_custom->currentText()).toString())
     {
         cmd.append(item.toLatin1());
@@ -369,15 +467,19 @@ void ConfigWidget::setCustom()
                                        &arrayLen,
                                        1000)};
     sainfo<<"setCustom:"<<ret;
-    if(ret!=0)
-        return;
+    if(ret!=SUCCESS)
+    {
+        QMessageBox::information(this,tr("Apply information"),tr("Set custom failed.\nReturn code %1").arg(ret));
+        return false;
+    }
     QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
     sainfo<<"resp:"<<resp;
+    return true;
 }
 
-void ConfigWidget::setFunctions()
+bool ConfigWidget::setFunctions()
 {
     QByteArray cmd;
     cmd.append(0xaf);
@@ -405,18 +507,29 @@ void ConfigWidget::setFunctions()
                                        &arrayLen,
                                        1000)};
     sainfo<<"setFunctions:"<<ret;
-    if(ret!=0)
-        return;
+    if(ret!=SUCCESS)
+    {
+        QMessageBox::information(this,tr("Apply information"),tr("Set functions failed.\nReturn code %1").arg(ret));
+        return false;
+    }
     QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
     sainfo<<"resp:"<<resp;
+    return true;
 }
 
 void ConfigWidget::setMac2UI(const QStringList &macAddr)
 {
     if(macAddr.isEmpty())
+    {
+        foreach(auto &lineEditItem,m_macLineEditList)
+        {
+            lineEditItem->clear();
+        }
         return;
+    }
+
     for(int i{0};i!=macAddr.length();++i)
     {
         m_macLineEditList[i]->setText(macAddr[i]);
@@ -437,12 +550,41 @@ QString ConfigWidget::getMacFromUI()
 
 void ConfigWidget::on_pushButton_apply_clicked()
 {
-    setName();
-    setSerialNumb();
-    setMac();
-    setModel();
-    setCustom();
+    ui->pushButton_apply->setEnabled(false);
+    bool isSuccess=false;
+    isSuccess=setName();
+    if(!isSuccess)
+    {
+        ui->pushButton_refresh->setEnabled(true);
+        return;
+    }
+
+    isSuccess=setSerialNumb();
+    if(!isSuccess)
+    {
+        ui->pushButton_refresh->setEnabled(true);
+        return;
+    }
+    isSuccess=setMac();
+    if(!isSuccess)
+    {
+        ui->pushButton_refresh->setEnabled(true);
+        return;
+    }
+    isSuccess=setModel();
+    if(!isSuccess)
+    {
+        ui->pushButton_refresh->setEnabled(true);
+        return;
+    }
+    isSuccess=setCustom();
+    if(!isSuccess)
+    {
+        ui->pushButton_refresh->setEnabled(true);
+        return;
+    }
     setFunctions();
+    ui->pushButton_apply->setEnabled(true);
 }
 
 void ConfigWidget::on_pushButton_editModel_clicked()

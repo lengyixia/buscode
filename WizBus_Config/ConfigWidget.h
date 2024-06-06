@@ -41,20 +41,20 @@ private:
     void initUI();
     void initApp();
     void saveSettings();
-    void getName();
-    void getSerialNumb();
-    void getMac();
+    bool getName();
+    bool getSerialNumb();
+    bool getMac();
     void setMac2UI(const QStringList& macAddr);
     QString getMacFromUI();
-    void getModel();
-    void getCustom();
-    void getFunctions();
+    bool getModel();
+    bool getCustom();
+    bool getFunctions();
 
-    void setName();
-    void setSerialNumb();
-    void setMac();
-    void setModel();
-    void setCustom();
-    void setFunctions();
+    bool setName();
+    bool setSerialNumb();
+    bool setMac();
+    bool setModel();
+    bool setCustom();
+    bool setFunctions();
 };
 
