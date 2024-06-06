@@ -625,8 +625,9 @@ void EcuWidget::on_checkBox_enableCanFD_clicke(bool checked)
     if(ui->checkBox_enableCanFD->isChecked()==true)
     {
         auto canFdOptionRet{wbSetCanfdOption(ui->comboBox_curCanPort->currentText().toLatin1().data(),
-                                          true,
-                                          ui->checkBox_enableBrs->isChecked())};
+                                             true,
+                                             ui->checkBox_enableBrs->isChecked())};
+        sainfo<<"brs开没开？"<<ui->checkBox_enableBrs->isChecked();
         sainfo<<"wbSetCanfdOption:"<<canFdOptionRet;
         auto enableDoCanFdRet{wbEnableDoCanCanfd(ui->comboBox_curCanPort->currentText().toLatin1().data(),
                                                  checked,
@@ -827,20 +828,28 @@ void EcuWidget::setCanfdBaudrate()
 
         QString numberString1=fdbaudrateText.left(fdbaudrateText.length()-1);
         // 检查是否存在小数点，并处理
-                int dotIndex = numberString1.indexOf('.');
-                if (dotIndex != -1) {
-
-                }
-        long long baseBaudrate=numberString1.toULongLong(&ok);
-        if(ok)
+        int dotIndex = numberString1.indexOf('.');
+        if (dotIndex != -1) {
+            double baseBaudrate1=numberString1.toDouble(&ok);
+            if(ok)
+            {
+                baudrate=static_cast<wb_uint64_t>(baseBaudrate1*1000000);
+                sainfo<<"中看看："<<baudrate;
+            }
+        }
+        else
         {
-            baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000000);
-            sainfo<<"西看看："<<baudrate;
+            long long baseBaudrate=numberString1.toULongLong(&ok);
+            if(ok)
+            {
+                baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000000);
+                sainfo<<"西看看："<<baudrate;
+            }
         }
     }
     auto ret{wbSetCanDataBaudrate(ui->comboBox_curCanPort->currentText().toLatin1().data(),
                                   baudrate)};
-    sainfo<<"fdbaudrate"<<ret;
+    //    sainfo<<"fdbaudrate"<<ret;
     if(ret!=0)
     {
         QMessageBox::information(this,tr("canfd波特率设置提示"),tr("设置失败，请重试!"));
@@ -851,32 +860,53 @@ void EcuWidget::setLinBaudrate()
 {
     QString linbaudrateText=ui->lineEdit_linBaudrate->text();
     bool ok=false;
+    wb_uint16_t baudrate=0;
     if(linbaudrateText.endsWith("K",Qt::CaseInsensitive))
     {
         QString numberString=linbaudrateText.left(linbaudrateText.length()-1);
-        uint16_t baseBaudrate=numberString.toUShort(&ok,10);
-        if(ok&&baseBaudrate>=1&&baseBaudrate<=20)
-        {
-            sainfo<<"baseBaudrate:"<<baseBaudrate;
+        int dotIndex = numberString.indexOf('.');
+        if (dotIndex != -1) {
+            double baseBaudrate=numberString.toDouble(&ok);
+            if(ok&&baseBaudrate>=1&&baseBaudrate<=20)
+            {
+                sainfo<<"baseBaudrate:"<<baseBaudrate;
+                baudrate=static_cast<wb_uint16_t>(baseBaudrate*1000);
+                sainfo<<"大概看看："<<baudrate;
+            }
+            else
+            {
+                QMessageBox::information(this,tr("lin波特率范围提示"),tr("请输入有效的波特率!"));
+            }
         }
         else
         {
-            QMessageBox::information(this,tr("lin波特率范围提示"),tr("请输入有效的波特率!"));
+            uint16_t baseBaudrate1=numberString.toUShort(&ok,10);
+            if(ok&&baseBaudrate1>=1&&baseBaudrate1<=20)
+            {
+                sainfo<<"baseBaudrate1:"<<baseBaudrate1;
+                baudrate=static_cast<wb_uint16_t>(baseBaudrate1*1000);
+                sainfo<<"baudrate呢?:"<<baudrate;
+            }
+            else
+            {
+                QMessageBox::information(this,tr("lin波特率范围提示"),tr("请输入有效的波特率!"));
+            }
         }
     }
     else
     {
-        wb_uint16_t baudrate=ui->lineEdit_linBaudrate->text().toUShort(&ok);
+        baudrate=ui->lineEdit_linBaudrate->text().toUShort(&ok);
 
         if (!ok || baudrate < 1000 || baudrate > 20000) {
             QMessageBox::information(this,tr("lin波特率范围提示"),tr("请输入有效的波特率!"));
         }
-        auto ret{wbSetLinBaudrate(ui->comboBox_curLinPort->currentText().toLatin1().data(),
-                                  baudrate)};
-        if(ret!=0)
-        {
-            QMessageBox::information(this,tr("lin波特率设置提示"),tr("设置失败，请重试!"));
-        }
+    }
+    auto ret{wbSetLinBaudrate(ui->comboBox_curLinPort->currentText().toLatin1().data(),
+                              baudrate)};
+    //        sainfo<<"lin的rate"<<ret;
+    if(ret!=0)
+    {
+        QMessageBox::information(this,tr("lin波特率设置提示"),tr("设置失败，请重试!"));
     }
 }
 
