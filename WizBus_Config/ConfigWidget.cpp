@@ -19,10 +19,10 @@ ConfigWidget::ConfigWidget(QWidget *parent) :
     setWindowTitle(tr("WizBus_Config"));
     initUI();
     initApp();
-    QTimer::singleShot(10,[&](){getName();initEthernet();});
-    //ethernet
-    //sabug<<"constructor";
-
+    if(ui->tabWidget->currentIndex()==1)
+    {
+        QTimer::singleShot(10,[&](){on_pushButton_gatewayRefresh_clicked();});
+    }
 }
 
 ConfigWidget::~ConfigWidget()
@@ -36,37 +36,11 @@ ConfigWidget::~ConfigWidget()
 void ConfigWidget::on_pushButton_refresh_clicked()
 {
     ui->pushButton_refresh->setEnabled(false);
-    bool isSuccess=false;
-    isSuccess=getName();
-    if(!isSuccess)
-    {
-        ui->pushButton_refresh->setEnabled(true);
-        return;
-    }
-    isSuccess=getSerialNumb();
-    //    if(!isSuccess)
-    //    {
-    //        ui->pushButton_refresh->setEnabled(true);
-    //        return;
-    //    }
-    isSuccess=getMac();
-    //    if(!isSuccess)
-    //    {
-    //        ui->pushButton_refresh->setEnabled(true);
-    //        return;
-    //    }
-    isSuccess=getModel();
-    //    if(!isSuccess)
-    //    {
-    //        ui->pushButton_refresh->setEnabled(true);
-    //        return;
-    //    }
-    isSuccess=getCustom();
-    //    if(!isSuccess)
-    //    {
-    //        ui->pushButton_refresh->setEnabled(true);
-    //        return;
-    //    }
+    getName();
+    getSerialNumb();
+    getMac();
+    getModel();
+    getCustom();
     getFunctions();
     ui->pushButton_refresh->setEnabled(true);
 }
@@ -109,6 +83,7 @@ void ConfigWidget::initApp()
     }
 
     mp_hashEditor->resize(mp_setting->value("editorSize").toSize());
+    ui->tabWidget->setCurrentIndex(mp_setting->value("tabWidgetCurIndex",0).toInt());
 }
 
 void ConfigWidget::saveSettings()
@@ -122,23 +97,38 @@ void ConfigWidget::saveSettings()
     mp_setting->setValue("comboBox_custom",ui->comboBox_custom->currentText());
     mp_setting->setValue("isAR",ui->radioButton_ar->isChecked());
     mp_setting->setValue("editorSize",mp_hashEditor->size());
+    mp_setting->setValue("tabWidgetCurIndex",ui->tabWidget->currentIndex());
 }
 
 bool ConfigWidget::getName()
 {
     wb_int8_t callbackArray[ARRAY_LEN]{0};
     wb_uint16_t arrayLen{ARRAY_LEN};
-    sabug;
     auto ret{wbGetDevNames(callbackArray,arrayLen)};
-    sainfo<<"wbGetDevNames:"<<ret;
     if(ret!=SUCCESS)
     {
-        QMessageBox::information(this,tr("Apply information"),tr("Get device name failed.\nReturn code %1").arg(ret));
+        sawarn<<"wbGetDevNames:"<<ret;
+        ui->comboBox_name->setCurrentText("");
+        //QMessageBox::information(this,tr("Apply information"),tr("Get device name failed.\nReturn code %1").arg(ret));
         return false;
     }
     QString resp{callbackArray};
-    sainfo<<"resp:"<<resp;
-    ui->comboBox_name->setCurrentText(resp);
+    auto nameList=resp.split(',');
+    auto curName=ui->comboBox_name->currentText();
+    ui->comboBox_name->clear();
+    ui->comboBox_name->addItems(nameList);
+    if(nameList.length()>0)
+    {
+        if(nameList.contains(curName))
+        {
+            ui->comboBox_name->setCurrentText(curName);
+        }
+        else
+        {
+            ui->comboBox_name->setCurrentText(nameList[0]);
+        }
+
+    }
     return true;
 }
 
@@ -158,14 +148,14 @@ bool ConfigWidget::getSerialNumb()
                                        1000)};
     if(ret!=SUCCESS)
     {
+        sawarn<<"getSerialNumb:"<<ret;
         ui->comboBox_serialNumb->setCurrentText("");
-        QMessageBox::information(this,tr("Refresh information"),tr("Get serial number failed.\nReturn code %1").arg(ret));
+        //QMessageBox::information(this,tr("Refresh information"),tr("Get serial number failed.\nReturn code %1").arg(ret));
         return false;
     }
     QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
-    sainfo<<"resp:"<<resp;
     ui->comboBox_serialNumb->setCurrentText(resp);
     return true;
 }
@@ -178,9 +168,10 @@ bool ConfigWidget::getMac()
                           callbackArray,&arrayLen)};
     if(ret!=SUCCESS)
     {
+        sawarn<<"getMac:"<<ret;
         QStringList resp;
         setMac2UI(resp);
-        QMessageBox::information(this,tr("Refresh information"),tr("Get mac failed.\nReturn code %1").arg(ret));
+        //QMessageBox::information(this,tr("Refresh information"),tr("Get mac failed.\nReturn code %1").arg(ret));
         return false;
     }
     QStringList resp;
@@ -201,18 +192,13 @@ bool ConfigWidget::getModel()
                             callbackArray,&arrayLen)};
     if(ret!=SUCCESS)
     {
-        if(!m_modelHash.contains(""))
-        {
-            m_modelHash.insert("","");
-            ui->comboBox_model->clear();
-            ui->comboBox_model->addItems(m_modelHash.keys());
-        }
+        sawarn<<"wbGetModelName:"<<ret;
         ui->comboBox_model->setCurrentText("");
-        QMessageBox::information(this,tr("Refresh information"),tr("Get model number failed.\nReturn code %1").arg(ret));
+        //QMessageBox::information(this,tr("Refresh information"),tr("Get model number failed.\nReturn code %1").arg(ret));
         return false;
     }
     QByteArray resp{(char*)callbackArray,arrayLen};
-    sainfo<<"resp:"<<resp;
+    sabug<<"resp:"<<resp;
     if(resp.isEmpty())
     {
         ui->comboBox_model->setCurrentText("");
@@ -242,18 +228,13 @@ bool ConfigWidget::getCustom()
                              callbackArray,&arrayLen)};
     if(ret!=SUCCESS)
     {
-        if(!m_customHash.contains(""))
-        {
-            m_customHash.insert("","");
-            ui->comboBox_custom->clear();
-            ui->comboBox_custom->addItems(m_customHash.keys());
-        }
+        sawarn<<"wbGetCustomName:"<<ret;
         ui->comboBox_custom->setCurrentText("");
-        QMessageBox::information(this,tr("Refresh information"),tr("Get custom failed.\nReturn code %1").arg(ret));
+        //QMessageBox::information(this,tr("Refresh information"),tr("Get custom failed.\nReturn code %1").arg(ret));
         return false;
     }
     QByteArray resp{(char*)callbackArray,arrayLen};
-    sainfo<<"resp:"<<resp;
+    QString respStr(resp);
     if(resp.isEmpty())
     {
         ui->comboBox_custom->setCurrentText("");
@@ -266,15 +247,9 @@ bool ConfigWidget::getCustom()
     else
     {
         QString respStr=QString::number(resp.toUInt(nullptr,16),16);
-        while(respStr.length()<4)
-        {
-            respStr.prepend('0');
-        }
+
         QString modelName=tr("Unknow")+respStr;
-        m_customHash[modelName]=respStr;
-        ui->comboBox_custom->clear();
-        ui->comboBox_custom->addItems(m_customHash.keys());
-        ui->comboBox_custom->setCurrentText(m_customHash.key(resp));
+        ui->comboBox_custom->setCurrentText(modelName);
     }
     return true;
 }
@@ -293,17 +268,17 @@ bool ConfigWidget::getFunctions()
                                        callbackArray,
                                        &arrayLen,
                                        1000)};
-    sainfo<<"getFunctions:"<<ret;
     if(ret!=SUCCESS)
     {
+        sawarn<<"getFunctions:"<<ret;
         ui->radioButton_failed->setChecked(true);
-        QMessageBox::information(this,tr("Refresh information"),tr("Get functions failed.\nReturn code %1").arg(ret));
+        //QMessageBox::information(this,tr("Refresh information"),tr("Get functions failed.\nReturn code %1").arg(ret));
         return false;
     }
     QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
-    sainfo<<"resp:"<<resp;
+    sabug<<"resp:"<<resp;
     if(resp.isEmpty())
     {
         ui->radioButton_failed->setChecked(true);
@@ -686,7 +661,6 @@ void ConfigWidget::on_lineEdit_mac5_textChanged(const QString &arg1)
 
 void ConfigWidget::initEthernet()
 {
-    sabug<<"initEthernet";
     wb_int8_t chNames[1000]{0};
     wb_uint16_t len{1000};
     auto ret=wbGetAvaliableEthChns(chNames,len);
@@ -733,7 +707,6 @@ void ConfigWidget::on_pushButton_gatewayRefresh_clicked()
 
     foreach(auto macItem,m_macItemList)
     {
-        //ui->verticalLayout_macList->removeWidget(macItem);
         delete macItem;
     }
     m_macItemList.clear();
