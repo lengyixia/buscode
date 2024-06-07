@@ -1,6 +1,7 @@
 #pragma once
 #define ARRAY_LEN 100
 #include"EditHashDialog.h"
+#include"MacItem.h"
 #include <QWidget>
 #include<QLineEdit>
 #include<QList>
@@ -30,6 +31,11 @@ private slots:
     void on_lineEdit_mac3_textChanged(const QString &arg1);
     void on_lineEdit_mac4_textChanged(const QString &arg1);
     void on_lineEdit_mac5_textChanged(const QString &arg1);
+    //ethernet
+    void initEthernet();
+    void on_pushButton_gatewayRefresh_clicked();
+
+    void on_pushButton_gatewayApply_clicked();
 
 private:
     Ui::ConfigWidget *ui;
@@ -56,5 +62,8 @@ private:
     bool setModel();
     bool setCustom();
     bool setFunctions();
+    //ethernet
+    QList<MacItem*> m_macItemList;
+
 };
 

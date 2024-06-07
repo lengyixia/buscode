@@ -7,7 +7,7 @@
 #include"wizbus_ethernet.h"
 #include<QApplication>
 #include<QMessageBox>
-
+#include<QTimer>
 
 ConfigWidget::ConfigWidget(QWidget *parent) :
     QWidget(parent),
@@ -19,7 +19,10 @@ ConfigWidget::ConfigWidget(QWidget *parent) :
     setWindowTitle(tr("WizBus_Config"));
     initUI();
     initApp();
-    getName();
+    QTimer::singleShot(10,[&](){getName();initEthernet();});
+    //ethernet
+    //sabug<<"constructor";
+
 }
 
 ConfigWidget::~ConfigWidget()
@@ -41,29 +44,29 @@ void ConfigWidget::on_pushButton_refresh_clicked()
         return;
     }
     isSuccess=getSerialNumb();
-    if(!isSuccess)
-    {
-        ui->pushButton_refresh->setEnabled(true);
-        return;
-    }
+    //    if(!isSuccess)
+    //    {
+    //        ui->pushButton_refresh->setEnabled(true);
+    //        return;
+    //    }
     isSuccess=getMac();
-    if(!isSuccess)
-    {
-        ui->pushButton_refresh->setEnabled(true);
-        return;
-    }
+    //    if(!isSuccess)
+    //    {
+    //        ui->pushButton_refresh->setEnabled(true);
+    //        return;
+    //    }
     isSuccess=getModel();
-    if(!isSuccess)
-    {
-        ui->pushButton_refresh->setEnabled(true);
-        return;
-    }
+    //    if(!isSuccess)
+    //    {
+    //        ui->pushButton_refresh->setEnabled(true);
+    //        return;
+    //    }
     isSuccess=getCustom();
-    if(!isSuccess)
-    {
-        ui->pushButton_refresh->setEnabled(true);
-        return;
-    }
+    //    if(!isSuccess)
+    //    {
+    //        ui->pushButton_refresh->setEnabled(true);
+    //        return;
+    //    }
     getFunctions();
     ui->pushButton_refresh->setEnabled(true);
 }
@@ -153,9 +156,9 @@ bool ConfigWidget::getSerialNumb()
                                        callbackArray,
                                        &arrayLen,
                                        1000)};
-    sainfo<<"getSerialNumb:"<<ret;
     if(ret!=SUCCESS)
     {
+        ui->comboBox_serialNumb->setCurrentText("");
         QMessageBox::information(this,tr("Refresh information"),tr("Get serial number failed.\nReturn code %1").arg(ret));
         return false;
     }
@@ -173,9 +176,10 @@ bool ConfigWidget::getMac()
     wb_uint8_t arrayLen{ARRAY_LEN};
     auto ret{wbGetMacAddr(ui->comboBox_name->currentText().toLatin1().data(),
                           callbackArray,&arrayLen)};
-    sainfo<<"wbGetDevNames:"<<ret;
     if(ret!=SUCCESS)
     {
+        QStringList resp;
+        setMac2UI(resp);
         QMessageBox::information(this,tr("Refresh information"),tr("Get mac failed.\nReturn code %1").arg(ret));
         return false;
     }
@@ -195,9 +199,15 @@ bool ConfigWidget::getModel()
     wb_uint8_t arrayLen{ARRAY_LEN};
     auto ret{wbGetModelName(ui->comboBox_name->currentText().toLatin1().data(),
                             callbackArray,&arrayLen)};
-    sainfo<<"wbGetModelName:"<<ret;
     if(ret!=SUCCESS)
     {
+        if(!m_modelHash.contains(""))
+        {
+            m_modelHash.insert("","");
+            ui->comboBox_model->clear();
+            ui->comboBox_model->addItems(m_modelHash.keys());
+        }
+        ui->comboBox_model->setCurrentText("");
         QMessageBox::information(this,tr("Refresh information"),tr("Get model number failed.\nReturn code %1").arg(ret));
         return false;
     }
@@ -230,9 +240,15 @@ bool ConfigWidget::getCustom()
     wb_uint8_t arrayLen{ARRAY_LEN};
     auto ret{wbGetCustomName(ui->comboBox_name->currentText().toLatin1().data(),
                              callbackArray,&arrayLen)};
-    sainfo<<"wbGetCustomName:"<<ret;
     if(ret!=SUCCESS)
     {
+        if(!m_customHash.contains(""))
+        {
+            m_customHash.insert("","");
+            ui->comboBox_custom->clear();
+            ui->comboBox_custom->addItems(m_customHash.keys());
+        }
+        ui->comboBox_custom->setCurrentText("");
         QMessageBox::information(this,tr("Refresh information"),tr("Get custom failed.\nReturn code %1").arg(ret));
         return false;
     }
@@ -280,6 +296,7 @@ bool ConfigWidget::getFunctions()
     sainfo<<"getFunctions:"<<ret;
     if(ret!=SUCCESS)
     {
+        ui->radioButton_failed->setChecked(true);
         QMessageBox::information(this,tr("Refresh information"),tr("Get functions failed.\nReturn code %1").arg(ret));
         return false;
     }
@@ -289,8 +306,7 @@ bool ConfigWidget::getFunctions()
     sainfo<<"resp:"<<resp;
     if(resp.isEmpty())
     {
-        ui->radioButton_ar->setChecked(false);
-        ui->radioButton_pro->setChecked(false);
+        ui->radioButton_failed->setChecked(true);
         return true;
     }
     if(resp=="ffff")
@@ -666,4 +682,77 @@ void ConfigWidget::on_lineEdit_mac5_textChanged(const QString &arg1)
     {
         ui->lineEdit_mac0->setFocus();
     }
+}
+
+void ConfigWidget::initEthernet()
+{
+    sabug<<"initEthernet";
+    wb_int8_t chNames[1000]{0};
+    wb_uint16_t len{1000};
+    auto ret=wbGetAvaliableEthChns(chNames,len);
+    if(ret!=SUCCESS)
+    {
+        QMessageBox::information(this,tr("Ethernet information"),tr("Get ethernet channel names failed.\nError code %1").arg(ret));
+        return;
+    }
+    QString chNamesStr(chNames);
+    if(chNamesStr.isEmpty())
+    {
+        QMessageBox::information(this,tr("Ethernet information"),tr("None avaliable channel."));
+        return;
+    }
+    auto chNameList=chNamesStr.split(',');
+    foreach(const auto &item,chNameList)
+    {
+        auto macItem=new MacItem(ui->widget_gateway);
+        m_macItemList.append(macItem);
+        macItem->setChName(item);
+        ret=wbOpenEthChannel(item.toLatin1().data(),20*1024);
+        if(ret!=SUCCESS)
+        {
+            QMessageBox::information(this,tr("Ethernet information"),tr("Open ethernet channel ")+item+tr("failed.\nError code %1").arg(ret));
+            return;
+        }
+        wb_int8_t macAddr[50];
+        wb_uint16_t len(50);
+        ret=wbGetEthChnLanMacAddr(item.toLatin1().data(),macAddr,len);
+        if(ret!=SUCCESS)
+        {
+            QMessageBox::information(this,tr("Ethernet information"),tr("Get ethernet channel ")+item+tr("MAC failed.\nError code %1").arg(ret));
+            return;
+        }
+        QString macAddrStr(macAddr);
+        macItem->setMac(macAddrStr);
+        ui->verticalLayout_macList->addWidget(macItem);
+    }
+}
+
+void ConfigWidget::on_pushButton_gatewayRefresh_clicked()
+{
+    ui->pushButton_gatewayRefresh->setEnabled(false);
+
+    foreach(auto macItem,m_macItemList)
+    {
+        //ui->verticalLayout_macList->removeWidget(macItem);
+        delete macItem;
+    }
+    m_macItemList.clear();
+    ui->verticalLayout_macList->update();
+    initEthernet();
+    ui->pushButton_gatewayRefresh->setEnabled(true);
+}
+
+void ConfigWidget::on_pushButton_gatewayApply_clicked()
+{
+    ui->pushButton_gatewayApply->setEnabled(false);
+    foreach(auto macItem,m_macItemList)
+    {
+        auto ret=wbSetEthChnLanMacAddr(macItem->getChName().toLatin1().data(),macItem->getMac().toLatin1().data());
+        if(ret!=SUCCESS)
+        {
+            QMessageBox::information(ui->widget_gateway,tr("Ethernet information"),tr("Set ethernet channel ")+macItem->getChName()+tr("MAC failed.\nError code %1").arg(ret));
+        }
+    }
+    ui->pushButton_gatewayApply->setEnabled(true);
+    ui->widget_gateway->setFocus();
 }
