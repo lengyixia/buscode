@@ -720,11 +720,29 @@ void ConfigWidget::on_pushButton_gatewayApply_clicked()
     ui->pushButton_gatewayApply->setEnabled(false);
     foreach(auto macItem,m_macItemList)
     {
-        auto ret=wbSetEthChnLanMacAddr(macItem->getChName().toLatin1().data(),macItem->getMac().toLatin1().data());
+        //auto ret=wbSetEthChnLanMacAddr(macItem->getChName().toLatin1().data(),macItem->getMac().toLatin1().data());
+        QByteArray cmd;
+        cmd.append(0xa4);
+        cmd.append(0x80);
+        cmd.append(0x02);
+        cmd.append(macItem->getMac().toLatin1());
+        wb_uint8_t callbackArray[ARRAY_LEN]{0};
+        wb_uint32_t arrayLen{ARRAY_LEN};
+        auto ret{wbSendCommandWaitResponse(macItem->getChName().toLatin1().data(),
+                                            (wb_uint8_t*)cmd.data(),
+                                            cmd.size(),
+                                            callbackArray,
+                                            &arrayLen,
+                                            1000)};
         if(ret!=SUCCESS)
         {
             QMessageBox::information(ui->widget_gateway,tr("Ethernet information"),tr("Set ethernet channel ")+macItem->getChName()+tr("MAC failed.\nError code %1").arg(ret));
         }
+        QByteArray resp{(char*)callbackArray,(int)arrayLen};
+        resp.chop(10);
+        resp.remove(0,3);
+        sabug<<"resp:"<<resp;
+
     }
     ui->pushButton_gatewayApply->setEnabled(true);
     ui->widget_gateway->setFocus();
