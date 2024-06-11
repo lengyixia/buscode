@@ -70,6 +70,8 @@ int wbGetDevNames(wb_int8_t *nameList, wb_uint16_t len)
 int wbSendRawDataToDev(const wb_int8_t *denname, wb_uint8_t *command, wb_uint16_t commandlength)
 {
     std::string dev(denname);
+    if(!CommInstance->checkDeviceConnect(dev))
+        return NO_DEVICE_FOUND;
     wbByteArray commandarr((char*)command,(char*)command+commandlength);
     return Usermanager->sendDevSettingCommand(dev,commandarr);
 }
@@ -78,6 +80,8 @@ int wbSendRawDataStrToDev(const wb_int8_t *portname,
                           wb_uint8_t* cmd
                           )
 {
+    if(!CommInstance->checkDeviceConnect(string(portname)))
+        return NO_DEVICE_FOUND;
     std::string str((char*)cmd);
     auto arr=utils::hexString2Vector(str);
     return wbSendRawDataToDev(portname,arr.data(),arr.size());
@@ -86,6 +90,8 @@ int wbSendRawDataStrToDev(const wb_int8_t *portname,
 int wbSendCommandWaitResponse(const wb_int8_t *devname, const wb_uint8_t *cmd, wb_uint16_t cmdlen, wb_uint8_t *answer, wb_uint32_t *realanswerlen, wb_uint32_t maxWaitTime)
 {
     std::string port(devname);
+    if(!CommInstance->checkDeviceConnect(port))
+        return NO_DEVICE_FOUND;
     wbByteArray commandarr((char*)cmd,(char*)cmd+cmdlen);
     wbByteArray answerarr;
     int ret=Usermanager->sendDevSettingCommandWaitAnswer(port,commandarr,answerarr,maxWaitTime);
@@ -110,6 +116,8 @@ int  wbSendCommandStrWaitResponse(const wb_int8_t *portname,
                                  wb_uint32_t maxWaitTime /*最长等待时间 ms*/
                                  )
 {
+    if(!CommInstance->checkDeviceConnect(string(portname)))
+        return NO_DEVICE_FOUND;
     std::string str(cmd);
     auto arr=utils::hexString2Vector(str);
     return wbSendCommandWaitResponse(portname,arr.data(),arr.size(),response,reslen,maxWaitTime);
@@ -117,6 +125,8 @@ int  wbSendCommandStrWaitResponse(const wb_int8_t *portname,
 
 int wbEnableEmbeddedEmulation(const wb_int8_t *portname, wb_uint8_t enable)
 {
+    if(!CommInstance->checkDeviceConnect(string(portname)))
+        return NO_DEVICE_FOUND;
     wbByteArray arr{0xaf,0x80,0x50};
     arr.emplace_back(enable);
     return sendSetCommandCheckResult(portname,arr);
@@ -124,6 +134,8 @@ int wbEnableEmbeddedEmulation(const wb_int8_t *portname, wb_uint8_t enable)
 
 int wbGetSdCardCrc(const wb_int8_t *portname, wb_uint8_t *crc, wb_uint8_t *leng)
 {
+    if(!CommInstance->checkDeviceConnect(string(portname)))
+        return NO_DEVICE_FOUND;
     wbByteArray arr{0xaf,0x80,0x50};
     std::string port(portname);
     return getDevOneParamiter(port,arr,crc,leng);
@@ -131,6 +143,8 @@ int wbGetSdCardCrc(const wb_int8_t *portname, wb_uint8_t *crc, wb_uint8_t *leng)
 
 int wbGetEmbeddedEmulationState(const wb_int8_t *portname, wb_uint8_t *enable)
 {
+    if(!CommInstance->checkDeviceConnect(string(portname)))
+        return NO_DEVICE_FOUND;
     wbByteArray txarr{0xaf,0x80,0x50};
     wbByteArray response;
     std::string port(portname);
@@ -141,25 +155,31 @@ int wbGetEmbeddedEmulationState(const wb_int8_t *portname, wb_uint8_t *enable)
 
 int wbRebootDevice(const wb_int8_t *portname)
 {
-   wbByteArray txarr{0xaf,0x80,0x80};
     std::string port(portname);
+    if(!CommInstance->checkDeviceConnect(port))
+        return NO_DEVICE_FOUND;
+   wbByteArray txarr{0xaf,0x80,0x80};
+
     return Usermanager->sendDevSettingCommand(port,txarr);
 }
 
 
 int wbGetDevChnState(const wb_int8_t *portname, wb_uint8_t *state, wb_uint8_t *len)
 {
-    wbByteArray arr{0xaf,0x80,0xa3};
     std::string port(portname);
+    if(!CommInstance->checkDeviceConnect(port))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0xa3};
     return getDevOneParamiter(port,arr,state,len);
 }
 
 int wbTriggerOut(const wb_int8_t *portname, wb_uint8_t open)
 {
-
+   std::string port(portname);
+   if(!CommInstance->checkDeviceConnect(port))
+       return NO_DEVICE_FOUND;
     wbByteArray txarr{0xaf,0x80,0xa8};
-    txarr.emplace_back(open);
-    std::string port(portname);
+    txarr.emplace_back(open); 
     wbByteArray response;
     int ret= Usermanager->sendDevSettingCommandWaitAnswer(port,txarr,response,MAX_RESPONSE_TIME);
     return ret;
@@ -167,33 +187,44 @@ int wbTriggerOut(const wb_int8_t *portname, wb_uint8_t open)
 
 int wbGetMacAddr(const wb_int8_t *portname, wb_uint8_t *addr, wb_uint8_t *len)
 {
-    wbByteArray arr{0xaf,0x80,0xb0};
     std::string port(portname);
+    if(!CommInstance->checkDeviceConnect(port))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0xb0};
+
     return getDevOneParamiter(port,arr,addr,len);
 }
 
 int wbGetModelName(const wb_int8_t *portname, wb_uint8_t *model, wb_uint8_t *len)
 {
-    wbByteArray arr{0xaf,0x80,0xb2};
-    std::string port(portname);
+     std::string port(portname);
+     if(!CommInstance->checkDeviceConnect(port))
+         return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0xb2};  
     return getDevOneParamiter(port,arr,model,len);
 }
 
 int wbGetCustomName(const wb_int8_t *portname, wb_uint8_t *custom, wb_uint8_t *len)
 {
-    wbByteArray arr{0xaf,0x80,0xb4};
     std::string port(portname);
+    if(!CommInstance->checkDeviceConnect(port))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0xb4};
     return getDevOneParamiter(port,arr,custom,len);
 }
 
 int wbSaveUserConfig(const wb_int8_t *portname)
 {
+    if(!CommInstance->checkDeviceConnect(string(portname)))
+        return NO_DEVICE_FOUND;
     wbByteArray txarr{0xaf,0x80,0xc0};
     return sendSetCommandCheckResult(portname,txarr);
 }
 
 int wbRestoreToDefault(const wb_int8_t *portname)
 {
+    if(!CommInstance->checkDeviceConnect(string(portname)))
+        return NO_DEVICE_FOUND;
     wbByteArray txarr{0xaf,0x80,0xc1};
     return sendSetCommandCheckResult(portname,txarr);
 }
@@ -201,6 +232,8 @@ int wbRestoreToDefault(const wb_int8_t *portname)
 
 int wbGetIpSettings(const wb_int8_t *portname, wb_uint32_t *ip, wb_uint32_t *mask, wb_uint32_t *gateway)
 {
+    if(!CommInstance->checkDeviceConnect(string(portname)))
+        return NO_DEVICE_FOUND;
     wbByteArray txarr{0xaf,0x80,0xc5};
     wbByteArray response;
     std::string port(portname);
@@ -223,6 +256,8 @@ int wbGetIpSettings(const wb_int8_t *portname, wb_uint32_t *ip, wb_uint32_t *mas
 
 int wbGetUdpPort(const wb_int8_t *portname, wb_uint16_t *port)
 {
+    if(!CommInstance->checkDeviceConnect(string(portname)))
+        return NO_DEVICE_FOUND;
     wbByteArray txarr{0xaf,0x80,0xc6};
     wbByteArray response;
     std::string ports(portname);
@@ -241,6 +276,8 @@ int wbGetUdpPort(const wb_int8_t *portname, wb_uint16_t *port)
 
 int wbSetIpAddress(const wb_int8_t *devname, wb_uint32_t ip, wb_uint32_t mask, wb_uint32_t gateway)
 {
+    if(!CommInstance->checkDeviceConnect(string(devname)))
+        return NO_DEVICE_FOUND;
     wbByteArray arr{0xaf,0x80,0xc5};
     wb_uint32_t sc;
     sc=changeEndian(ip);
@@ -256,6 +293,8 @@ int wbSetIpAddress(const wb_int8_t *devname, wb_uint32_t ip, wb_uint32_t mask, w
 
 int wbSetUdpPort(const wb_int8_t *portname, wb_uint16_t port)
 {
+    if(!CommInstance->checkDeviceConnect(string(portname)))
+        return NO_DEVICE_FOUND;
     wbByteArray arr{0xaf,0x80,0xc6};
     wb_uint16_t sc;
     sc=changeEndian(port);
@@ -266,9 +305,12 @@ int wbSetUdpPort(const wb_int8_t *portname, wb_uint16_t port)
 
 int wbGetDeviceTime(const wb_int8_t *devName, wb_uint8_t *time, wb_uint8_t leng)
 {
+    std::string ports(devName);
+    if(!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
     wbByteArray arr{0xaf,0x80,0xfe};
     wbByteArray response;
-    std::string ports(devName);
+
     int ret= Usermanager->sendDevSettingCommandWaitAnswer(ports,arr,response,MAX_RESPONSE_TIME);
     if(ret==SUCCESS)
     {
@@ -292,9 +334,11 @@ int wbGetDeviceTime(const wb_int8_t *devName, wb_uint8_t *time, wb_uint8_t leng)
 
 int wbSetLocalTimeToDevice(const wb_int8_t *devName)
 {
+    std::string ports(devName);
+    if(!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
     wbByteArray arr{0xaf,0x80,0xfe};
     wbByteArray response;
-    std::string ports(devName);
     std::chrono::microseconds ss = std::chrono::duration_cast< std::chrono::microseconds >(
         std::chrono::system_clock::now().time_since_epoch()
         );
@@ -309,10 +353,11 @@ int wbSetLocalTimeToDevice(const wb_int8_t *devName)
 
 int wbSetUserTimeToDevice(const wb_int8_t *devName, wb_int8_t *time)
 {
-
+    std::string ports(devName);
+    if(!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
     wbByteArray arr{0xaf,0x80,0xfe};
     wbByteArray response;
-    std::string ports(devName);
     tm tm_;
     int year, month, day, hour, minute,second;
     sscanf(time,"%d.%d.%d %d:%d:%d", &year, &month, &day, &hour, &minute, &second);
@@ -361,6 +406,9 @@ int wbClearRecvDevRawDataCallBack(const wb_int8_t *devName)
 int wbGetDevFirmware(wb_int8_t *devname, wb_int8_t *version, wb_uint16_t len)
 {
     std::string name(devname);
+    if(!CommInstance->checkDeviceConnect(name))
+        return NO_DEVICE_FOUND;
+
     auto str=CommInstance->getDevFirmware(name);
     if(len<str.size()+1)
         return ERR_NO_ENOUGH_SPACE;
@@ -388,6 +436,9 @@ int wbGetDeviceFunciton(const wb_int8_t *devName, wb_uint32_t *function)
 
 int wbSetTestedDeviceIp(const wb_int8_t *devName, wb_int8_t *ipstr)
 {
+    std::string name(devName);
+    if(!CommInstance->checkDeviceConnect(name))
+        return NO_DEVICE_FOUND;
     wbByteArray arr{0xaf,0x80,0xc7};
     int ipArray[8];
     sscanf(ipstr,"%d.%d.%d.%d.%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3],
@@ -406,8 +457,11 @@ int wbSetTestedDeviceIp(const wb_int8_t *devName, wb_int8_t *ipstr)
 
 int wbGetTestedDeviceIp(const wb_int8_t *devName, wb_int8_t *ip1, wb_uint16_t len)
 {
-    wbByteArray arr{0xaf,0x80,0xc7};
     std::string ports(devName);
+    if(!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0xc7};
+
     wbByteArray response;
     int ret= Usermanager->sendDevSettingCommandWaitAnswer(ports,arr,response,MAX_RESPONSE_TIME);
     if(!ret)

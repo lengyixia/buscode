@@ -591,6 +591,9 @@ MainWindow::MainWindow(QWidget *parent)
     databasepage->resize(630,395);
 
     PythonQt::init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
+    //设定导入的python库的搜索路径
+    QString pythonlibpath=qApp->applicationDirPath()+"/Lib/site-packages";
+    PythonQt::self()->addSysPath(pythonlibpath);
 
     qInfo()<<"start";
 }
