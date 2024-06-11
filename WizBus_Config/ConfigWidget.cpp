@@ -756,9 +756,7 @@ void ConfigWidget::on_pushButton_gatewayApply_clicked()
         wb_uint8_t callbackArray[ARRAY_LEN]{0};
         wb_uint32_t arrayLen{ARRAY_LEN};
         sabug<<"macItem->getChName().toLatin1().data():"<<macItem->getChName().toLatin1().data();
-        sabug<<"cmd:"<<cmd.toHex();
-        QString testStr("1122");
-        sabug<<"test:"<<QByteArray(QByteArray::fromHex(testStr.toLatin1())).toHex();
+        sabug<<"cmd:"<<cmd.toHex(' ');
         auto ret{wbSendCommandWaitResponse(macItem->getChName().toLatin1().data(),
                                            (wb_uint8_t*)cmd.data(),
                                            cmd.size(),
@@ -767,7 +765,7 @@ void ConfigWidget::on_pushButton_gatewayApply_clicked()
                                            3000)};
         if(ret!=SUCCESS)
         {
-            QMessageBox::information(ui->widget_gateway,tr("Ethernet information"),tr("Set ethernet channel ")+macItem->getChName()+tr("MAC failed.\nError code %1").arg(ret));
+            QMessageBox::information(ui->widget_gateway,tr("Ethernet information"),tr("Set ethernet channel ")+macItem->getChName()+tr(" MAC failed.\nError code %1").arg(ret));
             continue;
         }
         QByteArray resp{(char*)callbackArray,(int)arrayLen};
