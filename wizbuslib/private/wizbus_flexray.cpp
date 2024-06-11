@@ -6,6 +6,7 @@
 #include "icommunication.h"
 #include "wizbusfrfibex.h"
 
+
 static int sendFrSetCommandCheckOk(const std::string &portname,const wbByteArray& command,bool isDiagnose)
 {
     wbByteArray response;

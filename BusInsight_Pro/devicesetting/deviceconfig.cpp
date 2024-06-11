@@ -560,14 +560,6 @@ void DeviceConfig::SlotQMessageBox(QString _title, QString _text)
 
 void DeviceConfig::on_btnSaveConfig_clicked()
 {
-
-    //    wb_int8_t callbackArray[100]{0};
-    //    wb_uint16_t arrayLen{100};
-    //    auto ret{wbGetDevNames(callbackArray,arrayLen)};
-    //    //qDebug()<<"wbGetDevNames:"<<ret;
-    //    if(ret!=0)
-    //        return;
-
     QString deviceName{ui->groupBox_curDevice->title()};
     if(deviceName.isEmpty())
         return;

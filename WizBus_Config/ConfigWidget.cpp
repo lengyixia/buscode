@@ -1,12 +1,14 @@
-#include "ConfigWidget.h"
+#include"ConfigWidget.h"
 #include"lasaLog.h"
-#include "ui_ConfigWidget.h"
+#include"ui_ConfigWidget.h"
 #include"wizbus_devsetting.h"
 #include"wizbus_types.h"
 #include"wizbus_error.h"
+#include"wizbus_ethernet.h"
+#include"wizbus_basic.h"
 #include<QApplication>
 #include<QMessageBox>
-
+#include<QTimer>
 
 ConfigWidget::ConfigWidget(QWidget *parent) :
     QWidget(parent),
@@ -18,7 +20,10 @@ ConfigWidget::ConfigWidget(QWidget *parent) :
     setWindowTitle(tr("WizBus_Config"));
     initUI();
     initApp();
-    getName();
+    if(ui->tabWidget->currentIndex()==1)
+    {
+        QTimer::singleShot(10,[&](){on_pushButton_gatewayRefresh_clicked();});
+    }
 }
 
 ConfigWidget::~ConfigWidget()
@@ -32,37 +37,11 @@ ConfigWidget::~ConfigWidget()
 void ConfigWidget::on_pushButton_refresh_clicked()
 {
     ui->pushButton_refresh->setEnabled(false);
-    bool isSuccess=false;
-    isSuccess=getName();
-    if(!isSuccess)
-    {
-        ui->pushButton_refresh->setEnabled(true);
-        return;
-    }
-    isSuccess=getSerialNumb();
-    if(!isSuccess)
-    {
-        ui->pushButton_refresh->setEnabled(true);
-        return;
-    }
-    isSuccess=getMac();
-    if(!isSuccess)
-    {
-        ui->pushButton_refresh->setEnabled(true);
-        return;
-    }
-    isSuccess=getModel();
-    if(!isSuccess)
-    {
-        ui->pushButton_refresh->setEnabled(true);
-        return;
-    }
-    isSuccess=getCustom();
-    if(!isSuccess)
-    {
-        ui->pushButton_refresh->setEnabled(true);
-        return;
-    }
+    getName();
+    getSerialNumb();
+    getMac();
+    getModel();
+    getCustom();
     getFunctions();
     ui->pushButton_refresh->setEnabled(true);
 }
@@ -105,6 +84,7 @@ void ConfigWidget::initApp()
     }
 
     mp_hashEditor->resize(mp_setting->value("editorSize").toSize());
+    ui->tabWidget->setCurrentIndex(mp_setting->value("tabWidgetCurIndex",0).toInt());
 }
 
 void ConfigWidget::saveSettings()
@@ -118,23 +98,38 @@ void ConfigWidget::saveSettings()
     mp_setting->setValue("comboBox_custom",ui->comboBox_custom->currentText());
     mp_setting->setValue("isAR",ui->radioButton_ar->isChecked());
     mp_setting->setValue("editorSize",mp_hashEditor->size());
+    mp_setting->setValue("tabWidgetCurIndex",ui->tabWidget->currentIndex());
 }
 
 bool ConfigWidget::getName()
 {
     wb_int8_t callbackArray[ARRAY_LEN]{0};
     wb_uint16_t arrayLen{ARRAY_LEN};
-    sabug;
     auto ret{wbGetDevNames(callbackArray,arrayLen)};
-    sainfo<<"wbGetDevNames:"<<ret;
     if(ret!=SUCCESS)
     {
-        QMessageBox::information(this,tr("Apply information"),tr("Get device name failed.\nReturn code %1").arg(ret));
+        sawarn<<"wbGetDevNames:"<<ret;
+        ui->comboBox_name->setCurrentText("");
+        //QMessageBox::information(this,tr("Apply information"),tr("Get device name failed.\nReturn code %1").arg(ret));
         return false;
     }
     QString resp{callbackArray};
-    sainfo<<"resp:"<<resp;
-    ui->comboBox_name->setCurrentText(resp);
+    auto nameList=resp.split(',');
+    auto curName=ui->comboBox_name->currentText();
+    ui->comboBox_name->clear();
+    ui->comboBox_name->addItems(nameList);
+    if(nameList.length()>0)
+    {
+        if(nameList.contains(curName))
+        {
+            ui->comboBox_name->setCurrentText(curName);
+        }
+        else
+        {
+            ui->comboBox_name->setCurrentText(nameList[0]);
+        }
+
+    }
     return true;
 }
 
@@ -152,16 +147,16 @@ bool ConfigWidget::getSerialNumb()
                                        callbackArray,
                                        &arrayLen,
                                        1000)};
-    sainfo<<"getSerialNumb:"<<ret;
     if(ret!=SUCCESS)
     {
-        QMessageBox::information(this,tr("Refresh information"),tr("Get serial number failed.\nReturn code %1").arg(ret));
+        sawarn<<"getSerialNumb:"<<ret;
+        ui->comboBox_serialNumb->setCurrentText("");
+        //QMessageBox::information(this,tr("Refresh information"),tr("Get serial number failed.\nReturn code %1").arg(ret));
         return false;
     }
     QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
-    sainfo<<"resp:"<<resp;
     ui->comboBox_serialNumb->setCurrentText(resp);
     return true;
 }
@@ -172,10 +167,12 @@ bool ConfigWidget::getMac()
     wb_uint8_t arrayLen{ARRAY_LEN};
     auto ret{wbGetMacAddr(ui->comboBox_name->currentText().toLatin1().data(),
                           callbackArray,&arrayLen)};
-    sainfo<<"wbGetDevNames:"<<ret;
     if(ret!=SUCCESS)
     {
-        QMessageBox::information(this,tr("Refresh information"),tr("Get mac failed.\nReturn code %1").arg(ret));
+        sawarn<<"getMac:"<<ret;
+        QStringList resp;
+        setMac2UI(resp);
+        //QMessageBox::information(this,tr("Refresh information"),tr("Get mac failed.\nReturn code %1").arg(ret));
         return false;
     }
     QStringList resp;
@@ -194,14 +191,15 @@ bool ConfigWidget::getModel()
     wb_uint8_t arrayLen{ARRAY_LEN};
     auto ret{wbGetModelName(ui->comboBox_name->currentText().toLatin1().data(),
                             callbackArray,&arrayLen)};
-    sainfo<<"wbGetModelName:"<<ret;
     if(ret!=SUCCESS)
     {
-        QMessageBox::information(this,tr("Refresh information"),tr("Get model number failed.\nReturn code %1").arg(ret));
+        sawarn<<"wbGetModelName:"<<ret;
+        ui->comboBox_model->setCurrentText("");
+        //QMessageBox::information(this,tr("Refresh information"),tr("Get model number failed.\nReturn code %1").arg(ret));
         return false;
     }
     QByteArray resp{(char*)callbackArray,arrayLen};
-    sainfo<<"resp:"<<resp;
+    sabug<<"resp:"<<resp;
     if(resp.isEmpty())
     {
         ui->comboBox_model->setCurrentText("");
@@ -229,14 +227,15 @@ bool ConfigWidget::getCustom()
     wb_uint8_t arrayLen{ARRAY_LEN};
     auto ret{wbGetCustomName(ui->comboBox_name->currentText().toLatin1().data(),
                              callbackArray,&arrayLen)};
-    sainfo<<"wbGetCustomName:"<<ret;
     if(ret!=SUCCESS)
     {
-        QMessageBox::information(this,tr("Refresh information"),tr("Get custom failed.\nReturn code %1").arg(ret));
+        sawarn<<"wbGetCustomName:"<<ret;
+        ui->comboBox_custom->setCurrentText("");
+        //QMessageBox::information(this,tr("Refresh information"),tr("Get custom failed.\nReturn code %1").arg(ret));
         return false;
     }
     QByteArray resp{(char*)callbackArray,arrayLen};
-    sainfo<<"resp:"<<resp;
+    QString respStr(resp);
     if(resp.isEmpty())
     {
         ui->comboBox_custom->setCurrentText("");
@@ -249,15 +248,9 @@ bool ConfigWidget::getCustom()
     else
     {
         QString respStr=QString::number(resp.toUInt(nullptr,16),16);
-        while(respStr.length()<4)
-        {
-            respStr.prepend('0');
-        }
+
         QString modelName=tr("Unknow")+respStr;
-        m_customHash[modelName]=respStr;
-        ui->comboBox_custom->clear();
-        ui->comboBox_custom->addItems(m_customHash.keys());
-        ui->comboBox_custom->setCurrentText(m_customHash.key(resp));
+        ui->comboBox_custom->setCurrentText(modelName);
     }
     return true;
 }
@@ -276,20 +269,20 @@ bool ConfigWidget::getFunctions()
                                        callbackArray,
                                        &arrayLen,
                                        1000)};
-    sainfo<<"getFunctions:"<<ret;
     if(ret!=SUCCESS)
     {
-        QMessageBox::information(this,tr("Refresh information"),tr("Get functions failed.\nReturn code %1").arg(ret));
+        sawarn<<"getFunctions:"<<ret;
+        ui->radioButton_failed->setChecked(true);
+        //QMessageBox::information(this,tr("Refresh information"),tr("Get functions failed.\nReturn code %1").arg(ret));
         return false;
     }
     QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
-    sainfo<<"resp:"<<resp;
+    sabug<<"resp:"<<resp;
     if(resp.isEmpty())
     {
-        ui->radioButton_ar->setChecked(false);
-        ui->radioButton_pro->setChecked(false);
+        ui->radioButton_failed->setChecked(true);
         return true;
     }
     if(resp=="ffff")
@@ -665,4 +658,117 @@ void ConfigWidget::on_lineEdit_mac5_textChanged(const QString &arg1)
     {
         ui->lineEdit_mac0->setFocus();
     }
+}
+
+void ConfigWidget::initEthernet()
+{
+    wb_int8_t chNames[1000]{0};
+    wb_uint16_t len{1000};
+    auto ret=wbGetAvaliableEthChns(chNames,len);
+    if(ret!=SUCCESS)
+    {
+        QMessageBox::information(this,tr("Ethernet information"),tr("Get ethernet channel names failed.\nError code %1").arg(ret));
+        return;
+    }
+    QString chNamesStr(chNames);
+    if(chNamesStr.isEmpty())
+    {
+        QMessageBox::information(this,tr("Ethernet information"),tr("None avaliable channel."));
+        return;
+    }
+    auto chNameList=chNamesStr.split(',');
+    foreach(const auto &item,chNameList)
+    {
+        auto macItem=new MacItem(ui->widget_gateway);
+        m_macItemList.append(macItem);
+        macItem->setChName(item);
+        ret=wbOpenEthChannel(item.toLatin1().data(),20*1024);
+        if(ret!=SUCCESS)
+        {
+            QMessageBox::information(this,tr("Ethernet information"),tr("Open ethernet channel ")+item+tr("failed.\nError code %1").arg(ret));
+            return;
+        }
+        wb_int8_t macAddr[50];
+        wb_uint16_t len(50);
+        ret=wbGetEthChnLanMacAddr(item.toLatin1().data(),macAddr,len);
+        if(ret!=SUCCESS)
+        {
+            QMessageBox::information(this,tr("Ethernet information"),tr("Get ethernet channel ")+item+tr("MAC failed.\nError code %1").arg(ret));
+            return;
+        }
+        QString macAddrStr(macAddr);
+        macItem->setMac(macAddrStr);
+        ui->verticalLayout_macList->addWidget(macItem);
+
+
+//        QByteArray cmd;
+//        cmd.append(0xa4);
+//        cmd.append(0x80);
+//        cmd.append(0x02);
+//        sabug<<"cmd:"<<cmd;
+//        wb_uint8_t callbackArray[ARRAY_LEN]{0};
+//        wb_uint32_t arrayLen{ARRAY_LEN};
+//        auto ret{wbSendCommandWaitResponse(macItem->getChName().toLatin1().data(),
+//                                           (wb_uint8_t*)cmd.data(),
+//                                           cmd.size(),
+//                                           callbackArray,
+//                                           &arrayLen,
+//                                           1000)};
+//        if(ret!=SUCCESS)
+//        {
+//            QMessageBox::information(ui->widget_gateway,tr("Ethernet information"),tr("Set ethernet channel ")+macItem->getChName()+tr("MAC failed.\nError code %1").arg(ret));
+//            continue;
+//        }
+//        QByteArray resp{(char*)callbackArray,(int)arrayLen};
+//        resp.chop(10);
+//        resp.remove(0,3);
+//        sabug<<"resp:"<<resp;
+
+
+    }
+}
+
+void ConfigWidget::on_pushButton_gatewayRefresh_clicked()
+{
+    ui->pushButton_gatewayRefresh->setEnabled(false);
+
+    foreach(auto macItem,m_macItemList)
+    {
+        delete macItem;
+    }
+    m_macItemList.clear();
+    ui->verticalLayout_macList->update();
+    initEthernet();
+    ui->pushButton_gatewayRefresh->setEnabled(true);
+}
+
+void ConfigWidget::on_pushButton_gatewayApply_clicked()
+{
+    ui->pushButton_gatewayApply->setEnabled(false);
+    foreach(auto macItem,m_macItemList)
+    {
+        QByteArray cmd;
+        cmd.append(0x02);
+        auto mac=QByteArray::fromHex(macItem->getMac().remove('.').toLatin1());
+        cmd.append(mac);
+        wb_uint8_t callbackArray[ARRAY_LEN]{0};
+        wb_uint16_t arrayLen{ARRAY_LEN};
+        auto ret{wbSendChnSetCmdWaitResponse(macItem->getChName().toLatin1().data(),
+                                           (wb_uint8_t*)cmd.data(),
+                                           cmd.size(),
+                                           callbackArray,
+                                           &arrayLen,
+                                           3000)};
+        if(ret!=SUCCESS)
+        {
+            QMessageBox::information(ui->widget_gateway,tr("Ethernet information"),tr("Set ethernet channel ")+macItem->getChName()+tr(" MAC failed.\nError code %1").arg(ret));
+            continue;
+        }
+//        QByteArray resp{(char*)callbackArray,(int)arrayLen};
+//        resp.chop(10);
+//        resp.remove(0,3);
+//        sabug<<"resp:"<<resp;
+    }
+    ui->pushButton_gatewayApply->setEnabled(true);
+    ui->widget_gateway->setFocus();
 }
