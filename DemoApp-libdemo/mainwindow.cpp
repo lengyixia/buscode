@@ -122,7 +122,7 @@ void MainWindow::on_pushButton_3_clicked()
     int ret=wbGetLibVersion(versin,1024);
     if(ret==SUCCESS)
     {
-
+        qDebug()<<"version:"<<QString(versin);
     }
 }
 
@@ -229,7 +229,7 @@ void MainWindow::on_pushButton_12_clicked()
      arr.append(0x80);
      arr.append(0xc6);
      char rec[128]={0};
-     wb_uint16_t recv=sizeof(rec);
+     wb_uint32_t recv=sizeof(rec);
 
      int ret=wbSendCommandWaitResponse(DEVNAME,(uchar*)arr.data(),arr.length(),(uchar*)rec,&recv,1000);
      qDebug()<<"ret:"<<ret<<QByteArray(rec,recv).toHex(' ');
