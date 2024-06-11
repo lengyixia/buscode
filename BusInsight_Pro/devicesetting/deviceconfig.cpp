@@ -237,7 +237,8 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     ui->treeWidget->setCurrentItem(ui->treeWidget->topLevelItem(0));
     char chnNameList[1024] = {0};
     wbGetDevNames(chnNameList,sizeof(chnNameList));
-    hideLanMAC();  //设置lan mac地址隐藏
+
+//    hideLanMAC();  //设置lan mac地址隐藏
 }
 
 void DeviceConfig::showEvent(QShowEvent *event)
@@ -2542,31 +2543,31 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         }
     }
 
-    {
-        //获取 lanMac 地址
-        char mac[30];
-        wb_uint16_t len = 30;
-        wbGetEthChnLanMacAddr(rChnName.toLatin1().data(),mac,len);
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << mac;
-        if(ret != SUCCESS)
-        {
-            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+//    {
+//        //获取 lanMac 地址
+//        char mac[30];
+//        wb_uint16_t len = 30;
+//        wbGetEthChnLanMacAddr(rChnName.toLatin1().data(),mac,len);
+//        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << mac;
+//        if(ret != SUCCESS)
+//        {
+//            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
 
-        }else{
-            QString macString(mac);
-            QStringList macParts = macString.split(".");
+//        }else{
+//            QString macString(mac);
+//            QStringList macParts = macString.split(".");
 
-            if (macParts.size() == 6) {
-                // 填充到 6 个 label 中
-                ui->lineMac->setText(macParts[0]);
-                ui->lineMac_2->setText(macParts[1]);
-                ui->lineMac_3->setText(macParts[2]);
-                ui->lineMac_4->setText(macParts[3]);
-                ui->lineMac_5->setText(macParts[4]);
-                ui->lineMac_6->setText(macParts[5]);
-            }
-        }
-    }
+//            if (macParts.size() == 6) {
+//                // 填充到 6 个 label 中
+//                ui->lineMac->setText(macParts[0]);
+//                ui->lineMac_2->setText(macParts[1]);
+//                ui->lineMac_3->setText(macParts[2]);
+//                ui->lineMac_4->setText(macParts[3]);
+//                ui->lineMac_5->setText(macParts[4]);
+//                ui->lineMac_6->setText(macParts[5]);
+//            }
+//        }
+//    }
 
     {
         //获取eth mode,speed,MasterOrSlave
@@ -2616,20 +2617,20 @@ void DeviceConfig::configureEthSettings()
         if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
     }
 
-    {
-        //设置LanMac地址
-        QString macString = ui->lineMac->text() + "."
-                            + ui->lineMac_2->text() + "."
-                            + ui->lineMac_3->text() + "."
-                            + ui->lineMac_4->text() + "."
-                            + ui->lineMac_5->text() + "."
-                            + ui->lineMac_6->text();
-        char mac[30];
-        strncpy(mac, qPrintable(macString), sizeof(mac));
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << mac;
-        ret = wbSetEthChnLanMacAddr(rChnName.toLatin1().data(),mac);
-        if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
-    }
+//    {
+//        //设置LanMac地址
+//        QString macString = ui->lineMac->text() + "."
+//                            + ui->lineMac_2->text() + "."
+//                            + ui->lineMac_3->text() + "."
+//                            + ui->lineMac_4->text() + "."
+//                            + ui->lineMac_5->text() + "."
+//                            + ui->lineMac_6->text();
+//        char mac[30];
+//        strncpy(mac, qPrintable(macString), sizeof(mac));
+//        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << mac;
+//        ret = wbSetEthChnLanMacAddr(rChnName.toLatin1().data(),mac);
+//        if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+//    }
 
     {
         //设置模式
