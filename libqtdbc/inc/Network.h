@@ -133,6 +133,12 @@ public:
     AttributeDefinition *findAttributeDefinitionByName(QString name);
     EnvironmentVariable *findEnvrionmentVariablebyName(QString name);
 
+    /// @date: 2024.06.03 change by jyq
+    /// @brief:添加关于E2E的处理
+    void e2eVerification(quint32 id, QByteArray &rawData,quint16 poly,quint16 init,quint16 xorout);
+    QMap<quint32,bool> needDealE2EMap;
+    //                    <aliveCount,end> true为大端，false为小端
+    QMap<quint32,std::pair<int,bool>> aliveAndEndMap;
 };
 
 }

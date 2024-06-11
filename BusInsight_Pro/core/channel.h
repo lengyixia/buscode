@@ -34,7 +34,9 @@ public:
         if(str.startsWith("CAN")) return CanChannel;
         else if(str.startsWith("LIN")) return LinChannel;
         else if(str.startsWith("FlexRay")) return FxrChannel;
+        else if(str.startsWith("Ethernet")) return EthChannel;
         else Q_ASSERT(false);
+
 
         return ChannelType(0);
     }
@@ -44,6 +46,7 @@ public:
         if(type==CanChannel) return "CAN";
         else if(type==LinChannel) return "LIN";
         else if(type==FxrChannel) return "FlexRay";
+        else if(type==EthChannel) return "Ethernet";
         else Q_ASSERT(false);
 
         return QString();

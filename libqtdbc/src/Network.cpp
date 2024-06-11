@@ -1,9 +1,32 @@
 #include "Network.h"
 
 #include <QDebug>
+#include <QRegularExpression>
+#include <QtEndian>
 
 namespace Vector {
 namespace DBC {
+
+quint16 calculateCRC16(const QByteArray &data,quint16 poly,quint16 init,quint16 xorout)
+{
+    quint16 crc = init;
+    for(quint16 ch : data)
+    {
+        crc ^= (ch << 8);
+        for(int i =0;i<8;++i)
+        {
+            if(crc & 0x8000)
+            {
+                crc = (crc << 1) ^ poly;
+            }
+            else
+            {
+                crc <<= 1;
+            }
+        }
+    }
+    return crc ^ xorout;
+}
 
 Network::Network() :
     version(),
@@ -195,6 +218,78 @@ EnvironmentVariable *Network::findEnvrionmentVariablebyName(QString name)
         return &it.value();
 
     return NULL;
+}
+
+void Vector::DBC::Network::e2eVerification(quint32 id, QByteArray &rawData, quint16 poly, quint16 init, quint16 xorout)
+{
+    if(id > 0x7FF) return;
+    if(rawData.size() < 3) return;
+//    qInfo() << "raw data: "<< rawData.toHex(' ');
+
+    //判断该id的消息是否包含有名称中有Crc和alvCnt信号,并记录
+    if(needDealE2EMap.contains(id))
+    {
+        if(!needDealE2EMap[id]) return;
+    }
+    else
+    {
+        bool hasCrc = false;
+        bool hasAlvCnt = false;
+        bool isBigEnd = true;
+        if(messages.contains(id))
+        {
+            for(auto it = messages[id].m_signals.begin();it!=messages[id].m_signals.end();++it)
+            {
+                //正则表达式匹配Crc+数字+Val 5.29（jyq）
+                QRegularExpression regex("Crc\\d+Val");
+                if(regex.match(it.key()).hasMatch())
+                {
+                    hasCrc = true;
+                    auto a = it.value();
+                    isBigEnd = (it.value().byteOrder == ByteOrder::BigEndian);
+                }
+
+                QRegularExpression regex2("AlvCnt\\d+Val");
+                if(regex2.match(it.key()).hasMatch()) hasAlvCnt = true;
+            }
+        }
+
+        if(hasCrc && hasAlvCnt)
+        {
+            needDealE2EMap[id] = true;
+            aliveAndEndMap.insert(id,std::make_pair(0,isBigEnd));
+        }
+        else
+        {
+            needDealE2EMap[id] = false;
+            return;
+        }
+    }
+
+    auto &[aliveCounter,isBigEnd] = aliveAndEndMap[id];
+    //修改前3字节
+    quint16 dataId = id + 0xF800;
+    QByteArray test = rawData;
+    test.remove(0,3);
+    test.prepend(aliveCounter);
+    test.append(dataId);
+    test.append(dataId >> 8);
+
+    //生成结果
+    quint16 crcRet = calculateCRC16(test,poly,init,xorout);
+
+    if(isBigEnd)
+    {
+        crcRet = qToBigEndian(crcRet);
+    }
+    rawData[0] = crcRet;
+    rawData[1] = crcRet >> 8;
+    rawData[2] = aliveCounter;
+
+    if(++aliveCounter > 255)
+    {
+        aliveCounter = 0;
+    }
 }
 
 

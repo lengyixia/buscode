@@ -494,7 +494,7 @@ background-color: rgb(255, 255, 255);</string>
              <number>0</number>
             </property>
             <property name="currentIndex">
-             <number>3</number>
+             <number>0</number>
             </property>
             <widget class="QWidget" name="page">
              <layout class="QHBoxLayout" name="horizontalLayout">
@@ -1474,6 +1474,7 @@ QPushButton:checked{
     <addaction name="actionMessage_Sender"/>
     <addaction name="actionLog2Csv"/>
     <addaction name="actionCarConfigure"/>
+    <addaction name="actionCAN_E2E_Settings"/>
    </widget>
    <widget class="QMenu" name="menuLanguange">
     <property name="minimumSize">
@@ -1727,6 +1728,14 @@ QPushButton:checked{
   <action name="actionCarConfigure">
    <property name="text">
     <string>Car Config Window</string>
+   </property>
+  </action>
+  <action name="actionCAN_E2E_Settings">
+   <property name="text">
+    <string>CAN E2E Settings</string>
+   </property>
+   <property name="toolTip">
+    <string>CAN E2E Settings</string>
    </property>
   </action>
  </widget>

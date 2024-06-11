@@ -18,17 +18,20 @@ DEFINES += QT_DEPRECATED_WARNINGS
 SOURCES += \
     ConfigWidget.cpp \
     EditHashDialog.cpp \
+    MacItem.cpp \
     lasaLog.cpp \
     main.cpp
 
 HEADERS += \
     ConfigWidget.h \
     EditHashDialog.h \
+    MacItem.h \
     lasaLog.h
 
 FORMS += \
     ConfigWidget.ui \
-    EditHashDialog.ui
+    EditHashDialog.ui \
+    MacItem.ui
 
 ## Default rules for deployment.
 #qnx: target.path = /tmp/$${TARGET}/bin

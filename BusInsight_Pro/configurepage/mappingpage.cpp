@@ -157,15 +157,18 @@ void MappingPage::on_autoBtn_clicked()
     QList<Channel> canList;
     QList<Channel> linList;
     QList<Channel> fxrList;
+    QList<Channel> ethList;
     for(auto &chn : unusedList)
     {
         if(chn.type==Channel::CanChannel) canList.push_back(chn);
         else if(chn.type==Channel::LinChannel) linList.push_back(chn);
         else if(chn.type==Channel::FxrChannel) fxrList.push_back(chn);
+        else if(chn.type==Channel::EthChannel) ethList.push_back(chn);
     }
     int canIdx = 0;
     int linIdx = 0;
     int fxrIdx = 0;
+    int ethIdx = 0;
 
     for(auto &mapRow : m_mappingLoadRowList)
     {
@@ -188,6 +191,11 @@ void MappingPage::on_autoBtn_clicked()
         {
             if(fxrIdx>=fxrList.size()) continue;
             mapRow->setRName(fxrList[fxrIdx++].name);
+        }
+        else if(type==Channel::EthChannel)
+        {
+            if(ethIdx>=ethList.size()) continue;
+            mapRow->setRName(ethList[ethIdx++].name);
         }
     }
 }

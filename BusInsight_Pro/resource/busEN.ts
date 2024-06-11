@@ -131,6 +131,69 @@
     </message>
 </context>
 <context>
+    <name>CanE2e</name>
+    <message>
+        <location filename="../canE2eSetting/cane2e.ui" line="14"/>
+        <source>Dialog</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../canE2eSetting/cane2e.ui" line="20"/>
+        <source>CRC16 Steeings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../canE2eSetting/cane2e.ui" line="26"/>
+        <source>POLY :</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../canE2eSetting/cane2e.ui" line="39"/>
+        <source>0x1021</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../canE2eSetting/cane2e.ui" line="48"/>
+        <source>INIT :</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../canE2eSetting/cane2e.ui" line="61"/>
+        <source>0xFFFF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../canE2eSetting/cane2e.ui" line="72"/>
+        <source>XOROUT :</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../canE2eSetting/cane2e.ui" line="85"/>
+        <source>0x0000</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../canE2eSetting/cane2e.ui" line="97"/>
+        <source>Byte Order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../canE2eSetting/cane2e.ui" line="106"/>
+        <source>Big-Endian</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../canE2eSetting/cane2e.ui" line="113"/>
+        <source>Little-Endian</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../canE2eSetting/cane2e.cpp" line="11"/>
+        <source>E2E Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CanMsgDisplayDialog</name>
     <message>
         <location filename="../dbdisplaydialog/canmsgdisplaydialog.cpp" line="32"/>
@@ -634,37 +697,42 @@
 <context>
     <name>DatabaseLoadRow</name>
     <message>
-        <location filename="../simplecontrols/databaseloadrow.cpp" line="84"/>
-        <source>Open DBC File</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../simplecontrols/databaseloadrow.cpp" line="85"/>
-        <source>Database files (*.dbc)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../simplecontrols/databaseloadrow.cpp" line="89"/>
-        <source>Open LDF File</source>
+        <location filename="../simplecontrols/databaseloadrow.cpp" line="70"/>
+        <source>Confirm</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../simplecontrols/databaseloadrow.cpp" line="90"/>
-        <source>Database files (*.ldf)</source>
+        <source>Open DBC File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simplecontrols/databaseloadrow.cpp" line="94"/>
-        <source>Open FIBEX File</source>
+        <location filename="../simplecontrols/databaseloadrow.cpp" line="91"/>
+        <source>Database files (*.dbc)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../simplecontrols/databaseloadrow.cpp" line="95"/>
+        <source>Open LDF File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simplecontrols/databaseloadrow.cpp" line="96"/>
+        <source>Database files (*.ldf)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simplecontrols/databaseloadrow.cpp" line="100"/>
+        <source>Open FIBEX File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simplecontrols/databaseloadrow.cpp" line="101"/>
         <source>Database files(*.xml)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simplecontrols/databaseloadrow.cpp" line="123"/>
+        <location filename="../simplecontrols/databaseloadrow.cpp" line="129"/>
         <source>Database Load Error</source>
         <translation type="unfinished"></translation>
     </message>
@@ -744,20 +812,31 @@
     <name>DeviceConfig</name>
     <message>
         <location filename="../devicesetting/deviceconfig.ui" line="137"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="427"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="629"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="648"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="667"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="761"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="780"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="826"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="926"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="945"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="475"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="521"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="567"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="680"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="726"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="772"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="866"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="912"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="958"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1091"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1134"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1177"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4446"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4475"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4504"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4533"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4569"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4598"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4637"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4666"/>
         <source>.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="404"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="409"/>
         <source>IP Settings</source>
         <translation type="unfinished"></translation>
     </message>
@@ -772,17 +851,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1053"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1222"/>
         <source>Management</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="259"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="264"/>
         <source>Device Information</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="344"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="349"/>
         <source>Firmware Version:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -812,101 +891,101 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="290"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="295"/>
         <source>Serial Number:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="502"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="429"/>
         <source>IP Address:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="907"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="634"/>
         <source>Network Mask:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="688"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="820"/>
         <source>Default Gateway:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="993"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1006"/>
         <source>User Interface Port:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="454"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="556"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="583"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="610"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="742"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="807"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="853"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="880"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="972"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="456"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="502"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="548"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="594"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="799"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="847"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="893"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="939"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="985"/>
         <source>0</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="481"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="529"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="715"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="661"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="707"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="753"/>
         <source>255</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1020"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1033"/>
         <source>8093</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1582"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1638"/>
         <source>Disable All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1624"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3940"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1720"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4111"/>
         <source>Delete All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1664"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1678"/>
         <source>Enable All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1499"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1774"/>
         <source>Delay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1510"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1785"/>
         <source>Period</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1543"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3991"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1818"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4162"/>
         <source>ID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1554"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4013"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1834"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4184"/>
         <source>Data</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1597"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1693"/>
         <source>This cyclic message will be transmitted periodically by hardware in real time system.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1488"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3980"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1763"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4151"/>
         <source>Enable</source>
         <translation type="unfinished"></translation>
     </message>
@@ -916,78 +995,78 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1521"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1796"/>
         <source>Frame Type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1532"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1807"/>
         <source>Brs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1446"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2358"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1612"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2529"/>
         <source>CAN-1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2534"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2705"/>
         <source>Frequency / Arbitration Phase Baudrate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3149"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3320"/>
         <source>Bitrate Configuration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2438"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2609"/>
         <source>Traffic Control</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2458"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2629"/>
         <source>Turbo Mode（Transmit as fast as possible）</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2488"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2659"/>
         <source>FIFO Mode (Keep transmitting sequence as first-in-first-out)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3780"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3951"/>
         <source>Basic Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3893"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4064"/>
         <source>Version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3866"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4037"/>
         <source>Baud Rate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3914"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4085"/>
         <source>Slave Simulation Table</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="4002"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4173"/>
         <source>Checksum</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2405"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2576"/>
         <source>Enable Terminal Resistance(120Ω)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1678"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1849"/>
         <source>CAN1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -997,555 +1076,625 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="245"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="218"/>
+        <source>Ethernet Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="250"/>
         <source>WB5A6666</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1090"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1048"/>
+        <source>IP Address to be tested:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1259"/>
         <source>Save user settings to flash:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1156"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1325"/>
         <source>Reboot the device:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1222"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1391"/>
         <source>Upload saved settings to device:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1294"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1463"/>
         <source>Download current settings from device:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1360"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1529"/>
         <source>Restore factory settings:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1686"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2037"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1829"/>
+        <source>E2E</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1857"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2208"/>
         <source>Filter Type:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1697"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2048"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1868"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2219"/>
         <source>No Filter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1702"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1835"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2053"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2150"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1873"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2006"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2224"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2321"/>
         <source>ID Segment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1707"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1897"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2058"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2212"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1878"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2068"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2229"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2383"/>
         <source>Mask</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1712"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="1959"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2063"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2274"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1883"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2130"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2234"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2445"/>
         <source>ID List</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1724"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1895"/>
         <source>Protocol:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1735"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1906"/>
         <source>Both</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1740"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1911"/>
         <source>Only CAN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1745"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1916"/>
         <source>Only CAN FD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1762"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2075"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1933"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2246"/>
         <source>Filter Mode:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1773"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2086"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1944"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2257"/>
         <source>Whitelist</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1778"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2091"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1949"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2262"/>
         <source>Blacklist</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1795"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2108"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1966"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2279"/>
         <source>Direction Filter:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1806"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2119"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1977"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2290"/>
         <source>Only Rceive</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1811"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2124"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1982"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2295"/>
         <source>Only Send</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1816"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2129"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1987"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2300"/>
         <source>Both </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1849"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2164"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2020"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2335"/>
         <source>Start ID:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1865"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2180"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2036"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2351"/>
         <source>End ID:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1911"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2226"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2082"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2397"/>
         <source>ID Template:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1927"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2242"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2098"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2413"/>
         <source>Mask:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1997"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2312"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2168"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2483"/>
         <source>Add ID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2004"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="2319"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2175"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2490"/>
         <source>Clear List</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2027"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2198"/>
         <source>LIN1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3757"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3928"/>
         <source>LIN-1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3798"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3969"/>
         <source>LIN version 1.3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3803"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3974"/>
         <source>LIN version 2.0</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="4061"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4232"/>
         <source>FlexRay-1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="4214"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4385"/>
         <source>Channel-1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="4219"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4390"/>
         <source>Channel-2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1123"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4417"/>
+        <source>LAN IP Address：</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="4540"/>
+        <source>LAN MAC Address：</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="4683"/>
+        <source>Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="4689"/>
+        <source>Self-Negotiating</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="4697"/>
+        <source>Master</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="4702"/>
+        <source>Slave</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="4711"/>
+        <source>100M</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="4716"/>
+        <source>1000M</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="4724"/>
+        <source>TextLabel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="4731"/>
+        <source>Transmission speed </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="1292"/>
         <source>Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1189"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1358"/>
         <source>Reboot</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1261"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1430"/>
         <source>Upload</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1327"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1496"/>
         <source>Download</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="1393"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="1562"/>
         <source>Restore</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="4093"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4264"/>
         <source>Use database settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="4135"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4306"/>
         <source>Controller</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="4114"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="4183"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4285"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4354"/>
         <source>Database</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2577"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3546"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2748"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3717"/>
         <source>PROP_SEG:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2634"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3315"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2805"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3486"/>
         <source>Use Customized Sampling Point</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2670"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3180"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2841"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3351"/>
         <source>Sampling Point:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2700"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3387"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2871"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3558"/>
         <source>Get Sampling Point List</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2763"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3243"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="2934"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3414"/>
         <source>BRP:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2856"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3279"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3027"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3450"/>
         <source>Use Default Sampling Point</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2919"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3414"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3090"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3585"/>
         <source>Baudrate:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2952"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3513"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3123"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3684"/>
         <source>SJW:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="2985"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3672"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3156"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3843"/>
         <source>PHASE_SEG1:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3048"/>
-        <location filename="../devicesetting/deviceconfig.ui" line="3639"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3219"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3810"/>
         <source>PHASE_SEG2:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3122"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3293"/>
         <source>CAN FD Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="3131"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="3302"/>
         <source>Enable CAN FD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="4173"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4344"/>
         <source>Parameter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="4178"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4349"/>
         <source>Custom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="4188"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4359"/>
         <source>Unit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="4193"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4364"/>
         <source>Description</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="4253"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4411"/>
+        <source>GroupBox</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="4765"/>
         <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="4330"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4842"/>
         <source>Apply</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="4277"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="4789"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="421"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="437"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="460"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="479"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="490"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="495"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="500"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="527"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="429"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="445"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="468"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="487"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="498"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="503"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="508"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="535"/>
         <source>Upload information</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="421"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="429"/>
         <source>Get device model failed!!!
 Error code：%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="437"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="445"/>
         <source>Get custom failed!!!
 Error code：%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="460"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="468"/>
         <source>Get device functions failed!!!
 Error code：%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="472"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="586"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="480"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="594"/>
         <source>Save Config File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="472"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="586"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="480"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="594"/>
         <source>Document files (*.cfg);;All files(*.*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="479"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="487"/>
         <source>Open file failed!!!
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="490"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="498"/>
         <source>File model different from device model!!!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="495"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="503"/>
         <source>File custom different from device custom!!!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="500"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="508"/>
         <source>File function different from device function!!!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="527"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="535"/>
         <source>Invoke error!!!
 Error code：%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="535"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="579"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="543"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="587"/>
         <source>Download information</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="535"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="543"/>
         <source>Download failed,data incorrect.
 Error code：</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="579"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="587"/>
         <source>Invoke error！！！
 Error code：%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="634"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="644"/>
         <source>Hardware Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="634"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="644"/>
         <source>wbSetDevChangeCallBackOBj failed.
 Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1185"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1394"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2669"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2704"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1322"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1531"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2946"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2981"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1231"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1238"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1243"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1248"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1253"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1285"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1304"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1311"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1327"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1334"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1345"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1430"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1437"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1442"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1447"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1476"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1491"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1498"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1513"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1520"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1532"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1368"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1375"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1380"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1385"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1390"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1422"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1441"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1448"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1464"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1471"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1482"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1567"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1574"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1579"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1584"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1613"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1628"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1635"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1650"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1657"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1669"/>
         <source>Apply Warning</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1238"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1437"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1375"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1574"/>
         <source>Direction Filter can&apos;t empty.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1243"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1442"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1380"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1579"/>
         <source>Filter Mode can&apos;t empty.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1248"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1385"/>
         <source>Protocol can&apos;t empty.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1253"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1447"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1390"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1584"/>
         <source>Filter Type can&apos;t empty.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1231"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1430"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1368"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1567"/>
         <source>Remove filter failed:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1285"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1476"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1422"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1613"/>
         <source>Invalid ID:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1304"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1491"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1441"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1628"/>
         <source>Invalid ID Template:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1311"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1498"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1448"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1635"/>
         <source>Invalid Mask:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1327"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1513"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1464"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1650"/>
         <source>Invalid start ID:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1334"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1520"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1471"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1657"/>
         <source>Invalid end ID:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1345"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="1532"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1482"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="1669"/>
         <source>Set filter failed:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2461"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2487"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2504"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2738"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2764"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2781"/>
         <source>Input Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2461"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2738"/>
         <source>Only values between 0 and 99999 can be entered.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1558,222 +1707,248 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="134"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="138"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="137"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="141"/>
         <source>CAN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="143"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="146"/>
         <source>LIN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="148"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="151"/>
         <source>Ethernet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="72"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="46"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="73"/>
         <source>Protocol Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="339"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="368"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="371"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="347"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="377"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="380"/>
         <source>What CAN IDs should be interpreted as ISO15765-2 transport protocol frames?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="507"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="520"/>
         <source>Master</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="524"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="538"/>
         <source>Slave</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="668"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="686"/>
         <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1418"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1460"/>
         <source>STmin Value:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="946"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="971"/>
         <source>CAN FD DLC:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="960"/>
-        <source>8</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="838"/>
+        <source>Additional Parameter Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="965"/>
-        <source>12</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="970"/>
-        <source>16</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="975"/>
-        <source>20</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="980"/>
-        <source>24</source>
+        <location filename="../diagnose/diagnosewindow.ui" line="930"/>
+        <source>Diagnostics over CAN FD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="985"/>
-        <source>32</source>
+        <source>8</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="990"/>
-        <source>48</source>
+        <source>12</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="995"/>
+        <source>16</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="1000"/>
+        <source>20</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="1005"/>
+        <source>24</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="1010"/>
+        <source>32</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="1015"/>
+        <source>48</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="1020"/>
         <source>64</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1346"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1078"/>
+        <source>Flow Control Padding:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="1158"/>
+        <source>Request Extended ID:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="1241"/>
+        <source>Transmit Frame Padding:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.ui" line="1386"/>
         <source>Block Size:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1679"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1730"/>
         <source>Padding</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1599"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1647"/>
         <source>STmin:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="565"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="580"/>
         <source>NAD:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1762"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1815"/>
         <source>DoIP Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2281"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2345"/>
         <source>Logic Address:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2111"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2171"/>
         <source>Request Vehicle ID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2288"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="2328"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="2341"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="2387"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="2394"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2352"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2393"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2406"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2453"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2460"/>
         <source>NULL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2321"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2386"/>
         <source>EID:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2048"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2107"/>
         <source>ECU Address:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2407"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2473"/>
         <source>GID:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2308"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2373"/>
         <source>Device Status:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1827"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="1863"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="1899"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="2165"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="2195"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="2225"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1882"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1919"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1956"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2227"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2258"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2289"/>
         <source>.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2084"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2144"/>
         <source>Unicast</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2091"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2151"/>
         <source>Multicast</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2001"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2059"/>
         <source>13400</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2261"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2325"/>
         <source>Connect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2074"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2134"/>
         <source>Broadcast</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2354"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2419"/>
         <source>VIN:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2380"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2446"/>
         <source>Device Info:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2135"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2196"/>
         <source>Connect TCP Directly:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2480"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2547"/>
         <source>Tester Present Request</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1464"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="1557"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="1637"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="2572"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1508"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1604"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1687"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2635"/>
         <source>ms</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1783,205 +1958,182 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="46"/>
-        <source>Diagnostic Protocol Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="101"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="103"/>
         <source>Protocol Type:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="214"/>
-        <location filename="../diagnose/diagnosewindow.ui" line="433"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="218"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="443"/>
         <source>Channel:      </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="268"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="274"/>
         <source>Request ID:     </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="342"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="350"/>
         <source>Response ID:       </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="493"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="505"/>
         <source>Mode:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="640"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="657"/>
         <source>Interface:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="711"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="730"/>
         <source>SourceAddress:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="759"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="780"/>
         <source>TargetAddress:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="815"/>
-        <source>Additional Paramit Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="905"/>
-        <source>Enable CAN FD Diagnostic</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1024"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1049"/>
         <source>Enable BRS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1052"/>
-        <source>FC Padding:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1130"/>
-        <source> Request Extended ID:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1205"/>
-        <source>Check for padding:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1274"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1312"/>
         <source>Response Extended ID:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1513"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1558"/>
         <source>P2 timeout:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1786"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="1840"/>
         <source>IP:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="1976"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2034"/>
         <source>Port:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2464"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2530"/>
         <source>Tester Present Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2581"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2644"/>
         <source>Send Interval:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2589"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2652"/>
         <source>$00: zeroSubfunction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2610"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2673"/>
         <source>Suppress positive response</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2617"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2680"/>
         <source>Subfunction:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2688"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2751"/>
         <source>Diagnostic Task</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2769"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2832"/>
         <source>Diagnostic Data</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2505"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2573"/>
         <source>Physical Request</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2454"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2520"/>
         <source>Apply</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2515"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2583"/>
         <source>Functional Request</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.ui" line="2642"/>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1038"/>
+        <location filename="../diagnose/diagnosewindow.ui" line="2705"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1066"/>
         <source>Start</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="962"/>
-        <location filename="../diagnose/diagnosewindow.cpp" line="975"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="988"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1001"/>
         <source>Ensure</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="961"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="987"/>
         <source>Delete Diagnostic Task</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="525"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="438"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1101"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1117"/>
+        <source>Run diagnostic fail,please bind a port!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.cpp" line="552"/>
         <source>Apply Information</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="525"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="552"/>
         <source>Your WizBus not support Diagnostic.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="974"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1000"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="982"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1008"/>
         <source>Move up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="986"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1012"/>
         <source>Move down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1007"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1033"/>
         <source>Clear</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1009"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1035"/>
         <source>Copy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1033"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1061"/>
         <source>Stop</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2517,7 +2669,7 @@ Error code:%1</source>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="350"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1096"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1100"/>
         <source>Delete Signal</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2564,17 +2716,17 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1185"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1189"/>
         <source>Begin: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1186"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1190"/>
         <source>End: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1187"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1191"/>
         <source>Div: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -3198,53 +3350,59 @@ Console</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1498"/>
+        <location filename="../mainwindow.ui" line="1499"/>
         <source>Language</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1523"/>
+        <location filename="../mainwindow.ui" line="1524"/>
         <source>Help</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1536"/>
+        <location filename="../mainwindow.ui" line="1537"/>
         <source>Message Sender</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1546"/>
+        <location filename="../mainwindow.ui" line="1547"/>
         <source>Firmware Upgrade</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1556"/>
-        <location filename="../mainwindow.ui" line="1729"/>
+        <location filename="../mainwindow.ui" line="1557"/>
+        <location filename="../mainwindow.ui" line="1730"/>
         <source>Car Config Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1566"/>
+        <location filename="../mainwindow.ui" line="1567"/>
         <source>On-board Application</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1699"/>
+        <location filename="../mainwindow.ui" line="1700"/>
         <source>New Version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1709"/>
+        <location filename="../mainwindow.ui" line="1710"/>
         <source>Chinese</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1719"/>
+        <location filename="../mainwindow.ui" line="1720"/>
         <source>English</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1576"/>
+        <location filename="../mainwindow.ui" line="1735"/>
+        <location filename="../mainwindow.ui" line="1738"/>
+        <source>CAN E2E Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui" line="1577"/>
         <source>New Project</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3283,305 +3441,319 @@ Loading</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1586"/>
-        <location filename="../mainwindow.cpp" line="1313"/>
+        <location filename="../mainwindow.ui" line="1587"/>
+        <location filename="../mainwindow.cpp" line="1360"/>
         <source>Open Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1596"/>
-        <location filename="../mainwindow.cpp" line="1558"/>
+        <location filename="../mainwindow.ui" line="1597"/>
+        <location filename="../mainwindow.cpp" line="1617"/>
         <source>Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1606"/>
+        <location filename="../mainwindow.ui" line="1607"/>
         <source>Save As</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1616"/>
+        <location filename="../mainwindow.ui" line="1617"/>
         <source>Export Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1626"/>
+        <location filename="../mainwindow.ui" line="1627"/>
         <source>Import Porject</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1636"/>
+        <location filename="../mainwindow.ui" line="1637"/>
         <source>Open Recent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1646"/>
+        <location filename="../mainwindow.ui" line="1647"/>
         <source>Exit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1656"/>
+        <location filename="../mainwindow.ui" line="1657"/>
         <source>Log2Csv Convertor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1659"/>
+        <location filename="../mainwindow.ui" line="1660"/>
         <source>Log2Csv</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1669"/>
+        <location filename="../mainwindow.ui" line="1670"/>
         <source>About</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1679"/>
+        <location filename="../mainwindow.ui" line="1680"/>
         <source>CANdb Browser</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1689"/>
+        <location filename="../mainwindow.ui" line="1690"/>
         <source>LINdb Browser</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="735"/>
+        <location filename="../mainwindow.cpp" line="760"/>
         <source>Delete Failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="735"/>
+        <location filename="../mainwindow.cpp" line="760"/>
         <source>Unable to delete last page.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="752"/>
+        <location filename="../mainwindow.cpp" line="777"/>
         <source>Rename Work Page</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="753"/>
+        <location filename="../mainwindow.cpp" line="778"/>
         <source>Please enter the new name of the work window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="805"/>
+        <location filename="../mainwindow.cpp" line="830"/>
         <source>Page %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="860"/>
+        <location filename="../mainwindow.cpp" line="891"/>
         <source>Trace Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="868"/>
+        <location filename="../mainwindow.cpp" line="899"/>
         <source>Graphic Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="876"/>
+        <location filename="../mainwindow.cpp" line="907"/>
         <source>Data Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="887"/>
-        <location filename="../mainwindow.cpp" line="902"/>
+        <location filename="../mainwindow.cpp" line="918"/>
+        <location filename="../mainwindow.cpp" line="933"/>
         <source>Create Failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="887"/>
+        <location filename="../mainwindow.cpp" line="918"/>
         <source>Cannot create multiple can statistic window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="894"/>
+        <location filename="../mainwindow.cpp" line="925"/>
         <source>CAN Statistics Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="902"/>
+        <location filename="../mainwindow.cpp" line="933"/>
         <source>Cannot create multiple lin statistic window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="909"/>
+        <location filename="../mainwindow.cpp" line="940"/>
         <source>LIN Statistics Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="99"/>
+        <location filename="../mainwindow.cpp" line="103"/>
         <source>Confirmation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="99"/>
+        <location filename="../mainwindow.cpp" line="103"/>
         <source>Are you sure you want to delete?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="442"/>
+        <location filename="../mainwindow.cpp" line="447"/>
         <source>Rename</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="914"/>
+        <location filename="../mainwindow.cpp" line="945"/>
         <source>Logging Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="922"/>
+        <location filename="../mainwindow.cpp" line="953"/>
         <source>CAN ECU Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="930"/>
+        <location filename="../mainwindow.cpp" line="961"/>
         <source>LIN ECU Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="938"/>
+        <location filename="../mainwindow.cpp" line="969"/>
         <source>FlexRay ECU Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="946"/>
+        <location filename="../mainwindow.cpp" line="977"/>
         <source>Send CAN Message Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="954"/>
+        <location filename="../mainwindow.cpp" line="985"/>
         <source>Send LIN Message Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="962"/>
+        <location filename="../mainwindow.cpp" line="993"/>
         <source>Send FlexRay Message Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="970"/>
+        <location filename="../mainwindow.cpp" line="1001"/>
         <source>Replay Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="979"/>
-        <source>Can Panel Window %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="987"/>
+        <location filename="../mainwindow.cpp" line="1018"/>
         <source>FlexRay Panel Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="996"/>
+        <location filename="../mainwindow.cpp" line="1027"/>
         <source>Diagnostic Window %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1558"/>
+        <location filename="../mainwindow.cpp" line="1617"/>
         <source>Discard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1558"/>
+        <location filename="../mainwindow.cpp" line="1617"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="443"/>
+        <location filename="../mainwindow.cpp" line="448"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="581"/>
+        <location filename="../mainwindow.cpp" line="606"/>
         <source>New Diagnostic Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="587"/>
+        <location filename="../mainwindow.cpp" line="612"/>
         <source>New Trace Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="593"/>
+        <location filename="../mainwindow.cpp" line="618"/>
         <source>New Graphic Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="599"/>
+        <location filename="../mainwindow.cpp" line="624"/>
         <source>New Data Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="605"/>
+        <location filename="../mainwindow.cpp" line="630"/>
         <source>New CAN Statistics Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="608"/>
+        <location filename="../mainwindow.cpp" line="633"/>
         <source>New LIN Statistics Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="614"/>
+        <location filename="../mainwindow.cpp" line="639"/>
         <source>New Logging Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="620"/>
+        <location filename="../mainwindow.cpp" line="645"/>
         <source>New CAN ECU Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="623"/>
+        <location filename="../mainwindow.cpp" line="648"/>
         <source>New LIN ECU Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="626"/>
+        <location filename="../mainwindow.cpp" line="651"/>
         <source>New FlexRay ECU Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="632"/>
+        <location filename="../mainwindow.cpp" line="657"/>
         <source>New CAN Message Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="635"/>
+        <location filename="../mainwindow.cpp" line="660"/>
         <source>New LIN Message Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="638"/>
+        <location filename="../mainwindow.cpp" line="663"/>
         <source>New FlexRay Message Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="644"/>
+        <location filename="../mainwindow.cpp" line="669"/>
         <source>New CAN Panel Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="647"/>
+        <location filename="../mainwindow.cpp" line="672"/>
         <source>New FlexRay Panel Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="653"/>
+        <location filename="../mainwindow.cpp" line="678"/>
         <source>New Replay Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1560"/>
+        <location filename="../mainwindow.cpp" line="873"/>
+        <location filename="../mainwindow.cpp" line="1364"/>
+        <location filename="../mainwindow.cpp" line="1436"/>
+        <source>Load Failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="873"/>
+        <location filename="../mainwindow.cpp" line="1364"/>
+        <location filename="../mainwindow.cpp" line="1436"/>
+        <source>Load project file fail! Please make sure the file is saved by BusInsight_Pro!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="1010"/>
+        <source>CAN Panel Window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="1619"/>
         <source>Quit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1561"/>
+        <location filename="../mainwindow.cpp" line="1620"/>
         <source>The running project is going to be closed, current settings will be lost.Do you want to save the settings?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3662,13 +3834,13 @@ Loading</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../configurepage/mappingpage.cpp" line="220"/>
-        <location filename="../configurepage/mappingpage.cpp" line="264"/>
+        <location filename="../configurepage/mappingpage.cpp" line="228"/>
+        <location filename="../configurepage/mappingpage.cpp" line="272"/>
         <source>Bind Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../configurepage/mappingpage.cpp" line="264"/>
+        <location filename="../configurepage/mappingpage.cpp" line="272"/>
         <source>Some ports failed to bind.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3693,7 +3865,7 @@ Loading</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../configurepage/mappingpage.cpp" line="220"/>
+        <location filename="../configurepage/mappingpage.cpp" line="228"/>
         <source>%1 and %2 are bound to the same channel.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3794,6 +3966,11 @@ Loading</source>
     <message>
         <location filename="../simplecontrols/netwrokdisplaytree.cpp" line="28"/>
         <source>FlexRay NetWorks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../simplecontrols/netwrokdisplaytree.cpp" line="34"/>
+        <source>Ethernet NetWorks</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

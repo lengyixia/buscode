@@ -1,5 +1,6 @@
 #include "projectobject.h"
 
+CanE2EParm ProjectObject::e2ePram = {0x1021,0xFFFF,0x0000};
 ProjectObject::ProjectObject(QObject *parent)
     : QObject(parent)
 {
