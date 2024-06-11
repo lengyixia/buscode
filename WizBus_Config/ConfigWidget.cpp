@@ -698,6 +698,32 @@ void ConfigWidget::initEthernet()
         QString macAddrStr(macAddr);
         macItem->setMac(macAddrStr);
         ui->verticalLayout_macList->addWidget(macItem);
+
+
+//        QByteArray cmd;
+//        cmd.append(0xa4);
+//        cmd.append(0x80);
+//        cmd.append(0x02);
+//        sabug<<"cmd:"<<cmd;
+//        wb_uint8_t callbackArray[ARRAY_LEN]{0};
+//        wb_uint32_t arrayLen{ARRAY_LEN};
+//        auto ret{wbSendCommandWaitResponse(macItem->getChName().toLatin1().data(),
+//                                           (wb_uint8_t*)cmd.data(),
+//                                           cmd.size(),
+//                                           callbackArray,
+//                                           &arrayLen,
+//                                           1000)};
+//        if(ret!=SUCCESS)
+//        {
+//            QMessageBox::information(ui->widget_gateway,tr("Ethernet information"),tr("Set ethernet channel ")+macItem->getChName()+tr("MAC failed.\nError code %1").arg(ret));
+//            continue;
+//        }
+//        QByteArray resp{(char*)callbackArray,(int)arrayLen};
+//        resp.chop(10);
+//        resp.remove(0,3);
+//        sabug<<"resp:"<<resp;
+
+
     }
 }
 
@@ -725,24 +751,27 @@ void ConfigWidget::on_pushButton_gatewayApply_clicked()
         cmd.append(0xa4);
         cmd.append(0x80);
         cmd.append(0x02);
-        cmd.append(macItem->getMac().toLatin1());
+        auto mac=QByteArray::fromHex(macItem->getMac().remove('.').toLatin1());
+        cmd.append(mac);
         wb_uint8_t callbackArray[ARRAY_LEN]{0};
         wb_uint32_t arrayLen{ARRAY_LEN};
+        sabug<<"macItem->getChName().toLatin1().data():"<<macItem->getChName().toLatin1().data();
+        sabug<<"cmd:"<<cmd.toHex(' ');
         auto ret{wbSendCommandWaitResponse(macItem->getChName().toLatin1().data(),
-                                            (wb_uint8_t*)cmd.data(),
-                                            cmd.size(),
-                                            callbackArray,
-                                            &arrayLen,
-                                            1000)};
+                                           (wb_uint8_t*)cmd.data(),
+                                           cmd.size(),
+                                           callbackArray,
+                                           &arrayLen,
+                                           3000)};
         if(ret!=SUCCESS)
         {
-            QMessageBox::information(ui->widget_gateway,tr("Ethernet information"),tr("Set ethernet channel ")+macItem->getChName()+tr("MAC failed.\nError code %1").arg(ret));
+            QMessageBox::information(ui->widget_gateway,tr("Ethernet information"),tr("Set ethernet channel ")+macItem->getChName()+tr(" MAC failed.\nError code %1").arg(ret));
+            continue;
         }
         QByteArray resp{(char*)callbackArray,(int)arrayLen};
         resp.chop(10);
         resp.remove(0,3);
         sabug<<"resp:"<<resp;
-
     }
     ui->pushButton_gatewayApply->setEnabled(true);
     ui->widget_gateway->setFocus();
