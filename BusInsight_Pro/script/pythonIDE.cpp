@@ -318,14 +318,39 @@ void pythonIDE::closeOneTabWidget(int index)
 {
 
     saveFile(ui->twCodeWindow->currentIndex());
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ui->twCodeWindow->tabBar()->count();
+    deleteItem(index);
     if (ui->twCodeWindow->tabBar()->count() == 1) {
         QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
         codeEdit->clear();
+        codeEdit->setFilePath("");
         ui->twCodeWindow->setTabText(0, "new0.sapy");
         codeEdit->append("#coding = utf-8\n");
 //        codeEdit->append("from PyWrapper import *\n");
     } else {
         ui->twCodeWindow->removeTab(index);
+    }
+}
+
+void pythonIDE::deleteItem(int index)
+{
+    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
+    QString filePath = codeEdit->getFilePath(); // 获取当前要关闭的标签页的文件路径
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << filePath;
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ui->lwImport->count();
+    for (int i = 0; i < ui->lwImport->count(); ++i) {
+        QListWidgetItem* item = ui->lwImport->item(i);
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << item->text();
+        if(filePath.contains(item->text()))
+        {
+            if (item != nullptr) {
+                qInfo()<<item->data(Qt::UserRole).toString();
+                QFile file(item->data(Qt::UserRole).toString());
+                file.close();
+                file.remove();
+                ui->lwImport->takeItem(ui->lwImport->row(item));
+            }
+        }
     }
 }
 
@@ -478,6 +503,7 @@ void pythonIDE::handleCursorChanged(int line, int index)
 
 void pythonIDE::handleItemClicked(QListWidgetItem *item)
 {
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "click" << item->toolTip();
     setText(item->toolTip());
 }
 
@@ -623,7 +649,7 @@ void pythonIDE::saveFile(int tabIndex)
     qInfo() << "save file";
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex));
     QString filePath = codeEdit->getFilePath();
-
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << filePath;
     QString title = "Save File";
     QString content = "Will you save the current file?";
     ButtonNames btnNames;
@@ -759,10 +785,21 @@ void pythonIDE::on_lwImport_customContextMenuRequested(const QPoint &pos)
         if (item != nullptr) {
             qInfo()<<item->data(Qt::UserRole).toString();
 //            removeTempPy(item->data(Qt::UserRole).toString());
-            QFile file(item->data(Qt::UserRole).toString());
-            file.close();
-            file.remove();
-            ui->lwImport->takeItem(ui->lwImport->row(item));
+//            QFile file(item->data(Qt::UserRole).toString());
+//            file.close();
+//            file.remove();
+//            ui->lwImport->takeItem(ui->lwImport->row(item));
+            for (int i = 0; i < ui->twCodeWindow->count(); ++i) {
+                QWidget* widget = ui->twCodeWindow->widget(i);
+                if (widget) {
+                    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(widget);
+                    if(codeEdit->getFilePath().contains(item->text()))
+                    {
+                        closeOneTabWidget(i);
+                    }
+                }
+            }
+
         }
     });
     menu->exec(QCursor::pos());
@@ -807,3 +844,4 @@ void pythonIDE::on_actionactionTest_Stop_triggered()
     BsCore &bsCore = AppSingleton<BsCore>::instance();
     bsCore.deleTest(cmb->currentText());
 }
+
