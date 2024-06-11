@@ -2627,8 +2627,8 @@ void DeviceConfig::configureEthSettings()
         char mac[30];
         strncpy(mac, qPrintable(macString), sizeof(mac));
         qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << mac;
-        ret = wbSetEthChnLanMacAddr(rChnName.toLatin1().data(),mac);
-        if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+//        ret = wbSetEthChnLanMacAddr(rChnName.toLatin1().data(),mac);
+//        if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
     }
 
     {
