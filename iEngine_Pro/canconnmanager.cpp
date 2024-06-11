@@ -209,6 +209,12 @@ void CANConnManager::manageDev(const QString &name, CANCon::Connect_Type ctype, 
         }
     }
     DevClient* newClinet=new DevClient(name,ctype);
+    if(newClinet->startWork()<0)
+    {
+        QLOG_ERROR()<<QString("[Open dev error:]open FTDI %1 usb fail!").arg(name);
+        newClinet->deleteLater();
+        return;
+    }
     QThread* thread=new QThread();
     newClinet->moveToThread(thread);
     connect(newClinet,&DevClient::finishedWork,this,&CANConnManager::removeFinishedDev);
@@ -230,8 +236,7 @@ void CANConnManager::manageDev(const QString &name, CANCon::Connect_Type ctype, 
         for(auto& cl:m_AllDev)
             cl->updateValidPort(allValidPort);
     });
-    thread->start(QThread::HighPriority);
-    QMetaObject::invokeMethod(newClinet,"startWork",Qt::QueuedConnection);
+    thread->start();
 }
 
 void CANConnManager::manageDev(const QString &name, const QString& address, int port, CANCon::Connect_Type ctype, QString wizverson)
@@ -246,7 +251,11 @@ void CANConnManager::manageDev(const QString &name, const QString& address, int 
     }
 
     DevClient* newClinet=new DevClient(name,ctype,address,port);
-    QLOG_INFO()<<QString("[new UDP Device] udp device %1 is added").arg(name);
+    if(newClinet->startWork()<0){
+        QLOG_ERROR()<<QString("[Open dev error:]open UDP %1 socket fail!").arg(name);
+        newClinet->deleteLater();
+        return;
+    }
     newClinet->setWizbusVersion(wizverson);
     QThread* thread=new QThread();
     connect(newClinet,&DevClient::finishedWork,this,&CANConnManager::removeFinishedDev);
@@ -256,6 +265,7 @@ void CANConnManager::manageDev(const QString &name, const QString& address, int 
     thread->start(QThread::HighPriority);
     {
         m_AllDev.append(newClinet);
+        QLOG_INFO()<<QString("[new UDP Device] udp device %1 is added").arg(name);
     }
     connect(newClinet,&DevClient::feedDogOverTime,this,&CANConnManager::deviceDogOverTime);
     connect(newClinet,&DevClient::recievedChannelSetMessage,UserClientManager::instance(),&UserClientManager::recieveCommnadAnswerFromDev);
@@ -266,9 +276,6 @@ void CANConnManager::manageDev(const QString &name, const QString& address, int 
         for(auto& cl:m_AllDev)
             cl->updateValidPort(allValidPort);
     });
-
-    QMetaObject::invokeMethod(newClinet,"startWork",Qt::QueuedConnection);
-
 }
 
 void CANConnManager::manageDev(libusb_device *dev, const QString &seriesnum, CANCon::Connect_Type ctype)

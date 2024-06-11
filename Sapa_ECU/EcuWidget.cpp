@@ -1155,6 +1155,7 @@ void EcuWidget::onUdpReadyRead()
                 sainfo<<"Get unknow VIN.";
                 return;
             }
+            break;
         }
         case (quint16)FrameType::NodeType:
         {
@@ -1165,6 +1166,7 @@ void EcuWidget::onUdpReadyRead()
             {
                 ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
             }
+            break;
         }
         case (quint16)FrameType::DiagnosticPowerMode:
         {
