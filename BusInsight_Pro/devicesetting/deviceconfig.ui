@@ -2017,6 +2017,11 @@ QTreeWidget {
                 <string>Data</string>
                </property>
               </column>
+              <column>
+               <property name="text">
+                <string>...</string>
+               </property>
+              </column>
              </widget>
             </item>
            </layout>
