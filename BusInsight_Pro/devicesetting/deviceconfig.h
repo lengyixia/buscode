@@ -155,6 +155,7 @@ private slots:
     void on_fdDataFreq1_activated(int index);
     void clearSamplePointText(bool isCanfd);
 
+
 signals:
     void deviceNumChanged(const QString  names);
 };

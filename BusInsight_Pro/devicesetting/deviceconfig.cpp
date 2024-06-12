@@ -7,6 +7,7 @@
 #include "appmessagebox.h"
 #include "utils.h"
 #include "fxrparameterinfo.h"
+#include "hexeditdialog.h"
 
 #include <QDir>
 #include <QShortcut>
@@ -963,9 +964,10 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
         bool isEnableCheckSum = rxMsg.option.LinOption.needAddChecksum&0x80;
         getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(isEnableCheckSum);
         ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(rxMsg.m_Id.linId.linId));
+        static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,7))->setCurrentIndex(rxMsg.dataLeng);
         ui->tblPeriodicMsg->item(i,1)->setText(QString::number(delay));
         ui->tblPeriodicMsg->item(i,2)->setText(QString::number(cycle));
-        ui->tblPeriodicMsg->item(i,7)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
+        ui->tblPeriodicMsg->item(i,8)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
     }
     ui->cycMsgListGb->setEnabled(true);
 
@@ -1025,7 +1027,6 @@ void DeviceConfig::queryCanCyclicMesssage(int index)
 
             ui->tblPeriodicMsg->item(i,1)->setText(QString::number(delay));
             ui->tblPeriodicMsg->item(i,2)->setText(QString::number(cycle));
-
     }
 
     ui->cycMsgListGb->setEnabled(true);
@@ -1069,7 +1070,7 @@ void DeviceConfig::configureCyclicMessage()
         {
             txMsg.m_Id.linId.linId = ui->tblPeriodicMsg->item(i,5)->text().toUInt(nullptr,16);
             txMsg.option.LinOption.needAddChecksum = getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->isChecked();
-            dataStr = ui->tblPeriodicMsg->item(i,7)->text();
+            dataStr = ui->tblPeriodicMsg->item(i,8)->text();
         }
 //        QString dataStr = ui->tblPeriodicMsg->item(i,6)->text();
         dataStr.remove(' ');
@@ -1174,7 +1175,7 @@ void DeviceConfig::initCycMsgPage()
                                       "QTableCornerButton::section{background:#C6C6C6;}");
     ui->tblPeriodicMsg->setRowCount(kCycMsgMaxRow);
     QVector<int> widths = {
-        56,56,56,100,80,70,70,70,80
+        90,90,90,90,80,70,70,60,20,20
     };
     for(int i =0;i<widths.size();++i)
     {
@@ -1194,7 +1195,9 @@ void DeviceConfig::initCycMsgPage()
         QCheckBox *e2eCb = new QCheckBox;
         QTableWidgetItem *idItem = new QTableWidgetItem;
         idItem->setTextAlignment(Qt::AlignCenter);
+        QPushButton *dataButton = new QPushButton;
         QTableWidgetItem *dataItem = new QTableWidgetItem;
+        dataButton->setText("+");
 
         ui->tblPeriodicMsg->setCellWidget(i,0,packageCb(enableCb));
         ui->tblPeriodicMsg->setItem(i,1,delayItem);
@@ -1205,6 +1208,8 @@ void DeviceConfig::initCycMsgPage()
         ui->tblPeriodicMsg->setCellWidget(i,6,packageCb(e2eCb));
         ui->tblPeriodicMsg->setCellWidget(i,7,dataLen);
         ui->tblPeriodicMsg->setItem(i,8,dataItem);
+        ui->tblPeriodicMsg->setCellWidget(i,9,dataButton);
+
 
         //can std不能点击brs
         connect(brsCb,&QCheckBox::clicked,[typeCb,brsCb](){
@@ -1227,7 +1232,7 @@ void DeviceConfig::initCycMsgPage()
             // 清空原有选项
             dataLen->clear();
             // 根据所选的通信类型添加新的选项
-            if(text == "CAN STD" || text == "CAN FD") {
+            if(text == "CAN STD" || text == "CAN FD" || text == "LIN STD") {
                 // 添加0到8的选项
                 for(int i = 0; i <= 8; ++i) {
                     dataLen->addItem(QString::number(i));
@@ -1241,8 +1246,35 @@ void DeviceConfig::initCycMsgPage()
                 }
             }
         });
+
+        connect(dataLen, QOverload<const QString &>::of(&QComboBox::currentTextChanged), [dataItem](const QString &text){
+            // 根据所选的长度设置dataItem的文本值
+            int length = text.toInt();
+            QString newText;
+            for (int i = 0; i < length; ++i) {
+                newText.append("00 ");
+            }
+            // 删除末尾多余的空格
+            newText = newText.trimmed();
+            dataItem->setText(newText);
+        });
+
+
+        connect(dataButton, &QPushButton::clicked, [this, dataItem]() {
+            QByteArray byteArray = QByteArray::fromHex(dataItem->text().remove(' ').toUtf8());
+            HexEditDialog dialog(&byteArray, this);
+
+            if(dialog.exec() == QDialog::Rejected) {
+                // 更新表格中的相应项
+                qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << byteArray;
+                QString editedText = QString::fromUtf8(byteArray.toHex());
+                dataItem->setText(editedText); // 假设数据是 UTF-8 编码的
+            }
+        });
     }
 
+    //隐藏data数据段
+    ui->tblPeriodicMsg->hideColumn(8);
 }
 
 void DeviceConfig::initCanFilterPage()
