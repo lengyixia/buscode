@@ -41,6 +41,7 @@ public:
     std::string getDevFirmware(const std::string& name);
     int getDevFunction(const std::string& name);
     int addDataToTxList(TxDataArray data);
+    bool checkDeviceConnect(const string& devname);
     bool getPortOption(const std::string& name,PortOption&);
     WizbusProtocol getPortProtocol(const std::string& name);
     bool isPortNameValid(const std::string & portname)const;

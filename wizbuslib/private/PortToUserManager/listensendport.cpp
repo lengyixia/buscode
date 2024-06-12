@@ -102,13 +102,19 @@ void ListenSendPort::clearRxBuffer()
 
 void ListenSendPort::updatePortOption()
 {
-    CommInstance->getPortOption(m_portName,portOption);
-    portOptionChangFlag=true;
+     portOptionChangFlag=true;
 }
 
-std::string ListenSendPort::getDeviceName() const
+std::string ListenSendPort::getDeviceName()
 {
-    return std::get<2>(nowUsedPortOption);
+    if(portOptionChangFlag)
+    {
+        if(CommInstance->getPortOption(m_portName,portOption))
+        {
+          portOptionChangFlag=false;
+        }
+    }
+    return std::get<2>(portOption);
 }
 
 char ListenSendPort::getPortInstance()
@@ -127,16 +133,16 @@ void ListenSendPort::packDataHead(wbByteArray &dest)
     dest.emplace_back(ToDevice);//第一字节0，代表后边为设备名，1为端口名，2为iengine
     if(portOptionChangFlag)
     {
-        nowUsedPortOption=portOption;
-        portOptionChangFlag=false;
+        if(CommInstance->getPortOption(m_portName,portOption))
+            portOptionChangFlag=false;
     }
-    dest.insert(dest.end(),std::get<2>(nowUsedPortOption).begin(),std::get<2>(nowUsedPortOption).end());
+    dest.insert(dest.end(),std::get<2>(portOption).begin(),std::get<2>(portOption).end());
     dest.emplace_back('\0');
 }
 
 void ListenSendPort::packInstance(bool isCommand, wbByteArray &dest)
 {
-    dest.emplace_back((isCommand?0x80:0x40)|std::get<1>(nowUsedPortOption)); //协议实例
+    dest.emplace_back((isCommand?0x80:0x40)|std::get<1>(portOption)); //协议实例
 }
 
 void ListenSendPort::clearRawDataBufer(std::vector<PPortNameData> &throwAway)

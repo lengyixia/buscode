@@ -2610,6 +2610,7 @@ void DeviceConfig::configureEthSettings()
         if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
     }
 
+
 //    {
 //        //设置LanMac地址
 //        QString macString = ui->lineMac->text() + "."

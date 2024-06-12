@@ -23,7 +23,7 @@ public:
     void setEnalbePolling(bool v) override;
     void clearRxBuffer()override;
     void updatePortOption();
-    std::string getDeviceName()const;
+    std::string getDeviceName();
     //获取端口属于第几路
     char getPortInstance();
     virtual void packDataFrame(const TxDataMessage* message,bool/*是否为诊断消息*/ ,wbByteArray& dest)=0;
@@ -41,7 +41,7 @@ protected:
     std::mutex m_mutex;
     std::mutex funcExecMutex;
     //存储该端口的详细信息，在端口变化时会更新,为防止多线程访问问题，此处定义一个portOptionChangFlag变量作为该值变化的指示
-    PortOption portOption,nowUsedPortOption;
+    PortOption portOption;
     std::atomic_int8_t portOptionChangFlag=true;
 
     void clearRawDataBufer(std::vector<PPortNameData>& throwAway);

@@ -306,6 +306,11 @@ int ICommunication::addDataToTxList(TxDataArray data)
     return SUCCESS;
 }
 
+bool ICommunication::checkDeviceConnect(const string &devname)
+{
+    return m_deviceList.find(devname)!=m_deviceList.end();
+}
+
 bool ICommunication::getPortOption(const std::string &name, PortOption & option)
 {
     std::shared_lock<std::shared_mutex> mlock(portMapMutex);
