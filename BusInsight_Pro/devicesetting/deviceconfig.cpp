@@ -238,6 +238,7 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     char chnNameList[1024] = {0};
     wbGetDevNames(chnNameList,sizeof(chnNameList));
 
+    ui->groupBox_2->hide();
 //    hideLanMAC();  //设置lan mac地址隐藏
 }
 
