@@ -77,7 +77,7 @@ private:
 
     //CyclicMessage页面
     void queryLinCyclicMesssage(int index);
-    void queryCyclicMesssage(int index);
+    void queryCanCyclicMesssage(int index);
     void configureCyclicMessage();
 
     void e2eVerification(QByteArray &res, QByteArray data,quint32 id);    //canE2E计算算法

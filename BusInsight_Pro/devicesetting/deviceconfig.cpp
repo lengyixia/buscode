@@ -678,7 +678,7 @@ void DeviceConfig::queryParentItemData(int pageIdx)
     }
     case kCanCyclicMessage:
     {
-        queryCyclicMesssage(1);
+        queryCanCyclicMesssage(1);
         ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
         ui->cycMsgListGb->setEnabled(false);
         break;
@@ -739,7 +739,7 @@ void DeviceConfig::queryChildItemData(int pageIdx, int chnIdx)
         ui->stackedWidget->setCurrentIndex(IndexDeviceInfo);
         break;
     case kCanCyclicMessage:
-        queryCyclicMesssage(chnIdx);
+        queryCanCyclicMesssage(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
         break;
     case kLinCyclicMessage:
@@ -834,8 +834,6 @@ void DeviceConfig::queryIpSetting()
     char TestedIp[100];
     wb_uint16_t len = 100;
     ret = wbGetTestedDeviceIp((const wb_int8_t *)curDevName.toUtf8().constData(),TestedIp,len);
-    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << curDevName;
-    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << TestedIp;
     if(ret != SUCCESS)
     {
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
@@ -957,34 +955,20 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
 
         //填充每一列
         getPackageCb(ui->tblPeriodicMsg->cellWidget(i,0))->setChecked(enable);
-        Channel::ChannelType type = Channel::getTypeByStr(vChnName);
-        if(type == Channel::CanChannel)
-        {
 
-            bool isFd = rxMsg.option.CanOption.option & 0x80;
-            bool isBrs = rxMsg.option.CanOption.option & 0x40;
-            quint32 id = rxMsg.m_Id.canId;
-            static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3))->setCurrentIndex(isFd?1:0);
-            getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(isBrs);
-            ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(id));
-        }
-        else if(type == Channel::LinChannel)
-        {
             // qDebug()<<"rxMsg.option.LinOption.needAddChecksum:"<<rxMsg.option.LinOption.needAddChecksum;
-            bool isEnableCheckSum = rxMsg.option.LinOption.needAddChecksum&0x80;
-            getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(isEnableCheckSum);
-            ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(rxMsg.m_Id.linId.linId));
-        }
+        bool isEnableCheckSum = rxMsg.option.LinOption.needAddChecksum&0x80;
+        getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(isEnableCheckSum);
+        ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(rxMsg.m_Id.linId.linId));
         ui->tblPeriodicMsg->item(i,1)->setText(QString::number(delay));
         ui->tblPeriodicMsg->item(i,2)->setText(QString::number(cycle));
-        ui->tblPeriodicMsg->item(i,6)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
+        ui->tblPeriodicMsg->item(i,7)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
     }
     ui->cycMsgListGb->setEnabled(true);
 
 }
 
-#include <QElapsedTimer>
-void DeviceConfig::queryCyclicMesssage(int index)
+void DeviceConfig::queryCanCyclicMesssage(int index)
 {
     resetCycMsgPage();
     const QString vChnName = QString("CAN-%1").arg(index);
@@ -1018,10 +1002,6 @@ void DeviceConfig::queryCyclicMesssage(int index)
         /// @date: 2024.05.18 change by lasa
         /// @brief:填数据顺序在设置帧类型后，不然超过8字节的CAN FD数据有报错
         getPackageCb(ui->tblPeriodicMsg->cellWidget(i,0))->setChecked(enable);
-
-        Channel::ChannelType type = Channel::getTypeByStr(vChnName);
-        if(type == Channel::CanChannel)
-        {
             //查询是否配置e2e
             quint8 E2Eenable = 0;
             ret = wbGetCycleMsgE2EOptionInHw(rChnName.toLatin1().data(),i,&E2Eenable);
@@ -1036,20 +1016,12 @@ void DeviceConfig::queryCyclicMesssage(int index)
             ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(id));
             ui->tblPeriodicMsg->item(i,7)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
             getPackageCb(ui->tblPeriodicMsg->cellWidget(i,6))->setChecked(E2Eenable);
-        }
-        else if(type == Channel::LinChannel)
-        {
-            getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(false);
-            ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(rxMsg.m_Id.linId.linId));
-            ui->tblPeriodicMsg->item(i,6)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
-        }
         ui->tblPeriodicMsg->item(i,1)->setText(QString::number(delay));
         ui->tblPeriodicMsg->item(i,2)->setText(QString::number(cycle));
 
     }
 
     ui->cycMsgListGb->setEnabled(true);
-
 }
 
 void DeviceConfig::configureCyclicMessage()
