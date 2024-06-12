@@ -127,6 +127,7 @@ enum CycMsgColumn {
     kCMBrs,
     kCMId,
     kCME2e,
+    kCMDlen,
     kCMData,
     kCMCount
 };
@@ -135,6 +136,7 @@ enum LinTableColumn {
     kLTEnable,
     kLTId,
     KLTChecksum,
+    KLTLen,
     kLTData,
     kLTCount
 };
@@ -1035,14 +1037,20 @@ void DeviceConfig::queryCyclicMesssage(int index)
             getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(isBrs);
             //qDebug()<<"isChecked"<<getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->isChecked();
             ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(id));
-            ui->tblPeriodicMsg->item(i,7)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
+
+            static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,7))->setCurrentIndex(rxMsg.dataLeng);
+
+            ui->tblPeriodicMsg->item(i,8)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
             getPackageCb(ui->tblPeriodicMsg->cellWidget(i,6))->setChecked(E2Eenable);
         }
         else if(type == Channel::LinChannel)
         {
             getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(false);
             ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(rxMsg.m_Id.linId.linId));
-            ui->tblPeriodicMsg->item(i,6)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
+
+            static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,6))->setCurrentIndex(rxMsg.dataLeng);
+
+            ui->tblPeriodicMsg->item(i,7)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
         }
         ui->tblPeriodicMsg->item(i,1)->setText(QString::number(delay));
         ui->tblPeriodicMsg->item(i,2)->setText(QString::number(cycle));
@@ -1085,13 +1093,13 @@ void DeviceConfig::configureCyclicMessage()
             if(idx==1) txMsg.option.CanOption.option |= 0x80;
             if(getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->isChecked()) txMsg.option.CanOption.option |= 0x40;
             txMsg.m_Id.canId = ui->tblPeriodicMsg->item(i,5)->text().toUInt(nullptr,16);
-            dataStr = ui->tblPeriodicMsg->item(i,7)->text();
+            dataStr = ui->tblPeriodicMsg->item(i,8)->text();
         }
         else if(type == Channel::LinChannel)
         {
             txMsg.m_Id.linId.linId = ui->tblPeriodicMsg->item(i,5)->text().toUInt(nullptr,16);
             txMsg.option.LinOption.needAddChecksum = getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->isChecked();
-            dataStr = ui->tblPeriodicMsg->item(i,6)->text();
+            dataStr = ui->tblPeriodicMsg->item(i,7)->text();
         }
 //        QString dataStr = ui->tblPeriodicMsg->item(i,6)->text();
         dataStr.remove(' ');
@@ -1196,7 +1204,7 @@ void DeviceConfig::initCycMsgPage()
                                       "QTableCornerButton::section{background:#C6C6C6;}");
     ui->tblPeriodicMsg->setRowCount(kCycMsgMaxRow);
     QVector<int> widths = {
-        56,56,56,100,80,70,80
+        56,56,56,100,80,70,70,70,80
     };
     for(int i =0;i<widths.size();++i)
     {
@@ -1211,6 +1219,7 @@ void DeviceConfig::initCycMsgPage()
         QTableWidgetItem *periodItem = new QTableWidgetItem;
         periodItem->setTextAlignment(Qt::AlignCenter);
         QComboBox *typeCb = new QComboBox;
+        QComboBox *dataLen = new QComboBox;
         QCheckBox *brsCb = new QCheckBox;
         QCheckBox *e2eCb = new QCheckBox;
         QTableWidgetItem *idItem = new QTableWidgetItem;
@@ -1224,7 +1233,8 @@ void DeviceConfig::initCycMsgPage()
         ui->tblPeriodicMsg->setCellWidget(i,4,packageCb(brsCb));
         ui->tblPeriodicMsg->setItem(i,5,idItem);
         ui->tblPeriodicMsg->setCellWidget(i,6,packageCb(e2eCb));
-        ui->tblPeriodicMsg->setItem(i,7,dataItem);
+        ui->tblPeriodicMsg->setCellWidget(i,7,dataLen);
+        ui->tblPeriodicMsg->setItem(i,8,dataItem);
 
         //can std不能点击brs
         connect(brsCb,&QCheckBox::clicked,[typeCb,brsCb](){
@@ -1239,6 +1249,26 @@ void DeviceConfig::initCycMsgPage()
             if(text == "CAN STD")
             {
                 brsCb->setChecked(false);
+            }
+        });
+
+        // 添加信号槽连接，以在选择更改时更新数据长度下拉框的选项
+        connect(typeCb, QOverload<const QString &>::of(&QComboBox::currentTextChanged), [dataLen](const QString &text){
+            // 清空原有选项
+            dataLen->clear();
+            // 根据所选的通信类型添加新的选项
+            if(text == "CAN STD" || text == "CAN FD") {
+                // 添加0到8的选项
+                for(int i = 0; i <= 8; ++i) {
+                    dataLen->addItem(QString::number(i));
+                }
+                // 如果是CAN FD，添加额外的选项
+                if(text == "CAN FD") {
+                    QList<int> additionalOptions = {12, 16, 20, 24, 32, 48, 64};
+                    for(int option : additionalOptions) {
+                        dataLen->addItem(QString::number(option));
+                    }
+                }
             }
         });
     }
@@ -1272,6 +1302,7 @@ void DeviceConfig::resetCycMsgPage()
         getPackageCb(ui->tblPeriodicMsg->cellWidget(i,kCMBrs))->setChecked(false);
         getPackageCb(ui->tblPeriodicMsg->cellWidget(i,kCME2e))->setChecked(false);
         ui->tblPeriodicMsg->item(i,kCMId)->setText("");
+        static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,kCMDlen))->setCurrentIndex(0);
         ui->tblPeriodicMsg->item(i,kCMData)->setText("");
     }
 }
