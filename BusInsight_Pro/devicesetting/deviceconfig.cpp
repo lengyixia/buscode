@@ -110,7 +110,6 @@ enum TreeWidgetRow {
     // kIpSettings,
     kCanCyclicMessage,
     kLinCyclicMessage,
-    kCanFilter,
     kLinFilter,
     kCanSettings,
     kLinSettings,
@@ -155,7 +154,6 @@ enum MainStackedWidgetIndex
     IndexDeviceInfo=0,
     //IndexIpSettings,
     IndexCyclicMessage,
-    IndexCanFilter,
     IndexLinFilter,
     IndexCanSettings,
     IndexLinSettings,
@@ -203,6 +201,7 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     setWindowFlags(Qt::Drawer);
     aSamplePoint.resize(24);
     dSamplePoint.resize(24);
+
     ui->treeWidget->setExpandsOnDoubleClick(false);
     for (int i = 0;i<ui->treeWidget->topLevelItemCount();i++)
     {
@@ -346,14 +345,12 @@ void DeviceConfig::on_btnApply_clicked()
     case IndexCyclicMessage:
         configureCyclicMessage();
         break;
-    case IndexCanFilter:
-        configureCanFilter();
-        break;
     case IndexLinFilter:
         configureLinFilter();
         break;
     case IndexCanSettings:
         configureCanSettings();
+        configureCanFilter();
         break;
     case IndexLinSettings:
         configureLinSettings();
@@ -693,12 +690,7 @@ void DeviceConfig::queryParentItemData(int pageIdx)
         ui->cycMsgListGb->setEnabled(false);
         break;
     }
-    case kCanFilter:
-    {
-        ui->stackedWidget->setCurrentIndex(IndexCanFilter);
-        ui->groupBox_canMain->setEnabled(false);
-        break;
-    }
+
     case kLinFilter:
     {
         ui->stackedWidget->setCurrentIndex(IndexLinFilter);
@@ -749,16 +741,14 @@ void DeviceConfig::queryChildItemData(int pageIdx, int chnIdx)
         queryLinCyclicMesssage(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
         break;
-    case kCanFilter:
-        queryCanFilter(chnIdx);
-        ui->stackedWidget->setCurrentIndex(IndexCanFilter);
-        break;
+
     case kLinFilter:
         queryLinFilter(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexLinFilter);
         break;
     case kCanSettings:
         queryCanSettings(chnIdx);
+        queryCanFilter(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexCanSettings);
         break;
     case kLinSettings:
@@ -1281,10 +1271,9 @@ void DeviceConfig::queryCanFilter(int index)
 {
     //resetCycMsgPage();
     const QString vChnName = QString("CAN-%1").arg(index);
-    qDebug()<<"vChnName:"<<vChnName;
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     ui->groupBox_canMain->setEnabled(false);
-    ui->groupBox_canMain->setTitle(vChnName);
+    //ui->groupBox_canMain->setTitle(vChnName);
     if(rChnName.isEmpty())
         return;
 
@@ -1307,17 +1296,7 @@ void DeviceConfig::queryCanFilter(int index)
         ui->groupBox_canMain->setEnabled(true);
         return;
     }
-    //    qInfo()<<"rChnName:"<<rChnName;
-    //    qInfo()<<"filter.directionFilter:"<<filter.directionFilter;
-    //    qInfo()<<"filter.filterType:"<<filter.filterType;
-    //    qInfo()<<"filter.filterMode:"<<filter.filterMode;
-    //    qInfo()<<"filter.protocol:"<<filter.protocol;
-    //    for(int i{0};i!=filter.idLeng;++i)
-    //    {
-    //        qInfo()<<Qt::hex<<"filter.idList->canId:"<<filter.idList[i].canId;
-    //    }
-    //    qInfo()<<"filter.idLeng:"<<filter.idLeng;
-    //direction
+
     ui->comboBox_canDirection->setCurrentIndex(filter.directionFilter);
     ui->comboBox_canMode->setCurrentIndex(filter.filterMode);
     ui->comboBox_canProtocol->setCurrentIndex(filter.protocol);
@@ -1365,7 +1344,7 @@ void DeviceConfig::clearIdListTable(QTableWidget *idListTable)
 void DeviceConfig::configureCanFilter()
 {
     if(!ui->groupBox_canMain->isEnabled()) return;
-    const QString vChnName = ui->groupBox_canMain->title();
+    const QString vChnName = ui->canGroupBox->title();
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
 
@@ -2672,7 +2651,7 @@ void DeviceConfig::onCanNumChange(int num)
    // qDebug()<<"can num:"<<num;
     setRowItemCount(ui->treeWidget->topLevelItem(kCanSettings),num,"CAN");
     setRowItemCount(ui->treeWidget->topLevelItem(kCanCyclicMessage),num,"CAN");
-    setRowItemCount(ui->treeWidget->topLevelItem(kCanFilter),num,"CAN");
+    //setRowItemCount(ui->treeWidget->topLevelItem(kCanFilter),num,"CAN");
     //setCycChnNameCb();
 }
 
