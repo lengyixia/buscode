@@ -2078,9 +2078,9 @@ QTreeWidget {
                <property name="geometry">
                 <rect>
                  <x>0</x>
-                 <y>0</y>
-                 <width>812</width>
-                 <height>946</height>
+                 <y>-439</y>
+                 <width>790</width>
+                 <height>977</height>
                 </rect>
                </property>
                <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -3467,6 +3467,7 @@ QTreeWidget {
                   </property>
                   <property name="font">
                    <font>
+                    <family>等线</family>
                     <weight>75</weight>
                     <bold>true</bold>
                    </font>
@@ -3474,203 +3475,200 @@ QTreeWidget {
                   <property name="title">
                    <string>Filter Setting</string>
                   </property>
-                  <layout class="QGridLayout" name="gridLayout_7">
-                   <item row="0" column="0">
-                    <layout class="QFormLayout" name="formLayout_11">
-                     <item row="0" column="0">
-                      <widget class="QLabel" name="label_12">
-                       <property name="font">
-                        <font>
-                         <weight>50</weight>
-                         <bold>false</bold>
-                        </font>
-                       </property>
-                       <property name="text">
-                        <string>Filter Type:</string>
-                       </property>
-                       <property name="alignment">
-                        <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                       </property>
-                      </widget>
+                  <layout class="QVBoxLayout" name="verticalLayout_19">
+                   <item>
+                    <layout class="QHBoxLayout" name="horizontalLayout_13">
+                     <item>
+                      <layout class="QGridLayout" name="gridLayout_7">
+                       <item row="1" column="1">
+                        <widget class="QComboBox" name="comboBox_canProtocol">
+                         <property name="font">
+                          <font>
+                           <family>等线</family>
+                           <weight>50</weight>
+                           <bold>false</bold>
+                          </font>
+                         </property>
+                         <item>
+                          <property name="text">
+                           <string>Both</string>
+                          </property>
+                         </item>
+                         <item>
+                          <property name="text">
+                           <string>Only CAN</string>
+                          </property>
+                         </item>
+                         <item>
+                          <property name="text">
+                           <string>Only CAN FD</string>
+                          </property>
+                         </item>
+                        </widget>
+                       </item>
+                       <item row="0" column="1">
+                        <widget class="QComboBox" name="comboBox_canType">
+                         <property name="font">
+                          <font>
+                           <family>等线</family>
+                           <weight>50</weight>
+                           <bold>false</bold>
+                          </font>
+                         </property>
+                         <item>
+                          <property name="text">
+                           <string>No Filter</string>
+                          </property>
+                         </item>
+                         <item>
+                          <property name="text">
+                           <string>ID Segment</string>
+                          </property>
+                         </item>
+                         <item>
+                          <property name="text">
+                           <string>Mask</string>
+                          </property>
+                         </item>
+                         <item>
+                          <property name="text">
+                           <string>ID List</string>
+                          </property>
+                         </item>
+                        </widget>
+                       </item>
+                       <item row="1" column="0">
+                        <widget class="QLabel" name="label_11">
+                         <property name="font">
+                          <font>
+                           <family>等线</family>
+                           <weight>50</weight>
+                           <bold>false</bold>
+                          </font>
+                         </property>
+                         <property name="text">
+                          <string>Protocol:</string>
+                         </property>
+                         <property name="alignment">
+                          <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                         </property>
+                        </widget>
+                       </item>
+                       <item row="1" column="4">
+                        <widget class="QLabel" name="label_9">
+                         <property name="font">
+                          <font>
+                           <family>等线</family>
+                           <weight>50</weight>
+                           <bold>false</bold>
+                          </font>
+                         </property>
+                         <property name="text">
+                          <string>Direction Filter:</string>
+                         </property>
+                         <property name="alignment">
+                          <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                         </property>
+                        </widget>
+                       </item>
+                       <item row="1" column="3">
+                        <widget class="QComboBox" name="comboBox_canMode">
+                         <property name="font">
+                          <font>
+                           <family>等线</family>
+                           <weight>50</weight>
+                           <bold>false</bold>
+                          </font>
+                         </property>
+                         <item>
+                          <property name="text">
+                           <string>Whitelist</string>
+                          </property>
+                         </item>
+                         <item>
+                          <property name="text">
+                           <string>Blacklist</string>
+                          </property>
+                         </item>
+                        </widget>
+                       </item>
+                       <item row="0" column="0">
+                        <widget class="QLabel" name="label_12">
+                         <property name="font">
+                          <font>
+                           <family>等线</family>
+                           <weight>50</weight>
+                           <bold>false</bold>
+                          </font>
+                         </property>
+                         <property name="text">
+                          <string>Filter Type:</string>
+                         </property>
+                         <property name="alignment">
+                          <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                         </property>
+                        </widget>
+                       </item>
+                       <item row="1" column="2">
+                        <widget class="QLabel" name="label_10">
+                         <property name="font">
+                          <font>
+                           <family>等线</family>
+                           <weight>50</weight>
+                           <bold>false</bold>
+                          </font>
+                         </property>
+                         <property name="text">
+                          <string>Filter Mode:</string>
+                         </property>
+                         <property name="alignment">
+                          <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                         </property>
+                        </widget>
+                       </item>
+                       <item row="1" column="5">
+                        <widget class="QComboBox" name="comboBox_canDirection">
+                         <property name="font">
+                          <font>
+                           <weight>50</weight>
+                           <bold>false</bold>
+                          </font>
+                         </property>
+                         <item>
+                          <property name="text">
+                           <string>Only Rceive</string>
+                          </property>
+                         </item>
+                         <item>
+                          <property name="text">
+                           <string>Only Send</string>
+                          </property>
+                         </item>
+                         <item>
+                          <property name="text">
+                           <string>Both </string>
+                          </property>
+                         </item>
+                        </widget>
+                       </item>
+                      </layout>
                      </item>
-                     <item row="0" column="1">
-                      <widget class="QComboBox" name="comboBox_canType">
-                       <property name="font">
-                        <font>
-                         <weight>50</weight>
-                         <bold>false</bold>
-                        </font>
+                     <item>
+                      <spacer name="horizontalSpacer_18">
+                       <property name="orientation">
+                        <enum>Qt::Horizontal</enum>
                        </property>
-                       <item>
-                        <property name="text">
-                         <string>No Filter</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>ID Segment</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>Mask</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>ID List</string>
-                        </property>
-                       </item>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                   <item row="0" column="1">
-                    <layout class="QFormLayout" name="formLayout_10">
-                     <item row="0" column="0">
-                      <widget class="QLabel" name="label_11">
-                       <property name="font">
-                        <font>
-                         <weight>50</weight>
-                         <bold>false</bold>
-                        </font>
+                       <property name="sizeHint" stdset="0">
+                        <size>
+                         <width>40</width>
+                         <height>20</height>
+                        </size>
                        </property>
-                       <property name="text">
-                        <string>Protocol:</string>
-                       </property>
-                       <property name="alignment">
-                        <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                       </property>
-                      </widget>
-                     </item>
-                     <item row="0" column="1">
-                      <widget class="QComboBox" name="comboBox_canProtocol">
-                       <property name="font">
-                        <font>
-                         <weight>50</weight>
-                         <bold>false</bold>
-                        </font>
-                       </property>
-                       <item>
-                        <property name="text">
-                         <string>Both</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>Only CAN</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>Only CAN FD</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string/>
-                        </property>
-                       </item>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                   <item row="0" column="2">
-                    <layout class="QFormLayout" name="formLayout_9">
-                     <item row="0" column="0">
-                      <widget class="QLabel" name="label_10">
-                       <property name="font">
-                        <font>
-                         <weight>50</weight>
-                         <bold>false</bold>
-                        </font>
-                       </property>
-                       <property name="text">
-                        <string>Filter Mode:</string>
-                       </property>
-                       <property name="alignment">
-                        <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                       </property>
-                      </widget>
-                     </item>
-                     <item row="0" column="1">
-                      <widget class="QComboBox" name="comboBox_canMode">
-                       <property name="font">
-                        <font>
-                         <weight>50</weight>
-                         <bold>false</bold>
-                        </font>
-                       </property>
-                       <item>
-                        <property name="text">
-                         <string>Whitelist</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>Blacklist</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string/>
-                        </property>
-                       </item>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                   <item row="0" column="3">
-                    <layout class="QFormLayout" name="formLayout_7">
-                     <item row="0" column="0">
-                      <widget class="QLabel" name="label_9">
-                       <property name="font">
-                        <font>
-                         <weight>50</weight>
-                         <bold>false</bold>
-                        </font>
-                       </property>
-                       <property name="text">
-                        <string>Direction Filter:</string>
-                       </property>
-                       <property name="alignment">
-                        <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                       </property>
-                      </widget>
-                     </item>
-                     <item row="0" column="1">
-                      <widget class="QComboBox" name="comboBox_canDirection">
-                       <property name="font">
-                        <font>
-                         <weight>50</weight>
-                         <bold>false</bold>
-                        </font>
-                       </property>
-                       <item>
-                        <property name="text">
-                         <string>Only Rceive</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>Only Send</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>Both </string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string/>
-                        </property>
-                       </item>
-                      </widget>
+                      </spacer>
                      </item>
                     </layout>
                    </item>
-                   <item row="1" column="0" colspan="4">
+                   <item>
                     <widget class="QStackedWidget" name="stackedWidget_filterType">
                      <widget class="QWidget" name="widget_idSegment">
                       <layout class="QVBoxLayout" name="verticalLayout_13">
@@ -3700,6 +3698,7 @@ QTreeWidget {
                                <widget class="QLabel" name="label_13">
                                 <property name="font">
                                  <font>
+                                  <family>等线</family>
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
@@ -3716,6 +3715,7 @@ QTreeWidget {
                                <widget class="QLineEdit" name="lineEdit_beginID">
                                 <property name="font">
                                  <font>
+                                  <family>等线</family>
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
@@ -3726,6 +3726,7 @@ QTreeWidget {
                                <widget class="QLineEdit" name="lineEdit_endID">
                                 <property name="font">
                                  <font>
+                                  <family>等线</family>
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
@@ -3736,6 +3737,7 @@ QTreeWidget {
                                <widget class="QLabel" name="label_14">
                                 <property name="font">
                                  <font>
+                                  <family>等线</family>
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
@@ -3805,6 +3807,7 @@ QTreeWidget {
                                <widget class="QLabel" name="label_15">
                                 <property name="font">
                                  <font>
+                                  <family>等线</family>
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
@@ -3821,6 +3824,7 @@ QTreeWidget {
                                <widget class="QLineEdit" name="lineEdit_idTemplate">
                                 <property name="font">
                                  <font>
+                                  <family>等线</family>
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
@@ -3831,6 +3835,7 @@ QTreeWidget {
                                <widget class="QLineEdit" name="lineEdit_idMask">
                                 <property name="font">
                                  <font>
+                                  <family>等线</family>
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
@@ -3841,6 +3846,7 @@ QTreeWidget {
                                <widget class="QLabel" name="label_16">
                                 <property name="font">
                                  <font>
+                                  <family>等线</family>
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
@@ -3909,6 +3915,7 @@ QTreeWidget {
                             </property>
                             <property name="font">
                              <font>
+                              <family>等线</family>
                               <weight>50</weight>
                               <bold>false</bold>
                              </font>
@@ -3950,6 +3957,7 @@ QTreeWidget {
                              <widget class="QPushButton" name="pushButton_newCanID">
                               <property name="font">
                                <font>
+                                <family>等线</family>
                                 <weight>50</weight>
                                 <bold>false</bold>
                                </font>
@@ -3963,6 +3971,7 @@ QTreeWidget {
                              <widget class="QPushButton" name="pushButton_clearCanIdList">
                               <property name="font">
                                <font>
+                                <family>等线</family>
                                 <weight>50</weight>
                                 <bold>false</bold>
                                </font>
@@ -4041,9 +4050,9 @@ QTreeWidget {
                <property name="geometry">
                 <rect>
                  <x>0</x>
-                 <y>-539</y>
+                 <y>-559</y>
                  <width>763</width>
-                 <height>1083</height>
+                 <height>1112</height>
                 </rect>
                </property>
                <layout class="QVBoxLayout" name="verticalLayout_11">
@@ -4328,29 +4337,14 @@ QTreeWidget {
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_14">
                    <item>
-                    <layout class="QGridLayout" name="gridLayout_4">
-                     <item row="0" column="0">
-                      <layout class="QFormLayout" name="formLayout_8">
-                       <item row="0" column="0">
-                        <widget class="QLabel" name="label_20">
-                         <property name="font">
-                          <font>
-                           <weight>50</weight>
-                           <bold>false</bold>
-                          </font>
-                         </property>
-                         <property name="text">
-                          <string>Filter Type:</string>
-                         </property>
-                         <property name="alignment">
-                          <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                         </property>
-                        </widget>
-                       </item>
+                    <layout class="QHBoxLayout" name="horizontalLayout_12">
+                     <item>
+                      <layout class="QGridLayout" name="gridLayout_4">
                        <item row="0" column="1">
                         <widget class="QComboBox" name="comboBox_linType">
                          <property name="font">
                           <font>
+                           <family>等线</family>
                            <weight>50</weight>
                            <bold>false</bold>
                           </font>
@@ -4377,30 +4371,11 @@ QTreeWidget {
                          </item>
                         </widget>
                        </item>
-                      </layout>
-                     </item>
-                     <item row="0" column="1">
-                      <layout class="QFormLayout" name="formLayout_6">
-                       <item row="0" column="0">
-                        <widget class="QLabel" name="label_19">
-                         <property name="font">
-                          <font>
-                           <weight>50</weight>
-                           <bold>false</bold>
-                          </font>
-                         </property>
-                         <property name="text">
-                          <string>Filter Mode:</string>
-                         </property>
-                         <property name="alignment">
-                          <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                         </property>
-                        </widget>
-                       </item>
-                       <item row="0" column="1">
+                       <item row="1" column="1">
                         <widget class="QComboBox" name="comboBox_linMode">
                          <property name="font">
                           <font>
+                           <family>等线</family>
                            <weight>50</weight>
                            <bold>false</bold>
                           </font>
@@ -4415,21 +4390,13 @@ QTreeWidget {
                            <string>Blacklist</string>
                           </property>
                          </item>
-                         <item>
-                          <property name="text">
-                           <string/>
-                          </property>
-                         </item>
                         </widget>
                        </item>
-                      </layout>
-                     </item>
-                     <item row="0" column="2">
-                      <layout class="QFormLayout" name="formLayout_5">
-                       <item row="0" column="0">
+                       <item row="1" column="2">
                         <widget class="QLabel" name="label_17">
                          <property name="font">
                           <font>
+                           <family>等线</family>
                            <weight>50</weight>
                            <bold>false</bold>
                           </font>
@@ -4442,10 +4409,45 @@ QTreeWidget {
                          </property>
                         </widget>
                        </item>
-                       <item row="0" column="1">
+                       <item row="0" column="0">
+                        <widget class="QLabel" name="label_20">
+                         <property name="font">
+                          <font>
+                           <family>等线</family>
+                           <weight>50</weight>
+                           <bold>false</bold>
+                          </font>
+                         </property>
+                         <property name="text">
+                          <string>Filter Type:</string>
+                         </property>
+                         <property name="alignment">
+                          <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                         </property>
+                        </widget>
+                       </item>
+                       <item row="1" column="0">
+                        <widget class="QLabel" name="label_19">
+                         <property name="font">
+                          <font>
+                           <family>等线</family>
+                           <weight>50</weight>
+                           <bold>false</bold>
+                          </font>
+                         </property>
+                         <property name="text">
+                          <string>Filter Mode:</string>
+                         </property>
+                         <property name="alignment">
+                          <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                         </property>
+                        </widget>
+                       </item>
+                       <item row="1" column="3">
                         <widget class="QComboBox" name="comboBox_linDirection">
                          <property name="font">
                           <font>
+                           <family>等线</family>
                            <weight>50</weight>
                            <bold>false</bold>
                           </font>
@@ -4465,14 +4467,22 @@ QTreeWidget {
                            <string>Both </string>
                           </property>
                          </item>
-                         <item>
-                          <property name="text">
-                           <string/>
-                          </property>
-                         </item>
                         </widget>
                        </item>
                       </layout>
+                     </item>
+                     <item>
+                      <spacer name="horizontalSpacer_17">
+                       <property name="orientation">
+                        <enum>Qt::Horizontal</enum>
+                       </property>
+                       <property name="sizeHint" stdset="0">
+                        <size>
+                         <width>40</width>
+                         <height>20</height>
+                        </size>
+                       </property>
+                      </spacer>
                      </item>
                     </layout>
                    </item>
@@ -4500,6 +4510,7 @@ QTreeWidget {
                                <widget class="QLabel" name="label_21">
                                 <property name="font">
                                  <font>
+                                  <family>等线</family>
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
@@ -4516,6 +4527,7 @@ QTreeWidget {
                                <widget class="QLineEdit" name="lineEdit_linBeginID">
                                 <property name="font">
                                  <font>
+                                  <family>等线</family>
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
@@ -4526,6 +4538,7 @@ QTreeWidget {
                                <widget class="QLineEdit" name="lineEdit_linEndID">
                                 <property name="font">
                                  <font>
+                                  <family>等线</family>
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
@@ -4536,6 +4549,7 @@ QTreeWidget {
                                <widget class="QLabel" name="label_24">
                                 <property name="font">
                                  <font>
+                                  <family>等线</family>
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
@@ -4605,6 +4619,7 @@ QTreeWidget {
                                <widget class="QLabel" name="label_28">
                                 <property name="font">
                                  <font>
+                                  <family>等线</family>
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
@@ -4621,6 +4636,7 @@ QTreeWidget {
                                <widget class="QLineEdit" name="lineEdit_linIdTemplate">
                                 <property name="font">
                                  <font>
+                                  <family>等线</family>
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
@@ -4631,6 +4647,7 @@ QTreeWidget {
                                <widget class="QLineEdit" name="lineEdit_linIdMask">
                                 <property name="font">
                                  <font>
+                                  <family>等线</family>
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
@@ -4641,6 +4658,7 @@ QTreeWidget {
                                <widget class="QLabel" name="label_29">
                                 <property name="font">
                                  <font>
+                                  <family>等线</family>
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
@@ -4738,6 +4756,7 @@ QTreeWidget {
                              <widget class="QPushButton" name="pushButton_newLinID">
                               <property name="font">
                                <font>
+                                <family>等线</family>
                                 <weight>50</weight>
                                 <bold>false</bold>
                                </font>
@@ -4751,6 +4770,7 @@ QTreeWidget {
                              <widget class="QPushButton" name="pushButton_clearLinIdList">
                               <property name="font">
                                <font>
+                                <family>等线</family>
                                 <weight>50</weight>
                                 <bold>false</bold>
                                </font>
@@ -4977,6 +4997,7 @@ QTreeWidget {
          </property>
          <property name="font">
           <font>
+           <family>等线</family>
            <weight>75</weight>
            <bold>true</bold>
           </font>
@@ -4986,6 +5007,7 @@ QTreeWidget {
            <widget class="QLabel" name="label_5">
             <property name="font">
              <font>
+              <family>等线</family>
               <weight>50</weight>
               <bold>false</bold>
              </font>
@@ -5005,6 +5027,7 @@ QTreeWidget {
             </property>
             <property name="font">
              <font>
+              <family>等线</family>
               <weight>50</weight>
               <bold>false</bold>
              </font>
@@ -5040,6 +5063,7 @@ QTreeWidget {
             </property>
             <property name="font">
              <font>
+              <family>等线</family>
               <weight>50</weight>
               <bold>false</bold>
              </font>
@@ -5075,6 +5099,7 @@ QTreeWidget {
             </property>
             <property name="font">
              <font>
+              <family>等线</family>
               <weight>50</weight>
               <bold>false</bold>
              </font>
@@ -5110,6 +5135,7 @@ QTreeWidget {
             </property>
             <property name="font">
              <font>
+              <family>等线</family>
               <weight>50</weight>
               <bold>false</bold>
              </font>
@@ -5120,6 +5146,7 @@ QTreeWidget {
            <widget class="QGroupBox" name="groupBox">
             <property name="font">
              <font>
+              <family>等线</family>
               <weight>50</weight>
               <bold>false</bold>
              </font>

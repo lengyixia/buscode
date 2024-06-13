@@ -228,7 +228,7 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     wbGetDevNames(chnNameList,sizeof(chnNameList));
 
     ui->groupBox_2->hide();
-//    hideLanMAC();  //设置lan mac地址隐藏
+    //    hideLanMAC();  //设置lan mac地址隐藏
 }
 
 void DeviceConfig::showEvent(QShowEvent *event)
@@ -824,13 +824,13 @@ void DeviceConfig::configureIpSetting()
 
     //设置待测网关地址
     QString ipString = ui->le_TestIp1->text() + "."
-                       + ui->le_TestIp1_2->text() + "."
-                       + ui->le_TestIp1_3->text() + "."
-                       + ui->le_TestIp1_4->text() + "."
-                       + ui->lineMask->text() + "."
-                       + ui->lineMask_2->text() + "."
-                       + ui->lineMask_3->text() + "."
-                       + ui->lineMask_4->text();
+            + ui->le_TestIp1_2->text() + "."
+            + ui->le_TestIp1_3->text() + "."
+            + ui->le_TestIp1_4->text() + "."
+            + ui->lineMask->text() + "."
+            + ui->lineMask_2->text() + "."
+            + ui->lineMask_3->text() + "."
+            + ui->lineMask_4->text();
     char testedIp[100];
     strncpy(testedIp, qPrintable(ipString), sizeof(testedIp));
     ret = wbSetTestedDeviceIp(devName.toLatin1().data(),testedIp);
@@ -1017,7 +1017,7 @@ void DeviceConfig::configureCyclicMessage()
             txMsg.option.LinOption.needAddChecksum = getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->isChecked();
             dataStr = ui->tblPeriodicMsg->item(i,8)->text();
         }
-//        QString dataStr = ui->tblPeriodicMsg->item(i,6)->text();
+        //        QString dataStr = ui->tblPeriodicMsg->item(i,6)->text();
         dataStr.remove(' ');
         QByteArray dataBa = QByteArray::fromHex(dataStr.toUtf8());
         txMsg.dataLen = dataBa.size();
@@ -1365,16 +1365,9 @@ void DeviceConfig::queryCanFilter(int index)
     qDebug()<<"wbGetCanRecvFilter:"<<ret;
     if(ret!=0)
     {
-        ui->comboBox_canDirection->setCurrentText(tr(""));
-        ui->comboBox_canMode->setCurrentText(tr(""));
-        ui->comboBox_canProtocol->setCurrentText(tr(""));
-        ui->comboBox_canType->setCurrentIndex(0);
-        ui->lineEdit_beginID->clear();
-        ui->lineEdit_endID->clear();
-        ui->lineEdit_idTemplate->clear();
-        ui->lineEdit_idMask->clear();
-        clearIdListTable(ui->tableWidget_canIdList);
+        ui->comboBox_canType->setCurrentIndex(1);
         ui->groupBox_canMain->setEnabled(true);
+        ui->comboBox_canType->setCurrentIndex(0);
         return;
     }
 
@@ -1571,15 +1564,9 @@ void DeviceConfig::queryLinFilter(int index)
     qInfo()<<"wbGetRecvFilter:"<<ret;
     if(ret!=0)
     {
-        ui->comboBox_linDirection->setCurrentText(tr(""));
-        ui->comboBox_linMode->setCurrentText(tr(""));
-        ui->comboBox_linType->setCurrentIndex(0);;
+        ui->comboBox_linType->setCurrentIndex(1);
         ui->groupBox_linMain->setEnabled(true);
-        ui->lineEdit_linBeginID->clear();
-        ui->lineEdit_linEndID->clear();
-        ui->lineEdit_linIdTemplate->clear();
-        ui->lineEdit_linIdMask->clear();
-        clearIdListTable(ui->tableWidget_linIdList);
+        ui->comboBox_linType->setCurrentIndex(0);
         return;
     }
 
@@ -1746,8 +1733,8 @@ QPair<QRegExp, QString> DeviceConfig::getCycMsgIdReAndTip(const QString &typeStr
     QString errorTip;
     if(typeStr == "CAN STD"||typeStr == "CAN FD")
     {
-            idRegExp.setPattern("^(0x|0X)?[0-1]?[0-9A-Fa-f]{0,7}$");
-            errorTip = "The id range of CAN should be in range[0x00,0x1FFFFFFF].";
+        idRegExp.setPattern("^(0x|0X)?[0-1]?[0-9A-Fa-f]{0,7}$");
+        errorTip = "The id range of CAN should be in range[0x00,0x1FFFFFFF].";
     }
     else if(typeStr == "LIN STD")
     {
@@ -2580,31 +2567,31 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         }
     }
 
-//    {
-//        //获取 lanMac 地址
-//        char mac[30];
-//        wb_uint16_t len = 30;
-//        wbGetEthChnLanMacAddr(rChnName.toLatin1().data(),mac,len);
-//        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << mac;
-//        if(ret != SUCCESS)
-//        {
-//            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+    //    {
+    //        //获取 lanMac 地址
+    //        char mac[30];
+    //        wb_uint16_t len = 30;
+    //        wbGetEthChnLanMacAddr(rChnName.toLatin1().data(),mac,len);
+    //        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << mac;
+    //        if(ret != SUCCESS)
+    //        {
+    //            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
 
-//        }else{
-//            QString macString(mac);
-//            QStringList macParts = macString.split(".");
+    //        }else{
+    //            QString macString(mac);
+    //            QStringList macParts = macString.split(".");
 
-//            if (macParts.size() == 6) {
-//                // 填充到 6 个 label 中
-//                ui->lineMac->setText(macParts[0]);
-//                ui->lineMac_2->setText(macParts[1]);
-//                ui->lineMac_3->setText(macParts[2]);
-//                ui->lineMac_4->setText(macParts[3]);
-//                ui->lineMac_5->setText(macParts[4]);
-//                ui->lineMac_6->setText(macParts[5]);
-//            }
-//        }
-//    }
+    //            if (macParts.size() == 6) {
+    //                // 填充到 6 个 label 中
+    //                ui->lineMac->setText(macParts[0]);
+    //                ui->lineMac_2->setText(macParts[1]);
+    //                ui->lineMac_3->setText(macParts[2]);
+    //                ui->lineMac_4->setText(macParts[3]);
+    //                ui->lineMac_5->setText(macParts[4]);
+    //                ui->lineMac_6->setText(macParts[5]);
+    //            }
+    //        }
+    //    }
 
     {
         //获取eth mode,speed,MasterOrSlave
@@ -2643,9 +2630,9 @@ void DeviceConfig::configureEthSettings()
     {
         //设置 Lan Ip 地址
         QString ipString = ui->lineIp->text() + "."
-                           + ui->lineIp_2->text() + "."
-                           + ui->lineIp_3->text() + "."
-                           + ui->lineIp_4->text();
+                + ui->lineIp_2->text() + "."
+                + ui->lineIp_3->text() + "."
+                + ui->lineIp_4->text();
         char ip[20];
         strncpy(ip, qPrintable(ipString), sizeof(ip));
         qDebug() << __FILE__ << __FUNCTION__ << __LINE__ <<rChnName;
@@ -2655,20 +2642,20 @@ void DeviceConfig::configureEthSettings()
     }
 
 
-//    {
-//        //设置LanMac地址
-//        QString macString = ui->lineMac->text() + "."
-//                            + ui->lineMac_2->text() + "."
-//                            + ui->lineMac_3->text() + "."
-//                            + ui->lineMac_4->text() + "."
-//                            + ui->lineMac_5->text() + "."
-//                            + ui->lineMac_6->text();
-//        char mac[30];
-//        strncpy(mac, qPrintable(macString), sizeof(mac));
-//        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << mac;
-//        ret = wbSetEthChnLanMacAddr(rChnName.toLatin1().data(),mac);
-//        if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
-//    }
+    //    {
+    //        //设置LanMac地址
+    //        QString macString = ui->lineMac->text() + "."
+    //                            + ui->lineMac_2->text() + "."
+    //                            + ui->lineMac_3->text() + "."
+    //                            + ui->lineMac_4->text() + "."
+    //                            + ui->lineMac_5->text() + "."
+    //                            + ui->lineMac_6->text();
+    //        char mac[30];
+    //        strncpy(mac, qPrintable(macString), sizeof(mac));
+    //        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << mac;
+    //        ret = wbSetEthChnLanMacAddr(rChnName.toLatin1().data(),mac);
+    //        if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+    //    }
 
     {
         //设置模式
@@ -3031,7 +3018,26 @@ void DeviceConfig::on_comboBox_canType_currentIndexChanged(int index)
     if(ui->comboBox_canType->currentText().isEmpty())
         return;
     if(ui->comboBox_canType->currentIndex()==0)
+    {
+        ui->label_9->setEnabled(false);
+        ui->label_10->setEnabled(false);
+        ui->label_11->setEnabled(false);
+        ui->stackedWidget_filterType->setEnabled(false);
+        ui->comboBox_canProtocol->setEnabled(false);
+        ui->comboBox_canMode->setEnabled(false);
+        ui->comboBox_canDirection->setEnabled(false);
         return;
+    }
+    else if(!ui->stackedWidget_filterType->isEnabled())
+    {
+        ui->label_9->setEnabled(true);
+        ui->label_10->setEnabled(true);
+        ui->label_11->setEnabled(true);
+        ui->stackedWidget_filterType->setEnabled(true);
+        ui->comboBox_canProtocol->setEnabled(true);
+        ui->comboBox_canMode->setEnabled(true);
+        ui->comboBox_canDirection->setEnabled(true);
+    }
     ui->stackedWidget_filterType->setCurrentIndex(index-1);
     if(ui->comboBox_canMode->currentText()=="")
         ui->comboBox_canMode->setCurrentIndex(0);
@@ -3046,7 +3052,22 @@ void DeviceConfig::on_comboBox_linType_currentIndexChanged(int index)
     if(ui->comboBox_linType->currentText().isEmpty())
         return;
     if(ui->comboBox_linType->currentIndex()==0)
+    {
+        ui->label_17->setEnabled(false);
+        ui->label_19->setEnabled(false);
+        ui->stackedWidget_linFilterType->setEnabled(false);
+        ui->comboBox_linMode->setEnabled(false);
+        ui->comboBox_linDirection->setEnabled(false);
         return;
+    }
+    else if(!ui->stackedWidget_linFilterType->isEnabled())
+    {
+        ui->label_17->setEnabled(true);
+        ui->label_19->setEnabled(true);
+        ui->stackedWidget_linFilterType->setEnabled(true);
+        ui->comboBox_linMode->setEnabled(true);
+        ui->comboBox_linDirection->setEnabled(true);
+    }
     ui->stackedWidget_linFilterType->setCurrentIndex(index-1);
     if(ui->comboBox_linMode->currentText()=="")
         ui->comboBox_linMode->setCurrentIndex(0);
