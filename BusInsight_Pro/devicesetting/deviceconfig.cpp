@@ -1882,6 +1882,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
         /// @date: 2024.05.17 change by mahg
         /// @brief:CAN 采样点有2中标准，wizbus4 采用4个参数的标准
         ui->leCan1BtPrs->setVisible(option&0x02);
+        ui->label_22->setVisible(option&0x02);
 
         int num=getSampleList(rChnName,sample.baudrate,false);
         if(num)
@@ -1942,6 +1943,8 @@ void DeviceConfig::queryCanSettings(int chnIdx)
         /// @date: 2024.05.17 change by mahg
         /// @brief:CAN 采样点设置有2种标准，
         ui->leCan1FDBtPrs->setVisible(option&0x02);
+        ui->label_37->setVisible(option&0x02);
+//        ui->label_37->hide();
 
         int num=getSampleList(rChnName,sample.baudrate,true);
         if(num)
