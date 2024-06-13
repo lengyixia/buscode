@@ -863,42 +863,53 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
     resetCycMsgPage();
     const QString vChnName = QString("LIN-%1").arg(index);
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
-    ui->cycMsgListGb->setEnabled(false);
-    ui->cycMsgListGb->setTitle(vChnName);
+
+    // 提前获取需要频繁访问的UI元素
+    auto cycMsgListGb = ui->cycMsgListGb;
+    auto tblPeriodicMsg = ui->tblPeriodicMsg;
+
+    cycMsgListGb->setEnabled(false);
+    cycMsgListGb->setTitle(vChnName);
     onPortNameChanged(vChnName);
-    if(rChnName.isEmpty()) return;
-    for(int i =0;i<kCycMsgMaxRow;++i)
-    {
+
+    if (rChnName.isEmpty()) return;
+    for (int i = 0; i < kCycMsgMaxRow; ++i) {
         quint8 enable = 0;
         quint16 cycle = 0;
         quint16 delay = 0;
         RxDataMessage rxMsg;
-        memset(&rxMsg,0,sizeof(rxMsg));
-        int ret = wbGetCycleMsgInHw(rChnName.toLatin1().data(),
-                                    i,
-                                    &enable,
-                                    &cycle,
-                                    &delay,
-                                    &rxMsg);
-        if(ret != SUCCESS)
-        {
+        memset(&rxMsg, 0, sizeof(rxMsg));
+
+        int ret = wbGetCycleMsgInHw(rChnName.toLatin1().data(), i, &enable, &cycle, &delay, &rxMsg);
+        if (ret != SUCCESS) {
             continue;
         }
 
-        //填充每一列
-        getPackageCb(ui->tblPeriodicMsg->cellWidget(i,0))->setChecked(enable);
+        // 预先获取table cell widget和item，减少多次调用cellWidget()和item()
+        QWidget* enableWidget = tblPeriodicMsg->cellWidget(i, 0);
+        QWidget* checksumWidget = tblPeriodicMsg->cellWidget(i, 4);
+        QWidget* dataLenWidget = tblPeriodicMsg->cellWidget(i, 7);
+        QTableWidgetItem* idItem = tblPeriodicMsg->item(i, 5);
+        QTableWidgetItem* delayItem = tblPeriodicMsg->item(i, 1);
+        QTableWidgetItem* cycleItem = tblPeriodicMsg->item(i, 2);
+        QTableWidgetItem* dataItem = tblPeriodicMsg->item(i, 8);
 
-            // qDebug()<<"rxMsg.option.LinOption.needAddChecksum:"<<rxMsg.option.LinOption.needAddChecksum;
-        bool isEnableCheckSum = rxMsg.option.LinOption.needAddChecksum&0x80;
-        getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(isEnableCheckSum);
-        ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(rxMsg.m_Id.linId.linId));
-        static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,7))->setCurrentIndex(rxMsg.dataLeng);
-        ui->tblPeriodicMsg->item(i,1)->setText(QString::number(delay));
-        ui->tblPeriodicMsg->item(i,2)->setText(QString::number(cycle));
-        ui->tblPeriodicMsg->item(i,8)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
+        // 填充每一列
+        getPackageCb(enableWidget)->setChecked(enable);
+
+        bool isEnableCheckSum = rxMsg.option.LinOption.needAddChecksum & 0x80;
+        getPackageCb(checksumWidget)->setChecked(isEnableCheckSum);
+
+        idItem->setText(Utils::Base::formatHexNum(rxMsg.m_Id.linId.linId));
+        static_cast<QComboBox*>(dataLenWidget)->setCurrentIndex(rxMsg.dataLeng);
+
+        delayItem->setText(QString::number(delay));
+        cycleItem->setText(QString::number(cycle));
+
+        dataItem->setText(QByteArray((char*)rxMsg.data, rxMsg.dataLeng).toHex());
+
     }
-    ui->cycMsgListGb->setEnabled(true);
-
+    cycMsgListGb->setEnabled(true);
 }
 
 void DeviceConfig::queryCanCyclicMesssage(int index)
@@ -906,58 +917,64 @@ void DeviceConfig::queryCanCyclicMesssage(int index)
     resetCycMsgPage();
     const QString vChnName = QString("CAN-%1").arg(index);
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
-    ui->cycMsgListGb->setEnabled(false);
-    ui->cycMsgListGb->setTitle(vChnName);
+
+    auto cycMsgListGb = ui->cycMsgListGb;
+    auto tblPeriodicMsg = ui->tblPeriodicMsg;
+
+    cycMsgListGb->setEnabled(false);
+    cycMsgListGb->setTitle(vChnName);
     onPortNameChanged(vChnName);
-    if(rChnName.isEmpty()) return;
 
+    if (rChnName.isEmpty()) return;
 
-    for(int i =0;i<kCycMsgMaxRow;++i)
-    {
+    for (int i = 0; i < kCycMsgMaxRow; ++i) {
         quint8 enable = 0;
         quint16 cycle = 0;
         quint16 delay = 0;
         RxDataMessage rxMsg;
-        memset(&rxMsg,0,sizeof(rxMsg));
-        int ret = wbGetCycleMsgInHw(rChnName.toLatin1().data(),
-                                    i,
-                                    &enable,
-                                    &cycle,
-                                    &delay,
-                                    &rxMsg);
-        if(ret != SUCCESS)
-        {
-            qDebug()<<"query fail!!!"<<ret;
+        memset(&rxMsg, 0, sizeof(rxMsg));
+
+        int ret = wbGetCycleMsgInHw(rChnName.toLatin1().data(), i, &enable, &cycle, &delay, &rxMsg);
+        if (ret != SUCCESS) {
+            qDebug() << "query fail!!!" << ret;
             continue;
         }
 
-        //填充每一列
-        /// @date: 2024.05.18 change by lasa
-        /// @brief:填数据顺序在设置帧类型后，不然超过8字节的CAN FD数据有报错
-        getPackageCb(ui->tblPeriodicMsg->cellWidget(i,0))->setChecked(enable);
-            //查询是否配置e2e
-            quint8 E2Eenable = 0;
-            ret = wbGetCycleMsgE2EOptionInHw(rChnName.toLatin1().data(),i,&E2Eenable);
+        // 查询是否配置E2E
+        quint8 E2Eenable = 0;
+        ret = wbGetCycleMsgE2EOptionInHw(rChnName.toLatin1().data(), i, &E2Eenable);
 
-            bool isFd = rxMsg.option.CanOption.option & 0x80;
-            bool isBrs = rxMsg.option.CanOption.option & 0x40;
-            quint32 id = rxMsg.m_Id.canId;
-            static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3))->setCurrentIndex(isFd?1:0);
-            //qDebug()<<"currentText"<<static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3))->currentText();
-            getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(isBrs);
-            //qDebug()<<"isChecked"<<getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->isChecked();
-            ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(id));
+        // 减少对UI元素的频繁访问，使用局部变量保存
+        QWidget* enableWidget = tblPeriodicMsg->cellWidget(i, 0);
+        QComboBox* frameTypeCombo = static_cast<QComboBox*>(tblPeriodicMsg->cellWidget(i, 3));
+        QComboBox* dataLenCombo = static_cast<QComboBox*>(tblPeriodicMsg->cellWidget(i, 7));
+        QTableWidgetItem* idItem = tblPeriodicMsg->item(i, 5);
+        QTableWidgetItem* dataItem = tblPeriodicMsg->item(i, 8);
+        QTableWidgetItem* delayItem = tblPeriodicMsg->item(i, 1);
+        QTableWidgetItem* cycleItem = tblPeriodicMsg->item(i, 2);
+        QWidget* brsWidget = tblPeriodicMsg->cellWidget(i, 4);
+        QWidget* e2eWidget = tblPeriodicMsg->cellWidget(i, 6);
 
-            static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,7))->setCurrentIndex(rxMsg.dataLeng);
+        // 填充每一列
+        getPackageCb(enableWidget)->setChecked(enable);
 
-            ui->tblPeriodicMsg->item(i,8)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
-            getPackageCb(ui->tblPeriodicMsg->cellWidget(i,6))->setChecked(E2Eenable);
+        bool isFd = rxMsg.option.CanOption.option & 0x80;
+        bool isBrs = rxMsg.option.CanOption.option & 0x40;
+        quint32 id = rxMsg.m_Id.canId;
 
-            ui->tblPeriodicMsg->item(i,1)->setText(QString::number(delay));
-            ui->tblPeriodicMsg->item(i,2)->setText(QString::number(cycle));
+        frameTypeCombo->setCurrentIndex(isFd ? 1 : 0);
+        getPackageCb(brsWidget)->setChecked(isBrs);
+        idItem->setText(Utils::Base::formatHexNum(id));
+
+        dataLenCombo->setCurrentText(QString::number(rxMsg.dataLeng));
+        dataItem->setText(QByteArray((char*)rxMsg.data, rxMsg.dataLeng).toHex());
+        getPackageCb(e2eWidget)->setChecked(E2Eenable);
+
+        delayItem->setText(QString::number(delay));
+        cycleItem->setText(QString::number(cycle));
     }
 
-    ui->cycMsgListGb->setEnabled(true);
+    cycMsgListGb->setEnabled(true);
 }
 
 void DeviceConfig::configureCyclicMessage()
@@ -1097,6 +1114,7 @@ quint16 DeviceConfig::calculateCRC16(const QByteArray &data, quint16 poly, quint
     return crc ^ xorout;
 }
 
+/*
 void DeviceConfig::initCycMsgPage()
 {
     ui->tblPeriodicMsg->setStyleSheet("QHeaderView::section{background:#C6C6C6;}"
@@ -1202,6 +1220,99 @@ void DeviceConfig::initCycMsgPage()
     }
 
     //隐藏data数据段
+    ui->tblPeriodicMsg->hideColumn(8);
+}
+*/
+
+void DeviceConfig::initCycMsgPage()
+{
+    ui->tblPeriodicMsg->setStyleSheet("QHeaderView::section{background:#C6C6C6;}"
+                                      "QTableCornerButton::section{background:#C6C6C6;}");
+    ui->tblPeriodicMsg->setRowCount(kCycMsgMaxRow);
+    QVector<int> widths = {
+        90, 90, 90, 90, 80, 70, 70, 60, 20, 20
+    };
+
+    for (int i = 0; i < widths.size(); ++i)
+    {
+        ui->tblPeriodicMsg->setColumnWidth(i, widths[i]);
+    }
+
+    // 通用的信号连接逻辑，减少重复代码 (jyq)
+    auto connectTypeCb = [](QComboBox *typeCb, QCheckBox *brsCb, QComboBox *dataLen, QTableWidgetItem *dataItem) {
+        QObject::connect(typeCb, &QComboBox::currentTextChanged, [brsCb](const QString &text) {
+            if (text == "CAN STD")
+            {
+                brsCb->setChecked(false);
+            }
+        });
+
+        QObject::connect(typeCb, QOverload<const QString &>::of(&QComboBox::currentTextChanged), [dataLen](const QString &text) {
+            dataLen->clear();
+            for (int i = 0; i <= 8; ++i) {
+                dataLen->addItem(QString::number(i));
+            }
+            if (text == "CAN FD") {
+                QList<int> additionalOptions = {12, 16, 20, 24, 32, 48, 64};
+                for (int option : additionalOptions) {
+                    dataLen->addItem(QString::number(option));
+                }
+            }
+        });
+
+        QObject::connect(dataLen, QOverload<const QString &>::of(&QComboBox::currentTextChanged), [dataItem](const QString &text) {
+            int length = text.toInt();
+            QString newText;
+            for (int i = 0; i < length; ++i) {
+                newText.append("00 ");
+            }
+            dataItem->setText(newText.trimmed());
+        });
+    };
+
+    for (int i = 0; i < kCycMsgMaxRow; ++i)
+    {
+        QCheckBox *enableCb = new QCheckBox;
+        QTableWidgetItem *delayItem = new QTableWidgetItem;
+        delayItem->setTextAlignment(Qt::AlignCenter);
+        QTableWidgetItem *periodItem = new QTableWidgetItem;
+        periodItem->setTextAlignment(Qt::AlignCenter);
+        QComboBox *typeCb = new QComboBox;
+        QComboBox *dataLen = new QComboBox;
+        QCheckBox *brsCb = new QCheckBox;
+        QCheckBox *e2eCb = new QCheckBox;
+        QTableWidgetItem *idItem = new QTableWidgetItem;
+        idItem->setTextAlignment(Qt::AlignCenter);
+        QPushButton *dataButton = new QPushButton;
+        QTableWidgetItem *dataItem = new QTableWidgetItem;
+        dataButton->setText("...");
+
+        ui->tblPeriodicMsg->setCellWidget(i, 0, packageCb(enableCb));
+        ui->tblPeriodicMsg->setItem(i, 1, delayItem);
+        ui->tblPeriodicMsg->setItem(i, 2, periodItem);
+        ui->tblPeriodicMsg->setCellWidget(i, 3, typeCb);
+        ui->tblPeriodicMsg->setCellWidget(i, 4, packageCb(brsCb));
+        ui->tblPeriodicMsg->setItem(i, 5, idItem);
+        ui->tblPeriodicMsg->setCellWidget(i, 6, packageCb(e2eCb));
+        ui->tblPeriodicMsg->setCellWidget(i, 7, dataLen);
+        ui->tblPeriodicMsg->setItem(i, 8, dataItem);
+        ui->tblPeriodicMsg->setCellWidget(i, 9, dataButton);
+
+        // 连接信号槽
+        connectTypeCb(typeCb, brsCb, dataLen, dataItem);
+
+        connect(dataButton, &QPushButton::clicked, [this, dataItem]() {
+            QByteArray byteArray = QByteArray::fromHex(dataItem->text().remove(' ').toUtf8());
+            HexEditDialog dialog(&byteArray, this);
+
+            if (dialog.exec() == QDialog::Rejected) {
+                qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << byteArray;
+                QString editedText = QString::fromUtf8(byteArray.toHex());
+                dataItem->setText(editedText);
+            }
+        });
+    }
+
     ui->tblPeriodicMsg->hideColumn(8);
 }
 

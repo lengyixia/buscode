@@ -2014,7 +2014,7 @@ QTreeWidget {
               </column>
               <column>
                <property name="text">
-                <string>...</string>
+                <string>Data</string>
                </property>
               </column>
              </widget>
