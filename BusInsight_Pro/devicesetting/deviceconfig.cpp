@@ -193,6 +193,8 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     ui(new Ui::DeviceConfig)
 {
     ui->setupUi(this);
+    ui->stackedWidget->setCurrentIndex(0);
+    hideGateWaySettingItem();
     setWindowFlags(Qt::Drawer);
     aSamplePoint.resize(24);
     dSamplePoint.resize(24);
@@ -764,22 +766,7 @@ void DeviceConfig::queryIpSetting()
     wb_int8_t tp;
     ret =wbGetDevType((char*)curDevName.toUtf8().constData(),&tp);
     if((TagDeviceType)tp==EthGateWay){
-        ui->label_2->show();
-        ui->le_TestIp1->show();
-        ui->le_TestIp1_2->show();
-        ui->le_TestIp1_3->show();
-        ui->le_TestIp1_4->show();
-        ui->label_58->show();
-        ui->label_59->show();
-        ui->label_60->show();
-        ui->label_33->show();
-        ui->lineMask->show();
-        ui->lineMask_2->show();
-        ui->lineMask_3->show();
-        ui->lineMask_4->show();
-        ui->label_65->show();
-        ui->label_77->show();
-        ui->label_78->show();
+        showGateWaySettingItem();
         //获取网关待测设备地址
         char TestedIp[100];
         wb_uint16_t len = 100;
@@ -805,22 +792,7 @@ void DeviceConfig::queryIpSetting()
     }
     else
     {
-      ui->label_2->hide();
-      ui->le_TestIp1->hide();
-      ui->le_TestIp1_2->hide();
-      ui->le_TestIp1_3->hide();
-      ui->le_TestIp1_4->hide();
-      ui->label_58->hide();
-      ui->label_59->hide();
-      ui->label_60->hide();
-      ui->label_33->hide();
-      ui->lineMask->hide();
-      ui->lineMask_2->hide();
-      ui->lineMask_3->hide();
-      ui->lineMask_4->hide();
-      ui->label_65->hide();
-      ui->label_77->hide();
-      ui->label_78->hide();
+        hideGateWaySettingItem();
     }
 
 }
@@ -3147,4 +3119,44 @@ void DeviceConfig::clearSamplePointText(bool isCanfd)
     ui->leCan1BtPs2->clear();
     ui->leCan1BtSjw->clear();
     ui->leCan1BtBrp->clear();
+}
+
+void DeviceConfig::showGateWaySettingItem()
+{
+    ui->label_2->show();
+    ui->le_TestIp1->show();
+    ui->le_TestIp1_2->show();
+    ui->le_TestIp1_3->show();
+    ui->le_TestIp1_4->show();
+    ui->label_58->show();
+    ui->label_59->show();
+    ui->label_60->show();
+    ui->label_33->show();
+    ui->lineMask->show();
+    ui->lineMask_2->show();
+    ui->lineMask_3->show();
+    ui->lineMask_4->show();
+    ui->label_65->show();
+    ui->label_77->show();
+    ui->label_78->show();
+}
+
+void DeviceConfig::hideGateWaySettingItem()
+{
+    ui->label_2->hide();
+    ui->le_TestIp1->hide();
+    ui->le_TestIp1_2->hide();
+    ui->le_TestIp1_3->hide();
+    ui->le_TestIp1_4->hide();
+    ui->label_58->hide();
+    ui->label_59->hide();
+    ui->label_60->hide();
+    ui->label_33->hide();
+    ui->lineMask->hide();
+    ui->lineMask_2->hide();
+    ui->lineMask_3->hide();
+    ui->lineMask_4->hide();
+    ui->label_65->hide();
+    ui->label_77->hide();
+    ui->label_78->hide();
 }

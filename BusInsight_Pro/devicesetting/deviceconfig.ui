@@ -230,7 +230,7 @@ QTreeWidget {
         </size>
        </property>
        <property name="currentIndex">
-        <number>3</number>
+        <number>2</number>
        </property>
        <widget class="QWidget" name="deviceInfo">
         <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -2079,8 +2079,8 @@ QTreeWidget {
                 <rect>
                  <x>0</x>
                  <y>0</y>
-                 <width>812</width>
-                 <height>946</height>
+                 <width>767</width>
+                 <height>854</height>
                 </rect>
                </property>
                <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -4041,9 +4041,9 @@ QTreeWidget {
                <property name="geometry">
                 <rect>
                  <x>0</x>
-                 <y>-539</y>
-                 <width>763</width>
-                 <height>1083</height>
+                 <y>0</y>
+                 <width>767</width>
+                 <height>1036</height>
                 </rect>
                </property>
                <layout class="QVBoxLayout" name="verticalLayout_11">
