@@ -15,7 +15,7 @@
 #include <shared_mutex>
 using namespace std;
 namespace wizbus {
-typedef std::pair<std::string/*固件版本*/,int> DevInfo;
+typedef std::tuple<std::string/*固件版本*/,int/*function*/,TagDeviceType/*设备种类*/> DevInfo;
 typedef map<string,DevInfo> DMap;
 class UserManager;
 //与iengine通信创建和协议解析
@@ -42,6 +42,7 @@ public:
     int getDevFunction(const std::string& name);
     int addDataToTxList(TxDataArray data);
     bool checkDeviceConnect(const string& devname);
+    TagDeviceType getDeviceType(const string& devname);
     bool getPortOption(const std::string& name,PortOption&);
     WizbusProtocol getPortProtocol(const std::string& name);
     bool isPortNameValid(const std::string & portname)const;

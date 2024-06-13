@@ -32,6 +32,12 @@ typedef enum PROTOCOL:unsigned char
     BusOTHER=0xff
 }PROTOCOL_T;
 
+typedef enum DevType:unsigned char{
+    Wizbus=0,  //Wizbus模块
+    EthGateWay,//以太网网关
+    UNKNOWNTYPE=0xff
+}TagDeviceType;
+
 //数据类型定义
 typedef char wb_int8_t;
 typedef unsigned char wb_uint8_t;
