@@ -2922,6 +2922,12 @@ void DeviceConfig::on_comboBox_canType_currentIndexChanged(int index)
     if(ui->comboBox_canType->currentIndex()==0)
         return;
     ui->stackedWidget_filterType->setCurrentIndex(index-1);
+    if(ui->comboBox_canMode->currentText()=="")
+        ui->comboBox_canMode->setCurrentIndex(0);
+    if(ui->comboBox_canDirection->currentText()=="")
+        ui->comboBox_canDirection->setCurrentIndex(0);
+    if(ui->comboBox_canProtocol->currentText()=="")
+        ui->comboBox_canProtocol->setCurrentIndex(0);
 }
 
 void DeviceConfig::on_comboBox_linType_currentIndexChanged(int index)
@@ -2931,6 +2937,11 @@ void DeviceConfig::on_comboBox_linType_currentIndexChanged(int index)
     if(ui->comboBox_linType->currentIndex()==0)
         return;
     ui->stackedWidget_linFilterType->setCurrentIndex(index-1);
+    if(ui->comboBox_linMode->currentText()=="")
+        ui->comboBox_linMode->setCurrentIndex(0);
+    if(ui->comboBox_linDirection->currentText()=="")
+        ui->comboBox_linDirection->setCurrentIndex(0);
+
 }
 
 void DeviceConfig::on_pushButton_newLinID_clicked()
