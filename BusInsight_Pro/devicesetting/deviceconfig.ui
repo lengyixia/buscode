@@ -230,7 +230,7 @@ QTreeWidget {
         </size>
        </property>
        <property name="currentIndex">
-        <number>3</number>
+        <number>2</number>
        </property>
        <widget class="QWidget" name="deviceInfo">
         <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -2078,7 +2078,7 @@ QTreeWidget {
                <property name="geometry">
                 <rect>
                  <x>0</x>
-                 <y>-439</y>
+                 <y>-115</y>
                  <width>790</width>
                  <height>977</height>
                 </rect>
@@ -4050,7 +4050,7 @@ QTreeWidget {
                <property name="geometry">
                 <rect>
                  <x>0</x>
-                 <y>-559</y>
+                 <y>-588</y>
                  <width>763</width>
                  <height>1112</height>
                 </rect>
@@ -4336,6 +4336,9 @@ QTreeWidget {
                    <string>Filter Setting</string>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_14">
+                   <property name="leftMargin">
+                    <number>9</number>
+                   </property>
                    <item>
                     <layout class="QHBoxLayout" name="horizontalLayout_12">
                      <item>
@@ -4601,6 +4604,12 @@ QTreeWidget {
                       <layout class="QVBoxLayout" name="verticalLayout_37">
                        <item>
                         <widget class="QGroupBox" name="groupBox_linMask">
+                         <property name="sizePolicy">
+                          <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                           <horstretch>0</horstretch>
+                           <verstretch>0</verstretch>
+                          </sizepolicy>
+                         </property>
                          <property name="title">
                           <string>Mask</string>
                          </property>

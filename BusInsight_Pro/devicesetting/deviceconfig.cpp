@@ -760,31 +760,69 @@ void DeviceConfig::queryIpSetting()
     ret = wbGetUdpPort((const wb_int8_t *)curDevName.toUtf8().constData(),&port);
     if(ret != SUCCESS) { if(ret != SUCCESS) qDebug() << __LINE__ << ret; return;}
     ui->le_port->setText(QString::number(port));
-
     ui->gpEthIPSettings->setEnabled(true);
-    //获取网关待测设备地址
-    char TestedIp[100];
-    wb_uint16_t len = 100;
-    ret = wbGetTestedDeviceIp((const wb_int8_t *)curDevName.toUtf8().constData(),TestedIp,len);
-    if(ret != SUCCESS)
+    wb_int8_t tp;
+    ret =wbGetDevType((char*)curDevName.toUtf8().constData(),&tp);
+    if((TagDeviceType)tp==EthGateWay){
+        ui->label_2->show();
+        ui->le_TestIp1->show();
+        ui->le_TestIp1_2->show();
+        ui->le_TestIp1_3->show();
+        ui->le_TestIp1_4->show();
+        ui->label_58->show();
+        ui->label_59->show();
+        ui->label_60->show();
+        ui->label_33->show();
+        ui->lineMask->show();
+        ui->lineMask_2->show();
+        ui->lineMask_3->show();
+        ui->lineMask_4->show();
+        ui->label_65->show();
+        ui->label_77->show();
+        ui->label_78->show();
+        //获取网关待测设备地址
+        char TestedIp[100];
+        wb_uint16_t len = 100;
+        ret = wbGetTestedDeviceIp((const wb_int8_t *)curDevName.toUtf8().constData(),TestedIp,len);
+        if(ret != SUCCESS)
+        {
+            if(ret != SUCCESS) qDebug() << __LINE__ << ret;
+            return;
+        }
+        QString testAddress(TestedIp);
+        QStringList TestedIpSegments = testAddress.split(".");
+        if (TestedIpSegments.size() == 8) {
+            // 填充到 8 个 label 中
+            ui->le_TestIp1->setText(TestedIpSegments[0]);
+            ui->le_TestIp1_2->setText(TestedIpSegments[1]);
+            ui->le_TestIp1_3->setText(TestedIpSegments[2]);
+            ui->le_TestIp1_4->setText(TestedIpSegments[3]);
+            ui->lineMask->setText(TestedIpSegments[4]);
+            ui->lineMask_2->setText(TestedIpSegments[5]);
+            ui->lineMask_3->setText(TestedIpSegments[6]);
+            ui->lineMask_4->setText(TestedIpSegments[7]);
+        }
+    }
+    else
     {
-        if(ret != SUCCESS) qDebug() << __LINE__ << ret;
-        return;
+      ui->label_2->hide();
+      ui->le_TestIp1->hide();
+      ui->le_TestIp1_2->hide();
+      ui->le_TestIp1_3->hide();
+      ui->le_TestIp1_4->hide();
+      ui->label_58->hide();
+      ui->label_59->hide();
+      ui->label_60->hide();
+      ui->label_33->hide();
+      ui->lineMask->hide();
+      ui->lineMask_2->hide();
+      ui->lineMask_3->hide();
+      ui->lineMask_4->hide();
+      ui->label_65->hide();
+      ui->label_77->hide();
+      ui->label_78->hide();
     }
 
-    QString testAddress(TestedIp);
-    QStringList TestedIpSegments = testAddress.split(".");
-    if (TestedIpSegments.size() == 8) {
-        // 填充到 8 个 label 中
-        ui->le_TestIp1->setText(TestedIpSegments[0]);
-        ui->le_TestIp1_2->setText(TestedIpSegments[1]);
-        ui->le_TestIp1_3->setText(TestedIpSegments[2]);
-        ui->le_TestIp1_4->setText(TestedIpSegments[3]);
-        ui->lineMask->setText(TestedIpSegments[4]);
-        ui->lineMask_2->setText(TestedIpSegments[5]);
-        ui->lineMask_3->setText(TestedIpSegments[6]);
-        ui->lineMask_4->setText(TestedIpSegments[7]);
-    }
 }
 
 void DeviceConfig::configureIpSetting()
@@ -823,19 +861,21 @@ void DeviceConfig::configureIpSetting()
     qDebug() << "setPort:" << ret;
 
     //设置待测网关地址
-    QString ipString = ui->le_TestIp1->text() + "."
-            + ui->le_TestIp1_2->text() + "."
-            + ui->le_TestIp1_3->text() + "."
-            + ui->le_TestIp1_4->text() + "."
-            + ui->lineMask->text() + "."
-            + ui->lineMask_2->text() + "."
-            + ui->lineMask_3->text() + "."
-            + ui->lineMask_4->text();
-    char testedIp[100];
-    strncpy(testedIp, qPrintable(ipString), sizeof(testedIp));
-    ret = wbSetTestedDeviceIp(devName.toLatin1().data(),testedIp);
-    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "tested ip: " << testedIp;
-    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+    wb_int8_t tp;
+    ret =wbGetDevType(devName.toUtf8().constData(),&tp);
+    if((TagDeviceType)tp==EthGateWay){
+        QString ipString = ui->le_TestIp1->text() + "."
+                + ui->le_TestIp1_2->text() + "."
+                + ui->le_TestIp1_3->text() + "."
+                + ui->le_TestIp1_4->text() + "."
+                + ui->lineMask->text() + "."
+                + ui->lineMask_2->text() + "."
+                + ui->lineMask_3->text() + "."
+                + ui->lineMask_4->text();
+        char testedIp[100];
+        strncpy(testedIp, qPrintable(ipString), sizeof(testedIp));
+        ret = wbSetTestedDeviceIp(devName.toLatin1().data(),testedIp);
+    }
 }
 
 void DeviceConfig::initIpPage()

@@ -162,16 +162,17 @@ void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLe
                   std::vector<std::string> devIfo;
                   Stringsplit(dev,",",devIfo);
                   if(devIfo.size()<2)
-                      nameList[devIfo[0]]=std::make_pair("-",0);
+                      nameList[devIfo[0]]=std::make_tuple("-",0,UNKNOWNTYPE);
                   else if(devIfo.size()<3)
-                      nameList[devIfo[0]]=std::make_pair(devIfo[1],0);
+                      nameList[devIfo[0]]=std::make_tuple(devIfo[1],0,UNKNOWNTYPE);
+                  else if(devIfo.size()<4)
+                      nameList[devIfo[0]]=std::make_tuple(devIfo[1],atoi(devIfo[2].c_str()),UNKNOWNTYPE);
                   else
-                      nameList[devIfo[0]]=std::make_pair(devIfo[1],atoi(devIfo[2].c_str()));
+                      nameList[devIfo[0]]=std::make_tuple(devIfo[1],atoi(devIfo[2].c_str()),TagDeviceType(atoi(devIfo[3].c_str())));
 
                   if(!devs.empty())
                         devs.append(",");
                   devs.append(devIfo[0]);
-
                 }
                 m_deviceList.swap(nameList);
                 getDeviceInfoCv.notify_all();
@@ -278,14 +279,14 @@ string ICommunication::getDevFirmware(const string &name)
 {
     if(m_deviceList.find(name)==m_deviceList.end())
         return "";
-    return m_deviceList[name].first;
+    return std::get<0>(m_deviceList[name]);
 }
 
 int ICommunication::getDevFunction(const string &name)
 {
     if(m_deviceList.find(name)==m_deviceList.end())
         return 0;
-    return m_deviceList[name].second;
+    return std::get<1>(m_deviceList[name]);
 }
 
 
@@ -309,6 +310,11 @@ int ICommunication::addDataToTxList(TxDataArray data)
 bool ICommunication::checkDeviceConnect(const string &devname)
 {
     return m_deviceList.find(devname)!=m_deviceList.end();
+}
+
+TagDeviceType ICommunication::getDeviceType(const string &devname)
+{
+    return std::get<2>(m_deviceList[devname]);
 }
 
 bool ICommunication::getPortOption(const std::string &name, PortOption & option)

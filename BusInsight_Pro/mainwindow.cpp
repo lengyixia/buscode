@@ -597,7 +597,9 @@ MainWindow::MainWindow(QWidget *parent)
     PythonQt::init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
     //设定导入的python库的搜索路径
     QString pythonlibpath=qApp->applicationDirPath()+"/Lib/site-packages";
+    QString pythonlibpath2=qApp->applicationDirPath()+"/Lib";
     PythonQt::self()->addSysPath(pythonlibpath);
+    PythonQt::self()->addSysPath(pythonlibpath2);
 
     qInfo()<<"start";
 }

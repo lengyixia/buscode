@@ -403,7 +403,7 @@ int wbClearRecvDevRawDataCallBack(const wb_int8_t *devName)
     return Usermanager->clearDevRawDataRecvCallBack(name);
 }
 
-int wbGetDevFirmware(wb_int8_t *devname, wb_int8_t *version, wb_uint16_t len)
+int wbGetDevFirmware(const wb_int8_t *devname, wb_int8_t *version, wb_uint16_t len)
 {
     std::string name(devname);
     if(!CommInstance->checkDeviceConnect(name))
@@ -416,7 +416,7 @@ int wbGetDevFirmware(wb_int8_t *devname, wb_int8_t *version, wb_uint16_t len)
     return SUCCESS;
 }
 
-int wbGetChnsByDev(wb_int8_t *devName, ChannelInfo *info, wb_uint16_t *len)
+int wbGetChnsByDev(const wb_int8_t *devName, ChannelInfo *info, wb_uint16_t *len)
 {
     std::vector<ChannelInfo> infoList;
     CommInstance->getDevChnInfo(devName,infoList);
@@ -481,4 +481,14 @@ int wbGetTestedDeviceIp(const wb_int8_t *devName, wb_int8_t *ip1, wb_uint16_t le
     }
     return ret;
 
+}
+
+int wbGetDevType(const wb_int8_t *devname, wb_int8_t *type)
+{
+    std::string ports(devname);
+    if(!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
+    TagDeviceType tp= CommInstance->getDeviceType(ports);
+    *type=tp;
+    return SUCCESS;
 }
