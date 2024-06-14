@@ -85,7 +85,6 @@ void LinPeriodicMessage::setEnable(bool enable)
     m_enable = enable;
     m_finishTimes = 0;
     m_elapsed = 0;
-
     if(m_isMaster) return;
     if(m_enable) configureSlaveMessage();
     else removeSlaveMessage();
