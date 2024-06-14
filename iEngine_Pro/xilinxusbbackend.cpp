@@ -341,6 +341,6 @@ void XilinxUsbBackend::requestDeviceInfo()
        requestDeviceName();//获取设备名
      requestDeviceFirmWare();
        requestDeviceFunction();
-    requestDevInfoTime->start(100);
+    requestDevInfoTime->start(20);
     setDeviceTime();//同步下位机时间
 }

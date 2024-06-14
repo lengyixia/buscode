@@ -571,21 +571,25 @@ void DevClient::analisisCapabilityData(const QByteArray &data)
         if(ch.at(0).compare("Can",Qt::CaseInsensitive)==0)
         {
             ProtocolChannel_AliasList[BusType::BUS_CAN]=ch.at(1).split(",",Qt::SkipEmptyParts);
+            devType=Wizbus;
         }
         else
             if(ch.at(0).compare("Lin",Qt::CaseInsensitive)==0)
             {
                 ProtocolChannel_AliasList[BusType::BUS_LIN]=ch.at(1).split(",",Qt::SkipEmptyParts);
+                devType=Wizbus;
             }
             else
                 if(ch.at(0).compare("Fr",Qt::CaseInsensitive)==0)
                 {
                     ProtocolChannel_AliasList[BusType::BUS_FLEXRAY]=ch.at(1).split(",",Qt::SkipEmptyParts);
+                    devType=Wizbus;
                 }
             else
                  if(ch.at(0).compare("Eth",Qt::CaseInsensitive)==0)
             {
                 ProtocolChannel_AliasList[BUS_ETHERNET]= ch.at(1).split(",",Qt::SkipEmptyParts);
+                devType=EthGateWay;
             }
     }
     connection->getDevPortListResult=true;

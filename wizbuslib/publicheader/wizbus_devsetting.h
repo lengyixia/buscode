@@ -31,7 +31,7 @@ WB_SHARED_EXPORT int    wbGetDevNames(wb_int8_t *nameList, wb_uint16_t len);
  * \param@in len: the size of the array.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbGetChnsByDev(wb_int8_t *devName, ChannelInfo* info, wb_uint16_t*len);
+WB_SHARED_EXPORT int    wbGetChnsByDev(const wb_int8_t *devName, ChannelInfo* info, wb_uint16_t*len);
 /*!
  * Obtain the firmware version of the wizbus
  * \param@in devname: the device's name to be operate
@@ -39,7 +39,16 @@ WB_SHARED_EXPORT int    wbGetChnsByDev(wb_int8_t *devName, ChannelInfo* info, wb
  * \param@in len: the size of the array.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbGetDevFirmware(wb_int8_t *devname, wb_int8_t*version,wb_uint16_t len);
+WB_SHARED_EXPORT int    wbGetDevFirmware(const wb_int8_t *devname, wb_int8_t*version,wb_uint16_t len);
+
+/**
+ * @brief wbGetDevType
+ * @param devname
+ * @param type   which is defined in TagDeviceType
+ * @return
+ */
+WB_SHARED_EXPORT int    wbGetDevType(const wb_int8_t *devname, wb_int8_t*type);
+
 /*!
  *  Set/Clear the callback function for detection device change
  * \param@in obj: a callback obj

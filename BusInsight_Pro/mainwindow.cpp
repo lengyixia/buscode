@@ -597,7 +597,9 @@ MainWindow::MainWindow(QWidget *parent)
     PythonQt::init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
     //设定导入的python库的搜索路径
     QString pythonlibpath=qApp->applicationDirPath()+"/Lib/site-packages";
+    QString pythonlibpath2=qApp->applicationDirPath()+"/Lib";
     PythonQt::self()->addSysPath(pythonlibpath);
+    PythonQt::self()->addSysPath(pythonlibpath2);
 
     qInfo()<<"start";
 }
@@ -1207,7 +1209,7 @@ void MainWindow::on_hardwareBtn_clicked()
         m_devConfig->setModal(false);
     }
     m_devConfig->show();
-    m_devConfig->resize(920,620);
+    //m_devConfig->resize(920,620);
 }
 
 void MainWindow::on_actionMessage_Sender_triggered()

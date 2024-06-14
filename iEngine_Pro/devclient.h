@@ -21,6 +21,12 @@ enum UPGRADESTEP:uchar{
     WRITEPROGRESS = 0XE3
 };
 
+typedef enum DevType:unsigned char{
+    Wizbus=0,  //Wizbus模块
+    EthGateWay,//以太网网关
+    UNKNOWN=0xff
+}TagDeviceType;
+
 typedef std::function<int(QString&,PByteArr&)> MATCHFUNCTION;
 class QTimer;
 
@@ -50,11 +56,10 @@ public:
         m_ConnectType = _type;
     }
 
-
     void setWizbusVersion(const QString& wizbusV){wizbusVersion=wizbusV;}
     QString getWizbusVersion()const{return wizbusVersion;}
     int getDeviceFunction()const{return devFunction;}
-
+    TagDeviceType getDevType()const{return devType;}
     void startWatchDog();
     void stopWatchDog();
 
@@ -95,11 +100,8 @@ private:
     //重要字段，标识下位机连接的身份：名称和连接方式
     QString m_DeviceName;
     CANCon::Connect_Type m_ConnectType;
-
     QString wizbusVersion; //下位机协议版本
-
     std::pair<BusType,int> getAliasInfo(const QString&);
-
     //UDP通信时地址和端口号
     QHostAddress udpAddress;
     int udpPort;
@@ -124,8 +126,9 @@ private:
 #ifdef TEST_USB_PERFERMENCE
     int allRecvFrames=0;
 #endif
-
     int devFunction=0;
+
+    TagDeviceType devType=UNKNOWN;
 
 private slots:
     //下位机发送的数据

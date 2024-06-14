@@ -557,6 +557,8 @@ void CANConnManager::getAllDevice(QByteArray &arr)
         int func=cl->getDeviceFunction();
         ret.append(',');
         ret.append(QString::number(func));
+        ret.append(",");
+        ret.append(QString::number(cl->getDevType()));
     }
    arr.swap(ret);
 }

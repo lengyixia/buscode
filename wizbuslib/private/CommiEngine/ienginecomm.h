@@ -45,7 +45,7 @@ private:
     void reconnectIengine();
     SOCKET m_socket = INVALID_SOCKET;
     std::string m_serverIp;
-    uint16_t m_serverPort;
+    uint16_t m_usedServerPort;
     std::atomic<ConnectState> connectState=ConnectNotStart;
     std::thread readThread;
     bool readEnable=true;

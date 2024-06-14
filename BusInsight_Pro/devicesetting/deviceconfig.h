@@ -157,6 +157,9 @@ private slots:
     void on_fdDataFreq1_activated(int index);
     void clearSamplePointText(bool isCanfd);
 
+    void showGateWaySettingItem();
+    void hideGateWaySettingItem();
+
 
     void on_selfNegotiatingCheck_clicked();
 
