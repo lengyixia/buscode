@@ -2637,8 +2637,12 @@ void DeviceConfig::queryEthSettings(int chnIdx)
             if(selfNegotiating)
             {
                 ui->selfNegotiatingCheck->setChecked(true);
+                ui->comboBox->setEnabled(false);
+                ui->comboBox_3->setEnabled(false);
             }else{
                 ui->selfNegotiatingCheck->setChecked(false);
+                ui->comboBox->setEnabled(true);
+                ui->comboBox_3->setEnabled(true);
             }
             ui->comboBox_3->setCurrentIndex(speed);
             ui->comboBox->setCurrentIndex(mode);

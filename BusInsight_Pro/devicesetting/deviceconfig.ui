@@ -230,7 +230,7 @@ QTreeWidget {
         </size>
        </property>
        <property name="currentIndex">
-        <number>5</number>
+        <number>0</number>
        </property>
        <widget class="QWidget" name="deviceInfo">
         <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -492,7 +492,7 @@ QTreeWidget {
                   </font>
                  </property>
                  <property name="text">
-                  <string>IP Address to be tested:</string>
+                  <string>ECU IP Address:</string>
                  </property>
                 </widget>
                </item>
@@ -719,7 +719,7 @@ QTreeWidget {
                   </font>
                  </property>
                  <property name="text">
-                  <string>Network Mask:</string>
+                  <string>Mask:</string>
                  </property>
                 </widget>
                </item>
@@ -780,7 +780,7 @@ QTreeWidget {
                   </font>
                  </property>
                  <property name="text">
-                  <string>Mask:</string>
+                  <string>ECU Mask:</string>
                  </property>
                 </widget>
                </item>
@@ -2012,6 +2012,11 @@ QTreeWidget {
                 <string>Data</string>
                </property>
               </column>
+              <column>
+               <property name="text">
+                <string>Data</string>
+               </property>
+              </column>
              </widget>
             </item>
            </layout>
@@ -2076,15 +2081,9 @@ QTreeWidget {
                <property name="geometry">
                 <rect>
                  <x>0</x>
-<<<<<<< HEAD
                  <y>0</y>
-                 <width>677</width>
-                 <height>854</height>
-=======
-                 <y>-346</y>
-                 <width>839</width>
-                 <height>1037</height>
->>>>>>> 5a9f963a3f32efcf61b4299e105a28eddea38baf
+                 <width>843</width>
+                 <height>941</height>
                 </rect>
                </property>
                <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -4326,15 +4325,9 @@ QTreeWidget {
                <property name="geometry">
                 <rect>
                  <x>0</x>
-<<<<<<< HEAD
                  <y>0</y>
-                 <width>522</width>
-                 <height>1036</height>
-=======
-                 <y>-463</y>
-                 <width>839</width>
-                 <height>1096</height>
->>>>>>> 5a9f963a3f32efcf61b4299e105a28eddea38baf
+                 <width>843</width>
+                 <height>1046</height>
                 </rect>
                </property>
                <layout class="QVBoxLayout" name="verticalLayout_11">
@@ -5540,7 +5533,7 @@ QTreeWidget {
              <item row="0" column="0">
               <widget class="QCheckBox" name="selfNegotiatingCheck">
                <property name="text">
-                <string>Auto-negotiation</string>
+                <string>Self-Negotiating</string>
                </property>
               </widget>
              </item>
