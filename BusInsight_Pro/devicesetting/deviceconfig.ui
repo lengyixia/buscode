@@ -230,7 +230,7 @@ QTreeWidget {
         </size>
        </property>
        <property name="currentIndex">
-        <number>3</number>
+        <number>5</number>
        </property>
        <widget class="QWidget" name="deviceInfo">
         <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -2012,11 +2012,6 @@ QTreeWidget {
                 <string>Data</string>
                </property>
               </column>
-              <column>
-               <property name="text">
-                <string>Data</string>
-               </property>
-              </column>
              </widget>
             </item>
            </layout>
@@ -2079,8 +2074,8 @@ QTreeWidget {
                 <rect>
                  <x>0</x>
                  <y>0</y>
-                 <width>812</width>
-                 <height>946</height>
+                 <width>677</width>
+                 <height>854</height>
                 </rect>
                </property>
                <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -4041,9 +4036,9 @@ QTreeWidget {
                <property name="geometry">
                 <rect>
                  <x>0</x>
-                 <y>-539</y>
-                 <width>763</width>
-                 <height>1083</height>
+                 <y>0</y>
+                 <width>522</width>
+                 <height>1036</height>
                 </rect>
                </property>
                <layout class="QVBoxLayout" name="verticalLayout_11">
@@ -5131,7 +5126,7 @@ QTreeWidget {
              <item row="0" column="0">
               <widget class="QCheckBox" name="selfNegotiatingCheck">
                <property name="text">
-                <string>Self-Negotiating</string>
+                <string>Auto-negotiation</string>
                </property>
               </widget>
              </item>

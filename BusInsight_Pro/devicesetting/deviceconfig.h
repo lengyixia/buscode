@@ -44,6 +44,8 @@ private slots:
 
     int getSampleList(const QString &rChnName,wb_uint64_t rate,bool isDataField);
 
+    void handleCellDoubleClicked(int row, int column);
+
 private:
     Ui::DeviceConfig *ui;
 
@@ -155,6 +157,8 @@ private slots:
     void on_fdDataFreq1_activated(int index);
     void clearSamplePointText(bool isCanfd);
 
+
+    void on_selfNegotiatingCheck_clicked();
 
 signals:
     void deviceNumChanged(const QString  names);

@@ -569,6 +569,23 @@ int DeviceConfig::getSampleList(const QString &rChnName,wb_uint64_t rate, bool i
         return 0;
 }
 
+void DeviceConfig::handleCellDoubleClicked(int row, int column)
+{
+    if (column == 8)  // 检查是否双击了 dataItem 所在的列
+    {
+        QTableWidgetItem *dataItem = ui->tblPeriodicMsg->item(row, column);
+        if (dataItem)
+        {
+            QByteArray byteArray = QByteArray::fromHex(dataItem->text().remove(' ').toUtf8());
+            HexEditDialog dialog(&byteArray, this);
+
+            if (dialog.exec() == QDialog::Rejected) {
+                QString editedText = QString::fromUtf8(byteArray.toHex());
+                dataItem->setText(editedText);
+            }
+        }
+    }
+}
 
 void DeviceConfig::initChannelModule()
 {
@@ -1230,7 +1247,7 @@ void DeviceConfig::initCycMsgPage()
                                       "QTableCornerButton::section{background:#C6C6C6;}");
     ui->tblPeriodicMsg->setRowCount(kCycMsgMaxRow);
     QVector<int> widths = {
-        90, 90, 90, 90, 80, 70, 70, 60, 20, 20
+        56, 56, 56, 90, 65, 70, 56, 60, 100
     };
 
     for (int i = 0; i < widths.size(); ++i)
@@ -1283,9 +1300,7 @@ void DeviceConfig::initCycMsgPage()
         QCheckBox *e2eCb = new QCheckBox;
         QTableWidgetItem *idItem = new QTableWidgetItem;
         idItem->setTextAlignment(Qt::AlignCenter);
-        QPushButton *dataButton = new QPushButton;
         QTableWidgetItem *dataItem = new QTableWidgetItem;
-        dataButton->setText("...");
 
         ui->tblPeriodicMsg->setCellWidget(i, 0, packageCb(enableCb));
         ui->tblPeriodicMsg->setItem(i, 1, delayItem);
@@ -1296,24 +1311,24 @@ void DeviceConfig::initCycMsgPage()
         ui->tblPeriodicMsg->setCellWidget(i, 6, packageCb(e2eCb));
         ui->tblPeriodicMsg->setCellWidget(i, 7, dataLen);
         ui->tblPeriodicMsg->setItem(i, 8, dataItem);
-        ui->tblPeriodicMsg->setCellWidget(i, 9, dataButton);
 
+
+        dataItem->setFlags(dataItem->flags() & ~Qt::ItemIsEditable);  // 设置为不可编辑
         // 连接信号槽
         connectTypeCb(typeCb, brsCb, dataLen, dataItem);
 
-        connect(dataButton, &QPushButton::clicked, [this, dataItem]() {
-            QByteArray byteArray = QByteArray::fromHex(dataItem->text().remove(' ').toUtf8());
-            HexEditDialog dialog(&byteArray, this);
+//        connect(dataButton, &QPushButton::clicked, [this, dataItem]() {
+//            QByteArray byteArray = QByteArray::fromHex(dataItem->text().remove(' ').toUtf8());
+//            HexEditDialog dialog(&byteArray, this);
 
-            if (dialog.exec() == QDialog::Rejected) {
-                qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << byteArray;
-                QString editedText = QString::fromUtf8(byteArray.toHex());
-                dataItem->setText(editedText);
-            }
-        });
+//            if (dialog.exec() == QDialog::Rejected) {
+//                QString editedText = QString::fromUtf8(byteArray.toHex());
+//                dataItem->setText(editedText);
+//            }
+//        });
     }
-
-    ui->tblPeriodicMsg->hideColumn(8);
+    // 连接双击事件到槽函数
+    connect(ui->tblPeriodicMsg, &QTableWidget::cellDoubleClicked, this, &DeviceConfig::handleCellDoubleClicked);
 }
 
 void DeviceConfig::initCanFilterPage()
@@ -3106,4 +3121,17 @@ void DeviceConfig::clearSamplePointText(bool isCanfd)
     ui->leCan1BtPs2->clear();
     ui->leCan1BtSjw->clear();
     ui->leCan1BtBrp->clear();
+}
+
+void DeviceConfig::on_selfNegotiatingCheck_clicked()
+{
+    bool isChecked = ui->selfNegotiatingCheck->isChecked();
+
+    if (isChecked) {
+        ui->comboBox->setEnabled(false);
+        ui->comboBox_3->setEnabled(false);
+    } else {
+        ui->comboBox->setEnabled(true);
+        ui->comboBox_3->setEnabled(true);
+    }
 }
