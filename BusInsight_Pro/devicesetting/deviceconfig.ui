@@ -230,7 +230,7 @@ QTreeWidget {
         </size>
        </property>
        <property name="currentIndex">
-        <number>2</number>
+        <number>3</number>
        </property>
        <widget class="QWidget" name="deviceInfo">
         <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -2081,7 +2081,7 @@ QTreeWidget {
                <property name="geometry">
                 <rect>
                  <x>0</x>
-                 <y>-74</y>
+                 <y>-346</y>
                  <width>839</width>
                  <height>1037</height>
                 </rect>
@@ -3676,12 +3676,12 @@ QTreeWidget {
                          </property>
                          <item>
                           <property name="text">
-                           <string>Whitelist</string>
+                           <string>White</string>
                           </property>
                          </item>
                          <item>
                           <property name="text">
-                           <string>Blacklist</string>
+                           <string>Black</string>
                           </property>
                          </item>
                         </widget>
@@ -4325,7 +4325,7 @@ QTreeWidget {
                <property name="geometry">
                 <rect>
                  <x>0</x>
-                 <y>0</y>
+                 <y>-463</y>
                  <width>839</width>
                  <height>1096</height>
                 </rect>
@@ -4706,12 +4706,12 @@ QTreeWidget {
                        </property>
                        <item>
                         <property name="text">
-                         <string>Whitelist</string>
+                         <string>White</string>
                         </property>
                        </item>
                        <item>
                         <property name="text">
-                         <string>Blacklist</string>
+                         <string>Black</string>
                         </property>
                        </item>
                       </widget>
