@@ -31,7 +31,7 @@
 #define INIT_LISTEN_PORT      52226
 
 // 和iengine共享内存通信的key
-std::string IENGINE_SHARED_MEMERY_NAME("iengine_shm");
+std::wstring IENGINE_SHARED_MEMERY_NAME(L"iengine_pro_shm");
 
 //和iengine共享内存的结构体，需和wizbuslib中定义保持一致,其他程序通过共享内存发现 iengine的监听端口
 struct IENGINE_SHARE_MEM{
@@ -328,12 +328,14 @@ void MainWindow::registerWinEvent()
 
 void MainWindow::creatMMapWritePort(int port)
 {
+    qDebug()<<"aaaaaaaaaaaaa";
     if(pMemBuffer) //已经创建了文件映射
     {
         //向共享内存中写入数据
         IENGINE_SHARE_MEM* mem=static_cast<IENGINE_SHARE_MEM*>(pMemBuffer);
         mem->port=port;
         mem->isValid=true;
+
         return;
     }
 
@@ -345,7 +347,7 @@ void MainWindow::creatMMapWritePort(int port)
                                    PAGE_READWRITE,
                                    0,
                                    sizeof(IENGINE_SHARE_MEM),
-                                   (LPCWSTR)IENGINE_SHARED_MEMERY_NAME.c_str());
+                                   IENGINE_SHARED_MEMERY_NAME.c_str());
     }
     //将该内存空间映射到进程的地址空间中
     pMemBuffer = ::MapViewOfFile(hMap, FILE_MAP_ALL_ACCESS, 0, 0, 0);
@@ -356,6 +358,7 @@ void MainWindow::creatMMapWritePort(int port)
         IENGINE_SHARE_MEM* mem=static_cast<IENGINE_SHARE_MEM*>(pMemBuffer);
         mem->port=port;
         mem->isValid=true;
+        qDebug()<<"bbbbbbbbbbbbbbb";
     }
 }
 
@@ -377,13 +380,7 @@ StaServer *MainWindow::creatServer(int port, bool chooseOther)
         while (!server->listen(QHostAddress::LocalHost, ++port));
 
     }
-    if(port!=INIT_LISTEN_PORT)
-    {
-        // QSettings settings(SettingsManager::getConfigFilePath(),QSettings::IniFormat);
-        // settings.setValue(QStringLiteral("serverPort"), port);
-
-        creatMMapWritePort(port);
-    }
+    creatMMapWritePort(port);
     ui->statusBar->showMessage(tr("Server started listening on port %1").arg(port), 0);
     return server;
 }

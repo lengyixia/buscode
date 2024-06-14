@@ -250,7 +250,7 @@ void UDPBackend::requestDeviceInfo()
 
         requestDeviceFirmWare();
         requestDeviceFunction();
-    requestDevInfoTime->start(500);
+    requestDevInfoTime->start(50);
     setDeviceTime();
 }
 
