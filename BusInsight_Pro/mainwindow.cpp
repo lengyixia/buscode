@@ -1209,7 +1209,7 @@ void MainWindow::on_hardwareBtn_clicked()
         m_devConfig->setModal(false);
     }
     m_devConfig->show();
-    m_devConfig->resize(920,620);
+    //m_devConfig->resize(920,620);
 }
 
 void MainWindow::on_actionMessage_Sender_triggered()
