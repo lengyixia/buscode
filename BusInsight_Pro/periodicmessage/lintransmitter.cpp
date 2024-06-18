@@ -17,6 +17,7 @@ void LinTransmitter::appendMsgToTransmitter(LinPeriodicMessage *msg)
         linTransmitterMap.insert(chnName,new LinTransmitter(chnName));
     }
     linTransmitterMap[chnName]->appendMessage(msg);
+    //qDebug()<<"linTransmitterMap.keys():"<<linTransmitterMap.keys();
 }
 
 void LinTransmitter::removeMsgFromTransmitter(LinPeriodicMessage *msg)
