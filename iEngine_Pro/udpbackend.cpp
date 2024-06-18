@@ -13,6 +13,8 @@ UDPBackend::UDPBackend(QString &devName, const QString &addr, int port, QObject 
     :CANConnection(devName,parent,UDP_MAX_PACK_SIZE_WRITE_TO_DEV,5,0),rxBuffer(RXBUFFERHEAD+UDPRXBUFFERBODY+RXBUFFERHEAD,'\0')
     ,timeout{0,0}/*设置select不堵塞*/
 {
+    if(devName!="BootLoader")
+        appState=App;
     memset(&addr_dev,0,sizeof(addr_dev));
     addr_dev.sin_family=AF_INET;
     addr_dev.sin_port=htons(port);
@@ -234,9 +236,9 @@ void UDPBackend::requestDeviceInfo()
             requestDeviceFirmWare();
         if(!getDevFunctionResult)
             requestDeviceFunction();
-        if(getFiremVersionResult&&getDevFunctionResult)
+        if(getFiremVersionResult)
         {
-            if(!getDevPortListResult)
+            if(!getDevPortListResult&&appState==App)
                 requestPowerList();
             else
             {
@@ -248,8 +250,8 @@ void UDPBackend::requestDeviceInfo()
         }
     });
 
-        requestDeviceFirmWare();
-        requestDeviceFunction();
+    requestDeviceFirmWare();
+    requestDeviceFunction();
     requestDevInfoTime->start(50);
     setDeviceTime();
 }

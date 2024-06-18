@@ -25,7 +25,8 @@ public:
     bool ifIsMyId(qintptr id)const;
 
 public slots:
-    void freshDeviceInfo();
+    void freshDevWhenConnect();
+    void freshDeviceInfo(bool isPortChange, bool isBootLoaer);
     void getAllAvaPorts();//请求端口
     void getAllDeviceNames();
     void quit();

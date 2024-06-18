@@ -49,7 +49,7 @@ void UserClientManager::newClientConnect(qintptr socketDescriptor)
     userClientList.emplace(std::make_pair(socketDescriptor,clinet));
     clinet->moveToThread(thread);
     thread->start();
-    QTimer::singleShot(3000,clinet,&StaClient::freshDeviceInfo);
+    QTimer::singleShot(3000,clinet,&StaClient::freshDevWhenConnect);
 }
 
 void UserClientManager::writeToSocketErr(qintptr id)

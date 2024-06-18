@@ -275,10 +275,17 @@ bool StaClient::ifIsMyId(qintptr id) const
     return myClientId==id;
 }
 
-void StaClient::freshDeviceInfo()
+void StaClient::freshDevWhenConnect()
 {
-    getAllAvaPorts();
-    getAllDeviceNames();
+   freshDeviceInfo(true,false);
+}
+
+void StaClient::freshDeviceInfo(bool isPortChange,bool isBootLoaer)
+{
+    if(isPortChange)
+        getAllAvaPorts();
+    if(!isBootLoaer)
+        getAllDeviceNames();
 }
 
 

@@ -15,6 +15,12 @@
 
 typedef QSharedPointer<QList<PByteArr>> PBList;
 //负责建立下位机的连接，并发送数据（接口类）
+
+enum DeviceRunState{
+    BootLoader=0,
+    App=1
+};
+
 class CANConnection : public QObject
 {
     Q_OBJECT
@@ -30,7 +36,7 @@ public:
     const QString& getConnectName()const{return connectName;}
     bool checkConnectName(const QString& nm)const{return connectName==nm;}
     void enquequeDataToSend(QByteArray &data);
-
+    DeviceRunState appState=BootLoader;
 signals:
     void readyToRead();
     void recievedFrameData(PBList);
