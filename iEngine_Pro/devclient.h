@@ -27,6 +27,11 @@ typedef enum DevType:unsigned char{
     UNKNOWN=0xff
 }TagDeviceType;
 
+enum DeviceRunState{
+    BootLoader=0,
+    App=1
+};
+
 typedef std::function<int(QString&,PByteArr&)> MATCHFUNCTION;
 class QTimer;
 
@@ -72,6 +77,12 @@ public:
     bool getIsEnable()const{return m_isEnable;}
 
     void synvcDeviceTime();
+
+    bool getDevnameResult=false;
+    bool getFiremVersionResult=false;
+    bool getDevPortListResult=false;
+    bool getDevFunctionResult=false;
+    DeviceRunState appState=BootLoader;
 
 signals:
     void feedDogOverTime();

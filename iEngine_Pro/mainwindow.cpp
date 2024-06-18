@@ -328,7 +328,6 @@ void MainWindow::registerWinEvent()
 
 void MainWindow::creatMMapWritePort(int port)
 {
-    qDebug()<<"aaaaaaaaaaaaa";
     if(pMemBuffer) //已经创建了文件映射
     {
         //向共享内存中写入数据
@@ -358,7 +357,6 @@ void MainWindow::creatMMapWritePort(int port)
         IENGINE_SHARE_MEM* mem=static_cast<IENGINE_SHARE_MEM*>(pMemBuffer);
         mem->port=port;
         mem->isValid=true;
-        qDebug()<<"bbbbbbbbbbbbbbb";
     }
 }
 

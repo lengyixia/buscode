@@ -21,6 +21,8 @@ DevClient::DevClient(QString _name, CANCon::Connect_Type _type, const QString &a
      QObject(parent),m_DeviceName(_name),m_ConnectType(_type),udpAddress(address),udpPort(port),dogTimer(nullptr),
      is_Valid(false)
 {
+    if(_name!="BootLoader")
+        appState=App;
     if(_type==CANCon::Connect_Type::NET_UDP||_type==CANCon::Connect_Type::NET_ALL)
         startWatchDog();
     //创建连接
@@ -434,7 +436,7 @@ void DevClient::recDevData(PBList list)
                       continue;
                   arr.remove(arr.size()-10,10);
                   wizbusVersion=QString(arr);
-                  connection->getFiremVersionResult=true;
+                  getFiremVersionResult=true;
                   emit channelInfoChange(false,false);
                   continue;
               }
@@ -443,7 +445,7 @@ void DevClient::recDevData(PBList list)
                       continue;
                   arr.remove(arr.size()-10,10);
                   devFunction=*(int*)arr.data();
-                  connection->getDevFunctionResult=true;
+                  getDevFunctionResult=true;
                   //上位机可能发送  AF 80 B8命令
                   QString dname="";
                   analysisCommandAnswer(dname,data);
@@ -455,14 +457,14 @@ void DevClient::recDevData(PBList list)
                   if(arr.size()<10)
                       continue;
                   arr.remove(arr.size()-10,10);
-                  if(!arr.isEmpty()&&!connection->getDevnameResult)
+                  if(!arr.isEmpty()&&!getDevnameResult)
                   {
                       m_DeviceName=QString(arr).toLatin1();
                       if(m_DeviceName!="BootLoader")
                       {
-                        connection->appState= App;
+                        appState= App;
                       }
-                      connection->getDevnameResult=true;                      
+                      getDevnameResult=true;
                       emit channelInfoChange(false,m_DeviceName=="BootLoader");
                   }
                   /// @date: 2024.03.13 change by mahg
@@ -598,7 +600,7 @@ void DevClient::analisisCapabilityData(const QByteArray &data)
                 devType=EthGateWay;
             }
     }
-    connection->getDevPortListResult=true;
+    getDevPortListResult=true;
     /// @date: 2024.05.31 change by name
     /// @brief:
     emit channelInfoChange(true,false);

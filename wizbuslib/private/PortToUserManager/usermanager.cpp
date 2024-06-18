@@ -689,7 +689,6 @@ void* UserManager::getFibexFuncAddr(const char *name)
     }
 
     return gdl_GetProc(WizbusFibexHandle,name);
-
 }
 
 int UserManager::ClosePort(const std::string &port)
