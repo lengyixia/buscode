@@ -2,6 +2,8 @@
 #include "ui_cane2e.h"
 #include "projectobject.h"
 
+#include "wizbus_basic.h"
+#include "periodicmsgreceiver.h"
 
 CanE2e::CanE2e(QWidget *parent) :
     QDialog(parent),
@@ -11,6 +13,9 @@ CanE2e::CanE2e(QWidget *parent) :
     this->setWindowTitle(tr("E2E Settings"));
     ui->radioButton->setChecked(true);
     setWindowFlags(windowFlags() | Qt::Drawer);
+
+    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&CanE2e::onDataFrameReadyRead);
+
 }
 
 CanE2e::~CanE2e()
@@ -47,5 +52,37 @@ void CanE2e::on_buttonBox_accepted()
     AppSingleton<ProjectObject>::instance().e2ePram.init = init;
     AppSingleton<ProjectObject>::instance().e2ePram.xorout = xorout;
     AppSingleton<ProjectObject>::instance().e2ePram.Endian = ui->radioButton->isChecked()? 1:2;
+
 }
 
+
+void CanE2e::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
+{
+    //创建blf文件
+    int ret;
+    if(isfile){
+        wb_int8_t fibexPath[] = "E:/test/test.blf";
+
+        ret = wbCreatBlfLog(fibexPath,&m_blf);
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "wbCreatBlfLog ret :"<< ret;
+        isfile = false;
+    }
+
+    if(!m_blf) return;
+    for(const auto &frame : dataframes)
+    {
+        ret = wbWriteBlfLog(&m_blf,frame->rxMsg.get(),1);
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+    }
+}
+
+
+void CanE2e::on_pushButton_clicked()
+{
+    if (m_blf)
+    {
+        int ret = wbCloseBlfLog(&m_blf);
+        m_blf = nullptr;
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+    }
+}

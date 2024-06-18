@@ -9,6 +9,7 @@
 #include "usermanager.h"
 #include "icommunication.h"
 #include "factoryglobal.h"
+#include "binlog.h"
 
 //#define API_DEBUG
 using namespace wizbus;
@@ -518,4 +519,277 @@ int wbGetCycleMsgE2EOptionInHw(const wb_int8_t *chnName, wb_int16_t index, wb_ui
     }
     return ret;
 
+}
+
+//................................
+//write blf
+//can
+VBLCANMessage1 m_canFrm;
+VBLCANFDMessage64_1 m_canFdFrm;
+//lin
+VBLLINMessage2 m_linFrm;
+//fxr
+VBLFLEXRAYVFrReceiveMsgEx m_fxrFrm;
+//blf time;
+bool isfirstTime = true;
+long long firstTime = 0;
+
+enum FR_ASC_FRAME_FLAG {
+    FLAG_NULL_FRAME             = 0x000001,
+    FLAG_DATA_VALID             = 0x000002,
+    FLAG_SYNC_BIT               = 0x000004,
+    FLAG_STARTUP                = 0x000008,
+    FLAG_PAYLOAD_PREAMBLE       = 0x000010,
+    FLAG_RESERVED_BIT           = 0x000020,
+    FLAG_ASYNC_MONITORING       = 0x008000,
+    FLAG_PDU_EVENT              = 0x010000,
+    FLAG_PDU_VALID              = 0x020000,
+    FLAG_RAW_FRAME              = 0x080000,
+    FLAG_DYNAMIC_SEGMENT        = 0x100000,
+    FLAG_SEPARATE_LOGGING       = 0x200000,
+    FLAG_PDU_WITH_UPDATE_BIT    = 0x400000
+};
+
+int wbCreatBlfLog(const wb_int8_t *filePath, BLF_FILE_HANDLE *fileHandle)
+{
+    int m_bSuccess;
+
+    *fileHandle = BLCreateFile(filePath, GENERIC_WRITE);
+    if (INVALID_HANDLE_VALUE == fileHandle){
+        return -111;
+    }
+
+    m_bSuccess = BLSetApplication(*fileHandle, BL_APPID_UNKNOWN, 1, 0, 0);
+    m_bSuccess = m_bSuccess && BLSetWriteOptions(*fileHandle, 6, 0);
+
+    if (m_bSuccess == 0) {
+        BLCloseHandle(*fileHandle);
+        return -111;
+    }
+
+    //can
+    memset(&m_canFrm, 0, sizeof(VBLCANMessage1));
+    m_canFrm.mHeader.mBase.mSignature = BL_OBJ_SIGNATURE;
+    m_canFrm.mHeader.mBase.mHeaderSize = sizeof(m_canFrm.mHeader);
+    m_canFrm.mHeader.mBase.mHeaderVersion = 1;
+    m_canFrm.mHeader.mBase.mObjectType = BL_OBJ_TYPE_CAN_MESSAGE;
+    m_canFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
+    m_canFrm.mHeader.mBase.mObjectSize = sizeof(VBLCANMessage1);
+    memset(&m_canFdFrm, 0, sizeof(VBLCANFDMessage64_1));
+    m_canFdFrm.mHeader.mBase.mSignature = BL_OBJ_SIGNATURE;
+    m_canFdFrm.mHeader.mBase.mHeaderSize = sizeof(m_canFrm.mHeader);
+    m_canFdFrm.mHeader.mBase.mHeaderVersion = 1;
+    m_canFdFrm.mHeader.mBase.mObjectType = BL_OBJ_TYPE_CAN_FD_MESSAGE_64;
+    m_canFdFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
+    m_canFdFrm.mHeader.mBase.mObjectSize = sizeof(VBLCANFDMessage64_1);
+
+    //lin
+    memset(&m_linFrm,0,sizeof(VBLLINMessage2));
+    m_linFrm.mHeader.mBase.mSignature = BL_OBJ_SIGNATURE;
+    m_linFrm.mHeader.mBase.mHeaderSize = sizeof(m_linFrm.mHeader);
+    m_linFrm.mHeader.mBase.mHeaderVersion = 1;
+    m_linFrm.mHeader.mBase.mObjectType = BL_OBJ_TYPE_LIN_MESSAGE2;
+    m_linFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
+    m_linFrm.mHeader.mBase.mObjectSize = sizeof(VBLLINMessage2);
+
+    //fxr
+    memset(&m_fxrFrm,0,sizeof(VBLFLEXRAYVFrReceiveMsgEx));
+    m_fxrFrm.mHeader.mBase.mSignature = BL_OBJ_SIGNATURE;
+    m_fxrFrm.mHeader.mBase.mHeaderSize = sizeof(m_fxrFrm.mHeader);
+    m_fxrFrm.mHeader.mBase.mHeaderVersion = 1;
+    m_fxrFrm.mHeader.mBase.mObjectType = BL_OBJ_TYPE_FR_RCVMESSAGE_EX;
+    m_fxrFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
+    m_fxrFrm.mHeader.mBase.mObjectSize = sizeof(VBLFLEXRAYVFrReceiveMsgEx);
+
+    return 0;
+}
+
+unsigned char dataSize2Dlc(unsigned char dataSize)
+{
+    switch(dataSize)
+    {
+        case 0 ... 8: return dataSize;
+        case 12: return 9;
+        case 16: return 10;
+        case 20: return 11;
+        case 24: return 12;
+        case 32: return 13;
+        case 48: return 14;
+        case 64: return 15;
+        default: break;
+    }
+    return 0;
+}
+long long getTimestampFromTSP(TSP tsp)
+{
+    long long sec = tsp.time_t;
+    long long ms = tsp.millisecond;
+    long long us = tsp.microsecond;
+    //qint64 timestamp =  sec * 1000000000 + ms * 1000000 + us * 1000;
+    long long timestamp = sec * 1000000 + ms * 1000 + us;
+    return timestamp;
+}
+bool setCurrentTime(BLF_FILE_HANDLE m_blfFile,long long startTime)
+{
+    std::time_t time_t_format = static_cast<std::time_t>(startTime / 1000);
+    struct tm time_info;
+    gmtime_s(&time_info, &time_t_format);
+
+    SYSTEMTIME sysTime;
+    sysTime.wYear = time_info.tm_year + 1900;
+    sysTime.wMonth = time_info.tm_mon + 1;
+    sysTime.wDayOfWeek = time_info.tm_wday;
+    sysTime.wDay = time_info.tm_mday;
+    sysTime.wHour = time_info.tm_hour;
+    sysTime.wMinute = time_info.tm_min;
+    sysTime.wSecond = time_info.tm_sec;
+    sysTime.wMilliseconds = static_cast<WORD>(startTime % 1000);
+
+    bool succ = BLSetMeasurementStartTime(m_blfFile, &sysTime);
+
+    return succ;
+}
+
+int writeCanFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnIndex)
+{
+    if(isfirstTime)
+    {
+        setCurrentTime(fileHandle,getTimestampFromTSP(frame->m_timestamp.stamp)/1000);
+        isfirstTime = false;
+    }
+    bool m_bSuccess = true;
+    if(frame->option.CanOption.option & 0x80)//canfd
+    {
+        //写入blf日志进行存储的时间单位为纳秒，BusDataFrame中存储的项目时间为微秒，需要转换
+        m_canFdFrm.mHeader.mObjectTimeStamp = getTimestampFromTSP(frame->m_timestamp.stamp) * 1000;
+        m_canFdFrm.mChannel = chnIndex;
+        m_canFdFrm.mDLC = dataSize2Dlc(frame->dataLeng);
+        m_canFdFrm.mID = frame->m_Id.canId;
+        m_canFdFrm.mFlags = 0x1000;  //indicate the frame is CANFD
+        memcpy(m_canFdFrm.mData, frame->data, frame->dataLeng);
+        m_canFdFrm.mDir = frame->isTx ? 1 : 0;
+        m_canFdFrm.mBtrCfgArb = (frame->option.CanOption.option & 0x40) ? 1 : 0;//是否启用brs
+        m_bSuccess = m_bSuccess && BLWriteObject(fileHandle, &m_canFdFrm.mHeader.mBase);
+    }
+    else//canstd
+    {
+        m_canFrm.mHeader.mObjectTimeStamp = getTimestampFromTSP(frame->m_timestamp.stamp) * 1000;
+        m_canFrm.mChannel = chnIndex;
+        m_canFrm.mDLC = frame->dataLeng;
+        memcpy(m_canFrm.mData, frame->data, m_canFrm.mDLC);
+        m_canFrm.mID = frame->m_Id.canId;
+        unsigned char dir = frame->isTx ? 1 : 0;
+        m_canFrm.mFlags = CAN_MSG_FLAGS(dir, 0);
+        m_bSuccess = m_bSuccess && BLWriteObject(fileHandle, &m_canFrm.mHeader.mBase);
+    }
+
+    if(!m_bSuccess)
+    {
+        wbCloseBlfLog(&fileHandle);
+        return -113;
+    }
+
+    return 0;
+}
+
+int writeLinFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnIndex)
+{
+    if(isfirstTime)
+    {
+        setCurrentTime(fileHandle,getTimestampFromTSP(frame->m_timestamp.stamp)/1000);
+        isfirstTime = false;
+    }
+    bool m_bSuccess = true;
+    m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mID = frame->m_Id.linId.linId;
+    m_linFrm.mHeader.mObjectTimeStamp = getTimestampFromTSP(frame->m_timestamp.stamp) * 1000;
+    //qInfo() << "lin time : "<< m_linFrm.mHeader.mObjectTimeStamp;
+    m_linFrm.mDir = frame->isTx ? 1 : 0;
+    m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mDLC = frame->dataLeng;
+    memcpy(m_linFrm.mData,frame->data,frame->dataLeng);
+    m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mLinSynchFieldEvent.mLinBusEvent.mChannel = chnIndex;
+    m_bSuccess = m_bSuccess && BLWriteObject(fileHandle, &m_linFrm.mHeader.mBase);
+
+    if(! m_bSuccess)
+    {
+        wbCloseBlfLog(&fileHandle);
+        return -113;
+    }
+
+    return 0;
+}
+
+int writeFxrFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnIndex)
+{
+    if(isfirstTime)
+    {
+        setCurrentTime(fileHandle,getTimestampFromTSP(frame->m_timestamp.stamp)/1000);
+        isfirstTime = false;
+    }
+    bool m_bSuccess = true;
+
+    m_fxrFrm.mHeader.mObjectTimeStamp = getTimestampFromTSP(frame->m_timestamp.stamp) * 1000;
+    m_fxrFrm.mChannelMask = chnIndex;
+    m_fxrFrm.mChannel = m_fxrFrm.mChannelMask;
+    m_fxrFrm.mClusterNo = 0;
+    m_fxrFrm.mVersion = 2;
+    m_fxrFrm.mFrameId = frame->m_Id.flexrayId.slotId;
+    m_fxrFrm.mCycle = frame->option.FrOption.cycleCount;
+    m_fxrFrm.mDir = frame->isTx ? 1 : 0;
+    m_fxrFrm.mReservedW = 0;
+    m_fxrFrm.mData = 5;
+    m_fxrFrm.mHeaderCRC1 = 0;
+    m_fxrFrm.mHeaderCRC2 = 0;
+    m_fxrFrm.mByteCount = frame->dataLeng;
+    m_fxrFrm.mDataCount = m_fxrFrm.mByteCount;
+    memcpy(m_fxrFrm.mDataBytes,frame->data,frame->dataLeng);
+    m_fxrFrm.mFrameCRC = 0;
+    m_fxrFrm.mFrameLengthNS = 0;
+
+    unsigned int flag = 0;
+    flag |= FLAG_DATA_VALID;
+    flag |= FLAG_SEPARATE_LOGGING;
+    unsigned int pduFlag = flag;
+    pduFlag |= FLAG_PDU_EVENT;
+    pduFlag |= FLAG_PDU_VALID;
+    pduFlag &= ~FLAG_SEPARATE_LOGGING;
+    m_fxrFrm.mFrameFlags = pduFlag;
+    m_fxrFrm.mFrameId1 = frame->m_Id.flexrayId.slotId;
+    m_fxrFrm.mPDUOffset = 0;
+    m_bSuccess = m_bSuccess && BLWriteObject(fileHandle,&m_fxrFrm.mHeader.mBase);
+
+    m_fxrFrm.mFrameFlags = flag;
+    m_bSuccess = m_bSuccess && BLWriteObject(fileHandle,&m_fxrFrm.mHeader.mBase);
+
+    if(! m_bSuccess)
+    {
+        wbCloseBlfLog(&fileHandle);
+        return -113;
+    }
+
+    return 0;
+}
+
+int wbWriteBlfLog(BLF_FILE_HANDLE *fileHandle, const RxDataMessage* msg, int chnIndex)
+{
+    if(INVALID_HANDLE_VALUE == &fileHandle)
+        return -111;
+
+    if(msg->protocol == BusCAN)
+        return writeCanFrame(*fileHandle,msg,chnIndex);
+    else if(msg->protocol == BusLIN)
+        return writeLinFrame(*fileHandle,msg,chnIndex);
+    else if(msg->protocol == BusFLEXRAY)
+        return writeFxrFrame(*fileHandle,msg,chnIndex);
+    else return -112;
+
+    return 0;
+}
+
+int wbCloseBlfLog(BLF_FILE_HANDLE *fileHandle)
+{
+    if (INVALID_HANDLE_VALUE != *fileHandle) {
+        BLCloseHandle(*fileHandle);
+        *fileHandle = INVALID_HANDLE_VALUE;
+    }
+    return 0;
 }
