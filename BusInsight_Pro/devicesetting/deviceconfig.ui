@@ -230,7 +230,7 @@ QTreeWidget {
         </size>
        </property>
        <property name="currentIndex">
-        <number>2</number>
+        <number>0</number>
        </property>
        <widget class="QWidget" name="deviceInfo">
         <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -492,7 +492,7 @@ QTreeWidget {
                   </font>
                  </property>
                  <property name="text">
-                  <string>IP Address to be tested:</string>
+                  <string>ECU IP Address:</string>
                  </property>
                 </widget>
                </item>
@@ -719,7 +719,7 @@ QTreeWidget {
                   </font>
                  </property>
                  <property name="text">
-                  <string>Network Mask:</string>
+                  <string>Mask:</string>
                  </property>
                 </widget>
                </item>
@@ -780,7 +780,7 @@ QTreeWidget {
                   </font>
                  </property>
                  <property name="text">
-                  <string>Mask:</string>
+                  <string>ECU Mask:</string>
                  </property>
                 </widget>
                </item>
@@ -2081,9 +2081,9 @@ QTreeWidget {
                <property name="geometry">
                 <rect>
                  <x>0</x>
-                 <y>-74</y>
-                 <width>839</width>
-                 <height>1037</height>
+                 <y>0</y>
+                 <width>843</width>
+                 <height>941</height>
                 </rect>
                </property>
                <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -3676,12 +3676,12 @@ QTreeWidget {
                          </property>
                          <item>
                           <property name="text">
-                           <string>Whitelist</string>
+                           <string>White</string>
                           </property>
                          </item>
                          <item>
                           <property name="text">
-                           <string>Blacklist</string>
+                           <string>Black</string>
                           </property>
                          </item>
                         </widget>
@@ -4326,8 +4326,8 @@ QTreeWidget {
                 <rect>
                  <x>0</x>
                  <y>0</y>
-                 <width>839</width>
-                 <height>1096</height>
+                 <width>843</width>
+                 <height>1046</height>
                 </rect>
                </property>
                <layout class="QVBoxLayout" name="verticalLayout_11">
@@ -4706,12 +4706,12 @@ QTreeWidget {
                        </property>
                        <item>
                         <property name="text">
-                         <string>Whitelist</string>
+                         <string>White</string>
                         </property>
                        </item>
                        <item>
                         <property name="text">
-                         <string>Blacklist</string>
+                         <string>Black</string>
                         </property>
                        </item>
                       </widget>

@@ -44,6 +44,8 @@ private slots:
 
     int getSampleList(const QString &rChnName,wb_uint64_t rate,bool isDataField);
 
+    void handleCellDoubleClicked(int row, int column);
+
 private:
     Ui::DeviceConfig *ui;
 
@@ -158,6 +160,8 @@ private slots:
     void showGateWaySettingItem();
     void hideGateWaySettingItem();
 
+
+    void on_selfNegotiatingCheck_clicked();
 
 signals:
     void deviceNumChanged(const QString  names);
