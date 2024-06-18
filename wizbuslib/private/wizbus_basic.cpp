@@ -553,6 +553,8 @@ enum FR_ASC_FRAME_FLAG {
 int wbCreatBlfLog(const wb_int8_t *filePath, BLF_FILE_HANDLE *fileHandle)
 {
     int m_bSuccess;
+    isfirstTime = true;
+    firstTime = 0;
 
     *fileHandle = BLCreateFile(filePath, GENERIC_WRITE);
     if (INVALID_HANDLE_VALUE == fileHandle){
@@ -793,6 +795,8 @@ int wbCloseBlfLog(BLF_FILE_HANDLE *fileHandle)
     if (INVALID_HANDLE_VALUE != *fileHandle) {
         BLCloseHandle(*fileHandle);
         *fileHandle = INVALID_HANDLE_VALUE;
+        isfirstTime = false;
+        firstTime = 0;
     }
     return 0;
 }
