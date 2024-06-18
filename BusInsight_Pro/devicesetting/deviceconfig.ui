@@ -230,7 +230,7 @@ QTreeWidget {
         </size>
        </property>
        <property name="currentIndex">
-        <number>0</number>
+        <number>1</number>
        </property>
        <widget class="QWidget" name="deviceInfo">
         <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -2005,11 +2005,6 @@ QTreeWidget {
               <column>
                <property name="text">
                 <string>Len</string>
-               </property>
-              </column>
-              <column>
-               <property name="text">
-                <string>Data</string>
                </property>
               </column>
               <column>

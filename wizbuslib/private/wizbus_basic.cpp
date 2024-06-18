@@ -482,6 +482,7 @@ int wbSetCycleMsgE2EOptionInHw(const wb_int8_t *chnName, wb_int16_t index, wb_ui
         return ERR_FUNCTION_WRONG_PARAMIT;
     std::string name(chnName);
     wbByteArray data{0xd5};
+    data.emplace_back(index);
     data.emplace_back(enable);
     if(enable)
     {

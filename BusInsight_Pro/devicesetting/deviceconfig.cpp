@@ -1076,6 +1076,7 @@ void DeviceConfig::configureCyclicMessage()
                 memcpy(crcValueArray, res.constData(), res.size());
                 crcValue = crcValueArray;
             }
+            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << res.size() << res.toHex(' ');
             ret = wbSetCycleMsgE2EOptionInHw(rChnName.toLatin1().data(),i,isE2e,crcValue);
             if(ret != SUCCESS) qDebug() << __LINE__ << ret;
 
@@ -1098,6 +1099,7 @@ void DeviceConfig::e2eVerification(QByteArray &res, QByteArray data, quint32 id)
     quint16 init = AppSingleton<ProjectObject>::instance().e2ePram.init;
     quint16 xorout = AppSingleton<ProjectObject>::instance().e2ePram.xorout;
     quint16 Endian = AppSingleton<ProjectObject>::instance().e2ePram.Endian;
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << Endian;
 
     res.clear();
     quint16 dataId = id + 0xF800;
