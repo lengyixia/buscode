@@ -640,7 +640,7 @@ bool setCurrentTime(BLF_FILE_HANDLE m_blfFile,long long startTime)
     sysTime.wMonth = time_info.tm_mon + 1;
     sysTime.wDayOfWeek = time_info.tm_wday;
     sysTime.wDay = time_info.tm_mday;
-    sysTime.wHour = time_info.tm_hour;
+    sysTime.wHour = time_info.tm_hour + 8; //little question
     sysTime.wMinute = time_info.tm_min;
     sysTime.wSecond = time_info.tm_sec;
     sysTime.wMilliseconds = static_cast<WORD>(startTime % 1000);
@@ -654,14 +654,15 @@ int writeCanFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
 {
     if(isfirstTime)
     {
-        setCurrentTime(fileHandle,getTimestampFromTSP(frame->m_timestamp.stamp)/1000);
+        firstTime = getTimestampFromTSP(frame->m_timestamp.stamp);
+        setCurrentTime(fileHandle,firstTime/1000);
         isfirstTime = false;
     }
     bool m_bSuccess = true;
     if(frame->option.CanOption.option & 0x80)//canfd
     {
         //写入blf日志进行存储的时间单位为纳秒，BusDataFrame中存储的项目时间为微秒，需要转换
-        m_canFdFrm.mHeader.mObjectTimeStamp = getTimestampFromTSP(frame->m_timestamp.stamp) * 1000;
+        m_canFdFrm.mHeader.mObjectTimeStamp = (getTimestampFromTSP(frame->m_timestamp.stamp)) >= firstTime ?  (getTimestampFromTSP(frame->m_timestamp.stamp) - firstTime)*1000 : 0;
         m_canFdFrm.mChannel = chnIndex;
         m_canFdFrm.mDLC = dataSize2Dlc(frame->dataLeng);
         m_canFdFrm.mID = frame->m_Id.canId;
@@ -673,7 +674,7 @@ int writeCanFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
     }
     else//canstd
     {
-        m_canFrm.mHeader.mObjectTimeStamp = getTimestampFromTSP(frame->m_timestamp.stamp) * 1000;
+        m_canFrm.mHeader.mObjectTimeStamp = (getTimestampFromTSP(frame->m_timestamp.stamp)) >= firstTime ?  (getTimestampFromTSP(frame->m_timestamp.stamp) - firstTime)*1000 : 0;
         m_canFrm.mChannel = chnIndex;
         m_canFrm.mDLC = frame->dataLeng;
         memcpy(m_canFrm.mData, frame->data, m_canFrm.mDLC);
@@ -696,12 +697,13 @@ int writeLinFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
 {
     if(isfirstTime)
     {
-        setCurrentTime(fileHandle,getTimestampFromTSP(frame->m_timestamp.stamp)/1000);
+        firstTime = getTimestampFromTSP(frame->m_timestamp.stamp);
+        setCurrentTime(fileHandle,firstTime/1000);
         isfirstTime = false;
     }
     bool m_bSuccess = true;
     m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mID = frame->m_Id.linId.linId;
-    m_linFrm.mHeader.mObjectTimeStamp = getTimestampFromTSP(frame->m_timestamp.stamp) * 1000;
+    m_linFrm.mHeader.mObjectTimeStamp = (getTimestampFromTSP(frame->m_timestamp.stamp)) >= firstTime ?  (getTimestampFromTSP(frame->m_timestamp.stamp) - firstTime)*1000 : 0;
     //qInfo() << "lin time : "<< m_linFrm.mHeader.mObjectTimeStamp;
     m_linFrm.mDir = frame->isTx ? 1 : 0;
     m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mDLC = frame->dataLeng;
@@ -722,12 +724,13 @@ int writeFxrFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
 {
     if(isfirstTime)
     {
-        setCurrentTime(fileHandle,getTimestampFromTSP(frame->m_timestamp.stamp)/1000);
+        firstTime = getTimestampFromTSP(frame->m_timestamp.stamp);
+        setCurrentTime(fileHandle,firstTime/1000);
         isfirstTime = false;
     }
     bool m_bSuccess = true;
 
-    m_fxrFrm.mHeader.mObjectTimeStamp = getTimestampFromTSP(frame->m_timestamp.stamp) * 1000;
+    m_fxrFrm.mHeader.mObjectTimeStamp = (getTimestampFromTSP(frame->m_timestamp.stamp)) >= firstTime ?  (getTimestampFromTSP(frame->m_timestamp.stamp) - firstTime)*1000 : 0;
     m_fxrFrm.mChannelMask = chnIndex;
     m_fxrFrm.mChannel = m_fxrFrm.mChannelMask;
     m_fxrFrm.mClusterNo = 0;

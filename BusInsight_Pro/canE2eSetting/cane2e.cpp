@@ -14,8 +14,8 @@ CanE2e::CanE2e(QWidget *parent) :
     ui->radioButton->setChecked(true);
     setWindowFlags(windowFlags() | Qt::Drawer);
 
-    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&CanE2e::onDataFrameReadyRead);
-
+//    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&CanE2e::onDataFrameReadyRead);
+    ui->pushButton->hide();
 }
 
 CanE2e::~CanE2e()
@@ -52,7 +52,6 @@ void CanE2e::on_buttonBox_accepted()
     AppSingleton<ProjectObject>::instance().e2ePram.init = init;
     AppSingleton<ProjectObject>::instance().e2ePram.xorout = xorout;
     AppSingleton<ProjectObject>::instance().e2ePram.Endian = ui->radioButton->isChecked()? 1:2;
-
 }
 
 
