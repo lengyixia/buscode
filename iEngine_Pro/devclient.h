@@ -78,7 +78,7 @@ signals:
     void recievedChannelMessage(PLPChMessage channelMessage);
     void recievedChannelSetMessage(PChMessage chCmdMessage);
     void finishedWork();//工作结束信号
-    void channelInfoChange();
+    void channelInfoChange(bool isPortChange,bool isBootLoader);
     void recieveUpdateUnswer(UPGRADESTEP,quint8);//执行更新时的信号
     void devCommError(int errocode,bool isTx); //下位机通信失败
     void recvDeviceErrorCode(const QString& name,const PByteArr& errcode);

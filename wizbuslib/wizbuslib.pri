@@ -61,6 +61,18 @@ HEADERS += \
 
 LIBS += -lws2_32 -lshell32
 
+contains(QT_ARCH, i386){
+        message("32-bit")
+        PLAT= x86
+    } else {
+        message("64-bit")
+        PLAT= x64
+    }
+
+LIBS += -L$$PWD/shared/lib/$${PLAT} \
+        -lbinlog
+
+
 INCLUDEPATH += $$PWD/private
 INCLUDEPATH += $$PWD/private/CommiEngine
 INCLUDEPATH += $$PWD/private/CommVersionManager

@@ -271,7 +271,11 @@ void CANConnection::requestPowerList()
 
 void CANConnection::requestDeviceFirmWare()
 {
-    QByteArray arr("\xaf\x80\x92");
+    QByteArray arr("\xaf\x80");
+    if(appState==App)
+        arr.append(0x92);
+    else
+        arr.append(0x91);
     Wizbus4CommProtocol::packDataToDev(arr,0,false,false,0);
     write(arr);
 }

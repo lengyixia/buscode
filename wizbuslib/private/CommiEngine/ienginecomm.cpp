@@ -87,13 +87,11 @@ bool IEngineConnect::readPortFromFile(uint16_t &port)
         }
         return false;
 }
-#include <iostream>
 bool IEngineConnect::readPortFromShanm(uint16_t &port)
 {
       HANDLE hMap = ::OpenFileMapping(FILE_MAP_READ, 0, IENGINE_SHARED_MEMERY_NAME.c_str());
       if(nullptr==hMap)
       {
-          std::cout<<"read mmap error"<<std::endl;
           return false;
       }
       void* pMemBuffer = ::MapViewOfFile(hMap, FILE_MAP_READ, 0, 0, 0);

@@ -88,7 +88,7 @@ bool DevClient::setAlias(BusType protocol, int channel, const QString &alis)
     connection->enquequeDataToSend(save);
     //--------------------------------------------
 
-    emit channelInfoChange();
+    emit channelInfoChange(true,false);
     return true;
 }
 
@@ -141,7 +141,7 @@ void DevClient::changeEnable()
 {
     m_isEnable=!m_isEnable;
     connection->setEnable(m_isEnable);
-    emit channelInfoChange();
+    emit channelInfoChange(true,false);
     QByteArray arr("\xAF\x80\xA2");
     arr.append(m_isEnable?0x0C:0x1F);
     connection->enquequeDataToSend(arr);
@@ -435,6 +435,7 @@ void DevClient::recDevData(PBList list)
                   arr.remove(arr.size()-10,10);
                   wizbusVersion=QString(arr);
                   connection->getFiremVersionResult=true;
+                  emit channelInfoChange(false,false);
                   continue;
               }
               if(iscommand&&command==0xb8){
@@ -457,7 +458,12 @@ void DevClient::recDevData(PBList list)
                   if(!arr.isEmpty()&&!connection->getDevnameResult)
                   {
                       m_DeviceName=QString(arr).toLatin1();
-                      connection->getDevnameResult=true;
+                      if(m_DeviceName!="BootLoader")
+                      {
+                        connection->appState= App;
+                      }
+                      connection->getDevnameResult=true;                      
+                      emit channelInfoChange(false,m_DeviceName=="BootLoader");
                   }
                   /// @date: 2024.03.13 change by mahg
                   /// @brief:上位机可能发送  af80a5命令
@@ -595,7 +601,7 @@ void DevClient::analisisCapabilityData(const QByteArray &data)
     connection->getDevPortListResult=true;
     /// @date: 2024.05.31 change by name
     /// @brief:
-    emit channelInfoChange();
+    emit channelInfoChange(true,false);
 }
 
 void DevClient::analisisUpgradeRespData(const PByteArr& arr)
