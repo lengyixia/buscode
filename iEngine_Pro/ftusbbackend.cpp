@@ -366,25 +366,25 @@ void FTUSBBackend::requestDeviceInfo()
     requestDevInfoTime=new QTimer(this);
     requestDevInfoTime->callOnTimeout(this,
                                       [&](){
-                                          if(getDevPortListResult&&getFiremVersionResult
-                                              &&getDevnameResult)
-                                          {
-                                              requestDevInfoTime->stop();
-                                              requestDevInfoTime->deleteLater();
-                                              requestDevInfoTime=nullptr;
-                                              return;
-                                          }
+        if(m_parent->getDevPortListResult&&m_parent->getFiremVersionResult
+                &&m_parent->getDevnameResult)
+        {
+            requestDevInfoTime->stop();
+            requestDevInfoTime->deleteLater();
+            requestDevInfoTime=nullptr;
+            return;
+        }
 
-                                          if(!getFiremVersionResult)
-                                              requestDeviceFirmWare();
-                                          if(!getDevPortListResult)
-                                              requestPowerList();
-                                          if(!getDevnameResult)
-                                              requestDeviceName();
-                                      });
-        requestDeviceFirmWare();
-        requestPowerList();
-        requestDeviceName();
+        if(!m_parent->getFiremVersionResult)
+            requestDeviceFirmWare();
+        if(!m_parent->getDevPortListResult)
+            requestPowerList();
+        if(!m_parent->getDevnameResult)
+            requestDeviceName();
+    });
+    requestDeviceFirmWare();
+    requestPowerList();
+    requestDeviceName();
     requestDevInfoTime->start(500);
     setDeviceTime();
 }

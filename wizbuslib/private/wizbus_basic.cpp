@@ -558,7 +558,7 @@ int wbCreatBlfLog(const wb_int8_t *filePath, BLF_FILE_HANDLE *fileHandle)
 
     *fileHandle = BLCreateFile(filePath, GENERIC_WRITE);
     if (INVALID_HANDLE_VALUE == fileHandle){
-        return -111;
+        return ERR_BLF_CREATE_FAIL;
     }
 
     m_bSuccess = BLSetApplication(*fileHandle, BL_APPID_UNKNOWN, 1, 0, 0);
@@ -566,7 +566,7 @@ int wbCreatBlfLog(const wb_int8_t *filePath, BLF_FILE_HANDLE *fileHandle)
 
     if (m_bSuccess == 0) {
         BLCloseHandle(*fileHandle);
-        return -111;
+        return ERR_BLF_CREATE_FAIL;
     }
 
     //can
@@ -603,7 +603,7 @@ int wbCreatBlfLog(const wb_int8_t *filePath, BLF_FILE_HANDLE *fileHandle)
     m_fxrFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
     m_fxrFrm.mHeader.mBase.mObjectSize = sizeof(VBLFLEXRAYVFrReceiveMsgEx);
 
-    return 0;
+    return SUCCESS;
 }
 
 unsigned char dataSize2Dlc(unsigned char dataSize)
@@ -688,11 +688,11 @@ int writeCanFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
 
     if(!m_bSuccess)
     {
-        wbCloseBlfLog(&fileHandle);
-        return -113;
+        wbCloseBlfLog(fileHandle);
+        return ERR_BLF_WRITE_FRAME;
     }
 
-    return 0;
+    return SUCCESS;
 }
 
 int writeLinFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnIndex)
@@ -715,11 +715,11 @@ int writeLinFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
 
     if(! m_bSuccess)
     {
-        wbCloseBlfLog(&fileHandle);
-        return -113;
+        wbCloseBlfLog(fileHandle);
+        return ERR_BLF_WRITE_FRAME;
     }
 
-    return 0;
+    return SUCCESS;
 }
 
 int writeFxrFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnIndex)
@@ -767,36 +767,50 @@ int writeFxrFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
 
     if(! m_bSuccess)
     {
-        wbCloseBlfLog(&fileHandle);
-        return -113;
+        wbCloseBlfLog(fileHandle);
+        return ERR_BLF_WRITE_FRAME;
     }
 
-    return 0;
+    return SUCCESS;
 }
 
-int wbWriteBlfLog(BLF_FILE_HANDLE *fileHandle, const RxDataMessage* msg, int chnIndex)
+int wbWriteBlfLog(BLF_FILE_HANDLE fileHandle, const RxDataMessage* msg, int chnIndex)
 {
-    if(INVALID_HANDLE_VALUE == &fileHandle)
-        return -111;
+    if(INVALID_HANDLE_VALUE == fileHandle)
+        return ERR_BLF_CREATE_FAIL;
 
     if(msg->protocol == BusCAN)
-        return writeCanFrame(*fileHandle,msg,chnIndex);
+        return writeCanFrame(fileHandle,msg,chnIndex);
     else if(msg->protocol == BusLIN)
-        return writeLinFrame(*fileHandle,msg,chnIndex);
+        return writeLinFrame(fileHandle,msg,chnIndex);
     else if(msg->protocol == BusFLEXRAY)
-        return writeFxrFrame(*fileHandle,msg,chnIndex);
-    else return -112;
+        return writeFxrFrame(fileHandle,msg,chnIndex);
+    else return ERR_BLF_FRAME_TYPE;
 
-    return 0;
+    return SUCCESS;
 }
 
-int wbCloseBlfLog(BLF_FILE_HANDLE *fileHandle)
+int wbCloseBlfLog(BLF_FILE_HANDLE fileHandle)
 {
-    if (INVALID_HANDLE_VALUE != *fileHandle) {
-        BLCloseHandle(*fileHandle);
-        *fileHandle = INVALID_HANDLE_VALUE;
+    if (INVALID_HANDLE_VALUE != fileHandle) {
+        BLCloseHandle(fileHandle);
         isfirstTime = false;
-        firstTime = 0;
+        firstTime = SUCCESS;
     }
-    return 0;
+    return SUCCESS;
+}
+
+int wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle, wb_uint32_t id, wb_uint8_t *data, wb_uint16_t dataLen, wb_uint64_t time, wb_uint8_t isTx, wb_uint16_t option, wb_uint8_t protocol, int chnIndex)
+{
+    RxDataMessage msg;
+    msg.m_Id.msgid = id;
+    memcpy(msg.data, data, dataLen);
+    msg.dataLeng = dataLen;
+    msg.option.CanOption.option = option >> 8;
+    msg.option.CanOption.frameType = option;
+    msg.isTx = isTx;
+    msg.protocol = (PROTOCOL)protocol;
+    msg.m_timestamp.alltime = time;
+
+    return wbWriteBlfLog(fileHandle,&msg,chnIndex);
 }

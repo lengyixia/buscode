@@ -323,11 +323,11 @@ void XilinxUsbBackend::requestDeviceInfo()
     requestDevInfoTime=new QTimer(this);
     requestDevInfoTime->callOnTimeout(this,
                                       [&](){
-        if(getDevnameResult&&getFiremVersionResult)
+        if(m_parent->getDevnameResult&&m_parent->getFiremVersionResult)
         {
-            if(appState==App)
+            if(m_parent->appState==App)
             {
-                if(!getDevPortListResult)
+                if(!m_parent->getDevPortListResult)
                     requestPowerList();
                 else
                 {
@@ -355,11 +355,11 @@ void XilinxUsbBackend::requestDeviceInfo()
                 requestDevInfoTime=nullptr;
             }
         }
-        if(!getDevnameResult)
+        if(!m_parent->getDevnameResult)
             requestDeviceName();//获取设备名
-        if(!getFiremVersionResult&&getDevnameResult)
+        if(!m_parent->getFiremVersionResult&&m_parent->getDevnameResult)
             requestDeviceFirmWare();
-        if(!getDevFunctionResult)
+        if(!m_parent->getDevFunctionResult)
             requestDeviceFunction();
     });
     requestDeviceName();//获取设备名

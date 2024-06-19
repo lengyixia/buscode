@@ -1,5 +1,5 @@
 QT -= gui
-QT += network
+QT -= core
 
 TEMPLATE = lib
 DEFINES += DYDOIP_LIBRARY
@@ -35,3 +35,5 @@ unix {
 !isEmpty(target.path): INSTALLS += target
 
 include($$PWD/../common.pri)
+
+LIBS += -lws2_32 -lshell32

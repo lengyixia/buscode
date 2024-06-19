@@ -676,6 +676,8 @@ void* UserManager::getFibexFuncAddr(const char *name)
         {
           wizbusLibDllPath=GetDynamicLibraryPath();
         }
+        //设置动态库搜索路径
+        SetDllDirectoryW(wizbusLibDllPath.c_str());
         std::wstring frfibexLibPath=wizbusLibDllPath+L"\\\wizbus_frfibex_lib.dll";
         std::wcout<<"dll path:"<<frfibexLibPath<<std::endl;
 
@@ -689,7 +691,6 @@ void* UserManager::getFibexFuncAddr(const char *name)
     }
 
     return gdl_GetProc(WizbusFibexHandle,name);
-
 }
 
 int UserManager::ClosePort(const std::string &port)
