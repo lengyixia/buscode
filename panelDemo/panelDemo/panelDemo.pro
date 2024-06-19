@@ -18,7 +18,6 @@ DEFINES += QT_DEPRECATED_WARNINGS
 SOURCES += \
     DragableTreeWidget.cpp \
     DropableGraphicsView.cpp \
-    DropableWidget.cpp \
     PanelPropertyEditorDialog.cpp \
     PanelScene.cpp \
     PanelWindow.cpp \
@@ -26,6 +25,7 @@ SOURCES += \
     lasaLog.cpp \
     main.cpp \
     panelWidget/MoveableLabel.cpp \
+    panelWidget/ProgressBar.cpp \
     panelWidget/edge.cpp \
     panelWidget/gaugecar.cpp \
     panelWidget/pixtiem.cpp
@@ -34,13 +34,13 @@ SOURCES += \
 HEADERS += \
     DragableTreeWidget.h \
     DropableGraphicsView.h \
-    DropableWidget.h \
     PanelPropertyEditorDialog.h \
     PanelScene.h \
     PanelWindow.h \
     basicsettingdialog.h \
     lasaLog.h \
     panelWidget/MoveableLabel.h \
+    panelWidget/ProgressBar.h \
     panelWidget/edge.h \
     panelWidget/gaugecar.h \
     panelWidget/pixtiem.h
@@ -48,7 +48,8 @@ HEADERS += \
 
 FORMS += \
     PanelPropertyEditorDialog.ui \
-    PanelWindow.ui
+    PanelWindow.ui \
+    panelWidget/ProgressBar.ui
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

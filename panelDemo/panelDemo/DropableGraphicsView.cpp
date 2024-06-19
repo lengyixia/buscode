@@ -1,11 +1,14 @@
 #include "DropableGraphicsView.h"
 #include"lasaLog.h"
 #include"panelWidget/MoveableLabel.h"
+#include"panelWidget/ProgressBar.h"
+
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QGraphicsScene>
 #include <QGraphicsItem>
 #include <QPainter>
+#include<QProgressBar>
 
 DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *parent)
     : QGraphicsView(scene, parent), gr_scene(scene), edge_enable(false), drag_edge(nullptr), drag_start_item(nullptr)
@@ -57,16 +60,17 @@ void DropableGraphicsView::addItem()
     static_cast<PanelScene *>(gr_scene)->addNode(proxyWidget);
 }
 
-void DropableGraphicsView::keyPressEvent(QKeyEvent *event) {
-    if (event->key() == Qt::Key_N) {
-        GraphicItem *item = new GraphicItem(gr_scene);
-        item->setPos(0, 0);
-        static_cast<PanelScene *>(gr_scene)->addNode(item);
-    }
-    if (event->key() == Qt::Key_E) {
-        edge_enable = !edge_enable;
-    }
-}
+//void DropableGraphicsView::keyPressEvent(QKeyEvent *event) {
+//    if (event->key() == Qt::Key_N) {
+//        GraphicItem *item = new GraphicItem(gr_scene);
+//        item->setPos(0, 0);
+//        static_cast<PanelScene *>(gr_scene)->addNode(item);
+//    }
+//    if (event->key() == Qt::Key_E) {
+//        edge_enable = !edge_enable;
+//    }
+//    QWidget::keyPressEvent(event);
+//}
 
 //void DropableGraphicsView::mousePressEvent(QMouseEvent *event)
 //{
@@ -184,12 +188,10 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
     {
         event->acceptProposedAction();
     }
-
 }
 
 void DropableGraphicsView::dropEvent(QDropEvent *event)
 {
-    qDebug()<<"dropEvent";
     if (event->mimeData()->text() == "Custom Item")
     {
         QPointF pos = mapToScene(event->pos());
@@ -223,22 +225,14 @@ void DropableGraphicsView::dropEvent(QDropEvent *event)
     else
     {
         QPointF pos = mapToScene(event->pos());
-        // 创建 QGraphicsProxyWidget 并将自定义 QWidget 设置为其子部件
-        auto item=new MoveableLabel(event->mimeData()->text());
-        item->setStyleSheet("background-color: rgb(85, 255, 255);");
-        item->resize(100,100);
+        auto item=new ProgressBar;
         auto proxyWidget = gr_scene->addWidget(item);
         proxyWidget->setPos(pos);
-
+        connect(item,&ProgressBar::removeItem,[&]()
+        {
+            gr_scene->removeItem(gr_scene->focusItem());
+        });
         event->acceptProposedAction();
-
-        //        QPointF pos = mapToScene(event->pos());
-        //        // 创建 QGraphicsProxyWidget 并将自定义 QWidget 设置为其子部件
-        //        CustomGraphicsProxyWidget *proxyWidget = new CustomGraphicsProxyWidget(gr_scene);
-        //        proxyWidget->setPos(pos);
-        //        // 将 QGraphicsProxyWidget 添加到场景
-        //        static_cast<PanelScene *>(gr_scene)->addNode(proxyWidget);
-        //        event->acceptProposedAction();
     }
 }
 

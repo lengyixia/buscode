@@ -8,7 +8,7 @@ enum class PanelProperty{
     Width,
     Height
 };
-MoveableLabel::MoveableLabel(const QString& widgetName,QWidget *parent) :QLabel(parent)
+MoveableLabel::MoveableLabel(const QString& widgetName,QWidget *parent) :QTextEdit(parent)
   , m_drawPoint(0, 0)
   , m_mousePoint(0, 0)
   , m_isMousePress(0)
@@ -16,7 +16,7 @@ MoveableLabel::MoveableLabel(const QString& widgetName,QWidget *parent) :QLabel(
 
 {
 setContextMenuPolicy(Qt::CustomContextMenu);
-setText(m_widgetName);
+//setText(m_widgetName);
 }
 
 //void MoveableLabel::paintEvent(QPaintEvent *)
@@ -54,7 +54,9 @@ setText(m_widgetName);
 
 void MoveableLabel::mouseMoveEvent(QMouseEvent *event)
 {
+    if(m_isMousePress==true)
     move(mapToParent(event->pos())-m_mousePoint);
+    QWidget::mouseMoveEvent(event);
 }
 
 void MoveableLabel::mousePressEvent(QMouseEvent *event)
@@ -80,6 +82,7 @@ void MoveableLabel::mousePressEvent(QMouseEvent *event)
         });
         menu.exec(QCursor::pos());
     }
+    QWidget::mousePressEvent(event);
 }
 
 void MoveableLabel::mouseReleaseEvent(QMouseEvent *event)
@@ -93,6 +96,7 @@ void MoveableLabel::mouseReleaseEvent(QMouseEvent *event)
         update();
     }
     if (event->button() == Qt::LeftButton) m_isMousePress = false;
+    QWidget::mouseReleaseEvent(event);
 }
 
 void MoveableLabel::wheelEvent(QWheelEvent *event)

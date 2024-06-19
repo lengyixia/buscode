@@ -4,8 +4,10 @@
 #include <QMouseEvent>
 #include <QPixmap>
 #include <QPainter>
+#include<QProgressBar>
+#include<QTextEdit>
 
-class MoveableLabel :public QLabel
+class MoveableLabel :public QTextEdit
 {
     Q_OBJECT
 public:
