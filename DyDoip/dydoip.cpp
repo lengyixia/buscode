@@ -22,11 +22,6 @@ void setConnectECUDirectly(bool enable, char *ip, int port)
   client->setUserConnectInfo(enable,ip,port);
 }
 
-int requestVehicleId(int type, DeviceInfo *info)
-{
-
-}
-
 int getDeviceInfo(DeviceInfo *info)
 {
 
@@ -35,4 +30,9 @@ int getDeviceInfo(DeviceInfo *info)
 int sendRequestWaitResponse(int serviceId, char *requestData, int *ackType, char *response, int responseLen, int *realResponseLen)
 {
 
+}
+
+void setUdpWorkMode(int type, char *address, int port)
+{
+   client->setUdpWorkMode(type,QString(address),port);
 }

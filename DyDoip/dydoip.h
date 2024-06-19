@@ -22,12 +22,16 @@ void DYDOIP_EXPORT dopIpExit();
 
 void DYDOIP_EXPORT setConnectECUDirectly(bool enable,char* ip,int port=13400);
 void DYDOIP_EXPORT setDoipAddress(int srcAddr,int targetAddr);
+
 /**
- * @brief requestVehicleId
- * @param type:0;广播，1：单播，2：组播
- * @return
+ * @brief setUdpWorkMode  设置UDP的工作方式，UDP主要用来发现车辆信息
+ * @param type   type:0;广播，1：单播，2：组播; 当为单播和组播时，需提供ip地址
+ * @param address
+ * @param port
  */
-int DYDOIP_EXPORT requestVehicleId(int type,DeviceInfo* info);
+void DYDOIP_EXPORT setUdpWorkMode(int type,char* address=nullptr,int port=13400);
+
+int DYDOIP_EXPORT requestVehicleId(DeviceInfo* info);
 
 int DYDOIP_EXPORT getDeviceInfo(DeviceInfo* info);
 

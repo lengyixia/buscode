@@ -1,6 +1,6 @@
 ﻿#include "prot_iso13400.h"
 #include <QNetworkDatagram>
-#include "doipadu.h"
+
 #include <QDataStream>
 #include <QNetworkInterface>
 #include <QObject>
@@ -9,16 +9,22 @@
 #include <QTimer>
 #include <QDebug>
 #include <QThread>
+#include <qabstractsocket.h>
 
 PCliet client=nullptr;
 
 DoIPClient::DoIPClient(QObject *parent)
     :QObject(parent)
 {
-    scanNetWorkInterfaces();
+    //建立的一个UDP,用来收听车辆广播发送的数据
     m_udpSocket = new QUdpSocket(this);
     m_udpSocket->bind(m_remotePort,QUdpSocket::ShareAddress);
     connect(m_udpSocket, &QUdpSocket::readyRead, this, &DoIPClient::readPendingUDPDatagrams);
+
+    m_tcpSocket = new QTcpSocket(this);
+    connect(m_tcpSocket, &QTcpSocket::connected, this, &DoIPClient::tcpConnected);
+    connect(m_tcpSocket, &QTcpSocket::disconnected, this, &DoIPClient::tcpDisConnected);
+    connect(m_tcpSocket, &QTcpSocket::readyRead, this, &DoIPClient::readPendingTCPDatagrams);
 }
 
 DoIPClient::~DoIPClient()
@@ -50,57 +56,9 @@ void DoIPClient::destructTCPSocket()
     }
 }
 
-void DoIPClient::constructUDPSocket()
+void DoIPClient::scanNetWorkInterfaces(QList<QHostAddress>& addr)
 {
-    if (isMultcastsig)
-    {
-
-        m_udpSocket->joinMulticastGroup(QHostAddress(m_remoteIp));
-        connect(m_udpSocket, &QUdpSocket::readyRead, this, &DoIPClient::readPendingUDPDatagrams);
-    }
-    else
-    {
-        if (!m_udpSocket) {
-            m_udpSocket = new QUdpSocket(this);
-            m_udpSocket->bind(m_bindAddress, DOIP_PORT_UDP_DISCOVERY);
-            connect(m_udpSocket, &QUdpSocket::readyRead, this, &DoIPClient::readPendingUDPDatagrams);
-        }
-    }
-}
-
-void DoIPClient::constructTCPSocket()
-{
-    if (!m_tcpSocket) {
-        m_tcpSocket = new QTcpSocket(this);
-        connect(m_tcpSocket, &QTcpSocket::connected, this, &DoIPClient::tcpConnected);
-        // connect(m_tcpSocket, &QTcpSocket::disconnected, this, &DoIPClient::tcpDisConnected);
-        connect(m_tcpSocket, &QTcpSocket::readyRead, this, &DoIPClient::readPendingTCPDatagrams);
-        m_tcpSocket->bind(m_bindAddress);
-    }
-}
-
-
-void DoIPClient::bindUDPSocket()
-{
-    destructUDPSocket();
-    constructUDPSocket();
-}
-
-void DoIPClient::bindTCPSocket()
-{
-    destructTCPSocket();
-    constructTCPSocket();
-}
-
-void DoIPClient::scanNetWorkInterfaces()
-{
-    m_allIPv4Addresses.clear();
-    auto addresses = QNetworkInterface::allAddresses();
-    for (auto& item : addresses) {
-        if (item.protocol() == QAbstractSocket::IPv4Protocol) {
-            m_allIPv4Addresses.append(item);
-        }
-    }
+    addr = QNetworkInterface::allAddresses();
 }
 
 void DoIPClient::setUserConnectInfo(bool enable, char *ip, int port)
@@ -122,7 +80,6 @@ quint16 DoIPClient::gotTargetAddress()
 
 void DoIPClient::sendRawData(const QByteArray &ba)
 {
-    checkConnection();
     m_tcpSocket->write(ba);
 }
 
@@ -161,44 +118,59 @@ void DoIPClient::sendRoutingActivationRequest()
 {
     QByteArray data;
     buildRoutingActivationRequest(data);
-    if (m_isTcpConnected) {
+    if (m_tcpSocket->state()==QTcpSocket::ConnectedState) {
         m_tcpSocket->write(data);
     }
 }
 
+void refreshAvailableInterfaces(QList<QNetworkAddressEntry>& m_interface)
+{
+    QList<QNetworkInterface> allInterfaces = QNetworkInterface::allInterfaces();
+    for(auto& interface : allInterfaces) {
+        if ((interface.flags() & QNetworkInterface::IsUp) \
+            && (interface.flags() & QNetworkInterface::IsRunning)) {
+
+            QList<QNetworkAddressEntry> entries = interface.addressEntries();
+            //There are two ip s in one entry, one is ipv4, the other one is ipv6
+            for (auto entry : entries) {
+                if (!entry.broadcast().isNull()) {
+                    m_interface.append(std::move(entry));
+                }
+            }
+        }
+    }
+}
 
 void DoIPClient::sendVehicleIdentificationRequest()
 {
-    if (m_rebuilConnection) {
-        bindUDPSocket();
-        bindTCPSocket();
-        m_rebuilConnection = false;
-    }
 
     if (m_udpSocket) {
         QByteArray header = buildDoIPHeader(DOIP_GENERIC_HEADER_VERSION, DOIP_GENERIC_HEADER_VERSION^0xFF, DOIPAdu::DOIP_PT_VID_REQ, 0);
         int udpwritten=-1;
-        /// @date: 2023.09.15 change by ly
-        /// @brief: UDP socket add multicast function
-        if (isMultcastsig)
+        switch ((UdpCastType)udpMode) {
+        case Broadcast:
         {
-            QHostAddress addr(m_remoteIp);
-            udpwritten = m_udpSocket->writeDatagram(header, addr, m_remotePort);
-        }
-        else
-        {
-            if(!m_UseManuset)
-                udpwritten = m_udpSocket->writeDatagram(header, QHostAddress::Broadcast, DOIP_PORT_UDP_DISCOVERY);
-            else //we can't use broadcast and must give a target addr when use gateway
-            {
-                QHostAddress addr(m_remoteIp);
-                udpwritten = m_udpSocket->writeDatagram(header, addr, m_remotePort);
+            QList<QNetworkAddressEntry> m_interface;
+            refreshAvailableInterfaces(m_interface);
+            for (auto& entry : m_interface) {
+                QHostAddress hostAddr = entry.broadcast();
+                udpwritten = m_udpSocket->writeDatagram(header,hostAddr, udpDetectPort);
             }
         }
-
-
-
-        if (udpwritten) {
+            break;
+        case SingleCast://单播
+        {
+            udpwritten = m_udpSocket->writeDatagram(header,QHostAddress(udpdetectAddr) , udpDetectPort);
+        }
+            break;
+        case MultiCast:
+        {
+           udpwritten=m_udpSocket->writeDatagram(header,QHostAddress(groupAddr) ,udpDetectPort);
+        }
+        default:
+            break;
+        }
+        if (udpwritten==header.size()) {
             qDebug() << "udp write successfull";
         } else {
             qDebug() << "udp write failed";
@@ -207,19 +179,9 @@ void DoIPClient::sendVehicleIdentificationRequest()
 
 }
 
-void DoIPClient::setInterfaceIndex(int index)
+void DoIPClient::tcpConnected()
 {
-    m_loopTimer.stop();
-
-    emit sigEntityIsReady(false);
-    m_isDeviceActived = false;
-    m_isTcpConnected = false;
-    m_isAnnounceMentAlready = false;
-
-    QHostAddress newAddress = m_allIPv4Addresses.at(index);
-    m_interfaceIndex = index;
-    m_rebuilConnection = true;
-    m_bindAddress = newAddress;
+    isTcpConnect=true;
 }
 
 void DoIPClient::parseReceivedData(const QByteArray &data)
@@ -276,17 +238,6 @@ void DoIPClient::parseReceivedData(const QByteArray &data)
         if (payloadData.size() < FutureActionIndex + FutureActionLength) return;
         QByteArray furthureAction = payloadData.mid(FutureActionIndex, FutureActionLength);
 
-        m_isAnnounceMentAlready = true;
-        m_loopTimer.stop();
-        emit sigGotUdpAnnounceMents();
-        if (!m_isTcpConnected) {
-            if (connectTcp()) {
-                m_isTcpConnected = true;
-                sendRoutingActivationRequest();
-            } else {
-                qDebug() << "tcp connect failed";
-            }
-        }
     }
         break;
     /*
@@ -309,7 +260,6 @@ void DoIPClient::parseReceivedData(const QByteArray &data)
         notify.NotificationType = CONFIRM;
         notify.N_Resut = N_OK;
         notify.MessageData = udsData;
-        emit recvDoipDiagnoseMsg(notify);
         break;
     }
 
@@ -333,22 +283,12 @@ void DoIPClient::parseReceivedData(const QByteArray &data)
         notify.NotificationType = INDICATION;
         notify.N_Resut = N_OK;
         notify.MessageData = udsData;
-        emit recvDoipDiagnoseMsg(notify);
 
         break;
     }        
     case DOIPAdu::DOIP_PT_RA_RSP:
     {
         qDebug()<<"DOIP_PT_RA_RSP";
-        // QByteArray teLogicAddress = payloadData.mid(0, 2);
-        // QByteArray entityLogicAddress = payloadData.mid(2, 2);
-        // QByteArray routingActionRespCode = payloadData.mid(4, 1);
-        // QByteArray reservedISObytes = payloadData.mid(5, 4);
-        // if (payloadData.size() > 9) {
-        //     QByteArray reservedOEM = payloadData.mid(9);
-        // }
-        m_isDeviceActived = true;
-        emit sigEntityIsReady(true);
          break;
     }
     case DOIPAdu::DOIP_PT_ALIVE_CHECK_RSP:
@@ -368,22 +308,11 @@ void DoIPClient::parseReceivedData(const QByteArray &data)
     }
 }
 
-void DoIPClient::startTcpConnection()
-{    
-    if (!m_isTcpConnected) {
-       sendRoutingActivationRequest();
-    }
-}
-
 quint16 DoIPClient::getTargetAddress() const
 {
     return m_targetAddress;
 }
 
-void DoIPClient::startBroadCastRequestVehicleId()
-{
-    m_loopTimer.start();
-}
 
 void DoIPClient::setTargetAddress(const quint16 &targetAddress)
 {
@@ -407,8 +336,13 @@ QList<QHostAddress> DoIPClient::getAllIPv4Addresses() const
 
 bool DoIPClient::connectTcp()
 {
-    m_tcpSocket->connectToHost(m_entityAddress, DOIP_PORT_TCP_DATA);
-    return m_tcpSocket->waitForConnected(10000);
+    if(m_tcpSocket->state()==QTcpSocket::ConnectedState)
+        return true;
+    if(m_UseUserIp)
+        m_tcpSocket->connectToHost(QHostAddress(m_remoteIp), m_remotePort);
+    else
+        m_tcpSocket->connectToHost(QHostAddress(detectRemoteIp), detectRemotePort);
+    return m_tcpSocket->waitForConnected(3000);
 }
 
 QByteArray DoIPClient::getGID() const
@@ -447,56 +381,53 @@ void DoIPClient::readPendingTCPDatagrams()
     parseReceivedData(data);
 }
 
-void DoIPClient::tcpConnected()
-{
-    m_isTcpConnected = true;
-}
 
 void DoIPClient::tcpDisConnected()
 {
-    m_isAnnounceMentAlready = false;
-    m_isTcpConnected = false;
-    m_isDeviceActived = false;
-    emit sigEntityIsReady(false);
-}
-
-bool DoIPClient::isDeviceActived() const
-{
-    return m_isDeviceActived;
-}
-
-void DoIPClient::checkConnection()
-{
-    if (!m_isAnnounceMentAlready) {
-        m_rebuilConnection = true;
-        m_loopTimer.start();
-        while (!m_isDeviceActived || !m_isAnnounceMentAlready || !m_isTcpConnected) {
-            QThread::msleep(100);
-            QApplication::processEvents();
-        }
-    }
+    isTcpConnect=false;
+    isDiagnosticReady=false;
 }
 
 void DoIPClient::closeConnection()
 {
-    m_loopTimer.stop();
     destructUDPSocket();
     destructTCPSocket();
 
-    m_isAnnounceMentAlready = false;
-    m_isTcpConnected = false;
-    m_isDeviceActived = false;
-    emit sigEntityIsReady(false);
+    isDiagnosticReady = false;
 }
 
-void DoIPClient::directConnectHost(const QString &hostIp)
+void DoIPClient::setUdpWorkMode(int mode, const QString &addr, int port)
 {
-    destructTCPSocket();
-    m_tcpSocket = new QTcpSocket(this);
-    m_tcpSocket->connectToHost(hostIp, DOIP_PORT_TCP_DATA);
-    connect(m_tcpSocket, &QTcpSocket::connected, this, &DoIPClient::tcpConnected);
-    connect(m_tcpSocket, &QTcpSocket::readyRead, this, &DoIPClient::readPendingTCPDatagrams);
+    udpMode=UdpCastType(mode);
+    udpdetectAddr=addr;
+    udpDetectPort=port;
+   m_udpSocket->bind(port,QUdpSocket::ShareAddress);
+    switch (udpMode) {
+    case Broadcast:
+        if(!groupAddr.isEmpty())
+        {
+            m_udpSocket->leaveMulticastGroup(QHostAddress(groupAddr));
+            groupAddr.clear();
+        }
+        break;
+    case SingleCast:
+        if(!groupAddr.isEmpty())
+        {
+            m_udpSocket->leaveMulticastGroup(QHostAddress(groupAddr));
+            groupAddr.clear();
+        }
+        break;
+    case MultiCast:
+    {
+        m_udpSocket->joinMulticastGroup(QHostAddress(addr));
+        groupAddr=addr;
+    }
+        break;
+    default:
+        break;
+    }
 }
+
 
 int DoIPClient::send(const QByteArray &data)
 {
