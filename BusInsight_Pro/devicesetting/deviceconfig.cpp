@@ -1271,6 +1271,13 @@ void DeviceConfig::initCycMsgPage()
 
     // 通用的信号连接逻辑，减少重复代码 (jyq)
     auto connectTypeCb = [](QComboBox *typeCb, QCheckBox *brsCb, QComboBox *dataLen, QTableWidgetItem *dataItem) {
+        connect(brsCb,&QCheckBox::clicked,[typeCb,brsCb](){
+            if(typeCb->currentText()=="CAN STD")
+            {
+                brsCb->setChecked(false);
+            }
+        });
+
         QObject::connect(typeCb, &QComboBox::currentTextChanged, [brsCb](const QString &text) {
             if (text == "CAN STD")
             {
@@ -1330,16 +1337,6 @@ void DeviceConfig::initCycMsgPage()
         dataItem->setFlags(dataItem->flags() & ~Qt::ItemIsEditable);  // 设置为不可编辑
         // 连接信号槽
         connectTypeCb(typeCb, brsCb, dataLen, dataItem);
-
-//        connect(dataButton, &QPushButton::clicked, [this, dataItem]() {
-//            QByteArray byteArray = QByteArray::fromHex(dataItem->text().remove(' ').toUtf8());
-//            HexEditDialog dialog(&byteArray, this);
-
-//            if (dialog.exec() == QDialog::Rejected) {
-//                QString editedText = QString::fromUtf8(byteArray.toHex());
-//                dataItem->setText(editedText);
-//            }
-//        });
     }
     // 连接双击事件到槽函数
     connect(ui->tblPeriodicMsg, &QTableWidget::cellDoubleClicked, this, &DeviceConfig::handleCellDoubleClicked);
