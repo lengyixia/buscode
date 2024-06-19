@@ -477,16 +477,17 @@ WB_SHARED_EXPORT int    wbRecvMsgByHandle(const WB_HANDLE handle,
 
 
 typedef void* BLF_FILE_HANDLE;
+
 //creat blf file
 WB_SHARED_EXPORT int    wbCreatBlfLog(const wb_int8_t *filePath,
-                                   BLF_FILE_HANDLE* fileHandle
+                                   BLF_FILE_HANDLE *fileHandle
                                    );
 //write blf log
-WB_SHARED_EXPORT int    wbWriteBlfLog(BLF_FILE_HANDLE fileHandle,
-                                      RxDataMessage* msg,
-                                      wb_uint16_t msgNum);
+WB_SHARED_EXPORT int    wbWriteBlfLog(BLF_FILE_HANDLE *fileHandle,
+                                      const RxDataMessage* msg,
+                                      int chnIndex);
 //close blf log
-WB_SHARED_EXPORT int    wbCloseBlfLog(BLF_FILE_HANDLE fileHandle);
+WB_SHARED_EXPORT int    wbCloseBlfLog(BLF_FILE_HANDLE *fileHandle);
 
 #ifdef __cplusplus
 } // extern "C"

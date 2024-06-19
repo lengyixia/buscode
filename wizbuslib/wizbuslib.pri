@@ -1,5 +1,6 @@
 INCLUDEPATH += $$PWD
 INCLUDEPATH += $$PWD/third-party/concurrentqueue
+INCLUDEPATH += $$PWD/third-party/include/binlog
 DEPENDPATH  += $$PWD
 
 
@@ -56,7 +57,9 @@ HEADERS += \
     $$PWD/publicheader/wizbus_flexray.h \
     $$PWD/publicheader/wizbus_lin.h \
     $$PWD/publicheader/wizbus_message.h \
-    $$PWD/publicheader/wizbus_types.h \
+    $$PWD/publicheader/wizbus_types.h \ \
+    $$PWD/third-party/include/binlog/binlog.h \
+    $$PWD/third-party/include/binlog/binlog_objects.h
 
 
 LIBS += -lws2_32 -lshell32

@@ -7,6 +7,8 @@
 #include "projectobject.h"
 #include "appsingleton.h"
 
+#include "busdataframe.h"
+
 namespace Ui {
 class CanE2e;
 }
@@ -22,9 +24,14 @@ public:
 
 private slots:
     void on_buttonBox_accepted();
+    void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+
+    void on_pushButton_clicked();
 
 private:
     Ui::CanE2e *ui;
+    WB_HANDLE m_blf;
+    bool isfile = true;
 };
 
 #endif // CANE2E_H
