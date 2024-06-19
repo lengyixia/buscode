@@ -22,17 +22,34 @@ void setConnectECUDirectly(bool enable, char *ip, int port)
   client->setUserConnectInfo(enable,ip,port);
 }
 
-int requestVehicleId(int type, DeviceInfo *info)
+int getDeviceInfo(VehicleInfo *info)
 {
-
+  return   client->getVehicleInfo(info);
 }
 
-int getDeviceInfo(DeviceInfo *info)
+void setUdpWorkMode(int type, char *address, int port)
 {
-
+   client->setUdpWorkMode(type,string(address),port);
 }
 
-int sendRequestWaitResponse(int serviceId, char *requestData, int *ackType, char *response, int responseLen, int *realResponseLen)
+int requestVehicleId()
 {
+    client->sendVehicleIdentificationRequest();
+    return 0;
+}
+
+int sendRequestWaitResponse(int serviceId, char *requestData, int requestDataLen, int *ackType, char *response, int responseLen, int *realResponseLen)
+{
+  ByteArray  requestDataArr;
+  requestDataArr.emplace_back(serviceId);
+  requestDataArr.insert(requestDataArr.end(),requestData,requestData+requestDataLen);
+
+
+  ByteArray responseArray;
+  int tp;
+
+  int ret=0;
+
+  return 0;
 
 }

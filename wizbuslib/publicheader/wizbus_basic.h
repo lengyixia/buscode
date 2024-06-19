@@ -487,7 +487,8 @@ WB_SHARED_EXPORT int    wbWriteBlfLog(BLF_FILE_HANDLE fileHandle,
                                       const RxDataMessage* msg,
                                       int chnIndex);
 //write blf logEs
-WB_SHARED_EXPORT int    wbWriteBlfLogEs(BLF_FILE_HANDLE fileHandle,
+
+WB_SHARED_EXPORT int    wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle,
                                         wb_uint32_t id,
                                         wb_uint8_t* data,
                                         wb_uint16_t dataLen,

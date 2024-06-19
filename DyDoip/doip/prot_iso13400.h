@@ -2,12 +2,18 @@
 #define PROT_ISO13400_H
 /// @date: 2023.08.30 change by name
 /// @brief:
-#include <QHostAddress>
-#include <qtimer.h>
-#include <QSharedPointer>
 
-class QTcpSocket;
-class QUdpSocket;
+#include "doipadu.h"
+#include "DyDoip_global.h"
+#include <memory>
+#include <WinSock2.h>
+#include <Windows.h>
+#include <vector>
+#include <string>
+#include <thread>
+
+using namespace std;
+
 
 #define GIDIndex 25
 #define GIDLength 6
@@ -21,6 +27,7 @@ class QUdpSocket;
 #define LOGICAddressLength 2
 #define FutureActionIndex 31
 #define FutureActionLength 1
+
 
 
 typedef enum {
@@ -42,114 +49,108 @@ typedef enum {
     N_ERROR,                // sender and receiver
 } N_Result_t;
 
+typedef enum {
+  Broadcast=0,
+  SingleCast,
+  MultiCast
+}UdpCastType;
+
+typedef std::vector<char> ByteArray;
 typedef struct {
-    quint32 id;
+    UINT32 id;
     NetworkNotificationType_t NotificationType;
     N_Result_t N_Resut;
-    QByteArray MessageData;
+    ByteArray MessageData;
 } NetworkNotification_t;
 
-class DoIPClient : public QObject
-{
-    Q_OBJECT
-public:
-    explicit DoIPClient(QObject *parent = nullptr);
-    ~DoIPClient();
-    void setSourceAddress(uint16_t sa);
-    quint16 gotTargetAddress();
-    void setInterfaceIndex(int index);
-    void scanNetWorkInterfaces();
 
+
+class DoIPClient
+{
+public:
+    explicit DoIPClient();
+    ~DoIPClient();
+    void setSourceAddress(UINT16 sa);
+    UINT16 getTargetAddress();
     void setUserConnectInfo(bool enable,char* ip,int port);
 
-    int send(const QByteArray &data);
+    int sendTcpData(const ByteArray &data);
+    int sendUdpData(const ByteArray &data);
 
-    bool isDeviceActived() const;
-    QByteArray getVIN() const;
-    QByteArray getLogicAddress() const;
-    QByteArray getEID() const;
-    QByteArray getGID() const;
-    QList<QHostAddress> getAllIPv4Addresses() const;
-    int getInterfaceIndex() const;
-    quint16 getSourceAddress() const;
-    void setTargetAddress(const quint16 &targetAddress);
-    quint16 getTargetAddress() const;
+    ByteArray getVIN() const;
+    ByteArray getLogicAddress() const;
+    ByteArray getEID() const;
+    ByteArray getGID() const;
 
-    void startBroadCastRequestVehicleId();
+    UINT16 getSourceAddress() const;
+    void setTargetAddress(const UINT16 &targetAddress);
+    UINT16 getTargetAddress() const;
     void closeConnection();
+    void setUdpWorkMode(int mode,const std::string& addr,int port);
+    int getVehicleInfo(VehicleInfo* info);
+    int sendDoipdataWaitResp(const ByteArray& req,int& ackType,ByteArray& response);
 
-signals:
-    void sigGotUdpAnnounceMents();
-    void sigEntityIsReady(bool);   
-    void recvDoipDiagnoseMsg(NetworkNotification_t msg);
-
-public slots:
-    void sendRawData(const QByteArray &ba);
     void sendRoutingActivationRequest();
     void sendVehicleIdentificationRequest();
-
-private slots:
-    void tcpConnected();
-    void tcpDisConnected();
-    void readPendingUDPDatagrams();
-    void readPendingTCPDatagrams();
 
 private:
     void destructUDPSocket();
     void destructTCPSocket();
-    void constructUDPSocket();
-    void constructTCPSocket();
-
-    void checkConnection();
+    void buildDefaultUdpSocket();
+    void rebuildUdpSocket();
+    bool buildTcpSocket();
+    void recvUdpData();
+    void recvTcpData();
     bool connectTcp();
-    void bindTCPSocket();
-    void bindUDPSocket();
-    void buildRoutingActivationRequest(QByteArray &data);
-    void buildDoipAliveCheck(QByteArray &data);
-    QByteArray buildDoIPHeader(quint8 version, quint8 inverseVersion, quint16 msgType, quint32 payLoadLen);
-    void parseReceivedData(const QByteArray &data);
+    void buildRoutingActivationRequest(ByteArray &data);
+    void buildDoipAliveCheck(ByteArray &data);
+    ByteArray buildDoIPHeader(UINT8 version, UINT8 inverseVersion, UINT16 msgType, UINT32 payLoadLen);
+    void parseReceivedData(const ByteArray &data);
+    int tryReadyForDiagnose();
 
-    void startTcpConnection();
+    SOCKET m_udpSocket = INVALID_SOCKET;
+    SOCKET m_tcpSocket = INVALID_SOCKET;
+    fd_set rxfd;
 
-    QTcpSocket *m_tcpSocket = nullptr;
-    QUdpSocket *m_udpSocket = nullptr;
+    std::thread ReadDataThread;
 
-    bool m_isDeviceActived = false;
-    bool m_isTcpConnected = false;
-    bool m_isAnnounceMentAlready = false;
     int m_interfaceIndex = -1;
 
-    QList<QHostAddress> m_allIPv4Addresses;
+    UINT16 m_sourceAddress = 0x0e80;
+    UINT16 m_targetAddress = 0;
+    UINT16 m_payLoadType = 0;
+    UINT32 m_payLoadLen = 0;
 
-    QHostAddress m_bindAddress;
-    quint16 m_sourceAddress = 0x0e80;
-    quint16 m_targetAddress = 0;
-    quint16 m_payLoadType = 0;
-    quint32 m_payLoadLen = 0;
-    bool m_rebuilConnection = true;
-
-    QByteArray m_VIN;
-    QByteArray m_logicAddress;
-    QByteArray m_EID;
-    QByteArray m_GID;
-
-    QTimer m_loopTimer;
-
-    int m_internals = 1000;
-    bool m_entityIsAlive = false;
+    ByteArray m_VIN;
+    ByteArray m_logicAddress;
+    ByteArray m_EID;
+    ByteArray m_GID;
 
     /// @date: 2022.11.30 change by mahg
     /// @brief:add manuset Remote Ip addr
     bool m_UseUserIp=false;
-    QString m_remoteIp;
-    quint16 m_remotePort=13400;
+    string m_remoteIp;
+    UINT16 m_remotePort=DOIP_PORT_TCP_DATA;
 
-    QString detectRemoteIp; //自动监测到的ip
-    quint16 detectRemotePort;//自动监测到的port
+    string detectRemoteIp; //自动监测到的ip
+    UINT16 detectRemotePort;//自动监测到的port
+
+    bool isTcpConnect=false;
+    bool isDiagnosticReady=false; //当建立tcp连接并进行路由激活后为真
+
+    UdpCastType udpMode=Broadcast;
+    string udpdetectAddr;
+    int udpDetectPort=13400;
+    string groupAddr="";//组播地址
+
+    bool isVehicleDetectd=false;
+
+    ByteArray udpRecvBuffer;
+    ByteArray tcpRecvBuffer;
 
 };
 
-typedef QSharedPointer<DoIPClient> PCliet;
+typedef std::shared_ptr<DoIPClient> PCliet;
 
 extern PCliet client;
 
