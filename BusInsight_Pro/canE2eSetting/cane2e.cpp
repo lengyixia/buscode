@@ -70,7 +70,7 @@ void CanE2e::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame
     if(!m_blf) return;
     for(const auto &frame : dataframes)
     {
-        ret = wbWriteBlfLog(&m_blf,frame->rxMsg.get(),1);
+        ret = wbWriteBlfLog(m_blf,frame->rxMsg.get(),1);
         qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
     }
 }
@@ -80,7 +80,7 @@ void CanE2e::on_pushButton_clicked()
 {
     if (m_blf)
     {
-        int ret = wbCloseBlfLog(&m_blf);
+        int ret = wbCloseBlfLog(m_blf);
         m_blf = nullptr;
         qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
     }
