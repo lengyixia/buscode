@@ -1,0 +1,31 @@
+#pragma once
+#include"PanelScene.h"
+#include <QMainWindow>
+
+namespace Ui {
+class PanelWindow;
+}
+
+class PanelWindow : public QMainWindow
+{
+    Q_OBJECT
+
+public:
+    explicit PanelWindow(QWidget *parent = nullptr);
+    ~PanelWindow();
+
+private:
+    Ui::PanelWindow *ui;
+    QAction *m_runAct = nullptr;
+    QAction *m_loadAct = nullptr;
+    QAction *m_saveAct = nullptr;
+    PanelScene *scene = nullptr;
+
+    void initToolBar();
+
+private slots:
+    void onRunActTriggered();
+    void onLoadActTriggered();
+    void on_action_Show_triggered();
+};
+
