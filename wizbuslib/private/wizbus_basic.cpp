@@ -774,27 +774,26 @@ int writeFxrFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
     return 0;
 }
 
-int wbWriteBlfLog(BLF_FILE_HANDLE *fileHandle, const RxDataMessage* msg, int chnIndex)
+int wbWriteBlfLog(BLF_FILE_HANDLE fileHandle, const RxDataMessage* msg, int chnIndex)
 {
-    if(INVALID_HANDLE_VALUE == &fileHandle)
+    if(INVALID_HANDLE_VALUE == fileHandle)
         return -111;
 
     if(msg->protocol == BusCAN)
-        return writeCanFrame(*fileHandle,msg,chnIndex);
+        return writeCanFrame(fileHandle,msg,chnIndex);
     else if(msg->protocol == BusLIN)
-        return writeLinFrame(*fileHandle,msg,chnIndex);
+        return writeLinFrame(fileHandle,msg,chnIndex);
     else if(msg->protocol == BusFLEXRAY)
-        return writeFxrFrame(*fileHandle,msg,chnIndex);
+        return writeFxrFrame(fileHandle,msg,chnIndex);
     else return -112;
 
     return 0;
 }
 
-int wbCloseBlfLog(BLF_FILE_HANDLE *fileHandle)
+int wbCloseBlfLog(BLF_FILE_HANDLE fileHandle)
 {
-    if (INVALID_HANDLE_VALUE != *fileHandle) {
-        BLCloseHandle(*fileHandle);
-        *fileHandle = INVALID_HANDLE_VALUE;
+    if (INVALID_HANDLE_VALUE != fileHandle) {
+        BLCloseHandle(fileHandle);
         isfirstTime = false;
         firstTime = 0;
     }

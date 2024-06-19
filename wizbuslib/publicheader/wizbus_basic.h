@@ -483,11 +483,11 @@ WB_SHARED_EXPORT int    wbCreatBlfLog(const wb_int8_t *filePath,
                                    BLF_FILE_HANDLE *fileHandle
                                    );
 //write blf log
-WB_SHARED_EXPORT int    wbWriteBlfLog(BLF_FILE_HANDLE *fileHandle,
+WB_SHARED_EXPORT int    wbWriteBlfLog(BLF_FILE_HANDLE fileHandle,
                                       const RxDataMessage* msg,
                                       int chnIndex);
 //close blf log
-WB_SHARED_EXPORT int    wbCloseBlfLog(BLF_FILE_HANDLE *fileHandle);
+WB_SHARED_EXPORT int    wbCloseBlfLog(BLF_FILE_HANDLE fileHandle);
 
 #ifdef __cplusplus
 } // extern "C"
