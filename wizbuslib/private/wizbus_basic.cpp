@@ -800,19 +800,17 @@ int wbCloseBlfLog(BLF_FILE_HANDLE fileHandle)
     return SUCCESS;
 }
 
-int wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle, MessageID id, wb_uint8_t *data, wb_uint16_t dataLen, TIMESTAMP time, wb_uint8_t isTx, OPTION option, PROTOCOL protocol, int chnIndex)
+int wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle, wb_uint32_t id, wb_uint8_t *data, wb_uint16_t dataLen, wb_uint64_t time, wb_uint8_t isTx, wb_uint16_t option, wb_uint8_t protocol, int chnIndex)
 {
     RxDataMessage msg;
-    msg.m_Id = id;
+    msg.m_Id.msgid = id;
     memcpy(msg.data, data, dataLen);
     msg.dataLeng = dataLen;
-    msg.option = option;
+    msg.option.CanOption.option = option >> 8;
+    msg.option.CanOption.frameType = option;
     msg.isTx = isTx;
-    msg.protocol = protocol;
-    msg.m_timestamp = time;
+    msg.protocol = (PROTOCOL)protocol;
+    msg.m_timestamp.alltime = time;
 
     return wbWriteBlfLog(fileHandle,&msg,chnIndex);
 }
-
-
-

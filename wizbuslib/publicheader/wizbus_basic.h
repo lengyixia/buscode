@@ -487,14 +487,15 @@ WB_SHARED_EXPORT int    wbWriteBlfLog(BLF_FILE_HANDLE fileHandle,
                                       const RxDataMessage* msg,
                                       int chnIndex);
 //write blf logEs
+
 WB_SHARED_EXPORT int    wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle,
-                                        MessageID id,
+                                        wb_uint32_t id,
                                         wb_uint8_t* data,
                                         wb_uint16_t dataLen,
-                                        TIMESTAMP time,
+                                        wb_uint64_t time,
                                         wb_uint8_t isTx,
-                                        OPTION option,
-                                        PROTOCOL protocol,
+                                        wb_uint16_t option,
+                                        wb_uint8_t protocol,
                                         int chnIndex);
 
 //close blf log

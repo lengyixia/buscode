@@ -54,7 +54,6 @@ void CanE2e::on_buttonBox_accepted()
     AppSingleton<ProjectObject>::instance().e2ePram.Endian = ui->radioButton->isChecked()? 1:2;
 }
 
-
 void CanE2e::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
 {
     //创建blf文件
@@ -71,15 +70,15 @@ void CanE2e::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame
     for(const auto &frame : dataframes)
     {
 //        ret = wbWriteBlfLog(m_blf,frame->rxMsg.get(),1);
-        ret = wbWriteBlfLogEs(m_blf,frame->rxMsg.get()->m_Id,
-                              frame->rxMsg.get()->data,
-                              frame->rxMsg.get()->dataLeng,
-                              frame->rxMsg.get()->m_timestamp,
-                              frame->rxMsg.get()->isTx,
-                              frame->rxMsg.get()->option,
-                              frame->rxMsg.get()->protocol,
-                              1);
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+//        ret = wbWriteBlfLogEs(m_blf,frame->rxMsg.get()->m_Id.msgid,
+//                              frame->rxMsg.get()->data,
+//                              frame->rxMsg.get()->dataLeng,
+//                              frame->rxMsg.get()->m_timestamp.alltime,
+//                              frame->rxMsg.get()->isTx,
+//                              frame->rxMsg.get()->option.CanOption,
+//                              0,
+//                              1);
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret << PROTOCOL::BusCAN;;
     }
 }
 
