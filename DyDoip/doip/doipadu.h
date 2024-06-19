@@ -2,8 +2,6 @@
 #define DOIPADU_H
 /// @date: 2023.08.30 change by name
 /// @brief:
-#include <QObject>
-
 #define DOIP_PORT_TCP_DATA                     13400
 #define DOIP_PORT_UDP_DISCOVERY                13400
 #define DOIP_PORT_UDP_TEST_EQUIPMENT_REQUEST   0
@@ -13,8 +11,7 @@
 #define DOIP_VIN_LENGTH                        17
 #define DOIP_EID_LENGTH                        6
 #define DOIP_GID_LENGTH                        6
-
-
+#include <cstdint>
 
 class DOIPAdu
 {

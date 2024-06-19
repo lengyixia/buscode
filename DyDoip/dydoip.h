@@ -2,15 +2,6 @@
 #define DYDOIP_H
 
 #include "DyDoip_global.h"
-typedef struct tagDeviceInfo{
-    int status;
-    char VIN[128];
-    char EID[128];
-    char GID[128];
-    int logicAddr;
-    char ecuIpAddr[128];
-    int ecuPort;
-}DeviceInfo;
 
 #ifdef __cplusplus
 extern "C" {
@@ -31,12 +22,13 @@ void DYDOIP_EXPORT setDoipAddress(int srcAddr,int targetAddr);
  */
 void DYDOIP_EXPORT setUdpWorkMode(int type,char* address=nullptr,int port=13400);
 
-int DYDOIP_EXPORT requestVehicleId(DeviceInfo* info);
+int DYDOIP_EXPORT requestVehicleId();
 
-int DYDOIP_EXPORT getDeviceInfo(DeviceInfo* info);
+int DYDOIP_EXPORT getDeviceInfo(VehicleInfo* info);
 
 int DYDOIP_EXPORT sendRequestWaitResponse(int serviceId,//服务id
                                           char* requestData,//请求的数据
+                                          int requestDataLen,//请求的数据长度
                                           int * ackType, //响应类型
                                           char* response,//接收回复数据的数组
                                           int responseLen,//数组长度

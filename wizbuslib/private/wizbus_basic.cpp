@@ -800,7 +800,7 @@ int wbCloseBlfLog(BLF_FILE_HANDLE fileHandle)
     return SUCCESS;
 }
 
-int wbWriteBlfLogEs(BLF_FILE_HANDLE fileHandle, MessageID id, wb_uint8_t *data, wb_uint16_t dataLen, TIMESTAMP time, wb_uint8_t isTx, OPTION option, PROTOCOL protocol, int chnIndex)
+int wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle, MessageID id, wb_uint8_t *data, wb_uint16_t dataLen, TIMESTAMP time, wb_uint8_t isTx, OPTION option, PROTOCOL protocol, int chnIndex)
 {
     RxDataMessage msg;
     msg.m_Id = id;
