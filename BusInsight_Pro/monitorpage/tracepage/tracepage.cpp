@@ -105,9 +105,21 @@ void TracePage::initToolBar()
     connect(clearAct,&QAction::triggered,this,&TracePage::onClearActTriggered);
 
     //暂停
-    m_pauseAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_pause.png"),tr("Pause/Resume"));
+    m_pauseAct = toolBar->addAction(QIcon(":/resource/trace/stop.png"),tr("Pause"));
     m_pauseAct->setCheckable(true);
-
+    connect(m_pauseAct,&QAction::triggered,[&]()
+    {
+        if(m_pauseAct->isChecked())
+        {
+            m_pauseAct->setIcon(QIcon(":/resource/trace/start.png"));
+            m_pauseAct->setToolTip(tr("Resume"));
+        }
+        else
+        {
+            m_pauseAct->setIcon(QIcon(":/resource/trace/stop.png"));
+            m_pauseAct->setToolTip(tr("Pause"));
+        }
+    });
     toolBar->addSeparator();
 
     //查询数据

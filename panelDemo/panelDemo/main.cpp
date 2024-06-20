@@ -7,6 +7,6 @@ int main(int argc, char *argv[])
     //qInstallMessageHandler(outputMessage);//安装日志输出函数
     QApplication a(argc, argv);
     PanelWindow w;
-    w.show();
+    w.showMaximized();
     return a.exec();
 }

@@ -9,6 +9,7 @@ PanelWindow::PanelWindow(QWidget *parent) :
     ui->setupUi(this);
 
     initToolBar();
+    ui->treeWidget->expandAll();
 }
 
 PanelWindow::~PanelWindow()
