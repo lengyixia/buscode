@@ -899,11 +899,13 @@ void EcuWidget::setLinBaudrate()
 
         if (!ok || baudrate < 1000 || baudrate > 20000) {
             QMessageBox::information(this,tr("lin波特率范围提示"),tr("请输入有效的波特率!"));
+
         }
     }
     auto ret{wbSetLinBaudrate(ui->comboBox_curLinPort->currentText().toLatin1().data(),
                               baudrate)};
-    //        sainfo<<"lin的rate"<<ret;
+    sainfo<<"br:"<<baudrate;
+//            sainfo<<"lin的rate"<<ret;
     if(ret!=0)
     {
         QMessageBox::information(this,tr("lin波特率设置提示"),tr("设置失败，请重试!"));
