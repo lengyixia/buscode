@@ -56,29 +56,10 @@ void ProgressBar::setValuePos(Qt::Alignment alignment)
 
 void ProgressBar::setOrientation(Qt::Orientation orientation)
 {
-//    ui->verticalLayout->removeWidget(ui->label_text);
-//    ui->verticalLayout->removeWidget(ui->progressBar);
-//    if(orientation==Qt::Horizontal)
-//    {
-//        auto hLayout= new QHBoxLayout(this) ;
-//        hLayout->addWidget(ui->progressBar);
-//        hLayout->addWidget(ui->label_text);
-//        //ui->verticalLayout->deleteLater();
-//        this->setLayout(hLayout);
-//    }
-//    else if(orientation==Qt::Vertical)
-//    {
-//        auto vLayout= new QVBoxLayout(this) ;
-//        vLayout->addWidget(ui->progressBar);
-//        vLayout->addWidget(ui->label_text);
-//       // ui->verticalLayout->deleteLater();
-//        this->setLayout(vLayout);
-//    }
     ui->progressBar->setOrientation(orientation);
     ui->progressBar->setTextVisible(true);
     ui->progressBar->setTextDirection(QProgressBar::BottomToTop);
     ui->progressBar->setValue(15);
-
 }
 
 void ProgressBar::setDecimalPlace(const int &place)
@@ -95,8 +76,8 @@ void ProgressBar::addPropToEditor()
     mp_editor->addColor(tr("Text Color"),m_textColor);
     mp_editor->addInt(tr("Width"),width());
     mp_editor->addInt(tr("Height"),height());
-    mp_editor->addEnum(tr("Value Pos"),ui->progressBar->alignment());
-    mp_editor->addEnum(tr("Orientation"),ui->progressBar->orientation());
+    mp_editor->addEnum(tr("Value Pos"),(int)ui->progressBar->alignment());
+    mp_editor->addEnum(tr("Orientation"),(int)ui->progressBar->orientation());
     mp_editor->addInt(tr("Decimal Place"),m_decimalPlace);
 }
 

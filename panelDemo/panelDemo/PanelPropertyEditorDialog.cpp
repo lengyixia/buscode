@@ -91,12 +91,22 @@ void PanelPropertyEditorDialog::addColor(const QString &propName, const QColor v
 
 void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value)
 {
+    sabug<<"propName:"<<propName<<"value:"<<value;
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     auto propItem=new QTableWidgetItem(propName);
     auto comboBox=new QComboBox(ui->tableWidget);
     if(propName=="Value Pos")
     {
         comboBox->addItems(QStringList()<<tr("Outside")<<tr("Inside"));
+        sabug<<"(int)Qt::AlignRight:"<<(int)Qt::AlignRight;
+        if(value==(int)Qt::AlignRight)
+        {
+            comboBox->setCurrentIndex(0);
+        }
+        else if(value==132)
+        {
+            comboBox->setCurrentIndex(1);
+        }
         connect(comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),[=](int curIndex)
         {
             auto tmp=propName;
@@ -110,6 +120,7 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
             {
                 pos=Qt::AlignHCenter;
             }
+            sabug<<"pos:"<<(int)pos;
             parent()->setProperty(tmp.remove(' ').toLatin1().data(),(int)pos);
         });
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
@@ -117,7 +128,8 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
     }
     else if(propName=="Orientation")
     {
-        comboBox->addItems(QStringList()<<tr("Horizontal")<<tr("Vertical"));
+        comboBox->addItems(QStringList()<<tr("Vertical")<<tr("Horizontal"));
+        comboBox->setCurrentIndex(value);
         connect(comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),[=](int curIndex)
         {
             auto tmp=propName;
@@ -125,11 +137,11 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
             Qt::Orientation orientation=Qt::Horizontal;
             if(curIndex==0)
             {
-                orientation=Qt::Horizontal;
+                orientation=Qt::Vertical;
             }
             else if(curIndex==1)
             {
-                orientation=Qt::Vertical;
+                orientation=Qt::Horizontal;
             }
             parent()->setProperty(tmp.remove(' ').toLatin1().data(),(int)orientation);
         });
