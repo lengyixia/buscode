@@ -21,6 +21,17 @@ enum UPGRADESTEP:uchar{
     WRITEPROGRESS = 0XE3
 };
 
+typedef enum DevType:unsigned char{
+    Wizbus=0,  //Wizbus模块
+    EthGateWay,//以太网网关
+    UNKNOWN=0xff
+}TagDeviceType;
+
+enum DeviceRunState{
+    BootLoader=0,
+    App=1
+};
+
 typedef std::function<int(QString&,PByteArr&)> MATCHFUNCTION;
 class QTimer;
 
@@ -50,11 +61,10 @@ public:
         m_ConnectType = _type;
     }
 
-
     void setWizbusVersion(const QString& wizbusV){wizbusVersion=wizbusV;}
     QString getWizbusVersion()const{return wizbusVersion;}
     int getDeviceFunction()const{return devFunction;}
-
+    TagDeviceType getDevType()const{return devType;}
     void startWatchDog();
     void stopWatchDog();
 
@@ -68,12 +78,18 @@ public:
 
     void synvcDeviceTime();
 
+    bool getDevnameResult=false;
+    bool getFiremVersionResult=false;
+    bool getDevPortListResult=false;
+    bool getDevFunctionResult=false;
+    DeviceRunState appState=BootLoader;
+
 signals:
     void feedDogOverTime();
     void recievedChannelMessage(PLPChMessage channelMessage);
     void recievedChannelSetMessage(PChMessage chCmdMessage);
     void finishedWork();//工作结束信号
-    void channelInfoChange();
+    void channelInfoChange(bool isPortChange,bool isBootLoader);
     void recieveUpdateUnswer(UPGRADESTEP,quint8);//执行更新时的信号
     void devCommError(int errocode,bool isTx); //下位机通信失败
     void recvDeviceErrorCode(const QString& name,const PByteArr& errcode);
@@ -95,11 +111,8 @@ private:
     //重要字段，标识下位机连接的身份：名称和连接方式
     QString m_DeviceName;
     CANCon::Connect_Type m_ConnectType;
-
     QString wizbusVersion; //下位机协议版本
-
     std::pair<BusType,int> getAliasInfo(const QString&);
-
     //UDP通信时地址和端口号
     QHostAddress udpAddress;
     int udpPort;
@@ -124,8 +137,9 @@ private:
 #ifdef TEST_USB_PERFERMENCE
     int allRecvFrames=0;
 #endif
-
     int devFunction=0;
+
+    TagDeviceType devType=UNKNOWN;
 
 private slots:
     //下位机发送的数据

@@ -21,6 +21,8 @@ DevClient::DevClient(QString _name, CANCon::Connect_Type _type, const QString &a
      QObject(parent),m_DeviceName(_name),m_ConnectType(_type),udpAddress(address),udpPort(port),dogTimer(nullptr),
      is_Valid(false)
 {
+    if(_name!="BootLoader")
+        appState=App;
     if(_type==CANCon::Connect_Type::NET_UDP||_type==CANCon::Connect_Type::NET_ALL)
         startWatchDog();
     //创建连接
@@ -88,7 +90,7 @@ bool DevClient::setAlias(BusType protocol, int channel, const QString &alis)
     connection->enquequeDataToSend(save);
     //--------------------------------------------
 
-    emit channelInfoChange();
+    emit channelInfoChange(true,false);
     return true;
 }
 
@@ -141,7 +143,7 @@ void DevClient::changeEnable()
 {
     m_isEnable=!m_isEnable;
     connection->setEnable(m_isEnable);
-    emit channelInfoChange();
+    emit channelInfoChange(true,false);
     QByteArray arr("\xAF\x80\xA2");
     arr.append(m_isEnable?0x0C:0x1F);
     connection->enquequeDataToSend(arr);
@@ -434,7 +436,8 @@ void DevClient::recDevData(PBList list)
                       continue;
                   arr.remove(arr.size()-10,10);
                   wizbusVersion=QString(arr);
-                  connection->getFiremVersionResult=true;
+                  getFiremVersionResult=true;
+                  emit channelInfoChange(false,false);
                   continue;
               }
               if(iscommand&&command==0xb8){
@@ -442,7 +445,7 @@ void DevClient::recDevData(PBList list)
                       continue;
                   arr.remove(arr.size()-10,10);
                   devFunction=*(int*)arr.data();
-                  connection->getDevFunctionResult=true;
+                  getDevFunctionResult=true;
                   //上位机可能发送  AF 80 B8命令
                   QString dname="";
                   analysisCommandAnswer(dname,data);
@@ -454,10 +457,15 @@ void DevClient::recDevData(PBList list)
                   if(arr.size()<10)
                       continue;
                   arr.remove(arr.size()-10,10);
-                  if(!arr.isEmpty()&&!connection->getDevnameResult)
+                  if(!arr.isEmpty()&&!getDevnameResult)
                   {
                       m_DeviceName=QString(arr).toLatin1();
-                      connection->getDevnameResult=true;
+                      if(m_DeviceName!="BootLoader")
+                      {
+                        appState= App;
+                      }
+                      getDevnameResult=true;
+                      emit channelInfoChange(false,m_DeviceName=="BootLoader");
                   }
                   /// @date: 2024.03.13 change by mahg
                   /// @brief:上位机可能发送  af80a5命令
@@ -571,27 +579,31 @@ void DevClient::analisisCapabilityData(const QByteArray &data)
         if(ch.at(0).compare("Can",Qt::CaseInsensitive)==0)
         {
             ProtocolChannel_AliasList[BusType::BUS_CAN]=ch.at(1).split(",",Qt::SkipEmptyParts);
+            devType=Wizbus;
         }
         else
             if(ch.at(0).compare("Lin",Qt::CaseInsensitive)==0)
             {
                 ProtocolChannel_AliasList[BusType::BUS_LIN]=ch.at(1).split(",",Qt::SkipEmptyParts);
+                devType=Wizbus;
             }
             else
                 if(ch.at(0).compare("Fr",Qt::CaseInsensitive)==0)
                 {
                     ProtocolChannel_AliasList[BusType::BUS_FLEXRAY]=ch.at(1).split(",",Qt::SkipEmptyParts);
+                    devType=Wizbus;
                 }
             else
                  if(ch.at(0).compare("Eth",Qt::CaseInsensitive)==0)
             {
                 ProtocolChannel_AliasList[BUS_ETHERNET]= ch.at(1).split(",",Qt::SkipEmptyParts);
+                devType=EthGateWay;
             }
     }
-    connection->getDevPortListResult=true;
+    getDevPortListResult=true;
     /// @date: 2024.05.31 change by name
     /// @brief:
-    emit channelInfoChange();
+    emit channelInfoChange(true,false);
 }
 
 void DevClient::analisisUpgradeRespData(const PByteArr& arr)

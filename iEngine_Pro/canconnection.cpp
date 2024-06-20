@@ -3,11 +3,13 @@
 #include "QtEndian"
 #include "userclientmanager.h"
 #include "QsLog.h"
+#include "devclient.h"
 
 CANConnection::CANConnection(QString connName,  QObject *parent, int maxpacksize, int period, int version)
     :QObject(parent),connectName(connName), m_Enable(1),dataToTxDev(10),maxPackSize(maxpacksize),
     m_sendPeriod(period),packedVersion(version)
 {
+    m_parent=qobject_cast<DevClient*>(parent);
     m_WriteTimer=new QTimer(this);
     m_WriteTimer->setInterval(period);
 }
@@ -271,7 +273,11 @@ void CANConnection::requestPowerList()
 
 void CANConnection::requestDeviceFirmWare()
 {
-    QByteArray arr("\xaf\x80\x92");
+    QByteArray arr("\xaf\x80");
+    if(m_parent->appState==App)
+        arr.append(0x92);
+    else
+        arr.append(0x91);
     Wizbus4CommProtocol::packDataToDev(arr,0,false,false,0);
     write(arr);
 }

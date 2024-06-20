@@ -23,6 +23,7 @@ private slots:
     void onCanNumChange(int num);
     void onLinNumChange(int num);
     void onFxrNumChange(int num);
+    void onEthNumChange(int num);
 
 private:
     QTreeWidgetItem *m_rootItem = nullptr;

@@ -23,6 +23,10 @@
 #define ERR_TOO_MANY_HANDLE_CREATED         -109            //HANDLE 数量过多,最多允许同时创建16个handle
 #define ERR_TOO_MANY_FR_MSG                 -110            //当一个Flexray端口fr消息数量超过最大时，返回此错误
 
+#define ERR_BLF_CREATE_FAIL                 -111            //创建blf handle失败
+#define ERR_BLF_FRAME_TYPE                  -112            //传入错误的帧类型
+#define ERR_BLF_WRITE_FRAME                 -113            //写入blf文件失败
+
 //FR_FIBEX
 #define NAME_NOT_FOUND_IN_FIBEX             -120             //在FIBEX数据库中没找帧/信号名
 #define LOAD_DLL_ERROR                      -121             //加载DLL动态库错误

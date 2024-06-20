@@ -12,12 +12,10 @@
 #include <thread>
 
 using namespace wizbus;
-#define IENGINE_LISTEN_PORT 52226
-
 using namespace std;
 
 // 和iengine共享内存通信的key
-std::string IENGINE_SHARED_MEMERY_NAME("iengine_shm");
+std::wstring IENGINE_SHARED_MEMERY_NAME(L"iengine_pro_shm");
 //和iengine共享内存的结构体，需和iengine中定义保持一致,其他程序通过共享内存发现 iengine的监听端口
 struct IENGINE_SHARE_MEM{
     uint16_t port;
@@ -39,7 +37,6 @@ std::wstring String2Wstring(const std::string& src)
 
 #define IENGINE_SHARED_MEMERY "iengine_shm"
 IEngineConnect::IEngineConnect(ICommunication *parent):m_parent(parent),m_serverIp("127.0.0.1")
-    ,m_serverPort(IENGINE_LISTEN_PORT)
 {
     rxVector.resize(RXHEADERSIZE+RXBODYSIZE);
 
@@ -90,12 +87,13 @@ bool IEngineConnect::readPortFromFile(uint16_t &port)
         }
         return false;
 }
-
 bool IEngineConnect::readPortFromShanm(uint16_t &port)
 {
-      HANDLE hMap = ::OpenFileMapping(FILE_MAP_READ, 0, (LPCWSTR)IENGINE_SHARED_MEMERY_NAME.c_str());
+      HANDLE hMap = ::OpenFileMapping(FILE_MAP_READ, 0, IENGINE_SHARED_MEMERY_NAME.c_str());
       if(nullptr==hMap)
+      {
           return false;
+      }
       void* pMemBuffer = ::MapViewOfFile(hMap, FILE_MAP_READ, 0, 0, 0);
       if(pMemBuffer)
       {
@@ -149,7 +147,7 @@ int IEngineConnect::writeData(const wbByteArray &data)
 
 std::pair<uint16_t, bool> IEngineConnect::getPortAndState() const
 {
-    return std::make_pair(m_serverPort,connectState.load(std::memory_order_relaxed)==ConnectSuccess);
+    return std::make_pair(m_usedServerPort,connectState.load(std::memory_order_relaxed)==ConnectSuccess);
 }
 
 void IEngineConnect::stopRead()
@@ -237,6 +235,7 @@ void IEngineConnect::connectEngineWhenStart()
 {
     SOCKADDR_IN serverAddr;
     int status;
+    bool ret=false;
 
     if (m_socket == INVALID_SOCKET) {
         m_socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -248,24 +247,17 @@ void IEngineConnect::connectEngineWhenStart()
     }
 
     serverAddr.sin_family = AF_INET;
-    m_serverPort = IENGINE_LISTEN_PORT;
-    serverAddr.sin_port = htons(m_serverPort);
+    ret=readPortFromShanm(m_usedServerPort);
+    if(!ret){
+        connectState.store(ConnectFail,std::memory_order_relaxed);
+        goto CERROR;
+    }
+    serverAddr.sin_port = htons(m_usedServerPort);
     serverAddr.sin_addr.s_addr = inet_addr(m_serverIp.c_str());
     status = connect(m_socket, reinterpret_cast<SOCKADDR *>(&serverAddr), sizeof(serverAddr));
     if (status != 0) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(200));
-        bool ret=readPortFromShanm(m_serverPort);
-        if(!ret){
-            connectState.store(ConnectFail,std::memory_order_relaxed);
-                goto CERROR;
-        }
-        serverAddr.sin_port = htons(m_serverPort);
-        status = connect(m_socket, reinterpret_cast<SOCKADDR *>(&serverAddr), sizeof(serverAddr));
-        if(status != 0)
-        {
-            connectState.store(ConnectFail,std::memory_order_relaxed);
-                goto CERROR;
-        }
+        connectState.store(ConnectFail,std::memory_order_relaxed);
+        goto CERROR;
     }
     connectState.store(ConnectSuccess,std::memory_order_relaxed);
 CERROR:
@@ -285,25 +277,17 @@ void IEngineConnect::reconnectIengine()
                 return;
         }
     }
-
+    bool ret=readPortFromShanm(m_usedServerPort);
+    if(!ret){
+            return;
+    }
     serverAddr.sin_family = AF_INET;
-    m_serverPort = IENGINE_LISTEN_PORT;
-    serverAddr.sin_port = htons(m_serverPort);
+    serverAddr.sin_port = htons(m_usedServerPort);
     serverAddr.sin_addr.s_addr = inet_addr(m_serverIp.c_str());
     status = connect(m_socket, reinterpret_cast<SOCKADDR *>(&serverAddr), sizeof(serverAddr));
     if (status != 0) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(2000));
-        bool ret=readPortFromShanm(m_serverPort);
-        if(!ret){
-                return;
-        }
-        serverAddr.sin_port = htons(m_serverPort);
-        status = connect(m_socket, reinterpret_cast<SOCKADDR *>(&serverAddr), sizeof(serverAddr));
-        if(status != 0)
-        {
-            connectState.store(ConnectFail,std::memory_order_relaxed);
-            return ;
-        }
+        connectState.store(ConnectFail,std::memory_order_relaxed);
+        return ;
     }
     connectState.store(ConnectSuccess,std::memory_order_relaxed);
     m_parent->noticefyCommStateChange(connectState.load(memory_order_relaxed)==ConnectSuccess);

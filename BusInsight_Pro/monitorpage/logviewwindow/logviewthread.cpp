@@ -128,7 +128,7 @@ void LogViewThread::readOneTextPageBlfFramesToList()
                        QTime(test.mMeasurementStartTime.wHour, test.mMeasurementStartTime.wMinute
                              , test.mMeasurementStartTime.wSecond,test.mMeasurementStartTime.wMilliseconds)); // 设置日期时间
     qint64 startTimeStamp = dateTime.toMSecsSinceEpoch() * 1000; // 获取时间戳（毫秒为单位）
-    qDebug() << startTimeStamp;
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << startTimeStamp;
     BlfLogParser blp(startTimeStamp);
 
     //告诉界面一共有多少页

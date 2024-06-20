@@ -60,7 +60,7 @@ LinConfigurationWidget::~LinConfigurationWidget()
 
 void LinConfigurationWidget::setActive(bool active)
 {
-    if(this->windowTitle() != "Schedule Table")
+    if((this->windowTitle() != "Schedule Table")&&!m_isMaster)
     {
         m_active = active;
         QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_channel.name);
@@ -78,19 +78,13 @@ void LinConfigurationWidget::setActive(bool active)
             for(int i=0;i < m_linPeriodicMsgs.size();++i)
             {
                 int ret = 0;
-
                 ret = wbSetLinSlaveData(realName.toLatin1().data(),
                                         m_linPeriodicMsgs[i]->getId(),
                                         (wb_uint8_t *)m_linPeriodicMsgs[i]->getMessage().data(),
                                         m_linPeriodicMsgs[i]->getMessageLen(),1);
-
-                qDebug() << __LINE__ << ret;
-
                 ret = wbEnableLinSlaveData(realName.toLatin1().data(),
                                            m_linPeriodicMsgs[i]->getId(),
                                            1);
-
-                qDebug() << __LINE__ << ret;
             }
         }
     }
@@ -334,6 +328,7 @@ void LinConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)
 {
     if(!index.isValid()) return;
     auto str=m_msgModel->getCurChnName(index);
+
     if(str.isEmpty())
         return;
     m_sigModel->setChnName(str);

@@ -7,8 +7,11 @@
 #include "appmessagebox.h"
 #include "utils.h"
 #include "fxrparameterinfo.h"
+#include "hexeditdialog.h"
 
 #include <QDir>
+#include <QShortcut>
+#include <QInputDialog>
 #include <QFileDialog>
 #include <QGroupBox>
 #include <QIntValidator>
@@ -17,6 +20,7 @@
 #include <QtMath>
 #include <QButtonGroup>
 #include<vector>
+#include "qendian.h"
 #include "wizbus_basic.h"
 #include "wizbus_error.h"
 #include "wizbus_can.h"
@@ -24,7 +28,8 @@
 #include "wizbus_flexray.h"
 #include "wizbus_devsetting.h"
 #include "wizbus_types.h"
-#include"wizbus_basic_c++.h"
+#include "wizbus_basic_c++.h"
+#include "wizbus_ethernet.h"
 
 struct FrItemInfo {
     FrItemInfo()
@@ -103,15 +108,12 @@ static QVector<FrItemInfo> g_frClusterItemInfos = {
 
 enum TreeWidgetRow {
     kDeviceList=0,
-    // kIpSettings,
     kCanCyclicMessage,
     kLinCyclicMessage,
-    kCanFilter,
-    kLinFilter,
     kCanSettings,
     kLinSettings,
-    kFxrSettings
-    //kManagement
+    kFxrSettings,
+    kEthSettings
 };
 
 enum CycMsgColumn {
@@ -121,6 +123,8 @@ enum CycMsgColumn {
     kCMFrameType,
     kCMBrs,
     kCMId,
+    kCME2e,
+    kCMDlen,
     kCMData,
     kCMCount
 };
@@ -129,6 +133,7 @@ enum LinTableColumn {
     kLTEnable,
     kLTId,
     KLTChecksum,
+    KLTLen,
     kLTData,
     kLTCount
 };
@@ -145,14 +150,11 @@ enum FxrTableColumn {
 enum MainStackedWidgetIndex
 {
     IndexDeviceInfo=0,
-    //IndexIpSettings,
     IndexCyclicMessage,
-    IndexCanFilter,
-    IndexLinFilter,
     IndexCanSettings,
     IndexLinSettings,
     IndexFxrSettings,
-    //IndexManagement
+    IndexEthSettings
 };
 
 const int kCycMsgMaxRow = 16;
@@ -191,9 +193,12 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     ui(new Ui::DeviceConfig)
 {
     ui->setupUi(this);
+    ui->stackedWidget->setCurrentIndex(0);
+    hideGateWaySettingItem();
     setWindowFlags(Qt::Drawer);
     aSamplePoint.resize(24);
     dSamplePoint.resize(24);
+
     ui->treeWidget->setExpandsOnDoubleClick(false);
     for (int i = 0;i<ui->treeWidget->topLevelItemCount();i++)
     {
@@ -203,9 +208,6 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     }
 
     ui->linSpeed1->setAttribute(Qt::WA_InputMethodEnabled, false);
-    //ui->tblPeriodicMsg->setAttribute(Qt::WA_InputMethodEnabled, false);
-
-    //ui->tblPeriodicMsg->setInputMethodHints(Qt::ImhHiddenText);
     ui->tblLIN1SST->setInputMethodHints(Qt::ImhHiddenText);
 
     connect(ui->leCan1BtSpt, QOverload<int>::of(&QComboBox::currentIndexChanged),
@@ -215,9 +217,6 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
             this, &DeviceConfig::on_canfdsamplepoint);
 
     connect(this,&DeviceConfig::deviceNumChanged,this,&DeviceConfig::onDeviceNumChange);
-    //    connect(this,&DeviceConfig::sendCurname,
-    //            &AppSingleton<ConnObject>::instance(),&ConnObject::curname);
-
     initIpPage();
     initCycMsgPage();
     initCanFilterPage();
@@ -225,16 +224,17 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     initCanPage();
     initLinPage();
     initFxrPage();
-    //queryParentItemData(kDeviceList);
     initChannelModule();
     ui->treeWidget->setCurrentItem(ui->treeWidget->topLevelItem(0));
     char chnNameList[1024] = {0};
     wbGetDevNames(chnNameList,sizeof(chnNameList));
+
+    ui->groupBox_2->hide();
+    //    hideLanMAC();  //设置lan mac地址隐藏
 }
 
 void DeviceConfig::showEvent(QShowEvent *event)
 {
-    //on_btnRefresh_clicked();
     return QDialog::showEvent(event);
 }
 
@@ -247,7 +247,6 @@ void DeviceConfig::on_treeWidget_itemClicked(QTreeWidgetItem *item, int column)
 {
     if(item==nullptr)
         return;
-    //qDebug()<<"item->childCount():"<<item->childCount();
     int curTopLevelIndex{-1};
     if(item->type()==1)//child
     {
@@ -267,7 +266,7 @@ void DeviceConfig::on_treeWidget_itemClicked(QTreeWidgetItem *item, int column)
         }
     }
 
-    for(int i=kDeviceList;i<=kFxrSettings;++i)
+    for(int i=kDeviceList;i<=kEthSettings;++i)
     {
         if(i==curTopLevelIndex)
             continue;
@@ -328,29 +327,24 @@ void DeviceConfig::on_btnApply_clicked()
     case IndexDeviceInfo:
         configureIpSetting();
         break;
-        //    case IndexIpSettings:
-        //        configureIpSetting();
-        //        break;
     case IndexCyclicMessage:
         configureCyclicMessage();
         break;
-    case IndexCanFilter:
-        configureCanFilter();
-        break;
-    case IndexLinFilter:
-        configureLinFilter();
-        break;
+
     case IndexCanSettings:
         configureCanSettings();
+        configureCanFilter();
         break;
     case IndexLinSettings:
         configureLinSettings();
+        configureLinFilter();
         break;
     case IndexFxrSettings:
         configureFxrSettings();
         break;
-        //    case IndexManagement:
-        //        break;
+    case IndexEthSettings:
+        configureEthSettings();
+        break;
     default:
         Q_ASSERT(false);
         break;
@@ -372,14 +366,10 @@ void DeviceConfig::on_btnSave_clicked()
 
 void DeviceConfig::on_btnRestore_clicked()
 {
-
     QString curDevName = ui->groupBox_curDevice->title();
-
     wbRestoreToDefault((char*)curDevName.toUtf8().constData());
-
     TProgressDialog dialog(1000, this);
     dialog.exec();
-
 }
 
 void DeviceConfig::on_btnReboot_clicked()
@@ -389,22 +379,10 @@ void DeviceConfig::on_btnReboot_clicked()
 
     TProgressDialog dialog(1000, this);
     dialog.exec();
-
 }
 
 void DeviceConfig::on_btnLoadConfig_clicked()
 {
-    //获取下位机名称
-
-    //    wb_int8_t callbackArray[100]{0};
-    //    wb_uint16_t arrayLen{100};
-    //    auto ret{wbGetDevNames(callbackArray,arrayLen)};
-    //    //qDebug()<<"wbGetDevNames:"<<ret;
-    //    if(ret!=0)
-    //    {
-    //        QMessageBox::information(this,tr("Upload information"),tr("Get device name failed!!!\nError code：%1").arg(ret));
-    //        return;
-    //    }
     QString deviceName{ui->groupBox_curDevice->title()};
     if(deviceName.isEmpty())
         return;
@@ -415,14 +393,12 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     auto ret{wbGetModelName(deviceName.toLatin1().data(),
                             getModelCashArr,
                             &getModelCashLen)};
-    //qInfo()<<"wbGetModuleName:"<<ret;
     if(ret!=0)
     {
         QMessageBox::information(this,tr("Upload information"),tr("Get device model failed!!!\nError code：%1").arg(ret));
         return;
     }
     QByteArray module{(char*)getModelCashArr,getModelCashLen};
-    // qInfo()<<"module:"<<module;
     module.append(16-module.size(),0x00);
 
     //获取custom
@@ -431,14 +407,12 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     ret=wbGetCustomName(deviceName.toLatin1().data(),
                         customCashArr,
                         &customCashLen);
-    //qInfo()<<"wbGetCustomName:"<<ret;
     if(ret!=0)
     {
         QMessageBox::information(this,tr("Upload information"),tr("Get custom failed!!!\nError code：%1").arg(ret));
         return;
     }
     QByteArray custom{(char*)customCashArr,customCashLen};
-    //qInfo()<<"custom:"<<custom;
     if(custom.isEmpty())
         return;
     //获取功能配置
@@ -454,7 +428,6 @@ void DeviceConfig::on_btnLoadConfig_clicked()
                                   functionCashArr,
                                   &functionCashLen,
                                   1000);
-    //qInfo()<<"getFunctions:"<<ret;
     if(ret!=0)
     {
         QMessageBox::information(this,tr("Upload information"),tr("Get device functions failed!!!\nError code：%1").arg(ret));
@@ -463,7 +436,6 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     QByteArray function{(char*)functionCashArr,(int)functionCashLen};
     function.chop(10);
     function.remove(0,3);
-    //qInfo()<<"function:"<<function;
     if(function.isEmpty())
         return;
 
@@ -511,17 +483,12 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     constexpr wb_uint32_t ARRAY_LEN{128*1024};
     wb_uint8_t callbackArray1[ARRAY_LEN]{0};
     wb_uint32_t arrayLen1{ARRAY_LEN};
-    //qDebug()<<"cmd1:"<<cmd1;
-    qDebug()<<"cmd1.size():"<<cmd1.size();
-    //cmd1.chop(100);//05
-    //cmd1.remove(100,50);//05
     auto ret1{wbSendCommandWaitResponse(deviceName.toLatin1().data(),
                                         (wb_uint8_t*)cmd1.data(),
                                         cmd1.size(),
                                         callbackArray1,
                                         &arrayLen1,
                                         2000)};
-    //qDebug()<<"deviceInfo1:"<<ret1;
     if(ret1!=0)
     {
         QMessageBox::information(this,tr("Upload information"),tr("Invoke error!!!\nError code：%1").arg(ret1));
@@ -536,7 +503,6 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     }
     resp1.chop(2);
     resp1.remove(0,3);
-    //qInfo()<<"resp1:"<<resp1;
     qInfo()<<"arrayLen1:"<<arrayLen1;
 }
 
@@ -548,14 +514,6 @@ void DeviceConfig::SlotQMessageBox(QString _title, QString _text)
 
 void DeviceConfig::on_btnSaveConfig_clicked()
 {
-
-    //    wb_int8_t callbackArray[100]{0};
-    //    wb_uint16_t arrayLen{100};
-    //    auto ret{wbGetDevNames(callbackArray,arrayLen)};
-    //    //qDebug()<<"wbGetDevNames:"<<ret;
-    //    if(ret!=0)
-    //        return;
-
     QString deviceName{ui->groupBox_curDevice->title()};
     if(deviceName.isEmpty())
         return;
@@ -573,7 +531,6 @@ void DeviceConfig::on_btnSaveConfig_clicked()
                                         callbackArray0,
                                         &arrayLen0,
                                         1000)};
-    //qDebug()<<"getDeviceInfo:"<<ret0;
     if(ret0!=0)
     {
         QMessageBox::information(this,tr("Download information"),tr("Invoke error！！！\nError code：%1").arg(ret0));
@@ -582,7 +539,6 @@ void DeviceConfig::on_btnSaveConfig_clicked()
     QByteArray resp0{(char*)callbackArray0,(int)arrayLen0};
     resp0.chop(10);
     resp0.remove(0,3);
-    //qInfo()<<"resp0.size():"<<resp0.size();
     QString fileName = QFileDialog::getSaveFileName(this, tr("Save Config File"), QDir::currentPath(), tr("Document files (*.cfg);;All files(*.*)"));
     if (fileName.isEmpty())
         return;
@@ -615,6 +571,23 @@ int DeviceConfig::getSampleList(const QString &rChnName,wb_uint64_t rate, bool i
         return 0;
 }
 
+void DeviceConfig::handleCellDoubleClicked(int row, int column)
+{
+    if (column == 8)  // 检查是否双击了 dataItem 所在的列
+    {
+        QTableWidgetItem *dataItem = ui->tblPeriodicMsg->item(row, column);
+        if (dataItem)
+        {
+            QByteArray byteArray = QByteArray::fromHex(dataItem->text().remove(' ').toUtf8());
+            HexEditDialog dialog(&byteArray, this);
+
+            if (dialog.exec() == QDialog::Rejected) {
+                QString editedText = QString::fromUtf8(byteArray.toHex().toUpper());
+                dataItem->setText(editedText);
+            }
+        }
+    }
+}
 
 void DeviceConfig::initChannelModule()
 {
@@ -622,10 +595,12 @@ void DeviceConfig::initChannelModule()
     connect(&obj,&ProjectObject::canNumChange,this,&DeviceConfig::onCanNumChange);
     connect(&obj,&ProjectObject::linNumChange,this,&DeviceConfig::onLinNumChange);
     connect(&obj,&ProjectObject::fxrNumChange,this,&DeviceConfig::onFxrNumChange);
+    connect(&obj,&ProjectObject::ethNumChange,this,&DeviceConfig::onEthNumChange);
 
     onCanNumChange(obj.getChannelNum(Channel::CanChannel));
     onLinNumChange(obj.getChannelNum(Channel::LinChannel));
     onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
+    onEthNumChange(obj.getChannelNum(Channel::EthChannel));
 
     auto ret{wbSetDevChangeCallBackOBj([&](const char* deviceNames){QString names{deviceNames};emit deviceNumChanged(names);})};
     if(ret!=0)
@@ -672,7 +647,7 @@ void DeviceConfig::queryParentItemData(int pageIdx)
     }
     case kCanCyclicMessage:
     {
-        queryCyclicMesssage(1);
+        queryCanCyclicMesssage(1);
         ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
         ui->cycMsgListGb->setEnabled(false);
         break;
@@ -682,18 +657,6 @@ void DeviceConfig::queryParentItemData(int pageIdx)
         queryLinCyclicMesssage(1);
         ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
         ui->cycMsgListGb->setEnabled(false);
-        break;
-    }
-    case kCanFilter:
-    {
-        ui->stackedWidget->setCurrentIndex(IndexCanFilter);
-        ui->groupBox_canMain->setEnabled(false);
-        break;
-    }
-    case kLinFilter:
-    {
-        ui->stackedWidget->setCurrentIndex(IndexLinFilter);
-        ui->groupBox_linMain->setEnabled(false);
         break;
     }
     case kCanSettings:
@@ -714,6 +677,12 @@ void DeviceConfig::queryParentItemData(int pageIdx)
         ui->fxrGroupBox->setEnabled(false);
         break;
     }
+    case kEthSettings:
+    {
+        ui->stackedWidget->setCurrentIndex(IndexEthSettings);
+        ui->EthGroupBox->setEnabled(false);
+        break;
+    }
 
     }
 }
@@ -727,32 +696,30 @@ void DeviceConfig::queryChildItemData(int pageIdx, int chnIdx)
         ui->stackedWidget->setCurrentIndex(IndexDeviceInfo);
         break;
     case kCanCyclicMessage:
-        queryCyclicMesssage(chnIdx);
+        queryCanCyclicMesssage(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
         break;
     case kLinCyclicMessage:
         queryLinCyclicMesssage(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
         break;
-    case kCanFilter:
-        queryCanFilter(chnIdx);
-        ui->stackedWidget->setCurrentIndex(IndexCanFilter);
-        break;
-    case kLinFilter:
-        queryLinFilter(chnIdx);
-        ui->stackedWidget->setCurrentIndex(IndexLinFilter);
-        break;
     case kCanSettings:
         queryCanSettings(chnIdx);
+        queryCanFilter(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexCanSettings);
         break;
     case kLinSettings:
         queryLinSettings(chnIdx);
+        queryLinFilter(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexLinSettings);
         break;
     case kFxrSettings:
         queryFxrSettings(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexFxrSettings);
+        break;
+    case kEthSettings:
+        queryEthSettings(chnIdx);
+        ui->stackedWidget->setCurrentIndex(IndexEthSettings);
         break;
     default:
         Q_ASSERT(false);
@@ -812,8 +779,39 @@ void DeviceConfig::queryIpSetting()
     ret = wbGetUdpPort((const wb_int8_t *)curDevName.toUtf8().constData(),&port);
     if(ret != SUCCESS) { if(ret != SUCCESS) qDebug() << __LINE__ << ret; return;}
     ui->le_port->setText(QString::number(port));
-
     ui->gpEthIPSettings->setEnabled(true);
+    wb_int8_t tp;
+    ret =wbGetDevType((char*)curDevName.toUtf8().constData(),&tp);
+    if((TagDeviceType)tp==EthGateWay){
+        showGateWaySettingItem();
+        //获取网关待测设备地址
+        char TestedIp[100];
+        wb_uint16_t len = 100;
+        ret = wbGetTestedDeviceIp((const wb_int8_t *)curDevName.toUtf8().constData(),TestedIp,len);
+        if(ret != SUCCESS)
+        {
+            if(ret != SUCCESS) qDebug() << __LINE__ << ret;
+            return;
+        }
+        QString testAddress(TestedIp);
+        QStringList TestedIpSegments = testAddress.split(".");
+        if (TestedIpSegments.size() == 8) {
+            // 填充到 8 个 label 中
+            ui->le_TestIp1->setText(TestedIpSegments[0]);
+            ui->le_TestIp1_2->setText(TestedIpSegments[1]);
+            ui->le_TestIp1_3->setText(TestedIpSegments[2]);
+            ui->le_TestIp1_4->setText(TestedIpSegments[3]);
+            ui->lineMask->setText(TestedIpSegments[4]);
+            ui->lineMask_2->setText(TestedIpSegments[5]);
+            ui->lineMask_3->setText(TestedIpSegments[6]);
+            ui->lineMask_4->setText(TestedIpSegments[7]);
+        }
+    }
+    else
+    {
+        hideGateWaySettingItem();
+    }
+
 }
 
 void DeviceConfig::configureIpSetting()
@@ -850,6 +848,23 @@ void DeviceConfig::configureIpSetting()
     ret = wbSetUdpPort(devName.toLatin1().data(),
                        port);
     qDebug() << "setPort:" << ret;
+
+    //设置待测网关地址
+    wb_int8_t tp;
+    ret =wbGetDevType(devName.toUtf8().constData(),&tp);
+    if((TagDeviceType)tp==EthGateWay){
+        QString ipString = ui->le_TestIp1->text() + "."
+                + ui->le_TestIp1_2->text() + "."
+                + ui->le_TestIp1_3->text() + "."
+                + ui->le_TestIp1_4->text() + "."
+                + ui->lineMask->text() + "."
+                + ui->lineMask_2->text() + "."
+                + ui->lineMask_3->text() + "."
+                + ui->lineMask_4->text();
+        char testedIp[100];
+        strncpy(testedIp, qPrintable(ipString), sizeof(testedIp));
+        ret = wbSetTestedDeviceIp(devName.toLatin1().data(),testedIp);
+    }
 }
 
 void DeviceConfig::initIpPage()
@@ -877,116 +892,118 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
     resetCycMsgPage();
     const QString vChnName = QString("LIN-%1").arg(index);
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
-    ui->cycMsgListGb->setEnabled(false);
-    ui->cycMsgListGb->setTitle(vChnName);
+
+    // 提前获取需要频繁访问的UI元素
+    auto cycMsgListGb = ui->cycMsgListGb;
+    auto tblPeriodicMsg = ui->tblPeriodicMsg;
+
+    cycMsgListGb->setEnabled(false);
+    cycMsgListGb->setTitle(vChnName);
     onPortNameChanged(vChnName);
-    if(rChnName.isEmpty()) return;
-    for(int i =0;i<kCycMsgMaxRow;++i)
-    {
+
+    if (rChnName.isEmpty()) return;
+    for (int i = 0; i < kCycMsgMaxRow; ++i) {
         quint8 enable = 0;
         quint16 cycle = 0;
         quint16 delay = 0;
         RxDataMessage rxMsg;
-        memset(&rxMsg,0,sizeof(rxMsg));
-        int ret = wbGetCycleMsgInHw(rChnName.toLatin1().data(),
-                                    i,
-                                    &enable,
-                                    &cycle,
-                                    &delay,
-                                    &rxMsg);
-        if(ret != SUCCESS)
-        {
+        memset(&rxMsg, 0, sizeof(rxMsg));
+
+        int ret = wbGetCycleMsgInHw(rChnName.toLatin1().data(), i, &enable, &cycle, &delay, &rxMsg);
+        if (ret != SUCCESS) {
             continue;
         }
 
-        //填充每一列
-        getPackageCb(ui->tblPeriodicMsg->cellWidget(i,0))->setChecked(enable);
-        Channel::ChannelType type = Channel::getTypeByStr(vChnName);
-        if(type == Channel::CanChannel)
-        {
+        // 预先获取table cell widget和item，减少多次调用cellWidget()和item()
+        QWidget* enableWidget = tblPeriodicMsg->cellWidget(i, 0);
+        QWidget* checksumWidget = tblPeriodicMsg->cellWidget(i, 4);
+        QWidget* dataLenWidget = tblPeriodicMsg->cellWidget(i, 7);
+        QTableWidgetItem* idItem = tblPeriodicMsg->item(i, 5);
+        QTableWidgetItem* delayItem = tblPeriodicMsg->item(i, 1);
+        QTableWidgetItem* cycleItem = tblPeriodicMsg->item(i, 2);
+        QTableWidgetItem* dataItem = tblPeriodicMsg->item(i, 8);
 
-            bool isFd = rxMsg.option.CanOption.option & 0x80;
-            bool isBrs = rxMsg.option.CanOption.option & 0x40;
-            quint32 id = rxMsg.m_Id.canId;
-            static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3))->setCurrentIndex(isFd?1:0);
-            getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(isBrs);
-            ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(id));
-        }
-        else if(type == Channel::LinChannel)
-        {
-            // qDebug()<<"rxMsg.option.LinOption.needAddChecksum:"<<rxMsg.option.LinOption.needAddChecksum;
-            bool isEnableCheckSum = rxMsg.option.LinOption.needAddChecksum&0x80;
-            getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(isEnableCheckSum);
-            ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(rxMsg.m_Id.linId.linId));
-        }
-        ui->tblPeriodicMsg->item(i,1)->setText(QString::number(delay));
-        ui->tblPeriodicMsg->item(i,2)->setText(QString::number(cycle));
-        ui->tblPeriodicMsg->item(i,6)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
+        // 填充每一列
+        getPackageCb(enableWidget)->setChecked(enable);
+
+        bool isEnableCheckSum = rxMsg.option.LinOption.needAddChecksum & 0x80;
+        getPackageCb(checksumWidget)->setChecked(isEnableCheckSum);
+
+        idItem->setText(Utils::Base::formatHexNum(rxMsg.m_Id.linId.linId));
+        static_cast<QComboBox*>(dataLenWidget)->setCurrentIndex(rxMsg.dataLeng);
+
+        delayItem->setText(QString::number(delay));
+        cycleItem->setText(QString::number(cycle));
+
+        dataItem->setText(QByteArray((char*)rxMsg.data, rxMsg.dataLeng).toHex());
+
     }
-    ui->cycMsgListGb->setEnabled(true);
-
+    cycMsgListGb->setEnabled(true);
 }
 
-#include <QElapsedTimer>
-void DeviceConfig::queryCyclicMesssage(int index)
+void DeviceConfig::queryCanCyclicMesssage(int index)
 {
     resetCycMsgPage();
     const QString vChnName = QString("CAN-%1").arg(index);
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
-    ui->cycMsgListGb->setEnabled(false);
-    ui->cycMsgListGb->setTitle(vChnName);
+
+    auto cycMsgListGb = ui->cycMsgListGb;
+    auto tblPeriodicMsg = ui->tblPeriodicMsg;
+
+    cycMsgListGb->setEnabled(false);
+    cycMsgListGb->setTitle(vChnName);
     onPortNameChanged(vChnName);
-    if(rChnName.isEmpty()) return;
 
+    if (rChnName.isEmpty()) return;
 
-    for(int i =0;i<kCycMsgMaxRow;++i)
-    {
+    for (int i = 0; i < kCycMsgMaxRow; ++i) {
         quint8 enable = 0;
         quint16 cycle = 0;
         quint16 delay = 0;
         RxDataMessage rxMsg;
-        memset(&rxMsg,0,sizeof(rxMsg));
-        int ret = wbGetCycleMsgInHw(rChnName.toLatin1().data(),
-                                    i,
-                                    &enable,
-                                    &cycle,
-                                    &delay,
-                                    &rxMsg);
-        if(ret != SUCCESS)
-        {
-            qDebug()<<"query fail!!!"<<ret;
+        memset(&rxMsg, 0, sizeof(rxMsg));
+
+        int ret = wbGetCycleMsgInHw(rChnName.toLatin1().data(), i, &enable, &cycle, &delay, &rxMsg);
+        if (ret != SUCCESS) {
+            qDebug() << "query fail!!!" << ret;
             continue;
         }
 
-        //填充每一列
-        /// @date: 2024.05.18 change by lasa
-        /// @brief:填数据顺序在设置帧类型后，不然超过8字节的CAN FD数据有报错
-        getPackageCb(ui->tblPeriodicMsg->cellWidget(i,0))->setChecked(enable);
+        // 查询是否配置E2E
+        quint8 E2Eenable = 0;
+        ret = wbGetCycleMsgE2EOptionInHw(rChnName.toLatin1().data(), i, &E2Eenable);
 
-        Channel::ChannelType type = Channel::getTypeByStr(vChnName);
-        if(type == Channel::CanChannel)
-        {
-            bool isFd = rxMsg.option.CanOption.option & 0x80;
-            bool isBrs = rxMsg.option.CanOption.option & 0x40;
-            quint32 id = rxMsg.m_Id.canId;
-            static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3))->setCurrentIndex(isFd?1:0);
-            //qDebug()<<"currentText"<<static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3))->currentText();
-            getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(isBrs);
-            //qDebug()<<"isChecked"<<getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->isChecked();
-            ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(id));
-        }
-        else if(type == Channel::LinChannel)
-        {
-            getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->setChecked(false);
-            ui->tblPeriodicMsg->item(i,5)->setText(Utils::Base::formatHexNum(rxMsg.m_Id.linId.linId));
-        }
-        ui->tblPeriodicMsg->item(i,1)->setText(QString::number(delay));
-        ui->tblPeriodicMsg->item(i,2)->setText(QString::number(cycle));
-        ui->tblPeriodicMsg->item(i,6)->setText(QByteArray((char*)rxMsg.data,rxMsg.dataLeng).toHex());
+        // 减少对UI元素的频繁访问，使用局部变量保存
+        QWidget* enableWidget = tblPeriodicMsg->cellWidget(i, 0);
+        QComboBox* frameTypeCombo = static_cast<QComboBox*>(tblPeriodicMsg->cellWidget(i, 3));
+        QComboBox* dataLenCombo = static_cast<QComboBox*>(tblPeriodicMsg->cellWidget(i, 7));
+        QTableWidgetItem* idItem = tblPeriodicMsg->item(i, 5);
+        QTableWidgetItem* dataItem = tblPeriodicMsg->item(i, 8);
+        QTableWidgetItem* delayItem = tblPeriodicMsg->item(i, 1);
+        QTableWidgetItem* cycleItem = tblPeriodicMsg->item(i, 2);
+        QWidget* brsWidget = tblPeriodicMsg->cellWidget(i, 4);
+        QWidget* e2eWidget = tblPeriodicMsg->cellWidget(i, 6);
+
+        // 填充每一列
+        getPackageCb(enableWidget)->setChecked(enable);
+
+        bool isFd = rxMsg.option.CanOption.option & 0x80;
+        bool isBrs = rxMsg.option.CanOption.option & 0x40;
+        quint32 id = rxMsg.m_Id.canId;
+
+        frameTypeCombo->setCurrentIndex(isFd ? 1 : 0);
+        getPackageCb(brsWidget)->setChecked(isBrs);
+        idItem->setText(Utils::Base::formatHexNum(id));
+
+        dataLenCombo->setCurrentText(QString::number(rxMsg.dataLeng));
+        dataItem->setText(QByteArray((char*)rxMsg.data, rxMsg.dataLeng).toHex());
+        getPackageCb(e2eWidget)->setChecked(E2Eenable);
+
+        delayItem->setText(QString::number(delay));
+        cycleItem->setText(QString::number(cycle));
     }
 
-    ui->cycMsgListGb->setEnabled(true);
-
+    cycMsgListGb->setEnabled(true);
 }
 
 void DeviceConfig::configureCyclicMessage()
@@ -1014,19 +1031,22 @@ void DeviceConfig::configureCyclicMessage()
         TxDataMessage txMsg;
         memset(&txMsg,0,sizeof(txMsg));
         Channel::ChannelType type = Channel::getTypeByStr(vChnName);
+        QString dataStr;
         if(type == Channel::CanChannel)
         {
             int idx = static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3))->currentIndex();
             if(idx==1) txMsg.option.CanOption.option |= 0x80;
             if(getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->isChecked()) txMsg.option.CanOption.option |= 0x40;
             txMsg.m_Id.canId = ui->tblPeriodicMsg->item(i,5)->text().toUInt(nullptr,16);
+            dataStr = ui->tblPeriodicMsg->item(i,8)->text();
         }
         else if(type == Channel::LinChannel)
         {
             txMsg.m_Id.linId.linId = ui->tblPeriodicMsg->item(i,5)->text().toUInt(nullptr,16);
             txMsg.option.LinOption.needAddChecksum = getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->isChecked();
+            dataStr = ui->tblPeriodicMsg->item(i,8)->text();
         }
-        QString dataStr = ui->tblPeriodicMsg->item(i,6)->text();
+        //        QString dataStr = ui->tblPeriodicMsg->item(i,6)->text();
         dataStr.remove(' ');
         QByteArray dataBa = QByteArray::fromHex(dataStr.toUtf8());
         txMsg.dataLen = dataBa.size();
@@ -1042,16 +1062,97 @@ void DeviceConfig::configureCyclicMessage()
                                    i,
                                    enable);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
+
+        //周期性消息使能下发e2e结果
+        if(type == Channel::CanChannel)
+        {
+            wb_uint8_t* crcValue = nullptr;
+            QByteArray res;
+            int isE2e = getPackageCb(ui->tblPeriodicMsg->cellWidget(i,6))->isChecked() ? 1 : 0;
+            if(isE2e)
+            {
+                e2eVerification(res,dataBa,txMsg.m_Id.canId);
+                wb_uint8_t* crcValueArray = new wb_uint8_t[res.size()];
+                memcpy(crcValueArray, res.constData(), res.size());
+                crcValue = crcValueArray;
+            }
+            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << res.size() << res.toHex(' ');
+            ret = wbSetCycleMsgE2EOptionInHw(rChnName.toLatin1().data(),i,isE2e,crcValue);
+            if(ret != SUCCESS) qDebug() << __LINE__ << ret;
+
+            if(crcValue != nullptr)
+            {
+                delete [] crcValue;
+                crcValue = nullptr;
+            }
+        }
     }
 }
 
+void DeviceConfig::e2eVerification(QByteArray &res, QByteArray data, quint32 id)
+{
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "data : "<<data.toHex(' ');
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "id : "<<id;
+
+    // 获取E2E计算参数
+    quint16 poly = AppSingleton<ProjectObject>::instance().e2ePram.poly;
+    quint16 init = AppSingleton<ProjectObject>::instance().e2ePram.init;
+    quint16 xorout = AppSingleton<ProjectObject>::instance().e2ePram.xorout;
+    quint16 Endian = AppSingleton<ProjectObject>::instance().e2ePram.Endian;
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << Endian;
+
+    res.clear();
+    quint16 dataId = id + 0xF800;
+    data.remove(0,3);
+    data.prepend(1);
+    data.append(dataId);
+    data.append(dataId >> 8);
+
+    for(int i = 0;i < 256;i++)
+    {
+        data[0] = i;
+        quint16 crcRet = calculateCRC16(data,poly,init,xorout);
+        if(Endian == 1)
+        {
+            crcRet = qToBigEndian(crcRet);
+        }else{
+            crcRet = qToLittleEndian(crcRet);
+        }
+
+        res.append(crcRet);
+        res.append(crcRet >> 8);
+    }
+}
+
+quint16 DeviceConfig::calculateCRC16(const QByteArray &data, quint16 poly, quint16 init, quint16 xorout)
+{
+    quint16 crc = init;
+    for(quint16 ch : data)
+    {
+        crc ^= (ch << 8);
+        for(int i =0;i<8;++i)
+        {
+            if(crc & 0x8000)
+            {
+                crc = (crc << 1) ^ poly;
+            }
+            else
+            {
+                crc <<= 1;
+            }
+        }
+    }
+    return crc ^ xorout;
+}
+
+/*
 void DeviceConfig::initCycMsgPage()
 {
     ui->tblPeriodicMsg->setStyleSheet("QHeaderView::section{background:#C6C6C6;}"
                                       "QTableCornerButton::section{background:#C6C6C6;}");
     ui->tblPeriodicMsg->setRowCount(kCycMsgMaxRow);
     QVector<int> widths = {
-        56,56,56,100,80,70
+        90,90,90,90,80,70,70,60,20,20
     };
     for(int i =0;i<widths.size();++i)
     {
@@ -1066,10 +1167,14 @@ void DeviceConfig::initCycMsgPage()
         QTableWidgetItem *periodItem = new QTableWidgetItem;
         periodItem->setTextAlignment(Qt::AlignCenter);
         QComboBox *typeCb = new QComboBox;
+        QComboBox *dataLen = new QComboBox;
         QCheckBox *brsCb = new QCheckBox;
+        QCheckBox *e2eCb = new QCheckBox;
         QTableWidgetItem *idItem = new QTableWidgetItem;
         idItem->setTextAlignment(Qt::AlignCenter);
+        QPushButton *dataButton = new QPushButton;
         QTableWidgetItem *dataItem = new QTableWidgetItem;
+        dataButton->setText("+");
 
         ui->tblPeriodicMsg->setCellWidget(i,0,packageCb(enableCb));
         ui->tblPeriodicMsg->setItem(i,1,delayItem);
@@ -1077,7 +1182,11 @@ void DeviceConfig::initCycMsgPage()
         ui->tblPeriodicMsg->setCellWidget(i,3,typeCb);
         ui->tblPeriodicMsg->setCellWidget(i,4,packageCb(brsCb));
         ui->tblPeriodicMsg->setItem(i,5,idItem);
-        ui->tblPeriodicMsg->setItem(i,6,dataItem);
+        ui->tblPeriodicMsg->setCellWidget(i,6,packageCb(e2eCb));
+        ui->tblPeriodicMsg->setCellWidget(i,7,dataLen);
+        ui->tblPeriodicMsg->setItem(i,8,dataItem);
+        ui->tblPeriodicMsg->setCellWidget(i,9,dataButton);
+
 
         //can std不能点击brs
         connect(brsCb,&QCheckBox::clicked,[typeCb,brsCb](){
@@ -1094,8 +1203,143 @@ void DeviceConfig::initCycMsgPage()
                 brsCb->setChecked(false);
             }
         });
+
+        // 添加信号槽连接，以在选择更改时更新数据长度下拉框的选项
+        connect(typeCb, QOverload<const QString &>::of(&QComboBox::currentTextChanged), [dataLen](const QString &text){
+            // 清空原有选项
+            dataLen->clear();
+            // 根据所选的通信类型添加新的选项
+            if(text == "CAN STD" || text == "CAN FD" || text == "LIN STD") {
+                // 添加0到8的选项
+                for(int i = 0; i <= 8; ++i) {
+                    dataLen->addItem(QString::number(i));
+                }
+                // 如果是CAN FD，添加额外的选项
+                if(text == "CAN FD") {
+                    QList<int> additionalOptions = {12, 16, 20, 24, 32, 48, 64};
+                    for(int option : additionalOptions) {
+                        dataLen->addItem(QString::number(option));
+                    }
+                }
+            }
+        });
+
+        connect(dataLen, QOverload<const QString &>::of(&QComboBox::currentTextChanged), [dataItem](const QString &text){
+            // 根据所选的长度设置dataItem的文本值
+            int length = text.toInt();
+            QString newText;
+            for (int i = 0; i < length; ++i) {
+                newText.append("00 ");
+            }
+            // 删除末尾多余的空格
+            newText = newText.trimmed();
+            dataItem->setText(newText);
+        });
+
+
+        connect(dataButton, &QPushButton::clicked, [this, dataItem]() {
+            QByteArray byteArray = QByteArray::fromHex(dataItem->text().remove(' ').toUtf8());
+            HexEditDialog dialog(&byteArray, this);
+
+            if(dialog.exec() == QDialog::Rejected) {
+                // 更新表格中的相应项
+                qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << byteArray;
+                QString editedText = QString::fromUtf8(byteArray.toHex());
+                dataItem->setText(editedText); // 假设数据是 UTF-8 编码的
+            }
+        });
     }
 
+    //隐藏data数据段
+    ui->tblPeriodicMsg->hideColumn(8);
+}
+*/
+
+void DeviceConfig::initCycMsgPage()
+{
+    ui->tblPeriodicMsg->setStyleSheet("QHeaderView::section{background:#C6C6C6;}"
+                                      "QTableCornerButton::section{background:#C6C6C6;}");
+    ui->tblPeriodicMsg->setRowCount(kCycMsgMaxRow);
+    QVector<int> widths = {
+        56, 56, 56, 90, 65, 70, 56, 60, 100
+    };
+
+    for (int i = 0; i < widths.size(); ++i)
+    {
+        ui->tblPeriodicMsg->setColumnWidth(i, widths[i]);
+    }
+
+    // 通用的信号连接逻辑，减少重复代码 (jyq)
+    auto connectTypeCb = [](QComboBox *typeCb, QCheckBox *brsCb, QComboBox *dataLen, QTableWidgetItem *dataItem) {
+        connect(brsCb,&QCheckBox::clicked,[typeCb,brsCb](){
+            if(typeCb->currentText()=="CAN STD")
+            {
+                brsCb->setChecked(false);
+            }
+        });
+
+        QObject::connect(typeCb, &QComboBox::currentTextChanged, [brsCb](const QString &text) {
+            if (text == "CAN STD")
+            {
+                brsCb->setChecked(false);
+            }
+        });
+
+        QObject::connect(typeCb, QOverload<const QString &>::of(&QComboBox::currentTextChanged), [dataLen](const QString &text) {
+            dataLen->clear();
+            for (int i = 0; i <= 8; ++i) {
+                dataLen->addItem(QString::number(i));
+            }
+            if (text == "CAN FD") {
+                QList<int> additionalOptions = {12, 16, 20, 24, 32, 48, 64};
+                for (int option : additionalOptions) {
+                    dataLen->addItem(QString::number(option));
+                }
+            }
+        });
+
+        QObject::connect(dataLen, QOverload<const QString &>::of(&QComboBox::currentTextChanged), [dataItem](const QString &text) {
+            int length = text.toInt();
+            QString newText;
+            for (int i = 0; i < length; ++i) {
+                newText.append("00 ");
+            }
+            dataItem->setText(newText.trimmed());
+        });
+    };
+
+    for (int i = 0; i < kCycMsgMaxRow; ++i)
+    {
+        QCheckBox *enableCb = new QCheckBox;
+        QTableWidgetItem *delayItem = new QTableWidgetItem;
+        delayItem->setTextAlignment(Qt::AlignCenter);
+        QTableWidgetItem *periodItem = new QTableWidgetItem;
+        periodItem->setTextAlignment(Qt::AlignCenter);
+        QComboBox *typeCb = new QComboBox;
+        QComboBox *dataLen = new QComboBox;
+        QCheckBox *brsCb = new QCheckBox;
+        QCheckBox *e2eCb = new QCheckBox;
+        QTableWidgetItem *idItem = new QTableWidgetItem;
+        idItem->setTextAlignment(Qt::AlignCenter);
+        QTableWidgetItem *dataItem = new QTableWidgetItem;
+
+        ui->tblPeriodicMsg->setCellWidget(i, 0, packageCb(enableCb));
+        ui->tblPeriodicMsg->setItem(i, 1, delayItem);
+        ui->tblPeriodicMsg->setItem(i, 2, periodItem);
+        ui->tblPeriodicMsg->setCellWidget(i, 3, typeCb);
+        ui->tblPeriodicMsg->setCellWidget(i, 4, packageCb(brsCb));
+        ui->tblPeriodicMsg->setItem(i, 5, idItem);
+        ui->tblPeriodicMsg->setCellWidget(i, 6, packageCb(e2eCb));
+        ui->tblPeriodicMsg->setCellWidget(i, 7, dataLen);
+        ui->tblPeriodicMsg->setItem(i, 8, dataItem);
+
+
+        dataItem->setFlags(dataItem->flags() & ~Qt::ItemIsEditable);  // 设置为不可编辑
+        // 连接信号槽
+        connectTypeCb(typeCb, brsCb, dataLen, dataItem);
+    }
+    // 连接双击事件到槽函数
+    connect(ui->tblPeriodicMsg, &QTableWidget::cellDoubleClicked, this, &DeviceConfig::handleCellDoubleClicked);
 }
 
 void DeviceConfig::initCanFilterPage()
@@ -1123,7 +1367,9 @@ void DeviceConfig::resetCycMsgPage()
         ui->tblPeriodicMsg->item(i,kCMPeriod)->setText("");
         static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,kCMFrameType))->setCurrentIndex(0);
         getPackageCb(ui->tblPeriodicMsg->cellWidget(i,kCMBrs))->setChecked(false);
+        getPackageCb(ui->tblPeriodicMsg->cellWidget(i,kCME2e))->setChecked(false);
         ui->tblPeriodicMsg->item(i,kCMId)->setText("");
+        static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,kCMDlen))->setCurrentIndex(0);
         ui->tblPeriodicMsg->item(i,kCMData)->setText("");
     }
 }
@@ -1132,10 +1378,9 @@ void DeviceConfig::queryCanFilter(int index)
 {
     //resetCycMsgPage();
     const QString vChnName = QString("CAN-%1").arg(index);
-    qDebug()<<"vChnName:"<<vChnName;
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     ui->groupBox_canMain->setEnabled(false);
-    ui->groupBox_canMain->setTitle(vChnName);
+    //ui->groupBox_canMain->setTitle(vChnName);
     if(rChnName.isEmpty())
         return;
 
@@ -1146,29 +1391,12 @@ void DeviceConfig::queryCanFilter(int index)
     qDebug()<<"wbGetCanRecvFilter:"<<ret;
     if(ret!=0)
     {
-        ui->comboBox_canDirection->setCurrentText(tr(""));
-        ui->comboBox_canMode->setCurrentText(tr(""));
-        ui->comboBox_canProtocol->setCurrentText(tr(""));
-        ui->comboBox_canType->setCurrentIndex(0);
-        ui->lineEdit_beginID->clear();
-        ui->lineEdit_endID->clear();
-        ui->lineEdit_idTemplate->clear();
-        ui->lineEdit_idMask->clear();
-        clearIdListTable(ui->tableWidget_canIdList);
+        ui->comboBox_canType->setCurrentIndex(1);
         ui->groupBox_canMain->setEnabled(true);
+        ui->comboBox_canType->setCurrentIndex(0);
         return;
     }
-    //    qInfo()<<"rChnName:"<<rChnName;
-    //    qInfo()<<"filter.directionFilter:"<<filter.directionFilter;
-    //    qInfo()<<"filter.filterType:"<<filter.filterType;
-    //    qInfo()<<"filter.filterMode:"<<filter.filterMode;
-    //    qInfo()<<"filter.protocol:"<<filter.protocol;
-    //    for(int i{0};i!=filter.idLeng;++i)
-    //    {
-    //        qInfo()<<Qt::hex<<"filter.idList->canId:"<<filter.idList[i].canId;
-    //    }
-    //    qInfo()<<"filter.idLeng:"<<filter.idLeng;
-    //direction
+
     ui->comboBox_canDirection->setCurrentIndex(filter.directionFilter);
     ui->comboBox_canMode->setCurrentIndex(filter.filterMode);
     ui->comboBox_canProtocol->setCurrentIndex(filter.protocol);
@@ -1216,7 +1444,7 @@ void DeviceConfig::clearIdListTable(QTableWidget *idListTable)
 void DeviceConfig::configureCanFilter()
 {
     if(!ui->groupBox_canMain->isEnabled()) return;
-    const QString vChnName = ui->groupBox_canMain->title();
+    const QString vChnName = ui->canGroupBox->title();
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
 
@@ -1272,10 +1500,8 @@ void DeviceConfig::configureCanFilter()
             filter.idLeng=0;
             //return;
         }
-        //auto filterIDList{new MessageID[idLen]};
         filterIDList.resize(idLen);
         bool castOK{false};
-        //qDebug()<<"idLen:"<<idLen;
         for(int i{0};i!=idLen;++i)
         {
             //qDebug()<<"i:"<<i;
@@ -1351,10 +1577,9 @@ void DeviceConfig::queryLinFilter(int index)
 {
     //resetCycMsgPage();
     const QString vChnName = QString("LIN-%1").arg(index);
-    qDebug()<<"vChnName:"<<vChnName;
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     ui->groupBox_linMain->setEnabled(false);
-    ui->groupBox_linMain->setTitle(vChnName);
+    //ui->groupBox_linMain->setTitle(vChnName);
     if(rChnName.isEmpty())
         return;
 
@@ -1362,18 +1587,12 @@ void DeviceConfig::queryLinFilter(int index)
     qInfo()<<"wbOpenChn:"<<ret;
     wbMessageFilter filter;
     ret=wbGetRecvFilter(rChnName.toLatin1().data(),&filter);//***
-    qInfo()<<"wbGetCanRecvFilter:"<<ret;
+    qInfo()<<"wbGetRecvFilter:"<<ret;
     if(ret!=0)
     {
-        ui->comboBox_linDirection->setCurrentText(tr(""));
-        ui->comboBox_linMode->setCurrentText(tr(""));
-        ui->comboBox_linType->setCurrentIndex(0);;
+        ui->comboBox_linType->setCurrentIndex(1);
         ui->groupBox_linMain->setEnabled(true);
-        ui->lineEdit_linBeginID->clear();
-        ui->lineEdit_linEndID->clear();
-        ui->lineEdit_linIdTemplate->clear();
-        ui->lineEdit_linIdMask->clear();
-        clearIdListTable(ui->tableWidget_linIdList);
+        ui->comboBox_linType->setCurrentIndex(0);
         return;
     }
 
@@ -1416,7 +1635,7 @@ void DeviceConfig::queryLinFilter(int index)
 void DeviceConfig::configureLinFilter()
 {
     if(!ui->groupBox_linMain->isEnabled()) return;
-    const QString vChnName = ui->groupBox_linMain->title();
+    const QString vChnName = ui->linGroupBox->title();
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
 
@@ -1523,8 +1742,6 @@ void DeviceConfig::configureLinFilter()
         filter.idLeng=2;
         filter.idList=filterIDList.data();
     }
-    //    auto ret{wbOpenChn(curPortName.data(),1000)};
-    //    qInfo()<<"wbOpenChn:"<<ret;
     auto ret{wbSetLinRecvFilter(curPortName.data(),&filter)};
     qInfo()<<"wbSetRecvFilter:"<<ret;
     if(ret!=0)
@@ -1534,18 +1751,6 @@ void DeviceConfig::configureLinFilter()
 
 }
 
-//void DeviceConfig::setCycChnNameCb()
-//{
-//    const QString oldText = ui->cycChnNameCb->currentText();
-//    const int canNum = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::CanChannel);
-//    const int linNum = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::LinChannel);
-//    QStringList itemList;
-//    for(int i =0;i<canNum;++i) itemList << QString("CAN-%1").arg(i+1);
-//    for(int i =0;i<linNum;++i) itemList << QString("LIN-%1").arg(i+1);
-//    ui->cycChnNameCb->clear();
-//    ui->cycChnNameCb->addItems(itemList);
-//    ui->cycChnNameCb->setCurrentText(oldText);
-//}
 
 QPair<QRegExp, QString> DeviceConfig::getCycMsgIdReAndTip(const QString &typeStr)
 {
@@ -1554,8 +1759,8 @@ QPair<QRegExp, QString> DeviceConfig::getCycMsgIdReAndTip(const QString &typeStr
     QString errorTip;
     if(typeStr == "CAN STD"||typeStr == "CAN FD")
     {
-            idRegExp.setPattern("^(0x|0X)?[0-1]?[0-9A-Fa-f]{0,7}$");
-            errorTip = "The id range of CAN should be in range[0x00,0x1FFFFFFF].";
+        idRegExp.setPattern("^(0x|0X)?[0-1]?[0-9A-Fa-f]{0,7}$");
+        errorTip = "The id range of CAN should be in range[0x00,0x1FFFFFFF].";
     }
     else if(typeStr == "LIN STD")
     {
@@ -1663,6 +1868,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
         /// @date: 2024.05.17 change by mahg
         /// @brief:CAN 采样点有2中标准，wizbus4 采用4个参数的标准
         ui->leCan1BtPrs->setVisible(option&0x02);
+        ui->label_22->setVisible(option&0x02);
 
         int num=getSampleList(rChnName,sample.baudrate,false);
         if(num)
@@ -1723,6 +1929,8 @@ void DeviceConfig::queryCanSettings(int chnIdx)
         /// @date: 2024.05.17 change by mahg
         /// @brief:CAN 采样点设置有2种标准，
         ui->leCan1FDBtPrs->setVisible(option&0x02);
+        ui->label_37->setVisible(option&0x02);
+//        ui->label_37->hide();
 
         int num=getSampleList(rChnName,sample.baudrate,true);
         if(num)
@@ -2353,28 +2561,196 @@ void DeviceConfig::enableTheseCanFdWidget(bool enable)
     ui->label_37->setEnabled(enable);
 }
 
+void DeviceConfig::queryEthSettings(int chnIdx)
+{
+    const QString vChnName = QString("Ethernet-%1").arg(chnIdx);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
+    ui->EthGroupBox->setEnabled(false);
+    ui->EthGroupBox->setTitle(vChnName);
+    if(rChnName.isEmpty()) return;
+    ui->EthGroupBox->setEnabled(true);
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ <<rChnName;
+
+    int ret = 0;
+    {
+        //获取 Lan ip地址
+        char ip[20];
+        wb_uint16_t len = 20;
+        ret = wbGetEthChnLanIp(rChnName.toLatin1().data(),ip,len);
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ip;
+        if(ret != SUCCESS)
+        {
+            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+
+        }else{
+            QString ipString(ip);
+            QStringList ipParts = ipString.split(".");
+
+            if (ipParts.size() == 4) {
+                // 填充到 4 个 label 中
+                ui->lineIp->setText(ipParts[0]);
+                ui->lineIp_2->setText(ipParts[1]);
+                ui->lineIp_3->setText(ipParts[2]);
+                ui->lineIp_4->setText(ipParts[3]);
+            }
+        }
+    }
+
+    //    {
+    //        //获取 lanMac 地址
+    //        char mac[30];
+    //        wb_uint16_t len = 30;
+    //        wbGetEthChnLanMacAddr(rChnName.toLatin1().data(),mac,len);
+    //        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << mac;
+    //        if(ret != SUCCESS)
+    //        {
+    //            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+
+    //        }else{
+    //            QString macString(mac);
+    //            QStringList macParts = macString.split(".");
+
+    //            if (macParts.size() == 6) {
+    //                // 填充到 6 个 label 中
+    //                ui->lineMac->setText(macParts[0]);
+    //                ui->lineMac_2->setText(macParts[1]);
+    //                ui->lineMac_3->setText(macParts[2]);
+    //                ui->lineMac_4->setText(macParts[3]);
+    //                ui->lineMac_5->setText(macParts[4]);
+    //                ui->lineMac_6->setText(macParts[5]);
+    //            }
+    //        }
+    //    }
+
+    {
+        //获取eth mode,speed,MasterOrSlave
+        wb_int8_t selfNegotiating = 0;
+        wb_int8_t speed = 0;
+        wb_int8_t mode = 0;
+        wbGetEthChnMode(rChnName.toLatin1().data(),&selfNegotiating,&speed,&mode);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+
+        }else{
+            if(selfNegotiating)
+            {
+                ui->selfNegotiatingCheck->setChecked(true);
+                ui->comboBox->setEnabled(false);
+                ui->comboBox_3->setEnabled(false);
+            }else{
+                ui->selfNegotiatingCheck->setChecked(false);
+                ui->comboBox->setEnabled(true);
+                ui->comboBox_3->setEnabled(true);
+            }
+            ui->comboBox_3->setCurrentIndex(speed);
+            ui->comboBox->setCurrentIndex(mode);
+        }
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << (int)selfNegotiating;
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << (int)speed;
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << (int)mode;
+    }
+}
+
+void DeviceConfig::configureEthSettings()
+{
+    if(!ui->EthGroupBox->isEnabled()) return;
+    const QString vChnName = ui->EthGroupBox->title();
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
+    if(rChnName.isEmpty()) return;
+
+    int ret = 0;
+    {
+        //设置 Lan Ip 地址
+        QString ipString = ui->lineIp->text() + "."
+                + ui->lineIp_2->text() + "."
+                + ui->lineIp_3->text() + "."
+                + ui->lineIp_4->text();
+        char ip[20];
+        strncpy(ip, qPrintable(ipString), sizeof(ip));
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ <<rChnName;
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ip;
+        ret = wbSetEthChnLanIp(rChnName.toLatin1().data(),ip);
+        if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+    }
+
+
+    //    {
+    //        //设置LanMac地址
+    //        QString macString = ui->lineMac->text() + "."
+    //                            + ui->lineMac_2->text() + "."
+    //                            + ui->lineMac_3->text() + "."
+    //                            + ui->lineMac_4->text() + "."
+    //                            + ui->lineMac_5->text() + "."
+    //                            + ui->lineMac_6->text();
+    //        char mac[30];
+    //        strncpy(mac, qPrintable(macString), sizeof(mac));
+    //        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << mac;
+    //        ret = wbSetEthChnLanMacAddr(rChnName.toLatin1().data(),mac);
+    //        if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+    //    }
+
+    {
+        //设置模式
+        wb_int8_t selfNegotiating = ui->selfNegotiatingCheck->isChecked()? 1:0;
+        wb_int8_t speed = ui->comboBox_3->currentIndex();
+        wb_int8_t mode = ui->comboBox->currentIndex();
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << (int)selfNegotiating;
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << (int)speed;
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << (int)mode;
+        ret = wbSetEthChnMode(rChnName.toLatin1().data(),selfNegotiating,speed,mode);
+        if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+    }
+}
+
+void DeviceConfig::hideLanMAC()
+{
+    /// @date: 2024.06.06 change by jyq
+    /// @brief:快捷键隐藏lan mac 地址设置和显示
+    ui->groupBox_2->hide();
+    QShortcut *shortcut = new QShortcut(QKeySequence(Qt::ALT + Qt::Key_H), this); // 创建 Alt+H 快捷键
+    connect(shortcut, &QShortcut::activated, this, [=]() {
+
+        if(!ui->groupBox_2->isHidden())
+        {
+            ui->groupBox_2->hide();
+            return;
+        }
+
+        bool ok;
+        QString password = QInputDialog::getText(this, tr("Enter password"), tr("Please enter password:"),
+                                                 QLineEdit::Password, "", &ok);
+        if (ok && !password.isEmpty()) {
+            if (password == "123456") {
+                ui->groupBox_2->show();
+            } else {
+                QMessageBox::critical(this, tr("error"), tr("Password error, please re-enter!"));
+            }
+        }
+    });
+}
+
 void DeviceConfig::onCanNumChange(int num)
 {
-   // qDebug()<<"can num:"<<num;
     setRowItemCount(ui->treeWidget->topLevelItem(kCanSettings),num,"CAN");
     setRowItemCount(ui->treeWidget->topLevelItem(kCanCyclicMessage),num,"CAN");
-    setRowItemCount(ui->treeWidget->topLevelItem(kCanFilter),num,"CAN");
-    //setCycChnNameCb();
 }
 
 void DeviceConfig::onLinNumChange(int num)
 {
-    //qDebug()<<"lin num:"<<num;
     setRowItemCount(ui->treeWidget->topLevelItem(kLinSettings),num,"LIN");
     setRowItemCount(ui->treeWidget->topLevelItem(kLinCyclicMessage),num,"LIN");
-    setRowItemCount(ui->treeWidget->topLevelItem(kLinFilter),num,"LIN");
-    //setCycChnNameCb();
 }
 
 void DeviceConfig::onFxrNumChange(int num)
 {
-   // qDebug()<<"fxr num:"<<num;
     setRowItemCount(ui->treeWidget->topLevelItem(kFxrSettings),num,"FlexRay");
+}
+
+void DeviceConfig::onEthNumChange(int num)
+{
+    qDebug() << "eth num: "<<num;
+    setRowItemCount(ui->treeWidget->topLevelItem(kEthSettings),num,"Ethernet");
 }
 
 void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
@@ -2382,9 +2758,7 @@ void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
     auto topItem{ui->treeWidget->topLevelItem(kDeviceList)};
     if(topItem==nullptr)
         return;
-    //qDebug()<<"topItem->text(0):"<<topItem->text(0);
     auto childCount{topItem->childCount()};
-    //qDebug()<<"names:";
     for(int i{childCount};i>0;--i)
     {
         auto child{topItem->takeChild(i-1)};
@@ -2396,11 +2770,8 @@ void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
     if(names.isEmpty())
     {
         qWarning()<<"device name empty.";
-        //ui->groupBox_curDevice->setEnabled(false);
-        //QMetaObject::invokeMethod(ui->groupBox_curDevice,"setEnabled",Q_ARG(bool,false));
         return;
     }
-    //qDebug()<<"names:"<<names;
     auto nameList{names.split(',')};
     foreach(const auto &itemName,nameList)
     {
@@ -2415,11 +2786,6 @@ void DeviceConfig::onDevCbIdxChange()
 
 }
 
-//void DeviceConfig::on_availableDevice_currentIndexChanged(int index)
-//{
-
-//}
-
 void DeviceConfig::onPortNameChanged(const QString &text)
 {
     if(!text.isEmpty())
@@ -2430,11 +2796,15 @@ void DeviceConfig::onPortNameChanged(const QString &text)
         {
             itemList << "CAN STD" << "CAN FD";
             ui->tblPeriodicMsg->horizontalHeaderItem(kCMBrs)->setText("Brs");
+            ui->tblPeriodicMsg->showColumn(kCME2e);
         }
         else if(type == Channel::LinChannel)
         {
             itemList << "LIN STD";
             ui->tblPeriodicMsg->horizontalHeaderItem(kCMBrs)->setText("Checksum");
+
+            //lin 隐藏e2e列
+            ui->tblPeriodicMsg->hideColumn(kCME2e);
         }
 
         for(int i =0;i<ui->tblPeriodicMsg->rowCount();++i)
@@ -2497,7 +2867,7 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
                 if(idRegExp.exactMatch(dataStr))
         {
             QByteArray arr=QByteArray::fromHex(dataStr.toLatin1());
-            showStr=QString(arr.toHex(' '));
+            showStr=QString(arr.toHex(' ').toUpper());
         }
         else
         {
@@ -2587,7 +2957,6 @@ void DeviceConfig::on_comboBox_2_currentIndexChanged(int)
     queryFxrSettings(chnIdx);
 }
 
-
 void DeviceConfig::on_btnCan1BtList_clicked()
 {
     clearSamplePointText(false);
@@ -2623,7 +2992,6 @@ void DeviceConfig::on_btnCan1BtList_clicked()
         ui->leCan1BtBrp->setText(QString::number(aSamplePoint[index].preDivider,10));
     }
 }
-
 
 void DeviceConfig::on_btnCan1FDBtList_clicked()
 {
@@ -2683,8 +3051,33 @@ void DeviceConfig::on_comboBox_canType_currentIndexChanged(int index)
     if(ui->comboBox_canType->currentText().isEmpty())
         return;
     if(ui->comboBox_canType->currentIndex()==0)
+    {
+        ui->label_9->setEnabled(false);
+        ui->label_10->setEnabled(false);
+        ui->label_11->setEnabled(false);
+        ui->stackedWidget_filterType->setEnabled(false);
+        ui->comboBox_canProtocol->setEnabled(false);
+        ui->comboBox_canMode->setEnabled(false);
+        ui->comboBox_canDirection->setEnabled(false);
         return;
+    }
+    else if(!ui->stackedWidget_filterType->isEnabled())
+    {
+        ui->label_9->setEnabled(true);
+        ui->label_10->setEnabled(true);
+        ui->label_11->setEnabled(true);
+        ui->stackedWidget_filterType->setEnabled(true);
+        ui->comboBox_canProtocol->setEnabled(true);
+        ui->comboBox_canMode->setEnabled(true);
+        ui->comboBox_canDirection->setEnabled(true);
+    }
     ui->stackedWidget_filterType->setCurrentIndex(index-1);
+    if(ui->comboBox_canMode->currentText()=="")
+        ui->comboBox_canMode->setCurrentIndex(0);
+    if(ui->comboBox_canDirection->currentText()=="")
+        ui->comboBox_canDirection->setCurrentIndex(0);
+    if(ui->comboBox_canProtocol->currentText()=="")
+        ui->comboBox_canProtocol->setCurrentIndex(0);
 }
 
 void DeviceConfig::on_comboBox_linType_currentIndexChanged(int index)
@@ -2692,8 +3085,28 @@ void DeviceConfig::on_comboBox_linType_currentIndexChanged(int index)
     if(ui->comboBox_linType->currentText().isEmpty())
         return;
     if(ui->comboBox_linType->currentIndex()==0)
+    {
+        ui->label_17->setEnabled(false);
+        ui->label_19->setEnabled(false);
+        ui->stackedWidget_linFilterType->setEnabled(false);
+        ui->comboBox_linMode->setEnabled(false);
+        ui->comboBox_linDirection->setEnabled(false);
         return;
+    }
+    else if(!ui->stackedWidget_linFilterType->isEnabled())
+    {
+        ui->label_17->setEnabled(true);
+        ui->label_19->setEnabled(true);
+        ui->stackedWidget_linFilterType->setEnabled(true);
+        ui->comboBox_linMode->setEnabled(true);
+        ui->comboBox_linDirection->setEnabled(true);
+    }
     ui->stackedWidget_linFilterType->setCurrentIndex(index-1);
+    if(ui->comboBox_linMode->currentText()=="")
+        ui->comboBox_linMode->setCurrentIndex(0);
+    if(ui->comboBox_linDirection->currentText()=="")
+        ui->comboBox_linDirection->setCurrentIndex(0);
+
 }
 
 void DeviceConfig::on_pushButton_newLinID_clicked()
@@ -2758,4 +3171,57 @@ void DeviceConfig::clearSamplePointText(bool isCanfd)
     ui->leCan1BtPs2->clear();
     ui->leCan1BtSjw->clear();
     ui->leCan1BtBrp->clear();
+}
+
+void DeviceConfig::on_selfNegotiatingCheck_clicked()
+{
+    bool isChecked = ui->selfNegotiatingCheck->isChecked();
+
+    if (isChecked) {
+        ui->comboBox->setEnabled(false);
+        ui->comboBox_3->setEnabled(false);
+    } else {
+        ui->comboBox->setEnabled(true);
+        ui->comboBox_3->setEnabled(true);
+    }
+}
+
+void DeviceConfig::showGateWaySettingItem()
+{
+    ui->label_2->show();
+    ui->le_TestIp1->show();
+    ui->le_TestIp1_2->show();
+    ui->le_TestIp1_3->show();
+    ui->le_TestIp1_4->show();
+    ui->label_58->show();
+    ui->label_59->show();
+    ui->label_60->show();
+    ui->label_33->show();
+    ui->lineMask->show();
+    ui->lineMask_2->show();
+    ui->lineMask_3->show();
+    ui->lineMask_4->show();
+    ui->label_65->show();
+    ui->label_77->show();
+    ui->label_78->show();
+}
+
+void DeviceConfig::hideGateWaySettingItem()
+{
+    ui->label_2->hide();
+    ui->le_TestIp1->hide();
+    ui->le_TestIp1_2->hide();
+    ui->le_TestIp1_3->hide();
+    ui->le_TestIp1_4->hide();
+    ui->label_58->hide();
+    ui->label_59->hide();
+    ui->label_60->hide();
+    ui->label_33->hide();
+    ui->lineMask->hide();
+    ui->lineMask_2->hide();
+    ui->lineMask_3->hide();
+    ui->lineMask_4->hide();
+    ui->label_65->hide();
+    ui->label_77->hide();
+    ui->label_78->hide();
 }

@@ -82,6 +82,20 @@ void EcuWidget::initUi()
     ui->tableWidget_ipData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     mp_cellEdtorDialog->setFont(this->font());
     ui->comboBox_curIP->addItems(getAvailableIP());
+    setLineEditValidator(ui->lineEdit_sourceAddress);
+    setLineEditValidator(ui->lineEdit_targetAddress);
+    setLineEditValidator(ui->lineEdit_eid);
+    setLineEditValidator(ui->lineEdit_gid);
+    setLineEditValidator(ui->lineEdit_furtherAction);
+}
+
+void EcuWidget::setLineEditValidator(QLineEdit *lineEdit)
+{
+    if(lineEdit==nullptr)
+        return;
+    QRegExp hexRegExp("[0-9a-fA-F]+"); //十六进制数正则表达式
+    QRegExpValidator *hexValidator = new QRegExpValidator(hexRegExp, lineEdit);
+    lineEdit->setValidator(hexValidator);
 }
 
 void EcuWidget::loadSetting()
@@ -1187,6 +1201,7 @@ void EcuWidget::onUdpReadyRead()
                 sainfo<<"Get unknow VIN.";
                 return;
             }
+            break;
         }
         case (quint16)FrameType::NodeType:
         {
@@ -1197,6 +1212,7 @@ void EcuWidget::onUdpReadyRead()
             {
                 ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
             }
+            break;
         }
         case (quint16)FrameType::DiagnosticPowerMode:
         {
@@ -1207,34 +1223,25 @@ void EcuWidget::onUdpReadyRead()
             {
                 ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
             }
+            break;
         }
         default:
         {
         }
     }
-    QString response{"02fd000400000020"};
+    auto response{QByteArray::fromHex("02fd000400000020")};
     auto vin{ui->textEdit_vin->toPlainText()};
-    sabug<<"vin:"<<vin;
     vin.remove('\n');
-    sabug<<"vin:"<<vin;
     response.append(vin);
-    response.append(ui->lineEdit_sourceAddress->text());
-    response.append(ui->lineEdit_eid->text());
-    response.append(ui->lineEdit_gid->text());
-    response.append(ui->lineEdit_furtherAction->text());
+    response.append(QByteArray::fromHex(ui->lineEdit_sourceAddress->text().toLatin1()));
+    response.append(QByteArray::fromHex(ui->lineEdit_eid->text().toLatin1()));
+    response.append(QByteArray::fromHex(ui->lineEdit_gid->text().toLatin1()));
+    response.append(QByteArray::fromHex(ui->lineEdit_furtherAction->text().toLatin1()));
     sabug<<"response:"<<response;
-    if(response.length()%2)
+    auto sendNum{m_udpSocket.writeDatagram(response,datagram.senderAddress(),datagram.senderPort())};
+    if(sendNum==response.length())
     {
-        sawarn<<"wrong frame length.";\
-        return;
-        //response.insert(response.length()-1,QChar('0'));
-    }
-
-    auto respArray{QByteArray::fromHex(response.toLatin1())};
-    auto sendNum{m_udpSocket.writeDatagram(respArray,datagram.senderAddress(),datagram.senderPort())};
-    if(sendNum==respArray.length())
-    {
-        ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
+        ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
     }
 }
 
@@ -1289,6 +1296,14 @@ void EcuWidget::onTcpReadyRead()
         {
             sabug<<"default";
         }
+    }
+}
+
+void EcuWidget::onTcpSocketStatusChanged(QAbstractSocket::SocketState socketState)
+{
+    if(socketState==QAbstractSocket::UnconnectedState)
+    {
+        ui->label_connectedIP->setText(tr("Listening..."));
     }
 }
 
@@ -1459,7 +1474,9 @@ void EcuWidget::onNewConnection()
 {
     m_tcpSocket=m_tcpServer.nextPendingConnection();
     connect(m_tcpSocket,&QTcpSocket::readyRead,this,&EcuWidget::onTcpReadyRead);
-    sabug<<"new connection";
+    connect(m_tcpSocket,&QTcpSocket::stateChanged,this,&EcuWidget::onTcpSocketStatusChanged);
+    ui->label_connectedIP->setText(tr("Connected IP:")+m_tcpSocket->peerAddress().toString());
+    //sabug<<"new connection";
 }
 
 void EcuWidget::on_tableWidget_ipData_cellChanged(int row, int column)
@@ -1621,13 +1638,18 @@ void EcuWidget::on_pushButton_listen_clicked(bool checked)
         if (!m_udpSocket.bind(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
         {
             QMessageBox::information(this,tr("Listen Information"),tr("Bind UDP port 13400 failed.\n")+m_udpSocket.errorString());
+            ui->pushButton_listen->setChecked(false);
             return;
         }
         if (!m_tcpServer.listen(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
         {
             QMessageBox::information(this,tr("Listen Information"),tr("Listen TCP port 13400 failed.\n")+m_tcpServer.errorString());
+            ui->pushButton_listen->setChecked(false);
             return;
         }
+        ui->label_connectedIP->setText(tr("Listening..."));
+        ui->comboBox_curIP->setEnabled(false);
+        ui->lineEdit_port->setEnabled(false);
     }
     else
     {
@@ -1638,5 +1660,55 @@ void EcuWidget::on_pushButton_listen_clicked(bool checked)
             m_tcpSocket->disconnectFromHost();
             delete m_tcpSocket;
         }
+        ui->label_connectedIP->setText(tr("Stoped."));
+        ui->comboBox_curIP->setEnabled(true);
+        ui->lineEdit_port->setEnabled(true);
     }
 }
+
+void EcuWidget::on_lineEdit_sourceAddress_editingFinished()
+{
+    QString tmp=ui->lineEdit_sourceAddress->text();
+    while(tmp.length()<4)
+    {
+        tmp.prepend('0');
+    }
+    ui->lineEdit_sourceAddress->setText(tmp);
+}
+
+void EcuWidget::on_lineEdit_targetAddress_editingFinished()
+{
+    QString tmp=ui->lineEdit_targetAddress->text();
+    while(tmp.length()<4)
+    {
+        tmp.prepend('0');
+    }
+    ui->lineEdit_targetAddress->setText(tmp);
+}
+
+void EcuWidget::on_lineEdit_furtherAction_editingFinished()
+{
+    QString tmp=ui->lineEdit_furtherAction->text();
+    while(tmp.length()<2)
+    {
+        tmp.prepend('0');
+    }
+    ui->lineEdit_furtherAction->setText(tmp);
+}
+
+void EcuWidget::on_lineEdit_eid_editingFinished()
+{
+   if(ui->lineEdit_eid->text().length()<12)
+   {
+       QMessageBox::information(this,tr("EID information"),tr("EID too Short!!!"));
+   }
+}
+
+void EcuWidget::on_lineEdit_gid_editingFinished()
+{
+    if(ui->lineEdit_gid->text().length()<12)
+    {
+        QMessageBox::information(this,tr("GID information"),tr("GID too Short!!!"));
+    }
+}
+

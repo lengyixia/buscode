@@ -13,8 +13,12 @@
 #define UDPRXBUFFERBODY 1024*64
 #define UNUSERESERVED 1024
 
+class  DevClient;
+
 typedef QSharedPointer<QList<PByteArr>> PBList;
 //负责建立下位机的连接，并发送数据（接口类）
+
+
 class CANConnection : public QObject
 {
     Q_OBJECT
@@ -22,10 +26,7 @@ public:
     CANConnection(QString connName, QObject* parent,int maxpacksize,int period,int version=0);
     virtual ~CANConnection();
     bool getIsOpened()const{return m_isOpen;}
-    bool getDevnameResult=false;
-    bool getFiremVersionResult=false;
-    bool getDevPortListResult=false;
-    bool getDevFunctionResult=false;
+
     virtual void setEnable(bool b){m_Enable=b;}
     const QString& getConnectName()const{return connectName;}
     bool checkConnectName(const QString& nm)const{return connectName==nm;}
@@ -61,6 +62,8 @@ protected:
     int m_sendPeriod; //数据发送周期
     int packedVersion=0;
     QTimer* m_WriteTimer=nullptr;
+
+    DevClient* m_parent;
 
 private:
     QByteArray seperateLongData;//含有分片包的数据缓存

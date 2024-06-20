@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>PanelWindow</class>
+ <widget class="QMainWindow" name="PanelWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>800</width>
+    <height>600</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>MainWindow</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="verticalLayout_main">
+    <item>
+     <widget class="DropableGraphicsView" name="graphicsView_panel"/>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>800</width>
+     <height>25</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QDockWidget" name="dockWidget">
+   <property name="floating">
+    <bool>false</bool>
+   </property>
+   <property name="features">
+    <set>QDockWidget::DockWidgetClosable|QDockWidget::DockWidgetMovable</set>
+   </property>
+   <property name="allowedAreas">
+    <set>Qt::LeftDockWidgetArea|Qt::RightDockWidgetArea</set>
+   </property>
+   <property name="windowTitle">
+    <string notr="true"/>
+   </property>
+   <attribute name="dockWidgetArea">
+    <number>2</number>
+   </attribute>
+   <widget class="QWidget" name="dockWidgetContents">
+    <layout class="QVBoxLayout" name="verticalLayout">
+     <property name="spacing">
+      <number>0</number>
+     </property>
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
+     <item>
+      <widget class="DragableTreeWidget" name="treeWidget">
+       <property name="dragEnabled">
+        <bool>true</bool>
+       </property>
+       <property name="dragDropMode">
+        <enum>QAbstractItemView::DragOnly</enum>
+       </property>
+       <property name="expandsOnDoubleClick">
+        <bool>false</bool>
+       </property>
+       <property name="columnCount">
+        <number>1</number>
+       </property>
+       <attribute name="headerDefaultSectionSize">
+        <number>100</number>
+       </attribute>
+       <column>
+        <property name="text">
+         <string/>
+        </property>
+       </column>
+       <item>
+        <property name="text">
+         <string>Edit Signal</string>
+        </property>
+        <item>
+         <property name="text">
+          <string>New Subitem0</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>New Subitem1</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>New Subitem2</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>New Subitem3</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>New Subitem4</string>
+         </property>
+        </item>
+       </item>
+       <item>
+        <property name="text">
+         <string>Show Signal</string>
+        </property>
+        <item>
+         <property name="text">
+          <string>New Subitem5</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>New Subitem6</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>New Subitem7</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>New Subitem8</string>
+         </property>
+        </item>
+       </item>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+  </widget>
+  <widget class="QToolBar" name="toolBar">
+   <property name="windowTitle">
+    <string>toolBar</string>
+   </property>
+   <property name="movable">
+    <bool>false</bool>
+   </property>
+   <property name="floatable">
+    <bool>false</bool>
+   </property>
+   <attribute name="toolBarArea">
+    <enum>TopToolBarArea</enum>
+   </attribute>
+   <attribute name="toolBarBreak">
+    <bool>false</bool>
+   </attribute>
+   <addaction name="action_Load"/>
+   <addaction name="action_Start"/>
+   <addaction name="action_Stop"/>
+   <addaction name="action_Show"/>
+  </widget>
+  <action name="action_Load">
+   <property name="icon">
+    <iconset>
+     <normalon>:/ICON/addSignal.png</normalon>
+    </iconset>
+   </property>
+   <property name="text">
+    <string>Load</string>
+   </property>
+   <property name="toolTip">
+    <string>Load Panel</string>
+   </property>
+  </action>
+  <action name="action_Start">
+   <property name="icon">
+    <iconset>
+     <normalon>:/ICON/start.png</normalon>
+    </iconset>
+   </property>
+   <property name="text">
+    <string>Start</string>
+   </property>
+   <property name="toolTip">
+    <string>Start</string>
+   </property>
+  </action>
+  <action name="action_Stop">
+   <property name="icon">
+    <iconset>
+     <normalon>:/ICON/stop.png</normalon>
+    </iconset>
+   </property>
+   <property name="text">
+    <string>Stop</string>
+   </property>
+   <property name="toolTip">
+    <string>Stop</string>
+   </property>
+  </action>
+  <action name="action_Show">
+   <property name="text">
+    <string>Show</string>
+   </property>
+   <property name="toolTip">
+    <string>Show Widget</string>
+   </property>
+  </action>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>DragableTreeWidget</class>
+   <extends>QTreeWidget</extends>
+   <header>DragableTreeWidget.h</header>
+  </customwidget>
+  <customwidget>
+   <class>DropableGraphicsView</class>
+   <extends>QGraphicsView</extends>
+   <header location="global">DropableGraphicsView.h</header>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

@@ -7,6 +7,43 @@
 #include "flexrayport.h"
 #include "icommunication.h"
 
+//获取动态库模块的路径
+#ifdef _WIN32  // Windows平台
+#include <Windows.h>
+std::wstring GetDynamicLibraryPath()
+{
+    HMODULE hModule = GetModuleHandle(L"wizbus_lib.dll");
+    WCHAR path[MAX_PATH];
+    GetModuleFileName(hModule, path, MAX_PATH);
+    std::wstring fullPath(path);
+    std::wcout<<"dll path:"<<fullPath<<std::endl;
+    size_t pos = fullPath.find_last_of(L"\\/");
+    return fullPath.substr(0, pos);
+}
+
+#elif __linux__  // Linux平台
+
+
+#include <dlfcn.h>
+#include <unistd.h>
+
+std::string GetDynamicLibraryPath()
+{
+    Dl_info dlInfo;
+    dladdr((void*)GetDynamicLibraryPath, &dlInfo);
+    char* path = realpath(dlInfo.dli_fname, NULL);
+    std::string fullPath(path);
+    free(path);
+    size_t pos = fullPath.find_last_of("/");
+    return fullPath.substr(0, pos);
+}
+
+#else
+
+#error Unsupported platform
+
+#endif
+
 using namespace  std ;
 
 namespace wizbus{
@@ -635,7 +672,16 @@ void* UserManager::getFibexFuncAddr(const char *name)
 {
     if(!WizbusFibexHandle)
     {
-        WizbusFibexHandle=gdl_Open("wizbus_frfibex_lib.dll");
+        if(wizbusLibDllPath.empty())
+        {
+          wizbusLibDllPath=GetDynamicLibraryPath();
+        }
+        //设置动态库搜索路径
+        SetDllDirectoryW(wizbusLibDllPath.c_str());
+        std::wstring frfibexLibPath=wizbusLibDllPath+L"\\\wizbus_frfibex_lib.dll";
+        std::wcout<<"dll path:"<<frfibexLibPath<<std::endl;
+
+        WizbusFibexHandle=gdl_Open(frfibexLibPath);
         if(!WizbusFibexHandle)
         {
             return nullptr;
@@ -645,7 +691,6 @@ void* UserManager::getFibexFuncAddr(const char *name)
     }
 
     return gdl_GetProc(WizbusFibexHandle,name);
-
 }
 
 int UserManager::ClosePort(const std::string &port)

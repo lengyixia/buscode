@@ -143,6 +143,8 @@ private:
     void *gdl_GetProc(MODULE_HANDLE h, const std::string &funcName);
     char* gdl_GetLastError();
 
+    std::wstring wizbusLibDllPath; //运行时dll所在的路径
+
 };
 extern std::shared_ptr<UserManager> Usermanager;
 }

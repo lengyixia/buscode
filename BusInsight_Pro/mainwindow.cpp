@@ -47,6 +47,7 @@
 #include "wizbus_flexray.h"
 #include "wizbus_can.h"
 #include "wizbus_error.h"
+#include "wizbus_ethernet.h"
 
 extern bool isChinese;
 int MainWindow::cannums=0;
@@ -114,8 +115,17 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
 
 bool isBigString(const QString& str1,const QString& str2)
 {
-    if(str1.length()<str2.length())
-        return true;
+    /// @date: 2024.06.12 change by mahg
+    /// @brief:这样写有时会导致程序崩溃，不满足 sort自定义函数的3个条件：
+    /// 对于任意元素a，需满足 comp(a, a) == false
+    /// 对于任意两个元素a和b，若 comp(a, b)==true 则要满足 comp(b, a)==false
+    /// 对于任意三个元素a、b和c，若 comp(a, b)==true 且 comp(b, c)==true 则需要满足 comp(a, c)==true
+//    if(str1.length()<str2.length())  //如：LIN55和LIN100比较返回真，反过来 LIN100和LIN55比较，也返回真，不满足第二条
+//        return true;
+//    return str1<str2;
+//    改为
+    if(str1.length()!=str2.length())
+        return str1.length()< str2.length();
     return str1<str2;
 }
 
@@ -516,10 +526,9 @@ MainWindow::MainWindow(QWidget *parent)
 
     /// @date: 2024.05.18 change by MAHG
     /// @brief:添加端口自动绑定功能
-    char ch[2048];
-    int ret=wbGetAvaliableCanChns(ch,2048);
-    qDebug()<<"retttt:"<<ret;
-    QStringList CanList,LinList,FrList;
+    char ch[4096];
+    int ret=wbGetAvaliableCanChns(ch,4096);
+    QStringList CanList,LinList,FrList,EthList;
     if(ret==SUCCESS)
     {
         CanList=QString(ch).split(",");
@@ -531,7 +540,7 @@ MainWindow::MainWindow(QWidget *parent)
         AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
     }
 
-    ret=wbGetAvaliableLinChns(ch,2048);
+    ret=wbGetAvaliableLinChns(ch,4096);
     if(ret==SUCCESS)
     {
         LinList=QString(ch).split(",");
@@ -544,11 +553,12 @@ MainWindow::MainWindow(QWidget *parent)
         AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,2);
     }
 
-    ret=wbGetAvaliableFrChns(ch,2048);
+    ret=wbGetAvaliableFrChns(ch,4096);
     if(ret==SUCCESS)
     {
         FrList=QString(ch).split(",");
-        std::sort(FrList.begin(),FrList.end(),isBigString);
+        if(FrList.size()>1)
+            std::sort(FrList.begin(),FrList.end(),isBigString);
         AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,FrList.size());
         mappingpage->setBindChannelWhenOpen(Channel::FxrChannel,FrList);
     }
@@ -557,19 +567,39 @@ MainWindow::MainWindow(QWidget *parent)
         AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,1);
 
     }
+
+    /// @date: 2024.06.04 change by jyq
+    /// @brief:增加ethernet端口
+    ret=wbGetAvaliableEthChns(ch,2048);
+    if(ret==SUCCESS)
+    {
+        EthList=QString(ch).split(",");
+        std::sort(EthList.begin(),EthList.end(),isBigString);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,EthList.size());
+        mappingpage->setBindChannelWhenOpen(Channel::EthChannel,EthList);
+    }
+    else
+    {
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,1);
+
+    }
+
     mappingpage->autoBind();
     //=================================================
     initProjectHelper();
     ui->stackedWidget->setCurrentIndex(0);
-
     ui->configureBtn->setFocus();
-
     //创建数据库加载窗口(项目加载要用)
     databasepage = new DatabasePage(this);
     databasepage->setModal(false);
     databasepage->resize(630,395);
 
     PythonQt::init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
+    //设定导入的python库的搜索路径
+    QString pythonlibpath=qApp->applicationDirPath()+"/Lib/site-packages";
+    QString pythonlibpath2=qApp->applicationDirPath()+"/Lib";
+    PythonQt::self()->addSysPath(pythonlibpath);
+    PythonQt::self()->addSysPath(pythonlibpath2);
 
     qInfo()<<"start";
 }
@@ -1179,7 +1209,7 @@ void MainWindow::on_hardwareBtn_clicked()
         m_devConfig->setModal(false);
     }
     m_devConfig->show();
-    m_devConfig->resize(920,620);
+    //m_devConfig->resize(920,620);
 }
 
 void MainWindow::on_actionMessage_Sender_triggered()
@@ -1268,7 +1298,7 @@ void MainWindow::on_actionNew_Project_triggered()
     /// @brief:添加端口自动绑定功能
     char ch[2048];
     int ret=wbGetAvaliableCanChns(ch,2048);
-    QStringList CanList,LinList,FrList;
+    QStringList CanList,LinList,FrList,EthList;
     if(ret==SUCCESS)
     {
         CanList=QString(ch).split(",");
@@ -1306,6 +1336,22 @@ void MainWindow::on_actionNew_Project_triggered()
         AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,1);
 
     }
+
+    /// @date: 2024.06.04 change by jyq
+    /// @brief:增加ethnernet 端口获取
+    ret=wbGetAvaliableEthChns(ch,2048);
+    if(ret==SUCCESS)
+    {
+        EthList=QString(ch).split(",");
+        std::sort(EthList.begin(),EthList.end(),isBigString);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,EthList.size());
+        mappingpage->setBindChannelWhenOpen(Channel::EthChannel,EthList);
+    }
+    else
+    {
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,1);
+    }
+
     mappingpage->autoBind();
     //----------------------------------
     setWindowTitle("BusInsight_Pro: New Project");
@@ -1652,4 +1698,13 @@ void MainWindow::on_actionCarConfigure_triggered()
         m_carconfig = new CarConfigWindow(this);
     }
     m_carconfig->showNormal();
+}
+
+void MainWindow::on_actionCAN_E2E_Settings_triggered()
+{
+    if (m_e2eSetting == nullptr)
+    {
+        m_e2eSetting = new CanE2e(this);
+    }
+    m_e2eSetting->showNormal();
 }

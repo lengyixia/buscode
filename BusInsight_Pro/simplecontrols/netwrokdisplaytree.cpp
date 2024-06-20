@@ -29,6 +29,12 @@ NetWrokDisplayTree::NetWrokDisplayTree(Channel::ChannelType type,QWidget *parent
         connect(&obj,&ProjectObject::fxrNumChange,this,&NetWrokDisplayTree::onFxrNumChange);
         onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
     }
+    else if(type == Channel::EthChannel)
+    {
+        m_rootItem = new QTreeWidgetItem(this,QStringList()<<tr("Ethernet NetWorks"));
+        connect(&obj,&ProjectObject::ethNumChange,this,&NetWrokDisplayTree::onEthNumChange);
+        onEthNumChange(obj.getChannelNum(Channel::EthChannel));
+    }
     else
     {
         Q_ASSERT(false);
@@ -82,4 +88,9 @@ void NetWrokDisplayTree::onLinNumChange(int num)
 void NetWrokDisplayTree::onFxrNumChange(int num)
 {
     setRowItemCount(num,"FlexRay");
+}
+
+void NetWrokDisplayTree::onEthNumChange(int num)
+{
+    setRowItemCount(num,"Ethernet");
 }

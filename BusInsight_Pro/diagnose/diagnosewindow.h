@@ -101,7 +101,6 @@ public slots:
 //发送诊断数据并等待回复
     void sendCycServiceDiagnoseCmd();
     void showDiagnoseData(const QString &dateTime,const QByteArray& data,bool isResponse,int ret);
-
     int sendDoipData(const QByteArray& data);
 
 signals:

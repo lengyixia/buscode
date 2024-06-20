@@ -42,6 +42,7 @@ public slots:
 
 private slots:
     void closeOneTabWidget(int index);
+    void deleteItem(int index);
     void notifyErrorLine(const QString& error);
     void on_actionNew_File_triggered();
     void updateLineNumberWidth();
@@ -68,6 +69,7 @@ private slots:
     void on_lwImport_customContextMenuRequested(const QPoint &pos);
 
     void on_actionactionTest_Stop_triggered();
+
 
 protected:
 //    void

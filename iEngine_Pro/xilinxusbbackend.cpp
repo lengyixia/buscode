@@ -22,7 +22,11 @@ XilinxUsbBackend::XilinxUsbBackend(QString name, libusb_device *dev, QObject *pa
 
 XilinxUsbBackend::~XilinxUsbBackend()
 {
-
+    if(keepUsbHeartBeat)
+    {
+        keepUsbHeartBeat->stop();
+        keepUsbHeartBeat->deleteLater();
+    }
 }
 
 void XilinxUsbBackend::setEnable(bool b)
@@ -319,25 +323,47 @@ void XilinxUsbBackend::requestDeviceInfo()
     requestDevInfoTime=new QTimer(this);
     requestDevInfoTime->callOnTimeout(this,
                                       [&](){
-     if(getDevnameResult&&getFiremVersionResult&&getDevFunctionResult)
-     {
-         if(!getDevPortListResult)
-             requestPowerList();
-         else
-         {
-             requestDevInfoTime->stop();
-             requestDevInfoTime->deleteLater();
-             requestDevInfoTime=nullptr;
-             return;
-         }
-     }
-     if(!getDevnameResult)
-        requestDeviceName();//获取设备名
-     if(!getFiremVersionResult)
-      requestDeviceFirmWare();
-     if(!getDevFunctionResult)
-        requestDeviceFunction();
-                                 });
-    requestDevInfoTime->start(100);
+        if(m_parent->getDevnameResult&&m_parent->getFiremVersionResult)
+        {
+            if(m_parent->appState==App)
+            {
+                if(!m_parent->getDevPortListResult)
+                    requestPowerList();
+                else
+                {
+                    requestDevInfoTime->stop();
+                    requestDevInfoTime->deleteLater();
+                    requestDevInfoTime=nullptr;
+
+                    if(keepUsbHeartBeat==nullptr)
+                    {
+                        keepUsbHeartBeat= new QTimer(this);
+                        keepUsbHeartBeat->callOnTimeout(this,[&]()
+                        {
+                            requestDeviceName();
+//                            requestDeviceFunction();
+                        });
+                        keepUsbHeartBeat->start(2000);
+                    }
+                    return;
+                }
+            }
+            else
+            {
+                requestDevInfoTime->stop();
+                requestDevInfoTime->deleteLater();
+                requestDevInfoTime=nullptr;
+            }
+        }
+        if(!m_parent->getDevnameResult)
+            requestDeviceName();//获取设备名
+        if(!m_parent->getFiremVersionResult&&m_parent->getDevnameResult)
+            requestDeviceFirmWare();
+        if(!m_parent->getDevFunctionResult)
+            requestDeviceFunction();
+    });
+    requestDeviceName();//获取设备名
+    requestDeviceFunction();
+    requestDevInfoTime->start(20);
     setDeviceTime();//同步下位机时间
 }

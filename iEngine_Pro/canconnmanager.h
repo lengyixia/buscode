@@ -55,7 +55,7 @@ signals:
     void protocolPortChanged(PDeviceChannelInfo info);//通知界面更新
     void willEndManager();//即将结束管理
     void errorChangeAliasToExsitNanme(const QString& alias);
-    void devicePortChange();
+    void devicePortChange(bool isPortChange,bool isBootLoader);
 
 public slots:
     void changeAliasName(const QString&  devName,CANCon::Connect_Type ctype,BusType ptype,quint16 channel,const QString& toAlias);//修改别名
@@ -114,7 +114,7 @@ private slots:
     void sendUdpDetectCommand();
     void recvUdpDetectData();
     void deviceDogOverTime();
-    void refreshDev();
+    void refreshDev(bool portChanged,bool isBootLoader);
     void recvErrCode(const QString& name,const PByteArr& code);
 
 };
