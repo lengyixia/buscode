@@ -582,7 +582,7 @@ void DeviceConfig::handleCellDoubleClicked(int row, int column)
             HexEditDialog dialog(&byteArray, this);
 
             if (dialog.exec() == QDialog::Rejected) {
-                QString editedText = QString::fromUtf8(byteArray.toHex());
+                QString editedText = QString::fromUtf8(byteArray.toHex().toUpper());
                 dataItem->setText(editedText);
             }
         }
@@ -2867,7 +2867,7 @@ void DeviceConfig::on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item)
                 if(idRegExp.exactMatch(dataStr))
         {
             QByteArray arr=QByteArray::fromHex(dataStr.toLatin1());
-            showStr=QString(arr.toHex(' '));
+            showStr=QString(arr.toHex(' ').toUpper());
         }
         else
         {
