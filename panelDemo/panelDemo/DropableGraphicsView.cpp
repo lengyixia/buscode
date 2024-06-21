@@ -2,7 +2,7 @@
 #include"lasaLog.h"
 #include"panelWidget/MoveableLabel.h"
 #include"panelWidget/ProgressBar.h"
-
+#include "panelWidget/ComboBox.h"
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QGraphicsScene>
@@ -193,47 +193,45 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
 
 void DropableGraphicsView::dropEvent(QDropEvent *event)
 {
-    if (event->mimeData()->text() == "Custom Item")
+    if (event->mimeData()->text() == "ComboBox")
     {
         QPointF pos = mapToScene(event->pos());
-        GraphicDashboardItem *item = new GraphicDashboardItem(gr_scene);
-        item->setPos(pos);
-        static_cast<PanelScene *>(gr_scene)->addNode(item);
-        event->acceptProposedAction();
-    }
-    else if (event->mimeData()->text() == "Custom picture")
-    {
-        QPointF pos = mapToScene(event->pos());
-        GraphicItem *item = new GraphicItem(gr_scene);
-        item->setPos(pos);
-        static_cast<PanelScene *>(gr_scene)->addNode(item);
-
-        event->acceptProposedAction();
-    }
-    else if (event->mimeData()->text() == "test picture")
-    {
-        QPointF pos = mapToScene(event->pos());
-
-        // 创建 QGraphicsProxyWidget 并将自定义 QWidget 设置为其子部件
-        CustomGraphicsProxyWidget *proxyWidget = new CustomGraphicsProxyWidget(gr_scene);
+        auto item=new ComboBox();
+        auto proxyWidget = gr_scene->addWidget(item);
         proxyWidget->setPos(pos);
-
-        // 将 QGraphicsProxyWidget 添加到场景
-        static_cast<PanelScene *>(gr_scene)->addNode(proxyWidget);
-
+        connect(item,&ComboBox::removeItem,[&]()
+        {
+            gr_scene->removeItem(gr_scene->focusItem());
+        });
         event->acceptProposedAction();
     }
-    else
+    else if (event->mimeData()->text() == "LightDisplay")
     {
         QPointF pos = mapToScene(event->pos());
         auto item=new LightDisplay();
         auto proxyWidget = gr_scene->addWidget(item);
         proxyWidget->setPos(pos);
-//        connect(item,&ProgressBar::removeItem,[&]()
-//        {
-//            gr_scene->removeItem(gr_scene->focusItem());
-//        });
+        connect(item,&LightDisplay::removeItem,[&]()
+        {
+            gr_scene->removeItem(gr_scene->focusItem());
+        });
         event->acceptProposedAction();
+    }
+    else if (event->mimeData()->text() == "ProgressBar")
+    {
+        QPointF pos = mapToScene(event->pos());
+        auto item=new ProgressBar();
+        auto proxyWidget = gr_scene->addWidget(item);
+        proxyWidget->setPos(pos);
+        connect(item,&ProgressBar::removeItem,[&]()
+        {
+            gr_scene->removeItem(gr_scene->focusItem());
+        });
+        event->acceptProposedAction();
+    }
+    else
+    {
+        sabug<<"unknow module";
     }
 }
 

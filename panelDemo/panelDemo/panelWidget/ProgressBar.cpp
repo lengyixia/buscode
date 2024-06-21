@@ -199,7 +199,7 @@ void ProgressBar::mousePressEvent(QMouseEvent *event)
     {
         if(mp_editor==nullptr)
         {
-            mp_editor=new PanelPropertyEditorDialog(LIGHT,this);
+            mp_editor=new PanelPropertyEditorDialog(this);
             addPropToEditor();
         }
         QMenu menu;

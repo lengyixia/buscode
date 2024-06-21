@@ -5,28 +5,21 @@
 class LightDisplay : public PanelWidgetBase
 {
     Q_OBJECT
-    Q_PROPERTY(QString SignalName READ getSignalName WRITE setSignalName NOTIFY signalNameChanged)
-    QString m_SignalName;
 
 public:
-LightDisplay();
-QString getSignalName() const
-{
-    return m_SignalName;
-}
-public slots:
+    explicit LightDisplay(QWidget *parent = nullptr);
+    ~LightDisplay(){};
 
-void mousePressEvent(QMouseEvent *event);
+private:
+    static int sm_widgetCount;
 
-void setSignalName(QString SignalName)
-{
-    if (m_SignalName == SignalName)
-        return;
-
-    m_SignalName = SignalName;
-    emit signalNameChanged(m_SignalName);
-}
+protected:
+    void mousePressEvent(QMouseEvent *event) override;
+    void setText(const QString &text) override;
+    void addPropToEditor() override;
+    void setTextColor(const QColor &textColor) override;
 signals:
-void signalNameChanged(QString SignalName);
+    void signalNameChanged(QString SignalName);
+    void removeItem();
 };
 
