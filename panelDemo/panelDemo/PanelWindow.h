@@ -1,5 +1,6 @@
 #pragma once
 #include"PanelScene.h"
+#include"panelWidget/PanelWidgetBase.h"
 #include <QMainWindow>
 
 namespace Ui {
@@ -20,6 +21,7 @@ private:
     QAction *m_loadAct = nullptr;
     QAction *m_saveAct = nullptr;
     PanelScene *scene = nullptr;
+    //PanelWidgetBase base;
 
     void initToolBar();
 

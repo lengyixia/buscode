@@ -41,7 +41,7 @@
       <number>100</number>
      </property>
      <property name="value">
-      <number>0</number>
+      <number>100</number>
      </property>
      <property name="alignment">
       <set>Qt::AlignCenter</set>

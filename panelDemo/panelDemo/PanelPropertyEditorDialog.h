@@ -1,7 +1,7 @@
 #pragma once
 #include <QDialog>
 #include<QTableWidgetItem>
-
+#include "GlobalDefine.h"
 namespace Ui {
 class PanelPropertyEditorDialog;
 }
@@ -11,7 +11,7 @@ class PanelPropertyEditorDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit PanelPropertyEditorDialog(QWidget *parent = nullptr);
+    explicit PanelPropertyEditorDialog(ModuleType tp,QWidget *parent = nullptr);
     ~PanelPropertyEditorDialog();
     void resizeToContent();
     void setData(const QHash<QString,QVariant>& properties);
@@ -26,5 +26,7 @@ private slots:
 
 private:
     Ui::PanelPropertyEditorDialog *ui;
+signals:
+    void propertyChanged(const QString&,const QString& nmae);
 };
 
