@@ -4,14 +4,14 @@
 #include<QMenu>
 #include<QMouseEvent>
 int ProgressBar::sm_widgetCount=-1;
-ProgressBar::ProgressBar(QWidget *parent) :
-    QWidget(parent),
+ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
     ui(new Ui::ProgressBar)
 {
     ui->setupUi(this);
     ++sm_widgetCount;
-    m_text=m_widgetName+QString::number(sm_widgetCount);
-    ui->label_text->setText(m_text);
+    PanelWidgetBase::setModuleName(tr("ProgressBar"));
+    PanelWidgetBase::setText(tr("ProgressBar")+QString::number(sm_widgetCount));
+    ui->label_text->setText(getText());
 }
 
 ProgressBar::~ProgressBar()
@@ -23,60 +23,29 @@ ProgressBar::~ProgressBar()
 void ProgressBar::setText(const QString &text)
 {
     ui->label_text->setText(text);
-    m_text=text;
-}
-
-QString ProgressBar::getText() const
-{
-
+    PanelWidgetBase::setText(text);
 }
 
 void ProgressBar::setTextColor(const QColor &color)
 {
+    PanelWidgetBase::setTextColor(color);
     auto palette=ui->label_text->palette();
     palette.setColor(QPalette::WindowText,color);
     ui->label_text->setPalette(palette);
-    m_textColor=color;
 }
 
-QColor ProgressBar::getTextColor() const
-{
-
-}
-
-void ProgressBar::setWidth(const int &width)
-{
-    sabug<<"width:"<<width;
-    resize(width,height());
-}
-
-int ProgressBar::getWidth() const
-{
-
-}
-
-void ProgressBar::setHeight(const int &height)
-{
-    sabug<<"height:"<<height;
-    resize(width(),height);
-}
-
-int ProgressBar::getHeight() const
-{
-
-}
 
 void ProgressBar::setValuePos(int alignment)
 {
     ui->progressBar->setAlignment((Qt::Alignment)alignment);
-//    if((Qt::Alignment)alignment==Qt::AlignRight)
-//    {
-//        ui->progressBar->setStyleSheet(tr("QProgressBar{text-align: right;}"));
-//    }
-//    else if((Qt::Alignment)alignment==Qt::AlignHCenter)
-//    {
-//        ui->progressBar->setStyleSheet(tr("QProgressBar{text-align: center;}"));
-//    }
+    //    if((Qt::Alignment)alignment==Qt::AlignRight)
+    //    {
+    //        ui->progressBar->setStyleSheet(tr("QProgressBar{text-align: right;}"));
+    //    }
+    //    else if((Qt::Alignment)alignment==Qt::AlignHCenter)
+    //    {
+    //        ui->progressBar->setStyleSheet(tr("QProgressBar{text-align: center;}"));
+    //    }
 }
 
 int ProgressBar::getValuePos() const
@@ -110,17 +79,17 @@ int ProgressBar::getDecimalPlace() const
 
 void ProgressBar::setIndicatorColor(const QColor &color)
 {
-//    auto colorStr=color2String(color,"RGBA");
-//    QString barQss=tr("QProgressBar::chunk {background-color: %1;width: 10px;margin: 0.5px;}").arg(colorStr);
-//    if(ui->progressBar->alignment()==Qt::AlignRight)
-//    {
-//        barQss.append(tr("QProgressBar{text-align: right;}"));
-//    }
-//    else if(ui->progressBar->alignment()==Qt::AlignHCenter)
-//    {
-//        barQss.append(tr("QProgressBar{text-align: center;}"));
-//    }
-//    ui->progressBar->setStyleSheet(barQss);
+    //    auto colorStr=color2String(color,"RGBA");
+    //    QString barQss=tr("QProgressBar::chunk {background-color: %1;width: 10px;margin: 0.5px;}").arg(colorStr);
+    //    if(ui->progressBar->alignment()==Qt::AlignRight)
+    //    {
+    //        barQss.append(tr("QProgressBar{text-align: right;}"));
+    //    }
+    //    else if(ui->progressBar->alignment()==Qt::AlignHCenter)
+    //    {
+    //        barQss.append(tr("QProgressBar{text-align: center;}"));
+    //    }
+    //    ui->progressBar->setStyleSheet(barQss);
     ui->progressBar->setBackgroundRole(QPalette::Window);
     auto palette=ui->progressBar->palette();
     palette.setBrush(QPalette::Window,color);
@@ -137,12 +106,13 @@ QColor ProgressBar::getIndicatorColor() const
 
 void ProgressBar::addPropToEditor()
 {
-    mp_editor->setWindowTitle(m_widgetName);
-    mp_editor->addStr(tr("Widget Name"),m_widgetName);
-    mp_editor->addStr(tr("Text"),m_text);
-    mp_editor->addColor(tr("Text Color"),m_textColor);
-    mp_editor->addInt(tr("Width"),width());
-    mp_editor->addInt(tr("Height"),height());
+    //    mp_editor->setWindowTitle(getModuleName());
+    //    mp_editor->addStr(tr("Module Name"),getModuleName());
+    //    mp_editor->addStr(tr("Text"),getText());
+    //    mp_editor->addColor(tr("Text Color"),m_textColor);
+    //    mp_editor->addInt(tr("Width"),width());
+    //    mp_editor->addInt(tr("Height"),height());
+    PanelWidgetBase::addPropToEditor();
     mp_editor->addEnum(tr("Value Pos"),(int)ui->progressBar->alignment());
     mp_editor->addEnum(tr("Orientation"),(int)ui->progressBar->orientation());
     mp_editor->addInt(tr("Decimal Place"),m_decimalPlace);
@@ -178,24 +148,10 @@ QString ProgressBar::color2String(const QColor &color, const QString &colorForma
     return color.name();
 }
 
-void ProgressBar::mouseMoveEvent(QMouseEvent *event)
-{
-    if(m_isMousePress==true)
-        move(mapToParent(event->pos())-m_mousePoint);
-    else
-    {
-        QWidget::mouseMoveEvent(event);
-    }
-}
-
 void ProgressBar::mousePressEvent(QMouseEvent *event)
 {
-    if (event->button() == Qt::LeftButton)
-    {
-        m_isMousePress = true;
-        m_mousePoint = event->pos();
-    }
-    else if(event->button()==Qt::RightButton)
+
+    if(event->button()==Qt::RightButton)
     {
         if(mp_editor==nullptr)
         {
@@ -216,20 +172,9 @@ void ProgressBar::mousePressEvent(QMouseEvent *event)
     }
     else
     {
-        QWidget::mousePressEvent(event);
-    }
-
-}
-
-void ProgressBar::mouseReleaseEvent(QMouseEvent *event)
-{
-    if (event->button() == Qt::LeftButton)
-    {
-        m_isMousePress = false;
-    }
-    else
-    {
-        QWidget::mouseReleaseEvent(event);
+        PanelWidgetBase::mousePressEvent(event);
     }
 }
+
+
 
