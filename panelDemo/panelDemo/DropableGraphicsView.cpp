@@ -9,6 +9,7 @@
 #include <QGraphicsItem>
 #include <QPainter>
 #include<QProgressBar>
+#include "panelWidget/LightDisplay.h"
 
 DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *parent)
     : QGraphicsView(scene, parent), gr_scene(scene), edge_enable(false), drag_edge(nullptr), drag_start_item(nullptr)
@@ -225,13 +226,13 @@ void DropableGraphicsView::dropEvent(QDropEvent *event)
     else
     {
         QPointF pos = mapToScene(event->pos());
-        auto item=new ProgressBar;
+        auto item=new LightDisplay();
         auto proxyWidget = gr_scene->addWidget(item);
         proxyWidget->setPos(pos);
-        connect(item,&ProgressBar::removeItem,[&]()
-        {
-            gr_scene->removeItem(gr_scene->focusItem());
-        });
+//        connect(item,&ProgressBar::removeItem,[&]()
+//        {
+//            gr_scene->removeItem(gr_scene->focusItem());
+//        });
         event->acceptProposedAction();
     }
 }
