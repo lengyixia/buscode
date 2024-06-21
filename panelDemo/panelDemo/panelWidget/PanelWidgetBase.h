@@ -1,49 +1,79 @@
 #pragma once
 #include<QTimer>
-#include <QWidget>
-#include "PanelPropertyEditorDialog.h"
-#include "GlobalDefine.h"
+#include<QWidget>
+#include<QPointer>
+#include"PanelPropertyEditorDialog.h"
+#include"GlobalDefine.h"
 
-class PanelWidgetBase:public QWidget
+class PanelWidgetBase: public QWidget
 {
+    Q_OBJECT
+    Q_PROPERTY(QString ModuleName READ getModuleName WRITE setModuleName MEMBER m_moduleName)
+    Q_PROPERTY(QString Text READ getText WRITE setText MEMBER m_text)
+    Q_PROPERTY(QColor TextColor READ getTextColor WRITE setTextColor MEMBER m_textColor)
+    Q_PROPERTY(int Width READ getWidth WRITE setWidth)
+    Q_PROPERTY(int Height READ getHeight WRITE setHeight)
 
-    Q_PROPERTY(QString name READ getName WRITE setName NOTIFY nameChanged );
 public:
-    explicit PanelWidgetBase(ModuleType type,QWidget *parent = nullptr);
+    explicit PanelWidgetBase(QWidget *parent = nullptr);
+    virtual ~PanelWidgetBase(){};
 
-    QString getName() const
+    QString getText() const
     {
-        return m_name;
+        return m_text;
+    }
+
+    QString getModuleName() const
+    {
+        return m_moduleName;
+    }
+
+    QColor getTextColor() const
+    {
+        return m_textColor;
+    }
+
+    int getWidth() const
+    {
+        return width();
+    }
+
+    int getHeight() const
+    {
+        return height();
     }
 
 public slots:
-    void setName(QString name)
+    void setModuleName(const QString &moduleName);
+    virtual void setText(const QString &text);
+    virtual void setTextColor(const QColor &textColor)
     {
-        if (m_name == name)
-            return;
+        m_textColor = textColor;
+    }
 
-        m_name = name;
-        emit nameChanged(m_name);
+    void setWidth(const int &width)
+    {
+        resize(width,height());
+    }
+
+    void setHeight(const int & height)
+    {
+        resize(width(),height);
     }
 
 private:
-    QTimer m_timer;
-    int m_data=0;
-
-
-    QString m_name;
+    bool m_isMousePress=false;
+    QPoint m_mousePoint;//鼠标当前位置点
+    //property data
+    QString m_moduleName;
+    QString m_text;
+    QColor m_textColor;
 
 protected:
-   virtual void mousePressEvent(QMouseEvent *event)=0;
-   PanelPropertyEditorDialog* propertyDialog;
-
-private slots:
-    void onDataChanged(const int &data);
-    void setModuleName(const QString& nm);
-
-signals:
-    void dataChanged(const int &data);
-
-    void nameChanged(QString name);
+    QPointer<PanelPropertyEditorDialog> mp_editor=nullptr;
+    virtual void mouseMoveEvent(QMouseEvent *event) ;
+    virtual void mousePressEvent(QMouseEvent *event) ;
+    virtual void mouseReleaseEvent(QMouseEvent *event) ;
+    virtual void addPropToEditor();
 };
 
