@@ -111,7 +111,8 @@ void FilterTreeWidget::appendData(const std::shared_ptr<BusDataFrame> &dataframe
     appendDataHelp(m_typeMap,dataframe->getFrameTypeStr(),isFiltered);
     appendDataHelp(m_dirMap,dataframe->rxMsg->isTx ? "Tx" : "Rx",isFiltered);
 //    appendDataHelp(m_idMap,Utils::Base::formatHexNum(dataframe->getId()),isFiltered);
-    appendDataHelp(m_idMap,dataframe->getIdStr(),isFiltered);
+
+    appendDataHelp(m_idMap,dataframe->vChnName+" "+dataframe->getIdStr(),isFiltered);
 }
 
 void FilterTreeWidget::removeAllData()
