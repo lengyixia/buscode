@@ -1,9 +1,9 @@
 #include "dydoip.h"
 #include "doip/prot_iso13400.h"
 
-void doIpInit()
+void doIpInit(bool b)
 {
-  client.reset(new DoIPClient());
+  client.reset(new DoIPClient(b));
 }
 
 void dopIpExit()
@@ -38,7 +38,9 @@ int requestVehicleId()
     return 0;
 }
 
-int sendRequestWaitResponse(int serviceId, char *requestData, int requestDataLen, int *ackType, char *response, int responseLen, int *realResponseLen)
+int sendRequestWaitResponse(int serviceId, char *requestData, int requestDataLen,
+                            int *ackType,int* nackcode,
+                            char *response, int responseLen, int *realResponseLen)
 {
   ByteArray  requestDataArr;
   requestDataArr.emplace_back(serviceId);
@@ -46,10 +48,25 @@ int sendRequestWaitResponse(int serviceId, char *requestData, int requestDataLen
 
 
   ByteArray responseArray;
-  int tp;
+  int ack;
+  int nnackcode;
+  int ret=client->sendDoipdataWaitResp(requestDataArr,ack,nnackcode,responseArray);
+  if(ret==0)
+  {
+      *ackType=ack;
+      *nackcode=nnackcode;
+      if(responseArray.size()>responseLen)
+          return NeedMoreSpace;
+      memcpy(response,responseArray.data(),responseArray.size());
+      *realResponseLen=responseArray.size();
+      return SUCCESS;
+  }
 
-  int ret=0;
+  return ret;
 
-  return 0;
+}
 
+void setIpVersion(bool isIpv6)
+{
+  client->setIpVersionV6(isIpv6);
 }

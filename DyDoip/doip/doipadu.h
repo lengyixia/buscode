@@ -7,7 +7,7 @@
 #define DOIP_PORT_UDP_TEST_EQUIPMENT_REQUEST   0
 
 #define DOIP_GENERIC_HEADER_VERSION            0x02
-#define DOIP_GENERIC_HEADER_REV_VERSION           0x02^0xFF
+#define DOIP_GENERIC_HEADER_REV_VERSION        0x02^0xFF
 #define DOIP_VIN_LENGTH                        17
 #define DOIP_EID_LENGTH                        6
 #define DOIP_GID_LENGTH                        6
@@ -25,17 +25,17 @@ public:
         DOIP_PT_VID_REQ_WITH_VIN        = 0x0003,
         DOIP_PT_VID_RSP                 = 0x0004,
         DOIP_PT_VID_ANNOUNCE            = 0x0004,
-        DOIP_PT_RA_REQ                  = 0x0005,
-        DOIP_PT_RA_RSP                  = 0x0006,
+        DOIP_PT_RA_REQ                  = 0x0005, //路由激活请求
+        DOIP_PT_RA_RSP                  = 0x0006, //路由激活回复
         DOIP_PT_ALIVE_CHECK_REQ         = 0x0007,
         DOIP_PT_ALIVE_CHECK_RSP         = 0x0008,
         DOIP_PT_ENTITY_STATUS_REQ       = 0x4001,
         DOIP_PT_ENTITY_STATUS_RSP       = 0x4002,
         DOIP_PT_DIAG_PM_REQ             = 0x4003,
         DOIP_PT_DIAG_PM_RSP             = 0x4004,
-        DOIP_PT_DIAG_MESSAGE            = 0x8001,
-        DOIP_PT_DIAG_MESSAGE_PACK       = 0x8002,
-        DOIP_PT_DIAG_MESSAGE_NACK       = 0x8003,
+        DOIP_PT_DIAG_MESSAGE            = 0x8001,  //诊断请求 或诊断数据响应
+        DOIP_PT_DIAG_MESSAGE_PACK       = 0x8002,  //诊断请求肯定响应
+        DOIP_PT_DIAG_MESSAGE_NACK       = 0x8003,  //诊断请求否定响应
     };
 
     struct doip_header {

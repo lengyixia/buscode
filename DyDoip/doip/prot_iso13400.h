@@ -5,16 +5,21 @@
 
 #include "doipadu.h"
 #include "DyDoip_global.h"
+#include <cstdint>
 #include <memory>
-#include <WinSock2.h>
-#include <Windows.h>
 #include <vector>
 #include <string>
 #include <thread>
+#include <mutex>
+#ifdef _WIN32_WINNT
+#undef _WIN32_WINNT
+#endif
+#define _WIN32_WINNT 0x0600
+#include <winsock2.h> //IPV4
+#include <ws2tcpip.h>  //ipv6
+#include <condition_variable>
 
 using namespace std;
-
-
 #define GIDIndex 25
 #define GIDLength 6
 #define EIDIndex 19
@@ -28,27 +33,6 @@ using namespace std;
 #define FutureActionIndex 31
 #define FutureActionLength 1
 
-
-
-typedef enum {
-    CONFIRM,
-    FF_INDICATION,
-    INDICATION,
-} NetworkNotificationType_t;
-
-typedef enum {
-    N_OK,                   // sender and receiver
-    N_TIMEOUT_A,            // sender and receiver
-    N_TIMEOUT_Bs,           // sender only
-    N_TIMEOUT_Cr,           // receiver only
-    N_WRONG_SN,             // receiver only
-    N_INVALID_FS,           // sneder only
-    N_UNEXP_PDU,            // receiver only
-    N_WFT_OVRN,             //
-    N_BUFFER_OVFLW,         // sender only
-    N_ERROR,                // sender and receiver
-} N_Result_t;
-
 typedef enum {
   Broadcast=0,
   SingleCast,
@@ -56,66 +40,74 @@ typedef enum {
 }UdpCastType;
 
 typedef std::vector<char> ByteArray;
+
+typedef enum{
+  SendReqWaitResp =0,
+  RespRecvieved=1
+}UdsState;
+
 typedef struct {
-    UINT32 id;
-    NetworkNotificationType_t NotificationType;
-    N_Result_t N_Resut;
-    ByteArray MessageData;
-} NetworkNotification_t;
+    AckCode ackCode;
+    N_ACK_Code N_Code;
+    ByteArray ackData;
+} AckNolegeType;
+
+typedef struct
+{
+  ByteArray data;
+}RepsonseData;
 
 
 
 class DoIPClient
 {
 public:
-    explicit DoIPClient();
+    explicit DoIPClient(bool isIpv6=false);
     ~DoIPClient();
-    void setSourceAddress(UINT16 sa);
-    UINT16 getTargetAddress();
-    void setUserConnectInfo(bool enable,char* ip,int port);
 
+    void setSourceAddress(UINT16 sa);
+    UINT16 getSourceAddress() const;
+    void setTargetAddress(UINT16 targetAddress);
+    UINT16 getTargetAddress() const;
+
+    void setUserConnectInfo(bool enable,char* ip,int port);
+    void setIpVersionV6(bool b);
     int sendTcpData(const ByteArray &data);
     int sendUdpData(const ByteArray &data);
 
     ByteArray getVIN() const;
-    ByteArray getLogicAddress() const;
     ByteArray getEID() const;
     ByteArray getGID() const;
+    ByteArray getLogicAddress() const;
 
-    UINT16 getSourceAddress() const;
-    void setTargetAddress(const UINT16 &targetAddress);
-    UINT16 getTargetAddress() const;
     void closeConnection();
     void setUdpWorkMode(int mode,const std::string& addr,int port);
     int getVehicleInfo(VehicleInfo* info);
-    int sendDoipdataWaitResp(const ByteArray& req,int& ackType,ByteArray& response);
+    int sendDoipdataWaitResp(const ByteArray& req, int& ackType, int ackCode, ByteArray& response);
 
-    void sendRoutingActivationRequest();
+    void RoutingActivationRequest();
     void sendVehicleIdentificationRequest();
+
 
 private:
     void destructUDPSocket();
     void destructTCPSocket();
-    void buildDefaultUdpSocket();
-    void rebuildUdpSocket();
+    void buildUdpSocket();
     bool buildTcpSocket();
-    void recvUdpData();
-    void recvTcpData();
-    bool connectTcp();
+    void recvData();
     void buildRoutingActivationRequest(ByteArray &data);
     void buildDoipAliveCheck(ByteArray &data);
     ByteArray buildDoIPHeader(UINT8 version, UINT8 inverseVersion, UINT16 msgType, UINT32 payLoadLen);
     void parseReceivedData(const ByteArray &data);
-    int tryReadyForDiagnose();
+    bool tryReadyForDiagnose();
+    int writeTcpData(const ByteArray& data);
+    int writeUdpData(const ByteArray& data);
 
     SOCKET m_udpSocket = INVALID_SOCKET;
     SOCKET m_tcpSocket = INVALID_SOCKET;
-    fd_set rxfd;
+
 
     std::thread ReadDataThread;
-
-    int m_interfaceIndex = -1;
-
     UINT16 m_sourceAddress = 0x0e80;
     UINT16 m_targetAddress = 0;
     UINT16 m_payLoadType = 0;
@@ -141,12 +133,20 @@ private:
     UdpCastType udpMode=Broadcast;
     string udpdetectAddr;
     int udpDetectPort=13400;
-    string groupAddr="";//组播地址
 
     bool isVehicleDetectd=false;
-
     ByteArray udpRecvBuffer;
     ByteArray tcpRecvBuffer;
+    bool m_isIpv6=false;
+
+    string ipv6broadecastip="ff02::1";
+    condition_variable waitResponseCv;
+
+    UdsState state;
+    AckNolegeType acknowledgeType; //响应类型
+    RepsonseData responseData;  //诊断回复数据
+
+    bool recvEnable=true;
 
 };
 
