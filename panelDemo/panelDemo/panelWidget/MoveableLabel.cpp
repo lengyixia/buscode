@@ -73,7 +73,7 @@ void MoveableLabel::mousePressEvent(QMouseEvent *event)
     {
         QMenu menu;
         menu.addAction(tr("Configure"),[&](){
-            PanelPropertyEditorDialog propertyEditor{this};
+            PanelPropertyEditorDialog propertyEditor{LIGHT,this};
             QHash<QString,QVariant> properties;
             properties.insert("WidgetName",m_widgetName);
             //propertyEditor.setWindowFlag(Qt::ToolTip);

@@ -11,11 +11,7 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *parent) :
     QDialog(parent),
     ui(new Ui::PanelPropertyEditorDialog)
 {
-    ui->setupUi(this);
-    //    connect(ui->tableWidget,&QTableWidget::cellChanged,[&](int row,int column)
-    //    {parent->setProperty(ui->tableWidget->item(row,0)->text().toLatin1().data(),
-    //                         ui->tableWidget->item(row,column)->text());
-    //    });
+    ui->setupUi(this); 
 }
 
 PanelPropertyEditorDialog::~PanelPropertyEditorDialog()
@@ -28,11 +24,6 @@ void PanelPropertyEditorDialog::resizeToContent()
     ui->tableWidget->resizeRowsToContents();
     ui->tableWidget->resizeColumnsToContents();
     resize(ui->tableWidget->size());
-}
-
-void PanelPropertyEditorDialog::setData(const QHash<QString, QVariant> &properties)
-{
-
 }
 
 void PanelPropertyEditorDialog::addInt(const QString &propName, const int &value)
@@ -54,7 +45,6 @@ void PanelPropertyEditorDialog::addInt(const QString &propName, const int &value
     connect(spinBox,QOverload<int>::of(&QSpinBox::valueChanged),[=](int boxValue)
     {
         auto tmp=propName;
-        sabug<<"tmp:"<<tmp;
         parent()->setProperty(tmp.remove(' ').toLatin1().data(),boxValue);
     });
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
@@ -91,14 +81,12 @@ void PanelPropertyEditorDialog::addColor(const QString &propName, const QColor v
 
 void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value)
 {
-    sabug<<"propName:"<<propName<<"value:"<<value;
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     auto propItem=new QTableWidgetItem(propName);
     auto comboBox=new QComboBox(ui->tableWidget);
     if(propName=="Value Pos")
     {
         comboBox->addItems(QStringList()<<tr("Outside")<<tr("Inside"));
-        sabug<<"(int)Qt::AlignRight:"<<(int)Qt::AlignRight;
         if(value==(int)Qt::AlignRight)
         {
             comboBox->setCurrentIndex(0);
@@ -110,7 +98,6 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
         connect(comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),[=](int curIndex)
         {
             auto tmp=propName;
-            sabug<<"tmp:"<<tmp;
             Qt::Alignment pos=Qt::AlignRight;
             if(curIndex==0)
             {
@@ -120,7 +107,6 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
             {
                 pos=Qt::AlignHCenter;
             }
-            sabug<<"pos:"<<(int)pos;
             parent()->setProperty(tmp.remove(' ').toLatin1().data(),(int)pos);
         });
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
@@ -133,7 +119,6 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
         connect(comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),[=](int curIndex)
         {
             auto tmp=propName;
-            sabug<<"tmp:"<<tmp;
             Qt::Orientation orientation=Qt::Horizontal;
             if(curIndex==0)
             {

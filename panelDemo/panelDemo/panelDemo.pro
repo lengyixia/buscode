@@ -24,7 +24,9 @@ SOURCES += \
     basicsettingdialog.cpp \
     lasaLog.cpp \
     main.cpp \
-    panelWidget/MoveableLabel.cpp \
+    panelWidget/ComboBox.cpp \
+    panelWidget/LightDisplay.cpp \
+    panelWidget/PanelWidgetBase.cpp \
     panelWidget/ProgressBar.cpp \
     panelWidget/edge.cpp \
     panelWidget/gaugecar.cpp \
@@ -34,12 +36,15 @@ SOURCES += \
 HEADERS += \
     DragableTreeWidget.h \
     DropableGraphicsView.h \
+    GlobalDefine.h \
     PanelPropertyEditorDialog.h \
     PanelScene.h \
     PanelWindow.h \
     basicsettingdialog.h \
     lasaLog.h \
-    panelWidget/MoveableLabel.h \
+    panelWidget/ComboBox.h \
+    panelWidget/LightDisplay.h \
+    panelWidget/PanelWidgetBase.h \
     panelWidget/ProgressBar.h \
     panelWidget/edge.h \
     panelWidget/gaugecar.h \
@@ -49,6 +54,7 @@ HEADERS += \
 FORMS += \
     PanelPropertyEditorDialog.ui \
     PanelWindow.ui \
+    panelWidget/ComboBox.ui \
     panelWidget/ProgressBar.ui
 
 # Default rules for deployment.

@@ -1,7 +1,7 @@
 #pragma once
 #include <QDialog>
 #include<QTableWidgetItem>
-
+#include "GlobalDefine.h"
 namespace Ui {
 class PanelPropertyEditorDialog;
 }
@@ -14,9 +14,7 @@ public:
     explicit PanelPropertyEditorDialog(QWidget *parent = nullptr);
     ~PanelPropertyEditorDialog();
     void resizeToContent();
-    void setData(const QHash<QString,QVariant>& properties);
     void addInt(const QString &propName,const int &value);
-    //void returnInt(const QString &propName,const int &value);
     void addStr(const QString &propName,const QString &value);
     void addColor(const QString &propName,const QColor value);
     void addEnum(const QString &propName,const int value);
@@ -26,5 +24,8 @@ private slots:
 
 private:
     Ui::PanelPropertyEditorDialog *ui;
+
+signals:
+    void propertyChanged(const QString&,const QString& nmae);
 };
 
