@@ -105,9 +105,21 @@ void TracePage::initToolBar()
     connect(clearAct,&QAction::triggered,this,&TracePage::onClearActTriggered);
 
     //暂停
-    m_pauseAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_pause.png"),tr("Pause/Resume"));
+    m_pauseAct = toolBar->addAction(QIcon(":/resource/trace/stop.png"),tr("Pause"));
     m_pauseAct->setCheckable(true);
-
+    connect(m_pauseAct,&QAction::triggered,[&]()
+    {
+        if(m_pauseAct->isChecked())
+        {
+            m_pauseAct->setIcon(QIcon(":/resource/trace/start.png"));
+            m_pauseAct->setToolTip(tr("Resume"));
+        }
+        else
+        {
+            m_pauseAct->setIcon(QIcon(":/resource/trace/stop.png"));
+            m_pauseAct->setToolTip(tr("Pause"));
+        }
+    });
     toolBar->addSeparator();
 
     //查询数据
@@ -187,6 +199,7 @@ void TracePage::initTraceMVD()
     m_unfoldModel->setViewColumnWidth();
 
     //delegate
+    connect(m_unfoldModel,&TraceModel::stopAppendData,this,&TracePage::stopAppend);
 }
 
 TraceModel *TracePage::getCurModel()
@@ -540,4 +553,20 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
 
     // 显示菜单栏
     contextMenu.exec(ui->treeView->viewport()->mapToGlobal(pos));
+}
+
+void TracePage::stopAppend(bool state)
+{
+    if (state)
+    {
+        m_pauseAct->setIcon(QIcon(":/resource/trace/start.png"));
+        m_pauseAct->setToolTip(tr("Resume"));
+    }
+    else
+    {
+        m_pauseAct->setIcon(QIcon(":/resource/trace/stop.png"));
+        m_pauseAct->setToolTip(tr("Pause"));
+    }
+
+    m_pauseAct->setChecked(state);
 }

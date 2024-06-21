@@ -7,6 +7,7 @@
 #include "busdataframe.h"
 #include "utils.h"
 #include <QtMath>
+#include <QScrollBar>
 
 TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
     : QAbstractItemModel(parent)
@@ -17,6 +18,13 @@ TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
     m_headerList << tr("Time") << tr("Name") << tr("Chn") << tr("ID") << tr("Cycle") << tr("Frame Type")
                  << tr("Brs") << tr("Dir")  << tr("Data Len") << tr("Info") << tr("Data");
     m_rootItem = new TraceItem(0,QList<QVariant>(),nullptr);
+
+    connect(m_view->verticalScrollBar(), &QScrollBar::valueChanged, this, [this]() {
+        QScrollBar *scrollBar = m_view->verticalScrollBar();
+        if ((m_rootItem->childCount() == m_maxRow) && (scrollBar->value() == scrollBar->maximum())) {
+            emit stopAppendData(false);
+        }
+    });
 }
 
 TraceModel::~TraceModel()
@@ -171,9 +179,33 @@ void TraceModel::removeAllData()
 
 void TraceModel::updateUi()
 {
+    /// @date: 2024.06.21 change by jyq
+    /// @brief:鼠标滚轮上滑下拉相应操作
+    QScrollBar *scrollBar = m_view->verticalScrollBar();
+    int scrollPosition = scrollBar->value();
+    int maxScroll = scrollBar->maximum();
+
+    bool atBottom = (scrollPosition == maxScroll);
+
     beginResetModel();
+    // 更新模型数据
     endResetModel();
-    m_view->scrollToBottom();
+
+    // 只有当视图在底部时才自动滚动到底部
+    if (atBottom)
+    {
+        m_view->scrollToBottom();
+    }
+    else
+    {
+        if(m_rootItem->childCount() == m_maxRow)
+        {
+            emit stopAppendData(true);
+        }
+
+        // 恢复原来的滚动位置
+        scrollBar->setValue(scrollPosition);
+    }
 }
 
 void TraceModel::collapsed(const QModelIndex &index)

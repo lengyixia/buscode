@@ -32,10 +32,10 @@
   </widget>
   <widget class="QDockWidget" name="dockWidget">
    <property name="floating">
-    <bool>true</bool>
+    <bool>false</bool>
    </property>
    <property name="features">
-    <set>QDockWidget::AllDockWidgetFeatures</set>
+    <set>QDockWidget::DockWidgetClosable|QDockWidget::DockWidgetMovable</set>
    </property>
    <property name="allowedAreas">
     <set>Qt::LeftDockWidgetArea|Qt::RightDockWidgetArea</set>
@@ -91,7 +91,7 @@
         </property>
         <item>
          <property name="text">
-          <string>New Subitem0</string>
+          <string>ComboBox</string>
          </property>
         </item>
         <item>
@@ -121,12 +121,12 @@
         </property>
         <item>
          <property name="text">
-          <string>New Subitem5</string>
+          <string>LightDisplay</string>
          </property>
         </item>
         <item>
          <property name="text">
-          <string>New Subitem6</string>
+          <string>ProgressBar</string>
          </property>
         </item>
         <item>

@@ -71,13 +71,12 @@ void CanE2e::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame
     {
 //        ret = wbWriteBlfLog(m_blf,frame->rxMsg.get(),1);
 //        ret = wbWriteBlfLogEs(m_blf,frame->rxMsg.get()->m_Id.msgid,
-//                              frame->rxMsg.get()->data,
-//                              frame->rxMsg.get()->dataLeng,
-//                              frame->rxMsg.get()->m_timestamp.alltime,
-//                              frame->rxMsg.get()->isTx,
-//                              frame->rxMsg.get()->option.CanOption,
-//                              0,
-//                              1);
+//                                    frame->rxMsg.get()->data,
+//                                    frame->rxMsg.get()->dataLeng,
+//                                    frame->rxMsg.get()->m_timestamp.alltime,
+//                                    frame->rxMsg.get()->isTx,
+//                                    frame->rxMsg.get()->option.CanOption.option,
+//                                    0,1);
         qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret << PROTOCOL::BusCAN;;
     }
 }

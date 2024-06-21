@@ -615,8 +615,13 @@ void GraphicWidget::clearPlot()
     auto elements = plotLayout->elements(false);
     for(const auto element : elements)
     {
-        plotLayout->take(element);
-        element->setVisible(false);
+        /// @date: 2024.06.21 change by jyq
+        /// @brief:有时会闪退
+        if(element)
+        {
+            plotLayout->take(element);
+            element->setVisible(false);
+        }
     }
     plotLayout->clear();
 }
