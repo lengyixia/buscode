@@ -19,8 +19,5 @@ protected:
 
 private:
     Ui::ComboBox *ui;
-
-signals:
-    void removeItem();
 };
 

@@ -148,9 +148,6 @@ private:
 protected:
     void mousePressEvent(QMouseEvent *event) override;
 
-signals:
-    void removeItem();
-
 private slots:
     void initForm();
     void updateValue();
