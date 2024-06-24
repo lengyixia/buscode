@@ -66,6 +66,7 @@ private slots:
 
     void onUniaxialActTriggered();
     void onMultiaxisActActTriggered();
+    void onSingalaxisActActTriggered();
 
     void xAxisSync(const QCPRange &range);
     void switchCursorType();
