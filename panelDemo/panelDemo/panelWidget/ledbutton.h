@@ -5,11 +5,7 @@
 
 #include <QWidget>
 
-namespace Ui {
-class LEDButton;
-}
-
-class LEDButton : public PanelWidgetBase
+class Lightbutton : public QWidget
 {
     Q_OBJECT
     Q_PROPERTY(QString text READ getText WRITE setText)
@@ -29,8 +25,7 @@ class LEDButton : public PanelWidgetBase
     Q_PROPERTY(QColor overlayColor READ getOverlayColor WRITE setOverlayColor)
 
 public:
-    explicit LEDButton(QWidget *parent = nullptr);
-    ~LEDButton();
+    explicit Lightbutton(QWidget *parent = nullptr);
 
     QString getText()               const;
     QColor getTextColor()           const;
@@ -52,9 +47,7 @@ public:
     QSize minimumSizeHint()         const override;
 
 protected:
-    void mousePressEvent(QMouseEvent *event) override;
-
-//    bool eventFilter(QObject *watched, QEvent *event) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
     void paintEvent(QPaintEvent *) override;
     void drawBorderOut(QPainter *painter);
     void drawBorderIn(QPainter *painter);
@@ -62,18 +55,11 @@ protected:
     void drawText(QPainter *painter);
     void drawOverlay(QPainter *painter);
 
-signals:
-    void removeItem();
-
-private slots:
-    void initForm();
-    void updateValue();
-
 public Q_SLOTS:
     //设置文本
-    void setText(const QString &text) override;
+    void setText(const QString &text);
     //设置文本颜色
-    void setTextColor(const QColor &textColor) override;
+    void setTextColor(const QColor &textColor);
 
     //设置报警颜色+正常颜色
     void setAlarmColor(const QColor &alarmColor);
@@ -124,8 +110,6 @@ public Q_SLOTS:
     void alarm();
 
 private:
-    Ui::LEDButton *ui;
-    int type;
 
     QString text;                   //文本
     QColor textColor;               //文字颜色
@@ -146,5 +130,38 @@ private:
     bool isAlarm;                   //是否报警
     QTimer *timerAlarm;             //定时器切换颜色
 };
+
+namespace Ui {
+class LEDButton;
+}
+
+class LEDButton : public PanelWidgetBase
+{
+    Q_OBJECT
+public:
+    explicit LEDButton(QWidget *parent = 0);
+    ~LEDButton();
+
+private:
+    void addPropToEditor() override;
+
+protected:
+    void mousePressEvent(QMouseEvent *event) override;
+
+signals:
+    void removeItem();
+
+private slots:
+    void initForm();
+    void updateValue();
+
+private:
+    Ui::LEDButton *ui;
+    int type;
+    Lightbutton *m_light = nullptr;
+
+};
+
+
 
 #endif // LEDBUTTON_H

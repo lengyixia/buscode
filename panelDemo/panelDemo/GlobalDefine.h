@@ -7,3 +7,12 @@ enum class ModuleType
     ComboBox,
     LED,
 };
+
+enum class LineType
+{
+    Appearance = 0,
+    General,
+    Settings,
+    Symbol,
+    BasicSettings,
+};

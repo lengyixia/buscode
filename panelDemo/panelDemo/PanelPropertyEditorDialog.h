@@ -19,6 +19,7 @@ public:
     void addColor(const QString &propName,const QColor value);
     void addEnum(const QString &propName,const int value);
 
+
 private slots:
     void on_tableWidget_itemChanged(QTableWidgetItem *item);
 

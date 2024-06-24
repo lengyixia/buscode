@@ -55,6 +55,7 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
 void PanelWidgetBase::addPropToEditor()
 {
     mp_editor->setWindowTitle(m_moduleName);
+    mp_editor->addEnum(tr("grayLine"),(int)LineType::BasicSettings);
     mp_editor->addStr(tr("Module Name"),m_moduleName);
     mp_editor->addStr(tr("Text"),m_text);
     mp_editor->addColor(tr("Text Color"),m_textColor);
