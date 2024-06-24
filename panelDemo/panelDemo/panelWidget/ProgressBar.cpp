@@ -11,7 +11,7 @@ ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
     ++sm_widgetCount;
     PanelWidgetBase::setModuleName(tr("ProgressBar"));
     PanelWidgetBase::setText(tr("ProgressBar")+QString::number(sm_widgetCount));
-    ui->label_text->setText(getText());
+    ui->groupBox->setTitle(getText());
 }
 
 ProgressBar::~ProgressBar()
@@ -22,30 +22,22 @@ ProgressBar::~ProgressBar()
 
 void ProgressBar::setText(const QString &text)
 {
-    ui->label_text->setText(text);
+    ui->groupBox->setTitle(text);
     PanelWidgetBase::setText(text);
 }
 
 void ProgressBar::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->label_text->palette();
+    auto palette=ui->groupBox->palette();
     palette.setColor(QPalette::WindowText,color);
-    ui->label_text->setPalette(palette);
+    ui->groupBox->setPalette(palette);
 }
 
 
 void ProgressBar::setValuePos(int alignment)
 {
     ui->progressBar->setAlignment((Qt::Alignment)alignment);
-    //    if((Qt::Alignment)alignment==Qt::AlignRight)
-    //    {
-    //        ui->progressBar->setStyleSheet(tr("QProgressBar{text-align: right;}"));
-    //    }
-    //    else if((Qt::Alignment)alignment==Qt::AlignHCenter)
-    //    {
-    //        ui->progressBar->setStyleSheet(tr("QProgressBar{text-align: center;}"));
-    //    }
 }
 
 int ProgressBar::getValuePos() const
@@ -79,17 +71,6 @@ int ProgressBar::getDecimalPlace() const
 
 void ProgressBar::setIndicatorColor(const QColor &color)
 {
-    //    auto colorStr=color2String(color,"RGBA");
-    //    QString barQss=tr("QProgressBar::chunk {background-color: %1;width: 10px;margin: 0.5px;}").arg(colorStr);
-    //    if(ui->progressBar->alignment()==Qt::AlignRight)
-    //    {
-    //        barQss.append(tr("QProgressBar{text-align: right;}"));
-    //    }
-    //    else if(ui->progressBar->alignment()==Qt::AlignHCenter)
-    //    {
-    //        barQss.append(tr("QProgressBar{text-align: center;}"));
-    //    }
-    //    ui->progressBar->setStyleSheet(barQss);
     ui->progressBar->setBackgroundRole(QPalette::Window);
     auto palette=ui->progressBar->palette();
     palette.setBrush(QPalette::Window,color);
@@ -106,12 +87,6 @@ QColor ProgressBar::getIndicatorColor() const
 
 void ProgressBar::addPropToEditor()
 {
-    //    mp_editor->setWindowTitle(getModuleName());
-    //    mp_editor->addStr(tr("Module Name"),getModuleName());
-    //    mp_editor->addStr(tr("Text"),getText());
-    //    mp_editor->addColor(tr("Text Color"),m_textColor);
-    //    mp_editor->addInt(tr("Width"),width());
-    //    mp_editor->addInt(tr("Height"),height());
     PanelWidgetBase::addPropToEditor();
     mp_editor->addEnum(tr("Value Pos"),(int)ui->progressBar->alignment());
     mp_editor->addEnum(tr("Orientation"),(int)ui->progressBar->orientation());
@@ -150,13 +125,12 @@ QString ProgressBar::color2String(const QColor &color, const QString &colorForma
 
 void ProgressBar::mousePressEvent(QMouseEvent *event)
 {
-
     if(event->button()==Qt::RightButton)
     {
         mp_editor=new PanelPropertyEditorDialog(this);
+
         addPropToEditor();
     }
-
     PanelWidgetBase::mousePressEvent(event);
 }
 

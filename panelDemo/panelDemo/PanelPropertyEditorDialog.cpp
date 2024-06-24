@@ -11,8 +11,9 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *parent) :
     QDialog(parent),
     ui(new Ui::PanelPropertyEditorDialog)
 {
-    ui->setupUi(this); 
+    ui->setupUi(this);
     setAttribute(Qt::WA_DeleteOnClose);
+    setWindowFlag(Qt::SplashScreen);
 }
 
 PanelPropertyEditorDialog::~PanelPropertyEditorDialog()
@@ -31,6 +32,8 @@ void PanelPropertyEditorDialog::addInt(const QString &propName, const int &value
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     auto propItem=new QTableWidgetItem(propName);
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
     auto spinBox=new QSpinBox(ui->tableWidget);
     if(propName==tr("Decimal Place"))
     {
@@ -56,6 +59,8 @@ void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &v
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     auto propItem=new QTableWidgetItem(propName);
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
     auto valueItem=new QTableWidgetItem(value);
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,1,valueItem);
@@ -65,7 +70,9 @@ void PanelPropertyEditorDialog::addColor(const QString &propName, const QColor v
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     auto propItem=new QTableWidgetItem(propName);
-    auto colorButton=new QPushButton(tr("Chose"));
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+    auto colorButton=new QPushButton(tr("Chose"),ui->tableWidget);
     connect(colorButton,&QPushButton::clicked,[=]()
     {
         auto colorDialog=new QColorDialog(value);
@@ -84,7 +91,8 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     auto propItem=new QTableWidgetItem(propName);
-
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
     if(propName=="Value Pos")
     {
         auto comboBox=new QComboBox(ui->tableWidget);
@@ -139,12 +147,12 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
     {
         QString text;
         switch ((int)value) {
-            case (int)LineType::Appearance: text = "Appearance"; break;
-            case (int)LineType::General: text = "General"; break;
-            case (int)LineType::Settings: text = "Settings"; break;
-            case (int)LineType::Symbol: text = "Symbol"; break;
-            case (int)LineType::BasicSettings: text = "BasicSettings"; break;
-            default: text = "unknow"; break;
+        case (int)LineType::Appearance: text = "Appearance"; break;
+        case (int)LineType::General: text = "General"; break;
+        case (int)LineType::Settings: text = "Settings"; break;
+        case (int)LineType::Symbol: text = "Symbol"; break;
+        case (int)LineType::BasicSettings: text = "BasicSettings"; break;
+        default: text = "unknow"; break;
         }
         QTableWidgetItem *item = new QTableWidgetItem(text);
         item->setBackground(QBrush(QColor(211, 211, 211))); // 浅灰色 (RGB: 211, 211, 211)
