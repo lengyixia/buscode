@@ -1,4 +1,5 @@
 #include "PanelWindow.h"
+#include"GlobalDefine.h"
 #include "ui_PanelWindow.h"
 #include<QToolBar>
 
@@ -9,7 +10,9 @@ PanelWindow::PanelWindow(QWidget *parent) :
     ui->setupUi(this);
 
     initToolBar();
-    ui->treeWidget->expandAll();
+    initDockWidget();
+
+
 }
 
 PanelWindow::~PanelWindow()
@@ -31,8 +34,23 @@ void PanelWindow::initToolBar()
     //    connect(m_loadAct,&QAction::triggered,this,&PanelWindow::onRunActTriggered);
     //    m_loadAct = toolBar->addAction(QIcon(":/ICON/addSignal.png"),tr("Add Signal"));
     //    connect(m_loadAct,&QAction::triggered,this,&PanelWindow::onLoadActTriggered);
-
     //    ui->verticalLayout_main->insertWidget(0,toolBar);
+}
+
+void PanelWindow::initDockWidget()
+{
+    //edit module
+    auto comboBoxItem=new QTreeWidgetItem(QStringList()<<tr("LightDisplay"),(int)ModuleType::LightDisplay);
+    ui->treeWidget->topLevelItem(0)->insertChild(0,comboBoxItem);
+
+    //display only module
+    auto progressBarItem=new QTreeWidgetItem(QStringList()<<tr("ProgressBar"),(int)ModuleType::ProgressBar);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,progressBarItem);
+
+    auto lightDisplay=new QTreeWidgetItem(QStringList()<<tr("ComboBox"),(int)ModuleType::ComboBox);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,lightDisplay);
+
+    ui->treeWidget->expandAll();
 }
 
 void PanelWindow::onRunActTriggered()

@@ -1,10 +1,10 @@
-#ifndef GRAPHICVIEW_H
-#define GRAPHICVIEW_H
-#include <QGraphicsView>
-#include <QMimeData>
-#include "panelWidget/pixtiem.h"
-#include "panelWidget/gaugecar.h"
-#include <QGraphicsProxyWidget>
+#pragma once
+#include"panelWidget/pixtiem.h"
+#include"panelWidget/gaugecar.h"
+#include<QGraphicsProxyWidget>
+#include<QGraphicsView>
+#include<QMimeData>
+#include<QPointer>
 
 class DropableGraphicsView : public QGraphicsView
 {
@@ -31,6 +31,7 @@ private:
     QGraphicsItem *getItemAtClick(QMouseEvent *event);
     QGraphicsItem *getReleaseItemAtClick(QMouseEvent *event);
     QList<QGraphicsItem *> getItemsAtRubber();
+    QPointer<QGraphicsProxyWidget> m_lastNewItem=nullptr;
 
     void edgeDragStart(GraphicItem *item,QPointF);
     void edgeDragEnd(GraphicItem *item,QPointF);
@@ -39,6 +40,6 @@ private:
     bool edge_enable;
     Edge *drag_edge;
     GraphicItem *drag_start_item;
+    bool m_isDragEnter=false;
 };
 
-#endif // GRAPHICVIEW_H

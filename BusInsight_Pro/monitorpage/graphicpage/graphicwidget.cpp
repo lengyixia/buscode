@@ -183,6 +183,8 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     connect(uniaxialAct,&QAction::triggered,this,&GraphicWidget::onUniaxialActTriggered);
     QAction *multiaxisAct = axisMenu->addAction(QIcon(":/resource/monitorpage/seperate_axis_mode.png"),tr("Separate Axis Mode"));
     connect(multiaxisAct,&QAction::triggered,this,&GraphicWidget::onMultiaxisActActTriggered);
+//    QAction *SignalaxisAct = axisMenu->addAction(QIcon(":/resource/monitorpage/seperate_axis_mode.png"),tr("Separate Axis Mode"));
+//    connect(SignalaxisAct,&QAction::triggered,this,&GraphicWidget::onMultiaxisActActTriggered);
 
 //    //点模式
 //    QToolButton *pointBtn = new QToolButton(this);
@@ -311,15 +313,6 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     // 创建一个QWidget，并将垂直布局管理器设置为其布局
     QWidget *rightWidget = new QWidget;
     rightWidget->setLayout(rvLayout);
-
-//    // 创建左右布局的 QSplitter，放入 m_stackedWidget 和 前面创建的水平布局
-//    QSplitter *hSplitter = new QSplitter;
-//    hSplitter->addWidget(vLayoutWidget);
-//    hSplitter->addWidget(rightWidget); // 将 m_tableWidget 添加到左右布局的 QSplitter
-//    const int tableWidth = 340;
-//    hSplitter->setSizes(QList<int>()<<tableWidth<<width()-tableWidth);
-//    hSplitter->setStretchFactor(0, 0);
-//    hSplitter->setStretchFactor(1, 1);
 
     // 创建左右布局的 QSplitter，放入 m_stackedWidget 和 前面创建的水平布局
     QSplitter *hSplitter = new QSplitter;
@@ -903,6 +896,11 @@ void GraphicWidget::onMultiaxisActActTriggered()
 
     m_axisBtn->setIcon(QIcon(":/resource/monitorpage/seperate_axis_mode.png"));
     resetAxisRectToMultiaxis();
+}
+
+void GraphicWidget::onSingalaxisActActTriggered()
+{
+
 }
 
 void GraphicWidget::xAxisSync(const QCPRange &range)

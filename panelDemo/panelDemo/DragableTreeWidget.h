@@ -1,13 +1,15 @@
 #pragma once
-#include <QObject>
-#include <QWidget>
+#include<QObject>
+#include<QWidget>
 #include<QTreeWidget>
+#include<QPointer>
 
 class DragableTreeWidget : public QTreeWidget
 {
     Q_OBJECT
 public:
     explicit DragableTreeWidget(QWidget* parent=nullptr);
+    void clearDragMimeData();
 protected:
     virtual void mousePressEvent(QMouseEvent* event) override;
     virtual void mouseMoveEvent(QMouseEvent* event) override;
