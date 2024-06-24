@@ -50,6 +50,9 @@ void PanelWindow::initDockWidget()
     auto lightDisplay=new QTreeWidgetItem(QStringList()<<tr("ComboBox"),(int)ModuleType::ComboBox);
     ui->treeWidget->topLevelItem(1)->insertChild(0,lightDisplay);
 
+    auto LedDisplay = new QTreeWidgetItem(QStringList() << tr("LED"),(int)ModuleType::LED);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,LedDisplay);
+
     ui->treeWidget->expandAll();
 }
 
