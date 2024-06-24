@@ -61,9 +61,29 @@ void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &v
     auto propItem=new QTableWidgetItem(propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
-    auto valueItem=new QTableWidgetItem(value);
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
-    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,1,valueItem);
+    if(propName==tr("Signal"))
+    {
+        auto colorButton=new QPushButton(tr("Chose"),ui->tableWidget);
+        connect(colorButton,&QPushButton::clicked,[=]()
+        {
+            auto colorDialog=new QColorDialog(value);
+            colorDialog->setWindowTitle(propName);
+            colorDialog->move(QCursor::pos());
+            colorDialog->exec();
+            auto promColor=colorDialog->selectedColor();
+            auto tmp=propName;
+            parent()->setProperty(tmp.remove(' ').toLatin1().data(),promColor);
+        });
+        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
+    }
+    else
+    {
+        sabug<<"value:"<<value;
+        auto valueItem=new QTableWidgetItem(value);
+        ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,1,valueItem);
+    }
+
 }
 
 void PanelPropertyEditorDialog::addColor(const QString &propName, const QColor value)
@@ -192,6 +212,8 @@ QPoint PanelPropertyEditorDialog::getPosition()
 
 void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *item)
 {
+    if(item->column()!=1)
+        return;
     auto propName=ui->tableWidget->item(item->row(),0)->text().remove(' ');
     auto value=item->text();
     parent()->setProperty(propName.toLatin1().data(),value);

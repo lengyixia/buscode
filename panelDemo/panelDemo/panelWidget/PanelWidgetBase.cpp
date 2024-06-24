@@ -12,6 +12,7 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
 
 void PanelWidgetBase::setModuleName(const QString &moduleName)
 {
+    sabug<<"moduleName:"<<moduleName;
     m_moduleName=moduleName;
 }
 
@@ -73,6 +74,7 @@ void PanelWidgetBase::addPropToEditor()
     mp_editor->setWindowTitle(m_text);
     mp_editor->addEnum(tr("grayLine"),(int)LineType::BasicSettings);
     mp_editor->addStr(tr("Module Name"),m_moduleName);
+    mp_editor->addStr(tr("Signal"),m_signal);
     mp_editor->addStr(tr("Text"),m_text);
     mp_editor->addColor(tr("Text Color"),m_textColor);
     mp_editor->addInt(tr("Width"),width());
