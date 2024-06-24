@@ -54,11 +54,23 @@ void PanelPropertyEditorDialog::addInt(const QString &propName, const int &value
 
 void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &value)
 {
+
+    // 检查是否已经存在具有 propName 的行
+     for (int row = 0; row < ui->tableWidget->rowCount(); ++row) {
+            QTableWidgetItem *item = ui->tableWidget->item(row, 0);
+           if (item && item->text() == propName) {
+               // 如果找到匹配的行，则更新其值
+               ui->tableWidget->item(row, 1)->setText(value);
+               // 更新完成后退出循环
+               return;
+            }
+      }
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     auto propItem=new QTableWidgetItem(propName);
-    auto valueItem=new QTableWidgetItem(value);
+    auto valueItem=new QTableWidgetItem(value);  
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,1,valueItem);
+
 }
 
 void PanelPropertyEditorDialog::addColor(const QString &propName, const QColor value)
@@ -84,7 +96,7 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     auto propItem=new QTableWidgetItem(propName);
-
+//ProgressBar
     if(propName=="Value Pos")
     {
         auto comboBox=new QComboBox(ui->tableWidget);
@@ -135,7 +147,9 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
         });
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,comboBox);
-    }else if (propName == "grayLine")
+    }
+    //Ledbutton
+    else if (propName == "grayLine")
     {
         QString text;
         switch ((int)value) {
@@ -174,6 +188,8 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, propItem);
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 1, valueItem);
     }
+
+
 
 }
 
