@@ -25,11 +25,11 @@ SOURCES += \
     lasaLog.cpp \
     main.cpp \
     panelWidget/ComboBox.cpp \
-    panelWidget/LightDisplay.cpp \
     panelWidget/PanelWidgetBase.cpp \
     panelWidget/ProgressBar.cpp \
     panelWidget/edge.cpp \
     panelWidget/gaugecar.cpp \
+    panelWidget/ledbutton.cpp \
     panelWidget/pixtiem.cpp
 
 
@@ -43,11 +43,11 @@ HEADERS += \
     basicsettingdialog.h \
     lasaLog.h \
     panelWidget/ComboBox.h \
-    panelWidget/LightDisplay.h \
     panelWidget/PanelWidgetBase.h \
     panelWidget/ProgressBar.h \
     panelWidget/edge.h \
     panelWidget/gaugecar.h \
+    panelWidget/ledbutton.h \
     panelWidget/pixtiem.h
 
 
@@ -55,7 +55,8 @@ FORMS += \
     PanelPropertyEditorDialog.ui \
     PanelWindow.ui \
     panelWidget/ComboBox.ui \
-    panelWidget/ProgressBar.ui
+    panelWidget/ProgressBar.ui \
+    panelWidget/ledbutton.ui
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

@@ -12,6 +12,7 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *parent) :
     ui(new Ui::PanelPropertyEditorDialog)
 {
     ui->setupUi(this); 
+    setAttribute(Qt::WA_DeleteOnClose);
 }
 
 PanelPropertyEditorDialog::~PanelPropertyEditorDialog()
@@ -83,9 +84,10 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     auto propItem=new QTableWidgetItem(propName);
-    auto comboBox=new QComboBox(ui->tableWidget);
+
     if(propName=="Value Pos")
     {
+        auto comboBox=new QComboBox(ui->tableWidget);
         comboBox->addItems(QStringList()<<tr("Outside")<<tr("Inside"));
         if(value==(int)Qt::AlignRight)
         {
@@ -114,6 +116,7 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
     }
     else if(propName=="Orientation")
     {
+        auto comboBox=new QComboBox(ui->tableWidget);
         comboBox->addItems(QStringList()<<tr("Vertical")<<tr("Horizontal"));
         comboBox->setCurrentIndex(value);
         connect(comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),[=](int curIndex)
@@ -132,7 +135,51 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
         });
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,comboBox);
+    }else if (propName == "grayLine")
+    {
+        QString text;
+        switch ((int)value) {
+            case (int)LineType::Appearance: text = "Appearance"; break;
+            case (int)LineType::General: text = "General"; break;
+            case (int)LineType::Settings: text = "Settings"; break;
+            case (int)LineType::Symbol: text = "Symbol"; break;
+            case (int)LineType::BasicSettings: text = "BasicSettings"; break;
+            default: text = "unknow"; break;
+        }
+        QTableWidgetItem *item = new QTableWidgetItem(text);
+        item->setBackground(QBrush(QColor(211, 211, 211))); // 浅灰色 (RGB: 211, 211, 211)
+        // 设置为不可选中、不可编辑、不可启用
+        item->setFlags(item->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable & ~Qt::ItemIsEnabled);
+        // 设置这个单元格到第一列
+        ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, item);
+        // 合并这一行的所有列单元格
+        ui->tableWidget->setSpan(ui->tableWidget->rowCount()-1, 0, 1, ui->tableWidget->columnCount());
+    }else if(propName == "colorText")
+    {
+        QString text = (value == 1) ? "Yellow" : "Gray";
+        QString propName = (value == 1) ? "LED Color On" : "LED Color Off";
+
+        // 创建属性名单元格
+        auto propItem = new QTableWidgetItem(propName);
+
+        // 创建带有图标的值单元格
+        auto valueItem = new QTableWidgetItem(text);
+        QPixmap pixmap(16, 16); // 创建一个16x16的像素图
+        QColor color = (value == 1) ? QColor(255, 255, 0) : QColor(128, 128, 128); // 黄色或灰色
+        pixmap.fill(color); // 填充颜色
+        QIcon icon(pixmap);
+        valueItem->setIcon(icon);
+
+        // 将单元格添加到表格中
+        ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, propItem);
+        ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 1, valueItem);
     }
+
+}
+
+QPoint PanelPropertyEditorDialog::getPosition()
+{
+    return mapToGlobal(pos());
 }
 
 void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *item)
@@ -141,3 +188,4 @@ void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *ite
     auto value=item->text();
     parent()->setProperty(propName.toLatin1().data(),value);
 }
+

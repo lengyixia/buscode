@@ -18,7 +18,7 @@ public:
 
 protected:
     //void keyPressEvent(QKeyEvent *event) override;
-    //void mousePressEvent(QMouseEvent *event) override;
+    void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
 
@@ -28,7 +28,6 @@ protected:
     void dragLeaveEvent(QDragLeaveEvent *event) override;
 
 private:
-    QGraphicsItem *getItemAtClick(QMouseEvent *event);
     QGraphicsItem *getReleaseItemAtClick(QMouseEvent *event);
     QList<QGraphicsItem *> getItemsAtRubber();
     QPointer<QGraphicsProxyWidget> m_lastNewItem=nullptr;

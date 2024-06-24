@@ -46,7 +46,6 @@ private:
 protected:
     void mousePressEvent(QMouseEvent *event) override;
 
-signals:
-    void removeItem();
+
 };
 

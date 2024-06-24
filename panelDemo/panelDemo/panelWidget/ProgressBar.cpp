@@ -153,27 +153,11 @@ void ProgressBar::mousePressEvent(QMouseEvent *event)
 
     if(event->button()==Qt::RightButton)
     {
-        if(mp_editor==nullptr)
-        {
-            mp_editor=new PanelPropertyEditorDialog(this);
-            addPropToEditor();
-        }
-        QMenu menu;
-        menu.addAction(tr("Configure"),[&](){
-            mp_editor->move(QCursor::pos());
-            mp_editor->resize(300,400);
-            mp_editor->exec();
-        });
-        menu.addAction(tr("Delete"),[&](){
-            emit removeItem();
-            this->deleteLater();
-        });
-        menu.exec(QCursor::pos());
+        mp_editor=new PanelPropertyEditorDialog(this);
+        addPropToEditor();
     }
-    else
-    {
-        PanelWidgetBase::mousePressEvent(event);
-    }
+
+    PanelWidgetBase::mousePressEvent(event);
 }
 
 

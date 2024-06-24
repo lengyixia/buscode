@@ -2,7 +2,16 @@
 
 enum class ModuleType
 {
-    LightDisplay=0,
-    ProgressBar,
+    ProgressBar=1,
     ComboBox,
+    LED,
+};
+
+enum class LineType
+{
+    Appearance = 0,
+    General,
+    Settings,
+    Symbol,
+    BasicSettings,
 };
