@@ -89,56 +89,11 @@
         <property name="text">
          <string>Edit Signal</string>
         </property>
-        <item>
-         <property name="text">
-          <string>ComboBox</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>New Subitem1</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>New Subitem2</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>New Subitem3</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>New Subitem4</string>
-         </property>
-        </item>
        </item>
        <item>
         <property name="text">
          <string>Show Signal</string>
         </property>
-        <item>
-         <property name="text">
-          <string>LightDisplay</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>ProgressBar</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>New Subitem7</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>New Subitem8</string>
-         </property>
-        </item>
        </item>
       </widget>
      </item>

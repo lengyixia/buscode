@@ -199,6 +199,7 @@ void TracePage::initTraceMVD()
     m_unfoldModel->setViewColumnWidth();
 
     //delegate
+    connect(m_unfoldModel,&TraceModel::stopAppendData,this,&TracePage::stopAppend);
 }
 
 TraceModel *TracePage::getCurModel()
@@ -552,4 +553,20 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
 
     // 显示菜单栏
     contextMenu.exec(ui->treeView->viewport()->mapToGlobal(pos));
+}
+
+void TracePage::stopAppend(bool state)
+{
+    if (state)
+    {
+        m_pauseAct->setIcon(QIcon(":/resource/trace/start.png"));
+        m_pauseAct->setToolTip(tr("Resume"));
+    }
+    else
+    {
+        m_pauseAct->setIcon(QIcon(":/resource/trace/stop.png"));
+        m_pauseAct->setToolTip(tr("Pause"));
+    }
+
+    m_pauseAct->setChecked(state);
 }

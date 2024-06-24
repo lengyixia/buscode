@@ -24,6 +24,7 @@ private:
     //PanelWidgetBase base;
 
     void initToolBar();
+    void initDockWidget();
 
 private slots:
     void onRunActTriggered();
