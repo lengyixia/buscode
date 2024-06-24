@@ -2,8 +2,7 @@
 
 enum class ModuleType
 {
-    LightDisplay=1,
-    ProgressBar,
+    ProgressBar=1,
     ComboBox,
     LED,
 };

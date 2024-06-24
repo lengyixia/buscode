@@ -31,8 +31,6 @@ private slots:
     void onRunActTriggered();
     void onLoadActTriggered();
     void on_action_Show_triggered();
-    void on_treeWidget_itemPressed(QTreeWidgetItem *item, int column);
-    void on_treeWidget_pressed(const QModelIndex &index);
     void on_actionClearAll_triggered();
 };
 

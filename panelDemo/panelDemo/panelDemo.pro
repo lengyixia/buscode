@@ -25,7 +25,6 @@ SOURCES += \
     lasaLog.cpp \
     main.cpp \
     panelWidget/ComboBox.cpp \
-    panelWidget/LightDisplay.cpp \
     panelWidget/PanelWidgetBase.cpp \
     panelWidget/ProgressBar.cpp \
     panelWidget/edge.cpp \
@@ -44,7 +43,6 @@ HEADERS += \
     basicsettingdialog.h \
     lasaLog.h \
     panelWidget/ComboBox.h \
-    panelWidget/LightDisplay.h \
     panelWidget/PanelWidgetBase.h \
     panelWidget/ProgressBar.h \
     panelWidget/edge.h \

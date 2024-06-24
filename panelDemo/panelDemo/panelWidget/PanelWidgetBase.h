@@ -42,7 +42,6 @@ public:
     {
         return height();
     }
-
 public slots:
     void setModuleName(const QString &moduleName);
     virtual void setText(const QString &text);
@@ -60,7 +59,6 @@ public slots:
     {
         resize(width(),height);
     }
-
 private:
     bool m_isMousePress=false;
     QPoint m_mousePoint;//鼠标当前位置点
@@ -75,5 +73,8 @@ protected:
     virtual void mousePressEvent(QMouseEvent *event) ;
     virtual void mouseReleaseEvent(QMouseEvent *event) ;
     virtual void addPropToEditor();
+
+signals:
+    void removeItem();
 };
 
