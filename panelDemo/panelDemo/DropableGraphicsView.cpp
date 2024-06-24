@@ -10,7 +10,6 @@
 #include<QGraphicsItem>
 #include<QPainter>
 #include<QProgressBar>
-#include"panelWidget/LightDisplay.h"
 #include"panelWidget/ledbutton.h"
 
 DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *parent)
@@ -70,31 +69,23 @@ void DropableGraphicsView::addItem()
 //    QWidget::keyPressEvent(event);
 //}
 
-//void DropableGraphicsView::mousePressEvent(QMouseEvent *event)
-//{
-//    QGraphicsItem *item = getItemAtClick(event);
-//    QPointF clickPos = mapToScene(event->pos());
-//    if (event->button() == Qt::RightButton)
-//    {
-//        if (dynamic_cast<GraphicItem *>(item))
-//        {
-//            static_cast<PanelScene *>(gr_scene)->removeNode(static_cast<GraphicItem *>(item));
-//        }
-//    } else if (edge_enable)
-//    {
-//        if (dynamic_cast<GraphicsProxyWidget *>(item) || dynamic_cast<GraphicItem *>(item))
-//        {
-//            edgeDragStart(static_cast<GraphicItem *>(item),clickPos);
-//        }
-//    } else
-//    {
-//        QGraphicsView::mousePressEvent(event);
-//    }
-//}
-
-QGraphicsItem *DropableGraphicsView::getItemAtClick(QMouseEvent *event) {
-    QPoint pos = event->pos();
-    return itemAt(pos);
+void DropableGraphicsView::mousePressEvent(QMouseEvent *event)
+{
+    auto curItem=itemAt(event->pos());
+    if(curItem==nullptr)
+    {
+        return;
+    }
+    qreal maxZValue=0;
+    foreach(auto item,scene()->items(rect()))
+    {
+        if(item->zValue()>maxZValue)
+        {
+            maxZValue=item->zValue();
+        }
+    }
+    curItem->setZValue(maxZValue+0.01);
+    QGraphicsView::mousePressEvent(event);
 }
 
 //释放时可能会返回线条，导致画线失败（jyq）
@@ -140,16 +131,16 @@ QList<QGraphicsItem *> DropableGraphicsView::getItemsAtRubber() {
 
 void DropableGraphicsView::mouseMoveEvent(QMouseEvent *event)
 {
-//    QPoint pos = event->pos();
-//    if(m_lastNewItem!=nullptr&&m_isDragEnter)
-//    {
-//        m_lastNewItem->setPos(mapToScene(pos));
-//    }
-////    if (edge_enable && drag_edge != nullptr) {
-////        QPointF sc_pos = mapToScene(pos);
-////        drag_edge->gr_edge->setDst(sc_pos.x(), sc_pos.y());
-////        drag_edge->gr_edge->update();
-////    }
+    //    QPoint pos = event->pos();
+    //    if(m_lastNewItem!=nullptr&&m_isDragEnter)
+    //    {
+    //        m_lastNewItem->setPos(mapToScene(pos));
+    //    }
+    ////    if (edge_enable && drag_edge != nullptr) {
+    ////        QPointF sc_pos = mapToScene(pos);
+    ////        drag_edge->gr_edge->setDst(sc_pos.x(), sc_pos.y());
+    ////        drag_edge->gr_edge->update();
+    ////    }
     QGraphicsView::mouseMoveEvent(event);
 }
 
@@ -187,6 +178,11 @@ void DropableGraphicsView::mouseReleaseEvent(QMouseEvent *event) {
 
 void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
 {
+    if(m_isDragEnter==true)//二次进出
+    {
+        event->accept();
+        return;
+    }
     if (!event->mimeData()->hasText())
     {
         event->ignore();
@@ -194,70 +190,57 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
     }
 
     auto moduleType=event->mimeData()->text().toInt();
+    if (moduleType==0)
+    {
+        event->ignore();
+        return;
+    }
     m_isDragEnter=true;
     switch (moduleType)
     {
-        case (int)ModuleType::LightDisplay:
+    case (int)ModuleType::ProgressBar:
+    {
+        auto item=new ProgressBar();
+        m_lastNewItem = gr_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        connect(item,&ProgressBar::removeItem,[&]()
         {
-            QPointF pos = mapToScene(event->pos());
-            auto item=new LightDisplay();
-            m_lastNewItem = gr_scene->addWidget(item);
+            gr_scene->removeItem(gr_scene->focusItem());
+        });
+        event->acceptProposedAction();
+        break;
+    }
 
-            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-            connect(item,&LightDisplay::removeItem,[&]()
-            {
-                gr_scene->removeItem(gr_scene->focusItem());
-            });
-            event->acceptProposedAction();
-            break;
-        }
-
-        case (int)ModuleType::ProgressBar:
+    case (int)ModuleType::ComboBox:
+    {
+        auto item=new ComboBox();
+        m_lastNewItem = gr_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        connect(item,&ComboBox::removeItem,[&]()
         {
-            QPointF pos = mapToScene(event->pos());
-            auto item=new ProgressBar();
-            m_lastNewItem = gr_scene->addWidget(item);
-            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-            connect(item,&ProgressBar::removeItem,[&]()
-            {
-                gr_scene->removeItem(gr_scene->focusItem());
-            });
-            event->acceptProposedAction();
-            break;
-        }
+            gr_scene->removeItem(gr_scene->focusItem());
+        });
+        event->acceptProposedAction();
+        break;
+    }
 
-        case (int)ModuleType::ComboBox:
+    case (int)ModuleType::LED:
+    {
+        auto item=new LEDButton();
+        m_lastNewItem = gr_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        connect(item,&LEDButton::removeItem,[&]()
         {
-            QPointF pos = mapToScene(event->pos());
-            auto item=new ComboBox();
-            m_lastNewItem = gr_scene->addWidget(item);
-            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-            connect(item,&ComboBox::removeItem,[&]()
-            {
-                gr_scene->removeItem(gr_scene->focusItem());
-            });
-            event->acceptProposedAction();
-            break;
-        }
+            gr_scene->removeItem(gr_scene->focusItem());
+        });
+        event->acceptProposedAction();
+        break;
+    }
 
-        case (int)ModuleType::LED:
-        {
-            QPointF pos = mapToScene(event->pos());
-            auto item=new LEDButton();
-            m_lastNewItem = gr_scene->addWidget(item);
-            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-            connect(item,&LEDButton::removeItem,[&]()
-            {
-                gr_scene->removeItem(gr_scene->focusItem());
-            });
-            event->acceptProposedAction();
-            break;
-        }
-
-        default:
-        {
-            sawarn<<"unknow type.";
-        }
+    default:
+    {
+        sawarn<<"unknow type.";
+    }
     }
     event->accept();
 }

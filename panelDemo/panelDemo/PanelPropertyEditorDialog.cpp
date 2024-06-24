@@ -12,6 +12,7 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *parent) :
     ui(new Ui::PanelPropertyEditorDialog)
 {
     ui->setupUi(this); 
+    setAttribute(Qt::WA_DeleteOnClose);
 }
 
 PanelPropertyEditorDialog::~PanelPropertyEditorDialog()
@@ -176,9 +177,15 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
 
 }
 
+QPoint PanelPropertyEditorDialog::getPosition()
+{
+    return mapToGlobal(pos());
+}
+
 void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *item)
 {
     auto propName=ui->tableWidget->item(item->row(),0)->text().remove(' ');
     auto value=item->text();
     parent()->setProperty(propName.toLatin1().data(),value);
 }
+

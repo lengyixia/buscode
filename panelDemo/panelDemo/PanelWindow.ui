@@ -15,6 +15,21 @@
   </property>
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout_main">
+    <property name="spacing">
+     <number>0</number>
+    </property>
+    <property name="leftMargin">
+     <number>0</number>
+    </property>
+    <property name="topMargin">
+     <number>0</number>
+    </property>
+    <property name="rightMargin">
+     <number>0</number>
+    </property>
+    <property name="bottomMargin">
+     <number>0</number>
+    </property>
     <item>
      <widget class="DropableGraphicsView" name="graphicsView_panel"/>
     </item>
@@ -65,11 +80,17 @@
      </property>
      <item>
       <widget class="DragableTreeWidget" name="treeWidget">
+       <property name="showDropIndicator" stdset="0">
+        <bool>false</bool>
+       </property>
        <property name="dragEnabled">
         <bool>true</bool>
        </property>
        <property name="dragDropMode">
-        <enum>QAbstractItemView::DragOnly</enum>
+        <enum>QAbstractItemView::DragDrop</enum>
+       </property>
+       <property name="verticalScrollMode">
+        <enum>QAbstractItemView::ScrollPerPixel</enum>
        </property>
        <property name="expandsOnDoubleClick">
         <bool>false</bool>
@@ -120,6 +141,7 @@
    <addaction name="action_Start"/>
    <addaction name="action_Stop"/>
    <addaction name="action_Show"/>
+   <addaction name="actionClearAll"/>
   </widget>
   <action name="action_Load">
    <property name="icon">
@@ -166,6 +188,11 @@
    </property>
    <property name="toolTip">
     <string>Show Widget</string>
+   </property>
+  </action>
+  <action name="actionClearAll">
+   <property name="text">
+    <string>ClearAll</string>
    </property>
   </action>
  </widget>

@@ -1,7 +1,9 @@
 #pragma once
-#include <QDialog>
+#include"GlobalDefine.h"
+#include<QDialog>
 #include<QTableWidgetItem>
-#include "GlobalDefine.h"
+#include<QTimer>
+
 namespace Ui {
 class PanelPropertyEditorDialog;
 }
@@ -18,6 +20,7 @@ public:
     void addStr(const QString &propName,const QString &value);
     void addColor(const QString &propName,const QColor value);
     void addEnum(const QString &propName,const int value);
+    QPoint getPosition();
 
 
 private slots:
@@ -25,6 +28,7 @@ private slots:
 
 private:
     Ui::PanelPropertyEditorDialog *ui;
+    QTimer m_timer;
 
 signals:
     void propertyChanged(const QString&,const QString& nmae);

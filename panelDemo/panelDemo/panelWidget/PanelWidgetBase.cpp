@@ -24,7 +24,10 @@ void PanelWidgetBase::setText(const QString &text)
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 {
     if(m_isMousePress==true)
+    {
         move(mapToParent(event->pos())-m_mousePoint);
+        sabug<<"pos():"<<pos();
+    }
     else
     {
         QWidget::mouseMoveEvent(event);
@@ -37,6 +40,20 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
     {
         m_isMousePress = true;
         m_mousePoint = event->pos();
+    }
+    else if(event->button() == Qt::RightButton)
+    {
+        QMenu menu;
+        menu.addAction(tr("Configure"),[&](){
+            mp_editor->move(QCursor::pos());
+            mp_editor->resize(300,400);
+            mp_editor->exec();
+        });
+        menu.addAction(tr("Delete"),[&](){
+            emit removeItem();
+            this->deleteLater();
+        });
+        menu.exec(QCursor::pos());
     }
 }
 

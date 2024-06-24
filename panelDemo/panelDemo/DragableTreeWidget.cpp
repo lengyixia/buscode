@@ -1,5 +1,6 @@
 #include "DragableTreeWidget.h"
 #include"GlobalDefine.h"
+#include"lasaLog.h"
 #include <QApplication>
 #include <QDrag>
 #include <QMimeData>
@@ -9,6 +10,7 @@ DragableTreeWidget::DragableTreeWidget(QWidget* parent)
     :QTreeWidget{parent}
 {
     setAcceptDrops(true);
+    setMouseTracking(true);
 }
 
 
@@ -23,6 +25,8 @@ void DragableTreeWidget::mousePressEvent(QMouseEvent *event)
 
 void DragableTreeWidget::mouseMoveEvent(QMouseEvent *event)
 {
+    auto curItem=itemAt(event->pos());
+    setCurrentItem(curItem);
     if(event->buttons() & Qt::LeftButton)
     {
         auto distance = (event->pos() - startPos).manhattanLength();
@@ -39,48 +43,34 @@ void DragableTreeWidget::performDrag()
     auto item = currentItem();
     if(item!=nullptr )
     {
+        sabug<<"item->type():"<<item->type();
         auto mineData = new QMimeData();
         mineData->setText(QString::number((int)item->type()));
         auto drag = new QDrag(this);
         drag->setMimeData(mineData);
-       // drag->setPixmap(QPixmap(":/ICON/company_logo.png"));
+        // drag->setPixmap(QPixmap(":/ICON/company_logo.png"));
         //drag->setHotSpot(QPoint(drag->pixmap().width()/2,drag->pixmap().height()/2));
-        if(drag->exec(Qt::MoveAction)==Qt::IgnoreAction)
-        {
-            drag->deleteLater();
-        }
+        drag->exec(Qt::MoveAction);
+    }
+    else
+    {
+        sabug<<"null item";
     }
 }
 
-//void DragableTreeWidget::dragEnterEvent(QDragEnterEvent *event)
-//{
-//    DragableTreeWidget* source = reinterpret_cast<DragableTreeWidget*>(event->source());
-//    if(nullptr != source && source != this)
-//    {
-//        event->setDropAction(Qt::MoveAction);
-//        event->accept();
-//    }
-//}
+void DragableTreeWidget::dragEnterEvent(QDragEnterEvent *event)
+{
+    event->accept();
+}
 
 void DragableTreeWidget::dragMoveEvent(QDragMoveEvent *event)
 {
-    DragableTreeWidget* source = reinterpret_cast<DragableTreeWidget*>(event->source());
-    if(nullptr != source && source != this)
-    {
-        event->setDropAction(Qt::MoveAction);
-        event->accept();
-    }
+    event->accept();
 }
 
-//void DragableTreeWidget::dropEvent(QDropEvent *event)
-//{
-//    DragableTreeWidget* source = reinterpret_cast<DragableTreeWidget*>(event->source());
-//    if(nullptr != source && source != this)
-//    {
-//        addItem(event->mimeData()->text());
-//        event->setDropAction(Qt::MoveAction);
-//        event->accept();
-//    }
-//}
+void DragableTreeWidget::dropEvent(QDropEvent *event)
+{
+    event->ignore();
+}
 
 
