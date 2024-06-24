@@ -45,7 +45,10 @@ void DragableTreeWidget::performDrag()
         drag->setMimeData(mineData);
        // drag->setPixmap(QPixmap(":/ICON/company_logo.png"));
         //drag->setHotSpot(QPoint(drag->pixmap().width()/2,drag->pixmap().height()/2));
-        drag->exec(Qt::MoveAction);
+        if(drag->exec(Qt::MoveAction)==Qt::IgnoreAction)
+        {
+            drag->deleteLater();
+        }
     }
 }
 
