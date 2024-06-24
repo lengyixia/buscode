@@ -1,4 +1,5 @@
 #include "DragableTreeWidget.h"
+#include"GlobalDefine.h"
 #include <QApplication>
 #include <QDrag>
 #include <QMimeData>
@@ -9,6 +10,7 @@ DragableTreeWidget::DragableTreeWidget(QWidget* parent)
 {
     setAcceptDrops(true);
 }
+
 
 void DragableTreeWidget::mousePressEvent(QMouseEvent *event)
 {
@@ -23,8 +25,8 @@ void DragableTreeWidget::mouseMoveEvent(QMouseEvent *event)
 {
     if(event->buttons() & Qt::LeftButton)
     {
-        if(int distance = (event->pos() - startPos).manhattanLength();
-            distance >= QApplication::startDragDistance())
+        auto distance = (event->pos() - startPos).manhattanLength();
+        if(distance >= QApplication::startDragDistance())
         {
             performDrag();
         }
@@ -34,21 +36,16 @@ void DragableTreeWidget::mouseMoveEvent(QMouseEvent *event)
 
 void DragableTreeWidget::performDrag()
 {
-    if(QTreeWidgetItem* item = currentItem();
-        nullptr != item)
+    auto item = currentItem();
+    if(item!=nullptr )
     {
-        QMimeData* mineData = new QMimeData();
-        mineData->setText(item->text(0));
-
-        QDrag* drag = new QDrag(this);
+        auto mineData = new QMimeData();
+        mineData->setText(QString::number((int)item->type()));
+        auto drag = new QDrag(this);
         drag->setMimeData(mineData);
-        drag->setPixmap(QPixmap(":/icon.jpg"));
-
-        if(drag->exec(Qt::MoveAction) == Qt::MoveAction)
-        {
-            //delete item;
-            //item = nullptr;
-        }
+       // drag->setPixmap(QPixmap(":/ICON/company_logo.png"));
+        //drag->setHotSpot(QPoint(drag->pixmap().width()/2,drag->pixmap().height()/2));
+        drag->exec(Qt::MoveAction);
     }
 }
 

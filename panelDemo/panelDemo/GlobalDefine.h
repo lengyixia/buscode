@@ -1,6 +1,8 @@
 #pragma once
 
-enum ModuleType{
-   LIGHT,
-   PROGRESSBAR
+enum class ModuleType
+{
+    LightDisplay=0,
+    ProgressBar,
+    ComboBox,
 };
