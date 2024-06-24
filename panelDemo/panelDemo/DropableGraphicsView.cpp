@@ -138,13 +138,18 @@ QList<QGraphicsItem *> DropableGraphicsView::getItemsAtRubber() {
     return items(area);
 }
 
-void DropableGraphicsView::mouseMoveEvent(QMouseEvent *event) {
-    QPoint pos = event->pos();
-    if (edge_enable && drag_edge != nullptr) {
-        QPointF sc_pos = mapToScene(pos);
-        drag_edge->gr_edge->setDst(sc_pos.x(), sc_pos.y());
-        drag_edge->gr_edge->update();
-    }
+void DropableGraphicsView::mouseMoveEvent(QMouseEvent *event)
+{
+//    QPoint pos = event->pos();
+//    if(m_lastNewItem!=nullptr&&m_isDragEnter)
+//    {
+//        m_lastNewItem->setPos(mapToScene(pos));
+//    }
+////    if (edge_enable && drag_edge != nullptr) {
+////        QPointF sc_pos = mapToScene(pos);
+////        drag_edge->gr_edge->setDst(sc_pos.x(), sc_pos.y());
+////        drag_edge->gr_edge->update();
+////    }
     QGraphicsView::mouseMoveEvent(event);
 }
 
@@ -182,7 +187,6 @@ void DropableGraphicsView::mouseReleaseEvent(QMouseEvent *event) {
 
 void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
 {
-    sabug<<"dragEnterEvent";
     if (!event->mimeData()->hasText())
     {
         event->ignore();
@@ -190,7 +194,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
     }
 
     auto moduleType=event->mimeData()->text().toInt();
-    event->accept();
+    m_isDragEnter=true;
     switch (moduleType)
     {
         case (int)ModuleType::LightDisplay:
@@ -254,78 +258,32 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         {
             sawarn<<"unknow type.";
         }
-        }
+    }
+    event->accept();
 }
 
 void DropableGraphicsView::dropEvent(QDropEvent *event)
 {
-
-    sabug<<"dropEvent";
+    m_isDragEnter=false;
     event->acceptProposedAction();
-//    switch (event->mimeData()->text().toInt())
-//    {
-//    case (int)ModuleType::LightDisplay:
-//    {
-//        QPointF pos = mapToScene(event->pos());
-//        auto item=new LightDisplay();
-//        auto proxyWidget = gr_scene->addWidget(item);
-//        proxyWidget->setPos(pos);
-//        connect(item,&LightDisplay::removeItem,[&]()
-//        {
-//            gr_scene->removeItem(gr_scene->focusItem());
-//        });
-//        event->acceptProposedAction();
-//        break;
-//    }
-
-//    case (int)ModuleType::ProgressBar:
-//    {
-//        QPointF pos = mapToScene(event->pos());
-//        auto item=new ProgressBar();
-//        auto proxyWidget = gr_scene->addWidget(item);
-//        proxyWidget->setPos(pos);
-//        connect(item,&ProgressBar::removeItem,[&]()
-//        {
-//            gr_scene->removeItem(gr_scene->focusItem());
-//        });
-//        event->acceptProposedAction();
-//        break;
-//    }
-
-//    case (int)ModuleType::ComboBox:
-//    {
-//        QPointF pos = mapToScene(event->pos());
-//        auto item=new ComboBox();
-//        auto proxyWidget = gr_scene->addWidget(item);
-//        proxyWidget->setPos(pos);
-//        connect(item,&ComboBox::removeItem,[&]()
-//        {
-//            gr_scene->removeItem(gr_scene->focusItem());
-//        });
-//        event->acceptProposedAction();
-//        break;
-//    }
-//    default:
-//    {
-//        sawarn<<"unknow type.";
-//    }
-//    }
+    event->ignore();
 }
 
 void DropableGraphicsView::dragMoveEvent(QDragMoveEvent *event)
 {
-    sabug<<"dragMoveEvent";
     if (m_lastNewItem==nullptr)
     {
         return event->ignore();
     }
-    m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+    m_lastNewItem->setPos(mapToScene(event->pos()));
     event->acceptProposedAction();
 }
 
 void DropableGraphicsView::dragLeaveEvent(QDragLeaveEvent *event)
 {
-    QGraphicsView::dragLeaveEvent(event);
+    event->accept();
+    return;
+    //QGraphicsView::dragLeaveEvent(event);
 }
 
 void DropableGraphicsView::edgeDragStart(GraphicItem *item,QPointF clickPos) {
