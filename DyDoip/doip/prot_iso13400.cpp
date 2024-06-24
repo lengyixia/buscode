@@ -335,12 +335,11 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
     doipInverseVersion=data.at(1);
     payLoadType=*(UINT16*)(data.data()+2);
     payLoadLength=*(UINT32*)(data.data()+4);
-
+    payLoadType=changeEndian(payLoadType);
+    payLoadLength=changeEndian(payLoadLength);
     if (data.size() < (headLen + payLoadLength)) {
         return;
     }
-
-
     payloadData.resize(payLoadLength);
     memcpy(payloadData.data(),data.data()+headLen,payLoadLength);
     switch (payLoadType) {
@@ -416,6 +415,7 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
             destructTCPSocket();
         }
         responseData.data = udsData;
+        state=RespRecvieved;
         waitResponseCv.notify_all();
 
         break;
@@ -463,8 +463,8 @@ int DoIPClient::writeTcpData(const ByteArray &data)
 {
     int ret=send(m_tcpSocket,data.data(),data.size(),0);
     if(ret==SOCKET_ERROR)
-        return 0;
-    return ret;
+        return WriteDataFail;
+    return SUCCESS;
 }
 
 int DoIPClient::writeUdpData(const ByteArray &data)
@@ -558,10 +558,10 @@ int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType,int ackC
      if(!tryReadyForDiagnose())
          return -1;
     }
-    int ret=sendTcpData(req);
-    if(ret!=0)
-        return ret;
     state=SendReqWaitResp;
+    int ret=sendTcpData(req);
+    if(ret!=SUCCESS)
+        return ret;
     mutex waitmutex;
     unique_lock<mutex> lock(waitmutex);
     waitResponseCv.wait_for(lock,Ms1000);
@@ -601,7 +601,7 @@ int DoIPClient::sendTcpData(const ByteArray &data)
     streamArrayBigEndian(header,m_targetAddress);
     header.insert(header.end(),data.begin(),data.end());
 
-  if(writeTcpData(header)==header.size())
+  if(writeTcpData(header)==SUCCESS)
       return 0;
 
   return -2;

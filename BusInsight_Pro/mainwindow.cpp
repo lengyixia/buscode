@@ -1626,7 +1626,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
     btnNames<<qMakePair(tr("Save"),ButtonValue::Save)<<qMakePair(tr("Discard"),ButtonValue::NoSave)<<qMakePair(tr("Cancel"),ButtonValue::Cacel);
     auto ret = AppMessageBox::question(this,
                                        tr("Quit"),
-                                       tr("The running project is going to be closed, current settings will be lost.Do you want to save the settings?"),
+                                       tr("The project is going to be closed.Do you want to save the project?"),
                                        btnNames);
     bool isAccept = false;
     if(ret == ButtonValue::Save)

@@ -5534,8 +5534,8 @@ Loading</source>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="1629"/>
-        <source>The running project is going to be closed, current settings will be lost.Do you want to save the settings?</source>
-        <translation>软件将要关闭，已经设定的参数将被删除。是否需要保存当前项目？</translation>
+        <source>The project is going to be closed.Do you want to save the project?</source>
+        <translation>软件将要关闭。是否需要保存当前项目？</translation>
     </message>
 </context>
 <context>
