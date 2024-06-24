@@ -1,7 +1,8 @@
 #pragma once
 #include"PanelScene.h"
 #include"panelWidget/PanelWidgetBase.h"
-#include <QMainWindow>
+#include<QMainWindow>
+#include<QTreeWidgetItem>
 
 namespace Ui {
 class PanelWindow;
@@ -30,5 +31,8 @@ private slots:
     void onRunActTriggered();
     void onLoadActTriggered();
     void on_action_Show_triggered();
+    void on_treeWidget_itemPressed(QTreeWidgetItem *item, int column);
+    void on_treeWidget_pressed(const QModelIndex &index);
+    void on_actionClearAll_triggered();
 };
 

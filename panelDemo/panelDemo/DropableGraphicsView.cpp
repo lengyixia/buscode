@@ -186,6 +186,11 @@ void DropableGraphicsView::mouseReleaseEvent(QMouseEvent *event) {
 
 void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
 {
+    if(m_isDragEnter==true)//二次进出
+    {
+        event->accept();
+        return;
+    }
     if (!event->mimeData()->hasText())
     {
         event->ignore();
@@ -193,6 +198,11 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
     }
 
     auto moduleType=event->mimeData()->text().toInt();
+    if (moduleType==0)
+    {
+        event->ignore();
+        return;
+    }
     m_isDragEnter=true;
     switch (moduleType)
     {

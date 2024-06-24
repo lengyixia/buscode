@@ -67,3 +67,28 @@ void PanelWindow::on_action_Show_triggered()
 {
     ui->dockWidget->show();
 }
+
+void PanelWindow::on_treeWidget_itemPressed(QTreeWidgetItem *item, int column)
+{
+    Q_UNUSED(column);
+    if(item!=nullptr)
+    {
+      ui->treeWidget->setCurrentItem(item);
+    }
+
+}
+
+void PanelWindow::on_treeWidget_pressed(const QModelIndex &index)
+{
+    ui->treeWidget->setCurrentIndex(index);
+//    ui->treeWidget->setCurrentItem()
+//    if(item!=nullptr)
+//    {
+//      ui->treeWidget->setCurrentItem(item);
+//    }
+}
+
+void PanelWindow::on_actionClearAll_triggered()
+{
+    ui->graphicsView_panel->scene()->clear();
+}

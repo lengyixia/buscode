@@ -1,5 +1,6 @@
-#include "ComboBox.h"
-#include "ui_ComboBox.h"
+#include"ComboBox.h"
+#include"ui_ComboBox.h"
+#include"lasaLog.h"
 #include<QMouseEvent>
 #include<QMenu>
 ComboBox::ComboBox(QWidget *parent) :
@@ -11,6 +12,7 @@ ComboBox::ComboBox(QWidget *parent) :
 
 ComboBox::~ComboBox()
 {
+    sabug<<"~ComboBox()";
     delete ui;
 }
 
