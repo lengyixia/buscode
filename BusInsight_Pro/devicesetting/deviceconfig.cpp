@@ -1058,10 +1058,6 @@ void DeviceConfig::configureCyclicMessage()
                                 delay,
                                 &txMsg);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
-        ret = wbEnableCycleMsgInHw(rChnName.toLatin1().data(),
-                                   i,
-                                   enable);
-        if(ret != SUCCESS) qDebug() << __LINE__ << ret;
 
         //周期性消息使能下发e2e结果
         if(type == Channel::CanChannel)
@@ -1086,6 +1082,35 @@ void DeviceConfig::configureCyclicMessage()
                 crcValue = nullptr;
             }
         }
+
+        ret = wbEnableCycleMsgInHw(rChnName.toLatin1().data(),
+                                   i,
+                                   enable);
+        if(ret != SUCCESS) qDebug() << __LINE__ << ret;
+
+//        //周期性消息使能下发e2e结果
+//        if(type == Channel::CanChannel)
+//        {
+//            wb_uint8_t* crcValue = nullptr;
+//            QByteArray res;
+//            int isE2e = getPackageCb(ui->tblPeriodicMsg->cellWidget(i,6))->isChecked() ? 1 : 0;
+//            if(isE2e)
+//            {
+//                e2eVerification(res,dataBa,txMsg.m_Id.canId);
+//                wb_uint8_t* crcValueArray = new wb_uint8_t[res.size()];
+//                memcpy(crcValueArray, res.constData(), res.size());
+//                crcValue = crcValueArray;
+//            }
+//            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << res.size() << res.toHex(' ');
+//            ret = wbSetCycleMsgE2EOptionInHw(rChnName.toLatin1().data(),i,isE2e,crcValue);
+//            if(ret != SUCCESS) qDebug() << __LINE__ << ret;
+
+//            if(crcValue != nullptr)
+//            {
+//                delete [] crcValue;
+//                crcValue = nullptr;
+//            }
+//        }
     }
 }
 

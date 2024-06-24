@@ -40,5 +40,6 @@ private:
     bool edge_enable;
     Edge *drag_edge;
     GraphicItem *drag_start_item;
+    bool m_isDragEnter=false;
 };
 
