@@ -30,6 +30,7 @@ SOURCES += \
     panelWidget/ProgressBar.cpp \
     panelWidget/edge.cpp \
     panelWidget/gaugecar.cpp \
+    panelWidget/ledbutton.cpp \
     panelWidget/pixtiem.cpp
 
 
@@ -48,6 +49,7 @@ HEADERS += \
     panelWidget/ProgressBar.h \
     panelWidget/edge.h \
     panelWidget/gaugecar.h \
+    panelWidget/ledbutton.h \
     panelWidget/pixtiem.h
 
 
@@ -55,7 +57,8 @@ FORMS += \
     PanelPropertyEditorDialog.ui \
     PanelWindow.ui \
     panelWidget/ComboBox.ui \
-    panelWidget/ProgressBar.ui
+    panelWidget/ProgressBar.ui \
+    panelWidget/ledbutton.ui
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
