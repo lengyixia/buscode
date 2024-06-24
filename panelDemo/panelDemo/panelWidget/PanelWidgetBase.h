@@ -5,6 +5,30 @@
 #include"PanelPropertyEditorDialog.h"
 #include"GlobalDefine.h"
 
+struct SigInfo{
+    quint32 msgid;
+    QString vname;
+    QString sigName;
+    QString customname;
+    QString value;
+};
+
+enum SignalType{
+  SignalContinuous,
+  SignalDiscrete
+};
+
+struct SignalInfo
+{
+    quint32 m_msgId;//QString m_frameName;
+    QString m_vname;
+    QString m_sigName;
+    QStringList m_valueList;
+    QString m_unit;
+    double m_minPhyValue;
+    double m_maxPhyValue;
+};
+
 class PanelWidgetBase: public QWidget
 {
     Q_OBJECT
