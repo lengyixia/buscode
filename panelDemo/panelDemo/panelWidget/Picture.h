@@ -14,8 +14,11 @@ public:
     explicit Picture(QWidget *parent = nullptr);
     void setText(const QString &text) override;
     ~Picture();
+protected:
+    void mousePressEvent(QMouseEvent *event) override;
 
 private:
     Ui::Picture *ui;
+    void addPropToEditor(PanelPropertyEditorDialog *editor) override;
 };
 

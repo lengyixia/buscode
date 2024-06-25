@@ -19,7 +19,7 @@ LEDButton::LEDButton(QWidget *parent) :
 
 //    this->initForm();
     m_light->setYellow();
-    ui->label->setText(getText());
+    //ui->label->setText(getText());
 }
 
 LEDButton::~LEDButton()
@@ -31,8 +31,8 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Appearance"));
-    editor->editStr(tr("LED Color On"),tr("Yellow"));
-    editor->editStr(tr("LED Color Off"),tr("Gray"));
+    editor->editColor(tr("LED Color On"),QColor(255, 255, 0),tr("Yellow"),true);
+    editor->editColor(tr("LED Color Off"),QColor(128, 128, 128),tr("Gray"),true);
     editor->insertSplitLine(tr("Settings"));
     editor->editStr(tr("Off Value"),"0");
     editor->editStr(tr("On Value"),"1");
@@ -41,16 +41,16 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
 }
 void LEDButton::setText(const QString &text)
 {
-    ui->label->setText(text);
+    //ui->label->setText(text);
     ui->groupBox->setWindowTitle(text);
 }
 
 void LEDButton::setTextColor(const QColor &color)
 {
-    PanelWidgetBase::setTextColor(color);
-    auto palette=ui->label->palette();
-    palette.setColor(QPalette::WindowText,color);
-    ui->label->setPalette(palette);
+//    PanelWidgetBase::setTextColor(color);
+//    auto palette=ui->label->palette();
+//    palette.setColor(QPalette::WindowText,color);
+//    ui->label->setPalette(palette);
 }
 
 

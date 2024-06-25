@@ -23,9 +23,9 @@ public:
     void addStr(const QString &propName,const QString &value);
     void editStr(const QString &propName,const QString &value,bool displayOnly=false);
     void addColor(const QString &propName,const QColor value);
-    void editColor(const QString &propName,const QColor originalValue);
+    void editColor(const QString &propName,const QColor originalValue,const QString &colorName="",bool displayOnly=false);
     void addEnum(const QString &propName,const int value);
-    void editEnum(const QString &propName,const QString curValue,const QStringList &displayValueList=QStringList());
+    void editEnum(const QString &propName,const QString curValue,const QStringList &displayValueList=QStringList());//改成pair string value
     void insertSplitLine(const QString &lineName);
 
 private slots:
@@ -35,7 +35,7 @@ private:
     Ui::PanelPropertyEditorDialog *ui;
     QTimer m_timer;
     QPointer<QWidget> mp_module=nullptr;
-    QMap<QString, QString> propertyMap; // 用于存储propName和value的映射关系
+//    QMap<QString, QString> propertyMap; // 用于存储propName和value的映射关系
 signals:
     void propertyChanged(const QString&,const QString& nmae);
 };

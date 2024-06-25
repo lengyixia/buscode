@@ -84,16 +84,7 @@ void PanelPropertyEditorDialog::editInt(const QString &propName, const int &valu
 
 void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &value)
 {
-    //    // 检查是否已经存在具有 propName 的行
-    //    for (int row = 0; row < ui->tableWidget->rowCount(); ++row) {
-    //        QTableWidgetItem *item = ui->tableWidget->item(row, 0);
-    //        if (item && item->text() == propName) {
-    //            // 如果找到匹配的行，则更新其值
-    //            ui->tableWidget->item(row, 1)->setText(value);
-    //            // 更新完成后退出循环
-    //            return;
-    //        }
-    //    }
+
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
     auto propItem=new QTableWidgetItem(propName);
@@ -126,34 +117,36 @@ void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &v
             valueItem->setBackground(QBrush(QColor(230, 230, 230)));
         }
         // 连接 itemChanged 信号到槽函数
-        connect(ui->tableWidget, &QTableWidget::itemChanged, this, [this](QTableWidgetItem *item) {
-            if (item->column() == 1) { // 值在第二列
-                int row = item->row();
-                QTableWidgetItem *propNameItem = ui->tableWidget->item(row, 0);
-                if (propNameItem) {
-                    QString propName = propNameItem->text();
-                    propertyMap[propName] = item->text();
-                }
-            }
-        });
-        // 初始时，也设置 propertyMap
-        propertyMap[propName] = value;
-        ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,1,valueItem);
+//        connect(ui->tableWidget, &QTableWidget::itemChanged, this, [this](QTableWidgetItem *item) {
+//            if (item->column() == 1) { // 值在第二列
+//                int row = item->row();
+//                QTableWidgetItem *propNameItem = ui->tableWidget->item(row, 0);
+//                if (propNameItem) {
+//                    QString propName = propNameItem->text();
+//                    propertyMap[propName] = item->text();
+//                }
+//            }
+//        });
+//        // 初始时，也设置 propertyMap
+//        propertyMap[propName] = value;
+//        ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,1,valueItem);
     }
 }
 
 void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &value,bool displayOnly)
 {
     // 检查是否已经存在具有 propName 的行
-    for (int row = 0; row < ui->tableWidget->rowCount(); ++row) {
-        QTableWidgetItem *item = ui->tableWidget->item(row, 0);
-        if (item && item->text() == propName) {
-            // 如果找到匹配的行，则更新其值
-            ui->tableWidget->item(row, 1)->setText(value);
-            // 更新完成后退出循环
-            return;
-        }
-    }
+//    for (int row = 0; row < ui->tableWidget->rowCount(); ++row)
+//    {
+//        QTableWidgetItem *item = ui->tableWidget->item(row, 0);
+//        if (item && item->text() == propName)
+//        {
+//            // 如果找到匹配的行，则更新其值
+//            ui->tableWidget->item(row, 1)->setText(value);
+//            // 更新完成后退出循环
+//            return;
+//        }
+//    }
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
     auto propItem=new QTableWidgetItem(propName);
@@ -177,6 +170,21 @@ void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
     }
+    else if(propName==tr("Image"))
+    {
+        auto pictureButton=new QPushButton(tr("path"),ui->tableWidget);
+        connect(pictureButton,&QPushButton::clicked,[=]()
+        {
+            auto colorDialog=new QColorDialog(value);
+//            colorDialog->setWindowTitle(propName);
+//            colorDialog->move(QCursor::pos());
+//            colorDialog->exec();
+//            auto promColor=colorDialog->selectedColor();
+//            auto tmp=propName;
+//            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),promColor);
+        });
+        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,pictureButton);
+    }
     else
     {
         auto valueItem=new QTableWidgetItem(value);
@@ -184,24 +192,6 @@ void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &
         {
             valueItem->setFlags(valueItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
             valueItem->setBackground(QBrush(QColor(230, 230, 230)));
-        }
-        if(propName == "LED Color On")
-        {
-            valueItem->setFlags(valueItem->flags() & ~Qt::ItemIsEditable); // 设置为不可编辑
-            QPixmap pixmap(16, 16); // 创建一个16x16的像素图
-            QColor color=QColor(255, 255, 0);
-            pixmap.fill(color); // 填充颜色
-            QIcon icon(pixmap);
-            valueItem->setIcon(icon);
-        }
-        else if(propName == "LED Color Off")
-        {
-            valueItem->setFlags(valueItem->flags() & ~Qt::ItemIsEditable); // 设置为不可编辑
-            QPixmap pixmap(16, 16); // 创建一个16x16的像素图
-            QColor color=QColor(128, 128, 128);
-            pixmap.fill(color); // 填充颜色
-            QIcon icon(pixmap);
-            valueItem->setIcon(icon);
         }
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,1,valueItem);
     }
@@ -231,7 +221,7 @@ void PanelPropertyEditorDialog::addColor(const QString &propName, const QColor v
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
 }
 
-void PanelPropertyEditorDialog::editColor(const QString &propName, const QColor originalValue)
+void PanelPropertyEditorDialog::editColor(const QString &propName, const QColor originalValue,const QString &colorName,bool displayOnly)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
@@ -241,18 +231,31 @@ void PanelPropertyEditorDialog::editColor(const QString &propName, const QColor 
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
     //第二列
-    auto colorButton=new QPushButton(tr("Chose"),ui->tableWidget);
-    connect(colorButton,&QPushButton::clicked,[=]()
+    if(displayOnly)
     {
-        auto colorDialog=new QColorDialog(originalValue);
-        colorDialog->setWindowTitle(propName);
-        colorDialog->move(QCursor::pos());
-        colorDialog->exec();
-        auto promColor=colorDialog->selectedColor();
-        auto tmp=propName;
-        mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),promColor);
-    });
-    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
+        auto valueItem=new QTableWidgetItem(colorName);
+        valueItem->setFlags(valueItem->flags() & ~Qt::ItemIsEditable); // 设置为不可编辑
+        QPixmap pixmap(16, 16); // 创建一个16x16的像素图
+        pixmap.fill(originalValue); // 填充颜色
+        QIcon icon(pixmap);
+        valueItem->setIcon(icon);
+        ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,1,valueItem);
+    }
+    else
+    {
+        auto colorButton=new QPushButton(tr("Chose"),ui->tableWidget);
+        connect(colorButton,&QPushButton::clicked,[=]()
+        {
+            auto colorDialog=new QColorDialog(originalValue);
+            colorDialog->setWindowTitle(propName);
+            colorDialog->move(QCursor::pos());
+            colorDialog->exec();
+            auto promColor=colorDialog->selectedColor();
+            auto tmp=propName;
+            mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),promColor);
+        });
+        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
+    }
 }
 
 void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value)

@@ -13,8 +13,8 @@ ComboBox::ComboBox(QWidget *parent) :
     ui->setupUi(this);
     ++cm_widgetCount;
     PanelWidgetBase::setModuleName(tr("ComboBox")+QString::number(cm_widgetCount));
-    PanelWidgetBase::setText(tr("档位"));
-    ui->label_top->setText(getText());
+    PanelWidgetBase::setText(tr("Gear"));
+    ui->groupBox->setTitle(getText());
     ui->comboBox->addItem("First gear");
     ui->comboBox->addItem("Second gear");
     ui->comboBox->addItem("Third gear");
@@ -25,7 +25,7 @@ ComboBox::ComboBox(QWidget *parent) :
 
 void ComboBox::setText(const QString &text)
 {
-    ui->label_top->setText(text);
+    ui->groupBox->setTitle(text);
     PanelWidgetBase::setText(text);
 }
 

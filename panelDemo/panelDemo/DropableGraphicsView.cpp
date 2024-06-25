@@ -3,6 +3,7 @@
 #include"panelWidget/MoveableLabel.h"
 #include"panelWidget/ProgressBar.h"
 #include"panelWidget/ComboBox.h"
+#include "panelWidget/Picture.h"
 #include<GlobalDefine.h>
 #include<QKeyEvent>
 #include<QMouseEvent>
@@ -237,6 +238,18 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         break;
     }
 
+        case (int)ModuleType::Picture:
+        {
+            auto item=new Picture();
+            m_lastNewItem = gr_scene->addWidget(item);
+            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+            connect(item,&Picture::removeItem,[&]()
+            {
+                gr_scene->removeItem(gr_scene->focusItem());
+            });
+            event->acceptProposedAction();
+            break;
+        }
     default:
     {
         sawarn<<"unknow type.";
