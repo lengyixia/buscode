@@ -43,7 +43,6 @@ void DragableTreeWidget::performDrag()
     auto item = currentItem();
     if(item!=nullptr )
     {
-        sabug<<"item->type():"<<item->type();
         auto mineData = new QMimeData();
         mineData->setText(QString::number((int)item->type()));
         auto drag = new QDrag(this);
