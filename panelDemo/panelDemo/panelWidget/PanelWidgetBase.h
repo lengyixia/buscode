@@ -21,7 +21,7 @@ enum SignalType{
 struct SignalInfo
 {
     quint32 m_msgId;//QString m_frameName;
-    QString m_vname;
+    QString m_vname;//通道名
     QString m_sigName;
     QStringList m_valueList;
     QString m_unit;
@@ -33,6 +33,7 @@ class PanelWidgetBase: public QWidget
 {
     Q_OBJECT
     Q_PROPERTY(QString ModuleName READ getModuleName WRITE setModuleName MEMBER m_moduleName)
+    Q_PROPERTY(QString Signal READ getSignal WRITE setSignal MEMBER m_signal)
     Q_PROPERTY(QString Text READ getText WRITE setText MEMBER m_text)
     Q_PROPERTY(QColor TextColor READ getTextColor WRITE setTextColor MEMBER m_textColor)
     Q_PROPERTY(int Width READ getWidth WRITE setWidth)
@@ -66,6 +67,11 @@ public:
     {
         return height();
     }
+    QString getSignal() const
+    {
+        return m_signal;
+    }
+
 public slots:
     void setModuleName(const QString &moduleName);
     virtual void setText(const QString &text);
@@ -83,6 +89,11 @@ public slots:
     {
         resize(width(),height);
     }
+    void setSignal(const QString &signal)
+    {
+        m_signal = signal;
+    }
+
 private:
     bool m_isMousePress=false;
     QPoint m_mousePoint;//鼠标当前位置点
@@ -90,6 +101,8 @@ private:
     QString m_moduleName;
     QString m_text;
     QColor m_textColor;
+
+    QString m_signal="door";
 
 protected:
     QPointer<PanelPropertyEditorDialog> mp_editor=nullptr;

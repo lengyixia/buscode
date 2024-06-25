@@ -15,3 +15,12 @@ enum class LineType
     Symbol,
     BasicSettings,
 };
+
+enum class EditType
+{
+    IntType=0,
+    DoubleType,
+    StringType,
+    ColorType,
+    EnumType
+};
