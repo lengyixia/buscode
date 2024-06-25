@@ -37,7 +37,7 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->addStr(tr("Off Value"),"0");
     editor->addStr(tr("On Value"),"1");
     editor->addEnum(tr("grayLine"),(int)LineType::Symbol);
-    editor->addStr(tr("Symbol"),"1");
+    editor->addStr(tr("symbol"),"1");
 }
 void LEDButton::setText(const QString &text)
 {

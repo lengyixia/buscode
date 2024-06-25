@@ -3,6 +3,7 @@
 #include "panelsignalform.h"
 #include "appmessagebox.h"
 #include "signaldisplaydialog.h"
+#include "panelsiganaldisplaydialog.h"
 
 #include <QDebug>
 #include <QStyle>
@@ -153,7 +154,9 @@ void PanelWidget::onAddActTriggered()
     if(m_chnType==Channel::CanChannel) flag = DbDisplayDialog::kCanFlag;
     else if(m_chnType==Channel::FxrChannel) flag = DbDisplayDialog::kFxrFlag;
     else Q_ASSERT(false);
-    auto sigList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(flag);
+//    auto sigList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(flag);
+    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(5);
+    auto sigList = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
 
     bool hasRepeat = false;
     for(const auto &[vName,sigName,id] : sigList)

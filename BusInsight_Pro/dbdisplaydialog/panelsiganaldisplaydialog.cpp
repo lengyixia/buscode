@@ -10,6 +10,103 @@ PanelSiganalDisplayDialog::PanelSiganalDisplayDialog(QWidget *parent)
     : DbDisplayDialog(parent)
 {
     ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
+
+    // 设置选择模式和行为
+    ui->treeView->setSelectionMode(QAbstractItemView::SingleSelection);
+    ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
+}
+
+QList<std::pair<QString, QString> > PanelSiganalDisplayDialog::getBaseSignalInfo(DbDisplayDialog::ChannelFlag flag)
+{
+    resetChnList(getLoadDbChannels(flag));
+    return getBaseResult();
+}
+
+QList<std::pair<QString, QString> > PanelSiganalDisplayDialog::getBaseSignalInfo(const Channel &chn)
+{
+    resetChnList(QList<Channel>()<<chn);
+    return getBaseResult();
+}
+
+QList<std::tuple<QString, QString, quint32> > PanelSiganalDisplayDialog::getAllSignalInfo(DbDisplayDialog::ChannelFlag flag)
+{
+    resetChnList(getLoadDbChannels(flag));
+    return getAllResult();
+}
+
+QList<std::tuple<QString, QString, quint32> > PanelSiganalDisplayDialog::getAllSignalInfo(const Channel &chn)
+{
+    resetChnList(QList<Channel>()<<chn);
+    return getAllResult();
+}
+
+void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(int mode)
+{
+    m_mode = mode;
+    switch (m_mode)
+    {
+    case 0:
+        setItemsVisibility(0, true);
+        setItemsVisibility(1, false);
+        setItemsVisibility(2, false);
+        setItemsVisibility(3, false);
+        break;
+    case 1:
+        setItemsVisibility(0, false);
+        setItemsVisibility(1, true);
+        setItemsVisibility(2, false);
+        setItemsVisibility(3, false);
+        break;
+    case 2:
+        setItemsVisibility(0, false);
+        setItemsVisibility(1, false);
+        setItemsVisibility(2, true);
+        setItemsVisibility(3, false);
+        break;
+    default:
+        setItemsVisibility(0, true);
+        setItemsVisibility(1, true);
+        setItemsVisibility(2, true);
+        setItemsVisibility(3, true);
+        break;
+    }
+}
+
+void PanelSiganalDisplayDialog::setItemsVisibility(int row1, bool visible)
+{
+    for (int row = 0; row < m_model->rowCount(); ++row)
+    {
+        QStandardItem *item = m_model->item(row, 0)->child(row1,0);
+        if (item)
+        {
+            //递归进行设置子项的可见性
+            setItemAndChildrenVisibility(item, visible);
+        }
+    }
+}
+
+void PanelSiganalDisplayDialog::setItemAndChildrenVisibility(QStandardItem *item, bool visible)
+{
+    if (visible)
+    {
+        item->setFlags(item->flags() | Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+    }
+    else
+    {
+        item->setFlags(item->flags() & ~Qt::ItemIsEnabled & ~Qt::ItemIsSelectable);
+    }
+
+    for (int i = 0; i < item->rowCount(); ++i)
+    {
+        for (int j = 0; j < item->columnCount(); ++j)
+        {
+            QStandardItem *childItem = item->child(i, j);
+            if (childItem)
+            {
+                setItemAndChildrenVisibility(childItem, visible);
+            }
+        }
+    }
 }
 
 bool PanelSiganalDisplayDialog::buildModels()
@@ -18,6 +115,191 @@ bool PanelSiganalDisplayDialog::buildModels()
 
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
     m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Tx Node")<<tr("Id")<<tr("Comment"));
+    for(const auto &chn : m_chnList)
+    {
+        if(dbObj.isLoadDatabase(chn)) flag = true;
+        else continue;
 
+        QStandardItem *chnNameItem = new QStandardItem(chn.name);
+        m_model->appendRow(chnNameItem);
+        if(chn.type==Channel::CanChannel)
+        {
+            createCanMessageDispersedItem(chnNameItem);
+            createCanMessageSimulationItem(chnNameItem);
+            createCanMessageSigGroupItem(chnNameItem);
+        }
+        else if(chn.type==Channel::LinChannel)
+        {
+//            createLinMessageItem(chnNameItem);
+//            createLinSignalItem(chnNameItem);
+        }
+        else if(chn.type==Channel::FxrChannel)
+        {
+//            createFxrMessageItem(chnNameItem);
+//            createFxrSignalItem(chnNameItem);
+        }
+        else Q_ASSERT(false);
+    }
 
+    showEsPanelSiganelDisDialog(m_mode);
+
+    return flag;
+}
+
+//离散量
+void PanelSiganalDisplayDialog::createCanMessageDispersedItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Discrete Signals");
+    chnNameItem->appendRow(messagesItem);
+    for(const auto &message : network->messages)
+    {
+        QStandardItem *msgItem = new QStandardItem(message.name);
+        messagesItem->appendRow(msgItem);
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
+        for(const auto &sig : message.m_signals)
+        {
+            if(sig.getValueDescriptionTextAll().size() < 2)
+            {
+                continue;
+            }
+            QStandardItem *signalItem = new QStandardItem(sig.name);
+            signalItem->setData(message.id, Qt::UserRole+1);
+            msgItem->appendRow(signalItem);
+        }
+    }
+}
+
+//模拟量
+void PanelSiganalDisplayDialog::createCanMessageSimulationItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Analog Signals");
+    chnNameItem->appendRow(messagesItem);
+    for(const auto &message : network->messages)
+    {
+        QStandardItem *msgItem = new QStandardItem(message.name);
+        messagesItem->appendRow(msgItem);
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
+        for(const auto &sig : message.m_signals)
+        {
+            QStandardItem *signalItem = new QStandardItem(sig.name);
+            signalItem->setData(message.id, Qt::UserRole+1);
+            msgItem->appendRow(signalItem);
+        }
+    }
+}
+
+//信号组
+void PanelSiganalDisplayDialog::createCanMessageSigGroupItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Signal Groups");
+    chnNameItem->appendRow(messagesItem);
+    for(const auto &message : network->messages)
+    {
+        if(message.signalGroups.size() !=0 )
+        {
+            QStandardItem *msgItem = new QStandardItem(message.name);
+            messagesItem->appendRow(msgItem);
+            messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
+            for(const auto &sig : message.signalGroups)
+            {
+                QStandardItem *signalItem = new QStandardItem(sig.name);
+                signalItem->setData(message.id, Qt::UserRole+1);
+                msgItem->appendRow(signalItem);
+                for(const auto &signal : sig.signal)
+                {
+                    QStandardItem *signalGroupItem = new QStandardItem(signal);
+                    signalGroupItem->setData(sig.messageId,Qt::UserRole+1);
+                    signalItem->appendRow(signalGroupItem);
+                }
+            }
+        }
+    }
+}
+
+void PanelSiganalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+    QStandardItem *signalsItem = new QStandardItem("Signals");
+    chnNameItem->appendRow(signalsItem);
+    for(const auto &message : network->messages)
+    {
+        for(const auto &sig : message.m_signals)
+        {
+            QStandardItem *sigItem = new QStandardItem(sig.name);
+            sigItem->setData(message.id, Qt::UserRole+1);
+            signalsItem->appendRow(sigItem);
+            signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
+        }
+    }
+}
+
+QList<std::pair<QString, QString> > PanelSiganalDisplayDialog::getBaseResult()
+{
+    QList<std::pair<QString, QString>> ret;
+    if(exec()!=QDialog::Accepted) return ret;
+
+    QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
+    for(const auto &index : indexes)
+    {
+        if (index.column() != 0) continue;
+        QModelIndex sourceIndex = m_sortModel->mapToSource(index);
+        if (!sourceIndex.isValid()) continue;
+
+        QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
+        if (!sourceIndexC0.isValid()) continue;
+
+        QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
+        QVariant var = item->data(Qt::UserRole+1);
+        if (!var.isValid()) continue;
+
+        QString vname;
+        QString signame;
+        QStandardItem *p = item->parent();
+        while(p!=nullptr)
+        {
+            vname = p->text();
+            p = p->parent();
+        }
+        signame = sourceIndexC0.data().toString();
+        ret.append(std::make_pair(vname,signame));
+    }
+    return ret;
+}
+
+QList<std::tuple<QString, QString, quint32> > PanelSiganalDisplayDialog::getAllResult()
+{
+    QList<std::tuple<QString, QString, quint32>> ret;
+    if(exec()!=QDialog::Accepted) return ret;
+
+    QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
+    for(const auto &index : indexes)
+    {
+        if (index.column() != 0) continue;
+        QModelIndex sourceIndex = m_sortModel->mapToSource(index);
+        if (!sourceIndex.isValid()) continue;
+
+        QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
+        if (!sourceIndexC0.isValid()) continue;
+
+        QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
+        QVariant var = item->data(Qt::UserRole+1);
+        if (!var.isValid()) continue;
+
+        QString vname;
+        QString signame;
+        quint32 id;
+        QStandardItem *p = item->parent();
+        while(p!=nullptr)
+        {
+            vname = p->text();
+            p = p->parent();
+        }
+        signame = sourceIndexC0.data().toString();
+        id = var.value<quint32>();
+        ret.append(std::make_tuple(vname,signame,id));
+    }
+    return ret;
 }

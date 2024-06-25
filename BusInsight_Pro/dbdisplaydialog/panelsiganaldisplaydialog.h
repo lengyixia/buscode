@@ -18,11 +18,17 @@ public:
     QList<std::tuple<QString,QString,quint32>> getAllSignalInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
     QList<std::tuple<QString,QString,quint32>> getAllSignalInfo(const Channel &chn);
 
+    void showEsPanelSiganelDisDialog(int);
+    void setItemsVisibility(int column, bool visible);
+    void setItemAndChildrenVisibility(QStandardItem *item, bool visible);
+
 protected:
     bool buildModels() override;
 
 private:
-    void createCanMessageItem(QStandardItem *chnNameItem);
+    void createCanMessageDispersedItem(QStandardItem *chnNameItem);
+    void createCanMessageSimulationItem(QStandardItem *chnNameItem);
+    void createCanMessageSigGroupItem(QStandardItem *chnNameItem);
     void createCanSignalItem(QStandardItem *chnNameItem);
     void createLinMessageItem(QStandardItem *chnNameItem);
     void createLinSignalItem(QStandardItem *chnNameItem);
@@ -31,6 +37,8 @@ private:
 
     QList<std::pair<QString,QString>> getBaseResult();
     QList<std::tuple<QString,QString,quint32>> getAllResult();
+
+    int m_mode;
 };
 
 #endif // PANELSIGANALDISPLAYDIALOG_H
