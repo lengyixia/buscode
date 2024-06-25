@@ -21,7 +21,7 @@ protected:
 private:
     Ui::ComboBox *ui;
     static int cm_widgetCount;
-    void addPropToEditor() override;
+    void addPropToEditor(PanelPropertyEditorDialog *editor) override;
 
 private slots:
     void onComboBoxIndexChanged();

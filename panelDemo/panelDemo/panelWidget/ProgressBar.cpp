@@ -85,13 +85,13 @@ QColor ProgressBar::getIndicatorColor() const
 
 }
 
-void ProgressBar::addPropToEditor()
+void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
-    PanelWidgetBase::addPropToEditor();
-    mp_editor->addEnum(tr("Value Pos"),(int)ui->progressBar->alignment());
-    mp_editor->addEnum(tr("Orientation"),(int)ui->progressBar->orientation());
-    mp_editor->addInt(tr("Decimal Place"),m_decimalPlace);
-    mp_editor->addColor(tr("Indicator Color"),m_indicatorColor);
+    PanelWidgetBase::addPropToEditor(editor);
+    editor->addEnum(tr("Value Pos"),(int)ui->progressBar->alignment());
+    editor->addEnum(tr("Orientation"),(int)ui->progressBar->orientation());
+    editor->addInt(tr("Decimal Place"),m_decimalPlace);
+    editor->addColor(tr("Indicator Color"),m_indicatorColor);
 }
 
 QString ProgressBar::color2String(const QColor &color, const QString &colorFormat)
@@ -127,9 +127,20 @@ void ProgressBar::mousePressEvent(QMouseEvent *event)
 {
     if(event->button()==Qt::RightButton)
     {
-        mp_editor=new PanelPropertyEditorDialog(this);
-
-        addPropToEditor();
+        QMenu menu;
+        menu.addAction(tr("Configure"),[&]()
+        {
+            PanelPropertyEditorDialog editor(this);
+            addPropToEditor(&editor);
+            editor.move(QCursor::pos());
+            editor.resize(300,600);
+            editor.exec();
+        });
+        menu.addAction(tr("Delete"),[&](){
+            emit removeItem();
+            this->deleteLater();
+        });
+        menu.exec(QCursor::pos());
     }
     PanelWidgetBase::mousePressEvent(event);
 }

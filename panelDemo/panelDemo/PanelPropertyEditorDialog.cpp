@@ -7,15 +7,14 @@
 #include<QComboBox>
 #include<QSpinBox>
 
-PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *parent) :
-    QDialog(parent),
+PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
+    QDialog(),
     ui(new Ui::PanelPropertyEditorDialog)
 {
     ui->setupUi(this);
-    setAttribute(Qt::WA_DeleteOnClose);
-
-//    connect(ui->tableWidget, &QTableWidget::cellDoubleClicked, this, &PanelPropertyEditorDialog::onItemDoubleClicked);
-    setWindowFlag(Qt::SplashScreen);
+    mp_module=module;
+    //setAttribute(Qt::WA_DeleteOnClose);
+    setWindowFlags(Qt::WindowCloseButtonHint);
 }
 
 PanelPropertyEditorDialog::~PanelPropertyEditorDialog()
@@ -34,6 +33,7 @@ void PanelPropertyEditorDialog::addInt(const QString &propName, const int &value
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     auto propItem=new QTableWidgetItem(propName);
+    propItem->setData(Qt::UserRole,propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
     auto spinBox=new QSpinBox(ui->tableWidget);
@@ -51,7 +51,7 @@ void PanelPropertyEditorDialog::addInt(const QString &propName, const int &value
     connect(spinBox,QOverload<int>::of(&QSpinBox::valueChanged),[=](int boxValue)
     {
         auto tmp=propName;
-        parent()->setProperty(tmp.remove(' ').toLatin1().data(),boxValue);
+        mp_module->setProperty(tmp.remove(' ').toLatin1().data(),boxValue);
     });
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,spinBox);
@@ -59,7 +59,6 @@ void PanelPropertyEditorDialog::addInt(const QString &propName, const int &value
 
 void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &value)
 {
-
     // 检查是否已经存在具有 propName 的行
      for (int row = 0; row < ui->tableWidget->rowCount(); ++row) {
             QTableWidgetItem *item = ui->tableWidget->item(row, 0);
@@ -72,6 +71,7 @@ void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &v
       }
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     auto propItem=new QTableWidgetItem(propName);
+    propItem->setData(Qt::UserRole,propName);
 
     auto valueItem=new QTableWidgetItem(value);  
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
@@ -91,7 +91,7 @@ void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &v
             colorDialog->exec();
             auto promColor=colorDialog->selectedColor();
             auto tmp=propName;
-            parent()->setProperty(tmp.remove(' ').toLatin1().data(),promColor);
+            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),promColor);
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
     }
@@ -109,6 +109,7 @@ void PanelPropertyEditorDialog::addColor(const QString &propName, const QColor v
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     auto propItem=new QTableWidgetItem(propName);
+    propItem->setData(Qt::UserRole,propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
     auto colorButton=new QPushButton(tr("Chose"),ui->tableWidget);
@@ -120,7 +121,7 @@ void PanelPropertyEditorDialog::addColor(const QString &propName, const QColor v
         colorDialog->exec();
         auto promColor=colorDialog->selectedColor();
         auto tmp=propName;
-        parent()->setProperty(tmp.remove(' ').toLatin1().data(),promColor);
+        mp_module->setProperty(tmp.remove(' ').toLatin1().data(),promColor);
     });
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
@@ -130,6 +131,7 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     auto propItem=new QTableWidgetItem(propName);
+    propItem->setData(Qt::UserRole,propName);
 
 //ProgressBar
 
@@ -160,7 +162,7 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
             {
                 pos=Qt::AlignHCenter;
             }
-            parent()->setProperty(tmp.remove(' ').toLatin1().data(),(int)pos);
+            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),(int)pos);
         });
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,comboBox);
@@ -182,7 +184,7 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
             {
                 orientation=Qt::Horizontal;
             }
-            parent()->setProperty(tmp.remove(' ').toLatin1().data(),(int)orientation);
+            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),(int)orientation);
         });
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,comboBox);
@@ -214,6 +216,7 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
 
         // 创建属性名单元格
         auto propItem = new QTableWidgetItem(propName);
+        propItem->setData(Qt::UserRole,propName);
 
         // 创建带有图标的值单元格
         auto valueItem = new QTableWidgetItem(text);
@@ -239,9 +242,9 @@ void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *ite
 {
     if(item->column()!=1)
         return;
-    auto propName=ui->tableWidget->item(item->row(),0)->text().remove(' ');
+    auto propName=ui->tableWidget->item(item->row(),0)->data(Qt::UserRole).toString().remove(' ');
     auto value=item->text();
-    parent()->setProperty(propName.toLatin1().data(),value);
+    mp_module->setProperty(propName.toLatin1().data(),value);
 }
 
 void PanelPropertyEditorDialog::onItemDoubleClicked(int row, int column)
