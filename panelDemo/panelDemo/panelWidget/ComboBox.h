@@ -13,7 +13,7 @@ class ComboBox : public PanelWidgetBase
 public:
     explicit ComboBox(QWidget *parent = nullptr);
     void setText(const QString &text) override;
-    QString index;
+//    QString index;
     ~ComboBox();
 protected:
     void mousePressEvent(QMouseEvent *event) override;
@@ -24,6 +24,6 @@ private:
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
 
 private slots:
-    void onComboBoxIndexChanged();
+//    void onComboBoxIndexChanged();
 };
 
