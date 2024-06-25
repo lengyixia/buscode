@@ -30,14 +30,14 @@ LEDButton::~LEDButton()
 void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->addEnum(tr("grayLine"),(int)LineType::Appearance);
+    editor->insertSplitLine(tr("Appearance"));
     editor->addEnum(tr("colorText"),1);
     editor->addEnum(tr("colorText"),2);
-    editor->addEnum(tr("grayLine"),(int)LineType::Settings);
-    editor->addStr(tr("Off Value"),"0");
-    editor->addStr(tr("On Value"),"1");
-    editor->addEnum(tr("grayLine"),(int)LineType::Symbol);
-    editor->addStr(tr("Symbol"),"1");
+    editor->insertSplitLine(tr("Settings"));
+    editor->editStr(tr("Off Value"),"0");
+    editor->editStr(tr("On Value"),"1");
+    editor->insertSplitLine(tr("Symbol"));
+    editor->editStr(tr("symbol"),"1");
 }
 void LEDButton::setText(const QString &text)
 {

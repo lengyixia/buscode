@@ -119,8 +119,8 @@ void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);
     editor->editEnum(tr("Value Pos"),tr("Inside"),QStringList()<<tr("Outside")<<tr("Inside"));
     editor->editEnum(tr("Orientation"),tr("Horizontal"),QStringList()<<tr("Horizontal")<<tr("Vertical"));
-    editor->addInt(tr("Decimal Place"),m_decimalPlace);
-    editor->addColor(tr("Indicator Color"),m_indicatorColor);
+    editor->editInt(tr("Decimal Place"),m_decimalPlace,1,0,6);
+    editor->editColor(tr("Indicator Color"),m_indicatorColor);
 }
 
 QString ProgressBar::color2String(const QColor &color, const QString &colorFormat)

@@ -58,12 +58,12 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     editor->setWindowIcon(QIcon(":/ICON/addSignal.png"));
     editor->setWindowTitle(m_text);
-    editor->addEnum(tr("grayLine"),(int)LineType::BasicSettings);
-    editor->addStr(tr("Module Name"),m_moduleName);
-    editor->addStr(tr("Signal"),m_signal);
-    editor->addStr(tr("Text"),m_text);
-    editor->addColor(tr("Text Color"),m_textColor);
-    editor->addInt(tr("Width"),width());
-    editor->addInt(tr("Height"),height());
+    editor->insertSplitLine(tr("BasicSettings"));
+    editor->editStr(tr("Module Name"),m_moduleName,true);
+    editor->editStr(tr("Signal"),m_signal);
+    editor->editStr(tr("Text"),m_text);
+    editor->editColor(tr("Text Color"),m_textColor);
+    editor->editInt(tr("Width"),width(),10);
+    editor->editInt(tr("Height"),height(),10);
 }
 

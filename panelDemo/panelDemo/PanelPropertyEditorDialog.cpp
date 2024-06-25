@@ -13,8 +13,9 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
 {
     ui->setupUi(this);
     mp_module=module;
-    //setAttribute(Qt::WA_DeleteOnClose);
     setWindowFlags(Qt::WindowCloseButtonHint);
+    //ui->tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->tableWidget->horizontalHeader()->setStretchLastSection(true);
 }
 
 PanelPropertyEditorDialog::~PanelPropertyEditorDialog()
@@ -57,7 +58,7 @@ void PanelPropertyEditorDialog::addInt(const QString &propName, const int &value
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,spinBox);
 }
 
-void PanelPropertyEditorDialog::editInt(const QString &propName, const int &value, const int &minimum, const int &maximum,const int &singleStep)
+void PanelPropertyEditorDialog::editInt(const QString &propName, const int &value,const int &singleStep, const int &minimum, const int &maximum)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
@@ -384,7 +385,20 @@ void PanelPropertyEditorDialog::editEnum(const QString &propName, const QString 
 
 //        // 将单元格添加到表格中
 //        ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 1, valueItem);
-//    }
+    //    }
+}
+
+void PanelPropertyEditorDialog::insertSplitLine(const QString &lineName)
+{
+    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
+    QTableWidgetItem *item = new QTableWidgetItem(lineName);
+    item->setBackground(QBrush(QColor(211, 211, 211))); // 浅灰色 (RGB: 211, 211, 211)
+    // 设置为不可选中、不可编辑、不可启用
+    item->setFlags(item->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable & ~Qt::ItemIsEnabled);
+    // 设置这个单元格到第一列
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, item);
+    // 合并这一行的所有列单元格
+    ui->tableWidget->setSpan(ui->tableWidget->rowCount()-1, 0, 1, ui->tableWidget->columnCount());
 }
 
 void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *item)
