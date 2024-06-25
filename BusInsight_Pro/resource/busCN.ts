@@ -2083,7 +2083,7 @@ Error code：%1</source>
         <location filename="../devicesetting/deviceconfig.cpp" line="444"/>
         <location filename="../devicesetting/deviceconfig.cpp" line="542"/>
         <source>Document files (*.cfg);;All files(*.*)</source>
-        <translation>文档文件（*.cfg）；；所有文件（*.*）</translation>
+        <translation>文档文件（*.cfg）;;所有文件（*.*）</translation>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.cpp" line="451"/>

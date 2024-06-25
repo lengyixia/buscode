@@ -57,8 +57,24 @@ void PanelPropertyEditorDialog::addInt(const QString &propName, const int &value
 
 void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &value)
 {
+
+    // 检查是否已经存在具有 propName 的行
+     for (int row = 0; row < ui->tableWidget->rowCount(); ++row) {
+            QTableWidgetItem *item = ui->tableWidget->item(row, 0);
+           if (item && item->text() == propName) {
+               // 如果找到匹配的行，则更新其值
+               ui->tableWidget->item(row, 1)->setText(value);
+               // 更新完成后退出循环
+               return;
+            }
+      }
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     auto propItem=new QTableWidgetItem(propName);
+
+    auto valueItem=new QTableWidgetItem(value);  
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,1,valueItem);
+
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
@@ -83,6 +99,7 @@ void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &v
         auto valueItem=new QTableWidgetItem(value);
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,1,valueItem);
     }
+
 
 }
 
@@ -111,8 +128,12 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     auto propItem=new QTableWidgetItem(propName);
+
+//ProgressBar
+
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
+
     if(propName=="Value Pos")
     {
         auto comboBox=new QComboBox(ui->tableWidget);
@@ -163,7 +184,9 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
         });
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,comboBox);
-    }else if (propName == "grayLine")
+    }
+    //Ledbutton
+    else if (propName == "grayLine")
     {
         QString text;
         switch ((int)value) {
@@ -192,6 +215,7 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
 
         // 创建带有图标的值单元格
         auto valueItem = new QTableWidgetItem(text);
+        valueItem->setFlags(valueItem->flags() & ~Qt::ItemIsEditable); // 设置为不可编辑
         QPixmap pixmap(16, 16); // 创建一个16x16的像素图
         QColor color = (value == 1) ? QColor(255, 255, 0) : QColor(128, 128, 128); // 黄色或灰色
         pixmap.fill(color); // 填充颜色
@@ -202,7 +226,6 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, propItem);
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 1, valueItem);
     }
-
 }
 
 QPoint PanelPropertyEditorDialog::getPosition()
@@ -217,5 +240,24 @@ void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *ite
     auto propName=ui->tableWidget->item(item->row(),0)->text().remove(' ');
     auto value=item->text();
     mp_module->setProperty(propName.toLatin1().data(),value);
+}
+
+void PanelPropertyEditorDialog::onItemDoubleClicked(int row, int column)
+{
+    if ((row == 7 || row == 8) && column == 1) // 确保只在值单元格双击时弹出对话框
+    {
+        QTableWidgetItem *valueItem = ui->tableWidget->item(row, column);
+
+        QColor value;
+        auto colorDialog=new QColorDialog(value);
+        colorDialog->move(QCursor::pos());
+        colorDialog->exec();
+        auto promColor=colorDialog->selectedColor();
+
+        QPixmap pixmap(16, 16); // 创建一个16x16的像素图
+        pixmap.fill(promColor); // 填充颜色
+        QIcon icon(pixmap);
+        valueItem->setIcon(icon);
+    }
 }
 

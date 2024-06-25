@@ -27,6 +27,7 @@ public:
 
 private slots:
     void on_tableWidget_itemChanged(QTableWidgetItem *item);
+    void onItemDoubleClicked(int row, int column);
 
 private:
     Ui::PanelPropertyEditorDialog *ui;

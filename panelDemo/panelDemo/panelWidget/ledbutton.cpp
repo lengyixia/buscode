@@ -19,6 +19,7 @@ LEDButton::LEDButton(QWidget *parent) :
 
 //    this->initForm();
     m_light->setYellow();
+    ui->label->setText(getText());
 }
 
 LEDButton::~LEDButton()
@@ -36,8 +37,22 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->addStr(tr("Off Value"),"0");
     editor->addStr(tr("On Value"),"1");
     editor->addEnum(tr("grayLine"),(int)LineType::Symbol);
-    editor->addStr(tr("Symbol"),"");
+    editor->addStr(tr("Symbol"),"1");
 }
+void LEDButton::setText(const QString &text)
+{
+    ui->label->setText(text);
+    ui->groupBox->setWindowTitle(text);
+}
+
+void LEDButton::setTextColor(const QColor &color)
+{
+    PanelWidgetBase::setTextColor(color);
+    auto palette=ui->label->palette();
+    palette.setColor(QPalette::WindowText,color);
+    ui->label->setPalette(palette);
+}
+
 
 void LEDButton::mousePressEvent(QMouseEvent *event)
 {
@@ -539,3 +554,4 @@ void Lightbutton::drawOverlay(QPainter *painter)
 
     painter->restore();
 }
+
