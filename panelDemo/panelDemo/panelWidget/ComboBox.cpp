@@ -15,11 +15,11 @@ ComboBox::ComboBox(QWidget *parent) :
     PanelWidgetBase::setModuleName(tr("ComboBox")+QString::number(cm_widgetCount));
     PanelWidgetBase::setText(tr("档位"));
     ui->label_top->setText(getText());
-    ui->comboBox->addItem("一档");
-    ui->comboBox->addItem("二档");
-    ui->comboBox->addItem("三档");
-    ui->comboBox->addItem("四档");
-    ui->comboBox->addItem("五档");
+    ui->comboBox->addItem("First gear");
+    ui->comboBox->addItem("Second gear");
+    ui->comboBox->addItem("Third gear");
+    ui->comboBox->addItem("Fourth gear");
+    ui->comboBox->addItem("Fifth gear");
 //    connect(ui->comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),this,&ComboBox::onComboBoxIndexChanged);
 }
 
@@ -47,11 +47,11 @@ void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
             "Value5"  // 五档的值
         };
         QStringList gearNames = {
-            tr("一档"),
-            tr("二档"),
-            tr("三档"),
-            tr("四档"),
-            tr("五档")
+            tr("First gear"),
+            tr("Second gear"),
+            tr("Third gear"),
+            tr("Fourth gear"),
+            tr("Fifth gear")
         };
         for (int i = 0; i < gearNames.size(); ++i) {
             editor->addStr(gearNames.at(i), gearValues.at(i));
