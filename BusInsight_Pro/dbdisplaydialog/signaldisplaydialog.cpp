@@ -77,6 +77,10 @@ void SignalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
     for(const auto &message : network->messages)
     {
         QStandardItem *msgItem = new QStandardItem(message.name);
+        if(message.signalGroups.size()!=0)
+        {
+            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ <<"test";
+        }
         messagesItem->appendRow(msgItem);
         messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
         for(const auto &sig : message.m_signals)
