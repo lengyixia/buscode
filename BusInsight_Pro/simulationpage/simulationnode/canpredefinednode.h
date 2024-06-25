@@ -26,7 +26,7 @@ protected:
     void setActiveState(bool active) override;
 
 private:
-    QList<CanPeriodicMessage*> m_periodicMessages;
+    QList<CanPeriodicMessage*> m_CanMessages;
     CanConfigurationWidget *m_nodeConfigureWidget = nullptr;
 };
 

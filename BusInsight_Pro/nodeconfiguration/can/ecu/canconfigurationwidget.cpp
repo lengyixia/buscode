@@ -17,11 +17,10 @@
 #include "signaldisplaydialog.h"
 #include "canmsgdisplaydialog.h"
 
-CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent)
+CanConfigurationWidget::CanConfigurationWidget(QList<CanPeriodicMessage*> &periodicMessages, bool canSetChn, QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::CanConfigurationWidget)
     , m_periodicMessages(periodicMessages)
-    , m_channel(chn)
     , m_canSetChannel(canSetChn)
 {
     ui->setupUi(this);

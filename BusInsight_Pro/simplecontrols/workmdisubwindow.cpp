@@ -7,13 +7,14 @@
 #include <QMenu>
 #include <windows.h>
 #include <windowsx.h>
+#include <QShowEvent>
+
+QMap<const QMdiArea*,Geomap> WorkMdiSubWindow:: GeometryMap;
 
 WorkMdiSubWindow::WorkMdiSubWindow(QWidget *parent)
     : QMdiSubWindow(parent)
 {
-    /// @date: 2024.06.25 change by mahg
-    /// @brief:不再关闭即删除
-//    setAttribute(Qt::WA_DeleteOnClose,true);
+    setAttribute(Qt::WA_DeleteOnClose,true);
 }
 
 WorkMdiSubWindow::~WorkMdiSubWindow()
@@ -21,15 +22,14 @@ WorkMdiSubWindow::~WorkMdiSubWindow()
     qDebug() << __func__;
 }
 
-WorkMdiSubWindow *WorkMdiSubWindow::createSubWindow(QMdiArea *area, QWidget *w, const QSize &size)
+WorkMdiSubWindow *WorkMdiSubWindow::createSubWindow(QMdiArea *area, QWidget *w, const QRect &rect)
 {
-    WorkMdiSubWindow *sub = new WorkMdiSubWindow();
+    WorkMdiSubWindow *sub = new WorkMdiSubWindow(nullptr);
     sub->setWindowTitle(w->windowTitle());
     sub->setStyle(new WorkWindowProxyStyle(sub));
     sub->setWidget(w);
-    sub->setGeometry(QRect(QPoint(0,0),size));
-
     area->addSubWindow(sub);
+    sub->setGeometry(rect);
     sub->show();
 
     //添加修改窗口名字的功能
@@ -57,9 +57,25 @@ void WorkMdiSubWindow::closeSubWindow(QMdiArea *area, QWidget *w)
     }
 }
 
-//void WorkMdiSubWindow::closeEvent(QCloseEvent *closeEvent)
-//{
-//    setWidget(nullptr);
-//    return QMdiSubWindow::closeEvent(closeEvent);
-//}
+QRect WorkMdiSubWindow::getGeometry(const QMdiArea * area, const QWidget *w)
+{
+    return GeometryMap.value(area).value(w);
+}
+
+void WorkMdiSubWindow::rmRect(const QWidget *w)
+{
+    for(auto& v:GeometryMap)
+    {
+        v.remove(w);
+    }
+
+}
+
+void WorkMdiSubWindow::closeEvent(QCloseEvent *closeEvent)
+{
+    GeometryMap[this->mdiArea()][widget()]=geometry();
+
+    setWidget(nullptr);
+    return QMdiSubWindow::closeEvent(closeEvent);
+}
 

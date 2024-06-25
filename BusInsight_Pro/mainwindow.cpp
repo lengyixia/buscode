@@ -76,7 +76,8 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
     widget->setWindowTitle(windowName);  //为了保存时后可以保存窗口名字
     widget->setStyle(new QProxyStyle()); //防止被subwindow设置的prox干扰
     QMdiArea *area = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
-    WorkMdiSubWindow *workSub = WorkMdiSubWindow::createSubWindow(area,widget,size);
+    QRect geos{{0,0},size};
+    WorkMdiSubWindow *workSub = WorkMdiSubWindow::createSubWindow(area,widget,geos);
 
     //连接lab点击的信号
     connect(customAction,&CustomAction::labelClick,[widget,size,this](){
@@ -93,7 +94,11 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
             }
         }
         //执行到此，说明不存在，创建subwindow
-        WorkMdiSubWindow::createSubWindow(curArea,widget,widget->size());
+        auto geo=WorkMdiSubWindow::getGeometry(curArea,widget);
+        qDebug()<<"geo:"<<geo;
+        if(!geo.isValid())
+            geo=QRect({0,0},size);
+        WorkMdiSubWindow::createSubWindow(curArea,widget,geo);
     });
 
     //连接‘×’按钮点击的信号
@@ -108,6 +113,7 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
         menu->removeAction(customAction);
         QMdiArea *curArea = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
         WorkMdiSubWindow::closeSubWindow(curArea,widget);
+        WorkMdiSubWindow::rmRect(widget);
         delete widget;
     });
     return workSub;
