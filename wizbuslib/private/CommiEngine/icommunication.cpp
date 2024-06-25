@@ -234,13 +234,11 @@ int ICommunication::getAllPorts(WizbusProtocol type, std::list<std::string> &lis
     std::unique_lock<std::mutex> lock(getInfoMutex);
     getPortInfoCv.wait_for(lock,std::chrono::milliseconds(1000));
     std::shared_lock<std::shared_mutex> mlock(portMapMutex);
-    if(m_PortMap.empty())
-        return NO_PORT_FOUND;
     if(type==WizbusUNKNOWN)
     {
         for(auto& pp:m_PortMap)
             list.push_back(pp.first);
-        return SUCCESS;
+        return list.empty()?NO_PORT_FOUND:SUCCESS;
     }
     else
     {
@@ -249,7 +247,7 @@ int ICommunication::getAllPorts(WizbusProtocol type, std::list<std::string> &lis
             if(std::get<0>(iter->second)==type)
                 list.push_back(iter->first);
         }
-        return SUCCESS;
+        return list.empty()?NO_PORT_FOUND:SUCCESS;
     }
 }
 
@@ -544,7 +542,7 @@ void ICommunication::removeListenPort(const std::string &name)
    std::unique_lock<std::mutex> lock(portListenMutex);
    if(portListended.find(name)!=portListended.end())
    {
-       if((portListended[name]--)==0)
+       if(--portListended[name]==0)
        {
            TxDataArray txarr(new wbByteArray());
            makeIengineFuncData(RmListenPort,txarr,name);

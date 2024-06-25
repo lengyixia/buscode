@@ -143,14 +143,16 @@ void MappingPage::on_autoBtn_clicked()
     {
         ButtonNames list;
         list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
-        auto bt=AppMessageBox::question(this,tr("rebind?"),tr("Some channel has been bind,would you like to rebind?"),list);
+        auto bt=AppMessageBox::question(this,tr("rebind?"),tr("Some channels have been mapped.would you like to remap?"),list);
         if(bt==ButtonValue::No)
             return;
     }
     QList<Channel> unusedList = AppSingleton<DeviceLinkManager>::instance().getUnusedChnList();
     if(unusedList.isEmpty())
     {
-        AppMessageBox::information(this,tr("Tip"),tr("No idle ports detected."));
+        /// @date: 2024.06.24 change by MAHG
+        /// @brief: 没端口需要绑定时不提示
+//        AppMessageBox::information(this,tr("Tip"),tr("No idle ports detected."));
         return;
     }
 

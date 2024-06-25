@@ -114,11 +114,11 @@ MainWindow::MainWindow(QWidget *parent) :
     view->header()->setFont(font);
     connect(view, &QWidget::customContextMenuRequested, this, &MainWindow::tvCustomContextMenu);
     model=new QStandardItemModel(view);
-    model->setHorizontalHeaderLabels(QStringList()<<"DevcieName"<<"Firmware"<<"Connect");
+    model->setHorizontalHeaderLabels(QStringList()<<"Devcie Name"<<"Firmware"<<"Connect");
     view->setModel(model);
-    view->setColumnWidth(0,120);
+    view->setColumnWidth(0,150);
     view->setColumnWidth(1,100);
-    view->setColumnWidth(2,80);
+    view->setColumnWidth(2,60);
 
     connect(m_connMgr,&CANConnManager::protocolPortChanged,this,&MainWindow::refreshDeviceDisplay);
     connect(m_connMgr,&CANConnManager::devicePortChange,m_userManager,&UserClientManager::deviceChanged);

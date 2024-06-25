@@ -11,7 +11,9 @@
 WorkMdiSubWindow::WorkMdiSubWindow(QWidget *parent)
     : QMdiSubWindow(parent)
 {
-    setAttribute(Qt::WA_DeleteOnClose,true);
+    /// @date: 2024.06.25 change by mahg
+    /// @brief:不再关闭即删除
+//    setAttribute(Qt::WA_DeleteOnClose,true);
 }
 
 WorkMdiSubWindow::~WorkMdiSubWindow()
@@ -21,13 +23,14 @@ WorkMdiSubWindow::~WorkMdiSubWindow()
 
 WorkMdiSubWindow *WorkMdiSubWindow::createSubWindow(QMdiArea *area, QWidget *w, const QSize &size)
 {
-    WorkMdiSubWindow *sub = new WorkMdiSubWindow(area);
+    WorkMdiSubWindow *sub = new WorkMdiSubWindow();
     sub->setWindowTitle(w->windowTitle());
     sub->setStyle(new WorkWindowProxyStyle(sub));
     sub->setWidget(w);
     sub->setGeometry(QRect(QPoint(0,0),size));
-    sub->showNormal();
-    sub->widget()->show();
+
+    area->addSubWindow(sub);
+    sub->show();
 
     //添加修改窗口名字的功能
     QMenu *systemMenu = sub->systemMenu();
@@ -39,6 +42,7 @@ WorkMdiSubWindow *WorkMdiSubWindow::createSubWindow(QMdiArea *area, QWidget *w, 
         w->setWindowTitle(newName);
     });
     return sub;
+
 }
 
 void WorkMdiSubWindow::closeSubWindow(QMdiArea *area, QWidget *w)
@@ -53,9 +57,9 @@ void WorkMdiSubWindow::closeSubWindow(QMdiArea *area, QWidget *w)
     }
 }
 
-void WorkMdiSubWindow::closeEvent(QCloseEvent *closeEvent)
-{
-    setWidget(nullptr);
-    return QMdiSubWindow::closeEvent(closeEvent);
-}
+//void WorkMdiSubWindow::closeEvent(QCloseEvent *closeEvent)
+//{
+//    setWidget(nullptr);
+//    return QMdiSubWindow::closeEvent(closeEvent);
+//}
 

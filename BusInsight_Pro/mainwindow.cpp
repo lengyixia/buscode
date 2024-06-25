@@ -81,14 +81,14 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
     //连接lab点击的信号
     connect(customAction,&CustomAction::labelClick,[widget,size,this](){
         QMdiArea *curArea = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
+        //在WorkMdiSubWindow的构造函数中设定了关闭即删除属性，导致对于已经关闭的窗口，不会在subWindowList列表中找到
+        //删除了关闭自动删除功能
         for(auto msw : curArea->subWindowList())
         {
             if(msw->widget() == widget) //存在
             {
-                QSize test = msw->size();
-                msw->showNormal();
+                msw->show();
                 msw->setWindowState(Qt::WindowActive); //使得该窗口置于最前（jyq）
-                msw->resize(test);
                 return;
             }
         }
@@ -564,7 +564,7 @@ MainWindow::MainWindow(QWidget *parent)
     }
     else
     {
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,1);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,0);
 
     }
 
@@ -580,7 +580,7 @@ MainWindow::MainWindow(QWidget *parent)
     }
     else
     {
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,1);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,0);
 
     }
 
@@ -1254,16 +1254,36 @@ void MainWindow::on_projectStartBtn_clicked()
     }
     else //开始项目
     {
-        //如果绑定的channel数量不等于项目的channel数量，需要提示
-        if(proObj.getAllProjectChnNum() != AppSingleton<DeviceLinkManager>::instance().getValidChnNum())
+        /// @date: 2024.06.24 change by mahg
+        /// @brief:添加一个端口都没绑定和只绑定部分端口提示
+        if(AppSingleton<DeviceLinkManager>::instance().getValidChnNum()==0)
         {
             QString title = "Confirm";
-            QString content = "No ports binded in the project. Do you want to continue??";
+            QString content = "No real port mapped in the project. Do you want to continue??";
             ButtonNames list;
             if(isChinese)
             {
                 title = "确认";
-                content = "检测到有未绑定的端口,您要继续启动该项目吗？";
+                content = "没有映射到任何真实端口,您要继续启动该项目吗？";
+                list<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::No);
+
+            }
+            else
+                list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
+
+            auto ret = AppMessageBox::question(this,title,content,list);
+            if(ret != ButtonValue::Yes) return;
+        }else
+        //如果绑定的channel数量不等于项目的channel数量，需要提示
+        if(proObj.getAllProjectChnNum() != AppSingleton<DeviceLinkManager>::instance().getValidChnNum())
+        {
+            QString title = "Confirm";
+            QString content = "Some channels did not map to real port. Do you want to continue??";
+            ButtonNames list;
+            if(isChinese)
+            {
+                title = "确认";
+                content = "有些通道没映射到真实端口,您要继续启动该项目吗？";
                 list<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::No);
 
             }

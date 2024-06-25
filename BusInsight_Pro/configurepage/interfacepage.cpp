@@ -49,7 +49,7 @@ void InterfacePage::initBusNumGroupBox()
     {
         ui->fxrNumCmb->addItem(QString::number(i));
     }
-    for(int i =0;i<=ProjectObject::m_ethMaxNum;i+=2)
+    for(int i =0;i<=ProjectObject::m_ethMaxNum;i++)
     {
         ui->ethNumCmb->addItem(QString::number(i));
     }
