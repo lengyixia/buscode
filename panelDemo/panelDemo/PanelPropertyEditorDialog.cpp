@@ -14,7 +14,6 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     ui->setupUi(this);
     mp_module=module;
     setWindowFlags(Qt::WindowCloseButtonHint);
-    //ui->tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     ui->tableWidget->horizontalHeader()->setStretchLastSection(true);
 }
 
@@ -47,7 +46,7 @@ void PanelPropertyEditorDialog::addInt(const QString &propName, const int &value
         spinBox->setMaximum(16777215);
         spinBox->setSingleStep(10);
     }
-
+    
     spinBox->setValue(value);
     connect(spinBox,QOverload<int>::of(&QSpinBox::valueChanged),[=](int boxValue)
     {
@@ -58,6 +57,7 @@ void PanelPropertyEditorDialog::addInt(const QString &propName, const int &value
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,spinBox);
 }
 
+
 void PanelPropertyEditorDialog::editInt(const QString &propName, const int &value,const int &singleStep, const int &minimum, const int &maximum)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
@@ -67,6 +67,7 @@ void PanelPropertyEditorDialog::editInt(const QString &propName, const int &valu
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
+
     //第二列
     auto spinBox=new QSpinBox(ui->tableWidget);
     spinBox->setMaximum(maximum);
@@ -83,16 +84,16 @@ void PanelPropertyEditorDialog::editInt(const QString &propName, const int &valu
 
 void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &value)
 {
-    // 检查是否已经存在具有 propName 的行
-    for (int row = 0; row < ui->tableWidget->rowCount(); ++row) {
-        QTableWidgetItem *item = ui->tableWidget->item(row, 0);
-        if (item && item->text() == propName) {
-            // 如果找到匹配的行，则更新其值
-            ui->tableWidget->item(row, 1)->setText(value);
-            // 更新完成后退出循环
-            return;
-        }
-    }
+//    // 检查是否已经存在具有 propName 的行
+//    for (int row = 0; row < ui->tableWidget->rowCount(); ++row) {
+//        QTableWidgetItem *item = ui->tableWidget->item(row, 0);
+//        if (item && item->text() == propName) {
+//            // 如果找到匹配的行，则更新其值
+//            ui->tableWidget->item(row, 1)->setText(value);
+//            // 更新完成后退出循环
+//            return;
+//        }
+//    }
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
     auto propItem=new QTableWidgetItem(propName);
@@ -124,6 +125,19 @@ void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &v
             valueItem->setFlags(valueItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
             valueItem->setBackground(QBrush(QColor(230, 230, 230)));
         }
+        // 连接 itemChanged 信号到槽函数
+        connect(ui->tableWidget, &QTableWidget::itemChanged, this, [this](QTableWidgetItem *item) {
+            if (item->column() == 1) { // 值在第二列
+                int row = item->row();
+                QTableWidgetItem *propNameItem = ui->tableWidget->item(row, 0);
+                if (propNameItem) {
+                    QString propName = propNameItem->text();
+                    propertyMap[propName] = item->text();
+                }
+            }
+        });
+        // 初始时，也设置 propertyMap
+        propertyMap[propName] = value;
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,1,valueItem);
     }
 }
@@ -231,7 +245,7 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, propItem);
-
+    
     //ProgressBar
     if(propName=="Value Pos")
     {
@@ -294,6 +308,7 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
         case (int)LineType::Settings: text = "Settings"; break;
         case (int)LineType::Symbol: text = "Symbol"; break;
         case (int)LineType::BasicSettings: text = "BasicSettings"; break;
+        case (int)LineType::Gear: text = "Gear"; break;
         default: text = "unknow"; break;
         }
         QTableWidgetItem *item = new QTableWidgetItem(text);
@@ -308,11 +323,11 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
     {
         QString text = (value == 1) ? "Yellow" : "Gray";
         QString propName = (value == 1) ? "LED Color On" : "LED Color Off";
-
+        
         // 创建属性名单元格
         auto propItem = new QTableWidgetItem(propName);
         propItem->setData(Qt::UserRole,propName);
-
+        
         // 创建带有图标的值单元格
         auto valueItem = new QTableWidgetItem(text);
         valueItem->setFlags(valueItem->flags() & ~Qt::ItemIsEditable); // 设置为不可编辑
@@ -321,7 +336,7 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
         pixmap.fill(color); // 填充颜色
         QIcon icon(pixmap);
         valueItem->setIcon(icon);
-
+        
         // 将单元格添加到表格中
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 1, valueItem);
     }
@@ -345,46 +360,46 @@ void PanelPropertyEditorDialog::editEnum(const QString &propName, const QString 
     {
         mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),(int)curIndex);
     });
-//    //Ledbutton
-//    else if (propName == "grayLine")
-//    {
-//        QString text;
-//        switch ((int)curValue) {
-//        case (int)LineType::Appearance: text = "Appearance"; break;
-//        case (int)LineType::General: text = "General"; break;
-//        case (int)LineType::Settings: text = "Settings"; break;
-//        case (int)LineType::Symbol: text = "Symbol"; break;
-//        case (int)LineType::BasicSettings: text = "BasicSettings"; break;
-//        default: text = "unknow"; break;
-//        }
-//        QTableWidgetItem *item = new QTableWidgetItem(text);
-//        item->setBackground(QBrush(QColor(211, 211, 211))); // 浅灰色 (RGB: 211, 211, 211)
-//        // 设置为不可选中、不可编辑、不可启用
-//        item->setFlags(item->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable & ~Qt::ItemIsEnabled);
-//        // 设置这个单元格到第一列
-//        ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, item);
-//        // 合并这一行的所有列单元格
-//        ui->tableWidget->setSpan(ui->tableWidget->rowCount()-1, 0, 1, ui->tableWidget->columnCount());
-//    }else if(propName == "colorText")
-//    {
-//        QString text = (curValue == 1) ? "Yellow" : "Gray";
-//        QString propName = (curValue == 1) ? "LED Color On" : "LED Color Off";
-
-//        // 创建属性名单元格
-//        auto propItem = new QTableWidgetItem(propName);
-//        propItem->setData(Qt::UserRole,propName);
-
-//        // 创建带有图标的值单元格
-//        auto valueItem = new QTableWidgetItem(text);
-//        valueItem->setFlags(valueItem->flags() & ~Qt::ItemIsEditable); // 设置为不可编辑
-//        QPixmap pixmap(16, 16); // 创建一个16x16的像素图
-//        QColor color = (curValue == 1) ? QColor(255, 255, 0) : QColor(128, 128, 128); // 黄色或灰色
-//        pixmap.fill(color); // 填充颜色
-//        QIcon icon(pixmap);
-//        valueItem->setIcon(icon);
-
-//        // 将单元格添加到表格中
-//        ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 1, valueItem);
+    //    //Ledbutton
+    //    else if (propName == "grayLine")
+    //    {
+    //        QString text;
+    //        switch ((int)curValue) {
+    //        case (int)LineType::Appearance: text = "Appearance"; break;
+    //        case (int)LineType::General: text = "General"; break;
+    //        case (int)LineType::Settings: text = "Settings"; break;
+    //        case (int)LineType::Symbol: text = "Symbol"; break;
+    //        case (int)LineType::BasicSettings: text = "BasicSettings"; break;
+    //        default: text = "unknow"; break;
+    //        }
+    //        QTableWidgetItem *item = new QTableWidgetItem(text);
+    //        item->setBackground(QBrush(QColor(211, 211, 211))); // 浅灰色 (RGB: 211, 211, 211)
+    //        // 设置为不可选中、不可编辑、不可启用
+    //        item->setFlags(item->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable & ~Qt::ItemIsEnabled);
+    //        // 设置这个单元格到第一列
+    //        ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, item);
+    //        // 合并这一行的所有列单元格
+    //        ui->tableWidget->setSpan(ui->tableWidget->rowCount()-1, 0, 1, ui->tableWidget->columnCount());
+    //    }else if(propName == "colorText")
+    //    {
+    //        QString text = (curValue == 1) ? "Yellow" : "Gray";
+    //        QString propName = (curValue == 1) ? "LED Color On" : "LED Color Off";
+    
+    //        // 创建属性名单元格
+    //        auto propItem = new QTableWidgetItem(propName);
+    //        propItem->setData(Qt::UserRole,propName);
+    
+    //        // 创建带有图标的值单元格
+    //        auto valueItem = new QTableWidgetItem(text);
+    //        valueItem->setFlags(valueItem->flags() & ~Qt::ItemIsEditable); // 设置为不可编辑
+    //        QPixmap pixmap(16, 16); // 创建一个16x16的像素图
+    //        QColor color = (curValue == 1) ? QColor(255, 255, 0) : QColor(128, 128, 128); // 黄色或灰色
+    //        pixmap.fill(color); // 填充颜色
+    //        QIcon icon(pixmap);
+    //        valueItem->setIcon(icon);
+    
+    //        // 将单元格添加到表格中
+    //        ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 1, valueItem);
     //    }
 }
 
@@ -415,13 +430,13 @@ void PanelPropertyEditorDialog::onItemDoubleClicked(int row, int column)
     if ((row == 7 || row == 8) && column == 1) // 确保只在值单元格双击时弹出对话框
     {
         QTableWidgetItem *valueItem = ui->tableWidget->item(row, column);
-
+        
         QColor value;
         auto colorDialog=new QColorDialog(value);
         colorDialog->move(QCursor::pos());
         colorDialog->exec();
         auto promColor=colorDialog->selectedColor();
-
+        
         QPixmap pixmap(16, 16); // 创建一个16x16的像素图
         pixmap.fill(promColor); // 填充颜色
         QIcon icon(pixmap);

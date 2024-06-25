@@ -14,6 +14,7 @@ enum class LineType
     Settings,
     Symbol,
     BasicSettings,
+    Gear,
 };
 
 enum class EditType
@@ -24,3 +25,11 @@ enum class EditType
     ColorType,
     EnumType
 };
+
+//enum class GearType {
+//    First,
+//    Second,
+//    Third,
+//    Fourth,
+//    Fifth
+//};
