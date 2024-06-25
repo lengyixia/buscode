@@ -15,6 +15,7 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     mp_module=module;
     //setAttribute(Qt::WA_DeleteOnClose);
     setWindowFlags(Qt::WindowCloseButtonHint);
+
 }
 
 PanelPropertyEditorDialog::~PanelPropertyEditorDialog()
@@ -57,18 +58,21 @@ void PanelPropertyEditorDialog::addInt(const QString &propName, const int &value
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,spinBox);
 }
 
+
+
 void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &value)
 {
-    // 检查是否已经存在具有 propName 的行
-     for (int row = 0; row < ui->tableWidget->rowCount(); ++row) {
-            QTableWidgetItem *item = ui->tableWidget->item(row, 0);
-           if (item && item->text() == propName) {
-               // 如果找到匹配的行，则更新其值
-               ui->tableWidget->item(row, 1)->setText(value);
-               // 更新完成后退出循环
-               return;
-            }
-      }
+//    // 检查是否已经存在具有 propName 的行
+//     for (int row = 0; row < ui->tableWidget->rowCount(); ++row) {
+//            QTableWidgetItem *item = ui->tableWidget->item(row, 0);
+//           if (item && item->text() == propName) {
+//               // 如果找到匹配的行，则更新其值
+//               ui->tableWidget->item(row, 1)->setText(value);
+//               // 更新完成后退出循环
+//               return;
+//            }
+//      }
+
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     auto propItem=new QTableWidgetItem(propName);
     propItem->setData(Qt::UserRole,propName);
@@ -76,7 +80,19 @@ void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &v
     auto valueItem=new QTableWidgetItem(value);  
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,1,valueItem);
-
+    // 连接 itemChanged 信号到槽函数
+        connect(ui->tableWidget, &QTableWidget::itemChanged, this, [this](QTableWidgetItem *item) {
+            if (item->column() == 1) { // 值在第二列
+                int row = item->row();
+                QTableWidgetItem *propNameItem = ui->tableWidget->item(row, 0);
+                if (propNameItem) {
+                    QString propName = propNameItem->text();
+                    propertyMap[propName] = item->text();
+                }
+            }
+        });
+        // 初始时，也设置 propertyMap
+        propertyMap[propName] = value;
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
@@ -199,6 +215,7 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
         case (int)LineType::Settings: text = "Settings"; break;
         case (int)LineType::Symbol: text = "Symbol"; break;
         case (int)LineType::BasicSettings: text = "BasicSettings"; break;
+        case (int)LineType::Gear: text = "Gear"; break;
         default: text = "unknow"; break;
         }
         QTableWidgetItem *item = new QTableWidgetItem(text);
@@ -232,6 +249,8 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 1, valueItem);
     }
 }
+
+
 
 QPoint PanelPropertyEditorDialog::getPosition()
 {
