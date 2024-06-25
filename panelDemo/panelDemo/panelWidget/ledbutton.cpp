@@ -19,11 +19,26 @@ LEDButton::LEDButton(QWidget *parent) :
 
 //    this->initForm();
     m_light->setYellow();
+    ui->label->setText(getText());
 }
 
 LEDButton::~LEDButton()
 {
     delete ui;
+}
+
+void LEDButton::setText(const QString &text)
+{
+    ui->label->setText(text);
+    ui->groupBox->setWindowTitle(text);
+}
+
+void LEDButton::setTextColor(const QColor &color)
+{
+    PanelWidgetBase::setTextColor(color);
+    auto palette=ui->label->palette();
+    palette.setColor(QPalette::WindowText,color);
+    ui->label->setPalette(palette);
 }
 
 void LEDButton::addPropToEditor()
@@ -528,3 +543,4 @@ void Lightbutton::drawOverlay(QPainter *painter)
 
     painter->restore();
 }
+

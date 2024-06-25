@@ -13,6 +13,8 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *parent) :
 {
     ui->setupUi(this); 
     setAttribute(Qt::WA_DeleteOnClose);
+
+    connect(ui->tableWidget, &QTableWidget::cellDoubleClicked, this, &PanelPropertyEditorDialog::onItemDoubleClicked);
 }
 
 PanelPropertyEditorDialog::~PanelPropertyEditorDialog()
@@ -156,14 +158,15 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
         ui->tableWidget->setSpan(ui->tableWidget->rowCount()-1, 0, 1, ui->tableWidget->columnCount());
     }else if(propName == "colorText")
     {
-        QString text = (value == 1) ? "Yellow" : "Gray";
+//        QString text = (value == 1) ? "Yellow" : "Gray";
         QString propName = (value == 1) ? "LED Color On" : "LED Color Off";
 
         // 创建属性名单元格
         auto propItem = new QTableWidgetItem(propName);
 
         // 创建带有图标的值单元格
-        auto valueItem = new QTableWidgetItem(text);
+        auto valueItem = new QTableWidgetItem();
+        valueItem->setFlags(valueItem->flags() & ~Qt::ItemIsEditable); // 设置为不可编辑
         QPixmap pixmap(16, 16); // 创建一个16x16的像素图
         QColor color = (value == 1) ? QColor(255, 255, 0) : QColor(128, 128, 128); // 黄色或灰色
         pixmap.fill(color); // 填充颜色
@@ -174,7 +177,6 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, propItem);
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 1, valueItem);
     }
-
 }
 
 QPoint PanelPropertyEditorDialog::getPosition()
@@ -187,5 +189,24 @@ void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *ite
     auto propName=ui->tableWidget->item(item->row(),0)->text().remove(' ');
     auto value=item->text();
     parent()->setProperty(propName.toLatin1().data(),value);
+}
+
+void PanelPropertyEditorDialog::onItemDoubleClicked(int row, int column)
+{
+    if ((row == 7 || row == 8) && column == 1) // 确保只在值单元格双击时弹出对话框
+    {
+        QTableWidgetItem *valueItem = ui->tableWidget->item(row, column);
+
+        QColor value;
+        auto colorDialog=new QColorDialog(value);
+        colorDialog->move(QCursor::pos());
+        colorDialog->exec();
+        auto promColor=colorDialog->selectedColor();
+
+        QPixmap pixmap(16, 16); // 创建一个16x16的像素图
+        pixmap.fill(promColor); // 填充颜色
+        QIcon icon(pixmap);
+        valueItem->setIcon(icon);
+    }
 }
 

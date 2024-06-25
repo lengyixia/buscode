@@ -142,6 +142,9 @@ public:
     explicit LEDButton(QWidget *parent = 0);
     ~LEDButton();
 
+    void setText(const QString &text) override;
+    void setTextColor(const QColor &color) override;
+
 private:
     void addPropToEditor() override;
 
