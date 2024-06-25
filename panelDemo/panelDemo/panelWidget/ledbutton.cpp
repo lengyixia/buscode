@@ -106,8 +106,6 @@ void LEDButton::updateValue()
     }
 }
 
-
-
 Lightbutton::Lightbutton(QWidget *parent)
 {
     text = "";

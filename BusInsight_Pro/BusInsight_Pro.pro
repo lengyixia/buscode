@@ -111,6 +111,7 @@ HEADERS += \
     dbdisplaydialog/fxrmsgdisplaydialog.h \
     dbdisplaydialog/linmsgdisplaydialog.h \
     dbdisplaydialog/nodedisplaydialog.h \
+    dbdisplaydialog/panelsiganaldisplaydialog.h \
     dbdisplaydialog/signaldisplaydialog.h \
     devicesetting/deviceconfig.h \
     devicesetting/fxrparameterinfo.h \
@@ -292,6 +293,7 @@ SOURCES += \
     dbdisplaydialog/fxrmsgdisplaydialog.cpp \
     dbdisplaydialog/linmsgdisplaydialog.cpp \
     dbdisplaydialog/nodedisplaydialog.cpp \
+    dbdisplaydialog/panelsiganaldisplaydialog.cpp \
     dbdisplaydialog/signaldisplaydialog.cpp \
     devicesetting/deviceconfig.cpp \
     devicesetting/fxrparameterinfo.cpp \
