@@ -19,6 +19,7 @@ ComboBox::ComboBox(QWidget *parent) :
     ui->comboBox->addItem("二档");
     ui->comboBox->addItem("三档");
     ui->comboBox->addItem("四档");
+    ui->comboBox->addItem("五档");
     connect(ui->comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),this,&ComboBox::onComboBoxIndexChanged);
 }
 
@@ -51,7 +52,10 @@ void ComboBox::onComboBoxIndexChanged()
        index="0x03";
    else if(currentindex=="四档")
        index="0x04";
+   PanelPropertyEditorDialog editor(this);
+   addPropToEditor(&editor);
 //mp_editor->addStr(tr("Gear"),index);
+
 }
 
 void ComboBox::mousePressEvent(QMouseEvent *event)
