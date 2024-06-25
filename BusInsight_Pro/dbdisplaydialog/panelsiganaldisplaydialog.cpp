@@ -11,7 +11,7 @@ PanelSiganalDisplayDialog::PanelSiganalDisplayDialog(QWidget *parent)
 {
     ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
 
-    // 设置选择模式和行为
+    // 设置选择模式和行为，目前设置为只选择一个，后续需要选择多个再修改（jyq）
     ui->treeView->setSelectionMode(QAbstractItemView::SingleSelection);
     ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
 }
@@ -31,13 +31,13 @@ QList<std::pair<QString, QString> > PanelSiganalDisplayDialog::getBaseSignalInfo
 QList<std::tuple<QString, QString, quint32> > PanelSiganalDisplayDialog::getAllSignalInfo(DbDisplayDialog::ChannelFlag flag)
 {
     resetChnList(getLoadDbChannels(flag));
-    return getAllResult();
+//    return getAllResult();
 }
 
 QList<std::tuple<QString, QString, quint32> > PanelSiganalDisplayDialog::getAllSignalInfo(const Channel &chn)
 {
     resetChnList(QList<Channel>()<<chn);
-    return getAllResult();
+//    return getAllResult();
 }
 
 void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(int mode)
@@ -236,7 +236,7 @@ void PanelSiganalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
     }
 }
 
-QList<std::pair<QString, QString> > PanelSiganalDisplayDialog::getBaseResult()
+std::pair<QString, QString> PanelSiganalDisplayDialog::getBaseResult()
 {
     QList<std::pair<QString, QString>> ret;
     if(exec()!=QDialog::Accepted) return ret;
@@ -269,12 +269,14 @@ QList<std::pair<QString, QString> > PanelSiganalDisplayDialog::getBaseResult()
     return ret;
 }
 
-QList<std::tuple<QString, QString, quint32> > PanelSiganalDisplayDialog::getAllResult()
+std::tuple<QString, QString, quint32>  PanelSiganalDisplayDialog::getAllResult()
 {
-    QList<std::tuple<QString, QString, quint32>> ret;
+//    QList<std::tuple<QString, QString, quint32>> ret;
+    std::tuple<QString, QString, quint32> ret;
     if(exec()!=QDialog::Accepted) return ret;
 
     QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
+
     for(const auto &index : indexes)
     {
         if (index.column() != 0) continue;
@@ -297,9 +299,14 @@ QList<std::tuple<QString, QString, quint32> > PanelSiganalDisplayDialog::getAllR
             vname = p->text();
             p = p->parent();
         }
+
+        //获取信号名称和ID
         signame = sourceIndexC0.data().toString();
         id = var.value<quint32>();
-        ret.append(std::make_tuple(vname,signame,id));
+        ret = std::make_tuple(vname,signame,id);
     }
     return ret;
+
+
+    //626待完成 修改成返回一个siginfo，获取到vnamemsigname，id后直接调用库进行查找返回，省去二次查找
 }
