@@ -145,15 +145,17 @@ void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &v
 void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &value,bool displayOnly)
 {
     // 检查是否已经存在具有 propName 的行
-    for (int row = 0; row < ui->tableWidget->rowCount(); ++row) {
-        QTableWidgetItem *item = ui->tableWidget->item(row, 0);
-        if (item && item->text() == propName) {
-            // 如果找到匹配的行，则更新其值
-            ui->tableWidget->item(row, 1)->setText(value);
-            // 更新完成后退出循环
-            return;
-        }
-    }
+//    for (int row = 0; row < ui->tableWidget->rowCount(); ++row)
+//    {
+//        QTableWidgetItem *item = ui->tableWidget->item(row, 0);
+//        if (item && item->text() == propName)
+//        {
+//            // 如果找到匹配的行，则更新其值
+//            ui->tableWidget->item(row, 1)->setText(value);
+//            // 更新完成后退出循环
+//            return;
+//        }
+//    }
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
     auto propItem=new QTableWidgetItem(propName);

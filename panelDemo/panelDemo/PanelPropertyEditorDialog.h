@@ -25,7 +25,7 @@ public:
     void addColor(const QString &propName,const QColor value);
     void editColor(const QString &propName,const QColor originalValue,const QString &colorName="",bool displayOnly=false);
     void addEnum(const QString &propName,const int value);
-    void editEnum(const QString &propName,const QString curValue,const QStringList &displayValueList=QStringList());
+    void editEnum(const QString &propName,const QString curValue,const QStringList &displayValueList=QStringList());//改成pair string value
     void insertSplitLine(const QString &lineName);
 
 private slots:
