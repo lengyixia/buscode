@@ -40,6 +40,9 @@ void PanelWindow::initDockWidget()
     auto LedDisplay = new QTreeWidgetItem(QStringList() << tr("LED"),(int)ModuleType::LED);
     ui->treeWidget->topLevelItem(1)->insertChild(0,LedDisplay);
 
+    auto PictureDisplay=new QTreeWidgetItem(QStringList()<<tr("Picture"),(int)ModuleType::Picture);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,PictureDisplay);
+
     ui->treeWidget->expandAll();
 }
 

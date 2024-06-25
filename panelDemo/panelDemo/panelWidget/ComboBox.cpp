@@ -38,7 +38,7 @@ ComboBox::~ComboBox()
 void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->addEnum(tr("grayLine"),(int)LineType::Gear);
+    editor->insertSplitLine(tr("Gear"));
     QStringList gearValues = {
             "Value1", // 一档的值
             "Value2", // 二档的值
@@ -54,26 +54,10 @@ void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
             tr("Fifth gear")
         };
         for (int i = 0; i < gearNames.size(); ++i) {
-            editor->addStr(gearNames.at(i), gearValues.at(i));
+            editor->editStr(gearNames.at(i), gearValues.at(i));
         }
 }
 
-//void ComboBox::onComboBoxIndexChanged()
-//{
-//   currentindex=ui->comboBox->currentText();
-//   if(currentindex=="一档")
-//       index="0x01";
-//   else if(currentindex=="二档")
-//       index="0x02";
-//   else if(currentindex=="三档")
-//       index="0x03";
-//   else if(currentindex=="四档")
-//       index="0x04";
-//   PanelPropertyEditorDialog editor(this);
-//   addPropToEditor(&editor);
-////mp_editor->addStr(tr("Gear"),index);
-
-//}
 
 void ComboBox::mousePressEvent(QMouseEvent *event)
 {

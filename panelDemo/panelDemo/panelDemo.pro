@@ -26,6 +26,7 @@ SOURCES += \
     main.cpp \
     panelWidget/ComboBox.cpp \
     panelWidget/PanelWidgetBase.cpp \
+    panelWidget/Picture.cpp \
     panelWidget/ProgressBar.cpp \
     panelWidget/edge.cpp \
     panelWidget/gaugecar.cpp \
@@ -44,6 +45,7 @@ HEADERS += \
     lasaLog.h \
     panelWidget/ComboBox.h \
     panelWidget/PanelWidgetBase.h \
+    panelWidget/Picture.h \
     panelWidget/ProgressBar.h \
     panelWidget/edge.h \
     panelWidget/gaugecar.h \
@@ -55,6 +57,7 @@ FORMS += \
     PanelPropertyEditorDialog.ui \
     PanelWindow.ui \
     panelWidget/ComboBox.ui \
+    panelWidget/Picture.ui \
     panelWidget/ProgressBar.ui \
     panelWidget/ledbutton.ui
 

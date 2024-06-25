@@ -37,25 +37,54 @@ void ProgressBar::setTextColor(const QColor &color)
 
 void ProgressBar::setValuePos(int alignment)
 {
-    ui->progressBar->setAlignment((Qt::Alignment)alignment);
+    switch (alignment)
+    {
+    case 0:
+    {
+        ui->progressBar->setAlignment(Qt::AlignRight);
+        break;
+    }
+    case 1:
+    {
+        ui->progressBar->setAlignment(Qt::AlignHCenter);
+        break;
+    }
+    default:
+    {
+        sawarn<<"unknow type";
+    }
+    }
 }
 
 int ProgressBar::getValuePos() const
 {
-
+    return  ui->progressBar->alignment();
 }
 
 void ProgressBar::setOrientation(int orientation)
 {
-    ui->progressBar->setOrientation((Qt::Orientation)orientation);
-    ui->progressBar->setTextVisible(true);
-    ui->progressBar->setTextDirection(QProgressBar::BottomToTop);
-    ui->progressBar->setValue(15);
+    switch (orientation)
+    {
+    case 0:
+    {
+        ui->progressBar->setOrientation(Qt::Horizontal);
+        break;
+    }
+    case 1:
+    {
+        ui->progressBar->setOrientation(Qt::Vertical);
+        break;
+    }
+    default:
+    {
+        sawarn<<"unknow type";
+    }
+    }
 }
 
 int ProgressBar::getOrientation() const
 {
-
+    return ui->progressBar->orientation();
 }
 
 void ProgressBar::setDecimalPlace(const int &place)
@@ -88,10 +117,10 @@ QColor ProgressBar::getIndicatorColor() const
 void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->addEnum(tr("Value Pos"),(int)ui->progressBar->alignment());
-    editor->addEnum(tr("Orientation"),(int)ui->progressBar->orientation());
-    editor->addInt(tr("Decimal Place"),m_decimalPlace);
-    editor->addColor(tr("Indicator Color"),m_indicatorColor);
+    editor->editEnum(tr("Value Pos"),tr("Inside"),QStringList()<<tr("Outside")<<tr("Inside"));
+    editor->editEnum(tr("Orientation"),tr("Horizontal"),QStringList()<<tr("Horizontal")<<tr("Vertical"));
+    editor->editInt(tr("Decimal Place"),m_decimalPlace,1,0,6);
+    editor->editColor(tr("Indicator Color"),m_indicatorColor);
 }
 
 QString ProgressBar::color2String(const QColor &color, const QString &colorFormat)
