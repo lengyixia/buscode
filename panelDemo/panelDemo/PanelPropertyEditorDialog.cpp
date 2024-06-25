@@ -7,13 +7,13 @@
 #include<QComboBox>
 #include<QSpinBox>
 
-PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *parent) :
-    QDialog(parent),
+PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
+    QDialog(),
     ui(new Ui::PanelPropertyEditorDialog)
 {
     ui->setupUi(this);
-    setAttribute(Qt::WA_DeleteOnClose);
-    setWindowFlag(Qt::SplashScreen);
+    mp_module=module;
+    setWindowFlags(Qt::WindowCloseButtonHint);
 }
 
 PanelPropertyEditorDialog::~PanelPropertyEditorDialog()
@@ -49,7 +49,7 @@ void PanelPropertyEditorDialog::addInt(const QString &propName, const int &value
     connect(spinBox,QOverload<int>::of(&QSpinBox::valueChanged),[=](int boxValue)
     {
         auto tmp=propName;
-        parent()->setProperty(tmp.remove(' ').toLatin1().data(),boxValue);
+        mp_module->setProperty(tmp.remove(' ').toLatin1().data(),boxValue);
     });
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,spinBox);
@@ -73,7 +73,7 @@ void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &v
             colorDialog->exec();
             auto promColor=colorDialog->selectedColor();
             auto tmp=propName;
-            parent()->setProperty(tmp.remove(' ').toLatin1().data(),promColor);
+            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),promColor);
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
     }
@@ -101,7 +101,7 @@ void PanelPropertyEditorDialog::addColor(const QString &propName, const QColor v
         colorDialog->exec();
         auto promColor=colorDialog->selectedColor();
         auto tmp=propName;
-        parent()->setProperty(tmp.remove(' ').toLatin1().data(),promColor);
+        mp_module->setProperty(tmp.remove(' ').toLatin1().data(),promColor);
     });
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
@@ -137,7 +137,7 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
             {
                 pos=Qt::AlignHCenter;
             }
-            parent()->setProperty(tmp.remove(' ').toLatin1().data(),(int)pos);
+            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),(int)pos);
         });
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,comboBox);
@@ -159,7 +159,7 @@ void PanelPropertyEditorDialog::addEnum(const QString &propName, const int value
             {
                 orientation=Qt::Horizontal;
             }
-            parent()->setProperty(tmp.remove(' ').toLatin1().data(),(int)orientation);
+            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),(int)orientation);
         });
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,comboBox);
@@ -216,6 +216,6 @@ void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *ite
         return;
     auto propName=ui->tableWidget->item(item->row(),0)->text().remove(' ');
     auto value=item->text();
-    parent()->setProperty(propName.toLatin1().data(),value);
+    mp_module->setProperty(propName.toLatin1().data(),value);
 }
 

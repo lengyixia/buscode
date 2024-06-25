@@ -143,7 +143,7 @@ public:
     ~LEDButton();
 
 private:
-    void addPropToEditor() override;
+    void addPropToEditor(PanelPropertyEditorDialog *editor) override;
 
 protected:
     void mousePressEvent(QMouseEvent *event) override;

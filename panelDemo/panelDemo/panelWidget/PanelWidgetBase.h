@@ -101,15 +101,13 @@ private:
     QString m_moduleName;
     QString m_text;
     QColor m_textColor;
-
     QString m_signal="door";
 
 protected:
-    QPointer<PanelPropertyEditorDialog> mp_editor=nullptr;
     virtual void mouseMoveEvent(QMouseEvent *event) ;
     virtual void mousePressEvent(QMouseEvent *event) ;
     virtual void mouseReleaseEvent(QMouseEvent *event) ;
-    virtual void addPropToEditor();
+    virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
 
 signals:
     void removeItem();
