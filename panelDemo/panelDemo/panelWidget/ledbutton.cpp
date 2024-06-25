@@ -51,7 +51,7 @@ void LEDButton::addPropToEditor()
     mp_editor->addStr(tr("Off Value"),"0");
     mp_editor->addStr(tr("On Value"),"1");
     mp_editor->addEnum(tr("grayLine"),(int)LineType::Symbol);
-    mp_editor->addStr(tr("Symbol"),"");
+    mp_editor->addStr(tr("symbol"),"1");
 }
 
 void LEDButton::mousePressEvent(QMouseEvent *event)
