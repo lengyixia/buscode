@@ -84,16 +84,16 @@ void PanelPropertyEditorDialog::editInt(const QString &propName, const int &valu
 
 void PanelPropertyEditorDialog::addStr(const QString &propName, const QString &value)
 {
-//    // 检查是否已经存在具有 propName 的行
-//    for (int row = 0; row < ui->tableWidget->rowCount(); ++row) {
-//        QTableWidgetItem *item = ui->tableWidget->item(row, 0);
-//        if (item && item->text() == propName) {
-//            // 如果找到匹配的行，则更新其值
-//            ui->tableWidget->item(row, 1)->setText(value);
-//            // 更新完成后退出循环
-//            return;
-//        }
-//    }
+    //    // 检查是否已经存在具有 propName 的行
+    //    for (int row = 0; row < ui->tableWidget->rowCount(); ++row) {
+    //        QTableWidgetItem *item = ui->tableWidget->item(row, 0);
+    //        if (item && item->text() == propName) {
+    //            // 如果找到匹配的行，则更新其值
+    //            ui->tableWidget->item(row, 1)->setText(value);
+    //            // 更新完成后退出循环
+    //            return;
+    //        }
+    //    }
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
     auto propItem=new QTableWidgetItem(propName);
@@ -184,6 +184,24 @@ void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &
         {
             valueItem->setFlags(valueItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
             valueItem->setBackground(QBrush(QColor(230, 230, 230)));
+        }
+        if(propName == "LED Color On")
+        {
+            valueItem->setFlags(valueItem->flags() & ~Qt::ItemIsEditable); // 设置为不可编辑
+            QPixmap pixmap(16, 16); // 创建一个16x16的像素图
+            QColor color=QColor(255, 255, 0);
+            pixmap.fill(color); // 填充颜色
+            QIcon icon(pixmap);
+            valueItem->setIcon(icon);
+        }
+        else if(propName == "LED Color Off")
+        {
+            valueItem->setFlags(valueItem->flags() & ~Qt::ItemIsEditable); // 设置为不可编辑
+            QPixmap pixmap(16, 16); // 创建一个16x16的像素图
+            QColor color=QColor(128, 128, 128);
+            pixmap.fill(color); // 填充颜色
+            QIcon icon(pixmap);
+            valueItem->setIcon(icon);
         }
         ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,1,valueItem);
     }

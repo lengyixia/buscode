@@ -31,8 +31,8 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Appearance"));
-    editor->addEnum(tr("colorText"),1);
-    editor->addEnum(tr("colorText"),2);
+    editor->editStr(tr("LED Color On"),tr("Yellow"));
+    editor->editStr(tr("LED Color Off"),tr("Gray"));
     editor->insertSplitLine(tr("Settings"));
     editor->editStr(tr("Off Value"),"0");
     editor->editStr(tr("On Value"),"1");
