@@ -14,7 +14,9 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
 {
     ui->setupUi(this);
     mp_module=module;
+    setAttribute(Qt::WA_DeleteOnClose);
     setWindowFlags(Qt::WindowCloseButtonHint);
+    setWindowFlags(windowFlags()|Qt::WindowStaysOnTopHint);
     ui->tableWidget->horizontalHeader()->setStretchLastSection(true);
 }
 

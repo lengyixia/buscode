@@ -3,6 +3,8 @@
 #include"panelWidget/ProgressBar.h"
 #include"panelWidget/ComboBox.h"
 #include"panelWidget/Picture.h"
+#include"AnalogGauge.h"
+#include"panelWidget/ledbutton.h"
 #include<GlobalDefine.h>
 #include<QKeyEvent>
 #include<QMouseEvent>
@@ -10,7 +12,6 @@
 #include<QGraphicsItem>
 #include<QPainter>
 #include<QProgressBar>
-#include"panelWidget/ledbutton.h"
 
 DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *parent)
     : QGraphicsView(scene, parent), mp_scene(scene), edge_enable(false), drag_edge(nullptr), drag_start_item(nullptr)
@@ -224,6 +225,18 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
     case (int)ModuleType::Picture:
     {
         auto item=new Picture();
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        connect(item,&Picture::removeItem,[&]()
+        {
+            mp_scene->removeItem(mp_scene->focusItem());
+        });
+        event->acceptProposedAction();
+        break;
+    }
+    case (int)ModuleType::AnalogGauge:
+    {
+        auto item=new AnalogGauge;
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         connect(item,&Picture::removeItem,[&]()

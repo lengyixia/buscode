@@ -74,6 +74,7 @@ FORMS += \
     nodeconfiguration/panelwidget.ui \
     panel/PanelPropertyEditorDialog.ui \
     panel/PanelWindow.ui \
+    panel/panelWidget/AnalogGauge.ui \
     panel/panelWidget/ComboBox.ui \
     panel/panelWidget/Picture.ui \
     panel/panelWidget/ProgressBar.ui \
@@ -220,6 +221,7 @@ HEADERS += \
     panel/PanelScene.h \
     panel/PanelWindow.h \
     panel/lasaLog.h \
+    panel/panelWidget/AnalogGauge.h \
     panel/panelWidget/ComboBox.h \
     panel/panelWidget/Gauge.h \
     panel/panelWidget/PanelWidgetBase.h \
@@ -413,6 +415,7 @@ SOURCES += \
     panel/PanelScene.cpp \
     panel/PanelWindow.cpp \
     panel/lasaLog.cpp \
+    panel/panelWidget/AnalogGauge.cpp \
     panel/panelWidget/ComboBox.cpp \
     panel/panelWidget/Gauge.cpp \
     panel/panelWidget/PanelWidgetBase.cpp \
