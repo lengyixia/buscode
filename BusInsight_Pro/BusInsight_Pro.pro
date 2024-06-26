@@ -72,6 +72,12 @@ FORMS += \
     nodeconfiguration/lin/ecu/linconfigurationwidget.ui \
     nodeconfiguration/lin/schedule/linscheduledialog.ui \
     nodeconfiguration/panelwidget.ui \
+    panel/PanelPropertyEditorDialog.ui \
+    panel/PanelWindow.ui \
+    panel/panelWidget/ComboBox.ui \
+    panel/panelWidget/Picture.ui \
+    panel/panelWidget/ProgressBar.ui \
+    panel/panelWidget/ledbutton.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
     simplecontrols/appinputdialog.ui \
@@ -207,6 +213,21 @@ HEADERS += \
     nodeconfiguration/lin/ecu/linsigmodel.h \
     nodeconfiguration/lin/schedule/linscheduledialog.h \
     nodeconfiguration/panelwidget.h \
+    panel/DragableTreeWidget.h \
+    panel/DropableGraphicsView.h \
+    panel/GlobalDefine.h \
+    panel/PanelPropertyEditorDialog.h \
+    panel/PanelScene.h \
+    panel/PanelWindow.h \
+    panel/lasaLog.h \
+    panel/panelWidget/ComboBox.h \
+    panel/panelWidget/Gauge.h \
+    panel/panelWidget/PanelWidgetBase.h \
+    panel/panelWidget/Picture.h \
+    panel/panelWidget/ProgressBar.h \
+    panel/panelWidget/edge.h \
+    panel/panelWidget/ledbutton.h \
+    panel/panelWidget/pixtiem.h \
     periodicmessage/canperiodicmessage.h \
     periodicmessage/fxrperiodicmessage.h \
     periodicmessage/linperiodicmessage.h \
@@ -386,6 +407,20 @@ SOURCES += \
     nodeconfiguration/lin/ecu/linsigmodel.cpp \
     nodeconfiguration/lin/schedule/linscheduledialog.cpp \
     nodeconfiguration/panelwidget.cpp \
+    panel/DragableTreeWidget.cpp \
+    panel/DropableGraphicsView.cpp \
+    panel/PanelPropertyEditorDialog.cpp \
+    panel/PanelScene.cpp \
+    panel/PanelWindow.cpp \
+    panel/lasaLog.cpp \
+    panel/panelWidget/ComboBox.cpp \
+    panel/panelWidget/Gauge.cpp \
+    panel/panelWidget/PanelWidgetBase.cpp \
+    panel/panelWidget/Picture.cpp \
+    panel/panelWidget/ProgressBar.cpp \
+    panel/panelWidget/edge.cpp \
+    panel/panelWidget/ledbutton.cpp \
+    panel/panelWidget/pixtiem.cpp \
     periodicmessage/canperiodicmessage.cpp \
     periodicmessage/fxrperiodicmessage.cpp \
     periodicmessage/linperiodicmessage.cpp \
@@ -488,6 +523,8 @@ INCLUDEPATH += $$PWD/libqcustomplot
 INCLUDEPATH += $$PWD/diagnose
 INCLUDEPATH += $$PWD/diagnose/serviceType
 INCLUDEPATH += $$PWD/diagnose/doip
+INCLUDEPATH += $$PWD/panel
+INCLUDEPATH += $$PWD/panel/panelWidget
 
 #pythonqt
 INCLUDEPATH += $$PWD/include/pythonqt/PythonQt

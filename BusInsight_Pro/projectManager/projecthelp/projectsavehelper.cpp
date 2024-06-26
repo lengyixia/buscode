@@ -300,6 +300,11 @@ void ProjectSaveHelper::addWidget(DiagnoseWindow *w)
     m_diagnoseList.push_back(w);
 }
 
+void ProjectSaveHelper::addWidget(PanelWindow *w)
+{
+    m_panelList.push_back(w);
+}
+
 void ProjectSaveHelper::removeWidget(TracePage *w)
 {
     m_traceList.removeOne(w);
@@ -368,6 +373,11 @@ void ProjectSaveHelper::removeWidget(ReplayCanWidget *w)
 void ProjectSaveHelper::removeWidget(DiagnoseWindow *w)
 {
     m_diagnoseList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(PanelWindow *w)
+{
+    m_panelList.removeOne(w);
 }
 
 //存一份方便查询每个widget在area的位置

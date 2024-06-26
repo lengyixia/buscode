@@ -1,6 +1,5 @@
 #include"DropableGraphicsView.h"
 #include"lasaLog.h"
-#include"panelWidget/MoveableLabel.h"
 #include"panelWidget/ProgressBar.h"
 #include"panelWidget/ComboBox.h"
 #include"panelWidget/Picture.h"
