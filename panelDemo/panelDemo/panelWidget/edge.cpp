@@ -135,6 +135,8 @@ QPainterPath GraphicEdge::shape() const
 
 void GraphicEdge::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
 {
+    Q_UNUSED(option);
+    Q_UNUSED(widget);
     setPath(calcPath());
     QPainterPath path = this->path();
     if (edge_wrap->endItem() == nullptr)

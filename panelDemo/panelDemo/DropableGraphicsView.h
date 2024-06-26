@@ -1,6 +1,6 @@
 #pragma once
 #include"panelWidget/pixtiem.h"
-#include"panelWidget/gaugecar.h"
+//#include"panelWidget/gaugecar.h"
 #include<QGraphicsProxyWidget>
 #include<QGraphicsView>
 #include<QMimeData>

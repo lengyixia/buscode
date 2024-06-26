@@ -47,6 +47,7 @@ void LEDButton::setText(const QString &text)
 
 void LEDButton::setTextColor(const QColor &color)
 {
+    Q_UNUSED(color);
 //    PanelWidgetBase::setTextColor(color);
 //    auto palette=ui->label->palette();
 //    palette.setColor(QPalette::WindowText,color);
@@ -108,6 +109,7 @@ void LEDButton::updateValue()
 
 Lightbutton::Lightbutton(QWidget *parent)
 {
+    Q_UNUSED(parent);
     text = "";
     textColor = QColor(255, 255, 255);
     alarmColor = QColor(255, 107, 107);

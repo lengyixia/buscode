@@ -37,14 +37,14 @@ void DropableGraphicsView::initUI()
 
 void DropableGraphicsView::addItem()
 {
-    GaugeCar *widget = new GaugeCar();
+    //GaugeCar *widget = new GaugeCar();
     // 创建 QGraphicsProxyWidget 并将自定义 QWidget 设置为其子部件
-    GraphicsProxyWidget *proxyWidget = new GraphicsProxyWidget(mp_scene);
-    proxyWidget->setWidget(widget);
-    proxyWidget->setPos(0,0);
+   // GraphicsProxyWidget *proxyWidget = new GraphicsProxyWidget(mp_scene);
+//    proxyWidget->setWidget(widget);
+    //proxyWidget->setPos(0,0);
 
     // 将 QGraphicsProxyWidget 添加到场景
-    static_cast<PanelScene *>(mp_scene.data())->addNode(proxyWidget);
+    //static_cast<PanelScene *>(mp_scene.data())->addNode(proxyWidget);
 }
 
 void DropableGraphicsView::mousePressEvent(QMouseEvent *event)

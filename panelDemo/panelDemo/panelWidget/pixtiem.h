@@ -1,5 +1,4 @@
-#ifndef PIXTIEM_H
-#define PIXTIEM_H
+#pragma once
 #include <QGraphicsItem>
 #include <QGraphicsPathItem>
 #include <QPixmap>
@@ -9,10 +8,9 @@
 #include <QInputDialog>
 #include "PanelScene.h"
 #include "edge.h"
-#include "gaugecar.h"
-#include "basicsettingdialog.h"
 
-class GraphicItem : public QGraphicsPixmapItem {
+class GraphicItem : public QGraphicsPixmapItem
+{
 public:
     GraphicItem(QGraphicsScene *scene = nullptr,QGraphicsItem *parent = nullptr);
     float getWidth(){ return width; }
@@ -28,10 +26,10 @@ private:
 };
 
 
-class GraphicDashboardItem : public GraphicItem {
+class GraphicDashboardItem : public GraphicItem
+{
 public:
     GraphicDashboardItem(QGraphicsScene *scene = nullptr, QGraphicsItem *parent = nullptr);
-
     void setValue(float newValue);
 
 protected:
@@ -52,7 +50,6 @@ class GraphicsProxyWidget : public QGraphicsProxyWidget
 public:
     GraphicsProxyWidget(QGraphicsScene *scene = nullptr,QGraphicsItem *parent = nullptr);
     ~GraphicsProxyWidget();
-
     void setCenterWidget(QWidget * w);
     void openSettingDialog();
 
@@ -65,6 +62,7 @@ protected:
     void mouseMoveEvent(QGraphicsSceneMouseEvent* event)override;
     void mouseReleaseEvent(QGraphicsSceneMouseEvent* event)override;
     void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)override;
+
 private:
     QSizeF itemSize;
     QSizeF itemMinSize;
@@ -75,26 +73,3 @@ private:
     QGraphicsScene *m_scene;
 };
 
-class GaugeCar;
-//wdiget子类，例（仪表盘）
-class CustomGraphicsProxyWidget : public GraphicsProxyWidget
-{
-    Q_OBJECT
-
-public:
-    CustomGraphicsProxyWidget( QGraphicsScene *scene = nullptr, QGraphicsItem *parent = nullptr)
-        : GraphicsProxyWidget(scene, parent)
-    {
-        m_widget = new GaugeCar();
-        setCenterWidget(m_widget);
-        m_dialog = new basicSettingDialog();
-    }
-protected:
-    void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)override;
-
-private:
-    GaugeCar *m_widget = nullptr;
-    basicSettingDialog *m_dialog = nullptr;
-};
-
-#endif // PIXTIEM_H
