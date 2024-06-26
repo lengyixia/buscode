@@ -4,6 +4,7 @@
 #include<QPointer>
 #include"panel/PanelPropertyEditorDialog.h"
 #include"panel/GlobalDefine.h"
+#include"channel.h"
 
 class PanelWidgetBase: public QWidget
 {
@@ -33,6 +34,8 @@ public slots:
     void setHeight(const int & height){resize(width(),height);}
     void setSignal(const QString &signal){m_signal = signal;}
 
+    void openPanelSiganelSelect();
+
 private:
     bool m_isMousePress=false;
     QPoint m_mousePoint;//鼠标当前位置点
@@ -41,6 +44,8 @@ private:
     QString m_text;
     QColor m_textColor;
     QString m_signal="door";
+
+    Channel::ChannelType m_chnType;
 
 protected:
     virtual void mouseMoveEvent(QMouseEvent *event) ;
