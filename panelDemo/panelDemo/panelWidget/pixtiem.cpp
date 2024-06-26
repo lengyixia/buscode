@@ -22,12 +22,16 @@ GraphicItem::GraphicItem(QGraphicsScene *scene,QGraphicsItem *parent)
     setFlag(QGraphicsItem::ItemIsMovable);
 }
 
-void GraphicItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
+void GraphicItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
+{
     QGraphicsPixmapItem::mouseMoveEvent(event);
-    if (isSelected()) {
-        for (auto *item : m_scene->items()) {
+    if (isSelected())
+    {
+        for (auto *item : m_scene->items())
+        {
             GraphicEdge *edge = dynamic_cast<GraphicEdge *>(item);
-            if (edge) {
+            if (edge)
+            {
                 edge->getEdge()->updatePositions();
             }
         }

@@ -3,7 +3,7 @@
 #include"panelWidget/MoveableLabel.h"
 #include"panelWidget/ProgressBar.h"
 #include"panelWidget/ComboBox.h"
-#include "panelWidget/Picture.h"
+#include"panelWidget/Picture.h"
 #include<GlobalDefine.h>
 #include<QKeyEvent>
 #include<QMouseEvent>
@@ -14,7 +14,7 @@
 #include"panelWidget/ledbutton.h"
 
 DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *parent)
-    : QGraphicsView(scene, parent), gr_scene(scene), edge_enable(false), drag_edge(nullptr), drag_start_item(nullptr)
+    : QGraphicsView(scene, parent), mp_scene(scene), edge_enable(false), drag_edge(nullptr), drag_start_item(nullptr)
 {
     setAcceptDrops(true);
     initUI();
@@ -22,11 +22,10 @@ DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *paren
 
 DropableGraphicsView::DropableGraphicsView(QWidget *parent):DropableGraphicsView(new PanelScene,parent)
 {
-    //    setAcceptDrops(true);
-    //    initUI();
 }
 
-void DropableGraphicsView::initUI() {
+void DropableGraphicsView::initUI()
+{
     setRenderHints(QPainter::Antialiasing | QPainter::HighQualityAntialiasing |
                    QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
     setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
@@ -36,39 +35,17 @@ void DropableGraphicsView::initUI() {
     setDragMode(RubberBandDrag);
 }
 
-//void DropableGraphicsView::addItem()
-//{
-//    GraphicItem *item = new GraphicItem(gr_scene);
-//    item->setPos(0, 0);
-//    static_cast<PanelScene *>(gr_scene)->addNode(item);
-//}
-
 void DropableGraphicsView::addItem()
 {
-    //    GraphicDashboardItem *item = new GraphicDashboardItem(gr_scene);
-    //    item->setPos(0, 0);
-    //    static_cast<PanelScene *>(gr_scene)->addNode(item);
     GaugeCar *widget = new GaugeCar();
     // 创建 QGraphicsProxyWidget 并将自定义 QWidget 设置为其子部件
-    GraphicsProxyWidget *proxyWidget = new GraphicsProxyWidget(gr_scene);
+    GraphicsProxyWidget *proxyWidget = new GraphicsProxyWidget(mp_scene);
     proxyWidget->setWidget(widget);
     proxyWidget->setPos(0,0);
 
     // 将 QGraphicsProxyWidget 添加到场景
-    static_cast<PanelScene *>(gr_scene)->addNode(proxyWidget);
+    static_cast<PanelScene *>(mp_scene.data())->addNode(proxyWidget);
 }
-
-//void DropableGraphicsView::keyPressEvent(QKeyEvent *event) {
-//    if (event->key() == Qt::Key_N) {
-//        GraphicItem *item = new GraphicItem(gr_scene);
-//        item->setPos(0, 0);
-//        static_cast<PanelScene *>(gr_scene)->addNode(item);
-//    }
-//    if (event->key() == Qt::Key_E) {
-//        edge_enable = !edge_enable;
-//    }
-//    QWidget::keyPressEvent(event);
-//}
 
 void DropableGraphicsView::mousePressEvent(QMouseEvent *event)
 {
@@ -96,7 +73,8 @@ QGraphicsItem *DropableGraphicsView::getReleaseItemAtClick(QMouseEvent *event)
     QGraphicsItem *item = itemAt(pos);
 
     // 偏移量数组，分别向上、下、左、右偏移一个像素
-    QPoint offsets[] = {
+    QPoint offsets[] =
+    {
         QPoint(1, 0),
         QPoint(-1, 0),
         QPoint(0, 1),
@@ -104,19 +82,24 @@ QGraphicsItem *DropableGraphicsView::getReleaseItemAtClick(QMouseEvent *event)
     };
 
     // 如果当前位置找到的项目是线条，则尝试偏移位置
-    for (const QPoint &offset : offsets) {
-        if (!item || dynamic_cast<QGraphicsPathItem *>(item) != nullptr) {
+    for (const QPoint &offset : offsets)
+    {
+        if (!item || dynamic_cast<QGraphicsPathItem *>(item) != nullptr)
+        {
             item = itemAt(pos + offset);
-        } else {
+        } else
+        {
             break;
         }
     }
 
     // 确保 item 不是线条并且是 GraphicsProxyWidget 或 GraphicItem
-    while (item) {
+    while (item)
+    {
         if (dynamic_cast<QGraphicsPathItem *>(item) == nullptr &&
                 (dynamic_cast<GraphicsProxyWidget *>(item) != nullptr ||
-                 dynamic_cast<GraphicItem *>(item) != nullptr)) {
+                 dynamic_cast<GraphicItem *>(item) != nullptr))
+        {
             return item;
         }
         // 如果是线条，尝试找到其父项，直到找到有效的父项或返回nullptr
@@ -125,28 +108,21 @@ QGraphicsItem *DropableGraphicsView::getReleaseItemAtClick(QMouseEvent *event)
     return nullptr;
 }
 
-QList<QGraphicsItem *> DropableGraphicsView::getItemsAtRubber() {
+QList<QGraphicsItem *> DropableGraphicsView::getItemsAtRubber()
+{
     QRect area = rubberBandRect();
     return items(area);
 }
 
 void DropableGraphicsView::mouseMoveEvent(QMouseEvent *event)
 {
-    //    QPoint pos = event->pos();
-    //    if(m_lastNewItem!=nullptr&&m_isDragEnter)
-    //    {
-    //        m_lastNewItem->setPos(mapToScene(pos));
-    //    }
-    ////    if (edge_enable && drag_edge != nullptr) {
-    ////        QPointF sc_pos = mapToScene(pos);
-    ////        drag_edge->gr_edge->setDst(sc_pos.x(), sc_pos.y());
-    ////        drag_edge->gr_edge->update();
-    ////    }
     QGraphicsView::mouseMoveEvent(event);
 }
 
-void DropableGraphicsView::mouseReleaseEvent(QMouseEvent *event) {
-    if (edge_enable) {
+void DropableGraphicsView::mouseReleaseEvent(QMouseEvent *event)
+{
+    if (edge_enable)
+    {
         edge_enable = false;
         auto *item = getReleaseItemAtClick(event);
 
@@ -155,24 +131,32 @@ void DropableGraphicsView::mouseReleaseEvent(QMouseEvent *event) {
         // 寻找 GraphicsProxyWidget 或 GraphicItem
         QGraphicsItem *targetItem = nullptr;
         QGraphicsItem *currentItem = item;
-        while (currentItem != nullptr) {
-            if (dynamic_cast<GraphicsProxyWidget *>(currentItem)) {
+        while (currentItem != nullptr)
+        {
+            if (dynamic_cast<GraphicsProxyWidget *>(currentItem))
+            {
                 targetItem = currentItem;
                 break;
             }
-            if (dynamic_cast<GraphicItem *>(currentItem)) {
+            if (dynamic_cast<GraphicItem *>(currentItem))
+            {
                 targetItem = currentItem;
                 break;
             }
             currentItem = currentItem->parentItem();
         }
-        if (targetItem && targetItem != drag_start_item) {
+        if (targetItem && targetItem != drag_start_item)
+        {
             edgeDragEnd(static_cast<GraphicItem *>(targetItem), clickPos);
-        } else {
+        }
+        else
+        {
             drag_edge->remove();
             drag_edge = nullptr;
         }
-    } else {
+    }
+    else
+    {
         QGraphicsView::mouseReleaseEvent(event);
     }
 }
@@ -202,11 +186,11 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
     case (int)ModuleType::ProgressBar:
     {
         auto item=new ProgressBar();
-        m_lastNewItem = gr_scene->addWidget(item);
+        m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         connect(item,&ProgressBar::removeItem,[&]()
         {
-            gr_scene->removeItem(gr_scene->focusItem());
+            mp_scene->removeItem(mp_scene->focusItem());
         });
         event->acceptProposedAction();
         break;
@@ -215,11 +199,11 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
     case (int)ModuleType::ComboBox:
     {
         auto item=new ComboBox();
-        m_lastNewItem = gr_scene->addWidget(item);
+        m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         connect(item,&ComboBox::removeItem,[&]()
         {
-            gr_scene->removeItem(gr_scene->focusItem());
+            mp_scene->removeItem(mp_scene->focusItem());
         });
         event->acceptProposedAction();
         break;
@@ -228,28 +212,28 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
     case (int)ModuleType::LED:
     {
         auto item=new LEDButton();
-        m_lastNewItem = gr_scene->addWidget(item);
+        m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         connect(item,&LEDButton::removeItem,[&]()
         {
-            gr_scene->removeItem(gr_scene->focusItem());
+            mp_scene->removeItem(mp_scene->focusItem());
         });
         event->acceptProposedAction();
         break;
     }
 
-        case (int)ModuleType::Picture:
+    case (int)ModuleType::Picture:
+    {
+        auto item=new Picture();
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        connect(item,&Picture::removeItem,[&]()
         {
-            auto item=new Picture();
-            m_lastNewItem = gr_scene->addWidget(item);
-            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-            connect(item,&Picture::removeItem,[&]()
-            {
-                gr_scene->removeItem(gr_scene->focusItem());
-            });
-            event->acceptProposedAction();
-            break;
-        }
+            mp_scene->removeItem(mp_scene->focusItem());
+        });
+        event->acceptProposedAction();
+        break;
+    }
     default:
     {
         sawarn<<"unknow type.";
@@ -275,27 +259,22 @@ void DropableGraphicsView::dragMoveEvent(QDragMoveEvent *event)
     event->acceptProposedAction();
 }
 
-void DropableGraphicsView::dragLeaveEvent(QDragLeaveEvent *event)
-{
-    event->accept();
-    return;
-    //QGraphicsView::dragLeaveEvent(event);
-}
 
-void DropableGraphicsView::edgeDragStart(GraphicItem *item,QPointF clickPos) {
+void DropableGraphicsView::edgeDragStart(GraphicItem *item,QPointF clickPos)
+{
     drag_start_item = item;
 
     QPointF itemPos = item->pos();
     QPointF offset = clickPos - itemPos;
 
-    drag_edge = new Edge(static_cast<PanelScene *>(gr_scene), drag_start_item, nullptr);
+    drag_edge = new Edge(static_cast<PanelScene *>(mp_scene.data()), drag_start_item, nullptr);
     drag_edge->setStartPos(clickPos);
     drag_edge->setStartOffset(offset);
 }
 
-void DropableGraphicsView::edgeDragEnd(GraphicItem *item,QPointF clickPos) {
-    Edge *new_edge = new Edge(static_cast<PanelScene *>(gr_scene), drag_start_item, item);
-
+void DropableGraphicsView::edgeDragEnd(GraphicItem *item,QPointF clickPos)
+{
+    Edge *new_edge = new Edge(static_cast<PanelScene *>(mp_scene.data()), drag_start_item, item);
     //存储结束偏移量
     QPointF offset = clickPos - item->pos();
     new_edge->setStartPos(drag_edge->startPos());

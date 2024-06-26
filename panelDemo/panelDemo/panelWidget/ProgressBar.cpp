@@ -95,7 +95,7 @@ void ProgressBar::setDecimalPlace(const int &place)
 
 int ProgressBar::getDecimalPlace() const
 {
-
+    return m_decimalPlace;
 }
 
 void ProgressBar::setIndicatorColor(const QColor &color)
@@ -111,7 +111,7 @@ void ProgressBar::setIndicatorColor(const QColor &color)
 
 QColor ProgressBar::getIndicatorColor() const
 {
-
+    return m_indicatorColor;
 }
 
 void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -140,15 +140,6 @@ QString ProgressBar::color2String(const QColor &color, const QString &colorForma
                 .arg(color.green())
                 .arg(color.blue());
     }
-    else if (colorFormat == "HEX")
-    {
-        return QString().sprintf("#%1%02X%02X%02X",
-                                 color.red(),
-                                 color.green(),
-                                 color.blue())
-                .arg(color.alpha() != 255 ? QString().sprintf("%02X", color.alpha()) : QString());
-    }
-
     return color.name();
 }
 

@@ -18,13 +18,13 @@ public:
     explicit PanelPropertyEditorDialog(QWidget *module);
     ~PanelPropertyEditorDialog();
     void resizeToContent();
-    void addInt(const QString &propName,const int &value);
+   // void addInt(const QString &propName,const int &value);
     void editInt(const QString &propName,const int &value,const int &singleStep=1,const int &minimum=-16777215,const int &maximum=16777215);
-    void addStr(const QString &propName,const QString &value);
+   // void addStr(const QString &propName,const QString &value);
     void editStr(const QString &propName,const QString &value,bool displayOnly=false);
-    void addColor(const QString &propName,const QColor value);
+   // void addColor(const QString &propName,const QColor value);
     void editColor(const QString &propName,const QColor originalValue,const QString &colorName="",bool displayOnly=false);
-    void addEnum(const QString &propName,const int value);
+   // void addEnum(const QString &propName,const int value);
     void editEnum(const QString &propName,const QString curValue,const QStringList &displayValueList=QStringList());//改成pair string value
     void insertSplitLine(const QString &lineName);
 
