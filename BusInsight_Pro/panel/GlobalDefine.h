@@ -58,4 +58,6 @@ struct signalInfo
     QString m_unit;
     double m_minPhyValue;
     double m_maxPhyValue;
+    double defaultValue;
+    QString defaultText;
 };

@@ -1,5 +1,7 @@
 #include "PanelPropertyEditorDialog.h"
 #include "ui_PanelPropertyEditorDialog.h"
+#include "dbdisplaydialog.h"
+#include "panelsiganaldisplaydialog.h"
 #include"lasaLog.h"
 #include<QTableWidgetItem>
 #include<QPushButton>
@@ -71,13 +73,7 @@ void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &
         auto colorButton=new QPushButton(tr("Chose"),ui->tableWidget);
         connect(colorButton,&QPushButton::clicked,[=]()
         {
-            auto colorDialog=new QColorDialog(value);
-            colorDialog->setWindowTitle(propName);
-            colorDialog->move(QCursor::pos());
-            colorDialog->exec();
-            auto promColor=colorDialog->selectedColor();
-            auto tmp=propName;
-            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),promColor);
+            emit openPanelSiganelSelect();
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
     }

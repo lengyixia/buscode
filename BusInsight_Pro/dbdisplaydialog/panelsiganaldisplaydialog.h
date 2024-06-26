@@ -3,19 +3,20 @@
 
 #include "dbdisplaydialog.h"
 #include "channel.h"
+#include "GlobalDefine.h"
 
-struct signalInfo
-{
-    quint32 m_msgId;//QString m_frameName;
-    QString m_vname;//通道名
-    QString m_sigName;
-    QStringList m_valueList;
-    QString m_unit;
-    double m_minPhyValue;
-    double m_maxPhyValue;
-    double defaultValue;
-    QString defaultText;
-};
+//struct signalInfo
+//{
+//    quint32 m_msgId;//QString m_frameName;
+//    QString m_vname;//通道名
+//    QString m_sigName;
+//    QStringList m_valueList;
+//    QString m_unit;
+//    double m_minPhyValue;
+//    double m_maxPhyValue;
+//    double defaultValue;
+//    QString defaultText;
+//};
 
 //panel信号选择窗口
 class PanelSiganalDisplayDialog : public DbDisplayDialog

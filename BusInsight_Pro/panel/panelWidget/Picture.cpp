@@ -39,6 +39,8 @@ void Picture::mousePressEvent(QMouseEvent *event)
         menu.addAction(tr("Configure"),[&]()
         {
             auto editor=new PanelPropertyEditorDialog(this);
+            connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
+                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
             addPropToEditor(editor);
             editor->move(QCursor::pos());
             editor->resize(300,600);

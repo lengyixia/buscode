@@ -1,5 +1,6 @@
 #include"PanelWidgetBase.h"
 #include"lasaLog.h"
+#include"panelsiganaldisplaydialog.h"
 #include<QDebug>
 #include<QMouseEvent>
 #include<QMenu>
@@ -18,6 +19,16 @@ void PanelWidgetBase::setModuleName(const QString &moduleName)
 void PanelWidgetBase::setText(const QString &text)
 {
     m_text=text;
+}
+
+void PanelWidgetBase::openPanelSiganelSelect()
+{
+    DbDisplayDialog::ChannelFlag flag;
+    flag = DbDisplayDialog::kCanFlag;
+    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(5);
+    auto sigInfo = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
+
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
 }
 
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)

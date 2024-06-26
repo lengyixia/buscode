@@ -35,6 +35,9 @@ public:
                   const QMap<QString,int> valueMap=QMap<QString,int>());//改成pair string value
     void insertSplitLine(const QString &lineName);
 
+signals:
+    void openPanelSiganelSelect();
+
 private slots:
     void on_tableWidget_itemChanged(QTableWidgetItem *item);
     void onItemDoubleClicked(int row, int column);
