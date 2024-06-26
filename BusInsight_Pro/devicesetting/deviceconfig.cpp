@@ -3212,40 +3212,42 @@ void DeviceConfig::on_selfNegotiatingCheck_clicked()
 
 void DeviceConfig::showGateWaySettingItem()
 {
-    ui->label_2->show();
-    ui->le_TestIp1->show();
-    ui->le_TestIp1_2->show();
-    ui->le_TestIp1_3->show();
-    ui->le_TestIp1_4->show();
-    ui->label_58->show();
-    ui->label_59->show();
-    ui->label_60->show();
-    ui->label_33->show();
-    ui->lineMask->show();
-    ui->lineMask_2->show();
-    ui->lineMask_3->show();
-    ui->lineMask_4->show();
-    ui->label_65->show();
-    ui->label_77->show();
-    ui->label_78->show();
+    ui->groupBox_4->show();
+//    ui->label_2->show();
+//    ui->le_TestIp1->show();
+//    ui->le_TestIp1_2->show();
+//    ui->le_TestIp1_3->show();
+//    ui->le_TestIp1_4->show();
+//    ui->label_58->show();
+//    ui->label_59->show();
+//    ui->label_60->show();
+//    ui->label_33->show();
+//    ui->lineMask->show();
+//    ui->lineMask_2->show();
+//    ui->lineMask_3->show();
+//    ui->lineMask_4->show();
+//    ui->label_65->show();
+//    ui->label_77->show();
+//    ui->label_78->show();
 }
 
 void DeviceConfig::hideGateWaySettingItem()
 {
-    ui->label_2->hide();
-    ui->le_TestIp1->hide();
-    ui->le_TestIp1_2->hide();
-    ui->le_TestIp1_3->hide();
-    ui->le_TestIp1_4->hide();
-    ui->label_58->hide();
-    ui->label_59->hide();
-    ui->label_60->hide();
-    ui->label_33->hide();
-    ui->lineMask->hide();
-    ui->lineMask_2->hide();
-    ui->lineMask_3->hide();
-    ui->lineMask_4->hide();
-    ui->label_65->hide();
-    ui->label_77->hide();
-    ui->label_78->hide();
+     ui->groupBox_4->hide();
+//    ui->label_2->hide();
+//    ui->le_TestIp1->hide();
+//    ui->le_TestIp1_2->hide();
+//    ui->le_TestIp1_3->hide();
+//    ui->le_TestIp1_4->hide();
+//    ui->label_58->hide();
+//    ui->label_59->hide();
+//    ui->label_60->hide();
+//    ui->label_33->hide();
+//    ui->lineMask->hide();
+//    ui->lineMask_2->hide();
+//    ui->lineMask_3->hide();
+//    ui->lineMask_4->hide();
+//    ui->label_65->hide();
+//    ui->label_77->hide();
+//    ui->label_78->hide();
 }

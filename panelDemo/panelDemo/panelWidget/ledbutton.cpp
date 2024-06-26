@@ -51,18 +51,10 @@ void LEDButton::setText(const QString &text)
 
 void LEDButton::setTextColor(const QColor &color)
 {
-<<<<<<< HEAD
     PanelWidgetBase::setTextColor(color);
     auto palette=ui->groupBox->palette();
     palette.setColor(QPalette::WindowText,color);
     ui->groupBox->setPalette(palette);
-=======
-    Q_UNUSED(color);
-//    PanelWidgetBase::setTextColor(color);
-//    auto palette=ui->label->palette();
-//    palette.setColor(QPalette::WindowText,color);
-//    ui->label->setPalette(palette);
->>>>>>> 37b3a13e499e237f46471ebd34018af797938680
 }
 
 void LEDButton::mousePressEvent(QMouseEvent *event)

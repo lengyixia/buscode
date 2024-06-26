@@ -480,7 +480,6 @@ int wbGetTestedDeviceIp(const wb_int8_t *devName, wb_int8_t *ip1, wb_uint16_t le
         strcpy(ip1,ipstr.data());
     }
     return ret;
-
 }
 
 int wbGetDevType(const wb_int8_t *devname, wb_int8_t *type)
