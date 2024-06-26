@@ -1,0 +1,56 @@
+#ifndef PANELSIGANALDISPLAYDIALOG_H
+#define PANELSIGANALDISPLAYDIALOG_H
+
+#include "dbdisplaydialog.h"
+#include "channel.h"
+
+struct signalInfo
+{
+    quint32 m_msgId;//QString m_frameName;
+    QString m_vname;//通道名
+    QString m_sigName;
+    QStringList m_valueList;
+    QString m_unit;
+    double m_minPhyValue;
+    double m_maxPhyValue;
+    double defaultValue;
+    QString defaultText;
+};
+
+//panel信号选择窗口
+class PanelSiganalDisplayDialog : public DbDisplayDialog
+{
+    Q_OBJECT
+public:
+    explicit PanelSiganalDisplayDialog(QWidget *parent = nullptr);
+
+    //返回SignalInfo
+    signalInfo getAllSignalInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
+    signalInfo getAllSignalInfo(const Channel &chn);
+
+    void fillSignalInfo(signalInfo &sigInfo,QString vname, QString signame, quint32 id);
+
+    void showEsPanelSiganelDisDialog(int);
+    void setItemsVisibility(int column, bool visible);
+    void setItemAndChildrenVisibility(QStandardItem *item, bool visible);
+
+protected:
+    StateMap buildModels() override;
+
+private:
+    void createCanMessageDispersedItem(QStandardItem *chnNameItem);
+    void createCanMessageSimulationItem(QStandardItem *chnNameItem);
+    void createCanMessageSigGroupItem(QStandardItem *chnNameItem);
+    void createCanSignalItem(QStandardItem *chnNameItem);
+
+    void createFxrMessageDispersedItem(QStandardItem *chnNameItem);
+    void createFxrMessageSimulationItem(QStandardItem *chnNameItem);
+    void createFxrMessageSigGroupItem(QStandardItem *chnNameItem);
+    void createFxrSignalItem(QStandardItem *chnNameItem);
+
+    signalInfo getAllResult();
+
+    int m_mode;
+};
+
+#endif // PANELSIGANALDISPLAYDIALOG_H

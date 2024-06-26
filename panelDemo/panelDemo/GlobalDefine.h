@@ -1,8 +1,60 @@
 #pragma once
-
+#include<QObject>
 enum class ModuleType
 {
-    LightDisplay=0,
-    ProgressBar,
+    ProgressBar=1,
     ComboBox,
+    LED,
+    Picture,
+};
+
+enum class LineType
+{
+    Appearance = 0,
+    General,
+    Settings,
+    Symbol,
+    BasicSettings,
+    Gear,
+};
+
+enum class EditType
+{
+    IntType=0,
+    DoubleType,
+    StringType,
+    ColorType,
+    EnumType
+};
+
+//enum class GearType {
+//    First,
+//    Second,
+//    Third,
+//    Fourth,
+//    Fifth
+//};
+
+struct SigInfo{
+    quint32 msgid;
+    QString vname;
+    QString sigName;
+    QString customname;
+    QString value;
+};
+
+enum SignalType{
+  SignalContinuous,
+  SignalDiscrete
+};
+
+struct SignalInfo
+{
+    quint32 m_msgId;//QString m_frameName;
+    QString m_vname;//通道名
+    QString m_sigName;
+    QStringList m_valueList;
+    QString m_unit;
+    double m_minPhyValue;
+    double m_maxPhyValue;
 };

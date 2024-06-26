@@ -1,17 +1,14 @@
-#pragma execution_character_set("utf-8")
+﻿#include "Gauge.h"
+#include"qmath.h"
+#include<QPainter>
+#include<QTimer>
+#include<QDebug>
 
-#include "gaugecar.h"
-#include "qpainter.h"
-#include "qmath.h"
-#include "qtimer.h"
-#include "qdebug.h"
-
-GaugeCar::GaugeCar(QWidget *parent) : QWidget(parent)
+Gauge::Gauge(QWidget *parent) : QWidget(parent)
 {
     minValue = 0;
     maxValue = 100;
-    value = 0;
-    precision = 0;
+    value = 0;    
 
     scaleMajor = 10;
     scaleMinor = 10;
@@ -19,26 +16,25 @@ GaugeCar::GaugeCar(QWidget *parent) : QWidget(parent)
     endAngle = 45;
 
     animation = false;
-    animationStep = 0.5;
+    animationStep = 3;
 
-    outerCircleColor = QColor(80, 80, 80);
-    innerCircleColor = QColor(60, 60, 60);
+    showUserValue = false;
+    userValue = 80;
+    userValueColor = QColor(255, 107, 107);
 
-    pieColorStart = QColor(24, 189, 155);
-    pieColorMid = QColor(218, 218, 0);
-    pieColorEnd = QColor(255, 107, 107);
+    usedColor = QColor(100, 184, 255);
+    freeColor = QColor(100, 100, 100);
 
-    coverCircleColor = QColor(100, 100, 100);
-    scaleColor = QColor(255, 255, 255);
+    scaleColor = QColor(10, 10, 10);
     pointerColor = QColor(255, 107, 107);
-    centerCircleColor = QColor(250, 250, 250);
-    textColor = QColor(0, 0, 0);
+    textColor = QColor(250, 250, 250);
+    titleColor = QColor(50, 50, 50);
+
+    title = "";
 
     showOverlay = true;
     overlayColor = QColor(255, 255, 255, 60);
 
-    circleWidth = 15;
-    pieStyle = PieStyle_Three;
     pointerStyle = PointerStyle_Indicator;
 
     reverse = false;
@@ -47,17 +43,17 @@ GaugeCar::GaugeCar(QWidget *parent) : QWidget(parent)
     timer->setInterval(10);
     connect(timer, SIGNAL(timeout()), this, SLOT(updateValue()));
 
-    setFont(QFont("Arial", 8));
+    setFont(QFont("Arial", 9));
 }
 
-GaugeCar::~GaugeCar()
+Gauge::~Gauge()
 {
     if (timer->isActive()) {
         timer->stop();
     }
 }
 
-void GaugeCar::paintEvent(QPaintEvent *)
+void Gauge::paintEvent(QPaintEvent *)
 {
     int width = this->width();
     int height = this->height();
@@ -69,14 +65,9 @@ void GaugeCar::paintEvent(QPaintEvent *)
     painter.translate(width / 2, height / 2);
     painter.scale(side / 200.0, side / 200.0);
 
-    //绘制外圆
-    drawOuterCircle(&painter);
-    //绘制内圆
-    drawInnerCircle(&painter);
-    //绘制饼圆
-    drawColorPie(&painter);
-    //绘制覆盖圆 用以遮住饼圆多余部分
-    drawCoverCircle(&painter);
+    //绘制当前值及剩余值圆弧
+    drawArc(&painter);
+
     //绘制刻度线
     drawScale(&painter);
     //绘制刻度值
@@ -99,94 +90,53 @@ void GaugeCar::paintEvent(QPaintEvent *)
     drawCenterCircle(&painter);
     //绘制当前值
     drawValue(&painter);
+    //绘制标题
+    drawTitle(&painter);
     //绘制遮罩层
     drawOverlay(&painter);
 }
 
-void GaugeCar::drawOuterCircle(QPainter *painter)
+void Gauge::drawArc(QPainter *painter)
 {
     int radius = 99;
     painter->save();
-    painter->setPen(Qt::NoPen);
-    painter->setBrush(outerCircleColor);
-    painter->drawEllipse(-radius, -radius, radius * 2, radius * 2);
+    painter->setBrush(Qt::NoBrush);
+
+    //绘制圆弧方法绘制圆环
+    int penWidth = 10;
+    QRectF rect(-radius + penWidth / 2, -radius + penWidth / 2, radius * 2 - penWidth, radius * 2 - penWidth);
+    //可以自行修改画笔的后三个参数,形成各种各样的效果,例如Qt::FlatCap改为Qt::FlatCap可以产生圆角效果
+    QPen pen(usedColor, penWidth, Qt::SolidLine, Qt::FlatCap, Qt::MPenJoinStyle);
+
+    //计算总范围角度,当前值范围角度,剩余值范围角度
+    double angleAll = 360.0 - startAngle - endAngle;
+    double angleCurrent = angleAll * ((currentValue - minValue) / (maxValue - minValue));
+
+    if (showUserValue) {
+        angleCurrent = angleAll * ((userValue - minValue) / (maxValue - minValue));
+        pen.setColor(userValueColor);
+    }
+
+    double angleOther = angleAll - angleCurrent;
+
+    //绘制当前值饼圆
+    painter->setPen(pen);
+    painter->drawArc(rect, (270 - startAngle - angleCurrent) * 16, angleCurrent * 16);
+
+    //绘制剩余值饼圆
+    pen.setColor(freeColor);
+    painter->setPen(pen);
+    painter->drawArc(rect, (270 - startAngle - angleCurrent - angleOther) * 16, angleOther * 16);
+
     painter->restore();
 }
 
-void GaugeCar::drawInnerCircle(QPainter *painter)
-{
-    int radius = 90;
-    painter->save();
-    painter->setPen(Qt::NoPen);
-    painter->setBrush(innerCircleColor);
-    painter->drawEllipse(-radius, -radius, radius * 2, radius * 2);
-    painter->restore();
-}
-
-void GaugeCar::drawColorPie(QPainter *painter)
+void Gauge::drawScale(QPainter *painter)
 {
     int radius = 60;
     painter->save();
-    painter->setPen(Qt::NoPen);
-
-    QRectF rect(-radius, -radius, radius * 2, radius * 2);
-
-    if (pieStyle == PieStyle_Three) {
-        //计算总范围角度,根据占比例自动计算三色圆环范围角度
-        //可以更改比例
-        double angleAll = 360.0 - startAngle - endAngle;
-        double angleStart = angleAll * 0.7;
-        double angleMid = angleAll * 0.15;
-        double angleEnd = angleAll * 0.15;
-
-        //增加偏移量使得看起来没有脱节
-        int offset = 3;
-
-        //绘制开始饼圆
-        painter->setBrush(pieColorStart);
-        painter->drawPie(rect, (270 - startAngle - angleStart) * 16, angleStart * 16);
-
-        //绘制中间饼圆
-        painter->setBrush(pieColorMid);
-        painter->drawPie(rect, (270 - startAngle - angleStart - angleMid) * 16 + offset, angleMid * 16);
-
-        //绘制结束饼圆
-        painter->setBrush(pieColorEnd);
-        painter->drawPie(rect, (270 - startAngle - angleStart - angleMid - angleEnd) * 16 + offset * 2, angleEnd * 16);
-    } else if (pieStyle == PieStyle_Current) {
-        //计算总范围角度,当前值范围角度,剩余值范围角度
-        double angleAll = 360.0 - startAngle - endAngle;
-        double angleCurrent = angleAll * ((currentValue - minValue) / (maxValue - minValue));
-        double angleOther = angleAll - angleCurrent;
-
-        //绘制当前值饼圆
-        painter->setBrush(pieColorStart);
-        painter->drawPie(rect, (270 - startAngle - angleCurrent) * 16, angleCurrent * 16);
-
-        //绘制剩余值饼圆
-        painter->setBrush(pieColorEnd);
-        painter->drawPie(rect, (270 - startAngle - angleCurrent - angleOther) * 16, angleOther * 16);
-    }
-
-    painter->restore();
-}
-
-void GaugeCar::drawCoverCircle(QPainter *painter)
-{
-    int radius = 50;
-    painter->save();
-    painter->setPen(Qt::NoPen);
-    painter->setBrush(coverCircleColor);
-    painter->drawEllipse(-radius, -radius, radius * 2, radius * 2);
-    painter->restore();
-}
-
-void GaugeCar::drawScale(QPainter *painter)
-{
-    int radius = 72;
-    painter->save();
-
     painter->rotate(startAngle);
+
     int steps = (scaleMajor * scaleMinor);
     double angleStep = (360.0 - startAngle - endAngle) / steps;
 
@@ -211,9 +161,9 @@ void GaugeCar::drawScale(QPainter *painter)
     painter->restore();
 }
 
-void GaugeCar::drawScaleNum(QPainter *painter)
+void Gauge::drawScaleNum(QPainter *painter)
 {
-    int radius = 82;
+    int radius = 75;
     painter->save();
     painter->setPen(scaleColor);
 
@@ -225,7 +175,7 @@ void GaugeCar::drawScaleNum(QPainter *painter)
         double cosa = qCos(startRad - i * deltaRad);
         double value = 1.0 * i * ((maxValue - minValue) / scaleMajor) + minValue;
 
-        QString strValue = QString("%1").arg((double)value, 0, 'f', precision);
+        QString strValue = QString("%1").arg(value);
         double textWidth = fontMetrics().width(strValue);
         double textHeight = fontMetrics().height();
         int x = radius * cosa - textWidth / 2;
@@ -236,7 +186,7 @@ void GaugeCar::drawScaleNum(QPainter *painter)
     painter->restore();
 }
 
-void GaugeCar::drawPointerCircle(QPainter *painter)
+void Gauge::drawPointerCircle(QPainter *painter)
 {
     int radius = 6;
     int offset = 30;
@@ -252,7 +202,7 @@ void GaugeCar::drawPointerCircle(QPainter *painter)
     painter->restore();
 }
 
-void GaugeCar::drawPointerIndicator(QPainter *painter)
+void Gauge::drawPointerIndicator(QPainter *painter)
 {
     int radius = 75;
     painter->save();
@@ -271,11 +221,11 @@ void GaugeCar::drawPointerIndicator(QPainter *painter)
     painter->restore();
 }
 
-void GaugeCar::drawPointerIndicatorR(QPainter *painter)
+void Gauge::drawPointerIndicatorR(QPainter *painter)
 {
     int radius = 75;
     painter->save();
-    painter->setOpacity(1.0);
+    painter->setOpacity(0.6);
 
     QPen pen;
     pen.setWidth(1);
@@ -300,10 +250,10 @@ void GaugeCar::drawPointerIndicatorR(QPainter *painter)
     painter->restore();
 }
 
-void GaugeCar::drawPointerTriangle(QPainter *painter)
+void Gauge::drawPointerTriangle(QPainter *painter)
 {
     int radius = 10;
-    int offset = 38;
+    int offset = 45;
     painter->save();
     painter->setPen(Qt::NoPen);
     painter->setBrush(pointerColor);
@@ -319,45 +269,65 @@ void GaugeCar::drawPointerTriangle(QPainter *painter)
     painter->restore();
 }
 
-void GaugeCar::drawRoundCircle(QPainter *painter)
+void Gauge::drawRoundCircle(QPainter *painter)
 {
-    int radius = circleWidth + 3;
+    int radius = 25;
     painter->save();
-    painter->setOpacity(0.8);
+    painter->setOpacity(0.6);
     painter->setPen(Qt::NoPen);
     painter->setBrush(pointerColor);
     painter->drawEllipse(-radius, -radius, radius * 2, radius * 2);
     painter->restore();
 }
 
-void GaugeCar::drawCenterCircle(QPainter *painter)
+void Gauge::drawCenterCircle(QPainter *painter)
 {
-    int radius = circleWidth;
+    int radius = 20;
     painter->save();
     painter->setPen(Qt::NoPen);
-    painter->setBrush(centerCircleColor);
+    painter->setBrush(pointerColor);
     painter->drawEllipse(-radius, -radius, radius * 2, radius * 2);
     painter->restore();
 }
 
-void GaugeCar::drawValue(QPainter *painter)
+void Gauge::drawValue(QPainter *painter)
 {
     int radius = 100;
     painter->save();
     painter->setPen(textColor);
 
     QFont font;
-    font.setPixelSize(18);
+    font.setPixelSize(20);
     painter->setFont(font);
 
     QRectF textRect(-radius, -radius, radius * 2, radius * 2);
-    QString strValue = QString("%1").arg((double)currentValue, 0, 'f', precision);
+    QString strValue = QString::number(currentValue, 'f', 0);
     painter->drawText(textRect, Qt::AlignCenter, strValue);
 
     painter->restore();
 }
 
-void GaugeCar::drawOverlay(QPainter *painter)
+void Gauge::drawTitle(QPainter *painter)
+{
+    if (title.isEmpty()) {
+        return;
+    }
+
+    int radius = 100;
+    painter->save();
+    painter->setPen(titleColor);
+
+    QFont font;
+    font.setPixelSize(13);
+    painter->setFont(font);
+
+    QRectF titleRect(-radius, 30, radius * 2, radius - 30);
+    painter->drawText(titleRect, Qt::AlignCenter, title);
+
+    painter->restore();
+}
+
+void Gauge::drawOverlay(QPainter *painter)
 {
     if (!showOverlay) {
         return;
@@ -389,16 +359,18 @@ void GaugeCar::drawOverlay(QPainter *painter)
     painter->restore();
 }
 
-void GaugeCar::updateValue()
+void Gauge::updateValue()
 {
     if (!reverse) {
         if (currentValue >= value) {
+            currentValue = value;
             timer->stop();
         } else {
             currentValue += animationStep;
         }
     } else {
         if (currentValue <= value) {
+            currentValue = value;
             timer->stop();
         } else {
             currentValue -= animationStep;
@@ -408,142 +380,127 @@ void GaugeCar::updateValue()
     this->update();
 }
 
-double GaugeCar::getMinValue() const
+double Gauge::getMinValue() const
 {
     return this->minValue;
 }
 
-double GaugeCar::getMaxValue() const
+double Gauge::getMaxValue() const
 {
     return this->maxValue;
 }
 
-double GaugeCar::getValue() const
+double Gauge::getValue() const
 {
     return this->value;
 }
 
-int GaugeCar::getPrecision() const
-{
-    return this->precision;
-}
-
-int GaugeCar::getScaleMajor() const
+int Gauge::getScaleMajor() const
 {
     return this->scaleMajor;
 }
 
-int GaugeCar::getScaleMinor() const
+int Gauge::getScaleMinor() const
 {
     return this->scaleMinor;
 }
 
-int GaugeCar::getStartAngle() const
+int Gauge::getStartAngle() const
 {
     return this->startAngle;
 }
 
-int GaugeCar::getEndAngle() const
+int Gauge::getEndAngle() const
 {
     return this->endAngle;
 }
 
-bool GaugeCar::getAnimation() const
+bool Gauge::getAnimation() const
 {
     return this->animation;
 }
 
-double GaugeCar::getAnimationStep() const
+double Gauge::getAnimationStep() const
 {
     return this->animationStep;
 }
 
-QColor GaugeCar::getOuterCircleColor() const
+bool Gauge::getShowUserValue() const
 {
-    return this->outerCircleColor;
+    return this->showUserValue;
 }
 
-QColor GaugeCar::getInnerCircleColor() const
+double Gauge::getUserValue() const
 {
-    return this->innerCircleColor;
+    return this->userValue;
 }
 
-QColor GaugeCar::getPieColorStart() const
+QColor Gauge::getUserValueColor() const
 {
-    return this->pieColorStart;
+    return this->userValueColor;
 }
 
-QColor GaugeCar::getPieColorMid() const
+QColor Gauge::getUsedColor() const
 {
-    return this->pieColorMid;
+    return this->usedColor;
 }
 
-QColor GaugeCar::getPieColorEnd() const
+QColor Gauge::getFreeColor() const
 {
-    return this->pieColorEnd;
+    return this->freeColor;
 }
 
-QColor GaugeCar::getCoverCircleColor() const
-{
-    return this->coverCircleColor;
-}
-
-QColor GaugeCar::getScaleColor() const
+QColor Gauge::getScaleColor() const
 {
     return this->scaleColor;
 }
 
-QColor GaugeCar::getPointerColor() const
+QColor Gauge::getPointerColor() const
 {
     return this->pointerColor;
 }
 
-QColor GaugeCar::getCenterCircleColor() const
-{
-    return this->centerCircleColor;
-}
-
-QColor GaugeCar::getTextColor() const
+QColor Gauge::getTextColor() const
 {
     return this->textColor;
 }
 
-bool GaugeCar::getShowOverlay() const
+QColor Gauge::getTitleColor() const
+{
+    return this->titleColor;
+}
+
+QString Gauge::getTitle() const
+{
+    return this->title;
+}
+
+bool Gauge::getShowOverlay() const
 {
     return this->showOverlay;
 }
 
-QColor GaugeCar::getOverlayColor() const
+QColor Gauge::getOverlayColor() const
 {
     return this->overlayColor;
 }
 
-int GaugeCar::getCircleWidth() const
-{
-    return this->circleWidth;
-}
-
-GaugeCar::PieStyle GaugeCar::getPieStyle() const
-{
-    return this->pieStyle;
-}
-
-GaugeCar::PointerStyle GaugeCar::getPointerStyle() const
+Gauge::PointerStyle Gauge::getPointerStyle() const
 {
     return this->pointerStyle;
 }
 
-QSize GaugeCar::sizeHint() const
+QSize Gauge::sizeHint() const
 {
     return QSize(200, 200);
 }
 
-QSize GaugeCar::minimumSizeHint() const
+QSize Gauge::minimumSizeHint() const
 {
     return QSize(50, 50);
 }
 
-void GaugeCar::setRange(double minValue, double maxValue)
+void Gauge::setRange(double minValue, double maxValue)
 {
     //如果最小值大于或者等于最大值则不设置
     if (minValue >= maxValue) {
@@ -564,22 +521,17 @@ void GaugeCar::setRange(double minValue, double maxValue)
     this->update();
 }
 
-void GaugeCar::setRange(int minValue, int maxValue)
-{
-    setRange((double)minValue, (double)maxValue);
-}
-
-void GaugeCar::setMinValue(double minValue)
+void Gauge::setMinValue(double minValue)
 {
     setRange(minValue, maxValue);
 }
 
-void GaugeCar::setMaxValue(double maxValue)
+void Gauge::setMaxValue(double maxValue)
 {
     setRange(minValue, maxValue);
 }
 
-void GaugeCar::setValue(double value)
+void Gauge::setValue(double value)
 {
     //值和当前值一致则无需处理
     if (value == this->value) {
@@ -610,21 +562,12 @@ void GaugeCar::setValue(double value)
     }
 }
 
-void GaugeCar::setValue(int value)
+void Gauge::setValue(int value)
 {
     setValue((double)value);
 }
 
-void GaugeCar::setPrecision(int precision)
-{
-    //最大精确度为 3
-    if (precision <= 3 && this->precision != precision) {
-        this->precision = precision;
-        this->update();
-    }
-}
-
-void GaugeCar::setScaleMajor(int scaleMajor)
+void Gauge::setScaleMajor(int scaleMajor)
 {
     if (scaleMajor > 0 && this->scaleMajor != scaleMajor) {
         this->scaleMajor = scaleMajor;
@@ -632,7 +575,7 @@ void GaugeCar::setScaleMajor(int scaleMajor)
     }
 }
 
-void GaugeCar::setScaleMinor(int scaleMinor)
+void Gauge::setScaleMinor(int scaleMinor)
 {
     if (scaleMinor > 0 && this->scaleMinor != scaleMinor) {
         this->scaleMinor = scaleMinor;
@@ -640,7 +583,7 @@ void GaugeCar::setScaleMinor(int scaleMinor)
     }
 }
 
-void GaugeCar::setStartAngle(int startAngle)
+void Gauge::setStartAngle(int startAngle)
 {
     if (this->startAngle != startAngle) {
         this->startAngle = startAngle;
@@ -648,7 +591,7 @@ void GaugeCar::setStartAngle(int startAngle)
     }
 }
 
-void GaugeCar::setEndAngle(int endAngle)
+void Gauge::setEndAngle(int endAngle)
 {
     if (this->endAngle != endAngle) {
         this->endAngle = endAngle;
@@ -656,7 +599,7 @@ void GaugeCar::setEndAngle(int endAngle)
     }
 }
 
-void GaugeCar::setAnimation(bool animation)
+void Gauge::setAnimation(bool animation)
 {
     if (this->animation != animation) {
         this->animation = animation;
@@ -664,7 +607,7 @@ void GaugeCar::setAnimation(bool animation)
     }
 }
 
-void GaugeCar::setAnimationStep(double animationStep)
+void Gauge::setAnimationStep(double animationStep)
 {
     if (this->animationStep != animationStep) {
         this->animationStep = animationStep;
@@ -672,55 +615,57 @@ void GaugeCar::setAnimationStep(double animationStep)
     }
 }
 
-void GaugeCar::setOuterCircleColor(const QColor &outerCircleColor)
+void Gauge::setShowUserValue(bool showUserValue)
 {
-    if (this->outerCircleColor != outerCircleColor) {
-        this->outerCircleColor = outerCircleColor;
+    if (this->showUserValue != showUserValue) {
+        this->showUserValue = showUserValue;
         this->update();
     }
 }
 
-void GaugeCar::setInnerCircleColor(const QColor &innerCircleColor)
+void Gauge::setUserValue(double userValue)
 {
-    if (this->innerCircleColor != innerCircleColor) {
-        this->innerCircleColor = innerCircleColor;
+    //值小于最小值或者值大于最大值或者值和当前值一致则无需处理
+    if (userValue < minValue || userValue > maxValue) {
+        return;
+    }
+
+    if (this->userValue != userValue) {
+        this->userValue = userValue;
         this->update();
     }
 }
 
-void GaugeCar::setPieColorStart(const QColor &pieColorStart)
+void Gauge::setUserValue(int userValue)
 {
-    if (this->pieColorStart != pieColorStart) {
-        this->pieColorStart = pieColorStart;
+    setUserValue((double)userValue);
+}
+
+void Gauge::setUserValueColor(const QColor &userValueColor)
+{
+    if (this->userValueColor != userValueColor) {
+        this->userValueColor = userValueColor;
         this->update();
     }
 }
 
-void GaugeCar::setPieColorMid(const QColor &pieColorMid)
+void Gauge::setUsedColor(const QColor &usedColor)
 {
-    if (this->pieColorMid != pieColorMid) {
-        this->pieColorMid = pieColorMid;
+    if (this->usedColor != usedColor) {
+        this->usedColor = usedColor;
         this->update();
     }
 }
 
-void GaugeCar::setPieColorEnd(const QColor &pieColorEnd)
+void Gauge::setFreeColor(const QColor &freeColor)
 {
-    if (this->pieColorEnd != pieColorEnd) {
-        this->pieColorEnd = pieColorEnd;
+    if (this->freeColor != freeColor) {
+        this->freeColor = freeColor;
         this->update();
     }
 }
 
-void GaugeCar::setCoverCircleColor(const QColor &coverCircleColor)
-{
-    if (this->coverCircleColor != coverCircleColor) {
-        this->coverCircleColor = coverCircleColor;
-        this->update();
-    }
-}
-
-void GaugeCar::setScaleColor(const QColor &scaleColor)
+void Gauge::setScaleColor(const QColor &scaleColor)
 {
     if (this->scaleColor != scaleColor) {
         this->scaleColor = scaleColor;
@@ -728,7 +673,7 @@ void GaugeCar::setScaleColor(const QColor &scaleColor)
     }
 }
 
-void GaugeCar::setPointerColor(const QColor &pointerColor)
+void Gauge::setPointerColor(const QColor &pointerColor)
 {
     if (this->pointerColor != pointerColor) {
         this->pointerColor = pointerColor;
@@ -736,15 +681,7 @@ void GaugeCar::setPointerColor(const QColor &pointerColor)
     }
 }
 
-void GaugeCar::setCenterCircleColor(const QColor &centerCircleColor)
-{
-    if (this->centerCircleColor != centerCircleColor) {
-        this->centerCircleColor = centerCircleColor;
-        this->update();
-    }
-}
-
-void GaugeCar::setTextColor(const QColor &textColor)
+void Gauge::setTextColor(const QColor &textColor)
 {
     if (this->textColor != textColor) {
         this->textColor = textColor;
@@ -752,7 +689,23 @@ void GaugeCar::setTextColor(const QColor &textColor)
     }
 }
 
-void GaugeCar::setShowOverlay(bool showOverlay)
+void Gauge::setTitleColor(const QColor &titleColor)
+{
+    if (this->titleColor != titleColor) {
+        this->titleColor = titleColor;
+        this->update();
+    }
+}
+
+void Gauge::setTitle(const QString &title)
+{
+    if (this->title != title) {
+        this->title = title;
+        this->update();
+    }
+}
+
+void Gauge::setShowOverlay(bool showOverlay)
 {
     if (this->showOverlay != showOverlay) {
         this->showOverlay = showOverlay;
@@ -760,7 +713,7 @@ void GaugeCar::setShowOverlay(bool showOverlay)
     }
 }
 
-void GaugeCar::setOverlayColor(const QColor &overlayColor)
+void Gauge::setOverlayColor(const QColor &overlayColor)
 {
     if (this->overlayColor != overlayColor) {
         this->overlayColor = overlayColor;
@@ -768,23 +721,7 @@ void GaugeCar::setOverlayColor(const QColor &overlayColor)
     }
 }
 
-void GaugeCar::setCircleWidth(int circleWidth)
-{
-    if (this->circleWidth != circleWidth) {
-        this->circleWidth = circleWidth;
-        this->update();
-    }
-}
-
-void GaugeCar::setPieStyle(const GaugeCar::PieStyle &pieStyle)
-{
-    if (this->pieStyle != pieStyle) {
-        this->pieStyle = pieStyle;
-        this->update();
-    }
-}
-
-void GaugeCar::setPointerStyle(const GaugeCar::PointerStyle &pointerStyle)
+void Gauge::setPointerStyle(const Gauge::PointerStyle &pointerStyle)
 {
     if (this->pointerStyle != pointerStyle) {
         this->pointerStyle = pointerStyle;

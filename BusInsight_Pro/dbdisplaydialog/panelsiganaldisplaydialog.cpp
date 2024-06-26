@@ -1,0 +1,414 @@
+#include "panelsiganaldisplaydialog.h"
+#include "ui_dbdisplaydialog.h"
+#include "databasemanager.h"
+#include "utils.h"
+
+#include <QStandardItemModel>
+#include <QSortFilterProxyModel>
+
+PanelSiganalDisplayDialog::PanelSiganalDisplayDialog(QWidget *parent)
+    : DbDisplayDialog(parent)
+{
+    ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
+
+    // 设置选择模式和行为，目前设置为只选择一个，后续需要选择多个再修改（jyq）
+    ui->treeView->setSelectionMode(QAbstractItemView::SingleSelection);
+    ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
+}
+
+signalInfo PanelSiganalDisplayDialog::getAllSignalInfo(DbDisplayDialog::ChannelFlag flag)
+{
+    resetChnList(getProtocolChannels(flag));
+    return getAllResult();
+}
+
+signalInfo PanelSiganalDisplayDialog::getAllSignalInfo(const Channel &chn)
+{
+    resetChnList(QList<Channel>()<<chn);
+    return getAllResult();
+}
+
+void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname, QString signame, quint32 id)
+{
+    double defaultValue = 0.0;
+
+    auto fillSignalDetails = [&](auto sig, auto id) {
+        sigInfo.m_msgId = id;
+        sigInfo.m_vname = vname;
+        sigInfo.m_sigName = signame;
+        sigInfo.m_valueList = sig->getValueDescriptionTextAll();
+        sigInfo.m_minPhyValue = sig->minimumPhyValue();
+        sigInfo.m_maxPhyValue = sig->maximumPhyValue();
+        defaultValue = sig->rawToPhysicalValue(0);
+
+        if(sigInfo.m_valueList.empty())
+        {
+            QString tmp = QString::number(defaultValue, 'f', 6);
+            sigInfo.m_valueList.append(tmp);
+        }
+        else
+        {
+            sigInfo.defaultText = sig->getValueDescriptionText(defaultValue);
+        }
+    };
+
+    if(vname.contains("CAN"))
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vname);
+        if(!network)
+            return;
+
+        auto sig = network->findSignalByName(signame);
+        if(!sig)
+            return;
+
+        fillSignalDetails(sig, id);
+        sigInfo.m_unit = sig->unit;
+    }
+    else if(vname.contains("FlexRay"))
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vname);
+        if(!network)
+            return;
+
+        auto [sig, frame] = network->findSignalAndFrameByName(signame);
+        if(!sig)
+            return;
+
+        fillSignalDetails(sig, frame->m_slotId);
+        sigInfo.m_unit = sig->m_unit;
+    }
+
+    return;
+}
+
+void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(int mode)
+{
+    m_mode = mode;
+    switch (m_mode)
+    {
+    case 0:
+        setItemsVisibility(0, true);
+        setItemsVisibility(1, false);
+        setItemsVisibility(2, false);
+        setItemsVisibility(3, false);
+        break;
+    case 1:
+        setItemsVisibility(0, false);
+        setItemsVisibility(1, true);
+        setItemsVisibility(2, false);
+        setItemsVisibility(3, false);
+        break;
+    case 2:
+        setItemsVisibility(0, false);
+        setItemsVisibility(1, false);
+        setItemsVisibility(2, true);
+        setItemsVisibility(3, false);
+        break;
+    default:
+        setItemsVisibility(0, true);
+        setItemsVisibility(1, true);
+        setItemsVisibility(2, true);
+        setItemsVisibility(3, true);
+        break;
+    }
+}
+
+void PanelSiganalDisplayDialog::setItemsVisibility(int row1, bool visible)
+{
+    for (int row = 0; row < m_model->rowCount(); ++row)
+    {
+        QStandardItem *item = m_model->item(row, 0)->child(row1,0);
+        if (item)
+        {
+            //递归进行设置子项的可见性
+            setItemAndChildrenVisibility(item, visible);
+        }
+    }
+}
+
+void PanelSiganalDisplayDialog::setItemAndChildrenVisibility(QStandardItem *item, bool visible)
+{
+    if (visible)
+    {
+        item->setFlags(item->flags() | Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+    }
+    else
+    {
+        item->setFlags(item->flags() & ~Qt::ItemIsEnabled & ~Qt::ItemIsSelectable);
+    }
+
+    for (int i = 0; i < item->rowCount(); ++i)
+    {
+        for (int j = 0; j < item->columnCount(); ++j)
+        {
+            QStandardItem *childItem = item->child(i, j);
+            if (childItem)
+            {
+                setItemAndChildrenVisibility(childItem, visible);
+            }
+        }
+    }
+}
+
+StateMap PanelSiganalDisplayDialog::buildModels()
+{
+    StateMap mp ;  //如果m_chnList中有一个加载数据库就为true
+
+    auto &dbObj = AppSingleton<DataBaseManager>::instance();
+    m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Tx Node")<<tr("Id")<<tr("Comment"));
+    for(const auto &chn : m_chnList)
+    {
+        DataBaseLoadState state=dbObj.getDataBaseLoadState(chn);
+        mp[chn]=state;
+        if(state!=Loaded)
+            continue;
+
+        QStandardItem *chnNameItem = new QStandardItem(chn.name);
+        m_model->appendRow(chnNameItem);
+        if(chn.type==Channel::CanChannel)
+        {
+            createCanMessageDispersedItem(chnNameItem);
+            createCanMessageSimulationItem(chnNameItem);
+            createCanMessageSigGroupItem(chnNameItem);
+        }
+        else if(chn.type==Channel::LinChannel)
+        {
+            //后续需要lin panel再添加...
+        }
+        else if(chn.type==Channel::FxrChannel)
+        {
+            createFxrMessageDispersedItem(chnNameItem);
+            createFxrMessageSimulationItem(chnNameItem);
+            createFxrMessageSigGroupItem(chnNameItem);
+//            createFxrSignalItem(chnNameItem);
+        }
+        else Q_ASSERT(false);
+    }
+
+    showEsPanelSiganelDisDialog(m_mode);
+
+    return mp;
+}
+
+//CAN...
+//离散量
+void PanelSiganalDisplayDialog::createCanMessageDispersedItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Discrete Signals");
+    chnNameItem->appendRow(messagesItem);
+    for(const auto &message : network->messages)
+    {
+        QStandardItem *msgItem = new QStandardItem(message.name);
+        messagesItem->appendRow(msgItem);
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
+        for(const auto &sig : message.m_signals)
+        {
+            if(sig.getValueDescriptionTextAll().size() < 2)
+            {
+                continue;
+            }
+            QStandardItem *signalItem = new QStandardItem(sig.name);
+            signalItem->setData(message.id, Qt::UserRole+1);
+            msgItem->appendRow(signalItem);
+        }
+    }
+}
+
+//模拟量
+void PanelSiganalDisplayDialog::createCanMessageSimulationItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Analog Signals");
+    chnNameItem->appendRow(messagesItem);
+    for(const auto &message : network->messages)
+    {
+        QStandardItem *msgItem = new QStandardItem(message.name);
+        messagesItem->appendRow(msgItem);
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
+        for(const auto &sig : message.m_signals)
+        {
+            QStandardItem *signalItem = new QStandardItem(sig.name);
+            signalItem->setData(message.id, Qt::UserRole+1);
+            msgItem->appendRow(signalItem);
+        }
+    }
+}
+
+//信号组
+void PanelSiganalDisplayDialog::createCanMessageSigGroupItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Signal Groups");
+    chnNameItem->appendRow(messagesItem);
+    for(const auto &message : network->messages)
+    {
+        if(message.signalGroups.size() !=0 )
+        {
+            QStandardItem *msgItem = new QStandardItem(message.name);
+            messagesItem->appendRow(msgItem);
+            messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
+            for(const auto &sig : message.signalGroups)
+            {
+                QStandardItem *signalItem = new QStandardItem(sig.name);
+                signalItem->setData(message.id, Qt::UserRole+1);
+                msgItem->appendRow(signalItem);
+                for(const auto &signal : sig.signal)
+                {
+                    QStandardItem *signalGroupItem = new QStandardItem(signal);
+                    signalGroupItem->setData(sig.messageId,Qt::UserRole+1);
+                    signalItem->appendRow(signalGroupItem);
+                }
+            }
+        }
+    }
+}
+
+void PanelSiganalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+    QStandardItem *signalsItem = new QStandardItem("Signals");
+    chnNameItem->appendRow(signalsItem);
+    for(const auto &message : network->messages)
+    {
+        for(const auto &sig : message.m_signals)
+        {
+            QStandardItem *sigItem = new QStandardItem(sig.name);
+            sigItem->setData(message.id, Qt::UserRole+1);
+            signalsItem->appendRow(sigItem);
+            signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
+        }
+    }
+}
+
+//FLEXRAY...
+//离散量
+void PanelSiganalDisplayDialog::createFxrMessageDispersedItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Discrete Signals");
+    chnNameItem->appendRow(messagesItem);
+    for(const auto &message : network->m_frames)
+    {
+        QStandardItem *msgItem = new QStandardItem(message->name());
+        messagesItem->appendRow(msgItem);
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
+        for(const auto &sig : message->m_signals)
+        {
+            if(sig->getValueDescriptionTextAll().size() < 2)
+            {
+                continue;
+            }
+            QStandardItem *signalItem = new QStandardItem(sig->name());
+            signalItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
+            msgItem->appendRow(signalItem);
+        }
+    }
+}
+
+//模拟量
+void PanelSiganalDisplayDialog::createFxrMessageSimulationItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Analog Signals");
+    chnNameItem->appendRow(messagesItem);
+    for(const auto &message : network->m_frames)
+    {
+        QStandardItem *msgItem = new QStandardItem(message->name());
+        messagesItem->appendRow(msgItem);
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
+        for(const auto &sig : message->m_signals)
+        {
+            QStandardItem *signalItem = new QStandardItem(sig->name());
+            signalItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
+            msgItem->appendRow(signalItem);
+        }
+    }
+}
+
+//信号组
+void PanelSiganalDisplayDialog::createFxrMessageSigGroupItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Signal Groups");
+    chnNameItem->appendRow(messagesItem);
+    for(const auto &message : network->m_signalGroups)
+    {
+        if(message->m_signals.size() != 0)
+        {
+            QStandardItem *msgItem = new QStandardItem(message->name());
+            messagesItem->appendRow(msgItem);
+            messagesItem->setChild(msgItem->index().row(),2,new QStandardItem());
+            for(const auto &sig : message->m_signals)
+            {
+                QStandardItem *signalItem = new QStandardItem(sig->name());
+                signalItem->setData(Qt::UserRole+1);
+                msgItem->appendRow(signalItem);
+            }
+        }
+    }
+}
+
+void PanelSiganalDisplayDialog::createFxrSignalItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
+    QStandardItem *signalsItem = new QStandardItem("Signals");
+    chnNameItem->appendRow(signalsItem);
+    for(const auto &message : network->m_frames)
+    {
+        for(const auto &sig : message->m_signals)
+        {
+            QStandardItem *sigItem = new QStandardItem(sig->name());
+            sigItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
+            signalsItem->appendRow(sigItem);
+            signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
+        }
+    }
+}
+
+signalInfo PanelSiganalDisplayDialog::getAllResult()
+{
+    signalInfo sigInfo;
+    if(exec() != QDialog::Accepted)
+        return sigInfo;
+
+    QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
+
+    QString vname;
+    QString signame;
+    quint32 id = 0;
+
+    for(const auto &index : indexes)
+    {
+        if(index.column() != 0)
+            continue;
+
+        QModelIndex sourceIndex = m_sortModel->mapToSource(index);
+        if(!sourceIndex.isValid())
+            continue;
+
+        QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
+        if(!sourceIndexC0.isValid())
+            continue;
+
+        QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
+        QVariant var = item->data(Qt::UserRole + 1);
+        if(!var.isValid())
+            continue;
+
+        QStandardItem *p = item->parent();
+        while(p != nullptr)
+        {
+            vname = p->text();
+            p = p->parent();
+        }
+
+        // 获取信号名称和ID
+        signame = sourceIndexC0.data().toString();
+        id = var.value<quint32>();
+    }
+
+    fillSignalInfo(sigInfo, vname, signame, id);
+    return sigInfo;
+}

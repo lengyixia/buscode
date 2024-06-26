@@ -18,13 +18,14 @@ void PanelWidgetBase::setModuleName(const QString &moduleName)
 void PanelWidgetBase::setText(const QString &text)
 {
     m_text=text;
-    sabug<<"m_text:"<<m_text;
 }
 
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 {
     if(m_isMousePress==true)
+    {
         move(mapToParent(event->pos())-m_mousePoint);
+    }
     else
     {
         QWidget::mouseMoveEvent(event);
@@ -52,13 +53,16 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
     }
 }
 
-void PanelWidgetBase::addPropToEditor()
+void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
-    mp_editor->setWindowTitle(m_moduleName);
-    mp_editor->addStr(tr("Module Name"),m_moduleName);
-    mp_editor->addStr(tr("Text"),m_text);
-    mp_editor->addColor(tr("Text Color"),m_textColor);
-    mp_editor->addInt(tr("Width"),width());
-    mp_editor->addInt(tr("Height"),height());
+    editor->setWindowIcon(QIcon(":/ICON/addSignal.png"));
+    editor->setWindowTitle(m_text);
+    editor->insertSplitLine(tr("BasicSettings"));
+    editor->editStr(tr("Module Name"),m_moduleName,true);
+    editor->editStr(tr("Signal"),m_signal);
+    editor->editStr(tr("Text"),m_text);
+    editor->editColor(tr("Text Color"),m_textColor);
+    editor->editInt(tr("Width"),width(),10);
+    editor->editInt(tr("Height"),height(),10);
 }
 

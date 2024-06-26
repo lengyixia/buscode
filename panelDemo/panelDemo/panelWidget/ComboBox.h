@@ -1,7 +1,7 @@
 #pragma once
 #include"PanelWidgetBase.h"
 #include <QWidget>
-
+#include<QComboBox>
 namespace Ui {
 class ComboBox;
 }
@@ -12,15 +12,17 @@ class ComboBox : public PanelWidgetBase
 
 public:
     explicit ComboBox(QWidget *parent = nullptr);
+    void setText(const QString &text) override;
     ~ComboBox();
-
 protected:
     void mousePressEvent(QMouseEvent *event) override;
 
 private:
     Ui::ComboBox *ui;
+    static int cm_widgetCount;
+    void addPropToEditor(PanelPropertyEditorDialog *editor) override;
 
-signals:
-    void removeItem();
+private slots:
+//    void onComboBoxIndexChanged();
 };
 

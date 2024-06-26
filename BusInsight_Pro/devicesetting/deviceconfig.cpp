@@ -539,6 +539,7 @@ void DeviceConfig::on_btnSaveConfig_clicked()
     QByteArray resp0{(char*)callbackArray0,(int)arrayLen0};
     resp0.chop(10);
     resp0.remove(0,3);
+     //QString fileName = QFileDialog::getSaveFileName(this, tr("Save Config File"), QDir::currentPath(), tr("配置文件 (*.cfg);;所有文件(*.*)"));
     QString fileName = QFileDialog::getSaveFileName(this, tr("Save Config File"), QDir::currentPath(), tr("Document files (*.cfg);;All files(*.*)"));
     if (fileName.isEmpty())
         return;
@@ -1060,26 +1061,24 @@ void DeviceConfig::configureCyclicMessage()
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
 
         //周期性消息使能下发e2e结果
-        if(type == Channel::CanChannel)
+        if (type == Channel::CanChannel)
         {
-            wb_uint8_t* crcValue = nullptr;
             QByteArray res;
-            int isE2e = getPackageCb(ui->tblPeriodicMsg->cellWidget(i,6))->isChecked() ? 1 : 0;
-            if(isE2e)
-            {
-                e2eVerification(res,dataBa,txMsg.m_Id.canId);
-                wb_uint8_t* crcValueArray = new wb_uint8_t[res.size()];
-                memcpy(crcValueArray, res.constData(), res.size());
-                crcValue = crcValueArray;
-            }
-            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << res.size() << res.toHex(' ');
-            ret = wbSetCycleMsgE2EOptionInHw(rChnName.toLatin1().data(),i,isE2e,crcValue);
-            if(ret != SUCCESS) qDebug() << __LINE__ << ret;
+            int isE2e = getPackageCb(ui->tblPeriodicMsg->cellWidget(i, 6))->isChecked() ? 1 : 0;
 
-            if(crcValue != nullptr)
+            if (isE2e)
             {
-                delete [] crcValue;
-                crcValue = nullptr;
+                e2eVerification(res, dataBa, txMsg.m_Id.canId);
+            }
+
+            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << res.size() << res.toHex(' ');
+
+            const wb_uint8_t* crcValue = isE2e ? reinterpret_cast<const wb_uint8_t*>(res.constData()) : nullptr;
+            ret = wbSetCycleMsgE2EOptionInHw(reinterpret_cast<const wb_int8_t*>(rChnName.toLatin1().data()), i, isE2e, const_cast<wb_uint8_t*>(crcValue));
+
+            if (ret != SUCCESS)
+            {
+                qDebug() << __LINE__ << ret;
             }
         }
 
@@ -3213,40 +3212,42 @@ void DeviceConfig::on_selfNegotiatingCheck_clicked()
 
 void DeviceConfig::showGateWaySettingItem()
 {
-    ui->label_2->show();
-    ui->le_TestIp1->show();
-    ui->le_TestIp1_2->show();
-    ui->le_TestIp1_3->show();
-    ui->le_TestIp1_4->show();
-    ui->label_58->show();
-    ui->label_59->show();
-    ui->label_60->show();
-    ui->label_33->show();
-    ui->lineMask->show();
-    ui->lineMask_2->show();
-    ui->lineMask_3->show();
-    ui->lineMask_4->show();
-    ui->label_65->show();
-    ui->label_77->show();
-    ui->label_78->show();
+    ui->groupBox_4->show();
+//    ui->label_2->show();
+//    ui->le_TestIp1->show();
+//    ui->le_TestIp1_2->show();
+//    ui->le_TestIp1_3->show();
+//    ui->le_TestIp1_4->show();
+//    ui->label_58->show();
+//    ui->label_59->show();
+//    ui->label_60->show();
+//    ui->label_33->show();
+//    ui->lineMask->show();
+//    ui->lineMask_2->show();
+//    ui->lineMask_3->show();
+//    ui->lineMask_4->show();
+//    ui->label_65->show();
+//    ui->label_77->show();
+//    ui->label_78->show();
 }
 
 void DeviceConfig::hideGateWaySettingItem()
 {
-    ui->label_2->hide();
-    ui->le_TestIp1->hide();
-    ui->le_TestIp1_2->hide();
-    ui->le_TestIp1_3->hide();
-    ui->le_TestIp1_4->hide();
-    ui->label_58->hide();
-    ui->label_59->hide();
-    ui->label_60->hide();
-    ui->label_33->hide();
-    ui->lineMask->hide();
-    ui->lineMask_2->hide();
-    ui->lineMask_3->hide();
-    ui->lineMask_4->hide();
-    ui->label_65->hide();
-    ui->label_77->hide();
-    ui->label_78->hide();
+     ui->groupBox_4->hide();
+//    ui->label_2->hide();
+//    ui->le_TestIp1->hide();
+//    ui->le_TestIp1_2->hide();
+//    ui->le_TestIp1_3->hide();
+//    ui->le_TestIp1_4->hide();
+//    ui->label_58->hide();
+//    ui->label_59->hide();
+//    ui->label_60->hide();
+//    ui->label_33->hide();
+//    ui->lineMask->hide();
+//    ui->lineMask_2->hide();
+//    ui->lineMask_3->hide();
+//    ui->lineMask_4->hide();
+//    ui->label_65->hide();
+//    ui->label_77->hide();
+//    ui->label_78->hide();
 }

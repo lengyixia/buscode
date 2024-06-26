@@ -49,6 +49,8 @@
 #include "wizbus_error.h"
 #include "wizbus_ethernet.h"
 
+//panel
+#include"PanelWindow.h"
 extern bool isChinese;
 int MainWindow::cannums=0;
 int MainWindow::linnums=0;
@@ -1023,7 +1025,8 @@ void MainWindow::newReplayWindow()
 void MainWindow::newCanPanelWindow()
 {
     QString windowName = tr("CAN Panel Window %1").arg(m_panelNum);
-    CanPanelWidget *c = new CanPanelWidget;
+    //CanPanelWidget *c = new CanPanelWidget;
+    auto c=new PanelWindow;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
     createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
 }

@@ -39,14 +39,14 @@ private:
     QPoint m_mousePoint;     // 鼠标当前位置点
     bool m_isMousePress;      // 鼠标是否按下
     float m_pi=3.1415926;
-
-    void addPropToEditor() override;
+    QMap<QString,int> m_valuePosMap={{tr("Outside"),0},{tr("Inside"),1}};
+    QMap<QString,int> m_orientationMap={{tr("Horizontal"),0},{tr("Vertical"),1}};
+    void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     inline QString color2String(const QColor &color,const QString &colorFormat);
 
 protected:
     void mousePressEvent(QMouseEvent *event) override;
 
-signals:
-    void removeItem();
+
 };
 

@@ -1,7 +1,8 @@
 #pragma once
 #include"PanelScene.h"
 #include"panelWidget/PanelWidgetBase.h"
-#include <QMainWindow>
+#include<QMainWindow>
+#include<QTreeWidgetItem>
 
 namespace Ui {
 class PanelWindow;
@@ -10,7 +11,6 @@ class PanelWindow;
 class PanelWindow : public QMainWindow
 {
     Q_OBJECT
-
 public:
     explicit PanelWindow(QWidget *parent = nullptr);
     ~PanelWindow();
@@ -21,8 +21,6 @@ private:
     QAction *m_loadAct = nullptr;
     QAction *m_saveAct = nullptr;
     PanelScene *scene = nullptr;
-    //PanelWidgetBase base;
-
     void initToolBar();
     void initDockWidget();
 
@@ -30,5 +28,6 @@ private slots:
     void onRunActTriggered();
     void onLoadActTriggered();
     void on_action_Show_triggered();
+    void on_actionClearAll_triggered();
 };
 
