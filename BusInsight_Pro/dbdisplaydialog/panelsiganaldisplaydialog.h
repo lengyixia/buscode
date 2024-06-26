@@ -35,7 +35,7 @@ public:
     void setItemAndChildrenVisibility(QStandardItem *item, bool visible);
 
 protected:
-    bool buildModels() override;
+    StateMap buildModels() override;
 
 private:
     void createCanMessageDispersedItem(QStandardItem *chnNameItem);

@@ -15,7 +15,7 @@ public:
     QString getNodeName(const Channel &chn);
 
 protected:
-    bool buildModels() override;
+    StateMap buildModels() override;
 
 private:
     void createCanNodeItem(QStandardItem *chnNameItem);

@@ -30,10 +30,6 @@ void StaClientPrivate::init(int sd)
 
     m_descriptor = sd;
     m_sAddress = q->peerAddress().toString() + ":" + QString::number(q->peerPort());
-#ifndef F_NO_DEBUG
-    QLOG_DEBUG() << QObject::tr("m_sAddress = %1").arg(m_sAddress);
-#endif
-
     QObject::connect(q_ptr, &StaClient::readyRead, this, &StaClientPrivate::_q_dataRecived);
     QObject::connect(q_ptr, &StaClient::disconnected, this, &StaClientPrivate::_q_disconnected);
 }

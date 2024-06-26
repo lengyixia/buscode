@@ -17,7 +17,7 @@ public:
     std::tuple<bool,QString,QString,FibexFrameKey> getMessage(const Channel &chn);
 
 protected:
-    bool buildModels() override;
+    StateMap buildModels() override;
 
 private:
     void createFxrMessagesItem(QStandardItem *chnNameItem);

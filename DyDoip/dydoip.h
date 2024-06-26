@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 //初始化
-void DYDOIP_EXPORT doIpInit();
+void DYDOIP_EXPORT doIpInit(bool isIpV6);
 //程序结束时调用
 void DYDOIP_EXPORT dopIpExit();
 
@@ -21,8 +21,7 @@ void DYDOIP_EXPORT setDoipAddress(int srcAddr,int targetAddr);
  * @param port
  */
 void DYDOIP_EXPORT setUdpWorkMode(int type,char* address=nullptr,int port=13400);
-
-int DYDOIP_EXPORT requestVehicleId();
+int  DYDOIP_EXPORT requestVehicleId();
 
 int DYDOIP_EXPORT getDeviceInfo(VehicleInfo* info);
 
@@ -30,6 +29,7 @@ int DYDOIP_EXPORT sendRequestWaitResponse(int serviceId,//服务id
                                           char* requestData,//请求的数据
                                           int requestDataLen,//请求的数据长度
                                           int * ackType, //响应类型
+                                          int * nackCode,//响应类型
                                           char* response,//接收回复数据的数组
                                           int responseLen,//数组长度
                                           int* realResponseLen//实际回复的长度

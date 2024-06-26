@@ -97,6 +97,10 @@ private:
     void creatMMapWritePort(int port);
     StaServer* creatServer(int port,bool chooseOther);
     void readLogSettings();
+
+    /// @date: 2024.06.26 change by mahg
+    /// @brief:添加状态栏动态显示功能
+    QTimer* statusDisTimer;
 };
 
 #endif // MAINWINDOW_H

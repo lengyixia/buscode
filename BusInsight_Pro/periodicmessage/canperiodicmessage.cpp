@@ -138,43 +138,23 @@ void CanPeriodicMessage::sendMessage()
 {
     TxDataMessage message;
     message.m_Id.canId = m_id;
-    message.dataLen = m_message.count();
-    message.data = (wb_uint8_t*)m_message.data();
     message.option.CanOption.option = 0;
     if(m_fd) message.option.CanOption.option |= 1<<7;
     if(m_brs) message.option.CanOption.option |= 1<<6;
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
 
-    /// @date: 2024.06.03 change by jyq
-    /// @brief:增加can的e2e crc16算法
-    QString channel = realChannel;
-    int index = channel.indexOf("CAN");
-    if (index != -1) {
-        channel.insert(index + 3, "-"); // 在 "CAN" 后插入 "-"
-    }
-
-    auto rawData = QByteArray(reinterpret_cast<const char*>(message.data), message.dataLen);
-    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(channel);
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_chnName);
     if(network)
     {
-
-        network->e2eVerification(message.m_Id.canId,rawData,AppSingleton<ProjectObject>::instance().e2ePram.poly,
+        network->e2eVerification(message.m_Id.canId,m_message,AppSingleton<ProjectObject>::instance().e2ePram.poly,
                                  AppSingleton<ProjectObject>::instance().e2ePram.init,
                                  AppSingleton<ProjectObject>::instance().e2ePram.xorout);
 
-        message.dataLen = rawData.length();
-        message.data = new wb_uint8_t[rawData.size()];
-        memcpy(message.data, rawData.constData(), rawData.size());
     }
 
+    message.data = (wb_uint8_t*)m_message.data();
+    message.dataLen = m_message.count();
     wbSendMsg(realChannel.toLatin1().data(),&message);
-
-    if (network)
-    {
-        delete[] message.data;
-    }
-
-//    wbSendMsg(realChannel.toLatin1().data(),&message);
 
     ++CanStatisticsData::allSendCounts[m_canIdx];
 

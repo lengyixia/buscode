@@ -28,6 +28,7 @@ public:
     QString getVirualName(const QString &rName);
     QString getRealName(const QString &vName);
     QMap<QString,QString> getDevConnMap();
+    bool checkRealPortValid(Channel::ChannelType tp,const QString& name);
 
 signals:
     void realChnNumChanged();

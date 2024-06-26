@@ -24,7 +24,9 @@ QWidget *LinMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         /// @date: 2024.05.30 change by jyq
         /// @brief:增加输入限制
         QLineEdit *lineEdit = new QLineEdit(parent);
-        QRegularExpressionValidator *validator = new QRegularExpressionValidator(QRegularExpression("^[0-3][0-9a-fA-F]*$"), lineEdit);
+        /// @date: 2024.06.26 change by mahg
+        /// @brief:增加validate过滤种类，不把输入限制的太死
+        QRegularExpressionValidator *validator = new QRegularExpressionValidator(QRegularExpression("([0-9a-fA-F])|(^[0-3][0-9a-fA-F])|(0x[0-9a-fA-F])|(0X[0-9a-fA-F])|(0x[0-3][0-9a-fA-F])|(0X[0-3][0-9a-fA-F])"), lineEdit);
         lineEdit->setValidator(validator);
         editor = lineEdit;
 
