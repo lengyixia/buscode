@@ -117,8 +117,8 @@ QColor ProgressBar::getIndicatorColor() const
 void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->editEnum(tr("Value Pos"),tr("Inside"),QStringList()<<tr("Outside")<<tr("Inside"));
-    editor->editEnum(tr("Orientation"),tr("Horizontal"),QStringList()<<tr("Horizontal")<<tr("Vertical"));
+    editor->editEnum(tr("Value Pos"),tr("Inside"),m_valuePosMap);
+    editor->editEnum(tr("Orientation"),tr("Horizontal"),m_orientationMap);
     editor->editInt(tr("Decimal Place"),m_decimalPlace,1,0,6);
     editor->editColor(tr("Indicator Color"),m_indicatorColor);
 }
