@@ -1,18 +1,15 @@
-#include "PanelWindow.h"
+#include"PanelWindow.h"
 #include"GlobalDefine.h"
-#include "ui_PanelWindow.h"
+#include"ui_PanelWindow.h"
 #include<QToolBar>
 
-PanelWindow::PanelWindow(QWidget *parent) :
-    QMainWindow(parent),
+PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
     ui(new Ui::PanelWindow)
 {
     ui->setupUi(this);
 
     initToolBar();
     initDockWidget();
-
-
 }
 
 PanelWindow::~PanelWindow()
@@ -37,11 +34,11 @@ void PanelWindow::initDockWidget()
     auto progressBarItem=new QTreeWidgetItem(QStringList()<<tr("ProgressBar"),(int)ModuleType::ProgressBar);
     ui->treeWidget->topLevelItem(1)->insertChild(0,progressBarItem);
 
-    auto LedDisplay = new QTreeWidgetItem(QStringList() << tr("LED"),(int)ModuleType::LED);
-    ui->treeWidget->topLevelItem(1)->insertChild(0,LedDisplay);
+    auto ledDisplay = new QTreeWidgetItem(QStringList() << tr("LED"),(int)ModuleType::LED);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,ledDisplay);
 
-    auto PictureDisplay=new QTreeWidgetItem(QStringList()<<tr("Picture"),(int)ModuleType::Picture);
-    ui->treeWidget->topLevelItem(1)->insertChild(0,PictureDisplay);
+    auto pictureDisplay=new QTreeWidgetItem(QStringList()<<tr("Picture"),(int)ModuleType::Picture);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,pictureDisplay);
 
     ui->treeWidget->expandAll();
 }

@@ -21,7 +21,6 @@ SOURCES += \
     PanelPropertyEditorDialog.cpp \
     PanelScene.cpp \
     PanelWindow.cpp \
-    basicsettingdialog.cpp \
     lasaLog.cpp \
     main.cpp \
     panelWidget/ComboBox.cpp \
@@ -29,7 +28,6 @@ SOURCES += \
     panelWidget/Picture.cpp \
     panelWidget/ProgressBar.cpp \
     panelWidget/edge.cpp \
-    panelWidget/gaugecar.cpp \
     panelWidget/ledbutton.cpp \
     panelWidget/pixtiem.cpp
 
@@ -41,14 +39,12 @@ HEADERS += \
     PanelPropertyEditorDialog.h \
     PanelScene.h \
     PanelWindow.h \
-    basicsettingdialog.h \
     lasaLog.h \
     panelWidget/ComboBox.h \
     panelWidget/PanelWidgetBase.h \
     panelWidget/Picture.h \
     panelWidget/ProgressBar.h \
     panelWidget/edge.h \
-    panelWidget/gaugecar.h \
     panelWidget/ledbutton.h \
     panelWidget/pixtiem.h
 

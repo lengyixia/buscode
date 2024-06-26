@@ -13,7 +13,7 @@ class PanelScene;
 class Edge
 {
 public:
-    Edge(PanelScene *scene, GraphicItem *startItem, GraphicItem *endItem);
+    explicit Edge(PanelScene *scene, GraphicItem *startItem, GraphicItem *endItem);
     void store();
     void updatePositions();
     void remove();
@@ -63,13 +63,13 @@ protected:
 
 private:
     Edge *edge_wrap;
-    float width;
-    QPointF pos_src;
-    QPointF pos_dst;
-    QPen m_pen;
-    QPen m_pen_dragging;
-    QPen m_mark_pen;
-    QBrush m_mark_brush;
+    float width=3.0;
+    QPointF pos_src=QPointF(0,0);
+    QPointF pos_dst=QPointF(0,0);
+    QPen m_pen=QColor("#000");
+    QPen m_pen_dragging=QColor("#000");
+    QPen m_mark_pen=QPen(Qt::green);
+    QBrush m_mark_brush=QBrush(Qt::SolidPattern);
 };
 
 #endif // EDGE_H

@@ -22,12 +22,16 @@ GraphicItem::GraphicItem(QGraphicsScene *scene,QGraphicsItem *parent)
     setFlag(QGraphicsItem::ItemIsMovable);
 }
 
-void GraphicItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
+void GraphicItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
+{
     QGraphicsPixmapItem::mouseMoveEvent(event);
-    if (isSelected()) {
-        for (auto *item : m_scene->items()) {
+    if (isSelected())
+    {
+        for (auto *item : m_scene->items())
+        {
             GraphicEdge *edge = dynamic_cast<GraphicEdge *>(item);
-            if (edge) {
+            if (edge)
+            {
                 edge->getEdge()->updatePositions();
             }
         }
@@ -230,7 +234,8 @@ void GraphicsProxyWidget::mousePressEvent(QGraphicsSceneMouseEvent *event)
         }
         else
         {
-            if (auto alienWidget = widget()->childAt(pos.toPoint()))
+            auto alienWidget = widget()->childAt(pos.toPoint());
+            if (alienWidget!=nullptr)
             {
                 QGraphicsProxyWidget::mousePressEvent(event);
                 grabbedByWidget = true;
@@ -246,7 +251,6 @@ void GraphicsProxyWidget::mousePressEvent(QGraphicsSceneMouseEvent *event)
 
 void GraphicsProxyWidget::hoverMoveEvent(QGraphicsSceneHoverEvent *event)
 {
-
     if (isResizing || (IsInResizeArea(event->pos()) && isSelected()))
     {
         setCursor(Qt::SizeFDiagCursor);
@@ -262,7 +266,6 @@ void GraphicsProxyWidget::hoverMoveEvent(QGraphicsSceneHoverEvent *event)
             setCursor(Qt::ArrowCursor);
 
         QGraphicsProxyWidget::hoverMoveEvent(event);
-
     }
 }
 
@@ -284,10 +287,13 @@ void GraphicsProxyWidget::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
         if (grabbedByWidget)
             return;
         QGraphicsItem::mouseMoveEvent(event);
-        if (isSelected()) {
-            for (auto *item : m_scene->items()) {
+        if (isSelected())
+        {
+            for (auto *item : m_scene->items())
+            {
                 GraphicEdge *edge = dynamic_cast<GraphicEdge *>(item);
-                if (edge) {
+                if (edge)
+                {
                     edge->getEdge()->updatePositions();
                 }
             }
@@ -311,7 +317,8 @@ void GraphicsProxyWidget::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 
 void GraphicsProxyWidget::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)
 {
-    if (auto alienWidget = widget()->childAt(event->pos().toPoint()))
+    auto alienWidget = widget()->childAt(event->pos().toPoint());
+    if (alienWidget!=nullptr)
     {
         QGraphicsProxyWidget::mouseDoubleClickEvent(event);
         grabbedByWidget = true;
@@ -331,18 +338,3 @@ bool GraphicsProxyWidget::IsInResizeArea(const QPointF &pos)
     return (pos.x() - itemSize.width() + g_cResizePos[0]) > (itemSize.height() - pos.y());
 }
 
-void CustomGraphicsProxyWidget::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)
-{
-    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
-    if (m_dialog->exec() == QDialog::Accepted) {
-        bool checkboxChecked = m_dialog->isCheckboxChecked();
-        int sliderValue = m_dialog->getSliderValue();
-        int index1 = m_dialog->getComboboxIndex();
-        int index2 = m_dialog->getCombobox2Index();
-
-        m_widget->setPieStyle((GaugeCar::PieStyle)index2);
-        m_widget->setPointerStyle((GaugeCar::PointerStyle)index1);
-        m_widget->setAnimation(checkboxChecked);
-        m_widget->setValue(sliderValue);
-    }
-}
