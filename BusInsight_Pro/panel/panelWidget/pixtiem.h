@@ -6,7 +6,7 @@
 #include <QGraphicsScene>
 #include <QGraphicsProxyWidget>
 #include <QInputDialog>
-#include "panel/PanelScene.h"
+#include "PanelScene.h"
 #include "edge.h"
 
 class GraphicItem : public QGraphicsPixmapItem

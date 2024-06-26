@@ -4,7 +4,7 @@
 #include <QGraphicsPathItem>
 #include <QPen>
 #include "pixtiem.h"
-#include "panel/PanelScene.h"
+#include "PanelScene.h"
 
 class GraphicEdge;
 class GraphicItem;

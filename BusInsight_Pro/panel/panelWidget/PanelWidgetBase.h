@@ -4,8 +4,8 @@
 #include<QPointer>
 #include<QMouseEvent>
 #include<QMenu>
-#include"panel/PanelPropertyEditorDialog.h"
-#include"panel/GlobalDefine.h"
+#include"PanelPropertyEditorDialog.h"
+#include"GlobalDefine.h"
 
 class PanelWidgetBase: public QWidget
 {

@@ -1,6 +1,6 @@
 #pragma once
-#include"panel/PanelPropertyEditorDialog.h"
-#include"panel/panelWidget/PanelWidgetBase.h"
+#include"PanelPropertyEditorDialog.h"
+#include"panelWidget/PanelWidgetBase.h"
 #include<QWidget>
 #include<QPointer>
 
