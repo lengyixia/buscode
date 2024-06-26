@@ -1061,26 +1061,24 @@ void DeviceConfig::configureCyclicMessage()
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
 
         //周期性消息使能下发e2e结果
-        if(type == Channel::CanChannel)
+        if (type == Channel::CanChannel)
         {
-            wb_uint8_t* crcValue = nullptr;
             QByteArray res;
-            int isE2e = getPackageCb(ui->tblPeriodicMsg->cellWidget(i,6))->isChecked() ? 1 : 0;
-            if(isE2e)
-            {
-                e2eVerification(res,dataBa,txMsg.m_Id.canId);
-                wb_uint8_t* crcValueArray = new wb_uint8_t[res.size()];
-                memcpy(crcValueArray, res.constData(), res.size());
-                crcValue = crcValueArray;
-            }
-            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << res.size() << res.toHex(' ');
-            ret = wbSetCycleMsgE2EOptionInHw(rChnName.toLatin1().data(),i,isE2e,crcValue);
-            if(ret != SUCCESS) qDebug() << __LINE__ << ret;
+            int isE2e = getPackageCb(ui->tblPeriodicMsg->cellWidget(i, 6))->isChecked() ? 1 : 0;
 
-            if(crcValue != nullptr)
+            if (isE2e)
             {
-                delete [] crcValue;
-                crcValue = nullptr;
+                e2eVerification(res, dataBa, txMsg.m_Id.canId);
+            }
+
+            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << res.size() << res.toHex(' ');
+
+            const wb_uint8_t* crcValue = isE2e ? reinterpret_cast<const wb_uint8_t*>(res.constData()) : nullptr;
+            ret = wbSetCycleMsgE2EOptionInHw(reinterpret_cast<const wb_int8_t*>(rChnName.toLatin1().data()), i, isE2e, const_cast<wb_uint8_t*>(crcValue));
+
+            if (ret != SUCCESS)
+            {
+                qDebug() << __LINE__ << ret;
             }
         }
 

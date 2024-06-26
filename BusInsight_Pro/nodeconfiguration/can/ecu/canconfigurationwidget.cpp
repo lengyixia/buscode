@@ -233,7 +233,7 @@ void CanConfigurationWidget::onUpdateMsgModel(CanPeriodicMessage* msg,bool updat
         /// @brief:python 发送数据修改
         if(m_periodicMessages[i]->getId() == msg->getId())
         {
-            m_periodicMessages[i] = msg;
+//            m_periodicMessages[i] = msg;
             flag = true;
             break;
         }
