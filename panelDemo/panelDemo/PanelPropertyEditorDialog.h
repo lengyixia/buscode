@@ -45,6 +45,6 @@ private:
 //    QMap<QString, QString> propertyMap; // 用于存储propName和value的映射关系
 signals:
     void propertyChanged(const QString&,const QString& nmae);
-    void imagePathChanged(const QString &path);
+//    void imagePathChanged(const QString &path);
 };
 

@@ -79,7 +79,7 @@ void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
     }
-    else if(propName==tr("Path"))
+    else if(propName==tr("Image"))
     {
         auto pictureButton=new QPushButton(tr("path"),ui->tableWidget);
         connect(pictureButton,&QPushButton::clicked,[=]()
@@ -91,6 +91,23 @@ void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &
 
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,pictureButton);
+    }
+    else if(propName==tr("Transparency"))
+    {
+
+        // 初始化QSlider并设置其范围和值变化时的响应
+        auto transparencySlider = new QSlider(Qt::Horizontal, ui->tableWidget);
+        transparencySlider->setMinimum(0); // 0% 透明度
+        transparencySlider->setMaximum(100); // 100% 透明度（即完全不透明）
+        transparencySlider->setValue(100); // 默认完全不透明
+        connect(transparencySlider, &QSlider::valueChanged, [=](int value)
+        {
+            double opacity = static_cast<double>(value) / 100.0; // 将百分比转换为0.0-1.0的范围
+            auto tmp=propName;
+            mp_module->setProperty(tmp.remove(' ').toLatin1().data(), opacity);
+
+        });
+        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,transparencySlider);
     }
     else
     {

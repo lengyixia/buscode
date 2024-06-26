@@ -1,0 +1,66 @@
+QT       += core gui
+
+greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
+
+CONFIG += c++11
+
+# The following define makes your compiler emit warnings if you use
+# any Qt feature that has been marked deprecated (the exact warnings
+# depend on your compiler). Please consult the documentation of the
+# deprecated API in order to know how to port your code away from it.
+DEFINES += QT_DEPRECATED_WARNINGS
+
+# You can also make your code fail to compile if it uses deprecated APIs.
+# In order to do so, uncomment the following line.
+# You can also select to disable deprecated APIs only up to a certain version of Qt.
+#DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
+
+SOURCES += \
+    DragableTreeWidget.cpp \
+    DropableGraphicsView.cpp \
+    PanelPropertyEditorDialog.cpp \
+    PanelScene.cpp \
+    PanelWindow.cpp \
+    lasaLog.cpp \
+    main.cpp \
+    panelWidget/ComboBox.cpp \
+    panelWidget/PanelWidgetBase.cpp \
+    panelWidget/Picture.cpp \
+    panelWidget/ProgressBar.cpp \
+    panelWidget/edge.cpp \
+    panelWidget/ledbutton.cpp \
+    panelWidget/pixtiem.cpp
+
+
+HEADERS += \
+    DragableTreeWidget.h \
+    DropableGraphicsView.h \
+    GlobalDefine.h \
+    PanelPropertyEditorDialog.h \
+    PanelScene.h \
+    PanelWindow.h \
+    lasaLog.h \
+    panelWidget/ComboBox.h \
+    panelWidget/PanelWidgetBase.h \
+    panelWidget/Picture.h \
+    panelWidget/ProgressBar.h \
+    panelWidget/edge.h \
+    panelWidget/ledbutton.h \
+    panelWidget/pixtiem.h
+
+
+FORMS += \
+    PanelPropertyEditorDialog.ui \
+    PanelWindow.ui \
+    panelWidget/ComboBox.ui \
+    panelWidget/Picture.ui \
+    panelWidget/ProgressBar.ui \
+    panelWidget/ledbutton.ui
+
+# Default rules for deployment.
+qnx: target.path = /tmp/$${TARGET}/bin
+else: unix:!android: target.path = /opt/$${TARGET}/bin
+!isEmpty(target.path): INSTALLS += target
+
+RESOURCES += \
+    ICON.qrc

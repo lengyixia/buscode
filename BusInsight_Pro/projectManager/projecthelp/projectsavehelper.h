@@ -11,6 +11,7 @@
 #include "mainwindow.h"
 #include "diagnosewindow.h"
 #include "workwindowmanager.h"
+#include"PanelWindow.h"
 
 class TracePage;
 class GraphicWidget;
@@ -75,6 +76,7 @@ private:
     void addWidget(FxrPanelWidget *w);
     void addWidget(ReplayCanWidget *w);
     void addWidget(DiagnoseWindow *w);
+    void addWidget(PanelWindow *w);
 
     void removeWidget(TracePage *w);
     void removeWidget(GraphicWidget *w);
@@ -90,6 +92,7 @@ private:
     void removeWidget(FxrPanelWidget *w);
     void removeWidget(ReplayCanWidget *w);
     void removeWidget(DiagnoseWindow *w);
+    void removeWidget(PanelWindow *w);
 
 private:
     //void saveMainWindow();
@@ -135,6 +138,7 @@ private:
     QList<FxrPanelWidget*> m_fxrPanelList;
     QList<ReplayCanWidget*> m_replayList;
     QList<DiagnoseWindow*> m_diagnoseList;
+    QList<PanelWindow*> m_panelList;
 
     WorkWindowManager m_workWindowManager;
     QList<QMdiArea*> m_workAreaList;    //按界面顺序存储area
