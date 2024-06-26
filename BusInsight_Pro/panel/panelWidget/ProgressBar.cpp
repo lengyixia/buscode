@@ -150,11 +150,18 @@ void ProgressBar::mousePressEvent(QMouseEvent *event)
         QMenu menu;
         menu.addAction(tr("Configure"),[&]()
         {
-            PanelPropertyEditorDialog editor(this);
-            addPropToEditor(&editor);
-            editor.move(QCursor::pos());
-            editor.resize(300,600);
-            editor.exec();
+            auto editor=new PanelPropertyEditorDialog(this);
+            connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
+                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
+            addPropToEditor(editor);
+            editor->move(QCursor::pos());
+            editor->resize(300,600);
+            editor->show();
+            //            PanelPropertyEditorDialog editor(this);
+            //            addPropToEditor(&editor);
+            //            editor.move(QCursor::pos());
+            //            editor.resize(300,600);
+            //            editor.exec();
         });
         menu.addAction(tr("Delete"),[&](){
             emit removeItem();

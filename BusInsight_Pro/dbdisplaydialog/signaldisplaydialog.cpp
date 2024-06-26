@@ -14,7 +14,7 @@ SignalDisplayDialog::SignalDisplayDialog(QWidget *parent)
 
 QList<std::pair<QString, QString> > SignalDisplayDialog::getBaseSignalInfo(DbDisplayDialog::ChannelFlag flag)
 {
-    resetChnList(getLoadDbChannels(flag));
+    resetChnList(getProtocolChannels(flag));
     return getBaseResult();
 }
 
@@ -26,7 +26,7 @@ QList<std::pair<QString, QString> > SignalDisplayDialog::getBaseSignalInfo(const
 
 QList<std::tuple<QString, QString, quint32> > SignalDisplayDialog::getAllSignalInfo(DbDisplayDialog::ChannelFlag flag)
 {
-    resetChnList(getLoadDbChannels(flag));
+    resetChnList(getProtocolChannels(flag));
     return getAllResult();
 }
 
@@ -36,16 +36,18 @@ QList<std::tuple<QString, QString, quint32> > SignalDisplayDialog::getAllSignalI
     return getAllResult();
 }
 
-bool SignalDisplayDialog::buildModels()
+StateMap SignalDisplayDialog::buildModels()
 {
-    bool flag = false;  //如果m_chnList中有一个加载数据库就为true
+    StateMap mp;
 
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
     m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Tx Node")<<tr("Id")<<tr("Comment"));
     for(const auto &chn : m_chnList)
     {
-        if(dbObj.isLoadDatabase(chn)) flag = true;
-        else continue;
+        DataBaseLoadState state=dbObj.getDataBaseLoadState(chn);
+        mp[chn]=state;
+        if(state!=Loaded)
+            continue;
 
         QStandardItem *chnNameItem = new QStandardItem(chn.name);
         m_model->appendRow(chnNameItem);
@@ -66,7 +68,7 @@ bool SignalDisplayDialog::buildModels()
         }
         else Q_ASSERT(false);
     }
-    return flag;
+    return mp;
 }
 
 void SignalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)

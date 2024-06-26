@@ -12,13 +12,43 @@
 #  define DYDOIP_EXPORT Q_DECL_IMPORT
 #endif
 
+enum DoipAckType{
+    SUCCESS = 0,
+    ConnectFail=-1,
+    ResonseTimeout = -2,
+    NeedMoreSpace =-3,
+    WriteDataFail = -4
+};
+
+//肯定响应/否定响应
+typedef enum {
+    CONFIRM, //肯定响应
+    NCONFIRM  //否定响应
+}AckCode;
+
+typedef enum {
+    N_OK,                   // sender and receiver
+    N_TIMEOUT_A,            // sender and receiver
+    N_TIMEOUT_Bs,           // sender only
+    N_TIMEOUT_Cr,           // receiver only
+    N_WRONG_SN,             // receiver only
+    N_INVALID_FS,           // sneder only
+    N_UNEXP_PDU,            // receiver only
+    N_WFT_OVRN,             //
+    N_BUFFER_OVFLW,         // sender only
+    N_ERROR,                // sender and receiver
+} N_ACK_Code;
+
 typedef struct tagVehicleInfo{
     char VIN[128];
     char EID[128];
     char GID[128];
-    int logicAddr;
     char ecuIpAddr[128];
     int ecuPort;
 }VehicleInfo;
+
+typedef unsigned char UINT8;
+typedef unsigned int UINT32;
+typedef unsigned short UINT16;
 
 #endif // DYDOIP_GLOBAL_H

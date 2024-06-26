@@ -20,7 +20,7 @@ public:
     QList<std::tuple<QString,QString,quint32>> getAllSignalInfo(const Channel &chn);
 
 protected:
-    bool buildModels() override;
+    StateMap buildModels() override;
 
 private:
     void createCanMessageItem(QStandardItem *chnNameItem);

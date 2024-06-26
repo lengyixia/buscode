@@ -18,7 +18,7 @@ PanelSiganalDisplayDialog::PanelSiganalDisplayDialog(QWidget *parent)
 
 signalInfo PanelSiganalDisplayDialog::getAllSignalInfo(DbDisplayDialog::ChannelFlag flag)
 {
-    resetChnList(getLoadDbChannels(flag));
+    resetChnList(getProtocolChannels(flag));
     return getAllResult();
 }
 
@@ -151,16 +151,18 @@ void PanelSiganalDisplayDialog::setItemAndChildrenVisibility(QStandardItem *item
     }
 }
 
-bool PanelSiganalDisplayDialog::buildModels()
+StateMap PanelSiganalDisplayDialog::buildModels()
 {
-    bool flag = false;  //如果m_chnList中有一个加载数据库就为true
+    StateMap mp ;  //如果m_chnList中有一个加载数据库就为true
 
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
     m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Tx Node")<<tr("Id")<<tr("Comment"));
     for(const auto &chn : m_chnList)
     {
-        if(dbObj.isLoadDatabase(chn)) flag = true;
-        else continue;
+        DataBaseLoadState state=dbObj.getDataBaseLoadState(chn);
+        mp[chn]=state;
+        if(state!=Loaded)
+            continue;
 
         QStandardItem *chnNameItem = new QStandardItem(chn.name);
         m_model->appendRow(chnNameItem);
@@ -186,7 +188,7 @@ bool PanelSiganalDisplayDialog::buildModels()
 
     showEsPanelSiganelDisDialog(m_mode);
 
-    return flag;
+    return mp;
 }
 
 //CAN...

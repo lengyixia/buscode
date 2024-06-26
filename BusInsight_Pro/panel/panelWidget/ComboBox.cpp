@@ -66,13 +66,13 @@ void ComboBox::mousePressEvent(QMouseEvent *event)
         QMenu menu;
         menu.addAction(tr("Configure"),[&]()
         {
-            PanelPropertyEditorDialog editor(this);
-            connect(&editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
+            auto editor=new PanelPropertyEditorDialog(this);
+            connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
                     static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
-            addPropToEditor(&editor);
-            editor.move(QCursor::pos());
-            editor.resize(300,600);
-            editor.exec();
+            addPropToEditor(editor);
+            editor->move(QCursor::pos());
+            editor->resize(300,600);
+            editor->show();
         });
         menu.addAction(tr("Delete"),[&](){
             emit removeItem();

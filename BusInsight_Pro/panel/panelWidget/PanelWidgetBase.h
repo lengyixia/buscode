@@ -2,6 +2,8 @@
 #include<QTimer>
 #include<QWidget>
 #include<QPointer>
+#include<QMouseEvent>
+#include<QMenu>
 #include"panel/PanelPropertyEditorDialog.h"
 #include"panel/GlobalDefine.h"
 #include"channel.h"

@@ -235,12 +235,3 @@ void CanMsgDelegate::updateEditorGeometry(QWidget *editor, const QStyleOptionVie
     editor->setGeometry(option.rect);
 }
 
-//void CanMsgDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const
-//{
-//    QStyledItemDelegate::paint(painter, option, index);
-//}
-
-//bool CanMsgDelegate::editorEvent(QEvent *event, QAbstractItemModel *model, const QStyleOptionViewItem &option, const QModelIndex &index)
-//{
-
-//}

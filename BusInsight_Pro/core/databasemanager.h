@@ -8,6 +8,12 @@
 #include "FibexFile.h"
 #include <functional>
 
+typedef enum {
+    NotLoad=0,
+    IsLoding=1,
+    Loaded=2
+}DataBaseLoadState;
+
 using loadResultNotice=std::function<void(int)>;
 /// @date: 2023.10.16 change by whm
 /// @brief:管理加载数据库的类，该对象使用AppSingleton实现单例
@@ -35,7 +41,7 @@ public:
     void loadDatabase(const Channel &chn, const QString &dbName, loadResultNotice noticeFunction , bool issync);
     void unLoadDatabase(const Channel &chn);
     void unLoadAllDatabases();
-    bool isLoadDatabase(const Channel &chn);
+    DataBaseLoadState getDataBaseLoadState(const Channel &chn);
 
     static QList<quint32> getIdByDbNodeName(Vector::DBC::Network *network,const QString &dbNodeName);
     static QList<quint32> getIdByDbNodeName(ASAM::LDF::LdfNetwork *network,const QString &dbNodeName);
@@ -45,7 +51,7 @@ signals:
     void networkDbUpdated(void *,const Channel &);
 
 private:
-    QMap<Channel,void*> m_dbFileMap;        //保存所有端口已加载的数据库内容
+    QMap<Channel,QPair<DataBaseLoadState,void*>> m_dbFileMap;        //保存所有端口已加载的数据库内容
     QMap<QString,QString> m_dbFilePathMap;  //保存已加载的数据库的路径（保存项目使用）
 };
 

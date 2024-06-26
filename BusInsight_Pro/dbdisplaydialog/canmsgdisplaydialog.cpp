@@ -1,6 +1,6 @@
 #include "canmsgdisplaydialog.h"
 #include "ui_dbdisplaydialog.h"
-#include "databasemanager.h"
+
 #include "utils.h"
 #include "DBCHelper.h"
 
@@ -15,7 +15,7 @@ CanMsgDisplayDialog::CanMsgDisplayDialog(QWidget *parent)
 
 std::tuple<bool,QString,QString,quint32> CanMsgDisplayDialog::getMessage()
 {
-    resetChnList(getLoadDbChannels(ChannelFlag::kCanFlag));
+    resetChnList(getProtocolChannels(ChannelFlag::kCanFlag));
     return getSelectResult();
 }
 
@@ -25,15 +25,17 @@ std::tuple<bool,QString,QString,quint32> CanMsgDisplayDialog::getMessage(const C
     return getSelectResult();
 }
 
-bool CanMsgDisplayDialog::buildModels()
+StateMap CanMsgDisplayDialog::buildModels()
 {
-    bool flag = false;
+    StateMap mp;
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
     m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Tx Node")<<tr("Id")<<tr("Comment"));
     for(const auto &chn : m_chnList)
     {
-        if(dbObj.isLoadDatabase(chn)) flag = true;
-        else continue;
+        DataBaseLoadState state=dbObj.getDataBaseLoadState(chn);
+        mp[chn]=state;
+        if(state!=Loaded)
+            continue;
 
         QStandardItem *chnNameItem = new QStandardItem(chn.name);
         m_model->appendRow(chnNameItem);
@@ -44,7 +46,7 @@ bool CanMsgDisplayDialog::buildModels()
         }
         else Q_ASSERT(false);
     }
-    return flag;
+    return mp;
 }
 
 void CanMsgDisplayDialog::createCanMessagesItem(QStandardItem *chnNameItem)

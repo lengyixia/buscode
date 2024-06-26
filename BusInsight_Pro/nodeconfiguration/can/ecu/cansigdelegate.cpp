@@ -40,7 +40,6 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         case CanSigColumn::RawValue:
         {
             QLineEdit *lineEdit = new QLineEdit(parent);
-            //qDebug() << it->minimumPhyValue() << it->maximumPhyValue();
             QDoubleValidator *validator = new QDoubleValidator(
                 it->minimumRawValue(),
                 it->maximumRawValue(),
@@ -78,23 +77,12 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             else
             {
                 double p = 0;
-
-//                it->processAsDouble((uint8_t*)m_periodicMessages.at(msgIdx)->getMessageRef().data(),p);
                 QComboBox *cb = new QComboBox(parent);
-
-//                for (int i = 0;i<valueList.count();i++)
-//                {
-//                    it->getValueDescriptionValue(valueList.at(i),p);
-//                    QString pre = QString("[")+QString::number(p)+QString("]");
-//                    cb->addItem(pre+valueList.at(i));
-//                }
-
                 for(auto it : list)
                 {
                     cb->addItem(it);
                 }
 
-//                cb->addItems(valueList);
                 editor = cb;
             }
             break;

@@ -38,7 +38,7 @@ SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     m_lineLabel->setFixedSize(lineWidth,m_lineHeight);
     m_lineLabel->setFixedWidth(lineWidth);
     m_lineLabel->setStyleSheet("background-color:\"blue\"");
-    m_rootNode = new RootNode(m_channel.name,m_centerWidget);
+    m_rootNode = new RootNode(m_channel.name,channel.type,m_centerWidget);
     AddNode *addNode = new AddNode(m_centerWidget);
     connect(addNode,&AddNode::addNodeClicked,this,&SimulationArea::onAddNodeClicked);
     m_virtualNodeList.push_back(addNode);

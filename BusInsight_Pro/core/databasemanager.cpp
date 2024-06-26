@@ -31,13 +31,13 @@ QString DataBaseManager::getDbFilePath(const QString &chnName)
 Vector::DBC::File *DataBaseManager::getDbcHandle(const QString &chnName)
 {
     Channel chn(Channel::CanChannel,chnName);
-    return m_dbFileMap.contains(chn) ? static_cast<Vector::DBC::File*>(m_dbFileMap[chn]) : nullptr;
+    return m_dbFileMap.value(chn,{NotLoad,nullptr}).first==Loaded ? static_cast<Vector::DBC::File*>(m_dbFileMap[chn].second) : nullptr;
 }
 
 Vector::DBC::Network *DataBaseManager::getDbcNetwork(const QString &chnName)
 {
     Channel chn(Channel::CanChannel,chnName);
-    if(m_dbFileMap.contains(chn)) return static_cast<Vector::DBC::File*>(m_dbFileMap[chn])->network();
+    if(m_dbFileMap.value(chn,{NotLoad,nullptr}).first==Loaded) return static_cast<Vector::DBC::File*>(m_dbFileMap[chn].second)->network();
     return nullptr;
 }
 
@@ -57,13 +57,13 @@ Vector::DBC::Message DataBaseManager::getDbcMessage(const QString &chnName,quint
 ASAM::LDF::File *DataBaseManager::getLdfHandle(const QString &chnName)
 {
     Channel chn(Channel::LinChannel,chnName);
-    return m_dbFileMap.contains(chn) ? static_cast<ASAM::LDF::File*>(m_dbFileMap[chn]) : nullptr;
+    return m_dbFileMap.value(chn,{NotLoad,nullptr}).first==Loaded ? static_cast<ASAM::LDF::File*>(m_dbFileMap[chn].second) : nullptr;
 }
 
 ASAM::LDF::LdfNetwork *DataBaseManager::getLdfNetwork(const QString &chnName)
 {
     Channel chn(Channel::LinChannel,chnName);
-    if(m_dbFileMap.contains(chn)) return static_cast<ASAM::LDF::File*>(m_dbFileMap[chn])->network();
+    if(m_dbFileMap.value(chn,{NotLoad,nullptr}).first==Loaded) return static_cast<ASAM::LDF::File*>(m_dbFileMap[chn].second)->network();
     return nullptr;
 }
 
@@ -77,14 +77,14 @@ ASAM::LDF::LdfFrame *DataBaseManager::getLdfFrame(const QString &chnName, quint8
 ASAM::FIBEX::File *DataBaseManager::getFibexHandle(const QString &chnName)
 {
     Channel chn(Channel::FxrChannel,chnName);
-    if(m_dbFileMap.contains(chn)) return static_cast<ASAM::FIBEX::File*>(m_dbFileMap[chn]);
+    if(m_dbFileMap.value(chn,{NotLoad,nullptr}).first==Loaded) return static_cast<ASAM::FIBEX::File*>(m_dbFileMap[chn].second);
     return nullptr;
 }
 
 ASAM::FIBEX::Fibex *DataBaseManager::getFibexNetwork(const QString &chnName)
 {
     Channel chn(Channel::FxrChannel,chnName);
-    if(m_dbFileMap.contains(chn)) return static_cast<ASAM::FIBEX::File*>(m_dbFileMap[chn])->fibex();
+    if(m_dbFileMap.value(chn,{NotLoad,nullptr}).first==Loaded) return static_cast<ASAM::FIBEX::File*>(m_dbFileMap[chn].second)->fibex();
     return nullptr;
 }
 
@@ -133,9 +133,9 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
          DBCFile *file = new DBCFile;
          if(file->load(dbName)==Vector::DBC::Status::Ok)
          {
-             m_dbFileMap[chn] = (void*)file;
+             m_dbFileMap[chn] = qMakePair(Loaded,(void*)file);
              m_dbFilePathMap.insert(chn.name,dbName);
-             emit networkDbUpdated(m_dbFileMap[chn],chn);
+             emit networkDbUpdated(m_dbFileMap[chn].second,chn);
              noticeFunction(1);
          }
         else
@@ -145,6 +145,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
          }
         }
         else{
+        m_dbFileMap[chn] = qMakePair(IsLoding,nullptr);
         DBCFile *file = new DBCFile;
         auto func=std::bind((Vector::DBC::Status(DBCFile::*)(const QString&))&DBCFile::load,file,dbName);
         QFuture<Vector::DBC::Status> future=QtConcurrent::run(func);
@@ -154,13 +155,14 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                 {
                 qDebug()<<"load  dbc over!";
 
-                m_dbFileMap[chn] = (void*)file;
+                m_dbFileMap[chn] = qMakePair(Loaded,(void*)file);
                 m_dbFilePathMap.insert(chn.name,dbName);
-                emit networkDbUpdated(m_dbFileMap[chn],chn);
+                emit networkDbUpdated(m_dbFileMap[chn].second,chn);
                 noticeFunction(1);
             }
             else
                 {
+                m_dbFileMap[chn] = qMakePair(NotLoad,nullptr);
                 noticeFunction(0);
                 delete file;
             }
@@ -178,9 +180,9 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
             if(file->load(dbName))
             {
                 noticeFunction(1);
-                m_dbFileMap[chn] = (void*)file;
+                m_dbFileMap[chn] = qMakePair(Loaded,(void*)file);
                 m_dbFilePathMap.insert(chn.name,dbName);
-                emit networkDbUpdated(m_dbFileMap[chn],chn);
+                emit networkDbUpdated(m_dbFileMap[chn].second,chn);
             }
             else
             {
@@ -190,6 +192,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
         }
         else//异步
         {
+            m_dbFileMap[chn] = qMakePair(IsLoding,nullptr);
             auto func=std::bind((bool(LDFFile::*)(const QString&))&LDFFile::load,file,dbName);
             QFuture<bool> result=QtConcurrent::run(func);
             QFutureWatcher<bool>* watch(new QFutureWatcher<bool>());
@@ -197,12 +200,13 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                 if(result.result())
                 {
                     noticeFunction(1);
-                    m_dbFileMap[chn] = (void*)file;
+                    m_dbFileMap[chn] = qMakePair(Loaded,(void*)file);
                     m_dbFilePathMap.insert(chn.name,dbName);
-                    emit networkDbUpdated(m_dbFileMap[chn],chn);
+                    emit networkDbUpdated(m_dbFileMap[chn].second,chn);
                 }
                 else
                 {
+                    m_dbFileMap[chn] = qMakePair(NotLoad,nullptr);
                     delete file;
                     noticeFunction(0);
                 }
@@ -220,9 +224,9 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
             if(file->load(dbName,QApplication::applicationDirPath() + "/DCS.dat"))
             {
                 noticeFunction(1);
-                m_dbFileMap[chn] = (void*)file;
+                m_dbFileMap[chn] = qMakePair(Loaded,(void*)file);
                 m_dbFilePathMap.insert(chn.name,dbName);
-                emit networkDbUpdated(m_dbFileMap[chn],chn);
+                emit networkDbUpdated(m_dbFileMap[chn].second,chn);
                 //把数据库指针交给sdk
                 const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
                 if(!rChnName.isEmpty())
@@ -240,15 +244,16 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
         }
         else
         {
+            m_dbFileMap[chn] = qMakePair(IsLoding,(void*)nullptr);
             QFuture<bool> result=QtConcurrent::run(file,&FibexFile::load,dbName,QApplication::applicationDirPath() + "/DCS.dat");
             QFutureWatcher<bool>* watch(new QFutureWatcher<bool>());
             connect(watch,&QFutureWatcher<bool>::finished,this,[=](){
                 if(result.result())
                 {
                     noticeFunction(1);
-                    m_dbFileMap[chn] = (void*)file;
+                    m_dbFileMap[chn] = qMakePair(Loaded,(void*)file);
                     m_dbFilePathMap.insert(chn.name,dbName);
-                    emit networkDbUpdated(m_dbFileMap[chn],chn);
+                    emit networkDbUpdated(m_dbFileMap[chn].second,chn);
                     //把数据库指针交给sdk
                     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
                     if(!rChnName.isEmpty())
@@ -259,6 +264,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                     }
                 }
                 else{
+                    m_dbFileMap[chn] = qMakePair(NotLoad,(void*)nullptr);
                     delete file;
                     noticeFunction(0);
                 }
@@ -276,20 +282,20 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
 //卸载对应端口的数据库
 void DataBaseManager::unLoadDatabase(const Channel &chn)
 {
-    if(!m_dbFileMap.contains(chn)) return;
+    if(m_dbFileMap.value(chn,qMakePair(NotLoad,nullptr)).first!=Loaded) return;
     if(chn.type==Channel::CanChannel)
     {
-        Vector::DBC::File *file = (Vector::DBC::File *)m_dbFileMap[chn];
+        Vector::DBC::File *file = (Vector::DBC::File *)m_dbFileMap[chn].second;
         delete file;
     }
     else if(chn.type==Channel::LinChannel)
     {
-        ASAM::LDF::File *file = (ASAM::LDF::File *)m_dbFileMap[chn];
+        ASAM::LDF::File *file = (ASAM::LDF::File *)m_dbFileMap[chn].second;
         delete file;
     }
     else if(chn.type==Channel::FxrChannel)
     {
-        ASAM::FIBEX::File *file = (ASAM::FIBEX::File *)m_dbFileMap[chn];
+        ASAM::FIBEX::File *file = (ASAM::FIBEX::File *)m_dbFileMap[chn].second;
         delete file;
     }
     else
@@ -312,9 +318,9 @@ void DataBaseManager::unLoadAllDatabases()
 }
 
 //判断一个端口是否加载数据库了
-bool DataBaseManager::isLoadDatabase(const Channel &chn)
+DataBaseLoadState DataBaseManager::getDataBaseLoadState(const Channel &chn)
 {
-    return m_dbFileMap.contains(chn);
+    return m_dbFileMap.value(chn,qMakePair(NotLoad,nullptr)).first;
 }
 
 //返回CAN的ECU节点中的id列表

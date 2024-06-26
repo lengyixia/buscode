@@ -1,97 +1,265 @@
 ﻿#include "prot_iso13400.h"
-
+#include <Windows.h>
+#include <algorithm>
+#include <chrono>
+#include <iostream>
 
 PCliet client=nullptr;
 
-DoIPClient::DoIPClient()
+const chrono::milliseconds Ms1000(1000);
+
+template <typename T>
+T changeEndian(T& t){
+    T t1(t);
+    std::reverse((char*)&t1,(char*)&t1+sizeof(T));
+    return t1;
+}
+
+template<typename T>
+void streamArrayBigEndian(ByteArray& arr,T t)
+{
+   T t1= changeEndian(t);
+   arr.insert(arr.end(),(char*)&t1,(char*)&t1+sizeof(T));
+}
+
+template<typename T>
+void streamArrayLittleEndian(ByteArray& arr,T t)
+{
+    arr.insert(arr.end(),(char*)&t,(char*)&t+sizeof(T));
+}
+
+DoIPClient::DoIPClient(bool isIpv6):m_isIpv6(isIpv6)
 
 {
     WSADATA wsaData;
     WSAStartup(MAKEWORD(2, 2), &wsaData);
-    buildDefaultUdpSocket();
-    FD_ZERO(&rxfd);
+
+    buildUdpSocket();
+    udpRecvBuffer.resize(4096);
+    tcpRecvBuffer.resize(4096);
+    ReadDataThread=std::thread(&DoIPClient::recvData,this);
 }
 
 DoIPClient::~DoIPClient()
 {
+    recvEnable=false;
+    if(ReadDataThread.joinable())
+        ReadDataThread.join();
     closeConnection();
+    WSACleanup();
 }
+
 
 void DoIPClient::destructUDPSocket()
 {
-
+    if(m_udpSocket!=INVALID_SOCKET)
+    {
+        closesocket(m_udpSocket);
+        m_udpSocket=INVALID_SOCKET;
+    }
 }
 
 
 void DoIPClient::destructTCPSocket()
 {
+    if(m_tcpSocket!=INVALID_SOCKET)
+    {
+        closesocket(m_tcpSocket);
+        m_tcpSocket=INVALID_SOCKET;
 
+    }
+    isTcpConnect=false;
+    isDiagnosticReady=false;
 }
 
-void DoIPClient::buildDefaultUdpSocket()
+void DoIPClient::buildUdpSocket()
 {
-    m_udpSocket = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-    if (m_udpSocket == INVALID_SOCKET)
+    if(m_isIpv6)
     {
-        printf("Failed socket() \n");
-        return ;
+        m_udpSocket = socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
+        if (m_udpSocket ==INVALID_SOCKET) {
+            fprintf(stderr, "create ipv6 udp socket failed: %s\n", strerror(errno));
+            return;
+        }
+        SOCKADDR_IN6 addrIn6;
+        memset(&addrIn6,0,sizeof(SOCKADDR_IN6));
+        addrIn6.sin6_family=AF_INET6;
+        addrIn6.sin6_addr=in6addr_any;
+        addrIn6.sin6_port=htons(udpDetectPort);
+        if(bind(m_udpSocket,(SOCKADDR*)&addrIn6,sizeof(addrIn6))==0)
+        {
+            printf("open ipv6 udp socket success! \n");
+            return;
+        }
     }
-    //设置UDP接收缓冲区大小
-    int bufferSize = 1024 * 1024*10; // 设置为1MB
-    setsockopt(m_udpSocket, SOL_SOCKET, SO_RCVBUF, (char*)&bufferSize, sizeof(bufferSize));
+    else
+    {
+        m_udpSocket = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
 
-//    //设置超时
-//    int timeout=1;
-//    setsockopt(sockServer, SOL_SOCKET, SO_RCVTIMEO, (char*)&timeout, sizeof(timeout));
-     SOCKADDR_IN addr_Server; //服务器的地址等信息
-     memset(&addr_Server,0,sizeof(SOCKADDR_IN));
-     addr_Server.sin_family = AF_INET;
-     addr_Server.sin_port = htons(DOIP_PORT_UDP_DISCOVERY);
-     addr_Server.sin_addr.S_un.S_addr = INADDR_ANY;
-     if (bind(m_udpSocket, (SOCKADDR*)&addr_Server, sizeof(addr_Server)) == 0)
+        if (m_udpSocket == INVALID_SOCKET)
+        {
+            fprintf(stderr, "create ipv4 socket failed: %s\n", strerror(errno));
+            return ;
+        }
+        switch (udpMode) {
+        case Broadcast:{
+            bool bOpt = true;
+            //设置该套接字为广播类型
+            setsockopt(m_udpSocket, SOL_SOCKET, SO_BROADCAST, (char*)&bOpt, sizeof(bOpt));
+        }
+            break;
+        default:
+            break;
+        }
+
+        //    //设置超时
+        //    int timeout=1;
+        //    setsockopt(sockServer, SOL_SOCKET, SO_RCVTIMEO, (char*)&timeout, sizeof(timeout));
+        SOCKADDR_IN addr_Server;
+        memset(&addr_Server,0,sizeof(SOCKADDR_IN));
+        addr_Server.sin_family = AF_INET;
+        addr_Server.sin_port = htons(udpDetectPort);
+        addr_Server.sin_addr.S_un.S_addr = INADDR_ANY;
+
+        if (bind(m_udpSocket, (SOCKADDR*)&addr_Server, sizeof(addr_Server)) == 0)
         {//服务器与本地地址绑定
             printf("open udp socket success! \n");
-            FD_SET(m_udpSocket,&rxfd);
             return;
-     }
+        }
+    }
 }
 
 bool DoIPClient::buildTcpSocket()
 {
-    SOCKADDR_IN serverAddr;
-    int status;
-
-    if (m_tcpSocket == INVALID_SOCKET) {
-        m_tcpSocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-        if (m_tcpSocket == INVALID_SOCKET) {
-                goto CERROR;
-        }
-    }
-
-    serverAddr.sin_family = AF_INET;
-    if(m_UseUserIp)
+    if(m_isIpv6)
     {
-        serverAddr.sin_port = htons(m_remotePort);
-        serverAddr.sin_addr.s_addr = inet_addr(m_remoteIp.c_str());
+        if (m_tcpSocket == INVALID_SOCKET) {
+            m_tcpSocket = socket(AF_INET6, SOCK_STREAM, IPPROTO_TCP);
+            if (m_tcpSocket == INVALID_SOCKET) {
+                return false;
+            }
+        }
+
+        SOCKADDR_IN6  serverAddr;
+        serverAddr.sin6_family=AF_INET6;
+        if(m_UseUserIp)
+        {
+            inet_pton(AF_INET6, m_remoteIp.c_str(), &serverAddr.sin6_addr);//绑定指定地址， ipv6
+            serverAddr.sin6_port = htons(m_remotePort);
+        }
+        else
+        {
+            serverAddr.sin6_port = htons(detectRemotePort);
+            inet_pton(AF_INET6, detectRemoteIp.c_str(), &serverAddr.sin6_addr);//绑定指定地址， ipv6
+        }
+
+        if (connect(m_tcpSocket, (sockaddr*)&serverAddr, sizeof(serverAddr)) == SOCKET_ERROR)
+        {
+            printf("open udp socket success! \n");
+            return false;
+        }
+        else
+        {
+            isTcpConnect=true;
+            return true;
+        }
     }
     else
     {
-        serverAddr.sin_port = htons(detectRemotePort);
-        serverAddr.sin_addr.s_addr = inet_addr(detectRemoteIp.c_str());
+
+
+        if (m_tcpSocket == INVALID_SOCKET) {
+            m_tcpSocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+            if (m_tcpSocket == INVALID_SOCKET) {
+                return false;
+            }
+        }
+        SOCKADDR_IN serverAddr;
+        int status;
+        serverAddr.sin_family = AF_INET;
+        if(m_UseUserIp)
+        {
+            serverAddr.sin_port = htons(m_remotePort);
+            serverAddr.sin_addr.s_addr = inet_addr(m_remoteIp.c_str());
+        }
+        else
+        {
+            serverAddr.sin_port = htons(detectRemotePort);
+            serverAddr.sin_addr.s_addr = inet_addr(detectRemoteIp.c_str());
+        }
+
+        status = connect(m_tcpSocket, reinterpret_cast<SOCKADDR *>(&serverAddr), sizeof(serverAddr));
+        if (status != 0) {
+            return false;
+        }
+        isTcpConnect=true;
+        return true;
     }
-    status = connect(m_tcpSocket, reinterpret_cast<SOCKADDR *>(&serverAddr), sizeof(serverAddr));
-    if (status != 0) {
-        goto CERROR;
-    }
-    isTcpConnect=true;
-    return true;
-CERROR:
-    return false;
 }
 
-void DoIPClient::recvUdpData()
+void DoIPClient::recvData()
 {
-    int bytesRecved=recvfrom(m_udpSocket,udpRecvBuffer.data(),udpRecvBuffer.size(),0,nullptr,nullptr);
+    timeval timeout;	// 定时变量
+    timeout.tv_sec=0;
+    timeout.tv_usec=1000*10;
+    while(recvEnable){
+        fd_set rxfd;
+        FD_ZERO(&rxfd);
+        if(m_udpSocket!=INVALID_SOCKET)
+            FD_SET(m_udpSocket,&rxfd);
+        if(m_tcpSocket!=INVALID_SOCKET)
+            FD_SET(m_tcpSocket,&rxfd);
+        int nRet = select(0, &rxfd, NULL, NULL, &timeout);// 检测是否有套接口是否可读
+        if(nRet<0)
+        {
+            if(errno!=EINTR)
+            {
+                cout<<errno<<endl;
+                break;
+            }
+        }
+        else
+            if(nRet==0) //读取超时
+            {
+
+            }
+            else
+            {
+                if (FD_ISSET(m_udpSocket, &rxfd))	// udp可读
+                {
+                    int bytesRecved=recvfrom(m_udpSocket,udpRecvBuffer.data(),udpRecvBuffer.size(),0,nullptr,nullptr);
+                    if(bytesRecved>0)
+                    {
+                        cout<<"recv UDP data:"<<endl;
+                        parseReceivedData(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
+                    }
+                    else  //读取数据出错
+                    {
+                        closesocket(m_udpSocket);
+                        m_udpSocket=INVALID_SOCKET;
+                    }
+                }
+                if(FD_ISSET(m_tcpSocket, &rxfd))
+                {
+                    int bytesRecved=recv(m_tcpSocket,tcpRecvBuffer.data(),tcpRecvBuffer.size(),0);
+                    if(bytesRecved>0)
+                    {
+                        parseReceivedData(ByteArray(tcpRecvBuffer.begin(),tcpRecvBuffer.begin()+bytesRecved));
+
+                    }
+                    else
+                    {
+                        if(errno!=EINTR)
+                        {
+                            closesocket(m_tcpSocket);
+                            m_tcpSocket=INVALID_SOCKET;
+                            isTcpConnect=false;
+                            isDiagnosticReady=false;
+                        }
+                    }
+                }
+            }
+    }
 }
 
 
@@ -103,145 +271,80 @@ void DoIPClient::setUserConnectInfo(bool enable, char *ip, int port)
     m_remotePort=port;
 }
 
+void DoIPClient::setIpVersionV6(bool b)
+{
+    m_isIpv6=b;
+}
+
 void DoIPClient::setSourceAddress(UINT16 sa)
 {
     m_sourceAddress = sa;
 }
 
-UINT16 DoIPClient::getTargetAddress()
-{
-    return m_targetAddress;
-}
+
 
 ByteArray DoIPClient::buildDoIPHeader(UINT8 version, UINT8 inverseVersion, UINT16 msgType, UINT32 msgLen)
 {
     ByteArray header;
-    header.emplace_back(version);
-    header.emplace_back(inverseVersion);
-    header.insert(header.end(),(char*)&msgType,(char*)&msgType+2);
-    header.insert(header.end(),(char*)&msgLen,(char*)&msgLen+4);
+    streamArrayBigEndian(header,version);
+    streamArrayBigEndian(header,inverseVersion);
+    streamArrayBigEndian(header,msgType);
+    streamArrayBigEndian(header,msgLen);
     return header;
 }
 
 void DoIPClient::buildDoipAliveCheck(ByteArray &data)
 {
-    data.clear();
-    ByteArray header = buildDoIPHeader(DOIP_GENERIC_HEADER_VERSION, DOIP_GENERIC_HEADER_VERSION^0xFF, DOIPAdu::DOIP_PT_ALIVE_CHECK_REQ, 2);
-    data.insert(data.end(),header.begin(),header.end());
-    data.insert(data.end(),(char*)&m_sourceAddress,(char*)&m_sourceAddress+sizeof(m_sourceAddress));
+    data = buildDoIPHeader(DOIP_GENERIC_HEADER_VERSION, DOIP_GENERIC_HEADER_VERSION^0xFF, DOIPAdu::DOIP_PT_ALIVE_CHECK_REQ, 2);
+    streamArrayBigEndian(data,m_sourceAddress);
 }
 
 void DoIPClient::buildRoutingActivationRequest(ByteArray &data)
 {
-    data.clear();
-    ByteArray header = buildDoIPHeader(DOIP_GENERIC_HEADER_VERSION, DOIP_GENERIC_HEADER_VERSION^0xFF, DOIPAdu::DOIP_PT_RA_REQ, 11);
-    data += header;
-
-    QDataStream stream(&data, QIODevice::Append);
-    stream << m_sourceAddress;
-    stream << (quint8)0; //Activation-Type
-    stream << (quint32)0; //Reserved ISO(default)
-    stream << (quint32)~0;//OEM reserved
+    data = buildDoIPHeader(DOIP_GENERIC_HEADER_VERSION, DOIP_GENERIC_HEADER_VERSION^0xFF, DOIPAdu::DOIP_PT_RA_REQ, 11);
+    streamArrayBigEndian(data,m_sourceAddress);
+    streamArrayBigEndian(data,(UINT8)0);
+    streamArrayBigEndian(data,(UINT32)0);
+    streamArrayBigEndian(data,(UINT32)~0);
 }
 
-void DoIPClient::sendRoutingActivationRequest()
-{
-    QByteArray data;
-    buildRoutingActivationRequest(data);
-    if (m_tcpSocket->state()==QTcpSocket::ConnectedState) {
-        m_tcpSocket->write(data);
-    }
-}
-
-void refreshAvailableInterfaces(QList<QNetworkAddressEntry>& m_interface)
-{
-    QList<QNetworkInterface> allInterfaces = QNetworkInterface::allInterfaces();
-    for(auto& interface : allInterfaces) {
-        if ((interface.flags() & QNetworkInterface::IsUp) \
-            && (interface.flags() & QNetworkInterface::IsRunning)) {
-
-            QList<QNetworkAddressEntry> entries = interface.addressEntries();
-            //There are two ip s in one entry, one is ipv4, the other one is ipv6
-            for (auto entry : entries) {
-                if (!entry.broadcast().isNull()) {
-                    m_interface.append(std::move(entry));
-                }
-            }
-        }
-    }
-}
 
 void DoIPClient::sendVehicleIdentificationRequest()
 {
-
-    if (m_udpSocket) {
-        QByteArray header = buildDoIPHeader(DOIP_GENERIC_HEADER_VERSION, DOIP_GENERIC_HEADER_VERSION^0xFF, DOIPAdu::DOIP_PT_VID_REQ, 0);
-        int udpwritten=-1;
-        switch ((UdpCastType)udpMode) {
-        case Broadcast:
-        {
-            QList<QNetworkAddressEntry> m_interface;
-            refreshAvailableInterfaces(m_interface);
-            for (auto& entry : m_interface) {
-                QHostAddress hostAddr = entry.broadcast();
-                udpwritten = m_udpSocket->writeDatagram(header,hostAddr, udpDetectPort);
-            }
-        }
-            break;
-        case SingleCast://单播
-        {
-            udpwritten = m_udpSocket->writeDatagram(header,QHostAddress(udpdetectAddr) , udpDetectPort);
-        }
-            break;
-        case MultiCast:
-        {
-           udpwritten=m_udpSocket->writeDatagram(header,QHostAddress(groupAddr) ,udpDetectPort);
-        }
-        default:
-            break;
-        }
-        if (udpwritten==header.size()) {
-            qDebug() << "udp write successfull";
-        } else {
-            qDebug() << "udp write failed";
-        }
+    if (m_udpSocket!=INVALID_SOCKET) {
+        ByteArray header = buildDoIPHeader(DOIP_GENERIC_HEADER_VERSION, DOIP_GENERIC_HEADER_VERSION^0xFF, DOIPAdu::DOIP_PT_VID_REQ, 0);
+        sendUdpData(header);
     }
-
 }
 
-void DoIPClient::tcpConnected()
-{
-    isTcpConnect=true;
-}
+
 
 void DoIPClient::parseReceivedData(const ByteArray &data)
 {
-    quint8 doipVersion;
-    quint8 doipInverseVersion;
-    quint16 payLoadType;
-    qint32 payLoadLength;
-    QByteArray payloadData;
+    UINT8 doipVersion;
+    UINT8 doipInverseVersion;
+    UINT16 payLoadType;
+    UINT32 payLoadLength;
+    ByteArray payloadData;
     int headLen = sizeof(doipVersion) + sizeof(doipInverseVersion) + sizeof(payLoadType) + sizeof(payLoadLength);
 
     if (data.size() < headLen) {
         return;
     }
-    QDataStream stream(data);
-    stream >> doipVersion >> doipInverseVersion >> payLoadType >> payLoadLength;
-
+    doipVersion=data.at(0);
+    doipInverseVersion=data.at(1);
+    payLoadType=*(UINT16*)(data.data()+2);
+    payLoadLength=*(UINT32*)(data.data()+4);
+    payLoadType=changeEndian(payLoadType);
+    payLoadLength=changeEndian(payLoadLength);
     if (data.size() < (headLen + payLoadLength)) {
         return;
     }
-
     payloadData.resize(payLoadLength);
-
-    char *ch = payloadData.data();
-    stream.readRawData(ch, payLoadLength);
-
+    memcpy(payloadData.data(),data.data()+headLen,payLoadLength);
     switch (payLoadType) {
     case DOIPAdu::DOIP_PT_VID_ANNOUNCE:
     {
-        qDebug()<<"DOIP_PT_VID_ANNOUNCE";
         //if (!m_isAnnounceMentAlready) {
         // parse vin
         // pasre logical address
@@ -250,23 +353,23 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
         // further action required: No further action required 0x00
         // Length CHECK TODO
         if (payloadData.size() < VINLength) return;
-        m_VIN = payloadData.mid(VINIndex, VINLength);
+        m_VIN = ByteArray(payloadData.begin()+VINIndex, payloadData.begin()+VINIndex+VINLength);
 
         if (payloadData.size() < LOGICAddressIndex + LOGICAddressLength) return;
-        m_logicAddress = payloadData.mid(LOGICAddressIndex, LOGICAddressLength);
+        m_logicAddress = ByteArray(payloadData.begin()+LOGICAddressIndex, payloadData.begin()+LOGICAddressIndex+LOGICAddressLength);
 
         m_targetAddress = 0;
         m_targetAddress |= m_logicAddress.at(1) << 0;
         m_targetAddress |= m_logicAddress.at(0) << 8;
 
         if (payloadData.size() < EIDIndex + EIDLength) return;
-        m_EID = payloadData.mid(EIDIndex, EIDLength);
+        m_EID = ByteArray(payloadData.begin()+EIDIndex, payloadData.begin()+EIDIndex+EIDLength);
 
         if (payloadData.size() < GIDIndex + GIDLength) return;
-        m_GID = payloadData.mid(GIDIndex, GIDLength);
+        m_GID = ByteArray(payloadData.begin()+GIDIndex, payloadData.begin()+GIDIndex+GIDLength);
 
         if (payloadData.size() < FutureActionIndex + FutureActionLength) return;
-        QByteArray furthureAction = payloadData.mid(FutureActionIndex, FutureActionLength);
+        ByteArray furthureAction = ByteArray(payloadData.begin()+FutureActionIndex, payloadData.begin()+FutureActionIndex+FutureActionLength);
 
     }
         break;
@@ -275,76 +378,116 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
 
         DOIP_PT_DIAG_MESSAGE is doip ack, with uds payload
     */
-    case DOIPAdu::DOIP_PT_DIAG_MESSAGE_PACK:
+    case DOIPAdu::DOIP_PT_DIAG_MESSAGE_PACK: //肯定响应
     {
-        qDebug()<<"DOIP_PT_DIAG_MESSAGE_PACK";
-        //break;
-        QByteArray sourceAddress = payloadData.mid(0, 2);
-        // QByteArray targetAddress = payloadData.mid(2, 4);
-        QByteArray udsData = payloadData.mid(4); // this is a one byte ack
+        ByteArray sourceAddress = ByteArray(payloadData.begin(), payloadData.begin()+2);
+        ByteArray targetAddress = ByteArray(payloadData.begin()+2, payloadData.begin()+4);
+        ByteArray udsData = ByteArray(payloadData.begin()+4, payloadData.end()); // this is a one byte ack
 
-        NetworkNotification_t notify;
-        notify.id |= sourceAddress.at(0) << 8;
-        notify.id |= sourceAddress.at(1) << 0;
+        acknowledgeType.ackCode = CONFIRM;
+        acknowledgeType.N_Code = N_ACK_Code(udsData.at(0));
+        acknowledgeType.ackData = udsData;
 
-        notify.NotificationType = CONFIRM;
-        notify.N_Resut = N_OK;
-        notify.MessageData = udsData;
         break;
     }
 
+    case DOIPAdu::DOIP_PT_DIAG_MESSAGE_NACK: //否定响应
+    {
+        ByteArray sourceAddress = ByteArray(payloadData.begin(), payloadData.begin()+2);
+        ByteArray targetAddress = ByteArray(payloadData.begin()+2, payloadData.begin()+4);
+        ByteArray udsData = ByteArray(payloadData.begin()+4, payloadData.end()); // this is a one byte ack
+
+        acknowledgeType.ackCode = NCONFIRM;
+        acknowledgeType.N_Code = N_ACK_Code(udsData.at(0));
+        acknowledgeType.ackData = udsData;
+        break;
+    }
+    break;
 
 
     case DOIPAdu::DOIP_PT_DIAG_MESSAGE:
     {
-        qDebug()<<"DOIP_PT_DIAG_MESSAGE";
-        QByteArray sourceAddress = payloadData.mid(0, 2);
-        // QByteArray targetAddress = payloadData.mid(2, 4);
-        QByteArray udsData = payloadData.mid(6,payLoadLength); // this is a uds response msg
+        ByteArray sourceAddress = ByteArray(payloadData.begin(), payloadData.begin()+2);
+        ByteArray targetAddress = ByteArray(payloadData.begin()+2, payloadData.begin()+4);
+        ByteArray udsData = ByteArray(payloadData.begin()+6, payloadData.end()); // this is a uds response msg
 
         if ((udsData.at(0) == 0x50 && udsData.at(1) == 0x02) || udsData.at(0) == 0x51) {
-            tcpDisConnected();
+            destructTCPSocket();
         }
-        NetworkNotification_t notify;
-        notify.id = 0;
-        notify.id |= sourceAddress.at(0) << 8;
-        notify.id |= sourceAddress.at(1) << 0;
-
-        notify.NotificationType = INDICATION;
-        notify.N_Resut = N_OK;
-        notify.MessageData = udsData;
+        responseData.data = udsData;
+        state=RespRecvieved;
+        waitResponseCv.notify_all();
 
         break;
     }        
     case DOIPAdu::DOIP_PT_RA_RSP:
     {
-        qDebug()<<"DOIP_PT_RA_RSP";
+        ByteArray sourceAddress = ByteArray(payloadData.begin(), payloadData.begin()+2);
+        ByteArray targetAddress = ByteArray(payloadData.begin()+2, payloadData.begin()+4);
+        ByteArray rspCode = ByteArray(payloadData.begin()+4, payloadData.end());
+        if(rspCode.at(0)==0x10)
+        {
+            isDiagnosticReady=true;
+            waitResponseCv.notify_all();
+        }
          break;
     }
     case DOIPAdu::DOIP_PT_ALIVE_CHECK_RSP:
     {
-        qDebug()<<"DOIP_PT_ALIVE_CHECK_RSP";
-        qInfo() << __func__ << "alive checke response:" << payloadData.toHex(' ');
         break;
     }
     default:
-        qDebug()<<"default";
         break;
     }
 
-    int parselen = headLen + payLoadLength;
-    if (parselen < data.length()) {
-        parseReceivedData(data.mid(parselen));
+    size_t parselen = headLen + payLoadLength;
+    if (parselen < data.size()) {
+        parseReceivedData(ByteArray(data.begin()+parselen,data.end()));
     }
 }
 
-int DoIPClient::tryReadyForDiagnose()
+bool DoIPClient::tryReadyForDiagnose()
 {
-  if(!connectTcp())
-      return -2;
-  sendRoutingActivationRequest();//路由激活
+    if(isDiagnosticReady)
+        return true;
+    if(!isTcpConnect)
+    {
+        if(!buildTcpSocket())
+            return false;
+    }
+   RoutingActivationRequest();
+   return isDiagnosticReady;
+}
 
+int DoIPClient::writeTcpData(const ByteArray &data)
+{
+    int ret=send(m_tcpSocket,data.data(),data.size(),0);
+    if(ret==SOCKET_ERROR)
+        return WriteDataFail;
+    return SUCCESS;
+}
 
+int DoIPClient::writeUdpData(const ByteArray &data)
+{
+    if(m_isIpv6)
+    {
+        SOCKADDR_IN6 addrIn6;
+        memset(&addrIn6,0,sizeof(SOCKADDR_IN6));
+        addrIn6.sin6_family=AF_INET6;
+        inet_pton(AF_INET6,ipv6broadecastip.data(),&addrIn6.sin6_addr);
+        addrIn6.sin6_port=htons(udpDetectPort);
+        int ret=sendto(m_udpSocket,data.data(),data.size(),0,(SOCKADDR*)&addrIn6,sizeof(addrIn6));
+        return ret;
+    }
+    else
+    {
+     SOCKADDR_IN addr;
+     addr.sin_family=AF_INET;
+     addr.sin_port=htons(udpDetectPort);
+     addr.sin_addr.S_un.S_addr=inet_addr("255.255.255.255");
+     int ret=sendto(m_udpSocket,data.data(),data.size(),0,(SOCKADDR*)&addr,sizeof(addr));
+     return ret;
+    }
 }
 
 UINT16 DoIPClient::getTargetAddress() const
@@ -352,8 +495,7 @@ UINT16 DoIPClient::getTargetAddress() const
     return m_targetAddress;
 }
 
-
-void DoIPClient::setTargetAddress(const UINT16 &targetAddress)
+void DoIPClient::setTargetAddress(UINT16 targetAddress)
 {
     m_targetAddress = targetAddress;
 }
@@ -361,18 +503,6 @@ void DoIPClient::setTargetAddress(const UINT16 &targetAddress)
 UINT16 DoIPClient::getSourceAddress() const
 {
     return m_sourceAddress;
-}
-
-
-bool DoIPClient::connectTcp()
-{
-    if(m_tcpSocket->state()==QTcpSocket::ConnectedState)
-        return true;
-    if(m_UseUserIp)
-        m_tcpSocket->connectToHost(QHostAddress(m_remoteIp), m_remotePort);
-    else
-        m_tcpSocket->connectToHost(QHostAddress(detectRemoteIp), detectRemotePort);
-    return m_tcpSocket->waitForConnected(3000);
 }
 
 ByteArray DoIPClient::getGID() const
@@ -395,34 +525,10 @@ ByteArray DoIPClient::getVIN() const
     return m_VIN;
 }
 
-void DoIPClient::readPendingUDPDatagrams()
-{
-    while (m_udpSocket->hasPendingDatagrams()) {
-        QNetworkDatagram datagram = m_udpSocket->receiveDatagram();
-        detectRemotePort=datagram.senderPort();
-        detectRemoteIp=datagram.senderAddress().toString();
-        parseReceivedData(datagram.data());
-    }
-}
-
-void DoIPClient::readPendingTCPDatagrams()
-{
-    QByteArray data = m_tcpSocket->readAll();
-    parseReceivedData(data);
-}
-
-
-void DoIPClient::tcpDisConnected()
-{
-    isTcpConnect=false;
-    isDiagnosticReady=false;
-}
-
 void DoIPClient::closeConnection()
 {
     destructUDPSocket();
     destructTCPSocket();
-
     isDiagnosticReady = false;
 }
 
@@ -431,30 +537,6 @@ void DoIPClient::setUdpWorkMode(int mode, const std::string &addr, int port)
     udpMode=UdpCastType(mode);
     udpdetectAddr=addr;
     udpDetectPort=port;
-    switch (udpMode) {
-    case Broadcast:
-        if(!groupAddr.isEmpty())
-        {
-            m_udpSocket;
-            groupAddr.clear();
-        }
-        break;
-    case SingleCast:
-        if(!groupAddr.isEmpty())
-        {
-            m_udpSocket->leaveMulticastGroup(QHostAddress(groupAddr));
-            groupAddr.clear();
-        }
-        break;
-    case MultiCast:
-    {
-        m_udpSocket->joinMulticastGroup(QHostAddress(addr));
-        groupAddr=addr;
-    }
-        break;
-    default:
-        break;
-    }
 }
 
 int DoIPClient::getVehicleInfo(VehicleInfo *info)
@@ -464,34 +546,101 @@ int DoIPClient::getVehicleInfo(VehicleInfo *info)
     strcpy(info->VIN,m_VIN.data());
     strcpy(info->EID,m_EID.data());
     strcpy(info->GID,m_GID.data());
-    info->logicAddr=m_logicAddress;
-    strcpy(info->ecuIpAddr,udpdetectAddr.toLatin1().data());
+    strcpy(info->ecuIpAddr,udpdetectAddr.c_str());
     info->ecuPort=udpDetectPort;
+    return 0;
 }
 
-int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType, ByteArray &response)
+int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType,int ackCode, ByteArray &response)
 {
-    if(isDiagnosticReady)
+    if(!isDiagnosticReady)
+    {
+     if(!tryReadyForDiagnose())
+         return -1;
+    }
+    state=SendReqWaitResp;
+    int ret=sendTcpData(req);
+    if(ret!=SUCCESS)
+        return ret;
+    mutex waitmutex;
+    unique_lock<mutex> lock(waitmutex);
+    waitResponseCv.wait_for(lock,Ms1000);
+    if(state==SendReqWaitResp)
+        return -2;
+    ackType=acknowledgeType.ackCode;
+    ackCode=acknowledgeType.N_Code;
+    response=std::move(responseData.data);
+    return SUCCESS;
 
 }
 
-
-int DoIPClient::send(const QByteArray &data)
+void DoIPClient::RoutingActivationRequest()
 {
-    if(!m_tcpSocket)
-        return -1;
-    quint32 msgLen = sizeof(m_sourceAddress) + sizeof(m_targetAddress) + data.length();
-    QByteArray header = buildDoIPHeader(DOIP_GENERIC_HEADER_VERSION, DOIP_GENERIC_HEADER_VERSION^0xFF, DOIPAdu::DOIP_PT_DIAG_MESSAGE, msgLen);
+    ByteArray data;
+    buildRoutingActivationRequest(data);
+    bool ret=writeTcpData(data);
+    if(ret==SUCCESS)
+    {
+        mutex mx;
+        unique_lock<mutex> lock(mx);
+        waitResponseCv.wait_for(lock,Ms1000);
+    }
+    return;
+}
+
+
+int DoIPClient::sendTcpData(const ByteArray &data)
+{
+    if(m_tcpSocket==INVALID_SOCKET)
+        return -3;
+    UINT32 msgLen = sizeof(m_sourceAddress) + sizeof(m_targetAddress) + data.size();
+    ByteArray header = buildDoIPHeader(DOIP_GENERIC_HEADER_VERSION, DOIP_GENERIC_HEADER_VERSION^0xFF, DOIPAdu::DOIP_PT_DIAG_MESSAGE, msgLen);
     //1. build with doip header
     //2. send from socket
-    QDataStream stream(&header, QIODevice::Append);
-    stream << m_sourceAddress;
-    stream << m_targetAddress;
-    header.append(data);
-    qint64 writenBytes = 0;
-    writenBytes = m_tcpSocket->write(header);
-    if (writenBytes == header.size()) {
-        return 0;
-    }
-    return -2;
+    streamArrayBigEndian(header,m_sourceAddress);
+    streamArrayBigEndian(header,m_targetAddress);
+    header.insert(header.end(),data.begin(),data.end());
+
+  if(writeTcpData(header)==SUCCESS)
+      return 0;
+
+  return -2;
 }
+
+int DoIPClient::sendUdpData(const ByteArray &data)
+{
+    int ret=-1;
+    switch ((UdpCastType)udpMode) {
+    case Broadcast:
+    {
+        sockaddr_in sendAddr;
+        sendAddr.sin_family = AF_INET;
+        sendAddr.sin_port = htons(udpDetectPort);
+        sendAddr.sin_addr.S_un.S_addr = INADDR_BROADCAST;
+        ret=sendto(m_udpSocket, data.data(), data.size(), 0, (sockaddr*)&sendAddr, sizeof(sendAddr));
+
+    }
+        break;
+    case SingleCast://单播
+    {
+        sockaddr_in sendAddr;
+        sendAddr.sin_family = AF_INET;
+        sendAddr.sin_port = htons(udpDetectPort);
+        sendAddr.sin_addr.S_un.S_addr = inet_addr(udpdetectAddr.c_str());
+        ret=sendto(m_udpSocket, data.data(), data.size(), 0, (sockaddr*)&sendAddr, sizeof(sendAddr));
+    }
+        break;
+    case MultiCast:
+    {
+        sockaddr_in sendAddr;
+        sendAddr.sin_family = AF_INET;
+        sendAddr.sin_port = htons(udpDetectPort);
+        sendAddr.sin_addr.S_un.S_addr = inet_addr(udpdetectAddr.c_str());
+        ret=sendto(m_udpSocket, data.data(), data.size(), 0, (sockaddr*)&sendAddr, sizeof(sendAddr));
+    }
+    default:
+        break;
+    }
+    return ret;
+}
+

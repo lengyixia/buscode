@@ -2,12 +2,12 @@
 #include <QDebug>
 #include <QLabel>
 #include <QComboBox>
-#include "devicelinkmanager.h"
+
 #include <QTimer>
 
-RootNode::RootNode(const QString &chnName, QWidget *parent)
+RootNode::RootNode(const QString &chnName, Channel::ChannelType ty, QWidget *parent)
     : BusNode(BusNode::RootNode,parent)
-    , m_chnName(chnName)
+    , m_chnName(chnName),chnTp(ty)
 {
     setName(chnName);
     initUi();
@@ -41,5 +41,5 @@ void RootNode::setConnStatus(bool isconn)
 void RootNode::onBindChnChanged()
 {
     QString rName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
-    setConnStatus(!rName.isEmpty());
+    setConnStatus(AppSingleton<DeviceLinkManager>::instance().checkRealPortValid(chnTp,rName));
 }

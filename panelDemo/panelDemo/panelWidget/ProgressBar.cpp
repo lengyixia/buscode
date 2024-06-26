@@ -1,8 +1,7 @@
 #include "ProgressBar.h"
 #include "ui_ProgressBar.h"
 #include"lasaLog.h"
-#include<QMenu>
-#include<QMouseEvent>
+
 int ProgressBar::sm_widgetCount=-1;
 ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
     ui(new Ui::ProgressBar)
