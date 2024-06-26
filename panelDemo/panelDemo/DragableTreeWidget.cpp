@@ -1,9 +1,9 @@
-#include "DragableTreeWidget.h"
+#include"DragableTreeWidget.h"
 #include"GlobalDefine.h"
 #include"lasaLog.h"
-#include <QApplication>
-#include <QDrag>
-#include <QMimeData>
+#include<QApplication>
+#include<QDrag>
+#include<QMimeData>
 #include<QMouseEvent>
 
 DragableTreeWidget::DragableTreeWidget(QWidget* parent)
@@ -43,17 +43,11 @@ void DragableTreeWidget::performDrag()
     auto item = currentItem();
     if(item!=nullptr )
     {
-        auto mineData = new QMimeData();//注意内存泄漏
+        auto mineData = new QMimeData();
         mineData->setText(QString::number((int)item->type()));
         auto drag = new QDrag(this);
         drag->setMimeData(mineData);
-        // drag->setPixmap(QPixmap(":/ICON/company_logo.png"));
-        //drag->setHotSpot(QPoint(drag->pixmap().width()/2,drag->pixmap().height()/2));
         drag->exec(Qt::MoveAction);
-    }
-    else
-    {
-        sabug<<"null item";
     }
 }
 

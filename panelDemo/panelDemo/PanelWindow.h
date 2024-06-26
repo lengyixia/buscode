@@ -11,7 +11,6 @@ class PanelWindow;
 class PanelWindow : public QMainWindow
 {
     Q_OBJECT
-
 public:
     explicit PanelWindow(QWidget *parent = nullptr);
     ~PanelWindow();
@@ -22,8 +21,6 @@ private:
     QAction *m_loadAct = nullptr;
     QAction *m_saveAct = nullptr;
     PanelScene *scene = nullptr;
-    //PanelWidgetBase base;
-
     void initToolBar();
     void initDockWidget();
 

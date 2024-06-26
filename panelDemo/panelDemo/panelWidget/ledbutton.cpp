@@ -6,6 +6,7 @@
 #include <QMenu>
 #include <QPainter>
 
+int LEDButton::sm_widgetCount=-1;
 LEDButton::LEDButton(QWidget *parent) :
     PanelWidgetBase(parent),
     ui(new Ui::LEDButton)
@@ -16,10 +17,12 @@ LEDButton::LEDButton(QWidget *parent) :
     QVBoxLayout *layout = new QVBoxLayout;
     layout->addWidget(m_light);
     ui->groupBox->setLayout(layout);
-
-//    this->initForm();
     m_light->setYellow();
-    //ui->label->setText(getText());
+
+    ++sm_widgetCount;
+    PanelWidgetBase::setModuleName(tr("LED"));
+    PanelWidgetBase::setText(tr("LED")+"_"+QString::number(sm_widgetCount));
+    ui->groupBox->setTitle(getText());
 }
 
 LEDButton::~LEDButton()
@@ -39,20 +42,22 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Symbol"));
     editor->editStr(tr("symbol"),"1");
 }
+
 void LEDButton::setText(const QString &text)
 {
-    //ui->label->setText(text);
-    ui->groupBox->setWindowTitle(text);
+    ui->groupBox->setTitle(text);
+    PanelWidgetBase::setText(text);
 }
 
 void LEDButton::setTextColor(const QColor &color)
 {
-//    PanelWidgetBase::setTextColor(color);
-//    auto palette=ui->label->palette();
-//    palette.setColor(QPalette::WindowText,color);
-//    ui->label->setPalette(palette);
-}
 
+    PanelWidgetBase::setTextColor(color);
+    auto palette=ui->groupBox->palette();
+    palette.setColor(QPalette::WindowText,color);
+    ui->groupBox->setPalette(palette);
+
+}
 
 void LEDButton::mousePressEvent(QMouseEvent *event)
 {
@@ -108,6 +113,7 @@ void LEDButton::updateValue()
 
 Lightbutton::Lightbutton(QWidget *parent)
 {
+    Q_UNUSED(parent);
     text = "";
     textColor = QColor(255, 255, 255);
     alarmColor = QColor(255, 107, 107);

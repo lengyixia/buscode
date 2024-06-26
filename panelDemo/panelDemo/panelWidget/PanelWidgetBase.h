@@ -18,57 +18,20 @@ class PanelWidgetBase: public QWidget
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
     virtual ~PanelWidgetBase(){};
-
-    QString getText() const
-    {
-        return m_text;
-    }
-
-    QString getModuleName() const
-    {
-        return m_moduleName;
-    }
-
-    QColor getTextColor() const
-    {
-        return m_textColor;
-    }
-
-    int getWidth() const
-    {
-        return width();
-    }
-
-    int getHeight() const
-    {
-        return height();
-    }
-    QString getSignal() const
-    {
-        return m_signal;
-    }
+    QString getText() const{return m_text;}
+    QString getModuleName() const{return m_moduleName;}
+    QColor getTextColor() const{return m_textColor;}
+    int getWidth() const{return width();}
+    int getHeight() const{return height();}
+    QString getSignal() const{return m_signal;}
 
 public slots:
     void setModuleName(const QString &moduleName);
     virtual void setText(const QString &text);
-    virtual void setTextColor(const QColor &textColor)
-    {
-        m_textColor = textColor;
-    }
-
-    void setWidth(const int &width)
-    {
-        resize(width,height());
-    }
-
-    void setHeight(const int & height)
-    {
-        resize(width(),height);
-    }
-    void setSignal(const QString &signal)
-    {
-        m_signal = signal;
-    }
+    virtual void setTextColor(const QColor &textColor){m_textColor = textColor;}
+    void setWidth(const int &width){resize(width,height());}
+    void setHeight(const int & height){resize(width(),height);}
+    void setSignal(const QString &signal){m_signal = signal;}
 
 private:
     bool m_isMousePress=false;

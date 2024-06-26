@@ -12,7 +12,6 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
 
 void PanelWidgetBase::setModuleName(const QString &moduleName)
 {
-    sabug<<"moduleName:"<<moduleName;
     m_moduleName=moduleName;
 }
 
