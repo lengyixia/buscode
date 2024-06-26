@@ -28,7 +28,7 @@ Picture::~Picture()
 void Picture::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
   PanelWidgetBase::addPropToEditor(editor);
-  editor->editStr(tr("Image"),"path");
+  editor->editStr(tr("Path"),"path");
 
 }
 void Picture::mousePressEvent(QMouseEvent *event)

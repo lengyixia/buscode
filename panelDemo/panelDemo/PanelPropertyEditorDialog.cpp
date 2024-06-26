@@ -171,17 +171,19 @@ void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
     }
-    else if(propName==tr("Image"))
+    else if(propName==tr("Path"))
     {
         auto pictureButton=new QPushButton(tr("path"),ui->tableWidget);
         connect(pictureButton,&QPushButton::clicked,[=]()
         {
 
           QString imagePath = QFileDialog::getOpenFileName(this,"Open Image File",QDir::currentPath(),"Images (*.png *.xpm *.jpg)");
-          if (!imagePath.isEmpty())
-          {
-                  emit imagePathChanged(imagePath); // 发出信号
-          }
+          auto tmp=propName;
+          mp_module->setProperty(tmp.remove(' ').toLatin1().data(),imagePath);
+//          if (!imagePath.isEmpty())
+//          {
+//                  emit imagePathChanged(imagePath); // 发出信号
+//          }
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,pictureButton);
     }
