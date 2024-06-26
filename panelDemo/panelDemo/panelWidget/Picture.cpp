@@ -2,17 +2,22 @@
 #include "ui_Picture.h"
 #include <QMouseEvent>
 #include <QMenu>
+#include<QPixmap>
+#include<QDebug>
 Picture::Picture(QWidget *parent) :
     PanelWidgetBase(parent),
     ui(new Ui::Picture)
 {
     ui->setupUi(this);
-
+pped=new PanelPropertyEditorDialog(this);
+//connect(pped,SIGNAL(imagePathChanged(path)),this,SLOT(pictureshow(path)));
+connect(pped,&PanelPropertyEditorDialog::imagePathChanged,this,&Picture::pictureshow);
 }
 
 void Picture::setText(const QString &text)
 {
-
+    ui->groupBox->setTitle(text);
+    PanelWidgetBase::setText(text);
 }
 
 Picture::~Picture()
@@ -47,6 +52,13 @@ void Picture::mousePressEvent(QMouseEvent *event)
     }
 
     PanelWidgetBase::mousePressEvent(event);
+}
+
+void Picture::pictureshow(const QString &path)
+{
+    QPixmap pixmap(path);
+    qDebug()<<path;
+    ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
 }
 
 

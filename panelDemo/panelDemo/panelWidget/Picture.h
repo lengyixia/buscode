@@ -17,8 +17,11 @@ public:
 protected:
     void mousePressEvent(QMouseEvent *event) override;
 
+private slots:
+    void pictureshow(const QString &path);
 private:
     Ui::Picture *ui;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
+    PanelPropertyEditorDialog *pped;
 };
 

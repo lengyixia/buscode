@@ -6,7 +6,8 @@
 #include<QColorDialog>
 #include<QComboBox>
 #include<QSpinBox>
-
+#include<QFileDialog>
+#include<QPixmap>
 PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     QDialog(),
     ui(new Ui::PanelPropertyEditorDialog)
@@ -175,13 +176,12 @@ void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &
         auto pictureButton=new QPushButton(tr("path"),ui->tableWidget);
         connect(pictureButton,&QPushButton::clicked,[=]()
         {
-            auto colorDialog=new QColorDialog(value);
-//            colorDialog->setWindowTitle(propName);
-//            colorDialog->move(QCursor::pos());
-//            colorDialog->exec();
-//            auto promColor=colorDialog->selectedColor();
-//            auto tmp=propName;
-//            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),promColor);
+
+          QString imagePath = QFileDialog::getOpenFileName(this,"Open Image File",QDir::currentPath(),"Images (*.png *.xpm *.jpg)");
+          if (!imagePath.isEmpty())
+          {
+                  emit imagePathChanged(imagePath); // 发出信号
+          }
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,pictureButton);
     }
