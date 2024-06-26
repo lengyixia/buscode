@@ -13,19 +13,18 @@ namespace Ui {
 class CanConfigurationWidget;
 }
 
-//修改can消息数据的窗口
+//管理和修改can消息数据的窗口，在ECUnode，PANEL界面，MessageSender 都会创建实例。
 //主要功能：CANECU节点双击，或创建SendCanMsg窗口时会出现该widget,可以修改can周期性消息
 class CanConfigurationWidget : public QWidget
 {
     Q_OBJECT
     friend class SendCanMsgWidget;
 public:
-    explicit CanConfigurationWidget(QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent = nullptr);
+    explicit CanConfigurationWidget(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent = nullptr);
     ~CanConfigurationWidget();
 
     void setActive(bool active);
-    void setpythonValue(CanPeriodicMessage *msg);
-    void setMessage(const QString ,const QString,quint32);
+    void addMessage(const QString , quint32);
     void delesignal(quint32);
     void panelDisbale();
     void penelEnable();
@@ -75,7 +74,7 @@ protected:
 
 
 
-//    Channel m_channel;
+    Channel m_channel;
     bool m_canSetChannel;
     bool m_active = true;
 

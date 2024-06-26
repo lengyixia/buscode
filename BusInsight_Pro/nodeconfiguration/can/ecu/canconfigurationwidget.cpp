@@ -17,10 +17,11 @@
 #include "signaldisplaydialog.h"
 #include "canmsgdisplaydialog.h"
 
-CanConfigurationWidget::CanConfigurationWidget(QList<CanPeriodicMessage*> &periodicMessages, bool canSetChn, QWidget *parent)
+CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::CanConfigurationWidget)
     , m_periodicMessages(periodicMessages)
+    , m_channel(chn)
     , m_canSetChannel(canSetChn)
 {
     ui->setupUi(this);
@@ -49,12 +50,8 @@ void CanConfigurationWidget::setActive(bool active)
     }
 }
 
-void CanConfigurationWidget::setpythonValue(CanPeriodicMessage *msg)
-{
-    onUpdateMsgModel(msg,true);
-}
-
-void CanConfigurationWidget::setMessage(const QString chnName, const QString msgname, quint32 id)
+//此函数给pannel界面使用添加消息
+void CanConfigurationWidget::addMessage(const QString chnName,  quint32 id)
 {
     m_msgmodel->addNewRow(m_periodicMessages.size(),m_active,isEnable);
     //修改数据内容
@@ -75,7 +72,9 @@ void CanConfigurationWidget::initMsgView(const Channel &chn,QList<CanPeriodicMes
 
     //设置列宽
     ui->msgTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
-    ui->msgTableView->verticalHeader()->setDefaultSectionSize(24);
+    ui->msgTableView->verticalHeader()->setDefaultSectionSize(16);
+    ui->msgTableView->verticalHeader()->setMinimumWidth(24);
+
     ui->msgTableView->horizontalHeader()->setStretchLastSection(true);
 
     QVector<int> msgTableWidths = {
@@ -111,7 +110,8 @@ void CanConfigurationWidget::initSigView(const Channel &chn,QList<CanPeriodicMes
     connect(ui->sigTableView, &QTableView::customContextMenuRequested, this, &CanConfigurationWidget::onContextMenuRequested);
 
     ui->sigTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
-    ui->sigTableView->verticalHeader()->setDefaultSectionSize(24);
+    ui->sigTableView->verticalHeader()->setDefaultSectionSize(16);
+    ui->sigTableView->verticalHeader()->setMinimumWidth(24);
     ui->sigTableView->horizontalHeader()->setStretchLastSection(true);
 
     QVector<int> sigTableWidths = {
@@ -219,20 +219,12 @@ void CanConfigurationWidget::onCanSigModelDataChanged(const QModelIndex &topLeft
 
 void CanConfigurationWidget::onUpdateMsgModel(CanPeriodicMessage* msg,bool updateSig)
 {
+    qInfo()<<"chnname:"<<msg->getChnName()<<msg;
     bool flag = false;
     for(int i =0;i<m_periodicMessages.size();++i)
     {
         if(m_periodicMessages[i]==msg)
         {
-            flag = true;
-            break;
-        }
-
-        /// @date: 2024.03.13 change by jyq
-        /// @brief:python 发送数据修改
-        if(m_periodicMessages[i]->getId() == msg->getId())
-        {
-            m_periodicMessages[i] = msg;
             flag = true;
             break;
         }
@@ -252,8 +244,8 @@ void CanConfigurationWidget::setMessageFromDb()
     std::tuple<bool,QString,QString,quint32> selectMsg;
     if(m_canSetChannel) selectMsg = canMsgDialog.getMessage();
     else selectMsg = canMsgDialog.getMessage(m_channel);
-    auto &[ret,chnName,msgName,id] = selectMsg;
-    if(!ret) return;
+    if(!std::get<0>(selectMsg))
+            return;
 
     int row = ui->msgTableView->currentIndex().row();
     if(row == m_periodicMessages.size())//创建
@@ -261,7 +253,7 @@ void CanConfigurationWidget::setMessageFromDb()
         m_msgmodel->addNewRow(m_periodicMessages.size(),m_active,false);
     }
     //修改数据内容
-    m_periodicMessages[row]->setDataFromDb(chnName,id);
+    m_periodicMessages[row]->setDataFromDb(std::get<1>(selectMsg),std::get<3>(selectMsg));
 }
 
 void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &index)
@@ -405,6 +397,7 @@ void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
            addsignalselect(str,name);
        });
     }
+
 //==========================================================
     connect(action3, &QAction::triggered, this,[=](){
         QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型

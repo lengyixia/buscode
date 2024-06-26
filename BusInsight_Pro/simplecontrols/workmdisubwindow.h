@@ -12,9 +12,8 @@ class WorkMdiSubWindow : public QMdiSubWindow
     Q_OBJECT
 public:
 
-    explicit WorkMdiSubWindow(QWidget *parent = nullptr);
+    explicit WorkMdiSubWindow(const QRect& oriRect,QWidget *parent = nullptr);
     ~WorkMdiSubWindow();
-
     static WorkMdiSubWindow *createSubWindow(QMdiArea *area, QWidget *w, const QRect &size);
     static void closeSubWindow(QMdiArea *area,QWidget *w);
 
@@ -26,8 +25,8 @@ protected:
     void closeEvent(QCloseEvent *closeEvent) override;
 
 private:
-
     static QMap<const QMdiArea*,Geomap> GeometryMap;
+    QRect originRect; //刚被创建出来时的大小，用来在最小化状态关闭时存储原始大小
 
 };
 

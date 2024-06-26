@@ -134,8 +134,12 @@ void LinConfigurationWidget::initMsgView(const Channel &chn, QList<LinPeriodicMe
     ui->msgTableView->setItemDelegate(m_msgDelegate);
 
     //设置列宽
-    ui->msgTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
-    ui->msgTableView->verticalHeader()->setDefaultSectionSize(24);
+//    ui->msgTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->msgTableView->verticalHeader()->setDefaultSectionSize(16);
+    ui->msgTableView->verticalHeader()->setMinimumSectionSize(16);
+    ui->msgTableView->verticalHeader()->setMinimumWidth(25);
+
+    ui->msgTableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Fixed);
     ui->msgTableView->horizontalHeader()->setStretchLastSection(true);
 
     QVector<int> msgTableWidths = {
@@ -171,9 +175,12 @@ void LinConfigurationWidget::initSigView(const Channel &chn, QList<LinPeriodicMe
     connect(ui->sigTableView, &QTableView::customContextMenuRequested, this, &LinConfigurationWidget::onContextMenuRequested);
 
     ui->sigTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
-    ui->sigTableView->verticalHeader()->setDefaultSectionSize(24);
-    ui->sigTableView->horizontalHeader()->setStretchLastSection(true);
+    ui->sigTableView->verticalHeader()->setDefaultSectionSize(16);
+    ui->sigTableView->verticalHeader()->setMinimumSectionSize(16);
+    ui->sigTableView->verticalHeader()->setMinimumWidth(25);
 
+    ui->sigTableView->horizontalHeader()->setMinimumSectionSize(24);
+    ui->sigTableView->horizontalHeader()->setStretchLastSection(true);
     QVector<int> sigTableWidths = {
         200,150,150,150,50
     };

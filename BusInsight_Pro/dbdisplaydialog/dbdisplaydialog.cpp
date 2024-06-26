@@ -42,19 +42,63 @@ int DbDisplayDialog::exec()
         m_model->clear();
         m_sortModel->clear();
         ui->lineEdit->clear();
-        if(!buildModels())
+        auto ret=buildModels();
+        if(ret.size()==1)
         {
-            ButtonNames list;
-            list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
-            ButtonValue ret = AppMessageBox::information(this,tr("Tip"),tr("You should load a database before using this feature.Do you want to load database file?"),list);
-            if(ret==ButtonValue::Yes)
+            auto s=ret.begin().value();
+            if(s!=Loaded)
             {
-                qDebug()<<"Yes";
-                AppSingleton<ProjectSaveHelper>::instance().getMainwindow()->quickShowDbWindow();
+                if(s==NotLoad)
+                {
+                    ButtonNames list;
+                    list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
+                    ButtonValue ret = AppMessageBox::information(this,tr("Tip"),tr("You should load a database before using this feature.Do you want to load database file?"),list);
+                    if(ret==ButtonValue::Yes)
+                    {
+                        AppSingleton<ProjectSaveHelper>::instance().getMainwindow()->quickShowDbWindow();
+
+                    }
+                }
+                else{
+                    ButtonNames list;
+                    list<<qMakePair(QString("Ok"),ButtonValue::Ok);
+                    AppMessageBox::information(this,tr("Tip"),tr("The database is loading,please wait for a few seconds."),list);
+                }
+                return QDialog::Rejected;
             }
-            qDebug()<<"No";
-            return QDialog::Rejected;
         }
+        else
+            if(ret.size()>1)
+            {
+             DataBaseLoadState st=NotLoad;
+             DataBaseLoadState st2=NotLoad;
+             for(auto& sss:ret)
+             {
+                 if(sss>st)
+                     st=sss;
+                 if(sss==IsLoding) //还有数据库在加载
+                    st2=IsLoding;
+             }
+             if(st==NotLoad)
+             {
+                 ButtonNames list;
+                 list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
+                 ButtonValue ret = AppMessageBox::information(this,tr("Tip"),tr("You should load a database before using this feature.Do you want to load database file?"),list);
+                 if(ret==ButtonValue::Yes)
+                 {
+                     AppSingleton<ProjectSaveHelper>::instance().getMainwindow()->quickShowDbWindow();
+
+                 }
+                 return Rejected;
+             }
+              if(st==IsLoding||(st==Loaded&&st2==IsLoding))
+              {
+                  ButtonNames list;
+                  list<<qMakePair(QString("Ok"),ButtonValue::Ok);
+                  AppMessageBox::information(this,tr("Tip"),tr("The database is loading,please wait for a few seconds."),list);
+                  return Rejected;
+              }
+            }
 
         m_sortModel->setSourceModel(m_model);
         m_sortModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
@@ -92,17 +136,16 @@ void DbDisplayDialog::on_treeView_doubleClicked(const QModelIndex &index)
     if(index.isValid() && !index.child(0, 0).isValid()) accept();
 }
 
-QList<Channel> DbDisplayDialog::getLoadDbChannels(ChannelFlag flag)
+QList<Channel> DbDisplayDialog::getProtocolChannels(ChannelFlag flag)
 {
     QList<Channel> chnList;
     auto &proObj = AppSingleton<ProjectObject>::instance();
-    auto &dbObj = AppSingleton<DataBaseManager>::instance();
     if(flag & kCanFlag)
     {
         int canNum = proObj.getChannelNum(Channel::CanChannel);
         for(int i =0;i<canNum;++i) {
             Channel chn(Channel::CanChannel,QString("CAN-%1").arg(i+1));
-            if(dbObj.isLoadDatabase(chn)) chnList.append(chn);
+            chnList.append(chn);
         }
     }
     if(flag & kLinFlag)
@@ -110,7 +153,7 @@ QList<Channel> DbDisplayDialog::getLoadDbChannels(ChannelFlag flag)
         int linNum = proObj.getChannelNum(Channel::LinChannel);
         for(int i =0;i<linNum;++i) {
             Channel chn(Channel::LinChannel,QString("LIN-%1").arg(i+1));
-            if(dbObj.isLoadDatabase(chn)) chnList.append(chn);
+            chnList.append(chn);
         }
     }
     if(flag & kFxrFlag)
@@ -118,7 +161,7 @@ QList<Channel> DbDisplayDialog::getLoadDbChannels(ChannelFlag flag)
         int fxrNum = proObj.getChannelNum(Channel::FxrChannel);
         for(int i =0;i<fxrNum;++i) {
             Channel chn(Channel::FxrChannel,QString("FlexRay-%1").arg(i+1));
-            if(dbObj.isLoadDatabase(chn)) chnList.append(chn);
+            chnList.append(chn);
         }
     }
     return chnList;

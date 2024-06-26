@@ -12,8 +12,7 @@ CanPredefinedNode::CanPredefinedNode(const QString &chnName, const QString &dbNo
 {
     setName(dbNodeName);
     if(!dbNodeName.isEmpty()) addPeriodicMessageFromDb(dbNodeName);
-
-    m_nodeConfigureWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,m_chnName),m_periodicMessages,false,this);
+    m_nodeConfigureWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,m_chnName),m_msgList,false,this);
     m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
     m_nodeConfigureWidget->resize(1000,700);
     m_nodeConfigureWidget->setWindowTitle(getName());
@@ -23,15 +22,15 @@ CanPredefinedNode::~CanPredefinedNode()
 {
     //需要提前释放该窗口
     delete m_nodeConfigureWidget;
-    qDeleteAll(m_periodicMessages);
+    qDeleteAll(m_msgList);
 }
 
 QList<QString> CanPredefinedNode::getMessageData()
 {
     QList<QString> msgList;
-    for(int i =0;i<m_periodicMessages.size();++i)
+    for(int i =0;i<msgList.size();++i)
     {
-        CanPeriodicMessage *msg = m_periodicMessages[i];
+        CanPeriodicMessage *msg = m_msgList[i];
         QString msgStr;
 
         msgStr += QString("%1,").arg(msg->getId());
@@ -76,7 +75,7 @@ void CanPredefinedNode::setMessageDatas(const QList<QString> &list)
         }
 
         CanPeriodicMessage *msg = new CanPeriodicMessage(id,chnName,isFd,isBrs,data,enable,period,delay,times,comment);
-        m_periodicMessages.push_back(msg);
+        m_msgList.push_back(msg);
     }
 }
 
@@ -89,7 +88,7 @@ void CanPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
     {
         CanPeriodicMessage *cpm = new CanPeriodicMessage;
         cpm->setDataFromDb(m_chnName,id);
-        m_periodicMessages.push_back(cpm);
+        m_msgList.push_back(cpm);
     }
 }
 

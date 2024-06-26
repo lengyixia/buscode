@@ -11,8 +11,8 @@
 
 QMap<const QMdiArea*,Geomap> WorkMdiSubWindow:: GeometryMap;
 
-WorkMdiSubWindow::WorkMdiSubWindow(QWidget *parent)
-    : QMdiSubWindow(parent)
+WorkMdiSubWindow::WorkMdiSubWindow(const QRect &oriRect, QWidget *parent)
+    : QMdiSubWindow(parent),originRect(oriRect)
 {
     setAttribute(Qt::WA_DeleteOnClose,true);
 }
@@ -24,13 +24,18 @@ WorkMdiSubWindow::~WorkMdiSubWindow()
 
 WorkMdiSubWindow *WorkMdiSubWindow::createSubWindow(QMdiArea *area, QWidget *w, const QRect &rect)
 {
-    WorkMdiSubWindow *sub = new WorkMdiSubWindow(nullptr);
+    WorkMdiSubWindow *sub = new WorkMdiSubWindow(rect,nullptr);
     sub->setWindowTitle(w->windowTitle());
     sub->setStyle(new WorkWindowProxyStyle(sub));
     sub->setWidget(w);
     area->addSubWindow(sub);
     sub->setGeometry(rect);
     sub->show();
+
+    /// @date: 2024.06.26 change by mahg
+    /// @brief:添加此语句作用是防止在window最小化时关闭window，
+    /// 此时关闭了window，导致window的wiget一直处于最小化状态，显示不出来
+    w->showNormal();
 
     //添加修改窗口名字的功能
     QMenu *systemMenu = sub->systemMenu();
@@ -73,9 +78,14 @@ void WorkMdiSubWindow::rmRect(const QWidget *w)
 
 void WorkMdiSubWindow::closeEvent(QCloseEvent *closeEvent)
 {
-    GeometryMap[this->mdiArea()][widget()]=geometry();
+    if(this->windowState()&Qt::WindowMinimized)//处于最小化
+        GeometryMap[this->mdiArea()][widget()]=originRect;
+    else
+        GeometryMap[this->mdiArea()][widget()]=geometry();
 
     setWidget(nullptr);
     return QMdiSubWindow::closeEvent(closeEvent);
 }
+
+
 

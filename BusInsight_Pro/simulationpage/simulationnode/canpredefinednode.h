@@ -2,8 +2,11 @@
 #define CANPREDEFINEDNODE_H
 
 #include "virtualnode.h"
+#include "channel.h"
 class CanPeriodicMessage;
 class CanConfigurationWidget;
+
+typedef QList<CanPeriodicMessage*> MsgList;
 
 //仿真页面中CAN的预定义节点
 //主要功能：绘制界面上的预定义节点，保存了节点对应的CAN周期性消息的列表
@@ -26,7 +29,7 @@ protected:
     void setActiveState(bool active) override;
 
 private:
-    QList<CanPeriodicMessage*> m_CanMessages;
+    MsgList m_msgList;
     CanConfigurationWidget *m_nodeConfigureWidget = nullptr;
 };
 

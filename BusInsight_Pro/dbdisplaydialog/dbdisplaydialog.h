@@ -4,6 +4,7 @@
 #include <QDialog>
 #include "channel.h"
 #include "appsingleton.h"
+#include "databasemanager.h"
 class QStandardItem;
 class QStandardItemModel;
 class QSortFilterProxyModel;
@@ -14,6 +15,7 @@ class DbDisplayDialog;
 
 //展示数据库信息的对话框的基类
 //子类需要重写buildModels函数，并添加获取选择结果的函数即可
+typedef QMap<Channel,DataBaseLoadState> StateMap;
 class DbDisplayDialog : public QDialog
 {
     Q_OBJECT
@@ -38,8 +40,8 @@ private slots:
     void on_treeView_doubleClicked(const QModelIndex &index);
 
 protected:
-    virtual bool buildModels() = 0;
-    QList<Channel> getLoadDbChannels(ChannelFlag flag);
+    virtual StateMap buildModels() = 0;
+    QList<Channel> getProtocolChannels(ChannelFlag flag);//获取一个protocol的所有接口
     void resetChnList(const QList<Channel> &chnList);
 
 protected:
