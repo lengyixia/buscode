@@ -5,6 +5,7 @@ enum class ModuleType
     ProgressBar=1,
     ComboBox,
     LED,
+    Picture,
 };
 
 enum class LineType

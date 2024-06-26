@@ -13,19 +13,19 @@ ComboBox::ComboBox(QWidget *parent) :
     ui->setupUi(this);
     ++cm_widgetCount;
     PanelWidgetBase::setModuleName(tr("ComboBox")+QString::number(cm_widgetCount));
-    PanelWidgetBase::setText(tr("档位"));
-    ui->label_top->setText(getText());
-    ui->comboBox->addItem("一档");
-    ui->comboBox->addItem("二档");
-    ui->comboBox->addItem("三档");
-    ui->comboBox->addItem("四档");
-    ui->comboBox->addItem("五档");
+    PanelWidgetBase::setText(tr("Gear"));
+    ui->groupBox->setTitle(getText());
+    ui->comboBox->addItem("First gear");
+    ui->comboBox->addItem("Second gear");
+    ui->comboBox->addItem("Third gear");
+    ui->comboBox->addItem("Fourth gear");
+    ui->comboBox->addItem("Fifth gear");
 //    connect(ui->comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),this,&ComboBox::onComboBoxIndexChanged);
 }
 
 void ComboBox::setText(const QString &text)
 {
-    ui->label_top->setText(text);
+    ui->groupBox->setTitle(text);
     PanelWidgetBase::setText(text);
 }
 
@@ -38,7 +38,7 @@ ComboBox::~ComboBox()
 void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->addEnum(tr("grayLine"),(int)LineType::Gear);
+    editor->insertSplitLine(tr("Gear"));
     QStringList gearValues = {
             "Value1", // 一档的值
             "Value2", // 二档的值
@@ -47,33 +47,17 @@ void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
             "Value5"  // 五档的值
         };
         QStringList gearNames = {
-            tr("一档"),
-            tr("二档"),
-            tr("三档"),
-            tr("四档"),
-            tr("五档")
+            tr("First gear"),
+            tr("Second gear"),
+            tr("Third gear"),
+            tr("Fourth gear"),
+            tr("Fifth gear")
         };
         for (int i = 0; i < gearNames.size(); ++i) {
-            editor->addStr(gearNames.at(i), gearValues.at(i));
+            editor->editStr(gearNames.at(i), gearValues.at(i));
         }
 }
 
-//void ComboBox::onComboBoxIndexChanged()
-//{
-//   currentindex=ui->comboBox->currentText();
-//   if(currentindex=="一档")
-//       index="0x01";
-//   else if(currentindex=="二档")
-//       index="0x02";
-//   else if(currentindex=="三档")
-//       index="0x03";
-//   else if(currentindex=="四档")
-//       index="0x04";
-//   PanelPropertyEditorDialog editor(this);
-//   addPropToEditor(&editor);
-////mp_editor->addStr(tr("Gear"),index);
-
-//}
 
 void ComboBox::mousePressEvent(QMouseEvent *event)
 {
