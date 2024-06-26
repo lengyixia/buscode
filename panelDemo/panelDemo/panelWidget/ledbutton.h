@@ -2,6 +2,7 @@
 #define LEDBUTTON_H
 
 #include "PanelWidgetBase.h"
+#include <QDebug>
 
 #include <QWidget>
 
@@ -138,12 +139,46 @@ class LEDButton;
 class LEDButton : public PanelWidgetBase
 {
     Q_OBJECT
+    Q_PROPERTY(QColor OnColor READ getOnColor WRITE setOnColor)
+    Q_PROPERTY(QColor OffColor READ getOffColor WRITE setOffColor)
+    Q_PROPERTY(QString m_value READ getCurrentValue WRITE setCurrentValue)
+
 public:
     explicit LEDButton(QWidget *parent = 0);
     ~LEDButton();
 
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
+
+    QColor getOnColor() const
+    {
+        return m_OnColor;
+    }
+    QColor getOffColor() const
+    {
+        return m_OffColor;
+    }
+
+    QString getCurrentValue() const
+    {
+        return m_m_value;
+    }
+
+public slots:
+    void setOnColor(QColor OnColor)
+    {
+        m_OnColor = OnColor;
+    }
+    void setOffColor(QColor OffColor)
+    {
+        m_OffColor = OffColor;
+    }
+
+    void setCurrentValue(QString m_value)
+    {
+        m_m_value = m_value;
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "value" << m_value;
+    }
 
 private:
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
@@ -159,7 +194,10 @@ private:
     Ui::LEDButton *ui;
     int type;
     Lightbutton *m_light = nullptr;
-
+    static int sm_widgetCount;
+    QColor m_OffColor;
+    QColor m_OnColor;
+    QString m_m_value;
 };
 
 
