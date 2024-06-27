@@ -112,7 +112,8 @@ void Gauge::drawArc(QPainter *painter)
     double angleAll = 360.0 - startAngle - endAngle;
     double angleCurrent = angleAll * ((currentValue - minValue) / (maxValue - minValue));
 
-    if (showUserValue) {
+    if (showUserValue)
+    {
         angleCurrent = angleAll * ((userValue - minValue) / (maxValue - minValue));
         pen.setColor(userValueColor);
     }
@@ -297,12 +298,12 @@ void Gauge::drawValue(QPainter *painter)
     painter->setPen(textColor);
 
     QFont font;
-    font.setPixelSize(20);
+    font.setPixelSize(10);
     painter->setFont(font);
 
     QRectF textRect(-radius, -radius, radius * 2, radius * 2);
     QString strValue = QString::number(currentValue, 'f', 0);
-    painter->drawText(textRect, Qt::AlignCenter, strValue);
+    painter->drawText(textRect, Qt::AlignCenter, tr("km/h"));
 
     painter->restore();
 }

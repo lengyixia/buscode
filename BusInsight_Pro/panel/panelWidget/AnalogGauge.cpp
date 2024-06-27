@@ -5,6 +5,8 @@ AnalogGauge::AnalogGauge(QWidget *parent) :
     ui(new Ui::AnalogGauge)
 {
     ui->setupUi(this);
+    ui->widget->setValue(50);
+    ui->widget->setRange(20,60);
 }
 
 AnalogGauge::~AnalogGauge()
