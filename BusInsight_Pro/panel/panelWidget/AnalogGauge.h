@@ -9,13 +9,29 @@ class AnalogGauge;
 class AnalogGauge : public PanelWidgetBase
 {
     Q_OBJECT
+    Q_PROPERTY(int LowerRange WRITE setLowerRange)
+    Q_PROPERTY(int UpperRange WRITE setUpperRange)
+    Q_PROPERTY(int ScaleAngle WRITE setScaleAngle)
+    Q_PROPERTY(QColor IndicatorColor READ getIndicatorColor WRITE setIndicatorColor)
 
 public:
     explicit AnalogGauge(QWidget *parent = nullptr);
     ~AnalogGauge();
 
+    QColor getIndicatorColor() const;
+
+public slots:
+    void setLowerRange(const int lowerRange);
+    void setUpperRange(const int upperRange);
+    void setScaleAngle(const int scaleAngle);
+    int getScaleAngle() const;
+    void setIndicatorColor(const QColor &indicatorColor);
+
 private:
     Ui::AnalogGauge *ui;
+    static int sm_widgetCount;
+    void addPropToEditor( PanelPropertyEditorDialog *editor) override;
+
 
 protected:
     void mousePressEvent(QMouseEvent *event) override;

@@ -34,7 +34,11 @@ void PanelPropertyEditorDialog::resizeToContent()
     resize(ui->tableWidget->size());
 }
 
-void PanelPropertyEditorDialog::editInt(const QString &propName, const int &value,const int &singleStep, const int &minimum, const int &maximum)
+void PanelPropertyEditorDialog::editInt(const QString &propName,
+                                        const int &value,
+                                        const int &singleStep,
+                                        const int &minimum,
+                                        const int &maximum)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
@@ -58,7 +62,9 @@ void PanelPropertyEditorDialog::editInt(const QString &propName, const int &valu
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,spinBox);
 }
 
-void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &value,bool displayOnly)
+void PanelPropertyEditorDialog::editStr(const QString &propName,
+                                        const QString &value,
+                                        bool displayOnly)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
@@ -119,7 +125,10 @@ void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &
     }
 }
 
-void PanelPropertyEditorDialog::editColor(const QString &propName, const QColor originalValue,const QString &colorName,bool displayOnly)
+void PanelPropertyEditorDialog::editColor(const QString &propName,
+                                          const QColor originalValue,
+                                          const QString &colorName,
+                                          bool displayOnly)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
@@ -145,6 +154,7 @@ void PanelPropertyEditorDialog::editColor(const QString &propName, const QColor 
         connect(colorButton,&QPushButton::clicked,[=]()
         {
             auto colorDialog=new QColorDialog(originalValue);
+            colorDialog->setWindowFlags(colorDialog->windowFlags()|Qt::WindowStaysOnTopHint);
             colorDialog->setWindowTitle(propName);
             colorDialog->move(QCursor::pos());
             colorDialog->exec();
@@ -156,7 +166,9 @@ void PanelPropertyEditorDialog::editColor(const QString &propName, const QColor 
     }
 }
 
-void PanelPropertyEditorDialog::editEnum(const QString &propName, const QString curValue,const QMap<QString,int> valueMap)
+void PanelPropertyEditorDialog::editEnum(const QString &propName,
+                                         const QString curValue,
+                                         const QMap<QString,int> valueMap)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
@@ -187,7 +199,10 @@ void PanelPropertyEditorDialog::insertSplitLine(const QString &lineName)
     QTableWidgetItem *item = new QTableWidgetItem(lineName);
     item->setBackground(QBrush(QColor(211, 211, 211))); // 浅灰色 (RGB: 211, 211, 211)
     // 设置为不可选中、不可编辑、不可启用
-    item->setFlags(item->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable & ~Qt::ItemIsEnabled);
+    item->setFlags(item->flags()&
+                   ~Qt::ItemIsSelectable&
+                   ~Qt::ItemIsEditable&
+                   ~Qt::ItemIsEnabled);
     // 设置这个单元格到第一列
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, item);
     // 合并这一行的所有列单元格
