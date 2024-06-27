@@ -1,10 +1,11 @@
 #include"DropableGraphicsView.h"
 #include"lasaLog.h"
-#include"panelWidget/ProgressBar.h"
-#include"panelWidget/ComboBox.h"
-#include"panelWidget/Picture.h"
+#include"ProgressBar.h"
+#include"ComboBox.h"
+#include"Picture.h"
 #include"AnalogGauge.h"
-#include"panelWidget/ledbutton.h"
+#include"ledbutton.h"
+#include"StaticText.h"
 #include<GlobalDefine.h>
 #include<QKeyEvent>
 #include<QMouseEvent>
@@ -237,6 +238,18 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
     case (int)ModuleType::AnalogGauge:
     {
         auto item=new AnalogGauge;
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        connect(item,&Picture::removeItem,[&]()
+        {
+            mp_scene->removeItem(mp_scene->focusItem());
+        });
+        event->acceptProposedAction();
+        break;
+    }
+    case (int)ModuleType::StaticText:
+    {
+        auto item=new StaticText;
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         connect(item,&Picture::removeItem,[&]()

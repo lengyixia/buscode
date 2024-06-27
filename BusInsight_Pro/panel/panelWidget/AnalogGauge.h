@@ -17,8 +17,10 @@ class AnalogGauge : public PanelWidgetBase
 public:
     explicit AnalogGauge(QWidget *parent = nullptr);
     ~AnalogGauge();
-
     QColor getIndicatorColor() const;
+    void setText(const QString &text) override;
+    void setTextColor(const QColor &color) override;
+    QColor getTextColor() const;
 
 public slots:
     void setLowerRange(const int lowerRange);

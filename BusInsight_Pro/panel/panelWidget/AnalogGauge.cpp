@@ -26,6 +26,20 @@ QColor AnalogGauge::getIndicatorColor() const
     return ui->widget->getPointerColor();
 }
 
+void AnalogGauge::setText(const QString &text)
+{
+    ui->groupBox->setTitle(text);
+    PanelWidgetBase::setText(text);
+}
+
+void AnalogGauge::setTextColor(const QColor &color)
+{
+    PanelWidgetBase::setTextColor(color);
+    auto palette=ui->groupBox->palette();
+    palette.setColor(QPalette::WindowText,color);
+    ui->groupBox->setPalette(palette);
+}
+
 void AnalogGauge::setLowerRange(const int lowerRange)
 {
     ui->widget->setLowerRange(lowerRange);

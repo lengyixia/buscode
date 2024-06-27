@@ -35,7 +35,6 @@ public slots:
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
     void setSignal(const QString &signal){m_signal = signal;}
-
     void openPanelSiganelSelect();
 
 private:
