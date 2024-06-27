@@ -117,7 +117,8 @@ void FxrConfigurationWidget::initMsgView(const Channel &chn, QList<FxrPeriodicMe
 
     //设置列宽
     ui->msgTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
-    ui->msgTableView->verticalHeader()->setDefaultSectionSize(24);
+    ui->msgTableView->verticalHeader()->setDefaultSectionSize(16);
+    ui->msgTableView->verticalHeader()->setMinimumWidth(24);
     ui->msgTableView->horizontalHeader()->setStretchLastSection(true);
     QVector<int> msgTableWidths = {
         111,48,47,77,78,57,29,29,63,53,113,29,29,29,29,29,29,29,29,29,87
@@ -145,7 +146,8 @@ void FxrConfigurationWidget::initSigView(const Channel &chn, QList<FxrPeriodicMe
 
     //设置列宽
     ui->sigTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
-    ui->sigTableView->verticalHeader()->setDefaultSectionSize(24);
+    ui->sigTableView->verticalHeader()->setDefaultSectionSize(16);
+    ui->sigTableView->verticalHeader()->setMinimumWidth(24);
     ui->sigTableView->horizontalHeader()->setStretchLastSection(true);
     QVector<int> msgTableWidths = {
         260,120,240,120

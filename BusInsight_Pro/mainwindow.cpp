@@ -49,6 +49,8 @@
 #include "wizbus_error.h"
 #include "wizbus_ethernet.h"
 
+//panel
+#include"PanelWindow.h"
 extern bool isChinese;
 int MainWindow::cannums=0;
 int MainWindow::linnums=0;
@@ -76,24 +78,29 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
     widget->setWindowTitle(windowName);  //为了保存时后可以保存窗口名字
     widget->setStyle(new QProxyStyle()); //防止被subwindow设置的prox干扰
     QMdiArea *area = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
-    WorkMdiSubWindow *workSub = WorkMdiSubWindow::createSubWindow(area,widget,size);
+    QRect geos{{0,0},size};
+    WorkMdiSubWindow *workSub = WorkMdiSubWindow::createSubWindow(area,widget,geos);
 
     //连接lab点击的信号
     connect(customAction,&CustomAction::labelClick,[widget,size,this](){
         QMdiArea *curArea = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
+        //在WorkMdiSubWindow的构造函数中设定了关闭即删除属性，导致对于已经关闭的窗口，不会在subWindowList列表中找到
+        //删除了关闭自动删除功能
         for(auto msw : curArea->subWindowList())
         {
             if(msw->widget() == widget) //存在
             {
-                QSize test = msw->size();
-                msw->showNormal();
+                msw->show();
                 msw->setWindowState(Qt::WindowActive); //使得该窗口置于最前（jyq）
-                msw->resize(test);
                 return;
             }
         }
         //执行到此，说明不存在，创建subwindow
-        WorkMdiSubWindow::createSubWindow(curArea,widget,widget->size());
+        auto geo=WorkMdiSubWindow::getGeometry(curArea,widget);
+        qDebug()<<"geo:"<<geo;
+        if(!geo.isValid())
+            geo=QRect({0,0},size);
+        WorkMdiSubWindow::createSubWindow(curArea,widget,geo);
     });
 
     //连接‘×’按钮点击的信号
@@ -108,6 +115,7 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
         menu->removeAction(customAction);
         QMdiArea *curArea = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
         WorkMdiSubWindow::closeSubWindow(curArea,widget);
+        WorkMdiSubWindow::rmRect(widget);
         delete widget;
     });
     return workSub;
@@ -564,7 +572,7 @@ MainWindow::MainWindow(QWidget *parent)
     }
     else
     {
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,1);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,0);
 
     }
 
@@ -580,7 +588,7 @@ MainWindow::MainWindow(QWidget *parent)
     }
     else
     {
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,1);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,0);
 
     }
 
@@ -1017,7 +1025,8 @@ void MainWindow::newReplayWindow()
 void MainWindow::newCanPanelWindow()
 {
     QString windowName = tr("CAN Panel Window %1").arg(m_panelNum);
-    CanPanelWidget *c = new CanPanelWidget;
+    //CanPanelWidget *c = new CanPanelWidget;
+    auto c=new PanelWindow;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
     createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
 }
@@ -1254,16 +1263,36 @@ void MainWindow::on_projectStartBtn_clicked()
     }
     else //开始项目
     {
-        //如果绑定的channel数量不等于项目的channel数量，需要提示
-        if(proObj.getAllProjectChnNum() != AppSingleton<DeviceLinkManager>::instance().getValidChnNum())
+        /// @date: 2024.06.24 change by mahg
+        /// @brief:添加一个端口都没绑定和只绑定部分端口提示
+        if(AppSingleton<DeviceLinkManager>::instance().getValidChnNum()==0)
         {
             QString title = "Confirm";
-            QString content = "No ports binded in the project. Do you want to continue??";
+            QString content = "No real port mapped in the project. Do you want to continue??";
             ButtonNames list;
             if(isChinese)
             {
                 title = "确认";
-                content = "检测到有未绑定的端口,您要继续启动该项目吗？";
+                content = "没有映射到任何真实端口,您要继续启动该项目吗？";
+                list<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::No);
+
+            }
+            else
+                list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
+
+            auto ret = AppMessageBox::question(this,title,content,list);
+            if(ret != ButtonValue::Yes) return;
+        }else
+        //如果绑定的channel数量不等于项目的channel数量，需要提示
+        if(proObj.getAllProjectChnNum() != AppSingleton<DeviceLinkManager>::instance().getValidChnNum())
+        {
+            QString title = "Confirm";
+            QString content = "Some channels did not map to real port. Do you want to continue??";
+            ButtonNames list;
+            if(isChinese)
+            {
+                title = "确认";
+                content = "有些通道没映射到真实端口,您要继续启动该项目吗？";
                 list<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::No);
 
             }
@@ -1626,7 +1655,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
     btnNames<<qMakePair(tr("Save"),ButtonValue::Save)<<qMakePair(tr("Discard"),ButtonValue::NoSave)<<qMakePair(tr("Cancel"),ButtonValue::Cacel);
     auto ret = AppMessageBox::question(this,
                                        tr("Quit"),
-                                       tr("The running project is going to be closed, current settings will be lost.Do you want to save the settings?"),
+                                       tr("The project is going to be closed.Do you want to save the project?"),
                                        btnNames);
     bool isAccept = false;
     if(ret == ButtonValue::Save)

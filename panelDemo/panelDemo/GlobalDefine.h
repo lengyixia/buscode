@@ -6,8 +6,11 @@ enum class ModuleType
     ComboBox,
     LED,
     Picture,
+
     LCD,
     Clock,
+AnalogGauge
+
 };
 
 enum class LineType

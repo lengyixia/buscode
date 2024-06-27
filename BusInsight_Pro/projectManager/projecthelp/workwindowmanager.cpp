@@ -32,13 +32,12 @@ void WorkWindowManager::load(QMdiArea *area)
             maxInfo = &info;
             continue;
         }
-        WorkMdiSubWindow *sub = WorkMdiSubWindow::createSubWindow(area,info.w,info.geometry.size());
-        sub->move(info.geometry.topLeft());
+        WorkMdiSubWindow *sub = WorkMdiSubWindow::createSubWindow(area,info.w,info.geometry);
     }
 
     if(maxInfo)
     {
-        WorkMdiSubWindow *sub = WorkMdiSubWindow::createSubWindow(area,maxInfo->w,maxInfo->geometry.size());
+        WorkMdiSubWindow *sub = WorkMdiSubWindow::createSubWindow(area,maxInfo->w,maxInfo->geometry);
         sub->setWindowState(sub->windowState() | Qt::WindowMaximized);
     }
     m_allWorkWindowMap.remove(area);

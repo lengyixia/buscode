@@ -28,7 +28,7 @@
 #endif
 
 #define MAX_DEVDETECT_TIME      5
-#define INIT_LISTEN_PORT      52226
+#define INIT_LISTEN_PORT      53214
 
 // 和iengine共享内存通信的key
 std::wstring IENGINE_SHARED_MEMERY_NAME(L"iengine_pro_shm");
@@ -76,10 +76,6 @@ MainWindow::MainWindow(QWidget *parent) :
 
     //初始化log
     readLogSettings();
-    //初始化服务器端
-    int port =INIT_LISTEN_PORT;
-    m_staServer= creatServer(port,true);
-
     //初始化下位机管理类
     m_connMgr = CANConnManager::instance();
     QThread *thread=new QThread;
@@ -98,7 +94,9 @@ MainWindow::MainWindow(QWidget *parent) :
     connect(m_userManager,&UserClientManager::willFinishedManager,thread,&QThread::quit);
     connect(thread,&QThread::finished,&QThread::deleteLater);
     thread->start();
-
+    //初始化服务器端
+    int port =INIT_LISTEN_PORT;
+    m_staServer= creatServer(port,true);
     connect(m_staServer,&StaServer::newComingConnection,m_userManager,&UserClientManager::newClientConnect);
 
     //Init Can Table
@@ -114,11 +112,11 @@ MainWindow::MainWindow(QWidget *parent) :
     view->header()->setFont(font);
     connect(view, &QWidget::customContextMenuRequested, this, &MainWindow::tvCustomContextMenu);
     model=new QStandardItemModel(view);
-    model->setHorizontalHeaderLabels(QStringList()<<"DevcieName"<<"Firmware"<<"Connect");
+    model->setHorizontalHeaderLabels(QStringList()<<"Devcie Name"<<"Firmware"<<"Connect");
     view->setModel(model);
-    view->setColumnWidth(0,120);
+    view->setColumnWidth(0,150);
     view->setColumnWidth(1,100);
-    view->setColumnWidth(2,80);
+    view->setColumnWidth(2,60);
 
     connect(m_connMgr,&CANConnManager::protocolPortChanged,this,&MainWindow::refreshDeviceDisplay);
     connect(m_connMgr,&CANConnManager::devicePortChange,m_userManager,&UserClientManager::deviceChanged);
@@ -139,12 +137,29 @@ MainWindow::MainWindow(QWidget *parent) :
 
     //根据点击位置不同，动态创建
     connect(m_aliasDialog, &AliasDialog::sigAliasAccepted, m_connMgr, &CANConnManager::changeAliasName);
+
+    statusDisTimer=new QTimer(this);
+    connect(statusDisTimer,&QTimer::timeout,this,[&](){
+        if(!m_staServer)
+            ui->statusBar->showMessage(tr("Create TCP Server fail!"),0);
+        if(m_staServer->isListening())
+        {
+            auto port=m_staServer->serverPort();
+            ui->statusBar->showMessage(tr("Server start listen on port %1").arg(port), 0);
+        }
+        else
+        {
+            ui->statusBar->showMessage(tr("Server listen fail"), 0);
+        }
+    });
+    statusDisTimer->start(1000*60);
 }
 
 MainWindow::~MainWindow()
 {
     delete ui;
-
+    statusDisTimer->stop();
+    statusDisTimer->deleteLater();
     //关闭共享内存
     if(pMemBuffer)
         UnmapViewOfFile(pMemBuffer);
@@ -334,7 +349,7 @@ void MainWindow::creatMMapWritePort(int port)
         IENGINE_SHARE_MEM* mem=static_cast<IENGINE_SHARE_MEM*>(pMemBuffer);
         mem->port=port;
         mem->isValid=true;
-
+        QLOG_INFO()<<QString("write Server port %1 to share memery").arg(port);
         return;
     }
 
@@ -348,8 +363,15 @@ void MainWindow::creatMMapWritePort(int port)
                                    sizeof(IENGINE_SHARE_MEM),
                                    IENGINE_SHARED_MEMERY_NAME.c_str());
     }
+    if(hMap==nullptr)
+    {
+       QLOG_ERROR()<<QString("Open filemapping fail");
+       return;
+    }
+    else
+       QLOG_INFO()<<QString("Open filemapping success,handle address:%1").arg((long long)hMap);
     //将该内存空间映射到进程的地址空间中
-    pMemBuffer = ::MapViewOfFile(hMap, FILE_MAP_ALL_ACCESS, 0, 0, 0);
+    pMemBuffer = ::MapViewOfFile(hMap, FILE_MAP_WRITE, 0, 0, 0);
 
     if(pMemBuffer)
     {
@@ -357,12 +379,25 @@ void MainWindow::creatMMapWritePort(int port)
         IENGINE_SHARE_MEM* mem=static_cast<IENGINE_SHARE_MEM*>(pMemBuffer);
         mem->port=port;
         mem->isValid=true;
+
+        QLOG_INFO()<<QString("write Server port %1 to share memery").arg(port);
     }
+    else
+        QLOG_ERROR()<<QString("mapping file to local fail!");
+
 }
 
 StaServer *MainWindow::creatServer(int port, bool chooseOther)
 {
-    auto server = new StaServer(this);
+    auto server = new StaServer(this);   
+    if(!server)
+        return nullptr;
+
+    //设置独占模式
+    auto sk=server->socketDescriptor();
+    BOOL Ownaddr = FALSE;
+    setsockopt(sk, SOL_SOCKET, SO_REUSEADDR, (const char*)&Ownaddr, sizeof(BOOL));
+
     if (!server->listen(QHostAddress::LocalHost, port)) {
         if(!chooseOther)
         {
@@ -379,7 +414,7 @@ StaServer *MainWindow::creatServer(int port, bool chooseOther)
 
     }
     creatMMapWritePort(port);
-    ui->statusBar->showMessage(tr("Server started listening on port %1").arg(port), 0);
+    ui->statusBar->showMessage(tr("Server start listen on port %1").arg(port), 0);
     return server;
 }
 

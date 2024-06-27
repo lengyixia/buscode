@@ -1,10 +1,11 @@
 #pragma once
+#include"PanelPropertyEditorDialog.h"
+#include"GlobalDefine.h"
 #include<QTimer>
 #include<QWidget>
 #include<QPointer>
-#include"PanelPropertyEditorDialog.h"
-#include"GlobalDefine.h"
-
+#include<QMenu>
+#include<QMouseEvent>
 class PanelWidgetBase: public QWidget
 {
     Q_OBJECT

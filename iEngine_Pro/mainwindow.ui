@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>356</width>
+    <width>370</width>
     <height>628</height>
    </rect>
   </property>
@@ -55,8 +55,8 @@ QTreeView::branch:open:has-children:has-siblings  {
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>356</width>
-     <height>20</height>
+     <width>370</width>
+     <height>23</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuFile">

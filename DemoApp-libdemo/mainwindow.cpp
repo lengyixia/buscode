@@ -1932,3 +1932,15 @@ void MainWindow::on_pushButton_126_clicked()
     qDebug()<<"message filter:"<<sizeof(wbMessageFilter);
 }
 
+
+void MainWindow::on_pushButton_127_clicked()
+{
+    ChannelInfo info[1];
+    wb_uint16_t sz=1;
+    int ret=wbGetChnsByDev(DEVNAME,info,&sz);
+    qDebug()<<"ret:"<<ret;
+    for(int i=0;i<sz;i++)
+    {
+        qDebug()<<QString(info[i].name)<<info[i].protocol;
+    }
+}

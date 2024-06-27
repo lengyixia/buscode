@@ -84,7 +84,7 @@ void CanPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
 
     if(!m_signal.contains(id))
     {
-        m_configWidget->setMessage(vName,sigName,id);
+        m_configWidget->addMessage(vName,id);
         m_signal[id].append(rname);
     }
 

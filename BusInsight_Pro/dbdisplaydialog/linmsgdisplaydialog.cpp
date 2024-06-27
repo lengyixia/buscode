@@ -14,7 +14,7 @@ LinMsgDisplayDialog::LinMsgDisplayDialog(QWidget *parent)
 
 std::tuple<bool,QString,QString,quint8> LinMsgDisplayDialog::getMessage()
 {
-    resetChnList(getLoadDbChannels(ChannelFlag::kLinFlag));
+    resetChnList(getProtocolChannels(ChannelFlag::kLinFlag));
     return getSelectResult();
 }
 
@@ -24,15 +24,17 @@ std::tuple<bool,QString,QString,quint8> LinMsgDisplayDialog::getMessage(const Ch
     return getSelectResult();
 }
 
-bool LinMsgDisplayDialog::buildModels()
+StateMap LinMsgDisplayDialog::buildModels()
 {
-    bool flag = false;
+    StateMap mp;
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
     m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Tx Node")<<tr("Id")<<tr("Comment"));
     for(const auto &chn : m_chnList)
     {
-        if(dbObj.isLoadDatabase(chn)) flag = true;
-        else continue;
+        DataBaseLoadState state=dbObj.getDataBaseLoadState(chn);
+        mp[chn]=state;
+        if(state!=Loaded)
+            continue;
 
         QStandardItem *chnNameItem = new QStandardItem(chn.name);
         m_model->appendRow(chnNameItem);
@@ -43,7 +45,7 @@ bool LinMsgDisplayDialog::buildModels()
         }
         else Q_ASSERT(false);
     }
-    return flag;
+    return mp;
 }
 
 void LinMsgDisplayDialog::createLinMessagesItem(QStandardItem *chnNameItem)

@@ -16,7 +16,7 @@ public:
     std::tuple<bool,QString,QString,quint8> getMessage(const Channel &chn);
 
 protected:
-    bool buildModels() override;
+    StateMap buildModels() override;
 
 private:
     void createLinMessagesItem(QStandardItem *chnNameItem);

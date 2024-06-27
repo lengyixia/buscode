@@ -86,7 +86,6 @@ int ProjectObject::getChannelNum(Channel::ChannelType type)
 void ProjectObject::resetChannelNum(Channel::ChannelType type, int num)
 {
     int key = static_cast<int>(type);
-    num+=num%2;
     if(m_channelNumMap[key] == num) return;
     m_channelNumMap[key] = num;
     switch (type)

@@ -1,11 +1,14 @@
 #include"DropableGraphicsView.h"
 #include"lasaLog.h"
-#include"panelWidget/MoveableLabel.h"
 #include"panelWidget/ProgressBar.h"
 #include"panelWidget/ComboBox.h"
 #include"panelWidget/Picture.h"
+
 #include "panelWidget/lcd.h"
 #include "panelWidget/clock.h"
+
+#include"AnalogGauge.h"
+
 #include<GlobalDefine.h>
 #include<QKeyEvent>
 #include<QMouseEvent>
@@ -236,18 +239,34 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         event->acceptProposedAction();
         break;
     }
+
      case (int)ModuleType::LCD:
     {
         auto item=new Lcd();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-        connect(item,&Lcd::removeItem,[&]()
+        connect(item,&Lcd::removeItem,[&]()         
+        {
+            mp_scene->removeItem(mp_scene->focusItem());
+        });
+        event->acceptProposedAction();
+        break;
+     }
+
+    case (int)ModuleType::AnalogGauge:
+    {
+        auto item=new AnalogGauge;
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        connect(item,&Picture::removeItem,[&]()
+
         {
             mp_scene->removeItem(mp_scene->focusItem());
         });
         event->acceptProposedAction();
         break;
     }
+
         case (int)ModuleType::Clock:
        {
            auto item=new Clock();
@@ -260,6 +279,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
            event->acceptProposedAction();
            break;
        }
+
     default:
     {
         sawarn<<"unknow type.";

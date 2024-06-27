@@ -13,7 +13,7 @@ NodeDisplayDialog::NodeDisplayDialog(QWidget *parent)
 
 QList<QPair<QString,QString>> NodeDisplayDialog::getNodeName(DbDisplayDialog::ChannelFlag flag)
 {
-    resetChnList(getLoadDbChannels(flag));
+    resetChnList(getProtocolChannels(flag));
     return getSelectResult();
 }
 
@@ -24,16 +24,18 @@ QString NodeDisplayDialog::getNodeName(const Channel &chn)
     return ret.isEmpty() ? "" : ret[0].second;
 }
 
-bool NodeDisplayDialog::buildModels()
+StateMap NodeDisplayDialog::buildModels()
 {
-    bool flag = false;  //如果m_chnList中有一个加载数据库就为true
+    StateMap mp;
 
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
     m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Comment"));
     for(const auto &chn : m_chnList)
     {
-        if(dbObj.isLoadDatabase(chn)) flag = true;
-        else continue;
+        DataBaseLoadState state=dbObj.getDataBaseLoadState(chn);
+        mp[chn]=state;
+        if(state!=Loaded)
+            continue;
 
         QStandardItem *chnNameItem = new QStandardItem(chn.name);
         m_model->appendRow(chnNameItem);
@@ -42,7 +44,7 @@ bool NodeDisplayDialog::buildModels()
         else if(chn.type==Channel::FxrChannel) createFxrNodeItem(chnNameItem);
         else Q_ASSERT(false);
     }
-    return flag;
+    return mp;
 }
 
 void NodeDisplayDialog::createCanNodeItem(QStandardItem *chnNameItem)

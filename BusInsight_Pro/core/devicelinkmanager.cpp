@@ -74,22 +74,29 @@ bool DeviceLinkManager::bindChannel(const QString &vName, const QString &rName)
     }
     //特殊处理fxr接口
     dealNewFxrBind(vName,rName);
+    emit bindChnChanged();
     return true;
 }
 
 void DeviceLinkManager::unbindChannel(const QString &vName)
 {
-    QWriteLocker locker(&m_rwMutex);
-    unbindChannel_unlock(vName);
+    {
+        QWriteLocker locker(&m_rwMutex);
+        unbindChannel_unlock(vName);
+    }
+    emit bindChnChanged();
 }
 
 void DeviceLinkManager::unbindAllChannel()
 {
-    QWriteLocker locker(&m_rwMutex);
-    for(auto it = m_devConnMap.begin();it!=m_devConnMap.end();++it)
     {
-        unbindChannel_unlock(it.key());
+        QWriteLocker locker(&m_rwMutex);
+        for(auto it = m_devConnMap.begin();it!=m_devConnMap.end();++it)
+        {
+            unbindChannel_unlock(it.key());
+        }
     }
+    emit bindChnChanged();
 }
 
 //根据真实端口名称返回虚拟端口名称
@@ -111,6 +118,16 @@ QMap<QString, QString> DeviceLinkManager::getDevConnMap()
 {
     QReadLocker locker(&m_rwMutex);
     return m_devConnMap;
+}
+
+bool DeviceLinkManager::checkRealPortValid(Channel::ChannelType tp, const QString &name)
+{
+    if(name.isEmpty())
+        return false;
+  for(auto & chn:m_validChnList)
+      if(chn.type==tp&&chn.name==name)
+          return true;
+  return false;
 }
 
 //根据skd（端口变化）回调，重新设置可用端口
@@ -142,8 +159,11 @@ void DeviceLinkManager::onSdkThreadToUiThread(const QString &chnNames)
 //设置新的可用端口
 void DeviceLinkManager::setValidChnList(const QList<Channel> &chnList)
 {
-    QWriteLocker locker(&m_rwMutex);
-    m_validChnList = chnList;
+    {
+        QWriteLocker locker(&m_rwMutex);
+        m_validChnList = chnList;
+    }
+    emit bindChnChanged();
 }
 
 //调用sdk解绑并从handle中移除一个端口
@@ -159,6 +179,7 @@ void DeviceLinkManager::unbindChannel_unlock(const QString &vName)
     wbCloseChn(nameCh);
 
     m_devConnMap.remove(vName);
+
 }
 
 //用于处理iEngine端口变化的回调

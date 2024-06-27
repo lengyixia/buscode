@@ -10,6 +10,8 @@ CONFIG += c++11
 # deprecated API in order to know how to port your code away from it.
 DEFINES += QT_DEPRECATED_WARNINGS
 
+INCLUDEPATH += $$PWD/panelWidget
+
 # You can also make your code fail to compile if it uses deprecated APIs.
 # In order to do so, uncomment the following line.
 # You can also select to disable deprecated APIs only up to a certain version of Qt.
@@ -23,7 +25,9 @@ SOURCES += \
     PanelWindow.cpp \
     lasaLog.cpp \
     main.cpp \
+    panelWidget/AnalogGauge.cpp \
     panelWidget/ComboBox.cpp \
+    panelWidget/Gauge.cpp \
     panelWidget/PanelWidgetBase.cpp \
     panelWidget/Picture.cpp \
     panelWidget/ProgressBar.cpp \
@@ -42,7 +46,9 @@ HEADERS += \
     PanelScene.h \
     PanelWindow.h \
     lasaLog.h \
+    panelWidget/AnalogGauge.h \
     panelWidget/ComboBox.h \
+    panelWidget/Gauge.h \
     panelWidget/PanelWidgetBase.h \
     panelWidget/Picture.h \
     panelWidget/ProgressBar.h \
@@ -56,6 +62,7 @@ HEADERS += \
 FORMS += \
     PanelPropertyEditorDialog.ui \
     PanelWindow.ui \
+    panelWidget/AnalogGauge.ui \
     panelWidget/ComboBox.ui \
     panelWidget/Picture.ui \
     panelWidget/ProgressBar.ui \
