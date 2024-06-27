@@ -3,6 +3,7 @@
 #include"panelWidget/ProgressBar.h"
 #include"panelWidget/ComboBox.h"
 #include"panelWidget/Picture.h"
+#include"panelWidget/lcd.h"
 #include"AnalogGauge.h"
 #include"panelWidget/ledbutton.h"
 #include<GlobalDefine.h>
@@ -234,6 +235,18 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         event->acceptProposedAction();
         break;
     }
+        case (int)ModuleType::LCD:
+       {
+           auto item=new Lcd();
+           m_lastNewItem = mp_scene->addWidget(item);
+           m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+           connect(item,&Lcd::removeItem,[&]()
+           {
+               mp_scene->removeItem(mp_scene->focusItem());
+           });
+           event->acceptProposedAction();
+           break;
+        }
     case (int)ModuleType::AnalogGauge:
     {
         auto item=new AnalogGauge;

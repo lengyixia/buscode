@@ -29,7 +29,7 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
    PanelWidgetBase::addPropToEditor(editor);
    editor->insertSplitLine(tr("Mode"));
-   editor->editStr(tr("Off Value"),"0");
+   editor->editStr(tr("Time"),"display");
 
 }
 

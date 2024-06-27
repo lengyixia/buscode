@@ -78,6 +78,7 @@ FORMS += \
     panel/panelWidget/ComboBox.ui \
     panel/panelWidget/Picture.ui \
     panel/panelWidget/ProgressBar.ui \
+    panel/panelWidget/lcd.ui \
     panel/panelWidget/ledbutton.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
@@ -228,6 +229,7 @@ HEADERS += \
     panel/panelWidget/Picture.h \
     panel/panelWidget/ProgressBar.h \
     panel/panelWidget/edge.h \
+    panel/panelWidget/lcd.h \
     panel/panelWidget/ledbutton.h \
     panel/panelWidget/pixtiem.h \
     periodicmessage/canperiodicmessage.h \
@@ -422,6 +424,7 @@ SOURCES += \
     panel/panelWidget/Picture.cpp \
     panel/panelWidget/ProgressBar.cpp \
     panel/panelWidget/edge.cpp \
+    panel/panelWidget/lcd.cpp \
     panel/panelWidget/ledbutton.cpp \
     panel/panelWidget/pixtiem.cpp \
     periodicmessage/canperiodicmessage.cpp \
