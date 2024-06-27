@@ -6,6 +6,8 @@ enum class ModuleType
     ComboBox,
     LED,
     Picture,
+    LCD,
+    Clock,
 };
 
 enum class LineType
@@ -27,13 +29,7 @@ enum class EditType
     EnumType
 };
 
-//enum class GearType {
-//    First,
-//    Second,
-//    Third,
-//    Fourth,
-//    Fifth
-//};
+
 
 struct SigInfo{
     quint32 msgid;
