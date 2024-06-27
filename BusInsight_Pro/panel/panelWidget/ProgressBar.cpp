@@ -157,11 +157,6 @@ void ProgressBar::mousePressEvent(QMouseEvent *event)
             editor->move(QCursor::pos());
             editor->resize(300,600);
             editor->show();
-            //            PanelPropertyEditorDialog editor(this);
-            //            addPropToEditor(&editor);
-            //            editor.move(QCursor::pos());
-            //            editor.resize(300,600);
-            //            editor.exec();
         });
         menu.addAction(tr("Delete"),[&](){
             emit removeItem();

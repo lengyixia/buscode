@@ -7,7 +7,8 @@ enum class ModuleType
     LED,
     Picture,
     LCD,
-    AnalogGauge
+    AnalogGauge,
+    StaticText
 };
 
 enum class LineType
