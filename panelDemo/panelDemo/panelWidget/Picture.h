@@ -1,7 +1,7 @@
 #pragma once
 #include"PanelWidgetBase.h"
 #include <QWidget>
-
+#include <QGraphicsOpacityEffect>
 namespace Ui {
 class Picture;
 }
@@ -48,8 +48,10 @@ private slots:
     void transparencyshow(const double degree);
 private:
     Ui::Picture *ui;
+    static int sm_widgetCount;
     QString m_path;
     double m_degree;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
+    QGraphicsOpacityEffect *effect;
 };
 
