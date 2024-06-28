@@ -10,6 +10,8 @@
 #include<QSpinBox>
 #include<QFileDialog>
 #include<QPixmap>
+#include<QFontDialog>
+
 PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     QDialog(),
     ui(new Ui::PanelPropertyEditorDialog)
@@ -19,6 +21,7 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     setAttribute(Qt::WA_DeleteOnClose);
     setWindowFlags(Qt::WindowCloseButtonHint);
     setWindowFlags(windowFlags()|Qt::WindowStaysOnTopHint);
+    ui->tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     ui->tableWidget->horizontalHeader()->setStretchLastSection(true);
 }
 
@@ -89,9 +92,9 @@ void PanelPropertyEditorDialog::editStr(const QString &propName,
         connect(pictureButton,&QPushButton::clicked,[=]()
         {
 
-          QString imagePath = QFileDialog::getOpenFileName(this,"Open Image File",QDir::currentPath(),"Images (*.png *.xpm *.jpg)");
-          auto tmp=propName;
-          mp_module->setProperty(tmp.remove(' ').toLatin1().data(),imagePath);
+            QString imagePath = QFileDialog::getOpenFileName(this,"Open Image File",QDir::currentPath(),"Images (*.png *.xpm *.jpg)");
+            auto tmp=propName;
+            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),imagePath);
 
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,pictureButton);
@@ -153,14 +156,13 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
         auto colorButton=new QPushButton(tr("Chose"),ui->tableWidget);
         connect(colorButton,&QPushButton::clicked,[=]()
         {
-            auto colorDialog=new QColorDialog(originalValue);
-            colorDialog->setWindowFlags(colorDialog->windowFlags()|Qt::WindowStaysOnTopHint);
-            colorDialog->setWindowTitle(propName);
-            colorDialog->move(QCursor::pos());
-            colorDialog->exec();
-            auto promColor=colorDialog->selectedColor();
-            auto tmp=propName;
-            mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),promColor);
+            QColorDialog colorDialog(originalValue);
+            colorDialog.setWindowFlags(colorDialog.windowFlags()|Qt::WindowStaysOnTopHint);
+            colorDialog.setWindowTitle(propName);
+            colorDialog.move(QCursor::pos());
+            colorDialog.exec();
+            colorDialog.selectedColor();
+            mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),colorDialog.selectedColor());
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
     }
@@ -190,7 +192,7 @@ void PanelPropertyEditorDialog::editEnum(const QString &propName,
     {
         mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),
                                comboBox->itemData(curIndex).toInt());
-    }); 
+    });
 }
 
 void PanelPropertyEditorDialog::insertSplitLine(const QString &lineName)
@@ -207,6 +209,29 @@ void PanelPropertyEditorDialog::insertSplitLine(const QString &lineName)
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, item);
     // 合并这一行的所有列单元格
     ui->tableWidget->setSpan(ui->tableWidget->rowCount()-1, 0, 1, ui->tableWidget->columnCount());
+}
+
+void PanelPropertyEditorDialog::editFont(const QString &propName, const QFont originalValue)
+{
+    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
+    //第一列
+    auto propItem=new QTableWidgetItem(propName);
+    propItem->setData(Qt::UserRole,propName);
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
+    //第二列
+    auto colorButton=new QPushButton(tr("Chose"),ui->tableWidget);
+    connect(colorButton,&QPushButton::clicked,[=]()
+    {
+        QFontDialog fontDialog(originalValue);
+        fontDialog.setWindowFlags(fontDialog.windowFlags()|Qt::WindowStaysOnTopHint);
+        fontDialog.setWindowTitle(propName);
+        fontDialog.move(QCursor::pos());
+        fontDialog.exec();
+        mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),fontDialog.selectedFont());
+    });
+    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
 }
 
 void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *item)

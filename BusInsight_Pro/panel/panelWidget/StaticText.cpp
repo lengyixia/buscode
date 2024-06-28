@@ -10,7 +10,7 @@ StaticText::StaticText(QWidget *parent) :
     ui->setupUi(this);
     ++sm_widgetCount;
     PanelWidgetBase::setModuleName(tr("StaticText"));
-    PanelWidgetBase::setText(tr("Description")+QString::number(sm_widgetCount));
+    setText(tr("Description")+QString::number(sm_widgetCount));
 }
 
 StaticText::~StaticText()
@@ -70,6 +70,12 @@ void StaticText::setTextAlign(const int &textAlign)
     ui->label->setAlignment((Qt::Alignment)textAlign);
 }
 
+void StaticText::setRotationAngle(const int &rotationAngle)
+{
+    m_rotationAngle = rotationAngle;
+
+}
+
 void StaticText::updateLabel()
 {
     auto palette=ui->label->palette();
@@ -80,7 +86,10 @@ void StaticText::updateLabel()
 void StaticText::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
+    editor->editFont(tr("Text Font"),getTextFont());
     editor->editColor(tr("Background Color"),m_backgroundColor);
+    editor->editEnum(tr("Text Align"),tr("Left"),QMap<QString,int>{{tr("Left"),1},{tr("Right"),2},{tr("Horizontal Center"),4}});
+    editor->editInt(tr("Rotation Angle"),m_rotationAngle);
 }
 
 void StaticText::mousePressEvent(QMouseEvent *event)
