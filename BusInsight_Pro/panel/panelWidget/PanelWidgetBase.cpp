@@ -25,9 +25,11 @@ void PanelWidgetBase::openPanelSiganelSelect()
 {
     DbDisplayDialog::ChannelFlag flag;
     flag = DbDisplayDialog::kCanFlag;
+    auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();
+    AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags()|Qt::WindowStaysOnTopHint);
     AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(5);
     auto sigInfo = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
-
+    AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
     qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
 }
 
@@ -49,6 +51,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
     {
         m_isMousePress = true;
         m_mousePoint = event->pos();
+        return event->accept();
     }
     if(event->button()==Qt::RightButton)
     {
@@ -61,7 +64,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             addPropToEditor(editor);
             editor->move(QCursor::pos());
             editor->resize(300,600);
-            editor->exec();
+            editor->show();
         });
         menu.addAction(tr("Delete"),[&](){
             emit removeItem();
@@ -69,7 +72,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         });
         menu.exec(QCursor::pos());
     }
-    return QWidget::mousePressEvent(event);
+    //return QWidget::mousePressEvent(event);
 }
 
 void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)

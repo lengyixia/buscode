@@ -56,7 +56,6 @@ int DbDisplayDialog::exec()
                     if(ret==ButtonValue::Yes)
                     {
                         AppSingleton<ProjectSaveHelper>::instance().getMainwindow()->quickShowDbWindow();
-
                     }
                 }
                 else{
