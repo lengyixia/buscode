@@ -29,6 +29,9 @@ WB_SHARED_EXPORT int wbSetEthChnMode(const wb_int8_t *chnName,wb_int8_t selfNego
 WB_SHARED_EXPORT int wbGetEthChnMode(const wb_int8_t *chnName,wb_int8_t* selfNegotiating,
                                      wb_int8_t* speed,wb_int8_t* mode
                                      );
+WB_SHARED_EXPORT int wbSetEthIPV6Address(const wb_int8_t *chnName,char* ip);
+WB_SHARED_EXPORT int wbGetEthIPV6Address(const wb_int8_t *chnName,char* ip,wb_uint16_t len);
+
 
 #ifdef __cplusplus
 }//extern "C"

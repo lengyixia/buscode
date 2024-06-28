@@ -26,6 +26,7 @@
 #define ERR_BLF_CREATE_FAIL                 -111            //创建blf handle失败
 #define ERR_BLF_FRAME_TYPE                  -112            //传入错误的帧类型
 #define ERR_BLF_WRITE_FRAME                 -113            //写入blf文件失败
+#define ERR_COMPRESSION_FAILED              -114            //压缩ipv6地址失败
 
 //FR_FIBEX
 #define NAME_NOT_FOUND_IN_FIBEX             -120             //在FIBEX数据库中没找帧/信号名

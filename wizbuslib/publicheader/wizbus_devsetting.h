@@ -308,8 +308,38 @@ WB_SHARED_EXPORT int  wbSetTestedDeviceIp(const wb_int8_t *devName,
                                             wb_int8_t* ip
                                             );
 WB_SHARED_EXPORT int  wbGetTestedDeviceIp(const wb_int8_t *devName,
-                                          wb_int8_t* ip,wb_uint16_t len
+                                            wb_int8_t* ip,
+                                            wb_uint16_t len
                                           );
+
+WB_SHARED_EXPORT int  wbSetTestedDeviceIPV6Ip(const wb_int8_t *devName,
+                                                wb_int8_t* ip,
+                                                wb_int8_t mask
+                                              );
+WB_SHARED_EXPORT int  wbGetTestedDeviceIPV6Ip(const wb_int8_t *devName,
+                                                wb_int8_t* ip,
+                                                wb_uint16_t len,
+                                                wb_int8_t* mask
+                                              );
+
+WB_SHARED_EXPORT int wbSetIPV6Address(const wb_int8_t *devName,
+                                        wb_int8_t* ip,
+                                        wb_int8_t mask
+                                      );
+WB_SHARED_EXPORT int wbGetIPV6Address(const wb_int8_t *devName,
+                                        wb_int8_t* ip,
+                                        wb_uint16_t len,
+                                        wb_int8_t* mask
+                                      );
+
+WB_SHARED_EXPORT int wbSetVlanId(const wb_int8_t *devName,
+                                  wb_uint16_t id
+                                      );
+WB_SHARED_EXPORT int wbGetVlanId(const wb_int8_t *devName,
+                                  wb_uint16_t *id
+                                      );
+
+
 
 #ifdef __cplusplus
 } // extern "C"
