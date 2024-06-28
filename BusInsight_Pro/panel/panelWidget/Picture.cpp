@@ -28,7 +28,7 @@ void Picture::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
   PanelWidgetBase::addPropToEditor(editor);
   editor->editStr(tr("Image"),"path");
-  editor->editStr(tr("Transparency"),"degree");
+//  editor->editStr(tr("Transparency"),"degree");
 
 }
 void Picture::mousePressEvent(QMouseEvent *event)

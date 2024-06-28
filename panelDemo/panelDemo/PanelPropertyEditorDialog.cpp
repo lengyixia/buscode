@@ -8,6 +8,7 @@
 #include<QSpinBox>
 #include<QFileDialog>
 #include<QPixmap>
+#include<QTimer>
 PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     QDialog(),
     ui(new Ui::PanelPropertyEditorDialog)
@@ -21,6 +22,12 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
 PanelPropertyEditorDialog::~PanelPropertyEditorDialog()
 {
     delete ui;
+//    if (timeUpdateTimer)
+//        {
+//            timeUpdateTimer->stop();
+//            delete timeUpdateTimer;
+//            timeUpdateTimer = nullptr;
+//        }
 }
 
 void PanelPropertyEditorDialog::resizeToContent()
@@ -92,35 +99,58 @@ void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,pictureButton);
     }
-    else if(propName==tr("Transparency"))
-    {
+//    else if(propName==tr("Transparency"))
+//    {
 
-        // 初始化QSlider并设置其范围和值变化时的响应
-        auto transparencySlider = new QSlider(Qt::Horizontal, ui->tableWidget);
-        transparencySlider->setMinimum(0); // 0% 透明度
-        transparencySlider->setMaximum(100); // 100% 透明度（即完全不透明）
-        transparencySlider->setValue(100); // 默认完全不透明
-        connect(transparencySlider, &QSlider::valueChanged, [=](int value)
-        {
-            double opacity = static_cast<double>(value) / 100.0; // 将百分比转换为0.0-1.0的范围
-            auto tmp=propName;
-            mp_module->setProperty(tmp.remove(' ').toLatin1().data(), opacity);
+//        // 初始化QSlider并设置其范围和值变化时的响应
+//        auto transparencySlider = new QSlider(Qt::Horizontal, ui->tableWidget);
+//        transparencySlider->setMinimum(0); // 0% 透明度
+//        transparencySlider->setMaximum(100); // 100% 透明度（即完全不透明）
+//        transparencySlider->setValue(100); // 默认完全不透明
+//        connect(transparencySlider, &QSlider::valueChanged, [=](int value)
+//        {
+//            double opacity = static_cast<double>(value) / 100.0; // 将百分比转换为0.0-1.0的范围
+//            auto tmp=propName;
+//            mp_module->setProperty(tmp.remove(' ').toLatin1().data(), opacity);
 
-        });
-        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,transparencySlider);
-    }
+//        });
+//        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,transparencySlider);
+//    }
     else if(propName==tr("Time"))
     {
         auto timeButton=new QPushButton(tr("display"),ui->tableWidget);
-        connect(timeButton,&QPushButton::clicked,[=]()
+        bool timerIsRunning = false;
+        connect(timeButton,&QPushButton::clicked,[this,&timerIsRunning,propName]()
         {
-
-          QString imagePath = QFileDialog::getOpenFileName(this,"Open Image File",QDir::currentPath(),"Images (*.png *.xpm *.jpg)");
-          auto tmp=propName;
-          mp_module->setProperty(tmp.remove(' ').toLatin1().data(),imagePath);
-
+            if (timerIsRunning)
+            {
+                // 如果定时器正在运行，则停止它
+                if (timeUpdateTimer)
+                {
+                    timeUpdateTimer->stop();
+                }
+                timerIsRunning = false; // 更新标志位
+            }
+            else
+            {
+                // 如果定时器没有运行，则启动它
+                if (!timeUpdateTimer)
+                {
+                    // 创建一个新的定时器来每秒更新时间
+                    timeUpdateTimer = new QTimer(this);
+                    connect(timeUpdateTimer, &QTimer::timeout,[=]()
+                    {
+                        QString currenttime = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss");
+                        auto tmp=propName;
+                        mp_module->setProperty(tmp.remove(' ').toLatin1().data(),currenttime);
+                    });
+                }
+                timeUpdateTimer->start(1000); // 每秒触发一次timeout信号
+                timerIsRunning = true; // 更新标志位
+            }
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,timeButton);
+
     }
     else
     {
