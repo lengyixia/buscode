@@ -161,7 +161,6 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
             colorDialog.setWindowTitle(propName);
             colorDialog.move(QCursor::pos());
             colorDialog.exec();
-            colorDialog.selectedColor();
             mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),colorDialog.selectedColor());
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
@@ -243,22 +242,22 @@ void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *ite
     mp_module->setProperty(propName.toLatin1().data(),value);
 }
 
-void PanelPropertyEditorDialog::onItemDoubleClicked(int row, int column)
-{
-    if ((row == 7 || row == 8) && column == 1) // 确保只在值单元格双击时弹出对话框
-    {
-        QTableWidgetItem *valueItem = ui->tableWidget->item(row, column);
+//void PanelPropertyEditorDialog::onItemDoubleClicked(int row, int column)
+//{
+//    if ((row == 7 || row == 8) && column == 1) // 确保只在值单元格双击时弹出对话框
+//    {
+//        QTableWidgetItem *valueItem = ui->tableWidget->item(row, column);
         
-        QColor value;
-        auto colorDialog=new QColorDialog(value);
-        colorDialog->move(QCursor::pos());
-        colorDialog->exec();
-        auto promColor=colorDialog->selectedColor();
+//        QColor value;
+//        auto colorDialog=new QColorDialog(value);
+//        colorDialog->move(QCursor::pos());
+//        colorDialog->exec();
+//        auto promColor=colorDialog->selectedColor();
         
-        QPixmap pixmap(16, 16); // 创建一个16x16的像素图
-        pixmap.fill(promColor); // 填充颜色
-        QIcon icon(pixmap);
-        valueItem->setIcon(icon);
-    }
-}
+//        QPixmap pixmap(16, 16); // 创建一个16x16的像素图
+//        pixmap.fill(promColor); // 填充颜色
+//        QIcon icon(pixmap);
+//        valueItem->setIcon(icon);
+//    }
+//}
 

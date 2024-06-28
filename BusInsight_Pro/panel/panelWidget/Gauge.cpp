@@ -118,7 +118,6 @@ void Gauge::drawArc(QPainter *painter)
         pen.setColor(userValueColor);
     }
 
-    double angleOther = angleAll - angleCurrent;
     //绘制剩余值饼圆
     pen.setColor(freeColor);
     painter->setPen(pen);

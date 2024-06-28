@@ -50,6 +50,26 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         m_isMousePress = true;
         m_mousePoint = event->pos();
     }
+    if(event->button()==Qt::RightButton)
+    {
+        QMenu menu;
+        menu.addAction(tr("Configure"),[&]()
+        {
+            auto editor=new PanelPropertyEditorDialog(this);
+            connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
+                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
+            addPropToEditor(editor);
+            editor->move(QCursor::pos());
+            editor->resize(300,600);
+            editor->exec();
+        });
+        menu.addAction(tr("Delete"),[&](){
+            emit removeItem();
+            this->deleteLater();
+        });
+        menu.exec(QCursor::pos());
+    }
+    return QWidget::mousePressEvent(event);
 }
 
 void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)

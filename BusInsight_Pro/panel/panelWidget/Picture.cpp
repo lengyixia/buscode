@@ -31,30 +31,6 @@ void Picture::addPropToEditor(PanelPropertyEditorDialog *editor)
   editor->editStr(tr("Transparency"),"degree");
 
 }
-void Picture::mousePressEvent(QMouseEvent *event)
-{
-    if(event->button()==Qt::RightButton)
-    {
-        QMenu menu;
-        menu.addAction(tr("Configure"),[&]()
-        {
-            auto editor=new PanelPropertyEditorDialog(this);
-            connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
-                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
-            addPropToEditor(editor);
-            editor->move(QCursor::pos());
-            editor->resize(300,600);
-            editor->show();
-        });
-        menu.addAction(tr("Delete"),[&](){
-            emit removeItem();
-            this->deleteLater();
-        });
-        menu.exec(QCursor::pos());
-    }
-
-    PanelWidgetBase::mousePressEvent(event);
-}
 
 void Picture::pictureshow(const QString &path)
 {
