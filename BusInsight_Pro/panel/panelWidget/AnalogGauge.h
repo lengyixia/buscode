@@ -33,9 +33,5 @@ private:
     Ui::AnalogGauge *ui;
     static int sm_widgetCount;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
-
-
-protected:
-    void mousePressEvent(QMouseEvent *event) override;
 };
 

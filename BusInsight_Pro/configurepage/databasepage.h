@@ -18,7 +18,6 @@ class DatabasePage : public QDialog
 public:
     explicit DatabasePage(QWidget *parent = nullptr);
     ~DatabasePage();
-
     void resetDbFilePath(const QMap<QString,QString> &pathMap);
     void clearAllPathDisp();
 
@@ -27,9 +26,7 @@ private slots:
     void onLinNumChange(int num);
     void onFxrNumChange(int num);
     void onEthNumChange(int num);
-
     void on_closeBtn_clicked();
-
 
 private:
     void setControlRowNum(Channel::ChannelType type,QVBoxLayout *layout,const QString &prefix,int num);

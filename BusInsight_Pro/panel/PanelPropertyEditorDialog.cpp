@@ -10,6 +10,8 @@
 #include<QSpinBox>
 #include<QFileDialog>
 #include<QPixmap>
+#include<QFontDialog>
+
 PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     QDialog(),
     ui(new Ui::PanelPropertyEditorDialog)
@@ -19,6 +21,7 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     setAttribute(Qt::WA_DeleteOnClose);
     setWindowFlags(Qt::WindowCloseButtonHint);
     setWindowFlags(windowFlags()|Qt::WindowStaysOnTopHint);
+    ui->tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     ui->tableWidget->horizontalHeader()->setStretchLastSection(true);
 }
 
@@ -89,30 +92,30 @@ void PanelPropertyEditorDialog::editStr(const QString &propName,
         connect(pictureButton,&QPushButton::clicked,[=]()
         {
 
-          QString imagePath = QFileDialog::getOpenFileName(this,"Open Image File",QDir::currentPath(),"Images (*.png *.xpm *.jpg)");
-          auto tmp=propName;
-          mp_module->setProperty(tmp.remove(' ').toLatin1().data(),imagePath);
+            QString imagePath = QFileDialog::getOpenFileName(this,"Open Image File",QDir::currentPath(),"Images (*.png *.xpm *.jpg)");
+            auto tmp=propName;
+            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),imagePath);
 
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,pictureButton);
     }
-    else if(propName==tr("Transparency"))
-    {
+    //    else if(propName==tr("Transparency"))
+    //    {
 
-        // 初始化QSlider并设置其范围和值变化时的响应
-        auto transparencySlider = new QSlider(Qt::Horizontal, ui->tableWidget);
-        transparencySlider->setMinimum(0); // 0% 透明度
-        transparencySlider->setMaximum(100); // 100% 透明度（即完全不透明）
-        transparencySlider->setValue(100); // 默认完全不透明
-        connect(transparencySlider, &QSlider::valueChanged, [=](int value)
-        {
-            double opacity = static_cast<double>(value) / 100.0; // 将百分比转换为0.0-1.0的范围
-            auto tmp=propName;
-            mp_module->setProperty(tmp.remove(' ').toLatin1().data(), opacity);
+    //        // 初始化QSlider并设置其范围和值变化时的响应
+    //        auto transparencySlider = new QSlider(Qt::Horizontal, ui->tableWidget);
+    //        transparencySlider->setMinimum(0); // 0% 透明度
+    //        transparencySlider->setMaximum(100); // 100% 透明度（即完全不透明）
+    //        transparencySlider->setValue(100); // 默认完全不透明
+    //        connect(transparencySlider, &QSlider::valueChanged, [=](int value)
+    //        {
+    //            double opacity = static_cast<double>(value) / 100.0; // 将百分比转换为0.0-1.0的范围
+    //            auto tmp=propName;
+    //            mp_module->setProperty(tmp.remove(' ').toLatin1().data(), opacity);
 
-        });
-        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,transparencySlider);
-    }
+    //        });
+    //        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,transparencySlider);
+    //    }
     else
     {
         auto valueItem=new QTableWidgetItem(value);
@@ -153,14 +156,12 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
         auto colorButton=new QPushButton(tr("Chose"),ui->tableWidget);
         connect(colorButton,&QPushButton::clicked,[=]()
         {
-            auto colorDialog=new QColorDialog(originalValue);
-            colorDialog->setWindowFlags(colorDialog->windowFlags()|Qt::WindowStaysOnTopHint);
-            colorDialog->setWindowTitle(propName);
-            colorDialog->move(QCursor::pos());
-            colorDialog->exec();
-            auto promColor=colorDialog->selectedColor();
-            auto tmp=propName;
-            mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),promColor);
+            QColorDialog colorDialog(originalValue);
+            colorDialog.setWindowFlags(colorDialog.windowFlags()|Qt::WindowStaysOnTopHint);
+            colorDialog.setWindowTitle(propName);
+            colorDialog.move(QCursor::pos());
+            colorDialog.exec();
+            mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),colorDialog.selectedColor());
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
     }
@@ -190,7 +191,7 @@ void PanelPropertyEditorDialog::editEnum(const QString &propName,
     {
         mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),
                                comboBox->itemData(curIndex).toInt());
-    }); 
+    });
 }
 
 void PanelPropertyEditorDialog::insertSplitLine(const QString &lineName)
@@ -209,6 +210,29 @@ void PanelPropertyEditorDialog::insertSplitLine(const QString &lineName)
     ui->tableWidget->setSpan(ui->tableWidget->rowCount()-1, 0, 1, ui->tableWidget->columnCount());
 }
 
+void PanelPropertyEditorDialog::editFont(const QString &propName, const QFont originalValue)
+{
+    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
+    //第一列
+    auto propItem=new QTableWidgetItem(propName);
+    propItem->setData(Qt::UserRole,propName);
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
+    //第二列
+    auto colorButton=new QPushButton(tr("Chose"),ui->tableWidget);
+    connect(colorButton,&QPushButton::clicked,[=]()
+    {
+        QFontDialog fontDialog(originalValue);
+        fontDialog.setWindowFlags(fontDialog.windowFlags()|Qt::WindowStaysOnTopHint);
+        fontDialog.setWindowTitle(propName);
+        fontDialog.move(QCursor::pos());
+        fontDialog.exec();
+        mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),fontDialog.selectedFont());
+    });
+    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
+}
+
 void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *item)
 {
     if(item->column()!=1)
@@ -218,22 +242,22 @@ void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *ite
     mp_module->setProperty(propName.toLatin1().data(),value);
 }
 
-void PanelPropertyEditorDialog::onItemDoubleClicked(int row, int column)
-{
-    if ((row == 7 || row == 8) && column == 1) // 确保只在值单元格双击时弹出对话框
-    {
-        QTableWidgetItem *valueItem = ui->tableWidget->item(row, column);
+//void PanelPropertyEditorDialog::onItemDoubleClicked(int row, int column)
+//{
+//    if ((row == 7 || row == 8) && column == 1) // 确保只在值单元格双击时弹出对话框
+//    {
+//        QTableWidgetItem *valueItem = ui->tableWidget->item(row, column);
         
-        QColor value;
-        auto colorDialog=new QColorDialog(value);
-        colorDialog->move(QCursor::pos());
-        colorDialog->exec();
-        auto promColor=colorDialog->selectedColor();
+//        QColor value;
+//        auto colorDialog=new QColorDialog(value);
+//        colorDialog->move(QCursor::pos());
+//        colorDialog->exec();
+//        auto promColor=colorDialog->selectedColor();
         
-        QPixmap pixmap(16, 16); // 创建一个16x16的像素图
-        pixmap.fill(promColor); // 填充颜色
-        QIcon icon(pixmap);
-        valueItem->setIcon(icon);
-    }
-}
+//        QPixmap pixmap(16, 16); // 创建一个16x16的像素图
+//        pixmap.fill(promColor); // 填充颜色
+//        QIcon icon(pixmap);
+//        valueItem->setIcon(icon);
+//    }
+//}
 

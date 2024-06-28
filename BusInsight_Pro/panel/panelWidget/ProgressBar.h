@@ -43,8 +43,5 @@ private:
     QMap<QString,int> m_orientationMap={{tr("Horizontal"),0},{tr("Vertical"),1}};
     inline QString color2String(const QColor &color,const QString &colorFormat);
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
-
-protected:
-    void mousePressEvent(QMouseEvent *event) override;
 };
 

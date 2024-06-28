@@ -1,6 +1,6 @@
 #include "StaticText.h"
 #include "ui_StaticText.h"
-
+#include "lasaLog.h"
 int StaticText::sm_widgetCount=-1;
 
 StaticText::StaticText(QWidget *parent) :
@@ -10,7 +10,7 @@ StaticText::StaticText(QWidget *parent) :
     ui->setupUi(this);
     ++sm_widgetCount;
     PanelWidgetBase::setModuleName(tr("StaticText"));
-    PanelWidgetBase::setText(tr("Description")+QString::number(sm_widgetCount));
+    setText(tr("Description")+QString::number(sm_widgetCount));
 }
 
 StaticText::~StaticText()
@@ -70,39 +70,26 @@ void StaticText::setTextAlign(const int &textAlign)
     ui->label->setAlignment((Qt::Alignment)textAlign);
 }
 
+void StaticText::setRotationAngle(const int &rotationAngle)
+{
+    m_rotationAngle = rotationAngle;
+
+}
+
 void StaticText::updateLabel()
 {
+    //sabug<<"StaticText::updateLabel()";
     auto palette=ui->label->palette();
-    palette.setColor(QPalette::WindowText,m_backgroundColor);
+    palette.setColor(QPalette::Window,m_backgroundColor);
     ui->label->setPalette(palette);
 }
 
 void StaticText::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
+    editor->editFont(tr("Text Font"),getTextFont());
     editor->editColor(tr("Background Color"),m_backgroundColor);
+    editor->editEnum(tr("Text Align"),tr("Left"),QMap<QString,int>{{tr("Left"),1},{tr("Right"),2},{tr("Horizontal Center"),4}});
+    editor->editInt(tr("Rotation Angle"),m_rotationAngle);
 }
 
-void StaticText::mousePressEvent(QMouseEvent *event)
-{
-    if(event->button()==Qt::RightButton)
-    {
-        QMenu menu;
-        menu.addAction(tr("Configure"),[&]()
-        {
-            auto editor=new PanelPropertyEditorDialog(this);
-            connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
-                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
-            addPropToEditor(editor);
-            editor->move(QCursor::pos());
-            editor->resize(300,600);
-            editor->show();
-        });
-        menu.addAction(tr("Delete"),[&](){
-            emit removeItem();
-            this->deleteLater();
-        });
-        menu.exec(QCursor::pos());
-    }
-    PanelWidgetBase::mousePressEvent(event);
-}

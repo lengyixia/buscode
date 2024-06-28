@@ -32,15 +32,17 @@ public:
                    bool displayOnly=false);
     void editEnum(const QString &propName,
                   const QString curValue,
-                  const QMap<QString,int> valueMap=QMap<QString,int>());//改成pair string value
+                  const QMap<QString,int> valueMap=QMap<QString,int>());
     void insertSplitLine(const QString &lineName);
+    void editFont(const QString &propName,
+                  const QFont originalValue);
 
 signals:
     void openPanelSiganelSelect();
 
 private slots:
     void on_tableWidget_itemChanged(QTableWidgetItem *item);
-    void onItemDoubleClicked(int row, int column);
+    //void onItemDoubleClicked(int row, int column);
 private:
     Ui::PanelPropertyEditorDialog *ui;
     QTimer m_timer;

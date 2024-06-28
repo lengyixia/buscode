@@ -38,7 +38,7 @@ void Lcd::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Settings"));
     editor->editInt(tr("Decimal Place"),m_decimalPlace,1,0,8);
-//    editor->editInt(tr("Number of Digits"),m_digitnumber,1,1,6);
+    //    editor->editInt(tr("Number of Digits"),m_digitnumber,1,1,6);
     editor->insertSplitLine(tr("Symbol"));
     editor->editStr(tr("symbol"),"1");
 
@@ -60,31 +60,3 @@ void Lcd::numbershow(const int &place)
         QMessageBox::warning(nullptr,"waring","超出int范围",QMessageBox::Ok);
     }
 }
-
-
-
-
-void Lcd::mousePressEvent(QMouseEvent *event)
-{
-    if(event->button()==Qt::RightButton)
-    {
-        QMenu menu;
-        menu.addAction(tr("Configure"),[&]()
-        {
-            auto editor=new PanelPropertyEditorDialog(this);
-            connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
-                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
-            addPropToEditor(editor);
-            editor->move(QCursor::pos());
-            editor->resize(300,600);
-            editor->exec();
-        });
-        menu.addAction(tr("Delete"),[&](){
-            emit removeItem();
-            this->deleteLater();
-        });
-        menu.exec(QCursor::pos());
-    }
-    PanelWidgetBase::mousePressEvent(event);
-}
-

@@ -33,6 +33,13 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 }
 
+void Clock::timeshow(const QString &time)
+{
+
+    ui->lcdNumber->display(time);
+
+}
+
 void Clock::mousePressEvent(QMouseEvent *event)
 {
     if(event->button()==Qt::RightButton)

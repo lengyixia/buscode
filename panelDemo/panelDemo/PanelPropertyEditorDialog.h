@@ -5,7 +5,6 @@
 #include<QTimer>
 #include<QPointer>
 #include<QMap>
-
 namespace Ui {
 class PanelPropertyEditorDialog;
 }
@@ -41,6 +40,7 @@ private slots:
 private:
     Ui::PanelPropertyEditorDialog *ui;
     QTimer m_timer;
+    QTimer *timeUpdateTimer= nullptr;
     QPointer<QWidget> mp_module=nullptr;
 //    QMap<QString, QString> propertyMap; // 用于存储propName和value的映射关系
 signals:

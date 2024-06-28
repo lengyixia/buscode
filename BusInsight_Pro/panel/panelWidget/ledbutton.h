@@ -183,9 +183,6 @@ public slots:
 private:
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
 
-protected:
-    void mousePressEvent(QMouseEvent *event) override;
-
 private slots:
     void initForm();
     void updateValue();
