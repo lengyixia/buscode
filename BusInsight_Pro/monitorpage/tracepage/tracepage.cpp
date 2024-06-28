@@ -118,6 +118,7 @@ void TracePage::initToolBar()
         {
             m_pauseAct->setIcon(QIcon(":/resource/trace/stop.png"));
             m_pauseAct->setToolTip(tr("Pause"));
+            emit continueAppendData(1);
         }
     });
     toolBar->addSeparator();
@@ -199,7 +200,7 @@ void TracePage::initTraceMVD()
     m_unfoldModel->setViewColumnWidth();
 
     //delegate
-    connect(m_unfoldModel,&TraceModel::stopAppendData,this,&TracePage::stopAppend);
+    connect(this,&TracePage::continueAppendData,m_unfoldModel,&TraceModel::continueAppendData);
 }
 
 TraceModel *TracePage::getCurModel()
@@ -378,6 +379,9 @@ void TracePage::onUpdateTimerTimeout()
 void TracePage::onFoldActTriggered(bool checked)
 {
     ui->treeView->setModel(checked ? m_foldProxyModel : m_unfoldProxyModel);
+
+    if(!m_pauseAct->isChecked())
+        emit continueAppendData(1);
 }
 
 void TracePage::onClearActTriggered()
@@ -449,6 +453,9 @@ void TracePage::onFilterActTriggered()
         l << this->width()*3/4 << this->width()/4;
     }
     ui->splitter->setSizes(l);
+
+    if(!m_pauseAct->isChecked())
+        emit continueAppendData(1);
 }
 
 //收起
@@ -555,18 +562,3 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
     contextMenu.exec(ui->treeView->viewport()->mapToGlobal(pos));
 }
 
-void TracePage::stopAppend(bool state)
-{
-    if (state)
-    {
-        m_pauseAct->setIcon(QIcon(":/resource/trace/start.png"));
-        m_pauseAct->setToolTip(tr("Resume"));
-    }
-    else
-    {
-        m_pauseAct->setIcon(QIcon(":/resource/trace/stop.png"));
-        m_pauseAct->setToolTip(tr("Pause"));
-    }
-
-    m_pauseAct->setChecked(state);
-}
