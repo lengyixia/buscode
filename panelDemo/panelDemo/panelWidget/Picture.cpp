@@ -27,7 +27,7 @@ void Picture::setText(const QString &text)
 Picture::~Picture()
 {
     delete ui;
-    delete ui->label->graphicsEffect();
+//    delete ui->label->graphicsEffect();
 }
 
 void Picture::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -35,7 +35,7 @@ void Picture::addPropToEditor(PanelPropertyEditorDialog *editor)
   PanelWidgetBase::addPropToEditor(editor);
   editor->insertSplitLine(tr("Appearance"));
   editor->editStr(tr("Image"),"path");
-  editor->editStr(tr("Transparency"),"degree");
+//  editor->editStr(tr("Transparency"),"degree");
 
 }
 void Picture::mousePressEvent(QMouseEvent *event)
@@ -64,22 +64,21 @@ void Picture::mousePressEvent(QMouseEvent *event)
 void Picture::pictureshow(const QString &path)
 {
     QPixmap pixmap(path);
-
     ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
-    effect = new QGraphicsOpacityEffect(ui->label);
-    ui->label->setGraphicsEffect(effect);
+//    effect = new QGraphicsOpacityEffect(ui->label);
+//    ui->label->setGraphicsEffect(effect);
 }
 
-void Picture::transparencyshow(const double degree)
-{
-        qDebug()<<"程度"<<degree;
-        // 创建一个QGraphicsOpacityEffect实例并设置到label上
-         qDebug()<<"effect"<<effect;
-        // 直接设置effect的透明度
-        effect->setOpacity(degree);
-        ui->label->setGraphicsEffect(effect);
+//void Picture::transparencyshow(const double degree)
+//{
+//        qDebug()<<"程度"<<degree;
+//        // 创建一个QGraphicsOpacityEffect实例并设置到label上
+//         qDebug()<<"effect"<<effect;
+//        // 直接设置effect的透明度
+//        effect->setOpacity(degree);
+//        ui->label->setGraphicsEffect(effect);
 
 
-}
+//}
 
 
