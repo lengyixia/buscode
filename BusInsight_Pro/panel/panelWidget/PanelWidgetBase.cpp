@@ -73,7 +73,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editStr(tr("Signal"),m_signal);
     editor->editStr(tr("Text"),m_text);
     editor->editColor(tr("Text Color"),m_textColor);
-    editor->editInt(tr("Width"),width(),10);
-    editor->editInt(tr("Height"),height(),10);
+    editor->editInt(tr("Width"),width(),10,20);
+    editor->editInt(tr("Height"),height(),10,20);
 }
 

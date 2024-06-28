@@ -78,6 +78,7 @@ FORMS += \
     panel/panelWidget/ComboBox.ui \
     panel/panelWidget/Picture.ui \
     panel/panelWidget/ProgressBar.ui \
+    panel/panelWidget/StaticText.ui \
     panel/panelWidget/ledbutton.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
@@ -227,6 +228,7 @@ HEADERS += \
     panel/panelWidget/PanelWidgetBase.h \
     panel/panelWidget/Picture.h \
     panel/panelWidget/ProgressBar.h \
+    panel/panelWidget/StaticText.h \
     panel/panelWidget/edge.h \
     panel/panelWidget/ledbutton.h \
     panel/panelWidget/pixtiem.h \
@@ -421,6 +423,7 @@ SOURCES += \
     panel/panelWidget/PanelWidgetBase.cpp \
     panel/panelWidget/Picture.cpp \
     panel/panelWidget/ProgressBar.cpp \
+    panel/panelWidget/StaticText.cpp \
     panel/panelWidget/edge.cpp \
     panel/panelWidget/ledbutton.cpp \
     panel/panelWidget/pixtiem.cpp \
