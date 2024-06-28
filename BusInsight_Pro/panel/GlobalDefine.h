@@ -6,6 +6,7 @@ enum class ModuleType
     ComboBox,
     LED,
     Picture,
+    LCD,
     AnalogGauge,
     StaticText
 };

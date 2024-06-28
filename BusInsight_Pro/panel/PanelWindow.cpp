@@ -40,6 +40,12 @@ void PanelWindow::initDockWidget()
     auto pictureDisplay=new QTreeWidgetItem(QStringList()<<tr("Picture"),(int)ModuleType::Picture);
     ui->treeWidget->topLevelItem(1)->insertChild(0,pictureDisplay);
 
+
+    auto lcdDisplay=new QTreeWidgetItem(QStringList()<<tr("LCD"),(int)ModuleType::LCD);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,lcdDisplay);
+
+//    auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("AnalogGauge"),(int)ModuleType::AnalogGauge);
+
     auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("Analog Gauge"),(int)ModuleType::AnalogGauge);
     ui->treeWidget->topLevelItem(1)->insertChild(0,analogGauge);
 
