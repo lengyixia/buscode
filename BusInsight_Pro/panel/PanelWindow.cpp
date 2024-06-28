@@ -31,7 +31,7 @@ void PanelWindow::initDockWidget()
     ui->treeWidget->topLevelItem(0)->insertChild(0,comboBoxItem);
 
     //display only module
-    auto progressBarItem=new QTreeWidgetItem(QStringList()<<tr("ProgressBar"),(int)ModuleType::ProgressBar);
+    auto progressBarItem=new QTreeWidgetItem(QStringList()<<tr("Progress Bar"),(int)ModuleType::ProgressBar);
     ui->treeWidget->topLevelItem(1)->insertChild(0,progressBarItem);
 
     auto ledDisplay = new QTreeWidgetItem(QStringList() << tr("LED"),(int)ModuleType::LED);
@@ -40,8 +40,17 @@ void PanelWindow::initDockWidget()
     auto pictureDisplay=new QTreeWidgetItem(QStringList()<<tr("Picture"),(int)ModuleType::Picture);
     ui->treeWidget->topLevelItem(1)->insertChild(0,pictureDisplay);
 
-    auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("AnalogGauge"),(int)ModuleType::AnalogGauge);
+
+    auto lcdDisplay=new QTreeWidgetItem(QStringList()<<tr("LCD"),(int)ModuleType::LCD);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,lcdDisplay);
+
+//    auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("AnalogGauge"),(int)ModuleType::AnalogGauge);
+
+    auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("Analog Gauge"),(int)ModuleType::AnalogGauge);
     ui->treeWidget->topLevelItem(1)->insertChild(0,analogGauge);
+
+    auto staticText=new QTreeWidgetItem(QStringList()<<tr("Static Text"),(int)ModuleType::StaticText);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,staticText);
 
     ui->treeWidget->expandAll();
 }

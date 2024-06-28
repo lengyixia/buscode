@@ -3,6 +3,7 @@
 #include<QPainter>
 #include<QTimer>
 #include<QDebug>
+#include"lasaLog.h"
 
 Gauge::Gauge(QWidget *parent) : QWidget(parent)
 {
@@ -12,8 +13,6 @@ Gauge::Gauge(QWidget *parent) : QWidget(parent)
 
     scaleMajor = 10;
     scaleMinor = 10;
-    startAngle = 45;
-    endAngle = 45;
 
     animation = false;
     animationStep = 3;
@@ -26,7 +25,6 @@ Gauge::Gauge(QWidget *parent) : QWidget(parent)
     freeColor = QColor(100, 100, 100);
 
     scaleColor = QColor(10, 10, 10);
-    pointerColor = QColor(255, 107, 107);
     textColor = QColor(250, 250, 250);
     titleColor = QColor(50, 50, 50);
 
@@ -93,7 +91,7 @@ void Gauge::paintEvent(QPaintEvent *)
     //绘制标题
     drawTitle(&painter);
     //绘制遮罩层
-    drawOverlay(&painter);
+    //drawOverlay(&painter);
 }
 
 void Gauge::drawArc(QPainter *painter)
@@ -101,7 +99,7 @@ void Gauge::drawArc(QPainter *painter)
     int radius = 99;
     painter->save();
     painter->setBrush(Qt::NoBrush);
-
+    painter->rotate(90);
     //绘制圆弧方法绘制圆环
     int penWidth = 10;
     QRectF rect(-radius + penWidth / 2, -radius + penWidth / 2, radius * 2 - penWidth, radius * 2 - penWidth);
@@ -111,23 +109,34 @@ void Gauge::drawArc(QPainter *painter)
     //计算总范围角度,当前值范围角度,剩余值范围角度
     double angleAll = 360.0 - startAngle - endAngle;
     double angleCurrent = angleAll * ((currentValue - minValue) / (maxValue - minValue));
+    double angleLower = angleAll * ((m_lowerRange - minValue) / (maxValue - minValue));
+    double angleUpper = angleAll * ((m_upperRange - minValue) / (maxValue - minValue));
 
-    if (showUserValue) {
+    if (showUserValue)
+    {
         angleCurrent = angleAll * ((userValue - minValue) / (maxValue - minValue));
         pen.setColor(userValueColor);
     }
 
     double angleOther = angleAll - angleCurrent;
-
-    //绘制当前值饼圆
-    painter->setPen(pen);
-    painter->drawArc(rect, (270 - startAngle - angleCurrent) * 16, angleCurrent * 16);
-
     //绘制剩余值饼圆
     pen.setColor(freeColor);
     painter->setPen(pen);
-    painter->drawArc(rect, (270 - startAngle - angleCurrent - angleOther) * 16, angleOther * 16);
+    painter->drawArc(rect, -startAngle* 16, -angleAll * 16);
+    //lower
+    pen.setColor(Qt::green);
+    painter->setPen(pen);
+    painter->drawArc( rect, (-startAngle) * 16, -angleLower * 16);
+    //upper
+    pen.setColor(Qt::red);
+    painter->setPen(pen);
+    painter->drawArc(rect, -(angleUpper+startAngle) * 16, -(angleAll-angleUpper)*16);
 
+    //绘制当前值饼圆
+    pen.setWidth(pen.width()/4);
+    pen.setColor(usedColor);
+    painter->setPen(pen);
+    painter->drawArc(rect, (-startAngle) * 16, -angleCurrent * 16);
     painter->restore();
 }
 
@@ -166,18 +175,22 @@ void Gauge::drawScaleNum(QPainter *painter)
     int radius = 75;
     painter->save();
     painter->setPen(scaleColor);
+    auto font=painter->font();
+    font.setPointSize(font.pointSize()/2);
+    painter->setFont(font);
 
     double startRad = (360 - startAngle - 90) * (M_PI / 180);
     double deltaRad = (360 - startAngle - endAngle) * (M_PI / 180) / scaleMajor;
 
-    for (int i = 0; i <= scaleMajor; i++) {
+    for (int i = 0; i <= scaleMajor; i++)
+    {
         double sina = qSin(startRad - i * deltaRad);
         double cosa = qCos(startRad - i * deltaRad);
         double value = 1.0 * i * ((maxValue - minValue) / scaleMajor) + minValue;
 
         QString strValue = QString("%1").arg(value);
-        double textWidth = fontMetrics().width(strValue);
-        double textHeight = fontMetrics().height();
+        double textWidth = painter->fontMetrics().horizontalAdvance(strValue);
+        double textHeight = painter->fontMetrics().height();
         int x = radius * cosa - textWidth / 2;
         int y = -radius * sina + textHeight / 4;
         painter->drawText(x, y, strValue);
@@ -297,12 +310,12 @@ void Gauge::drawValue(QPainter *painter)
     painter->setPen(textColor);
 
     QFont font;
-    font.setPixelSize(20);
+    font.setPixelSize(10);
     painter->setFont(font);
 
     QRectF textRect(-radius, -radius, radius * 2, radius * 2);
     QString strValue = QString::number(currentValue, 'f', 0);
-    painter->drawText(textRect, Qt::AlignCenter, strValue);
+    painter->drawText(textRect, Qt::AlignCenter, tr("km/h"));
 
     painter->restore();
 }
@@ -500,6 +513,28 @@ QSize Gauge::minimumSizeHint() const
     return QSize(50, 50);
 }
 
+void Gauge::setLowerRange(const int &lowerRange)
+{
+    m_lowerRange=lowerRange;
+    repaint();
+}
+
+int Gauge::getLowerRange()
+{
+    return m_lowerRange;
+}
+
+void Gauge::setUpperRange(const int &upperRange)
+{
+    m_upperRange=upperRange;
+    repaint();
+}
+
+int Gauge::getUpperRange()
+{
+    return m_upperRange;
+}
+
 void Gauge::setRange(double minValue, double maxValue)
 {
     //如果最小值大于或者等于最大值则不设置
@@ -667,7 +702,8 @@ void Gauge::setFreeColor(const QColor &freeColor)
 
 void Gauge::setScaleColor(const QColor &scaleColor)
 {
-    if (this->scaleColor != scaleColor) {
+    if (this->scaleColor != scaleColor)
+    {
         this->scaleColor = scaleColor;
         this->update();
     }
@@ -675,7 +711,8 @@ void Gauge::setScaleColor(const QColor &scaleColor)
 
 void Gauge::setPointerColor(const QColor &pointerColor)
 {
-    if (this->pointerColor != pointerColor) {
+    if (this->pointerColor != pointerColor)
+    {
         this->pointerColor = pointerColor;
         this->update();
     }

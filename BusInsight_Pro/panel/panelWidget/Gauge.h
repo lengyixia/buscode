@@ -82,11 +82,13 @@ private:
     double minValue;                //最小值
     double maxValue;                //最大值
     double value;                   //目标值
+    int m_lowerRange=24;
+    int m_upperRange=59;
 
     int scaleMajor;                 //大刻度数量
     int scaleMinor;                 //小刻度数量
-    int startAngle;                 //开始旋转角度
-    int endAngle;                   //结束旋转角度
+    int startAngle=45;                 //开始旋转角度
+    int endAngle=45;                   //结束旋转角度
 
     bool animation;                 //是否启用动画显示
     double animationStep;           //动画显示时步长
@@ -99,7 +101,7 @@ private:
     QColor freeColor;               //剩余值颜色
 
     QColor scaleColor;              //刻度尺颜色
-    QColor pointerColor;            //指针颜色
+    QColor pointerColor= QColor(255, 107, 107);            //指针颜色
     QColor textColor;               //文字颜色
     QColor titleColor;              //标题颜色
 
@@ -148,6 +150,11 @@ public:
 
     QSize sizeHint()                const;
     QSize minimumSizeHint()         const;
+    void setLowerRange(const int &lowerRange);
+    int getLowerRange();
+
+    void setUpperRange(const int &upperRange);
+    int getUpperRange();
 
 public Q_SLOTS:
     //设置范围值

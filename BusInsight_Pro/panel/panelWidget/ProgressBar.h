@@ -1,6 +1,6 @@
 #pragma once
 #include"PanelPropertyEditorDialog.h"
-#include"panelWidget/PanelWidgetBase.h"
+#include"PanelWidgetBase.h"
 #include<QWidget>
 #include<QPointer>
 
@@ -41,12 +41,10 @@ private:
     float m_pi=3.1415926;
     QMap<QString,int> m_valuePosMap={{tr("Outside"),0},{tr("Inside"),1}};
     QMap<QString,int> m_orientationMap={{tr("Horizontal"),0},{tr("Vertical"),1}};
-    void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     inline QString color2String(const QColor &color,const QString &colorFormat);
+    void addPropToEditor( PanelPropertyEditorDialog *editor) override;
 
 protected:
     void mousePressEvent(QMouseEvent *event) override;
-
-
 };
 

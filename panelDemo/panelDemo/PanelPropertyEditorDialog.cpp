@@ -109,6 +109,19 @@ void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,transparencySlider);
     }
+    else if(propName==tr("Time"))
+    {
+        auto timeButton=new QPushButton(tr("display"),ui->tableWidget);
+        connect(timeButton,&QPushButton::clicked,[=]()
+        {
+
+          QString imagePath = QFileDialog::getOpenFileName(this,"Open Image File",QDir::currentPath(),"Images (*.png *.xpm *.jpg)");
+          auto tmp=propName;
+          mp_module->setProperty(tmp.remove(' ').toLatin1().data(),imagePath);
+
+        });
+        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,timeButton);
+    }
     else
     {
         auto valueItem=new QTableWidgetItem(value);
