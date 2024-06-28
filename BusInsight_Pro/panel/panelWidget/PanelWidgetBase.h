@@ -47,6 +47,7 @@ private:
     QString m_signal="door";
 
     Channel::ChannelType m_chnType;
+    signalInfo m_sig;
 
 protected:
     virtual void mouseMoveEvent(QMouseEvent *event) ;
@@ -56,5 +57,8 @@ protected:
 
 signals:
     void removeItem();
+    void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
+    void signalBand(QString signame,PanelWidgetBase* item);
+
 };
 

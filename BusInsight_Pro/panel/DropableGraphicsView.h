@@ -1,4 +1,7 @@
 #pragma once
+#include "canpanelwidget.h"
+#include "canperiodicmessage.h"
+#include "PanelWidgetBase.h"
 #include"panelWidget/pixtiem.h"
 //#include"panelWidget/gaugecar.h"
 #include<QGraphicsProxyWidget>
@@ -14,6 +17,10 @@ public:
     explicit DropableGraphicsView(QWidget *parent = nullptr);
     void initUI();
     void addItem();
+
+public slots:
+    void updateSigValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
+    void bandSignal(QString signame,PanelWidgetBase* item);
 
 protected:
     void mousePressEvent(QMouseEvent *event) override;
@@ -37,5 +44,11 @@ private:
     Edge *drag_edge;
     GraphicItem *drag_start_item;
     bool m_isDragEnter=false;
+
+    //通信
+    QHash<QString, PanelWidgetBase*> m_formTable;
+    QList<CanPeriodicMessage*> m_periodicMessages;
+//    QMap<quint32,QList<QString>> m_signal; //一个panel是否可以绑定多个信号？
+    CanConfigurationWidget *m_configWidget = nullptr;
 };
 

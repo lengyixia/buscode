@@ -26,9 +26,10 @@ void PanelWidgetBase::openPanelSiganelSelect()
     DbDisplayDialog::ChannelFlag flag;
     flag = DbDisplayDialog::kCanFlag;
     AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(5);
-    auto sigInfo = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
+    m_sig = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
 
     qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
+//    emit sigValueChanged(sigInfo.m_msgId,sigInfo.m_vname,sigInfo.m_sigName,sigInfo.defaultText);
 }
 
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)

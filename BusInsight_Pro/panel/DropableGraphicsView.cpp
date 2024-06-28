@@ -23,6 +23,11 @@ DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *paren
 {
     setAcceptDrops(true);
     initUI();
+
+
+    m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
+    m_configWidget->hide();
+    m_configWidget->panelDisbale();
 }
 
 DropableGraphicsView::DropableGraphicsView(QWidget *parent):DropableGraphicsView(new PanelScene,parent)
@@ -50,6 +55,16 @@ void DropableGraphicsView::addItem()
 
     // 将 QGraphicsProxyWidget 添加到场景
     //static_cast<PanelScene *>(mp_scene.data())->addNode(proxyWidget);
+}
+
+void DropableGraphicsView::updateSigValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
+{
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
+}
+
+void DropableGraphicsView::bandSignal(QString signame, PanelWidgetBase *item)
+{
+
 }
 
 void DropableGraphicsView::mousePressEvent(QMouseEvent *event)
@@ -223,6 +238,8 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         {
             mp_scene->removeItem(mp_scene->focusItem());
         });
+        connect(item, &LEDButton::sigValueChanged, this, &DropableGraphicsView::updateSigValue);
+        connect(item, &LEDButton::signalBand, this, &DropableGraphicsView::bandSignal);
         event->acceptProposedAction();
         break;
     }
