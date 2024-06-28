@@ -228,9 +228,6 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     ui->treeWidget->setCurrentItem(ui->treeWidget->topLevelItem(0));
     char chnNameList[1024] = {0};
     wbGetDevNames(chnNameList,sizeof(chnNameList));
-
-    ui->groupBox_2->hide();
-    //    hideLanMAC();  //设置lan mac地址隐藏
 }
 
 void DeviceConfig::showEvent(QShowEvent *event)
@@ -807,12 +804,24 @@ void DeviceConfig::queryIpSetting()
             ui->lineMask_3->setText(TestedIpSegments[6]);
             ui->lineMask_4->setText(TestedIpSegments[7]);
         }
+
+        wb_int8_t mask;
+        ret = wbGetIPV6Address((const wb_int8_t *)curDevName.toUtf8().constData(),TestedIp,len,&mask);
+        ui->lineEdit_4->setText(TestedIp);
+        ui->lineEdit_5->setText(QString::number(mask));
+
+        wb_uint16_t id;
+        ret = wbGetVlanId((const wb_int8_t *)curDevName.toUtf8().constData(),&id);
+        ui->lineEdit_6->setText(QString::number(id));
+
+        ret = wbGetTestedDeviceIPV6Ip((const wb_int8_t *)curDevName.toUtf8().constData(),TestedIp,len,&mask);
+        ui->lineEdit_2->setText(TestedIp);
+        ui->lineEdit_3->setText(QString::number(mask));
     }
     else
     {
         hideGateWaySettingItem();
     }
-
 }
 
 void DeviceConfig::configureIpSetting()
@@ -853,7 +862,8 @@ void DeviceConfig::configureIpSetting()
     //设置待测网关地址
     wb_int8_t tp;
     ret =wbGetDevType(devName.toUtf8().constData(),&tp);
-    if((TagDeviceType)tp==EthGateWay){
+    if((TagDeviceType)tp==EthGateWay)
+    {
         QString ipString = ui->le_TestIp1->text() + "."
                 + ui->le_TestIp1_2->text() + "."
                 + ui->le_TestIp1_3->text() + "."
@@ -862,9 +872,24 @@ void DeviceConfig::configureIpSetting()
                 + ui->lineMask_2->text() + "."
                 + ui->lineMask_3->text() + "."
                 + ui->lineMask_4->text();
-        char testedIp[100];
+        char testedIp[100] = {0};
         strncpy(testedIp, qPrintable(ipString), sizeof(testedIp));
         ret = wbSetTestedDeviceIp(devName.toLatin1().data(),testedIp);
+
+        ipString = ui->lineEdit_4->text();
+        wb_int8_t mask = ui->lineEdit_5->text().toInt();
+        memset(testedIp,0,sizeof (testedIp));
+        strncpy(testedIp,qPrintable(ipString), sizeof(testedIp));
+        ret = wbSetIPV6Address(devName.toLatin1().data(),testedIp,mask);
+
+        ipString = ui->lineEdit_2->text();
+        mask = ui->lineEdit_3->text().toInt();
+        memset(testedIp,0,sizeof (testedIp));
+        strncpy(testedIp,qPrintable(ipString), sizeof(testedIp));
+        ret = wbSetTestedDeviceIPV6Ip(devName.toLatin1().data(),testedIp,mask);
+
+        wb_uint16_t id = ui->lineEdit_3->text().toInt();
+        ret = wbSetVlanId(devName.toLatin1().data(),id);
     }
 }
 
@@ -2727,33 +2752,6 @@ void DeviceConfig::configureEthSettings()
     }
 }
 
-void DeviceConfig::hideLanMAC()
-{
-    /// @date: 2024.06.06 change by jyq
-    /// @brief:快捷键隐藏lan mac 地址设置和显示
-    ui->groupBox_2->hide();
-    QShortcut *shortcut = new QShortcut(QKeySequence(Qt::ALT + Qt::Key_H), this); // 创建 Alt+H 快捷键
-    connect(shortcut, &QShortcut::activated, this, [=]() {
-
-        if(!ui->groupBox_2->isHidden())
-        {
-            ui->groupBox_2->hide();
-            return;
-        }
-
-        bool ok;
-        QString password = QInputDialog::getText(this, tr("Enter password"), tr("Please enter password:"),
-                                                 QLineEdit::Password, "", &ok);
-        if (ok && !password.isEmpty()) {
-            if (password == "123456") {
-                ui->groupBox_2->show();
-            } else {
-                QMessageBox::critical(this, tr("error"), tr("Password error, please re-enter!"));
-            }
-        }
-    });
-}
-
 void DeviceConfig::onCanNumChange(int num)
 {
     setRowItemCount(ui->treeWidget->topLevelItem(kCanSettings),num,"CAN");
@@ -3212,42 +3210,42 @@ void DeviceConfig::on_selfNegotiatingCheck_clicked()
 
 void DeviceConfig::showGateWaySettingItem()
 {
-    ui->groupBox_4->show();
-//    ui->label_2->show();
-//    ui->le_TestIp1->show();
-//    ui->le_TestIp1_2->show();
-//    ui->le_TestIp1_3->show();
-//    ui->le_TestIp1_4->show();
-//    ui->label_58->show();
-//    ui->label_59->show();
-//    ui->label_60->show();
-//    ui->label_33->show();
-//    ui->lineMask->show();
-//    ui->lineMask_2->show();
-//    ui->lineMask_3->show();
-//    ui->lineMask_4->show();
-//    ui->label_65->show();
-//    ui->label_77->show();
-//    ui->label_78->show();
+    ui->groupBox_6->show();
+    ui->label_35->show();
+    ui->label_36->show();
+    ui->lineEdit_4->show();
+    ui->lineEdit_5->show();
+
+    // IPv4 或 IPv6 地址的正则表达式
+    // 复合正则表达式支持 IPv4 和 IPv6 地址格式，包括 IPv6 缩写形式
+    QRegExp ipRegex("^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
+                    "|^(([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:)|"
+                    "([0-9A-Fa-f]{1,4}:){1,6}:|"
+                    "([0-9A-Fa-f]{1,4}:){1,5}(:[0-9A-Fa-f]{1,4}){1,2}|"
+                    "([0-9A-Fa-f]{1,4}:){1,4}(:[0-9A-Fa-f]{1,4}){1,3}|"
+                    "([0-9A-Fa-f]{1,4}:){1,3}(:[0-9A-Fa-f]{1,4}){1,4}|"
+                    "([0-9A-Fa-f]{1,4}:){1,2}(:[0-9A-Fa-f]{1,4}){1,5}|"
+                    "[0-9A-Fa-f]{1,4}:((:[0-9A-Fa-f]{1,4}){1,6})|"
+                    ":((:[0-9A-Fa-f]{1,4}){1,7}|:)|"
+                    "fe80:(:[0-9A-Fa-f]{0,4}){0,4}%[0-9A-Za-z]{1,}|"
+                    "::(ffff(:0{1,4}){0,1}:){0,1}"
+                    "((25[0-5]|(2[0-4]|1{0,1}[0-9]|)[0-9])\\."
+                    "){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]|)[0-9])|"
+                    "([0-9A-Fa-f]{1,4}:){1,4}:"
+                    "((25[0-5]|(2[0-4]|1{0,1}[0-9]|)[0-9])\\."
+                    "){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]|)[0-9]))$", Qt::CaseInsensitive);
+
+    QRegExpValidator *ipValidator = new QRegExpValidator(ipRegex, ui->lineEdit_4);
+    ui->lineEdit_4->setValidator(ipValidator);
+    ui->lineEdit_2->setValidator(ipValidator);
 }
 
 void DeviceConfig::hideGateWaySettingItem()
 {
-     ui->groupBox_4->hide();
-//    ui->label_2->hide();
-//    ui->le_TestIp1->hide();
-//    ui->le_TestIp1_2->hide();
-//    ui->le_TestIp1_3->hide();
-//    ui->le_TestIp1_4->hide();
-//    ui->label_58->hide();
-//    ui->label_59->hide();
-//    ui->label_60->hide();
-//    ui->label_33->hide();
-//    ui->lineMask->hide();
-//    ui->lineMask_2->hide();
-//    ui->lineMask_3->hide();
-//    ui->lineMask_4->hide();
-//    ui->label_65->hide();
-//    ui->label_77->hide();
-//    ui->label_78->hide();
+     ui->groupBox_6->hide();
+     ui->label_35->hide();
+     ui->label_36->hide();
+     ui->lineEdit_4->hide();
+     ui->lineEdit_5->hide();
+
 }

@@ -48,7 +48,8 @@ struct sigInfo{
 
 enum signalType{
   signalContinuous,
-  signalDiscrete
+  signalDiscrete,
+  signalGroup
 };
 
 struct signalInfo

@@ -3,8 +3,10 @@
 #include "projectobject.h"
 
 #include "wizbus_basic.h"
+#include "wizbus_devsetting.h"
 #include "periodicmsgreceiver.h"
 
+//sdk测试会经常用这个类做测试（jyq）
 CanE2e::CanE2e(QWidget *parent) :
     QDialog(parent),
     ui(new Ui::CanE2e)
@@ -84,10 +86,25 @@ void CanE2e::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame
 
 void CanE2e::on_pushButton_clicked()
 {
-    if (m_blf)
-    {
-        int ret = wbCloseBlfLog(m_blf);
-        m_blf = nullptr;
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
-    }
+//    if (m_blf)
+//    {
+//        int ret = wbCloseBlfLog(m_blf);
+//        m_blf = nullptr;
+//        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+//    }
+
+    //2001:DB8::8:800:200C:417A
+    //CDCD:910A:2222:5498:8475:1111:3900:2020
+    //1030::C9B4:FF12:48AA:1A2B
+    //2000:0:0:0:0:0:0:1
+    //2001:DB8:2de::e13
+    //2001:0DB8:02de::0e13
+//    QString ipTest = "2001:0DB8:02de::0e13";
+//    char testedIp[100];
+//    char mask;
+//    strncpy(testedIp, qPrintable(ipTest), sizeof(testedIp));
+//    int ret = wbSetTestedDeviceIPV6Ip("ETH1",testedIp,1);
+
+//    int ret = wbGetTestedDeviceIPV6Ip("ETH1",testedIp,100,&mask);
+
 }

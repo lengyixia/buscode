@@ -124,7 +124,6 @@ private:
     //EthSettings页面
     void queryEthSettings(int chnIdx);
     void configureEthSettings();
-    void hideLanMAC();
 
 private slots:
     void onCanNumChange(int num);
