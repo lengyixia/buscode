@@ -68,7 +68,13 @@ void DropableGraphicsView::updateSigValue(quint32 msgId, const QString &vName, c
 
 void DropableGraphicsView::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
 {
+    for(const auto &frame : dataframes)
+    {
+        for(auto it = frame->sigMap.cbegin();it!=frame->sigMap.cend();++it)
+        {
 
+        }
+    }
 }
 
 void DropableGraphicsView::mousePressEvent(QMouseEvent *event)
