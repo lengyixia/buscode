@@ -28,12 +28,18 @@ public:
     int getHeight() const{return height();}
     //QString getSignal() const{return m_signal;}
 
+    signalInfo getSigInfo() {return m_sig;}
+    void setSigInfo(signalInfo sig) {m_sig = sig;}
+
 public slots:
     void setModuleName(const QString &moduleName);
     virtual void setText(const QString &text);
     virtual void setTextColor(const QColor &textColor){m_textColor = textColor;}
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
+//    void setSignal(const QString &signal){m_signal = signal;}
+
+private slots:
     //void setSignal(const QString &signal){m_signal = signal;}
     void openPanelSiganelSelect();
 

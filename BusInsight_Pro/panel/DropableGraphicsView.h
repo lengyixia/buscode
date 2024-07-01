@@ -2,7 +2,8 @@
 #include "canpanelwidget.h"
 #include "canperiodicmessage.h"
 #include "PanelWidgetBase.h"
-#include"panelWidget/pixtiem.h"
+#include "panelWidget/pixtiem.h"
+#include "busdataframe.h"
 //#include"panelWidget/gaugecar.h"
 #include<QGraphicsProxyWidget>
 #include<QGraphicsView>
@@ -20,7 +21,8 @@ public:
 
 public slots:
     void updateSigValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
-    void bandSignal(QString signame,PanelWidgetBase* item);
+
+    void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
 
 protected:
     void mousePressEvent(QMouseEvent *event) override;

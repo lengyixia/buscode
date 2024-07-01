@@ -27,11 +27,12 @@ void PanelWidgetBase::openPanelSiganelSelect()
     flag = DbDisplayDialog::kCanFlag;
     auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags()|Qt::WindowStaysOnTopHint);
-    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(5);
+    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(ModuleType::Picture);
     m_sig = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
     printSignalInfo(m_sig);
     qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
+
 //    emit sigValueChanged(sigInfo.m_msgId,sigInfo.m_vname,sigInfo.m_sigName,sigInfo.defaultText);
 }
 

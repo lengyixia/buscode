@@ -11,6 +11,7 @@
 #include"ledbutton.h"
 #include"StaticText.h"
 #include<GlobalDefine.h>
+#include "periodicmsgreceiver.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -28,6 +29,9 @@ DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *paren
     m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
     m_configWidget->hide();
     m_configWidget->panelDisbale();
+
+    //连接接收数据的信号
+    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&DropableGraphicsView::onDataFrameReadyRead);
 }
 
 DropableGraphicsView::DropableGraphicsView(QWidget *parent):DropableGraphicsView(new PanelScene,parent)
@@ -62,7 +66,7 @@ void DropableGraphicsView::updateSigValue(quint32 msgId, const QString &vName, c
     qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
 }
 
-void DropableGraphicsView::bandSignal(QString signame, PanelWidgetBase *item)
+void DropableGraphicsView::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
 {
 
 }
@@ -239,7 +243,6 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
             mp_scene->removeItem(mp_scene->focusItem());
         });
         connect(item, &LEDButton::sigValueChanged, this, &DropableGraphicsView::updateSigValue);
-        connect(item, &LEDButton::signalBand, this, &DropableGraphicsView::bandSignal);
         event->acceptProposedAction();
         break;
     }
