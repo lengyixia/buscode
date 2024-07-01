@@ -23,6 +23,11 @@ public:
                  const int &singleStep=1,
                  const int &minimum=-16777215,
                  const int &maximum=16777215);
+    void editDouble(const QString &propName,
+                 const double &value,
+                 const double &singleStep=1,
+                 const double &minimum=-16777215,
+                 const double &maximum=16777215);
     void editStr(const QString &propName,
                  const QString &value,
                  bool displayOnly=false);

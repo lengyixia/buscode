@@ -415,6 +415,7 @@ SOURCES += \
     nodeconfiguration/panelwidget.cpp \
     panel/DragableTreeWidget.cpp \
     panel/DropableGraphicsView.cpp \
+    panel/GlobalDefine.cpp \
     panel/PanelPropertyEditorDialog.cpp \
     panel/PanelScene.cpp \
     panel/PanelWindow.cpp \

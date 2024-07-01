@@ -63,4 +63,7 @@ struct signalInfo
     double m_maxPhyValue;
     double defaultValue;
     QString defaultText;
+public:
+    void reset();
+    void printSignalInfo();
 };

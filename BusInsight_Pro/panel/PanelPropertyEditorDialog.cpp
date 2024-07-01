@@ -65,6 +65,30 @@ void PanelPropertyEditorDialog::editInt(const QString &propName,
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,spinBox);
 }
 
+void PanelPropertyEditorDialog::editDouble(const QString &propName, const double &value, const double &singleStep, const double &minimum, const double &maximum)
+{
+    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
+    //第一列
+    auto propItem=new QTableWidgetItem(propName);
+    propItem->setData(Qt::UserRole,propName);
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
+
+    //第二列
+    auto spinBox=new QDoubleSpinBox(ui->tableWidget);
+    spinBox->setMaximum(maximum);
+    spinBox->setMinimum(minimum);
+    spinBox->setSingleStep(singleStep);
+    spinBox->setValue(value);
+    connect(spinBox,QOverload<double>::of(&QDoubleSpinBox::valueChanged),[=](double boxValue)
+    {
+        auto tmp=propName;
+        mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),boxValue);
+    });
+    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,spinBox);
+}
+
 void PanelPropertyEditorDialog::editStr(const QString &propName,
                                         const QString &value,
                                         bool displayOnly)
@@ -236,7 +260,12 @@ void PanelPropertyEditorDialog::editFont(const QString &propName, const QFont or
 
 void PanelPropertyEditorDialog::clearContent()
 {
-    ui->tableWidget->clear();
+   // ui->tableWidget->clear();
+    while (ui->tableWidget->rowCount()>0)
+    {
+        ui->tableWidget->removeRow(ui->tableWidget->rowCount()-1);
+    }
+
 }
 
 void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *item)

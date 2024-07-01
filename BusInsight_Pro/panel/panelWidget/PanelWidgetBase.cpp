@@ -1,14 +1,22 @@
 #include"PanelWidgetBase.h"
 #include"lasaLog.h"
 #include"panelsiganaldisplaydialog.h"
+#include"DropableGraphicsView.h"
 #include<QDebug>
 #include<QMouseEvent>
 #include<QMenu>
+#include<QGraphicsScene>
 
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QWidget(parent)
 {
 
+}
+
+
+void PanelWidgetBase::setModuleType(ModuleType type)
+{
+    m_moduleType=type;
 }
 
 void PanelWidgetBase::setModuleName(const QString &moduleName)
@@ -21,29 +29,31 @@ void PanelWidgetBase::setText(const QString &text)
     m_text=text;
 }
 
+bool PanelWidgetBase::operator==(const PanelWidgetBase &item)
+{
+    return this->m_moduleName==item.m_moduleName;
+}
+
 void PanelWidgetBase::openPanelSiganelSelect()
 {
     DbDisplayDialog::ChannelFlag flag;
     flag = DbDisplayDialog::kCanFlag;
     auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags()|Qt::WindowStaysOnTopHint);
-    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(ModuleType::Picture);
+    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(m_moduleType);
+    m_sig.reset();
     m_sig = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
-    printSignalInfo(m_sig);
-    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
-
-//    emit sigValueChanged(sigInfo.m_msgId,sigInfo.m_vname,sigInfo.m_sigName,sigInfo.defaultText);
+    if(!m_sig.m_sigName.isEmpty())
+    {
+        emit signalBand(m_sig.m_sigName,this);
+        updateAppearanceBySignal(m_sig);
+        addPropToEditor((PanelPropertyEditorDialog *)sender());
+    }
+    //    emit sigValueChanged(sigInfo.m_msgId,sigInfo.m_vname,sigInfo.m_sigName,sigInfo.defaultText);
 }
 
-void PanelWidgetBase::printSignalInfo(const signalInfo &signal)
-{
-    sabug<<"m_msgId:"<<signal.m_msgId<<"m_vname:"<<signal.m_vname
-        <<"m_sigName:"<<signal.m_sigName<<"m_valueList:"<<signal.m_valueList
-       <<"m_unit:"<<signal.m_unit<<"m_minPhyValue:"<<signal.m_minPhyValue
-      <<"m_maxPhyValue:"<<signal.m_maxPhyValue<<"defaultValue:"<<signal.defaultValue
-     <<"defaultText:"<<signal.defaultText;
-}
+
 
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 {
@@ -79,7 +89,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             editor->show();
         });
         menu.addAction(tr("Delete"),[&](){
-            emit removeItem();
+            emit sigRemoveItem(this);
             this->deleteLater();
         });
         menu.exec(QCursor::pos());
@@ -101,15 +111,34 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
 
 void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
-    //editor->clearContent();
     editor->setWindowIcon(QIcon(":/ICON/addSignal.png"));
     editor->setWindowTitle(m_text);
-    editor->insertSplitLine(tr("BasicSettings"));
-    editor->editStr(tr("Module Name"),m_moduleName,true);
+    editor->clearContent();
+    editor->insertSplitLine(tr("Signal"));
     editor->editStr(tr("Signal"),"door");
-    editor->editStr(tr("Text"),m_text);
-    editor->editColor(tr("Text Color"),m_textColor);
+    if(!m_sig.m_sigName.isEmpty())
+    {
+        editor->editStr(tr("Channel"),m_sig.m_vname,true);
+        editor->editStr(tr("Name"),m_sig.m_sigName,true);
+        foreach(auto item,m_sig.m_valueList)
+        {
+            editor->editStr(tr("Value List"),item,true);
+        }
+        editor->editStr(tr("Unit"),m_sig.m_unit,true);
+        editor->editStr(tr("Minimum"),QString::number(m_sig.m_minPhyValue,'f',6),true);
+        editor->editStr(tr("Maximum"),QString::number(m_sig.m_maxPhyValue,'f',6),true);
+        editor->editStr(tr("Default"),QString::number(m_sig.defaultValue,'f',6),true);
+        editor->editStr(tr("Default Text"),m_sig.defaultText,true);
+    }
+    editor->insertSplitLine(tr("BasicSettings"));
     editor->editInt(tr("Width"),width(),10,20);
     editor->editInt(tr("Height"),height(),10,20);
+    editor->editStr(tr("Text"),m_text);
+    editor->editColor(tr("Text Color"),m_textColor);
+}
+
+void PanelWidgetBase::updateAppearanceBySignal(const signalInfo &signal)
+{
+    Q_UNUSED(signal);
 }
 
