@@ -82,24 +82,26 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
     return;
 }
 
-void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(int mode)
+void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(ModuleType type)
 {
-    m_mode = mode;
-    switch (m_mode)
+    //组件类型待增加修改
+    m_type = type;
+    switch (m_type)
     {
-    case 0:
+    case ModuleType::ProgressBar:
         setItemsVisibility(0, true);
         setItemsVisibility(1, false);
         setItemsVisibility(2, false);
         setItemsVisibility(3, false);
         break;
-    case 1:
+    case ModuleType::LED:
+    case ModuleType::ComboBox:
         setItemsVisibility(0, false);
         setItemsVisibility(1, true);
         setItemsVisibility(2, false);
         setItemsVisibility(3, false);
         break;
-    case 2:
+    case ModuleType::Picture:
         setItemsVisibility(0, false);
         setItemsVisibility(1, false);
         setItemsVisibility(2, true);
@@ -186,8 +188,7 @@ StateMap PanelSiganalDisplayDialog::buildModels()
         else Q_ASSERT(false);
     }
 
-    showEsPanelSiganelDisDialog(m_mode);
-
+    showEsPanelSiganelDisDialog(m_type);
     return mp;
 }
 

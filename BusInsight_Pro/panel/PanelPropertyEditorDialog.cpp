@@ -233,6 +233,11 @@ void PanelPropertyEditorDialog::editFont(const QString &propName, const QFont or
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
 }
 
+void PanelPropertyEditorDialog::clearContent()
+{
+    ui->tableWidget->clear();
+}
+
 void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *item)
 {
     if(item->column()!=1)

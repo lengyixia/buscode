@@ -184,7 +184,7 @@ public slots:
     }
 
 private slots:
-    void openPanelSiganelSelect() override;
+//    void openPanelSiganelSelect() override;
 
 private:
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;

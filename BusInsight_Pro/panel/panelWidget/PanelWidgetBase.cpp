@@ -23,17 +23,26 @@ void PanelWidgetBase::setText(const QString &text)
 
 void PanelWidgetBase::openPanelSiganelSelect()
 {
-//    DbDisplayDialog::ChannelFlag flag;
-//    flag = DbDisplayDialog::kCanFlag;
-//    auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();
-//    AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags()|Qt::WindowStaysOnTopHint);
-//    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(5);
+    DbDisplayDialog::ChannelFlag flag;
+    flag = DbDisplayDialog::kCanFlag;
+    auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();
+    AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags()|Qt::WindowStaysOnTopHint);
+    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(ModuleType::Picture);
+    m_sig = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
+    AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
+    printSignalInfo(m_sig);
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
 
-//    m_sig = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
-
-//    AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
-//    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
 //    emit sigValueChanged(sigInfo.m_msgId,sigInfo.m_vname,sigInfo.m_sigName,sigInfo.defaultText);
+}
+
+void PanelWidgetBase::printSignalInfo(const signalInfo &signal)
+{
+    sabug<<"m_msgId:"<<signal.m_msgId<<"m_vname:"<<signal.m_vname
+        <<"m_sigName:"<<signal.m_sigName<<"m_valueList:"<<signal.m_valueList
+       <<"m_unit:"<<signal.m_unit<<"m_minPhyValue:"<<signal.m_minPhyValue
+      <<"m_maxPhyValue:"<<signal.m_maxPhyValue<<"defaultValue:"<<signal.defaultValue
+     <<"defaultText:"<<signal.defaultText;
 }
 
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
@@ -92,11 +101,12 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
 
 void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
+    //editor->clearContent();
     editor->setWindowIcon(QIcon(":/ICON/addSignal.png"));
     editor->setWindowTitle(m_text);
     editor->insertSplitLine(tr("BasicSettings"));
     editor->editStr(tr("Module Name"),m_moduleName,true);
-    editor->editStr(tr("Signal"),m_signal);
+    editor->editStr(tr("Signal"),"door");
     editor->editStr(tr("Text"),m_text);
     editor->editColor(tr("Text Color"),m_textColor);
     editor->editInt(tr("Width"),width(),10,20);
