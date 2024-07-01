@@ -36,6 +36,7 @@ public:
     void insertSplitLine(const QString &lineName);
     void editFont(const QString &propName,
                   const QFont originalValue);
+    void clearContent();
 
 signals:
     void openPanelSiganelSelect();

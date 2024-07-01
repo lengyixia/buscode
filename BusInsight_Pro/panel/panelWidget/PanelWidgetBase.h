@@ -12,7 +12,7 @@ class PanelWidgetBase: public QWidget
 {
     Q_OBJECT
     Q_PROPERTY(QString ModuleName READ getModuleName WRITE setModuleName MEMBER m_moduleName)
-    Q_PROPERTY(QString Signal READ getSignal WRITE setSignal MEMBER m_signal)
+    //Q_PROPERTY(QString Signal READ getSignal WRITE setSignal MEMBER m_signal)
     Q_PROPERTY(QString Text READ getText WRITE setText MEMBER m_text)
     Q_PROPERTY(QColor TextColor READ getTextColor WRITE setTextColor MEMBER m_textColor)
     Q_PROPERTY(int Width READ getWidth WRITE setWidth)
@@ -26,7 +26,7 @@ public:
     QColor getTextColor() const{return m_textColor;}
     int getWidth() const{return width();}
     int getHeight() const{return height();}
-    QString getSignal() const{return m_signal;}
+    //QString getSignal() const{return m_signal;}
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -34,7 +34,7 @@ public slots:
     virtual void setTextColor(const QColor &textColor){m_textColor = textColor;}
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
-    void setSignal(const QString &signal){m_signal = signal;}
+    //void setSignal(const QString &signal){m_signal = signal;}
     void openPanelSiganelSelect();
 
 private:
@@ -44,9 +44,10 @@ private:
     QString m_moduleName;
     QString m_text;
     QColor m_textColor;
-    QString m_signal="door";
-
+    //QString m_signal="door";
     Channel::ChannelType m_chnType;
+    signalInfo *mp_signal=nullptr;
+    void printSignalInfo(const signalInfo &signal);
 
 protected:
     virtual void mouseMoveEvent(QMouseEvent *event) ;
