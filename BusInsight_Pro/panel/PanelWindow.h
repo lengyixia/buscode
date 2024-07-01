@@ -22,6 +22,7 @@ private:
     QAction *m_saveAct = nullptr;
     PanelScene *scene = nullptr;
     bool m_running = false;
+    bool m_showing = true;
     void initToolBar();
     void initDockWidget();
 
@@ -32,5 +33,6 @@ private slots:
     void on_actionClearAll_triggered();
     void on_action_Start_triggered();
     void on_action_Save_triggered();
+    void on_action_hide_triggered();
 };
 
