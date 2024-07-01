@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>800</width>
-    <height>600</height>
+    <width>879</width>
+    <height>609</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -40,7 +40,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>800</width>
+     <width>879</width>
      <height>25</height>
     </rect>
    </property>
@@ -50,7 +50,7 @@
     <bool>false</bool>
    </property>
    <property name="features">
-    <set>QDockWidget::DockWidgetClosable|QDockWidget::DockWidgetMovable</set>
+    <set>QDockWidget::NoDockWidgetFeatures</set>
    </property>
    <property name="allowedAreas">
     <set>Qt::LeftDockWidgetArea|Qt::RightDockWidgetArea</set>
@@ -140,7 +140,6 @@
    <addaction name="action_Load"/>
    <addaction name="action_Save"/>
    <addaction name="action_Start"/>
-   <addaction name="action_Show"/>
    <addaction name="actionClearAll"/>
   </widget>
   <action name="action_Load">
@@ -169,12 +168,16 @@
     <string>Start</string>
    </property>
   </action>
-  <action name="action_Show">
+  <action name="action_hide">
+   <property name="icon">
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/monitorpage/hide.png</normaloff>:/resource/monitorpage/hide.png</iconset>
+   </property>
    <property name="text">
-    <string>Show</string>
+    <string>Hide</string>
    </property>
    <property name="toolTip">
-    <string>Show Widget</string>
+    <string>Hide WidgetBar</string>
    </property>
   </action>
   <action name="actionClearAll">
