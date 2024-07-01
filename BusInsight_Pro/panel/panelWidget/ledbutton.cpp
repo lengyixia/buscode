@@ -59,6 +59,26 @@ void LEDButton::setTextColor(const QColor &color)
 
 }
 
+void LEDButton::openPanelSiganelSelect()
+{
+    DbDisplayDialog::ChannelFlag flag;
+    flag = DbDisplayDialog::kCanFlag;
+    auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();
+    AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags()|Qt::WindowStaysOnTopHint);
+    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(signalType::signalDiscrete); //离散量组件
+
+    getSigInfo() = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
+
+    AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
+
+    //根据获取到的数据，进行配置窗口更新
+
+
+
+//    emit sigValueChanged(sigInfo.m_msgId,sigInfo.m_vname,sigInfo.m_sigName,sigInfo.defaultText);
+}
+
 void LEDButton::initForm()
 {
     type = 0;
