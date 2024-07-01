@@ -28,10 +28,11 @@ void PanelWidgetBase::openPanelSiganelSelect()
     auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags()|Qt::WindowStaysOnTopHint);
     AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(5);
-    auto sigInfo4 = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
+    m_sig = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
-    printSignalInfo(sigInfo4);
+    printSignalInfo(m_sig);
     qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
+//    emit sigValueChanged(sigInfo.m_msgId,sigInfo.m_vname,sigInfo.m_sigName,sigInfo.defaultText);
 }
 
 void PanelWidgetBase::printSignalInfo(const signalInfo &signal)
