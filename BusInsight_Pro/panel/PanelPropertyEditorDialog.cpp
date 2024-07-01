@@ -83,6 +83,7 @@ void PanelPropertyEditorDialog::editStr(const QString &propName,
         connect(colorButton,&QPushButton::clicked,[=]()
         {
             emit openPanelSiganelSelect();
+
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
     }
