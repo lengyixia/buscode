@@ -74,3 +74,26 @@ void PanelWindow::on_actionClearAll_triggered()
 {
     ui->graphicsView_panel->scene()->clear();
 }
+
+
+void PanelWindow::on_action_Start_triggered()
+{
+    m_running = !m_running;
+    if(m_running)
+    {
+        //startFunc();
+        ui->action_Start->setToolTip("Stop");
+        ui->action_Start->setIcon(QIcon(":/resource/trace/stop.png"));
+    }
+    else
+    {
+        //sotpFunc();
+        ui->action_Start->setToolTip("Start");
+        ui->action_Start->setIcon(QIcon(":/resource/trace/start.png"));
+    }
+}
+
+void PanelWindow::on_action_Save_triggered()
+{
+
+}
