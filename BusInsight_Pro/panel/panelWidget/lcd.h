@@ -39,6 +39,7 @@ public:
         numbershow(place);
     }
 
+
 private:
     Ui::Lcd *ui;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;

@@ -162,6 +162,8 @@ private slots:
 
     void on_selfNegotiatingCheck_clicked();
 
+    void on_checkBox_clicked(bool checked);
+
 signals:
     void deviceNumChanged(const QString  names);
 };

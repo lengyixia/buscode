@@ -75,6 +75,7 @@ public:
         m_timing=timing;
         timingshow(timing);
     }
+
 private:
     Ui::Clock *ui;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;

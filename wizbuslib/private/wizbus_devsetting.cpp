@@ -614,11 +614,10 @@ int wbGetTestedDeviceIPV6Ip(const wb_int8_t *devName,wb_int8_t* ip1,wb_uint16_t 
 
         strcpy(ip1, simplifiedIp.c_str());
 
-        if (mask)
-        {
-            *mask = *(wb_int8_t*)(response.data() + 4);
-            *mask = changeEndian(*mask);
-        }
+
+        *mask = response[16];
+        *mask = changeEndian(*mask);
+
     }
     return ret;
 }
@@ -744,11 +743,8 @@ int wbGetIPV6Address(const wb_int8_t *devName, wb_int8_t *ip1, wb_uint16_t len, 
 
         strcpy(ip1, simplifiedIp.c_str());
 
-        if (mask)
-        {
-            *mask = *(wb_int8_t*)(response.data() + 4);
-            *mask = changeEndian(*mask);
-        }
+        *mask = response[16];
+        *mask = changeEndian(*mask);
     }
     return ret;
 }

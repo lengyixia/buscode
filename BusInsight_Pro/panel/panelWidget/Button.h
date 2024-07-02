@@ -27,6 +27,7 @@ public:
         return m_releasedValue;
     }
 
+
 public slots:
     void setPressedValue(const int &pressedValue)
     {

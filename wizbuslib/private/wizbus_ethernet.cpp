@@ -279,10 +279,10 @@ int wbGetEthIPV6Address(const wb_int8_t *chnName, char *ip, wb_uint16_t len)
 
     if (!ret)
     {
-        if (response.size() < 19)
+        if (response.size() < 16)
             return ERR_DEVICE_RESPONSE_INVALID;
 
-        response.erase(response.begin(), response.begin() + 3);
+//        response.erase(response.begin(), response.begin() + 3);
 
         std::stringstream ipStream;
         for (size_t i = 0; i < 16; i += 2) {

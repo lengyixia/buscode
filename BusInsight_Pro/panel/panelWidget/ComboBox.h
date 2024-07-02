@@ -15,6 +15,7 @@ public:
     void setText(const QString &text) override;
     ~ComboBox();
 
+
 private:
     Ui::ComboBox *ui;
     static int cm_widgetCount;
