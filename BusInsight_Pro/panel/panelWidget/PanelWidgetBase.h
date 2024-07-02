@@ -3,6 +3,7 @@
 #include"GlobalDefine.h"
 #include"channel.h"
 #include"framedata.h"
+#include "utils.h"
 #include"DropableGraphicsView.h"//加了会编译报错
 #include<QTimer>
 #include<QWidget>
