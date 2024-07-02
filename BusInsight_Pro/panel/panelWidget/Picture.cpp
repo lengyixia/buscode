@@ -5,12 +5,17 @@
 #include<QPixmap>
 #include<QDebug>
 #include <QGraphicsOpacityEffect>
+int Picture::sm_widgetCount=-1;
 Picture::Picture(QWidget *parent) :
     PanelWidgetBase(parent),
     ui(new Ui::Picture)
 {
     ui->setupUi(this);
+    ++sm_widgetCount;
+    PanelWidgetBase::setModuleName(tr("Picture"));
+    PanelWidgetBase::setText(tr("Picture")+QString::number(sm_widgetCount));
     ui->label->setScaledContents(true);//保证比例
+    ui->groupBox->setTitle(getText());
 }
 
 void Picture::setText(const QString &text)

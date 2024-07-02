@@ -52,6 +52,9 @@ void PanelWindow::initDockWidget()
     auto staticText=new QTreeWidgetItem(QStringList()<<tr("Static Text"),(int)ModuleType::StaticText);
     ui->treeWidget->topLevelItem(1)->insertChild(0,staticText);
 
+    auto clockcontrol=new QTreeWidgetItem(QStringList()<<tr("Clock"),(int)ModuleType::Clock);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,clockcontrol);
+
     ui->treeWidget->expandAll();
 }
 

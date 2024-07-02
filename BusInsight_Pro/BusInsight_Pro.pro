@@ -79,6 +79,7 @@ FORMS += \
     panel/panelWidget/Picture.ui \
     panel/panelWidget/ProgressBar.ui \
     panel/panelWidget/StaticText.ui \
+    panel/panelWidget/clock.ui \
     panel/panelWidget/lcd.ui \
     panel/panelWidget/ledbutton.ui \
     script/pythonConsoleWindow.ui \
@@ -230,6 +231,7 @@ HEADERS += \
     panel/panelWidget/Picture.h \
     panel/panelWidget/ProgressBar.h \
     panel/panelWidget/StaticText.h \
+    panel/panelWidget/clock.h \
     panel/panelWidget/edge.h \
     panel/panelWidget/lcd.h \
     panel/panelWidget/ledbutton.h \
@@ -426,6 +428,7 @@ SOURCES += \
     panel/panelWidget/Picture.cpp \
     panel/panelWidget/ProgressBar.cpp \
     panel/panelWidget/StaticText.cpp \
+    panel/panelWidget/clock.cpp \
     panel/panelWidget/edge.cpp \
     panel/panelWidget/lcd.cpp \
     panel/panelWidget/ledbutton.cpp \

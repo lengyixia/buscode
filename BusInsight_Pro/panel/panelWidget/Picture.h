@@ -48,6 +48,7 @@ private slots:
 //    void transparencyshow(const double degree);
 private:
     Ui::Picture *ui;
+    static int sm_widgetCount;
     QString m_path;
 //    double m_degree;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;

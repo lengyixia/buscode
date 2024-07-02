@@ -7,6 +7,7 @@
 #include"ProgressBar.h"
 #include"ComboBox.h"
 #include"Picture.h"
+#include"panelWidget/clock.h"
 #include"AnalogGauge.h"
 #include"ledbutton.h"
 #include"StaticText.h"
@@ -263,18 +264,30 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         event->acceptProposedAction();
         break;
     }
-    case (int)ModuleType::StaticText:
-    {
-        auto item=new StaticText();
-        m_lastNewItem = mp_scene->addWidget(item);
-        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-        connect(item,&StaticText::removeItem,[&]()
+        case (int)ModuleType::StaticText:
         {
-            mp_scene->removeItem(mp_scene->focusItem());
-        });
-        event->acceptProposedAction();
-        break;
-    }
+            auto item=new StaticText();
+            m_lastNewItem = mp_scene->addWidget(item);
+            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+            connect(item,&StaticText::removeItem,[&]()
+            {
+                mp_scene->removeItem(mp_scene->focusItem());
+            });
+            event->acceptProposedAction();
+            break;
+        }
+        case (int)ModuleType::Clock:
+        {
+            auto item=new Clock();
+            m_lastNewItem = mp_scene->addWidget(item);
+            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+            connect(item,&StaticText::removeItem,[&]()
+            {
+                mp_scene->removeItem(mp_scene->focusItem());
+            });
+            event->acceptProposedAction();
+            break;
+        }
     default:
     {
         sawarn<<"unknow type.";
