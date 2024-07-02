@@ -75,7 +75,8 @@ void GroupBox::addItemToGroupBox()
         {
             sigForm = new PanelSignalForm(SignalType::SignalContinuous,sigInfo,nullptr,tmp);
         }
-        else{
+        else
+        {
             sigForm = new PanelSignalForm(SignalType::SignalDiscrete,sigInfo,nullptr,item.defaultText,item.defaultText);
         }
         addItem(sigForm);

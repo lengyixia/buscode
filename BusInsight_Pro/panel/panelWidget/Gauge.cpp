@@ -314,7 +314,7 @@ void Gauge::drawValue(QPainter *painter)
 
     QRectF textRect(-radius, -radius, radius * 2, radius * 2);
     QString strValue = QString::number(currentValue, 'f', 0);
-    painter->drawText(textRect, Qt::AlignCenter, tr("km/h"));
+    painter->drawText(textRect, Qt::AlignCenter, m_unit);
 
     painter->restore();
 }
@@ -532,6 +532,11 @@ void Gauge::setUpperRange(const int &upperRange)
 int Gauge::getUpperRange()
 {
     return m_upperRange;
+}
+
+void Gauge::setUnit(const QString &unit)
+{
+    m_unit=unit;
 }
 
 void Gauge::setRange(double minValue, double maxValue)
