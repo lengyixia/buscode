@@ -9,6 +9,8 @@
 #include<QFileDialog>
 #include<QPixmap>
 #include<QTimer>
+//bool timerIsRunning = false;
+//bool timercountIsRunning=false;
 PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     QDialog(),
     ui(new Ui::PanelPropertyEditorDialog)
@@ -22,12 +24,6 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
 PanelPropertyEditorDialog::~PanelPropertyEditorDialog()
 {
     delete ui;
-//    if (timeUpdateTimer)
-//        {
-//            timeUpdateTimer->stop();
-//            delete timeUpdateTimer;
-//            timeUpdateTimer = nullptr;
-//        }
 }
 
 void PanelPropertyEditorDialog::resizeToContent()
@@ -116,42 +112,30 @@ void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &
 //        });
 //        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,transparencySlider);
 //    }
-    else if(propName==tr("Time"))
+    else if(propName==tr("CurrentTime"))
     {
         auto timeButton=new QPushButton(tr("display"),ui->tableWidget);
-        bool timerIsRunning = false;
-        connect(timeButton,&QPushButton::clicked,[this,&timerIsRunning,propName]()
+        connect(timeButton,&QPushButton::clicked,[this,propName]()
         {
-            if (timerIsRunning)
-            {
-                // 如果定时器正在运行，则停止它
-                if (timeUpdateTimer)
-                {
-                    timeUpdateTimer->stop();
-                }
-                timerIsRunning = false; // 更新标志位
-            }
-            else
-            {
-                // 如果定时器没有运行，则启动它
-                if (!timeUpdateTimer)
-                {
-                    // 创建一个新的定时器来每秒更新时间
-                    timeUpdateTimer = new QTimer(this);
-                    connect(timeUpdateTimer, &QTimer::timeout,[=]()
-                    {
-                        QString currenttime = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss");
-                        auto tmp=propName;
-                        mp_module->setProperty(tmp.remove(' ').toLatin1().data(),currenttime);
-                    });
-                }
-                timeUpdateTimer->start(1000); // 每秒触发一次timeout信号
-                timerIsRunning = true; // 更新标志位
-            }
+            auto tmp=propName;
+            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),1);
         });
+
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,timeButton);
 
     }
+    else if(propName==tr("Timer"))
+    {
+        auto timerButton=new QPushButton(tr("Start/Stop"),ui->tableWidget);
+        connect(timerButton,&QPushButton::clicked,[=]()
+        {
+            auto tmp=propName;
+            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),1);
+        });
+
+        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,timerButton);
+    }
+
     else
     {
         auto valueItem=new QTableWidgetItem(value);

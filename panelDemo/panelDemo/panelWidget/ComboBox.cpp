@@ -14,6 +14,7 @@ ComboBox::ComboBox(QWidget *parent) :
     ++cm_widgetCount;
     PanelWidgetBase::setModuleName(tr("ComboBox"));
     PanelWidgetBase::setText(tr("Gear")+QString::number(cm_widgetCount));
+    ui->comboBox->resize(163,138);
     ui->groupBox->setTitle(getText());
     ui->comboBox->addItem("First gear");
     ui->comboBox->addItem("Second gear");
@@ -54,7 +55,7 @@ void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
             tr("Fifth gear")
         };
         for (int i = 0; i < gearNames.size(); ++i) {
-            editor->editStr(gearNames.at(i), gearValues.at(i));
+            editor->editStr(gearNames.at(i), gearValues.at(i),true);
         }
 }
 

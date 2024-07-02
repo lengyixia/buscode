@@ -141,6 +141,30 @@ void PanelPropertyEditorDialog::editStr(const QString &propName,
     //        });
     //        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,transparencySlider);
     //    }
+    else if(propName==tr("CurrentTime"))
+    {
+        auto timeButton=new QPushButton(tr("display"),ui->tableWidget);
+        connect(timeButton,&QPushButton::clicked,[this,propName]()
+        {
+            auto tmp=propName;
+            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),1);
+        });
+
+        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,timeButton);
+
+    }
+    else if(propName==tr("Timer"))
+    {
+        auto timerButton=new QPushButton(tr("Start/Stop"),ui->tableWidget);
+        connect(timerButton,&QPushButton::clicked,[=]()
+        {
+            auto tmp=propName;
+            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),1);
+        });
+
+        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,timerButton);
+    }
+
     else
     {
         auto valueItem=new QTableWidgetItem(value);

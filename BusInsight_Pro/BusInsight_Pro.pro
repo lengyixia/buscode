@@ -79,6 +79,7 @@ FORMS += \
     panel/panelWidget/Picture.ui \
     panel/panelWidget/ProgressBar.ui \
     panel/panelWidget/StaticText.ui \
+    panel/panelWidget/clock.ui \
     panel/panelWidget/groupbox.ui \
     panel/panelWidget/lcd.ui \
     panel/panelWidget/ledbutton.ui \
@@ -231,6 +232,7 @@ HEADERS += \
     panel/panelWidget/Picture.h \
     panel/panelWidget/ProgressBar.h \
     panel/panelWidget/StaticText.h \
+    panel/panelWidget/clock.h \
     panel/panelWidget/edge.h \
     panel/panelWidget/groupbox.h \
     panel/panelWidget/lcd.h \
@@ -429,6 +431,7 @@ SOURCES += \
     panel/panelWidget/Picture.cpp \
     panel/panelWidget/ProgressBar.cpp \
     panel/panelWidget/StaticText.cpp \
+    panel/panelWidget/clock.cpp \
     panel/panelWidget/edge.cpp \
     panel/panelWidget/groupbox.cpp \
     panel/panelWidget/lcd.cpp \
