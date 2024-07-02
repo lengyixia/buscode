@@ -59,29 +59,22 @@ void LEDButton::setTextColor(const QColor &color)
 
 }
 
-void LEDButton::mousePressEvent(QMouseEvent *event)
-{
-    if(event->button()==Qt::RightButton)
-    {
-        QMenu menu;
-        menu.addAction(tr("Configure"),[&]()
-        {
-            auto editor=new PanelPropertyEditorDialog(this);
-            connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
-                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
-            addPropToEditor(editor);
-            editor->move(QCursor::pos());
-            editor->resize(300,600);
-            editor->show();
-        });
-        menu.addAction(tr("Delete"),[&](){
-            emit removeItem();
-            this->deleteLater();
-        });
-        menu.exec(QCursor::pos());
-    }
-    PanelWidgetBase::mousePressEvent(event);
-}
+//void LEDButton::openPanelSiganelSelect()
+//{
+////    DbDisplayDialog::ChannelFlag flag;
+////    flag = DbDisplayDialog::kCanFlag;
+////    auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();
+////    AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags()|Qt::WindowStaysOnTopHint);
+////    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(signalType::signalDiscrete); //离散量组件
+
+////    getSigInfo() = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
+
+////    AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
+////    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
+
+//    //根据获取到的数据，进行配置窗口更新
+////    emit sigValueChanged(sigInfo.m_msgId,sigInfo.m_vname,sigInfo.m_sigName,sigInfo.defaultText);
+//}
 
 void LEDButton::initForm()
 {

@@ -9,8 +9,9 @@ ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
 {
     ui->setupUi(this);
     ++sm_widgetCount;
-    PanelWidgetBase::setModuleName(tr("ProgressBar"));
+    PanelWidgetBase::setModuleName(tr("ProgressBar")+QString::number(sm_widgetCount));
     PanelWidgetBase::setText(tr("ProgressBar")+QString::number(sm_widgetCount));
+    setModuleType(ModuleType::ProgressBar);
     ui->groupBox->setTitle(getText());
 }
 
@@ -141,30 +142,6 @@ QString ProgressBar::color2String(const QColor &color, const QString &colorForma
                 .arg(color.blue());
     }
     return color.name();
-}
-
-void ProgressBar::mousePressEvent(QMouseEvent *event)
-{
-    if(event->button()==Qt::RightButton)
-    {
-        QMenu menu;
-        menu.addAction(tr("Configure"),[&]()
-        {
-            auto editor=new PanelPropertyEditorDialog(this);
-            connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
-                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
-            addPropToEditor(editor);
-            editor->move(QCursor::pos());
-            editor->resize(300,600);
-            editor->show();
-        });
-        menu.addAction(tr("Delete"),[&](){
-            emit removeItem();
-            this->deleteLater();
-        });
-        menu.exec(QCursor::pos());
-    }
-    PanelWidgetBase::mousePressEvent(event);
 }
 
 

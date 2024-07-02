@@ -11,9 +11,11 @@ AnalogGauge::AnalogGauge(QWidget *parent) :
     ui->widget->setRange(20,60);
 
     ++sm_widgetCount;
-    PanelWidgetBase::setModuleName(tr("Analog Gauge"));
-    PanelWidgetBase::setText(tr("Analog Gauge")+QString::number(sm_widgetCount));
-    ui->groupBox->setTitle(getText());
+    auto name=tr("Analog Gauge")+QString::number(sm_widgetCount);
+    setModuleName(name);
+    setText(name);
+    setModuleType(ModuleType::AnalogGauge);
+    ui->groupBox->setTitle(name);
 }
 
 AnalogGauge::~AnalogGauge()
@@ -71,32 +73,24 @@ int AnalogGauge::getScaleAngle() const
 void AnalogGauge::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->editInt(tr("Lower Range"),ui->widget->getLowerRange(),1,20,60);
-    editor->editInt(tr("Upper Range"),ui->widget->getUpperRange(),1,20,60);
+    if(!m_sig.m_sigName.isEmpty())
+    {
+        editor->editDouble(tr("Lower Range"),ui->widget->getLowerRange(),1,m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
+        editor->editDouble(tr("Upper Range"),ui->widget->getUpperRange(),1,m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
+    }
+    else
+    {
+        editor->editInt(tr("Lower Range"),ui->widget->getLowerRange(),1,20,60);
+        editor->editInt(tr("Upper Range"),ui->widget->getUpperRange(),1,20,60);
+    }
     editor->editInt(tr("Scale Angle"),getScaleAngle(),10,0,360);
     editor->editColor(tr("Indicator Color"),getIndicatorColor());
 }
 
-void AnalogGauge::mousePressEvent(QMouseEvent *event)
+void AnalogGauge::updateAppearanceBySignal(const signalInfo &signal)
 {
-    if(event->button()==Qt::RightButton)
-    {
-        QMenu menu;
-        menu.addAction(tr("Configure"),[&]()
-        {
-            auto editor=new PanelPropertyEditorDialog(this);
-            connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
-                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
-            addPropToEditor(editor);
-            editor->move(QCursor::pos());
-            editor->resize(300,600);
-            editor->show();
-        });
-        menu.addAction(tr("Delete"),[&](){
-            emit removeItem();
-            this->deleteLater();
-        });
-        menu.exec(QCursor::pos());
-    }
-    PanelWidgetBase::mousePressEvent(event);
+    ui->widget->setRange(signal.m_minPhyValue,signal.m_maxPhyValue);
+    ui->widget->setValue(signal.defaultValue);
+    ui->widget->setUnit(signal.m_unit);
+    ui->widget->repaint();
 }

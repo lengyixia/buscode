@@ -2,17 +2,18 @@
 #include"PanelPropertyEditorDialog.h"
 #include"GlobalDefine.h"
 #include"channel.h"
+#include"DropableGraphicsView.h"//加了会编译报错
 #include<QTimer>
 #include<QWidget>
 #include<QPointer>
 #include<QMouseEvent>
 #include<QMenu>
 
+class PanelPropertyEditorDialog;
 class PanelWidgetBase: public QWidget
 {
     Q_OBJECT
     Q_PROPERTY(QString ModuleName READ getModuleName WRITE setModuleName MEMBER m_moduleName)
-    Q_PROPERTY(QString Signal READ getSignal WRITE setSignal MEMBER m_signal)
     Q_PROPERTY(QString Text READ getText WRITE setText MEMBER m_text)
     Q_PROPERTY(QColor TextColor READ getTextColor WRITE setTextColor MEMBER m_textColor)
     Q_PROPERTY(int Width READ getWidth WRITE setWidth)
@@ -26,7 +27,9 @@ public:
     QColor getTextColor() const{return m_textColor;}
     int getWidth() const{return width();}
     int getHeight() const{return height();}
-    QString getSignal() const{return m_signal;}
+    signalInfo getSigInfo() {return m_sig;}
+    void setSigInfo(signalInfo sig) {m_sig = sig;}
+    bool operator==(const PanelWidgetBase &item);
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -34,7 +37,9 @@ public slots:
     virtual void setTextColor(const QColor &textColor){m_textColor = textColor;}
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
-    void setSignal(const QString &signal){m_signal = signal;}
+
+
+private slots:
     void openPanelSiganelSelect();
 
 private:
@@ -44,17 +49,22 @@ private:
     QString m_moduleName;
     QString m_text;
     QColor m_textColor;
-    QString m_signal="door";
-
     Channel::ChannelType m_chnType;
+    ModuleType m_moduleType;
 
 protected:
+    signalInfo m_sig;
     virtual void mouseMoveEvent(QMouseEvent *event) ;
     virtual void mousePressEvent(QMouseEvent *event) ;
     virtual void mouseReleaseEvent(QMouseEvent *event) ;
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
+    virtual void updateAppearanceBySignal(const signalInfo &signal);
+    void setModuleType(ModuleType type);
 
 signals:
-    void removeItem();
+    void sigRemoveItem(PanelWidgetBase* item);
+    void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
+    void signalBand(const QString &signame,PanelWidgetBase* item);
+
 };
 

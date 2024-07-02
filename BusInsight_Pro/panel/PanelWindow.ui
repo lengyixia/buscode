@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>800</width>
-    <height>600</height>
+    <width>879</width>
+    <height>609</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -40,7 +40,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>800</width>
+     <width>879</width>
      <height>25</height>
     </rect>
    </property>
@@ -50,7 +50,7 @@
     <bool>false</bool>
    </property>
    <property name="features">
-    <set>QDockWidget::DockWidgetClosable|QDockWidget::DockWidgetMovable</set>
+    <set>QDockWidget::NoDockWidgetFeatures</set>
    </property>
    <property name="allowedAreas">
     <set>Qt::LeftDockWidgetArea|Qt::RightDockWidgetArea</set>
@@ -138,16 +138,15 @@
     <bool>false</bool>
    </attribute>
    <addaction name="action_Load"/>
+   <addaction name="action_Save"/>
    <addaction name="action_Start"/>
-   <addaction name="action_Stop"/>
-   <addaction name="action_Show"/>
    <addaction name="actionClearAll"/>
   </widget>
   <action name="action_Load">
    <property name="icon">
-    <iconset>
-     <normalon>:/ICON/addSignal.png</normalon>
-    </iconset>
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/mainwindow/openproject.png</normaloff>
+     <normalon>:/ICON/addSignal.png</normalon>:/resource/mainwindow/openproject.png</iconset>
    </property>
    <property name="text">
     <string>Load</string>
@@ -158,9 +157,9 @@
   </action>
   <action name="action_Start">
    <property name="icon">
-    <iconset>
-     <normalon>:/ICON/start.png</normalon>
-    </iconset>
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/mainwindow/start.png</normaloff>
+     <normalon>:/ICON/start.png</normalon>:/resource/mainwindow/start.png</iconset>
    </property>
    <property name="text">
     <string>Start</string>
@@ -169,30 +168,33 @@
     <string>Start</string>
    </property>
   </action>
-  <action name="action_Stop">
+  <action name="action_hide">
    <property name="icon">
-    <iconset>
-     <normalon>:/ICON/stop.png</normalon>
-    </iconset>
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/monitorpage/hide.png</normaloff>:/resource/monitorpage/hide.png</iconset>
    </property>
    <property name="text">
-    <string>Stop</string>
+    <string>Hide</string>
    </property>
    <property name="toolTip">
-    <string>Stop</string>
-   </property>
-  </action>
-  <action name="action_Show">
-   <property name="text">
-    <string>Show</string>
-   </property>
-   <property name="toolTip">
-    <string>Show Widget</string>
+    <string>Hide WidgetBar</string>
    </property>
   </action>
   <action name="actionClearAll">
    <property name="text">
     <string>ClearAll</string>
+   </property>
+  </action>
+  <action name="action_Save">
+   <property name="icon">
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/mainwindow/save.png</normaloff>:/resource/mainwindow/save.png</iconset>
+   </property>
+   <property name="text">
+    <string>Save</string>
+   </property>
+   <property name="toolTip">
+    <string>Save Panel</string>
    </property>
   </action>
  </widget>
@@ -208,6 +210,8 @@
    <header location="global">DropableGraphicsView.h</header>
   </customwidget>
  </customwidgets>
- <resources/>
+ <resources>
+  <include location="../resource.qrc"/>
+ </resources>
  <connections/>
 </ui>

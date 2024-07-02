@@ -9,7 +9,11 @@ enum class ModuleType
     LCD,
     AnalogGauge,
     StaticText,
+<<<<<<< HEAD
     Clock
+=======
+    GroupBox
+>>>>>>> 123c6473854b049135fcbe50ae7824a678070e0f
 };
 
 enum class LineType
@@ -64,4 +68,7 @@ struct signalInfo
     double m_maxPhyValue;
     double defaultValue;
     QString defaultText;
+public:
+    void reset();
+    void printSignalInfo();
 };

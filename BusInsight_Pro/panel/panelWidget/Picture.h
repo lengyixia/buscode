@@ -40,9 +40,6 @@ public:
 //        transparencyshow(degree);
 //    }
 
-protected:
-    void mousePressEvent(QMouseEvent *event) override;
-
 private slots:
     void pictureshow(const QString &path);
 //    void transparencyshow(const double degree);

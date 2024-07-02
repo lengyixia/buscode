@@ -178,5 +178,7 @@
         <file>resource/python_tips/Python-3.9.api</file>
         <file>resource/mainwindow/dbcbrowser.png</file>
         <file>resource/mainwindow/ldfbrowser.png</file>
+        <file>resource/monitorpage/hide.png</file>
+        <file>resource/monitorpage/show.png</file>
     </qresource>
 </RCC>

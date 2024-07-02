@@ -39,9 +39,6 @@ public:
         numbershow(place);
     }
 
-
-protected:
-    void mousePressEvent(QMouseEvent *event) override;
 private:
     Ui::Lcd *ui;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;

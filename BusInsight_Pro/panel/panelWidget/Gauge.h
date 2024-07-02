@@ -115,6 +115,7 @@ private:
     bool reverse;                   //是否往回走
     double currentValue;            //当前值
     QTimer *timer;                  //定时器绘制动画
+    QString m_unit="";
 
 public:
     double getMinValue()            const;
@@ -155,6 +156,7 @@ public:
 
     void setUpperRange(const int &upperRange);
     int getUpperRange();
+    void setUnit(const QString &unit);
 
 public Q_SLOTS:
     //设置范围值

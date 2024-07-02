@@ -59,6 +59,12 @@ void EcuWidget::onGetNewDiagData(const QString &requestData)
 {
     ui->textBrowser_canData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toLatin1());
     ui->textBrowser_canData->update();
+    ++m_canMessageCount;
+    if(m_canMessageCount>MAX_LOG_COUNT)
+    {
+        m_canMessageCount=0;
+        ui->textBrowser_canData->clear();
+    }
     if(m_responseDataHash.keys().contains(requestData))
     {
         sendResponseData(m_responseDataHash.value(requestData));
@@ -69,6 +75,12 @@ void EcuWidget::onGetNewLinDiagData(const QString &requestData)
 {
     ui->textBrowser_linData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toLatin1());
     ui->textBrowser_linData->update();
+    ++m_linMessageCount;
+    if(m_linMessageCount>MAX_LOG_COUNT)
+    {
+        m_linMessageCount=0;
+        ui->textBrowser_linData->clear();
+    }
     if(m_linResponseDataHash.keys().contains(requestData))
     {
         sendLinResponseData(m_linResponseDataHash.value(requestData));
@@ -258,7 +270,7 @@ void EcuWidget::initDevice()
 void EcuWidget::recvDoCanDataCallBack(wb_uint8_t* data, wb_uint16_t dataLen)
 {
     QByteArray byteArray{(char*)data,dataLen};
-    sabug<<"byteArray:"<<byteArray.toHex()<<"dataLen:"<<dataLen;
+    //sabug<<"byteArray:"<<byteArray.toHex()<<"dataLen:"<<dataLen;
     onGetNewDiagData(byteArray.toHex());
 }
 
@@ -267,7 +279,7 @@ void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t 
     Q_UNUSED(id);
     Q_UNUSED(nad);
     QByteArray byteArray{(char*)data,dataLen};
-    sabug<<"byteArray:"<<byteArray.toHex();
+    //sabug<<"byteArray:"<<byteArray.toHex();
     onGetNewLinDiagData(byteArray.toHex());
 }
 
@@ -386,7 +398,7 @@ void EcuWidget::on_comboBox_curLinPort_currentIndexChange(const QString &portNam
         auto ret2{wbSetDoLinRecvDataCallBackObj(chnName.data(),[&](wb_uint8_t id,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t dataLen){
                 recvDoLinDataCallBack(id,nad,data,dataLen);
             })};
-        sabug<<"wbSetDoLinRecvDataCallBackObj:"<<ret2;
+        //sabug<<"wbSetDoLinRecvDataCallBackObj:"<<ret2;
     }
     else
     {
@@ -530,7 +542,7 @@ void EcuWidget::on_tableWidget_canData_cellChanged(int row, int column)
             continue;
         m_responseDataHash[item0]=item1;
     }
-    //sabug<<m_responseDataHash;
+    ////sabug<<m_responseDataHash;
 }
 
 void EcuWidget::on_tableWidget_linData_cellChanged(int row, int column)
@@ -550,7 +562,7 @@ void EcuWidget::on_tableWidget_linData_cellChanged(int row, int column)
             continue;
         m_linResponseDataHash[item0]=item1;
     }
-    //sabug<<m_linResponseDataHash;
+    ////sabug<<m_linResponseDataHash;
 }
 
 void EcuWidget::on_pushButton_clearRecv_clicked()
@@ -975,7 +987,7 @@ void EcuWidget::setDoLinPadding(const char *chnName)
     auto data{arg1.toUShort(&ok,16)};
     if(ok)
     {
-        sabug<<"chnName:"<<chnName<<"ui->checkBox_linPadding->isChecked():"<<ui->checkBox_linPadding->isChecked()<<"data:"<<data;
+        //sabug<<"chnName:"<<chnName<<"ui->checkBox_linPadding->isChecked():"<<ui->checkBox_linPadding->isChecked()<<"data:"<<data;
         auto ret1{wbSetDoLinPadding(chnName,ui->checkBox_linPadding->isChecked(),data)};
         sainfo<<"wbSetDoLinPadding:"<<ret1;
     }
@@ -1048,7 +1060,7 @@ QStringList EcuWidget::getAvailableIP()
             }
         }
     }
-    sabug<<"ipv4Andipv6:"<<ipv4Andipv6;
+    //sabug<<"ipv4Andipv6:"<<ipv4Andipv6;
     return ipv4Andipv6;
 }
 
@@ -1137,6 +1149,12 @@ void EcuWidget::onUdpReadyRead()
 {
     auto datagram{m_udpSocket.receiveDatagram(10*1024)};
     auto data{datagram.data()};
+    ++m_ipMessageCount;
+    if(m_ipMessageCount>MAX_LOG_COUNT)
+    {
+        m_ipMessageCount=0;
+        ui->textBrowser_ipData->clear();
+    }
     ui->textBrowser_ipData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+data.toHex(' '));
     auto&& senderIP{datagram.senderAddress()};
     auto&& senderPort{datagram.senderPort()};
@@ -1237,7 +1255,7 @@ void EcuWidget::onUdpReadyRead()
     response.append(QByteArray::fromHex(ui->lineEdit_eid->text().toLatin1()));
     response.append(QByteArray::fromHex(ui->lineEdit_gid->text().toLatin1()));
     response.append(QByteArray::fromHex(ui->lineEdit_furtherAction->text().toLatin1()));
-    sabug<<"response:"<<response;
+    //sabug<<"response:"<<response;
     auto sendNum{m_udpSocket.writeDatagram(response,datagram.senderAddress(),datagram.senderPort())};
     if(sendNum==response.length())
     {
@@ -1247,9 +1265,13 @@ void EcuWidget::onUdpReadyRead()
 
 void EcuWidget::onTcpReadyRead()
 {
-    sabug<<"m_tcpSocket->peerAddress():"<<m_tcpSocket->peerAddress();
-    sabug<<"m_tcpSocket->peerPort():"<<m_tcpSocket->peerPort();
     auto data{m_tcpSocket->readAll()};
+    ++m_ipMessageCount;
+    if(m_ipMessageCount>MAX_LOG_COUNT)
+    {
+        m_ipMessageCount=0;
+        ui->textBrowser_ipData->clear();
+    }
     ui->textBrowser_ipData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+data.toHex(' '));
     //    if(!isHeaderRight(data))
     //    {
@@ -1265,36 +1287,35 @@ void EcuWidget::onTcpReadyRead()
     {
         case (quint16)FrameType::ActivityType:
         {
-            sabug<<"ActivityType";
+            //sabug<<"ActivityType";
             activateResponse(data);
             break;
         }
         case (quint16)FrameType::ActivityResponse:
         {
-            sabug<<"ActivityResponse";
+            //sabug<<"ActivityResponse";
             break;
         }
         case (quint16)FrameType::OnlineType:
         {
             onlineResponse(data);
-            sabug<<"OnlineType";
+            //sabug<<"OnlineType";
             break;
         }
         case (quint16)FrameType::OnlineResponseType:
         {
-            sabug<<"OnlineResponseType";
+            //sabug<<"OnlineResponseType";
             break;
         }
         case (quint16)FrameType::DiagnosticSessionControl:
         {
-            sabug<<"DiagnosticSessionControl";
             diagnosticResponse(data);
             break;
         }
 
         default:
         {
-            sabug<<"default";
+            //sabug<<"default";
         }
     }
 }
@@ -1432,7 +1453,7 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
         auto userData{QByteArray::fromHex(userDataStr.toLatin1())};
         QDataStream out{&response,QIODevice::Append};//***
         out<<userData;
-        sabug<<"response:"<<response;
+        //sabug<<"response:"<<response;
         auto sendNum{m_tcpSocket->write(response)};
         m_tcpSocket->flush();
         if(sendNum==response.length())
@@ -1444,7 +1465,7 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
         auto userData0{QByteArray::fromHex(userDataStr0.toLatin1())};
         QDataStream out0{&response0,QIODevice::Append};//***
         out0<<userData0;
-        sabug<<"response0:"<<response0;
+        //sabug<<"response0:"<<response0;
         auto sendNum0{m_tcpSocket->write(response0)};
         m_tcpSocket->flush();
         if(sendNum0==response0.length())
@@ -1459,15 +1480,15 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
         auto userData{QByteArray::fromHex(userDataStr.toLatin1())};
         QDataStream out{&response,QIODevice::Append};
         out<<userData;
-        sabug<<"response:"<<response;
+        //sabug<<"response:"<<response;
         auto sendNum{m_tcpSocket->write(response)};
         if(sendNum==response.length())
         {
             ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
         }
     }
-    sabug<<"m_tcpSocket->peerAddress():"<<m_tcpSocket->peerAddress();
-    sabug<<"m_tcpSocket->peerPort():"<<m_tcpSocket->peerPort();
+    //sabug<<"m_tcpSocket->peerAddress():"<<m_tcpSocket->peerAddress();
+    //sabug<<"m_tcpSocket->peerPort():"<<m_tcpSocket->peerPort();
 }
 
 void EcuWidget::onNewConnection()
@@ -1476,7 +1497,7 @@ void EcuWidget::onNewConnection()
     connect(m_tcpSocket,&QTcpSocket::readyRead,this,&EcuWidget::onTcpReadyRead);
     connect(m_tcpSocket,&QTcpSocket::stateChanged,this,&EcuWidget::onTcpSocketStatusChanged);
     ui->label_connectedIP->setText(tr("Connected IP:")+m_tcpSocket->peerAddress().toString());
-    //sabug<<"new connection";
+    ////sabug<<"new connection";
 }
 
 void EcuWidget::on_tableWidget_ipData_cellChanged(int row, int column)
@@ -1551,59 +1572,59 @@ bool EcuWidget::isAvailableFrameType(const quint16 &frameType)
     {
         case (quint16)FrameType::DenyType:
         {
-            sabug<<"DenyType";
+            //sabug<<"DenyType";
             return true;
         }
         case (quint16)FrameType::IdentifyType:
         {
-            sabug<<"IdentifyType";
+            //sabug<<"IdentifyType";
             return true;
         }
         case (quint16)FrameType::EidType:
         {
-            sabug<<"EidType";
+            //sabug<<"EidType";
             return true;
         }
         case (quint16)FrameType::VinType:
         {
-            sabug<<"VinType";
+            //sabug<<"VinType";
             return true;
         }
         case (quint16)FrameType::VResponseType:
         {
-            sabug<<"VResponseType";
+            //sabug<<"VResponseType";
             return true;
         }
         case (quint16)FrameType::ActivityType:
         {
-            sabug<<"ActivityType";
+            //sabug<<"ActivityType";
             return true;
         }
         case (quint16)FrameType::ActivityResponse:
         {
-            sabug<<"ActivityResponse";
+            //sabug<<"ActivityResponse";
             return true;
         }
         case (quint16)FrameType::OnlineType:
         {
-            sabug<<"OnlineType";
+            //sabug<<"OnlineType";
             return true;
         }
         case (quint16)FrameType::OnlineResponseType:
         {
-            sabug<<"OnlineResponseType";
+            //sabug<<"OnlineResponseType";
             return true;
         }
         case (quint16)FrameType::DiagnosticSessionControl:
         {
-            sabug<<"DiagnosticSessionControl";
+            //sabug<<"DiagnosticSessionControl";
             return true;
         }
 
 
         default:
         {
-            sabug<<"default";
+            //sabug<<"default";
             return false;
         }
     }

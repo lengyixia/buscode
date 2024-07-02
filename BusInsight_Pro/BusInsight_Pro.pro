@@ -79,7 +79,11 @@ FORMS += \
     panel/panelWidget/Picture.ui \
     panel/panelWidget/ProgressBar.ui \
     panel/panelWidget/StaticText.ui \
+<<<<<<< HEAD
     panel/panelWidget/clock.ui \
+=======
+    panel/panelWidget/groupbox.ui \
+>>>>>>> 123c6473854b049135fcbe50ae7824a678070e0f
     panel/panelWidget/lcd.ui \
     panel/panelWidget/ledbutton.ui \
     script/pythonConsoleWindow.ui \
@@ -233,6 +237,7 @@ HEADERS += \
     panel/panelWidget/StaticText.h \
     panel/panelWidget/clock.h \
     panel/panelWidget/edge.h \
+    panel/panelWidget/groupbox.h \
     panel/panelWidget/lcd.h \
     panel/panelWidget/ledbutton.h \
     panel/panelWidget/pixtiem.h \
@@ -417,6 +422,7 @@ SOURCES += \
     nodeconfiguration/panelwidget.cpp \
     panel/DragableTreeWidget.cpp \
     panel/DropableGraphicsView.cpp \
+    panel/GlobalDefine.cpp \
     panel/PanelPropertyEditorDialog.cpp \
     panel/PanelScene.cpp \
     panel/PanelWindow.cpp \
@@ -430,6 +436,7 @@ SOURCES += \
     panel/panelWidget/StaticText.cpp \
     panel/panelWidget/clock.cpp \
     panel/panelWidget/edge.cpp \
+    panel/panelWidget/groupbox.cpp \
     panel/panelWidget/lcd.cpp \
     panel/panelWidget/ledbutton.cpp \
     panel/panelWidget/pixtiem.cpp \

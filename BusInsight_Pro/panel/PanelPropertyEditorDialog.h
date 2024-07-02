@@ -23,6 +23,11 @@ public:
                  const int &singleStep=1,
                  const int &minimum=-16777215,
                  const int &maximum=16777215);
+    void editDouble(const QString &propName,
+                 const double &value,
+                 const double &singleStep=1,
+                 const double &minimum=-16777215,
+                 const double &maximum=16777215);
     void editStr(const QString &propName,
                  const QString &value,
                  bool displayOnly=false);
@@ -36,13 +41,14 @@ public:
     void insertSplitLine(const QString &lineName);
     void editFont(const QString &propName,
                   const QFont originalValue);
+    void clearContent();
 
 signals:
     void openPanelSiganelSelect();
 
 private slots:
     void on_tableWidget_itemChanged(QTableWidgetItem *item);
-    void onItemDoubleClicked(int row, int column);
+    //void onItemDoubleClicked(int row, int column);
 private:
     Ui::PanelPropertyEditorDialog *ui;
     QTimer m_timer;

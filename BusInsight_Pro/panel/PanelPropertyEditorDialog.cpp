@@ -65,6 +65,30 @@ void PanelPropertyEditorDialog::editInt(const QString &propName,
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,spinBox);
 }
 
+void PanelPropertyEditorDialog::editDouble(const QString &propName, const double &value, const double &singleStep, const double &minimum, const double &maximum)
+{
+    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
+    //第一列
+    auto propItem=new QTableWidgetItem(propName);
+    propItem->setData(Qt::UserRole,propName);
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
+
+    //第二列
+    auto spinBox=new QDoubleSpinBox(ui->tableWidget);
+    spinBox->setMaximum(maximum);
+    spinBox->setMinimum(minimum);
+    spinBox->setSingleStep(singleStep);
+    spinBox->setValue(value);
+    connect(spinBox,QOverload<double>::of(&QDoubleSpinBox::valueChanged),[=](double boxValue)
+    {
+        auto tmp=propName;
+        mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),boxValue);
+    });
+    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,spinBox);
+}
+
 void PanelPropertyEditorDialog::editStr(const QString &propName,
                                         const QString &value,
                                         bool displayOnly)
@@ -83,6 +107,7 @@ void PanelPropertyEditorDialog::editStr(const QString &propName,
         connect(colorButton,&QPushButton::clicked,[=]()
         {
             emit openPanelSiganelSelect();
+
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
     }
@@ -185,7 +210,6 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
             colorDialog.setWindowTitle(propName);
             colorDialog.move(QCursor::pos());
             colorDialog.exec();
-            colorDialog.selectedColor();
             mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),colorDialog.selectedColor());
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
@@ -258,6 +282,16 @@ void PanelPropertyEditorDialog::editFont(const QString &propName, const QFont or
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
 }
 
+void PanelPropertyEditorDialog::clearContent()
+{
+   // ui->tableWidget->clear();
+    while (ui->tableWidget->rowCount()>0)
+    {
+        ui->tableWidget->removeRow(ui->tableWidget->rowCount()-1);
+    }
+
+}
+
 void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *item)
 {
     if(item->column()!=1)
@@ -267,22 +301,22 @@ void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *ite
     mp_module->setProperty(propName.toLatin1().data(),value);
 }
 
-void PanelPropertyEditorDialog::onItemDoubleClicked(int row, int column)
-{
-    if ((row == 7 || row == 8) && column == 1) // 确保只在值单元格双击时弹出对话框
-    {
-        QTableWidgetItem *valueItem = ui->tableWidget->item(row, column);
+//void PanelPropertyEditorDialog::onItemDoubleClicked(int row, int column)
+//{
+//    if ((row == 7 || row == 8) && column == 1) // 确保只在值单元格双击时弹出对话框
+//    {
+//        QTableWidgetItem *valueItem = ui->tableWidget->item(row, column);
         
-        QColor value;
-        auto colorDialog=new QColorDialog(value);
-        colorDialog->move(QCursor::pos());
-        colorDialog->exec();
-        auto promColor=colorDialog->selectedColor();
+//        QColor value;
+//        auto colorDialog=new QColorDialog(value);
+//        colorDialog->move(QCursor::pos());
+//        colorDialog->exec();
+//        auto promColor=colorDialog->selectedColor();
         
-        QPixmap pixmap(16, 16); // 创建一个16x16的像素图
-        pixmap.fill(promColor); // 填充颜色
-        QIcon icon(pixmap);
-        valueItem->setIcon(icon);
-    }
-}
+//        QPixmap pixmap(16, 16); // 创建一个16x16的像素图
+//        pixmap.fill(promColor); // 填充颜色
+//        QIcon icon(pixmap);
+//        valueItem->setIcon(icon);
+//    }
+//}
 

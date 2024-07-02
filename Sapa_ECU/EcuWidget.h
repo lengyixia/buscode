@@ -1,5 +1,6 @@
 #ifndef ECUWIDGET_H
 #define ECUWIDGET_H
+#define MAX_LOG_COUNT 5000
 #include"wizbus_types.h"
 #include"CellEditorDialog.h"
 #include <QWidget>
@@ -36,6 +37,9 @@ private:
     QHash<QString,QString> m_linResponseDataHash;//LIN
     QPointer<CellEditorDialog> mp_cellEdtorDialog{nullptr};//编辑数据对话框
     QPointer<QSettings> mp_setting{nullptr};
+    int m_canMessageCount=0;
+    int m_linMessageCount=0;
+    int m_ipMessageCount=0;
     void initUi();
     void setLineEditValidator(QLineEdit *lineEdit);
     void loadSetting();

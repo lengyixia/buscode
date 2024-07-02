@@ -2,6 +2,9 @@
 #define LEDBUTTON_H
 
 #include "PanelWidgetBase.h"
+#include"GlobalDefine.h"
+#include"panelsiganaldisplaydialog.h"
+#include"channel.h"
 #include <QDebug>
 
 #include <QWidget>
@@ -180,11 +183,11 @@ public slots:
         qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "value" << m_value;
     }
 
+private slots:
+//    void openPanelSiganelSelect() override;
+
 private:
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
-
-protected:
-    void mousePressEvent(QMouseEvent *event) override;
 
 private slots:
     void initForm();

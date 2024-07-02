@@ -43,9 +43,5 @@ private:
     int m_rotationAngle=0;
     void updateLabel();
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
-
-
-protected:
-    void mousePressEvent(QMouseEvent *event) override;
 };
 

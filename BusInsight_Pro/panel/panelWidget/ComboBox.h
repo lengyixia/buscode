@@ -14,8 +14,6 @@ public:
     explicit ComboBox(QWidget *parent = nullptr);
     void setText(const QString &text) override;
     ~ComboBox();
-protected:
-    void mousePressEvent(QMouseEvent *event) override;
 
 private:
     Ui::ComboBox *ui;
