@@ -8,7 +8,8 @@ enum class ModuleType
     Picture,
     LCD,
     AnalogGauge,
-    StaticText
+    StaticText,
+    GroupBox
 };
 
 enum class LineType

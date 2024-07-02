@@ -6,6 +6,7 @@
 #include"panelWidget/lcd.h"
 #include"ProgressBar.h"
 #include"ComboBox.h"
+#include"groupbox.h"
 #include"Picture.h"
 #include"AnalogGauge.h"
 #include"ledbutton.h"
@@ -13,6 +14,7 @@
 #include "PanelWidgetBase.h"
 #include"GlobalDefine.h"
 #include "periodicmsgreceiver.h"
+#include "appmessagebox.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -247,6 +249,16 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
     case (int)ModuleType::LED:
     {
         auto item=new LEDButton();
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        event->acceptProposedAction();
+        break;
+    }
+
+    case (int)ModuleType::GroupBox:
+    {
+        auto item=new GroupBox();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
