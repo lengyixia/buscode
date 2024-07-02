@@ -6,12 +6,14 @@
 #include"panelWidget/lcd.h"
 #include"ProgressBar.h"
 #include"ComboBox.h"
+#include"groupbox.h"
 #include"Picture.h"
 #include"AnalogGauge.h"
 #include"ledbutton.h"
 #include"StaticText.h"
 #include<GlobalDefine.h>
 #include "periodicmsgreceiver.h"
+#include "appmessagebox.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -64,6 +66,16 @@ void DropableGraphicsView::addItem()
 void DropableGraphicsView::updateSigValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
 {
     qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
+}
+
+void DropableGraphicsView::Bandsignal(QString signame, PanelWidgetBase *item)
+{
+    if(m_formTable.contains(signame))
+    {
+        AppMessageBox::information(this,tr("Tip"),tr("There are added signals that have been ignored."));
+        return;
+    }
+    m_formTable.insert(signame,item);
 }
 
 void DropableGraphicsView::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
@@ -248,7 +260,23 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         {
             mp_scene->removeItem(mp_scene->focusItem());
         });
-        connect(item, &LEDButton::sigValueChanged, this, &DropableGraphicsView::updateSigValue);
+        connect(item, &PanelWidgetBase::signalBand,this,&DropableGraphicsView::Bandsignal);
+//        connect(item, &LEDButton::sigValueChanged, this, &DropableGraphicsView::updateSigValue);
+        event->acceptProposedAction();
+        break;
+    }
+
+    case (int)ModuleType::GroupBox:
+    {
+        auto item=new GroupBox();
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        connect(item,&GroupBox::removeItem,[&]()
+        {
+            mp_scene->removeItem(mp_scene->focusItem());
+        });
+        connect(item, &PanelWidgetBase::signalBand,this,&DropableGraphicsView::Bandsignal);
+//        connect(item, &LEDButton::sigValueChanged, this, &DropableGraphicsView::updateSigValue);
         event->acceptProposedAction();
         break;
     }

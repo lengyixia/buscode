@@ -21,6 +21,7 @@ public:
 
 public slots:
     void updateSigValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
+    void Bandsignal(QString signame,PanelWidgetBase* item);
 
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
 

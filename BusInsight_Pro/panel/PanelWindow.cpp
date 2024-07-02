@@ -34,6 +34,8 @@ void PanelWindow::initDockWidget()
     //edit module
     auto comboBoxItem=new QTreeWidgetItem(QStringList()<<tr("ComboBox"),(int)ModuleType::ComboBox);
     ui->treeWidget->topLevelItem(0)->insertChild(0,comboBoxItem);
+    auto groupBoxItem = new QTreeWidgetItem(QStringList() << tr("GroupBox"),(int)ModuleType::GroupBox);
+    ui->treeWidget->topLevelItem(0)->insertChild(0,groupBoxItem);
 
     //display only module
     auto progressBarItem=new QTreeWidgetItem(QStringList()<<tr("Progress Bar"),(int)ModuleType::ProgressBar);
