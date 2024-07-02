@@ -9,8 +9,10 @@ StaticText::StaticText(QWidget *parent) :
 {
     ui->setupUi(this);
     ++sm_widgetCount;
-    PanelWidgetBase::setModuleName(tr("StaticText"));
-    setText(tr("Description")+QString::number(sm_widgetCount));
+    auto name=tr("StaticText")+QString::number(sm_widgetCount);
+    setModuleName(name);
+    setText(name);
+    setModuleType(ModuleType::StaticText);
 }
 
 StaticText::~StaticText()

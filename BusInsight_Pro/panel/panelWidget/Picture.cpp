@@ -12,8 +12,15 @@ Picture::Picture(QWidget *parent) :
 {
     ui->setupUi(this);
     ++sm_widgetCount;
+
     PanelWidgetBase::setModuleName(tr("Picture"));
     PanelWidgetBase::setText(tr("Picture")+QString::number(sm_widgetCount));
+
+    auto name=tr("Picture")+QString::number(sm_widgetCount);
+    setModuleName(name);
+    setText(name);
+    setModuleType(ModuleType::Picture);
+
     ui->label->setScaledContents(true);//保证比例
     ui->groupBox->setTitle(getText());
 }

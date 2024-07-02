@@ -8,7 +8,7 @@
 #include<QGraphicsView>
 #include<QMimeData>
 #include<QPointer>
-#include<QHash>
+#include<QMultiHash>
 
 class PanelWidgetBase;
 
@@ -50,7 +50,7 @@ private:
     bool m_isDragEnter=false;
 
     //通信
-    QHash<QString, PanelWidgetBase*> m_formTable;
+    QMultiHash<QString, PanelWidgetBase*> m_formTable;
     QList<CanPeriodicMessage*> m_periodicMessages;
 //    QMap<quint32,QList<QString>> m_signal; //一个panel是否可以绑定多个信号？
     CanConfigurationWidget *m_configWidget = nullptr;

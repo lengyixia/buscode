@@ -9,8 +9,9 @@ ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
 {
     ui->setupUi(this);
     ++sm_widgetCount;
-    PanelWidgetBase::setModuleName(tr("ProgressBar")+QString::number(sm_widgetCount));
-    PanelWidgetBase::setText(tr("ProgressBar")+QString::number(sm_widgetCount));
+    auto name=tr("ProgressBar")+QString::number(sm_widgetCount);
+    setModuleName(name);
+    setText(name);
     setModuleType(ModuleType::ProgressBar);
     ui->groupBox->setTitle(getText());
 }
