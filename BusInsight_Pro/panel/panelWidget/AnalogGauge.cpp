@@ -7,8 +7,8 @@ AnalogGauge::AnalogGauge(QWidget *parent) :
     ui(new Ui::AnalogGauge)
 {
     ui->setupUi(this);
-    ui->widget->setValue(40);
-    ui->widget->setRange(20,60);
+    ui->widget->setRange(0,300);
+    ui->widget->setValue(150);
 
     ++sm_widgetCount;
     auto name=tr("Analog Gauge")+QString::number(sm_widgetCount);
