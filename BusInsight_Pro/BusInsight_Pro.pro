@@ -79,11 +79,8 @@ FORMS += \
     panel/panelWidget/Picture.ui \
     panel/panelWidget/ProgressBar.ui \
     panel/panelWidget/StaticText.ui \
-<<<<<<< HEAD
     panel/panelWidget/clock.ui \
-=======
     panel/panelWidget/groupbox.ui \
->>>>>>> 123c6473854b049135fcbe50ae7824a678070e0f
     panel/panelWidget/lcd.ui \
     panel/panelWidget/ledbutton.ui \
     script/pythonConsoleWindow.ui \

@@ -9,11 +9,8 @@ enum class ModuleType
     LCD,
     AnalogGauge,
     StaticText,
-<<<<<<< HEAD
-    Clock
-=======
+    Clock,
     GroupBox
->>>>>>> 123c6473854b049135fcbe50ae7824a678070e0f
 };
 
 enum class LineType

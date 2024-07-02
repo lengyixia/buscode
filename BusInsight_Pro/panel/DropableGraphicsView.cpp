@@ -293,16 +293,13 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         event->acceptProposedAction();
         break;
     }
-<<<<<<< HEAD
+
         case (int)ModuleType::StaticText:
         {
             auto item=new StaticText();
             m_lastNewItem = mp_scene->addWidget(item);
             m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-            connect(item,&StaticText::removeItem,[&]()
-            {
-                mp_scene->removeItem(mp_scene->focusItem());
-            });
+           initConnect(item);
             event->acceptProposedAction();
             break;
         }
@@ -311,24 +308,12 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
             auto item=new Clock();
             m_lastNewItem = mp_scene->addWidget(item);
             m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-            connect(item,&StaticText::removeItem,[&]()
-            {
-                mp_scene->removeItem(mp_scene->focusItem());
-            });
+           initConnect(item);
             event->acceptProposedAction();
             break;
         }
-=======
-    case (int)ModuleType::StaticText:
-    {
-        auto item=new StaticText();
-        m_lastNewItem = mp_scene->addWidget(item);
-        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-        initConnect(item);
-        event->acceptProposedAction();
-        break;
-    }
->>>>>>> 123c6473854b049135fcbe50ae7824a678070e0f
+
+
     default:
     {
         sawarn<<"unknow type.";

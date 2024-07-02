@@ -75,8 +75,6 @@ public:
         m_timing=timing;
         timingshow(timing);
     }
-protected:
-    void mousePressEvent(QMouseEvent *event) override;
 private:
     Ui::Clock *ui;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
