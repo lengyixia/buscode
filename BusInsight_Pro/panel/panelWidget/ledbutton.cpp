@@ -20,8 +20,10 @@ LEDButton::LEDButton(QWidget *parent) :
     m_light->setYellow();
 
     ++sm_widgetCount;
-    PanelWidgetBase::setModuleName(tr("LED"));
-    PanelWidgetBase::setText(tr("LED")+"_"+QString::number(sm_widgetCount));
+    auto name=tr("LED")+QString::number(sm_widgetCount);
+    setModuleName(name);
+    setText(name);
+    setModuleType(ModuleType::LED);
     ui->groupBox->setTitle(getText());
 }
 

@@ -46,6 +46,7 @@ private slots:
 private:
     Ui::Picture *ui;
     QString m_path;
+    static int sm_widgetCount;
 //    double m_degree;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
 };

@@ -82,9 +82,10 @@ void DropableGraphicsView::onSignalBand(const QString &sigName, PanelWidgetBase 
 {
     if(m_formTable.values().contains(item))
     {
-        m_formTable.remove(m_formTable.key(item));
+        m_formTable.remove(m_formTable.key(item),item);
     }
     m_formTable.insert(sigName,item);
+    sabug<<"m_formTable:"<<m_formTable;
 }
 
 void DropableGraphicsView::mousePressEvent(QMouseEvent *event)
@@ -346,7 +347,7 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
 {
     connect(widget,&PanelWidgetBase::sigRemoveItem,[&](PanelWidgetBase *item)
     {
-        m_formTable.remove(m_formTable.key(item));
+        m_formTable.remove(m_formTable.key(item),item);
         mp_scene->removeItem(mp_scene->focusItem());
         sabug<<"m_formTable:"<<m_formTable;
     });
