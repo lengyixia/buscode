@@ -18,6 +18,7 @@ public:
     explicit PanelPropertyEditorDialog(QWidget *module);
     ~PanelPropertyEditorDialog();
     void resizeToContent();
+    void editBool(const QString &propName, const bool &value,const QString &trueStr,const QString &falseStr);
     void editInt(const QString &propName,
                  const int &value,
                  const int &singleStep=1,
@@ -38,9 +39,12 @@ public:
     void editEnum(const QString &propName,
                   const QString curValue,
                   const QMap<QString,int> valueMap=QMap<QString,int>());
+    void showStrList(const QString &propName,
+                  const QString curValue,
+                  const QStringList& valueList=QStringList());
+
     void insertSplitLine(const QString &lineName);
-    void editFont(const QString &propName,
-                  const QFont originalValue);
+    void editFont(const QString &propName,const QFont originalValue);
     void clearContent();
 
 signals:

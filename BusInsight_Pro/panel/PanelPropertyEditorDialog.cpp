@@ -3,6 +3,7 @@
 #include "dbdisplaydialog.h"
 #include "panelsiganaldisplaydialog.h"
 #include"lasaLog.h"
+#include"BoolEditor.h"
 #include<QTableWidgetItem>
 #include<QPushButton>
 #include<QColorDialog>
@@ -35,6 +36,29 @@ void PanelPropertyEditorDialog::resizeToContent()
     ui->tableWidget->resizeRowsToContents();
     ui->tableWidget->resizeColumnsToContents();
     resize(ui->tableWidget->size());
+}
+
+void PanelPropertyEditorDialog::editBool(const QString &propName, const bool &value,const QString &trueStr,const QString &falseStr)
+{
+    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
+    //第一列
+    auto propItem=new QTableWidgetItem(propName);
+    propItem->setData(Qt::UserRole,propName);
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
+
+    //第二列
+    auto item=new BoolEditor(ui->tableWidget);
+    item->setTrueText(trueStr);
+    item->setFalseText(falseStr);
+    item->setValue(value);
+    connect(item,&BoolEditor::sigValueChanged,[=](bool newValue)
+    {
+        auto tmp=propName;
+        mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),newValue);
+    });
+    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,item);
 }
 
 void PanelPropertyEditorDialog::editInt(const QString &propName,
@@ -241,6 +265,22 @@ void PanelPropertyEditorDialog::editEnum(const QString &propName,
         mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),
                                comboBox->itemData(curIndex).toInt());
     });
+}
+
+void PanelPropertyEditorDialog::showStrList(const QString &propName, const QString curValue, const QStringList &valueList)
+{
+    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
+    //第一列
+    auto propItem=new QTableWidgetItem(propName);
+    propItem->setData(Qt::UserRole,propName);
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, propItem);
+    //第二列
+    auto comboBox=new QComboBox(ui->tableWidget);
+    comboBox->addItems(valueList);
+    comboBox->setCurrentText(curValue);
+    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,comboBox);
 }
 
 void PanelPropertyEditorDialog::insertSplitLine(const QString &lineName)

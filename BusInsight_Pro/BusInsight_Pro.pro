@@ -72,6 +72,7 @@ FORMS += \
     nodeconfiguration/lin/ecu/linconfigurationwidget.ui \
     nodeconfiguration/lin/schedule/linscheduledialog.ui \
     nodeconfiguration/panelwidget.ui \
+    panel/BoolEditor.ui \
     panel/PanelPropertyEditorDialog.ui \
     panel/PanelWindow.ui \
     panel/panelWidget/AnalogGauge.ui \
@@ -80,6 +81,7 @@ FORMS += \
     panel/panelWidget/Picture.ui \
     panel/panelWidget/ProgressBar.ui \
     panel/panelWidget/StaticText.ui \
+    panel/panelWidget/TextEditor.ui \
     panel/panelWidget/clock.ui \
     panel/panelWidget/groupbox.ui \
     panel/panelWidget/lcd.ui \
@@ -219,6 +221,7 @@ HEADERS += \
     nodeconfiguration/lin/ecu/linsigmodel.h \
     nodeconfiguration/lin/schedule/linscheduledialog.h \
     nodeconfiguration/panelwidget.h \
+    panel/BoolEditor.h \
     panel/DragableTreeWidget.h \
     panel/DropableGraphicsView.h \
     panel/GlobalDefine.h \
@@ -234,6 +237,7 @@ HEADERS += \
     panel/panelWidget/Picture.h \
     panel/panelWidget/ProgressBar.h \
     panel/panelWidget/StaticText.h \
+    panel/panelWidget/TextEditor.h \
     panel/panelWidget/clock.h \
     panel/panelWidget/edge.h \
     panel/panelWidget/groupbox.h \
@@ -419,6 +423,7 @@ SOURCES += \
     nodeconfiguration/lin/ecu/linsigmodel.cpp \
     nodeconfiguration/lin/schedule/linscheduledialog.cpp \
     nodeconfiguration/panelwidget.cpp \
+    panel/BoolEditor.cpp \
     panel/DragableTreeWidget.cpp \
     panel/DropableGraphicsView.cpp \
     panel/GlobalDefine.cpp \
@@ -434,6 +439,7 @@ SOURCES += \
     panel/panelWidget/Picture.cpp \
     panel/panelWidget/ProgressBar.cpp \
     panel/panelWidget/StaticText.cpp \
+    panel/panelWidget/TextEditor.cpp \
     panel/panelWidget/clock.cpp \
     panel/panelWidget/edge.cpp \
     panel/panelWidget/groupbox.cpp \

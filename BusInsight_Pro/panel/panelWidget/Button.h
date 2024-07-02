@@ -38,6 +38,9 @@ public slots:
         m_releasedValue = releasedValue;
     }
 
+private slots:
+    void on_pushButton_clicked();
+
 private:
     Ui::Button *ui;
     static int sm_widgetCount;
