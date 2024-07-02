@@ -13,7 +13,7 @@ class Clock : public PanelWidgetBase
     Q_OBJECT
     Q_PROPERTY(int CurrentTime READ getTime WRITE setTime MEMBER m_time)
     Q_PROPERTY(int Timer READ getTimer WRITE setTimer MEMBER m_timer)
-    Q_PROPERTY(int Timing READ getTiming WRITE setTiming MEMBER m_timing)
+    Q_PROPERTY(int delayed start READ getTiming WRITE setTiming MEMBER m_timing)
 public:
     explicit Clock(QWidget *parent = nullptr);
     void setText(const QString &text) override;

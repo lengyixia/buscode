@@ -88,7 +88,8 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
    editor->insertSplitLine(tr("Mode"));
    editor->editStr(tr("CurrentTime"),"display");
    editor->editStr(tr("Timer"),"display");
-   editor->editInt(tr("Timing"),0);
+   editor->insertSplitLine(tr("Timing"));
+   editor->editInt(tr("delayed start"),0);
 }
 //本地时间
 void Clock::timeshow(int &time)
