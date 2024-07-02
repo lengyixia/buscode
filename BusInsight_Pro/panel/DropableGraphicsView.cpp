@@ -16,6 +16,7 @@
 #include"GlobalDefine.h"
 #include "periodicmsgreceiver.h"
 #include "appmessagebox.h"
+#include "Button.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -294,25 +295,33 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         event->acceptProposedAction();
         break;
     }
-
-        case (int)ModuleType::StaticText:
-        {
-            auto item=new StaticText();
-            m_lastNewItem = mp_scene->addWidget(item);
-            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-           initConnect(item);
-            event->acceptProposedAction();
-            break;
-        }
-        case (int)ModuleType::Clock:
-        {
-            auto item=new Clock();
-            m_lastNewItem = mp_scene->addWidget(item);
-            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-           initConnect(item);
-            event->acceptProposedAction();
-            break;
-        }
+    case (int)ModuleType::StaticText:
+    {
+        auto item=new StaticText();
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        event->acceptProposedAction();
+        break;
+    }
+    case (int)ModuleType::Clock:
+    {
+        auto item=new Clock();
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        event->acceptProposedAction();
+        break;
+    }
+    case (int)ModuleType::Button:
+    {
+        auto item=new Button();
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        event->acceptProposedAction();
+        break;
+    }
 
 
     default:

@@ -7,8 +7,6 @@
 
 Gauge::Gauge(QWidget *parent) : QWidget(parent)
 {
-    minValue = 0;
-    maxValue = 100;
     value = 0;    
 
     scaleMajor = 10;

@@ -1,0 +1,48 @@
+#pragma once
+#include"PanelWidgetBase.h"
+#include <QWidget>
+
+namespace Ui {
+class Button;
+}
+
+class Button : public PanelWidgetBase
+{
+    Q_OBJECT
+    Q_PROPERTY(int PressedValue READ getPressedValue WRITE setPressedValue)
+    Q_PROPERTY(int ReleasedValue READ getReleasedValue WRITE setReleasedValue)
+public:
+    explicit Button(QWidget *parent = nullptr);
+    ~Button();
+    void setText(const QString &text) override;
+    void setTextColor(const QColor &color) override;
+
+    int getPressedValue() const
+    {
+        return m_pressedValue;
+    }
+
+    int getReleasedValue() const
+    {
+        return m_releasedValue;
+    }
+
+public slots:
+    void setPressedValue(const int &pressedValue)
+    {
+        m_pressedValue = pressedValue;
+    }
+
+    void setReleasedValue(const int &releasedValue)
+    {
+        m_releasedValue = releasedValue;
+    }
+
+private:
+    Ui::Button *ui;
+    static int sm_widgetCount;
+    void addPropToEditor( PanelPropertyEditorDialog *editor) override;
+    int m_pressedValue;
+    int m_releasedValue;
+};
+

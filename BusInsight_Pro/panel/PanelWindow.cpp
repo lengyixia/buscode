@@ -62,6 +62,9 @@ void PanelWindow::initDockWidget()
     auto clockcontrol=new QTreeWidgetItem(QStringList()<<tr("Clock"),(int)ModuleType::Clock);
     ui->treeWidget->topLevelItem(1)->insertChild(0,clockcontrol);
 
+    auto button=new QTreeWidgetItem(QStringList()<<tr("Button"),(int)ModuleType::Button);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,button);
+
     ui->treeWidget->expandAll();
 }
 

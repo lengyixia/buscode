@@ -79,11 +79,11 @@ private slots:
     void updateValue();
 
 private:
-    double minValue;                //最小值
-    double maxValue;                //最大值
+    double minValue=0;                //最小值
+    double maxValue=300;                //最大值
     double value;                   //目标值
-    int m_lowerRange=24;
-    int m_upperRange=59;
+    int m_lowerRange=80;
+    int m_upperRange=200;
 
     int scaleMajor;                 //大刻度数量
     int scaleMinor;                 //小刻度数量

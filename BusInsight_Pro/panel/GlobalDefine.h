@@ -10,7 +10,8 @@ enum class ModuleType
     AnalogGauge,
     StaticText,
     Clock,
-    GroupBox
+    GroupBox,
+    Button
 };
 
 enum class LineType
