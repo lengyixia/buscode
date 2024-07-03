@@ -10,6 +10,7 @@ enum class ItemType
     AnalogGauge,
     StaticText,
     Clock,
+    CheckBox,
     GroupBox,
     Button,
     TextEditor

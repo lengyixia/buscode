@@ -32,7 +32,6 @@ public slots:
     void setPressedValue(const int &pressedValue)
     {
         m_pressedValue = pressedValue;
-
     }
 
     void setReleasedValue(const int &releasedValue)

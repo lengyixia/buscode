@@ -9,6 +9,7 @@
 #include"groupbox.h"
 #include"Picture.h"
 #include"panelWidget/clock.h"
+#include"panelWidget/checkbox.h"
 #include"AnalogGauge.h"
 #include"ledbutton.h"
 #include"StaticText.h"
@@ -72,16 +73,13 @@ void DropableGraphicsView::addItem()
     //static_cast<PanelScene *>(mp_scene.data())->addNode(proxyWidget);
 }
 
-<<<<<<< HEAD
 const QList<PanelWidgetBase *> &DropableGraphicsView::getAllPanelItems() const
 {
     return ItemList;
 }
 
-void DropableGraphicsView::updateSigValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
-=======
 void DropableGraphicsView::sendModuleValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
->>>>>>> 744193e159dce1195e5e3cf1bfab03c82396671f
+
 {
     sabug<<"sigValue:"<<sigValue;
     //qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "change value test";
@@ -394,6 +392,17 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         event->acceptProposedAction();
         break;
     }
+
+        case (int)ItemType::CheckBox:
+        {
+            auto item=new CheckBox();
+            m_lastNewItem = mp_scene->addWidget(item);
+            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+            initConnect(item);
+            m_moduleList.append(item);
+            event->acceptProposedAction();
+            break;
+        }
     case (int)ItemType::Button:
     {
         auto item=new Button();
