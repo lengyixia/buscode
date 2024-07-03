@@ -1,4 +1,4 @@
-#include"DropableGraphicsView.h"
+﻿#include"DropableGraphicsView.h"
 #include"lasaLog.h"
 #include"panelWidget/ProgressBar.h"
 #include"panelWidget/ComboBox.h"
@@ -94,60 +94,35 @@ void DropableGraphicsView::onDataFrameReadyRead(const std::vector<std::shared_pt
     }
 }
 
-void DropableGraphicsView::onSignalBand(const QString &chnName,const QString &idstr,const QString &sigName, PanelWidgetBase *item)
-{
-    qDebug() << "m_formTable:" << m_formTable;
-
-    if (!m_formTable.contains(chnName))
-    {
-        m_formTable.insert(chnName, QMap<QString, QMultiHash<QString, PanelWidgetBase*>>());
-    }
-
-    QMap<QString, QMultiHash<QString, PanelWidgetBase*>> &idMap = m_formTable[chnName];
-
-    if (!idMap.contains(idstr))
-    {
-        idMap.insert(idstr, QMultiHash<QString, PanelWidgetBase*>());
-    }
-
-    QMultiHash<QString, PanelWidgetBase*> &multiHash = idMap[idstr];
-    multiHash.insert(sigName, item);
-}
-
 void DropableGraphicsView::processCachedData()
 {
-    for (auto itForm = m_formTable.begin(); itForm != m_formTable.end(); ++itForm)
+    // 遍历 ItemList
+    for (PanelWidgetBase* item : ItemList)
     {
-        const QString &chnName = itForm.key();
-        const QMap<QString, QMultiHash<QString, PanelWidgetBase*>> &idMapForm = itForm.value();
+        const signalInfo &sigInfo = item->getSigInfo();
 
-        // 检查 m_cacheMap 是否包含相同的通道
-        if (m_cacheMap.contains(chnName))
+        // 跳过信号名为空的项
+        if (sigInfo.m_sigName.isEmpty()) continue;
+
+        const QString &vchnname = sigInfo.m_vname;
+        const QString slotid = Utils::Base::formatHexNum(sigInfo.m_msgId);
+        const QString &signame = sigInfo.m_sigName;
+
+        auto chnIt = m_cacheMap.find(vchnname);
+        if (chnIt != m_cacheMap.end())
         {
-            const QMap<QString, std::shared_ptr<BusDataFrame>> &idMapCache = m_cacheMap[chnName];
+            const QMap<QString, std::shared_ptr<BusDataFrame>> &idMapCache = chnIt.value();
 
-            for (auto itIdForm = idMapForm.begin(); itIdForm != idMapForm.end(); ++itIdForm)
+            auto idIt = idMapCache.find(slotid);
+            if (idIt != idMapCache.end())
             {
-                const QString &idStr = itIdForm.key();
-                const QMultiHash<QString, PanelWidgetBase*> &multiHashForm = itIdForm.value();
+                const std::shared_ptr<BusDataFrame> &busDataFrame = idIt.value();
 
-                // 检查 m_cacheMap 是否包含相同的 ID
-                if (idMapCache.contains(idStr))
+                auto sigIt = busDataFrame->sigMap.find(signame);
+                if (sigIt != busDataFrame->sigMap.end())
                 {
-                    const std::shared_ptr<BusDataFrame> &busDataFrame = idMapCache[idStr];
-
-                    // 遍历 multiHashForm 中的信号名
-                    for (auto itSigForm = multiHashForm.begin(); itSigForm != multiHashForm.end(); ++itSigForm)
-                    {
-                        const QString &sigName = itSigForm.key();
-
-                        // 查找 BusDataFrame 的 sigMap 中是否有对应的信号
-                        if (busDataFrame->sigMap.contains(sigName))
-                        {
-                            const SigValueInfo &sigValueInfo = busDataFrame->sigMap[sigName];
-                            itSigForm.value()->setvalue(sigValueInfo);
-                        }
-                    }
+                    const SigValueInfo &sigValueInfo = sigIt.value();
+                    item->setvalue(sigValueInfo);
                 }
             }
         }
@@ -400,6 +375,8 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         sawarn<<"unknow type.";
     }
     }
+
+
     event->accept();
 }
 
@@ -419,7 +396,6 @@ void DropableGraphicsView::dragMoveEvent(QDragMoveEvent *event)
     m_lastNewItem->setPos(mapToScene(event->pos()));
     event->acceptProposedAction();
 }
-
 
 void DropableGraphicsView::edgeDragStart(GraphicItem *item,QPointF clickPos)
 {
@@ -450,47 +426,24 @@ void DropableGraphicsView::edgeDragEnd(GraphicItem *item,QPointF clickPos)
 
 void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
 {
+    if (!ItemList.contains(widget))
+    {
+        ItemList.append(widget);
+    }
+
     connect(widget,&PanelWidgetBase::sigRemoveItem,[&](PanelWidgetBase *item)
     {
-        for (auto it = m_formTable.begin(); it != m_formTable.end(); ++it) {
-
-            QMap<QString, QMultiHash<QString, PanelWidgetBase*>> &idMap = it.value();
-            for (auto idIt = idMap.begin(); idIt != idMap.end(); ++idIt) {
-                QMultiHash<QString, PanelWidgetBase*> &multiHash = idIt.value();
-
-
-                // 查找并移除每个 QMultiHash 中的 item
-                for (auto multiHashIt = multiHash.begin(); multiHashIt != multiHash.end();) {
-                    if (multiHashIt.value() == item) {
-                        // 移除 item
-                        multiHashIt = multiHash.erase(multiHashIt);
-                    } else {
-                        ++multiHashIt;
-                    }
-                }
-                // 如果多重哈希表（信号，组件）已经为空，移除 ID 层级的条目
-                if (multiHash.isEmpty()) {
-                    idIt = idMap.erase(idIt);
-                } else {
-                    ++idIt;
-                }
-
-                if(idMap.isEmpty()) break;
+        for (auto it = ItemList.begin(); it != ItemList.end(); ++it)
+        {
+            if (*it == item)
+            {
+                ItemList.erase(it);
+                break;
             }
-            // 如果 ID 层级的表已经为空，移除频道层级的条目
-            if (idMap.isEmpty()) {
-                it = m_formTable.erase(it);
-            } else {
-                ++it;
-            }
-
-            if(m_formTable.isEmpty()) break;
         }
 
         mp_scene->removeItem(mp_scene->focusItem());
-        sabug<<"m_formTable:"<<m_formTable;
     });
 
     connect(widget, &PanelWidgetBase::sigValueChanged, this, &DropableGraphicsView::updateSigValue);
-    connect(widget, &PanelWidgetBase::signalBand, this, &DropableGraphicsView::onSignalBand);
 }

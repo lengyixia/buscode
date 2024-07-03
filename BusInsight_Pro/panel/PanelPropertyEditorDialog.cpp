@@ -285,12 +285,13 @@ void PanelPropertyEditorDialog::editColorEnum(const QString &propName, const QCo
     //第二列
     auto comboBox=new QComboBox(ui->tableWidget);
     comboBox->addItems(valueList);
-    comboBox->setCurrentText(curValue);
+//    comboBox->setCurrentText(curValue);
+    comboBox->setCurrentIndex(curValue.toInt());
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,comboBox);
     connect(comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),[=](int curIndex)
     {
         mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),
-                               comboBox->itemData(curIndex).toInt());
+                               curIndex);
     });
 }
 

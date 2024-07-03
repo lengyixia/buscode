@@ -24,8 +24,6 @@ public:
 public slots:
     void updateSigValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
-    void onSignalBand(const QString &chnName,const QString &idstr,const QString &sigName, PanelWidgetBase *item);
-
     void processCachedData();
 
 protected:
@@ -52,12 +50,11 @@ private:
     bool m_isDragEnter=false;
 
     //通信
-    QMap<QString ,QMap<QString ,QMultiHash<QString, PanelWidgetBase*>>> m_formTable; //<通道,<id,<信号，组件>>>
+    QList<PanelWidgetBase*> ItemList; //存储wdiget
     QMap<QString ,QMap<QString ,std::shared_ptr<BusDataFrame>>> m_cacheMap; //<通道，<id,BusDataFrame>>
     QTimer m_timer;
 
     QList<CanPeriodicMessage*> m_periodicMessages;
-//    QMap<quint32,QList<QString>> m_signal; //一个panel是否可以绑定多个信号？
     CanConfigurationWidget *m_configWidget = nullptr;
     void initConnect(PanelWidgetBase* widget);
 };
