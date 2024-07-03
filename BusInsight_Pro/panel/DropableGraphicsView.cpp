@@ -72,6 +72,11 @@ void DropableGraphicsView::addItem()
     //static_cast<PanelScene *>(mp_scene.data())->addNode(proxyWidget);
 }
 
+const QList<PanelWidgetBase *> &DropableGraphicsView::getAllPanelItems() const
+{
+    return ItemList;
+}
+
 void DropableGraphicsView::sendModuleValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
 {
     sabug<<"sigValue:"<<sigValue;
@@ -291,7 +296,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
     m_isDragEnter=true;
     switch (moduleType)
     {
-    case (int)ModuleType::ProgressBar:
+    case (int)ItemType::ProgressBar:
     {
         auto item=new ProgressBar();
         m_lastNewItem = mp_scene->addWidget(item);
@@ -302,7 +307,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         break;
     }
 
-    case (int)ModuleType::ComboBox:
+    case (int)ItemType::ComboBox:
     {
         auto item=new ComboBox();
         m_lastNewItem = mp_scene->addWidget(item);
@@ -313,7 +318,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         break;
     }
 
-    case (int)ModuleType::LED:
+    case (int)ItemType::LED:
     {
         auto item=new LEDButton();
         m_lastNewItem = mp_scene->addWidget(item);
@@ -324,7 +329,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         break;
     }
 
-    case (int)ModuleType::GroupBox:
+    case (int)ItemType::GroupBox:
     {
         auto item=new GroupBox();
         m_lastNewItem = mp_scene->addWidget(item);
@@ -335,7 +340,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         break;
     }
 
-    case (int)ModuleType::Picture:
+    case (int)ItemType::Picture:
     {
         auto item=new Picture();
         m_lastNewItem = mp_scene->addWidget(item);
@@ -345,7 +350,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         event->acceptProposedAction();
         break;
     }
-    case (int)ModuleType::LCD:
+    case (int)ItemType::LCD:
     {
         auto item=new Lcd();
         m_lastNewItem = mp_scene->addWidget(item);
@@ -355,7 +360,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         event->acceptProposedAction();
         break;
     }
-    case (int)ModuleType::AnalogGauge:
+    case (int)ItemType::AnalogGauge:
     {
         auto item=new AnalogGauge();
         m_lastNewItem = mp_scene->addWidget(item);
@@ -365,7 +370,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         event->acceptProposedAction();
         break;
     }
-    case (int)ModuleType::StaticText:
+    case (int)ItemType::StaticText:
     {
         auto item=new StaticText();
         m_lastNewItem = mp_scene->addWidget(item);
@@ -375,7 +380,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         event->acceptProposedAction();
         break;
     }
-    case (int)ModuleType::Clock:
+    case (int)ItemType::Clock:
     {
         auto item=new Clock();
         m_lastNewItem = mp_scene->addWidget(item);
@@ -385,7 +390,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         event->acceptProposedAction();
         break;
     }
-    case (int)ModuleType::Button:
+    case (int)ItemType::Button:
     {
         auto item=new Button();
         m_lastNewItem = mp_scene->addWidget(item);
@@ -395,7 +400,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         event->acceptProposedAction();
         break;
     }
-    case (int)ModuleType::TextEditor:
+    case (int)ItemType::TextEditor:
     {
         auto item=new TextEditor();
         m_lastNewItem = mp_scene->addWidget(item);

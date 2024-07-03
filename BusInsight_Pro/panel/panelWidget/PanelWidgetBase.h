@@ -10,7 +10,9 @@
 #include<QPointer>
 #include<QMouseEvent>
 #include<QMenu>
+#include "projectManager/xmodule.h"
 
+using namespace WizbusPorject;
 class PanelPropertyEditorDialog;
 class PanelWidgetBase: public QWidget
 {
@@ -23,7 +25,11 @@ class PanelWidgetBase: public QWidget
 
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
-    virtual ~PanelWidgetBase(){};
+    /// @date: 2024.07.03 change by mahg
+    /// @brief:读取配置时根据配置创建Item
+    PanelWidgetBase(const PAttriArray&attri,QWidget *parent = nullptr);
+
+    virtual ~PanelWidgetBase(){}
     QString getText() const{return m_text;}
     QString getModuleName() const{return m_moduleName;}
     QColor getTextColor() const{return m_textColor;}
@@ -33,13 +39,17 @@ public:
     void setSigInfo(signalInfo sig) {m_sig = sig;}
     bool operator==(const PanelWidgetBase &item);
 
+    /// @date: 2024.07.03 change by mahg
+    /// @brief:把参数写入到配置文件
+    virtual void saveCfg(PAttriArray& attri);
+
 public slots:
     void setModuleName(const QString &moduleName);
     virtual void setText(const QString &text);
     virtual void setTextColor(const QColor &textColor){m_textColor = textColor;}
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
-    virtual void setvalue(const SigValueInfo&){};
+    virtual void setvalue(const SigValueInfo&){}
 
 private slots:
     void openPanelSiganelSelect();
@@ -52,7 +62,7 @@ private:
     QString m_text;
     QColor m_textColor;
     Channel::ChannelType m_chnType;
-    ModuleType m_moduleType;
+    ItemType m_ItemType;
 
 protected:
     signalInfo m_sig;
@@ -61,7 +71,8 @@ protected:
     virtual void mouseReleaseEvent(QMouseEvent *event) ;
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
     virtual void updateAppearanceBySignal(const signalInfo &signal);
-    void setModuleType(ModuleType type);
+    void setModuleType(ItemType type);
+
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item);

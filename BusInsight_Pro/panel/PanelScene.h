@@ -15,6 +15,7 @@ public:
     void addEdge(GraphicEdge *edge);
     void removeEdge(GraphicEdge *edge);
 
+
 private:
     QList<QGraphicsItem *> nodes;
     QList<GraphicEdge *> edges;
