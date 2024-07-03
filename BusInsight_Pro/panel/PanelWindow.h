@@ -1,9 +1,12 @@
 #pragma once
-#include"PanelScene.h"
-#include"panelWidget/PanelWidgetBase.h"
-#include<QMainWindow>
-#include<QTreeWidgetItem>
+#include "PanelScene.h"
+#include "panelWidget/PanelWidgetBase.h"
+#include <QMainWindow>
+#include <QTreeWidgetItem>
+#include "projectmanager.h"
+#include "PanelWidgetBase.h"
 
+using namespace WizbusPorject;
 namespace Ui {
 class PanelWindow;
 }
@@ -14,6 +17,7 @@ class PanelWindow : public QMainWindow
 public:
     explicit PanelWindow(QWidget *parent = nullptr);
     ~PanelWindow();
+    const QList<PanelWidgetBase *> &getAllPanelItem()const;
 
 private:
     Ui::PanelWindow *ui;

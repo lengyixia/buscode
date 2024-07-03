@@ -142,6 +142,7 @@ void ProjectSaveHelper::saveProject(const QString &path)
     saveFxrPanelWindow();
     saveReplayWindow();
     saveDiagnoseWindow();
+    savePanelWindow();
 
     ProjectManager *manager = ProjectManager::instance();
     manager->saveConfgiToFile(path);
@@ -303,6 +304,7 @@ void ProjectSaveHelper::addWidget(DiagnoseWindow *w)
 void ProjectSaveHelper::addWidget(PanelWindow *w)
 {
     m_panelList.push_back(w);
+
 }
 
 void ProjectSaveHelper::removeWidget(TracePage *w)
@@ -470,12 +472,12 @@ void ProjectSaveHelper::saveGraphicWindow()
         }
 
         //存geometry
-//        QStringList geometryList = m_workWindowManager.getWindowInfoToStringList(m_workAreaList,m_graphicList[i]);
-//        for(int j =0;j<geometryList.size();++j)
-//        {
-//            const QString geometryName = QString("Geometry%1").arg(j);
-//            pageArray->setAttribute(geometryName,geometryList[j]);
-//        }
+        //        QStringList geometryList = m_workWindowManager.getWindowInfoToStringList(m_workAreaList,m_graphicList[i]);
+        //        for(int j =0;j<geometryList.size();++j)
+        //        {
+        //            const QString geometryName = QString("Geometry%1").arg(j);
+        //            pageArray->setAttribute(geometryName,geometryList[j]);
+        //        }
     }
 }
 
@@ -697,57 +699,79 @@ void ProjectSaveHelper::saveDiagnoseWindow()
     PModule module = ProjectManager::instance()->creatModule("Diagnostic",NoTypeModule);
     for (auto& wind:m_diagnoseList)
     {
-            const QString pageName = wind->windowName;
-            PAttriArray countArray = module->creatAttribudeArray(pageName);
-            saveWorkWindowGeometry(countArray,wind);
-            auto child=countArray->addChild("BaiscSetting");
-            child->setAttribute("protocol",wind->basicSetting.protocol);
-            child->setAttribute("chanel",wind->basicSetting.chanel);
-            child->setAttribute("udsprotocol",wind->basicSetting.udsprotocol);
+        const QString pageName = wind->windowName;
+        PAttriArray countArray = module->creatAttribudeArray(pageName);
+        saveWorkWindowGeometry(countArray,wind);
+        auto child=countArray->addChild("BaiscSetting");
+        child->setAttribute("protocol",wind->basicSetting.protocol);
+        child->setAttribute("chanel",wind->basicSetting.chanel);
+        child->setAttribute("udsprotocol",wind->basicSetting.udsprotocol);
 
-            child=countArray->addChild("DocanSetting");
-            child->setAttribute("requestId",wind->docanSetting.requestId);
-            child->setAttribute("responseId",wind->docanSetting.responseId);
-            child->setAttribute("canFdEnable",wind->docanSetting.canFdEnable);
-            child->setAttribute("canfdDlc",wind->docanSetting.canfdDlc);
-            child->setAttribute("brsEnable",wind->docanSetting.brsEnable);
-            child->setAttribute("enableReqExtId",wind->docanSetting.enableReqExtId);
-            child->setAttribute("reqExtId",wind->docanSetting.reqExtId);
-            child->setAttribute("enableFramePading",wind->docanSetting.enableFramePading);
-            child->setAttribute("framePading",wind->docanSetting.framePading);
-            child->setAttribute("enableRespExtId",wind->docanSetting.enableRespExtId);
-            child->setAttribute("respExtId",wind->docanSetting.respExtId);
-            child->setAttribute("enableFCPading",wind->docanSetting.enableFCPading);
-            child->setAttribute("FCPading",wind->docanSetting.FCPading);
-            child->setAttribute("blockSize",wind->docanSetting.blockSize);
-            child->setAttribute("stMin",wind->docanSetting.stMin);
+        child=countArray->addChild("DocanSetting");
+        child->setAttribute("requestId",wind->docanSetting.requestId);
+        child->setAttribute("responseId",wind->docanSetting.responseId);
+        child->setAttribute("canFdEnable",wind->docanSetting.canFdEnable);
+        child->setAttribute("canfdDlc",wind->docanSetting.canfdDlc);
+        child->setAttribute("brsEnable",wind->docanSetting.brsEnable);
+        child->setAttribute("enableReqExtId",wind->docanSetting.enableReqExtId);
+        child->setAttribute("reqExtId",wind->docanSetting.reqExtId);
+        child->setAttribute("enableFramePading",wind->docanSetting.enableFramePading);
+        child->setAttribute("framePading",wind->docanSetting.framePading);
+        child->setAttribute("enableRespExtId",wind->docanSetting.enableRespExtId);
+        child->setAttribute("respExtId",wind->docanSetting.respExtId);
+        child->setAttribute("enableFCPading",wind->docanSetting.enableFCPading);
+        child->setAttribute("FCPading",wind->docanSetting.FCPading);
+        child->setAttribute("blockSize",wind->docanSetting.blockSize);
+        child->setAttribute("stMin",wind->docanSetting.stMin);
 
-            child=countArray->addChild("DolinSetting");
-            child->setAttribute("P2Time",wind->dolinSetting.P2Time);
-            child->setAttribute("enablePading",wind->dolinSetting.enablePading);
-            child->setAttribute("pading",wind->dolinSetting.pading);
-            child->setAttribute("stMin",wind->dolinSetting.stMin);
-            child->setAttribute("nad",wind->dolinSetting.nad);
-            child->setAttribute("ismaster",wind->dolinSetting.ismaster);
+        child=countArray->addChild("DolinSetting");
+        child->setAttribute("P2Time",wind->dolinSetting.P2Time);
+        child->setAttribute("enablePading",wind->dolinSetting.enablePading);
+        child->setAttribute("pading",wind->dolinSetting.pading);
+        child->setAttribute("stMin",wind->dolinSetting.stMin);
+        child->setAttribute("nad",wind->dolinSetting.nad);
+        child->setAttribute("ismaster",wind->dolinSetting.ismaster);
 
-            child=countArray->addChild("DoipSetting");
-            child->setAttribute("ecuAddrType",wind->doipSetting.ecuAddrType);
-            child->setAttribute("unicastPort",wind->doipSetting.unicastPort);
-            child->setAttribute("unicastIp",wind->doipSetting.unicastIp);
-            child->setAttribute("directConnectIp",wind->doipSetting.directConnectIp);
-            child->setAttribute("sourceAddress",wind->doipSetting.sourceAddress);
-            child->setAttribute("targetAddress",wind->doipSetting.targetAddress);
+        child=countArray->addChild("DoipSetting");
+        child->setAttribute("ecuAddrType",wind->doipSetting.ecuAddrType);
+        child->setAttribute("unicastPort",wind->doipSetting.unicastPort);
+        child->setAttribute("unicastIp",wind->doipSetting.unicastIp);
+        child->setAttribute("directConnectIp",wind->doipSetting.directConnectIp);
+        child->setAttribute("sourceAddress",wind->doipSetting.sourceAddress);
+        child->setAttribute("targetAddress",wind->doipSetting.targetAddress);
 
-            child=countArray->addChild("TesterPresentSetting");
-            child->setAttribute("testPresentEnable",wind->presentSetting.testPresentEnable);
-            child->setAttribute("isFunctionAddr",wind->presentSetting.isFunctionAddr);
-            child->setAttribute("interval",wind->presentSetting.interval);
-            child->setAttribute("subFunction",wind->presentSetting.subFunction);
-            child->setAttribute("isPositive",wind->presentSetting.isPositive);
-            //service
-            child=countArray->addChild("ServiceTree");
-            auto root=wind->getRootItem();
-            saveModelItem(child,root);
+        child=countArray->addChild("TesterPresentSetting");
+        child->setAttribute("testPresentEnable",wind->presentSetting.testPresentEnable);
+        child->setAttribute("isFunctionAddr",wind->presentSetting.isFunctionAddr);
+        child->setAttribute("interval",wind->presentSetting.interval);
+        child->setAttribute("subFunction",wind->presentSetting.subFunction);
+        child->setAttribute("isPositive",wind->presentSetting.isPositive);
+        //service
+        child=countArray->addChild("ServiceTree");
+        auto root=wind->getRootItem();
+        saveModelItem(child,root);
+    }
+}
+
+void ProjectSaveHelper::savePanelWindow()
+{
+    PModule module = ProjectManager::instance()->creatModule("PanelWindow",NoTypeModule);
+    for(int i =0;i<m_panelList.size();++i)
+    {
+        const QString pageName=m_panelList[i]->windowTitle();
+        PAttriArray pageArray = module->creatAttribudeArray(pageName);
+
+        saveWorkWindowGeometry(pageArray,m_panelList[i]);
+        //panel中所有模块
+        auto list = m_panelList[i]->getAllPanelItem();
+        if(list.isEmpty())
+            return;
+        for(int j =0;j<list.size();++j)
+        {
+            auto &&sig=list.at(j);
+            auto child=pageArray->addChild(sig->getModuleName());
+            sig->saveCfg(child);
+        }
     }
 }
 

@@ -53,6 +53,8 @@ public:
     PAttriArray getChild(const QString& name)const;
     void rmChild(const QString& name);
     QString getName()const;
+    void setName(const QString &name);
+    QVariant getAttriValue(const QString& AttriName);
     const QVariantMap& getAttriMap()const;
     const QList<ChildPair>& getChildren()const;
     friend class Module;

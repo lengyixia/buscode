@@ -23,7 +23,7 @@ LEDButton::LEDButton(QWidget *parent) :
     auto name=tr("LED")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ModuleType::LED);
+    setModuleType(ItemType::LED);
     ui->groupBox->setTitle(getText());
 }
 
@@ -104,10 +104,10 @@ void LEDButton::setvalue(const SigValueInfo &sigvalue)
                 {
                     m_light->setcolor(it.key());
                     break;
-                }/*else
+                }else
                 {
                     m_light->setcolor("black");
-                }*/
+                }
                 ++it;
             }
         }
@@ -225,9 +225,6 @@ void LEDButton::BlackBand(int black)
     }
 }
 
-
-
-
 void LEDButton::initForm()
 {
     type = 0;
@@ -237,11 +234,6 @@ void LEDButton::initForm()
     connect(timer, SIGNAL(timeout()), this, SLOT(updateValue()));
     timer->start();
     updateValue();
-
-    //以下方法启动报警
-    //ui->lightButton1->setAlarmColor(QColor(255, 0, 0));
-    //ui->lightButton1->setNormalColor(QColor(0, 0, 0));
-    //ui->lightButton1->startAlarm();
 }
 
 void LEDButton::updateValue()

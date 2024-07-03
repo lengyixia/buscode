@@ -13,7 +13,8 @@ class Clock : public PanelWidgetBase
     Q_OBJECT
     Q_PROPERTY(int CurrentTime READ getTime WRITE setTime MEMBER m_time)
     Q_PROPERTY(int Timer READ getTimer WRITE setTimer MEMBER m_timer)
-    Q_PROPERTY(int Timing READ getTiming WRITE setTiming MEMBER m_timing)
+    Q_PROPERTY(int delayedstart READ getTimingstart WRITE setTimingstart MEMBER m_timing)
+    Q_PROPERTY(int delayedend READ getTimingend WRITE setTimingend MEMBER m_timing)
 public:
     explicit Clock(QWidget *parent = nullptr);
     void setText(const QString &text) override;
@@ -56,13 +57,13 @@ public:
         m_timer=timer;
         timershow(timer);
     }
-//定时器
-    int getTiming() const
+//定时器(延迟开始)
+    int getTimingstart() const
     {
         return m_timing;
     }
 
-    void setTiming(int &timing)
+    void setTimingstart(int &timing)
     {
         if(t_timerIsRunning)
         {
@@ -71,6 +72,25 @@ public:
         else
         {
             t_timerIsRunning=true;
+        }
+        m_timing=timing;
+        timingshow(timing);
+    }
+    //定时器（延迟结束）
+    int getTimingend() const
+    {
+        return m_timing;
+    }
+
+    void setTimingend(int &timing)
+    {
+        if(k_timerIsRunning)
+        {
+            k_timerIsRunning=false;
+        }
+        else
+        {
+            k_timerIsRunning=true;
         }
         m_timing=timing;
         timingshow(timing);
@@ -89,6 +109,7 @@ private:
     bool m_timerIsRunning=false;
     bool n_timerIsRunning=false;
     bool t_timerIsRunning=false;
+    bool k_timerIsRunning=false;
     QTimer *timeUpdateTimer= nullptr;
     QTimer *timercount=nullptr;
     QTimer *timingout=nullptr;

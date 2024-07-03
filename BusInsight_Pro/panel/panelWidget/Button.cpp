@@ -12,7 +12,7 @@ Button::Button(QWidget *parent) :
     auto name=tr("Button")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ModuleType::Button);
+    setModuleType(ItemType::Button);
 }
 
 Button::~Button()
@@ -34,6 +34,23 @@ void Button::setTextColor(const QColor &color)
     ui->groupBox->setPalette(palette);
 }
 
+void Button::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+    m_pressedValue=attri->getAttriValue("pressedValue").toInt();
+    m_releasedValue=attri->getAttriValue("releasedValue").toInt();
+}
+
+void Button::saveCfg(PAttriArray &attri)
+{
+    qDebug()<<"PanelWidgetBase::saveCfg(attri);";
+    PanelWidgetBase::saveCfg(attri);
+    qDebug()<<"attri->setAttribute(,m_pressedValue);";
+    attri->setAttribute("pressedValue",m_pressedValue);
+    attri->setAttribute("releasedValue",m_releasedValue);
+
+}
+
 void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
@@ -44,4 +61,20 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 void Button::on_pushButton_clicked()
 {
 
+}
+
+void Button::on_pushButton_pressed()
+{
+    if(!m_sig.m_sigName.isEmpty())
+    {
+       emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_pressedValue,10)) ;
+    }
+}
+
+void Button::on_pushButton_released()
+{
+    if(!m_sig.m_sigName.isEmpty())
+    {
+       emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue,10)) ;
+    }
 }

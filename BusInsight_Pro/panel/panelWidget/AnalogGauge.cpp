@@ -14,7 +14,7 @@ AnalogGauge::AnalogGauge(QWidget *parent) :
     auto name=tr("Analog Gauge")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ModuleType::AnalogGauge);
+    setModuleType(ItemType::AnalogGauge);
     ui->groupBox->setTitle(name);
 }
 
@@ -93,4 +93,10 @@ void AnalogGauge::updateAppearanceBySignal(const signalInfo &signal)
     ui->widget->setValue(signal.defaultValue);
     ui->widget->setUnit(signal.m_unit);
     ui->widget->repaint();
+}
+
+void AnalogGauge::setvalue(const SigValueInfo &value)
+{
+    ui->widget->setValue(value.phyValue);
+    ui->widget->setUnit(value.unit);
 }

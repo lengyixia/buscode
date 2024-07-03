@@ -2,6 +2,7 @@
 #include"lasaLog.h"
 #include"panelsiganaldisplaydialog.h"
 #include"DropableGraphicsView.h"
+#include"xmodule.h"
 #include<QDebug>
 #include<QMouseEvent>
 #include<QMenu>
@@ -13,10 +14,9 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
 
 }
 
-
-void PanelWidgetBase::setModuleType(ModuleType type)
+void PanelWidgetBase::setModuleType(ItemType type)
 {
-    m_moduleType=type;
+    m_ItemType=type;
 }
 
 void PanelWidgetBase::setModuleName(const QString &moduleName)
@@ -34,13 +34,50 @@ bool PanelWidgetBase::operator==(const PanelWidgetBase &item)
     return this->m_moduleName==item.m_moduleName;
 }
 
+void PanelWidgetBase::loadCfg(const PAttriArray &attri)
+{
+    //基本参数
+     setGeometry(QRect(attri->getAttriValue("positionX").toInt(),
+                       attri->getAttriValue("positionY").toInt(),
+                       attri->getAttriValue("width").toInt(),
+                       attri->getAttriValue("height").toInt()
+                       ));
+     setModuleName(attri->getName());
+     setText(attri->getAttriValue("height").toString());
+     m_textColor.setRgb(attri->getAttriValue("textColor").toInt());
+     setTextColor(m_textColor);
+     setModuleType(ItemType(attri->getAttriValue("itemType").toInt()));
+
+     //信号参数
+     m_sig.m_sigName=attri->getAttriValue("bindSignal").toInt();
+     m_sig.m_vname=attri->getAttriValue("chnName").toString();
+}
+
+void PanelWidgetBase::saveCfg(PAttriArray &attri)
+{
+  //基本参数
+  attri->setAttribute("positionX",rect().x());
+  attri->setAttribute("positionY",rect().y());
+  attri->setAttribute("width",rect().width());
+  attri->setAttribute("height",rect().height());
+  attri->setName(m_moduleName);
+  attri->setAttribute("text",m_text);
+  attri->setAttribute("textColor",m_textColor.rgb());
+  attri->setAttribute("itemType",(int)m_ItemType);
+
+  //信号参数
+  attri->setAttribute("bindSignal",m_sig.m_sigName);
+  attri->setAttribute("chnName",m_sig.m_vname);
+}
+
+
 void PanelWidgetBase::openPanelSiganelSelect()
 {
     DbDisplayDialog::ChannelFlag flag;
     flag = DbDisplayDialog::kCanFlag;
     auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags()|Qt::WindowStaysOnTopHint);
-    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(m_moduleType);
+    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(m_ItemType);
     m_sig.reset();
     m_sig = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);

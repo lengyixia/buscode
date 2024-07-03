@@ -20,11 +20,13 @@ public:
     explicit DropableGraphicsView(QWidget *parent = nullptr);
     void initUI();
     void addItem();
+    const QList<PanelWidgetBase*>& getAllModule()const;
 
 public slots:
-    void updateSigValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
+    void sendModuleValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
     void processCachedData();
+
 
 protected:
     void mousePressEvent(QMouseEvent *event) override;
@@ -37,9 +39,9 @@ protected:
 
 private:
     QPointer<QGraphicsProxyWidget> m_lastNewItem=nullptr;
-
     QGraphicsItem *getReleaseItemAtClick(QMouseEvent *event);
     QList<QGraphicsItem *> getItemsAtRubber();
+    QList<PanelWidgetBase*> m_moduleList;
     void edgeDragStart(GraphicItem *item,QPointF);
     void edgeDragEnd(GraphicItem *item,QPointF);
 
@@ -49,11 +51,11 @@ private:
     GraphicItem *drag_start_item;
     bool m_isDragEnter=false;
 
+   // QList<PanelWidgetBase*> ItemList;
     //通信
     QList<PanelWidgetBase*> ItemList; //存储wdiget
     QMap<QString ,QMap<QString ,std::shared_ptr<BusDataFrame>>> m_cacheMap; //<通道，<id,BusDataFrame>>
     QTimer m_timer;
-
     QList<CanPeriodicMessage*> m_periodicMessages;
     CanConfigurationWidget *m_configWidget = nullptr;
     void initConnect(PanelWidgetBase* widget);

@@ -11,7 +11,7 @@
 #include "mainwindow.h"
 #include "diagnosewindow.h"
 #include "workwindowmanager.h"
-#include"PanelWindow.h"
+#include "PanelWindow.h"
 
 class TracePage;
 class GraphicWidget;
@@ -113,6 +113,10 @@ private:
     void saveFxrPanelWindow();
     void saveReplayWindow();
     void saveDiagnoseWindow();
+
+    /// @date: 2024.07.03 change by mahg
+    /// @brief:新pannel界面保存功能
+    void savePanelWindow();
 
     void saveWorkWindowGeometry(WizbusPorject::PAttriArray &array,QWidget *w);
 

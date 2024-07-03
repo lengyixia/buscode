@@ -15,7 +15,7 @@ ComboBox::ComboBox(QWidget *parent) :
     auto name=tr("ComboBox")+QString::number(cm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ModuleType::ComboBox);
+    setModuleType(ItemType::ComboBox);
     ui->groupBox->setTitle(getText());
     ui->comboBox->addItem("First gear");
     ui->comboBox->addItem("Second gear");

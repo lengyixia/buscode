@@ -18,7 +18,7 @@ public:
 
     void fillSignalInfo(signalInfo &sigInfo,QString vname, QString signame, quint32 id);
 
-    void showEsPanelSiganelDisDialog(ModuleType type);
+    void showEsPanelSiganelDisDialog(ItemType type);
     void setItemsVisibility(int column, bool visible);
     void setItemAndChildrenVisibility(QStandardItem *item, bool visible);
 
@@ -38,7 +38,7 @@ private:
 
     signalInfo getAllResult();
 
-    ModuleType m_type;
+    ItemType m_type;
 };
 
 #endif // PANELSIGANALDISPLAYDIALOG_H

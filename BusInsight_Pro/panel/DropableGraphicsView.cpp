@@ -9,6 +9,7 @@
 #include"groupbox.h"
 #include"Picture.h"
 #include"panelWidget/clock.h"
+#include"panelWidget/checkbox.h"
 #include"AnalogGauge.h"
 #include"ledbutton.h"
 #include"StaticText.h"
@@ -72,9 +73,10 @@ void DropableGraphicsView::addItem()
     //static_cast<PanelScene *>(mp_scene.data())->addNode(proxyWidget);
 }
 
-void DropableGraphicsView::updateSigValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
+void DropableGraphicsView::sendModuleValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
 {
-    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "change value test";
+    sabug<<"sigValue:"<<sigValue;
+    //qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "change value test";
 }
 
 void DropableGraphicsView::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
@@ -127,6 +129,11 @@ void DropableGraphicsView::processCachedData()
             }
         }
     }
+}
+
+const QList<PanelWidgetBase *>& DropableGraphicsView::getAllModule() const
+{
+    return m_moduleList;
 }
 
 void DropableGraphicsView::mousePressEvent(QMouseEvent *event)
@@ -265,106 +272,128 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
     m_isDragEnter=true;
     switch (moduleType)
     {
-    case (int)ModuleType::ProgressBar:
+    case (int)ItemType::ProgressBar:
     {
         auto item=new ProgressBar();
-        initConnect(item);
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
 
-    case (int)ModuleType::ComboBox:
+    case (int)ItemType::ComboBox:
     {
         auto item=new ComboBox();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
 
-    case (int)ModuleType::LED:
+    case (int)ItemType::LED:
     {
         auto item=new LEDButton();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
 
-    case (int)ModuleType::GroupBox:
+    case (int)ItemType::GroupBox:
     {
         auto item=new GroupBox();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
 
-    case (int)ModuleType::Picture:
+    case (int)ItemType::Picture:
     {
         auto item=new Picture();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
-    case (int)ModuleType::LCD:
+    case (int)ItemType::LCD:
     {
         auto item=new Lcd();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
-    case (int)ModuleType::AnalogGauge:
+    case (int)ItemType::AnalogGauge:
     {
         auto item=new AnalogGauge();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
-    case (int)ModuleType::StaticText:
+    case (int)ItemType::StaticText:
     {
         auto item=new StaticText();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
-    case (int)ModuleType::Clock:
+    case (int)ItemType::Clock:
     {
         auto item=new Clock();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
-    case (int)ModuleType::Button:
+
+        case (int)ItemType::CheckBox:
+        {
+            auto item=new CheckBox();
+            m_lastNewItem = mp_scene->addWidget(item);
+            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+            initConnect(item);
+            m_moduleList.append(item);
+            event->acceptProposedAction();
+            break;
+        }
+    case (int)ItemType::Button:
     {
         auto item=new Button();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
-    case (int)ModuleType::TextEditor:
+    case (int)ItemType::TextEditor:
     {
         auto item=new TextEditor();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
@@ -441,9 +470,9 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
                 break;
             }
         }
-
+        m_moduleList.removeAll(widget);
         mp_scene->removeItem(mp_scene->focusItem());
     });
 
-    connect(widget, &PanelWidgetBase::sigValueChanged, this, &DropableGraphicsView::updateSigValue);
+    connect(widget, &PanelWidgetBase::sigValueChanged, this, &DropableGraphicsView::sendModuleValue);
 }

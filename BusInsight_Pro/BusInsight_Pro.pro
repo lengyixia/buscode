@@ -82,6 +82,7 @@ FORMS += \
     panel/panelWidget/ProgressBar.ui \
     panel/panelWidget/StaticText.ui \
     panel/panelWidget/TextEditor.ui \
+    panel/panelWidget/checkbox.ui \
     panel/panelWidget/clock.ui \
     panel/panelWidget/groupbox.ui \
     panel/panelWidget/lcd.ui \
@@ -238,6 +239,7 @@ HEADERS += \
     panel/panelWidget/ProgressBar.h \
     panel/panelWidget/StaticText.h \
     panel/panelWidget/TextEditor.h \
+    panel/panelWidget/checkbox.h \
     panel/panelWidget/clock.h \
     panel/panelWidget/edge.h \
     panel/panelWidget/groupbox.h \
@@ -440,6 +442,7 @@ SOURCES += \
     panel/panelWidget/ProgressBar.cpp \
     panel/panelWidget/StaticText.cpp \
     panel/panelWidget/TextEditor.cpp \
+    panel/panelWidget/checkbox.cpp \
     panel/panelWidget/clock.cpp \
     panel/panelWidget/edge.cpp \
     panel/panelWidget/groupbox.cpp \
