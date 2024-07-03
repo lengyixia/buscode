@@ -33,15 +33,13 @@ public:
     void setSigInfo(signalInfo sig) {m_sig = sig;}
     bool operator==(const PanelWidgetBase &item);
 
-    virtual void setvalue(const SigValueInfo&){};
-
 public slots:
     void setModuleName(const QString &moduleName);
     virtual void setText(const QString &text);
     virtual void setTextColor(const QColor &textColor){m_textColor = textColor;}
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
-
+    virtual void setvalue(const SigValueInfo&){};
 
 private slots:
     void openPanelSiganelSelect();
@@ -63,8 +61,8 @@ protected:
     virtual void mouseReleaseEvent(QMouseEvent *event) ;
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
     virtual void updateAppearanceBySignal(const signalInfo &signal);
-
     void setModuleType(ModuleType type);
+
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item);
