@@ -30,6 +30,8 @@ private:
     bool m_showing = true;
     void initToolBar();
     void initDockWidget();
+    void startFunc();
+    void stopFunc();
 
 private slots:
     void onRunActTriggered();

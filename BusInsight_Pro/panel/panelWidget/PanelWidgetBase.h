@@ -74,5 +74,6 @@ signals:
     void sigRemoveItem(PanelWidgetBase* item);
     void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
     void signalBand(const QString &chnName,const QString &idstr,const QString &signame,PanelWidgetBase* item);
+    void sigSendBand(const QString &chnName,quint32 id);
 };
 

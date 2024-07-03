@@ -86,13 +86,9 @@ void PanelWidgetBase::openPanelSiganelSelect()
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
     if(!m_sig.m_sigName.isEmpty())
     {
-        emit signalBand(m_sig.m_vname,
-                        Utils::Base::formatHexNum(m_sig.m_msgId),
-                        m_sig.m_sigName,this);
         updateAppearanceBySignal(m_sig);
         addPropToEditor((PanelPropertyEditorDialog *)sender());
     }
-    //    emit sigValueChanged(sigInfo.m_msgId,sigInfo.m_vname,sigInfo.m_sigName,sigInfo.defaultText);
 }
 
 

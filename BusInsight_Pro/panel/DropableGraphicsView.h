@@ -23,11 +23,14 @@ public:
     const QList<PanelWidgetBase*>& getAllModule()const;
     PanelWidgetBase* addModuleToScene(const int &moduleType);
 
+    void startTimer(bool enable);
+    bool isRunning() { return m_running; }
+
 public slots:
     void sendModuleValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
-    void onSignalBand(const QString &chnName,const QString &idstr,const QString &sigName, PanelWidgetBase *item);
     void processCachedData();
+    void sigSendBand(const QString &chnName,quint32 id);
 
 
 protected:
@@ -53,11 +56,13 @@ private:
     GraphicItem *drag_start_item;
     bool m_isDragEnter=false;
     //通信
-    QMap<QString ,QMap<QString ,QMultiHash<QString, PanelWidgetBase*>>> m_formTable; //<通道,<id,<信号，组件>>>
+    bool m_running = false;
+    QList<PanelWidgetBase*> ItemList; //存储wdiget
     QMap<QString ,QMap<QString ,std::shared_ptr<BusDataFrame>>> m_cacheMap; //<通道，<id,BusDataFrame>>
     QTimer m_timer;
     QList<CanPeriodicMessage*> m_periodicMessages;
     CanConfigurationWidget *m_configWidget = nullptr;
+    QMap<quint32,QList<QString>> m_signal;
     void initConnect(PanelWidgetBase* widget);
 
 };

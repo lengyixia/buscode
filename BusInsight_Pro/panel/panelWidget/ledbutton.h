@@ -50,6 +50,8 @@ public:
     QSize sizeHint()                const override;
     QSize minimumSizeHint()         const override;
 
+    void setcolor(QString);
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
     void paintEvent(QPaintEvent *) override;
@@ -133,6 +135,9 @@ private:
 
     bool isAlarm;                   //是否报警
     QTimer *timerAlarm;             //定时器切换颜色
+
+    typedef void (Lightbutton::*ColorFunction)();
+    QMap<QString, ColorFunction> colorMap;
 };
 
 namespace Ui {
@@ -142,54 +147,57 @@ class LEDButton;
 class LEDButton : public PanelWidgetBase
 {
     Q_OBJECT
-    Q_PROPERTY(QColor OnColor READ getOnColor WRITE setOnColor)
-    Q_PROPERTY(QColor OffColor READ getOffColor WRITE setOffColor)
-    Q_PROPERTY(QString m_value READ getCurrentValue WRITE setCurrentValue)
+    Q_PROPERTY(int red READ GetColorRed WRITE RedBand)
+    Q_PROPERTY(int yellow READ GetColorYellow WRITE YellowBand)
+    Q_PROPERTY(int blue READ GetColorBlue WRITE BlueBand)
+    Q_PROPERTY(int green READ GetColorGreen WRITE GreenBand)
+    Q_PROPERTY(int gray READ GetColorGray WRITE GrayBand)
+    Q_PROPERTY(int black READ GetColorBlack WRITE BlackBand)
 
 public:
     explicit LEDButton(QWidget *parent = 0);
     ~LEDButton();
-
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
 
-    QColor getOnColor() const
+    int GetColorRed() const
     {
-        return m_OnColor;
+        return m_red;
     }
-    QColor getOffColor() const
+    int GetColorYellow() const
     {
-        return m_OffColor;
+        return m_yellow;
     }
-
-    QString getCurrentValue() const
+    int GetColorBlue() const
     {
-        return m_m_value;
+        return m_blue;
+    }
+    int GetColorGreen() const
+    {
+        return m_green;
+    }
+    int GetColorGray() const
+    {
+        return m_gray;
+    }
+    int GetColorBlack() const
+    {
+        return m_black;
     }
 
     void setvalue(const SigValueInfo&sigvalue) override;
-
 public slots:
-    void setOnColor(QColor OnColor)
-    {
-        m_OnColor = OnColor;
-    }
-    void setOffColor(QColor OffColor)
-    {
-        m_OffColor = OffColor;
-    }
-
-    void setCurrentValue(QString m_value)
-    {
-        m_m_value = m_value;
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "value" << m_value;
-    }
+    void RedBand(int red);
+    void YellowBand(int yellow);
+    void BlueBand(int blue);
+    void GreenBand(int green);
+    void GrayBand(int gray);
+    void BlackBand(int black);
 
 private slots:
 
 
 private:
-    void updateAppearanceBySignal(const signalInfo &signal) override;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
 
 private slots:
@@ -201,11 +209,17 @@ private:
     int type;
     Lightbutton *m_light = nullptr;
     static int sm_widgetCount;
-    QColor m_OffColor;
-    QColor m_OnColor;
-    QString m_m_value;
 
-    QList<QColor> colorList = { QColor("red"), QColor("green"), QColor("blue"), QColor("yellow"), QColor("gray"), QColor("black")};
+    QStringList colorNameList = {"yellow","red","blue","green","gray","black"};
+    QList<QColor> colorList = { QColor("yellow"), QColor("red"), QColor("blue"), QColor("green"), QColor("gray"), QColor("black")};
+    QMap<QString,QString> colorBand;  //<颜色，值描述>
+
+    int m_red;
+    int m_yellow;
+    int m_blue;
+    int m_green;
+    int m_gray;
+    int m_black;
 };
 
 
