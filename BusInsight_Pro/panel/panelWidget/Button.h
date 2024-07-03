@@ -26,6 +26,8 @@ public:
     {
         return m_releasedValue;
     }
+    virtual void loadCfg(const PAttriArray &attri) override;
+    virtual void saveCfg(PAttriArray& attri) override;
 
 
 public slots:
@@ -41,16 +43,14 @@ public slots:
 
 private slots:
     void on_pushButton_clicked();
-
     void on_pushButton_pressed();
-
     void on_pushButton_released();
 
 private:
     Ui::Button *ui;
     static int sm_widgetCount;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
-    int m_pressedValue;
-    int m_releasedValue;
+    int m_pressedValue=1;
+    int m_releasedValue=0;
 };
 

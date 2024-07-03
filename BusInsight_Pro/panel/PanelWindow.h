@@ -17,9 +17,8 @@ class PanelWindow : public QMainWindow
 public:
     explicit PanelWindow(QWidget *parent = nullptr);
     ~PanelWindow();
-
     const QList<PanelWidgetBase *> &getAllPanelItem()const;
-
+    DropableGraphicsView* getPanelView() const;
 
 private:
     Ui::PanelWindow *ui;
@@ -31,6 +30,8 @@ private:
     bool m_showing = true;
     void initToolBar();
     void initDockWidget();
+    void startFunc();
+    void stopFunc();
 
 private slots:
     void onRunActTriggered();

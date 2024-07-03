@@ -248,6 +248,11 @@ QString AttriArray::getName() const
     return arrayName;
 }
 
+void AttriArray::setName(const QString &name)
+{
+    arrayName=name;
+}
+
 QVariant AttriArray::getAttriValue(const QString &AttriName)
 {
   return attriMap.value(AttriName);

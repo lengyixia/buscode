@@ -34,11 +34,31 @@ void Button::setTextColor(const QColor &color)
     ui->groupBox->setPalette(palette);
 }
 
+void Button::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+    m_pressedValue=attri->getAttriValue("pressedValue").toInt();
+    m_releasedValue=attri->getAttriValue("releasedValue").toInt();
+}
+
+void Button::saveCfg(PAttriArray &attri)
+{
+    qDebug()<<"PanelWidgetBase::saveCfg(attri);";
+    PanelWidgetBase::saveCfg(attri);
+    qDebug()<<"attri->setAttribute(,m_pressedValue);";
+    attri->setAttribute("pressedValue",m_pressedValue);
+    attri->setAttribute("releasedValue",m_releasedValue);
+
+}
+
 void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->editInt(tr("Pressed Value"),m_pressedValue,1);
     editor->editInt(tr("Released Value"),m_releasedValue,1);
+
+    if(!m_sig.m_sigName.isEmpty())
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
 }
 
 void Button::on_pushButton_clicked()
