@@ -82,26 +82,26 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
     return;
 }
 
-void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(ModuleType type)
+void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(ItemType type)
 {
     //组件类型待增加修改
     m_type = type;
     switch (m_type)
     {
-    case ModuleType::ProgressBar:
+    case ItemType::ProgressBar:
         setItemsVisibility(0, true);
         setItemsVisibility(1, false);
         setItemsVisibility(2, false);
         setItemsVisibility(3, false);
         break;
-    case ModuleType::LED:
-    case ModuleType::ComboBox:
+    case ItemType::LED:
+    case ItemType::ComboBox:
         setItemsVisibility(0, false);
         setItemsVisibility(1, true);
         setItemsVisibility(2, false);
         setItemsVisibility(3, false);
         break;
-    case ModuleType::Picture:
+    case ItemType::Picture:
         setItemsVisibility(0, false);
         setItemsVisibility(1, false);
         setItemsVisibility(2, true);

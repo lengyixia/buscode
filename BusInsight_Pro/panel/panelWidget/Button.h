@@ -43,6 +43,10 @@ public slots:
 private slots:
     void on_pushButton_clicked();
 
+    void on_pushButton_pressed();
+
+    void on_pushButton_released();
+
 private:
     Ui::Button *ui;
     static int sm_widgetCount;

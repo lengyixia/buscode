@@ -245,7 +245,12 @@ bool AttriArray::getHasChanged() const
 
 QString AttriArray::getName() const
 {
-  return arrayName;
+    return arrayName;
+}
+
+QVariant AttriArray::getAttriValue(const QString &AttriName)
+{
+  return attriMap.value(AttriName);
 }
 
 const QVariantMap &AttriArray::getAttriMap() const

@@ -12,7 +12,7 @@ ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
     auto name=tr("ProgressBar")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ModuleType::ProgressBar);
+    setModuleType(ItemType::ProgressBar);
 }
 
 ProgressBar::~ProgressBar()
