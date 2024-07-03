@@ -26,6 +26,8 @@ public:
     {
         return m_releasedValue;
     }
+    virtual void loadCfg(const PAttriArray &attri) override;
+    virtual void saveCfg(PAttriArray& attri) override;
 
 
 public slots:
@@ -41,9 +43,7 @@ public slots:
 
 private slots:
     void on_pushButton_clicked();
-
     void on_pushButton_pressed();
-
     void on_pushButton_released();
 
 private:

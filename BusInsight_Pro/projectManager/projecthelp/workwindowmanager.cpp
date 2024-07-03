@@ -58,6 +58,7 @@ void WorkWindowManager::deleteAllWorkWidget()
 void WorkWindowManager::addWidget(QWidget *w)
 {
     m_allWorkWidgets.append(w);
+
 }
 
 void WorkWindowManager::removeWidget(QWidget *w)

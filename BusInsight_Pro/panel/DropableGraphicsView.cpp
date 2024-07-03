@@ -72,11 +72,6 @@ void DropableGraphicsView::addItem()
     //static_cast<PanelScene *>(mp_scene.data())->addNode(proxyWidget);
 }
 
-const QList<PanelWidgetBase *> &DropableGraphicsView::getAllPanelItems() const
-{
-    return ItemList;
-}
-
 void DropableGraphicsView::sendModuleValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
 {
     sabug<<"sigValue:"<<sigValue;
@@ -158,6 +153,11 @@ void DropableGraphicsView::processCachedData()
             }
         }
     }
+}
+
+const QList<PanelWidgetBase *>& DropableGraphicsView::getAllModule() const
+{
+    return m_moduleList;
 }
 
 void DropableGraphicsView::mousePressEvent(QMouseEvent *event)

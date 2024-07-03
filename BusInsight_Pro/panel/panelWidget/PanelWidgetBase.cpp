@@ -2,6 +2,7 @@
 #include"lasaLog.h"
 #include"panelsiganaldisplaydialog.h"
 #include"DropableGraphicsView.h"
+#include"xmodule.h"
 #include<QDebug>
 #include<QMouseEvent>
 #include<QMenu>
@@ -12,27 +13,6 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
 {
 
 }
-
-PanelWidgetBase::PanelWidgetBase(const PAttriArray &attri, QWidget *parent):QWidget(parent)
-{
-   //基本参数
-    m_moduleName=attri->getName();
-    setGeometry(QRect(attri->getAttriValue("positionX").toInt(),
-                      attri->getAttriValue("positionY").toInt(),
-                      attri->getAttriValue("width").toInt(),
-                      attri->getAttriValue("height").toInt()
-                      ));
-    m_text=attri->getAttriValue("height").toString();
-    m_textColor.setRgb(attri->getAttriValue("textColor").toInt());
-    m_chnType=Channel::ChannelType(attri->getAttriValue("chnType").toInt());
-    m_ItemType=ItemType(attri->getAttriValue("ItemType").toInt());
-
-    //信号参数
-    m_sig.m_sigName=attri->getAttriValue("bindSignal").toInt();
-    m_sig.m_msgId=attri->getAttriValue("msgId").toInt();
-    m_sig.m_vname=attri->getAttriValue("chnName").toString();
-}
-
 
 void PanelWidgetBase::setModuleType(ItemType type)
 {
@@ -54,6 +34,25 @@ bool PanelWidgetBase::operator==(const PanelWidgetBase &item)
     return this->m_moduleName==item.m_moduleName;
 }
 
+void PanelWidgetBase::loadCfg(const PAttriArray &attri)
+{
+    //基本参数
+     setGeometry(QRect(attri->getAttriValue("positionX").toInt(),
+                       attri->getAttriValue("positionY").toInt(),
+                       attri->getAttriValue("width").toInt(),
+                       attri->getAttriValue("height").toInt()
+                       ));
+     setModuleName(attri->getName());
+     setText(attri->getAttriValue("height").toString());
+     m_textColor.setRgb(attri->getAttriValue("textColor").toInt());
+     setTextColor(m_textColor);
+     setModuleType(ItemType(attri->getAttriValue("itemType").toInt()));
+
+     //信号参数
+     m_sig.m_sigName=attri->getAttriValue("bindSignal").toInt();
+     m_sig.m_vname=attri->getAttriValue("chnName").toString();
+}
+
 void PanelWidgetBase::saveCfg(PAttriArray &attri)
 {
   //基本参数
@@ -61,16 +60,14 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
   attri->setAttribute("positionY",rect().y());
   attri->setAttribute("width",rect().width());
   attri->setAttribute("height",rect().height());
+  attri->setName(m_moduleName);
   attri->setAttribute("text",m_text);
   attri->setAttribute("textColor",m_textColor.rgb());
-  attri->setAttribute("chnType",m_chnType);
-  attri->setAttribute("ItemType",(int)m_ItemType);
+  attri->setAttribute("itemType",(int)m_ItemType);
 
   //信号参数
   attri->setAttribute("bindSignal",m_sig.m_sigName);
-  attri->setAttribute("msgId",m_sig.m_msgId);
   attri->setAttribute("chnName",m_sig.m_vname);
-
 }
 
 

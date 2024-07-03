@@ -3,7 +3,7 @@
 #include"GlobalDefine.h"
 #include"channel.h"
 #include"framedata.h"
-#include "utils.h"
+#include"utils.h"
 #include"DropableGraphicsView.h"//加了会编译报错
 #include<QTimer>
 #include<QWidget>
@@ -25,10 +25,6 @@ class PanelWidgetBase: public QWidget
 
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
-    /// @date: 2024.07.03 change by mahg
-    /// @brief:读取配置时根据配置创建Item
-    PanelWidgetBase(const PAttriArray&attri,QWidget *parent = nullptr);
-
     virtual ~PanelWidgetBase(){}
     QString getText() const{return m_text;}
     QString getModuleName() const{return m_moduleName;}
@@ -38,9 +34,9 @@ public:
     signalInfo getSigInfo() {return m_sig;}
     void setSigInfo(signalInfo sig) {m_sig = sig;}
     bool operator==(const PanelWidgetBase &item);
-
     /// @date: 2024.07.03 change by mahg
     /// @brief:把参数写入到配置文件
+    virtual void loadCfg(const PAttriArray &attri);
     virtual void saveCfg(PAttriArray& attri);
 
 public slots:
@@ -61,7 +57,6 @@ private:
     QString m_moduleName;
     QString m_text;
     QColor m_textColor;
-    Channel::ChannelType m_chnType;
     ItemType m_ItemType;
 
 protected:
@@ -72,7 +67,6 @@ protected:
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
     virtual void updateAppearanceBySignal(const signalInfo &signal);
     void setModuleType(ItemType type);
-
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item);

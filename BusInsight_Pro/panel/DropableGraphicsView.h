@@ -20,13 +20,14 @@ public:
     explicit DropableGraphicsView(QWidget *parent = nullptr);
     void initUI();
     void addItem();
-    const QList<PanelWidgetBase*>& getAllPanelItems()const;
+    const QList<PanelWidgetBase*>& getAllModule()const;
 
 public slots:
     void sendModuleValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
     void onSignalBand(const QString &chnName,const QString &idstr,const QString &sigName, PanelWidgetBase *item);
     void processCachedData();
+
 
 protected:
     void mousePressEvent(QMouseEvent *event) override;
@@ -51,7 +52,7 @@ private:
     GraphicItem *drag_start_item;
     bool m_isDragEnter=false;
 
-    QList<PanelWidgetBase*> ItemList;
+   // QList<PanelWidgetBase*> ItemList;
     //通信
     QMap<QString ,QMap<QString ,QMultiHash<QString, PanelWidgetBase*>>> m_formTable; //<通道,<id,<信号，组件>>>
     QMap<QString ,QMap<QString ,std::shared_ptr<BusDataFrame>>> m_cacheMap; //<通道，<id,BusDataFrame>>

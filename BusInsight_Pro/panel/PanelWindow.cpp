@@ -17,9 +17,9 @@ PanelWindow::~PanelWindow()
     delete ui;
 }
 
-const QList<PanelWidgetBase *> & PanelWindow::getAllPanelItem() const
+const QList<PanelWidgetBase *> &PanelWindow::getAllPanelItem() const
 {
-  return ui->graphicsView_panel->getAllPanelItems();
+    return ui->graphicsView_panel->getAllModule();
 }
 
 void PanelWindow::initToolBar()
