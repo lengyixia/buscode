@@ -1,7 +1,7 @@
 #pragma once
 #include"PanelWidgetBase.h"
 #include <QWidget>
-
+#include<lasaLog.h>
 namespace Ui {
 class Button;
 }
@@ -32,6 +32,7 @@ public slots:
     void setPressedValue(const int &pressedValue)
     {
         m_pressedValue = pressedValue;
+
     }
 
     void setReleasedValue(const int &releasedValue)

@@ -11,7 +11,7 @@ class CheckBox;
 class CheckBox : public PanelWidgetBase
 {
     Q_OBJECT
-    Q_PROPERTY(int DisplayOnly READ getdisplayValue WRITE setdisplayValue)
+    Q_PROPERTY(int DisplayOnly READ getdisplayValue WRITE setdisplayValue MEMBER m_displayValue)
     Q_PROPERTY(int CheckedValue READ getcheckedValue WRITE setcheckedValue)
     Q_PROPERTY(int UncheckedValue READ getuncheckedValue WRITE setuncheckedValue)
 public:
@@ -27,6 +27,7 @@ public:
     void setdisplayValue(const int &displayValue)
     {
         m_displayValue=displayValue;
+        sabug<<displayValue;
         DisPlay(displayValue);
     }
 

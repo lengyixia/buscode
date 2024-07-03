@@ -47,7 +47,7 @@ void PanelWindow::initDockWidget()
     auto clockDisplay=new QTreeWidgetItem(QStringList()<<tr("Clock"),(int)ModuleType::Clock);
     ui->treeWidget->topLevelItem(1)->insertChild(0,clockDisplay);
 
-    auto checkBoxDisplay=new QTreeWidgetItem(QStringList()<<tr("ChechBox"),(int)ModuleType::CheckBox);
+    auto checkBoxDisplay=new QTreeWidgetItem(QStringList()<<tr("CheckBox"),(int)ModuleType::CheckBox);
     ui->treeWidget->topLevelItem(1)->insertChild(0,checkBoxDisplay);
 
     auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("AnalogGauge"),(int)ModuleType::AnalogGauge);
