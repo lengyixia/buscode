@@ -72,16 +72,12 @@ void DropableGraphicsView::addItem()
     //static_cast<PanelScene *>(mp_scene.data())->addNode(proxyWidget);
 }
 
-<<<<<<< HEAD
 const QList<PanelWidgetBase *> &DropableGraphicsView::getAllPanelItems() const
 {
     return ItemList;
 }
 
-void DropableGraphicsView::updateSigValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
-=======
 void DropableGraphicsView::sendModuleValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
->>>>>>> 744193e159dce1195e5e3cf1bfab03c82396671f
 {
     sabug<<"sigValue:"<<sigValue;
     //qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "change value test";

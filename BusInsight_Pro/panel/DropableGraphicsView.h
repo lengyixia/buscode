@@ -50,12 +50,8 @@ private:
     Edge *drag_edge;
     GraphicItem *drag_start_item;
     bool m_isDragEnter=false;
-<<<<<<< HEAD
 
     QList<PanelWidgetBase*> ItemList;
-
-=======
->>>>>>> 744193e159dce1195e5e3cf1bfab03c82396671f
     //通信
     QMap<QString ,QMap<QString ,QMultiHash<QString, PanelWidgetBase*>>> m_formTable; //<通道,<id,<信号，组件>>>
     QMap<QString ,QMap<QString ,std::shared_ptr<BusDataFrame>>> m_cacheMap; //<通道，<id,BusDataFrame>>
