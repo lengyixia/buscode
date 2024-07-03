@@ -65,6 +65,9 @@ void PanelWindow::initDockWidget()
     auto button=new QTreeWidgetItem(QStringList()<<tr("Button"),(int)ModuleType::Button);
     ui->treeWidget->topLevelItem(1)->insertChild(0,button);
 
+    auto textEditor=new QTreeWidgetItem(QStringList()<<tr("TextEditor"),(int)ModuleType::TextEditor);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,textEditor);
+
     ui->treeWidget->expandAll();
 }
 

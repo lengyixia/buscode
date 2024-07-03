@@ -1,6 +1,6 @@
 #ifndef ECUWIDGET_H
 #define ECUWIDGET_H
-#define MAX_LOG_COUNT 5000
+#define MAX_LOG_COUNT 50
 #include"wizbus_types.h"
 #include"CellEditorDialog.h"
 #include <QWidget>
@@ -41,6 +41,7 @@ private:
     int m_linMessageCount=0;
     int m_ipMessageCount=0;
     void initUi();
+    void initConnect();
     void setLineEditValidator(QLineEdit *lineEdit);
     void loadSetting();
     void saveSetting();
@@ -50,7 +51,7 @@ private:
     void onIdChanged();//绑定requestID和responseID
     void sendResponseData(const QString& resp);//发送CAN诊断回复
     void sendLinResponseData(const QString& resp);//lin
-    void onGetNewDiagData(const QString& requestData);//往界面写收到的数据
+    void onGetNewDiagData(const QString &requestData);//往界面写收到的数据
     void onGetNewLinDiagData(const QString& requestData);//lin
     void on_comboBox_curLinPort_currentIndexChange(const QString &arg1);//使能端口DOLIN
     void on_comboBox_curCanPort_currentIndexChange(const QString &arg1);//CAN
@@ -138,5 +139,8 @@ private slots:
     void on_lineEdit_furtherAction_editingFinished();
     void on_lineEdit_eid_editingFinished();
     void on_lineEdit_gid_editingFinished();
+
+signals:
+    void sigGetCanData(const QString &data);
 };
 #endif // ECUWIDGET_H

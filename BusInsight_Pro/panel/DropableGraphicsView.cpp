@@ -12,11 +12,12 @@
 #include"AnalogGauge.h"
 #include"ledbutton.h"
 #include"StaticText.h"
-#include "PanelWidgetBase.h"
+#include"PanelWidgetBase.h"
 #include"GlobalDefine.h"
-#include "periodicmsgreceiver.h"
-#include "appmessagebox.h"
-#include "Button.h"
+#include"periodicmsgreceiver.h"
+#include"appmessagebox.h"
+#include"Button.h"
+#include"TextEditor.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -377,6 +378,15 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
     case (int)ModuleType::Button:
     {
         auto item=new Button();
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        event->acceptProposedAction();
+        break;
+    }
+    case (int)ModuleType::TextEditor:
+    {
+        auto item=new TextEditor();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);

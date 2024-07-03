@@ -18,16 +18,17 @@ public:
     explicit PanelPropertyEditorDialog(QWidget *module);
     ~PanelPropertyEditorDialog();
     void resizeToContent();
+    void editBool(const QString &propName, const bool &value,const QString &trueStr,const QString &falseStr);
     void editInt(const QString &propName,
                  const int &value,
                  const int &singleStep=1,
                  const int &minimum=-16777215,
                  const int &maximum=16777215);
     void editDouble(const QString &propName,
-                 const double &value,
-                 const double &singleStep=1,
-                 const double &minimum=-16777215,
-                 const double &maximum=16777215);
+                    const double &value,
+                    const double &singleStep=1,
+                    const double &minimum=-16777215,
+                    const double &maximum=16777215);
     void editStr(const QString &propName,
                  const QString &value,
                  bool displayOnly=false);
@@ -38,9 +39,16 @@ public:
     void editEnum(const QString &propName,
                   const QString curValue,
                   const QMap<QString,int> valueMap=QMap<QString,int>());
+    void editColorEnum(const QString &propName,
+                       const QColor &color,
+                       const QString curValue,
+                       const QStringList& valueList=QStringList());
+    void showStrList(const QString &propName,
+                     const QString curValue,
+                     const QStringList& valueList=QStringList());
+
     void insertSplitLine(const QString &lineName);
-    void editFont(const QString &propName,
-                  const QFont originalValue);
+    void editFont(const QString &propName,const QFont originalValue);
     void clearContent();
 
 signals:
@@ -53,9 +61,9 @@ private:
     Ui::PanelPropertyEditorDialog *ui;
     QTimer m_timer;
     QPointer<QWidget> mp_module=nullptr;
-//    QMap<QString, QString> propertyMap; // 用于存储propName和value的映射关系
+    //    QMap<QString, QString> propertyMap; // 用于存储propName和value的映射关系
 signals:
     void propertyChanged(const QString&,const QString& nmae);
-//    void imagePathChanged(const QString &path);
+    //    void imagePathChanged(const QString &path);
 };
 
