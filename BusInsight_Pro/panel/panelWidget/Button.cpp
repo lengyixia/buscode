@@ -45,3 +45,19 @@ void Button::on_pushButton_clicked()
 {
 
 }
+
+void Button::on_pushButton_pressed()
+{
+    if(!m_sig.m_sigName.isEmpty())
+    {
+       emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_pressedValue,10)) ;
+    }
+}
+
+void Button::on_pushButton_released()
+{
+    if(!m_sig.m_sigName.isEmpty())
+    {
+       emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue,10)) ;
+    }
+}
