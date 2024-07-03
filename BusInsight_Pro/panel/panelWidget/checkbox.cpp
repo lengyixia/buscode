@@ -20,6 +20,7 @@ void CheckBox::setText(const QString &text)
 }
 
 
+
 CheckBox::~CheckBox()
 {
     delete ui;
@@ -28,6 +29,8 @@ CheckBox::~CheckBox()
 void CheckBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
+    editor->insertSplitLine(tr("Appearance"));
+    editor->editStr(tr("Textname"),m_textname);
     editor->insertSplitLine(tr("General"));
     editor->editStr(tr("Display Only"),"1");
     editor->insertSplitLine(tr("Settings"));
@@ -42,5 +45,9 @@ void CheckBox::DisPlay(const int &displayValue)
     ui->checkBox->setEnabled(displayValue);
 }
 
+void CheckBox::Textnameshow(const QString &textname)
+{
+    ui->checkBox->setText(textname);
+}
 
 

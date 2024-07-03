@@ -50,6 +50,9 @@ void PanelWindow::initDockWidget()
     auto checkBoxDisplay=new QTreeWidgetItem(QStringList()<<tr("CheckBox"),(int)ModuleType::CheckBox);
     ui->treeWidget->topLevelItem(1)->insertChild(0,checkBoxDisplay);
 
+    auto radiobuttonDisplay=new QTreeWidgetItem(QStringList()<<tr("RadioButton"),(int)ModuleType::RadioButton);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,radiobuttonDisplay);
+
     auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("AnalogGauge"),(int)ModuleType::AnalogGauge);
     ui->treeWidget->topLevelItem(1)->insertChild(0,analogGauge);
 

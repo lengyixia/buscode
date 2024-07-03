@@ -7,6 +7,7 @@
 #include "panelWidget/lcd.h"
 #include "panelWidget/clock.h"
 #include"panelWidget/checkbox.h"
+#include"panelWidget/radiobutton.h"
 #include"AnalogGauge.h"
 
 #include<GlobalDefine.h>
@@ -286,6 +287,18 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
            m_lastNewItem = mp_scene->addWidget(item);
            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
            connect(item,&CheckBox::removeItem,[&]()
+           {
+               mp_scene->removeItem(mp_scene->focusItem());
+           });
+           event->acceptProposedAction();
+           break;
+       }
+        case (int)ModuleType::RadioButton:
+       {
+           auto item=new RadioButton();
+           m_lastNewItem = mp_scene->addWidget(item);
+           m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+           connect(item,&RadioButton::removeItem,[&]()
            {
                mp_scene->removeItem(mp_scene->focusItem());
            });

@@ -2,7 +2,6 @@
 #include"PanelWidgetBase.h"
 #include <QWidget>
 #include"lasaLog.h"
-#include <QWidget>
 
 namespace Ui {
 class CheckBox;
@@ -11,6 +10,7 @@ class CheckBox;
 class CheckBox : public PanelWidgetBase
 {
     Q_OBJECT
+    Q_PROPERTY(QString Textname READ getTextname WRITE setTextname MEMBER m_textname)
     Q_PROPERTY(int DisplayOnly READ getdisplayValue WRITE setdisplayValue MEMBER m_displayValue)
     Q_PROPERTY(int CheckedValue READ getcheckedValue WRITE setcheckedValue)
     Q_PROPERTY(int UncheckedValue READ getuncheckedValue WRITE setuncheckedValue)
@@ -18,6 +18,16 @@ public:
     explicit CheckBox(QWidget *parent = nullptr);
     void setText(const QString &text) override;
 
+
+    QString getTextname() const
+    {
+        return m_textname;
+    }
+    void setTextname(const QString &textname)
+    {
+        m_textname=textname;
+        Textnameshow(textname);
+    }
 
     int getdisplayValue() const
     {
@@ -55,15 +65,18 @@ public:
 
     ~CheckBox();
 
+
 private:
     Ui::CheckBox *ui;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     static int sm_widgetCount;
+    QString m_textname;
     int m_checkedValue;
     int m_uncheckedValue;
     int m_displayValue;
 private slots:
     void DisPlay(const int &displayValue);
+    void Textnameshow(const QString &textname);
 };
 
 

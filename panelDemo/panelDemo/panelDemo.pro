@@ -36,7 +36,8 @@ SOURCES += \
     panelWidget/edge.cpp \
     panelWidget/lcd.cpp \
     panelWidget/ledbutton.cpp \
-    panelWidget/pixtiem.cpp
+    panelWidget/pixtiem.cpp \
+    panelWidget/radiobutton.cpp
 
 
 HEADERS += \
@@ -58,7 +59,8 @@ HEADERS += \
     panelWidget/edge.h \
     panelWidget/lcd.h \
     panelWidget/ledbutton.h \
-    panelWidget/pixtiem.h
+    panelWidget/pixtiem.h \
+    panelWidget/radiobutton.h
 
 
 FORMS += \
@@ -71,7 +73,8 @@ FORMS += \
     panelWidget/checkbox.ui \
     panelWidget/clock.ui \
     panelWidget/lcd.ui \
-    panelWidget/ledbutton.ui
+    panelWidget/ledbutton.ui \
+    panelWidget/radiobutton.ui
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

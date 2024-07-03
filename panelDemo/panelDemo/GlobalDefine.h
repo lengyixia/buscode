@@ -9,7 +9,8 @@ enum class ModuleType
     LCD,
     Clock,
     CheckBox,
-AnalogGauge
+    RadioButton,
+    AnalogGauge
 
 };
 
