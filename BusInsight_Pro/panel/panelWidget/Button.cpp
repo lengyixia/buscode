@@ -57,7 +57,8 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt(tr("Pressed Value"),m_pressedValue,1);
     editor->editInt(tr("Released Value"),m_releasedValue,1);
 
-    emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+    if(!m_sig.m_sigName.isEmpty())
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
 }
 
 void Button::on_pushButton_clicked()
