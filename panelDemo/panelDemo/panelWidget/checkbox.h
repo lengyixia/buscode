@@ -11,13 +11,60 @@ class CheckBox;
 class CheckBox : public PanelWidgetBase
 {
     Q_OBJECT
-
+    Q_PROPERTY(int DisplayOnly READ getdisplayValue WRITE setdisplayValue)
+    Q_PROPERTY(int CheckedValue READ getcheckedValue WRITE setcheckedValue)
+    Q_PROPERTY(int UncheckedValue READ getuncheckedValue WRITE setuncheckedValue)
 public:
     explicit CheckBox(QWidget *parent = nullptr);
+    void setText(const QString &text) override;
+
+
+    int getdisplayValue() const
+    {
+        return m_displayValue;
+    }
+
+    void setdisplayValue(const int &displayValue)
+    {
+        m_displayValue=displayValue;
+        DisPlay(displayValue);
+    }
+
+
+    int getcheckedValue() const
+    {
+        return m_checkedValue;
+    }
+
+    void setcheckedValue(const int &checkedValue)
+    {
+        m_checkedValue=checkedValue;
+        sabug<<checkedValue;
+    }
+
+    int getuncheckedValue() const
+    {
+        return m_uncheckedValue;
+    }
+
+    void setuncheckedValue(const int &uncheckedValue)
+    {
+        m_uncheckedValue=uncheckedValue;
+    }
+
     ~CheckBox();
 
+protected:
+    void mousePressEvent(QMouseEvent *event) override;
 private:
     Ui::CheckBox *ui;
+    void addPropToEditor(PanelPropertyEditorDialog *editor) override;
+    static int sm_widgetCount;
+    int m_checkedValue;
+    int m_uncheckedValue;
+    int m_displayValue;
+private slots:
+    void DisPlay(const int &displayValue);
 };
 
 

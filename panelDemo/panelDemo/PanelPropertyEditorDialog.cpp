@@ -135,7 +135,23 @@ void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &
 
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,timerButton);
     }
-
+    else if(propName==tr("Display Only"))
+    {
+        auto comboBox=new QComboBox(ui->tableWidget);
+        comboBox->addItem("false", 1);
+        comboBox->addItem("true", 0);
+        QString propertyName = propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data();
+        bool currentValue = mp_module->property(propertyName.toStdString().c_str()).toBool();
+        // 根据当前值设置QComboBox的当前索引
+        int currentIndex = currentValue ? 0 : 1; // "true" 对应索引 0, "false" 对应索引 1
+        comboBox->setCurrentIndex(currentIndex);
+        connect(comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),[=](int curIndex)
+        {
+            mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),
+                                   comboBox->itemData(curIndex).toInt());
+        });
+        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,comboBox);
+    }
     else
     {
         auto valueItem=new QTableWidgetItem(value);
