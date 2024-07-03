@@ -20,7 +20,7 @@
 #include "databasemanager.h"
 #include "appmessagebox.h"
 #include "projectsavehelper.h"
-
+#include "PanelWindow.h"
 using namespace WizbusPorject;
 extern bool isChinese;
 ProjectLoadHelper::ProjectLoadHelper(MainWindow &mainWindow)
@@ -31,7 +31,7 @@ ProjectLoadHelper::ProjectLoadHelper(MainWindow &mainWindow)
 bool ProjectLoadHelper::loadProject(const QString &path)
 {
     ProjectManager *manager = ProjectManager::instance();
-   return manager->loadConfigFromFile(path);
+    return manager->loadConfigFromFile(path);
 }
 
 void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
@@ -52,6 +52,7 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     loadFxrPanelWindow();
     loadReplayWindow();
     loadDiagnoseWindow();
+    loadPanelWindow();
 
     ProjectManager::instance()->clearAllModule();
 
@@ -142,7 +143,7 @@ void ProjectLoadHelper::loadDatabaseWindow(const QString &proPath)
         if(dbName.isEmpty())//没有找到数据库的话，在项目所在路径再找一次数据库
         {
             path = QString("%1/%2").arg(QFileInfo(proPath).path())
-                                   .arg(QFileInfo(path).fileName());
+                    .arg(QFileInfo(path).fileName());
             if(QFileInfo(path).isFile()) { dbName = path;}
         }
         pathMap.insert(chnName,dbName);
@@ -504,6 +505,31 @@ void ProjectLoadHelper::loadDiagnoseWindow()
                                                                   m_mainWindow.m_diagNum);
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(window);
         auto amp=items.second->getAttriMap();
+        loadWorkWindowGeometry(amp,workSub);
+    }
+}
+
+void ProjectLoadHelper::loadPanelWindow()
+{
+    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"PanelWindow");
+    for(auto &item:module->getAttriMap())
+    {
+        auto *canPanel = new PanelWindow;
+        QString windowNm=item.first;
+        qDebug()<<"windowNm:"<<windowNm;
+        auto children=item.second.get()->getChildren();
+        for(auto &child:children)
+        {
+            auto& atti=child.second.get()->getAttriMap();
+            auto module=canPanel->getPanelView()->addModuleToScene(atti.value("itemType").toInt());
+            module->loadCfg(child.second);
+        }
+        WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
+                                                                  canPanel,
+                                                                  windowNm,
+                                                                  m_mainWindow.m_panelNum);
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(canPanel);
+        auto amp=item.second->getAttriMap();
         loadWorkWindowGeometry(amp,workSub);
     }
 }

@@ -21,6 +21,7 @@ public:
     void initUI();
     void addItem();
     const QList<PanelWidgetBase*>& getAllModule()const;
+    PanelWidgetBase* addModuleToScene(const int &moduleType);
 
 public slots:
     void sendModuleValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
@@ -51,15 +52,13 @@ private:
     Edge *drag_edge;
     GraphicItem *drag_start_item;
     bool m_isDragEnter=false;
-
-   // QList<PanelWidgetBase*> ItemList;
     //通信
     QMap<QString ,QMap<QString ,QMultiHash<QString, PanelWidgetBase*>>> m_formTable; //<通道,<id,<信号，组件>>>
     QMap<QString ,QMap<QString ,std::shared_ptr<BusDataFrame>>> m_cacheMap; //<通道，<id,BusDataFrame>>
     QTimer m_timer;
     QList<CanPeriodicMessage*> m_periodicMessages;
-//    QMap<quint32,QList<QString>> m_signal; //一个panel是否可以绑定多个信号？
     CanConfigurationWidget *m_configWidget = nullptr;
     void initConnect(PanelWidgetBase* widget);
+
 };
 

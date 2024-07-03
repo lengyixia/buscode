@@ -33,7 +33,7 @@ private:
     void loadFxrPanelWindow();
     void loadReplayWindow();
     void loadDiagnoseWindow();
-
+    void loadPanelWindow();
     void loadWorkWindowGeometry(const QVariantMap &pageMap,WorkMdiSubWindow *sub);
 
 private:

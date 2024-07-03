@@ -18,6 +18,7 @@ public:
     explicit PanelWindow(QWidget *parent = nullptr);
     ~PanelWindow();
     const QList<PanelWidgetBase *> &getAllPanelItem()const;
+    DropableGraphicsView* getPanelView() const;
 
 private:
     Ui::PanelWindow *ui;

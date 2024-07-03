@@ -37,13 +37,16 @@ bool PanelWidgetBase::operator==(const PanelWidgetBase &item)
 void PanelWidgetBase::loadCfg(const PAttriArray &attri)
 {
     //基本参数
-     setGeometry(QRect(attri->getAttriValue("positionX").toInt(),
-                       attri->getAttriValue("positionY").toInt(),
-                       attri->getAttriValue("width").toInt(),
-                       attri->getAttriValue("height").toInt()
-                       ));
+//     setGeometry(QRect(attri->getAttriValue("positionX").toInt(),
+//                       attri->getAttriValue("positionY").toInt(),
+//                       attri->getAttriValue("width").toInt(),
+//                       attri->getAttriValue("height").toInt()
+//                       ));
+    move(attri->getAttriValue("positionX").toInt(),attri->getAttriValue("positionY").toInt());
+    setWidth(attri->getAttriValue("width").toInt());
+    setHeight(attri->getAttriValue("height").toInt());
      setModuleName(attri->getName());
-     setText(attri->getAttriValue("height").toString());
+     setText(attri->getAttriValue("text").toString());
      m_textColor.setRgb(attri->getAttriValue("textColor").toInt());
      setTextColor(m_textColor);
      setModuleType(ItemType(attri->getAttriValue("itemType").toInt()));
@@ -56,10 +59,10 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
 void PanelWidgetBase::saveCfg(PAttriArray &attri)
 {
   //基本参数
-  attri->setAttribute("positionX",rect().x());
-  attri->setAttribute("positionY",rect().y());
-  attri->setAttribute("width",rect().width());
-  attri->setAttribute("height",rect().height());
+  attri->setAttribute("positionX",pos().x());
+  attri->setAttribute("positionY",pos().y());
+  attri->setAttribute("width",width());
+  attri->setAttribute("height",height());
   attri->setName(m_moduleName);
   attri->setAttribute("text",m_text);
   attri->setAttribute("textColor",m_textColor.rgb());

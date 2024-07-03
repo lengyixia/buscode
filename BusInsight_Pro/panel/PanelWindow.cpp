@@ -22,6 +22,11 @@ const QList<PanelWidgetBase *> &PanelWindow::getAllPanelItem() const
     return ui->graphicsView_panel->getAllModule();
 }
 
+DropableGraphicsView *PanelWindow::getPanelView() const
+{
+    return ui->graphicsView_panel;
+}
+
 void PanelWindow::initToolBar()
 {
     const int size = qApp->style()->pixelMetric(QStyle::PM_SmallIconSize);
