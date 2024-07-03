@@ -31,7 +31,6 @@ DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *paren
     setAcceptDrops(true);
     initUI();
 
-
     m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
     m_configWidget->hide();
     m_configWidget->panelDisbale();
@@ -74,7 +73,7 @@ void DropableGraphicsView::addItem()
 
 void DropableGraphicsView::updateSigValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
 {
-    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "change value test";
 }
 
 void DropableGraphicsView::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
@@ -448,6 +447,8 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
             QMap<QString, QMultiHash<QString, PanelWidgetBase*>> &idMap = it.value();
             for (auto idIt = idMap.begin(); idIt != idMap.end(); ++idIt) {
                 QMultiHash<QString, PanelWidgetBase*> &multiHash = idIt.value();
+
+
                 // 查找并移除每个 QMultiHash 中的 item
                 for (auto multiHashIt = multiHash.begin(); multiHashIt != multiHash.end();) {
                     if (multiHashIt.value() == item) {
@@ -463,6 +464,8 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
                 } else {
                     ++idIt;
                 }
+
+                if(idMap.isEmpty()) break;
             }
             // 如果 ID 层级的表已经为空，移除频道层级的条目
             if (idMap.isEmpty()) {
@@ -470,6 +473,8 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
             } else {
                 ++it;
             }
+
+            if(m_formTable.isEmpty()) break;
         }
 
         mp_scene->removeItem(mp_scene->focusItem());
