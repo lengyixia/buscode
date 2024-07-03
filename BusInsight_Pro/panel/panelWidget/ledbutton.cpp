@@ -77,6 +77,7 @@ void LEDButton::setvalue(const SigValueInfo &sigvalue)
     qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "phyvalue : " << sigvalue.phyValue;
     qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "rawvalue : "<< sigvalue.rawValue;
 
+
 }
 
 void LEDButton::updateAppearanceBySignal(const signalInfo &signal)

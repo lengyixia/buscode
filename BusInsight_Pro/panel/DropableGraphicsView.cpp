@@ -72,14 +72,19 @@ void DropableGraphicsView::addItem()
     //static_cast<PanelScene *>(mp_scene.data())->addNode(proxyWidget);
 }
 
+<<<<<<< HEAD
 const QList<PanelWidgetBase *> &DropableGraphicsView::getAllPanelItems() const
 {
     return ItemList;
 }
 
 void DropableGraphicsView::updateSigValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
+=======
+void DropableGraphicsView::sendModuleValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
+>>>>>>> 744193e159dce1195e5e3cf1bfab03c82396671f
 {
-    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
+    sabug<<"sigValue:"<<sigValue;
+    //qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "change value test";
 }
 
 void DropableGraphicsView::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
@@ -298,9 +303,10 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
     case (int)ItemType::ProgressBar:
     {
         auto item=new ProgressBar();
-        initConnect(item);
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
@@ -311,6 +317,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
@@ -321,6 +328,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
@@ -331,6 +339,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
@@ -341,6 +350,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
@@ -350,6 +360,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
@@ -359,6 +370,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
@@ -368,6 +380,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
@@ -377,6 +390,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
@@ -386,6 +400,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
@@ -395,6 +410,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
+        m_moduleList.append(item);
         event->acceptProposedAction();
         break;
     }
@@ -462,6 +478,8 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
             QMap<QString, QMultiHash<QString, PanelWidgetBase*>> &idMap = it.value();
             for (auto idIt = idMap.begin(); idIt != idMap.end(); ++idIt) {
                 QMultiHash<QString, PanelWidgetBase*> &multiHash = idIt.value();
+
+
                 // 查找并移除每个 QMultiHash 中的 item
                 for (auto multiHashIt = multiHash.begin(); multiHashIt != multiHash.end();) {
                     if (multiHashIt.value() == item) {
@@ -477,6 +495,8 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
                 } else {
                     ++idIt;
                 }
+
+                if(idMap.isEmpty()) break;
             }
             // 如果 ID 层级的表已经为空，移除频道层级的条目
             if (idMap.isEmpty()) {
@@ -484,12 +504,14 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
             } else {
                 ++it;
             }
-        }
 
+            if(m_formTable.isEmpty()) break;
+        }
+        m_moduleList.removeAll(widget);
         mp_scene->removeItem(mp_scene->focusItem());
         sabug<<"m_formTable:"<<m_formTable;
     });
 
-    connect(widget, &PanelWidgetBase::sigValueChanged, this, &DropableGraphicsView::updateSigValue);
+    connect(widget, &PanelWidgetBase::sigValueChanged, this, &DropableGraphicsView::sendModuleValue);
     connect(widget, &PanelWidgetBase::signalBand, this, &DropableGraphicsView::onSignalBand);
 }

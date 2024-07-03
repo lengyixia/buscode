@@ -94,3 +94,9 @@ void AnalogGauge::updateAppearanceBySignal(const signalInfo &signal)
     ui->widget->setUnit(signal.m_unit);
     ui->widget->repaint();
 }
+
+void AnalogGauge::setvalue(const SigValueInfo &value)
+{
+    ui->widget->setValue(value.phyValue);
+    ui->widget->setUnit(value.unit);
+}
