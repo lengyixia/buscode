@@ -6,7 +6,7 @@
 
 #include "panelWidget/lcd.h"
 #include "panelWidget/clock.h"
-
+#include"panelWidget/checkbox.h"
 #include"AnalogGauge.h"
 
 #include<GlobalDefine.h>
@@ -280,6 +280,18 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
            break;
        }
 
+        case (int)ModuleType::CheckBox:
+       {
+           auto item=new CheckBox();
+           m_lastNewItem = mp_scene->addWidget(item);
+           m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+           connect(item,&CheckBox::removeItem,[&]()
+           {
+               mp_scene->removeItem(mp_scene->focusItem());
+           });
+           event->acceptProposedAction();
+           break;
+       }
     default:
     {
         sawarn<<"unknow type.";

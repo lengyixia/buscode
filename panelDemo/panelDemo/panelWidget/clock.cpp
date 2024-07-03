@@ -88,7 +88,8 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
    editor->insertSplitLine(tr("Mode"));
    editor->editStr(tr("CurrentTime"),"display");
    editor->editStr(tr("Timer"),"display");
-   editor->editInt(tr("Timing"),0);
+   editor->insertSplitLine(tr("Timing"));
+   editor->editInt(tr("delayedstart"),0);
 }
 //本地时间
 void Clock::timeshow(int &time)
@@ -130,7 +131,7 @@ void Clock::timingshow(int &timing)
     sabug<<"收到的值:"<<timing;
     d=timing;
     timingout->start(1);
-    m_timerIsRunning=false;
+    t_timerIsRunning=false;
 }
 
 void Clock::mousePressEvent(QMouseEvent *event)

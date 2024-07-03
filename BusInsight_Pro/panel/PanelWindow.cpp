@@ -67,6 +67,9 @@ void PanelWindow::initDockWidget()
     auto clockcontrol=new QTreeWidgetItem(QStringList()<<tr("Clock"),(int)ItemType::Clock);
     ui->treeWidget->topLevelItem(1)->insertChild(0,clockcontrol);
 
+    auto checkbox=new QTreeWidgetItem(QStringList()<<tr("Check Box"),(int)ItemType::CheckBox);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,checkbox);
+
     auto button=new QTreeWidgetItem(QStringList()<<tr("Button"),(int)ItemType::Button);
     ui->treeWidget->topLevelItem(1)->insertChild(0,button);
 

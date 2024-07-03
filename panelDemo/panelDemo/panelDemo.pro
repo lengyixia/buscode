@@ -31,6 +31,7 @@ SOURCES += \
     panelWidget/PanelWidgetBase.cpp \
     panelWidget/Picture.cpp \
     panelWidget/ProgressBar.cpp \
+    panelWidget/checkbox.cpp \
     panelWidget/clock.cpp \
     panelWidget/edge.cpp \
     panelWidget/lcd.cpp \
@@ -52,6 +53,7 @@ HEADERS += \
     panelWidget/PanelWidgetBase.h \
     panelWidget/Picture.h \
     panelWidget/ProgressBar.h \
+    panelWidget/checkbox.h \
     panelWidget/clock.h \
     panelWidget/edge.h \
     panelWidget/lcd.h \
@@ -66,6 +68,7 @@ FORMS += \
     panelWidget/ComboBox.ui \
     panelWidget/Picture.ui \
     panelWidget/ProgressBar.ui \
+    panelWidget/checkbox.ui \
     panelWidget/clock.ui \
     panelWidget/lcd.ui \
     panelWidget/ledbutton.ui

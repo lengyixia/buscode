@@ -6,9 +6,9 @@ enum class ModuleType
     ComboBox,
     LED,
     Picture,
-
     LCD,
     Clock,
+    CheckBox,
 AnalogGauge
 
 };

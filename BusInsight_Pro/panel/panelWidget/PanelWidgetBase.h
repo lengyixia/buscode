@@ -39,6 +39,7 @@ public:
     virtual void loadCfg(const PAttriArray &attri);
     virtual void saveCfg(PAttriArray& attri);
 
+
 public slots:
     void setModuleName(const QString &moduleName);
     virtual void setText(const QString &text);
@@ -66,6 +67,7 @@ protected:
     virtual void mouseReleaseEvent(QMouseEvent *event) ;
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
     virtual void updateAppearanceBySignal(const signalInfo &signal);
+
     void setModuleType(ItemType type);
 
 signals:

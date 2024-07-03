@@ -1,7 +1,7 @@
 #pragma once
 #include"PanelWidgetBase.h"
 #include <QWidget>
-
+#include<lasaLog.h>
 namespace Ui {
 class Button;
 }

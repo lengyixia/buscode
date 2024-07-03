@@ -9,6 +9,7 @@
 #include"groupbox.h"
 #include"Picture.h"
 #include"panelWidget/clock.h"
+#include"panelWidget/checkbox.h"
 #include"AnalogGauge.h"
 #include"ledbutton.h"
 #include"StaticText.h"
@@ -390,6 +391,17 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         event->acceptProposedAction();
         break;
     }
+
+        case (int)ItemType::CheckBox:
+        {
+            auto item=new CheckBox();
+            m_lastNewItem = mp_scene->addWidget(item);
+            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+            initConnect(item);
+            m_moduleList.append(item);
+            event->acceptProposedAction();
+            break;
+        }
     case (int)ItemType::Button:
     {
         auto item=new Button();
