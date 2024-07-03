@@ -79,7 +79,6 @@ const QList<PanelWidgetBase *> &DropableGraphicsView::getAllPanelItems() const
 }
 
 void DropableGraphicsView::sendModuleValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
-
 {
     sabug<<"sigValue:"<<sigValue;
     //qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "change value test";

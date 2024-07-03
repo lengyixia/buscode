@@ -40,12 +40,9 @@ public:
     bool operator==(const PanelWidgetBase &item);
 
 
-//    virtual void setvalue(const SigValueInfo&){}
-
     /// @date: 2024.07.03 change by mahg
     /// @brief:把参数写入到配置文件
     virtual void saveCfg(PAttriArray& attri);
-
 
 
 public slots:
@@ -54,7 +51,7 @@ public slots:
     virtual void setTextColor(const QColor &textColor){m_textColor = textColor;}
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
-    virtual void setvalue(const SigValueInfo&){};
+    virtual void setvalue(const SigValueInfo&){}
 
 private slots:
     void openPanelSiganelSelect();
@@ -77,10 +74,8 @@ protected:
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
     virtual void updateAppearanceBySignal(const signalInfo &signal);
 
-
     void setModuleType(ItemType type);
 
-    void setModuleType(ModuleType type);
 
 
 signals:

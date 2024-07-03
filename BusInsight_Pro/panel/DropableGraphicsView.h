@@ -52,8 +52,6 @@ private:
     bool m_isDragEnter=false;
 
     QList<PanelWidgetBase*> ItemList;
-
-
     //通信
     QMap<QString ,QMap<QString ,QMultiHash<QString, PanelWidgetBase*>>> m_formTable; //<通道,<id,<信号，组件>>>
     QMap<QString ,QMap<QString ,std::shared_ptr<BusDataFrame>>> m_cacheMap; //<通道，<id,BusDataFrame>>
