@@ -19,6 +19,7 @@
 #include"appmessagebox.h"
 #include"Button.h"
 #include"TextEditor.h"
+#include"projectobject.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -40,7 +41,6 @@ DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *paren
     //100ms刷新一次
     m_timer.setInterval(100);
     connect(&m_timer, &QTimer::timeout, this, &DropableGraphicsView::processCachedData);
-    m_timer.start();
 
     //连接接收数据的信号
     connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&DropableGraphicsView::onDataFrameReadyRead);
@@ -75,8 +75,38 @@ void DropableGraphicsView::addItem()
 
 void DropableGraphicsView::sendModuleValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
 {
+    //信号修改
     sabug<<"sigValue:"<<sigValue;
-    //qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "change value test";
+    if(!isRunning()) return;
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vName);
+    if(!network) return;
+    auto sig = network->findSignalByName(sigName);
+    if(!sig) return;
+
+    bool ok;
+    double value = sigValue.toDouble(&ok);
+    double rawValue = 0;
+    if(ok)
+    {
+        rawValue = sig->physicalToRawValue(value);
+    }else
+    {
+        QString sigText = sigValue;
+        int pos = sigText.indexOf(']');
+        if(pos != -1) sigText = sigText.mid(pos+1);
+        sig->getValueDescriptionValue(sigText,rawValue);
+    }
+
+    QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
+    for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)
+    {
+        if(pmsg->getChnName() == vName && pmsg->getId() == msgId)
+        {
+            sig->encode((uint8_t*)pmsg->getMessageRef().data(),rawValue);
+            //为了刷新对应的界面
+            emit AppSingleton<ProjectObject>::instance().updateMsgModel(pmsg,true);
+        }
+    }
 }
 
 void DropableGraphicsView::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
@@ -131,9 +161,33 @@ void DropableGraphicsView::processCachedData()
     }
 }
 
+void DropableGraphicsView::sigSendBand(const QString &chnName, quint32 id)
+{
+    if(!m_signal.contains(id))
+    {
+        m_configWidget->addMessage(chnName,id);
+        m_signal[id].append(chnName);
+    }
+}
+
 const QList<PanelWidgetBase *>& DropableGraphicsView::getAllModule() const
 {
     return m_moduleList;
+}
+
+void DropableGraphicsView::startTimer(bool enable)
+{
+    if(enable)
+    {
+        m_running = true;
+        m_timer.start();    //待考虑启动时发送更新一遍信号值
+        m_configWidget->penelEnable();
+    }else
+    {
+        m_running = false;
+        m_timer.stop();
+        m_configWidget->panelDisbale();
+    }
 }
 
 void DropableGraphicsView::mousePressEvent(QMouseEvent *event)
@@ -382,6 +436,9 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
         auto item=new Button();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+
+        //编辑部件，增加帧创建信号
+        connect(item,&PanelWidgetBase::sigSendBand,this,&DropableGraphicsView::sigSendBand);
         initConnect(item);
         m_moduleList.append(item);
         event->acceptProposedAction();
