@@ -2,6 +2,8 @@
 #include"PanelPropertyEditorDialog.h"
 #include"GlobalDefine.h"
 #include"channel.h"
+#include"framedata.h"
+#include "utils.h"
 #include"DropableGraphicsView.h"//加了会编译报错
 #include<QTimer>
 #include<QWidget>
@@ -31,6 +33,8 @@ public:
     void setSigInfo(signalInfo sig) {m_sig = sig;}
     bool operator==(const PanelWidgetBase &item);
 
+    virtual void setvalue(const SigValueInfo&){};
+
 public slots:
     void setModuleName(const QString &moduleName);
     virtual void setText(const QString &text);
@@ -59,12 +63,13 @@ protected:
     virtual void mouseReleaseEvent(QMouseEvent *event) ;
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
     virtual void updateAppearanceBySignal(const signalInfo &signal);
+
     void setModuleType(ModuleType type);
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item);
     void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
-    void signalBand(const QString &signame,PanelWidgetBase* item);
+    void signalBand(const QString &chnName,const QString &idstr,const QString &signame,PanelWidgetBase* item);
 
 };
 

@@ -34,15 +34,26 @@ LEDButton::~LEDButton()
 
 void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
-    PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("Appearance"));
-    editor->editColor(tr("LED Color On"),QColor(255, 255, 0),tr("Yellow"),true);
-    editor->editColor(tr("LED Color Off"),QColor(128, 128, 128),tr("Gray"),true);
-    editor->insertSplitLine(tr("Settings"));
-    editor->editStr(tr("Off Value"),"0");
-    editor->editStr(tr("On Value"),"1");
-    editor->insertSplitLine(tr("Symbol"));
-    editor->editStr(tr("symbol"),"1");
+    PanelWidgetBase::addPropToEditor(editor);    
+    if(!m_sig.m_sigName.isEmpty())
+    {
+        editor->insertSplitLine(tr("Appearance"));
+        int colorIndex = 0;
+        for(auto item : m_sig.m_valueList)
+        {
+            editor->editColor(item, colorList[colorIndex], "", true);
+            colorIndex = (colorIndex + 1) % colorList.size();
+        }
+    }
+    else
+    {
+        editor->insertSplitLine(tr("Appearance"));
+        editor->editColor(tr("LED Color On"),QColor(255, 255, 0),tr("Yellow"),true);
+        editor->editColor(tr("LED Color Off"),QColor(128, 128, 128),tr("Gray"),true);
+        editor->insertSplitLine(tr("Settings"));
+        editor->editStr(tr("Off Value"),"0");
+        editor->editStr(tr("On Value"),"1");
+    }
 }
 
 void LEDButton::setText(const QString &text)
@@ -58,6 +69,19 @@ void LEDButton::setTextColor(const QColor &color)
     auto palette=ui->groupBox->palette();
     palette.setColor(QPalette::WindowText,color);
     ui->groupBox->setPalette(palette);
+
+}
+
+void LEDButton::setvalue(const SigValueInfo &sigvalue)
+{
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "phyvalue : " << sigvalue.phyValue;
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "rawvalue : "<< sigvalue.rawValue;
+
+
+}
+
+void LEDButton::updateAppearanceBySignal(const signalInfo &signal)
+{
 
 }
 

@@ -11,7 +11,8 @@ enum class ModuleType
     StaticText,
     Clock,
     GroupBox,
-    Button
+    Button,
+    TextEditor
 };
 
 enum class LineType

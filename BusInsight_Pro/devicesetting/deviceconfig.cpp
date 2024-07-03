@@ -807,7 +807,7 @@ void DeviceConfig::queryIpSetting()
 
         wb_int8_t mask;
         ret = wbGetIPV6Address((const wb_int8_t *)curDevName.toUtf8().constData(),TestedIp,len,&mask);
-        ui->lineEdit_4->setText(TestedIp);
+        ui->lineEdit_4->setText(QString(TestedIp).toUpper());
         ui->lineEdit_5->setText(QString::number(mask));
 
         wb_uint16_t id;
@@ -815,8 +815,9 @@ void DeviceConfig::queryIpSetting()
         ui->lineEdit_6->setText(QString::number(id));
 
         ret = wbGetTestedDeviceIPV6Ip((const wb_int8_t *)curDevName.toUtf8().constData(),TestedIp,len,&mask);
-        ui->lineEdit_2->setText(TestedIp);
+        ui->lineEdit_2->setText(QString(TestedIp).toUpper());
         ui->lineEdit_3->setText(QString::number(mask));
+
     }
     else
     {
@@ -888,7 +889,7 @@ void DeviceConfig::configureIpSetting()
         strncpy(testedIp,qPrintable(ipString), sizeof(testedIp));
         ret = wbSetTestedDeviceIPV6Ip(devName.toLatin1().data(),testedIp,mask);
 
-        wb_uint16_t id = ui->lineEdit_3->text().toInt();
+        wb_uint16_t id = ui->checkBox->isChecked() ? ui->lineEdit_6->text().toInt() : 0;
         ret = wbSetVlanId(devName.toLatin1().data(),id);
     }
 }
@@ -2699,6 +2700,20 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << (int)speed;
         qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << (int)mode;
     }
+
+    //获取eth ipv6地址
+    {
+        char TestedIp[100];
+        wb_uint16_t len = 100;
+        ret = wbGetEthIPV6Address(rChnName.toLatin1().data(),TestedIp,len);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+        }else
+        {
+            ui->lineEdit->setText(QString(TestedIp).toUpper());
+        }
+    }
 }
 
 void DeviceConfig::configureEthSettings()
@@ -2748,6 +2763,14 @@ void DeviceConfig::configureEthSettings()
         qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << (int)speed;
         qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << (int)mode;
         ret = wbSetEthChnMode(rChnName.toLatin1().data(),selfNegotiating,speed,mode);
+        if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+    }
+
+    {
+        char testedIp[100] = {0};
+        QString ipString =  ui->lineEdit->text();
+        strncpy(testedIp,qPrintable(ipString), sizeof(testedIp));
+        ret = wbSetEthIPV6Address(rChnName.toLatin1().data(),testedIp);
         if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
     }
 }
@@ -3238,6 +3261,49 @@ void DeviceConfig::showGateWaySettingItem()
     QRegExpValidator *ipValidator = new QRegExpValidator(ipRegex, ui->lineEdit_4);
     ui->lineEdit_4->setValidator(ipValidator);
     ui->lineEdit_2->setValidator(ipValidator);
+    ui->lineEdit->setValidator(ipValidator);
+
+
+    //vlan id 范围 0-fff
+    QRegExp hexRegExp("^[0-9A-Fa-f]{1,3}$");
+    QRegExpValidator *ipValidator1 = new QRegExpValidator(ipRegex, ui->lineEdit_6);
+    ui->lineEdit_6->setValidator(ipValidator1);
+
+    QObject::connect(ui->lineEdit_6, &QLineEdit::textChanged, [this]() {
+        QString text = ui->lineEdit_6->text();
+        bool ok;
+        int value = text.toInt(&ok, 16); // 以十六进制方式转换
+        if (ok && (value < 0 || value > 0xFFF)) {
+            ui->lineEdit_6->clear();
+        }
+    });
+
+    ui->lineEdit_6->setEnabled(false);
+
+    //mask 范围 0-128
+    QIntValidator *intValidator = new QIntValidator(0, 128, ui->lineEdit_5);
+    ui->lineEdit_5->setValidator(intValidator);
+    ui->lineEdit_3->setValidator(intValidator);
+
+    QObject::connect(ui->lineEdit_5, &QLineEdit::textChanged, [this]() {
+        QString text = ui->lineEdit_5->text();
+        bool ok;
+        int value = text.toInt(&ok);
+        if (ok && (value < 0 || value > 128)) {
+            // 如果转换成功但值超出范围，则清空输入
+            ui->lineEdit_5->clear();
+        }
+    });
+
+    QObject::connect(ui->lineEdit_3, &QLineEdit::textChanged, [this]() {
+        QString text = ui->lineEdit_3->text();
+        bool ok;
+        int value = text.toInt(&ok); // 以十进制方式转换
+        if (ok && (value < 0 || value > 128)) {
+            // 如果转换成功但值超出范围，则清空输入
+            ui->lineEdit_3->clear();
+        }
+    });
 }
 
 void DeviceConfig::hideGateWaySettingItem()
@@ -3248,4 +3314,12 @@ void DeviceConfig::hideGateWaySettingItem()
      ui->lineEdit_4->hide();
      ui->lineEdit_5->hide();
 
+}
+
+void DeviceConfig::on_checkBox_clicked(bool checked)
+{
+    ui->lineEdit_6->setEnabled(checked);
+
+    //不勾选默认为0
+    if(! checked) ui->lineEdit_6->setText("0");
 }

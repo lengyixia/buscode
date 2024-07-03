@@ -46,13 +46,14 @@ void PanelWidgetBase::openPanelSiganelSelect()
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
     if(!m_sig.m_sigName.isEmpty())
     {
-        emit signalBand(m_sig.m_sigName,this);
+        emit signalBand(m_sig.m_vname,
+                        Utils::Base::formatHexNum(m_sig.m_msgId),
+                        m_sig.m_sigName,this);
         updateAppearanceBySignal(m_sig);
         addPropToEditor((PanelPropertyEditorDialog *)sender());
     }
     //    emit sigValueChanged(sigInfo.m_msgId,sigInfo.m_vname,sigInfo.m_sigName,sigInfo.defaultText);
 }
-
 
 
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
@@ -120,10 +121,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
         editor->editStr(tr("Channel"),m_sig.m_vname,true);
         editor->editStr(tr("Name"),m_sig.m_sigName,true);
-        foreach(auto item,m_sig.m_valueList)
-        {
-            editor->editStr(tr("Value List"),item,true);
-        }
+        editor->showStrList(tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
         editor->editStr(tr("Unit"),m_sig.m_unit,true);
         editor->editStr(tr("Minimum"),QString::number(m_sig.m_minPhyValue,'f',6),true);
         editor->editStr(tr("Maximum"),QString::number(m_sig.m_maxPhyValue,'f',6),true);

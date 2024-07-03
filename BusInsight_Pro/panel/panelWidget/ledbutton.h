@@ -167,6 +167,8 @@ public:
         return m_m_value;
     }
 
+    void setvalue(const SigValueInfo&sigvalue) override;
+
 public slots:
     void setOnColor(QColor OnColor)
     {
@@ -184,9 +186,10 @@ public slots:
     }
 
 private slots:
-//    void openPanelSiganelSelect() override;
+
 
 private:
+    void updateAppearanceBySignal(const signalInfo &signal) override;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
 
 private slots:
@@ -201,6 +204,8 @@ private:
     QColor m_OffColor;
     QColor m_OnColor;
     QString m_m_value;
+
+    QList<QColor> colorList = { QColor("red"), QColor("green"), QColor("blue"), QColor("yellow"), QColor("gray"), QColor("black")};
 };
 
 

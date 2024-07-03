@@ -64,7 +64,7 @@ bool openBusEngine(){
 
 int main(int argc, char *argv[])
 {
-    qInstallMessageHandler(outputMessage);//安装日志输出函数
+   // qInstallMessageHandler(outputMessage);//安装日志输出函数
     QApplication a(argc, argv);
     openBusEngine();
     auto initRet{wbLibInit()};

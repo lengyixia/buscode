@@ -13,7 +13,6 @@ ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
     setModuleName(name);
     setText(name);
     setModuleType(ModuleType::ProgressBar);
-    ui->groupBox->setTitle(getText());
 }
 
 ProgressBar::~ProgressBar()

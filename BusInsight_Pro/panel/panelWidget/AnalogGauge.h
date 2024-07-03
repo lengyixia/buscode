@@ -22,6 +22,7 @@ public:
     void setTextColor(const QColor &color) override;
     QColor getTextColor() const;
 
+
 public slots:
     void setLowerRange(const int lowerRange);
     void setUpperRange(const int upperRange);

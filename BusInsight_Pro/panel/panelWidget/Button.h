@@ -27,6 +27,7 @@ public:
         return m_releasedValue;
     }
 
+
 public slots:
     void setPressedValue(const int &pressedValue)
     {
@@ -37,6 +38,9 @@ public slots:
     {
         m_releasedValue = releasedValue;
     }
+
+private slots:
+    void on_pushButton_clicked();
 
 private:
     Ui::Button *ui;

@@ -32,6 +32,7 @@ EcuWidget::EcuWidget(QWidget *parent)
     ui->tableWidget_ipData->setContextMenuPolicy(Qt::CustomContextMenu);
 
     initUi();
+    initConnect();
     loadSetting();
     initDevice();
     connect(&m_udpSocket,&QUdpSocket::readyRead,this,&EcuWidget::onUdpReadyRead);
@@ -57,6 +58,7 @@ EcuWidget::~EcuWidget()
 
 void EcuWidget::onGetNewDiagData(const QString &requestData)
 {
+    sabug<<"requestData:"<<requestData;
     ui->textBrowser_canData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toLatin1());
     ui->textBrowser_canData->update();
     ++m_canMessageCount;
@@ -99,6 +101,11 @@ void EcuWidget::initUi()
     setLineEditValidator(ui->lineEdit_eid);
     setLineEditValidator(ui->lineEdit_gid);
     setLineEditValidator(ui->lineEdit_furtherAction);
+}
+
+void EcuWidget::initConnect()
+{
+    connect(this,&EcuWidget::sigGetCanData,this,&EcuWidget::onGetNewDiagData);
 }
 
 void EcuWidget::setLineEditValidator(QLineEdit *lineEdit)
@@ -271,7 +278,10 @@ void EcuWidget::recvDoCanDataCallBack(wb_uint8_t* data, wb_uint16_t dataLen)
 {
     QByteArray byteArray{(char*)data,dataLen};
     //sabug<<"byteArray:"<<byteArray.toHex()<<"dataLen:"<<dataLen;
-    onGetNewDiagData(byteArray.toHex());
+    QString str(byteArray.toHex());
+    sabug<<"str:"<<str;
+    emit sigGetCanData(str);
+    //onGetNewDiagData(byteArray.toHex());
 }
 
 void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t *data, wb_uint16_t dataLen)
