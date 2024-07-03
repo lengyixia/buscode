@@ -17,6 +17,11 @@ PanelWindow::~PanelWindow()
     delete ui;
 }
 
+const QList<PanelWidgetBase *> & PanelWindow::getAllPanelItem() const
+{
+  return ui->graphicsView_panel->getAllPanelItems();
+}
+
 void PanelWindow::initToolBar()
 {
     const int size = qApp->style()->pixelMetric(QStyle::PM_SmallIconSize);
@@ -32,40 +37,40 @@ void PanelWindow::initToolBar()
 void PanelWindow::initDockWidget()
 {
     //edit module
-    auto comboBoxItem=new QTreeWidgetItem(QStringList()<<tr("ComboBox"),(int)ModuleType::ComboBox);
+    auto comboBoxItem=new QTreeWidgetItem(QStringList()<<tr("ComboBox"),(int)ItemType::ComboBox);
     ui->treeWidget->topLevelItem(0)->insertChild(0,comboBoxItem);
-    auto groupBoxItem = new QTreeWidgetItem(QStringList() << tr("GroupBox"),(int)ModuleType::GroupBox);
+    auto groupBoxItem = new QTreeWidgetItem(QStringList() << tr("GroupBox"),(int)ItemType::GroupBox);
     ui->treeWidget->topLevelItem(0)->insertChild(0,groupBoxItem);
 
     //display only module
-    auto progressBarItem=new QTreeWidgetItem(QStringList()<<tr("Progress Bar"),(int)ModuleType::ProgressBar);
+    auto progressBarItem=new QTreeWidgetItem(QStringList()<<tr("Progress Bar"),(int)ItemType::ProgressBar);
     ui->treeWidget->topLevelItem(1)->insertChild(0,progressBarItem);
 
-    auto ledDisplay = new QTreeWidgetItem(QStringList() << tr("LED"),(int)ModuleType::LED);
+    auto ledDisplay = new QTreeWidgetItem(QStringList() << tr("LED"),(int)ItemType::LED);
     ui->treeWidget->topLevelItem(1)->insertChild(0,ledDisplay);
 
-    auto pictureDisplay=new QTreeWidgetItem(QStringList()<<tr("Picture"),(int)ModuleType::Picture);
+    auto pictureDisplay=new QTreeWidgetItem(QStringList()<<tr("Picture"),(int)ItemType::Picture);
     ui->treeWidget->topLevelItem(1)->insertChild(0,pictureDisplay);
 
 
-    auto lcdDisplay=new QTreeWidgetItem(QStringList()<<tr("LCD"),(int)ModuleType::LCD);
+    auto lcdDisplay=new QTreeWidgetItem(QStringList()<<tr("LCD"),(int)ItemType::LCD);
     ui->treeWidget->topLevelItem(1)->insertChild(0,lcdDisplay);
 
     //    auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("AnalogGauge"),(int)ModuleType::AnalogGauge);
 
-    auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("Analog Gauge"),(int)ModuleType::AnalogGauge);
+    auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("Analog Gauge"),(int)ItemType::AnalogGauge);
     ui->treeWidget->topLevelItem(1)->insertChild(0,analogGauge);
 
-    auto staticText=new QTreeWidgetItem(QStringList()<<tr("Static Text"),(int)ModuleType::StaticText);
+    auto staticText=new QTreeWidgetItem(QStringList()<<tr("Static Text"),(int)ItemType::StaticText);
     ui->treeWidget->topLevelItem(1)->insertChild(0,staticText);
 
-    auto clockcontrol=new QTreeWidgetItem(QStringList()<<tr("Clock"),(int)ModuleType::Clock);
+    auto clockcontrol=new QTreeWidgetItem(QStringList()<<tr("Clock"),(int)ItemType::Clock);
     ui->treeWidget->topLevelItem(1)->insertChild(0,clockcontrol);
 
-    auto button=new QTreeWidgetItem(QStringList()<<tr("Button"),(int)ModuleType::Button);
+    auto button=new QTreeWidgetItem(QStringList()<<tr("Button"),(int)ItemType::Button);
     ui->treeWidget->topLevelItem(1)->insertChild(0,button);
 
-    auto textEditor=new QTreeWidgetItem(QStringList()<<tr("TextEditor"),(int)ModuleType::TextEditor);
+    auto textEditor=new QTreeWidgetItem(QStringList()<<tr("TextEditor"),(int)ItemType::TextEditor);
     ui->treeWidget->topLevelItem(1)->insertChild(0,textEditor);
 
     ui->treeWidget->expandAll();

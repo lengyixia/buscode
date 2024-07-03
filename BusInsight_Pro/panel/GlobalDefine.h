@@ -1,6 +1,6 @@
 #pragma once
 #include<QObject>
-enum class ModuleType
+enum class ItemType
 {
     ProgressBar=1,
     ComboBox,

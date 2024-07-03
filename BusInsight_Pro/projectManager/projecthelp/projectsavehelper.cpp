@@ -751,6 +751,27 @@ void ProjectSaveHelper::saveDiagnoseWindow()
     }
 }
 
+void ProjectSaveHelper::savePanelWindow()
+{
+    PModule module = ProjectManager::instance()->creatModule("PanelWindow",NoTypeModule);
+    for(int i =0;i<m_panelList.size();++i)
+    {
+        const QString pageName=m_panelList[i]->windowTitle();
+        PAttriArray pageArray = module->creatAttribudeArray(pageName);
+        saveWorkWindowGeometry(pageArray,m_panelList[i]);
+
+        //panel中所有模块
+        auto list = m_panelList[i]->getAllPanelItem();
+
+        for(int j =0;j<list.size();++j)
+        {
+            auto &&sig=list.at(j);
+            auto child=pageArray->addChild(sig->getModuleName());
+            sig->saveCfg(child);
+        }
+    }
+}
+
 void ProjectSaveHelper::saveWorkWindowGeometry(PAttriArray &array,QWidget *w)
 {
     QStringList geometryList = m_workWindowManager.getWindowInfoToStringList(m_workAreaList,w);

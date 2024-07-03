@@ -20,6 +20,7 @@ public:
     explicit DropableGraphicsView(QWidget *parent = nullptr);
     void initUI();
     void addItem();
+    const QList<PanelWidgetBase*>& getAllPanelItems()const;
 
 public slots:
     void updateSigValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
@@ -50,6 +51,8 @@ private:
     Edge *drag_edge;
     GraphicItem *drag_start_item;
     bool m_isDragEnter=false;
+
+    QList<PanelWidgetBase*> ItemList;
 
     //通信
     QMap<QString ,QMap<QString ,QMultiHash<QString, PanelWidgetBase*>>> m_formTable; //<通道,<id,<信号，组件>>>
