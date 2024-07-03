@@ -251,6 +251,7 @@ void PanelPropertyEditorDialog::editEnum(const QString &propName,
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, propItem);
+
     //第二列
     auto comboBox=new QComboBox(ui->tableWidget);
     foreach(auto item,valueMap.keys())
@@ -260,6 +261,32 @@ void PanelPropertyEditorDialog::editEnum(const QString &propName,
     //comboBox->addItems(displayValueList);
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,comboBox);
     comboBox->setCurrentText(curValue);
+    connect(comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),[=](int curIndex)
+    {
+        mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),
+                               comboBox->itemData(curIndex).toInt());
+    });
+}
+
+void PanelPropertyEditorDialog::editColorEnum(const QString &propName, const QColor &color, const QString curValue, const QStringList &valueList)
+{
+    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
+    //第一列
+    auto propItem=new QTableWidgetItem(propName);
+    propItem->setData(Qt::UserRole,propName);
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+    QPixmap pixmap(16, 16); // 创建一个16x16的像素图
+    pixmap.fill(color); // 填充颜色
+    QIcon icon(pixmap);
+    propItem->setIcon(icon);
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, propItem);
+
+    //第二列
+    auto comboBox=new QComboBox(ui->tableWidget);
+    comboBox->addItems(valueList);
+    comboBox->setCurrentText(curValue);
+    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,comboBox);
     connect(comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),[=](int curIndex)
     {
         mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),
