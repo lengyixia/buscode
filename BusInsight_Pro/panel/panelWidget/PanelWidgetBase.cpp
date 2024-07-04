@@ -111,7 +111,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
     {
         m_isMousePress = true;
         m_mousePoint = event->pos();
-        return event->accept();
+        //return event->accept();
     }
     if(event->button()==Qt::RightButton)
     {

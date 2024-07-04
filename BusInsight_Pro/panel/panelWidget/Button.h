@@ -52,5 +52,7 @@ private:
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     int m_pressedValue=1;
     int m_releasedValue=0;
+protected:
+    bool eventFilter(QObject* watched,QEvent* event) override;
 };
 

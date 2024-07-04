@@ -13,6 +13,7 @@ Button::Button(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::Button);
+   // ui->pushButton->installEventFilter(this);
 }
 
 Button::~Button()
@@ -22,16 +23,16 @@ Button::~Button()
 
 void Button::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    ui->pushButton->setText(text);
     PanelWidgetBase::setText(text);
 }
 
 void Button::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->groupBox->palette();
-    palette.setColor(QPalette::WindowText,color);
-    ui->groupBox->setPalette(palette);
+    auto palette=ui->pushButton->palette();
+    palette.setColor(QPalette::ButtonText,color);
+    ui->pushButton->setPalette(palette);
 }
 
 void Button::loadCfg(const PAttriArray &attri)
@@ -61,6 +62,12 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
 }
 
+bool Button::eventFilter(QObject *watched, QEvent *event)
+{
+    watched->event(event);
+    parent()->event(event);
+}
+
 void Button::on_pushButton_clicked()
 {
 
@@ -70,7 +77,7 @@ void Button::on_pushButton_pressed()
 {
     if(!m_sig.m_sigName.isEmpty())
     {
-       emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_pressedValue,10)) ;
+        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_pressedValue,10)) ;
     }
 }
 
@@ -78,6 +85,6 @@ void Button::on_pushButton_released()
 {
     if(!m_sig.m_sigName.isEmpty())
     {
-       emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue,10)) ;
+        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue,10)) ;
     }
 }
