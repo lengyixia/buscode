@@ -86,6 +86,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
     if(!m_sig.m_sigName.isEmpty())
     {
+        setText(m_sig.m_sigName);
         updateAppearanceBySignal(m_sig);
         addPropToEditor((PanelPropertyEditorDialog *)sender());
     }
@@ -159,13 +160,10 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editColor(tr("Text Color"),m_textColor);
     //signal
     editor->insertSplitLine(tr("Signal Setting"));
-   // editor->editStr(tr("Signal"),"door");
     editor->editStrByChose(tr("Signal"),m_sig.m_sigName,true,false);
-    editor->editStrByChose(tr("lala"),m_sig.m_sigName);
     if(!m_sig.m_sigName.isEmpty())
     {
         editor->editStr(tr("Channel"),m_sig.m_vname,true);
-        //editor->editStr(tr("Name"),m_sig.m_sigName,true);
         editor->showStrList(tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
         editor->editStr(tr("Unit"),m_sig.m_unit,true);
         editor->editStr(tr("Minimum"),QString::number(m_sig.m_minPhyValue,'f',6),true);
@@ -173,7 +171,6 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->editStr(tr("Default"),QString::number(m_sig.defaultValue,'f',6),true);
         editor->editStr(tr("Default Text"),m_sig.defaultText,true);
     }
-
 }
 
 void PanelWidgetBase::updateAppearanceBySignal(const signalInfo &signal)

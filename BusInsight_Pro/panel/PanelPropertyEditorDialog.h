@@ -32,6 +32,10 @@ public:
     void editStr(const QString &propName,
                  const QString &value,
                  bool displayOnly=false);
+    void editStrByChose(const QString &propName,
+                        const QString &value,
+                        const bool &isSignal=false,
+                        const bool &hideLabel=true);
     void editColor(const QString &propName,
                    const QColor originalValue,
                    const QString &colorName="",
@@ -49,7 +53,7 @@ public:
 
     void insertSplitLine(const QString &lineName);
     void editFont(const QString &propName,const QFont originalValue);
-    void editStrByChose(const QString &propName,const QString &value,const bool &isSignal=false,const bool &hideLabel=true);
+
     void clearContent();
 
 signals:
