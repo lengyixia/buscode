@@ -36,34 +36,41 @@ void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Gear"));
-    QStringList gearValues = maplist;
-    QStringList gearNames =
-    {
-            tr("First gear"),
-            tr("Second gear"),
-            tr("Third gear"),
-            tr("Fourth gear"),
-            tr("Fifth gear"),
-            tr("Sixth gear"),
-    };
+    QStringList gearValues = str;
+    QStringList gearNames =number;
     ui->comboBox->clear();
     gearMap.clear();
-        for (int i = 0; i<qMin(gearNames.size(), gearValues.size()); ++i)
-        {
-            gearMap[gearNames.at(i)] = gearValues.at(i);
-            editor->editStr(gearNames.at(i), gearValues.at(i),true);
-            ui->comboBox->addItem(gearNames.at(i));
-        }
-        if(!m_sig.m_sigName.isEmpty())
-            emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
-        sabug<<gearMap;
+    for (int i = 0; i<gearValues.size(); ++i)
+    {
+        gearMap[gearNames.at(i)] = gearValues.at(i);
+        editor->editStr(gearNames.at(i), gearValues.at(i),true);
+        ui->comboBox->addItem(gearNames.at(i));
+    }
+    if(!m_sig.m_sigName.isEmpty())
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+    sabug<<gearMap;
 }
 
 void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
 {
+    number.clear();
+    str.clear();
+    maplist=signal.m_valueList;
+    sabug<<maplist;
+    for (int i=0;i<maplist.size();++i)
+    {       QString item=maplist.at(i);
+        int endIndex = item.indexOf(']');
+        if (endIndex != -1) {
+            // 提取数字部分（包括'['但不包括']'）
+            QString numberPart = item.mid(1, endIndex - 1);
+            // 提取字符串部分（']'之后的部分）
+            QString stringPart = item.mid(endIndex + 1);
+            // 将结果添加到列表中
+            number.append(numberPart);
+            str.append(stringPart);
+        }
+    }
 
-   maplist=signal.m_valueList;
-   sabug<<maplist;
 }
 
 void ComboBox::onComboBoxTextChanged()

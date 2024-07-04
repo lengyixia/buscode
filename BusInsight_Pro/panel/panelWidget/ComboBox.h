@@ -25,6 +25,8 @@ private:
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     QStringList maplist;
+    QStringList number;
+    QStringList str;
     QMap<QString, QString> gearMap;
 private slots:
     void onComboBoxTextChanged();
