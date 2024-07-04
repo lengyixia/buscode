@@ -15,7 +15,6 @@ ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
 
     setModuleType(ItemType::ProgressBar,signalType::signalAll);
     setOrientation(0);//defaul horizontal
-
 }
 
 ProgressBar::~ProgressBar()

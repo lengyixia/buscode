@@ -422,7 +422,7 @@ void PanelPropertyEditorDialog::editStrByChose(const QString &propName, const QS
     layout->addWidget(colorButton);
     auto cellWidget=new QWidget;
     cellWidget->setLayout(layout);
-    if(propName=="Signal")
+    if(propName=="Signal" || propName=="Signal Group")
     {
         connect(colorButton,&QPushButton::clicked,[=]()
         {
