@@ -14,31 +14,42 @@ public:
 
     //返回SignalInfo
     signalInfo getAllSignalInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
+    QList<signalInfo> getSignalGroupInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
     signalInfo getAllSignalInfo(const Channel &chn);
 
     void fillSignalInfo(signalInfo &sigInfo,QString vname, QString signame, quint32 id);
 
-    void showEsPanelSiganelDisDialog(ItemType type);
-    void setItemsVisibility(int column, bool visible);
-    void setItemAndChildrenVisibility(QStandardItem *item, bool visible);
+    void showEsPanelSiganelDisDialog(signalType type);
+    void setItemsVisibility(int column, bool visible, QString visibleName);
+    void setItemAndChildrenVisibility(QStandardItem *item, bool visible, QString visibleName);
+    void setAllChildrenVisibility(QStandardItem *item, bool visible,QString visibleName);
+    void setItemVisibilityFlags(QStandardItem *item, bool visible);
 
 protected:
     StateMap buildModels() override;
 
 private:
+    //can...
     void createCanMessageDispersedItem(QStandardItem *chnNameItem);
     void createCanMessageSimulationItem(QStandardItem *chnNameItem);
     void createCanMessageSigGroupItem(QStandardItem *chnNameItem);
     void createCanSignalItem(QStandardItem *chnNameItem);
 
+    //把模拟，离散量信号汇总到一起
+    void createCanMessageItem(QStandardItem *chnNameItem);
+
+    //flexray...
     void createFxrMessageDispersedItem(QStandardItem *chnNameItem);
     void createFxrMessageSimulationItem(QStandardItem *chnNameItem);
     void createFxrMessageSigGroupItem(QStandardItem *chnNameItem);
     void createFxrSignalItem(QStandardItem *chnNameItem);
 
-    signalInfo getAllResult();
+    void createFrxMessageItem(QStandardItem *chnNameItem);
 
-    ItemType m_type;
+    signalInfo getAllResult();
+    QList<signalInfo> getSignalGroup();
+
+    signalType m_type;
 };
 
 #endif // PANELSIGANALDISPLAYDIALOG_H

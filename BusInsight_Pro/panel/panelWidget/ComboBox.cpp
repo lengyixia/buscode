@@ -15,14 +15,9 @@ ComboBox::ComboBox(QWidget *parent) :
     auto name=tr("ComboBox")+QString::number(cm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::ComboBox);
+    setModuleType(ItemType::ComboBox,signalType::signalDiscrete);
     ui->groupBox->setTitle(getText());
-    ui->comboBox->addItem("First gear");
-    ui->comboBox->addItem("Second gear");
-    ui->comboBox->addItem("Third gear");
-    ui->comboBox->addItem("Fourth gear");
-    ui->comboBox->addItem("Fifth gear");
-//    connect(ui->comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),this,&ComboBox::onComboBoxIndexChanged);
+    connect(ui->comboBox,&QComboBox::textActivated,this,&ComboBox::onComboBoxTextChanged);
 }
 
 void ComboBox::setText(const QString &text)
@@ -41,21 +36,47 @@ void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Gear"));
-    QStringList gearValues = {
-            "Value1", // 一档的值
-            "Value2", // 二档的值
-            "Value3", // 三档的值
-            "Value4", // 四档的值
-            "Value5"  // 五档的值
-        };
-        QStringList gearNames = {
-            tr("First gear"),
-            tr("Second gear"),
-            tr("Third gear"),
-            tr("Fourth gear"),
-            tr("Fifth gear")
-        };
-        for (int i = 0; i < gearNames.size(); ++i) {
-            editor->editStr(gearNames.at(i), gearValues.at(i));
+    QStringList gearValues = str;
+    QStringList gearNames =number;
+    ui->comboBox->clear();
+    gearMap.clear();
+    for (int i = 0; i<gearValues.size(); ++i)
+    {
+        gearMap[gearNames.at(i)] = gearValues.at(i);
+        editor->editStr(gearNames.at(i), gearValues.at(i),true);
+        ui->comboBox->addItem(gearNames.at(i));
+    }
+    if(!m_sig.m_sigName.isEmpty())
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+    sabug<<gearMap;
+}
+
+void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
+{
+    number.clear();
+    str.clear();
+    maplist=signal.m_valueList;
+    sabug<<maplist;
+    for (int i=0;i<maplist.size();++i)
+    {       QString item=maplist.at(i);
+        int endIndex = item.indexOf(']');
+        if (endIndex != -1) {
+            // 提取数字部分（包括'['但不包括']'）
+            QString numberPart = item.mid(1, endIndex - 1);
+            // 提取字符串部分（']'之后的部分）
+            QString stringPart = item.mid(endIndex + 1);
+            // 将结果添加到列表中
+            number.append(numberPart);
+            str.append(stringPart);
         }
+    }
+
+}
+
+void ComboBox::onComboBoxTextChanged()
+{
+    if(!m_sig.m_sigName.isEmpty())
+    {
+       emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,gearMap[ui->comboBox->currentText()]) ;
+    }
 }

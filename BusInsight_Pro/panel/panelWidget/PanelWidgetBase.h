@@ -59,6 +59,7 @@ private:
     QString m_text;
     QColor m_textColor;
     ItemType m_ItemType;
+    signalType m_signalType;
 
 protected:
     signalInfo m_sig;
@@ -68,7 +69,7 @@ protected:
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
     virtual void updateAppearanceBySignal(const signalInfo &signal);
 
-    void setModuleType(ItemType type);
+    void setModuleType(ItemType type,signalType sigSelectType);
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item);

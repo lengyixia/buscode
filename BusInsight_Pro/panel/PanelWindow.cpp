@@ -46,6 +46,8 @@ void PanelWindow::initDockWidget()
     ui->treeWidget->topLevelItem(0)->insertChild(0,comboBoxItem);
     auto groupBoxItem = new QTreeWidgetItem(QStringList() << tr("GroupBox"),(int)ItemType::GroupBox);
     ui->treeWidget->topLevelItem(0)->insertChild(0,groupBoxItem);
+    auto button=new QTreeWidgetItem(QStringList()<<tr("Button"),(int)ItemType::Button);
+    ui->treeWidget->topLevelItem(0)->insertChild(0,button);
 
     //display only module
     auto progressBarItem=new QTreeWidgetItem(QStringList()<<tr("Progress Bar"),(int)ItemType::ProgressBar);
@@ -74,9 +76,6 @@ void PanelWindow::initDockWidget()
 
     auto checkbox=new QTreeWidgetItem(QStringList()<<tr("Check Box"),(int)ItemType::CheckBox);
     ui->treeWidget->topLevelItem(1)->insertChild(0,checkbox);
-
-    auto button=new QTreeWidgetItem(QStringList()<<tr("Button"),(int)ItemType::Button);
-    ui->treeWidget->topLevelItem(1)->insertChild(0,button);
 
     auto textEditor=new QTreeWidgetItem(QStringList()<<tr("TextEditor"),(int)ItemType::TextEditor);
     ui->treeWidget->topLevelItem(1)->insertChild(0,textEditor);

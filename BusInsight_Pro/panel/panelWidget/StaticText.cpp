@@ -12,7 +12,7 @@ StaticText::StaticText(QWidget *parent) :
     auto name=tr("StaticText")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::StaticText);
+    setModuleType(ItemType::StaticText,signalType::noSiganl);
 }
 
 StaticText::~StaticText()

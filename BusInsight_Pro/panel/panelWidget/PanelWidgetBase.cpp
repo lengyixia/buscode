@@ -14,9 +14,10 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
 
 }
 
-void PanelWidgetBase::setModuleType(ItemType type)
+void PanelWidgetBase::setModuleType(ItemType type,signalType sigType)
 {
     m_ItemType=type;
+    m_signalType=sigType;
 }
 
 void PanelWidgetBase::setModuleName(const QString &moduleName)
@@ -49,7 +50,7 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
      setText(attri->getAttriValue("text").toString());
      m_textColor.setRgb(attri->getAttriValue("textColor").toInt());
      setTextColor(m_textColor);
-     setModuleType(ItemType(attri->getAttriValue("itemType").toInt()));
+     setModuleType(ItemType(attri->getAttriValue("itemType").toInt()),signalType(attri->getAttriValue("signalType").toInt()));
 
      //信号参数
      m_sig.m_sigName=attri->getAttriValue("bindSignal").toInt();
@@ -67,6 +68,7 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
   attri->setAttribute("text",m_text);
   attri->setAttribute("textColor",m_textColor.rgb());
   attri->setAttribute("itemType",(int)m_ItemType);
+  attri->setAttribute("signalType",(int)m_signalType);
 
   //信号参数
   attri->setAttribute("bindSignal",m_sig.m_sigName);
@@ -80,7 +82,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
     flag = DbDisplayDialog::kCanFlag;
     auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags()|Qt::WindowStaysOnTopHint);
-    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(m_ItemType);
+    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(m_signalType);
     m_sig.reset();
     m_sig = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
