@@ -42,12 +42,12 @@ void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Gear"));
     QStringList gearValues = {
-            "Value1", // 一档的值
-            "Value2", // 二档的值
-            "Value3", // 三档的值
-            "Value4", // 四档的值
-            "Value5"  // 五档的值
-        };
+        "Value1", // 一档的值
+        "Value2", // 二档的值
+        "Value3", // 三档的值
+        "Value4", // 四档的值
+        "Value5"  // 五档的值
+    };
         QStringList gearNames = {
             tr("First gear"),
             tr("Second gear"),
