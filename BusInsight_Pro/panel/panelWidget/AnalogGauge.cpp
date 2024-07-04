@@ -14,7 +14,7 @@ AnalogGauge::AnalogGauge(QWidget *parent) :
     auto name=tr("Analog Gauge")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::AnalogGauge);
+    setModuleType(ItemType::AnalogGauge,signalType::signalAll);
     ui->groupBox->setTitle(name);
 }
 

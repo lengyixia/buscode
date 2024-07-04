@@ -9,7 +9,10 @@ GroupBox::GroupBox(QWidget *parent) :
     ui->setupUi(this);
     ++sm_widgetCount;
     PanelWidgetBase::setModuleName(tr("GroupBox"));
-    setText(tr("Description")+QString::number(sm_widgetCount));
+    auto name=(tr("GroupBox")+QString::number(sm_widgetCount));
+    setModuleName(name);
+    setText(name);
+    setModuleType(ItemType::GroupBox,signalType::signalGroup);
 }
 
 GroupBox::~GroupBox()

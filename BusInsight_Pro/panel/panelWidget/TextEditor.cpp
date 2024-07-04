@@ -11,7 +11,7 @@ TextEditor::TextEditor(QWidget *parent) :
     auto name=tr("TextEditor")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::TextEditor);
+    setModuleType(ItemType::TextEditor,signalType::noSiganl);
 }
 
 TextEditor::~TextEditor()

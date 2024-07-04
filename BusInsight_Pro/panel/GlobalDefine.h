@@ -1,5 +1,7 @@
 #pragma once
 #include<QObject>
+#define DYColor QColor(0,128,128)
+
 enum class ItemType
 {
     ProgressBar=1,
@@ -52,9 +54,11 @@ struct sigInfo{
 };
 
 enum signalType{
-  signalContinuous,
-  signalDiscrete,
-  signalGroup
+  signalContinuous, //只显示模拟量
+  signalDiscrete,   //只显示离散量
+  signalGroup,      //groupbox专属
+  signalAll,   //模拟量，离散量都显示
+  noSiganl
 };
 
 struct signalInfo

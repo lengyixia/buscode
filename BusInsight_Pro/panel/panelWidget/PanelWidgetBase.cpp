@@ -14,9 +14,10 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
 
 }
 
-void PanelWidgetBase::setModuleType(ItemType type)
+void PanelWidgetBase::setModuleType(ItemType type,signalType sigType)
 {
     m_ItemType=type;
+    m_signalType=sigType;
 }
 
 void PanelWidgetBase::setModuleName(const QString &moduleName)
@@ -49,7 +50,7 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
      setText(attri->getAttriValue("text").toString());
      m_textColor.setRgb(attri->getAttriValue("textColor").toInt());
      setTextColor(m_textColor);
-     setModuleType(ItemType(attri->getAttriValue("itemType").toInt()));
+     setModuleType(ItemType(attri->getAttriValue("itemType").toInt()),signalType(attri->getAttriValue("signalType").toInt()));
 
      //信号参数
      m_sig.m_sigName=attri->getAttriValue("bindSignal").toInt();
@@ -67,6 +68,7 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
   attri->setAttribute("text",m_text);
   attri->setAttribute("textColor",m_textColor.rgb());
   attri->setAttribute("itemType",(int)m_ItemType);
+  attri->setAttribute("signalType",(int)m_signalType);
 
   //信号参数
   attri->setAttribute("bindSignal",m_sig.m_sigName);
@@ -80,12 +82,13 @@ void PanelWidgetBase::openPanelSiganelSelect()
     flag = DbDisplayDialog::kCanFlag;
     auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags()|Qt::WindowStaysOnTopHint);
-    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(m_ItemType);
+    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(m_signalType);
     m_sig.reset();
     m_sig = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
     if(!m_sig.m_sigName.isEmpty())
     {
+        setText(m_sig.m_sigName);
         updateAppearanceBySignal(m_sig);
         addPropToEditor((PanelPropertyEditorDialog *)sender());
     }
@@ -151,12 +154,18 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->setWindowIcon(QIcon(":/ICON/addSignal.png"));
     editor->setWindowTitle(m_text);
     editor->clearContent();
-    editor->insertSplitLine(tr("Signal"));
-    editor->editStr(tr("Signal"),"door");
+    //basic
+    editor->insertSplitLine(tr("Basic Settings"));
+    editor->editInt(tr("Width"),width(),10,20);
+    editor->editInt(tr("Height"),height(),10,20);
+    editor->editStr(tr("Text"),m_text);
+    editor->editColor(tr("Text Color"),m_textColor);
+    //signal
+    editor->insertSplitLine(tr("Signal Setting"));
+    editor->editStrByChose(tr("Signal"),m_sig.m_sigName,true,false);
     if(!m_sig.m_sigName.isEmpty())
     {
         editor->editStr(tr("Channel"),m_sig.m_vname,true);
-        editor->editStr(tr("Name"),m_sig.m_sigName,true);
         editor->showStrList(tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
         editor->editStr(tr("Unit"),m_sig.m_unit,true);
         editor->editStr(tr("Minimum"),QString::number(m_sig.m_minPhyValue,'f',6),true);
@@ -164,11 +173,6 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->editStr(tr("Default"),QString::number(m_sig.defaultValue,'f',6),true);
         editor->editStr(tr("Default Text"),m_sig.defaultText,true);
     }
-    editor->insertSplitLine(tr("BasicSettings"));
-    editor->editInt(tr("Width"),width(),10,20);
-    editor->editInt(tr("Height"),height(),10,20);
-    editor->editStr(tr("Text"),m_text);
-    editor->editColor(tr("Text Color"),m_textColor);
 }
 
 void PanelWidgetBase::updateAppearanceBySignal(const signalInfo &signal)
