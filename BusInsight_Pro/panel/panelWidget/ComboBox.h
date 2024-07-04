@@ -2,6 +2,9 @@
 #include"PanelWidgetBase.h"
 #include <QWidget>
 #include<QComboBox>
+#include"lasaLog.h"
+#include<QMap>
+#include<QStringList>
 namespace Ui {
 class ComboBox;
 }
@@ -20,8 +23,10 @@ private:
     Ui::ComboBox *ui;
     static int cm_widgetCount;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
-
+    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    QStringList maplist;
+    QMap<QString, QString> gearMap;
 private slots:
-//    void onComboBoxIndexChanged();
+    void onComboBoxTextChanged();
 };
 

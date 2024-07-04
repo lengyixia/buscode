@@ -17,12 +17,7 @@ ComboBox::ComboBox(QWidget *parent) :
     setText(name);
     setModuleType(ItemType::ComboBox);
     ui->groupBox->setTitle(getText());
-    ui->comboBox->addItem("First gear");
-    ui->comboBox->addItem("Second gear");
-    ui->comboBox->addItem("Third gear");
-    ui->comboBox->addItem("Fourth gear");
-    ui->comboBox->addItem("Fifth gear");
-//    connect(ui->comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),this,&ComboBox::onComboBoxIndexChanged);
+    connect(ui->comboBox,&QComboBox::textActivated,this,&ComboBox::onComboBoxTextChanged);
 }
 
 void ComboBox::setText(const QString &text)
@@ -41,21 +36,40 @@ void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Gear"));
-    QStringList gearValues = {
-        "Value1", // 一档的值
-        "Value2", // 二档的值
-        "Value3", // 三档的值
-        "Value4", // 四档的值
-        "Value5"  // 五档的值
-    };
-        QStringList gearNames = {
+    QStringList gearValues = maplist;
+    QStringList gearNames =
+    {
             tr("First gear"),
             tr("Second gear"),
             tr("Third gear"),
             tr("Fourth gear"),
-            tr("Fifth gear")
-        };
-        for (int i = 0; i < gearNames.size(); ++i) {
-            editor->editStr(gearNames.at(i), gearValues.at(i));
+            tr("Fifth gear"),
+            tr("Sixth gear"),
+    };
+    ui->comboBox->clear();
+    gearMap.clear();
+        for (int i = 0; i<qMin(gearNames.size(), gearValues.size()); ++i)
+        {
+            gearMap[gearNames.at(i)] = gearValues.at(i);
+            editor->editStr(gearNames.at(i), gearValues.at(i),true);
+            ui->comboBox->addItem(gearNames.at(i));
         }
+        if(!m_sig.m_sigName.isEmpty())
+            emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+        sabug<<gearMap;
+}
+
+void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
+{
+
+   maplist=signal.m_valueList;
+   sabug<<maplist;
+}
+
+void ComboBox::onComboBoxTextChanged()
+{
+    if(!m_sig.m_sigName.isEmpty())
+    {
+       emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,gearMap[ui->comboBox->currentText()]) ;
+    }
 }
