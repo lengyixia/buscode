@@ -12,7 +12,7 @@ Button::Button(QWidget *parent) :
     auto name=tr("Button")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::Button);
+    setModuleType(ItemType::Button,signalType::signalAll);
 }
 
 Button::~Button()

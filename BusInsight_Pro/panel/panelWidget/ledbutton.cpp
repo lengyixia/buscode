@@ -23,7 +23,7 @@ LEDButton::LEDButton(QWidget *parent) :
     auto name=tr("LED")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::LED);
+    setModuleType(ItemType::LED,signalType::signalDiscrete);
     ui->groupBox->setTitle(getText());
 }
 
