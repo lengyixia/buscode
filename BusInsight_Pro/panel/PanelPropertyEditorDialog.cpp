@@ -4,6 +4,7 @@
 #include "panelsiganaldisplaydialog.h"
 #include"lasaLog.h"
 #include"BoolEditor.h"
+#include"GlobalDefine.h"
 #include<QTableWidgetItem>
 #include<QPushButton>
 #include<QColorDialog>
@@ -12,6 +13,7 @@
 #include<QFileDialog>
 #include<QPixmap>
 #include<QFontDialog>
+#include<QLabel>
 
 PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     QDialog(),
@@ -127,13 +129,23 @@ void PanelPropertyEditorDialog::editStr(const QString &propName,
     //第二列
     if(propName==tr("Signal"))
     {
+        auto signalText=new QLabel(tr("bibilailai"));
+        signalText->setSizePolicy(QSizePolicy(QSizePolicy::Preferred,QSizePolicy::Preferred));
         auto colorButton=new QPushButton(tr("Chose"),ui->tableWidget);
+        colorButton->setSizePolicy(QSizePolicy(QSizePolicy::Preferred,QSizePolicy::Preferred));
+        auto layout=new QHBoxLayout;
+        layout->setMargin(0);
+        layout->setSpacing(0);
+        layout->addWidget(signalText);
+        layout->addWidget(colorButton);
+        auto cellWidget=new QWidget;
+        cellWidget->setLayout(layout);
         connect(colorButton,&QPushButton::clicked,[=]()
         {
             emit openPanelSiganelSelect();
 
         });
-        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
+        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,cellWidget);
     }
     else if(propName==tr("Image"))
     {
@@ -243,14 +255,25 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
     else
     {
         auto colorButton=new QPushButton(tr("Chose"),ui->tableWidget);
+        QPixmap pixmap(16, 16); // 创建一个16x16的像素图
+        pixmap.fill(originalValue); // 填充颜色
+        QIcon icon(pixmap);
+        colorButton->setIcon(icon);
         connect(colorButton,&QPushButton::clicked,[=]()
         {
             QColorDialog colorDialog(originalValue);
             colorDialog.setWindowFlags(colorDialog.windowFlags()|Qt::WindowStaysOnTopHint);
             colorDialog.setWindowTitle(propName);
             colorDialog.move(QCursor::pos());
-            colorDialog.exec();
-            mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),colorDialog.selectedColor());
+            if(colorDialog.exec()==QDialog::Accepted)
+            {
+                QPixmap pixmap(16, 16); // 创建一个16x16的像素图
+                pixmap.fill(colorDialog.selectedColor()); // 填充颜色
+                QIcon icon(pixmap);
+                colorButton->setIcon(icon);
+                mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),colorDialog.selectedColor());
+            }
+
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
     }
@@ -301,7 +324,7 @@ void PanelPropertyEditorDialog::editColorEnum(const QString &propName, const QCo
     //第二列
     auto comboBox=new QComboBox(ui->tableWidget);
     comboBox->addItems(valueList);
-//    comboBox->setCurrentText(curValue);
+    //    comboBox->setCurrentText(curValue);
     comboBox->setCurrentIndex(curValue.toInt());
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,comboBox);
     connect(comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),[=](int curIndex)
@@ -331,7 +354,8 @@ void PanelPropertyEditorDialog::insertSplitLine(const QString &lineName)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     QTableWidgetItem *item = new QTableWidgetItem(lineName);
-    item->setBackground(QBrush(QColor(211, 211, 211))); // 浅灰色 (RGB: 211, 211, 211)
+    item->setBackground(QBrush(DYColor));
+    item->setForeground(QBrush(Qt::white));
     // 设置为不可选中、不可编辑、不可启用
     item->setFlags(item->flags()&
                    ~Qt::ItemIsSelectable&
@@ -339,6 +363,12 @@ void PanelPropertyEditorDialog::insertSplitLine(const QString &lineName)
                    ~Qt::ItemIsEnabled);
     // 设置这个单元格到第一列
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, item);
+    auto font=item->font();
+    auto pointSize=font.pointSize()+3;
+    sabug<<"pixelSize:"<<pointSize;
+    font.setPointSize(pointSize);
+    font.setBold(true);
+    item->setFont(font);
     // 合并这一行的所有列单元格
     ui->tableWidget->setSpan(ui->tableWidget->rowCount()-1, 0, 1, ui->tableWidget->columnCount());
 }
@@ -360,15 +390,60 @@ void PanelPropertyEditorDialog::editFont(const QString &propName, const QFont or
         fontDialog.setWindowFlags(fontDialog.windowFlags()|Qt::WindowStaysOnTopHint);
         fontDialog.setWindowTitle(propName);
         fontDialog.move(QCursor::pos());
-        fontDialog.exec();
-        mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),fontDialog.selectedFont());
+        if(fontDialog.exec()==QDialog::Accepted)
+        {
+            mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),fontDialog.selectedFont());
+        }
     });
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
 }
 
+void PanelPropertyEditorDialog::editStrByChose(const QString &propName, const QString &value,const bool &isSignal,const bool &hideLabel)
+{
+    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
+    //第一列
+    auto propItem=new QTableWidgetItem(propName);
+    propItem->setData(Qt::UserRole,propName);
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
+    //第二列
+    auto layout=new QHBoxLayout;
+    layout->setMargin(0);
+    layout->setSpacing(0);
+    if(!hideLabel)
+    {
+        auto signalText=new QLabel(value);
+        signalText->setSizePolicy(QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred));
+        layout->addWidget(signalText);
+    }
+    auto colorButton=new QPushButton(tr("Chose"),ui->tableWidget);
+    colorButton->setSizePolicy(QSizePolicy(QSizePolicy::Preferred,QSizePolicy::Preferred));
+    layout->addWidget(colorButton);
+    auto cellWidget=new QWidget;
+    cellWidget->setLayout(layout);
+    if(propName=="Signal")
+    {
+        connect(colorButton,&QPushButton::clicked,[=]()
+        {
+            emit openPanelSiganelSelect();
+        });
+    }
+    else
+    {
+        connect(colorButton,&QPushButton::clicked,[=]()
+        {
+            auto tmp=propName;
+            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),1);
+        });
+    }
+
+    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,cellWidget);
+}
+
 void PanelPropertyEditorDialog::clearContent()
 {
-   // ui->tableWidget->clear();
+    // ui->tableWidget->clear();
     while (ui->tableWidget->rowCount()>0)
     {
         ui->tableWidget->removeRow(ui->tableWidget->rowCount()-1);
@@ -390,13 +465,13 @@ void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *ite
 //    if ((row == 7 || row == 8) && column == 1) // 确保只在值单元格双击时弹出对话框
 //    {
 //        QTableWidgetItem *valueItem = ui->tableWidget->item(row, column);
-        
+
 //        QColor value;
 //        auto colorDialog=new QColorDialog(value);
 //        colorDialog->move(QCursor::pos());
 //        colorDialog->exec();
 //        auto promColor=colorDialog->selectedColor();
-        
+
 //        QPixmap pixmap(16, 16); // 创建一个16x16的像素图
 //        pixmap.fill(promColor); // 填充颜色
 //        QIcon icon(pixmap);

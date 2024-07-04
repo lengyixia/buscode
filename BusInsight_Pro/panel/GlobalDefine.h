@@ -1,5 +1,7 @@
 #pragma once
 #include<QObject>
+#define DYColor QColor(0,128,128)
+
 enum class ItemType
 {
     ProgressBar=1,

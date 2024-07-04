@@ -151,12 +151,21 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->setWindowIcon(QIcon(":/ICON/addSignal.png"));
     editor->setWindowTitle(m_text);
     editor->clearContent();
-    editor->insertSplitLine(tr("Signal"));
-    editor->editStr(tr("Signal"),"door");
+    //basic
+    editor->insertSplitLine(tr("Basic Settings"));
+    editor->editInt(tr("Width"),width(),10,20);
+    editor->editInt(tr("Height"),height(),10,20);
+    editor->editStr(tr("Text"),m_text);
+    editor->editColor(tr("Text Color"),m_textColor);
+    //signal
+    editor->insertSplitLine(tr("Signal Setting"));
+   // editor->editStr(tr("Signal"),"door");
+    editor->editStrByChose(tr("Signal"),m_sig.m_sigName,true,false);
+    editor->editStrByChose(tr("lala"),m_sig.m_sigName);
     if(!m_sig.m_sigName.isEmpty())
     {
         editor->editStr(tr("Channel"),m_sig.m_vname,true);
-        editor->editStr(tr("Name"),m_sig.m_sigName,true);
+        //editor->editStr(tr("Name"),m_sig.m_sigName,true);
         editor->showStrList(tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
         editor->editStr(tr("Unit"),m_sig.m_unit,true);
         editor->editStr(tr("Minimum"),QString::number(m_sig.m_minPhyValue,'f',6),true);
@@ -164,11 +173,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->editStr(tr("Default"),QString::number(m_sig.defaultValue,'f',6),true);
         editor->editStr(tr("Default Text"),m_sig.defaultText,true);
     }
-    editor->insertSplitLine(tr("BasicSettings"));
-    editor->editInt(tr("Width"),width(),10,20);
-    editor->editInt(tr("Height"),height(),10,20);
-    editor->editStr(tr("Text"),m_text);
-    editor->editColor(tr("Text Color"),m_textColor);
+
 }
 
 void PanelWidgetBase::updateAppearanceBySignal(const signalInfo &signal)

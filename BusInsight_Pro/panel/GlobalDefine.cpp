@@ -23,3 +23,4 @@ void signalInfo::printSignalInfo()
       <<"m_maxPhyValue:"<<m_maxPhyValue<<"defaultValue:"<<defaultValue
      <<"defaultText:"<<defaultText;
 }
+
