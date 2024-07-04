@@ -12,7 +12,10 @@ ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
     auto name=tr("ProgressBar")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
+
     setModuleType(ItemType::ProgressBar,signalType::signalAll);
+    setOrientation(0);//defaul horizontal
+
 }
 
 ProgressBar::~ProgressBar()
@@ -38,23 +41,36 @@ void ProgressBar::setTextColor(const QColor &color)
 
 void ProgressBar::setValuePos(int alignment)
 {
-    switch (alignment)
-    {
-    case 0:
-    {
-        ui->progressBar->setAlignment(Qt::AlignRight);
-        break;
-    }
-    case 1:
-    {
-        ui->progressBar->setAlignment(Qt::AlignHCenter);
-        break;
-    }
-    default:
-    {
-        sawarn<<"unknow type";
-    }
-    }
+//    switch (alignment)
+//    {
+//    case 0:
+//    {
+//        //ui->progressBar->setAlignment(Qt::AlignRight);
+//        ui->progressBar->setStyleSheet("border:none");
+//        ui->progressBar->setStyleSheet("text-align: top;");
+
+//        break;
+//    }
+//    case 1:
+//    {
+//        //ui->progressBar->setAlignment(Qt::AlignHCenter);
+//        ui->progressBar->setStyleSheet("border:none");
+//        ui->progressBar->setStyleSheet("text-align: right;");
+
+//        break;
+//    }
+//    case 2:
+//    {
+//        //ui->progressBar->setAlignment(Qt::AlignHCenter);
+//        ui->progressBar->setStyleSheet("border:none");
+//        ui->progressBar->setStyleSheet("text-align: bottom;");
+//        break;
+//    }
+//    default:
+//    {
+//        sawarn<<"unknow type";
+//    }
+//    }
 }
 
 int ProgressBar::getValuePos() const
@@ -69,11 +85,19 @@ void ProgressBar::setOrientation(int orientation)
     case 0:
     {
         ui->progressBar->setOrientation(Qt::Horizontal);
+        ui->progressBar->setStyleSheet("border:none");
+        auto colorStr=color2String(m_indicatorColor,"RGB");
+        auto qss="QProgressBar::chunk { background-color:"+colorStr+";}";
+        ui->progressBar->setStyleSheet(qss);
         break;
     }
     case 1:
     {
         ui->progressBar->setOrientation(Qt::Vertical);
+        ui->progressBar->setStyleSheet("border:none");
+        auto colorStr=color2String(m_indicatorColor,"RGB");
+        auto qss="QProgressBar::chunk { background-color:"+colorStr+";}";
+        ui->progressBar->setStyleSheet(qss);
         break;
     }
     default:
@@ -101,12 +125,16 @@ int ProgressBar::getDecimalPlace() const
 
 void ProgressBar::setIndicatorColor(const QColor &color)
 {
-    ui->progressBar->setBackgroundRole(QPalette::Window);
-    auto palette=ui->progressBar->palette();
-    palette.setBrush(QPalette::Window,color);
-    palette.setColor(QPalette::Window,color);
-    ui->progressBar->setPalette(palette);
-    ui->progressBar->repaint();
+    auto colorStr=color2String(color,"RGB");
+    auto qss="QProgressBar::chunk { background-color:"+colorStr+";}";
+    sabug<<"qss:"<<qss;
+    ui->progressBar->setStyleSheet(qss);
+//    ui->progressBar->setBackgroundRole(QPalette::Window);
+//    auto palette=ui->progressBar->palette();
+//    palette.setBrush(QPalette::Window,color);
+//    palette.setColor(QPalette::Window,color);
+//    ui->progressBar->setPalette(palette);
+//    ui->progressBar->repaint();
     m_indicatorColor=color;
 }
 

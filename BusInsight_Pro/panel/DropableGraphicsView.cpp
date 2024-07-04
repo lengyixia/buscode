@@ -397,6 +397,7 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
     });
 
     connect(widget, &PanelWidgetBase::sigValueChanged, this, &DropableGraphicsView::sendModuleValue);
+    connect(widget, &PanelWidgetBase::sigSendBand, this, &DropableGraphicsView::sigSendBand);
 }
 
 PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
@@ -513,6 +514,7 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         auto item=new Button();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+
         initConnect(item);
         m_moduleList.append(item);
         return item;
