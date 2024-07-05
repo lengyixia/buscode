@@ -27,6 +27,8 @@ public:
     {
         return m_rotationAngle;
     }
+    virtual void loadCfg(const PAttriArray &attri) override;
+    virtual void saveCfg(PAttriArray& attri) override;
 
 public slots:
     void setBackgroundColor(QColor backgroundColor);

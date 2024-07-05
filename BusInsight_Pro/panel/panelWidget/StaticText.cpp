@@ -40,6 +40,32 @@ int StaticText::getTextAlign() const
     return ui->label->alignment();
 }
 
+void StaticText::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+
+    m_backgroundColor.setRgb(attri->getAttriValue("backgroundColor").toInt());
+    setBackgroundColor(m_backgroundColor);
+    auto font=ui->label->font();
+    font.setPointSize(attri->getAttriValue("textFontPointSize").toInt());
+    font.setBold(attri->getAttriValue("textFontBold").toBool());
+    font.setFamily(attri->getAttriValue("textFontFamily").toString());
+    ui->label->setFont(font);
+    ui->label->setAlignment((Qt::Alignment)attri->getAttriValue("textAlignment").toInt());
+    m_rotationAngle=attri->getAttriValue("rotationAngle").toInt();
+}
+
+void StaticText::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
+    attri->setAttribute("backgroundColor",m_backgroundColor.rgb());
+    attri->setAttribute("textFontPointSize",ui->label->font().pointSize());
+    attri->setAttribute("textFontBold",ui->label->font().bold());
+    attri->setAttribute("textFontFamily",ui->label->font().family());
+    attri->setAttribute("textAlignment",(int)ui->label->alignment());
+    attri->setAttribute("rotationAngle",m_rotationAngle);
+}
+
 void StaticText::setBackgroundColor(QColor backgroundColor)
 {
     m_backgroundColor = backgroundColor;

@@ -30,6 +30,8 @@ public:
     int getDecimalPlace() const;
     void setIndicatorColor(const QColor &color);
     QColor getIndicatorColor() const;
+    virtual void loadCfg(const PAttriArray &attri) override;
+    virtual void saveCfg(PAttriArray& attri) override;
 
 private:
     Ui::ProgressBar *ui;
@@ -39,9 +41,12 @@ private:
     QPoint m_mousePoint;     // 鼠标当前位置点
     bool m_isMousePress;      // 鼠标是否按下
     float m_pi=3.1415926;
+    int m_orientation=0;
     QMap<QString,int> m_valuePosMap={{tr("Outside"),0},{tr("Inside"),1}};
     QMap<QString,int> m_orientationMap={{tr("Horizontal"),0},{tr("Vertical"),1}};
     inline QString color2String(const QColor &color,const QString &colorFormat);
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
+    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    void setvalue(const SigValueInfo& value) override;
 };
 

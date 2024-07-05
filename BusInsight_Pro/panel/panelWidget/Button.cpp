@@ -43,12 +43,9 @@ void Button::loadCfg(const PAttriArray &attri)
 
 void Button::saveCfg(PAttriArray &attri)
 {
-    qDebug()<<"PanelWidgetBase::saveCfg(attri);";
     PanelWidgetBase::saveCfg(attri);
-    qDebug()<<"attri->setAttribute(,m_pressedValue);";
     attri->setAttribute("pressedValue",m_pressedValue);
     attri->setAttribute("releasedValue",m_releasedValue);
-
 }
 
 void Button::addPropToEditor(PanelPropertyEditorDialog *editor)

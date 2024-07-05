@@ -15,7 +15,6 @@ ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
 
     setModuleType(ItemType::ProgressBar,signalType::signalAll);
     setOrientation(0);//defaul horizontal
-
 }
 
 ProgressBar::~ProgressBar()
@@ -143,6 +142,25 @@ QColor ProgressBar::getIndicatorColor() const
     return m_indicatorColor;
 }
 
+void ProgressBar::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+    setOrientation( attri->getAttriValue("orientation").toInt());
+    setDecimalPlace( attri->getAttriValue("decimalPlace").toInt());
+    m_indicatorColor.setRgb(attri->getAttriValue("indicatorColor").toInt());
+    setIndicatorColor(m_indicatorColor);
+    ui->progressBar->setValue(attri->getAttriValue("curValue").toInt());
+}
+
+void ProgressBar::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
+    attri->setAttribute("orientation",m_orientation);
+    attri->setAttribute("decimalPlace",m_decimalPlace);
+    attri->setAttribute("indicatorColor",m_indicatorColor.toRgb());
+    attri->setAttribute("curValue",ui->progressBar->value());
+}
+
 void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
@@ -150,6 +168,16 @@ void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editEnum(tr("Orientation"),tr("Horizontal"),m_orientationMap);
     editor->editInt(tr("Decimal Place"),m_decimalPlace,1,0,6);
     editor->editColor(tr("Indicator Color"),m_indicatorColor);
+}
+
+void ProgressBar::updateAppearanceBySignal(const signalInfo &signal)
+{
+    ui->progressBar->setRange(signal.m_minPhyValue,signal.m_maxPhyValue);
+}
+
+void ProgressBar::setvalue(const SigValueInfo &value)
+{
+    ui->progressBar->setValue(value.phyValue);
 }
 
 QString ProgressBar::color2String(const QColor &color, const QString &colorFormat)
