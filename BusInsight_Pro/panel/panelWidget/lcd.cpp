@@ -19,7 +19,7 @@ Lcd::Lcd(QWidget *parent) :
     setText(name);
     setModuleType(ItemType::LCD,signalType::signalAll);
     ui->groupBox->setTitle(getText());
-
+    ui->lcdNumber->setDigitCount(9);
 }
 
 void Lcd::setText(const QString &text)
@@ -53,9 +53,6 @@ void Lcd::setvalue(const SigValueInfo &value)
 
 void Lcd::numbershow(const int &place)
 {
-    //    ui->lcdNumber->display(qRound( m_pi* qPow(10.0, place)) / qPow(10.0, place));
-
-    ui->lcdNumber->setDigitCount(place+2);
     QString formattedString = QString::number(m_pi, 'f', place);
     double roundedValue = qRound(m_pi * qPow(10.0, place));
     if (roundedValue < INT_MAX && roundedValue > INT_MIN)

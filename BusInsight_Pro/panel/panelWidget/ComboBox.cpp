@@ -36,15 +36,15 @@ void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Gear"));
-    QStringList gearValues = str;
-    QStringList gearNames =number;
+    QStringList gearValues = number;
+    QStringList gearNames =str;
     ui->comboBox->clear();
     gearMap.clear();
     for (int i = 0; i<gearValues.size(); ++i)
     {
-        gearMap[gearNames.at(i)] = gearValues.at(i);
+        gearMap[maplist.at(i)] = gearValues.at(i);
         editor->editStr(gearNames.at(i), gearValues.at(i),true);
-        ui->comboBox->addItem(gearValues.at(i));
+        ui->comboBox->addItem(maplist.at(i));
     }
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
@@ -77,6 +77,6 @@ void ComboBox::onComboBoxTextChanged()
 {
     if(!m_sig.m_sigName.isEmpty())
     {
-       emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,ui->comboBox->currentText());
+       emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,gearMap[ui->comboBox->currentText()]);
     }
 }
