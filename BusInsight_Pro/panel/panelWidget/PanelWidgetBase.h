@@ -63,6 +63,7 @@ private:
 
 protected:
     signalInfo m_sig;
+    QMap<QString,QList<signalInfo>> m_groupBox;
     virtual void mouseMoveEvent(QMouseEvent *event) ;
     virtual void mousePressEvent(QMouseEvent *event) ;
     virtual void mouseReleaseEvent(QMouseEvent *event) ;

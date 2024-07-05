@@ -153,7 +153,7 @@ void PanelPropertyEditorDialog::editStr(const QString &propName,
         connect(pictureButton,&QPushButton::clicked,[=]()
         {
 
-            QString imagePath = QFileDialog::getOpenFileName(this,"Open Image File",QDir::currentPath(),"Images (*.png *.xpm *.jpg)");
+            QString imagePath = QFileDialog::getOpenFileName(this,tr("Open Image File"),QDir::currentPath(),tr("Images (*.png *.xpm *.jpg)"));
             auto tmp=propName;
             mp_module->setProperty(tmp.remove(' ').toLatin1().data(),imagePath);
 
@@ -422,7 +422,7 @@ void PanelPropertyEditorDialog::editStrByChose(const QString &propName, const QS
     layout->addWidget(colorButton);
     auto cellWidget=new QWidget;
     cellWidget->setLayout(layout);
-    if(propName=="Signal")
+    if(propName==tr("Signal Group") || propName==tr("Signal"))
     {
         connect(colorButton,&QPushButton::clicked,[=]()
         {
