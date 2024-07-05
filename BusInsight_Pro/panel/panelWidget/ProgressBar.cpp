@@ -113,7 +113,7 @@ int ProgressBar::getOrientation() const
 
 void ProgressBar::setDecimalPlace(const int &place)
 {
-    ui->progressBar->setFormat(QString("%1%").arg(QString::number(m_pi,'f',place)));
+    //ui->progressBar->setFormat(QString("%1%").arg(QString::number(m_pi,'f',place)));
     m_decimalPlace=place;
 }
 
@@ -174,6 +174,7 @@ void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 void ProgressBar::updateAppearanceBySignal(const signalInfo &signal)
 {
     ui->progressBar->setRange(signal.m_minPhyValue,signal.m_maxPhyValue);
+    ui->progressBar->setValue(signal.defaultValue);
 }
 
 void ProgressBar::setvalue(const SigValueInfo &value)

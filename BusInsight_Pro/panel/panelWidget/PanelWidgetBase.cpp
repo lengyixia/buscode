@@ -9,7 +9,7 @@
 #include<QGraphicsScene>
 
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
-    :QWidget(parent)
+    :QFrame(parent)
 {
 
 }
@@ -215,5 +215,16 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
 void PanelWidgetBase::updateAppearanceBySignal(const signalInfo &signal)
 {
     Q_UNUSED(signal);
+}
+
+void PanelWidgetBase::focusInEvent(QFocusEvent *event)
+{
+    QFrame::setFrameShape(Panel);
+    this->setStyleSheet("border-width:3px;border-color: rgb(85, 255, 0);");
+}
+
+void PanelWidgetBase::focusOutEvent(QFocusEvent *event)
+{
+    QFrame::setFrameShape(NoFrame);
 }
 
