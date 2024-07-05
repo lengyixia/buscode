@@ -31,7 +31,17 @@
      <number>0</number>
     </property>
     <item>
-     <widget class="DropableGraphicsView" name="graphicsView_panel"/>
+     <widget class="DropableGraphicsView" name="graphicsView_panel">
+      <property name="verticalScrollBarPolicy">
+       <enum>Qt::ScrollBarAsNeeded</enum>
+      </property>
+      <property name="horizontalScrollBarPolicy">
+       <enum>Qt::ScrollBarAsNeeded</enum>
+      </property>
+      <property name="sizeAdjustPolicy">
+       <enum>QAbstractScrollArea::AdjustToContents</enum>
+      </property>
+     </widget>
     </item>
    </layout>
   </widget>

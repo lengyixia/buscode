@@ -14,6 +14,7 @@
 #include<QPixmap>
 #include<QFontDialog>
 #include<QLabel>
+#include<QToolButton>
 
 PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     QDialog(),
@@ -417,9 +418,13 @@ void PanelPropertyEditorDialog::editStrByChose(const QString &propName, const QS
         signalText->setSizePolicy(QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred));
         layout->addWidget(signalText);
     }
-    auto colorButton=new QPushButton(tr("Chose"),ui->tableWidget);
-    colorButton->setSizePolicy(QSizePolicy(QSizePolicy::Preferred,QSizePolicy::Preferred));
+    auto colorButton=new QToolButton(ui->tableWidget);
+    colorButton->setText(tr("Chose"));
+    //colorButton->setMinimumWidth(colorButton->width()/2);
+    colorButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum,QSizePolicy::Preferred));
     layout->addWidget(colorButton);
+    layout->setStretch(0,1);
+    layout->setStretch(1,0);
     auto cellWidget=new QWidget;
     cellWidget->setLayout(layout);
     if(propName==tr("Signal Group") || propName==tr("Signal"))

@@ -6,7 +6,7 @@
 
 PanelScene::PanelScene(QObject *parent): QGraphicsScene(parent)
 {
-    setSceneRect(0,0,500,500);
+    //setSceneRect(0,0,500,500);
 }
 
 void PanelScene::addNode(QGraphicsItem *node)
