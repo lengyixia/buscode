@@ -126,7 +126,7 @@ void ProgressBar::setIndicatorColor(const QColor &color)
 {
     auto colorStr=color2String(color,"RGB");
     auto qss="QProgressBar::chunk { background-color:"+colorStr+";}";
-    sabug<<"qss:"<<qss;
+   // sabug<<"qss:"<<qss;
     ui->progressBar->setStyleSheet(qss);
 //    ui->progressBar->setBackgroundRole(QPalette::Window);
 //    auto palette=ui->progressBar->palette();
@@ -149,7 +149,7 @@ void ProgressBar::loadCfg(const PAttriArray &attri)
     setDecimalPlace( attri->getAttriValue("decimalPlace").toInt());
     m_indicatorColor.setRgb(attri->getAttriValue("indicatorColor").toInt());
     setIndicatorColor(m_indicatorColor);
-    sabug<<"m_indicatorColor:"<<m_indicatorColor;
+   // sabug<<"m_indicatorColor:"<<m_indicatorColor;
     ui->progressBar->setValue(attri->getAttriValue("curValue").toInt());
 }
 
