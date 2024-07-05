@@ -140,7 +140,6 @@
    <addaction name="action_Load"/>
    <addaction name="action_Save"/>
    <addaction name="action_Start"/>
-   <addaction name="actionClearAll"/>
   </widget>
   <action name="action_Load">
    <property name="icon">
@@ -178,11 +177,6 @@
    </property>
    <property name="toolTip">
     <string>Hide WidgetBar</string>
-   </property>
-  </action>
-  <action name="actionClearAll">
-   <property name="text">
-    <string>ClearAll</string>
    </property>
   </action>
   <action name="action_Save">

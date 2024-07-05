@@ -52,11 +52,12 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     tmp.reset();
     tmp.m_sigName=attri->getAttriValue("bindSignal").toString();
     tmp.m_vname=attri->getAttriValue("chnName").toString();
-    tmp.m_msgId=attri->getAttriValue("chnName").toUInt();
+    tmp.m_msgId=attri->getAttriValue("signalID").toUInt();
     m_sig.reset();
     AppSingleton<PanelSiganalDisplayDialog>::instance().fillSignalInfo(m_sig,tmp.m_vname,tmp.m_sigName,tmp.m_msgId);
     if(!m_sig.m_sigName.isEmpty())
     {
+        m_sig.printSignalInfo();
         updateAppearanceBySignal(m_sig);
     }
     else
