@@ -6,12 +6,15 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>89</width>
-    <height>38</height>
+    <width>93</width>
+    <height>41</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>Form</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">background-color:transparent;</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="spacing">
@@ -36,6 +39,11 @@
        <horstretch>0</horstretch>
        <verstretch>0</verstretch>
       </sizepolicy>
+     </property>
+     <property name="styleSheet">
+      <string notr="true">border-color: rgb(0, 255, 255);
+alternate-background-color: rgb(0, 255, 255);
+background-color: rgb(0, 255, 255);</string>
      </property>
      <property name="text">
       <string>Button</string>

@@ -149,6 +149,7 @@ void ProgressBar::loadCfg(const PAttriArray &attri)
     setDecimalPlace( attri->getAttriValue("decimalPlace").toInt());
     m_indicatorColor.setRgb(attri->getAttriValue("indicatorColor").toInt());
     setIndicatorColor(m_indicatorColor);
+    sabug<<"m_indicatorColor:"<<m_indicatorColor;
     ui->progressBar->setValue(attri->getAttriValue("curValue").toInt());
 }
 
@@ -157,7 +158,7 @@ void ProgressBar::saveCfg(PAttriArray &attri)
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("orientation",m_orientation);
     attri->setAttribute("decimalPlace",m_decimalPlace);
-    attri->setAttribute("indicatorColor",m_indicatorColor.toRgb());
+    attri->setAttribute("indicatorColor",m_indicatorColor.rgb());
     attri->setAttribute("curValue",ui->progressBar->value());
 }
 
