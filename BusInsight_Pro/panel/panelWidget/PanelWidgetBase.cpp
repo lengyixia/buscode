@@ -97,7 +97,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
     {
         m_groupBox.clear();
         m_groupBox = AppSingleton<PanelSiganalDisplayDialog>::instance().getSignalGroupInfo(flag);
-        if(!m_groupBox.keys().first().isEmpty())
+        if(!m_groupBox.isEmpty())
         {
             setText(m_groupBox.keys().first());
             addPropToEditor((PanelPropertyEditorDialog *)sender());

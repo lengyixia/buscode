@@ -181,9 +181,9 @@ void PanelSignalForm::CreateContextMenu()
 
 void PanelSignalForm::contextMenuEvent(QContextMenuEvent* event)
 {
-    QAction *selectedAction = m_menu.exec(mapToGlobal(event->pos()));
-    if(selectedAction)
-        DoContext(selectedAction);
+//    QAction *selectedAction = m_menu.exec(mapToGlobal(event->pos()));
+//    if(selectedAction)
+//        DoContext(selectedAction);
 }
 
 void PanelSignalForm::mousePressEvent(QMouseEvent *event)
