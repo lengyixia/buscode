@@ -44,7 +44,7 @@ void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
         gearMap[gearNames.at(i)] = gearValues.at(i);
         editor->editStr(gearNames.at(i), gearValues.at(i),true);
-        ui->comboBox->addItem(gearNames.at(i));
+        ui->comboBox->addItem(gearValues.at(i));
     }
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
@@ -77,6 +77,6 @@ void ComboBox::onComboBoxTextChanged()
 {
     if(!m_sig.m_sigName.isEmpty())
     {
-       emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,gearMap[ui->comboBox->currentText()]) ;
+       emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,ui->comboBox->currentText());
     }
 }

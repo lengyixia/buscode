@@ -14,7 +14,7 @@ public:
 
     //返回SignalInfo
     signalInfo getAllSignalInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
-    QList<signalInfo> getSignalGroupInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
+    QMap<QString,QList<signalInfo>>  getSignalGroupInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
     signalInfo getAllSignalInfo(const Channel &chn);
 
     void fillSignalInfo(signalInfo &sigInfo,QString vname, QString signame, quint32 id);
@@ -47,7 +47,7 @@ private:
     void createFrxMessageItem(QStandardItem *chnNameItem);
 
     signalInfo getAllResult();
-    QList<signalInfo> getSignalGroup();
+    QMap<QString,QList<signalInfo>> getSignalGroup();
 
     signalType m_type;
 };

@@ -28,7 +28,6 @@ PanelSignalForm::PanelSignalForm(SignalType type,
     ui->commentEdit->setText(rname);
     ui->commentEdit->setContextMenuPolicy(Qt::NoContextMenu);
     ui->commentEdit->setStyleSheet("background-color:rgb(240,240,240);border:0px solid black;");
-//    ui->lbSignalName->setText(m_signalInfo.m_sigName);
     m_signalInfo.m_unit = m_signalInfo.m_unit == "Unitless" ? "" : m_signalInfo.m_unit;
     if (m_signalInfo.m_unit == "Unitless"){
         ui->lbUnit->hide();
@@ -49,7 +48,6 @@ PanelSignalForm::PanelSignalForm(SignalType type,
             m_value = currentValue;
             /// @date: 2023.01.19 change by mahg
             /// @brief:转化成整形失败，导致新加UB时未checked
-//            chk->setChecked(m_value.toInt(&ok));
             float f=currentValue.toFloat();
             chk->setChecked((int)f);
         }
@@ -65,15 +63,14 @@ PanelSignalForm::PanelSignalForm(SignalType type,
     } else if (type == SignalDiscrete) {
         QComboBox *cmb = new QComboBox(ui->displayValueWidget);
         cmb->addItems(sigInfo.m_valueList);
-        //cmb->setSizeAdjustPolicy(QComboBox::AdjustToContents);
-        cmb->setMinimumHeight(25);
+        cmb->setMinimumHeight(15);
         cmb->setStyleSheet("background-color:white;border:1px solid black");
         QSize size = cmb->sizeHint();
 
-        cmb->setFixedWidth(300);
-        cmb->setFixedSize(300,25);
+        cmb->setMinimumSize(100,15);
+//        cmb->setFixedSize(300,25);
 
-        ui->displayValueWidget->setMinimumWidth(300);
+        ui->displayValueWidget->setMinimumWidth(100);
 
         ui->displayValueWidget->setMinimumHeight(size.rheight() + 10);
         m_value = cmb->currentText();
@@ -145,44 +142,18 @@ PanelSignalForm::PanelSignalForm(SignalType type,
 
 void PanelSignalForm::resize_to_content()
 {
-    QString text = ui->commentEdit->placeholderText();
+//    QString text = ui->commentEdit->placeholderText();
 
-    //use QFontMetrics this way;
-    QFont font("", 0);
-    QFontMetrics fm(font);
-    int pixelsWide = fm.width(text);
-    int pixelsHigh = fm.height();
+//    //use QFontMetrics this way;
+//    QFont font("", 0);
+//    QFontMetrics fm(font);
+//    int pixelsWide = fm.width(text);
+//    int pixelsHigh = fm.height();
 
-    ui->commentEdit->setFixedSize(pixelsWide, pixelsHigh);
+//    ui->commentEdit->setFixedSize(pixelsWide, pixelsHigh);
 
     adjustSize();
 }
-
-//bool PanelSignalForm::eventFilter(QObject *watched, QEvent *event)
-//{
-//    if (m_canMove) {
-//        static QPoint lastPoint;
-//        static bool pressed = false;
-//        QMouseEvent *mouseEvent = static_cast<QMouseEvent *>(event);
-
-//        if (mouseEvent->type() == QEvent::MouseButtonPress) {
-//            if (this->rect().contains(mouseEvent->pos()) && (mouseEvent->button() == Qt::LeftButton)) {
-//                lastPoint = mouseEvent->pos();
-//                pressed = true;
-//            }
-//        } else if (mouseEvent->type() == QEvent::MouseMove && pressed) {
-//            int dx = mouseEvent->pos().x() - lastPoint.x();
-//            int dy = mouseEvent->pos().y() - lastPoint.y();
-//            this->move(this->x() + dx, this->y() + dy);
-//        } else if (mouseEvent->type() == QEvent::MouseButtonRelease && pressed) {
-//            pressed = false;
-//            PanelDialog *diaglog = qobject_cast<PanelDialog*>( this->parent()->parent()->parent()->parent());
-//            diaglog->ifResize();
-//        }
-//    }
-
-//    return QWidget::eventFilter(watched, event);
-//}
 
 PanelSignalForm::~PanelSignalForm()
 {
@@ -210,9 +181,9 @@ void PanelSignalForm::CreateContextMenu()
 
 void PanelSignalForm::contextMenuEvent(QContextMenuEvent* event)
 {
-    QAction *selectedAction = m_menu.exec(mapToGlobal(event->pos()));
-    if(selectedAction)
-        DoContext(selectedAction);
+//    QAction *selectedAction = m_menu.exec(mapToGlobal(event->pos()));
+//    if(selectedAction)
+//        DoContext(selectedAction);
 }
 
 void PanelSignalForm::mousePressEvent(QMouseEvent *event)

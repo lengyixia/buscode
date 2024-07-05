@@ -5,6 +5,7 @@
 #include "PanelWidgetBase.h"
 
 #include <QWidget>
+#include <QVBoxLayout>
 
 namespace Ui {
 class GroupBox;
@@ -25,6 +26,7 @@ public:
     QFont getTextFont() const;
 
     void addItem(PanelSignalForm* psf);
+    void removeAllItems();
 
 public slots:
     void setBackgroundColor(QColor BackgroundColor)
@@ -41,6 +43,8 @@ public slots:
     void addItemToGroupBox();
 private:
     Ui::GroupBox *ui;
+    QWidget* scrollAreaWidget;
+    QVBoxLayout* scrollAreaLayout;
     static int sm_widgetCount;
     QColor m_backgroundColor=QColor(Qt::black);
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;

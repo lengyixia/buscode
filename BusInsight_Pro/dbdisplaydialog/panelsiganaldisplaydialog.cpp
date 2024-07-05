@@ -22,13 +22,11 @@ signalInfo PanelSiganalDisplayDialog::getAllSignalInfo(DbDisplayDialog::ChannelF
     return getAllResult();
 }
 
-QList<signalInfo> PanelSiganalDisplayDialog::getSignalGroupInfo(DbDisplayDialog::ChannelFlag flag)
+QMap<QString,QList<signalInfo>> PanelSiganalDisplayDialog::getSignalGroupInfo(DbDisplayDialog::ChannelFlag flag)
 {
     resetChnList(getProtocolChannels(flag));
     return getSignalGroup();
 }
-
-
 
 signalInfo PanelSiganalDisplayDialog::getAllSignalInfo(const Channel &chn)
 {
@@ -521,7 +519,63 @@ signalInfo PanelSiganalDisplayDialog::getAllResult()
     return sigInfo;
 }
 
-QList<signalInfo> PanelSiganalDisplayDialog::getSignalGroup()
+QMap<QString,QList<signalInfo>> PanelSiganalDisplayDialog::getSignalGroup()
 {
+    QMap<QString,QList<signalInfo>> sigInfoList;
+    if(exec() != QDialog::Accepted)
+        return sigInfoList;
 
+    QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
+
+    QString signalGroupName;
+    QString vname;
+    quint32 id = 0;
+
+    for(const auto &index : indexes)
+    {
+        if(index.column() != 0)
+            continue;
+
+        QModelIndex sourceIndex = m_sortModel->mapToSource(index);
+        if(!sourceIndex.isValid())
+            continue;
+
+        QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
+        if(!sourceIndexC0.isValid())
+            continue;
+
+        QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
+        QVariant var = item->data(Qt::UserRole + 1);
+        if(!var.isValid())
+            continue;
+
+        QStandardItem *p = item->parent();
+
+        //获取信号组名
+        signalGroupName = p->text();
+        sigInfoList.insert(signalGroupName,QList<signalInfo>());
+
+        //获取vchnname
+        while(p != nullptr)
+        {
+            vname = p->text();
+            p = p->parent();
+        }
+        \
+        //获取id
+        id = var.value<quint32>();
+
+        p = item->parent();
+        for(int i = 0;i < p->rowCount(); ++i)
+        {
+            QStandardItem *childItem = p->child(i);
+            if(childItem)
+            {
+                signalInfo info;
+                fillSignalInfo(info, vname, childItem->text(), id);
+                sigInfoList[signalGroupName].append(info);
+            }
+        }
+    }
+    return sigInfoList;
 }

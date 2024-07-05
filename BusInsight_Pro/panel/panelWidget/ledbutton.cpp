@@ -16,6 +16,7 @@ LEDButton::LEDButton(QWidget *parent) :
     m_light = new Lightbutton;
     QVBoxLayout *layout = new QVBoxLayout;
     layout->addWidget(m_light);
+    layout->setContentsMargins(1, 1, 1, 1); //左，上，右，下
     ui->groupBox->setLayout(layout);
     m_light->setYellow();
 
