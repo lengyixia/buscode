@@ -208,7 +208,7 @@ void PanelPropertyEditorDialog::editStr(const QString &propName,
         QString propertyName = propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data();
         bool currentValue = mp_module->property(propertyName.toStdString().c_str()).toBool();
         // 根据当前值设置QComboBox的当前索引
-        int currentIndex = currentValue ? 0 : 1; // "true" 对应索引 0, "false" 对应索引 1
+        int currentIndex = currentValue ? 1 : 0; // "true" 对应索引 0, "false" 对应索引 1
         comboBox->setCurrentIndex(currentIndex);
         connect(comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),[=](int curIndex)
         {

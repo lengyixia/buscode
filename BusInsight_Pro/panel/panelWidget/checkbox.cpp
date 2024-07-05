@@ -11,12 +11,30 @@ CheckBox::CheckBox(QWidget *parent) :
     PanelWidgetBase::setModuleName(tr("LCDDateTime"));
     PanelWidgetBase::setText(tr("CheckBox")+QString::number(sm_widgetCount));
     ui->groupBox->setTitle(getText());
+    connect(ui->checkBox,&QCheckBox::stateChanged,this,&CheckBox::CheckBoxState);
 }
 
 void CheckBox::setText(const QString &text)
 {
     ui->groupBox->setTitle(text);
     PanelWidgetBase::setText(text);
+}
+
+void CheckBox::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+    m_checkedValue=attri->getAttriValue("checkedValue").toInt();
+    m_uncheckedValue=attri->getAttriValue("uncheckedValue").toInt();
+
+}
+
+void CheckBox::saveCfg(PAttriArray &attri)
+{
+    qDebug()<<"PanelWidgetBase::saveCfg(attri);";
+    PanelWidgetBase::saveCfg(attri);
+    qDebug()<<"attri->setAttribute(,m_pressedValue);";
+    attri->setAttribute("checkedValue",m_checkedValue);
+    attri->setAttribute("uncheckedValue",m_uncheckedValue);
 }
 
 
@@ -38,6 +56,8 @@ void CheckBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt(tr("UnChecked Value"),m_uncheckedValue,1);
     editor->insertSplitLine(tr("Symbol"));
     editor->editStr(tr("symbol"),"1");
+    if(!m_sig.m_sigName.isEmpty())
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
 }
 
 void CheckBox::DisPlay(const int &displayValue)
@@ -48,6 +68,24 @@ void CheckBox::DisPlay(const int &displayValue)
 void CheckBox::Textnameshow(const QString &textname)
 {
     ui->checkBox->setText(textname);
+}
+
+void CheckBox::CheckBoxState(int state)
+{
+    if(state==Qt::Checked)
+    {
+        if(!m_sig.m_sigName.isEmpty())
+        {
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_checkedValue,10)) ;
+        }
+    }
+    else
+    {
+        if(!m_sig.m_sigName.isEmpty())
+        {
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_uncheckedValue,10)) ;
+        }
+    }
 }
 
 

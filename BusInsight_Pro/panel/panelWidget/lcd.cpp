@@ -19,7 +19,7 @@ Lcd::Lcd(QWidget *parent) :
     setText(name);
     setModuleType(ItemType::LCD,signalType::signalAll);
     ui->groupBox->setTitle(getText());
-    ui->lcdNumber->display(static_cast<int>(qRound(m_pi * qPow(10.0, m_decimalPlace)))/ qPow(10.0, m_decimalPlace));
+
 }
 
 void Lcd::setText(const QString &text)
@@ -40,10 +40,15 @@ void Lcd::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Settings"));
     editor->editInt(tr("Decimal Place"),m_decimalPlace,1,0,8);
-    //    editor->editInt(tr("Number of Digits"),m_digitnumber,1,1,6);
     editor->insertSplitLine(tr("Symbol"));
     editor->editStr(tr("symbol"),"1");
 
+}
+
+void Lcd::setvalue(const SigValueInfo &value)
+{
+    m_pi=value.phyValue;
+    sabug<<m_pi;
 }
 
 void Lcd::numbershow(const int &place)
