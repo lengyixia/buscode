@@ -45,7 +45,8 @@ private:
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     static int sm_widgetCount;
     int m_decimalPlace=8;
-    double m_pi=3.1415926;
+    double m_pi;
+    void setvalue(const SigValueInfo& value) override;
 //    int m_digitnumber=5;
 private slots:
     void numbershow(const int &place);

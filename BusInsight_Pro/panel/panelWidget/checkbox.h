@@ -13,7 +13,7 @@ class CheckBox : public PanelWidgetBase
     Q_PROPERTY(QString Textname READ getTextname WRITE setTextname MEMBER m_textname)
     Q_PROPERTY(int DisplayOnly READ getdisplayValue WRITE setdisplayValue MEMBER m_displayValue)
     Q_PROPERTY(int CheckedValue READ getcheckedValue WRITE setcheckedValue)
-    Q_PROPERTY(int UncheckedValue READ getuncheckedValue WRITE setuncheckedValue)
+    Q_PROPERTY(int UnCheckedValue READ getuncheckedValue WRITE setuncheckedValue)
 public:
     explicit CheckBox(QWidget *parent = nullptr);
     void setText(const QString &text) override;
@@ -61,7 +61,10 @@ public:
     void setuncheckedValue(const int &uncheckedValue)
     {
         m_uncheckedValue=uncheckedValue;
+        sabug<<uncheckedValue;
     }
+    virtual void loadCfg(const PAttriArray &attri) override;
+    virtual void saveCfg(PAttriArray& attri) override;
 
     ~CheckBox();
 
@@ -77,6 +80,7 @@ private:
 private slots:
     void DisPlay(const int &displayValue);
     void Textnameshow(const QString &textname);
+    void CheckBoxState(int);
 };
 
 
