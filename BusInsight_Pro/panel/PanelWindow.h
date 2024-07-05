@@ -36,7 +36,6 @@ private:
 private slots:
     void onRunActTriggered();
     void onLoadActTriggered();
-    void on_action_Show_triggered();
     void on_actionClearAll_triggered();
     void on_action_Start_triggered();
     void on_action_Save_triggered();
