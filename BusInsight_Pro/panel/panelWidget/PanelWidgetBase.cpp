@@ -193,7 +193,6 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
         QString signalGroupName = m_groupBox.isEmpty() ? "" : m_groupBox.keys().first();
         editor->editStrByChose(tr("Signal Group"),signalGroupName,true,false);
     }
-
 }
 
 void PanelWidgetBase::updateAppearanceBySignal(const signalInfo &signal)

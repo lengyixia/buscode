@@ -39,7 +39,6 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     if(!m_sig.m_sigName.isEmpty())
     {
         colorBand.clear(); //清空上一个信号绑定
-
         editor->insertSplitLine(tr("Appearance"));
         int colorIndex = 0;
 
@@ -64,6 +63,9 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
                 colorIndex = (colorIndex + 1) % colorList.size();
             }
         }
+
+        editor->insertSplitLine(tr("Other Settings"));
+        editor->editEnum(tr("Shape Style"),tr("circle"),shape);
     }
     else
     {
@@ -74,6 +76,8 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->insertSplitLine(tr("Settings"));
         editor->editStr(tr("Off Value"),"0");
         editor->editStr(tr("On Value"),"1");
+        editor->insertSplitLine(tr("Other Settings"));
+        editor->editEnum(tr("Shape Style"),tr("circle"),shape);
     }
 }
 
@@ -223,6 +227,19 @@ void LEDButton::BlackBand(int black)
     else
     {
         qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "Error: Index out of range" << black;
+    }
+}
+
+void LEDButton::setLightShape(int Style)
+{
+    ShapeStyle = Style;
+    if(Style == 0)
+    {
+        m_light->setShowRect(false);
+    }
+    else if(Style == 1)
+    {
+        m_light->setShowRect(true);
     }
 }
 
