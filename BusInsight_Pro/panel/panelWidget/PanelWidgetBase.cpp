@@ -11,7 +11,7 @@
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
 {
-
+    setFocusPolicy(Qt::StrongFocus);
 }
 
 void PanelWidgetBase::setModuleType(ItemType type,signalType sigType)
@@ -57,7 +57,7 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     AppSingleton<PanelSiganalDisplayDialog>::instance().fillSignalInfo(m_sig,tmp.m_vname,tmp.m_sigName,tmp.m_msgId);
     if(!m_sig.m_sigName.isEmpty())
     {
-        m_sig.printSignalInfo();
+        //m_sig.printSignalInfo();
         updateAppearanceBySignal(m_sig);
     }
     else
@@ -220,11 +220,13 @@ void PanelWidgetBase::updateAppearanceBySignal(const signalInfo &signal)
 void PanelWidgetBase::focusInEvent(QFocusEvent *event)
 {
     QFrame::setFrameShape(Panel);
-    this->setStyleSheet("border-width:3px;border-color: rgb(85, 255, 0);");
+    //this->setStyleSheet("border-width:3px;border-color: rgb(85, 255, 0);");
+    return QFrame::focusInEvent(event);
 }
 
 void PanelWidgetBase::focusOutEvent(QFocusEvent *event)
 {
     QFrame::setFrameShape(NoFrame);
+    return QFrame::focusInEvent(event);
 }
 
