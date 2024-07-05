@@ -37,13 +37,6 @@ enum class EditType
     EnumType
 };
 
-//enum class GearType {
-//    First,
-//    Second,
-//    Third,
-//    Fourth,
-//    Fifth
-//};
 
 struct sigInfo{
     quint32 msgid;

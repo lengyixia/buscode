@@ -112,29 +112,44 @@ void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &
 //        });
 //        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,transparencySlider);
 //    }
-    else if(propName==tr("CurrentTime"))
+    else if(propName==tr("Mode group"))
     {
-        auto timeButton=new QPushButton(tr("display"),ui->tableWidget);
-        connect(timeButton,&QPushButton::clicked,[this,propName]()
+        auto modegroup=new QComboBox(ui->tableWidget);
+        modegroup->addItem("CurrentTime", 1);
+        modegroup->addItem("Timer", 2);
+        modegroup->addItem("Timing",3);
+        QString propertyName = propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data();
+        int currentValue = mp_module->property(propertyName.toStdString().c_str()).toInt();
+        modegroup->setCurrentIndex(currentValue - 1); // 索引从0开始，数据从1开始
+        connect(modegroup, QOverload<int>::of(&QComboBox::currentIndexChanged), [=](int curIndex)
         {
-            auto tmp=propName;
-            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),1);
+            mp_module->setProperty(propertyName.toStdString().c_str(), curIndex + 1);
         });
-
-        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,timeButton);
-
+        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount() - 1, 1, modegroup);
     }
-    else if(propName==tr("Timer"))
-    {
-        auto timerButton=new QPushButton(tr("Start/Stop"),ui->tableWidget);
-        connect(timerButton,&QPushButton::clicked,[=]()
-        {
-            auto tmp=propName;
-            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),1);
-        });
+//    else if(propName==tr("CurrentTime"))
+//    {
+//        auto timeButton=new QPushButton(tr("display"),ui->tableWidget);
+//        connect(timeButton,&QPushButton::clicked,[this,propName]()
+//        {
+//            auto tmp=propName;
+//            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),1);
+//        });
 
-        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,timerButton);
-    }
+//        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,timeButton);
+
+//    }
+//    else if(propName==tr("Timer"))
+//    {
+//        auto timerButton=new QPushButton(tr("Start/Stop"),ui->tableWidget);
+//        connect(timerButton,&QPushButton::clicked,[=]()
+//        {
+//            auto tmp=propName;
+//            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),1);
+//        });
+
+//        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,timerButton);
+//    }
     else if(propName==tr("Display Only"))
     {
         auto comboBox=new QComboBox(ui->tableWidget);

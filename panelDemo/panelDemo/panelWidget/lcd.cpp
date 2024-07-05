@@ -16,7 +16,7 @@ Lcd::Lcd(QWidget *parent) :
     PanelWidgetBase::setModuleName(tr("LCD"));
     PanelWidgetBase::setText(tr("Lcd")+QString::number(sm_widgetCount));
     ui->groupBox->setTitle(getText());
-    ui->lcdNumber->display(static_cast<int>(qRound(m_pi * qPow(10.0, m_decimalPlace)))/ qPow(10.0, m_decimalPlace));
+//    ui->lcdNumber->display(static_cast<int>(qRound(m_pi * qPow(10.0, m_decimalPlace)))/ qPow(10.0, m_decimalPlace));
 }
 
 void Lcd::setText(const QString &text)
@@ -50,13 +50,13 @@ void Lcd::numbershow(const int &place)
     QString formattedString = QString::number(m_pi, 'f', place);
     double roundedValue = qRound(m_pi * qPow(10.0, place));
     if (roundedValue < INT_MAX && roundedValue > INT_MIN)
-    { // 确保值在int范围内
+//    { // 确保值在int范围内
         ui->lcdNumber->display(static_cast<int>(roundedValue)/ qPow(10.0, place));
-    }
-    else
-    {
-        QMessageBox::warning(nullptr,"waring","超出int范围",QMessageBox::Ok);
-    }
+//    }
+//    else
+//    {
+//        QMessageBox::warning(nullptr,"waring","超出int范围",QMessageBox::Ok);
+//    }
 }
 
 
