@@ -43,12 +43,9 @@ void Button::loadCfg(const PAttriArray &attri)
 
 void Button::saveCfg(PAttriArray &attri)
 {
-    qDebug()<<"PanelWidgetBase::saveCfg(attri);";
     PanelWidgetBase::saveCfg(attri);
-    qDebug()<<"attri->setAttribute(,m_pressedValue);";
     attri->setAttribute("pressedValue",m_pressedValue);
     attri->setAttribute("releasedValue",m_releasedValue);
-
 }
 
 void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -86,4 +83,10 @@ void Button::on_pushButton_released()
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue,10)) ;
     }
+}
+
+void Button::updateAppearanceBySignal(const signalInfo &signal)
+{
+    if(!m_sig.m_sigName.isEmpty())
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
 }

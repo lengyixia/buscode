@@ -104,7 +104,8 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
     });
 
     //连接‘×’按钮点击的信号
-    connect(customAction,&CustomAction::delClick,[menu,widget,customAction,this](){
+    connect(customAction,&CustomAction::delClick,[menu,widget,customAction,this]()
+    {
         ButtonNames btnNames;
         btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
         auto ret = AppMessageBox::information(this,tr("Confirmation"),tr("Are you sure you want to delete?"),btnNames);

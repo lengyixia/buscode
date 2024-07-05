@@ -172,9 +172,9 @@ void Gauge::drawScaleNum(QPainter *painter)
     int radius = 75;
     painter->save();
     painter->setPen(scaleColor);
-    auto font=painter->font();
-    font.setPointSize(font.pointSize()/2);
-    painter->setFont(font);
+//    auto font=painter->font();
+//    font.setPointSize(font.pointSize()/2);
+//    painter->setFont(font);
 
     double startRad = (360 - startAngle - 90) * (M_PI / 180);
     double deltaRad = (360 - startAngle - endAngle) * (M_PI / 180) / scaleMajor;
@@ -185,7 +185,7 @@ void Gauge::drawScaleNum(QPainter *painter)
         double cosa = qCos(startRad - i * deltaRad);
         double value = 1.0 * i * ((maxValue - minValue) / scaleMajor) + minValue;
 
-        QString strValue = QString("%1").arg(value);
+        QString strValue = QString::number(value,'f',0);
         double textWidth = painter->fontMetrics().horizontalAdvance(strValue);
         double textHeight = painter->fontMetrics().height();
         int x = radius * cosa - textWidth / 2;

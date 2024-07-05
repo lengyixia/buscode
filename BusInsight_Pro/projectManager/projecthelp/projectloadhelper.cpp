@@ -516,7 +516,6 @@ void ProjectLoadHelper::loadPanelWindow()
     {
         auto *canPanel = new PanelWindow;
         QString windowNm=item.first;
-        qDebug()<<"windowNm:"<<windowNm;
         auto children=item.second.get()->getChildren();
         for(auto &child:children)
         {

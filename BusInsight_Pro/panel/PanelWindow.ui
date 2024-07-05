@@ -31,7 +31,17 @@
      <number>0</number>
     </property>
     <item>
-     <widget class="DropableGraphicsView" name="graphicsView_panel"/>
+     <widget class="DropableGraphicsView" name="graphicsView_panel">
+      <property name="verticalScrollBarPolicy">
+       <enum>Qt::ScrollBarAsNeeded</enum>
+      </property>
+      <property name="horizontalScrollBarPolicy">
+       <enum>Qt::ScrollBarAsNeeded</enum>
+      </property>
+      <property name="sizeAdjustPolicy">
+       <enum>QAbstractScrollArea::AdjustToContents</enum>
+      </property>
+     </widget>
     </item>
    </layout>
   </widget>
@@ -140,7 +150,6 @@
    <addaction name="action_Load"/>
    <addaction name="action_Save"/>
    <addaction name="action_Start"/>
-   <addaction name="actionClearAll"/>
   </widget>
   <action name="action_Load">
    <property name="icon">
@@ -178,11 +187,6 @@
    </property>
    <property name="toolTip">
     <string>Hide WidgetBar</string>
-   </property>
-  </action>
-  <action name="actionClearAll">
-   <property name="text">
-    <string>ClearAll</string>
    </property>
   </action>
   <action name="action_Save">

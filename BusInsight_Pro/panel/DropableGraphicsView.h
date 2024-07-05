@@ -64,6 +64,7 @@ private:
     CanConfigurationWidget *m_configWidget = nullptr;
     QMap<quint32,QList<QString>> m_signal;
     void initConnect(PanelWidgetBase* widget);
+    void setItemZValue(QGraphicsItem * item);
 
 };
 
