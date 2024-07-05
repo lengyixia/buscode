@@ -785,27 +785,26 @@ void DeviceConfig::queryIpSetting()
     if((TagDeviceType)tp==EthGateWay){
         showGateWaySettingItem();
         //获取网关待测设备地址
-        char TestedIp[100];
-        wb_uint16_t len = 100;
-        ret = wbGetTestedDeviceIp((const wb_int8_t *)curDevName.toUtf8().constData(),TestedIp,len);
+        wb_int32_t ip,mask;
+        ret = wbGetTestedDeviceIpv4((const wb_int8_t *)curDevName.toUtf8().constData(),&ip,&mask);
         if(ret != SUCCESS)
         {
             if(ret != SUCCESS) qDebug() << __LINE__ << ret;
             return;
         }
-        QString testAddress(TestedIp);
-        QStringList TestedIpSegments = testAddress.split(".");
-        if (TestedIpSegments.size() == 8) {
-            // 填充到 8 个 label 中
-            ui->le_TestIp1->setText(TestedIpSegments[0]);
-            ui->le_TestIp1_2->setText(TestedIpSegments[1]);
-            ui->le_TestIp1_3->setText(TestedIpSegments[2]);
-            ui->le_TestIp1_4->setText(TestedIpSegments[3]);
-            ui->lineMask->setText(TestedIpSegments[4]);
-            ui->lineMask_2->setText(TestedIpSegments[5]);
-            ui->lineMask_3->setText(TestedIpSegments[6]);
-            ui->lineMask_4->setText(TestedIpSegments[7]);
-        }
+        QByteArray iparr;
+        iparr.resize(4);
+        memcpy(iparr.data(),&ip,4);
+        ui->le_TestIp1->setText(QString::number(iparr[0]));
+        ui->le_TestIp1_2->setText(QString::number(iparr[1]));
+        ui->le_TestIp1_3->setText(QString::number(iparr[2]));
+        ui->le_TestIp1_4->setText(QString::number(iparr[3]));
+
+        memcpy(iparr.data(),&mask,4);
+        ui->lineMask->setText(QString::number(iparr[0]));
+        ui->lineMask_2->setText(QString::number(iparr[1]));
+        ui->lineMask_3->setText(QString::number(iparr[2]));
+        ui->lineMask_4->setText(QString::number(iparr[3]));
     }
     else
     {
@@ -856,14 +855,13 @@ void DeviceConfig::configureIpSetting()
         QString ipString = ui->le_TestIp1->text() + "."
                 + ui->le_TestIp1_2->text() + "."
                 + ui->le_TestIp1_3->text() + "."
-                + ui->le_TestIp1_4->text() + "."
-                + ui->lineMask->text() + "."
+                + ui->le_TestIp1_4->text();
+        QString maskString=
+                ui->lineMask->text() + "."
                 + ui->lineMask_2->text() + "."
                 + ui->lineMask_3->text() + "."
                 + ui->lineMask_4->text();
-        char testedIp[100];
-        strncpy(testedIp, qPrintable(ipString), sizeof(testedIp));
-        ret = wbSetTestedDeviceIp(devName.toLatin1().data(),testedIp);
+        ret = wbSetTestedDeviceIpv4(devName.toLatin1().data(),ipString.toLatin1().data(),maskString.toLatin1().data());
     }
 }
 

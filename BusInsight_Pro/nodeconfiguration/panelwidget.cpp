@@ -176,7 +176,7 @@ void PanelWidget::onDelActTriggered()
     if(m_formTable.isEmpty()) return;
     ButtonNames btnNames;
     btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
-    auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete all content and cannot be undone. Please operate with caution."),btnNames);
+    auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete all selected signals. Please operate with caution."),btnNames);
     if(ret != ButtonValue::Yes) return;
 
     for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)
@@ -195,7 +195,7 @@ void PanelWidget::onDelSignalTriggered()
 
     ButtonNames btnNames;
     btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
-    auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will permanently delete the signal and cannot be undone. Please operate with caution."),btnNames);
+    auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the selected signal. Please operate with caution."),btnNames);
     if(ret != ButtonValue::Yes) return;
 
     for(auto it = m_formTable.cbegin();it!=m_formTable.cend();++it)

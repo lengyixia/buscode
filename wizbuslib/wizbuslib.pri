@@ -57,9 +57,7 @@ HEADERS += \
     $$PWD/publicheader/wizbus_flexray.h \
     $$PWD/publicheader/wizbus_lin.h \
     $$PWD/publicheader/wizbus_message.h \
-    $$PWD/publicheader/wizbus_types.h \ \
-    $$PWD/third-party/include/binlog/binlog.h \
-    $$PWD/third-party/include/binlog/binlog_objects.h
+    $$PWD/publicheader/wizbus_types.h \
 
 
 LIBS += -lws2_32 -lshell32
@@ -82,6 +80,7 @@ INCLUDEPATH += $$PWD/private/CommVersionManager
 INCLUDEPATH += $$PWD/publicheader
 INCLUDEPATH += $$PWD/private/PortToUserManager
 INCLUDEPATH += $$PWD/private/global
+INCLUDEPATH += $$PWD/third-party/include/binlog
 
 INCLUDEPATH += $$PWD/../wizbusFrFibex/publichead
 

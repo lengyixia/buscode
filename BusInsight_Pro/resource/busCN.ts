@@ -159,12 +159,12 @@
     <message>
         <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="377"/>
         <source>New Graphic Window</source>
-        <translation>新的图表窗口</translation>
+        <translation>新建图表窗口</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="378"/>
         <source>New Data Window</source>
-        <translation>新的数据窗口</translation>
+        <translation>新建数据窗口</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="444"/>
@@ -384,7 +384,7 @@
         <translation type="obsolete">确认删除</translation>
     </message>
     <message>
-        <source>This operation will permanently delete all content and cannot be undone. Please operate with caution.</source>
+        <source>This operation will permanently delete all selected signals. Please operate with caution.</source>
         <translation type="obsolete">这个操作将删除所有已加载的信号，且不可撤销，请小心操作。</translation>
     </message>
 </context>
@@ -3943,12 +3943,12 @@ Error code:%1</source>
     <message>
         <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="275"/>
         <source>New Graphic Window</source>
-        <translation>新的图表窗口</translation>
+        <translation>新建图表窗口</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="276"/>
         <source>New Data Window</source>
-        <translation>新的数据窗口</translation>
+        <translation>新建数据窗口</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="390"/>
@@ -4286,6 +4286,11 @@ Error code:%1</source>
         <translation>已经添加了该信号.</translation>
     </message>
     <message>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="829"/>
+        <source>This operation will delete all selected signals. Please operate with caution.</source>
+        <translation type="unfinished">这个操作将删除所有已加载的信号，请小心操作。</translation>
+    </message>
+    <message>
         <source>Continue</source>
         <translation type="vanished">继续</translation>
     </message>
@@ -4300,14 +4305,13 @@ Error code:%1</source>
         <translation>确认删除</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="829"/>
-        <source>This operation will permanently delete all content and cannot be undone. Please operate with caution.</source>
-        <translation>这个操作将删除所有已加载的信号，且不可撤销，请小心操作。</translation>
+        <source>This operation will permanently delete all selected signals. Please operate with caution.</source>
+        <translation type="vanished">这个操作将删除所有已加载的信号，请小心操作。</translation>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="854"/>
-        <source>This operation will permanently delete this signal and cannot be undone. Please operate with caution.</source>
-        <translation>此操作将永久删除此信号，且无法撤消。请小心操作。</translation>
+        <source>This operation will delete the selected signal. Please operate with caution.</source>
+        <translation>此操作将删除选择的信号。请小心操作。</translation>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="880"/>
@@ -5370,82 +5374,82 @@ Loading</source>
     <message>
         <location filename="../mainwindow.cpp" line="621"/>
         <source>New Diagnostic Window</source>
-        <translation>新的诊断窗口</translation>
+        <translation>新建诊断窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="627"/>
         <source>New Trace Window</source>
-        <translation>新的跟踪窗口</translation>
+        <translation>新建跟踪窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="633"/>
         <source>New Graphic Window</source>
-        <translation>新的图表窗口</translation>
+        <translation>新建图表窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="639"/>
         <source>New Data Window</source>
-        <translation>新的数据窗口</translation>
+        <translation>新建数据窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="645"/>
         <source>New CAN Statistics Window</source>
-        <translation>新的CAN统计窗口</translation>
+        <translation>新建CAN统计窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="648"/>
         <source>New LIN Statistics Window</source>
-        <translation>新的LIN统计窗口</translation>
+        <translation>新建LIN统计窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="654"/>
         <source>New Logging Window</source>
-        <translation>新的日志窗口</translation>
+        <translation>新建日志窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="660"/>
         <source>New CAN ECU Window</source>
-        <translation>新的 CAN ECU 装口</translation>
+        <translation>新建CAN ECU窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="663"/>
         <source>New LIN ECU Window</source>
-        <translation>新的 LIN ECU 窗口</translation>
+        <translation>新建LIN ECU窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="666"/>
         <source>New FlexRay ECU Window</source>
-        <translation>新的 FlexRay ECU 窗口</translation>
+        <translation>新建FlexRay ECU窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="672"/>
         <source>New CAN Message Window</source>
-        <translation>新的 CAN 消息窗口</translation>
+        <translation>新建CAN消息窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="675"/>
         <source>New LIN Message Window</source>
-        <translation>新的 LIN 消息窗口</translation>
+        <translation>新建LIN消息窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="678"/>
         <source>New FlexRay Message Window</source>
-        <translation>新的 FlexRay 消息窗口</translation>
+        <translation>新建FlexRay消息窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="684"/>
         <source>New CAN Panel Window</source>
-        <translation>新的 CAN 面板窗口</translation>
+        <translation>新建CAN面板窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="687"/>
         <source>New FlexRay Panel Window</source>
-        <translation>新的 FlexRay 面板窗口</translation>
+        <translation>新建FlexRay面板窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="693"/>
         <source>New Replay Window</source>
-        <translation>新的回放窗口</translation>
+        <translation>新建回放窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="888"/>
@@ -5955,13 +5959,13 @@ Loading</source>
     </message>
     <message>
         <location filename="../nodeconfiguration/panelwidget.cpp" line="179"/>
-        <source>This operation will permanently delete all content and cannot be undone. Please operate with caution.</source>
-        <translation>这个操作将删除所有已加载的信号，且不可撤销，请小心操作。</translation>
+        <source>This operation will delete all selected signals. Please operate with caution.</source>
+        <translation>这个操作将删除所有已加载的信号，请小心操作。</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/panelwidget.cpp" line="198"/>
-        <source>This operation will permanently delete the signal and cannot be undone. Please operate with caution.</source>
-        <translation>此操作将永久删除信号，并且无法撤消。请谨慎操作。</translation>
+        <source>This operation will delete the selected signal. Please operate with caution.</source>
+        <translation>此操作将删除选中的信号。请谨慎操作。</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/panelwidget.cpp" line="232"/>
@@ -10364,79 +10368,77 @@ Loading</source>
     <message>
         <location filename="../monitorpage/tracepage/tracepage.cpp" line="108"/>
         <location filename="../monitorpage/tracepage/tracepage.cpp" line="120"/>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="568"/>
         <source>Pause</source>
         <translation>暂停</translation>
     </message>
     <message>
         <location filename="../monitorpage/tracepage/tracepage.cpp" line="115"/>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="563"/>
         <source>Resume</source>
         <translation>恢复</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="132"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="133"/>
         <source>Search Prev</source>
         <translation>搜索前一个</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="136"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="137"/>
         <source>Search Next</source>
         <translation>搜索下一个</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="142"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="143"/>
         <source>Trace Setting</source>
         <translation>监控窗口设定</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="146"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="147"/>
         <source>Log Message To File</source>
         <translation>导出消息至文件</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="151"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="152"/>
         <source>Filter/Statistics</source>
         <translation>过滤/统计</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="158"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="159"/>
         <source>Show Column</source>
         <translation>隐藏/显示列</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="251"/>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="287"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="252"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="288"/>
         <source>Tip</source>
         <translation>提示</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="251"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="252"/>
         <source>There are added signals that have been ignored.</source>
         <translation>已经添加了该信号。</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="287"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="288"/>
         <source>The search function only supports use in pause mode.</source>
         <translation>搜索功能仅支持在暂停模式下使用。</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="299"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="300"/>
         <source>Search Error</source>
         <translation>查找失败</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="299"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="300"/>
         <source>Can not find frame that contains text &quot;%1&quot;!</source>
         <translation>找不到包含“%1”的文本！</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="422"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="426"/>
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="422"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="426"/>
         <source>Log Files (*.blf);;ASC Files (*.asc)</source>
         <translation>日志文件 (*.blf);;ASC Files (*.asc)</translation>
     </message>
@@ -10445,22 +10447,22 @@ Loading</source>
         <translation type="vanished">日志文件 (*.blf)</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="512"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="519"/>
         <source>Add to Graphic Windows</source>
         <translation>添加到图表窗口</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="513"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="520"/>
         <source>Add to Data Windows</source>
         <translation>添加到数据窗口</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="519"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="526"/>
         <source>New Graphic Window</source>
         <translation>新的图表窗口</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="520"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="527"/>
         <source>New Data Window</source>
         <translation>新的数据窗口</translation>
     </message>
@@ -10634,7 +10636,7 @@ Loading</source>
     <message>
         <location filename="../simplecontrols/workmdisubwindow.cpp" line="45"/>
         <source>Please input new window name.</source>
-        <translation>请输入新的窗口名称。</translation>
+        <translation>请输入新建窗口名称。</translation>
     </message>
 </context>
 <context>

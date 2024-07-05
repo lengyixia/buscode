@@ -28,7 +28,7 @@ CanPredefinedNode::~CanPredefinedNode()
 QList<QString> CanPredefinedNode::getMessageData()
 {
     QList<QString> msgList;
-    for(int i =0;i<msgList.size();++i)
+    for(int i =0;i<m_msgList.size();++i)
     {
         CanPeriodicMessage *msg = m_msgList[i];
         QString msgStr;

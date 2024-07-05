@@ -434,14 +434,16 @@ int wbGetDeviceFunciton(const wb_int8_t *devName, wb_uint32_t *function)
     return SUCCESS;
 }
 
-int wbSetTestedDeviceIp(const wb_int8_t *devName, wb_int8_t *ipstr)
+int wbSetTestedDeviceIpv4(const wb_int8_t *devName, wb_int8_t *ipstr,wb_int8_t* mask)
 {
     std::string name(devName);
     if(!CommInstance->checkDeviceConnect(name))
         return NO_DEVICE_FOUND;
     wbByteArray arr{0xaf,0x80,0xc7};
     int ipArray[8];
-    sscanf(ipstr,"%d.%d.%d.%d.%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3],
+    //"192.168.1.1"
+    sscanf(ipstr,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
+    sscanf(mask,"%d.%d.%d.%d",
             &ipArray[4],&ipArray[5],&ipArray[6],&ipArray[7]);
     arr.emplace_back(ipArray[0]);
     arr.emplace_back(ipArray[1]);
@@ -455,7 +457,8 @@ int wbSetTestedDeviceIp(const wb_int8_t *devName, wb_int8_t *ipstr)
     return ret;
 }
 
-int wbGetTestedDeviceIp(const wb_int8_t *devName, wb_int8_t *ip1, wb_uint16_t len)
+int wbGetTestedDeviceIpv4(const wb_int8_t *devName, wb_int32_t* ip,
+                          wb_int32_t* mask)
 {
     std::string ports(devName);
     if(!CommInstance->checkDeviceConnect(ports))
@@ -466,18 +469,12 @@ int wbGetTestedDeviceIp(const wb_int8_t *devName, wb_int8_t *ip1, wb_uint16_t le
     int ret= Usermanager->sendDevSettingCommandWaitAnswer(ports,arr,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
-        if(response.size()<17)
+        if(response.size()<21)
             return ERR_DEVICE_RESPONSE_INVALID;
         response.erase(response.begin(),response.begin()+3);
         response.erase(response.end()-10,response.end());
-
-        char ip[128]={0};
-        sprintf(ip,"%d.%d.%d.%d.%d.%d.%d.%d",response[0],response[1],response[2],response[3],
-                response[4],response[5],response[6],response[7]);
-        string ipstr(ip);
-        if(ipstr.size()>=len)
-            return ERR_NO_ENOUGH_SPACE;
-        strcpy(ip1,ipstr.data());
+        *ip=changeEndian(*(wb_int32_t*)response.data());
+        *mask=changeEndian(*(wb_int32_t*)(response.data()+4));
     }
     return ret;
 
@@ -491,4 +488,99 @@ int wbGetDevType(const wb_int8_t *devname, wb_int8_t *type)
     TagDeviceType tp= CommInstance->getDeviceType(ports);
     *type=tp;
     return SUCCESS;
+}
+
+int wbSetTriggerOutMode(const wb_int8_t *devName, wb_uint8_t mode)
+{
+    std::string name(devName);
+    if(!CommInstance->checkDeviceConnect(name))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0xac};
+    arr.emplace_back(mode);
+    int ret= sendSetCommandCheckResult(devName,arr);
+    return ret;
+}
+
+int wbGetTriggerOutMode(const wb_int8_t *devName, wb_uint8_t *mode)
+{
+    std::string ports(devName);
+    if(!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0xac};
+
+    wbByteArray response;
+    int ret= Usermanager->sendDevSettingCommandWaitAnswer(ports,arr,response,MAX_RESPONSE_TIME);
+    if(!ret)
+    {
+        if(response.size()<14)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        response.erase(response.begin(),response.begin()+3);
+        response.erase(response.end()-10,response.end());
+        *mode=response.at(0);
+    }
+    return ret;
+}
+
+int wbSetPwmFrequency(const wb_int8_t *devName, wb_uint16_t frequency)
+{
+    std::string name(devName);
+    if(!CommInstance->checkDeviceConnect(name))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0xad};
+
+    wb_uint16_t fre=changeEndian(frequency);
+    arr.insert(arr.end(),(wb_uint8_t*)&fre,(wb_uint8_t*)&fre+2);
+    int ret= sendSetCommandCheckResult(devName,arr);
+    return ret;
+}
+
+int wbGetPwmFrequency(const wb_int8_t *devName, wb_uint16_t *frequency)
+{
+    std::string ports(devName);
+    if(!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0xad};
+
+    wbByteArray response;
+    int ret= Usermanager->sendDevSettingCommandWaitAnswer(ports,arr,response,MAX_RESPONSE_TIME);
+    if(!ret)
+    {
+        if(response.size()<15)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        response.erase(response.begin(),response.begin()+3);
+        response.erase(response.end()-10,response.end());
+        *frequency=changeEndian(*(wb_uint16_t*)response.data());
+    }
+    return ret;
+}
+
+int wbSetPwmDutyRadio(const wb_int8_t *devName, wb_uint8_t duty)
+{
+    std::string name(devName);
+    if(!CommInstance->checkDeviceConnect(name))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0xae};
+    arr.emplace_back(duty);
+    int ret= sendSetCommandCheckResult(devName,arr);
+    return ret;
+}
+
+int wbGetPwmDutyRadio(const wb_int8_t *devName, wb_uint8_t* duty)
+{
+    std::string ports(devName);
+    if(!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0xae};
+
+    wbByteArray response;
+    int ret= Usermanager->sendDevSettingCommandWaitAnswer(ports,arr,response,MAX_RESPONSE_TIME);
+    if(!ret)
+    {
+        if(response.size()<14)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        response.erase(response.begin(),response.begin()+3);
+        response.erase(response.end()-10,response.end());
+        *duty=response.at(0);
+    }
+    return ret;
 }

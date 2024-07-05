@@ -2734,12 +2734,12 @@ Error code:%1</source>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="829"/>
-        <source>This operation will permanently delete all content and cannot be undone. Please operate with caution.</source>
+        <source>This operation will delete all selected signals. Please operate with caution.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="854"/>
-        <source>This operation will permanently delete this signal and cannot be undone. Please operate with caution.</source>
+        <source>This operation will delete the selected signal. Please operate with caution.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4087,12 +4087,12 @@ Loading</source>
     </message>
     <message>
         <location filename="../nodeconfiguration/panelwidget.cpp" line="179"/>
-        <source>This operation will permanently delete all content and cannot be undone. Please operate with caution.</source>
+        <source>This operation will delete all selected signals. Please operate with caution.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/panelwidget.cpp" line="198"/>
-        <source>This operation will permanently delete the signal and cannot be undone. Please operate with caution.</source>
+        <source>This operation will delete the selected signal. Please operate with caution.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7220,99 +7220,97 @@ Loading</source>
     <message>
         <location filename="../monitorpage/tracepage/tracepage.cpp" line="108"/>
         <location filename="../monitorpage/tracepage/tracepage.cpp" line="120"/>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="568"/>
         <source>Pause</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../monitorpage/tracepage/tracepage.cpp" line="115"/>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="563"/>
         <source>Resume</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="132"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="133"/>
         <source>Search Prev</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="136"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="137"/>
         <source>Search Next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="142"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="143"/>
         <source>Trace Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="146"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="147"/>
         <source>Log Message To File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="151"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="152"/>
         <source>Filter/Statistics</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="158"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="159"/>
         <source>Show Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="251"/>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="287"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="252"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="288"/>
         <source>Tip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="251"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="252"/>
         <source>There are added signals that have been ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="287"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="288"/>
         <source>The search function only supports use in pause mode.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="299"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="300"/>
         <source>Search Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="299"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="300"/>
         <source>Can not find frame that contains text &quot;%1&quot;!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="422"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="426"/>
         <source>Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="422"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="426"/>
         <source>Log Files (*.blf);;ASC Files (*.asc)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="512"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="519"/>
         <source>Add to Graphic Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="513"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="520"/>
         <source>Add to Data Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="519"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="526"/>
         <source>New Graphic Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="520"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="527"/>
         <source>New Data Window</source>
         <translation type="unfinished"></translation>
     </message>
