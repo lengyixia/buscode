@@ -42,6 +42,26 @@ void AnalogGauge::setTextColor(const QColor &color)
     ui->groupBox->setPalette(palette);
 }
 
+void AnalogGauge::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+    setLowerRange(attri->getAttriValue("lowerRange").toInt());
+    setUpperRange(attri->getAttriValue("upperRange").toInt());
+    setScaleAngle(attri->getAttriValue("scaleAngle").toInt());
+    QColor tmp;
+    tmp.setRgb(attri->getAttriValue("indicatorColor").toInt());
+    setIndicatorColor(tmp);
+}
+
+void AnalogGauge::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
+    attri->setAttribute("lowerRange",ui->widget->getLowerRange());
+    attri->setAttribute("upperRange",ui->widget->getUpperRange());
+    attri->setAttribute("scaleAngle",getScaleAngle());
+    attri->setAttribute("indicatorColor",ui->widget->getPointerColor().rgb());
+}
+
 void AnalogGauge::setLowerRange(const int lowerRange)
 {
     ui->widget->setLowerRange(lowerRange);

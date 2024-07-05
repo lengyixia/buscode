@@ -21,6 +21,8 @@ public:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
     QColor getTextColor() const;
+    virtual void loadCfg(const PAttriArray &attri) override;
+    virtual void saveCfg(PAttriArray& attri) override;
 
 
 public slots:
@@ -33,6 +35,7 @@ public slots:
 private:
     Ui::AnalogGauge *ui;
     static int sm_widgetCount;
+    int m_scaleAngle=270;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void setvalue(const SigValueInfo& value) override;

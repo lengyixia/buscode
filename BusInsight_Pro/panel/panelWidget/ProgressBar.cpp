@@ -113,7 +113,7 @@ int ProgressBar::getOrientation() const
 
 void ProgressBar::setDecimalPlace(const int &place)
 {
-    ui->progressBar->setFormat(QString("%1%").arg(QString::number(m_pi,'f',place)));
+    //ui->progressBar->setFormat(QString("%1%").arg(QString::number(m_pi,'f',place)));
     m_decimalPlace=place;
 }
 
@@ -142,6 +142,26 @@ QColor ProgressBar::getIndicatorColor() const
     return m_indicatorColor;
 }
 
+void ProgressBar::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+    setOrientation( attri->getAttriValue("orientation").toInt());
+    setDecimalPlace( attri->getAttriValue("decimalPlace").toInt());
+    m_indicatorColor.setRgb(attri->getAttriValue("indicatorColor").toInt());
+    setIndicatorColor(m_indicatorColor);
+    sabug<<"m_indicatorColor:"<<m_indicatorColor;
+    ui->progressBar->setValue(attri->getAttriValue("curValue").toInt());
+}
+
+void ProgressBar::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
+    attri->setAttribute("orientation",m_orientation);
+    attri->setAttribute("decimalPlace",m_decimalPlace);
+    attri->setAttribute("indicatorColor",m_indicatorColor.rgb());
+    attri->setAttribute("curValue",ui->progressBar->value());
+}
+
 void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
@@ -149,6 +169,17 @@ void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editEnum(tr("Orientation"),tr("Horizontal"),m_orientationMap);
     editor->editInt(tr("Decimal Place"),m_decimalPlace,1,0,6);
     editor->editColor(tr("Indicator Color"),m_indicatorColor);
+}
+
+void ProgressBar::updateAppearanceBySignal(const signalInfo &signal)
+{
+    ui->progressBar->setRange(signal.m_minPhyValue,signal.m_maxPhyValue);
+    ui->progressBar->setValue(signal.defaultValue);
+}
+
+void ProgressBar::setvalue(const SigValueInfo &value)
+{
+    ui->progressBar->setValue(value.phyValue);
 }
 
 QString ProgressBar::color2String(const QColor &color, const QString &colorFormat)

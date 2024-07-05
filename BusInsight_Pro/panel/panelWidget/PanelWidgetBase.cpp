@@ -9,7 +9,7 @@
 #include<QGraphicsScene>
 
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
-    :QWidget(parent)
+    :QFrame(parent)
 {
 
 }
@@ -38,41 +38,55 @@ bool PanelWidgetBase::operator==(const PanelWidgetBase &item)
 void PanelWidgetBase::loadCfg(const PAttriArray &attri)
 {
     //基本参数
-//     setGeometry(QRect(attri->getAttriValue("positionX").toInt(),
-//                       attri->getAttriValue("positionY").toInt(),
-//                       attri->getAttriValue("width").toInt(),
-//                       attri->getAttriValue("height").toInt()
-//                       ));
     move(attri->getAttriValue("positionX").toInt(),attri->getAttriValue("positionY").toInt());
     setWidth(attri->getAttriValue("width").toInt());
     setHeight(attri->getAttriValue("height").toInt());
-     setModuleName(attri->getName());
-     setText(attri->getAttriValue("text").toString());
-     m_textColor.setRgb(attri->getAttriValue("textColor").toInt());
-     setTextColor(m_textColor);
-     setModuleType(ItemType(attri->getAttriValue("itemType").toInt()),signalType(attri->getAttriValue("signalType").toInt()));
+    setModuleName(attri->getName());
+    setText(attri->getAttriValue("text").toString());
+    m_textColor.setRgb(attri->getAttriValue("textColor").toInt());
+    setTextColor(m_textColor);
+    setModuleType(ItemType(attri->getAttriValue("itemType").toInt()),signalType(attri->getAttriValue("signalType").toInt()));
 
-     //信号参数
-     m_sig.m_sigName=attri->getAttriValue("bindSignal").toInt();
-     m_sig.m_vname=attri->getAttriValue("chnName").toString();
+    //信号参数
+    signalInfo tmp;
+    tmp.reset();
+    tmp.m_sigName=attri->getAttriValue("bindSignal").toString();
+    tmp.m_vname=attri->getAttriValue("chnName").toString();
+    tmp.m_msgId=attri->getAttriValue("signalID").toUInt();
+    m_sig.reset();
+    AppSingleton<PanelSiganalDisplayDialog>::instance().fillSignalInfo(m_sig,tmp.m_vname,tmp.m_sigName,tmp.m_msgId);
+    if(!m_sig.m_sigName.isEmpty())
+    {
+        m_sig.printSignalInfo();
+        updateAppearanceBySignal(m_sig);
+    }
+    else
+    {
+        sawarn<<"get signal from db failed.";
+    }
 }
 
 void PanelWidgetBase::saveCfg(PAttriArray &attri)
 {
-  //基本参数
-  attri->setAttribute("positionX",pos().x());
-  attri->setAttribute("positionY",pos().y());
-  attri->setAttribute("width",width());
-  attri->setAttribute("height",height());
-  attri->setName(m_moduleName);
-  attri->setAttribute("text",m_text);
-  attri->setAttribute("textColor",m_textColor.rgb());
-  attri->setAttribute("itemType",(int)m_ItemType);
-  attri->setAttribute("signalType",(int)m_signalType);
-
-  //信号参数
-  attri->setAttribute("bindSignal",m_sig.m_sigName);
-  attri->setAttribute("chnName",m_sig.m_vname);
+    //基本参数
+    sabug<<"lasa0";
+    attri->setAttribute("positionX",pos().x());
+    attri->setAttribute("positionY",pos().y());
+    attri->setAttribute("width",width());
+    attri->setAttribute("height",height());
+    attri->setName(m_moduleName);
+    attri->setAttribute("text",m_text);
+    attri->setAttribute("textColor",m_textColor.rgb());
+    attri->setAttribute("itemType",(int)m_ItemType);
+    attri->setAttribute("signalType",(int)m_signalType);
+    sabug<<"lasa1";
+    //信号参数
+    attri->setAttribute("bindSignal",m_sig.m_sigName);
+    sabug<<"lasa2";
+    attri->setAttribute("chnName",m_sig.m_vname);
+    sabug<<"lasa3";
+    attri->setAttribute("signalID",m_sig.m_msgId);
+    sabug<<"lasa4";
 }
 
 
@@ -133,6 +147,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         menu.addAction(tr("Configure"),[&]()
         {
             auto editor=new PanelPropertyEditorDialog(this);
+            editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
             connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
                     static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
             addPropToEditor(editor);
@@ -163,7 +178,6 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
 
 void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
-    editor->setWindowIcon(QIcon(":/ICON/addSignal.png"));
     editor->setWindowTitle(m_text);
     editor->clearContent();
     //basic
@@ -180,7 +194,10 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
         if(!m_sig.m_sigName.isEmpty())
         {
             editor->editStr(tr("Channel"),m_sig.m_vname,true);
-            editor->showStrList(tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
+            if(!m_sig.m_valueList.isEmpty())
+            {
+                editor->showStrList(tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
+            }
             editor->editStr(tr("Unit"),m_sig.m_unit,true);
             editor->editStr(tr("Minimum"),QString::number(m_sig.m_minPhyValue,'f',6),true);
             editor->editStr(tr("Maximum"),QString::number(m_sig.m_maxPhyValue,'f',6),true);
@@ -193,11 +210,21 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
         QString signalGroupName = m_groupBox.isEmpty() ? "" : m_groupBox.keys().first();
         editor->editStrByChose(tr("Signal Group"),signalGroupName,true,false);
     }
-
 }
 
 void PanelWidgetBase::updateAppearanceBySignal(const signalInfo &signal)
 {
     Q_UNUSED(signal);
+}
+
+void PanelWidgetBase::focusInEvent(QFocusEvent *event)
+{
+    QFrame::setFrameShape(Panel);
+    this->setStyleSheet("border-width:3px;border-color: rgb(85, 255, 0);");
+}
+
+void PanelWidgetBase::focusOutEvent(QFocusEvent *event)
+{
+    QFrame::setFrameShape(NoFrame);
 }
 

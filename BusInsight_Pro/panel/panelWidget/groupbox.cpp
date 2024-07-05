@@ -93,7 +93,7 @@ void GroupBox::addItemToGroupBox()
             sigInfo.m_unit = item.m_unit;
             sigInfo.m_minPhyValue = item.m_minPhyValue;
             sigInfo.m_maxPhyValue = item.m_maxPhyValue;
-            QString tmp = QString::number(item.defaultValue);
+            QString tmp = item.defaultText;
             if(item.m_valueList.size() == 1)
             {
                 sigForm = new PanelSignalForm(SignalType::SignalContinuous,sigInfo,nullptr,tmp);

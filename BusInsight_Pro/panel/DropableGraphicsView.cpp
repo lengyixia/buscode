@@ -52,13 +52,13 @@ DropableGraphicsView::DropableGraphicsView(QWidget *parent):DropableGraphicsView
 
 void DropableGraphicsView::initUI()
 {
-    setRenderHints(QPainter::Antialiasing | QPainter::HighQualityAntialiasing |
-                   QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
-    setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
-    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    setTransformationAnchor(AnchorUnderMouse);
-    setDragMode(RubberBandDrag);
+//    setRenderHints(QPainter::Antialiasing | QPainter::HighQualityAntialiasing |
+//                   QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
+//    setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
+//    setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+//    setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+//    setTransformationAnchor(AnchorUnderMouse);
+//    setDragMode(RubberBandDrag);
 }
 
 void DropableGraphicsView::addItem()
@@ -197,15 +197,7 @@ void DropableGraphicsView::mousePressEvent(QMouseEvent *event)
     {
         return;
     }
-    qreal maxZValue=0;
-    foreach(auto item,scene()->items(rect()))
-    {
-        if(item->zValue()>maxZValue)
-        {
-            maxZValue=item->zValue();
-        }
-    }
-    curItem->setZValue(maxZValue+0.01);
+    setItemZValue(curItem);
     QGraphicsView::mousePressEvent(event);
 }
 
@@ -326,6 +318,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
     m_isDragEnter=true;
     if(addModuleToScene(moduleType))
     {
+        setItemZValue(m_lastNewItem);
         event->acceptProposedAction();
     }
     event->accept();
@@ -398,6 +391,19 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
 
     connect(widget, &PanelWidgetBase::sigValueChanged, this, &DropableGraphicsView::sendModuleValue);
     connect(widget, &PanelWidgetBase::sigSendBand, this, &DropableGraphicsView::sigSendBand);
+}
+
+void DropableGraphicsView::setItemZValue(QGraphicsItem *item)
+{
+    qreal maxZValue=0;
+    foreach(auto item,scene()->items(rect()))
+    {
+        if(item->zValue()>maxZValue)
+        {
+            maxZValue=item->zValue();
+        }
+    }
+    item->setZValue(maxZValue+0.01);
 }
 
 PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)

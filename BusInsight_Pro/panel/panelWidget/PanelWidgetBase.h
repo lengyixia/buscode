@@ -6,7 +6,7 @@
 #include"utils.h"
 #include"DropableGraphicsView.h"//加了会编译报错
 #include<QTimer>
-#include<QWidget>
+#include<QFrame>
 #include<QPointer>
 #include<QMouseEvent>
 #include<QMenu>
@@ -14,7 +14,7 @@
 
 using namespace WizbusPorject;
 class PanelPropertyEditorDialog;
-class PanelWidgetBase: public QWidget
+class PanelWidgetBase: public QFrame
 {
     Q_OBJECT
     Q_PROPERTY(QString ModuleName READ getModuleName WRITE setModuleName MEMBER m_moduleName)
@@ -64,11 +64,13 @@ private:
 protected:
     signalInfo m_sig;
     QMap<QString,QList<signalInfo>> m_groupBox;
-    virtual void mouseMoveEvent(QMouseEvent *event) ;
-    virtual void mousePressEvent(QMouseEvent *event) ;
-    virtual void mouseReleaseEvent(QMouseEvent *event) ;
+    virtual void mouseMoveEvent(QMouseEvent *event) override;
+    virtual void mousePressEvent(QMouseEvent *event) override;
+    virtual void mouseReleaseEvent(QMouseEvent *event) override;
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
     virtual void updateAppearanceBySignal(const signalInfo &signal);
+    virtual void focusInEvent(QFocusEvent *event) override;
+    virtual void focusOutEvent(QFocusEvent *event) override;
 
     void setModuleType(ItemType type,signalType sigSelectType);
 

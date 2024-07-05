@@ -1,6 +1,7 @@
 #include"PanelWindow.h"
 #include"GlobalDefine.h"
 #include"ui_PanelWindow.h"
+#include"lasaLog.h"
 #include<QToolBar>
 
 PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
@@ -14,6 +15,7 @@ PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
 
 PanelWindow::~PanelWindow()
 {
+    sabug<<"~PanelWindow()";
     delete ui;
 }
 
@@ -106,11 +108,6 @@ void PanelWindow::onLoadActTriggered()
 void PanelWindow::on_action_Show_triggered()
 {
     ui->dockWidget->show();
-}
-
-void PanelWindow::on_actionClearAll_triggered()
-{
-    ui->graphicsView_panel->scene()->clear();
 }
 
 void PanelWindow::on_action_Start_triggered()

@@ -153,6 +153,7 @@ class LEDButton : public PanelWidgetBase
     Q_PROPERTY(int green READ GetColorGreen WRITE GreenBand)
     Q_PROPERTY(int gray READ GetColorGray WRITE GrayBand)
     Q_PROPERTY(int black READ GetColorBlack WRITE BlackBand)
+    Q_PROPERTY(int ShapeStyle WRITE setLightShape)
 
 public:
     explicit LEDButton(QWidget *parent = 0);
@@ -194,6 +195,8 @@ public slots:
     void GrayBand(int gray);
     void BlackBand(int black);
 
+    void setLightShape(int Style);
+
 private slots:
 
 
@@ -213,6 +216,7 @@ private:
     QStringList colorNameList = {"yellow","red","blue","green","gray","black"};
     QList<QColor> colorList = { QColor("yellow"), QColor("red"), QColor("blue"), QColor("green"), QColor("gray"), QColor("black")};
     QMap<QString,QString> colorBand;  //<颜色，值描述>
+    QMap<QString,int> shape={{tr("circle"),0},{tr("rectangle"),1}};;
 
     int m_red;
     int m_yellow;
@@ -220,6 +224,7 @@ private:
     int m_green;
     int m_gray;
     int m_black;
+    int ShapeStyle;
 };
 
 

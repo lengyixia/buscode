@@ -49,6 +49,7 @@ private slots:
 private:
     Ui::Button *ui;
     static int sm_widgetCount;
+    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     int m_pressedValue=1;
     int m_releasedValue=0;
