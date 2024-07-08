@@ -43,6 +43,11 @@ QFont GroupBox::getTextFont() const
     return ui->groupBox->font();
 }
 
+void GroupBox::updateAppearanceBySignal(const signalInfo &)
+{
+    addItemToGroupBox();
+}
+
 void GroupBox::addItem(PanelSignalForm *psf)
 {
     scrollAreaLayout->addWidget(psf);

@@ -88,6 +88,31 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
     return;
 }
 
+void PanelSiganalDisplayDialog::fillsigGroupInfo(QMap<QString, QList<signalInfo> > &sigGroup,QString groupName ,QString vname, quint32 id)
+{
+    if(vname.contains("CAN"))
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vname);
+        if(!network)
+            return;
+
+        auto sig = network->findSigGroupByName(groupName);
+        if(!sig)
+            return;
+
+        signalInfo tmp;
+        for(auto signal : sig->signal)
+        {
+            fillSignalInfo(tmp,vname,signal,id);
+            sigGroup[groupName].append(tmp);
+        }
+    }
+    else if (vname.contains("FlexRay"))
+    {
+
+    }
+}
+
 void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(signalType type)
 {
     m_type = type;

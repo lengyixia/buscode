@@ -47,22 +47,40 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     setTextColor(m_textColor);
     setModuleType(ItemType(attri->getAttriValue("itemType").toInt()),signalType(attri->getAttriValue("signalType").toInt()));
 
-    //信号参数
-    signalInfo tmp;
-    tmp.reset();
-    tmp.m_sigName=attri->getAttriValue("bindSignal").toString();
-    tmp.m_vname=attri->getAttriValue("chnName").toString();
-    tmp.m_msgId=attri->getAttriValue("signalID").toUInt();
-    m_sig.reset();
-    AppSingleton<PanelSiganalDisplayDialog>::instance().fillSignalInfo(m_sig,tmp.m_vname,tmp.m_sigName,tmp.m_msgId);
-    if(!m_sig.m_sigName.isEmpty())
+    if(m_ItemType != ItemType::GroupBox)
     {
-        //m_sig.printSignalInfo();
-        updateAppearanceBySignal(m_sig);
-    }
-    else
+        //信号参数
+        signalInfo tmp;
+        tmp.reset();
+        tmp.m_sigName=attri->getAttriValue("bindSignal").toString();
+        tmp.m_vname=attri->getAttriValue("chnName").toString();
+        tmp.m_msgId=attri->getAttriValue("signalID").toUInt();
+        m_sig.reset();
+        AppSingleton<PanelSiganalDisplayDialog>::instance().fillSignalInfo(m_sig,tmp.m_vname,tmp.m_sigName,tmp.m_msgId);
+        if(!m_sig.m_sigName.isEmpty())
+        {
+            //m_sig.printSignalInfo();
+            updateAppearanceBySignal(m_sig);
+        }
+        else
+        {
+            sawarn<<"get signal from db failed.";
+        }
+    }else
     {
-        sawarn<<"get signal from db failed.";
+        QString groupName = attri->getAttriValue("groupName").toString();
+        QString chnName = attri->getAttriValue("groupChnName").toString();
+        quint32 id = attri->getAttriValue("groupID").toUInt();
+        m_groupBox.clear();
+        AppSingleton<PanelSiganalDisplayDialog>::instance().fillsigGroupInfo(m_groupBox,groupName,chnName,id);
+
+        if(!m_groupBox.isEmpty())
+        {
+            updateAppearanceBySignal(m_sig);
+        }
+        else{
+            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "fail dbc load";
+        }
     }
 }
 
@@ -87,6 +105,14 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     sabug<<"lasa3";
     attri->setAttribute("signalID",m_sig.m_msgId);
     sabug<<"lasa4";
+    //存储groupbox
+    if(!m_groupBox.isEmpty())
+    {
+        attri->setAttribute("groupName",m_groupBox.keys().first());
+        attri->setAttribute("groupChnName",m_groupBox.first().first().m_vname);
+        attri->setAttribute("groupID",m_groupBox.first().first().m_msgId);
+    }
+
 }
 
 

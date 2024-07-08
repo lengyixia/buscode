@@ -120,6 +120,23 @@ void LEDButton::setvalue(const SigValueInfo &sigvalue)
     }
 }
 
+void LEDButton::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+    setLightShape(attri->getAttriValue("LEDshape").toInt());
+}
+
+void LEDButton::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
+    attri->setAttribute("LEDshape",gettLightShape());
+}
+
+void LEDButton::updateAppearanceBySignal(const signalInfo &signal)
+{
+
+}
+
 void LEDButton::RedBand(int red)
 {
     m_red = red;
@@ -132,6 +149,7 @@ void LEDButton::RedBand(int red)
     if (red >= 0 && red < m_sig.m_valueList.size())
     {
         colorBand["red"] = m_sig.m_valueList.at(red);
+        colorBandNum["red"] = red;
     }
     else
     {
@@ -151,6 +169,7 @@ void LEDButton::YellowBand(int yellow)
     if (yellow >= 0 && yellow < m_sig.m_valueList.size())
     {
         colorBand["yellow"] = m_sig.m_valueList.at(yellow);
+        colorBandNum["yellow"] = yellow;
     }
     else
     {
@@ -170,6 +189,7 @@ void LEDButton::BlueBand(int blue)
     if (blue >= 0 && blue < m_sig.m_valueList.size())
     {
         colorBand["blue"] = m_sig.m_valueList.at(blue);
+        colorBandNum["blue"] = blue;
     }
     else
     {
@@ -188,6 +208,7 @@ void LEDButton::GreenBand(int green)
     if (green >= 0 && green < m_sig.m_valueList.size())
     {
         colorBand["green"] = m_sig.m_valueList.at(green);
+        colorBandNum["green"] = green;
     }
     else
     {
@@ -206,6 +227,7 @@ void LEDButton::GrayBand(int gray)
     if (gray >= 0 && gray < m_sig.m_valueList.size())
     {
         colorBand["gray"] = m_sig.m_valueList.at(gray);
+        colorBandNum["gray"] = gray;
     }
     else
     {
@@ -224,6 +246,7 @@ void LEDButton::BlackBand(int black)
     if (black >= 0 && black < m_sig.m_valueList.size())
     {
         colorBand["black"] = m_sig.m_valueList.at(black);
+        colorBandNum["black"] = black;
     }
     else
     {
