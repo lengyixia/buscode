@@ -19,6 +19,7 @@
 #include"appmessagebox.h"
 #include"Button.h"
 #include"TextEditor.h"
+#include"spinbox.h"
 #include"projectobject.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
@@ -519,7 +520,6 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         auto item=new Button();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-
         initConnect(item);
         m_moduleList.append(item);
         return item;
@@ -535,6 +535,17 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
+    case (int)ItemType::SpinBox:
+    {
+        auto item=new SpinBox();
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        m_moduleList.append(item);
+        return item;
+        break;
+    }
+
     default:
     {
         return nullptr;

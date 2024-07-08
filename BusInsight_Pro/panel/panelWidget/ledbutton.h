@@ -5,6 +5,8 @@
 #include"GlobalDefine.h"
 #include"panelsiganaldisplaydialog.h"
 #include"channel.h"
+#include <QLabel>
+#include <QVBoxLayout>
 #include <QDebug>
 
 #include <QWidget>
@@ -211,6 +213,7 @@ private:
     Ui::LEDButton *ui;
     int type;
     Lightbutton *m_light = nullptr;
+    QLabel *m_label = nullptr;
     static int sm_widgetCount;
 
     QStringList colorNameList = {"yellow","red","blue","green","gray","black"};

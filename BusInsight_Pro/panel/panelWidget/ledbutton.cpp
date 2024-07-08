@@ -14,10 +14,10 @@ LEDButton::LEDButton(QWidget *parent) :
     ui->setupUi(this);
 
     m_light = new Lightbutton;
-    QVBoxLayout *layout = new QVBoxLayout;
-    layout->addWidget(m_light);
-    layout->setContentsMargins(1, 1, 1, 1); //左，上，右，下
-    ui->groupBox->setLayout(layout);
+    m_label = new QLabel;
+    ui->verticalLayout->addWidget(m_light);
+    ui->verticalLayout->addWidget(m_label);
+    ui->verticalLayout->setContentsMargins(1, 1, 1, 1); //左，上，右，下
     m_light->setYellow();
 
     ++sm_widgetCount;
@@ -25,7 +25,8 @@ LEDButton::LEDButton(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::LED,signalType::signalDiscrete);
-    ui->groupBox->setTitle(getText());
+    m_label->setText(getText());
+    m_label->setAlignment(Qt::AlignCenter);
 }
 
 LEDButton::~LEDButton()
@@ -83,16 +84,16 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void LEDButton::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    m_label->setText(text);
     PanelWidgetBase::setText(text);
 }
 
 void LEDButton::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->groupBox->palette();
+    auto palette=m_label->palette();
     palette.setColor(QPalette::WindowText,color);
-    ui->groupBox->setPalette(palette);
+    m_label->setPalette(palette);
 
 }
 
