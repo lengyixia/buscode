@@ -501,7 +501,7 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
         return;
     }
     QString chnname = parentItem->data(CHNNAME_COL).toString();
-    qDebug()<<"chnname:"<<chnname;
+    //qDebug()<<"chnname:"<<chnname;
 
     // 创建菜单栏
     QMenu contextMenu(this);

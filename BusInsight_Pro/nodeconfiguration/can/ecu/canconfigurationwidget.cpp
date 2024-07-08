@@ -219,7 +219,7 @@ void CanConfigurationWidget::onCanSigModelDataChanged(const QModelIndex &topLeft
 
 void CanConfigurationWidget::onUpdateMsgModel(CanPeriodicMessage* msg,bool updateSig)
 {
-    qInfo()<<"chnname:"<<msg->getChnName()<<msg;
+    //qInfo()<<"chnname:"<<msg getChnName()<<msg;
     bool flag = false;
     for(int i =0;i<m_periodicMessages.size();++i)
     {

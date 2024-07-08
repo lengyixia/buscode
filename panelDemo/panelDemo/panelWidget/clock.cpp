@@ -86,13 +86,14 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
    PanelWidgetBase::addPropToEditor(editor);
    editor->insertSplitLine(tr("Mode"));
-   editor->editStr(tr("CurrentTime"),"display");
-   editor->editStr(tr("Timer"),"display");
-   editor->insertSplitLine(tr("Timing"));
-   editor->editInt(tr("delayedstart"),0);
+   editor->editStr(tr("Mode group"),"display");
+//   editor->editStr(tr("CurrentTime"),"display");
+//   editor->editStr(tr("Timer"),"display");
+//   editor->insertSplitLine(tr("Timing"));
+//   editor->editInt(tr("delayedstart"),0);
 }
 //本地时间
-void Clock::timeshow(int &time)
+void Clock::timeshow()
 {
     sabug<<"收到的值："<<m_timerIsRunning;
     if (m_timerIsRunning)
@@ -110,7 +111,7 @@ void Clock::timeshow(int &time)
 
 
 //计时器
-void Clock::timershow(int &timer)
+void Clock::timershow()
 {
     sabug<<"收到的值:"<<n_timerIsRunning;
     if(n_timerIsRunning)

@@ -76,7 +76,6 @@ void DropableGraphicsView::addItem()
 void DropableGraphicsView::sendModuleValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
 {
     //信号修改
-    sabug<<"sigValue:"<<sigValue;
     if(!isRunning()) return;
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vName);
     if(!network) return;

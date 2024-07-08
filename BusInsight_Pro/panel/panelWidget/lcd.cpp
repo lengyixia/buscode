@@ -19,7 +19,7 @@ Lcd::Lcd(QWidget *parent) :
     setText(name);
     setModuleType(ItemType::LCD,signalType::signalAll);
     ui->groupBox->setTitle(getText());
-
+    ui->lcdNumber->setDigitCount(9);
 }
 
 void Lcd::setText(const QString &text)
@@ -39,9 +39,9 @@ void Lcd::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Settings"));
-    editor->editInt(tr("Decimal Place"),m_decimalPlace,1,0,8);
-    editor->insertSplitLine(tr("Symbol"));
-    editor->editStr(tr("symbol"),"1");
+    editor->editInt(tr("Decimal Place"),m_decimalPlace,1,0,6);
+//    editor->insertSplitLine(tr("Symbol"));
+//    editor->editStr(tr("symbol"),"1");
 
 }
 
@@ -49,21 +49,19 @@ void Lcd::setvalue(const SigValueInfo &value)
 {
     m_pi=value.phyValue;
     sabug<<m_pi;
+    numbershow(m_decimalPlace);
 }
 
 void Lcd::numbershow(const int &place)
 {
-    //    ui->lcdNumber->display(qRound( m_pi* qPow(10.0, place)) / qPow(10.0, place));
-
-    ui->lcdNumber->setDigitCount(place+2);
     QString formattedString = QString::number(m_pi, 'f', place);
     double roundedValue = qRound(m_pi * qPow(10.0, place));
-    if (roundedValue < INT_MAX && roundedValue > INT_MIN)
-    { // 确保值在int范围内
+//    if (roundedValue < INT_MAX && roundedValue > INT_MIN)
+//    { // 确保值在int范围内
         ui->lcdNumber->display(static_cast<int>(roundedValue)/ qPow(10.0, place));
-    }
-    else
-    {
-        QMessageBox::warning(nullptr,"waring","超出int范围",QMessageBox::Ok);
-    }
+//    }
+//    else
+//    {
+//        QMessageBox::warning(nullptr,"waring","超出int范围",QMessageBox::Ok);
+//    }
 }
