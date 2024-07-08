@@ -16,13 +16,12 @@ ComboBox::ComboBox(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::ComboBox,signalType::signalDiscrete);
-    ui->groupBox->setTitle(getText());
     connect(ui->comboBox,&QComboBox::textActivated,this,&ComboBox::onComboBoxTextChanged);
 }
 
 void ComboBox::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    ui->label->setText(text);
     PanelWidgetBase::setText(text);
 }
 

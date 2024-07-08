@@ -22,12 +22,12 @@ Picture::Picture(QWidget *parent) :
     setModuleType(ItemType::Picture,signalType::noSiganl);
 
     ui->label->setScaledContents(true);//保证比例
-    ui->groupBox->setTitle(getText());
+    //ui->groupBox->setTitle(getText());
 }
 
 void Picture::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    //ui->groupBox->setTitle(text);
     PanelWidgetBase::setText(text);
 }
 

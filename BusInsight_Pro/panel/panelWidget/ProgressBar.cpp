@@ -25,16 +25,16 @@ ProgressBar::~ProgressBar()
 
 void ProgressBar::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    ui->label->setText(text);
     PanelWidgetBase::setText(text);
 }
 
 void ProgressBar::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->groupBox->palette();
+    auto palette=ui->label->palette();
     palette.setColor(QPalette::WindowText,color);
-    ui->groupBox->setPalette(palette);
+    ui->label->setPalette(palette);
 }
 
 

@@ -52,8 +52,9 @@ DropableGraphicsView::DropableGraphicsView(QWidget *parent):DropableGraphicsView
 
 void DropableGraphicsView::initUI()
 {
-    //    setRenderHints(QPainter::Antialiasing | QPainter::HighQualityAntialiasing |
-    //                   QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
+        setRenderHints(QPainter::Antialiasing
+                       |QPainter::TextAntialiasing
+                       | QPainter::SmoothPixmapTransform);
     //    setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
     //    setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     //    setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);

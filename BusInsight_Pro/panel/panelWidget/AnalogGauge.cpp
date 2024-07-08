@@ -15,7 +15,7 @@ AnalogGauge::AnalogGauge(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::AnalogGauge,signalType::signalAll);
-    ui->groupBox->setTitle(name);
+    ui->label->setText(name);
 }
 
 AnalogGauge::~AnalogGauge()
@@ -30,16 +30,16 @@ QColor AnalogGauge::getIndicatorColor() const
 
 void AnalogGauge::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    ui->label->setText(text);
     PanelWidgetBase::setText(text);
 }
 
 void AnalogGauge::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->groupBox->palette();
+    auto palette=ui->label->palette();
     palette.setColor(QPalette::WindowText,color);
-    ui->groupBox->setPalette(palette);
+    ui->label->setPalette(palette);
 }
 
 void AnalogGauge::loadCfg(const PAttriArray &attri)
