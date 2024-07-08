@@ -194,6 +194,7 @@ void DropableGraphicsView::mousePressEvent(QMouseEvent *event)
     auto curItem=itemAt(event->pos());
     if(curItem==nullptr)
     {
+        sabug<<"curItem==nullptr";
         return;
     }
     setItemZValue(curItem);
@@ -394,8 +395,9 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
 
 void DropableGraphicsView::setItemZValue(QGraphicsItem *item)
 {
+    sabug;
     qreal maxZValue=0;
-    foreach(auto item,scene()->items(rect()))
+    foreach(auto item,scene()->items())
     {
         if(item->zValue()>maxZValue)
         {

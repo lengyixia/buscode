@@ -7,11 +7,14 @@
     <x>0</x>
     <y>0</y>
     <width>168</width>
-    <height>94</height>
+    <height>99</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>Form</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">background-color: transparent;</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
