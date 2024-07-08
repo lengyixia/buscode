@@ -10,8 +10,7 @@ Clock::Clock(QWidget *parent) :
     ui->setupUi(this);
     ++sm_widgetCount;
     PanelWidgetBase::setModuleName(tr("LCDDateTime"));
-    PanelWidgetBase::setText(tr("time")+QString::number(sm_widgetCount));
-    ui->groupBox->setTitle(getText());
+    setText(tr("time")+QString::number(sm_widgetCount));
     //创建一个新的定时器来每秒更新时间
     timeUpdateTimer = new QTimer(this);
     //本地时间
@@ -61,7 +60,7 @@ Clock::Clock(QWidget *parent) :
 
 void Clock::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    ui->label->setText(text);
     PanelWidgetBase::setText(text);
 }
 

@@ -219,8 +219,8 @@ void PanelWidgetBase::updateAppearanceBySignal(const signalInfo &signal)
 
 void PanelWidgetBase::focusInEvent(QFocusEvent *event)
 {
-    QFrame::setFrameShape(Panel);
-    //this->setStyleSheet("border-width:3px;border-color: rgb(85, 255, 0);");
+    QFrame::setFrameShape(WinPanel);
+    QFrame::setLineWidth(2);
     return QFrame::focusInEvent(event);
 }
 

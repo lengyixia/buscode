@@ -21,16 +21,16 @@ TextEditor::~TextEditor()
 
 void TextEditor::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    //ui->groupBox->setTitle(text);
     PanelWidgetBase::setText(text);
 }
 
 void TextEditor::setTextColor(const QColor &color)
 {
-    PanelWidgetBase::setTextColor(color);
-    auto palette=ui->groupBox->palette();
-    palette.setColor(QPalette::WindowText,color);
-    ui->groupBox->setPalette(palette);
+//    PanelWidgetBase::setTextColor(color);
+//    auto palette=ui->groupBox->palette();
+//    palette.setColor(QPalette::WindowText,color);
+//    ui->groupBox->setPalette(palette);
     ui->textEdit->setTextColor(color);
     //ui->textEdit->repaint();
 

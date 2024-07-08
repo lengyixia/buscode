@@ -53,13 +53,14 @@ DropableGraphicsView::DropableGraphicsView(QWidget *parent):DropableGraphicsView
 
 void DropableGraphicsView::initUI()
 {
-//    setRenderHints(QPainter::Antialiasing | QPainter::HighQualityAntialiasing |
-//                   QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
-//    setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
-//    setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-//    setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-//    setTransformationAnchor(AnchorUnderMouse);
-//    setDragMode(RubberBandDrag);
+        setRenderHints(QPainter::Antialiasing
+                       |QPainter::TextAntialiasing
+                       | QPainter::SmoothPixmapTransform);
+    //    setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
+    //    setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    //    setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    //    setTransformationAnchor(AnchorUnderMouse);
+    //    setDragMode(RubberBandDrag);
 }
 
 void DropableGraphicsView::addItem()
@@ -195,6 +196,7 @@ void DropableGraphicsView::mousePressEvent(QMouseEvent *event)
     auto curItem=itemAt(event->pos());
     if(curItem==nullptr)
     {
+        sabug<<"curItem==nullptr";
         return;
     }
     setItemZValue(curItem);
@@ -341,6 +343,38 @@ void DropableGraphicsView::dragMoveEvent(QDragMoveEvent *event)
     event->acceptProposedAction();
 }
 
+void DropableGraphicsView::wheelEvent(QWheelEvent *event)
+{
+    if(m_isCtrlPressed)
+    {
+        int wheelValue = event->angleDelta().y();
+        double ratio = (double)wheelValue / (double)1200 + 1;
+        scale(ratio, ratio);
+        event->accept();
+    }
+    else
+    {
+        return QGraphicsView::wheelEvent(event);
+    }
+
+}
+
+void DropableGraphicsView::keyPressEvent(QKeyEvent *event)
+{
+    if(event->key()==Qt::Key_Control)
+    {
+        m_isCtrlPressed=true;
+    }
+}
+
+void DropableGraphicsView::keyReleaseEvent(QKeyEvent *event)
+{
+    if(event->key()==Qt::Key_Control)
+    {
+        m_isCtrlPressed=false;
+    }
+}
+
 void DropableGraphicsView::edgeDragStart(GraphicItem *item,QPointF clickPos)
 {
     drag_start_item = item;
@@ -395,8 +429,9 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
 
 void DropableGraphicsView::setItemZValue(QGraphicsItem *item)
 {
+    sabug;
     qreal maxZValue=0;
-    foreach(auto item,scene()->items(rect()))
+    foreach(auto item,scene()->items())
     {
         if(item->zValue()>maxZValue)
         {
