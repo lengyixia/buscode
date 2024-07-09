@@ -109,7 +109,7 @@ void PanelSiganalDisplayDialog::fillsigGroupInfo(QMap<QString, QList<signalInfo>
     }
     else if (vname.contains("FlexRay"))
     {
-
+        //待flexray功能实现后再进行编写。
     }
 }
 

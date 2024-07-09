@@ -30,7 +30,7 @@ public slots:
     void sendModuleValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
     void processCachedData();
-    void sigSendBand(const QString &chnName,quint32 id);
+    void sigSendBand(const QString &chnName,quint32 id,const QString &signalName);
 
 
 protected:
@@ -66,7 +66,7 @@ private:
     QTimer m_timer;
     QList<CanPeriodicMessage*> m_periodicMessages;
     CanConfigurationWidget *m_configWidget = nullptr;
-    QMap<quint32,QList<QString>> m_signal;
+    QMap<QString ,QMap<quint32,QList<QString>>> m_signal;  //<通道,<id,信号名>>
     void initConnect(PanelWidgetBase* widget);
     void setItemZValue(QGraphicsItem * item);
 

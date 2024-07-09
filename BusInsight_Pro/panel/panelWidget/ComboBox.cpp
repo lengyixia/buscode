@@ -46,7 +46,7 @@ void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
         ui->comboBox->addItem(maplist.at(i));
     }
     if(!m_sig.m_sigName.isEmpty())
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     sabug<<gearMap;
 }
 

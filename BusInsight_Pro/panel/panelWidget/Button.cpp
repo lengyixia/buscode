@@ -103,6 +103,7 @@ void Button::on_pushButton_released()
 
 void Button::updateAppearanceBySignal(const signalInfo &signal)
 {
+    Q_UNUSED(signal)
     if(!m_sig.m_sigName.isEmpty())
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }

@@ -88,29 +88,21 @@ void GroupBox::addItemToGroupBox()
         PanelSignalForm *sigForm = nullptr;
         for(auto item : itemList)
         {
-            SignalInfo sigInfo;
             vname = item.m_vname;
             id = item.m_msgId;
-            sigInfo.m_msgId = item.m_msgId;
-            sigInfo.m_vname = item.m_vname;
-            sigInfo.m_sigName = item.m_sigName;
-            sigInfo.m_valueList = item.m_valueList;
-            sigInfo.m_unit = item.m_unit;
-            sigInfo.m_minPhyValue = item.m_minPhyValue;
-            sigInfo.m_maxPhyValue = item.m_maxPhyValue;
             QString tmp = item.defaultText;
             if(item.m_valueList.size() == 1)
             {
-                sigForm = new PanelSignalForm(SignalType::SignalContinuous,sigInfo,nullptr,tmp);
+                sigForm = new PanelSignalForm(SignalType::SignalContinuous,item,nullptr,tmp);
             }
             else
             {
-                sigForm = new PanelSignalForm(SignalType::SignalDiscrete,sigInfo,nullptr,item.defaultText,item.defaultText);
+                sigForm = new PanelSignalForm(SignalType::SignalDiscrete,item,nullptr,item.defaultText,item.defaultText);
             }
             addItem(sigForm);
         }
         //一个信号组为同一帧信号
-        emit sigSendBand(vname,id);
+        emit sigSendBand(vname,id,m_groupBox.keys().first());
     }
 }
 

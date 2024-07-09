@@ -16,6 +16,26 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     QFrame::setLineWidth(2);
 }
 
+QString PanelWidgetBase::getSignalGroupName()
+{
+    if(!m_groupBox.isEmpty())
+        return m_groupBox.keys().first();
+    else
+        return "";
+}
+
+QString PanelWidgetBase::getSignalGroupVname()
+{
+    if(!m_groupBox.isEmpty())
+    {
+        return m_groupBox.constBegin().value().first().m_vname;
+    }
+    else
+    {
+        return "";
+    }
+}
+
 void PanelWidgetBase::setModuleType(ItemType type,signalType sigType)
 {
     m_ItemType=type;

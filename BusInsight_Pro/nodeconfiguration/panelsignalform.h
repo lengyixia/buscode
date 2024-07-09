@@ -1,6 +1,8 @@
 ﻿#ifndef PANELSIGNALFORM_H
 #define PANELSIGNALFORM_H
 
+#include "GlobalDefine.h"
+
 #include <QFrame>
 #include <QMenu>
 #include <QEvent>
@@ -14,22 +16,22 @@ enum SignalType{
   SignalDiscrete
 };
 
-struct SignalInfo
-{
-    quint32 m_msgId;//QString m_frameName;
-    QString m_vname;
-    QString m_sigName;
-    QStringList m_valueList;
-    QString m_unit;
-    double m_minPhyValue;
-    double m_maxPhyValue;
-};
+//struct SignalInfo
+//{
+//    quint32 m_msgId;//QString m_frameName;
+//    QString m_vname;
+//    QString m_sigName;
+//    QStringList m_valueList;
+//    QString m_unit;
+//    double m_minPhyValue;
+//    double m_maxPhyValue;
+//};
 
 class PanelSignalForm : public QFrame
 {
     Q_OBJECT
 public:
-    explicit PanelSignalForm(SignalType type, SignalInfo sigInfo, QWidget *parent = nullptr, QString currenRawValue = "", QString currenText = "");
+    explicit PanelSignalForm(SignalType type, signalInfo sigInfo, QWidget *parent = nullptr, QString currenRawValue = "", QString currenText = "");
     ~PanelSignalForm();
 
     quint32 msgId() {return m_signalInfo.m_msgId;}
@@ -57,7 +59,7 @@ private:
     QMenu m_menu;
     QAction *m_deleteSelf = nullptr;
     QAction *m_renameAct = nullptr;
-    SignalInfo m_signalInfo;
+    signalInfo m_signalInfo;
     QString m_value = "";
 
     void CreateContextMenu();

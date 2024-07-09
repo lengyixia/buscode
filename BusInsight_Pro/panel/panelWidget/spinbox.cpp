@@ -50,6 +50,27 @@ QFont SpinBox::getTextFont() const
     return ui->label->font();
 }
 
+void SpinBox::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
+    attri->setAttribute("currentValue",m_currentValue);
+    attri->setAttribute("singleStep",m_singelStep);
+}
+
+void SpinBox::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+    m_singelStep = attri->getAttriValue("singleStep").toInt();
+    m_currentValue = attri->getAttriValue("currentValue").toInt();
+
+
+    ui->spinBox->setSingleStep(m_singelStep);
+    if(m_currentValue != m_sig.defaultValue)
+        ui->spinBox->setValue(m_currentValue);
+    else
+        ui->spinBox->setValue(m_sig.defaultValue);
+}
+
 void SpinBox::setSingleStep(int SingleStep)
 {
     m_SingleStep = SingleStep;
@@ -78,7 +99,11 @@ void SpinBox::updateAppearanceBySignal(const signalInfo &signal)
         ui->spinBox->setMaximum(m_sig.m_maxPhyValue);
         ui->spinBox->setMinimum(m_sig.m_minPhyValue);
         ui->spinBox->setValue(m_sig.defaultValue);
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+    }else
+    {
+        ui->spinBox->setMaximum(m_Maximum);
+        ui->spinBox->setMinimum(m_Minimum);
     }
 }
 
@@ -97,8 +122,10 @@ void SpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->editInt(tr("Single Step"),m_singelStep,1);
         editor->editInt(tr("Maxinum Value"),m_Maximum,1);
         editor->editInt(tr("Minimum Value"),m_Minimum,1);
+        ui->spinBox->setSingleStep(m_SingleStep);
+        ui->spinBox->setMaximum(m_Maximum);
+        ui->spinBox->setMinimum(m_Minimum);
     }
-
 }
 
 void SpinBox::on_spinBox_textChanged(const QString &arg1)
@@ -112,4 +139,6 @@ void SpinBox::on_spinBox_textChanged(const QString &arg1)
     // 如果匹配成功，提取数值部分
     QString numericValue = match.hasMatch() ? match.captured(0).remove(unit) : arg1;
     emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,numericValue) ;
+
+    m_currentValue = numericValue.toInt();
 }

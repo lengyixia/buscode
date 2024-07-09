@@ -41,6 +41,8 @@ public:
         return m_Minimum;
     }
 
+    void saveCfg(PAttriArray &attri) override;
+    void loadCfg(const PAttriArray &attri) override;
 public slots:
     void setSingleStep(int SingleStep);
 
@@ -57,13 +59,14 @@ private:
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
 
-    QMap<QString,int> m_PosMap={{tr("Horizontal"),0},{tr("Vertical"),1}};
     int m_singelStep = 1;
     int m_Maximum = 1;
     int m_Minimum = 0;
 
     QColor m_backgroundColor=QColor(Qt::black);
-    int m_SingleStep;
+    int m_SingleStep = 1;
+
+    int m_currentValue = 0;
 };
 
 #endif // SPINBOX_H

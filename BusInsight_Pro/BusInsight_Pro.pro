@@ -84,6 +84,7 @@ FORMS += \
     panel/panelWidget/TextEditor.ui \
     panel/panelWidget/checkbox.ui \
     panel/panelWidget/clock.ui \
+    panel/panelWidget/doublespinbox.ui \
     panel/panelWidget/groupbox.ui \
     panel/panelWidget/lcd.ui \
     panel/panelWidget/ledbutton.ui \
@@ -242,6 +243,7 @@ HEADERS += \
     panel/panelWidget/TextEditor.h \
     panel/panelWidget/checkbox.h \
     panel/panelWidget/clock.h \
+    panel/panelWidget/doublespinbox.h \
     panel/panelWidget/edge.h \
     panel/panelWidget/groupbox.h \
     panel/panelWidget/lcd.h \
@@ -446,6 +448,7 @@ SOURCES += \
     panel/panelWidget/TextEditor.cpp \
     panel/panelWidget/checkbox.cpp \
     panel/panelWidget/clock.cpp \
+    panel/panelWidget/doublespinbox.cpp \
     panel/panelWidget/edge.cpp \
     panel/panelWidget/groupbox.cpp \
     panel/panelWidget/lcd.cpp \
