@@ -1,0 +1,62 @@
+#ifndef DOUBLESPINBOX_H
+#define DOUBLESPINBOX_H
+
+#include "PanelWidgetBase.h"
+
+#include <QWidget>
+
+namespace Ui {
+class DoubleSpinBox;
+}
+
+class DoubleSpinBox : public PanelWidgetBase
+{
+    Q_OBJECT
+    Q_PROPERTY(double SingleStep READ getSingleStep WRITE setSingleStep)
+    Q_PROPERTY(double MaxinumValue READ getMaximumValue WRITE setMaximumValue)
+    Q_PROPERTY(double MinimumValue READ getMininumValue WRITE setMininumValue)
+
+public:
+    explicit DoubleSpinBox(QWidget *parent = nullptr);
+    ~DoubleSpinBox();
+
+    void setText(const QString &text) override;
+    void setTextColor(const QColor &textColor) override;
+    QColor getTextColor() const;
+    QColor getBackgroundColor() const;
+    QFont getTextFont() const;
+
+    double getSingleStep() const
+    {
+        return m_SingleStep;
+    }
+    double getMaximumValue() const
+    {
+        return m_MaxinumValue;
+    }
+    double getMininumValue() const
+    {
+        return m_MinimumValue;
+    }
+
+public slots:
+    void setSingleStep(double SingleStep);
+    void setMaximumValue(double MaxinumValue);
+    void setMininumValue(double MinimumValue);
+
+private slots:
+    void on_doubleSpinBox_textChanged(const QString &arg1);
+
+private:
+    Ui::DoubleSpinBox *ui;
+    static int sm_widgetCount;
+    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    void addPropToEditor( PanelPropertyEditorDialog *editor) override;
+
+    QColor m_backgroundColor=QColor(Qt::black);
+    double m_SingleStep = 0.5;
+    double m_MaxinumValue = 1.0;
+    double m_MinimumValue = 0.0;
+};
+
+#endif // DOUBLESPINBOX_H

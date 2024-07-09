@@ -1,0 +1,121 @@
+#include "doublespinbox.h"
+#include "ui_doublespinbox.h"
+
+int DoubleSpinBox::sm_widgetCount=-1;
+DoubleSpinBox::DoubleSpinBox(QWidget *parent) :
+    PanelWidgetBase(parent),
+    ui(new Ui::DoubleSpinBox)
+{
+    ui->setupUi(this);
+
+    ++sm_widgetCount;
+    PanelWidgetBase::setModuleName(tr("DoubleSpinBox"));
+    auto name=(tr("DoubleSpinBox")+QString::number(sm_widgetCount));
+    setModuleName(name);
+    setText(name);
+    setModuleType(ItemType::SpinBox,signalType::signalAll);
+}
+
+DoubleSpinBox::~DoubleSpinBox()
+{
+    delete ui;
+}
+
+void DoubleSpinBox::setText(const QString &text)
+{
+    ui->label->setText(text);
+    PanelWidgetBase::setText(text);
+}
+
+void DoubleSpinBox::setTextColor(const QColor &color)
+{
+    PanelWidgetBase::setTextColor(color);
+    auto palette=ui->label->palette();
+    palette.setColor(QPalette::ButtonText,color);
+    ui->label->setPalette(palette);
+}
+
+QColor DoubleSpinBox::getTextColor() const
+{
+    return PanelWidgetBase::getTextColor();
+}
+
+QColor DoubleSpinBox::getBackgroundColor() const
+{
+    return m_backgroundColor;
+}
+
+QFont DoubleSpinBox::getTextFont() const
+{
+    return ui->label->font();
+}
+
+void DoubleSpinBox::setSingleStep(double SingleStep)
+{
+    m_SingleStep = SingleStep;
+    ui->doubleSpinBox->setSingleStep(m_SingleStep);
+}
+
+void DoubleSpinBox::setMaximumValue(double MaxinumValue)
+{
+    m_MaxinumValue = MaxinumValue;
+    ui->doubleSpinBox->setMaximum(m_MaxinumValue);
+}
+
+void DoubleSpinBox::setMininumValue(double MinimumValue)
+{
+    m_MinimumValue = MinimumValue;
+    ui->doubleSpinBox->setMinimum(m_MinimumValue);
+}
+
+void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
+{
+    PanelWidgetBase::addPropToEditor(editor);
+    if(!m_sig.m_sigName.isEmpty())
+    {
+        editor->insertSplitLine(tr("Other Settings"));
+        editor->editDouble(tr("Single Step"),0.5,m_SingleStep);
+        editor->editDouble(tr("Maxinum Value"),m_sig.m_maxPhyValue,m_SingleStep);
+        editor->editDouble(tr("Minimum Value"),m_sig.m_minPhyValue,m_SingleStep);
+    }else
+    {
+        editor->insertSplitLine(tr("Other Settings"));
+        editor->editDouble(tr("Single Step"),0.5,m_SingleStep);
+        editor->editDouble(tr("Maxinum Value"),m_MaxinumValue,m_SingleStep);
+        editor->editDouble(tr("Minimum Value"),m_MinimumValue,m_SingleStep);
+        ui->doubleSpinBox->setSingleStep(m_SingleStep);
+        ui->doubleSpinBox->setMaximum(m_MaxinumValue);
+        ui->doubleSpinBox->setMinimum(m_MinimumValue);
+    }
+}
+
+void DoubleSpinBox::on_doubleSpinBox_textChanged(const QString &arg1)
+{
+    QString unit = ui->doubleSpinBox->suffix();
+
+    QString pattern = QString("^\\d+\\.?\\d*") + QRegularExpression::escape(unit) + "?";
+    QRegularExpression re(pattern);
+    QRegularExpressionMatch match = re.match(arg1);
+
+    // 如果匹配成功，提取数值部分
+    QString numericValue = match.hasMatch() ? match.captured(0).remove(unit) : arg1;
+    emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,numericValue) ;
+}
+
+void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
+{
+    Q_UNUSED(signal)
+
+    if(!m_sig.m_sigName.isEmpty())
+    {
+        ui->doubleSpinBox->setSuffix(m_sig.m_unit);
+        ui->doubleSpinBox->setMaximum(m_sig.m_maxPhyValue);
+        ui->doubleSpinBox->setMinimum(m_sig.m_minPhyValue);
+        ui->doubleSpinBox->setValue(m_sig.defaultValue);
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+    }else
+    {
+        ui->doubleSpinBox->setMaximum(m_MaxinumValue);
+        ui->doubleSpinBox->setMinimum(m_MinimumValue);
+    }
+}

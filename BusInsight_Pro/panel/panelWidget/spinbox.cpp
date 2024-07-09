@@ -79,6 +79,10 @@ void SpinBox::updateAppearanceBySignal(const signalInfo &signal)
         ui->spinBox->setMinimum(m_sig.m_minPhyValue);
         ui->spinBox->setValue(m_sig.defaultValue);
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+    }else
+    {
+        ui->spinBox->setMaximum(m_Maximum);
+        ui->spinBox->setMinimum(m_Minimum);
     }
 }
 
@@ -97,8 +101,10 @@ void SpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->editInt(tr("Single Step"),m_singelStep,1);
         editor->editInt(tr("Maxinum Value"),m_Maximum,1);
         editor->editInt(tr("Minimum Value"),m_Minimum,1);
+        ui->spinBox->setSingleStep(m_SingleStep);
+        ui->spinBox->setMaximum(m_Maximum);
+        ui->spinBox->setMinimum(m_Minimum);
     }
-
 }
 
 void SpinBox::on_spinBox_textChanged(const QString &arg1)

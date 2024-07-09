@@ -57,7 +57,6 @@ private:
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
 
-    QMap<QString,int> m_PosMap={{tr("Horizontal"),0},{tr("Vertical"),1}};
     int m_singelStep = 1;
     int m_Maximum = 1;
     int m_Minimum = 0;

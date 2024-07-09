@@ -16,7 +16,8 @@ enum class ItemType
     GroupBox,
     Button,
     TextEditor,
-    SpinBox
+    SpinBox,
+    DoubleSpinBox
 };
 
 enum class LineType

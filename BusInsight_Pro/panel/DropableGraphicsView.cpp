@@ -20,6 +20,7 @@
 #include"Button.h"
 #include"TextEditor.h"
 #include"spinbox.h"
+#include"doublespinbox.h"
 #include"projectobject.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
@@ -181,12 +182,16 @@ void DropableGraphicsView::startTimer(bool enable)
     if(enable)
     {
         m_running = true;
-        m_timer.start();    //待考虑启动时发送更新一遍信号值
+        m_timer.start();
+        //待考虑若存在LCD且LCD模式为延迟开始或结束时，将启动权交给lcd来进行触发
+
         m_configWidget->penelEnable();
     }else
     {
         m_running = false;
         m_timer.stop();
+
+        //待考虑若存在LCD且LCD模式为延迟开始或结束时，将启动权交给lcd来进行触发
         m_configWidget->panelDisbale();
     }
 }
@@ -580,7 +585,16 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
-
+    case (int)ItemType::DoubleSpinBox:
+    {
+        auto item=new DoubleSpinBox();
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        m_moduleList.append(item);
+        return item;
+        break;
+    }
     default:
     {
         return nullptr;
