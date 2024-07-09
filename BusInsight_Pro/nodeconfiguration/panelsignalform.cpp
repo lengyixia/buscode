@@ -12,7 +12,7 @@
 #include "appinputdialog.h"
 
 PanelSignalForm::PanelSignalForm(SignalType type,
-                                 SignalInfo sigInfo,
+                                 signalInfo sigInfo,
                                  QWidget *parent,
                                  QString currentValue,
                                  QString currentText) :

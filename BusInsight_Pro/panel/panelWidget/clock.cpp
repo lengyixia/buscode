@@ -105,7 +105,6 @@ void Clock::timeshow(int &time)
     n_timerIsRunning=false;
 }
 
-
 //计时器
 void Clock::timershow(int &timer)
 {

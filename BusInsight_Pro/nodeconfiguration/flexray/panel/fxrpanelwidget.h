@@ -6,6 +6,17 @@
 #include <QMap>
 class FxrPeriodicMessage;
 
+//struct SignalInfo
+//{
+//    quint32 m_msgId;//QString m_frameName;
+//    QString m_vname;
+//    QString m_sigName;
+//    QStringList m_valueList;
+//    QString m_unit;
+//    double m_minPhyValue;
+//    double m_maxPhyValue;
+//};
+
 class FxrPanelWidget : public PanelWidget
 {
     Q_OBJECT

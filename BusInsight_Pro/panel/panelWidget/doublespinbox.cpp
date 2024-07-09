@@ -89,6 +89,12 @@ void DoubleSpinBox::setMininumValue(double MinimumValue)
     ui->doubleSpinBox->setMinimum(m_MinimumValue);
 }
 
+void DoubleSpinBox::setDigit(int digit)
+{
+    m_digit = digit;
+    ui->doubleSpinBox->setDecimals(m_digit);
+}
+
 void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
@@ -102,11 +108,13 @@ void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
         editor->insertSplitLine(tr("Other Settings"));
         editor->editDouble(tr("Single Step"),0.5,m_SingleStep);
+        editor->editInt(tr("Decimal"),m_digit);
         editor->editDouble(tr("Maxinum Value"),m_MaxinumValue,m_SingleStep);
         editor->editDouble(tr("Minimum Value"),m_MinimumValue,m_SingleStep);
         ui->doubleSpinBox->setSingleStep(m_SingleStep);
         ui->doubleSpinBox->setMaximum(m_MaxinumValue);
         ui->doubleSpinBox->setMinimum(m_MinimumValue);
+        ui->doubleSpinBox->setDecimals(m_digit);
     }
 }
 

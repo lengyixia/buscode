@@ -15,6 +15,7 @@ class DoubleSpinBox : public PanelWidgetBase
     Q_PROPERTY(double SingleStep READ getSingleStep WRITE setSingleStep)
     Q_PROPERTY(double MaxinumValue READ getMaximumValue WRITE setMaximumValue)
     Q_PROPERTY(double MinimumValue READ getMininumValue WRITE setMininumValue)
+    Q_PROPERTY(int Decimal READ getDigit WRITE setDigit)
 
 public:
     explicit DoubleSpinBox(QWidget *parent = nullptr);
@@ -38,13 +39,20 @@ public:
     {
         return m_MinimumValue;
     }
+    int getDigit() const
+    {
+        return m_digit;
+    }
 
     void loadCfg(const PAttriArray &attri) override;
     void saveCfg(PAttriArray &attri) override;
+
+
 public slots:
     void setSingleStep(double SingleStep);
     void setMaximumValue(double MaxinumValue);
     void setMininumValue(double MinimumValue);
+    void setDigit(int digit);
 
 private slots:
     void on_doubleSpinBox_textChanged(const QString &arg1);
@@ -61,6 +69,7 @@ private:
     double m_MinimumValue = 0.0;
 
     double m_currentValue = 0.0;
+    int m_digit = 2;
 };
 
 #endif // DOUBLESPINBOX_H

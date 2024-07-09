@@ -67,6 +67,7 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
 
         editor->insertSplitLine(tr("Other Settings"));
         editor->editEnum(tr("Shape Style"),tr("circle"),shape);
+        editor->editEnum(tr("Border Shape"),tr("Border"),borderShape);
     }
     else
     {
@@ -79,6 +80,7 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->editStr(tr("On Value"),"1");
         editor->insertSplitLine(tr("Other Settings"));
         editor->editEnum(tr("Shape Style"),tr("circle"),shape);
+        editor->editEnum(tr("Border Shape"),tr("Border"),borderShape);
     }
 }
 
@@ -264,6 +266,25 @@ void LEDButton::setLightShape(int Style)
     else if(Style == 1)
     {
         m_light->setShowRect(true);
+    }
+}
+
+void LEDButton::setBorderShape(int BorderShape)
+{
+    m_BorderShape = BorderShape;
+    if(m_BorderShape == 0)
+    {
+        m_light->setBorderOutColorStart(QColor(255, 255, 255));
+        m_light->setBorderInColorStart(QColor(166, 166, 166));
+        m_light->setBorderOutColorEnd(QColor(166, 166, 166));
+        m_light->setBorderInColorEnd(QColor(255, 255, 255));
+    }
+    else if(m_BorderShape == 1)
+    {
+        m_light->setBorderOutColorStart(Qt::white);
+        m_light->setBorderInColorStart(Qt::white);
+        m_light->setBorderOutColorEnd(Qt::white);
+        m_light->setBorderInColorEnd(Qt::white);
     }
 }
 
