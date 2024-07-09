@@ -39,5 +39,6 @@ private:
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void setvalue(const SigValueInfo& value) override;
+    virtual void customInstallFilter(bool install) override;
 };
 

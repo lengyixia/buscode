@@ -55,6 +55,7 @@ public:
     void editFont(const QString &propName,const QFont originalValue);
 
     void clearContent();
+    void closeEvent(QCloseEvent *event) override;
 
 signals:
     void openPanelSiganelSelect();
@@ -69,6 +70,7 @@ private:
     //    QMap<QString, QString> propertyMap; // 用于存储propName和value的映射关系
 signals:
     void propertyChanged(const QString&,const QString& nmae);
+    void closed();
     //    void imagePathChanged(const QString &path);
 };
 

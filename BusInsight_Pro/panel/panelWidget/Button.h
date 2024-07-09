@@ -28,6 +28,7 @@ public:
     }
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
+    virtual void setEditMode(bool mode) override;
 
 
 public slots:
@@ -53,6 +54,8 @@ private:
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     int m_pressedValue=1;
     int m_releasedValue=0;
+    virtual void customInstallFilter(bool install) override;
+
 protected:
     bool eventFilter(QObject* watched,QEvent* event) override;
 };

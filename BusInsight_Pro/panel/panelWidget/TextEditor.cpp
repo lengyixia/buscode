@@ -12,6 +12,8 @@ TextEditor::TextEditor(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::TextEditor,signalType::noSiganl);
+//    ui->label->setFrameShape(QFrame::Panel);
+//    ui->label->setLineWidth(2);
 }
 
 TextEditor::~TextEditor()
@@ -71,4 +73,23 @@ void TextEditor::addPropToEditor(PanelPropertyEditorDialog *editor)
     // editor->editColor(tr("Background Color"),m_backgroundColor);
     editor->editBool(tr("Display Mode"),true,tr("Line Wrap"),tr("No Wrap"));
     editor->editBool(tr("Add Mode"),true,tr("Append"),tr("Truncate"));
+}
+
+void TextEditor::customInstallFilter(bool install)
+{
+    Q_UNUSED(install);
+//    if(install)
+//    {
+//        ui->textEdit->installEventFilter(this);
+//    }
+//    else
+//    {
+//        ui->textEdit->removeEventFilter(this);
+//    }
+}
+
+bool TextEditor::eventFilter(QObject *watched, QEvent *event)
+{
+    PanelWidgetBase::event(event);
+    return false;
 }

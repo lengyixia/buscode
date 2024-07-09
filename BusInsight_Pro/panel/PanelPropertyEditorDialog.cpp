@@ -453,7 +453,12 @@ void PanelPropertyEditorDialog::clearContent()
     {
         ui->tableWidget->removeRow(ui->tableWidget->rowCount()-1);
     }
+}
 
+void PanelPropertyEditorDialog::closeEvent(QCloseEvent *event)
+{
+    emit closed();
+    return QDialog::closeEvent(event);
 }
 
 void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *item)

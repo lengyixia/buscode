@@ -13,6 +13,8 @@ Button::Button(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::Button,signalType::signalAll);
+    ui->pushButton->installEventFilter(this);
+    ui->pushButton->setMouseTracking(true);
 }
 
 Button::~Button()
@@ -48,6 +50,11 @@ void Button::saveCfg(PAttriArray &attri)
     attri->setAttribute("releasedValue",m_releasedValue);
 }
 
+void Button::setEditMode(bool mode)
+{
+    m_isEditMode=mode;
+}
+
 void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
@@ -55,10 +62,22 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt(tr("Released Value"),m_releasedValue,1);
 }
 
+void Button::customInstallFilter(bool install)
+{
+    if(install)
+    {
+        ui->pushButton->installEventFilter(this);
+    }
+    else
+    {
+        ui->pushButton->removeEventFilter(this);
+    }
+}
+
 bool Button::eventFilter(QObject *watched, QEvent *event)
 {
-    watched->event(event);
-    parent()->event(event);
+    PanelWidgetBase::event(event);
+    return false;
 }
 
 void Button::on_pushButton_clicked()

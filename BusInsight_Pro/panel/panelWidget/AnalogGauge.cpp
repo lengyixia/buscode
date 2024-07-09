@@ -120,3 +120,8 @@ void AnalogGauge::setvalue(const SigValueInfo &value)
     ui->widget->setValue(value.phyValue);
     ui->widget->setUnit(value.unit);
 }
+
+void AnalogGauge::customInstallFilter(bool install)
+{
+
+}
