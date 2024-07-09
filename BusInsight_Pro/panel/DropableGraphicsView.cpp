@@ -163,13 +163,21 @@ void DropableGraphicsView::processCachedData()
     }
 }
 
-void DropableGraphicsView::sigSendBand(const QString &chnName, quint32 id)
+void DropableGraphicsView::sigSendBand(const QString &chnName, quint32 id,const QString &signalName)
 {
-    if(!m_signal.contains(id))
+    if(!m_signal.contains(chnName))
     {
-        m_configWidget->addMessage(chnName,id);
-        m_signal[id].append(chnName);
+        m_signal.insert(chnName, QMap<quint32,QList<QString>>());
     }
+
+    if(!m_signal[chnName].contains(id))
+    {
+        m_signal[chnName].insert(id,QList<QString>());
+        m_configWidget->addMessage(chnName,id);
+    }
+
+    m_signal[chnName][id].append(signalName);
+
 }
 
 const QList<PanelWidgetBase *>& DropableGraphicsView::getAllModule() const
@@ -416,6 +424,36 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
 
     connect(widget,&PanelWidgetBase::sigRemoveItem,[&](PanelWidgetBase *item)
     {
+        QString vname = item->getSigInfo().m_vname;
+        QString signame = item->getSigInfo().m_sigName;
+        if(item->getItemType() == ItemType::GroupBox)
+        {
+            vname = item->getSignalGroupVname();
+            signame = item->getSignalGroupName();
+        }
+        if(m_signal.contains(vname))
+        {
+            auto it = m_signal[vname].begin();
+            while(it != m_signal[vname].end())
+            {
+                if(it.value().contains(signame))
+                {
+                     if(it.value().size() == 1)
+                     {
+                         m_configWidget->delesignal(it.key());
+                         it = m_signal[vname].erase(it);
+                     }else
+                     {
+                         it.value().removeOne(signame);
+                         ++it;
+                     }
+                }else
+                {
+                    ++it;
+                }
+            }
+        }
+
         for (auto it = ItemList.begin(); it != ItemList.end(); ++it)
         {
             if (*it == item)
@@ -424,6 +462,7 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
                 break;
             }
         }
+
         m_moduleList.removeAll(widget);
         mp_scene->removeItem(mp_scene->focusItem());
     });

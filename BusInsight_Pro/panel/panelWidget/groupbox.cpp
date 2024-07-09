@@ -102,7 +102,7 @@ void GroupBox::addItemToGroupBox()
             addItem(sigForm);
         }
         //一个信号组为同一帧信号
-        emit sigSendBand(vname,id);
+        emit sigSendBand(vname,id,m_groupBox.keys().first());
     }
 }
 

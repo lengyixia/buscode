@@ -99,7 +99,7 @@ void SpinBox::updateAppearanceBySignal(const signalInfo &signal)
         ui->spinBox->setMaximum(m_sig.m_maxPhyValue);
         ui->spinBox->setMinimum(m_sig.m_minPhyValue);
         ui->spinBox->setValue(m_sig.defaultValue);
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     }else
     {
         ui->spinBox->setMaximum(m_Maximum);

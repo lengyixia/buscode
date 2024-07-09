@@ -54,7 +54,7 @@ void CheckBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Symbol"));
     editor->editStr(tr("symbol"),"1");
     if(!m_sig.m_sigName.isEmpty())
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
 
 void CheckBox::DisPlay(const int &displayValue)

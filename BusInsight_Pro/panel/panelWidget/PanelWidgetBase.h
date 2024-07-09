@@ -32,6 +32,8 @@ public:
     int getWidth() const{return width();}
     int getHeight() const{return height();}
     signalInfo getSigInfo() {return m_sig;}
+    QString getSignalGroupName();
+    QString getSignalGroupVname();
     void setSigInfo(signalInfo sig) {m_sig = sig;}
     bool operator==(const PanelWidgetBase &item);
     /// @date: 2024.07.03 change by mahg
@@ -39,7 +41,7 @@ public:
     virtual void loadCfg(const PAttriArray &attri);
     virtual void saveCfg(PAttriArray& attri);
 
-
+    ItemType getItemType(){return m_ItemType;}
 public slots:
     void setModuleName(const QString &moduleName);
     virtual void setText(const QString &text);
@@ -78,6 +80,6 @@ signals:
     void sigRemoveItem(PanelWidgetBase* item);
     void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
     void signalBand(const QString &chnName,const QString &idstr,const QString &signame,PanelWidgetBase* item);
-    void sigSendBand(const QString &chnName,quint32 id);
+    void sigSendBand(const QString &chnName,quint32 id,const QString &signalName);
 };
 

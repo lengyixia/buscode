@@ -141,7 +141,7 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
         ui->doubleSpinBox->setMaximum(m_sig.m_maxPhyValue);
         ui->doubleSpinBox->setMinimum(m_sig.m_minPhyValue);
         ui->doubleSpinBox->setValue(m_sig.defaultValue);
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     }else
     {
         ui->doubleSpinBox->setMaximum(m_MaxinumValue);
