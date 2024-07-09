@@ -41,6 +41,8 @@ public:
         return m_Minimum;
     }
 
+    void saveCfg(PAttriArray &attri) override;
+    void loadCfg(const PAttriArray &attri) override;
 public slots:
     void setSingleStep(int SingleStep);
 
@@ -62,7 +64,9 @@ private:
     int m_Minimum = 0;
 
     QColor m_backgroundColor=QColor(Qt::black);
-    int m_SingleStep;
+    int m_SingleStep = 1;
+
+    int m_currentValue = 0;
 };
 
 #endif // SPINBOX_H

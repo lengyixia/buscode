@@ -39,6 +39,8 @@ public:
         return m_MinimumValue;
     }
 
+    void loadCfg(const PAttriArray &attri) override;
+    void saveCfg(PAttriArray &attri) override;
 public slots:
     void setSingleStep(double SingleStep);
     void setMaximumValue(double MaxinumValue);
@@ -57,6 +59,8 @@ private:
     double m_SingleStep = 0.5;
     double m_MaxinumValue = 1.0;
     double m_MinimumValue = 0.0;
+
+    double m_currentValue = 0.0;
 };
 
 #endif // DOUBLESPINBOX_H

@@ -50,6 +50,27 @@ QFont DoubleSpinBox::getTextFont() const
     return ui->label->font();
 }
 
+void DoubleSpinBox::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+    m_SingleStep = attri->getAttriValue("singleStep").toDouble();
+    m_currentValue = attri->getAttriValue("currentValue").toDouble();
+
+
+    ui->doubleSpinBox->setSingleStep(m_SingleStep);
+    if(m_currentValue != m_sig.defaultValue)
+        ui->doubleSpinBox->setValue(m_currentValue);
+    else
+        ui->doubleSpinBox->setValue(m_sig.defaultValue);
+}
+
+void DoubleSpinBox::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
+    attri->setAttribute("currentValue",m_currentValue);
+    attri->setAttribute("singleStep",m_SingleStep);
+}
+
 void DoubleSpinBox::setSingleStep(double SingleStep)
 {
     m_SingleStep = SingleStep;
