@@ -22,7 +22,7 @@ public:
 	~DeviceConfig();
 
 signals:
-    void sendCurname(const QString&);
+
 		
 public slots:
     // 槽函数
@@ -55,8 +55,6 @@ private:
     std::vector<wizbus::SamplePoint_T> aSamplePoint;
     std::vector<wizbus::SamplePoint_T> dSamplePoint;
 
-    /// @date: 2024.02.22 change by whm
-    /// @brief:添加新的内容
 protected:
     void showEvent(QShowEvent *) override;
 
@@ -70,9 +68,6 @@ private:
 
     //DeviceInfo页面
     void queryDeviceInfo();
-    //void configureDeviceInfo();   //不需要配置
-
-    //IpSettings页面
     void queryIpSetting();
     void configureIpSetting();
     void initIpPage();
@@ -124,7 +119,6 @@ private:
     //EthSettings页面
     void queryEthSettings(int chnIdx);
     void configureEthSettings();
-    void hideLanMAC();
 
 private slots:
     void onCanNumChange(int num);
@@ -160,8 +154,25 @@ private slots:
     void showGateWaySettingItem();
     void hideGateWaySettingItem();
 
+    void on_checkBox_clicked(bool checked);
 
-    void on_selfNegotiatingCheck_clicked();
+    void on_radioButton_2_toggled(bool checked);
+
+    void on_spinBox_valueChanged(int arg1);
+
+    void on_spinBox_2_valueChanged(int arg1);
+
+    void on_checkBox_2_clicked(bool checked);
+
+    void on_radioButton_4_toggled(bool checked);
+
+    void on_spinBox_4_valueChanged(int arg1);
+
+    void on_spinBox_5_valueChanged(int arg1);
+
+    void on_checkBox_3_clicked(bool checked);
+
+    void on_checkBox_4_clicked(bool checked);
 
 signals:
     void deviceNumChanged(const QString  names);

@@ -319,41 +319,38 @@ void XilinxUsbBackend::stopAutoRead()
 
 void XilinxUsbBackend::requestDeviceInfo()
 {
+    if(m_parent->getDeviceRunState()==BootLoader)
+    {
+      requestDeviceFirmWare();
+      return;
+    }
     //设备名
     requestDevInfoTime=new QTimer(this);
     requestDevInfoTime->callOnTimeout(this,
                                       [&](){
         if(m_parent->getDevnameResult&&m_parent->getFiremVersionResult)
         {
-            if(m_parent->appState==App)
-            {
-                if(!m_parent->getDevPortListResult)
-                    requestPowerList();
-                else
-                {
-                    requestDevInfoTime->stop();
-                    requestDevInfoTime->deleteLater();
-                    requestDevInfoTime=nullptr;
-
-                    if(keepUsbHeartBeat==nullptr)
-                    {
-                        keepUsbHeartBeat= new QTimer(this);
-                        keepUsbHeartBeat->callOnTimeout(this,[&]()
-                        {
-                            requestDeviceName();
-//                            requestDeviceFunction();
-                        });
-                        keepUsbHeartBeat->start(2000);
-                    }
-                    return;
-                }
-            }
+            if(!m_parent->getDevPortListResult)
+                requestPowerList();
             else
             {
                 requestDevInfoTime->stop();
                 requestDevInfoTime->deleteLater();
                 requestDevInfoTime=nullptr;
+
+                if(keepUsbHeartBeat==nullptr)
+                {
+                    keepUsbHeartBeat= new QTimer(this);
+                    keepUsbHeartBeat->callOnTimeout(this,[&]()
+                    {
+                        requestDeviceName();
+                        //                            requestDeviceFunction();
+                    });
+                    keepUsbHeartBeat->start(2000);
+                }
+                return;
             }
+
         }
         if(!m_parent->getDevnameResult)
             requestDeviceName();//获取设备名

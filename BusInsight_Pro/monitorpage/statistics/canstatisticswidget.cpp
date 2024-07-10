@@ -35,6 +35,11 @@ CanStatisticsWidget::~CanStatisticsWidget()
         stopStatistics(vName);
 
         //手动释放m_startBoxMap中得checkbox所占用得内存（jyq）
+        /// @date: 2024.07.09 change by name
+        /// @brief:第105行连接了checkBox的删除信号，导致checkBox被删除时会改变map，在遍历中改变map是不被允许的
+        /// 会导致崩溃，所以在删除前先解绑信号
+        checkBox->disconnect();
+        //------------------------
         delete checkBox;
     }
     m_startBoxMap.clear();
@@ -291,6 +296,7 @@ void CanStatisticsWidget::busLoadCbHelp(float rate, wizbus::TIMESTAMP timestamp,
 
 void CanStatisticsWidget::discardFrameCbHelp(quint8 rxnum, quint8 txnum, quint32 lostNum,wizbus::TIMESTAMP time, char *portname)
 {
+    Q_UNUSED(time)
     emit updateDiscardFrame(QString(portname),rxnum,txnum,lostNum);
 }
 

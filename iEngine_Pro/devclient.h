@@ -27,10 +27,7 @@ typedef enum DevType:unsigned char{
     UNKNOWN=0xff
 }TagDeviceType;
 
-enum DeviceRunState{
-    BootLoader=0,
-    App=1
-};
+
 
 typedef std::function<int(QString&,PByteArr&)> MATCHFUNCTION;
 class QTimer;
@@ -61,6 +58,8 @@ public:
         m_ConnectType = _type;
     }
 
+    DeviceRunState getDeviceRunState()const{return appState;}
+
     void setWizbusVersion(const QString& wizbusV){wizbusVersion=wizbusV;}
     QString getWizbusVersion()const{return wizbusVersion;}
     int getDeviceFunction()const{return devFunction;}
@@ -82,7 +81,7 @@ public:
     bool getFiremVersionResult=false;
     bool getDevPortListResult=false;
     bool getDevFunctionResult=false;
-    DeviceRunState appState=BootLoader;
+
 
 signals:
     void feedDogOverTime();
@@ -93,6 +92,7 @@ signals:
     void recieveUpdateUnswer(UPGRADESTEP,quint8);//执行更新时的信号
     void devCommError(int errocode,bool isTx); //下位机通信失败
     void recvDeviceErrorCode(const QString& name,const PByteArr& errcode);
+    void recvDIPortData(const QString& name,const PByteArr& data);
 public slots:
     int startWork();
     void pauseWork();
@@ -140,6 +140,7 @@ private:
     int devFunction=0;
 
     TagDeviceType devType=UNKNOWN;
+    DeviceRunState appState;
 
 private slots:
     //下位机发送的数据

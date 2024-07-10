@@ -80,7 +80,7 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
     WorkMdiSubWindow *workSub = WorkMdiSubWindow::createSubWindow(area,widget,geos);
 
     //连接lab点击的信号
-    connect(customAction,&CustomAction::labelClick,[widget,size,this](){
+    connect(customAction,&CustomAction::labelClick,[workSub,widget,size,this](){
         QMdiArea *curArea = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
         //在WorkMdiSubWindow的构造函数中设定了关闭即删除属性，导致对于已经关闭的窗口，不会在subWindowList列表中找到
         //删除了关闭自动删除功能
@@ -88,8 +88,10 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
         {
             if(msw->widget() == widget) //存在
             {
+                qInfo()<<"dddddddddddddd";
                 msw->show();
-                msw->setWindowState(Qt::WindowActive); //使得该窗口置于最前（jyq）
+//                msw->setWindowState(Qt::WindowActive); //使得该窗口置于最前（jyq）
+                curArea->setActiveSubWindow(workSub);
                 return;
             }
         }

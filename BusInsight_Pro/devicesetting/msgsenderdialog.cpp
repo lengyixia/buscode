@@ -144,7 +144,7 @@ void MsgSenderDialog::on_devNamesCb_currentTextChanged(const QString &arg1)
     if(ret != SUCCESS) qDebug() << __LINE__ << ret;
 }
 
-void MsgSenderDialog::devRawDataCb(quint8 *data, quint16 len)
+void MsgSenderDialog::devRawDataCb(const quint8 *data, quint16 len)
 {
     QByteArray rawData((char*)data,static_cast<int>(len));
     emit recvDevResponse(rawData);

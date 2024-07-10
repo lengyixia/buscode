@@ -7,7 +7,7 @@
 
 DevClient::DevClient(QString _name, CANCon::Connect_Type _type,QObject* parent)
     : QObject(parent),m_DeviceName(_name),
-    m_ConnectType(_type),dogTimer(nullptr),is_Valid(false)
+    m_ConnectType(_type),dogTimer(nullptr),is_Valid(false),appState(App)
 {
     if(_type==CANCon::Connect_Type::NET_UDP||_type==CANCon::Connect_Type::NET_ALL)
         startWatchDog();
@@ -23,6 +23,8 @@ DevClient::DevClient(QString _name, CANCon::Connect_Type _type, const QString &a
 {
     if(_name!="BootLoader")
         appState=App;
+    else
+        appState=BootLoader;
     if(_type==CANCon::Connect_Type::NET_UDP||_type==CANCon::Connect_Type::NET_ALL)
         startWatchDog();
     //创建连接
@@ -34,6 +36,10 @@ DevClient::DevClient(QString _name, CANCon::Connect_Type _type, const QString &a
 DevClient::DevClient(libusb_device *dev, const QString &number, CANCon::Connect_Type ctype, QObject *parent)
     : QObject(parent),m_DeviceName(number),m_ConnectType(ctype),is_Valid(false)
 {
+    if(number!="BootLoader")
+        appState=App;
+    else
+        appState=BootLoader;
     connection.reset(CANConnFactory::creat(number,dev,this));
     connect(connection.data(),&CANConnection::recievedFrameData,this,&DevClient::recDevData);
     connect(connection.data(),&CANConnection::CommError,this,&DevClient::dealDevCommError);
@@ -280,7 +286,6 @@ int DevClient::checkUnswerFunction(qintptr userId, QByteArray head, QDateTime se
             emit recievedChannelSetMessage(std::move(mes));
             return 1;
         }
-
     }
 }
 
@@ -430,14 +435,14 @@ void DevClient::recDevData(PBList list)
                   analisisCapabilityData(arr);
                   continue;
               }
-              if(iscommand&&command==0x92)
+              if(iscommand&&(command==0x92||command==0x91))
               {
                   if(arr.size()<10)
                       continue;
                   arr.remove(arr.size()-10,10);
                   wizbusVersion=QString(arr);
                   getFiremVersionResult=true;
-                  emit channelInfoChange(false,false);
+                  emit channelInfoChange(false,appState==BootLoader);
                   continue;
               }
               if(iscommand&&command==0xb8){
@@ -460,12 +465,7 @@ void DevClient::recDevData(PBList list)
                   if(!arr.isEmpty()&&!getDevnameResult)
                   {
                       m_DeviceName=QString(arr).toLatin1();
-                      if(m_DeviceName!="BootLoader")
-                      {
-                        appState= App;
-                      }
                       getDevnameResult=true;
-                      emit channelInfoChange(false,m_DeviceName=="BootLoader");
                   }
                   /// @date: 2024.03.13 change by mahg
                   /// @brief:上位机可能发送  af80a5命令
@@ -474,6 +474,13 @@ void DevClient::recDevData(PBList list)
                   //-------------------
                   continue;
               }
+              //下位机上报的DI端口采集信息
+              if(iscommand&&command==0xab)
+              {
+                 emit recvDIPortData(m_DeviceName,data);
+                 continue;
+              }
+
               if(iscommand&&command==0xa1) //下位机错误上报
               {
                   emit recvDeviceErrorCode(m_DeviceName,data);
@@ -543,7 +550,6 @@ void DevClient::recDevData(PBList list)
                           msgList->append(msg);
                       }
                   }
-
               }
           }
         }

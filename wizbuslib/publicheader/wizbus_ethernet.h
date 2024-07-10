@@ -15,9 +15,13 @@ WB_SHARED_EXPORT int wbOpenEthChannel(const char* chnName,wb_uint16_t bufferSize
 WB_SHARED_EXPORT int wbCloseEthChn(const wb_int8_t *chnName);
 
 // ip is a string like "192.168.1.1"
-WB_SHARED_EXPORT int wbSetEthChnLanIp(const wb_int8_t *chnName,char* ip);
+WB_SHARED_EXPORT int wbSetEthChnLanIpv4(const wb_int8_t *chnName,char* ip);
 // out ip is a string like "192.168.1.1"
-WB_SHARED_EXPORT int wbGetEthChnLanIp(const wb_int8_t *chnName,char* ip,wb_uint16_t len);
+WB_SHARED_EXPORT int wbGetEthChnLanIpv4(const wb_int8_t *chnName,char* ip,wb_uint16_t len);
+
+WB_SHARED_EXPORT int wbSetEthChnLanIpv6(const wb_int8_t *chnName,char* ip);
+
+WB_SHARED_EXPORT int wbGetEthChnLanIpv6(const wb_int8_t *chnName,char* ip,wb_uint16_t len);
 
 // ip is a hex string like  "11.22.33.44.55.66"
 WB_SHARED_EXPORT int wbGetEthChnLanMacAddr(const wb_int8_t *chnName,char* mac,wb_uint16_t len);
@@ -29,6 +33,42 @@ WB_SHARED_EXPORT int wbSetEthChnMode(const wb_int8_t *chnName,wb_int8_t selfNego
 WB_SHARED_EXPORT int wbGetEthChnMode(const wb_int8_t *chnName,wb_int8_t* selfNegotiating,
                                      wb_int8_t* speed,wb_int8_t* mode
                                      );
+
+/**
+ * @brief set guard tested ECU's ip. this function is only used for Device Guard.
+ * @param devName
+ * @param ip
+ * @return Function execution result，see wizbus_error.h defined.
+ */
+WB_SHARED_EXPORT int  wbSetTargetEcuIpv4(const wb_int8_t *chnName,
+                                            wb_int8_t* ip,
+                                            wb_int8_t* mask
+                                            );
+WB_SHARED_EXPORT int  wbGetTargetEcuIpv4(const wb_int8_t *chnName,
+                                          wb_int32_t* ip,
+                                          wb_int32_t* mask
+                                          );
+
+
+//IPV6 setting
+WB_SHARED_EXPORT int  wbSetTargetEcuIpv6(const wb_int8_t *chnName,
+                                                wb_int8_t* ip,
+                                                wb_int8_t mask
+                                              );
+WB_SHARED_EXPORT int  wbGetTargetEcuIpv6(const wb_int8_t *chnName,
+                                                wb_int8_t* ip,
+                                                wb_uint16_t len,
+                                                wb_int8_t* mask
+                                              );
+
+
+WB_SHARED_EXPORT int wbSetEcuVlanId(const wb_int8_t *chnName,
+                                  wb_uint16_t id
+                                      );
+WB_SHARED_EXPORT int wbGetEcuVlanId(const wb_int8_t *chnName,
+                                  wb_uint16_t *id
+                                      );
+
 
 #ifdef __cplusplus
 }//extern "C"

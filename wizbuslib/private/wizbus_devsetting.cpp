@@ -173,12 +173,13 @@ int wbGetDevChnState(const wb_int8_t *portname, wb_uint8_t *state, wb_uint8_t *l
     return getDevOneParamiter(port,arr,state,len);
 }
 
-int wbTriggerOut(const wb_int8_t *portname, wb_uint8_t open)
+int wbTriggerOut(const wb_int8_t *portname,wb_uint8_t index, wb_uint8_t open)
 {
    std::string port(portname);
    if(!CommInstance->checkDeviceConnect(port))
        return NO_DEVICE_FOUND;
     wbByteArray txarr{0xaf,0x80,0xa8};
+    txarr.emplace_back(index);
     txarr.emplace_back(open); 
     wbByteArray response;
     int ret= Usermanager->sendDevSettingCommandWaitAnswer(port,txarr,response,MAX_RESPONSE_TIME);
@@ -434,51 +435,6 @@ int wbGetDeviceFunciton(const wb_int8_t *devName, wb_uint32_t *function)
     return SUCCESS;
 }
 
-int wbSetTestedDeviceIpv4(const wb_int8_t *devName, wb_int8_t *ipstr,wb_int8_t* mask)
-{
-    std::string name(devName);
-    if(!CommInstance->checkDeviceConnect(name))
-        return NO_DEVICE_FOUND;
-    wbByteArray arr{0xaf,0x80,0xc7};
-    int ipArray[8];
-    //"192.168.1.1"
-    sscanf(ipstr,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
-    sscanf(mask,"%d.%d.%d.%d",
-            &ipArray[4],&ipArray[5],&ipArray[6],&ipArray[7]);
-    arr.emplace_back(ipArray[0]);
-    arr.emplace_back(ipArray[1]);
-    arr.emplace_back(ipArray[2]);
-    arr.emplace_back(ipArray[3]);
-    arr.emplace_back(ipArray[4]);
-    arr.emplace_back(ipArray[5]);
-    arr.emplace_back(ipArray[6]);
-    arr.emplace_back(ipArray[7]);
-    int ret= sendSetCommandCheckResult(devName,arr);
-    return ret;
-}
-
-int wbGetTestedDeviceIpv4(const wb_int8_t *devName, wb_int32_t* ip,
-                          wb_int32_t* mask)
-{
-    std::string ports(devName);
-    if(!CommInstance->checkDeviceConnect(ports))
-        return NO_DEVICE_FOUND;
-    wbByteArray arr{0xaf,0x80,0xc7};
-
-    wbByteArray response;
-    int ret= Usermanager->sendDevSettingCommandWaitAnswer(ports,arr,response,MAX_RESPONSE_TIME);
-    if(!ret)
-    {
-        if(response.size()<21)
-            return ERR_DEVICE_RESPONSE_INVALID;
-        response.erase(response.begin(),response.begin()+3);
-        response.erase(response.end()-10,response.end());
-        *ip=changeEndian(*(wb_int32_t*)response.data());
-        *mask=changeEndian(*(wb_int32_t*)(response.data()+4));
-    }
-    return ret;
-
-}
 
 int wbGetDevType(const wb_int8_t *devname, wb_int8_t *type)
 {
@@ -490,56 +446,25 @@ int wbGetDevType(const wb_int8_t *devname, wb_int8_t *type)
     return SUCCESS;
 }
 
-int wbSetTriggerOutMode(const wb_int8_t *devName, wb_uint8_t mode)
+int wbSetTriggerOutMode(const wb_int8_t *devName,wb_uint8_t index, wb_uint8_t mode)
 {
     std::string name(devName);
     if(!CommInstance->checkDeviceConnect(name))
         return NO_DEVICE_FOUND;
     wbByteArray arr{0xaf,0x80,0xac};
+    arr.emplace_back(index);
     arr.emplace_back(mode);
     int ret= sendSetCommandCheckResult(devName,arr);
     return ret;
 }
 
-int wbGetTriggerOutMode(const wb_int8_t *devName, wb_uint8_t *mode)
+int wbGetTriggerOutMode(const wb_int8_t *devName,wb_uint8_t index, wb_uint8_t *mode)
 {
     std::string ports(devName);
     if(!CommInstance->checkDeviceConnect(ports))
         return NO_DEVICE_FOUND;
     wbByteArray arr{0xaf,0x80,0xac};
-
-    wbByteArray response;
-    int ret= Usermanager->sendDevSettingCommandWaitAnswer(ports,arr,response,MAX_RESPONSE_TIME);
-    if(!ret)
-    {
-        if(response.size()<14)
-            return ERR_DEVICE_RESPONSE_INVALID;
-        response.erase(response.begin(),response.begin()+3);
-        response.erase(response.end()-10,response.end());
-        *mode=response.at(0);
-    }
-    return ret;
-}
-
-int wbSetPwmFrequency(const wb_int8_t *devName, wb_uint16_t frequency)
-{
-    std::string name(devName);
-    if(!CommInstance->checkDeviceConnect(name))
-        return NO_DEVICE_FOUND;
-    wbByteArray arr{0xaf,0x80,0xad};
-
-    wb_uint16_t fre=changeEndian(frequency);
-    arr.insert(arr.end(),(wb_uint8_t*)&fre,(wb_uint8_t*)&fre+2);
-    int ret= sendSetCommandCheckResult(devName,arr);
-    return ret;
-}
-
-int wbGetPwmFrequency(const wb_int8_t *devName, wb_uint16_t *frequency)
-{
-    std::string ports(devName);
-    if(!CommInstance->checkDeviceConnect(ports))
-        return NO_DEVICE_FOUND;
-    wbByteArray arr{0xaf,0x80,0xad};
+    arr.emplace_back(index);
 
     wbByteArray response;
     int ret= Usermanager->sendDevSettingCommandWaitAnswer(ports,arr,response,MAX_RESPONSE_TIME);
@@ -549,38 +474,266 @@ int wbGetPwmFrequency(const wb_int8_t *devName, wb_uint16_t *frequency)
             return ERR_DEVICE_RESPONSE_INVALID;
         response.erase(response.begin(),response.begin()+3);
         response.erase(response.end()-10,response.end());
-        *frequency=changeEndian(*(wb_uint16_t*)response.data());
+        *mode=response.at(1);
     }
     return ret;
 }
 
-int wbSetPwmDutyRadio(const wb_int8_t *devName, wb_uint8_t duty)
+int wbSetPwmFrequency(const wb_int8_t *devName,wb_uint8_t index, wb_uint16_t frequency)
+{
+    std::string name(devName);
+    if(!CommInstance->checkDeviceConnect(name))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0xad};
+    arr.emplace_back(index);
+    wb_uint16_t fre=changeEndian(frequency);
+    arr.insert(arr.end(),(wb_uint8_t*)&fre,(wb_uint8_t*)&fre+2);
+    int ret= sendSetCommandCheckResult(devName,arr);
+    return ret;
+}
+
+int wbGetPwmFrequency(const wb_int8_t *devName,wb_uint8_t index, wb_uint16_t *frequency)
+{
+    std::string ports(devName);
+    if(!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0xad};
+    arr.emplace_back(index);
+    wbByteArray response;
+    int ret= Usermanager->sendDevSettingCommandWaitAnswer(ports,arr,response,MAX_RESPONSE_TIME);
+    if(!ret)
+    {
+        if(response.size()<16)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        response.erase(response.begin(),response.begin()+3);
+        *frequency=changeEndian(*(wb_uint16_t*)(response.data()+1));
+    }
+    return ret;
+}
+
+int wbSetPwmDutyRadio(const wb_int8_t *devName,wb_uint8_t index, wb_uint8_t duty)
 {
     std::string name(devName);
     if(!CommInstance->checkDeviceConnect(name))
         return NO_DEVICE_FOUND;
     wbByteArray arr{0xaf,0x80,0xae};
+    arr.emplace_back(index);
     arr.emplace_back(duty);
     int ret= sendSetCommandCheckResult(devName,arr);
     return ret;
 }
 
-int wbGetPwmDutyRadio(const wb_int8_t *devName, wb_uint8_t* duty)
+int wbGetPwmDutyRadio(const wb_int8_t *devName,wb_uint8_t index, wb_uint8_t* duty)
 {
     std::string ports(devName);
     if(!CommInstance->checkDeviceConnect(ports))
         return NO_DEVICE_FOUND;
     wbByteArray arr{0xaf,0x80,0xae};
+    arr.emplace_back(index);
 
     wbByteArray response;
     int ret= Usermanager->sendDevSettingCommandWaitAnswer(ports,arr,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
-        if(response.size()<14)
+        if(response.size()<15)
             return ERR_DEVICE_RESPONSE_INVALID;
         response.erase(response.begin(),response.begin()+3);
         response.erase(response.end()-10,response.end());
-        *duty=response.at(0);
+        *duty=response.at(1);
     }
     return ret;
+}
+
+int wbSetIPV6Address(const wb_int8_t *devName, wb_int8_t *ipstr, wb_int8_t mask)
+{
+    std::string name(devName);
+    if(!CommInstance->checkDeviceConnect(name))
+        return NO_DEVICE_FOUND;
+
+    // 定义一个数组来存储解析后的IPv6地址，每个元素为16位（2字节）
+    std::vector<uint8_t> ipv6Addr(16);
+
+    // 使用std::stringstream来解析IPv6地址
+    std::stringstream ss(reinterpret_cast<const char*>(ipstr)); // 将ipstr转换为stringstream
+
+    // 判断是否包含双冒号压缩表示
+    bool compressed = false;
+    size_t doubleColonPos = std::string(reinterpret_cast<const char*>(ipstr)).find("::");
+    if (doubleColonPos != std::string::npos) {
+        compressed = true;
+    }
+
+    std::string segment;
+    int i = 0;
+
+    if (compressed) {
+        // 处理压缩表示的IPv6地址
+        std::string leftSegment = ss.str().substr(0, doubleColonPos);
+        std::string rightSegment = ss.str().substr(doubleColonPos + 2);
+
+        // 处理左侧段
+        std::stringstream leftSS(leftSegment);
+        while (std::getline(leftSS, segment, ':')) {
+            std::stringstream hexStr;
+            hexStr << std::hex << segment;
+            unsigned int value;
+            hexStr >> value;
+
+            ipv6Addr[i++] = (value >> 8) & 0xff;
+            ipv6Addr[i++] = value & 0xff;
+        }
+
+        // 计算压缩段需要的空位数
+        int leftSegments = i / 2;
+        int rightSegments = 0;
+
+        std::stringstream rightSS(rightSegment);
+        while (std::getline(rightSS, segment, ':')) {
+            rightSegments++;
+        }
+
+        int compressCount = 8 - (leftSegments + rightSegments);
+
+        // 将0填充到压缩段中
+        while (compressCount > 0) {
+            ipv6Addr[i++] = 0;
+            ipv6Addr[i++] = 0;
+            compressCount--;
+        }
+
+        // 处理右侧段
+        rightSS.clear();
+        rightSS.str(rightSegment);
+        while (std::getline(rightSS, segment, ':')) {
+            std::stringstream hexStr;
+            hexStr << std::hex << segment;
+            unsigned int value;
+            hexStr >> value;
+
+            ipv6Addr[i++] = (value >> 8) & 0xff;
+            ipv6Addr[i++] = value & 0xff;
+        }
+    } else {
+        // 处理标准表示的IPv6地址
+        while (std::getline(ss, segment, ':')) {
+            std::stringstream hexStr;
+            hexStr << std::hex << segment;
+            unsigned int value;
+            hexStr >> value;
+
+            ipv6Addr[i++] = (value >> 8) & 0xff;
+            ipv6Addr[i++] = value & 0xff;
+        }
+    }
+
+    // 将解析后的IPv6地址放入到wbByteArray数组中
+    wbByteArray arr{0xaf, 0x80, 0xc9};
+    arr.insert(arr.end(), ipv6Addr.begin(), ipv6Addr.end());
+    arr.emplace_back(mask);
+
+    int ret = sendSetCommandCheckResult(devName, arr);
+    return ret;
+}
+
+int wbGetIPV6Address(const wb_int8_t *devName, wb_int8_t *ip1, wb_uint16_t len, wb_int8_t *mask)
+{
+    std::string ports(devName);
+    if (!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
+
+    wbByteArray arr{0xaf, 0x80, 0xc9};
+    wbByteArray response;
+    int ret = Usermanager->sendDevSettingCommandWaitAnswer(ports, arr, response, MAX_RESPONSE_TIME);
+    if (!ret)
+    {
+        if (response.size() < 19)
+            return ERR_DEVICE_RESPONSE_INVALID;
+
+        response.erase(response.begin(), response.begin() + 3);
+
+        std::stringstream ipStream;
+        for (size_t i = 0; i < 16; i += 2) {
+            if (i > 0) ipStream << ":";
+            ipStream << std::setfill('0') << std::setw(2) << std::hex << (int)response[i];
+            ipStream << std::setfill('0') << std::setw(2) << std::hex << (int)response[i + 1];
+        }
+
+        std::string ipstr = ipStream.str();
+        std::string simplifiedIp = wizbus::utils::simplifyIPv6(ipstr);
+        if (simplifiedIp.size() >= len)
+            return ERR_NO_ENOUGH_SPACE;
+
+        strcpy(ip1, simplifiedIp.c_str());
+
+        *mask = response[16];
+        *mask = changeEndian(*mask);
+    }
+    return ret;
+}
+
+int wbReadTriggerInState(const wb_int8_t *devName, wb_uint32_t *state)
+{
+    std::string ports(devName);
+    if (!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
+    *state=Usermanager->getDiinputData(ports);
+    return SUCCESS;
+}
+
+int wbGetTriggerOutState(const wb_int8_t *devName, wb_uint8_t index, wb_uint8_t *state)
+{
+    std::string ports(devName);
+    if (!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
+
+    wbByteArray arr{0xaf, 0x80, 0xa8};
+    arr.emplace_back(index);
+    wbByteArray response;
+    int ret = Usermanager->sendDevSettingCommandWaitAnswer(ports, arr, response, MAX_RESPONSE_TIME);
+    if (!ret)
+    {
+        if (response.size() < 15)
+            return ERR_DEVICE_RESPONSE_INVALID;
+
+        response.erase(response.begin(), response.begin() + 3);
+        *state=response.at(1);
+    }
+    return ret;
+}
+
+int wbSetTrggerInEnable(const wb_int8_t *devName, wb_uint8_t ifenable)
+{
+    if(!CommInstance->checkDeviceConnect(string(devName)))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0xa9};
+    arr.emplace_back(ifenable);
+    return sendSetCommandCheckResult(devName,arr);
+}
+
+int wbGetTrggerInEnable(const wb_int8_t *devName, wb_uint8_t *state)
+{
+    if(!CommInstance->checkDeviceConnect(string(devName)))
+        return NO_DEVICE_FOUND;
+    wbByteArray txarr{0xaf,0x80,0xa9};
+    wbByteArray response;
+    std::string port(devName);
+    wb_uint8_t leng=1;
+    int ret= getDevOneParamiter(port,txarr,state,&leng);
+    return ret;
+}
+
+int wbSetTriggerInStateChangeCallback(const wb_int8_t *devName, DIInputCallBack cb)
+{
+   string nm(devName);
+   return Usermanager->setDiInputCallBack(devName,std::bind(cb,std::placeholders::_1));
+}
+
+int wbClearTriggerInStateChangeCallback(const wb_int8_t *devName)
+{
+   return Usermanager->clearDiInputCallBack(string(devName));
+}
+
+int wbClearAllTriggerInStateChangeCallback()
+{
+    return Usermanager->clearDiInputCallBack();
 }

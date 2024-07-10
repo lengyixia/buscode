@@ -44,7 +44,7 @@ private slots:
     void on_devNamesCb_currentTextChanged(const QString &arg1);
 
 private:
-    void devRawDataCb(quint8 *data,quint16 len);
+    void devRawDataCb(const quint8 *data, quint16 len);
     //void sendHexStrCmd(const QString &hexStr);
     
     Ui::MsgSenderDialog *ui;

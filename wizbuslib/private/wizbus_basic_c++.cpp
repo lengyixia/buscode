@@ -161,3 +161,8 @@ int wbSetFrHandleRecvCallBackObj(WB_HANDLE handle, FR_RECV_FUNCITON_OBJECT obj)
     auto f=std::bind(analysisFrdataObj,obj,std::placeholders::_1);
     return  Usermanager->setHandleRxCallBack(handle,f);
 }
+
+int wbSetDIInputChangeCallBackObj(const wb_int8_t *devname,DIInputCallBackObj obj)
+{
+    return Usermanager->setDiInputCallBack(string(devname),obj);
+}

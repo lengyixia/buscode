@@ -53,6 +53,8 @@ uint64_t getTimeStampMs();
 std::string serializeTimePoint( const std::chrono::system_clock::time_point& time,
                                 const std::string& format);
 
+std::string simplifyIPv6(const std::string& ipstr);
+
 }
 
 }

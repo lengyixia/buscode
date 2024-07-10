@@ -18,6 +18,10 @@ class  DevClient;
 typedef QSharedPointer<QList<PByteArr>> PBList;
 //负责建立下位机的连接，并发送数据（接口类）
 
+enum DeviceRunState{
+    BootLoader=0,
+    App=1
+};
 
 class CANConnection : public QObject
 {

@@ -274,7 +274,7 @@ void CANConnection::requestPowerList()
 void CANConnection::requestDeviceFirmWare()
 {
     QByteArray arr("\xaf\x80");
-    if(m_parent->appState==App)
+    if(m_parent->getDeviceRunState()==App)
         arr.append(0x92);
     else
         arr.append(0x91);

@@ -72,14 +72,6 @@ void UserClientManager::recievedFrameFromDev(PLPChMessage msgList)
 
 void UserClientManager::recieveCommnadAnswerFromDev(PChMessage msg)
 {
-    /// @date: 2024.04.07 change by name
-    /// @brief:修改算法
-    // if(userClientList.find(msg->userid)==userClientList.end())
-    //     return;
-    // auto cl=userClientList.at(msg->userid);
-    // if(cl)
-    //     cl->sendFrameToUser(msg);
-    //改为
     auto  cl=userClientList[msg->userid];
     if(cl)
        cl->sendFrameToUser(msg);
@@ -112,6 +104,28 @@ void UserClientManager::removeLinkPort(const QList<PortClient> po)
         PortLinkedInfo[port.first].removeOne(port.second);
     }
     emit reFreshPortConnectState();
+}
+
+void UserClientManager::rxDevDIPortData(const QString& devname, const PByteArr &data)
+{
+   for(auto iter=userClientList.begin();iter!=userClientList.end();iter++)
+   {
+       PChMessage msg;
+       if(Q_LIKELY(USERMANAGER->tryGetMsg(msg)))
+       {
+           msg->name=devname;
+           msg->data=*data;
+           msg->isPortData=false;
+       }
+       else
+       {
+           msg=std::make_shared<ChMessage>(0,devname,*data);
+           msg->isPortData=false;
+       }
+
+       iter->second->sendFrameToUser(msg);
+   }
+
 }
 
 void UserClientManager::userClientDisconnect(qintptr id)

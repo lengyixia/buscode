@@ -7,6 +7,7 @@
 #include <iomanip>
 #include <sstream>
 #include <iostream>
+#include <regex>
 
 namespace wizbus {
 namespace utils {
@@ -87,6 +88,29 @@ std::string serializeTimePoint(const std::chrono::system_clock::time_point& time
     std::stringstream ss;
     ss << std::put_time( &tm, format.c_str() );
     return ss.str();
+}
+
+std::string simplifyIPv6(const std::string& ipstr) {
+    // 去除前导零并缩短连续的零段
+    // 去除每个段的前导零
+    std::regex leadingZerosRegex("(:|^)(0+)([0-9a-fA-F]+)");
+    std::string simplified = std::regex_replace(ipstr, leadingZerosRegex, "$1$3");
+
+    // 缩短连续的零段
+    std::regex consecutiveZerosRegex("(:0)+:");
+    simplified = std::regex_replace(simplified, consecutiveZerosRegex, "::");
+
+    // 如果出现多个连续的零段，仅简化第一个
+    size_t pos = simplified.find("::");
+    if (pos != std::string::npos) {
+        pos = simplified.find("::", pos + 2);
+        while (pos != std::string::npos) {
+            simplified.replace(pos, 2, ":0:");
+            pos = simplified.find("::", pos + 3);
+        }
+    }
+
+    return simplified;
 }
 
 } // namespace utils

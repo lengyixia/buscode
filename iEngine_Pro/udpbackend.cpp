@@ -228,6 +228,11 @@ void UDPBackend::requestDeviceName()
 
 void UDPBackend::requestDeviceInfo()
 {
+    if(m_parent->getDeviceRunState()==BootLoader)
+    {
+        requestDeviceFirmWare();
+        return;
+    }
     requestDevInfoTime=new QTimer(this);
     requestDevInfoTime->callOnTimeout(this,
                                       [&](){
@@ -237,7 +242,7 @@ void UDPBackend::requestDeviceInfo()
             requestDeviceFunction();
         if(m_parent->getFiremVersionResult)
         {
-            if(!m_parent->getDevPortListResult&&m_parent->appState==App)
+            if(!m_parent->getDevPortListResult)
                 requestPowerList();
             else
             {

@@ -24,7 +24,7 @@ public:
                                    )
         {
         return std::bind(anlysRespFunction,std::placeholders::_1,std::ref(answer),head,ret,cv);
-    };
+    }
 
         static inline auto makeResponseFunction(wbByteArray &answer,
                                             std::condition_variable *cv,
