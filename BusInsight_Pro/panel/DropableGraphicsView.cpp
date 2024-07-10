@@ -35,11 +35,10 @@ DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *paren
 {
     setAcceptDrops(true);
     initUI();
-
+    //setCursor(Qt::ArrowCursor);
     m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
     m_configWidget->hide();
     m_configWidget->panelDisbale();
-
     //100ms刷新一次
     m_timer.setInterval(100);
     connect(&m_timer, &QTimer::timeout, this, &DropableGraphicsView::processCachedData);
@@ -209,7 +208,7 @@ void DropableGraphicsView::mousePressEvent(QMouseEvent *event)
     auto curItem=itemAt(event->pos());
     if(curItem==nullptr)
     {
-        sabug<<"curItem==nullptr";
+       // sabug<<"curItem==nullptr";
         return;
     }
     setItemZValue(curItem);
@@ -473,7 +472,6 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
 
 void DropableGraphicsView::setItemZValue(QGraphicsItem *item)
 {
-    sabug;
     qreal maxZValue=0;
     foreach(auto item,scene()->items())
     {

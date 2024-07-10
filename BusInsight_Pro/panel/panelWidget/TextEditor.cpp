@@ -12,8 +12,8 @@ TextEditor::TextEditor(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::TextEditor,signalType::noSiganl);
-//    ui->label->setFrameShape(QFrame::Panel);
-//    ui->label->setLineWidth(2);
+    ui->textEdit->setCursor(Qt::ArrowCursor);
+    ui->label->setCursor(Qt::ArrowCursor);
 }
 
 TextEditor::~TextEditor()

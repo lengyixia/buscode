@@ -11,9 +11,10 @@
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
 {
-    setFocusPolicy(Qt::StrongFocus);
+    //setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
-    QFrame::setLineWidth(2);
+    //setCursor(Qt::ArrowCursor);
+    //QFrame::setFrameShape(Box);
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -43,37 +44,43 @@ void PanelWidgetBase::setModuleType(ItemType type,signalType sigType)
 }
 
 void PanelWidgetBase::enterEvent(QEvent *event)
-{
-
+{ 
+    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:2px solid rgb(%1,%2,%3);background-color:transparent;}")
+                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
+    setTextColor(m_textColor);
     customInstallFilter(true);
     m_isFilterInstalled=true;
-    QFrame::setFrameShape(WinPanel);
+
     return QFrame::enterEvent(event);
 }
 
 void PanelWidgetBase::leaveEvent(QEvent *event)
 {
-    //setCursor(Qt::ArrowCursor);
+    //color: rgb(85, 170, 255);
+    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
+                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
+    setTextColor(m_textColor);
     customInstallFilter(false);
     m_isFilterInstalled=false;
-    QFrame::setFrameShape(NoFrame);
     return QFrame::leaveEvent(event);
 }
 
 void PanelWidgetBase::resizeEvent(QResizeEvent *event)
 {
-    //重新计算八个描点的区域,描点区域的作用还有就是计算鼠标坐标是否在某一个区域内
+    sabug;
     int width = this->width();
     int height = this->height();
-    //右下角描点区域
     rectRightBottom = QRectF(width - pointSize, height - pointSize, pointSize, pointSize);
+    rectRight = QRectF(width - pointSize, 0, pointSize, height-pointSize);
+    rectBottom = QRectF(0, height - pointSize, width-pointSize, pointSize);
     return QFrame::resizeEvent(event);
 }
 
 void PanelWidgetBase::setModuleName(const QString &moduleName)
 {
     setObjectName(moduleName);
-    setStyleSheet("background-color:transparent;");
+    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
+                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
     m_moduleName=moduleName;
 }
 
@@ -202,16 +209,101 @@ void PanelWidgetBase::openPanelSiganelSelect()
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 {
     //计算当前鼠标位置是否在某个区域内,自动更新鼠标形状
-    QPoint pos = event->pos();
-    if (rectRightBottom.contains(pos))
+
+
+    /*if (rectRight.contains(pos))
     {
-        this->setCursor(Qt::SizeFDiagCursor);
+        sabug<<"rectRight"<<cursor();
+        if(cursor()!=Qt::SizeHorCursor)
+        {
+            setCursor(Qt::SizeHorCursor);
+            update();
+        }
+    }
+    else if (rectBottom.contains(pos))
+    {
+        sabug<<"rectBottom"<<cursor();
+        if(cursor()!=Qt::SizeVerCursor)
+        {
+            setCursor(Qt::SizeVerCursor);
+            update();
+        }
+    }
+    else if (rectRightBottom.contains(pos))
+    {
+        sabug<<"rectRightBottom"<<cursor();
+        if(cursor()!=Qt::SizeFDiagCursor)
+        {
+            setCursor(Qt::SizeFDiagCursor);
+        }
     }
     else
     {
-        this->setCursor(Qt::ArrowCursor);
+        sabug<<"other"<<cursor();
+        if(cursor()!=Qt::ArrowCursor)
+        {
+            setCursor(Qt::ArrowCursor);
+        }
     }
+    */
+
+    //    if (rectRight.contains(pos))
+    //    {
+    //        sabug;
+    //        if(m_isArrow)
+    //        {
+    //            auto cur=cursor();
+    //            cur.setShape(Qt::SizeHorCursor);
+    //            setCursor(cur);
+    //            update();
+    //            m_isArrow=false;
+    //            //this->setCursor(Qt::SizeHorCursor);
+    //        }
+    //    }
+    //    else if (rectBottom.contains(pos))
+    //    {
+    //        sabug;
+    //        if(m_isArrow)
+    //        {
+    //            auto cur=cursor();
+    //            cur.setShape(Qt::SizeVerCursor);
+    //            setCursor(cur);
+    //            update();
+    //            m_isArrow=false;
+    //            //this->setCursor(Qt::SizeVerCursor);
+    //        }
+    //    }
+    //    else if (rectRightBottom.contains(pos))
+    //    {
+    //        sabug;
+    //        if(m_isArrow)
+    //        {
+    //            auto cur=cursor();
+    //            cur.setShape(Qt::SizeFDiagCursor);
+    //            setCursor(cur);
+    //            update();
+    //            m_isArrow=false;
+    //        }
+    //    }
+    //    else
+    //    {
+    //        sabug;
+    //        if(!m_isArrow)
+    //        {
+    //            m_isArrow=true;
+    //            auto cur=cursor();
+    //            cur.setShape(Qt::ArrowCursor);
+    //            setCursor(cur);
+    //            update();
+    //        }
+    //    }
     //拉伸
+    if(!m_isFilterInstalled)
+    {
+        customInstallFilter(true);
+        m_isFilterInstalled=true;
+    }
+    QPoint pos = event->pos();
     int dx = pos.x() - lastPos.x();
     int dy = pos.y() - lastPos.y();
 
@@ -220,30 +312,29 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
         int resizeW = rectW + dx;
         int resizeH = rectH + dy;
         this->setGeometry(this->x(), this->y(), resizeW, resizeH);
-        return;
     }
-
-    if(!m_isFilterInstalled)
+    else if (pressedRight)
     {
-        customInstallFilter(true);
-        m_isFilterInstalled=true;
+        this->setGeometry(rectX, rectY, rectW + dx, rectH);
     }
-    if(m_isMousePress==true)
+    else if (pressedBottom)
+    {
+        this->setGeometry(rectX, rectY, rectW, rectH + dy);
+    }
+    else if(m_isMousePress)
     {
         move(mapToParent(event->pos())-lastPos);
     }
-    else
-    {
-        QWidget::mouseMoveEvent(event);
-    }
+
+
+
+    //QFrame::mouseMoveEvent(event);
 }
 
 void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
 {
     if (event->button() == Qt::LeftButton)
     {
-
-
         //记住当前控件坐标和宽高以及鼠标按下的坐标
         rectX = this->x();
         rectY = this->y();
@@ -256,12 +347,18 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         {
             pressedRightBottom = true;
         }
+        else if (rectRight.contains(lastPos))
+        {
+            pressedRight = true;
+        }
+        else if (rectBottom.contains(lastPos))
+        {
+            pressedBottom = true;
+        }
         else
         {
             m_isMousePress = true;
         }
-
-        //return event->accept();
     }
     if(event->button()==Qt::RightButton&&(!m_hasMenu))
     {
@@ -279,13 +376,10 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             addPropToEditor(editor);
             editor->move(QCursor::pos());
             editor->resize(300,600);
-
-            //setEditMode(false);
             editor->show();
         });
         menu.addAction(tr("Delete"),[&](){
             emit sigRemoveItem(this);
-            //m_hasMenu=false;
             this->deleteLater();
         });
         if(menu.exec(QCursor::pos())==nullptr)
@@ -293,7 +387,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             m_hasMenu=false;
         }
     }
-    //return QWidget::mousePressEvent(event);
+    //return QFrame::mousePressEvent(event);//不能写
 }
 
 void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
@@ -302,7 +396,12 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
     {
         m_isMousePress = false;
         pressedRightBottom = false;
-        this->setCursor(Qt::ArrowCursor);
+        pressedBottom = false;
+        pressedRight = false;
+        //        if(cursor()!=Qt::ArrowCursor)
+        //        {
+        //            setCursor(Qt::ArrowCursor);
+        //        }
     }
     else
     {
@@ -346,36 +445,5 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     }
 }
 
-void PanelWidgetBase::focusInEvent(QFocusEvent *event)
-{
-    if(!m_isFilterInstalled)
-    {
-        customInstallFilter(true);
-        m_isFilterInstalled=true;
-        QFrame::setFrameShape(WinPanel);
-    }
-    return QFrame::focusInEvent(event);
-}
 
-//void PanelWidgetBase::focusOutEvent(QFocusEvent *event)
-//{
-//    customInstallFilter(false);
-//    m_isFilterInstalled=false;
-//    QFrame::setFrameShape(NoFrame);
-//    return QFrame::focusOutEvent(event);
-//}
-
-
-//void PanelWidgetBase::focusInEvent(QFocusEvent *event)
-//{
-//    //setEditMode(true);
-//    return QFrame::focusInEvent(event);
-//}
-
-//void PanelWidgetBase::focusOutEvent(QFocusEvent *event)
-//{
-//   // setEditMode(false);
-//    QFrame::setFrameShape(NoFrame);
-//    return QFrame::focusInEvent(event);
-//}
 

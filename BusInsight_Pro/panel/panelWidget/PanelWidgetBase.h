@@ -40,8 +40,8 @@ public:
     /// @brief:把参数写入到配置文件
     virtual void loadCfg(const PAttriArray &attri);
     virtual void saveCfg(PAttriArray& attri);
-
     ItemType getItemType(){return m_ItemType;}
+
 public slots:
     void setModuleName(const QString &moduleName);
     virtual void setText(const QString &text);
@@ -55,23 +55,28 @@ private slots:
     void openPanelSiganelSelect();
 
 private:
-    bool m_isMousePress=false;
-    QPoint m_mousePoint;//鼠标当前位置点
     //property data
     QString m_moduleName;
     QString m_text;
-    QColor m_textColor;
+    QColor m_textColor=QColor(Qt::black);
     ItemType m_ItemType;
     signalType m_signalType;
     bool m_hasMenu=false;
     bool m_isFilterInstalled=false;
     bool m_isResize=false;
+    bool m_isArrow=true;
     //拉伸相关
+    QRectF rectRight;               //右侧区域
+    QRectF rectBottom;              //下侧区域
     QRectF rectRightBottom;         //右下侧区域
-    int pointSize=8;                  //描点的尺寸
+    int pointSize=10;                  //描点的尺寸
     int rectX, rectY, rectW, rectH; //窗体坐标+宽高
     QPoint lastPos;                 //鼠标按下处坐标
     bool pressedRightBottom=false;         //鼠标按下右下侧
+    bool pressedRight;              //鼠标按下右侧
+    bool pressedBottom;             //鼠标按下下侧
+    bool m_isMousePress=false;
+    QPoint m_mousePoint;//鼠标当前位置点
 
 protected:
     signalInfo m_sig;
@@ -81,13 +86,10 @@ protected:
     virtual void mousePressEvent(QMouseEvent *event) override;
     virtual void mouseReleaseEvent(QMouseEvent *event) override;
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
-    virtual void updateAppearanceBySignal(const signalInfo &signal){};
-    virtual void focusInEvent(QFocusEvent *event) override;
-    // virtual void focusOutEvent(QFocusEvent *event) override;
+    virtual void updateAppearanceBySignal(const signalInfo &signal){};;
     void setModuleType(ItemType type,signalType sigSelectType);
     void enterEvent(QEvent *event) override;
     void leaveEvent(QEvent *event) override;
-
     virtual void customInstallFilter(bool install){};
     void resizeEvent(QResizeEvent *event) override;
 

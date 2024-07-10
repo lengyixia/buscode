@@ -15,6 +15,9 @@ Button::Button(QWidget *parent) :
     setModuleType(ItemType::Button,signalType::signalAll);
     ui->pushButton->installEventFilter(this);
     ui->pushButton->setMouseTracking(true);
+    ui->pushButton->setCursor(Qt::ArrowCursor);
+    setMouseTracking(true);
+
 }
 
 Button::~Button()
@@ -62,6 +65,7 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt(tr("Released Value"),m_releasedValue,1);
 }
 
+
 void Button::customInstallFilter(bool install)
 {
     if(install)
@@ -100,6 +104,8 @@ void Button::on_pushButton_released()
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue,10)) ;
     }
 }
+
+
 
 void Button::updateAppearanceBySignal(const signalInfo &signal)
 {
