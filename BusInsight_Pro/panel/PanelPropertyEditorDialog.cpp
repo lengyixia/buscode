@@ -15,7 +15,7 @@
 #include<QFontDialog>
 #include<QLabel>
 #include<QToolButton>
-
+#include<QLineEdit>
 PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     QDialog(),
     ui(new Ui::PanelPropertyEditorDialog)
@@ -218,6 +218,51 @@ void PanelPropertyEditorDialog::editStr(const QString &propName,
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,comboBox);
     }
+    else if(propName==tr("Mode group"))
+    {
+        auto modegroup=new QComboBox(ui->tableWidget);
+        modegroup->addItem("CurrentTime", 1);
+        modegroup->addItem("Timer", 2);
+        modegroup->addItem("Timing",3);
+        QString propertyName = propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data();
+        int currentValue = mp_module->property(propertyName.toStdString().c_str()).toInt();
+        modegroup->setCurrentIndex(currentValue - 1); // 索引从0开始，数据从1开始
+        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount() - 1, 1, modegroup);
+        connect(modegroup, QOverload<int>::of(&QComboBox::currentIndexChanged), [=](int curIndex)
+        {
+            mp_module->setProperty(propertyName.toStdString().c_str(), curIndex + 1);
+            if (curIndex == 2) { // Timing被选中
+                       int rowCount = ui->tableWidget->rowCount();
+                       // 假设我们想在最后一行之前插入新行
+                       // 但首先检查这些行是否已经存在
+                       bool startRowExists = false;
+                       bool endRowExists = false;
+                       for (int i = 0; i < rowCount; ++i) {
+                           if (ui->tableWidget->item(i, 0) && ui->tableWidget->item(i, 0)->text() == tr("延迟开始")) {
+                               startRowExists = true;
+                           }
+                           if (ui->tableWidget->item(i, 0) && ui->tableWidget->item(i, 0)->text() == tr("延迟结束")) {
+                               endRowExists = true;
+                           }
+                       }
+                       // 如果这些行不存在，则添加它们
+                       if (!startRowExists) {
+                           ui->tableWidget->insertRow(rowCount); // 在最后一行之前插入
+                           QTableWidgetItem *startLabel = new QTableWidgetItem(tr("延迟开始"));
+                           ui->tableWidget->setItem(rowCount - 2, 0, startLabel);
+                           QLineEdit *startTimeEdit = new QLineEdit(ui->tableWidget);
+                           ui->tableWidget->setCellWidget(rowCount - 2, 1, startTimeEdit);
+                       }
+                       if (!endRowExists) {
+                           ui->tableWidget->insertRow(rowCount); // 现在是在新的最后一行插入
+                           QTableWidgetItem *endLabel = new QTableWidgetItem(tr("延迟结束"));
+                           ui->tableWidget->setItem(rowCount - 1, 0, endLabel);
+                           QLineEdit *endTimeEdit = new QLineEdit(ui->tableWidget);
+                           ui->tableWidget->setCellWidget(rowCount - 1, 1, endTimeEdit);
+                       }
+                   }
+        });
+    }
     else
     {
         auto valueItem=new QTableWidgetItem(value);
@@ -305,6 +350,10 @@ void PanelPropertyEditorDialog::editEnum(const QString &propName,
     {
         mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),
                                comboBox->itemData(curIndex).toInt());
+
+        //增加特殊刷新（jyq）
+        if(propName == tr("Timer Mode"))
+            emit refresh();
     });
 }
 

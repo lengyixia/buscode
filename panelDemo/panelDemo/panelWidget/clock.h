@@ -4,9 +4,24 @@
 #include"lasaLog.h"
 #include<QTimer>
 #include<QTime>
+#include <QElapsedTimer>
 namespace Ui {
 class Clock;
 }
+enum class ClockType{
+    SystemTime,
+    TimerNumber,
+    Timing
+
+};
+Q_ENUMS(ClockType);
+
+enum class TimngType{
+    NoAct,
+    StartAct,
+    StopAct
+};
+Q_ENUMS(TimngType);
 
 class Clock : public PanelWidgetBase
 {
@@ -115,6 +130,11 @@ public:
 //        m_timing=timing;
 //        timingshow(timing);
 //    }
+   void start();
+
+ signals:
+   void timeOver();
+
 protected:
     void mousePressEvent(QMouseEvent *event) override;
 private:
@@ -132,8 +152,11 @@ private:
     bool t_timerIsRunning=false;
     bool k_timerIsRunning=false;
     QTimer *timeUpdateTimer= nullptr;
+    QElapsedTimer* elapesedTime;
     QTimer *timercount=nullptr;
     QTimer *timingout=nullptr;
+    ClockType clockType;
+    TimngType tmType;
 private slots:
     void timeshow();
     void timershow();

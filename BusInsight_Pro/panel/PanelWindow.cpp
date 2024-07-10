@@ -152,3 +152,13 @@ void PanelWindow::on_action_hide_triggered()
     }
     m_showing = !m_showing;
 }
+
+void PanelWindow::on_action_Start_toggled(bool arg1)
+{
+
+}
+
+void PanelWindow::on_action_Start_changed()
+{
+
+}

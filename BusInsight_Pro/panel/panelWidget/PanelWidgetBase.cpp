@@ -205,6 +205,11 @@ void PanelWidgetBase::openPanelSiganelSelect()
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
 }
 
+void PanelWidgetBase::refreshEdit()
+{
+    addPropToEditor((PanelPropertyEditorDialog *)sender());
+}
+
 
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 {
@@ -373,6 +378,8 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
             connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
                     static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
+            connect(editor, &PanelPropertyEditorDialog::refresh,
+                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit);
             addPropToEditor(editor);
             editor->move(QCursor::pos());
             editor->resize(300,600);

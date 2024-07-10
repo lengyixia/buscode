@@ -59,6 +59,7 @@ public:
 
 signals:
     void openPanelSiganelSelect();
+    void refresh();
 
 private slots:
     void on_tableWidget_itemChanged(QTableWidgetItem *item);

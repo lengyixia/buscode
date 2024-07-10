@@ -54,11 +54,12 @@ void Lcd::setvalue(const SigValueInfo &value)
 
 void Lcd::numbershow(const int &place)
 {
-    QString formattedString = QString::number(m_pi, 'f', place);
-    double roundedValue = qRound(m_pi * qPow(10.0, place));
+    ui->lcdNumber->display(QString::number(m_pi, 'f', place).toDouble());
+//    QString formattedString = QString::number(m_pi, 'f', place);
+//    double roundedValue = qRound(m_pi * qPow(10.0, place));
 //    if (roundedValue < INT_MAX && roundedValue > INT_MIN)
 //    { // 确保值在int范围内
-        ui->lcdNumber->display(static_cast<int>(roundedValue)/ qPow(10.0, place));
+//        ui->lcdNumber->display(static_cast<int>(roundedValue)/ qPow(10.0, place));
 //    }
 //    else
 //    {
