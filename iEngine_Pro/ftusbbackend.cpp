@@ -156,7 +156,7 @@ void FTUSBBackendPrivate::startRead()
             Q_ASSERT(bytesReceived < USB_CHUNK_LEN);
             int leftsize=lastLeft.size();
             int coeff=RXBUFFERHEAD;
-            if(!leftsize&&leftsize<=RXBUFFERHEAD)  //上次解析有遗留的数据
+            if(leftsize&&leftsize<=RXBUFFERHEAD)  //上次解析有遗留的数据
             {
                 coeff-=leftsize;
                 bytesReceived+=leftsize;

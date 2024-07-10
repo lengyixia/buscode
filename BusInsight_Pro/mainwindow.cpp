@@ -88,8 +88,7 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
         {
             if(msw->widget() == widget) //存在
             {
-                qInfo()<<"dddddddddddddd";
-                msw->show();
+                msw->showNormal();
 //                msw->setWindowState(Qt::WindowActive); //使得该窗口置于最前（jyq）
                 curArea->setActiveSubWindow(workSub);
                 return;
