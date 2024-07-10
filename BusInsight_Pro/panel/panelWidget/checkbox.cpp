@@ -8,7 +8,7 @@ CheckBox::CheckBox(QWidget *parent) :
 {
     ui->setupUi(this);
     ++sm_widgetCount;
-    PanelWidgetBase::setModuleName(tr("LCDDateTime"));
+    PanelWidgetBase::setModuleName(tr("LCD"));
     PanelWidgetBase::setText(tr("CheckBox")+QString::number(sm_widgetCount));
     ui->groupBox->setTitle(getText());
     connect(ui->checkBox,&QCheckBox::stateChanged,this,&CheckBox::CheckBoxState);
