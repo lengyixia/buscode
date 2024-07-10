@@ -18,20 +18,12 @@ public:
     ~TextEditor();
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
-
-    bool getDisplayMode() const
-    {
-        return m_displayMode;
-    }
+    bool getDisplayMode() const{return m_displayMode;}
 
 public slots:
     void setDisplayMode(const bool displayMode);
-
     void setAddMode(const bool addMode);
-
-
     void setBackgroundColor(const QColor &backgroundColor);
-
 
 private:
     Ui::TextEditor *ui;
@@ -40,5 +32,9 @@ private:
     bool m_displayMode;
     bool m_addMode;
     QColor m_backgroundColor=QColor(Qt::black);
+    virtual void customInstallFilter(bool install) override;
+
+protected:
+    bool eventFilter(QObject* watched,QEvent* event) override;
 };
 

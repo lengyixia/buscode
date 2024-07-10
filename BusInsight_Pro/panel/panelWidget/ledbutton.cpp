@@ -14,10 +14,10 @@ LEDButton::LEDButton(QWidget *parent) :
     ui->setupUi(this);
 
     m_light = new Lightbutton;
-    QVBoxLayout *layout = new QVBoxLayout;
-    layout->addWidget(m_light);
-    layout->setContentsMargins(1, 1, 1, 1); //左，上，右，下
-    ui->groupBox->setLayout(layout);
+    m_label = new QLabel;
+    ui->verticalLayout->addWidget(m_light);
+    ui->verticalLayout->addWidget(m_label);
+    ui->verticalLayout->setContentsMargins(1, 1, 1, 1); //左，上，右，下
     m_light->setYellow();
 
     ++sm_widgetCount;
@@ -25,7 +25,8 @@ LEDButton::LEDButton(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::LED,signalType::signalDiscrete);
-    ui->groupBox->setTitle(getText());
+    m_label->setText(getText());
+    m_label->setAlignment(Qt::AlignCenter);
 }
 
 LEDButton::~LEDButton()
@@ -66,6 +67,7 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
 
         editor->insertSplitLine(tr("Other Settings"));
         editor->editEnum(tr("Shape Style"),tr("circle"),shape);
+        editor->editEnum(tr("Border Shape"),tr("Border"),borderShape);
     }
     else
     {
@@ -73,26 +75,27 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->insertSplitLine(tr("Appearance"));
         editor->editColor(tr("LED Color On"),QColor(255, 255, 0),tr("Yellow"),true);
         editor->editColor(tr("LED Color Off"),QColor(128, 128, 128),tr("Gray"),true);
-        editor->insertSplitLine(tr("Settings"));
+        editor->insertSplitLine(tr("Signal Value"));
         editor->editStr(tr("Off Value"),"0");
         editor->editStr(tr("On Value"),"1");
         editor->insertSplitLine(tr("Other Settings"));
         editor->editEnum(tr("Shape Style"),tr("circle"),shape);
+        editor->editEnum(tr("Border Shape"),tr("Border"),borderShape);
     }
 }
 
 void LEDButton::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    m_label->setText(text);
     PanelWidgetBase::setText(text);
 }
 
 void LEDButton::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->groupBox->palette();
+    auto palette=m_label->palette();
     palette.setColor(QPalette::WindowText,color);
-    ui->groupBox->setPalette(palette);
+    m_label->setPalette(palette);
 
 }
 
@@ -119,6 +122,23 @@ void LEDButton::setvalue(const SigValueInfo &sigvalue)
     }
 }
 
+void LEDButton::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+    setLightShape(attri->getAttriValue("LEDshape").toInt());
+}
+
+void LEDButton::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
+    attri->setAttribute("LEDshape",gettLightShape());
+}
+
+void LEDButton::updateAppearanceBySignal(const signalInfo &signal)
+{
+
+}
+
 void LEDButton::RedBand(int red)
 {
     m_red = red;
@@ -131,6 +151,7 @@ void LEDButton::RedBand(int red)
     if (red >= 0 && red < m_sig.m_valueList.size())
     {
         colorBand["red"] = m_sig.m_valueList.at(red);
+        colorBandNum["red"] = red;
     }
     else
     {
@@ -150,6 +171,7 @@ void LEDButton::YellowBand(int yellow)
     if (yellow >= 0 && yellow < m_sig.m_valueList.size())
     {
         colorBand["yellow"] = m_sig.m_valueList.at(yellow);
+        colorBandNum["yellow"] = yellow;
     }
     else
     {
@@ -169,6 +191,7 @@ void LEDButton::BlueBand(int blue)
     if (blue >= 0 && blue < m_sig.m_valueList.size())
     {
         colorBand["blue"] = m_sig.m_valueList.at(blue);
+        colorBandNum["blue"] = blue;
     }
     else
     {
@@ -187,6 +210,7 @@ void LEDButton::GreenBand(int green)
     if (green >= 0 && green < m_sig.m_valueList.size())
     {
         colorBand["green"] = m_sig.m_valueList.at(green);
+        colorBandNum["green"] = green;
     }
     else
     {
@@ -205,6 +229,7 @@ void LEDButton::GrayBand(int gray)
     if (gray >= 0 && gray < m_sig.m_valueList.size())
     {
         colorBand["gray"] = m_sig.m_valueList.at(gray);
+        colorBandNum["gray"] = gray;
     }
     else
     {
@@ -223,6 +248,7 @@ void LEDButton::BlackBand(int black)
     if (black >= 0 && black < m_sig.m_valueList.size())
     {
         colorBand["black"] = m_sig.m_valueList.at(black);
+        colorBandNum["black"] = black;
     }
     else
     {
@@ -240,6 +266,25 @@ void LEDButton::setLightShape(int Style)
     else if(Style == 1)
     {
         m_light->setShowRect(true);
+    }
+}
+
+void LEDButton::setBorderShape(int BorderShape)
+{
+    m_BorderShape = BorderShape;
+    if(m_BorderShape == 0)
+    {
+        m_light->setBorderOutColorStart(QColor(255, 255, 255));
+        m_light->setBorderInColorStart(QColor(166, 166, 166));
+        m_light->setBorderOutColorEnd(QColor(166, 166, 166));
+        m_light->setBorderInColorEnd(QColor(255, 255, 255));
+    }
+    else if(m_BorderShape == 1)
+    {
+        m_light->setBorderOutColorStart(Qt::white);
+        m_light->setBorderInColorStart(Qt::white);
+        m_light->setBorderOutColorEnd(Qt::white);
+        m_light->setBorderInColorEnd(Qt::white);
     }
 }
 

@@ -18,13 +18,13 @@ Lcd::Lcd(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::LCD,signalType::signalAll);
-    ui->groupBox->setTitle(getText());
+    //ui->groupBox->setTitle(getText());
     ui->lcdNumber->setDigitCount(9);
 }
 
 void Lcd::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    ui->label->setText(text);
     PanelWidgetBase::setText(text);
 }
 

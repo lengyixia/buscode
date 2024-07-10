@@ -32,6 +32,8 @@ public:
     int getWidth() const{return width();}
     int getHeight() const{return height();}
     signalInfo getSigInfo() {return m_sig;}
+    QString getSignalGroupName();
+    QString getSignalGroupVname();
     void setSigInfo(signalInfo sig) {m_sig = sig;}
     bool operator==(const PanelWidgetBase &item);
     /// @date: 2024.07.03 change by mahg
@@ -39,7 +41,7 @@ public:
     virtual void loadCfg(const PAttriArray &attri);
     virtual void saveCfg(PAttriArray& attri);
 
-
+    ItemType getItemType(){return m_ItemType;}
 public slots:
     void setModuleName(const QString &moduleName);
     virtual void setText(const QString &text);
@@ -47,6 +49,7 @@ public slots:
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
     virtual void setvalue(const SigValueInfo&){}
+    virtual void setEditMode(bool mode){};
 
 private slots:
     void openPanelSiganelSelect();
@@ -60,24 +63,38 @@ private:
     QColor m_textColor;
     ItemType m_ItemType;
     signalType m_signalType;
+    bool m_hasMenu=false;
+    bool m_isFilterInstalled=false;
+    bool m_isResize=false;
+    //拉伸相关
+    QRectF rectRightBottom;         //右下侧区域
+    int pointSize=8;                  //描点的尺寸
+    int rectX, rectY, rectW, rectH; //窗体坐标+宽高
+    QPoint lastPos;                 //鼠标按下处坐标
+    bool pressedRightBottom=false;         //鼠标按下右下侧
 
 protected:
     signalInfo m_sig;
     QMap<QString,QList<signalInfo>> m_groupBox;
+    bool m_isEditMode=false;
     virtual void mouseMoveEvent(QMouseEvent *event) override;
     virtual void mousePressEvent(QMouseEvent *event) override;
     virtual void mouseReleaseEvent(QMouseEvent *event) override;
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
-    virtual void updateAppearanceBySignal(const signalInfo &signal);
+    virtual void updateAppearanceBySignal(const signalInfo &signal){};
     virtual void focusInEvent(QFocusEvent *event) override;
-    virtual void focusOutEvent(QFocusEvent *event) override;
-
+    // virtual void focusOutEvent(QFocusEvent *event) override;
     void setModuleType(ItemType type,signalType sigSelectType);
+    void enterEvent(QEvent *event) override;
+    void leaveEvent(QEvent *event) override;
+
+    virtual void customInstallFilter(bool install){};
+    void resizeEvent(QResizeEvent *event) override;
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item);
     void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
     void signalBand(const QString &chnName,const QString &idstr,const QString &signame,PanelWidgetBase* item);
-    void sigSendBand(const QString &chnName,quint32 id);
+    void sigSendBand(const QString &chnName,quint32 id,const QString &signalName);
 };
 

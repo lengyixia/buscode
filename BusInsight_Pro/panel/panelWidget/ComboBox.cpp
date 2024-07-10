@@ -16,13 +16,12 @@ ComboBox::ComboBox(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::ComboBox,signalType::signalDiscrete);
-    ui->groupBox->setTitle(getText());
     connect(ui->comboBox,&QComboBox::textActivated,this,&ComboBox::onComboBoxTextChanged);
 }
 
 void ComboBox::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    ui->label->setText(text);
     PanelWidgetBase::setText(text);
 }
 
@@ -47,7 +46,7 @@ void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
         ui->comboBox->addItem(maplist.at(i));
     }
     if(!m_sig.m_sigName.isEmpty())
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     sabug<<gearMap;
 }
 

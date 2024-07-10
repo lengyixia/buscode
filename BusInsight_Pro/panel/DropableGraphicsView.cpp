@@ -19,6 +19,8 @@
 #include"appmessagebox.h"
 #include"Button.h"
 #include"TextEditor.h"
+#include"spinbox.h"
+#include"doublespinbox.h"
 #include"projectobject.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
@@ -52,13 +54,14 @@ DropableGraphicsView::DropableGraphicsView(QWidget *parent):DropableGraphicsView
 
 void DropableGraphicsView::initUI()
 {
-//    setRenderHints(QPainter::Antialiasing | QPainter::HighQualityAntialiasing |
-//                   QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
-//    setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
-//    setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-//    setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-//    setTransformationAnchor(AnchorUnderMouse);
-//    setDragMode(RubberBandDrag);
+        setRenderHints(QPainter::Antialiasing
+                       |QPainter::TextAntialiasing
+                       | QPainter::SmoothPixmapTransform);
+    //    setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
+    //    setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    //    setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    //    setTransformationAnchor(AnchorUnderMouse);
+    //    setDragMode(RubberBandDrag);
 }
 
 void DropableGraphicsView::addItem()
@@ -160,13 +163,21 @@ void DropableGraphicsView::processCachedData()
     }
 }
 
-void DropableGraphicsView::sigSendBand(const QString &chnName, quint32 id)
+void DropableGraphicsView::sigSendBand(const QString &chnName, quint32 id,const QString &signalName)
 {
-    if(!m_signal.contains(id))
+    if(!m_signal.contains(chnName))
     {
-        m_configWidget->addMessage(chnName,id);
-        m_signal[id].append(chnName);
+        m_signal.insert(chnName, QMap<quint32,QList<QString>>());
     }
+
+    if(!m_signal[chnName].contains(id))
+    {
+        m_signal[chnName].insert(id,QList<QString>());
+        m_configWidget->addMessage(chnName,id);
+    }
+
+    m_signal[chnName][id].append(signalName);
+
 }
 
 const QList<PanelWidgetBase *>& DropableGraphicsView::getAllModule() const
@@ -179,12 +190,16 @@ void DropableGraphicsView::startTimer(bool enable)
     if(enable)
     {
         m_running = true;
-        m_timer.start();    //待考虑启动时发送更新一遍信号值
+        m_timer.start();
+        //待考虑若存在LCD且LCD模式为延迟开始或结束时，将启动权交给lcd来进行触发
+
         m_configWidget->penelEnable();
     }else
     {
         m_running = false;
         m_timer.stop();
+
+        //待考虑若存在LCD且LCD模式为延迟开始或结束时，将启动权交给lcd来进行触发
         m_configWidget->panelDisbale();
     }
 }
@@ -194,6 +209,7 @@ void DropableGraphicsView::mousePressEvent(QMouseEvent *event)
     auto curItem=itemAt(event->pos());
     if(curItem==nullptr)
     {
+        sabug<<"curItem==nullptr";
         return;
     }
     setItemZValue(curItem);
@@ -340,6 +356,38 @@ void DropableGraphicsView::dragMoveEvent(QDragMoveEvent *event)
     event->acceptProposedAction();
 }
 
+void DropableGraphicsView::wheelEvent(QWheelEvent *event)
+{
+    if(m_isCtrlPressed)
+    {
+        int wheelValue = event->angleDelta().y();
+        double ratio = (double)wheelValue / (double)1200 + 1;
+        scale(ratio, ratio);
+        event->accept();
+    }
+    else
+    {
+        return QGraphicsView::wheelEvent(event);
+    }
+
+}
+
+void DropableGraphicsView::keyPressEvent(QKeyEvent *event)
+{
+    if(event->key()==Qt::Key_Control)
+    {
+        m_isCtrlPressed=true;
+    }
+}
+
+void DropableGraphicsView::keyReleaseEvent(QKeyEvent *event)
+{
+    if(event->key()==Qt::Key_Control)
+    {
+        m_isCtrlPressed=false;
+    }
+}
+
 void DropableGraphicsView::edgeDragStart(GraphicItem *item,QPointF clickPos)
 {
     drag_start_item = item;
@@ -376,6 +424,36 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
 
     connect(widget,&PanelWidgetBase::sigRemoveItem,[&](PanelWidgetBase *item)
     {
+        QString vname = item->getSigInfo().m_vname;
+        QString signame = item->getSigInfo().m_sigName;
+        if(item->getItemType() == ItemType::GroupBox)
+        {
+            vname = item->getSignalGroupVname();
+            signame = item->getSignalGroupName();
+        }
+        if(m_signal.contains(vname))
+        {
+            auto it = m_signal[vname].begin();
+            while(it != m_signal[vname].end())
+            {
+                if(it.value().contains(signame))
+                {
+                     if(it.value().size() == 1)
+                     {
+                         m_configWidget->delesignal(it.key());
+                         it = m_signal[vname].erase(it);
+                     }else
+                     {
+                         it.value().removeOne(signame);
+                         ++it;
+                     }
+                }else
+                {
+                    ++it;
+                }
+            }
+        }
+
         for (auto it = ItemList.begin(); it != ItemList.end(); ++it)
         {
             if (*it == item)
@@ -384,6 +462,7 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
                 break;
             }
         }
+
         m_moduleList.removeAll(widget);
         mp_scene->removeItem(mp_scene->focusItem());
     });
@@ -394,8 +473,9 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
 
 void DropableGraphicsView::setItemZValue(QGraphicsItem *item)
 {
+    sabug;
     qreal maxZValue=0;
-    foreach(auto item,scene()->items(rect()))
+    foreach(auto item,scene()->items())
     {
         if(item->zValue()>maxZValue)
         {
@@ -517,9 +597,9 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
     case (int)ItemType::Button:
     {
         auto item=new Button();
+        item->setEditMode(true);
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-
         initConnect(item);
         m_moduleList.append(item);
         return item;
@@ -528,6 +608,26 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
     case (int)ItemType::TextEditor:
     {
         auto item=new TextEditor();
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        m_moduleList.append(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::SpinBox:
+    {
+        auto item=new SpinBox();
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        m_moduleList.append(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::DoubleSpinBox:
+    {
+        auto item=new DoubleSpinBox();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);

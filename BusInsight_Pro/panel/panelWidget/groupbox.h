@@ -25,6 +25,7 @@ public:
     QColor getBackgroundColor() const;
     QFont getTextFont() const;
 
+    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void addItem(PanelSignalForm* psf);
     void removeAllItems();
 

@@ -10,8 +10,7 @@ Clock::Clock(QWidget *parent) :
     ui->setupUi(this);
     ++sm_widgetCount;
     PanelWidgetBase::setModuleName(tr("LCDDateTime"));
-    PanelWidgetBase::setText(tr("time")+QString::number(sm_widgetCount));
-    ui->groupBox->setTitle(getText());
+    setText(tr("time")+QString::number(sm_widgetCount));
     //创建一个新的定时器来每秒更新时间
     timeUpdateTimer = new QTimer(this);
     //本地时间
@@ -61,7 +60,7 @@ Clock::Clock(QWidget *parent) :
 
 void Clock::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    ui->label->setText(text);
     PanelWidgetBase::setText(text);
 }
 
@@ -84,14 +83,16 @@ Clock::~Clock()
 
 void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
-   PanelWidgetBase::addPropToEditor(editor);
-   editor->insertSplitLine(tr("Mode"));
-   editor->editStr(tr("CurrentTime"),"display");
-   editor->editStr(tr("Timer"),"display");
-   editor->editInt(tr("Timing"),0);
+    PanelWidgetBase::addPropToEditor(editor);
+    editor->insertSplitLine(tr("Mode"));
+    editor->editStr(tr("Mode group"),"display");
+ //   editor->editStr(tr("CurrentTime"),"display");
+ //   editor->editStr(tr("Timer"),"display");
+ //   editor->insertSplitLine(tr("Timing"));
+ //   editor->editInt(tr("delayedstart"),0);
 }
 //本地时间
-void Clock::timeshow(int &time)
+void Clock::timeshow()
 {
     sabug<<"收到的值："<<m_timerIsRunning;
     if (m_timerIsRunning)
@@ -106,9 +107,8 @@ void Clock::timeshow(int &time)
     n_timerIsRunning=false;
 }
 
-
 //计时器
-void Clock::timershow(int &timer)
+void Clock::timershow()
 {
     sabug<<"收到的值:"<<n_timerIsRunning;
     if(n_timerIsRunning)

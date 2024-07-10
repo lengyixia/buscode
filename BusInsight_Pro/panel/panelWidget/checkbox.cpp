@@ -8,15 +8,20 @@ CheckBox::CheckBox(QWidget *parent) :
 {
     ui->setupUi(this);
     ++sm_widgetCount;
-    PanelWidgetBase::setModuleName(tr("LCD"));
-    PanelWidgetBase::setText(tr("CheckBox")+QString::number(sm_widgetCount));
-    ui->groupBox->setTitle(getText());
+
+//    PanelWidgetBase::setModuleName(tr("LCD"));
+//    PanelWidgetBase::setText(tr("CheckBox")+QString::number(sm_widgetCount));
+//    ui->groupBox->setTitle(getText());
+
+    setModuleName(tr("LCD"));
+    setText(tr("CheckBox")+QString::number(sm_widgetCount));
+
     connect(ui->checkBox,&QCheckBox::stateChanged,this,&CheckBox::CheckBoxState);
 }
 
 void CheckBox::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    ui->checkBox->setText(text);
     PanelWidgetBase::setText(text);
 }
 
@@ -47,8 +52,6 @@ CheckBox::~CheckBox()
 void CheckBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("Appearance"));
-    editor->editStr(tr("Textname"),m_textname);
     editor->insertSplitLine(tr("General"));
     editor->editStr(tr("Display Only"),"1");
     editor->insertSplitLine(tr("Settings"));
@@ -57,7 +60,7 @@ void CheckBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Symbol"));
     editor->editStr(tr("symbol"),"1");
     if(!m_sig.m_sigName.isEmpty())
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
 
 void CheckBox::DisPlay(const int &displayValue)

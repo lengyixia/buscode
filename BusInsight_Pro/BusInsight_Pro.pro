@@ -84,9 +84,11 @@ FORMS += \
     panel/panelWidget/TextEditor.ui \
     panel/panelWidget/checkbox.ui \
     panel/panelWidget/clock.ui \
+    panel/panelWidget/doublespinbox.ui \
     panel/panelWidget/groupbox.ui \
     panel/panelWidget/lcd.ui \
     panel/panelWidget/ledbutton.ui \
+    panel/panelWidget/spinbox.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
     simplecontrols/appinputdialog.ui \
@@ -241,11 +243,13 @@ HEADERS += \
     panel/panelWidget/TextEditor.h \
     panel/panelWidget/checkbox.h \
     panel/panelWidget/clock.h \
+    panel/panelWidget/doublespinbox.h \
     panel/panelWidget/edge.h \
     panel/panelWidget/groupbox.h \
     panel/panelWidget/lcd.h \
     panel/panelWidget/ledbutton.h \
     panel/panelWidget/pixtiem.h \
+    panel/panelWidget/spinbox.h \
     periodicmessage/canperiodicmessage.h \
     periodicmessage/fxrperiodicmessage.h \
     periodicmessage/linperiodicmessage.h \
@@ -444,11 +448,13 @@ SOURCES += \
     panel/panelWidget/TextEditor.cpp \
     panel/panelWidget/checkbox.cpp \
     panel/panelWidget/clock.cpp \
+    panel/panelWidget/doublespinbox.cpp \
     panel/panelWidget/edge.cpp \
     panel/panelWidget/groupbox.cpp \
     panel/panelWidget/lcd.cpp \
     panel/panelWidget/ledbutton.cpp \
     panel/panelWidget/pixtiem.cpp \
+    panel/panelWidget/spinbox.cpp \
     periodicmessage/canperiodicmessage.cpp \
     periodicmessage/fxrperiodicmessage.cpp \
     periodicmessage/linperiodicmessage.cpp \
