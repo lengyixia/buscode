@@ -53,6 +53,7 @@ public slots:
 
 private slots:
     void openPanelSiganelSelect();
+    void refreshEdit();
 
 private:
     bool m_isMousePress=false;
@@ -96,5 +97,8 @@ signals:
     void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
     void signalBand(const QString &chnName,const QString &idstr,const QString &signame,PanelWidgetBase* item);
     void sigSendBand(const QString &chnName,quint32 id,const QString &signalName);
+
+    //clock组件使用的信号
+    void StartSendData(bool);
 };
 

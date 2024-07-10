@@ -180,6 +180,14 @@ void DropableGraphicsView::sigSendBand(const QString &chnName, quint32 id,const 
 
 }
 
+void DropableGraphicsView::StartSendData(bool mode)
+{
+    if(mode)
+        m_configWidget->penelEnable();
+    else
+        m_configWidget->panelDisbale();
+}
+
 const QList<PanelWidgetBase *>& DropableGraphicsView::getAllModule() const
 {
     return m_moduleList;
@@ -191,15 +199,37 @@ void DropableGraphicsView::startTimer(bool enable)
     {
         m_running = true;
         m_timer.start();
-        //待考虑若存在LCD且LCD模式为延迟开始或结束时，将启动权交给lcd来进行触发
 
+        for (PanelWidgetBase* item : ItemList)
+        {
+            if(item->getItemType() == ItemType::Clock)
+            {
+                Clock* clockItem = dynamic_cast<Clock*>(item);
+                if((clockItem != nullptr) && (ClockType::Timing == clockItem->getType()))
+                {
+                        clockItem->startFunc(true);
+                        return;
+                }
+            }
+        }
         m_configWidget->penelEnable();
     }else
     {
         m_running = false;
         m_timer.stop();
 
-        //待考虑若存在LCD且LCD模式为延迟开始或结束时，将启动权交给lcd来进行触发
+        for (PanelWidgetBase* item : ItemList)
+        {
+            if(item->getItemType() == ItemType::Clock)
+            {
+                Clock* clockItem = dynamic_cast<Clock*>(item);
+                if(clockItem != nullptr && clockItem->getType() == ClockType::Timing)
+                {
+                    clockItem->startFunc(false);
+                    return;
+                }
+            }
+        }
         m_configWidget->panelDisbale();
     }
 }
@@ -578,6 +608,7 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         auto item=new Clock();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        connect(item,&PanelWidgetBase::StartSendData,this, &DropableGraphicsView::StartSendData);
         initConnect(item);
         m_moduleList.append(item);
         return item;

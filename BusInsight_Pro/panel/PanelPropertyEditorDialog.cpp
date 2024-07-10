@@ -350,6 +350,10 @@ void PanelPropertyEditorDialog::editEnum(const QString &propName,
     {
         mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),
                                comboBox->itemData(curIndex).toInt());
+
+        //增加特殊刷新（jyq）
+        if(propName == tr("Timer Mode"))
+            emit refresh();
     });
 }
 

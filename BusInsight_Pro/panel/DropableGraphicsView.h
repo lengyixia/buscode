@@ -32,6 +32,8 @@ public slots:
     void processCachedData();
     void sigSendBand(const QString &chnName,quint32 id,const QString &signalName);
 
+    //clock控制数据发送
+    void StartSendData(bool);
 
 protected:
     void mousePressEvent(QMouseEvent *event) override;
@@ -66,9 +68,8 @@ private:
     QTimer m_timer;
     QList<CanPeriodicMessage*> m_periodicMessages;
     CanConfigurationWidget *m_configWidget = nullptr;
-    QMap<QString ,QMap<quint32,QList<QString>>> m_signal;  //<通道,<id,信号名>>
+    QMap<QString ,QMap<quint32,QList<QString>>> m_signal;  //<通道,<id,信号名>>  存储发送帧
     void initConnect(PanelWidgetBase* widget);
     void setItemZValue(QGraphicsItem * item);
-
 };
 
