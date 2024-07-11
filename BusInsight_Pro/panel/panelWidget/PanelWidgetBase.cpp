@@ -12,6 +12,8 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
 {
     setMouseTracking(true);
+    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
+                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -152,7 +154,6 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
 void PanelWidgetBase::saveCfg(PAttriArray &attri)
 {
     //基本参数
-    sabug<<"lasa0";
     attri->setAttribute("positionX",pos().x());
     attri->setAttribute("positionY",pos().y());
     attri->setAttribute("width",width());
@@ -162,14 +163,10 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     attri->setAttribute("textColor",m_textColor.rgb());
     attri->setAttribute("itemType",(int)m_ItemType);
     attri->setAttribute("signalType",(int)m_signalType);
-    sabug<<"lasa1";
     //信号参数
     attri->setAttribute("bindSignal",m_sig.m_sigName);
-    sabug<<"lasa2";
     attri->setAttribute("chnName",m_sig.m_vname);
-    sabug<<"lasa3";
     attri->setAttribute("signalID",m_sig.m_msgId);
-    sabug<<"lasa4";
     //存储groupbox
     if(!m_groupBox.isEmpty())
     {
@@ -177,7 +174,6 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
         attri->setAttribute("groupChnName",m_groupBox.first().first().m_vname);
         attri->setAttribute("groupID",m_groupBox.first().first().m_msgId);
     }
-
 }
 
 
@@ -334,9 +330,6 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     {
         move(mapToParent(pos)-lastPos);
     }
-    sabug<<"lastPos:"<<lastPos;
-    sabug<<"pos:"<<pos;
-    sabug<<"mapToParent(pos):"<<mapToParent(pos);
     //QFrame::mouseMoveEvent(event);
 }
 

@@ -91,8 +91,6 @@ void PanelWindow::initDockWidget()
 
     auto itemWidth=ui->treeWidget->width();
     auto itemHeight=30;
-    sabug<<"itemWidth:"<<itemWidth;
-    sabug<<"itemHeight:"<<itemHeight;
     for(int i=0;i!=ui->treeWidget->topLevelItem(0)->childCount();++i)
     {
         ui->treeWidget->topLevelItem(0)->child(i)->setSizeHint(0,QSize(itemWidth,itemHeight));

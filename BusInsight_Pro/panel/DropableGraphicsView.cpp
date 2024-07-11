@@ -512,7 +512,7 @@ void DropableGraphicsView::setItemZValue(QGraphicsItem *item)
             maxZValue=item->zValue();
         }
     }
-    item->setZValue(maxZValue+0.01);
+    item->setZValue(maxZValue+0.01); 
 }
 
 PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
@@ -568,6 +568,7 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         auto item=new Picture();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        m_lastNewItem->setZValue(0);
         initConnect(item);
         m_moduleList.append(item);
         return item;

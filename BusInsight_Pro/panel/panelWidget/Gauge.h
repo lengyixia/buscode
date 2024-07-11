@@ -116,6 +116,7 @@ private:
     double currentValue;            //当前值
     QTimer *timer;                  //定时器绘制动画
     QString m_unit="";
+    QColor m_unitColor=QColor(Qt::black);
 
 public:
     double getMinValue()            const;

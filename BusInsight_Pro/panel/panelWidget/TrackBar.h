@@ -23,7 +23,7 @@ public:
 
 private:
     Ui::TrackBar *ui;
-    int m_orientation=0;
+    int m_orientation=-1;
     QMap<QString,int> m_orientationMap={{tr("Horizontal"),0},{tr("Vertical"),1}};
     static int sm_widgetCount;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
@@ -33,5 +33,6 @@ private:
 private slots:
     void initForm();
     void on_horizontalSlider1_valueChanged(int value);
+    void on_verticalSlider2_valueChanged(int value);
 };
 
