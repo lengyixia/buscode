@@ -13,7 +13,7 @@ class DoubleSpinBox : public PanelWidgetBase
 {
     Q_OBJECT
     Q_PROPERTY(double SingleStep READ getSingleStep WRITE setSingleStep)
-    Q_PROPERTY(double MaxinumValue READ getMaximumValue WRITE setMaximumValue)
+    Q_PROPERTY(double MaximumValue READ getMaximumValue WRITE setMaximumValue)
     Q_PROPERTY(double MinimumValue READ getMininumValue WRITE setMininumValue)
     Q_PROPERTY(int Decimal READ getDigit WRITE setDigit)
 
@@ -33,7 +33,7 @@ public:
     }
     double getMaximumValue() const
     {
-        return m_MaxinumValue;
+        return m_MaximumValue;
     }
     double getMininumValue() const
     {
@@ -65,7 +65,7 @@ private:
 
     QColor m_backgroundColor=QColor(Qt::black);
     double m_SingleStep = 0.5;
-    double m_MaxinumValue = 1.0;
+    double m_MaximumValue = 1.0;
     double m_MinimumValue = 0.0;
 
     double m_currentValue = 0.0;

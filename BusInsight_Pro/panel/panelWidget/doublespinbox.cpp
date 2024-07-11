@@ -79,8 +79,8 @@ void DoubleSpinBox::setSingleStep(double SingleStep)
 
 void DoubleSpinBox::setMaximumValue(double MaxinumValue)
 {
-    m_MaxinumValue = MaxinumValue;
-    ui->doubleSpinBox->setMaximum(m_MaxinumValue);
+    m_MaximumValue = MaxinumValue;
+    ui->doubleSpinBox->setMaximum(m_MaximumValue);
 }
 
 void DoubleSpinBox::setMininumValue(double MinimumValue)
@@ -102,17 +102,17 @@ void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
         editor->insertSplitLine(tr("Other Settings"));
         editor->editDouble(tr("Single Step"),0.5,m_SingleStep);
-        editor->editDouble(tr("Maxinum Value"),m_sig.m_maxPhyValue,m_SingleStep);
+        editor->editDouble(tr("Maximum Value"),m_sig.m_maxPhyValue,m_SingleStep);
         editor->editDouble(tr("Minimum Value"),m_sig.m_minPhyValue,m_SingleStep);
     }else
     {
         editor->insertSplitLine(tr("Other Settings"));
         editor->editDouble(tr("Single Step"),0.5,m_SingleStep);
         editor->editInt(tr("Decimal"),m_digit);
-        editor->editDouble(tr("Maxinum Value"),m_MaxinumValue,m_SingleStep);
+        editor->editDouble(tr("Maximum Value"),m_MaximumValue,m_SingleStep);
         editor->editDouble(tr("Minimum Value"),m_MinimumValue,m_SingleStep);
         ui->doubleSpinBox->setSingleStep(m_SingleStep);
-        ui->doubleSpinBox->setMaximum(m_MaxinumValue);
+        ui->doubleSpinBox->setMaximum(m_MaximumValue);
         ui->doubleSpinBox->setMinimum(m_MinimumValue);
         ui->doubleSpinBox->setDecimals(m_digit);
     }
@@ -144,7 +144,7 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     }else
     {
-        ui->doubleSpinBox->setMaximum(m_MaxinumValue);
+        ui->doubleSpinBox->setMaximum(m_MaximumValue);
         ui->doubleSpinBox->setMinimum(m_MinimumValue);
     }
 }
