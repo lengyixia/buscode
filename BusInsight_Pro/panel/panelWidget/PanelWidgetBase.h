@@ -53,7 +53,7 @@ public slots:
 
 private slots:
     void openPanelSiganelSelect();
-    void refreshEdit();
+    void refreshEdit(){addPropToEditor((PanelPropertyEditorDialog *)sender());};
 
 private:
     //property data

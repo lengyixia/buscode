@@ -11,10 +11,9 @@
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
 {
-    //setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
-    //setCursor(Qt::ArrowCursor);
-    //QFrame::setFrameShape(Box);
+    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
+                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -48,26 +47,35 @@ void PanelWidgetBase::enterEvent(QEvent *event)
     QFrame::setStyleSheet("#"+m_moduleName+tr("{border:2px solid rgb(%1,%2,%3);background-color:transparent;}")
                           .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
     setTextColor(m_textColor);
-    customInstallFilter(true);
-    m_isFilterInstalled=true;
+    if(!m_isFilterInstalled)
+    {
+        customInstallFilter(true);
+        m_isFilterInstalled=true;
+    }
+//        QFrame::setFrameShape(QFrame::Box);
+//        QFrame::setLineWidth(3);
 
     return QFrame::enterEvent(event);
 }
 
 void PanelWidgetBase::leaveEvent(QEvent *event)
 {
-    //color: rgb(85, 170, 255);
+    //    //color: rgb(85, 170, 255);
     QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
                           .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
     setTextColor(m_textColor);
-    customInstallFilter(false);
-    m_isFilterInstalled=false;
+    if(m_isFilterInstalled)
+    {
+        customInstallFilter(false);
+        m_isFilterInstalled=false;
+    }
+        QFrame::setFrameShape(QFrame::Box);
+        QFrame::setLineWidth(2);
     return QFrame::leaveEvent(event);
 }
 
 void PanelWidgetBase::resizeEvent(QResizeEvent *event)
 {
-    sabug;
     int width = this->width();
     int height = this->height();
     rectRightBottom = QRectF(width - pointSize, height - pointSize, pointSize, pointSize);
@@ -146,7 +154,6 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
 void PanelWidgetBase::saveCfg(PAttriArray &attri)
 {
     //基本参数
-    sabug<<"lasa0";
     attri->setAttribute("positionX",pos().x());
     attri->setAttribute("positionY",pos().y());
     attri->setAttribute("width",width());
@@ -156,14 +163,10 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     attri->setAttribute("textColor",m_textColor.rgb());
     attri->setAttribute("itemType",(int)m_ItemType);
     attri->setAttribute("signalType",(int)m_signalType);
-    sabug<<"lasa1";
     //信号参数
     attri->setAttribute("bindSignal",m_sig.m_sigName);
-    sabug<<"lasa2";
     attri->setAttribute("chnName",m_sig.m_vname);
-    sabug<<"lasa3";
     attri->setAttribute("signalID",m_sig.m_msgId);
-    sabug<<"lasa4";
     //存储groupbox
     if(!m_groupBox.isEmpty())
     {
@@ -171,7 +174,6 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
         attri->setAttribute("groupChnName",m_groupBox.first().first().m_vname);
         attri->setAttribute("groupID",m_groupBox.first().first().m_msgId);
     }
-
 }
 
 
@@ -205,17 +207,11 @@ void PanelWidgetBase::openPanelSiganelSelect()
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
 }
 
-void PanelWidgetBase::refreshEdit()
-{
-    addPropToEditor((PanelPropertyEditorDialog *)sender());
-}
-
 
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 {
+
     //计算当前鼠标位置是否在某个区域内,自动更新鼠标形状
-
-
     /*if (rectRight.contains(pos))
     {
         sabug<<"rectRight"<<cursor();
@@ -309,6 +305,10 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
         m_isFilterInstalled=true;
     }
     QPoint pos = event->pos();
+    if(lastPos==QPoint(0,0)||pos==QPoint(0,0))//偶发异常跳变会引起崩溃
+    {
+        return;
+    }
     int dx = pos.x() - lastPos.x();
     int dy = pos.y() - lastPos.y();
 
@@ -328,11 +328,8 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     }
     else if(m_isMousePress)
     {
-        move(mapToParent(event->pos())-lastPos);
+        move(mapToParent(pos)-lastPos);
     }
-
-
-
     //QFrame::mouseMoveEvent(event);
 }
 
@@ -379,7 +376,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
                     static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
             connect(editor, &PanelPropertyEditorDialog::refresh,
-                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit);
+                               static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
             addPropToEditor(editor);
             editor->move(QCursor::pos());
             editor->resize(300,600);

@@ -82,6 +82,7 @@ FORMS += \
     panel/panelWidget/ProgressBar.ui \
     panel/panelWidget/StaticText.ui \
     panel/panelWidget/TextEditor.ui \
+    panel/panelWidget/TrackBar.ui \
     panel/panelWidget/checkbox.ui \
     panel/panelWidget/clock.ui \
     panel/panelWidget/doublespinbox.ui \
@@ -231,6 +232,7 @@ HEADERS += \
     panel/GlobalDefine.h \
     panel/PanelPropertyEditorDialog.h \
     panel/PanelScene.h \
+    panel/PanelView.h \
     panel/PanelWindow.h \
     panel/lasaLog.h \
     panel/panelWidget/AnalogGauge.h \
@@ -242,6 +244,10 @@ HEADERS += \
     panel/panelWidget/ProgressBar.h \
     panel/panelWidget/StaticText.h \
     panel/panelWidget/TextEditor.h \
+    panel/panelWidget/TrackBar.h \
+    panel/panelWidget/TrackBarFlatUI.h \
+    panel/panelWidget/TrackBarNavLabel.h \
+    panel/panelWidget/TrackBarSliderTip.h \
     panel/panelWidget/checkbox.h \
     panel/panelWidget/clock.h \
     panel/panelWidget/doublespinbox.h \
@@ -437,6 +443,7 @@ SOURCES += \
     panel/GlobalDefine.cpp \
     panel/PanelPropertyEditorDialog.cpp \
     panel/PanelScene.cpp \
+    panel/PanelView.cpp \
     panel/PanelWindow.cpp \
     panel/lasaLog.cpp \
     panel/panelWidget/AnalogGauge.cpp \
@@ -448,6 +455,10 @@ SOURCES += \
     panel/panelWidget/ProgressBar.cpp \
     panel/panelWidget/StaticText.cpp \
     panel/panelWidget/TextEditor.cpp \
+    panel/panelWidget/TrackBar.cpp \
+    panel/panelWidget/TrackBarFlatUI.cpp \
+    panel/panelWidget/TrackBarNavLabel.cpp \
+    panel/panelWidget/TrackBarSliderTip.cpp \
     panel/panelWidget/checkbox.cpp \
     panel/panelWidget/clock.cpp \
     panel/panelWidget/doublespinbox.cpp \

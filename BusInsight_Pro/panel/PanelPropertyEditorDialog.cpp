@@ -105,7 +105,7 @@ void PanelPropertyEditorDialog::editInt(const QString &propName,
 
                     // 第一列：添加RadioButton
 
-                    auto *radioButton = new QTableWidgetItem(QString("RadioButton %1").arg( bs->text()));
+                    auto *radioButton = new QTableWidgetItem( bs->text());
                     radioButton->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
                     radioButton->setBackground(QBrush(QColor(230, 230, 230)));
                     ui->tableWidget->setItem(row, 0, radioButton);
@@ -149,12 +149,17 @@ void PanelPropertyEditorDialog::editInt(const QString &propName,
         //第二列
         auto lineEdit = new QLineEdit(ui->tableWidget);
         lineEdit->setText(QString::number(value));
-        int row = ui->tableWidget->rowCount();
-        int minRowCount = 11;
+        QString namevalue=propName;
+        QStringList parts = namevalue.split(QRegExp("\\s+"), Qt::SkipEmptyParts);
+        int lastNumber=parts.last().toInt();
         connect(lineEdit, &QLineEdit::textChanged, [=](const QString &text)
         {
+
             RadioButton* bt=qobject_cast<RadioButton*>(mp_module.data()) ;
-            bt->setRValue(row-minRowCount,text);
+            if (lastNumber==0)
+                bt->setRValue(1,text);
+            else
+                bt->setRValue(lastNumber,text);
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,lineEdit);
 

@@ -19,6 +19,7 @@ LEDButton::LEDButton(QWidget *parent) :
     ui->verticalLayout->addWidget(m_label);
     ui->verticalLayout->setContentsMargins(1, 1, 1, 1); //左，上，右，下
     m_light->setYellow();
+//    m_light->setText("test"); //可以设置LED内文字
 
     ++sm_widgetCount;
     auto name=tr("LED")+QString::number(sm_widgetCount);

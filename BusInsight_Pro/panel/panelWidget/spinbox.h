@@ -13,7 +13,7 @@ class SpinBox : public PanelWidgetBase
 {
     Q_OBJECT
     Q_PROPERTY(int SingleStep READ getSingleStep WRITE setSingleStep)
-    Q_PROPERTY(int MaxinumValue READ getMaximumValue WRITE setMaximumValue)
+    Q_PROPERTY(int MaximumValue READ getMaximumValue WRITE setMaximumValue)
     Q_PROPERTY(int MinimumValue READ getMininumValue WRITE setMininumValue)
 
 public:

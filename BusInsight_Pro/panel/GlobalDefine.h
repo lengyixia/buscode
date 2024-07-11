@@ -18,7 +18,8 @@ enum class ItemType
     Button,
     TextEditor,
     SpinBox,
-    DoubleSpinBox
+    DoubleSpinBox,
+    TrackBar
 };
 
 enum class LineType

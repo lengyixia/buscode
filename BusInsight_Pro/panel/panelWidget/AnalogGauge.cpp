@@ -18,10 +18,13 @@ AnalogGauge::AnalogGauge(QWidget *parent) :
     ui->label->setText(name);
     ui->widget->setCursor(Qt::ArrowCursor);
     ui->label->setCursor(Qt::ArrowCursor);
+    //connect(&m_testTimer,&QTimer::timeout,[&](){sabug<<objectName()<<pos();});
+    //m_testTimer.start(1000);
 }
 
 AnalogGauge::~AnalogGauge()
 {
+    sabug;
     delete ui;
 }
 
@@ -105,7 +108,7 @@ void AnalogGauge::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->editInt(tr("Lower Range"),ui->widget->getLowerRange(),1,0,60);
         editor->editInt(tr("Upper Range"),ui->widget->getUpperRange(),1,200,300);
     }
-    editor->editInt(tr("Scale Angle"),getScaleAngle(),10,0,360);
+    editor->editInt(tr("Scale Angle"),getScaleAngle(),10,0,270);
     editor->editColor(tr("Indicator Color"),getIndicatorColor());
 }
 
