@@ -58,22 +58,28 @@ void PanelPropertyEditorDialog::editInt(const QString &propName, const int &valu
         {
             auto tmp=propName;
             mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),boxValue);
-            //删除旧行
-            int rowCount = ui->tableWidget->rowCount();
-            sabug<<rowCount;
-//                    for (int i = rowCount - 1; i > 10; --i)
-//                    {
-//                        ui->tableWidget->removeRow(i);
-//                    }
 
-                   // 根据新的boxValue添加新行
-                   for (int i = 0; i < boxValue; ++i)
+                int currentRowCount = ui->tableWidget->rowCount();
+                int minRowCount = 11;
+                if (currentRowCount > minRowCount + boxValue)
+                {
+                        for (int i = 0; i < currentRowCount - (minRowCount + boxValue); ++i) {
+                            ui->tableWidget->removeRow(currentRowCount - 1);
+                            --currentRowCount;
+                        }
+                 }
+                 else if (currentRowCount < minRowCount + boxValue)
+                   {// 根据新的boxValue添加新行
+                   for (int i = currentRowCount; i < minRowCount + boxValue; ++i)
                    {
                        int row = ui->tableWidget->rowCount();
                        ui->tableWidget->insertRow(row);
 
                        // 第一列：添加RadioButton
-                       auto *radioButton = new QTableWidgetItem(QString("RadioButton %1").arg(i + 1));
+
+                       auto *radioButton = new QTableWidgetItem(QString("RadioButton %1").arg(i-minRowCount + 1));
+                       radioButton->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+                       radioButton->setBackground(QBrush(QColor(230, 230, 230)));
                        ui->tableWidget->setItem(row, 0, radioButton);
 
                        // 第二列：添加LineEdit用于输入
@@ -83,11 +89,10 @@ void PanelPropertyEditorDialog::editInt(const QString &propName, const int &valu
                        connect(lineEdit, &QLineEdit::textChanged, [=](const QString &text)
                        {
                           RadioButton* bt=qobject_cast<RadioButton*>(mp_module.data()) ;
-                          bt->setRValue(row,text);
-
+                          bt->setRValue(row-minRowCount+1,text);
                        });
                    }
-
+                  }
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,spinBox);
     }
@@ -106,6 +111,30 @@ void PanelPropertyEditorDialog::editInt(const QString &propName, const int &valu
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,spinBox);
     }
 }
+
+void PanelPropertyEditorDialog::editLineEdit(const QString &propName, const QString &value)
+{
+    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
+    //第一列
+    auto propItem=new QTableWidgetItem(propName);
+    propItem->setData(Qt::UserRole,propName);
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
+    //第二列
+    auto lineEdit = new QLineEdit(ui->tableWidget);
+    lineEdit->setText(value);
+    int row = ui->tableWidget->rowCount();
+    int minRowCount = 11;
+    connect(lineEdit, &QLineEdit::textChanged, [=](const QString &text)
+    {
+       RadioButton* bt=qobject_cast<RadioButton*>(mp_module.data()) ;
+       bt->setRValue(row-minRowCount,text);
+    });
+    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,lineEdit);
+
+}
+
 void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &value,bool displayOnly)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
@@ -318,8 +347,10 @@ void PanelPropertyEditorDialog::editEnum(const QString &propName, const QString 
     {
         mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),
                                comboBox->itemData(curIndex).toInt());
-    }); 
+    });
 }
+
+
 
 void PanelPropertyEditorDialog::insertSplitLine(const QString &lineName)
 {

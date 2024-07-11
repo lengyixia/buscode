@@ -33,6 +33,9 @@ public:
     void editEnum(const QString &propName,
                   const QString curValue,
                   const QMap<QString,int> valueMap=QMap<QString,int>());//改成pair string value
+
+    void editLineEdit(const QString &propName,
+                      const QString &value);
     void insertSplitLine(const QString &lineName);
 
 private slots:
