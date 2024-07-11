@@ -16,6 +16,7 @@ class ComboBox : public PanelWidgetBase
 public:
     explicit ComboBox(QWidget *parent = nullptr);
     void setText(const QString &text) override;
+    void setTextColor(const QColor &color) override;
     ~ComboBox();
 
 

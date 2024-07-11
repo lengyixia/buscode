@@ -13,6 +13,7 @@ enum class ItemType
     StaticText,
     Clock,
     CheckBox,
+    RadioButton,
     GroupBox,
     Button,
     TextEditor,
@@ -70,4 +71,16 @@ struct signalInfo
 public:
     void reset();
     void printSignalInfo();
+};
+
+enum class ClockType{
+    SystemTime,
+    TimerNumber,
+    Timing
+};
+
+enum class TimingType{
+    NoAct,
+    StartAct,
+    StopAct
 };

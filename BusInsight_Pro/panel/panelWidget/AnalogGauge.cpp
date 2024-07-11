@@ -11,11 +11,13 @@ AnalogGauge::AnalogGauge(QWidget *parent) :
     ui->widget->setValue(150);
 
     ++sm_widgetCount;
-    auto name=tr("Analog Gauge")+QString::number(sm_widgetCount);
+    auto name=tr("AnalogGauge")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::AnalogGauge,signalType::signalAll);
     ui->label->setText(name);
+    ui->widget->setCursor(Qt::ArrowCursor);
+    ui->label->setCursor(Qt::ArrowCursor);
 }
 
 AnalogGauge::~AnalogGauge()
@@ -100,8 +102,8 @@ void AnalogGauge::addPropToEditor(PanelPropertyEditorDialog *editor)
     }
     else
     {
-        editor->editInt(tr("Lower Range"),ui->widget->getLowerRange(),1,20,60);
-        editor->editInt(tr("Upper Range"),ui->widget->getUpperRange(),1,20,60);
+        editor->editInt(tr("Lower Range"),ui->widget->getLowerRange(),1,0,60);
+        editor->editInt(tr("Upper Range"),ui->widget->getUpperRange(),1,200,300);
     }
     editor->editInt(tr("Scale Angle"),getScaleAngle(),10,0,360);
     editor->editColor(tr("Indicator Color"),getIndicatorColor());

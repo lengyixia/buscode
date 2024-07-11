@@ -54,6 +54,10 @@ void PanelWindow::initDockWidget()
     ui->treeWidget->topLevelItem(0)->insertChild(0,spinbox);
     auto doubleSpinBox = new QTreeWidgetItem(QStringList()<<tr("DoubleSpinBox"),(int)ItemType::DoubleSpinBox);
     ui->treeWidget->topLevelItem(0)->insertChild(0,doubleSpinBox);
+    auto checkbox=new QTreeWidgetItem(QStringList()<<tr("Check Box"),(int)ItemType::CheckBox);
+    ui->treeWidget->topLevelItem(0)->insertChild(0,checkbox);
+    auto radiobutton=new QTreeWidgetItem(QStringList()<<tr("Radio Button"),(int)ItemType::RadioButton);
+    ui->treeWidget->topLevelItem(0)->insertChild(0,radiobutton);
 
     //display only module
     auto progressBarItem=new QTreeWidgetItem(QStringList()<<tr("Progress Bar"),(int)ItemType::ProgressBar);
@@ -80,8 +84,6 @@ void PanelWindow::initDockWidget()
     auto clockcontrol=new QTreeWidgetItem(QStringList()<<tr("Clock"),(int)ItemType::Clock);
     ui->treeWidget->topLevelItem(1)->insertChild(0,clockcontrol);
 
-    auto checkbox=new QTreeWidgetItem(QStringList()<<tr("Check Box"),(int)ItemType::CheckBox);
-    ui->treeWidget->topLevelItem(1)->insertChild(0,checkbox);
 
     auto textEditor=new QTreeWidgetItem(QStringList()<<tr("TextEditor"),(int)ItemType::TextEditor);
     ui->treeWidget->topLevelItem(1)->insertChild(0,textEditor);

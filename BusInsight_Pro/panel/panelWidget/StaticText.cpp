@@ -13,6 +13,7 @@ StaticText::StaticText(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::StaticText,signalType::noSiganl);
+    ui->label->setCursor(Qt::ArrowCursor);
 }
 
 StaticText::~StaticText()

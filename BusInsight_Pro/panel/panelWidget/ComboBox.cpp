@@ -16,6 +16,7 @@ ComboBox::ComboBox(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::ComboBox,signalType::signalDiscrete);
+    ui->comboBox->setCursor(Qt::ArrowCursor);
     connect(ui->comboBox,&QComboBox::textActivated,this,&ComboBox::onComboBoxTextChanged);
 }
 
@@ -23,6 +24,14 @@ void ComboBox::setText(const QString &text)
 {
     ui->label->setText(text);
     PanelWidgetBase::setText(text);
+}
+
+void ComboBox::setTextColor(const QColor &color)
+{
+    PanelWidgetBase::setTextColor(color);
+    auto palette=ui->comboBox->palette();
+    palette.setColor(QPalette::Text,color);
+    ui->comboBox->setPalette(palette);
 }
 
 ComboBox::~ComboBox()
@@ -45,9 +54,7 @@ void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->editStr(gearNames.at(i), gearValues.at(i),true);
         ui->comboBox->addItem(maplist.at(i));
     }
-    if(!m_sig.m_sigName.isEmpty())
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
-    sabug<<gearMap;
+
 }
 
 void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
@@ -69,7 +76,9 @@ void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
             str.append(stringPart);
         }
     }
-
+    if(!m_sig.m_sigName.isEmpty())
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+    sabug<<gearMap;
 }
 
 void ComboBox::onComboBoxTextChanged()

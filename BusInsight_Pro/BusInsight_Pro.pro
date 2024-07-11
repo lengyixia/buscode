@@ -88,6 +88,7 @@ FORMS += \
     panel/panelWidget/groupbox.ui \
     panel/panelWidget/lcd.ui \
     panel/panelWidget/ledbutton.ui \
+    panel/panelWidget/radiobutton.ui \
     panel/panelWidget/spinbox.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
@@ -249,6 +250,7 @@ HEADERS += \
     panel/panelWidget/lcd.h \
     panel/panelWidget/ledbutton.h \
     panel/panelWidget/pixtiem.h \
+    panel/panelWidget/radiobutton.h \
     panel/panelWidget/spinbox.h \
     periodicmessage/canperiodicmessage.h \
     periodicmessage/fxrperiodicmessage.h \
@@ -454,6 +456,7 @@ SOURCES += \
     panel/panelWidget/lcd.cpp \
     panel/panelWidget/ledbutton.cpp \
     panel/panelWidget/pixtiem.cpp \
+    panel/panelWidget/radiobutton.cpp \
     panel/panelWidget/spinbox.cpp \
     periodicmessage/canperiodicmessage.cpp \
     periodicmessage/fxrperiodicmessage.cpp \

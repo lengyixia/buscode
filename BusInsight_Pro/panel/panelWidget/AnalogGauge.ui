@@ -6,34 +6,38 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>250</width>
-    <height>260</height>
+    <width>190</width>
+    <height>175</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">background-color: transparent;</string>
+   <string notr="true"/>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout" stretch="1,0">
    <property name="spacing">
     <number>0</number>
    </property>
    <property name="leftMargin">
-    <number>0</number>
+    <number>4</number>
    </property>
    <property name="topMargin">
-    <number>0</number>
+    <number>4</number>
    </property>
    <property name="rightMargin">
-    <number>0</number>
+    <number>4</number>
    </property>
    <property name="bottomMargin">
-    <number>0</number>
+    <number>4</number>
    </property>
    <item>
-    <widget class="Gauge" name="widget" native="true"/>
+    <widget class="Gauge" name="widget" native="true">
+     <property name="styleSheet">
+      <string notr="true">background-color:transparent;</string>
+     </property>
+    </widget>
    </item>
    <item>
     <widget class="QLabel" name="label">
