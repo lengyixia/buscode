@@ -21,9 +21,10 @@ public:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
     QColor getTextColor() const;
-    virtual void loadCfg(const PAttriArray &attri) override;
-    virtual void saveCfg(PAttriArray& attri) override;
-
+    void loadCfg(const PAttriArray &attri) override;
+    void saveCfg(PAttriArray& attri) override;
+    void setvalue(const SigValueInfo& value) override;
+    void setEditMode(bool mode) override {Q_UNUSED(mode)};
 
 public slots:
     void setLowerRange(const int lowerRange);
@@ -32,13 +33,14 @@ public slots:
     int getScaleAngle() const;
     void setIndicatorColor(const QColor &indicatorColor);
 
+
 private:
     Ui::AnalogGauge *ui;
     static int sm_widgetCount;
     int m_scaleAngle=270;
+    QTimer m_testTimer;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
-    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
-    void setvalue(const SigValueInfo& value) override;
-    virtual void customInstallFilter(bool install) override;
+    void updateAppearanceBySignal(const signalInfo &signal) override;
+    void customInstallFilter(bool install) override;
 };
 

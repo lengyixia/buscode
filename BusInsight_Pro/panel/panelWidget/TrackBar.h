@@ -1,0 +1,37 @@
+﻿#pragma once
+#include"PanelWidgetBase.h"
+
+namespace Ui
+{
+class TrackBar;
+}
+
+class TrackBar : public PanelWidgetBase
+{
+	Q_OBJECT
+    Q_PROPERTY(int Orientation WRITE setOrientation)
+    //Q_PROPERTY(QColor IndicatorColor READ getIndicatorColor WRITE setIndicatorColor)
+
+public:
+    explicit TrackBar(QWidget *parent = 0);
+    ~TrackBar();
+    void setText(const QString &text) override;
+    void setTextColor(const QColor &color) override;
+    void setOrientation(int orientation);
+    virtual void loadCfg(const PAttriArray &attri) override;
+    virtual void saveCfg(PAttriArray& attri) override;
+
+private:
+    Ui::TrackBar *ui;
+    int m_orientation=0;
+    QMap<QString,int> m_orientationMap={{tr("Horizontal"),0},{tr("Vertical"),1}};
+    static int sm_widgetCount;
+    void addPropToEditor( PanelPropertyEditorDialog *editor) override;
+    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    void setvalue(const SigValueInfo& value) override;
+
+private slots:
+    void initForm();
+    void on_horizontalSlider1_valueChanged(int value);
+};
+

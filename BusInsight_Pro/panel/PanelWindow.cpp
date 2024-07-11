@@ -54,6 +54,8 @@ void PanelWindow::initDockWidget()
     ui->treeWidget->topLevelItem(0)->insertChild(0,spinbox);
     auto doubleSpinBox = new QTreeWidgetItem(QStringList()<<tr("DoubleSpinBox"),(int)ItemType::DoubleSpinBox);
     ui->treeWidget->topLevelItem(0)->insertChild(0,doubleSpinBox);
+    auto trackBar = new QTreeWidgetItem(QStringList()<<tr("TrackBar"),(int)ItemType::TrackBar);
+    ui->treeWidget->topLevelItem(0)->insertChild(0,trackBar);
 
     //display only module
     auto progressBarItem=new QTreeWidgetItem(QStringList()<<tr("Progress Bar"),(int)ItemType::ProgressBar);
@@ -86,6 +88,19 @@ void PanelWindow::initDockWidget()
     auto textEditor=new QTreeWidgetItem(QStringList()<<tr("TextEditor"),(int)ItemType::TextEditor);
     ui->treeWidget->topLevelItem(1)->insertChild(0,textEditor);
 
+
+    auto itemWidth=ui->treeWidget->width();
+    auto itemHeight=30;
+    sabug<<"itemWidth:"<<itemWidth;
+    sabug<<"itemHeight:"<<itemHeight;
+    for(int i=0;i!=ui->treeWidget->topLevelItem(0)->childCount();++i)
+    {
+        ui->treeWidget->topLevelItem(0)->child(i)->setSizeHint(0,QSize(itemWidth,itemHeight));
+    }
+    for(int i=0;i!=ui->treeWidget->topLevelItem(1)->childCount();++i)
+    {
+        ui->treeWidget->topLevelItem(1)->child(i)->setSizeHint(0,QSize(itemWidth,itemHeight));
+    }
     ui->treeWidget->expandAll();
 }
 

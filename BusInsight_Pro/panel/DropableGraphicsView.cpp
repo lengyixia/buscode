@@ -21,6 +21,7 @@
 #include"TextEditor.h"
 #include"spinbox.h"
 #include"doublespinbox.h"
+#include"TrackBar.h"
 #include"projectobject.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
@@ -61,6 +62,7 @@ void DropableGraphicsView::initUI()
     //    setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     //    setTransformationAnchor(AnchorUnderMouse);
     //    setDragMode(RubberBandDrag);
+        //setSceneRect(rect());
 }
 
 void DropableGraphicsView::addItem()
@@ -657,6 +659,16 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
     case (int)ItemType::DoubleSpinBox:
     {
         auto item=new DoubleSpinBox();
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        m_moduleList.append(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::TrackBar:
+    {
+        auto item=new TrackBar;
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
