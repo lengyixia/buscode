@@ -39,7 +39,7 @@ private:
     int m_decimalPlace=1;
     QColor m_indicatorColor=Qt::green;
     QPoint m_mousePoint;     // 鼠标当前位置点
-    bool m_isMousePress;      // 鼠标是否按下
+    bool m_isMousePress;     // 鼠标是否按下
     float m_pi=3.1415926;
     int m_orientation=0;
     QMap<QString,int> m_valuePosMap={{tr("Outside"),0},{tr("Inside"),1}};

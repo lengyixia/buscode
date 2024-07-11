@@ -244,7 +244,7 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
 
     if(clockType == ClockType::SystemTime)
     {
-        editor->editEnum(tr("Timer Mode"),tr("currentTime"),m_TimeModeMap);
+        editor->editEnum(tr("Timer Mode"),tr("CurrentTime"),m_TimeModeMap);
         editor->editEnum(tr("Time Format"),tr("Full format time"),m_TimeFormatMap);
         editor->editEnum(tr("Appearance Format"),tr("Show Dot"),m_TimeFormat2Map);
 

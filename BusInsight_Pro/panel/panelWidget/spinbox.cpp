@@ -114,13 +114,13 @@ void SpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
         editor->insertSplitLine(tr("Other Settings"));
         editor->editInt(tr("Single Step"),m_singelStep,1);
-        editor->editInt(tr("Maxinum Value"),m_sig.m_maxPhyValue,1);
+        editor->editInt(tr("Maximum Value"),m_sig.m_maxPhyValue,1);
         editor->editInt(tr("Minimum Value"),m_sig.m_minPhyValue,1);
     }else
     {
         editor->insertSplitLine(tr("Other Settings"));
         editor->editInt(tr("Single Step"),m_singelStep,1);
-        editor->editInt(tr("Maxinum Value"),m_Maximum,1);
+        editor->editInt(tr("Maximum Value"),m_Maximum,1);
         editor->editInt(tr("Minimum Value"),m_Minimum,1);
         ui->spinBox->setSingleStep(m_SingleStep);
         ui->spinBox->setMaximum(m_Maximum);
