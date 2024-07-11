@@ -382,6 +382,8 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
             connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
                     static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
+            connect(editor, &PanelPropertyEditorDialog::refresh,
+                               static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
             addPropToEditor(editor);
             editor->move(QCursor::pos());
             editor->resize(300,600);
