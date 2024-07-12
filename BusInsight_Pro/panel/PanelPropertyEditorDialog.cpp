@@ -131,6 +131,20 @@ void PanelPropertyEditorDialog::editInt(const QString &propName,
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,spinBox);
     }
+    else
+    {
+    auto spinBox=new QSpinBox(ui->tableWidget);
+    spinBox->setMaximum(maximum);
+    spinBox->setMinimum(minimum);
+    spinBox->setSingleStep(singleStep);
+    spinBox->setValue(value);
+    connect(spinBox,QOverload<int>::of(&QSpinBox::valueChanged),[=](int boxValue)
+    {
+        auto tmp=propName;
+        mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),boxValue);
+    });
+    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,spinBox);
+    }
 }
 
 
