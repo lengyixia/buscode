@@ -26,7 +26,7 @@ Clock::Clock(QWidget *parent) :
 
     //初始化测量时间计时器
     m_timeDelayStart = new QElapsedTimer();
-    m_timeDelayEnd = new QElapsedTimer();
+    //m_timeDelayEnd = new QElapsedTimer();
 
     //初始化timer
     timer = new QTimer(this);
@@ -97,9 +97,9 @@ Clock::~Clock()
 
 void Clock::cleanupTimers() {
     delete m_timeDelayStart;
-    delete m_timeDelayEnd;
+    //delete m_timeDelayEnd;
     m_timeDelayStart = nullptr;
-    m_timeDelayEnd = nullptr;
+   // m_timeDelayEnd = nullptr;
 }
 
 int Clock::getDelayStartTime() const
