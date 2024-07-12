@@ -50,6 +50,8 @@ public:
     void showStrList(const QString &propName,
                      const QString curValue,
                      const QStringList& valueList=QStringList());
+    void editLineEdit(const QString &propName,
+                      const int &value);//radiobutton专属
 
     void insertSplitLine(const QString &lineName);
     void editFont(const QString &propName,const QFont originalValue);

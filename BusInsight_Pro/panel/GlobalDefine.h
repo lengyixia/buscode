@@ -13,6 +13,7 @@ enum class ItemType
     StaticText,
     Clock,
     CheckBox,
+    RadioButton,
     GroupBox,
     Button,
     TextEditor,
