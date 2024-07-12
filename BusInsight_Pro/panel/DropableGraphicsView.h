@@ -31,6 +31,7 @@ public slots:
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
     void processCachedData();
     void sigSendBand(const QString &chnName,quint32 id,const QString &signalName);
+    void deleSigHasBand(const QString &chnName,quint32 id,const QString &signalName);
 
     //clock控制数据发送
     void StartSendData(bool);

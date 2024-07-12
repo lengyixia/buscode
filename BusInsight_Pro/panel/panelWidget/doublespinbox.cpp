@@ -13,7 +13,7 @@ DoubleSpinBox::DoubleSpinBox(QWidget *parent) :
     auto name=(tr("DoubleSpinBox")+QString::number(sm_widgetCount));
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::SpinBox,signalType::signalAll);
+    setModuleType(ItemType::SpinBox,signalType::signalAll,component::SendData);
 }
 
 DoubleSpinBox::~DoubleSpinBox()
@@ -116,6 +116,24 @@ void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
         ui->doubleSpinBox->setMinimum(m_MinimumValue);
         ui->doubleSpinBox->setDecimals(m_digit);
     }
+}
+
+void DoubleSpinBox::customInstallFilter(bool install)
+{
+    if(install)
+    {
+        ui->doubleSpinBox->installEventFilter(this);
+    }
+    else
+    {
+        ui->doubleSpinBox->removeEventFilter(this);
+    }
+}
+
+bool DoubleSpinBox::eventFilter(QObject *watched, QEvent *event)
+{
+    PanelWidgetBase::event(event);
+    return false;
 }
 
 void DoubleSpinBox::on_doubleSpinBox_textChanged(const QString &arg1)

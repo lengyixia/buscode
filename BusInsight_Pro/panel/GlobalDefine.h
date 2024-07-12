@@ -22,6 +22,13 @@ enum class ItemType
     TrackBar
 };
 
+enum class component
+{
+    Display = 0,
+    SendData,
+    nothing
+};
+
 enum class LineType
 {
     Appearance = 0,

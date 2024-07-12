@@ -14,10 +14,12 @@ AnalogGauge::AnalogGauge(QWidget *parent) :
     auto name=tr("AnalogGauge")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::AnalogGauge,signalType::signalAll);
+    setModuleType(ItemType::AnalogGauge,signalType::signalAll,component::Display);
     ui->label->setText(name);
     ui->widget->setCursor(Qt::ArrowCursor);
     ui->label->setCursor(Qt::ArrowCursor);
+    m_enterBorderWidth=1;
+    m_leaveBorderWidth=0;
     //connect(&m_testTimer,&QTimer::timeout,[&](){sabug<<objectName()<<pos();});
     //m_testTimer.start(1000);
 }

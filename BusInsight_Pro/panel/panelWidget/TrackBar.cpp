@@ -14,7 +14,7 @@ TrackBar::TrackBar(QWidget *parent) : PanelWidgetBase(parent), ui(new Ui::TrackB
     setModuleName(name);
     setText(name);
 
-    setModuleType(ItemType::TrackBar,signalType::signalAll);
+    setModuleType(ItemType::TrackBar,signalType::signalAll,component::SendData);
    // setOrientation(0);//defaul horizontal
     //ui->horizontalSlider1->setCursor(Qt::ArrowCursor);
    // ui->label->setCursor(Qt::ArrowCursor);

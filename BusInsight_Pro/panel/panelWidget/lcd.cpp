@@ -17,14 +17,19 @@ Lcd::Lcd(QWidget *parent) :
     auto name=tr("LCD")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::LCD,signalType::signalAll);
+
+//    setModuleType(ItemType::LCD,signalType::signalAll);
+
+    setModuleType(ItemType::LCD,signalType::signalAll,component::Display);
+    //ui->groupBox->setTitle(getText());
+
     ui->lcdNumber->setDigitCount(9);
 }
 
 void Lcd::setText(const QString &text)
 {
-    ui->label->setText(text);
-    PanelWidgetBase::setText(text);
+    ui->label->setText(text+" "+m_un);
+    PanelWidgetBase::setText(text/*+" "+m_un*/);
 }
 
 void Lcd::setTextColor(const QColor &color)
@@ -64,8 +69,7 @@ void Lcd::numbershow(const int &place)
 
 void Lcd::updateAppearanceBySignal(const signalInfo &signal)
 {
-     m_un=signal.m_unit;
-     sabug<<m_un;
+     m_un="("+signal.m_unit+")";
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }

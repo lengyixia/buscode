@@ -13,7 +13,7 @@ ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
     setModuleName(name);
     setText(name);
 
-    setModuleType(ItemType::ProgressBar,signalType::signalAll);
+    setModuleType(ItemType::ProgressBar,signalType::signalAll,component::Display);
     setOrientation(0);//defaul horizontal
     ui->progressBar->setCursor(Qt::ArrowCursor);
     ui->label->setCursor(Qt::ArrowCursor);
@@ -91,17 +91,26 @@ void ProgressBar::setOrientation(int orientation)
     {
         if(ui->progressBar->orientation()==Qt::Horizontal)
             return;
-        //auto preHeight=height();
+//        //auto preHeight=height();
+//        ui->progressBar->setOrientation(Qt::Horizontal);
+//        ui->progressBar->setStyleSheet("border:none");
+//        auto colorStr=color2String(m_indicatorColor,"RGB");
+//        auto qss="QProgressBar::chunk { background-color:"+colorStr+";}";
+//        ui->progressBar->setStyleSheet(qss);
+////        auto barGeo=ui->progressBar->geometry();
+////        barGeo.setHeight(20);
+////        ui->progressBar->setGeometry(barGeo);
+////        setHeight(30);
+////        setWidth(preHeight);
+        auto rect=this->rect();
+        ui->progressBar->hide();
         ui->progressBar->setOrientation(Qt::Horizontal);
-        ui->progressBar->setStyleSheet("border:none");
-        auto colorStr=color2String(m_indicatorColor,"RGB");
-        auto qss="QProgressBar::chunk { background-color:"+colorStr+";}";
-        ui->progressBar->setStyleSheet(qss);
-//        auto barGeo=ui->progressBar->geometry();
-//        barGeo.setHeight(20);
-//        ui->progressBar->setGeometry(barGeo);
-//        setHeight(30);
-//        setWidth(preHeight);
+        this->resize(rect.height(),rect.width());
+        ui->progressBar->show();
+
+
+//        ui->progressBar->resize(this->size());
+        qDebug()<<this->size();
         break;
     }
     case 1:

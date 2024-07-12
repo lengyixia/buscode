@@ -25,6 +25,7 @@ class Clock : public PanelWidgetBase
 public:
     explicit Clock(QWidget *parent = nullptr);
     void setText(const QString &text) override;
+    void setTextColor(const QColor &color) override;
     ~Clock();
 
     ClockType getType(){return clockType;}

@@ -19,7 +19,7 @@ Picture::Picture(QWidget *parent) :
     auto name=tr("Picture")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::Picture,signalType::noSiganl);
+    setModuleType(ItemType::Picture,signalType::noSiganl,component::nothing);
 
     ui->label->setScaledContents(true);//保证比例
     //ui->groupBox->setTitle(getText());

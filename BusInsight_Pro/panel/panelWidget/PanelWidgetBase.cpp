@@ -36,41 +36,34 @@ QString PanelWidgetBase::getSignalGroupVname()
     }
 }
 
-void PanelWidgetBase::setModuleType(ItemType type,signalType sigType)
+void PanelWidgetBase::setModuleType(ItemType type,signalType sigType,component comType)
 {
     m_ItemType=type;
     m_signalType=sigType;
+    m_type = comType;
 }
 
 void PanelWidgetBase::enterEvent(QEvent *event)
 { 
-    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:2px solid rgb(%1,%2,%3);background-color:transparent;}")
-                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
+    setFrameWidth(m_enterBorderWidth);
     setTextColor(m_textColor);
     if(!m_isFilterInstalled)
     {
         customInstallFilter(true);
         m_isFilterInstalled=true;
     }
-//        QFrame::setFrameShape(QFrame::Box);
-//        QFrame::setLineWidth(3);
-
     return QFrame::enterEvent(event);
 }
 
 void PanelWidgetBase::leaveEvent(QEvent *event)
 {
-    //    //color: rgb(85, 170, 255);
-    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
-                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
+    setFrameWidth(m_leaveBorderWidth);
     setTextColor(m_textColor);
     if(m_isFilterInstalled)
     {
         customInstallFilter(false);
         m_isFilterInstalled=false;
     }
-        QFrame::setFrameShape(QFrame::Box);
-        QFrame::setLineWidth(2);
     return QFrame::leaveEvent(event);
 }
 
@@ -97,6 +90,18 @@ void PanelWidgetBase::setText(const QString &text)
     m_text=text;
 }
 
+void PanelWidgetBase::setEnterBorderWidth(int enterBorderWidth)
+{
+    m_enterBorderWidth = enterBorderWidth;
+    setFrameWidth(enterBorderWidth);
+}
+
+void PanelWidgetBase::setLeaveBorderWidth(int leaveBorderWidth)
+{
+    m_leaveBorderWidth = leaveBorderWidth;
+    setFrameWidth(leaveBorderWidth);
+}
+
 bool PanelWidgetBase::operator==(const PanelWidgetBase &item)
 {
     return this->m_moduleName==item.m_moduleName;
@@ -112,7 +117,8 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     setText(attri->getAttriValue("text").toString());
     m_textColor.setRgb(attri->getAttriValue("textColor").toInt());
     setTextColor(m_textColor);
-    setModuleType(ItemType(attri->getAttriValue("itemType").toInt()),signalType(attri->getAttriValue("signalType").toInt()));
+    setModuleType(ItemType(attri->getAttriValue("itemType").toInt()),signalType(attri->getAttriValue("signalType").toInt()),
+                  component(attri->getAttriValue("comType").toInt()));
 
     if(m_ItemType != ItemType::GroupBox)
     {
@@ -163,6 +169,7 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     attri->setAttribute("textColor",m_textColor.rgb());
     attri->setAttribute("itemType",(int)m_ItemType);
     attri->setAttribute("signalType",(int)m_signalType);
+    attri->setAttribute("comType",(int)m_type);
     //信号参数
     attri->setAttribute("bindSignal",m_sig.m_sigName);
     attri->setAttribute("chnName",m_sig.m_vname);
@@ -186,6 +193,10 @@ void PanelWidgetBase::openPanelSiganelSelect()
     AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(m_signalType);
     if(m_signalType != signalType::signalGroup)
     {
+        if(!m_sig.m_sigName.isEmpty() && m_type == component::SendData)
+        {
+            emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+        }
         m_sig.reset();
         m_sig = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
         if(!m_sig.m_sigName.isEmpty())
@@ -196,6 +207,10 @@ void PanelWidgetBase::openPanelSiganelSelect()
         }
     }else
     {
+        if(!m_groupBox.isEmpty())
+        {
+            emit deleSigHasBand(m_groupBox.constBegin().value().first().m_vname,m_groupBox.constBegin().value().first().m_msgId,m_groupBox.keys().first());
+        }
         m_groupBox.clear();
         m_groupBox = AppSingleton<PanelSiganalDisplayDialog>::instance().getSignalGroupInfo(flag);
         if(!m_groupBox.isEmpty())
@@ -205,6 +220,12 @@ void PanelWidgetBase::openPanelSiganelSelect()
         }
     }
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
+}
+
+void PanelWidgetBase::setFrameWidth(int width)
+{
+    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:%4px solid rgb(%1,%2,%3);background-color:transparent;}")
+                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()).arg(width));
 }
 
 
@@ -421,6 +442,8 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Basic Settings"));
     editor->editInt(tr("Width"),width(),10,20);
     editor->editInt(tr("Height"),height(),10,20);
+    editor->editInt(tr("Enter Border Width"),m_enterBorderWidth,1,0,10);
+    editor->editInt(tr("Leave Border Width"),m_leaveBorderWidth,1,0,10);
     editor->editStr(tr("Text"),m_text);
     editor->editColor(tr("Text Color"),m_textColor);
     //signal
