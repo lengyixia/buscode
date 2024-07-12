@@ -138,12 +138,14 @@ void PanelWindow::on_action_Start_triggered()
     if(m_running)
     {
         startFunc();
+        //ui->graphicsView_panel->setInteractive(false);
         ui->action_Start->setToolTip("Stop");
         ui->action_Start->setIcon(QIcon(":/resource/trace/stop.png"));
     }
     else
     {
         stopFunc();
+        //ui->graphicsView_panel->setInteractive(true);
         ui->action_Start->setToolTip("Start");
         ui->action_Start->setIcon(QIcon(":/resource/trace/start.png"));
     }

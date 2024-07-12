@@ -87,7 +87,7 @@ protected:
     signalInfo m_sig;
     QMap<QString,QList<signalInfo>> m_groupBox;
     bool m_isEditMode=false;
-    int m_enterBorderWidth=2;
+    int m_enterBorderWidth=2;//派生类构造函数里重新赋值可改变默认边框
     int m_leaveBorderWidth=1;
     virtual void mouseMoveEvent(QMouseEvent *event) override;
     virtual void mousePressEvent(QMouseEvent *event) override;
