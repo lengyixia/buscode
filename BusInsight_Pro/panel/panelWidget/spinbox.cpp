@@ -142,6 +142,7 @@ void SpinBox::customInstallFilter(bool install)
 
 bool SpinBox::eventFilter(QObject *watched, QEvent *event)
 {
+    Q_UNUSED(watched)
     PanelWidgetBase::event(event);
     return false;
 }

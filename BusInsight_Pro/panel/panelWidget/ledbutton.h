@@ -196,7 +196,6 @@ public:
     void setvalue(const SigValueInfo&sigvalue) override;
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
-    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
 
 public slots:
     void RedBand(int red);

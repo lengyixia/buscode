@@ -213,7 +213,10 @@ void DropableGraphicsView::StartSendData(bool mode)
     if(mode)
         m_configWidget->penelEnable();
     else
+    {
         m_configWidget->panelDisbale();
+        emit StopchangePicture();
+    }
 }
 
 const QList<PanelWidgetBase *>& DropableGraphicsView::getAllModule() const
@@ -226,6 +229,7 @@ void DropableGraphicsView::startTimer(bool enable)
     if(enable)
     {
         m_running = true;
+        bool hasTimer = false;
         m_timer.start();
 
         for (PanelWidgetBase* item : ItemList)
@@ -235,29 +239,17 @@ void DropableGraphicsView::startTimer(bool enable)
                 Clock* clockItem = dynamic_cast<Clock*>(item);
                 if((clockItem != nullptr) && (ClockType::Timing == clockItem->getType()))
                 {
-                    clockItem->startFunc(true);
-                    return;
+                    clockItem->startFunc();
+                    hasTimer = true;
                 }
             }
         }
-        m_configWidget->penelEnable();
+        if(!hasTimer)
+            m_configWidget->penelEnable();
     }else
     {
         m_running = false;
         m_timer.stop();
-
-        for (PanelWidgetBase* item : ItemList)
-        {
-            if(item->getItemType() == ItemType::Clock)
-            {
-                Clock* clockItem = dynamic_cast<Clock*>(item);
-                if(clockItem != nullptr && clockItem->getType() == ClockType::Timing)
-                {
-                    clockItem->startFunc(false);
-                    return;
-                }
-            }
-        }
         m_configWidget->panelDisbale();
     }
 }

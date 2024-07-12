@@ -132,6 +132,7 @@ void DoubleSpinBox::customInstallFilter(bool install)
 
 bool DoubleSpinBox::eventFilter(QObject *watched, QEvent *event)
 {
+    Q_UNUSED(watched)
     PanelWidgetBase::event(event);
     return false;
 }
