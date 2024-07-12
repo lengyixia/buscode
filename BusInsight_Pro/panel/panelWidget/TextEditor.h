@@ -19,6 +19,10 @@ public:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
     bool getDisplayMode() const{return m_displayMode;}
+//    virtual void loadCfg(const PAttriArray &attri) override;
+//    virtual void saveCfg(PAttriArray& attri) override;
+//    virtual void setvalue(const SigValueInfo &signal)override{}
+//    virtual void setEditMode(bool mode)override{};
 
 public slots:
     void setDisplayMode(const bool displayMode);
@@ -28,10 +32,11 @@ public slots:
 private:
     Ui::TextEditor *ui;
     static int sm_widgetCount;
-    void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     bool m_displayMode;
     bool m_addMode;
     QColor m_backgroundColor=QColor(Qt::black);
+    void addPropToEditor( PanelPropertyEditorDialog *editor) override;
+    //virtual void updateAppearanceBySignal(const signalInfo &signal)override{};
     virtual void customInstallFilter(bool install) override;
 
 protected:

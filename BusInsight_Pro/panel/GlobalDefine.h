@@ -1,5 +1,6 @@
 #pragma once
 #include<QObject>
+#include<QColor>
 #define DYColor QColor(0,128,128)
 
 enum class ItemType
@@ -92,3 +93,5 @@ enum class TimingType{
     StartAct,
     StopAct
 };
+
+QString color2rgb(const QColor &color,const QString &colorFormat="rgb");
