@@ -18,6 +18,8 @@ AnalogGauge::AnalogGauge(QWidget *parent) :
     ui->label->setText(name);
     ui->widget->setCursor(Qt::ArrowCursor);
     ui->label->setCursor(Qt::ArrowCursor);
+    m_enterBorderWidth=1;
+    m_leaveBorderWidth=0;
     //connect(&m_testTimer,&QTimer::timeout,[&](){sabug<<objectName()<<pos();});
     //m_testTimer.start(1000);
 }
