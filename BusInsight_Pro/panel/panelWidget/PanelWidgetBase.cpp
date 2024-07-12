@@ -12,8 +12,7 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
 {
     setMouseTracking(true);
-    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
-                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
+    QTimer::singleShot(1,[&](){setFrameWidth(m_leaveBorderWidth);});
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -45,7 +44,6 @@ void PanelWidgetBase::setModuleType(ItemType type,signalType sigType)
 void PanelWidgetBase::enterEvent(QEvent *event)
 { 
     setFrameWidth(m_enterBorderWidth);
-    setTextColor(m_textColor);
     if(!m_isFilterInstalled)
     {
         customInstallFilter(true);
@@ -57,12 +55,12 @@ void PanelWidgetBase::enterEvent(QEvent *event)
 void PanelWidgetBase::leaveEvent(QEvent *event)
 {
     setFrameWidth(m_leaveBorderWidth);
-    setTextColor(m_textColor);
     if(m_isFilterInstalled)
     {
         customInstallFilter(false);
         m_isFilterInstalled=false;
     }
+    clearFocus();
     return QFrame::leaveEvent(event);
 }
 
@@ -213,8 +211,9 @@ void PanelWidgetBase::openPanelSiganelSelect()
 
 void PanelWidgetBase::setFrameWidth(int width)
 {
-    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:%4px solid rgb(%1,%2,%3);background-color:transparent;}")
-                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()).arg(width));
+    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:transparent;}");
+    setTextColor(m_textColor);
+    update();
 }
 
 

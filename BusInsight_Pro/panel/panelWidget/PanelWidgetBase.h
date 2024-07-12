@@ -48,7 +48,7 @@ public slots:
     virtual void setTextColor(const QColor &textColor){m_textColor = textColor;}
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
-    virtual void setvalue(const SigValueInfo&){}
+    virtual void setvalue(const SigValueInfo &signal){}
     virtual void setEditMode(bool mode){};
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
@@ -87,13 +87,13 @@ protected:
     signalInfo m_sig;
     QMap<QString,QList<signalInfo>> m_groupBox;
     bool m_isEditMode=false;
-    int m_enterBorderWidth=2;//派生类构造函数里重新赋值可改变默认边框
-    int m_leaveBorderWidth=1;
+    int m_enterBorderWidth=1;//派生类构造函数里重新赋值可改变默认边框
+    int m_leaveBorderWidth=0;
     virtual void mouseMoveEvent(QMouseEvent *event) override;
     virtual void mousePressEvent(QMouseEvent *event) override;
     virtual void mouseReleaseEvent(QMouseEvent *event) override;
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
-    virtual void updateAppearanceBySignal(const signalInfo &signal){};;
+    virtual void updateAppearanceBySignal(const signalInfo &signal){};
     void setModuleType(ItemType type,signalType sigSelectType);
     void enterEvent(QEvent *event) override;
     void leaveEvent(QEvent *event) override;

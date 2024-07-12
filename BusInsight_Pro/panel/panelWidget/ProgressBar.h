@@ -44,7 +44,7 @@ private:
     int m_orientation=0;
     QMap<QString,int> m_valuePosMap={{tr("Outside"),0},{tr("Inside"),1}};
     QMap<QString,int> m_orientationMap={{tr("Horizontal"),0},{tr("Vertical"),1}};
-    inline QString color2String(const QColor &color,const QString &colorFormat);
+    //inline QString color2rgb(const QColor &color,const QString &colorFormat);
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void setvalue(const SigValueInfo& value) override;

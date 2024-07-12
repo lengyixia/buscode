@@ -18,7 +18,7 @@ ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
     ui->progressBar->setCursor(Qt::ArrowCursor);
     ui->label->setCursor(Qt::ArrowCursor);
     ui->progressBar->setStyleSheet("border:none");
-    auto colorStr=color2String(m_indicatorColor,"RGB");
+    auto colorStr=color2rgb(m_indicatorColor,"RGB");
     auto qss="QProgressBar::chunk { background-color:"+colorStr+";}";
     ui->progressBar->setStyleSheet(qss);
 }
@@ -94,7 +94,7 @@ void ProgressBar::setOrientation(int orientation)
 //        //auto preHeight=height();
 //        ui->progressBar->setOrientation(Qt::Horizontal);
 //        ui->progressBar->setStyleSheet("border:none");
-//        auto colorStr=color2String(m_indicatorColor,"RGB");
+//        auto colorStr=color2rgb(m_indicatorColor,"RGB");
 //        auto qss="QProgressBar::chunk { background-color:"+colorStr+";}";
 //        ui->progressBar->setStyleSheet(qss);
 ////        auto barGeo=ui->progressBar->geometry();
@@ -120,7 +120,7 @@ void ProgressBar::setOrientation(int orientation)
         auto preWidth=width();
         ui->progressBar->setOrientation(Qt::Vertical);
         ui->progressBar->setStyleSheet("border:none");
-        auto colorStr=color2String(m_indicatorColor,"RGB");
+        auto colorStr=color2rgb(m_indicatorColor,"RGB");
         auto qss="QProgressBar::chunk { background-color:"+colorStr+";}";
         ui->progressBar->setStyleSheet(qss);
         setWidth(30);
@@ -152,7 +152,7 @@ int ProgressBar::getDecimalPlace() const
 
 void ProgressBar::setIndicatorColor(const QColor &color)
 {
-    auto colorStr=color2String(color,"RGB");
+    auto colorStr=color2rgb(color,"RGB");
     auto qss="QProgressBar::chunk { background-color:"+colorStr+";}";
     // sabug<<"qss:"<<qss;
     ui->progressBar->setStyleSheet(qss);
@@ -210,25 +210,25 @@ void ProgressBar::setvalue(const SigValueInfo &value)
     ui->progressBar->setValue(value.phyValue);
 }
 
-QString ProgressBar::color2String(const QColor &color, const QString &colorFormat)
-{
-    if (colorFormat == "RGBA")
-    {
-        return QString("rgba(%1,%2,%3,%4)")
-                .arg(color.red())
-                .arg(color.green())
-                .arg(color.blue())
-                .arg(color.alpha());
-    }
-    else if (colorFormat == "RGB")
-    {
-        return QString("rgb(%1,%2,%3)")
-                .arg(color.red())
-                .arg(color.green())
-                .arg(color.blue());
-    }
-    return color.name();
-}
+//QString ProgressBar::color2rgb(const QColor &color, const QString &colorFormat)
+//{
+//    if (colorFormat == "RGBA")
+//    {
+//        return QString("rgba(%1,%2,%3,%4)")
+//                .arg(color.red())
+//                .arg(color.green())
+//                .arg(color.blue())
+//                .arg(color.alpha());
+//    }
+//    else if (colorFormat == "RGB")
+//    {
+//        return QString("rgb(%1,%2,%3)")
+//                .arg(color.red())
+//                .arg(color.green())
+//                .arg(color.blue());
+//    }
+//    return color.name();
+//}
 
 
 

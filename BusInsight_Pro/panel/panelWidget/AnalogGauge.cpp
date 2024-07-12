@@ -44,6 +44,7 @@ void AnalogGauge::setText(const QString &text)
 void AnalogGauge::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
+    //ui->label->setStyleSheet("color:"+color2rgb(color)+";");
     auto palette=ui->label->palette();
     palette.setColor(QPalette::WindowText,color);
     ui->label->setPalette(palette);

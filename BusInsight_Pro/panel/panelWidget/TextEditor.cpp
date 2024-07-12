@@ -12,8 +12,10 @@ TextEditor::TextEditor(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::TextEditor,signalType::noSiganl);
-    ui->textEdit->setCursor(Qt::ArrowCursor);
-    ui->label->setCursor(Qt::ArrowCursor);
+    setBackgroundColor(DYColor);
+    m_enterBorderWidth=2;
+    m_leaveBorderWidth=1;
+    ui->label->setStyleSheet("border:none;");
 }
 
 TextEditor::~TextEditor()
@@ -23,19 +25,20 @@ TextEditor::~TextEditor()
 
 void TextEditor::setText(const QString &text)
 {
-    //ui->groupBox->setTitle(text);
     PanelWidgetBase::setText(text);
+    ui->label->setText(text);
 }
 
 void TextEditor::setTextColor(const QColor &color)
 {
-//    PanelWidgetBase::setTextColor(color);
-//    auto palette=ui->groupBox->palette();
-//    palette.setColor(QPalette::WindowText,color);
-//    ui->groupBox->setPalette(palette);
-    ui->textEdit->setTextColor(color);
-    //ui->textEdit->repaint();
-
+    PanelWidgetBase::setTextColor(color);
+    ui->textEdit->setStyleSheet("color:"+color2rgb(color)+";"+"border:none;background-color:transparent;");
+    //ui->textEdit->setTextColor(color);
+    auto palette=ui->label->palette();
+    palette.setColor(QPalette::WindowText,color);
+    //ui->textEdit->setPalette(palette);
+    ui->label->setPalette(palette);
+    update();
 }
 
 void TextEditor::setDisplayMode(const bool displayMode)
@@ -62,9 +65,8 @@ void TextEditor::setAddMode(const bool addMode)
 
 void TextEditor::setBackgroundColor(const QColor &backgroundColor)
 {
-   // ui->textEdit->setTextBackgroundColor(backgroundColor);
     m_backgroundColor = backgroundColor;
-
+    ui->label->setStyleSheet("background-color:"+color2rgb(backgroundColor)+";");
 }
 
 void TextEditor::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -78,14 +80,14 @@ void TextEditor::addPropToEditor(PanelPropertyEditorDialog *editor)
 void TextEditor::customInstallFilter(bool install)
 {
     Q_UNUSED(install);
-//    if(install)
-//    {
-//        ui->textEdit->installEventFilter(this);
-//    }
-//    else
-//    {
-//        ui->textEdit->removeEventFilter(this);
-//    }
+    //    if(install)
+    //    {
+    //        ui->textEdit->installEventFilter(this);
+    //    }
+    //    else
+    //    {
+    //        ui->textEdit->removeEventFilter(this);
+    //    }
 }
 
 bool TextEditor::eventFilter(QObject *watched, QEvent *event)
