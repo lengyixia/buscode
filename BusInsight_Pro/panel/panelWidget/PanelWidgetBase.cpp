@@ -44,33 +44,25 @@ void PanelWidgetBase::setModuleType(ItemType type,signalType sigType)
 
 void PanelWidgetBase::enterEvent(QEvent *event)
 { 
-    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:2px solid rgb(%1,%2,%3);background-color:transparent;}")
-                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
+    setFrameWidth(m_enterBorderWidth);
     setTextColor(m_textColor);
     if(!m_isFilterInstalled)
     {
         customInstallFilter(true);
         m_isFilterInstalled=true;
     }
-//        QFrame::setFrameShape(QFrame::Box);
-//        QFrame::setLineWidth(3);
-
     return QFrame::enterEvent(event);
 }
 
 void PanelWidgetBase::leaveEvent(QEvent *event)
 {
-    //    //color: rgb(85, 170, 255);
-    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
-                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
+    setFrameWidth(m_leaveBorderWidth);
     setTextColor(m_textColor);
     if(m_isFilterInstalled)
     {
         customInstallFilter(false);
         m_isFilterInstalled=false;
     }
-        QFrame::setFrameShape(QFrame::Box);
-        QFrame::setLineWidth(2);
     return QFrame::leaveEvent(event);
 }
 
@@ -95,6 +87,18 @@ void PanelWidgetBase::setModuleName(const QString &moduleName)
 void PanelWidgetBase::setText(const QString &text)
 {
     m_text=text;
+}
+
+void PanelWidgetBase::setEnterBorderWidth(int enterBorderWidth)
+{
+    m_enterBorderWidth = enterBorderWidth;
+    setFrameWidth(enterBorderWidth);
+}
+
+void PanelWidgetBase::setLeaveBorderWidth(int leaveBorderWidth)
+{
+    m_leaveBorderWidth = leaveBorderWidth;
+    setFrameWidth(leaveBorderWidth);
 }
 
 bool PanelWidgetBase::operator==(const PanelWidgetBase &item)
@@ -205,6 +209,12 @@ void PanelWidgetBase::openPanelSiganelSelect()
         }
     }
     AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
+}
+
+void PanelWidgetBase::setFrameWidth(int width)
+{
+    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:%4px solid rgb(%1,%2,%3);background-color:transparent;}")
+                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()).arg(width));
 }
 
 
@@ -421,6 +431,8 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Basic Settings"));
     editor->editInt(tr("Width"),width(),10,20);
     editor->editInt(tr("Height"),height(),10,20);
+    editor->editInt(tr("Enter Border Width"),m_enterBorderWidth,1,0,10);
+    editor->editInt(tr("Leave Border Width"),m_leaveBorderWidth,1,0,10);
     editor->editStr(tr("Text"),m_text);
     editor->editColor(tr("Text Color"),m_textColor);
     //signal
