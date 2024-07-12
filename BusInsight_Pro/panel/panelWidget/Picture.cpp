@@ -13,8 +13,8 @@ Picture::Picture(QWidget *parent) :
     ui->setupUi(this);
     ++sm_widgetCount;
 
-    PanelWidgetBase::setModuleName(tr("Picture"));
-    PanelWidgetBase::setText(tr("Picture")+QString::number(sm_widgetCount));
+//    PanelWidgetBase::setModuleName(tr("Picture"));
+//    PanelWidgetBase::setText(tr("Picture")+QString::number(sm_widgetCount));
 
     auto name=tr("Picture")+QString::number(sm_widgetCount);
     setModuleName(name);
@@ -29,6 +29,14 @@ void Picture::setText(const QString &text)
 {
     //ui->groupBox->setTitle(text);
     PanelWidgetBase::setText(text);
+}
+
+void Picture::setTextColor(const QColor &color)
+{
+    PanelWidgetBase::setTextColor(color);
+    auto palette=ui->label->palette();
+    palette.setColor(QPalette::WindowText,color);
+    ui->label->setPalette(palette);
 }
 
 Picture::~Picture()

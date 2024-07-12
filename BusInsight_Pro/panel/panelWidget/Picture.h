@@ -15,6 +15,7 @@ class Picture : public PanelWidgetBase
 public:
     explicit Picture(QWidget *parent = nullptr);
     void setText(const QString &text) override;
+    void setTextColor(const QColor &color) override;
     ~Picture();
     QString getPath() const
     {

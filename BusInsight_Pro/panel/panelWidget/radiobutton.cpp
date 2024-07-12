@@ -12,8 +12,9 @@ RadioButton::RadioButton(QWidget *parent) :
     ++sm_widgetCount;
     auto name=tr("Group")+QString::number(sm_widgetCount);
     setText(name);
-    ui->groupBox->setTitle(getText());
+//    ui->groupBox->setTitle(getText());
     setModuleType(ItemType::RadioButton,signalType::signalDiscrete);
+    ui->radioButton->setCursor(Qt::ArrowCursor);
     m_buttonGroup=new QButtonGroup(this);
     m_buttonGroup->addButton(ui->radioButton, 0);
     m_radioButtons<<ui->radioButton;
@@ -22,6 +23,7 @@ RadioButton::RadioButton(QWidget *parent) :
         if(!m_sig.m_sigName.isEmpty())
         {
             emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(value,10)) ;
+            sabug<<value;
         }
  });
 
@@ -31,6 +33,37 @@ void RadioButton::setText(const QString &text)
 {
     ui->groupBox->setTitle(text);
     PanelWidgetBase::setText(text);
+}
+
+void RadioButton::setTextColor(const QColor &color)
+{
+    for (QRadioButton* radioButton : m_radioButtons) {
+            if (radioButton) {
+                PanelWidgetBase::setTextColor(color);
+                auto palette = radioButton->palette();
+                palette.setColor(QPalette::WindowText, color);
+                radioButton->setPalette(palette);
+            }
+    }
+}
+
+
+void RadioButton::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+    for(auto item:m_radioButtons)
+    {
+        item->property("value")=attri->getAttriValue(item->text()).toInt();
+    }
+}
+
+void RadioButton::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
+    for(auto item:m_radioButtons)
+    {
+        attri->setAttribute(item->text(),item->property("value").toInt());
+    }
 }
 
 void RadioButton::setRValue(int index, const QString &value)
@@ -62,6 +95,13 @@ void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)
         {
             editor->editLineEdit(item->text(),item->property("value").toInt());
         }
+}
+
+void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
+{
+    Q_UNUSED(signal)
+    if(!m_sig.m_sigName.isEmpty())
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
 
 void RadioButton::DisPlay(const int &displayValue)
@@ -97,6 +137,7 @@ QList<QRadioButton*> RadioButton::SetRadio(const int &number)
               if(!m_sig.m_sigName.isEmpty())
               {
                   emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(value,10)) ;
+                  sabug<<value;
               }
        });
        madd<<button;
