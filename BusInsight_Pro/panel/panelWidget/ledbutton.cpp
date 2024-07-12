@@ -136,11 +136,6 @@ void LEDButton::saveCfg(PAttriArray &attri)
     attri->setAttribute("LEDshape",gettLightShape());
 }
 
-void LEDButton::updateAppearanceBySignal(const signalInfo &signal)
-{
-
-}
-
 void LEDButton::RedBand(int red)
 {
     m_red = red;

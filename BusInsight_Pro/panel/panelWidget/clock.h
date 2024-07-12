@@ -17,8 +17,8 @@ class Clock : public PanelWidgetBase
 {
     Q_OBJECT
     Q_PROPERTY(int TimerMode READ getmode WRITE setmode MEMBER m_mode)
-    Q_PROPERTY(int DelayTimeStart READ getDelayStartTime WRITE setDelayStartTime)
-    Q_PROPERTY(int DelayTimeEnd READ getDelayEndTime WRITE setDelayEndTime)
+    Q_PROPERTY(int TimingMode READ getTimingMode WRITE setTimingMode)
+    Q_PROPERTY(int Time READ getDelayStartTime WRITE setDelayStartTime)
     Q_PROPERTY(int TimeFormat READ getTimeFormat WRITE setTimeFormat)
     Q_PROPERTY(int AppearanceFormat READ getTimeFormat2 WRITE setTimeFormat2)
 
@@ -39,12 +39,13 @@ public:
 
 
    int getDelayStartTime() const;
-   int getDelayEndTime() const;
    int getTimeFormat() const;
    int getTimeFormat2() const;
 
    void startTimer();
-   void startFunc(bool mode);
+   void startFunc();
+
+   int getTimingMode() const;
 
 private:
     Ui::Clock *ui;
@@ -56,14 +57,11 @@ private:
     QTimer *timercount=nullptr;
 
     ClockType clockType = ClockType::SystemTime;
-    TimingType tmType = TimingType::NoAct;
+    TimingType tmType = TimingType::StartAct;
 
     QTimer* timer = nullptr;
     QElapsedTimer *m_timeDelayStart = nullptr;
-    QElapsedTimer *m_timeDelayEnd = nullptr;
     int m_DelayTimeStart = 5000;
-    int m_DelayTimeEnd = 5000;
-
     double singleStep = 100;
 
     bool dotHide;
@@ -74,9 +72,12 @@ private:
     int m_TimerMode;
     int m_TimeFormat;
     int m_AppearanceFormat;
+    int m_TimingMode;
     QMap<QString,int> m_TimeModeMap={{tr("CurrentTime"),0},{tr("Timer"),1},{tr("Timing(ms)"),2}};
     QMap<QString,int> m_TimeFormatMap={{tr("Full format time"),0},{tr("Only Day"),1},{tr("Only Time"),2}};
     QMap<QString,int> m_TimeFormat2Map={{tr("Hide Dot"),0},{tr("Show Dot"),1}};
+    QMap<QString,int> TimingMode={{tr("Delay Start"),0},{tr("Delay End"),1}};
+
 
 public Q_SLOTS:
     void startCurrentTime(int interval = 1000);
@@ -85,9 +86,9 @@ public Q_SLOTS:
     void setDotHide(bool dotHide);
     void setFormat(const QString &format);
     void setDelayStartTime(int DelayTimeStart);
-    void setDelayEndTime(int DelayTimeEnd);
     void setTimeFormat(int TimeFormat);
     void setTimeFormat2(int TimeFormat2);
+    void setTimingMode(int TimingMode);
 };
 
 

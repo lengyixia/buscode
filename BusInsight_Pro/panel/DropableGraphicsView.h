@@ -36,6 +36,9 @@ public slots:
     //clock控制数据发送
     void StartSendData(bool);
 
+signals:
+    void StopchangePicture();
+
 protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;

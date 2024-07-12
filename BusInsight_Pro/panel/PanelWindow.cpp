@@ -11,6 +11,8 @@ PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
 
     initToolBar();
     initDockWidget();
+
+    connect(ui->graphicsView_panel,&DropableGraphicsView::StopchangePicture,this,&PanelWindow::StopchangePicture);
 }
 
 PanelWindow::~PanelWindow()
@@ -181,4 +183,9 @@ void PanelWindow::on_action_Start_toggled(bool arg1)
 void PanelWindow::on_action_Start_changed()
 {
 
+}
+
+void PanelWindow::StopchangePicture()
+{
+    on_action_Start_triggered();
 }
