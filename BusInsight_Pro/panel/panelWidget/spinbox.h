@@ -58,6 +58,7 @@ private:
     static int sm_widgetCount;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
+    virtual void customInstallFilter(bool install) override;
 
     int m_singelStep = 1;
     int m_Maximum = 1;
@@ -67,6 +68,8 @@ private:
     int m_SingleStep = 1;
 
     int m_currentValue = 0;
+protected:
+    bool eventFilter(QObject* watched,QEvent* event) override;
 };
 
 #endif // SPINBOX_H

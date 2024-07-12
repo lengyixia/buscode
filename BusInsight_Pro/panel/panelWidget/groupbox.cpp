@@ -20,7 +20,7 @@ GroupBox::GroupBox(QWidget *parent) :
     auto name=(tr("GroupBox")+QString::number(sm_widgetCount));
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::GroupBox,signalType::signalGroup);
+    setModuleType(ItemType::GroupBox,signalType::signalGroup,component::SendData);
 }
 
 GroupBox::~GroupBox()

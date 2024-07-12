@@ -26,6 +26,7 @@ public:
     void setActive(bool active);
     void addMessage(const QString , quint32);
     void delesignal(quint32);
+    void delesignal(QString,quint32);
     void panelDisbale();
     void penelEnable();
 

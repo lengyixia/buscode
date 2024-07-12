@@ -13,7 +13,7 @@ RadioButton::RadioButton(QWidget *parent) :
     auto name=tr("Group")+QString::number(sm_widgetCount);
     setText(name);
     ui->groupBox->setTitle(getText());
-    setModuleType(ItemType::RadioButton,signalType::signalDiscrete);
+    setModuleType(ItemType::RadioButton,signalType::signalDiscrete,component::SendData);
     m_buttonGroup=new QButtonGroup(this);
     m_buttonGroup->addButton(ui->radioButton, 0);
     m_radioButtons<<ui->radioButton;

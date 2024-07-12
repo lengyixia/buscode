@@ -13,7 +13,7 @@ Clock::Clock(QWidget *parent) :
     auto name=(tr("LCDDateTime")+QString::number(sm_widgetCount));
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::Clock,signalType::noSiganl);
+    setModuleType(ItemType::Clock,signalType::noSiganl,component::Display);
 
     //初始化系统时间定时器
     setFormat("yyyy-MM-dd HH:mm:ss");

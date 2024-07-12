@@ -36,10 +36,11 @@ QString PanelWidgetBase::getSignalGroupVname()
     }
 }
 
-void PanelWidgetBase::setModuleType(ItemType type,signalType sigType)
+void PanelWidgetBase::setModuleType(ItemType type,signalType sigType,component comType)
 {
     m_ItemType=type;
     m_signalType=sigType;
+    m_type = comType;
 }
 
 void PanelWidgetBase::enterEvent(QEvent *event)
@@ -112,7 +113,8 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     setText(attri->getAttriValue("text").toString());
     m_textColor.setRgb(attri->getAttriValue("textColor").toInt());
     setTextColor(m_textColor);
-    setModuleType(ItemType(attri->getAttriValue("itemType").toInt()),signalType(attri->getAttriValue("signalType").toInt()));
+    setModuleType(ItemType(attri->getAttriValue("itemType").toInt()),signalType(attri->getAttriValue("signalType").toInt()),
+                  component(attri->getAttriValue("comType").toInt()));
 
     if(m_ItemType != ItemType::GroupBox)
     {
@@ -163,6 +165,7 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     attri->setAttribute("textColor",m_textColor.rgb());
     attri->setAttribute("itemType",(int)m_ItemType);
     attri->setAttribute("signalType",(int)m_signalType);
+    attri->setAttribute("comType",(int)m_type);
     //信号参数
     attri->setAttribute("bindSignal",m_sig.m_sigName);
     attri->setAttribute("chnName",m_sig.m_vname);
@@ -186,6 +189,10 @@ void PanelWidgetBase::openPanelSiganelSelect()
     AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(m_signalType);
     if(m_signalType != signalType::signalGroup)
     {
+        if(!m_sig.m_sigName.isEmpty() && m_type == component::SendData)
+        {
+            emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+        }
         m_sig.reset();
         m_sig = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
         if(!m_sig.m_sigName.isEmpty())
@@ -196,6 +203,10 @@ void PanelWidgetBase::openPanelSiganelSelect()
         }
     }else
     {
+        if(!m_groupBox.isEmpty())
+        {
+            emit deleSigHasBand(m_groupBox.constBegin().value().first().m_vname,m_groupBox.constBegin().value().first().m_msgId,m_groupBox.keys().first());
+        }
         m_groupBox.clear();
         m_groupBox = AppSingleton<PanelSiganalDisplayDialog>::instance().getSignalGroupInfo(flag);
         if(!m_groupBox.isEmpty())

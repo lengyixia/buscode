@@ -11,7 +11,7 @@ TextEditor::TextEditor(QWidget *parent) :
     auto name=tr("TextEditor")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::TextEditor,signalType::noSiganl);
+    setModuleType(ItemType::TextEditor,signalType::noSiganl,component::Display);
     ui->textEdit->setCursor(Qt::ArrowCursor);
     ui->label->setCursor(Qt::ArrowCursor);
 }

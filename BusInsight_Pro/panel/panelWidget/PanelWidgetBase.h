@@ -41,6 +41,7 @@ public:
     virtual void loadCfg(const PAttriArray &attri);
     virtual void saveCfg(PAttriArray& attri);
     ItemType getItemType(){return m_ItemType;}
+    component getComType(){return m_type;}
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -62,6 +63,7 @@ private:
     QColor m_textColor=QColor(Qt::black);
     ItemType m_ItemType;
     signalType m_signalType;
+    component m_type;
     bool m_hasMenu=false;
     bool m_isFilterInstalled=false;
     bool m_isResize=false;
@@ -88,7 +90,7 @@ protected:
     virtual void mouseReleaseEvent(QMouseEvent *event) override;
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
     virtual void updateAppearanceBySignal(const signalInfo &signal){};;
-    void setModuleType(ItemType type,signalType sigSelectType);
+    void setModuleType(ItemType type,signalType sigSelectType,component);
     void enterEvent(QEvent *event) override;
     void leaveEvent(QEvent *event) override;
     virtual void customInstallFilter(bool install){};
@@ -99,6 +101,7 @@ signals:
     void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
     void signalBand(const QString &chnName,const QString &idstr,const QString &signame,PanelWidgetBase* item);
     void sigSendBand(const QString &chnName,quint32 id,const QString &signalName);
+    void deleSigHasBand(const QString &chnName,quint32 id,const QString &signalName);
 
     //clock组件使用的信号
     void StartSendData(bool);

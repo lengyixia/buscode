@@ -15,7 +15,7 @@ ComboBox::ComboBox(QWidget *parent) :
     auto name=tr("ComboBox")+QString::number(cm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::ComboBox,signalType::signalDiscrete);
+    setModuleType(ItemType::ComboBox,signalType::signalDiscrete,component::SendData);
     ui->comboBox->setCursor(Qt::ArrowCursor);
     connect(ui->comboBox,&QComboBox::textActivated,this,&ComboBox::onComboBoxTextChanged);
 }
