@@ -25,9 +25,6 @@ Gauge::Gauge(QWidget *parent) : QWidget(parent)
     scaleColor = QColor(10, 10, 10);
     textColor = QColor(250, 250, 250);
     titleColor = QColor(50, 50, 50);
-
-    title = "";
-
     showOverlay = true;
     overlayColor = QColor(255, 255, 255, 60);
 
@@ -89,7 +86,7 @@ void Gauge::paintEvent(QPaintEvent *)
     //绘制标题
     drawTitle(&painter);
     //绘制遮罩层
-    drawOverlay(&painter);
+    //drawOverlay(&painter);
 }
 
 void Gauge::drawArc(QPainter *painter)
@@ -321,7 +318,7 @@ void Gauge::drawValue(QPainter *painter)
     font0.setBold(true);
     painter->setFont(font0);
     painter->setPen(m_unitColor);
-    painter->drawText(QRectF(-radius, -radius, radius * 2, (radius * 2)-20),Qt::AlignBottom|Qt::AlignHCenter,m_unit);
+    painter->drawText(QRectF(-radius, -radius, radius * 2, (radius * 2)-50),Qt::AlignBottom|Qt::AlignHCenter,m_unit);
     painter->restore();
 }
 
@@ -336,11 +333,11 @@ void Gauge::drawTitle(QPainter *painter)
     painter->setPen(titleColor);
 
     QFont font;
-    font.setPixelSize(13);
+    font.setPixelSize(12);
     painter->setFont(font);
 
-    QRectF titleRect(-radius, 30, radius * 2, radius - 30);
-    painter->drawText(titleRect, Qt::AlignCenter, title);
+    QRectF titleRect(-radius, 30, radius * 2, radius - 45);
+    painter->drawText(titleRect, Qt::AlignHCenter|Qt::AlignBottom, title);
 
     painter->restore();
 }
