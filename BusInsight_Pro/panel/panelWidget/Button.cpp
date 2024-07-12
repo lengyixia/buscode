@@ -12,7 +12,7 @@ Button::Button(QWidget *parent) :
     auto name=tr("Button")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::Button,signalType::signalAll);
+    setModuleType(ItemType::Button,signalType::signalAll,component::SendData);
     ui->pushButton->installEventFilter(this);
     ui->pushButton->setMouseTracking(true);
     ui->pushButton->setCursor(Qt::ArrowCursor);

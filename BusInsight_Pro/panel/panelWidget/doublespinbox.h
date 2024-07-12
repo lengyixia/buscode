@@ -62,6 +62,7 @@ private:
     static int sm_widgetCount;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
+    virtual void customInstallFilter(bool install) override;
 
     QColor m_backgroundColor=QColor(Qt::black);
     double m_SingleStep = 0.5;
@@ -70,6 +71,8 @@ private:
 
     double m_currentValue = 0.0;
     int m_digit = 2;
+protected:
+    bool eventFilter(QObject* watched,QEvent* event) override;
 };
 
 #endif // DOUBLESPINBOX_H

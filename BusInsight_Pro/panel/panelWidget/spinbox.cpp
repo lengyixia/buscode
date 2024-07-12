@@ -13,7 +13,7 @@ SpinBox::SpinBox(QWidget *parent) :
     auto name=(tr("SpinBox")+QString::number(sm_widgetCount));
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::SpinBox,signalType::signalAll);
+    setModuleType(ItemType::SpinBox,signalType::signalAll,component::SendData);
 }
 
 SpinBox::~SpinBox()
@@ -126,6 +126,24 @@ void SpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
         ui->spinBox->setMaximum(m_Maximum);
         ui->spinBox->setMinimum(m_Minimum);
     }
+}
+
+void SpinBox::customInstallFilter(bool install)
+{
+    if(install)
+    {
+        ui->spinBox->installEventFilter(this);
+    }
+    else
+    {
+        ui->spinBox->removeEventFilter(this);
+    }
+}
+
+bool SpinBox::eventFilter(QObject *watched, QEvent *event)
+{
+    PanelWidgetBase::event(event);
+    return false;
 }
 
 void SpinBox::on_spinBox_textChanged(const QString &arg1)

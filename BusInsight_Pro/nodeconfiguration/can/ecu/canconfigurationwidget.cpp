@@ -193,6 +193,21 @@ void CanConfigurationWidget::delesignal(quint32 id)
     }
 }
 
+void CanConfigurationWidget::delesignal(QString chnname, quint32 id)
+{
+    for (int i = 0; i < m_periodicMessages.size(); ++i)
+    {
+        if (m_periodicMessages[i]->getChnName() == chnname && m_periodicMessages[i]->getId() == id)
+        {
+            CanPeriodicMessage *m = m_periodicMessages[i];
+            m_periodicMessages.removeAt(i);
+            delete m;
+            m_msgmodel->refresh();
+            break;
+        }
+    }
+}
+
 void CanConfigurationWidget::penelEnable()
 {
     on_enablebtn_clicked();

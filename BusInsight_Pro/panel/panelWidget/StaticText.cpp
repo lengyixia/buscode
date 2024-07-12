@@ -12,7 +12,7 @@ StaticText::StaticText(QWidget *parent) :
     auto name=tr("StaticText")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::StaticText,signalType::noSiganl);
+    setModuleType(ItemType::StaticText,signalType::noSiganl,component::Display);
     ui->label->setCursor(Qt::ArrowCursor);
 }
 

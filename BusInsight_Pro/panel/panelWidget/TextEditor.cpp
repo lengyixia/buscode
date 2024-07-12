@@ -11,11 +11,11 @@ TextEditor::TextEditor(QWidget *parent) :
     auto name=tr("TextEditor")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::TextEditor,signalType::noSiganl);
     setBackgroundColor(DYColor);
     m_enterBorderWidth=2;
     m_leaveBorderWidth=1;
     ui->label->setStyleSheet("border:none;");
+    setModuleType(ItemType::TextEditor,signalType::noSiganl,component::Display);
 }
 
 TextEditor::~TextEditor()

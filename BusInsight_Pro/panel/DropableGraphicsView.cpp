@@ -184,6 +184,30 @@ void DropableGraphicsView::sigSendBand(const QString &chnName, quint32 id,const 
 
 }
 
+void DropableGraphicsView::deleSigHasBand(const QString &chnName, quint32 id, const QString &signalName)
+{
+    if (m_signal.contains(chnName))
+    {
+        if (m_signal[chnName].contains(id))
+        {
+            m_signal[chnName][id].removeOne(signalName);
+
+            // 如果信号列表为空，删除该 id
+            if (m_signal[chnName][id].isEmpty())
+            {
+                m_signal[chnName].remove(id);
+                m_configWidget->delesignal(chnName,id);
+            }
+
+            // 如果没有更多的 id，删除该 chnName
+            if (m_signal[chnName].isEmpty())
+            {
+                m_signal.remove(chnName);
+            }
+        }
+    }
+}
+
 void DropableGraphicsView::StartSendData(bool mode)
 {
     if(mode)
@@ -460,32 +484,35 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
 
     connect(widget,&PanelWidgetBase::sigRemoveItem,[&](PanelWidgetBase *item)
     {
-        QString vname = item->getSigInfo().m_vname;
-        QString signame = item->getSigInfo().m_sigName;
-        if(item->getItemType() == ItemType::GroupBox)
+        if(item->getComType() == component::SendData)
         {
-            vname = item->getSignalGroupVname();
-            signame = item->getSignalGroupName();
-        }
-        if(m_signal.contains(vname))
-        {
-            auto it = m_signal[vname].begin();
-            while(it != m_signal[vname].end())
+            QString vname = item->getSigInfo().m_vname;
+            QString signame = item->getSigInfo().m_sigName;
+            if(item->getItemType() == ItemType::GroupBox)
             {
-                if(it.value().contains(signame))
+                vname = item->getSignalGroupVname();
+                signame = item->getSignalGroupName();
+            }
+            if(m_signal.contains(vname))
+            {
+                auto it = m_signal[vname].begin();
+                while(it != m_signal[vname].end())
                 {
-                    if(it.value().size() == 1)
+                    if(it.value().contains(signame))
                     {
-                        m_configWidget->delesignal(it.key());
-                        it = m_signal[vname].erase(it);
+                        if(it.value().size() == 1)
+                        {
+                            m_configWidget->delesignal(vname,it.key());
+                            it = m_signal[vname].erase(it);
+                        }else
+                        {
+                            it.value().removeOne(signame);
+                            ++it;
+                        }
                     }else
                     {
-                        it.value().removeOne(signame);
                         ++it;
                     }
-                }else
-                {
-                    ++it;
                 }
             }
         }
@@ -505,6 +532,7 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
 
     connect(widget, &PanelWidgetBase::sigValueChanged, this, &DropableGraphicsView::sendModuleValue);
     connect(widget, &PanelWidgetBase::sigSendBand, this, &DropableGraphicsView::sigSendBand);
+    connect(widget, &PanelWidgetBase::deleSigHasBand,this, &DropableGraphicsView::deleSigHasBand);
 }
 
 void DropableGraphicsView::setItemZValue(QGraphicsItem *item)

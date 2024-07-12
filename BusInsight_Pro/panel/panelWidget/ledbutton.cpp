@@ -18,6 +18,7 @@ LEDButton::LEDButton(QWidget *parent) :
     ui->verticalLayout->addWidget(m_light);
     ui->verticalLayout->addWidget(m_label);
     ui->verticalLayout->setContentsMargins(1, 1, 1, 1); //左，上，右，下
+    m_label->setMaximumHeight(50);
     m_light->setYellow();
 //    m_light->setText("test"); //可以设置LED内文字
 
@@ -25,7 +26,7 @@ LEDButton::LEDButton(QWidget *parent) :
     auto name=tr("LED")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::LED,signalType::signalDiscrete);
+    setModuleType(ItemType::LED,signalType::signalDiscrete,component::Display);
     m_label->setText(getText());
     m_label->setAlignment(Qt::AlignCenter);
 }

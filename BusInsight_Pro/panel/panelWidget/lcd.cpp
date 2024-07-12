@@ -17,7 +17,7 @@ Lcd::Lcd(QWidget *parent) :
     auto name=tr("LCD")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::LCD,signalType::signalAll);
+    setModuleType(ItemType::LCD,signalType::signalAll,component::Display);
     //ui->groupBox->setTitle(getText());
     ui->lcdNumber->setDigitCount(9);
 }
