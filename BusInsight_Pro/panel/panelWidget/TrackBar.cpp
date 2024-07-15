@@ -95,8 +95,10 @@ void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
 {
     ui->horizontalSlider1->setRange(signal.m_minPhyValue,signal.m_maxPhyValue);
     ui->horizontalSlider1->setValue(signal.defaultValue);
+    ui->horizontalSlider1->setUnit(signal.m_unit);
     ui->verticalSlider2->setRange(signal.m_minPhyValue,signal.m_maxPhyValue);
     ui->verticalSlider2->setValue(signal.defaultValue);
+    ui->verticalSlider2->setUnit(signal.m_unit);
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }

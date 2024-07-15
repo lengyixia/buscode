@@ -15,9 +15,10 @@ AnalogGauge::AnalogGauge(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::AnalogGauge,signalType::signalAll,component::Display);
-    ui->label->setText(name);
+    ui->widget->setTitle(name);
+
     ui->widget->setCursor(Qt::ArrowCursor);
-    ui->label->setCursor(Qt::ArrowCursor);
+    ui->widget->setAnimation(true);
     m_enterBorderWidth=1;
     m_leaveBorderWidth=0;
     //connect(&m_testTimer,&QTimer::timeout,[&](){sabug<<objectName()<<pos();});
@@ -37,17 +38,14 @@ QColor AnalogGauge::getIndicatorColor() const
 
 void AnalogGauge::setText(const QString &text)
 {
-    ui->label->setText(text);
+    ui->widget->setTitle(text);
     PanelWidgetBase::setText(text);
 }
 
 void AnalogGauge::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    //ui->label->setStyleSheet("color:"+color2rgb(color)+";");
-    auto palette=ui->label->palette();
-    palette.setColor(QPalette::WindowText,color);
-    ui->label->setPalette(palette);
+    ui->widget->setTitleColor(color);
 }
 
 void AnalogGauge::loadCfg(const PAttriArray &attri)

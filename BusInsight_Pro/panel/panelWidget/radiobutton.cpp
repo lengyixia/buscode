@@ -99,11 +99,25 @@ void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     }
 }
 
+
 void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
 {
     Q_UNUSED(signal)
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+}
+
+void RadioButton::customInstallFilter(bool install)
+{
+    if(install)
+    {
+        ui->radioButton->installEventFilter(this);
+    }
+    else
+    {
+        ui->radioButton->removeEventFilter(this);
+    }
+
 }
 
 void RadioButton::DisPlay(const int &displayValue)
@@ -145,6 +159,13 @@ QList<QRadioButton*> RadioButton::SetRadio(const int &number)
        madd<<button;
    }
     return madd;
+}
+
+bool RadioButton::eventFilter(QObject *watched, QEvent *event)
+{
+    Q_UNUSED(watched)
+    PanelWidgetBase::event(event);
+    return false;
 }
 
 

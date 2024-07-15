@@ -121,3 +121,22 @@ void GroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     removeAllItems();
     addItemToGroupBox();
 }
+
+void GroupBox::customInstallFilter(bool install)
+{
+    if(install)
+    {
+        ui->scrollArea->installEventFilter(this);
+    }
+    else
+    {
+        ui->scrollArea->removeEventFilter(this);
+    }
+}
+
+bool GroupBox::eventFilter(QObject *watched, QEvent *event)
+{
+    Q_UNUSED(watched)
+    PanelWidgetBase::event(event);
+    return false;
+}

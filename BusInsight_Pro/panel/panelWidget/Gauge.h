@@ -105,7 +105,7 @@ private:
     QColor textColor;               //文字颜色
     QColor titleColor;              //标题颜色
 
-    QString title;                  //仪表盘标题
+    QString title="lalallllllllllllllllllllllllllllllllllllffffffffffffffffffffffffffffffffllll";                  //仪表盘标题
 
     bool showOverlay;               //显示遮罩层
     QColor overlayColor;            //遮罩层颜色

@@ -25,7 +25,6 @@ Clock::Clock(QWidget *parent) :
 
     //初始化测量时间计时器
     m_timeDelayStart = new QElapsedTimer();
-    m_timeDelayEnd = new QElapsedTimer();
 
     //初始化timer
     timer = new QTimer(this);
@@ -34,7 +33,6 @@ Clock::Clock(QWidget *parent) :
     //默认显示为当前时间模式
     startCurrentTime(1000);
 }
-
 
 
 void Clock::setText(const QString &text)
@@ -59,9 +57,7 @@ Clock::~Clock()
 
 void Clock::cleanupTimers() {
     delete m_timeDelayStart;
-    delete m_timeDelayEnd;
     m_timeDelayStart = nullptr;
-    m_timeDelayEnd = nullptr;
 }
 
 int Clock::getDelayStartTime() const
@@ -69,25 +65,23 @@ int Clock::getDelayStartTime() const
     return m_DelayTimeStart;
 }
 
-int Clock::getDelayEndTime() const
+void Clock::startFunc()
 {
-    return m_DelayTimeEnd;
+    if(tmType == TimingType::StartAct)
+    {
+        ui->label->setText("Delay Start (ms)");
+
+    }else if(tmType == TimingType::StopAct)
+    {
+        ui->label->setText("Delay End (ms)");
+    }
+    m_timeDelayStart->restart();
+    timer->start(10);
 }
 
-void Clock::startFunc(bool mode)
+int Clock::getTimingMode() const
 {
-    if(mode == true)
-    {
-        tmType = TimingType::StartAct;
-        ui->label->setText("Delay Start (ms)");
-        m_timeDelayStart->restart();
-    }else
-    {
-        tmType = TimingType::StopAct;
-        ui->label->setText("Delay End (ms)");
-        m_timeDelayEnd->restart();
-    }
-    timer->start(10);
+    return m_TimingMode;
 }
 
 int Clock::getTimeFormat2() const
@@ -113,13 +107,13 @@ void Clock::startTimer()
         }
     }else if(tmType == TimingType::StopAct)
     {
-        int elapsed = m_DelayTimeEnd - m_timeDelayEnd->elapsed(); // 以毫秒为单位
+        int elapsed = m_DelayTimeStart - m_timeDelayStart->elapsed(); // 以毫秒为单位
         if (elapsed < 0)
         {
             elapsed = 0; // 避免显示负时间
         }
         ui->lcdNumber->display(elapsed); // 开始倒计时
-        if (m_timeDelayEnd->hasExpired(m_DelayTimeEnd))
+        if (m_timeDelayStart->hasExpired(m_DelayTimeStart))
         {
             emit StartSendData(false);
             ui->label->setText("End");
@@ -145,8 +139,6 @@ int Clock::getmode() const
 void Clock::setmode(const int &mode)
 {
     qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << mode;
-
-
     m_TimerMode = mode;
     switch (m_TimerMode)
     {
@@ -194,9 +186,7 @@ void Clock::timedelayStart()
         timercount->stop();
     if(timeCureent->isActive())
         timeCureent->stop();
-
     ui->lcdNumber->display(m_DelayTimeStart);
-    ui->label->setText(tr("Delay Start (ms)"));
 }
 
 void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -219,8 +209,8 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
         //显示延迟开始结束的具体参数设置
         editor->editEnum(tr("Timer Mode"),tr("Timing(ms)"),m_TimeModeMap);
-        editor->editInt(tr("Delay Time Start"),m_DelayTimeStart,singleStep);
-        editor->editInt(tr("Delay Time End"),m_DelayTimeEnd,singleStep);
+        editor->editEnum(tr("Timing Mode"),tr("Delay Start"),TimingMode);
+        editor->editInt(tr("Time"),m_DelayTimeStart,singleStep);
     }
 }
 
@@ -285,11 +275,7 @@ void Clock::setFormat(const QString &newformat)
 void Clock::setDelayStartTime(int DelayTimeStart)
 {
     m_DelayTimeStart = DelayTimeStart;
-}
-
-void Clock::setDelayEndTime(int DelayTimeEnd)
-{
-    m_DelayTimeEnd = DelayTimeEnd;
+    ui->lcdNumber->display(m_DelayTimeStart);
 }
 
 void Clock::setTimeFormat(int TimeFormat)
@@ -316,6 +302,22 @@ void Clock::setTimeFormat2(int TimeFormat2)
         setDotHide(true);
     else
         setDotHide(false);
+}
+
+void Clock::setTimingMode(int TimingMode)
+{
+    m_TimingMode = TimingMode;
+    if(m_TimingMode == 0)
+    {
+        tmType = TimingType::StartAct;
+        ui->lcdNumber->display(m_DelayTimeStart);
+        ui->label->setText(tr("Delay Start (ms)"));
+    }else
+    {
+        tmType = TimingType::StopAct;
+        ui->lcdNumber->display(m_DelayTimeStart);
+        ui->label->setText(tr("Delay End (ms)"));
+    }
 }
 
 

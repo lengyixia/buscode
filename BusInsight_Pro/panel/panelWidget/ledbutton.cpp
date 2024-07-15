@@ -105,7 +105,7 @@ void LEDButton::setvalue(const SigValueInfo &sigvalue)
 {
     for(int i = 0; i < m_sig.m_valueList.size() ;++i)
     {
-        if(m_sig.m_valueList.at(i).contains(sigvalue.valueDescription))
+        if(m_sig.m_valueList.at(i) == ("[" + sigvalue.valueString + "]" + sigvalue.valueDescription))
         {
             auto it = colorBand.constBegin();
             while (it != colorBand.constEnd())
@@ -134,11 +134,6 @@ void LEDButton::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("LEDshape",gettLightShape());
-}
-
-void LEDButton::updateAppearanceBySignal(const signalInfo &signal)
-{
-
 }
 
 void LEDButton::RedBand(int red)
