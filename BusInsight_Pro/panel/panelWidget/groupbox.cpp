@@ -126,11 +126,11 @@ void GroupBox::customInstallFilter(bool install)
 {
     if(install)
     {
-        ui->scrollArea->installEventFilter(this);
+        ui->groupBox->installEventFilter(this);
     }
     else
     {
-        ui->scrollArea->removeEventFilter(this);
+        ui->groupBox->removeEventFilter(this);
     }
 }
 
