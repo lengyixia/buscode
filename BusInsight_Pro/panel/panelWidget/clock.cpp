@@ -26,7 +26,6 @@ Clock::Clock(QWidget *parent) :
 
     //初始化测量时间计时器
     m_timeDelayStart = new QElapsedTimer();
-    //m_timeDelayEnd = new QElapsedTimer();
 
     //初始化timer
     timer = new QTimer(this);
@@ -35,53 +34,6 @@ Clock::Clock(QWidget *parent) :
     //默认显示为当前时间模式
     startCurrentTime(1000);
 }
- /*
-//    本地时间
-//    connect(timeUpdateTimer, &QTimer::timeout,[=]()
-//    {
-//            QString currenttime = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss");
-//            ui->lcdNumber->display(currenttime);
-//    });
-//    timercount = new QTimer(this);
-//    //计时器
-//    connect(timercount, &QTimer::timeout,[&]()
-//    {
-//        c++;
-//        if(c==60)
-//        {
-//            b++;
-//            c=0;
-//        }
-//        else if(b==60)
-//        {
-//            a++;
-//            b=0;
-//        }
-
-//        QString timeString = QString("%1:%2:%3")
-//                .arg(a, 2, 10, QChar('0')) // 小时
-//                .arg(b, 2, 10, QChar('0')) // 分钟
-//                .arg(c, 2, 10, QChar('0')); // 秒
-//        qDebug()<<"timeString:"<<timeString;
-//        ui->lcdNumber->display(timeString);
-//    });
-//     timingout=new QTimer(this);
-//     connect(timingout, &QTimer::timeout,[&]()
-//     {
-//         if(d>0)
-//         {
-//             d--;
-//         }
-//         else
-//             timingout->stop();
-//         QString timeString = QString("%1")
-//                 .arg(d, 2, 10, QChar('0')); // 毫秒
-//         qDebug()<<"timeString:"<<timeString;
-//         ui->lcdNumber->display(timeString);
-//     });
-
-    */
-
 
 void Clock::setText(const QString &text)
 {
@@ -97,16 +49,13 @@ Clock::~Clock()
 
 void Clock::cleanupTimers() {
     delete m_timeDelayStart;
-    //delete m_timeDelayEnd;
     m_timeDelayStart = nullptr;
-   // m_timeDelayEnd = nullptr;
 }
 
 int Clock::getDelayStartTime() const
 {
     return m_DelayTimeStart;
 }
-
 
 void Clock::startFunc()
 {

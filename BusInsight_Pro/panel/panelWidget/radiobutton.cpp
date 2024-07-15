@@ -64,6 +64,18 @@ void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     }
 }
 
+void RadioButton::customInstallFilter(bool install)
+{
+    if(install)
+    {
+        ui->radioButton->installEventFilter(this);
+    }
+    else
+    {
+        ui->radioButton->removeEventFilter(this);
+    }
+}
+
 void RadioButton::DisPlay(const int &displayValue)
 {
     for (QRadioButton *button : m_radioButtons)
@@ -104,6 +116,13 @@ QList<QRadioButton*> RadioButton::SetRadio(const int &number)
     }
     return madd;
 
+}
+
+bool RadioButton::eventFilter(QObject *watched, QEvent *event)
+{
+    Q_UNUSED(watched)
+    PanelWidgetBase::event(event);
+    return false;
 }
 
 
