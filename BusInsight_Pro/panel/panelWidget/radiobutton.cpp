@@ -12,12 +12,16 @@ RadioButton::RadioButton(QWidget *parent) :
     ++sm_widgetCount;
     auto name=tr("Group")+QString::number(sm_widgetCount);
     setText(name);
+
     ui->radioButton->setCursor(Qt::ArrowCursor);
+    setModuleName(name);
+//    ui->groupBox->setTitle(getText());
     setModuleType(ItemType::RadioButton,signalType::signalDiscrete,component::SendData);
 
     m_buttonGroup=new QButtonGroup(this);
     m_buttonGroup->addButton(ui->radioButton, 0);
     m_radioButtons<<ui->radioButton;
+
     connect(ui->radioButton,&QRadioButton::clicked,[=](){
         auto value=ui->radioButton->property("value").toInt();
         if(!m_sig.m_sigName.isEmpty())
@@ -25,9 +29,7 @@ RadioButton::RadioButton(QWidget *parent) :
             emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(value,10)) ;
             sabug<<value;
         }
- });
-
-
+    });
 }
 void RadioButton::setText(const QString &text)
 {
@@ -69,11 +71,11 @@ void RadioButton::saveCfg(PAttriArray &attri)
 void RadioButton::setRValue(int index, const QString &value)
 {
 
-   if(index>m_radioButtons.size())
-            return;
-   sabug<<"hang hao:"<<index;
-   sabug<<"zz"<<value;
-   m_radioButtons[index-1]->setProperty("value",value);
+    if(index>m_radioButtons.size())
+        return;
+    sabug<<"hang hao:"<<index;
+    sabug<<"zz"<<value;
+    m_radioButtons[index-1]->setProperty("value",value);
 }
 
 RadioButton::~RadioButton()
@@ -91,10 +93,10 @@ void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Settings"));
     editor->editInt(tr("Number Setting"),m_number,1,1,10);
     sabug<<"m_radioButtons.length():"<<m_radioButtons.length();
-        for(auto item:m_radioButtons)
-        {
-            editor->editLineEdit(item->text(),item->property("value").toInt());
-        }
+    for(auto item:m_radioButtons)
+    {
+        editor->editLineEdit(item->text(),item->property("value").toInt());
+    }
 }
 
 void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
@@ -141,10 +143,8 @@ QList<QRadioButton*> RadioButton::SetRadio(const int &number)
               }
        });
        madd<<button;
-
-    }
+   }
     return madd;
-
 }
 
 

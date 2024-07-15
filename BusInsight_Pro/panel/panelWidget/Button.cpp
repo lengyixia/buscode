@@ -17,7 +17,8 @@ Button::Button(QWidget *parent) :
     ui->pushButton->setMouseTracking(true);
     ui->pushButton->setCursor(Qt::ArrowCursor);
     setMouseTracking(true);
-
+    m_enterBorderWidth=2;
+    m_leaveBorderWidth=1;
 }
 
 Button::~Button()
