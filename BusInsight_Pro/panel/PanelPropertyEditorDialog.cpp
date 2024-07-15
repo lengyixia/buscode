@@ -116,6 +116,7 @@ void PanelPropertyEditorDialog::editInt(const QString &propName,
 
                     connect(lineEdit, &QLineEdit::textChanged, [=](const QString &text)
                     {
+                        sabug<<text;
                         bs->setProperty("value",text);
                     });
                 }

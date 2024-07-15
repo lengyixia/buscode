@@ -18,6 +18,7 @@ class RadioButton : public PanelWidgetBase
 public:
     explicit RadioButton(QWidget *parent = nullptr);
     void setText(const QString &text) override;
+    void setTextColor(const QColor &color) override;
 
     int getdisplayValue() const
     {
@@ -45,7 +46,8 @@ public:
         btAdded=SetRadio(number);
     }
     QList<QRadioButton*> getAddedBt()const{return btAdded;}
-
+    virtual void loadCfg(const PAttriArray &attri) override;
+    virtual void saveCfg(PAttriArray& attri) override;
 
 
     void setRValue(int index,const QString& value);
@@ -54,6 +56,7 @@ public:
 private:
     Ui::RadioButton *ui;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
+    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     static int sm_widgetCount;
     int m_displayValue;
     int m_number=1;

@@ -9,7 +9,6 @@ Clock::Clock(QWidget *parent) :
 {
     ui->setupUi(this);
     ++sm_widgetCount;
-    PanelWidgetBase::setModuleName(tr("LCDDateTime"));
     auto name=(tr("LCDDateTime")+QString::number(sm_widgetCount));
     setModuleName(name);
     setText(name);
@@ -35,10 +34,19 @@ Clock::Clock(QWidget *parent) :
     startCurrentTime(1000);
 }
 
+
 void Clock::setText(const QString &text)
 {
     ui->label->setText(text);
     PanelWidgetBase::setText(text);
+}
+
+void Clock::setTextColor(const QColor &color)
+{
+    PanelWidgetBase::setTextColor(color);
+    auto palette=ui->lcdNumber->palette();
+    palette.setColor(QPalette::WindowText,color);
+    ui->lcdNumber->setPalette(palette);
 }
 
 Clock::~Clock()
