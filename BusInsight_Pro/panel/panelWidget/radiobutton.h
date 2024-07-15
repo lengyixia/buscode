@@ -62,8 +62,12 @@ private:
     QButtonGroup *m_buttonGroup;
     QList<QRadioButton*> m_radioButtons; // 存储所有创建的QRadioButton指针
     QList<QRadioButton*> btAdded;
+
+    virtual void customInstallFilter(bool install) override;
 private slots:
     void DisPlay(const int &displayValue);
     QList<QRadioButton *> SetRadio(const int &number);
+protected:
+    bool eventFilter(QObject* watched,QEvent* event) override;
 };
 
