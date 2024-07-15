@@ -88,6 +88,7 @@ void TrackBar::saveCfg(PAttriArray &attri)
 void TrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
+    editor->insertSplitLine(tr("Module Setting"));
     editor->editEnum(tr("Orientation"),tr("Horizontal"),m_orientationMap);
 }
 

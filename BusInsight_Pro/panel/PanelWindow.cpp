@@ -95,6 +95,8 @@ void PanelWindow::initDockWidget()
     auto textEditor=new QTreeWidgetItem(QStringList()<<tr("TextEditor"),(int)ItemType::TextEditor);
     ui->treeWidget->topLevelItem(1)->insertChild(0,textEditor);
 
+//    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("MediaPlayer"),(int)ItemType::MediaPlayer);
+//    ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
 
     auto itemWidth=ui->treeWidget->width();
     auto itemHeight=30;

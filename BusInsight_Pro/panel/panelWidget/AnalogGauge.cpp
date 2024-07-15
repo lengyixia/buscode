@@ -99,6 +99,7 @@ int AnalogGauge::getScaleAngle() const
 void AnalogGauge::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
+    editor->insertSplitLine(tr("Module Setting"));
     if(!m_sig.m_sigName.isEmpty())
     {
         editor->editDouble(tr("Lower Range"),ui->widget->getLowerRange(),1,m_sig.m_minPhyValue,m_sig.m_maxPhyValue);

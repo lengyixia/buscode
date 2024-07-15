@@ -161,12 +161,12 @@
        </column>
        <item>
         <property name="text">
-         <string>Edit Signal</string>
+         <string>Input Signal</string>
         </property>
        </item>
        <item>
         <property name="text">
-         <string>Show Signal</string>
+         <string>Output Signal</string>
         </property>
        </item>
       </widget>
