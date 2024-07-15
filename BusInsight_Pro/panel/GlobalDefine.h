@@ -20,7 +20,8 @@ enum class ItemType
     TextEditor,
     SpinBox,
     DoubleSpinBox,
-    TrackBar
+    TrackBar,
+    MediaPlayer
 };
 
 enum class component

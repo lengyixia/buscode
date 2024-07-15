@@ -62,6 +62,7 @@ void Button::setEditMode(bool mode)
 void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
+    editor->insertSplitLine(tr("Module Setting"));
     editor->editInt(tr("Pressed Value"),m_pressedValue,1);
     editor->editInt(tr("Released Value"),m_releasedValue,1);
 }

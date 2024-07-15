@@ -24,6 +24,7 @@
 #include"doublespinbox.h"
 #include"TrackBar.h"
 #include"projectobject.h"
+#include"MediaPlayer.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -700,6 +701,16 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
     case (int)ItemType::TrackBar:
     {
         auto item=new TrackBar;
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        m_moduleList.append(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::MediaPlayer:
+    {
+        auto item=new MediaPlayer;
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);

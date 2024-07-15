@@ -10,9 +10,9 @@
 #include<QListView>
 #include<QIcon>
 #include<QSettings>
-
+int MediaPlayer::sm_widgetCount=-1;
 MediaPlayer::MediaPlayer(QWidget *parent) :
-    QFrame(parent),
+    PanelWidgetBase(parent),
     ui(new Ui::MediaPlayer)
 {
     ui->setupUi(this);
@@ -21,13 +21,10 @@ MediaPlayer::MediaPlayer(QWidget *parent) :
     m_player = new QMediaPlayer{this};
     m_player->setVolume(m_volume);
     ui->horizontalSlider_volume->setValue(m_volume);
-
     m_player->setVideoOutput(ui->videoWidget);
-
     m_playlist = new QMediaPlaylist{this};
     m_playlistModel = new PlaylistModel{this};
     m_playlistModel->setPlaylist(m_playlist);
-
     m_playlistView = new QListView{this};
     m_playlistView->setModel(m_playlistModel);
     m_playlistView->setCurrentIndex(m_playlistModel->index(m_playlist->currentIndex(), 0));
@@ -35,17 +32,38 @@ MediaPlayer::MediaPlayer(QWidget *parent) :
     m_playlistView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_playlistView->hide();
     ui->toolButton_stop->hide();
-
     setPlayList();
     m_playlist->setCurrentIndex(m_set->value("currentIndex").toInt());
     m_player->pause();
 
     connectObj();
+
+    //panel相关
+    ++sm_widgetCount;
+    auto name=tr("MediaPlayer")+QString::number(sm_widgetCount);
+    setModuleName(name);
+    setText(name);
+    setModuleType(ItemType::ProgressBar,signalType::signalAll,component::Display);
+    m_enterBorderWidth=2;
+    m_leaveBorderWidth=1;
 }
 
 MediaPlayer::~MediaPlayer()
 {
     delete ui;
+}
+
+void MediaPlayer::setText(const QString &text)
+{
+    PanelWidgetBase::setText(text);
+}
+
+void MediaPlayer::setTextColor(const QColor &color)
+{
+    PanelWidgetBase::setTextColor(color);
+    //    auto palette=ui->label->palette();
+    //    palette.setColor(QPalette::WindowText,color);
+    //    ui->label->setPalette(palette);
 }
 
 void MediaPlayer::setPlayList()
@@ -175,15 +193,15 @@ void MediaPlayer::resizeEvent(QResizeEvent *event)
     pos.setY(pos.y()+ui->videoWidget->height()-m_playlistView->height());
     m_playlistView->move(pos);
 
-//    if(m_playlistView->isHidden())
-//    {
-//        ui->videoWidget->setFocus();
-//    }
-//    else
-//    {
-//        m_playlistView->setFocus();
-//        m_playlistView->show();
-//    }
+    //    if(m_playlistView->isHidden())
+    //    {
+    //        ui->videoWidget->setFocus();
+    //    }
+    //    else
+    //    {
+    //        m_playlistView->setFocus();
+    //        m_playlistView->show();
+    //    }
 }
 void MediaPlayer::metaDataAvailableChanged(bool available)
 {
@@ -267,7 +285,7 @@ void MediaPlayer::jump(const QModelIndex &index)
     {
         m_playlist->setCurrentIndex(index.row());
         if(m_player->state()==QMediaPlayer::PausedState)
-        changePlayerState();
+            changePlayerState();
     }
 }
 
@@ -277,20 +295,20 @@ void MediaPlayer::getFileDir()
                                           QFileDialog::getExistingDirectory(this, tr("Select Media Source Folder."), m_path)))};
     m_path = directory + "/";
 
-//    m_dir = QSharedPointer<QDir>(new QDir{m_path});
-//    m_list = QSharedPointer<QFileInfoList>(new QFileInfoList{m_dir->entryInfoList(QDir::Files)});
+    //    m_dir = QSharedPointer<QDir>(new QDir{m_path});
+    //    m_list = QSharedPointer<QFileInfoList>(new QFileInfoList{m_dir->entryInfoList(QDir::Files)});
     m_playlist->clear();
     setPlayList();
 
-//    foreach(auto i, *m_list)
-//    {
-//        m_playlist->addMedia(QUrl::fromLocalFile(m_path + i.fileName()));
-//    }
+    //    foreach(auto i, *m_list)
+    //    {
+    //        m_playlist->addMedia(QUrl::fromLocalFile(m_path + i.fileName()));
+    //    }
 
-//    m_playlist->setCurrentIndex(0);
-//    m_playlist->setPlaybackMode(QMediaPlaylist::Loop);
-//    m_player->setPlaylist(m_playlist);
-//    m_player->play();
+    //    m_playlist->setCurrentIndex(0);
+    //    m_playlist->setPlaybackMode(QMediaPlaylist::Loop);
+    //    m_player->setPlaylist(m_playlist);
+    //    m_player->play();
 }
 
 void MediaPlayer::showMediaList()

@@ -227,7 +227,6 @@ HEADERS += \
     nodeconfiguration/lin/ecu/linsigmodel.h \
     nodeconfiguration/lin/schedule/linscheduledialog.h \
     nodeconfiguration/panelwidget.h \
-    panel/BoolEditor.h \
     panel/DragableTreeWidget.h \
     panel/DropableGraphicsView.h \
     panel/GlobalDefine.h \
@@ -441,7 +440,6 @@ SOURCES += \
     nodeconfiguration/lin/ecu/linsigmodel.cpp \
     nodeconfiguration/lin/schedule/linscheduledialog.cpp \
     nodeconfiguration/panelwidget.cpp \
-    panel/BoolEditor.cpp \
     panel/DragableTreeWidget.cpp \
     panel/DropableGraphicsView.cpp \
     panel/GlobalDefine.cpp \

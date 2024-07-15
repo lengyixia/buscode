@@ -193,6 +193,7 @@ void ProgressBar::saveCfg(PAttriArray &attri)
 void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
+    editor->insertSplitLine(tr("Module Setting"));
     editor->editEnum(tr("Value Pos"),tr("Inside"),m_valuePosMap);
     editor->editEnum(tr("Orientation"),tr("Horizontal"),m_orientationMap);
     editor->editInt(tr("Decimal Place"),m_decimalPlace,1,0,6);
