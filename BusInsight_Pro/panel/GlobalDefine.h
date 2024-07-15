@@ -68,6 +68,7 @@ enum signalType{
 
 struct signalInfo
 {
+    int type; //0:离散量 1：模拟量
     quint32 m_msgId;//QString m_frameName;
     QString m_vname;//通道名
     QString m_sigName;
