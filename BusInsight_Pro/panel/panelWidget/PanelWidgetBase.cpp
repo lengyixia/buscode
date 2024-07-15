@@ -446,22 +446,27 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editStr(tr("Text"),m_text);
     editor->editColor(tr("Text Color"),m_textColor);
     //signal
-    if(m_signalType != signalType::signalGroup)
+    if(m_sig.type != signalType::signalGroup)
     {
+        sabug<<"m_sig.m_valueList:"<<m_sig.m_valueList;
         editor->insertSplitLine(tr("Signal Setting"));
         editor->editStrByChose(tr("Signal"),m_sig.m_sigName,true,false);
         if(!m_sig.m_sigName.isEmpty())
         {
             editor->editStr(tr("Channel"),m_sig.m_vname,true);
-            if(!m_sig.m_valueList.isEmpty())
+            if(m_sig.type == signalType::signalDiscrete&&(!m_sig.m_valueList.isEmpty()))
             {
                 editor->showStrList(tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
             }
-            editor->editStr(tr("Unit"),m_sig.m_unit,true);
-            editor->editStr(tr("Minimum"),QString::number(m_sig.m_minPhyValue,'f',6),true);
-            editor->editStr(tr("Maximum"),QString::number(m_sig.m_maxPhyValue,'f',6),true);
+            sabug<<"m_sig.m_sigName"<<m_sig.m_sigName<<"m_sig.type"<<m_sig.type;
+            if(m_sig.type == signalType::signalContinuous)
+            {
+                editor->editStr(tr("Unit"),m_sig.m_unit,true);
+                editor->editStr(tr("Minimum"),QString::number(m_sig.m_minPhyValue,'f',6),true);
+                editor->editStr(tr("Maximum"),QString::number(m_sig.m_maxPhyValue,'f',6),true);
+            }
             editor->editStr(tr("Default"),QString::number(m_sig.defaultValue,'f',6),true);
-            editor->editStr(tr("Default Text"),m_sig.defaultText,true);
+            //editor->editStr(tr("Default Text"),m_sig.defaultText,true);
         }
     }else  //signal group
     {
