@@ -567,7 +567,7 @@ void PanelPropertyEditorDialog::editFont(const QString &propName, const QFont or
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,cellWidget);
 }
 
-void PanelPropertyEditorDialog::editStrByChose(const QString &propName, const QString &value,const bool &isSignal,const bool &hideLabel)
+void PanelPropertyEditorDialog::editStrByChoose(const QString &propName, const QString &value,const bool &isSignal,const bool &hideLabel)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列

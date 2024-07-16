@@ -32,7 +32,7 @@ public:
     void editStr(const QString &propName,
                  const QString &value,
                  bool displayOnly=false);
-    void editStrByChose(const QString &propName,
+    void editStrByChoose(const QString &propName,
                         const QString &value,
                         const bool &isSignal=false,
                         const bool &hideLabel=true);
