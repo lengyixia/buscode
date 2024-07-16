@@ -20,7 +20,6 @@
 #include"appmessagebox.h"
 #include"Button.h"
 #include"TextEditor.h"
-#include"spinbox.h"
 #include"doublespinbox.h"
 #include"TrackBar.h"
 #include"projectobject.h"
@@ -679,16 +678,6 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         break;
     }
     case (int)ItemType::SpinBox:
-    {
-        auto item=new SpinBox();
-        m_lastNewItem = mp_scene->addWidget(item);
-        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-        initConnect(item);
-        m_moduleList.append(item);
-        return item;
-        break;
-    }
-    case (int)ItemType::DoubleSpinBox:
     {
         auto item=new DoubleSpinBox();
         m_lastNewItem = mp_scene->addWidget(item);
