@@ -445,6 +445,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt(tr("Leave Border Width"),m_leaveBorderWidth,1,0,10);
     editor->editStr(tr("Text"),m_text);
     editor->editColor(tr("Text Color"),m_textColor);
+
     //signal
     if(m_sig.type != signalType::signalGroup)
     {

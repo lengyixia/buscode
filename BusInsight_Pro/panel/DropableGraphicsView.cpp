@@ -720,9 +720,9 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
     }
     default:
     {
-//        auto item=new QTextEdit;
-//        m_lastNewItem = mp_scene->addWidget(item);
-//        m_lastNewItem->setPos(width()/2,height()/2);
+        //        auto item=new QTextEdit;
+        //        m_lastNewItem = mp_scene->addWidget(item);
+        //        m_lastNewItem->setPos(width()/2,height()/2);
         return nullptr;
     }
 

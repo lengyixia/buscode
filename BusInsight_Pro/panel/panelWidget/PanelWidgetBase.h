@@ -5,12 +5,12 @@
 #include"framedata.h"
 #include"utils.h"
 #include"DropableGraphicsView.h"//加了会编译报错
+#include "projectManager/xmodule.h"
 #include<QTimer>
 #include<QFrame>
 #include<QPointer>
 #include<QMouseEvent>
 #include<QMenu>
-#include "projectManager/xmodule.h"
 
 using namespace WizbusPorject;
 class PanelPropertyEditorDialog;
@@ -24,6 +24,7 @@ class PanelWidgetBase: public QFrame
     Q_PROPERTY(int Height READ getHeight WRITE setHeight)
     Q_PROPERTY(int EnterBorderWidth WRITE setEnterBorderWidth)
     Q_PROPERTY(int LeaveBorderWidth WRITE setLeaveBorderWidth)
+
 
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
@@ -54,6 +55,8 @@ public slots:
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
 
+
+
 private slots:
     void openPanelSiganelSelect();
     void refreshEdit(){addPropToEditor((PanelPropertyEditorDialog *)sender());};
@@ -82,7 +85,6 @@ private:
     bool pressedBottom;             //鼠标按下下侧
     bool m_isMousePress=false;
     QPoint m_mousePoint;//鼠标当前位置点
-
     void setFrameWidth(int width);
 
 protected:
