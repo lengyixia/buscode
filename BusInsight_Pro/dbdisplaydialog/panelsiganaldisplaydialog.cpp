@@ -70,8 +70,6 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
         if(!sig)
             return;
 
-
-
         fillSignalDetails(sig, id);
         sigInfo.m_unit = sig->unit;
     }
