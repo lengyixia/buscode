@@ -392,7 +392,12 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
 
 DiagnoseWindow::~DiagnoseWindow()
 {
-    m_doip->deleteLater();
+    /// @date: 2024.07.12 change by mahg
+    /// @brief:在m_doip 的析构函数中有发送信号让更新界面，所以这里不能用deleteLater
+    /// 会导致更新界面在ui被删除后调用
+//    m_doip->deleteLater();
+    //改为
+    delete m_doip;
     delete ui;
 }
 

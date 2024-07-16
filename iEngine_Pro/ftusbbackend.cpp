@@ -63,12 +63,12 @@ int FTUSBBackendPrivate::open()
     Q_Q(FTUSBBackend);
 
     FT_STATUS ftStatus;
-    ftStatus = FT_OpenEx((void *)(q->connectName.toStdString().data()),
+    ftStatus = FT_OpenEx((void *)(q->getConnectKey().connectName.toStdString().data()),
                          FT_OPEN_BY_SERIAL_NUMBER,
                          &m_ftHandle);
     if (ftStatus != FT_OK) {
 #ifndef F_NO_DEBUG
-        QLOG_ERROR() << QObject::tr("FT_OpenEx failed with dev %1").arg(q->connectName);
+        QLOG_ERROR() << QObject::tr("FT_OpenEx failed with dev %1").arg(q->getConnectKey().connectName);
 #endif
         return -1;
     }
@@ -76,14 +76,14 @@ int FTUSBBackendPrivate::open()
     ftStatus = FT_SetTimeouts(m_ftHandle, 5000, 200);
     if (ftStatus != FT_OK) {
 #ifndef F_NO_DEBUG
-        QLOG_WARN() << QObject::tr("FT_SetTimeouts failed with dev %1").arg(q->connectName);
+        QLOG_WARN() << QObject::tr("FT_SetTimeouts failed with dev %1").arg(q->getConnectKey().connectName);
 #endif
     }
 
     ftStatus = FT_SetLatencyTimer(m_ftHandle, 2);
     if (ftStatus != FT_OK) {
 #ifndef F_NO_DEBUG
-        QLOG_WARN() << QObject::tr("FT_SetLatencyTimer failed with dev %1").arg(q->connectName);
+        QLOG_WARN() << QObject::tr("FT_SetLatencyTimer failed with dev %1").arg(q->getConnectKey().connectName);
 #endif
     }
 
@@ -112,7 +112,7 @@ int FTUSBBackendPrivate::open()
 
     DWORD eventMask = FT_EVENT_RXCHAR;
     m_eh = CreateEvent(NULL, false, false,
-                     reinterpret_cast<LPCWSTR>(q->connectName.toLatin1().data()));
+                     reinterpret_cast<LPCWSTR>(q->getConnectKey().connectName.toLatin1().data()));
     ftStatus = FT_SetEventNotification(m_ftHandle, eventMask, (PVOID)m_eh);
     if (ftStatus == FT_OK) {
 
@@ -152,7 +152,7 @@ void FTUSBBackendPrivate::startRead()
     if (rxBytes > 0) {
         ftStatus = FT_Read(m_ftHandle, rxBuffer.data()+RXBUFFERHEAD, rxBytes, &bytesReceived);
         if (ftStatus == FT_OK) {
-            QLOG_INFO() << QObject::tr("FTUSB[%1] recv data:%2").arg(q->connectName,QString(QByteArray(rxBuffer.data()+RXBUFFERHEAD,bytesReceived).toHex(' ')));
+            QLOG_INFO() << QObject::tr("FTUSB[%1] recv data:%2").arg(q->connectKey.connectName,QString(QByteArray(rxBuffer.data()+RXBUFFERHEAD,bytesReceived).toHex(' ')));
             Q_ASSERT(bytesReceived < USB_CHUNK_LEN);
             int leftsize=lastLeft.size();
             int coeff=RXBUFFERHEAD;
@@ -198,7 +198,7 @@ int FTUSBBackendPrivate::startWrite(const QByteArray& arr)
     ftStatus = FT_Write(m_ftHandle, txBa.data(), txBa.size(), &bytesWritten);
 
     if (ftStatus == FT_OK) {
-        QLOG_INFO() << QObject::tr("FTUSB[%1] tx data:%2").arg(q->connectName,Utils::Base::formatByteArray(&txBa));
+        QLOG_INFO() << QObject::tr("FTUSB[%1] tx data:%2").arg(q->connectKey.connectName,Utils::Base::formatByteArray(&txBa));
         if (bytesWritten != static_cast<quint64>(txBa.size())) {
             QLOG_WARN() << "FT_Write error" << bytesWritten << txBa.size();
         }
@@ -236,8 +236,8 @@ int FTUSBBackendPrivate::readAll(QByteArray &arr)
     return 0;
 }
 
-FTUSBBackend::FTUSBBackend(QString devName, QObject *parent)
-    : CANConnection(devName, parent,FTUSB_MAX_PACK_SIZE_WRITE_TO_DEV,2,0)
+FTUSBBackend::FTUSBBackend(const ConnectKey& key, QObject *parent)
+    : CANConnection(key, parent,FTUSB_MAX_PACK_SIZE_WRITE_TO_DEV,2,0)
     , d_ptr(new FTUSBBackendPrivate(this))
 {
 

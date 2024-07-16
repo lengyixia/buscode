@@ -29,9 +29,9 @@ int SerialBackendPrivate::open()
     /* disconnect device */
     if(m_serial) close();
     
-    m_serial = new QSerialPort(QSerialPortInfo(q->getConnectName()));
+    m_serial = new QSerialPort(QSerialPortInfo(q->getConnectKey().connectName));
     if(!m_serial) {
-        QLOG_ERROR() << "can't open serial port " << q->getConnectName();
+        QLOG_ERROR() << "can't open serial port " << q->getConnectKey().connectName;
         return -1;
     }
 
@@ -107,8 +107,8 @@ void SerialBackendPrivate::stopAutoRead()
    disconnect(m_serial, &QSerialPort::readyRead, this, &SerialBackendPrivate::readSerialData);
 }
 
-SerialBackend::SerialBackend(QString devName, QObject *parent)
-    : CANConnection(devName,parent,FTUSB_MAX_PACK_SIZE_WRITE_TO_DEV,0,2)
+SerialBackend::SerialBackend(const ConnectKey &key, QObject *parent)
+    : CANConnection(key,parent,FTUSB_MAX_PACK_SIZE_WRITE_TO_DEV,0,2)
     , d_ptr(new SerialBackendPrivate(this))
 {
 

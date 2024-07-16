@@ -231,7 +231,7 @@ void ReplayCanWidget::onLogDataReadyRead(const std::vector<std::shared_ptr<BusDa
     {
         frame->fillDbInfo();
     }
-    emit AppSingleton<PeriodicMsgReceiver>::instance().readyRead(dataframes);
+    emit pMsgReciever->readyRead(dataframes);
 }
 
 void ReplayCanWidget::onCanNumChange(int canNum)

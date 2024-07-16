@@ -5,42 +5,42 @@
 #include "QsLog.h"
 #include "userclientmanager.h"
 
-DevClient::DevClient(QString _name, CANCon::Connect_Type _type,QObject* parent)
-    : QObject(parent),m_DeviceName(_name),
-    m_ConnectType(_type),dogTimer(nullptr),is_Valid(false),appState(App)
+DevClient::DevClient(const ConnectKey &key, QObject* parent)
+    : QObject(parent),m_DeviceName(key.connectName),
+    dogTimer(nullptr),is_Valid(false),appState(App)
 {
-    if(_type==CANCon::Connect_Type::NET_UDP||_type==CANCon::Connect_Type::NET_ALL)
+    if(key.cType==CANCon::Connect_Type::NET_UDP||key.cType==CANCon::Connect_Type::NET_ALL)
         startWatchDog();
     //创建连接
-    connection.reset(CANConnFactory::create(_type,_name,this));
+    connection.reset(CANConnFactory::create(key,this));
     connect(connection.data(),&CANConnection::recievedFrameData,this,&DevClient::recDevData);
     connect(connection.data(),&CANConnection::CommError,this,&DevClient::dealDevCommError);
 }
 
-DevClient::DevClient(QString _name, CANCon::Connect_Type _type, const QString &address, int port, QObject *parent):
-     QObject(parent),m_DeviceName(_name),m_ConnectType(_type),udpAddress(address),udpPort(port),dogTimer(nullptr),
+DevClient::DevClient(const ConnectKey &key, const QString &address, int port, QObject *parent):
+     QObject(parent),m_DeviceName(key.connectName),udpAddress(address),udpPort(port),dogTimer(nullptr),
      is_Valid(false)
 {
-    if(_name!="BootLoader")
+    if(key.connectName!="BootLoader")
         appState=App;
     else
         appState=BootLoader;
-    if(_type==CANCon::Connect_Type::NET_UDP||_type==CANCon::Connect_Type::NET_ALL)
+    if(key.cType==CANCon::Connect_Type::NET_UDP||key.cType==CANCon::Connect_Type::NET_ALL)
         startWatchDog();
     //创建连接
-    connection.reset(CANConnFactory::create(_type,_name,this,address,udpPort));
+    connection.reset(CANConnFactory::create(key,this,address,udpPort));
     connect(connection.data(),&CANConnection::recievedFrameData,this,&DevClient::recDevData);
     connect(connection.data(),&CANConnection::CommError,this,&DevClient::dealDevCommError);
 }
 
-DevClient::DevClient(libusb_device *dev, const QString &number, CANCon::Connect_Type ctype, QObject *parent)
-    : QObject(parent),m_DeviceName(number),m_ConnectType(ctype),is_Valid(false)
+DevClient::DevClient(const ConnectKey& key,libusb_device *dev, QObject *parent)
+    : QObject(parent),m_DeviceName(key.connectName),is_Valid(false)
 {
-    if(number!="BootLoader")
+    if(key.connectName!="BootLoader")
         appState=App;
     else
         appState=BootLoader;
-    connection.reset(CANConnFactory::creat(number,dev,this));
+    connection.reset(CANConnFactory::creat(key,dev,this));
     connect(connection.data(),&CANConnection::recievedFrameData,this,&DevClient::recDevData);
     connect(connection.data(),&CANConnection::CommError,this,&DevClient::dealDevCommError);
 }
@@ -295,14 +295,9 @@ bool DevClient::ifMatchProtocolAlias(BusType type, const QString &name)
     return ProtocolChannel_AliasList[type].contains(name);
 }
 
-bool DevClient::ifIsMyDeviceName(const QString &name, CANCon::Connect_Type ctype)
+bool DevClient::ifIsMe(const ConnectKey& key)
 {
-    return m_DeviceName==name&&m_ConnectType==ctype;
-}
-
-bool DevClient::ifIsMyConnectName(const QString &name, CANCon::Connect_Type ctype)
-{
-    return connection->checkConnectName(name)&&m_ConnectType==ctype;
+    return key==connection->getConnectKey();
 }
 
 bool DevClient::ifHasPort(const QString &portname, BusType &proto, int &index)
@@ -639,13 +634,14 @@ void DevClient::analisisUpgradeRespData(const PByteArr& arr)
 
 void DevClient::dealDevCommError(int errorcode,bool tx)
 {
+    auto tp=connection->getConnectKey().cType;
     if(tx)
-        QLOG_ERROR()<<QString("Dev %1 Comm tx error,device type:%2,errorcode:%3").arg(m_DeviceName).arg(m_ConnectType).arg(errorcode);
+        QLOG_ERROR()<<QString("Dev %1 Comm tx error,device type:%2,errorcode:%3").arg(m_DeviceName).arg(tp).arg(errorcode);
     else
-        QLOG_ERROR()<<QString("Dev %1 Comm rx error,device type:%2,errorcode:%3").arg(m_DeviceName).arg(m_ConnectType).arg(errorcode);
+        QLOG_ERROR()<<QString("Dev %1 Comm rx error,device type:%2,errorcode:%3").arg(m_DeviceName).arg(tp).arg(errorcode);
     /// @date: 2023.07.19 change by mahg
     /// @brief:当为IO故障时，此故障无法恢复，删除设备
-    switch(m_ConnectType)
+    switch(tp)
     {
       case CANCon::Connect_Type::XILINX_ZYNQ_USB:
           stopWork();

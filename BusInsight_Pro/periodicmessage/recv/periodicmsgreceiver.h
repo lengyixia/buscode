@@ -4,8 +4,8 @@
 #include <QObject>
 #include <memory>
 #include "appsingleton.h"
-#include "wizbus_message.h"
-class AllMsgRecver;
+#include "allmsgrecver.h"
+
 class BusDataFrame;
 
 //使用AppSingleton封装成单例对象
@@ -14,10 +14,11 @@ class PeriodicMsgReceiver : public QObject
 {
     Q_OBJECT
 public:
-    WB_HANDLE m_handle;
+
     explicit PeriodicMsgReceiver(QObject *parent = nullptr);
     ~PeriodicMsgReceiver();
-
+    int bindChnToRxHandle(char* chn);
+    void unbindChn(char* chn);
 signals:
     void startRecv();
     void stopRecv(bool delay);
@@ -30,5 +31,5 @@ private:
     QThread *m_thread;
     AllMsgRecver *m_allMsgRecver;
 };
-
+extern PeriodicMsgReceiver* pMsgReciever;
 #endif // PERIODICMSGRECEIVER_H

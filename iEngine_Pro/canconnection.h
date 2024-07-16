@@ -27,13 +27,12 @@ class CANConnection : public QObject
 {
     Q_OBJECT
 public:
-    CANConnection(QString connName, QObject* parent,int maxpacksize,int period,int version=0);
+    CANConnection(const ConnectKey& ckey, QObject* parent,int maxpacksize,int period,int version=0);
     virtual ~CANConnection();
     bool getIsOpened()const{return m_isOpen;}
 
     virtual void setEnable(bool b){m_Enable=b;}
-    const QString& getConnectName()const{return connectName;}
-    bool checkConnectName(const QString& nm)const{return connectName==nm;}
+    const ConnectKey& getConnectKey()const{return connectKey;}
     void enquequeDataToSend(QByteArray &data);
 
 signals:
@@ -55,7 +54,7 @@ public slots:
     virtual void setDeviceTime();
 
 protected:
-    const QString connectName; //下位机建立链接时的名字，重要字段，在构造函数中赋值，之后不再变更，作为标识下位机身份的手段
+    const ConnectKey connectKey; //下位机建立链接时的名字和类型，重要字段，在构造函数中赋值，之后不再变更，作为标识下位机身份的手段
     virtual void procRXChar(const QByteArray& data, size_t start, size_t dtleng, QByteArray& left);
     void procRXChar(const QByteArray& data,size_t start,size_t dtleng, QList<PByteArr> &ret,QByteArray& left);
     bool m_isOpen=false;
@@ -66,7 +65,6 @@ protected:
     int m_sendPeriod; //数据发送周期
     int packedVersion=0;
     QTimer* m_WriteTimer=nullptr;
-
     DevClient* m_parent;
 
 private:

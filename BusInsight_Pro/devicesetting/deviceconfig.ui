@@ -258,7 +258,7 @@ QTreeWidget {
       </size>
      </property>
      <property name="currentIndex">
-      <number>0</number>
+      <number>3</number>
      </property>
      <widget class="QWidget" name="deviceInfo">
       <layout class="QGridLayout" name="gridLayout_24">
@@ -2372,7 +2372,7 @@ QTreeWidget {
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>845</width>
+               <width>850</width>
                <height>957</height>
               </rect>
              </property>
@@ -4527,8 +4527,8 @@ QTreeWidget {
              <property name="geometry">
               <rect>
                <x>0</x>
-               <y>-548</y>
-               <width>845</width>
+               <y>-552</y>
+               <width>850</width>
                <height>1072</height>
               </rect>
              </property>
@@ -4898,7 +4898,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item row="1" column="2">
-                    <layout class="QHBoxLayout" name="horizontalLayout_8" stretch="">
+                    <layout class="QHBoxLayout" name="horizontalLayout_8">
                      <property name="spacing">
                       <number>0</number>
                      </property>
@@ -5035,7 +5035,7 @@ QTreeWidget {
                     <item>
                      <widget class="QStackedWidget" name="stackedWidget_3">
                       <property name="currentIndex">
-                       <number>1</number>
+                       <number>0</number>
                       </property>
                       <widget class="QWidget" name="page_4">
                        <layout class="QVBoxLayout" name="verticalLayout_13">

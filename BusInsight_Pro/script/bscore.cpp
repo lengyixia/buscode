@@ -52,8 +52,8 @@ BsCore::BsCore(QObject *parent)
     qRegisterMetaType<QList<BsMessage>>("QList<BsMessage>");
     initFucMap();
     //    qRegisterMetaType<TestMessage>("TestMessage");
-    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&BsCore::recvRawMsg);
-    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&BsCore::logRawMsg);
+    connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&BsCore::recvRawMsg);
+    connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&BsCore::logRawMsg);
 }
 
 BsCore::~BsCore()

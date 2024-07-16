@@ -37,27 +37,13 @@ class DevClient:public QObject
 {
     Q_OBJECT
 public:
-    DevClient(QString _name, CANCon::Connect_Type _type,QObject* parent=nullptr);
-    DevClient(QString _name, CANCon::Connect_Type _type,const QString& address,int port,QObject* parent=nullptr
+    DevClient(const ConnectKey& key,QObject* parent=nullptr);
+    DevClient(const ConnectKey& key,const QString& address,int port,QObject* parent=nullptr
            );
-    DevClient(libusb_device *dev, const QString& number,
-              CANCon::Connect_Type ctype,QObject* parent=nullptr); //xilin_usb
+    DevClient(const ConnectKey& key,libusb_device *dev,QObject* parent=nullptr); //xilin_usb
     ~DevClient();
-    QString getDevName() const
-    {
-        return m_DeviceName;
-    }
-    const QString& getConnectName()const{return connection->getConnectName();}
-    CANCon::Connect_Type getConnectType() const
-    {
-        return m_ConnectType;
-    }
-
-    void setConnectType(CANCon::Connect_Type _type)
-    {
-        m_ConnectType = _type;
-    }
-
+    const ConnectKey& getConnectKey()const{return connection->getConnectKey();}
+    QString getDeviceName()const{return m_DeviceName;}
     DeviceRunState getDeviceRunState()const{return appState;}
 
     void setWizbusVersion(const QString& wizbusV){wizbusVersion=wizbusV;}
@@ -69,8 +55,7 @@ public:
 
     const QMap<BusType,QStringList>& getProtocolAliasList()const {return ProtocolChannel_AliasList;}
     bool ifMatchProtocolAlias(BusType,const QString& name);
-    bool ifIsMyDeviceName(const QString& name,CANCon::Connect_Type ctype);
-    bool ifIsMyConnectName(const QString& name,CANCon::Connect_Type ctype);
+    bool ifIsMe(const ConnectKey& key);
     bool ifHasPort(const QString& portname,BusType& proto,int& index);
     bool ifHasPort(const QString& portname);
     bool getIsEnable()const{return m_isEnable;}
@@ -108,9 +93,8 @@ public slots:
     void changeEnable();
 
 private:
-    //重要字段，标识下位机连接的身份：名称和连接方式
+    //重要字段，下位机名称，默认为连接的名称
     QString m_DeviceName;
-    CANCon::Connect_Type m_ConnectType;
     QString wizbusVersion; //下位机协议版本
     std::pair<BusType,int> getAliasInfo(const QString&);
     //UDP通信时地址和端口号
@@ -160,7 +144,7 @@ private slots:
 
 inline bool operator == (const DevClient &c1, const DevClient &c2)
 {
-    return c1.getDevName() == c2.getDevName();
+    return c1.getConnectKey() == c2.getConnectKey();
 }
 
 #endif // DEVCLIENT_H

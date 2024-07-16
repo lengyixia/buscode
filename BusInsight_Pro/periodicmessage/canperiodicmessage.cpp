@@ -8,7 +8,7 @@
 
 #include <DBCHelper.h>
 
-QMutex CanPeriodicMessage::m_allMsgMutex;
+QMutex CanPeriodicMessage::m_allMsgMutex=QMutex();
 QList<CanPeriodicMessage*> CanPeriodicMessage::m_allCycleMessage;
 
 CanPeriodicMessage::CanPeriodicMessage(quint32 id, const QString &chnName, bool fd, bool brs, const QByteArray &message, bool enable, int period, int delay, int times, const QString &comment)

@@ -95,7 +95,15 @@ void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLe
                     Stringsplit(list[i],":",devinfo);
                     if(devinfo.size()<2)
                         continue;
-                    auto devname=devinfo.at(0);
+                    std::vector<std::string> dvf;
+                    Stringsplit(devinfo.at(0),"=",dvf);
+                    if(dvf.size()<2)
+                        continue;
+                    auto devname=dvf.at(0);
+                    DevInfo info;
+                    info.devKey.second=atoi(string(dvf.at(1).end()-1,dvf.at(1).end()).c_str());
+                    info.devKey.first=string(dvf.at(1).begin(),dvf.at(1).end()-1);
+
                     std::vector<std::string> portlist;
                     Stringsplit(devinfo[1],";",portlist);
                     for(auto& p:portlist)
@@ -124,7 +132,8 @@ void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLe
                             {
                                 continue;
                             }
-                            mPortmap.emplace(std::make_pair(portIndex.at(0),std::make_tuple(protocol,atoi(portIndex.at(1).c_str()),devname)));
+                            mPortmap.emplace(std::make_pair(portIndex.at(0),
+                                                            std::make_tuple(protocol,atoi(portIndex.at(1).c_str()),std::make_pair(devname,info))));
                         }
                     }
                 }
@@ -160,15 +169,21 @@ void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLe
                     if(dev.empty())
                         continue;
                   std::vector<std::string> devIfo;
-                  Stringsplit(dev,",",devIfo);
+                  Stringsplit(dev,":",devIfo);
                   if(devIfo.size()<2)
-                      nameList[devIfo[0]]=std::make_tuple("-",0,UNKNOWNTYPE);
-                  else if(devIfo.size()<3)
-                      nameList[devIfo[0]]=std::make_tuple(devIfo[1],0,UNKNOWNTYPE);
-                  else if(devIfo.size()<4)
-                      nameList[devIfo[0]]=std::make_tuple(devIfo[1],atoi(devIfo[2].c_str()),UNKNOWNTYPE);
-                  else
-                      nameList[devIfo[0]]=std::make_tuple(devIfo[1],atoi(devIfo[2].c_str()),TagDeviceType(atoi(devIfo[3].c_str())));
+                      continue;
+                  std::vector<std::string> paraList;
+                  Stringsplit(devIfo.at(1),",",paraList);
+                  if(paraList.size()<5)
+                      continue;
+                  DevInfo info;
+                  info.devKey.first=paraList.at(0);
+                  info.devKey.second=atoi(paraList.at(1).c_str());
+                  info.fmversion=paraList.at(2);
+                  info.funciton=atoi(paraList[3].c_str());
+                  info.tp=TagDeviceType(atoi(paraList[4].c_str()));
+                  nameList[devIfo[0]]=info;
+
 
                   if(!devs.empty())
                         devs.append(",");
@@ -277,14 +292,21 @@ string ICommunication::getDevFirmware(const string &name)
 {
     if(m_deviceList.find(name)==m_deviceList.end())
         return "";
-    return std::get<0>(m_deviceList[name]);
+    return m_deviceList[name].fmversion;
+}
+
+DeviceKey ICommunication::getDeviceKey(const string &name)
+{
+    if(m_deviceList.find(name)==m_deviceList.end())
+        return std::make_pair("",0);
+    return m_deviceList[name].devKey;
 }
 
 int ICommunication::getDevFunction(const string &name)
 {
     if(m_deviceList.find(name)==m_deviceList.end())
         return 0;
-    return std::get<1>(m_deviceList[name]);
+    return m_deviceList[name].funciton;
 }
 
 
@@ -312,7 +334,7 @@ bool ICommunication::checkDeviceConnect(const string &devname)
 
 TagDeviceType ICommunication::getDeviceType(const string &devname)
 {
-    return std::get<2>(m_deviceList[devname]);
+    return m_deviceList[devname].tp;
 }
 
 bool ICommunication::getPortOption(const std::string &name, PortOption & option)
@@ -420,7 +442,7 @@ void ICommunication::getDevChnInfo(const std::string &devName, std::vector<Chann
 {
     for(auto& port:m_PortMap)
     {
-        if(std::get<2>(port.second)==devName)
+        if(std::get<2>(port.second).first==devName)
         {
             ChannelInfo minfo;
             minfo.index=std::get<1>(port.second);

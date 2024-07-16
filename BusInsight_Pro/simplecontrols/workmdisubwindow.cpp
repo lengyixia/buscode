@@ -19,7 +19,7 @@ WorkMdiSubWindow::WorkMdiSubWindow(const QRect &oriRect, QWidget *parent)
 
 WorkMdiSubWindow::~WorkMdiSubWindow()
 {
-    qDebug() << __func__;
+
 }
 
 WorkMdiSubWindow *WorkMdiSubWindow::createSubWindow(QMdiArea *area, QWidget *w, const QRect &rect)

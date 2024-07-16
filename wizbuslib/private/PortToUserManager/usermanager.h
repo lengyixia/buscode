@@ -25,6 +25,7 @@ typedef std::shared_ptr<wbByteArray> SMessage;
 typedef std::function<bool(const std::string&,TxDataArray&)> GlobalResponseFunction;
 //User manager
 //用户数据管理：主要管理该客户端连接下位机哪些端口
+using namespace std;
 namespace wizbus {
 
 class UserManager
@@ -44,8 +45,8 @@ public:
     int sendChnSetCommandWaitAnswer(const std::string& devName, WizbusProtocol_T p, const wbByteArray& command, bool isDiagnose, wbByteArray& answer, uint32_t maxwaittime);
 
     //发送设备全局配置数据
-    int sendDevSettingCommand(const std::string& devName, const wbByteArray &command);
-    int sendDevSettingCommandWaitAnswer(const std::string& devName, const wbByteArray& command, wbByteArray& answer, uint32_t maxwaittime);
+    int sendDevSettingCommand(const string& key, const wbByteArray &command);
+    int sendDevSettingCommandWaitAnswer(const std::string &key, const wbByteArray& command, wbByteArray& answer, uint32_t maxwaittime);
 
     void messageFromDev(SMessage);
 
@@ -142,7 +143,7 @@ private:
     std::shared_mutex DIInputCbMutex;
     std::unordered_map<std::string,DIInputCallBackObj> DIInputCallBackMap;
 
-    void packSendDeviceCmd(const std::string& devNmae,const wbByteArray& data,wbByteArray& ret);
+    void packSendDeviceCmd(const DeviceKey& devNmae,const wbByteArray& data,wbByteArray& ret);
 
     MODULE_HANDLE WizbusFibexHandle=nullptr;
 //动态加载dll

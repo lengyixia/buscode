@@ -3,21 +3,19 @@
 
 #include <QSettings>
 
-class SettingsManagerPrivate;
-
 class SettingsManager : public QObject
 {
     Q_OBJECT
 public:
     static SettingsManager *instance();
-
-    explicit SettingsManager();
     ~SettingsManager();
 
-    static void setSettings(QSettings *settings);
-    static QSettings *settings();
+    void setSettings(QSettings *settings);
+    QSettings *getSettings();
 
 private:
+     explicit SettingsManager();
+    QSettings* settings;
 
 };
 

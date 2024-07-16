@@ -46,7 +46,7 @@ TracePage::TracePage(QWidget *parent) :
     m_updateUiTimer->start(250);
 
     //连接接收到数据的信号
-    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&TracePage::onDataFrameReadyRead);
+    connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&TracePage::onDataFrameReadyRead);
 
     //连接项目开始的状态
     connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::proStatusChange,this,&TracePage::onProStatusChange);

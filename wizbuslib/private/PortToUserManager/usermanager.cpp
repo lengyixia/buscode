@@ -163,7 +163,7 @@ void UserManager::messageFromDev(SMessage mess)
             PortOption option;
             if(!CommInstance->getPortOption(name,option))
                 return;
-            devnm=std::get<2>(option);
+            devnm=std::get<2>(option).first;
         }
         std::shared_lock<std::shared_mutex> lock(devDataCbMutex);
         auto func=devRawDataCallBackMap[devnm];
@@ -907,17 +907,19 @@ int UserManager::sendChnSetCommandWaitAnswer(const std::string &portname, Wizbus
     return result;
 }
 
-int UserManager::sendDevSettingCommand(const std::string &devName, const wbByteArray &command)
+int UserManager::sendDevSettingCommand(const string &name, const wbByteArray &command)
 {
+  auto key=CommInstance->getDeviceKey(name);
   SPData data=std::make_shared<wbByteArray>(0);
-  packSendDeviceCmd(devName,command,*data);
+  packSendDeviceCmd(key,command,*data);
   return CommInstance->addDataToTxList(data);
 }
 
-int UserManager::sendDevSettingCommandWaitAnswer(const std::string &devName, const wbByteArray &command, wbByteArray &answer, uint32_t maxwaittime)
+int UserManager::sendDevSettingCommandWaitAnswer(const string &nm, const wbByteArray &command, wbByteArray &answer, uint32_t maxwaittime)
 {
+  auto key=CommInstance->getDeviceKey(nm);
   SPData data=std::make_shared<wbByteArray>(0);
-  packSendDeviceCmd(devName,command,*data);
+  packSendDeviceCmd(key,command,*data);
   int txret=CommInstance->addDataToTxList(data);
   if(txret)
         return txret;
@@ -925,7 +927,7 @@ int UserManager::sendDevSettingCommandWaitAnswer(const std::string &devName, con
   bool ret=false;
   std::condition_variable cv;
   std::mutex mutex;
-  auto func=FactoryGlobal::makeResponseFunction(devName,answer,head,&ret,&cv);
+  auto func=FactoryGlobal::makeResponseFunction(nm,answer,head,&ret,&cv);
   int myNum=++funcnumber;
   m_GlobalResponseFunc.emplace(myNum,func); //添加回调函数
   std::unique_lock <std::mutex> lck(mutex);
@@ -956,10 +958,11 @@ void UserManager::recvGlobalCommandResponse(const string &name, SPData &data)
 
 }
 
-void UserManager::packSendDeviceCmd(const std::string &devNmae, const wbByteArray &data, wbByteArray &ret)
+void UserManager::packSendDeviceCmd(const DeviceKey &key, const wbByteArray &data, wbByteArray &ret)
 {
   ret.emplace_back(0);
-  ret.insert(ret.end(),devNmae.begin(),devNmae.end());
+  ret.emplace_back(key.second);
+  ret.insert(ret.end(),key.first.begin(),key.first.end());
   ret.emplace_back('\0');
   ret.insert(ret.end(),data.begin(),data.end());
 }

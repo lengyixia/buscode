@@ -16,7 +16,7 @@
 #include <QDateTime>
 #include<QMessageBox>
 
-std::atomic<quint64> CanStatisticsData::allSendCounts[64] = {0};
+std::atomic<quint64> CanStatisticsData::allSendCounts[MAX_CHN_NUM] = {0};
 
 CanStatisticsWidget::CanStatisticsWidget(QWidget *parent) :
     QWidget(parent),
@@ -67,7 +67,7 @@ void CanStatisticsWidget::initSignal()
     connect(updateTimer,&QTimer::timeout,this,&CanStatisticsWidget::onUpdateTimerTimeout);
     updateTimer->start(1000);
 
-    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&CanStatisticsWidget::onDataFrameReadyRead);
+    connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&CanStatisticsWidget::onDataFrameReadyRead);
     connect(&AppSingleton<DeviceLinkManager>::instance(),&DeviceLinkManager::realChnNumChanged,this,&CanStatisticsWidget::onRealChnNumChange);
     //处理：先连接绑定，后创建该窗口的情况
     int canNum = obj.getChannelNum(Channel::CanChannel);

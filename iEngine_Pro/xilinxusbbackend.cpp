@@ -13,8 +13,8 @@
 #include <QtEndian>
 
 
-XilinxUsbBackend::XilinxUsbBackend(QString name, libusb_device *dev, QObject *parent):
-    CANConnection(name,parent,XINLIX_MAX_PACK_SIZE_WRITE_TO_DEV,2,0),deviceptr(dev),commEnable(0),
+XilinxUsbBackend::XilinxUsbBackend(const ConnectKey &key, libusb_device *dev, QObject *parent):
+    CANConnection(key,parent,XINLIX_MAX_PACK_SIZE_WRITE_TO_DEV,2,0),deviceptr(dev),commEnable(0),
     rxBufferArray(RXBUFFERHEAD+USBRXBUFFERBODY+UNUSERESERVED,'\0')
 {
 
@@ -67,7 +67,7 @@ void XilinxUsbBackend::recvAndDealData()
         if(realRecieveNum)
         {
             QLOG_INFO()<<QString("xilinx[%1] recv %3 bytes data:%2")
-                               .arg(connectName,QString(QByteArray(rxBufferArray.data()+RXBUFFERHEAD,realRecieveNum).toHex(' '))).arg(realRecieveNum);
+                               .arg(connectKey.connectName,QString(QByteArray(rxBufferArray.data()+RXBUFFERHEAD,realRecieveNum).toHex(' '))).arg(realRecieveNum);
             int leftsize=lastLeft.size();
             int coeff=RXBUFFERHEAD;
             if(leftsize&&leftsize<=RXBUFFERHEAD)  //上次解析有遗留的数据
@@ -215,7 +215,7 @@ int XilinxUsbBackend::close()
       libusb_close(handle);
       handle=nullptr;
     }
-    qInfo()<<QString("close Xilix USB:%1!").arg(connectName);
+    qInfo()<<QString("close Xilix USB:%1!").arg(connectKey.connectName);
     return 0;
 }
 
@@ -232,7 +232,7 @@ int XilinxUsbBackend::write(const QByteArray &arr)
       int ret=libusb_bulk_transfer(handle,endpoint_out,(uchar*)arr.data()+allsendsize,arr.size()-allsendsize,&sendsize,10);
       switch (ret) {
       case LIBUSB_SUCCESS:
-          QLOG_INFO()<<QString("xilinx[%1] tx data:%2").arg(connectName,QString(arr.toHex(' ')));
+          QLOG_INFO()<<QString("xilinx[%1] tx data:%2").arg(connectKey.connectName,QString(arr.toHex(' ')));
          allsendsize+=sendsize;
          break;
       case LIBUSB_ERROR_TIMEOUT:
@@ -257,7 +257,7 @@ int XilinxUsbBackend::write(const QByteArray &arr)
          }
          break;
       case LIBUSB_ERROR_PIPE:
-         QLOG_ERROR()<<QString("xinlix[%1] write pipe error").arg(connectName);
+         QLOG_ERROR()<<QString("xinlix[%1] write pipe error").arg(connectKey.connectName);
       default:
          commEnable=false;
          emit CommError(ret,true);
@@ -280,7 +280,7 @@ int XilinxUsbBackend::readAll(QByteArray & arr)
         arr.append(rxBufferArray.data()+RXBUFFERHEAD,realrRecieveNum);
         if(realrRecieveNum)
         {
-            QLOG_INFO()<<QString("xinlix[%1] recv data:%2").arg(connectName,QString(QByteArray(rxBufferArray.data()+RXBUFFERHEAD,realrRecieveNum).toHex(' ')));
+            QLOG_INFO()<<QString("xinlix[%1] recv data:%2").arg(connectKey.connectName,QString(QByteArray(rxBufferArray.data()+RXBUFFERHEAD,realrRecieveNum).toHex(' ')));
         }
         return realrRecieveNum;
         break;
