@@ -15,15 +15,23 @@ ComboBox::ComboBox(QWidget *parent) :
     auto name=tr("ComboBox")+QString::number(cm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::ComboBox,signalType::signalDiscrete);
-    ui->groupBox->setTitle(getText());
+    setModuleType(ItemType::ComboBox,signalType::signalDiscrete,component::SendData);
+    ui->comboBox->setCursor(Qt::ArrowCursor);
     connect(ui->comboBox,&QComboBox::textActivated,this,&ComboBox::onComboBoxTextChanged);
 }
 
 void ComboBox::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    ui->label->setText(text);
     PanelWidgetBase::setText(text);
+}
+
+void ComboBox::setTextColor(const QColor &color)
+{
+    PanelWidgetBase::setTextColor(color);
+    auto palette=ui->comboBox->palette();
+    palette.setColor(QPalette::Text,color);
+    ui->comboBox->setPalette(palette);
 }
 
 ComboBox::~ComboBox()
@@ -36,23 +44,20 @@ void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Gear"));
-    QStringList gearValues = str;
-    QStringList gearNames =number;
-    ui->comboBox->clear();
+    QStringList gearValues = number;
+    QStringList gearNames =str;
     gearMap.clear();
     for (int i = 0; i<gearValues.size(); ++i)
     {
-        gearMap[gearNames.at(i)] = gearValues.at(i);
+        gearMap[maplist.at(i)] = gearValues.at(i);
         editor->editStr(gearNames.at(i), gearValues.at(i),true);
-        ui->comboBox->addItem(gearValues.at(i));
     }
-    if(!m_sig.m_sigName.isEmpty())
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
-    sabug<<gearMap;
+       sabug<<gearMap;
 }
 
 void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
 {
+    ui->comboBox->clear();
     number.clear();
     str.clear();
     maplist=signal.m_valueList;
@@ -70,6 +75,12 @@ void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
             str.append(stringPart);
         }
     }
+    for(int i=0;i<maplist.size();i++)
+    {
+        ui->comboBox->addItem(maplist.at(i));
+    }
+    if(!m_sig.m_sigName.isEmpty())
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 
 }
 
@@ -77,6 +88,6 @@ void ComboBox::onComboBoxTextChanged()
 {
     if(!m_sig.m_sigName.isEmpty())
     {
-       emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,ui->comboBox->currentText());
+       emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,gearMap[ui->comboBox->currentText()]);
     }
 }

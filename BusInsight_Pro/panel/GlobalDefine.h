@@ -1,5 +1,6 @@
 #pragma once
 #include<QObject>
+#include<QColor>
 #define DYColor QColor(0,128,128)
 
 enum class ItemType
@@ -13,9 +14,21 @@ enum class ItemType
     StaticText,
     Clock,
     CheckBox,
+    RadioButton,
     GroupBox,
     Button,
-    TextEditor
+    TextEditor,
+    SpinBox,
+    DoubleSpinBox,
+    TrackBar,
+    MediaPlayer
+};
+
+enum class component
+{
+    Display = 0,
+    SendData,
+    nothing
 };
 
 enum class LineType
@@ -37,13 +50,6 @@ enum class EditType
     EnumType
 };
 
-//enum class GearType {
-//    First,
-//    Second,
-//    Third,
-//    Fourth,
-//    Fifth
-//};
 
 struct sigInfo{
     quint32 msgid;
@@ -63,6 +69,7 @@ enum signalType{
 
 struct signalInfo
 {
+    int type; //1:离散量 0：模拟量
     quint32 m_msgId;//QString m_frameName;
     QString m_vname;//通道名
     QString m_sigName;
@@ -76,3 +83,17 @@ public:
     void reset();
     void printSignalInfo();
 };
+
+enum class ClockType{
+    SystemTime,
+    TimerNumber,
+    Timing
+};
+
+enum class TimingType{
+    NoAct,
+    StartAct,
+    StopAct
+};
+
+QString color2rgb(const QColor &color,const QString &colorFormat="rgb");

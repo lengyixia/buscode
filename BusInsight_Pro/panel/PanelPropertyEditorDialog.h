@@ -32,7 +32,7 @@ public:
     void editStr(const QString &propName,
                  const QString &value,
                  bool displayOnly=false);
-    void editStrByChose(const QString &propName,
+    void editStrByChoose(const QString &propName,
                         const QString &value,
                         const bool &isSignal=false,
                         const bool &hideLabel=true);
@@ -50,14 +50,18 @@ public:
     void showStrList(const QString &propName,
                      const QString curValue,
                      const QStringList& valueList=QStringList());
+    void editLineEdit(const QString &propName,
+                      const int &value);//radiobutton专属
 
     void insertSplitLine(const QString &lineName);
     void editFont(const QString &propName,const QFont originalValue);
 
     void clearContent();
+    void closeEvent(QCloseEvent *event) override;
 
 signals:
     void openPanelSiganelSelect();
+    void refresh();
 
 private slots:
     void on_tableWidget_itemChanged(QTableWidgetItem *item);
@@ -69,6 +73,7 @@ private:
     //    QMap<QString, QString> propertyMap; // 用于存储propName和value的映射关系
 signals:
     void propertyChanged(const QString&,const QString& nmae);
+    void closed();
     //    void imagePathChanged(const QString &path);
 };
 

@@ -9,6 +9,9 @@
 #include<QFileDialog>
 #include<QPixmap>
 #include<QTimer>
+#include<QLineEdit>
+#include<QRadioButton>
+#include "radiobutton.h"
 //bool timerIsRunning = false;
 //bool timercountIsRunning=false;
 PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
@@ -44,6 +47,57 @@ void PanelPropertyEditorDialog::editInt(const QString &propName, const int &valu
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
 
     //第二列
+    if(propName==tr("Number Setting"))
+    {
+        auto spinBox=new QSpinBox(ui->tableWidget);
+        spinBox->setMaximum(maximum);
+        spinBox->setMinimum(minimum);
+        spinBox->setSingleStep(singleStep);
+        spinBox->setValue(value);
+        connect(spinBox,QOverload<int>::of(&QSpinBox::valueChanged),[=](int boxValue)
+        {
+            auto tmp=propName;
+            mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),boxValue);
+
+                int currentRowCount = ui->tableWidget->rowCount();
+                int minRowCount = 11;
+                if (currentRowCount > minRowCount + boxValue)
+                {
+                        for (int i = 0; i < currentRowCount - (minRowCount + boxValue); ++i) {
+                            ui->tableWidget->removeRow(currentRowCount - 1);
+                            --currentRowCount;
+                        }
+                 }
+                 else if (currentRowCount < minRowCount + boxValue)
+                   {// 根据新的boxValue添加新行
+                   for (int i = currentRowCount; i < minRowCount + boxValue; ++i)
+                   {
+                       int row = ui->tableWidget->rowCount();
+                       ui->tableWidget->insertRow(row);
+
+                       // 第一列：添加RadioButton
+
+                       auto *radioButton = new QTableWidgetItem(QString("RadioButton %1").arg(i-minRowCount + 1));
+                       radioButton->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+                       radioButton->setBackground(QBrush(QColor(230, 230, 230)));
+                       ui->tableWidget->setItem(row, 0, radioButton);
+
+                       // 第二列：添加LineEdit用于输入
+                       QLineEdit *lineEdit = new QLineEdit(ui->tableWidget);
+                       ui->tableWidget->setCellWidget(row, 1, lineEdit);
+
+                       connect(lineEdit, &QLineEdit::textChanged, [=](const QString &text)
+                       {
+                          RadioButton* bt=qobject_cast<RadioButton*>(mp_module.data()) ;
+                          bt->setRValue(row-minRowCount+1,text);
+                       });
+                   }
+                  }
+        });
+        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,spinBox);
+    }
+    else
+    {
     auto spinBox=new QSpinBox(ui->tableWidget);
     spinBox->setMaximum(maximum);
     spinBox->setMinimum(minimum);
@@ -55,6 +109,30 @@ void PanelPropertyEditorDialog::editInt(const QString &propName, const int &valu
         mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),boxValue);
     });
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,spinBox);
+    }
+}
+
+void PanelPropertyEditorDialog::editLineEdit(const QString &propName, const QString &value)
+{
+    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
+    //第一列
+    auto propItem=new QTableWidgetItem(propName);
+    propItem->setData(Qt::UserRole,propName);
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
+    //第二列
+    auto lineEdit = new QLineEdit(ui->tableWidget);
+    lineEdit->setText(value);
+    int row = ui->tableWidget->rowCount();
+    int minRowCount = 11;
+    connect(lineEdit, &QLineEdit::textChanged, [=](const QString &text)
+    {
+       RadioButton* bt=qobject_cast<RadioButton*>(mp_module.data()) ;
+       bt->setRValue(row-minRowCount,text);
+    });
+    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,lineEdit);
+
 }
 
 void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &value,bool displayOnly)
@@ -112,29 +190,75 @@ void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &
 //        });
 //        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,transparencySlider);
 //    }
-    else if(propName==tr("CurrentTime"))
+    else if(propName==tr("Mode group"))
     {
-        auto timeButton=new QPushButton(tr("display"),ui->tableWidget);
-        connect(timeButton,&QPushButton::clicked,[this,propName]()
+        auto modegroup=new QComboBox(ui->tableWidget);
+        modegroup->addItem("CurrentTime", 1);
+        modegroup->addItem("Timer", 2);
+        modegroup->addItem("Timing",3);
+        QString propertyName = propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data();
+        int currentValue = mp_module->property(propertyName.toStdString().c_str()).toInt();
+        modegroup->setCurrentIndex(currentValue - 1); // 索引从0开始，数据从1开始
+        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount() - 1, 1, modegroup);
+        connect(modegroup, QOverload<int>::of(&QComboBox::currentIndexChanged), [=](int curIndex)
         {
-            auto tmp=propName;
-            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),1);
+            mp_module->setProperty(propertyName.toStdString().c_str(), curIndex + 1);
+            if (curIndex == 2) { // Timing被选中
+                       int rowCount = ui->tableWidget->rowCount();
+                       // 假设我们想在最后一行之前插入新行
+                       // 但首先检查这些行是否已经存在
+                       bool startRowExists = false;
+                       bool endRowExists = false;
+                       for (int i = 0; i < rowCount; ++i) {
+                           if (ui->tableWidget->item(i, 0) && ui->tableWidget->item(i, 0)->text() == tr("延迟开始")) {
+                               startRowExists = true;
+                           }
+                           if (ui->tableWidget->item(i, 0) && ui->tableWidget->item(i, 0)->text() == tr("延迟结束")) {
+                               endRowExists = true;
+                           }
+                       }
+
+                       // 如果这些行不存在，则添加它们
+                       if (!startRowExists) {
+                           ui->tableWidget->insertRow(rowCount); // 在最后一行之前插入
+                           QTableWidgetItem *startLabel = new QTableWidgetItem(tr("延迟开始"));
+                           ui->tableWidget->setItem(rowCount - 2, 0, startLabel);
+                           QLineEdit *startTimeEdit = new QLineEdit(ui->tableWidget);
+                           ui->tableWidget->setCellWidget(rowCount - 2, 1, startTimeEdit);
+                       }
+                       if (!endRowExists) {
+                           ui->tableWidget->insertRow(rowCount); // 现在是在新的最后一行插入
+                           QTableWidgetItem *endLabel = new QTableWidgetItem(tr("延迟结束"));
+                           ui->tableWidget->setItem(rowCount - 1, 0, endLabel);
+                           QLineEdit *endTimeEdit = new QLineEdit(ui->tableWidget);
+                           ui->tableWidget->setCellWidget(rowCount - 1, 1, endTimeEdit);
+                       }
+                   }
         });
-
-        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,timeButton);
-
     }
-    else if(propName==tr("Timer"))
-    {
-        auto timerButton=new QPushButton(tr("Start/Stop"),ui->tableWidget);
-        connect(timerButton,&QPushButton::clicked,[=]()
-        {
-            auto tmp=propName;
-            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),1);
-        });
+//    else if(propName==tr("CurrentTime"))
+//    {
+//        auto timeButton=new QPushButton(tr("display"),ui->tableWidget);
+//        connect(timeButton,&QPushButton::clicked,[this,propName]()
+//        {
+//            auto tmp=propName;
+//            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),1);
+//        });
 
-        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,timerButton);
-    }
+//        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,timeButton);
+
+//    }
+//    else if(propName==tr("Timer"))
+//    {
+//        auto timerButton=new QPushButton(tr("Start/Stop"),ui->tableWidget);
+//        connect(timerButton,&QPushButton::clicked,[=]()
+//        {
+//            auto tmp=propName;
+//            mp_module->setProperty(tmp.remove(' ').toLatin1().data(),1);
+//        });
+
+//        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,timerButton);
+//    }
     else if(propName==tr("Display Only"))
     {
         auto comboBox=new QComboBox(ui->tableWidget);
@@ -143,7 +267,7 @@ void PanelPropertyEditorDialog::editStr(const QString &propName, const QString &
         QString propertyName = propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data();
         bool currentValue = mp_module->property(propertyName.toStdString().c_str()).toBool();
         // 根据当前值设置QComboBox的当前索引
-        int currentIndex = currentValue ? 0 : 1; // "true" 对应索引 0, "false" 对应索引 1
+        int currentIndex = currentValue ? 1 : 0; // "true" 对应索引 0, "false" 对应索引 1
         comboBox->setCurrentIndex(currentIndex);
         connect(comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),[=](int curIndex)
         {
@@ -223,8 +347,10 @@ void PanelPropertyEditorDialog::editEnum(const QString &propName, const QString 
     {
         mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),
                                comboBox->itemData(curIndex).toInt());
-    }); 
+    });
 }
+
+
 
 void PanelPropertyEditorDialog::insertSplitLine(const QString &lineName)
 {

@@ -24,3 +24,22 @@ void signalInfo::printSignalInfo()
      <<"defaultText:"<<defaultText;
 }
 
+QString color2rgb(const QColor &color, const QString &colorFormat)
+{
+    if (colorFormat == "rgba")
+    {
+        return QString("rgba(%1,%2,%3,%4)")
+                .arg(color.red())
+                .arg(color.green())
+                .arg(color.blue())
+                .arg(color.alpha());
+    }
+    else if (colorFormat == "rgb")
+    {
+        return QString("rgb(%1,%2,%3)")
+                .arg(color.red())
+                .arg(color.green())
+                .arg(color.blue());
+    }
+    return color.name();
+}

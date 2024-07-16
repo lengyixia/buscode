@@ -5,6 +5,8 @@
 #include"GlobalDefine.h"
 #include"panelsiganaldisplaydialog.h"
 #include"channel.h"
+#include <QLabel>
+#include <QVBoxLayout>
 #include <QDebug>
 
 #include <QWidget>
@@ -153,6 +155,8 @@ class LEDButton : public PanelWidgetBase
     Q_PROPERTY(int green READ GetColorGreen WRITE GreenBand)
     Q_PROPERTY(int gray READ GetColorGray WRITE GrayBand)
     Q_PROPERTY(int black READ GetColorBlack WRITE BlackBand)
+    Q_PROPERTY(int ShapeStyle WRITE gettLightShape WRITE setLightShape)
+    Q_PROPERTY(int BorderShape WRITE getBorderShape WRITE setBorderShape)
 
 public:
     explicit LEDButton(QWidget *parent = 0);
@@ -184,8 +188,15 @@ public:
     {
         return m_black;
     }
+    int gettLightShape() const
+    {
+        return ShapeStyle;
+    }
 
     void setvalue(const SigValueInfo&sigvalue) override;
+    virtual void loadCfg(const PAttriArray &attri) override;
+    virtual void saveCfg(PAttriArray& attri) override;
+
 public slots:
     void RedBand(int red);
     void YellowBand(int yellow);
@@ -193,6 +204,10 @@ public slots:
     void GreenBand(int green);
     void GrayBand(int gray);
     void BlackBand(int black);
+
+    void setLightShape(int Style);
+
+    void setBorderShape(int BorderShape);
 
 private slots:
 
@@ -208,11 +223,15 @@ private:
     Ui::LEDButton *ui;
     int type;
     Lightbutton *m_light = nullptr;
+    QLabel *m_label = nullptr;
     static int sm_widgetCount;
 
     QStringList colorNameList = {"yellow","red","blue","green","gray","black"};
     QList<QColor> colorList = { QColor("yellow"), QColor("red"), QColor("blue"), QColor("green"), QColor("gray"), QColor("black")};
     QMap<QString,QString> colorBand;  //<颜色，值描述>
+    QMap<QString,int> colorBandNum;
+    QMap<QString,int> shape={{tr("circle"),0},{tr("rectangle"),1}};
+    QMap<QString,int> borderShape={{tr("border"),0},{tr("no border"),1}};
 
     int m_red;
     int m_yellow;
@@ -220,6 +239,8 @@ private:
     int m_green;
     int m_gray;
     int m_black;
+    int ShapeStyle;
+    int m_BorderShape;
 };
 
 

@@ -49,11 +49,13 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
 
         if(sigInfo.m_valueList.empty())
         {
+            sigInfo.type = signalType::signalContinuous;
             QString tmp = QString::number(defaultValue, 'f', 6);
             sigInfo.m_valueList.append(tmp);
         }
         else
         {
+            sigInfo.type = signalType::signalDiscrete;
             sigInfo.defaultText = sig->getValueDescriptionText(defaultValue);
         }
     };
@@ -86,6 +88,31 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
     }
 
     return;
+}
+
+void PanelSiganalDisplayDialog::fillsigGroupInfo(QMap<QString, QList<signalInfo> > &sigGroup,QString groupName ,QString vname, quint32 id)
+{
+    if(vname.contains("CAN"))
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vname);
+        if(!network)
+            return;
+
+        auto sig = network->findSigGroupByName(groupName);
+        if(!sig)
+            return;
+
+        signalInfo tmp;
+        for(auto signal : sig->signal)
+        {
+            fillSignalInfo(tmp,vname,signal,id);
+            sigGroup[groupName].append(tmp);
+        }
+    }
+    else if (vname.contains("FlexRay"))
+    {
+        //待flexray功能实现后再进行编写。
+    }
 }
 
 void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(signalType type)

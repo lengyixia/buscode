@@ -12,7 +12,8 @@ StaticText::StaticText(QWidget *parent) :
     auto name=tr("StaticText")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::StaticText,signalType::noSiganl);
+    setModuleType(ItemType::StaticText,signalType::noSiganl,component::Display);
+    ui->label->setCursor(Qt::ArrowCursor);
 }
 
 StaticText::~StaticText()
@@ -115,6 +116,7 @@ void StaticText::updateLabel()
 void StaticText::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
+    editor->insertSplitLine(tr("Module Setting"));
     editor->editFont(tr("Text Font"),getTextFont());
     editor->editColor(tr("Background Color"),m_backgroundColor);
     editor->editEnum(tr("Text Align"),tr("Left"),QMap<QString,int>{{tr("Left"),1},{tr("Right"),2},{tr("Horizontal Center"),4}});

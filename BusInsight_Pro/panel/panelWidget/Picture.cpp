@@ -13,22 +13,30 @@ Picture::Picture(QWidget *parent) :
     ui->setupUi(this);
     ++sm_widgetCount;
 
-    PanelWidgetBase::setModuleName(tr("Picture"));
-    PanelWidgetBase::setText(tr("Picture")+QString::number(sm_widgetCount));
+//    PanelWidgetBase::setModuleName(tr("Picture"));
+//    PanelWidgetBase::setText(tr("Picture")+QString::number(sm_widgetCount));
 
     auto name=tr("Picture")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::Picture,signalType::noSiganl);
+    setModuleType(ItemType::Picture,signalType::noSiganl,component::nothing);
 
     ui->label->setScaledContents(true);//保证比例
-    ui->groupBox->setTitle(getText());
+    //ui->groupBox->setTitle(getText());
 }
 
 void Picture::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    //ui->groupBox->setTitle(text);
     PanelWidgetBase::setText(text);
+}
+
+void Picture::setTextColor(const QColor &color)
+{
+    PanelWidgetBase::setTextColor(color);
+    auto palette=ui->label->palette();
+    palette.setColor(QPalette::WindowText,color);
+    ui->label->setPalette(palette);
 }
 
 Picture::~Picture()

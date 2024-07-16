@@ -6,7 +6,7 @@
 #include"utils.h"
 #include"DropableGraphicsView.h"//加了会编译报错
 #include<QTimer>
-#include<QWidget>
+#include<QFrame>
 #include<QPointer>
 #include<QMouseEvent>
 #include<QMenu>
@@ -14,7 +14,7 @@
 
 using namespace WizbusPorject;
 class PanelPropertyEditorDialog;
-class PanelWidgetBase: public QWidget
+class PanelWidgetBase: public QFrame
 {
     Q_OBJECT
     Q_PROPERTY(QString ModuleName READ getModuleName WRITE setModuleName MEMBER m_moduleName)
@@ -22,6 +22,8 @@ class PanelWidgetBase: public QWidget
     Q_PROPERTY(QColor TextColor READ getTextColor WRITE setTextColor MEMBER m_textColor)
     Q_PROPERTY(int Width READ getWidth WRITE setWidth)
     Q_PROPERTY(int Height READ getHeight WRITE setHeight)
+    Q_PROPERTY(int EnterBorderWidth WRITE setEnterBorderWidth)
+    Q_PROPERTY(int LeaveBorderWidth WRITE setLeaveBorderWidth)
 
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
@@ -32,13 +34,14 @@ public:
     int getWidth() const{return width();}
     int getHeight() const{return height();}
     signalInfo getSigInfo() {return m_sig;}
+    QString getSignalGroupName();
+    QString getSignalGroupVname();
     void setSigInfo(signalInfo sig) {m_sig = sig;}
     bool operator==(const PanelWidgetBase &item);
-    /// @date: 2024.07.03 change by mahg
-    /// @brief:把参数写入到配置文件
     virtual void loadCfg(const PAttriArray &attri);
     virtual void saveCfg(PAttriArray& attri);
-
+    ItemType getItemType(){return m_ItemType;}
+    component getComType(){return m_type;}
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -46,36 +49,67 @@ public slots:
     virtual void setTextColor(const QColor &textColor){m_textColor = textColor;}
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
-    virtual void setvalue(const SigValueInfo&){}
+    virtual void setvalue(const SigValueInfo &signal){}
+    virtual void setEditMode(bool mode){};
+    void setEnterBorderWidth(int enterBorderWidth);
+    void setLeaveBorderWidth(int leaveBorderWidth);
 
 private slots:
     void openPanelSiganelSelect();
+    void refreshEdit(){addPropToEditor((PanelPropertyEditorDialog *)sender());};
 
 private:
-    bool m_isMousePress=false;
-    QPoint m_mousePoint;//鼠标当前位置点
     //property data
     QString m_moduleName;
     QString m_text;
-    QColor m_textColor;
+    QColor m_textColor=QColor(Qt::black);
     ItemType m_ItemType;
     signalType m_signalType;
+    component m_type;
+    bool m_hasMenu=false;
+    bool m_isFilterInstalled=false;
+    bool m_isResize=false;
+    bool m_isArrow=true;
+    //拉伸相关
+    QRectF rectRight;               //右侧区域
+    QRectF rectBottom;              //下侧区域
+    QRectF rectRightBottom;         //右下侧区域
+    int pointSize=10;                  //描点的尺寸
+    int rectX, rectY, rectW, rectH; //窗体坐标+宽高
+    QPoint lastPos;                 //鼠标按下处坐标
+    bool pressedRightBottom=false;         //鼠标按下右下侧
+    bool pressedRight;              //鼠标按下右侧
+    bool pressedBottom;             //鼠标按下下侧
+    bool m_isMousePress=false;
+    QPoint m_mousePoint;//鼠标当前位置点
+
+    void setFrameWidth(int width);
 
 protected:
     signalInfo m_sig;
     QMap<QString,QList<signalInfo>> m_groupBox;
-    virtual void mouseMoveEvent(QMouseEvent *event) ;
-    virtual void mousePressEvent(QMouseEvent *event) ;
-    virtual void mouseReleaseEvent(QMouseEvent *event) ;
+    bool m_isEditMode=false;
+    int m_enterBorderWidth=1;//派生类构造函数里重新赋值可改变默认边框
+    int m_leaveBorderWidth=0;
+    virtual void mouseMoveEvent(QMouseEvent *event) override;
+    virtual void mousePressEvent(QMouseEvent *event) override;
+    virtual void mouseReleaseEvent(QMouseEvent *event) override;
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
-    virtual void updateAppearanceBySignal(const signalInfo &signal);
-
-    void setModuleType(ItemType type,signalType sigSelectType);
+    virtual void updateAppearanceBySignal(const signalInfo &signal){};
+    void setModuleType(ItemType type,signalType sigSelectType,component);
+    void enterEvent(QEvent *event) override;
+    void leaveEvent(QEvent *event) override;
+    virtual void customInstallFilter(bool install){};
+    void resizeEvent(QResizeEvent *event) override;
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item);
     void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
     void signalBand(const QString &chnName,const QString &idstr,const QString &signame,PanelWidgetBase* item);
-    void sigSendBand(const QString &chnName,quint32 id);
+    void sigSendBand(const QString &chnName,quint32 id,const QString &signalName);
+    void deleSigHasBand(const QString &chnName,quint32 id,const QString &signalName);
+
+    //clock组件使用的信号
+    void StartSendData(bool);
 };
 

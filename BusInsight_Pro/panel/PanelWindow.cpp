@@ -11,6 +11,8 @@ PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
 
     initToolBar();
     initDockWidget();
+
+    connect(ui->graphicsView_panel,&DropableGraphicsView::StopchangePicture,this,&PanelWindow::StopchangePicture);
 }
 
 PanelWindow::~PanelWindow()
@@ -50,6 +52,19 @@ void PanelWindow::initDockWidget()
     ui->treeWidget->topLevelItem(0)->insertChild(0,groupBoxItem);
     auto button=new QTreeWidgetItem(QStringList()<<tr("Button"),(int)ItemType::Button);
     ui->treeWidget->topLevelItem(0)->insertChild(0,button);
+    auto spinbox=new QTreeWidgetItem(QStringList()<<tr("SpinBox"),(int)ItemType::SpinBox);
+    ui->treeWidget->topLevelItem(0)->insertChild(0,spinbox);
+    auto doubleSpinBox = new QTreeWidgetItem(QStringList()<<tr("DoubleSpinBox"),(int)ItemType::DoubleSpinBox);
+    ui->treeWidget->topLevelItem(0)->insertChild(0,doubleSpinBox);
+
+    auto checkbox=new QTreeWidgetItem(QStringList()<<tr("Check Box"),(int)ItemType::CheckBox);
+    ui->treeWidget->topLevelItem(0)->insertChild(0,checkbox);
+    auto radiobutton=new QTreeWidgetItem(QStringList()<<tr("Radio Button"),(int)ItemType::RadioButton);
+    ui->treeWidget->topLevelItem(0)->insertChild(0,radiobutton);
+
+    auto trackBar = new QTreeWidgetItem(QStringList()<<tr("TrackBar"),(int)ItemType::TrackBar);
+    ui->treeWidget->topLevelItem(0)->insertChild(0,trackBar);
+
 
     //display only module
     auto progressBarItem=new QTreeWidgetItem(QStringList()<<tr("Progress Bar"),(int)ItemType::ProgressBar);
@@ -76,12 +91,23 @@ void PanelWindow::initDockWidget()
     auto clockcontrol=new QTreeWidgetItem(QStringList()<<tr("Clock"),(int)ItemType::Clock);
     ui->treeWidget->topLevelItem(1)->insertChild(0,clockcontrol);
 
-    auto checkbox=new QTreeWidgetItem(QStringList()<<tr("Check Box"),(int)ItemType::CheckBox);
-    ui->treeWidget->topLevelItem(1)->insertChild(0,checkbox);
 
     auto textEditor=new QTreeWidgetItem(QStringList()<<tr("TextEditor"),(int)ItemType::TextEditor);
     ui->treeWidget->topLevelItem(1)->insertChild(0,textEditor);
 
+//    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("MediaPlayer"),(int)ItemType::MediaPlayer);
+//    ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
+
+    auto itemWidth=ui->treeWidget->width();
+    auto itemHeight=30;
+    for(int i=0;i!=ui->treeWidget->topLevelItem(0)->childCount();++i)
+    {
+        ui->treeWidget->topLevelItem(0)->child(i)->setSizeHint(0,QSize(itemWidth,itemHeight));
+    }
+    for(int i=0;i!=ui->treeWidget->topLevelItem(1)->childCount();++i)
+    {
+        ui->treeWidget->topLevelItem(1)->child(i)->setSizeHint(0,QSize(itemWidth,itemHeight));
+    }
     ui->treeWidget->expandAll();
 }
 
@@ -112,12 +138,14 @@ void PanelWindow::on_action_Start_triggered()
     if(m_running)
     {
         startFunc();
+        //ui->graphicsView_panel->setInteractive(false);
         ui->action_Start->setToolTip("Stop");
         ui->action_Start->setIcon(QIcon(":/resource/trace/stop.png"));
     }
     else
     {
         stopFunc();
+        //ui->graphicsView_panel->setInteractive(true);
         ui->action_Start->setToolTip("Start");
         ui->action_Start->setIcon(QIcon(":/resource/trace/start.png"));
     }
@@ -143,4 +171,19 @@ void PanelWindow::on_action_hide_triggered()
         ui->action_hide->setIcon(QIcon(":/resource/monitorpage/hide.png"));
     }
     m_showing = !m_showing;
+}
+
+void PanelWindow::on_action_Start_toggled(bool arg1)
+{
+
+}
+
+void PanelWindow::on_action_Start_changed()
+{
+
+}
+
+void PanelWindow::StopchangePicture()
+{
+    on_action_Start_triggered();
 }

@@ -1,6 +1,7 @@
 #include "checkbox.h"
 #include "ui_checkbox.h"
-
+#include<QMouseEvent>
+#include<QMenu>
 int CheckBox::sm_widgetCount=-1;
 CheckBox::CheckBox(QWidget *parent) :
     PanelWidgetBase(parent),

@@ -18,6 +18,7 @@ public:
     signalInfo getAllSignalInfo(const Channel &chn);
 
     void fillSignalInfo(signalInfo &sigInfo,QString vname, QString signame, quint32 id);
+    void fillsigGroupInfo(QMap<QString,QList<signalInfo>> &sigGroup,QString groupName,QString vname, quint32 id);
 
     void showEsPanelSiganelDisDialog(signalType type);
     void setItemsVisibility(int column, bool visible, QString visibleName);

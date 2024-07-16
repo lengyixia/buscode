@@ -11,15 +11,23 @@ AnalogGauge::AnalogGauge(QWidget *parent) :
     ui->widget->setValue(150);
 
     ++sm_widgetCount;
-    auto name=tr("Analog Gauge")+QString::number(sm_widgetCount);
+    auto name=tr("AnalogGauge")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::AnalogGauge,signalType::signalAll);
-    ui->groupBox->setTitle(name);
+    setModuleType(ItemType::AnalogGauge,signalType::signalAll,component::Display);
+    ui->widget->setTitle(name);
+
+    ui->widget->setCursor(Qt::ArrowCursor);
+    ui->widget->setAnimation(true);
+    m_enterBorderWidth=1;
+    m_leaveBorderWidth=0;
+    //connect(&m_testTimer,&QTimer::timeout,[&](){sabug<<objectName()<<pos();});
+    //m_testTimer.start(1000);
 }
 
 AnalogGauge::~AnalogGauge()
 {
+    sabug;
     delete ui;
 }
 
@@ -30,16 +38,14 @@ QColor AnalogGauge::getIndicatorColor() const
 
 void AnalogGauge::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    ui->widget->setTitle(text);
     PanelWidgetBase::setText(text);
 }
 
 void AnalogGauge::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->groupBox->palette();
-    palette.setColor(QPalette::WindowText,color);
-    ui->groupBox->setPalette(palette);
+    ui->widget->setTitleColor(color);
 }
 
 void AnalogGauge::loadCfg(const PAttriArray &attri)
@@ -93,6 +99,7 @@ int AnalogGauge::getScaleAngle() const
 void AnalogGauge::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
+    editor->insertSplitLine(tr("Module Setting"));
     if(!m_sig.m_sigName.isEmpty())
     {
         editor->editDouble(tr("Lower Range"),ui->widget->getLowerRange(),1,m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
@@ -100,10 +107,10 @@ void AnalogGauge::addPropToEditor(PanelPropertyEditorDialog *editor)
     }
     else
     {
-        editor->editInt(tr("Lower Range"),ui->widget->getLowerRange(),1,20,60);
-        editor->editInt(tr("Upper Range"),ui->widget->getUpperRange(),1,20,60);
+        editor->editInt(tr("Lower Range"),ui->widget->getLowerRange(),1,0,60);
+        editor->editInt(tr("Upper Range"),ui->widget->getUpperRange(),1,200,300);
     }
-    editor->editInt(tr("Scale Angle"),getScaleAngle(),10,0,360);
+    editor->editInt(tr("Scale Angle"),getScaleAngle(),10,0,270);
     editor->editColor(tr("Indicator Color"),getIndicatorColor());
 }
 
@@ -119,4 +126,9 @@ void AnalogGauge::setvalue(const SigValueInfo &value)
 {
     ui->widget->setValue(value.phyValue);
     ui->widget->setUnit(value.unit);
+}
+
+void AnalogGauge::customInstallFilter(bool install)
+{
+
 }

@@ -25,9 +25,6 @@ Gauge::Gauge(QWidget *parent) : QWidget(parent)
     scaleColor = QColor(10, 10, 10);
     textColor = QColor(250, 250, 250);
     titleColor = QColor(50, 50, 50);
-
-    title = "";
-
     showOverlay = true;
     overlayColor = QColor(255, 255, 255, 60);
 
@@ -57,9 +54,9 @@ void Gauge::paintEvent(QPaintEvent *)
 
     //绘制准备工作,启用反锯齿,平移坐标轴中心,等比例缩放
     QPainter painter(this);
-    painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     painter.translate(width / 2, height / 2);
     painter.scale(side / 200.0, side / 200.0);
+
 
     //绘制当前值及剩余值圆弧
     drawArc(&painter);
@@ -97,6 +94,7 @@ void Gauge::drawArc(QPainter *painter)
     int radius = 99;
     painter->save();
     painter->setBrush(Qt::NoBrush);
+
     painter->rotate(90);
     //绘制圆弧方法绘制圆环
     int penWidth = 10;
@@ -307,13 +305,20 @@ void Gauge::drawValue(QPainter *painter)
     painter->setPen(textColor);
 
     QFont font;
-    font.setPixelSize(10);
+    font.setPixelSize(15);
     painter->setFont(font);
 
     QRectF textRect(-radius, -radius, radius * 2, radius * 2);
     QString strValue = QString::number(currentValue, 'f', 0);
-    painter->drawText(textRect, Qt::AlignCenter, m_unit);
-
+    painter->drawText(textRect, Qt::AlignCenter, strValue);
+    painter->restore();
+    painter->save();
+    auto font0=painter->font();
+    font0.setPixelSize(15);
+    font0.setBold(true);
+    painter->setFont(font0);
+    painter->setPen(m_unitColor);
+    painter->drawText(QRectF(-radius, -radius, radius * 2, (radius * 2)-50),Qt::AlignBottom|Qt::AlignHCenter,m_unit);
     painter->restore();
 }
 
@@ -328,11 +333,11 @@ void Gauge::drawTitle(QPainter *painter)
     painter->setPen(titleColor);
 
     QFont font;
-    font.setPixelSize(13);
+    font.setPixelSize(12);
     painter->setFont(font);
 
-    QRectF titleRect(-radius, 30, radius * 2, radius - 30);
-    painter->drawText(titleRect, Qt::AlignCenter, title);
+    QRectF titleRect(-radius, 30, radius * 2, radius - 45);
+    painter->drawText(titleRect, Qt::AlignHCenter|Qt::AlignBottom, title);
 
     painter->restore();
 }

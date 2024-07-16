@@ -14,6 +14,7 @@ class Lcd : public PanelWidgetBase
 public:
     explicit Lcd(QWidget *parent = nullptr);
     void setText(const QString &text) override;
+    void setTextColor(const QColor &color) override;
     ~Lcd();
 //    int getdigit() const
 //    {
@@ -43,8 +44,10 @@ public:
 private:
     Ui::Lcd *ui;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
+    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     static int sm_widgetCount;
-    int m_decimalPlace=8;
+    int m_decimalPlace=4;
+    QString m_un;
     double m_pi;
     void setvalue(const SigValueInfo& value) override;
 //    int m_digitnumber=5;

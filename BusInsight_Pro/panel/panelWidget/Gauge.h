@@ -105,7 +105,7 @@ private:
     QColor textColor;               //文字颜色
     QColor titleColor;              //标题颜色
 
-    QString title;                  //仪表盘标题
+    QString title="lalallllllllllllllllllllllllllllllllllllffffffffffffffffffffffffffffffffllll";                  //仪表盘标题
 
     bool showOverlay;               //显示遮罩层
     QColor overlayColor;            //遮罩层颜色
@@ -116,6 +116,7 @@ private:
     double currentValue;            //当前值
     QTimer *timer;                  //定时器绘制动画
     QString m_unit="";
+    QColor m_unitColor=QColor(Qt::black);
 
 public:
     double getMinValue()            const;

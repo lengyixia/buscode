@@ -1,0 +1,15 @@
+<RCC>
+    <qresource prefix="/">
+        <file>ICON/likeRed.png</file>
+        <file>ICON/play-once.png</file>
+        <file>ICON/dislike-two.png</file>
+        <file>ICON/full-screen-one.png</file>
+        <file>ICON/shuffle-one.png</file>
+        <file>ICON/like.png</file>
+        <file>ICON/play-cycle.png</file>
+        <file>ICON/loop-once.png</file>
+        <file>ICON/music-list.png</file>
+        <file>ICON/music.png</file>
+        <file>ICON/openproject.png</file>
+    </qresource>
+</RCC>

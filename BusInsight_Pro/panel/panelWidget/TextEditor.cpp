@@ -11,7 +11,11 @@ TextEditor::TextEditor(QWidget *parent) :
     auto name=tr("TextEditor")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::TextEditor,signalType::noSiganl);
+    setBackgroundColor(DYColor);
+    m_enterBorderWidth=2;
+    m_leaveBorderWidth=1;
+    ui->label->setStyleSheet("border:none;");
+    setModuleType(ItemType::TextEditor,signalType::noSiganl,component::Display);
 }
 
 TextEditor::~TextEditor()
@@ -21,19 +25,20 @@ TextEditor::~TextEditor()
 
 void TextEditor::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
     PanelWidgetBase::setText(text);
+    ui->label->setText(text);
 }
 
 void TextEditor::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->groupBox->palette();
+    ui->textEdit->setStyleSheet("color:"+color2rgb(color)+";"+"border:none;background-color:transparent;");
+    //ui->textEdit->setTextColor(color);
+    auto palette=ui->label->palette();
     palette.setColor(QPalette::WindowText,color);
-    ui->groupBox->setPalette(palette);
-    ui->textEdit->setTextColor(color);
-    //ui->textEdit->repaint();
-
+    //ui->textEdit->setPalette(palette);
+    ui->label->setPalette(palette);
+    update();
 }
 
 void TextEditor::setDisplayMode(const bool displayMode)
@@ -60,15 +65,34 @@ void TextEditor::setAddMode(const bool addMode)
 
 void TextEditor::setBackgroundColor(const QColor &backgroundColor)
 {
-   // ui->textEdit->setTextBackgroundColor(backgroundColor);
     m_backgroundColor = backgroundColor;
-
+    ui->label->setStyleSheet("background-color:"+color2rgb(backgroundColor)+";");
 }
 
 void TextEditor::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
+    editor->insertSplitLine(tr("Module Setting"));
     // editor->editColor(tr("Background Color"),m_backgroundColor);
     editor->editBool(tr("Display Mode"),true,tr("Line Wrap"),tr("No Wrap"));
     editor->editBool(tr("Add Mode"),true,tr("Append"),tr("Truncate"));
+}
+
+void TextEditor::customInstallFilter(bool install)
+{
+    Q_UNUSED(install);
+    //    if(install)
+    //    {
+    //        ui->textEdit->installEventFilter(this);
+    //    }
+    //    else
+    //    {
+    //        ui->textEdit->removeEventFilter(this);
+    //    }
+}
+
+bool TextEditor::eventFilter(QObject *watched, QEvent *event)
+{
+    PanelWidgetBase::event(event);
+    return false;
 }

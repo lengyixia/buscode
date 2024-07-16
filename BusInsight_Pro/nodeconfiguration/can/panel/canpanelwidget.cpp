@@ -105,11 +105,11 @@ void CanPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
     PanelSignalForm *sigForm = nullptr;
     if(sigInfo.m_valueList.size()==1)
     {
-        sigForm = new PanelSignalForm(SignalContinuous,sigInfo,nullptr,tmp);
+//        sigForm = new PanelSignalForm(SignalContinuous,sigInfo,nullptr,tmp);
     }
     else
     {
-        sigForm = new PanelSignalForm(SignalDiscrete,sigInfo,nullptr,defaultText,defaultText);
+//        sigForm = new PanelSignalForm(SignalDiscrete,sigInfo,nullptr,defaultText,defaultText);
     }
     if(!customName.isEmpty()) sigForm->setCustomName(customName);
     addItem(sigForm);

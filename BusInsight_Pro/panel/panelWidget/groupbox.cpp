@@ -20,7 +20,7 @@ GroupBox::GroupBox(QWidget *parent) :
     auto name=(tr("GroupBox")+QString::number(sm_widgetCount));
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::GroupBox,signalType::signalGroup);
+    setModuleType(ItemType::GroupBox,signalType::signalGroup,component::SendData);
 }
 
 GroupBox::~GroupBox()
@@ -41,6 +41,11 @@ QColor GroupBox::getBackgroundColor() const
 QFont GroupBox::getTextFont() const
 {
     return ui->groupBox->font();
+}
+
+void GroupBox::updateAppearanceBySignal(const signalInfo &)
+{
+    addItemToGroupBox();
 }
 
 void GroupBox::addItem(PanelSignalForm *psf)
@@ -83,29 +88,21 @@ void GroupBox::addItemToGroupBox()
         PanelSignalForm *sigForm = nullptr;
         for(auto item : itemList)
         {
-            SignalInfo sigInfo;
             vname = item.m_vname;
             id = item.m_msgId;
-            sigInfo.m_msgId = item.m_msgId;
-            sigInfo.m_vname = item.m_vname;
-            sigInfo.m_sigName = item.m_sigName;
-            sigInfo.m_valueList = item.m_valueList;
-            sigInfo.m_unit = item.m_unit;
-            sigInfo.m_minPhyValue = item.m_minPhyValue;
-            sigInfo.m_maxPhyValue = item.m_maxPhyValue;
             QString tmp = item.defaultText;
             if(item.m_valueList.size() == 1)
             {
-                sigForm = new PanelSignalForm(SignalType::SignalContinuous,sigInfo,nullptr,tmp);
+                sigForm = new PanelSignalForm(SignalType::SignalContinuous,item,nullptr,tmp);
             }
             else
             {
-                sigForm = new PanelSignalForm(SignalType::SignalDiscrete,sigInfo,nullptr,item.defaultText,item.defaultText);
+                sigForm = new PanelSignalForm(SignalType::SignalDiscrete,item,nullptr,item.defaultText,item.defaultText);
             }
             addItem(sigForm);
         }
         //一个信号组为同一帧信号
-        emit sigSendBand(vname,id);
+        emit sigSendBand(vname,id,m_groupBox.keys().first());
     }
 }
 
@@ -123,4 +120,23 @@ void GroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 
     removeAllItems();
     addItemToGroupBox();
+}
+
+void GroupBox::customInstallFilter(bool install)
+{
+    if(install)
+    {
+        ui->groupBox->installEventFilter(this);
+    }
+    else
+    {
+        ui->groupBox->removeEventFilter(this);
+    }
+}
+
+bool GroupBox::eventFilter(QObject *watched, QEvent *event)
+{
+    Q_UNUSED(watched)
+    PanelWidgetBase::event(event);
+    return false;
 }

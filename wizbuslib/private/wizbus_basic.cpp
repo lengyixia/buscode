@@ -515,7 +515,7 @@ int wbGetCycleMsgE2EOptionInHw(const wb_int8_t *chnName, wb_int16_t index, wb_ui
         repsonse.erase(repsonse.end()-2,repsonse.end());
         repsonse.erase(repsonse.begin(),repsonse.begin()+3);
 
-        *enable=repsonse.at(0);
+        *enable=repsonse.at(1);
     }
     return ret;
 

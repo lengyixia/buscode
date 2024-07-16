@@ -8,16 +8,26 @@ CheckBox::CheckBox(QWidget *parent) :
 {
     ui->setupUi(this);
     ++sm_widgetCount;
-    PanelWidgetBase::setModuleName(tr("LCDDateTime"));
-    PanelWidgetBase::setText(tr("CheckBox")+QString::number(sm_widgetCount));
-    ui->groupBox->setTitle(getText());
+    auto name=tr("CheckBox")+QString::number(sm_widgetCount);
+    setModuleName(name);
+    setText(name);
+    setModuleType(ItemType::CheckBox,signalType::signalAll,component::SendData);
+    ui->checkBox->setCursor(Qt::ArrowCursor);
     connect(ui->checkBox,&QCheckBox::stateChanged,this,&CheckBox::CheckBoxState);
 }
 
 void CheckBox::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    ui->checkBox->setText(text);
     PanelWidgetBase::setText(text);
+}
+
+void CheckBox::setTextColor(const QColor &color)
+{
+    PanelWidgetBase::setTextColor(color);
+    auto palette=ui->checkBox->palette();
+    palette.setColor(QPalette::WindowText,color);
+    ui->checkBox->setPalette(palette);
 }
 
 void CheckBox::loadCfg(const PAttriArray &attri)
@@ -47,17 +57,20 @@ CheckBox::~CheckBox()
 void CheckBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("Appearance"));
-    editor->editStr(tr("Textname"),m_textname);
     editor->insertSplitLine(tr("General"));
-    editor->editStr(tr("Display Only"),"1");
+    editor->editBool(tr("Display Only"),ui->checkBox->isEnabled(),"false","true");
     editor->insertSplitLine(tr("Settings"));
     editor->editInt(tr("Checked Value"),m_checkedValue,1);
     editor->editInt(tr("UnChecked Value"),m_uncheckedValue,1);
     editor->insertSplitLine(tr("Symbol"));
     editor->editStr(tr("symbol"),"1");
+}
+
+void CheckBox::updateAppearanceBySignal(const signalInfo &signal)
+{
+    Q_UNUSED(signal)
     if(!m_sig.m_sigName.isEmpty())
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
 
 void CheckBox::DisPlay(const int &displayValue)
@@ -65,10 +78,10 @@ void CheckBox::DisPlay(const int &displayValue)
     ui->checkBox->setEnabled(displayValue);
 }
 
-void CheckBox::Textnameshow(const QString &textname)
-{
-    ui->checkBox->setText(textname);
-}
+//void CheckBox::Textnameshow(const QString &textname)
+//{
+//    ui->checkBox->setText(textname);
+//}
 
 void CheckBox::CheckBoxState(int state)
 {

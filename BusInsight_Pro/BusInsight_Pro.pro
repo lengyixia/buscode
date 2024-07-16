@@ -1,5 +1,5 @@
 TEMPLATE = app
-QT += core gui xml printsupport concurrent
+QT += core gui xml printsupport concurrent multimedia multimediawidgets
 QT += network
 QT += xlsx
 
@@ -78,15 +78,20 @@ FORMS += \
     panel/panelWidget/AnalogGauge.ui \
     panel/panelWidget/Button.ui \
     panel/panelWidget/ComboBox.ui \
+    panel/panelWidget/MediaPlayer/MediaPlayer.ui \
     panel/panelWidget/Picture.ui \
     panel/panelWidget/ProgressBar.ui \
     panel/panelWidget/StaticText.ui \
     panel/panelWidget/TextEditor.ui \
+    panel/panelWidget/TrackBar.ui \
     panel/panelWidget/checkbox.ui \
     panel/panelWidget/clock.ui \
+    panel/panelWidget/doublespinbox.ui \
     panel/panelWidget/groupbox.ui \
     panel/panelWidget/lcd.ui \
     panel/panelWidget/ledbutton.ui \
+    panel/panelWidget/radiobutton.ui \
+    panel/panelWidget/spinbox.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
     simplecontrols/appinputdialog.ui \
@@ -222,30 +227,40 @@ HEADERS += \
     nodeconfiguration/lin/ecu/linsigmodel.h \
     nodeconfiguration/lin/schedule/linscheduledialog.h \
     nodeconfiguration/panelwidget.h \
-    panel/BoolEditor.h \
     panel/DragableTreeWidget.h \
     panel/DropableGraphicsView.h \
     panel/GlobalDefine.h \
     panel/PanelPropertyEditorDialog.h \
     panel/PanelScene.h \
+    panel/PanelView.h \
     panel/PanelWindow.h \
     panel/lasaLog.h \
     panel/panelWidget/AnalogGauge.h \
     panel/panelWidget/Button.h \
     panel/panelWidget/ComboBox.h \
     panel/panelWidget/Gauge.h \
+    panel/panelWidget/MediaPlayer/MediaPlayer.h \
+    panel/panelWidget/MediaPlayer/PlayListModel.h \
+    panel/panelWidget/MediaPlayer/VideoWidget.h \
     panel/panelWidget/PanelWidgetBase.h \
     panel/panelWidget/Picture.h \
     panel/panelWidget/ProgressBar.h \
     panel/panelWidget/StaticText.h \
     panel/panelWidget/TextEditor.h \
+    panel/panelWidget/TrackBar.h \
+    panel/panelWidget/TrackBarFlatUI.h \
+    panel/panelWidget/TrackBarNavLabel.h \
+    panel/panelWidget/TrackBarSliderTip.h \
     panel/panelWidget/checkbox.h \
     panel/panelWidget/clock.h \
+    panel/panelWidget/doublespinbox.h \
     panel/panelWidget/edge.h \
     panel/panelWidget/groupbox.h \
     panel/panelWidget/lcd.h \
     panel/panelWidget/ledbutton.h \
     panel/panelWidget/pixtiem.h \
+    panel/panelWidget/radiobutton.h \
+    panel/panelWidget/spinbox.h \
     periodicmessage/canperiodicmessage.h \
     periodicmessage/fxrperiodicmessage.h \
     periodicmessage/linperiodicmessage.h \
@@ -425,30 +440,40 @@ SOURCES += \
     nodeconfiguration/lin/ecu/linsigmodel.cpp \
     nodeconfiguration/lin/schedule/linscheduledialog.cpp \
     nodeconfiguration/panelwidget.cpp \
-    panel/BoolEditor.cpp \
     panel/DragableTreeWidget.cpp \
     panel/DropableGraphicsView.cpp \
     panel/GlobalDefine.cpp \
     panel/PanelPropertyEditorDialog.cpp \
     panel/PanelScene.cpp \
+    panel/PanelView.cpp \
     panel/PanelWindow.cpp \
     panel/lasaLog.cpp \
     panel/panelWidget/AnalogGauge.cpp \
     panel/panelWidget/Button.cpp \
     panel/panelWidget/ComboBox.cpp \
     panel/panelWidget/Gauge.cpp \
+    panel/panelWidget/MediaPlayer/MediaPlayer.cpp \
+    panel/panelWidget/MediaPlayer/PlayListModel.cpp \
+    panel/panelWidget/MediaPlayer/VideoWidget.cpp \
     panel/panelWidget/PanelWidgetBase.cpp \
     panel/panelWidget/Picture.cpp \
     panel/panelWidget/ProgressBar.cpp \
     panel/panelWidget/StaticText.cpp \
     panel/panelWidget/TextEditor.cpp \
+    panel/panelWidget/TrackBar.cpp \
+    panel/panelWidget/TrackBarFlatUI.cpp \
+    panel/panelWidget/TrackBarNavLabel.cpp \
+    panel/panelWidget/TrackBarSliderTip.cpp \
     panel/panelWidget/checkbox.cpp \
     panel/panelWidget/clock.cpp \
+    panel/panelWidget/doublespinbox.cpp \
     panel/panelWidget/edge.cpp \
     panel/panelWidget/groupbox.cpp \
     panel/panelWidget/lcd.cpp \
     panel/panelWidget/ledbutton.cpp \
     panel/panelWidget/pixtiem.cpp \
+    panel/panelWidget/radiobutton.cpp \
+    panel/panelWidget/spinbox.cpp \
     periodicmessage/canperiodicmessage.cpp \
     periodicmessage/fxrperiodicmessage.cpp \
     periodicmessage/linperiodicmessage.cpp \
@@ -553,6 +578,7 @@ INCLUDEPATH += $$PWD/diagnose/serviceType
 INCLUDEPATH += $$PWD/diagnose/doip
 INCLUDEPATH += $$PWD/panel
 INCLUDEPATH += $$PWD/panel/panelWidget
+INCLUDEPATH += $$PWD/panel/panelWidget/MediaPlayer
 
 #pythonqt
 INCLUDEPATH += $$PWD/include/pythonqt/PythonQt

@@ -5,6 +5,7 @@
 #include<QTimer>
 #include<QPointer>
 #include<QMap>
+#include<QStringList>
 namespace Ui {
 class PanelPropertyEditorDialog;
 }
@@ -32,6 +33,9 @@ public:
     void editEnum(const QString &propName,
                   const QString curValue,
                   const QMap<QString,int> valueMap=QMap<QString,int>());//改成pair string value
+
+    void editLineEdit(const QString &propName,
+                      const QString &value);
     void insertSplitLine(const QString &lineName);
 
 private slots:
@@ -41,8 +45,8 @@ private:
     Ui::PanelPropertyEditorDialog *ui;
     QTimer m_timer;
     QPointer<QWidget> mp_module=nullptr;
-
-//    QMap<QString, QString> propertyMap; // 用于存储propName和value的映射关系
+    QStringList secondColumnValues;
+//    QMap<int,QString> maplist;
 signals:
     void propertyChanged(const QString&,const QString& nmae);
 //    void imagePathChanged(const QString &path);

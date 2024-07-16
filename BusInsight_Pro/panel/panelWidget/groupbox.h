@@ -25,6 +25,7 @@ public:
     QColor getBackgroundColor() const;
     QFont getTextFont() const;
 
+    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void addItem(PanelSignalForm* psf);
     void removeAllItems();
 
@@ -51,6 +52,10 @@ private:
     QColor m_BackgroundColor;
     QFont m_TextFont;
     QList<signalInfo> m_signalGroup;
+
+    virtual void customInstallFilter(bool install) override;
+protected:
+    bool eventFilter(QObject* watched,QEvent* event) override;
 };
 
 #endif // GROUPBOX_H

@@ -10,6 +10,7 @@
 #include"Picture.h"
 #include"panelWidget/clock.h"
 #include"panelWidget/checkbox.h"
+#include"panelWidget/radiobutton.h"
 #include"AnalogGauge.h"
 #include"ledbutton.h"
 #include"StaticText.h"
@@ -19,7 +20,11 @@
 #include"appmessagebox.h"
 #include"Button.h"
 #include"TextEditor.h"
+#include"spinbox.h"
+#include"doublespinbox.h"
+#include"TrackBar.h"
 #include"projectobject.h"
+#include"MediaPlayer.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -27,23 +32,24 @@
 #include<QPainter>
 #include<QProgressBar>
 #include<QDebug>
+#include<QTextEdit>
 
 DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *parent)
     : QGraphicsView(scene, parent), mp_scene(scene), edge_enable(false), drag_edge(nullptr), drag_start_item(nullptr)
 {
     setAcceptDrops(true);
     initUI();
-
+    //setCursor(Qt::ArrowCursor);
     m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
     m_configWidget->hide();
     m_configWidget->panelDisbale();
-
     //100ms刷新一次
     m_timer.setInterval(100);
     connect(&m_timer, &QTimer::timeout, this, &DropableGraphicsView::processCachedData);
 
     //连接接收数据的信号
-    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&DropableGraphicsView::onDataFrameReadyRead);
+    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,
+            this,&DropableGraphicsView::onDataFrameReadyRead);
 }
 
 DropableGraphicsView::DropableGraphicsView(QWidget *parent):DropableGraphicsView(new PanelScene,parent)
@@ -52,13 +58,15 @@ DropableGraphicsView::DropableGraphicsView(QWidget *parent):DropableGraphicsView
 
 void DropableGraphicsView::initUI()
 {
-    setRenderHints(QPainter::Antialiasing | QPainter::HighQualityAntialiasing |
-                   QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
-    setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
-    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    setTransformationAnchor(AnchorUnderMouse);
+    setRenderHints(QPainter::Antialiasing
+                   |QPainter::TextAntialiasing
+                   | QPainter::SmoothPixmapTransform);
+    setViewportUpdateMode(QGraphicsView::SmartViewportUpdate);
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    setTransformationAnchor(AnchorViewCenter);
     setDragMode(RubberBandDrag);
+    setSceneRect(rect());
 }
 
 void DropableGraphicsView::addItem()
@@ -76,7 +84,6 @@ void DropableGraphicsView::addItem()
 void DropableGraphicsView::sendModuleValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
 {
     //信号修改
-    sabug<<"sigValue:"<<sigValue;
     if(!isRunning()) return;
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vName);
     if(!network) return;
@@ -161,12 +168,55 @@ void DropableGraphicsView::processCachedData()
     }
 }
 
-void DropableGraphicsView::sigSendBand(const QString &chnName, quint32 id)
+void DropableGraphicsView::sigSendBand(const QString &chnName, quint32 id,const QString &signalName)
 {
-    if(!m_signal.contains(id))
+    if(!m_signal.contains(chnName))
     {
+        m_signal.insert(chnName, QMap<quint32,QList<QString>>());
+    }
+
+    if(!m_signal[chnName].contains(id))
+    {
+        m_signal[chnName].insert(id,QList<QString>());
         m_configWidget->addMessage(chnName,id);
-        m_signal[id].append(chnName);
+    }
+
+    m_signal[chnName][id].append(signalName);
+
+}
+
+void DropableGraphicsView::deleSigHasBand(const QString &chnName, quint32 id, const QString &signalName)
+{
+    if (m_signal.contains(chnName))
+    {
+        if (m_signal[chnName].contains(id))
+        {
+            m_signal[chnName][id].removeOne(signalName);
+
+            // 如果信号列表为空，删除该 id
+            if (m_signal[chnName][id].isEmpty())
+            {
+                m_signal[chnName].remove(id);
+                m_configWidget->delesignal(chnName,id);
+            }
+
+            // 如果没有更多的 id，删除该 chnName
+            if (m_signal[chnName].isEmpty())
+            {
+                m_signal.remove(chnName);
+            }
+        }
+    }
+}
+
+void DropableGraphicsView::StartSendData(bool mode)
+{
+    if(mode)
+        m_configWidget->penelEnable();
+    else
+    {
+        m_configWidget->panelDisbale();
+        emit StopchangePicture();
     }
 }
 
@@ -180,8 +230,23 @@ void DropableGraphicsView::startTimer(bool enable)
     if(enable)
     {
         m_running = true;
-        m_timer.start();    //待考虑启动时发送更新一遍信号值
-        m_configWidget->penelEnable();
+        bool hasTimer = false;
+        m_timer.start();
+
+        for (PanelWidgetBase* item : ItemList)
+        {
+            if(item->getItemType() == ItemType::Clock)
+            {
+                Clock* clockItem = dynamic_cast<Clock*>(item);
+                if((clockItem != nullptr) && (ClockType::Timing == clockItem->getType()))
+                {
+                    clockItem->startFunc();
+                    hasTimer = true;
+                }
+            }
+        }
+        if(!hasTimer)
+            m_configWidget->penelEnable();
     }else
     {
         m_running = false;
@@ -195,17 +260,10 @@ void DropableGraphicsView::mousePressEvent(QMouseEvent *event)
     auto curItem=itemAt(event->pos());
     if(curItem==nullptr)
     {
+        // sabug<<"curItem==nullptr";
         return;
     }
-    qreal maxZValue=0;
-    foreach(auto item,scene()->items(rect()))
-    {
-        if(item->zValue()>maxZValue)
-        {
-            maxZValue=item->zValue();
-        }
-    }
-    curItem->setZValue(maxZValue+0.01);
+    setItemZValue(curItem);
     QGraphicsView::mousePressEvent(event);
 }
 
@@ -326,6 +384,7 @@ void DropableGraphicsView::dragEnterEvent(QDragEnterEvent *event)
     m_isDragEnter=true;
     if(addModuleToScene(moduleType))
     {
+        setItemZValue(m_lastNewItem);
         event->acceptProposedAction();
     }
     event->accept();
@@ -346,6 +405,40 @@ void DropableGraphicsView::dragMoveEvent(QDragMoveEvent *event)
     }
     m_lastNewItem->setPos(mapToScene(event->pos()));
     event->acceptProposedAction();
+}
+
+void DropableGraphicsView::wheelEvent(QWheelEvent *event)
+{
+    if(m_isCtrlPressed)
+    {
+        int wheelValue = event->angleDelta().y();
+        double ratio = (double)wheelValue / (double)1200 + 1;
+        scale(ratio, ratio);
+        event->accept();
+    }
+    else
+    {
+        return QGraphicsView::wheelEvent(event);
+    }
+
+}
+
+void DropableGraphicsView::keyPressEvent(QKeyEvent *event)
+{
+    if(event->key()==Qt::Key_Control)
+    {
+        m_isCtrlPressed=true;
+    }
+    return QGraphicsView::keyPressEvent(event);
+}
+
+void DropableGraphicsView::keyReleaseEvent(QKeyEvent *event)
+{
+    if(event->key()==Qt::Key_Control)
+    {
+        m_isCtrlPressed=false;
+    }
+    return QGraphicsView::keyReleaseEvent(event);
 }
 
 void DropableGraphicsView::edgeDragStart(GraphicItem *item,QPointF clickPos)
@@ -384,6 +477,39 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
 
     connect(widget,&PanelWidgetBase::sigRemoveItem,[&](PanelWidgetBase *item)
     {
+        if(item->getComType() == component::SendData)
+        {
+            QString vname = item->getSigInfo().m_vname;
+            QString signame = item->getSigInfo().m_sigName;
+            if(item->getItemType() == ItemType::GroupBox)
+            {
+                vname = item->getSignalGroupVname();
+                signame = item->getSignalGroupName();
+            }
+            if(m_signal.contains(vname))
+            {
+                auto it = m_signal[vname].begin();
+                while(it != m_signal[vname].end())
+                {
+                    if(it.value().contains(signame))
+                    {
+                        if(it.value().size() == 1)
+                        {
+                            m_configWidget->delesignal(vname,it.key());
+                            it = m_signal[vname].erase(it);
+                        }else
+                        {
+                            it.value().removeOne(signame);
+                            ++it;
+                        }
+                    }else
+                    {
+                        ++it;
+                    }
+                }
+            }
+        }
+
         for (auto it = ItemList.begin(); it != ItemList.end(); ++it)
         {
             if (*it == item)
@@ -392,12 +518,27 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
                 break;
             }
         }
+
         m_moduleList.removeAll(widget);
         mp_scene->removeItem(mp_scene->focusItem());
     });
 
     connect(widget, &PanelWidgetBase::sigValueChanged, this, &DropableGraphicsView::sendModuleValue);
     connect(widget, &PanelWidgetBase::sigSendBand, this, &DropableGraphicsView::sigSendBand);
+    connect(widget, &PanelWidgetBase::deleSigHasBand,this, &DropableGraphicsView::deleSigHasBand);
+}
+
+void DropableGraphicsView::setItemZValue(QGraphicsItem *item)
+{
+    qreal maxZValue=0;
+    foreach(auto item,scene()->items())
+    {
+        if(item->zValue()>maxZValue)
+        {
+            maxZValue=item->zValue();
+        }
+    }
+    item->setZValue(maxZValue+0.01);
 }
 
 PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
@@ -414,7 +555,6 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
-
     case (int)ItemType::ComboBox:
     {
         auto item=new ComboBox();
@@ -425,7 +565,6 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
-
     case (int)ItemType::LED:
     {
         auto item=new LEDButton();
@@ -436,7 +575,6 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
-
     case (int)ItemType::GroupBox:
     {
         auto item=new GroupBox();
@@ -447,7 +585,6 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
-
     case (int)ItemType::Picture:
     {
         auto item=new Picture();
@@ -493,6 +630,7 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         auto item=new Clock();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        connect(item,&PanelWidgetBase::StartSendData,this, &DropableGraphicsView::StartSendData);
         initConnect(item);
         m_moduleList.append(item);
         return item;
@@ -509,12 +647,22 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
+    case (int)ItemType::RadioButton:
+    {
+        auto item=new RadioButton();
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        m_moduleList.append(item);
+        return item;
+        break;
+    }
     case (int)ItemType::Button:
     {
         auto item=new Button();
+        item->setEditMode(true);
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-
         initConnect(item);
         m_moduleList.append(item);
         return item;
@@ -530,10 +678,54 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
+    case (int)ItemType::SpinBox:
+    {
+        auto item=new SpinBox();
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        m_moduleList.append(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::DoubleSpinBox:
+    {
+        auto item=new DoubleSpinBox();
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        m_moduleList.append(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::TrackBar:
+    {
+        auto item=new TrackBar;
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        m_moduleList.append(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::MediaPlayer:
+    {
+        auto item=new MediaPlayer;
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        m_moduleList.append(item);
+        return item;
+        break;
+    }
     default:
     {
+//        auto item=new QTextEdit;
+//        m_lastNewItem = mp_scene->addWidget(item);
+//        m_lastNewItem->setPos(width()/2,height()/2);
         return nullptr;
     }
+
     }
 }
 

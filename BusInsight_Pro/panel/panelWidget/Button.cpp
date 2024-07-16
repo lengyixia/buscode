@@ -12,7 +12,13 @@ Button::Button(QWidget *parent) :
     auto name=tr("Button")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::Button,signalType::signalAll);
+    setModuleType(ItemType::Button,signalType::signalAll,component::SendData);
+    ui->pushButton->installEventFilter(this);
+    ui->pushButton->setMouseTracking(true);
+    ui->pushButton->setCursor(Qt::ArrowCursor);
+    setMouseTracking(true);
+    m_enterBorderWidth=2;
+    m_leaveBorderWidth=1;
 }
 
 Button::~Button()
@@ -48,20 +54,36 @@ void Button::saveCfg(PAttriArray &attri)
     attri->setAttribute("releasedValue",m_releasedValue);
 }
 
+void Button::setEditMode(bool mode)
+{
+    m_isEditMode=mode;
+}
+
 void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
+    editor->insertSplitLine(tr("Module Setting"));
     editor->editInt(tr("Pressed Value"),m_pressedValue,1);
     editor->editInt(tr("Released Value"),m_releasedValue,1);
+}
 
-    if(!m_sig.m_sigName.isEmpty())
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+
+void Button::customInstallFilter(bool install)
+{
+    if(install)
+    {
+        ui->pushButton->installEventFilter(this);
+    }
+    else
+    {
+        ui->pushButton->removeEventFilter(this);
+    }
 }
 
 bool Button::eventFilter(QObject *watched, QEvent *event)
 {
-    watched->event(event);
-    parent()->event(event);
+    PanelWidgetBase::event(event);
+    return false;
 }
 
 void Button::on_pushButton_clicked()
@@ -85,8 +107,11 @@ void Button::on_pushButton_released()
     }
 }
 
+
+
 void Button::updateAppearanceBySignal(const signalInfo &signal)
 {
+    Q_UNUSED(signal)
     if(!m_sig.m_sigName.isEmpty())
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId);
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
