@@ -28,6 +28,7 @@ private:
     PanelScene *scene = nullptr;
     bool m_running = false;
     bool m_showing = true;
+    bool m_sendingShowing = true;
     void initToolBar();
     void initDockWidget();
     void startFunc();
@@ -44,5 +45,6 @@ private slots:
     void on_action_Start_changed();
     void StopchangePicture();
     void setRunningMode(const bool mode);
+    void on_actiontest_triggered();
 };
 

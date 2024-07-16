@@ -39,9 +39,12 @@ DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *paren
     setAcceptDrops(true);
     initUI();
     //setCursor(Qt::ArrowCursor);
+    QVBoxLayout *layout = new QVBoxLayout(this);
     m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
     m_configWidget->hide();
     m_configWidget->panelDisbale();
+    layout->addWidget(m_configWidget);
+
     //100ms刷新一次
     m_timer.setInterval(100);
     connect(&m_timer, &QTimer::timeout, this, &DropableGraphicsView::processCachedData);
@@ -252,6 +255,14 @@ void DropableGraphicsView::startTimer(bool enable)
         m_timer.stop();
         m_configWidget->panelDisbale();
     }
+}
+
+void DropableGraphicsView::showDataSending(bool state)
+{
+    if(state)
+        m_configWidget->show();
+    else
+        m_configWidget->hide();
 }
 
 void DropableGraphicsView::mousePressEvent(QMouseEvent *event)

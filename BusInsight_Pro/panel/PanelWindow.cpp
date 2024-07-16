@@ -200,3 +200,16 @@ void PanelWindow::setRunningMode(const bool mode)
     }
     ui->graphicsView_panel->setAcceptDrops(!mode);
 }
+
+void PanelWindow::on_actiontest_triggered()
+{
+    if(m_sendingShowing)
+    {
+        ui->actiontest->setToolTip("Hide Messages");
+        ui->graphicsView_panel->showDataSending(true);
+    }else{
+        ui->actiontest->setToolTip("Show Messages");
+        ui->graphicsView_panel->showDataSending(false);
+    }
+    m_sendingShowing = !m_sendingShowing;
+}
