@@ -54,8 +54,6 @@ void PanelWindow::initDockWidget()
     ui->treeWidget->topLevelItem(0)->insertChild(0,button);
     auto spinbox=new QTreeWidgetItem(QStringList()<<tr("SpinBox"),(int)ItemType::SpinBox);
     ui->treeWidget->topLevelItem(0)->insertChild(0,spinbox);
-    auto doubleSpinBox = new QTreeWidgetItem(QStringList()<<tr("DoubleSpinBox"),(int)ItemType::SpinBox);
-    ui->treeWidget->topLevelItem(0)->insertChild(0,doubleSpinBox);
 
     auto checkbox=new QTreeWidgetItem(QStringList()<<tr("Check Box"),(int)ItemType::CheckBox);
     ui->treeWidget->topLevelItem(0)->insertChild(0,checkbox);
