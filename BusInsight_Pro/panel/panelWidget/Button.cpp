@@ -61,15 +61,13 @@ void Button::setRunningMode(bool mode)
 
 void Button::setFont(const QFont &font)
 {
-    qDebug()<<"font:"<<font;
     ui->pushButton->setFont(font);
 }
 
 void Button::setBackgroundColor(const QColor &backgroundColor)
 {
-    auto palette=ui->pushButton->palette();
-    palette.setColor(QPalette::Button,backgroundColor);
-    ui->pushButton->setPalette(palette);
+    ui->pushButton->setStyleSheet("background-color:"+color2rgb(backgroundColor)+";");
+    m_buttonBackgroundColor=backgroundColor;
 }
 
 void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -77,6 +75,7 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
     editor->editFont("Font",ui->pushButton->font());
+    editor->editColor("Background Color",m_buttonBackgroundColor);
     editor->editInt(tr("Pressed Value"),m_pressedValue,1);
     editor->editInt(tr("Released Value"),m_releasedValue,1);
 }
