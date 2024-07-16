@@ -43,5 +43,6 @@ private slots:
     void on_action_Start_toggled(bool arg1);
     void on_action_Start_changed();
     void StopchangePicture();
+    void setRunningMode(const bool mode);
 };
 

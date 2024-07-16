@@ -22,7 +22,7 @@ public:
 //    virtual void loadCfg(const PAttriArray &attri) override;
 //    virtual void saveCfg(PAttriArray& attri) override;
 //    virtual void setvalue(const SigValueInfo &signal)override{}
-//    virtual void setEditMode(bool mode)override{};
+//    virtual void setRunningMode(bool mode)override{};
 
 public slots:
     void setDisplayMode(const bool displayMode);

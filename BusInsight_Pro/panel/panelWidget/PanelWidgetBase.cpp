@@ -324,8 +324,10 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
         customInstallFilter(true);
         m_isFilterInstalled=true;
     }
+    if(m_isRunningMode)//编辑模式
+        return;
     QPoint pos = event->pos();
-    if(lastPos==QPoint(0,0)||pos==QPoint(0,0))//偶发异常跳变会引起崩溃
+    if(lastPos==QPoint(0,0)||pos==QPoint(0,0))//偶发异常跳变会引起崩溃，过滤掉
     {
         return;
     }
@@ -355,6 +357,8 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 
 void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
 {
+    if(m_isRunningMode)
+        return;
     if (event->button() == Qt::LeftButton)
     {
         //记住当前控件坐标和宽高以及鼠标按下的坐标
@@ -422,10 +426,6 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
         pressedRightBottom = false;
         pressedBottom = false;
         pressedRight = false;
-        //        if(cursor()!=Qt::ArrowCursor)
-        //        {
-        //            setCursor(Qt::ArrowCursor);
-        //        }
     }
     else
     {
@@ -445,12 +445,18 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt(tr("Leave Border Width"),m_leaveBorderWidth,1,0,10);
     editor->editStr(tr("Text"),m_text);
     editor->editColor(tr("Text Color"),m_textColor);
+
     //signal
     if(m_sig.type != signalType::signalGroup)
     {
-        sabug<<"m_sig.m_valueList:"<<m_sig.m_valueList;
-        editor->insertSplitLine(tr("Signal Setting"));
-        editor->editStrByChose(tr("Signal"),m_sig.m_sigName,true,false);
+        sabug<<"m_ItemType:"<<(int)m_ItemType;
+        if(m_ItemType!= ItemType::TextEditor&&m_ItemType!= ItemType::StaticText&&m_ItemType!= ItemType::Picture)
+        {
+            editor->insertSplitLine(tr("Signal Setting"));
+            editor->editStrByChoose(tr("Signal"),m_sig.m_sigName,true,false);
+        }
+//        editor->insertSplitLine(tr("Signal Setting"));
+//        editor->editStrByChoose(tr("Signal"),m_sig.m_sigName,true,false);
         if(!m_sig.m_sigName.isEmpty())
         {
             editor->editStr(tr("Channel"),m_sig.m_vname,true);
@@ -458,7 +464,6 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
             {
                 editor->showStrList(tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
             }
-            sabug<<"m_sig.m_sigName"<<m_sig.m_sigName<<"m_sig.type"<<m_sig.type;
             if(m_sig.type == signalType::signalContinuous)
             {
                 editor->editStr(tr("Unit"),m_sig.m_unit,true);
@@ -466,13 +471,12 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
                 editor->editStr(tr("Maximum"),QString::number(m_sig.m_maxPhyValue,'f',6),true);
             }
             editor->editStr(tr("Default"),QString::number(m_sig.defaultValue,'f',6),true);
-            //editor->editStr(tr("Default Text"),m_sig.defaultText,true);
         }
     }else  //signal group
     {
         editor->insertSplitLine(tr("Signal Group Setting"));
         QString signalGroupName = m_groupBox.isEmpty() ? "" : m_groupBox.keys().first();
-        editor->editStrByChose(tr("Signal Group"),signalGroupName,true,false);
+        editor->editStrByChoose(tr("Signal Group"),signalGroupName,true,false);
     }
 }
 
