@@ -49,13 +49,13 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
 
         if(sigInfo.m_valueList.empty())
         {
-            sigInfo.type = 1;
+            sigInfo.type = signalType::signalContinuous;
             QString tmp = QString::number(defaultValue, 'f', 6);
             sigInfo.m_valueList.append(tmp);
         }
         else
         {
-            sigInfo.type = 0;
+            sigInfo.type = signalType::signalDiscrete;
             sigInfo.defaultText = sig->getValueDescriptionText(defaultValue);
         }
     };
