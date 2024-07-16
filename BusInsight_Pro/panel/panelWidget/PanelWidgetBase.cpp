@@ -78,8 +78,8 @@ void PanelWidgetBase::resizeEvent(QResizeEvent *event)
 void PanelWidgetBase::setModuleName(const QString &moduleName)
 {
     setObjectName(moduleName);
-    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
-                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
+//    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
+//                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
     m_moduleName=moduleName;
 }
 

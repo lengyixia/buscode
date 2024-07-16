@@ -89,7 +89,15 @@ void TrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
-    editor->editEnum(tr("Orientation"),tr("Horizontal"),m_orientationMap);
+    if(m_orientation==0)
+    {
+        editor->editEnum(tr("Orientation"),tr("Horizontal"),m_orientationMap);
+    }
+    else
+    {
+        editor->editEnum(tr("Orientation"),tr("Vertical"),m_orientationMap);
+    }
+
 }
 
 void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
@@ -100,6 +108,7 @@ void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
     ui->verticalSlider2->setRange(signal.m_minPhyValue,signal.m_maxPhyValue);
     ui->verticalSlider2->setValue(signal.defaultValue);
     ui->verticalSlider2->setUnit(signal.m_unit);
+    ui->label_value->setText(QString::number((int)signal.defaultValue)+signal.m_unit);
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
@@ -131,6 +140,9 @@ void TrackBar::initForm()
 void TrackBar::on_horizontalSlider1_valueChanged(int value)
 {
     ui->verticalSlider2->setValue(value);
+    auto valueStr=QString::number(value);
+    valueStr.resize(4,' ');
+    ui->label_value->setText(valueStr+m_sig.m_unit);
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(value,10)) ;
@@ -140,6 +152,9 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
 void TrackBar::on_verticalSlider2_valueChanged(int value)
 {
     ui->horizontalSlider1->setValue(value);
+    auto valueStr=QString::number(value);
+    valueStr.resize(4,' ');
+    ui->label_value->setText(valueStr+m_sig.m_unit);
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(value,10)) ;
