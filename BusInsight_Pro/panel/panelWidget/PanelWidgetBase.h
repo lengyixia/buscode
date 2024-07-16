@@ -50,7 +50,7 @@ public slots:
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
     virtual void setvalue(const SigValueInfo &signal){}
-    virtual void setEditMode(bool mode){};
+    virtual void setRunningMode(bool mode){m_isRunningMode=mode;};
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
 
@@ -88,7 +88,7 @@ private:
 protected:
     signalInfo m_sig;
     QMap<QString,QList<signalInfo>> m_groupBox;
-    bool m_isEditMode=false;
+    bool m_isRunningMode=false;
     int m_enterBorderWidth=1;//派生类构造函数里重新赋值可改变默认边框
     int m_leaveBorderWidth=0;
     virtual void mouseMoveEvent(QMouseEvent *event) override;

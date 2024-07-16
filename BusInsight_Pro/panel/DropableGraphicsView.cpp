@@ -660,7 +660,7 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
     case (int)ItemType::Button:
     {
         auto item=new Button();
-        item->setEditMode(true);
+        //itemsetRunningModede(true);
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);

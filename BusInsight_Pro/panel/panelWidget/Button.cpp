@@ -54,9 +54,9 @@ void Button::saveCfg(PAttriArray &attri)
     attri->setAttribute("releasedValue",m_releasedValue);
 }
 
-void Button::setEditMode(bool mode)
+void Button::setRunningMode(bool mode)
 {
-    m_isEditMode=mode;
+    m_isRunningMode=mode;
 }
 
 void Button::addPropToEditor(PanelPropertyEditorDialog *editor)

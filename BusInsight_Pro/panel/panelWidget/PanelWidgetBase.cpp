@@ -324,8 +324,10 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
         customInstallFilter(true);
         m_isFilterInstalled=true;
     }
+    if(m_isRunningMode)//编辑模式
+        return;
     QPoint pos = event->pos();
-    if(lastPos==QPoint(0,0)||pos==QPoint(0,0))//偶发异常跳变会引起崩溃
+    if(lastPos==QPoint(0,0)||pos==QPoint(0,0))//偶发异常跳变会引起崩溃，过滤掉
     {
         return;
     }
@@ -355,6 +357,8 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 
 void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
 {
+    if(m_isRunningMode)
+        return;
     if (event->button() == Qt::LeftButton)
     {
         //记住当前控件坐标和宽高以及鼠标按下的坐标
@@ -422,10 +426,6 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
         pressedRightBottom = false;
         pressedBottom = false;
         pressedRight = false;
-        //        if(cursor()!=Qt::ArrowCursor)
-        //        {
-        //            setCursor(Qt::ArrowCursor);
-        //        }
     }
     else
     {

@@ -142,6 +142,7 @@ void PanelWindow::on_action_Start_triggered()
     if(m_running)
     {
         startFunc();
+        setRunningMode(true);
         //ui->graphicsView_panel->setInteractive(false);
         ui->action_Start->setToolTip("Stop");
         ui->action_Start->setIcon(QIcon(":/resource/trace/stop.png"));
@@ -149,6 +150,7 @@ void PanelWindow::on_action_Start_triggered()
     else
     {
         stopFunc();
+        setRunningMode(false);
         //ui->graphicsView_panel->setInteractive(true);
         ui->action_Start->setToolTip("Start");
         ui->action_Start->setIcon(QIcon(":/resource/trace/start.png"));
@@ -190,4 +192,13 @@ void PanelWindow::on_action_Start_changed()
 void PanelWindow::StopchangePicture()
 {
     on_action_Start_triggered();
+}
+
+void PanelWindow::setRunningMode(const bool mode)
+{
+    for(auto item:ui->graphicsView_panel->getAllModule())
+    {
+        item->setRunningMode(mode);
+    }
+    ui->graphicsView_panel->setAcceptDrops(!mode);
 }
