@@ -61,6 +61,9 @@ private:
     int m_displayValue;
     int m_number=1;
     int numChange=0;
+    int m_type;
+    QStringList number;
+    QStringList m_analog;
     QStringList m_value;
     QButtonGroup *m_buttonGroup;
     QList<QRadioButton*> m_radioButtons; // 存储所有创建的QRadioButton指针
