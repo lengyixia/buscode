@@ -25,6 +25,7 @@ public:
 
     void startTimer(bool enable);
     bool isRunning() { return m_running; }
+    void showDataSending(bool);
 
 public slots:
     void sendModuleValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);

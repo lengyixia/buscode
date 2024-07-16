@@ -78,7 +78,7 @@
      <x>0</x>
      <y>0</y>
      <width>879</width>
-     <height>25</height>
+     <height>23</height>
     </rect>
    </property>
   </widget>
@@ -193,6 +193,7 @@
    <addaction name="action_Load"/>
    <addaction name="action_Save"/>
    <addaction name="action_Start"/>
+   <addaction name="actiontest"/>
   </widget>
   <action name="action_Load">
    <property name="icon">
@@ -242,6 +243,18 @@
    </property>
    <property name="toolTip">
     <string>Save Panel</string>
+   </property>
+  </action>
+  <action name="actiontest">
+   <property name="icon">
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/mainwindow/canlin.png</normaloff>:/resource/mainwindow/canlin.png</iconset>
+   </property>
+   <property name="text">
+    <string>Display</string>
+   </property>
+   <property name="toolTip">
+    <string>Show Messages</string>
    </property>
   </action>
  </widget>
