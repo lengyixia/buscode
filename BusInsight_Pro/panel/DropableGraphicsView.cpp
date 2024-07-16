@@ -134,8 +134,8 @@ void DropableGraphicsView::onDataFrameReadyRead(const std::vector<std::shared_pt
 
 void DropableGraphicsView::processCachedData()
 {
-    // 遍历 ItemList
-    for (PanelWidgetBase* item : ItemList)
+    // 遍历 m_moduleList
+    for (PanelWidgetBase* item : m_moduleList)
     {
         const signalInfo &sigInfo = item->getSigInfo();
 
@@ -232,7 +232,7 @@ void DropableGraphicsView::startTimer(bool enable)
         bool hasTimer = false;
         m_timer.start();
 
-        for (PanelWidgetBase* item : ItemList)
+        for (PanelWidgetBase* item : m_moduleList)
         {
             if(item->getItemType() == ItemType::Clock)
             {
@@ -469,9 +469,9 @@ void DropableGraphicsView::edgeDragEnd(GraphicItem *item,QPointF clickPos)
 
 void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
 {
-    if (!ItemList.contains(widget))
+    if (!m_moduleList.contains(widget))
     {
-        ItemList.append(widget);
+        m_moduleList.append(widget);
     }
 
     connect(widget,&PanelWidgetBase::sigRemoveItem,[&](PanelWidgetBase *item)
@@ -509,16 +509,17 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
             }
         }
 
-        for (auto it = ItemList.begin(); it != ItemList.end(); ++it)
-        {
-            if (*it == item)
-            {
-                ItemList.erase(it);
-                break;
-            }
-        }
+//        for (auto it = m_moduleList.begin(); it != m_moduleList.end(); ++it)
+//        {
+//            if (*it == item)
+//            {
+//                sabug<<"erase";
+//                m_moduleList.erase(it);
+//                break;
+//            }
+//        }
 
-        m_moduleList.removeAll(widget);
+        m_moduleList.removeAll(item);
         mp_scene->removeItem(mp_scene->focusItem());
     });
 
