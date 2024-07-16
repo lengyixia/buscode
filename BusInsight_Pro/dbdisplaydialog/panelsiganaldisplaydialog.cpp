@@ -70,6 +70,8 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
         if(!sig)
             return;
 
+
+
         fillSignalDetails(sig, id);
         sigInfo.m_unit = sig->unit;
     }
@@ -121,29 +123,29 @@ void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(signalType type)
     switch (m_type)
     {
     case signalType::signalAll:
-        setItemsVisibility(0, true, "Analog Signals");   //模拟量可选
-        setItemsVisibility(0, true, "Discrete Signals"); //离散量可选
-        setItemsVisibility(1, false, "Signal Groups");   //信号组置灰
+        setItemsVisibility(0, true, signalType::signalContinuous);   //模拟量可选
+        setItemsVisibility(0, true, signalType::signalDiscrete); //离散量可选
+        setItemsVisibility(1, false, signalType::signalGroup);   //信号组置灰
         break;
     case signalType::signalDiscrete:
-        setItemsVisibility(0, false, "Analog Signals");  //把模拟量置灰
-        setItemsVisibility(0, true, "Discrete Signals"); //离散量可选
-        setItemsVisibility(1, false, "Signal Groups");   //信号组置灰
+        setItemsVisibility(0, false, signalType::signalContinuous);  //把模拟量置灰
+        setItemsVisibility(0, true, signalType::signalDiscrete); //离散量可选
+        setItemsVisibility(1, false, signalType::signalGroup);   //信号组置灰
         break;
     case signalType::signalContinuous:
-        setItemsVisibility(0, true, "Analog Signals");  //把模拟量置灰
-        setItemsVisibility(0, false, "Discrete Signals"); //离散量可选
-        setItemsVisibility(1, false, "Signal Groups");   //信号组置灰
+        setItemsVisibility(0, true, signalType::signalContinuous);  //把模拟量置灰
+        setItemsVisibility(0, false, signalType::signalDiscrete); //离散量可选
+        setItemsVisibility(1, false, signalType::signalGroup);   //信号组置灰
         break;
     case signalType::signalGroup:
-        setItemsVisibility(0, false, "Analog Signals");   //模拟量置灰
-        setItemsVisibility(0, false, "Discrete Signals"); //离散量置灰
-        setItemsVisibility(1, true, "Signal Groups");    //信号组可选
+        setItemsVisibility(0, false, signalType::signalContinuous);   //模拟量置灰
+        setItemsVisibility(0, false, signalType::signalDiscrete); //离散量置灰
+        setItemsVisibility(1, true, signalType::signalGroup);    //信号组可选
         break;
     case signalType::noSiganl:
-        setItemsVisibility(0, false, "Analog Signals");   //模拟量置灰
-        setItemsVisibility(0, false, "Discrete Signals"); //离散量置灰
-        setItemsVisibility(1, false, "Signal Groups");    //信号组置灰
+        setItemsVisibility(0, false, signalType::signalContinuous);   //模拟量置灰
+        setItemsVisibility(0, false, signalType::signalDiscrete); //离散量置灰
+        setItemsVisibility(1, false, signalType::signalGroup);    //信号组置灰
         break;
     default:
         //显示所有...
@@ -151,7 +153,7 @@ void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(signalType type)
     }
 }
 
-void PanelSiganalDisplayDialog::setItemsVisibility(int row1, bool visible, QString visibleName)
+void PanelSiganalDisplayDialog::setItemsVisibility(int row1, bool visible, signalType type)
 {
     for (int row = 0; row < m_model->rowCount(); ++row)
     {
@@ -159,21 +161,21 @@ void PanelSiganalDisplayDialog::setItemsVisibility(int row1, bool visible, QStri
         if (item)
         {
             //递归进行设置子项的可见性
-            setItemAndChildrenVisibility(item, visible, visibleName);
+            setItemAndChildrenVisibility(item, visible, type);
         }
     }
 }
 
-void PanelSiganalDisplayDialog::setItemAndChildrenVisibility(QStandardItem *item, bool visible, QString visibleName)
+void PanelSiganalDisplayDialog::setItemAndChildrenVisibility(QStandardItem *item, bool visible, signalType type)
 {
-    // 检查项的名称是否匹配 visibleName
-    if (item->text() == visibleName)
+    // 检查项的value2是否匹配 type
+    if (item->data(Qt::UserRole+2) == type)
     {
         // 如果匹配，则设置标志
         setItemVisibilityFlags(item, visible);
 
         // 设置其所有子项的可见性
-        setAllChildrenVisibility(item, visible, visibleName);
+        setAllChildrenVisibility(item, visible, type);
     }
     else
     {
@@ -185,14 +187,14 @@ void PanelSiganalDisplayDialog::setItemAndChildrenVisibility(QStandardItem *item
                 QStandardItem *childItem = item->child(i, j);
                 if (childItem)
                 {
-                    setItemAndChildrenVisibility(childItem, visible, visibleName); // 递归检查子项
+                    setItemAndChildrenVisibility(childItem, visible, type); // 递归检查子项
                 }
             }
         }
     }
 }
 
-void PanelSiganalDisplayDialog::setAllChildrenVisibility(QStandardItem *item, bool visible,QString visibleName)
+void PanelSiganalDisplayDialog::setAllChildrenVisibility(QStandardItem *item, bool visible,signalType type)
 {
     for (int i = 0; i < item->rowCount(); ++i)
     {
@@ -202,7 +204,7 @@ void PanelSiganalDisplayDialog::setAllChildrenVisibility(QStandardItem *item, bo
             if (childItem)
             {
                 setItemVisibilityFlags(childItem, visible);
-                setAllChildrenVisibility(childItem, visible, visibleName); // 递归设置子项
+                setAllChildrenVisibility(childItem, visible, type); // 递归设置子项
             }
         }
     }
@@ -237,9 +239,6 @@ StateMap PanelSiganalDisplayDialog::buildModels()
         m_model->appendRow(chnNameItem);
         if(chn.type==Channel::CanChannel)
         {
-//            createCanMessageDispersedItem(chnNameItem);
-//            createCanMessageSimulationItem(chnNameItem);
-//            createCanMessageSigGroupItem(chnNameItem);
             createCanMessageItem(chnNameItem);
             createCanMessageSigGroupItem(chnNameItem);
         }
@@ -249,9 +248,6 @@ StateMap PanelSiganalDisplayDialog::buildModels()
         }
         else if(chn.type==Channel::FxrChannel)
         {
-//            createFxrMessageDispersedItem(chnNameItem);
-//            createFxrMessageSimulationItem(chnNameItem);
-//            createFxrMessageSigGroupItem(chnNameItem);
             createFrxMessageItem(chnNameItem);
             createFxrMessageSigGroupItem(chnNameItem);
         }
@@ -312,6 +308,7 @@ void PanelSiganalDisplayDialog::createCanMessageSigGroupItem(QStandardItem *chnN
 {
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
     QStandardItem *messagesItem = new QStandardItem("Signal Groups");
+    messagesItem->setData(signalType::signalGroup,Qt::UserRole+2);
     chnNameItem->appendRow(messagesItem);
     for(const auto &message : network->messages)
     {
@@ -361,24 +358,22 @@ void PanelSiganalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
     for(const auto &message : network->messages)
     {
         QStandardItem *msgItem = new QStandardItem(message.name);
-        QStandardItem *SimulationItem = new QStandardItem("Analog Signals");
-        QStandardItem *DiscreteItem = new QStandardItem("Discrete Signals");
         messagesItem->appendRow(msgItem);
         messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
-        msgItem->appendRow(SimulationItem);
-        msgItem->appendRow(DiscreteItem);
         for(const auto &sig : message.m_signals)
         {
             if(sig.getValueDescriptionTextAll().size() < 2)
             {
                 QStandardItem *signalItem = new QStandardItem(sig.name);
                 signalItem->setData(message.id,Qt::UserRole+1);
-                SimulationItem->appendRow(signalItem);
+                signalItem->setData(signalType::signalContinuous,Qt::UserRole+2);
+                msgItem->appendRow(signalItem);
             }else
             {
                 QStandardItem *signalItem = new QStandardItem(sig.name);
                 signalItem->setData(message.id, Qt::UserRole+1);
-                DiscreteItem->appendRow(signalItem);
+                signalItem->setData(signalType::signalDiscrete,Qt::UserRole+2);
+                msgItem->appendRow(signalItem);
             }
         }
     }
