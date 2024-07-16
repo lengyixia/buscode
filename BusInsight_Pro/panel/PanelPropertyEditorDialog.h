@@ -5,6 +5,7 @@
 #include<QTimer>
 #include<QPointer>
 #include<QMap>
+#include<QColorDialog>
 
 namespace Ui {
 class PanelPropertyEditorDialog;
@@ -70,7 +71,9 @@ private:
     Ui::PanelPropertyEditorDialog *ui;
     QTimer m_timer;
     QPointer<QWidget> mp_module=nullptr;
-    //    QMap<QString, QString> propertyMap; // 用于存储propName和value的映射关系
+    QColor m_selectedColor=QColor(Qt::black);
+    QColorDialog m_colorDialog;
+
 signals:
     void propertyChanged(const QString&,const QString& nmae);
     void closed();

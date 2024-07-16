@@ -66,7 +66,7 @@ void Button::setFont(const QFont &font)
 
 void Button::setBackgroundColor(const QColor &backgroundColor)
 {
-    ui->pushButton->setStyleSheet("background-color:"+color2rgb(backgroundColor)+";");
+    ui->pushButton->setStyleSheet("background-color:"+color2rgb(backgroundColor,"rgba")+";");
     m_buttonBackgroundColor=backgroundColor;
 }
 

@@ -389,21 +389,24 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
         pixmap.fill(originalValue); // 填充颜色
         QIcon icon(pixmap);
         colorButton->setIcon(icon);
-        connect(colorButton,&QPushButton::clicked,[=]()
+        m_selectedColor=originalValue;
+        connect(colorButton,&QPushButton::clicked,[&,colorButton,propItem,propName]()
         {
-            QColorDialog colorDialog(originalValue);
-            colorDialog.setWindowFlags(colorDialog.windowFlags()|Qt::WindowStaysOnTopHint);
-            colorDialog.setWindowTitle(propName);
-            colorDialog.move(QCursor::pos());
-            if(colorDialog.exec()==QDialog::Accepted)
+            m_selectedColor.setAlpha(255);
+            m_colorDialog.setCurrentColor(m_selectedColor);
+            m_colorDialog.setOption(QColorDialog::ShowAlphaChannel);
+            m_colorDialog.setWindowFlags(m_colorDialog.windowFlags()|Qt::WindowStaysOnTopHint);
+            m_colorDialog.setWindowTitle(propName);
+            m_colorDialog.move(QCursor::pos());
+            if(m_colorDialog.exec()==QDialog::Accepted)
             {
+                m_selectedColor=m_colorDialog.selectedColor();
                 QPixmap pixmap(16, 16); // 创建一个16x16的像素图
-                pixmap.fill(colorDialog.selectedColor()); // 填充颜色
+                pixmap.fill(m_selectedColor); // 填充颜色
                 QIcon icon(pixmap);
                 colorButton->setIcon(icon);
-                mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),colorDialog.selectedColor());
+                mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),m_selectedColor);
             }
-
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
     }
