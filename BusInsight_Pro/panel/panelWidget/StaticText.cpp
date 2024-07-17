@@ -14,6 +14,12 @@ StaticText::StaticText(QWidget *parent) :
     setText(name);
     setModuleType(ItemType::StaticText,signalType::noSiganl,component::Display);
     ui->label->setCursor(Qt::ArrowCursor);
+    //ui->label->setWordWrap(true);
+    ui->label->adjustSize();
+    ui->label->setContentsMargins(0,0,0,0);
+    ui->label->setMinimumSize(0,0);
+    this->setMinimumSize(0,0);
+
 }
 
 StaticText::~StaticText()
@@ -69,8 +75,7 @@ void StaticText::saveCfg(PAttriArray &attri)
 
 void StaticText::setBackgroundColor(QColor backgroundColor)
 {
-    m_backgroundColor = backgroundColor;
-    updateLabel();
+    ui->label->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor,"rgba")));
 }
 
 void StaticText::setText(const QString &text)
@@ -82,9 +87,11 @@ void StaticText::setText(const QString &text)
 void StaticText::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->label->palette();
-    palette.setColor(QPalette::WindowText,color);
-    ui->label->setPalette(palette);
+//    auto palette=ui->label->palette();
+//    palette.setColor(QPalette::Text,color);
+//    ui->label->setPalette(palette);
+//    ui->label->repaint();
+    ui->label->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
 
 }
 
@@ -118,8 +125,8 @@ void StaticText::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
     editor->editFont(tr("Text Font"),getTextFont());
-    editor->editColor(tr("Background Color"),m_backgroundColor);
+    //editor->editColor(tr("Background Color"),m_backgroundColor);
     editor->editEnum(tr("Text Align"),tr("Left"),QMap<QString,int>{{tr("Left"),1},{tr("Right"),2},{tr("Horizontal Center"),4}});
-    editor->editInt(tr("Rotation Angle"),m_rotationAngle);
+    //editor->editInt(tr("Rotation Angle"),m_rotationAngle);
 }
 

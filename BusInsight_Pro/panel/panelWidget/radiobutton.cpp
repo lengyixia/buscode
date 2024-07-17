@@ -142,11 +142,11 @@ void RadioButton::customInstallFilter(bool install)
 {
     if(install)
     {
-        ui->radioButton->installEventFilter(this);
+        ui->groupBox->installEventFilter(this);
     }
     else
     {
-        ui->radioButton->removeEventFilter(this);
+        ui->groupBox->removeEventFilter(this);
     }
 
 }

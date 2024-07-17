@@ -14,13 +14,11 @@ TrackBarSliderTip::TrackBarSliderTip(QWidget *parent) : QSlider(parent)
     background = QColor(100, 184, 255);
     foreground = QColor(255, 255, 255);
 
-    labTipWidth = 50;
+    labTipWidth = 55;
     labTipHeight = 30;
     labTipFont = this->font();
 
     showTime = false;
-    clickEnable = true;
-    unit = "";
 
     labTip = new NavLabel;
     labTip->setBorderRadius(borderRadius);
@@ -35,6 +33,9 @@ TrackBarSliderTip::TrackBarSliderTip(QWidget *parent) : QSlider(parent)
     labTip->setWindowFlags(Qt::FramelessWindowHint | Qt::Tool | Qt::WindowStaysOnTopHint);
     labTip->setAttribute(Qt::WA_TranslucentBackground, true);
     this->setOrientation(Qt::Horizontal);
+    setTracking(true);
+    connect(this,&TrackBarSliderTip::sliderMoved,this,&TrackBarSliderTip::moveLabel);
+    connect(this,&TrackBarSliderTip::sliderPressed,[&](){labTip->setVisible(true);});
 }
 
 TrackBarSliderTip::~TrackBarSliderTip()
@@ -49,25 +50,24 @@ void TrackBarSliderTip::mousePressEvent(QMouseEvent *e)
         return;
     }
 
-    if (clickEnable) {
-        //获取鼠标的位置
-        double pos, value;
-        if (orientation() == Qt::Horizontal) {
-            pos = e->pos().x() / (double)width();
-            value = pos * (maximum() - minimum()) + minimum();
-        } else {
-            pos = e->pos().y() / (double)height();
-            value = maximum() - pos * (maximum() - minimum()) + minimum();
-        }
+    //    if (clickEnable) {
+    //        //获取鼠标的位置
+    //        double pos, value;
+    //        if (orientation() == Qt::Horizontal) {
+    //            pos = e->pos().x() / (double)width();
+    //            value = pos * (maximum() - minimum()) + minimum();
+    //        } else {
+    //            pos = e->pos().y() / (double)height();
+    //            value = maximum() - pos * (maximum() - minimum()) + minimum();
+    //        }
 
-        setValue(value + 0.5);
+    //        setValue(value + 0.5);
 
-        //发送自定义的鼠标单击信号
-        emit clicked();
-    }
-
+    //        //发送自定义的鼠标单击信号
+    //        emit clicked();
+    //    }
+    //labTip->setVisible(true);
     mouseMoveEvent(e);
-    labTip->setVisible(true);
     QSlider::mousePressEvent(e);
 }
 
@@ -119,6 +119,28 @@ void TrackBarSliderTip::mouseMoveEvent(QMouseEvent *e)
     labTip->setText(QString("%1%2").arg(str).arg(unit));
     labTip->move(this->mapFromParent(QPoint(x, y)));
     QSlider::mouseMoveEvent(e);
+}
+
+void TrackBarSliderTip::moveLabel(int curValue)
+{
+
+    //    int x=0;
+    //    int y=0;
+    //    if (orientation() == Qt::Horizontal)
+    //    {
+    //        x=width()*((double)curValue/maximum());
+    //        y = this->pos().y();
+    //        y = y - (arrowStyle == ArrowStyle_Top ? -height() : labTipHeight);
+    //    }
+    //    else
+    //    {
+    //        x = this->pos().x();
+    //        x = x - (arrowStyle == ArrowStyle_Left ? -width() : labTipWidth);
+    //        y=height()*((double)curValue/maximum());
+    //    }
+    //    QString str = QString("%1").arg(curValue);
+    //    labTip->setText(QString("%1%2").arg(str).arg(unit));
+    //    labTip->move(QPoint(x, y));
 }
 
 int TrackBarSliderTip::getBorderRadius() const

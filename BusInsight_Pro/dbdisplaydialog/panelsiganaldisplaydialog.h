@@ -21,9 +21,9 @@ public:
     void fillsigGroupInfo(QMap<QString,QList<signalInfo>> &sigGroup,QString groupName,QString vname, quint32 id);
 
     void showEsPanelSiganelDisDialog(signalType type);
-    void setItemsVisibility(int column, bool visible, QString visibleName);
-    void setItemAndChildrenVisibility(QStandardItem *item, bool visible, QString visibleName);
-    void setAllChildrenVisibility(QStandardItem *item, bool visible,QString visibleName);
+    void setItemsVisibility(int column, bool visible, signalType type);
+    void setItemAndChildrenVisibility(QStandardItem *item, bool visible, signalType type);
+    void setAllChildrenVisibility(QStandardItem *item, bool visible,signalType type);
     void setItemVisibilityFlags(QStandardItem *item, bool visible);
 
 protected:

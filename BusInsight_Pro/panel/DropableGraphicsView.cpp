@@ -21,7 +21,6 @@
 #include"appmessagebox.h"
 #include"Button.h"
 #include"TextEditor.h"
-#include"spinbox.h"
 #include"doublespinbox.h"
 #include"TrackBar.h"
 #include"projectobject.h"
@@ -41,9 +40,13 @@ DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *paren
     setAcceptDrops(true);
     initUI();
     //setCursor(Qt::ArrowCursor);
+    QVBoxLayout *layout = new QVBoxLayout(this);
     m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
     m_configWidget->hide();
+    m_configWidget->hideSomeAction();
     m_configWidget->panelDisbale();
+    layout->addWidget(m_configWidget);
+
     //100ms刷新一次
     m_timer.setInterval(100);
     connect(&m_timer, &QTimer::timeout, this, &DropableGraphicsView::processCachedData);
@@ -136,8 +139,8 @@ void DropableGraphicsView::onDataFrameReadyRead(const std::vector<std::shared_pt
 
 void DropableGraphicsView::processCachedData()
 {
-    // 遍历 ItemList
-    for (PanelWidgetBase* item : ItemList)
+    // 遍历 m_moduleList
+    for (PanelWidgetBase* item : m_moduleList)
     {
         const signalInfo &sigInfo = item->getSigInfo();
 
@@ -234,7 +237,7 @@ void DropableGraphicsView::startTimer(bool enable)
         bool hasTimer = false;
         m_timer.start();
 
-        for (PanelWidgetBase* item : ItemList)
+        for (PanelWidgetBase* item : m_moduleList)
         {
             if(item->getItemType() == ItemType::Clock)
             {
@@ -254,6 +257,14 @@ void DropableGraphicsView::startTimer(bool enable)
         m_timer.stop();
         m_configWidget->panelDisbale();
     }
+}
+
+void DropableGraphicsView::showDataSending(bool state)
+{
+    if(state)
+        m_configWidget->show();
+    else
+        m_configWidget->hide();
 }
 
 void DropableGraphicsView::mousePressEvent(QMouseEvent *event)
@@ -471,9 +482,9 @@ void DropableGraphicsView::edgeDragEnd(GraphicItem *item,QPointF clickPos)
 
 void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
 {
-    if (!ItemList.contains(widget))
+    if (!m_moduleList.contains(widget))
     {
-        ItemList.append(widget);
+        m_moduleList.append(widget);
     }
 
     connect(widget,&PanelWidgetBase::sigRemoveItem,[&](PanelWidgetBase *item)
@@ -511,16 +522,17 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
             }
         }
 
-        for (auto it = ItemList.begin(); it != ItemList.end(); ++it)
-        {
-            if (*it == item)
-            {
-                ItemList.erase(it);
-                break;
-            }
-        }
+        //        for (auto it = m_moduleList.begin(); it != m_moduleList.end(); ++it)
+        //        {
+        //            if (*it == item)
+        //            {
+        //                sabug<<"erase";
+        //                m_moduleList.erase(it);
+        //                break;
+        //            }
+        //        }
 
-        m_moduleList.removeAll(widget);
+        m_moduleList.removeAll(item);
         mp_scene->removeItem(mp_scene->focusItem());
     });
 
@@ -690,16 +702,6 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         break;
     }
     case (int)ItemType::SpinBox:
-    {
-        auto item=new SpinBox();
-        m_lastNewItem = mp_scene->addWidget(item);
-        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-        initConnect(item);
-        m_moduleList.append(item);
-        return item;
-        break;
-    }
-    case (int)ItemType::DoubleSpinBox:
     {
         auto item=new DoubleSpinBox();
         m_lastNewItem = mp_scene->addWidget(item);

@@ -20,7 +20,6 @@
 #include"appmessagebox.h"
 #include"Button.h"
 #include"TextEditor.h"
-#include"spinbox.h"
 #include"doublespinbox.h"
 #include"TrackBar.h"
 #include"projectobject.h"
@@ -160,15 +159,6 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         break;
     }
     case (int)ItemType::SpinBox:
-    {
-        auto item=new SpinBox(this);
-        item->show();
-        m_lastNewItem = item;
-         m_lastNewItem->move(QCursor::pos());
-        return item;
-        break;
-    }
-    case (int)ItemType::DoubleSpinBox:
     {
         auto item=new DoubleSpinBox(this);
         m_lastNewItem = item;

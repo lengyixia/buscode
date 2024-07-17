@@ -20,7 +20,6 @@ enum class ItemType
     Button,
     TextEditor,
     SpinBox,
-    DoubleSpinBox,
     TrackBar,
     MediaPlayer
 };

@@ -54,8 +54,6 @@ void PanelWindow::initDockWidget()
     ui->treeWidget->topLevelItem(0)->insertChild(0,button);
     auto spinbox=new QTreeWidgetItem(QStringList()<<tr("SpinBox"),(int)ItemType::SpinBox);
     ui->treeWidget->topLevelItem(0)->insertChild(0,spinbox);
-    auto doubleSpinBox = new QTreeWidgetItem(QStringList()<<tr("DoubleSpinBox"),(int)ItemType::DoubleSpinBox);
-    ui->treeWidget->topLevelItem(0)->insertChild(0,doubleSpinBox);
 
     auto checkbox=new QTreeWidgetItem(QStringList()<<tr("Check Box"),(int)ItemType::CheckBox);
     ui->treeWidget->topLevelItem(0)->insertChild(0,checkbox);
@@ -204,4 +202,17 @@ void PanelWindow::setRunningMode(const bool mode)
         item->setRunningMode(mode);
     }
     ui->graphicsView_panel->setAcceptDrops(!mode);
+}
+
+void PanelWindow::on_actiontest_triggered()
+{
+    if(m_sendingShowing)
+    {
+        ui->actiontest->setToolTip("Hide Messages");
+        ui->graphicsView_panel->showDataSending(true);
+    }else{
+        ui->actiontest->setToolTip("Show Messages");
+        ui->graphicsView_panel->showDataSending(false);
+    }
+    m_sendingShowing = !m_sendingShowing;
 }

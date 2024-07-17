@@ -25,6 +25,7 @@ public:
 
     void startTimer(bool enable);
     bool isRunning() { return m_running; }
+    void showDataSending(bool);
 
 public slots:
     void sendModuleValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
@@ -67,7 +68,7 @@ private:
     bool m_isCtrlPressed=false;
     //通信
     bool m_running = false;
-    QList<PanelWidgetBase*> ItemList; //存储wdiget
+    //QList<PanelWidgetBase*> m_moduleList; //存储wdiget
     QMap<QString ,QMap<QString ,std::shared_ptr<BusDataFrame>>> m_cacheMap; //<通道，<id,BusDataFrame>>
     QTimer m_timer;
     QList<CanPeriodicMessage*> m_periodicMessages;

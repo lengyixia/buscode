@@ -18,7 +18,6 @@ ImageItem::ImageItem(QWidget *parent) :
 
 void ImageItem::setText(const QString &text)
 {
-//    ui->groupBox->setTitle(text);
     PanelWidgetBase::setText(text);
 }
 
