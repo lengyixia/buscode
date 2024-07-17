@@ -181,6 +181,11 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     }
 }
 
+void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal)
+{
+    //增加对python注册函数的判断
+    setvalue(signal);
+}
 
 void PanelWidgetBase::openPanelSiganelSelect()
 {

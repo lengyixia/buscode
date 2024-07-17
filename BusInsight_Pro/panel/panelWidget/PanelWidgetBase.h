@@ -42,6 +42,7 @@ public:
     virtual void saveCfg(PAttriArray& attri);
     ItemType getItemType(){return m_ItemType;}
     component getComType(){return m_type;}
+    void recvSignalValue(const SigValueInfo &signal);
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -85,6 +86,7 @@ private:
     bool m_isMousePress=false;
     QPoint m_mousePoint;//鼠标当前位置点
     void setFrameWidth(int width);
+
 
 protected:
     signalInfo m_sig;

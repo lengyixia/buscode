@@ -166,7 +166,7 @@ void DropableGraphicsView::processCachedData()
                 if (sigIt != busDataFrame->sigMap.end())
                 {
                     const SigValueInfo &sigValueInfo = sigIt.value();
-                    item->setvalue(sigValueInfo);
+                    item->recvSignalValue(sigValueInfo);
                 }
             }
         }
