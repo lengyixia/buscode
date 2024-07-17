@@ -261,6 +261,7 @@ void MainWindow::initializeTrayIcon()
 
 void MainWindow::onSystemTrayIconClicked(QSystemTrayIcon::ActivationReason reason)
 {
+    qInfo()<<"ddddddddddddddddddss";
     switch(reason)
     {
     case QSystemTrayIcon::Trigger:
@@ -269,6 +270,7 @@ void MainWindow::onSystemTrayIconClicked(QSystemTrayIcon::ActivationReason reaso
         if (isVisible()) {
             this->hide();
         } else {
+            qInfo()<<"fffffffffffffffffffffff";
             this->setWindowState(Qt::WindowActive);
             this->showNormal();
         }

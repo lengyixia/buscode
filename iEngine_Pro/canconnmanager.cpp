@@ -46,12 +46,12 @@ CANConnManager::CANConnManager(QObject *parent)
 
 QPDevClient CANConnManager::getClientByDeviceKey(const ConnectKey &key)
 {
-    return m_AllDev.value(key,nullptr);
+    return m_AllDevMap.value(key,nullptr);
 }
 
 void CANConnManager::CloseAllDev()
 {
-    for(auto& dev:m_AllDev)
+    for(auto& dev:m_AllDevList)
     {
         QMetaObject::invokeMethod(dev,"stopWork",Qt::BlockingQueuedConnection);
     }
@@ -145,7 +145,7 @@ void CANConnManager::procRXChar(QByteArray &buffer, QList<QByteArray> &ret)
 
 void CANConnManager::getAllPorts(QStringList & list)
 {
-    for(auto& cl:m_AllDev)
+    for(auto& cl:m_AllDevList)
     {
         auto protoMap= cl->getProtocolAliasList();
         foreach (auto& key, protoMap.keys()) {
@@ -178,20 +178,21 @@ void CANConnManager::removeFinishedDev()
     /// @date: 2024.07.15 change by mahg
     /// @brief:随着QList改为QMap，同步修改
 
-//    m_AllDev.removeOne(cl);
-    m_AllDev.remove(key);
+    m_AllDevList.removeOne(cl);
+    m_AllDevMap.remove(key);
     QLOG_INFO()<<QString("Device %1 been remove from devmanager！").arg(key.connectName);
     //重新检测一次libusb
-    detectXinlixUsb();
+    if(key.cType==CANCon::Connect_Type::XILINX_ZYNQ_USB)
+        detectXinlixUsb();
     refreshDev(true,false);
     allValidPort.clear();
-    for(auto& ct:m_AllDev)
+    for(auto& ct:m_AllDevList)
         ct->updateValidPort(allValidPort);
 }
 
 void CANConnManager::manageDev(const ConnectKey &deviceKey, QString wizverson)
 {
-    if(m_AllDev.value(deviceKey,nullptr))
+    if(m_AllDevMap.value(deviceKey,nullptr))
         return;
     DevClient* newClinet=new DevClient(deviceKey);
     if(newClinet->startWork()<0)
@@ -210,8 +211,8 @@ void CANConnManager::manageDev(const ConnectKey &deviceKey, QString wizverson)
     {
         /// @date: 2024.07.15 change by mahg
         /// @brief:随着QList改为Qmap，同步修改
-//        m_AllDev.append(newClinet);
-        m_AllDev.insert(deviceKey,newClinet);
+        m_AllDevList.append(newClinet);
+        m_AllDevMap.insert(deviceKey,newClinet);
     }
     connect(newClinet,&DevClient::recievedChannelMessage,UserClientManager::instance(),&UserClientManager::recievedFrameFromDev);
     connect(newClinet,&DevClient::recievedChannelSetMessage,UserClientManager::instance(),&UserClientManager::recieveCommnadAnswerFromDev);
@@ -222,7 +223,7 @@ void CANConnManager::manageDev(const ConnectKey &deviceKey, QString wizverson)
     connect(newClinet,&DevClient::channelInfoChange,this,[=](bool b1,bool b2){
         refreshDev(b1,b2);
         allValidPort.clear();
-        for(auto& cl:m_AllDev)
+        for(auto& cl:m_AllDevList)
             cl->updateValidPort(allValidPort);
     });
     thread->start();
@@ -230,7 +231,7 @@ void CANConnManager::manageDev(const ConnectKey &deviceKey, QString wizverson)
 
 void CANConnManager::manageDev(const ConnectKey &key, const QString& address, int port, QString wizverson)
 {
-    auto dev=m_AllDev.value(key,nullptr);
+    auto dev=m_AllDevMap.value(key,nullptr);
     if(dev)
     {
         QMetaObject::invokeMethod(dev,"feedDog");
@@ -249,12 +250,13 @@ void CANConnManager::manageDev(const ConnectKey &key, const QString& address, in
     connect(newClinet,&DevClient::finishedWork,thread,&QThread::quit);
     connect(thread,&QThread::finished,thread,&QThread::deleteLater);
     newClinet->moveToThread(thread);
-    thread->start(QThread::HighPriority);
+    thread->start();
+//    thread->start(QThread::HighPriority);
     {
         /// @date: 2024.07.15 change by mahg
         /// @brief:随着QList改为Qmap，同步修改
-//        m_AllDev.append(newClinet);
-        m_AllDev.insert(key,newClinet);
+        m_AllDevList.append(newClinet);
+        m_AllDevMap.insert(key,newClinet);
         QLOG_INFO()<<QString("[new UDP Device] udp device %1 is added").arg(key.connectName);
     }
     connect(newClinet,&DevClient::feedDogOverTime,this,&CANConnManager::deviceDogOverTime);
@@ -264,7 +266,7 @@ void CANConnManager::manageDev(const ConnectKey &key, const QString& address, in
     connect(newClinet,&DevClient::channelInfoChange,this,[=](bool b1,bool b2){
         refreshDev(b1,b2);
         allValidPort.clear();
-        for(auto& cl:m_AllDev)
+        for(auto& cl:m_AllDevList)
             cl->updateValidPort(allValidPort);
     });
 }
@@ -283,7 +285,8 @@ void CANConnManager::manageDev(const ConnectKey& key,libusb_device *dev)
     connect(newClinet,&DevClient::finishedWork,thread,&QThread::quit);
     connect(thread,&QThread::finished,thread,&QThread::deleteLater);
     {
-        m_AllDev.insert(key,newClinet);
+        m_AllDevList.append(newClinet);
+        m_AllDevMap.insert(key,newClinet);
     }
     connect(newClinet,&DevClient::feedDogOverTime,this,&CANConnManager::deviceDogOverTime);
     connect(newClinet,&DevClient::recievedChannelSetMessage,UserClientManager::instance(),&UserClientManager::recieveCommnadAnswerFromDev);
@@ -293,10 +296,11 @@ void CANConnManager::manageDev(const ConnectKey& key,libusb_device *dev)
     connect(newClinet,&DevClient::channelInfoChange,this,[=](bool b1,bool b2){
         refreshDev(b1,b2);
         allValidPort.clear();
-        for(auto& cl:m_AllDev)
+        for(auto& cl:m_AllDevList)
             cl->updateValidPort(allValidPort);
     });
-    thread->start(QThread::HighPriority);
+//    thread->start(QThread::HighPriority);
+    thread->start();
 }
 
 void CANConnManager::sendUdpDetectCommand()
@@ -353,7 +357,7 @@ void CANConnManager::refreshDev(bool portChanged, bool isBootLoader)
 {
     PDeviceChannelInfo devinfo(new QList<DeviceChannelInfo>());
     QStringList allChannelNames;
-    for(auto& client:m_AllDev)
+    for(auto& client:m_AllDevList)
     {
         auto& protoMap= client->getProtocolAliasList();
         DeviceChannelInfo info;
@@ -415,7 +419,7 @@ void CANConnManager::changeAliasName(const QString &devName, CANCon::Connect_Typ
         return;
     }
 
-    auto dev=m_AllDev.value({devName,ctype},nullptr);
+    auto dev=m_AllDevMap.value({devName,ctype},nullptr);
     if(dev)
     {
         QMetaObject::invokeMethod(dev,"setAlias",Q_ARG(BusType,ptype)
@@ -438,7 +442,7 @@ void CANConnManager::UserSendMessageToDev(PLPChMessage list)
 {
     for(auto& msg: *list)
     {
-        auto dev=m_AllDev.value({msg->name,msg->cType},nullptr);
+        auto dev=m_AllDevMap.value({msg->name,msg->cType},nullptr);
         if(dev)
             dev->sendUserDataToDev(msg->userid,msg->data);;
     }
@@ -451,7 +455,7 @@ void CANConnManager::getAllAvailblePorts(QByteArray &arr)
     QStringList PortList;
     int nums=0;
     QByteArray btarr;
-    for(auto& cl:m_AllDev)
+    for(auto& cl:m_AllDevList)
     {
         //禁用
         if(!cl->getIsEnable())
@@ -525,7 +529,7 @@ void CANConnManager::getAllAvailblePorts(QByteArray &arr)
 void CANConnManager::getAllDevice(QByteArray &arr)
 {
     QByteArray ret;
-   for(auto& cl:m_AllDev)
+   for(auto& cl:m_AllDevList)
     {
         if(!cl->getIsEnable()||cl->getDeviceName()=="BootLoader")
             continue;
@@ -549,7 +553,7 @@ void CANConnManager::getAllDevice(QByteArray &arr)
 
 void CANConnManager::setUpdateDialogPointer(const QString &devName, CANCon::Connect_Type type, QPointer<UpdateDevDialog> p)
 {
-    auto dev=m_AllDev.value({devName,type},nullptr);
+    auto dev=m_AllDevMap.value({devName,type},nullptr);
     if(dev)
     {
         p->setDevClient(QPointer<DevClient>(dev));
@@ -561,7 +565,7 @@ void CANConnManager::setUpdateDialogPointer(const QString &devName, CANCon::Conn
 
 QString CANConnManager::getDevNameByPortName(const QString &portname)
 {
-    for(auto& cl:m_AllDev)
+    for(auto& cl:m_AllDevList)
     {
         if(cl->ifHasPort(portname))
         {
@@ -673,7 +677,7 @@ void CANConnManager::updateFtDevices()
 {
     QStringList devlist;
     devlist=FTUSBBackend::getDeviceList(false);
-    for(auto& dev:m_AllDev)
+    for(auto& dev:m_AllDevList)
     {
         if(dev->getConnectKey().cType!=CANCon::Connect_Type::FTDI_USB)
             continue;
@@ -697,7 +701,7 @@ void CANConnManager::setUdpDetectPort(int port)
 
 void CANConnManager::syncAllDevTime()
 {
-    foreach (auto dev, m_AllDev) {
+    foreach (auto dev, m_AllDevList) {
         dev->synvcDeviceTime();
     }
 }

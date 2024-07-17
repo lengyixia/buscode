@@ -103,7 +103,7 @@ BusDataFrame::BusDataFrame(const std::shared_ptr<RxDataMessage> &msg)
         --rxMsg->dataLeng;
         rxMsg->data[rxMsg->dataLeng] = 0;
     }
-    fillDbInfo();
+//    fillDbInfo();
 }
 
 void BusDataFrame::fillDbInfo()

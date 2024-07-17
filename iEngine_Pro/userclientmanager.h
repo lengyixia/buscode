@@ -64,6 +64,8 @@ private:
     QMap<QString,UserList> PortLinkedInfo;
 
     moodycamel::ConcurrentQueue<PChMessage> MsgExiste; //已经动态申请的内存
+    QTimer* checkMsgExisteTimer;
+    std::vector<PChMessage> thowAwayMsg;
 private slots:
     void userClientDisconnect(qintptr id);
 };

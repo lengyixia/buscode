@@ -2,12 +2,26 @@
 #include "QsLog.h"
 #include <QThread>
 #include "canconnmanager.h"
+#include <QApplication>
+constexpr int maxMsgExisteSize=21000;
+constexpr int deleteSize=1000;
 
 UserClientManager::UserClientManager(QObject *parent)
     : QObject{parent}
 {
     qRegisterMetaType<QAbstractSocket::SocketError>();
 
+    //每2分钟检查一次申请的队列
+    thowAwayMsg.resize(deleteSize);
+    checkMsgExisteTimer=new QTimer(this);
+    checkMsgExisteTimer->callOnTimeout(this,[&]()
+    {
+      if(MsgExiste.size_approx()>maxMsgExisteSize)
+      {
+        MsgExiste.try_dequeue_bulk(thowAwayMsg.begin(),deleteSize);
+      }
+    });
+    checkMsgExisteTimer->start(2000);
 }
 
 UserClientManager::~UserClientManager()
@@ -79,6 +93,9 @@ void UserClientManager::recieveCommnadAnswerFromDev(PChMessage msg)
 
 void UserClientManager::finishWork()
 {
+    checkMsgExisteTimer->stop();
+    checkMsgExisteTimer->deleteLater();
+    checkMsgExisteTimer=nullptr;
     auto iter=userClientList.begin();
     for(;iter!=userClientList.end();)//在遍历中删除元素
     {
