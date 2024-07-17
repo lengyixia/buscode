@@ -240,6 +240,7 @@ HEADERS += \
     panel/panelWidget/ComboBox.h \
     panel/panelWidget/Gauge.h \
     panel/panelWidget/MediaPlayer/MediaPlayer.h \
+    panel/panelWidget/MediaPlayer/MediaPlayerItem.h \
     panel/panelWidget/MediaPlayer/PlayListModel.h \
     panel/panelWidget/MediaPlayer/VideoWidget.h \
     panel/panelWidget/PanelWidgetBase.h \
@@ -453,6 +454,7 @@ SOURCES += \
     panel/panelWidget/ComboBox.cpp \
     panel/panelWidget/Gauge.cpp \
     panel/panelWidget/MediaPlayer/MediaPlayer.cpp \
+    panel/panelWidget/MediaPlayer/MediaPlayerItem.cpp \
     panel/panelWidget/MediaPlayer/PlayListModel.cpp \
     panel/panelWidget/MediaPlayer/VideoWidget.cpp \
     panel/panelWidget/PanelWidgetBase.cpp \
