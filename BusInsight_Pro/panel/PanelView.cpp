@@ -144,7 +144,7 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
     {
         auto item=new Button(this);
         item->show();
-        item->setEditMode(true);
+        item->setRunningMode(true);
         m_lastNewItem = item;
          m_lastNewItem->move(QCursor::pos());
         return item;

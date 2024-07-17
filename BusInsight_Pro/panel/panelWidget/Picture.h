@@ -29,7 +29,8 @@ public:
         pictureshow(path);
 
     }
-
+    virtual void loadCfg(const PAttriArray &attri) override;
+    virtual void saveCfg(PAttriArray& attri) override;
 //    double getDegree() const
 //    {
 //        return m_degree;
@@ -50,5 +51,6 @@ private:
     QString m_path;
 //    double m_degree;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
+    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
 };
 

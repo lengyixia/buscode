@@ -93,7 +93,7 @@ void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Settings"));
 
     sabug<<"m_radioButtons.length():"<<m_radioButtons.length();
-    if(m_type==0)
+    if(m_type==1)
     {
 
         for(int i=0;i<m_analog.size();i++)
@@ -115,9 +115,9 @@ void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
     m_type=signal.type;
     sabug<<signal.type;
     m_analog=signal.m_valueList;
-    if(signal.type==0)
+    if(signal.type==1)
     {
-        SetRadio(2);
+        SetRadio(m_analog.size());
         for (int i=0;i<m_analog.size();++i)
         {       QString item=m_analog.at(i);
             int endIndex = item.indexOf(']');

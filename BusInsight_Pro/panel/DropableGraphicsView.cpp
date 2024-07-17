@@ -8,6 +8,7 @@
 #include"ComboBox.h"
 #include"groupbox.h"
 #include"Picture.h"
+#include"panelWidget/imageitem.h"
 #include"panelWidget/clock.h"
 #include"panelWidget/checkbox.h"
 #include"panelWidget/radiobutton.h"
@@ -24,6 +25,7 @@
 #include"doublespinbox.h"
 #include"TrackBar.h"
 #include"projectobject.h"
+#include"MediaPlayer.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -594,6 +596,16 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
+        case (int)ItemType::ImageItem:
+        {
+            auto item=new ImageItem();
+            m_lastNewItem = mp_scene->addWidget(item);
+            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+            initConnect(item);
+            m_moduleList.append(item);
+            return item;
+            break;
+        }
     case (int)ItemType::LCD:
     {
         auto item=new Lcd();
@@ -659,7 +671,7 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
     case (int)ItemType::Button:
     {
         auto item=new Button();
-        item->setEditMode(true);
+        //itemsetRunningModede(true);
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
@@ -707,11 +719,21 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
+    case (int)ItemType::MediaPlayer:
+    {
+        auto item=new MediaPlayer;
+        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+        initConnect(item);
+        m_moduleList.append(item);
+        return item;
+        break;
+    }
     default:
     {
-//        auto item=new QTextEdit;
-//        m_lastNewItem = mp_scene->addWidget(item);
-//        m_lastNewItem->setPos(width()/2,height()/2);
+        //        auto item=new QTextEdit;
+        //        m_lastNewItem = mp_scene->addWidget(item);
+        //        m_lastNewItem->setPos(width()/2,height()/2);
         return nullptr;
     }
 

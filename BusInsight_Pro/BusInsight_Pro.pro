@@ -88,6 +88,7 @@ FORMS += \
     panel/panelWidget/clock.ui \
     panel/panelWidget/doublespinbox.ui \
     panel/panelWidget/groupbox.ui \
+    panel/panelWidget/imageitem.ui \
     panel/panelWidget/lcd.ui \
     panel/panelWidget/ledbutton.ui \
     panel/panelWidget/radiobutton.ui \
@@ -227,7 +228,6 @@ HEADERS += \
     nodeconfiguration/lin/ecu/linsigmodel.h \
     nodeconfiguration/lin/schedule/linscheduledialog.h \
     nodeconfiguration/panelwidget.h \
-    panel/BoolEditor.h \
     panel/DragableTreeWidget.h \
     panel/DropableGraphicsView.h \
     panel/GlobalDefine.h \
@@ -257,6 +257,7 @@ HEADERS += \
     panel/panelWidget/doublespinbox.h \
     panel/panelWidget/edge.h \
     panel/panelWidget/groupbox.h \
+    panel/panelWidget/imageitem.h \
     panel/panelWidget/lcd.h \
     panel/panelWidget/ledbutton.h \
     panel/panelWidget/pixtiem.h \
@@ -441,7 +442,6 @@ SOURCES += \
     nodeconfiguration/lin/ecu/linsigmodel.cpp \
     nodeconfiguration/lin/schedule/linscheduledialog.cpp \
     nodeconfiguration/panelwidget.cpp \
-    panel/BoolEditor.cpp \
     panel/DragableTreeWidget.cpp \
     panel/DropableGraphicsView.cpp \
     panel/GlobalDefine.cpp \
@@ -471,6 +471,7 @@ SOURCES += \
     panel/panelWidget/doublespinbox.cpp \
     panel/panelWidget/edge.cpp \
     panel/panelWidget/groupbox.cpp \
+    panel/panelWidget/imageitem.cpp \
     panel/panelWidget/lcd.cpp \
     panel/panelWidget/ledbutton.cpp \
     panel/panelWidget/pixtiem.cpp \

@@ -32,7 +32,7 @@ public:
     void editStr(const QString &propName,
                  const QString &value,
                  bool displayOnly=false);
-    void editStrByChose(const QString &propName,
+    void editStrByChoose(const QString &propName,
                         const QString &value,
                         const bool &isSignal=false,
                         const bool &hideLabel=true);
@@ -53,6 +53,8 @@ public:
     void editLineEdit(const QString &propName,
                       const int &value);//radiobutton专属
 
+    void editPath(const QString &propName,
+                  const QString &value);//ImageItem专属
     void insertSplitLine(const QString &lineName);
     void editFont(const QString &propName,const QFont originalValue);
 

@@ -54,14 +54,29 @@ void Button::saveCfg(PAttriArray &attri)
     attri->setAttribute("releasedValue",m_releasedValue);
 }
 
-void Button::setEditMode(bool mode)
+void Button::setRunningMode(bool mode)
 {
-    m_isEditMode=mode;
+    m_isRunningMode=mode;
+}
+
+void Button::setFont(const QFont &font)
+{
+    qDebug()<<"font:"<<font;
+    ui->pushButton->setFont(font);
+}
+
+void Button::setBackgroundColor(const QColor &backgroundColor)
+{
+    auto palette=ui->pushButton->palette();
+    palette.setColor(QPalette::Button,backgroundColor);
+    ui->pushButton->setPalette(palette);
 }
 
 void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
+    editor->insertSplitLine(tr("Module Setting"));
+    editor->editFont("Font",ui->pushButton->font());
     editor->editInt(tr("Pressed Value"),m_pressedValue,1);
     editor->editInt(tr("Released Value"),m_releasedValue,1);
 }

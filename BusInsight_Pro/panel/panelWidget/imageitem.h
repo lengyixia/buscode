@@ -1,0 +1,34 @@
+#pragma once
+
+#include <QWidget>
+#include "PanelWidgetBase.h"
+#include"lasaLog.h"
+namespace Ui {
+class ImageItem;
+}
+
+class ImageItem : public PanelWidgetBase
+{
+    Q_OBJECT
+
+public:
+    explicit ImageItem(QWidget *parent = nullptr);
+    void setText(const QString &text) override;
+    void setTextColor(const QColor &color) override;
+    ~ImageItem();
+
+    void setMap(QString name,const QString& path);
+private slots:
+    void imageshow(const int &value);
+private:
+    Ui::ImageItem *ui;
+    static int sm_widgetCount;
+    QStringList m_list;
+    void addPropToEditor(PanelPropertyEditorDialog *editor) override;
+    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    void setvalue(const SigValueInfo& value) override;
+    int m_value;
+    QMap<int, QString> PathMap;
+};
+
+

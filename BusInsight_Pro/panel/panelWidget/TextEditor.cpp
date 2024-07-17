@@ -72,6 +72,7 @@ void TextEditor::setBackgroundColor(const QColor &backgroundColor)
 void TextEditor::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
+    editor->insertSplitLine(tr("Module Setting"));
     // editor->editColor(tr("Background Color"),m_backgroundColor);
     editor->editBool(tr("Display Mode"),true,tr("Line Wrap"),tr("No Wrap"));
     editor->editBool(tr("Add Mode"),true,tr("Append"),tr("Truncate"));

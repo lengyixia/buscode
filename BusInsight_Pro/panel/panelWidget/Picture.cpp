@@ -39,6 +39,18 @@ void Picture::setTextColor(const QColor &color)
     ui->label->setPalette(palette);
 }
 
+void Picture::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+    m_path=attri->getAttriValue("Path").toInt();
+
+}
+
+void Picture::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
+    attri->setAttribute("Path",m_path);
+}
 Picture::~Picture()
 {
     delete ui;
@@ -87,4 +99,10 @@ void Picture::pictureshow(const QString &path)
 ////    effect->setOpacity(degree);
 //}
 
+void Picture::updateAppearanceBySignal(const signalInfo &signal)
+{
+    Q_UNUSED(signal)
+    if(!m_sig.m_sigName.isEmpty())
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+}
 
