@@ -712,7 +712,7 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
     case (int)ItemType::MediaPlayer:
     {
         auto item=new MediaPlayer;
-        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem = mp_scene->addWidget(item,Qt::Widget);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
         m_moduleList.append(item);

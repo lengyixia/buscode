@@ -23,6 +23,7 @@
 #include"doublespinbox.h"
 #include"TrackBar.h"
 #include"projectobject.h"
+#include"MediaPlayer.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -169,6 +170,15 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
     case (int)ItemType::TrackBar:
     {
         auto item=new TrackBar(this);
+        item->show();
+        m_lastNewItem = item;
+        m_lastNewItem->move(QCursor::pos());
+        return item;
+        break;
+    }
+    case (int)ItemType::MediaPlayer:
+    {
+        auto item=new MediaPlayer(this);
         item->show();
         m_lastNewItem = item;
         m_lastNewItem->move(QCursor::pos());
