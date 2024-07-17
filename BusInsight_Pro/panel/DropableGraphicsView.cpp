@@ -42,6 +42,7 @@ DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *paren
     QVBoxLayout *layout = new QVBoxLayout(this);
     m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
     m_configWidget->hide();
+    m_configWidget->hideSomeAction();
     m_configWidget->panelDisbale();
     layout->addWidget(m_configWidget);
 

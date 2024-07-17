@@ -30,6 +30,9 @@ public:
     void panelDisbale();
     void penelEnable();
 
+    //panel特殊使用
+    void hideSomeAction();
+
 private:
     void initMsgView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages);
     void initSigView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages);
@@ -78,6 +81,8 @@ protected:
     bool m_active = true;
 
     bool isEnable=false;
+
+    bool m_doubleClickEnabled = true;
 };
 
 #endif // CANCONFIGURATIONWIDGET_H
