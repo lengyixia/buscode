@@ -28,7 +28,7 @@ public:
     {
         m_displayValue=displayValue;
         sabug<<displayValue;
-        DisPlay(displayValue);
+        DisPlay(!displayValue);
     }
 
 

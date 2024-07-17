@@ -15,6 +15,7 @@ enum class ItemType
     Clock,
     CheckBox,
     RadioButton,
+    ImageItem,
     GroupBox,
     Button,
     TextEditor,

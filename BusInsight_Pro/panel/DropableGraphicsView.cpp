@@ -8,6 +8,7 @@
 #include"ComboBox.h"
 #include"groupbox.h"
 #include"Picture.h"
+#include"panelWidget/imageitem.h"
 #include"panelWidget/clock.h"
 #include"panelWidget/checkbox.h"
 #include"panelWidget/radiobutton.h"
@@ -607,6 +608,16 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
+        case (int)ItemType::ImageItem:
+        {
+            auto item=new ImageItem();
+            m_lastNewItem = mp_scene->addWidget(item);
+            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+            initConnect(item);
+            m_moduleList.append(item);
+            return item;
+            break;
+        }
     case (int)ItemType::LCD:
     {
         auto item=new Lcd();
@@ -713,7 +724,7 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
     case (int)ItemType::MediaPlayer:
     {
         auto item=new MediaPlayer;
-        m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem = mp_scene->addWidget(item,Qt::Widget);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
         m_moduleList.append(item);

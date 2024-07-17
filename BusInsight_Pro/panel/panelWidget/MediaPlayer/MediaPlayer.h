@@ -29,6 +29,8 @@ public:
 
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
+    virtual void loadCfg(const PAttriArray &attri) override;
+    virtual void saveCfg(PAttriArray& attri) override;
 
 private:
     QString m_path{"C:/Users/lai/Desktop/panel/"};
@@ -66,12 +68,12 @@ private slots:
     void updatePosition(qint64 position);//设置播放进度
     void on_horizontalSlider_sliderMoved(int position);
     void on_toolButton_volume_clicked();
-
     void on_toolButton_selectFolder_clicked();
-
     void on_toolButton_list_clicked();
-
     void on_horizontalSlider_volume_valueChanged(int value);
+    void addPropToEditor( PanelPropertyEditorDialog *editor) override;
+    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    void setvalue(const SigValueInfo& value) override;
 
 public slots:
     void jump(const QModelIndex &index);//开始播放选中的媒体

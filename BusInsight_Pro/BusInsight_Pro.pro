@@ -88,6 +88,7 @@ FORMS += \
     panel/panelWidget/clock.ui \
     panel/panelWidget/doublespinbox.ui \
     panel/panelWidget/groupbox.ui \
+    panel/panelWidget/imageitem.ui \
     panel/panelWidget/lcd.ui \
     panel/panelWidget/ledbutton.ui \
     panel/panelWidget/radiobutton.ui \
@@ -255,6 +256,7 @@ HEADERS += \
     panel/panelWidget/doublespinbox.h \
     panel/panelWidget/edge.h \
     panel/panelWidget/groupbox.h \
+    panel/panelWidget/imageitem.h \
     panel/panelWidget/lcd.h \
     panel/panelWidget/ledbutton.h \
     panel/panelWidget/pixtiem.h \
@@ -467,6 +469,7 @@ SOURCES += \
     panel/panelWidget/doublespinbox.cpp \
     panel/panelWidget/edge.cpp \
     panel/panelWidget/groupbox.cpp \
+    panel/panelWidget/imageitem.cpp \
     panel/panelWidget/lcd.cpp \
     panel/panelWidget/ledbutton.cpp \
     panel/panelWidget/pixtiem.cpp \

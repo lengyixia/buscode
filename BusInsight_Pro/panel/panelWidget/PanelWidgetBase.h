@@ -25,7 +25,6 @@ class PanelWidgetBase: public QFrame
     Q_PROPERTY(int EnterBorderWidth WRITE setEnterBorderWidth)
     Q_PROPERTY(int LeaveBorderWidth WRITE setLeaveBorderWidth)
 
-
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
     virtual ~PanelWidgetBase(){}

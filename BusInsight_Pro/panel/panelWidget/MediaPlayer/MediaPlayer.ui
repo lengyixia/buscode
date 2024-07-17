@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
  <class>MediaPlayer</class>
- <widget class="QFrame" name="MediaPlayer">
+ <widget class="QWidget" name="MediaPlayer">
   <property name="geometry">
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>428</width>
+    <width>436</width>
     <height>294</height>
    </rect>
   </property>
@@ -30,27 +30,7 @@
     <number>4</number>
    </property>
    <item>
-    <widget class="VideoWidget" name="videoWidget" native="true">
-     <widget class="QCheckBox" name="checkBox">
-      <property name="geometry">
-       <rect>
-        <x>100</x>
-        <y>100</y>
-        <width>93</width>
-        <height>21</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>CheckBox</string>
-      </property>
-      <property name="iconSize">
-       <size>
-        <width>16</width>
-        <height>16</height>
-       </size>
-      </property>
-     </widget>
-    </widget>
+    <widget class="VideoWidget" name="videoWidget" native="true"/>
    </item>
    <item>
     <widget class="QWidget" name="widget" native="true">

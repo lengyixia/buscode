@@ -10,6 +10,8 @@
 #include<QListView>
 #include<QIcon>
 #include<QSettings>
+#include<QTimer>
+
 int MediaPlayer::sm_widgetCount=-1;
 MediaPlayer::MediaPlayer(QWidget *parent) :
     PanelWidgetBase(parent),
@@ -64,6 +66,16 @@ void MediaPlayer::setTextColor(const QColor &color)
     //    auto palette=ui->label->palette();
     //    palette.setColor(QPalette::WindowText,color);
     //    ui->label->setPalette(palette);
+}
+
+void MediaPlayer::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+}
+
+void MediaPlayer::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
 }
 
 void MediaPlayer::setPlayList()
@@ -349,4 +361,19 @@ void MediaPlayer::on_horizontalSlider_volume_valueChanged(int value)
 {
     m_volume=value;
     m_player->setVolume(value);
+}
+
+void MediaPlayer::addPropToEditor(PanelPropertyEditorDialog *editor)
+{
+    PanelWidgetBase::addPropToEditor(editor);
+}
+
+void MediaPlayer::updateAppearanceBySignal(const signalInfo &signal)
+{
+
+}
+
+void MediaPlayer::setvalue(const SigValueInfo &value)
+{
+
 }
