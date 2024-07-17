@@ -521,15 +521,15 @@ void DropableGraphicsView::initConnect(PanelWidgetBase *widget)
             }
         }
 
-//        for (auto it = m_moduleList.begin(); it != m_moduleList.end(); ++it)
-//        {
-//            if (*it == item)
-//            {
-//                sabug<<"erase";
-//                m_moduleList.erase(it);
-//                break;
-//            }
-//        }
+        //        for (auto it = m_moduleList.begin(); it != m_moduleList.end(); ++it)
+        //        {
+        //            if (*it == item)
+        //            {
+        //                sabug<<"erase";
+        //                m_moduleList.erase(it);
+        //                break;
+        //            }
+        //        }
 
         m_moduleList.removeAll(item);
         mp_scene->removeItem(mp_scene->focusItem());
