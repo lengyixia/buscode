@@ -43,27 +43,34 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
         colorBand.clear(); //清空上一个信号绑定
         editor->insertSplitLine(tr("Appearance"));
-        int colorIndex = 0;
 
-        if(m_sig.m_valueList.size() > 6)
+        int colorIndex = 0;
+        if (m_sig.m_valueList.size() > colorNameList.size())
         {
             m_sig.m_valueList.append("default");
             QString lastItem = QString::number(m_sig.m_valueList.size() - 1);
 
-            for(int i = 0;i < 5;i++)
+            for (int i = 0; i < colorNameList.size(); i++)
             {
-                editor->editColorEnum(colorNameList.at(colorIndex), colorList[colorIndex],QString::number(colorIndex,10),m_sig.m_valueList);
-                colorBand.insert(colorNameList.at(colorIndex),m_sig.m_valueList.at(colorIndex));
-                colorIndex = (colorIndex + 1) % colorList.size();
+                editor->editColorEnum(colorNameList.at(colorIndex), colorList[colorIndex], QString::number(colorIndex, 10), m_sig.m_valueList);
+                colorBand.insert(m_sig.m_valueList.at(colorIndex), colorNameList.at(colorIndex));
+                colorIndex = (colorIndex + 1) % colorNameList.size();
             }
-            editor->editColorEnum("black", colorList[colorIndex],lastItem,m_sig.m_valueList);
-        }else
-        {
-            for(auto item : m_sig.m_valueList)
+
+            for (int i = colorNameList.size(); i < m_sig.m_valueList.size(); i++)
             {
-                editor->editColorEnum(colorNameList.at(colorIndex), colorList[colorIndex],QString::number(colorIndex,10),m_sig.m_valueList);
-                colorBand.insert(colorNameList.at(colorIndex),m_sig.m_valueList.at(colorIndex));
-                colorIndex = (colorIndex + 1) % colorList.size();
+                editor->editColorEnum("black", QColor("black"), QString::number(i, 10), m_sig.m_valueList);
+                colorBand.insert(m_sig.m_valueList.at(i), "black");
+            }
+        }
+        else
+        {
+            for (const auto& item : m_sig.m_valueList)
+            {
+                Q_UNUSED(item)
+                editor->editColorEnum(colorNameList.at(colorIndex), colorList[colorIndex], QString::number(colorIndex, 10), m_sig.m_valueList);
+                colorBand.insert(m_sig.m_valueList.at(colorIndex), colorNameList.at(colorIndex));
+                colorIndex = (colorIndex + 1) % colorNameList.size();
             }
         }
 
@@ -102,25 +109,12 @@ void LEDButton::setTextColor(const QColor &color)
 }
 
 void LEDButton::setvalue(const SigValueInfo &sigvalue)
-{
-    for(int i = 0; i < m_sig.m_valueList.size() ;++i)
+{    
+    QString key = "[" + sigvalue.valueString + "]" + sigvalue.valueDescription;
+
+    if (colorBand.contains(key))
     {
-        if(m_sig.m_valueList.at(i) == ("[" + sigvalue.valueString + "]" + sigvalue.valueDescription))
-        {
-            auto it = colorBand.constBegin();
-            while (it != colorBand.constEnd())
-            {
-                if (it.value() == m_sig.m_valueList.at(i))
-                {
-                    m_light->setcolor(it.key());
-                    break;
-                }else
-                {
-                    m_light->setcolor("black");
-                }
-                ++it;
-            }
-        }
+        m_light->setcolor(colorBand.value(key));
     }
 }
 
@@ -140,15 +134,9 @@ void LEDButton::RedBand(int red)
 {
     m_red = red;
 
-    if(!colorBand.contains("red"))
-    {
-        colorBand.insert("red","");
-    }
-
     if (red >= 0 && red < m_sig.m_valueList.size())
     {
-        colorBand["red"] = m_sig.m_valueList.at(red);
-        colorBandNum["red"] = red;
+        colorBand[m_sig.m_valueList.at(red)] = "red";
     }
     else
     {
@@ -160,15 +148,9 @@ void LEDButton::YellowBand(int yellow)
 {
     m_yellow = yellow;
 
-    if(!colorBand.contains("yellow"))
-    {
-        colorBand.insert("yellow","");
-    }
-
     if (yellow >= 0 && yellow < m_sig.m_valueList.size())
     {
-        colorBand["yellow"] = m_sig.m_valueList.at(yellow);
-        colorBandNum["yellow"] = yellow;
+        colorBand[m_sig.m_valueList.at(yellow)] = "yellow";
     }
     else
     {
@@ -180,15 +162,9 @@ void LEDButton::BlueBand(int blue)
 {
     m_blue = blue;
 
-    if(!colorBand.contains("blue"))
-    {
-        colorBand.insert("blue","");
-    }
-
     if (blue >= 0 && blue < m_sig.m_valueList.size())
     {
-        colorBand["blue"] = m_sig.m_valueList.at(blue);
-        colorBandNum["blue"] = blue;
+        colorBand[m_sig.m_valueList.at(blue)] = "blue";
     }
     else
     {
@@ -199,15 +175,10 @@ void LEDButton::BlueBand(int blue)
 void LEDButton::GreenBand(int green)
 {
     m_green = green;
-    if(!colorBand.contains("green"))
-    {
-        colorBand.insert("green","");
-    }
 
     if (green >= 0 && green < m_sig.m_valueList.size())
     {
-        colorBand["green"] = m_sig.m_valueList.at(green);
-        colorBandNum["green"] = green;
+        colorBand[m_sig.m_valueList.at(green)] = "green";
     }
     else
     {
@@ -218,15 +189,10 @@ void LEDButton::GreenBand(int green)
 void LEDButton::GrayBand(int gray)
 {
     m_gray = gray;
-    if(!colorBand.contains("gray"))
-    {
-        colorBand.insert("gray","");
-    }
 
     if (gray >= 0 && gray < m_sig.m_valueList.size())
     {
-        colorBand["gray"] = m_sig.m_valueList.at(gray);
-        colorBandNum["gray"] = gray;
+        colorBand[m_sig.m_valueList.at(gray)] = "gray";
     }
     else
     {
@@ -237,15 +203,10 @@ void LEDButton::GrayBand(int gray)
 void LEDButton::BlackBand(int black)
 {
     m_black = black;
-    if(!colorBand.contains("black"))
-    {
-        colorBand.insert("black","");
-    }
 
     if (black >= 0 && black < m_sig.m_valueList.size())
     {
-        colorBand["black"] = m_sig.m_valueList.at(black);
-        colorBandNum["black"] = black;
+        colorBand[m_sig.m_valueList.at(black)] = "black";
     }
     else
     {
