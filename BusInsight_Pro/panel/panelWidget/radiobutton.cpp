@@ -16,7 +16,7 @@ RadioButton::RadioButton(QWidget *parent) :
     ui->radioButton->setCursor(Qt::ArrowCursor);
     setModuleName(name);
 //    ui->groupBox->setTitle(getText());
-    setModuleType(ItemType::RadioButton,signalType::signalDiscrete,component::SendData);
+    setModuleType(ItemType::RadioButton,signalType::signalAll,component::SendData);
 
     m_buttonGroup=new QButtonGroup(this);
     m_buttonGroup->addButton(ui->radioButton, 0);
@@ -91,18 +91,49 @@ void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("General"));
     editor->editBool(tr("Display Only"),ui->radioButton->isEnabled(),"false","true");
     editor->insertSplitLine(tr("Settings"));
-    editor->editInt(tr("Number Setting"),m_number,1,1,10);
+
     sabug<<"m_radioButtons.length():"<<m_radioButtons.length();
+    if(m_type==1)
+    {
+
+        for(int i=0;i<m_analog.size();i++)
+         editor->editStr(m_radioButtons[i]->text(), m_analog.at(i),true);
+    }
+    else
+    {
+       editor->editInt(tr("Number Setting"),m_number,1,1,10);
     for(auto item:m_radioButtons)
     {
         editor->editLineEdit(item->text(),item->property("value").toInt());
     }
 }
-
+}
 
 void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
 {
-    Q_UNUSED(signal)
+    number.clear();
+    m_type=signal.type;
+    sabug<<signal.type;
+    m_analog=signal.m_valueList;
+    if(signal.type==1)
+    {
+        SetRadio(m_analog.size());
+        for (int i=0;i<m_analog.size();++i)
+        {       QString item=m_analog.at(i);
+            int endIndex = item.indexOf(']');
+            if (endIndex != -1) {
+                // 提取数字部分（包括'['但不包括']'）
+                QString numberPart = item.mid(1, endIndex - 1);
+                // 将结果添加到列表中
+                number.append(numberPart);
+            }
+        }
+        for(int i=0;i<m_analog.size();i++)
+        {
+            m_radioButtons[i]->setProperty("value",number.at(i));
+        }
+    }
+
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }

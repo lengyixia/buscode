@@ -5,6 +5,7 @@
 #include"lasaLog.h"
 #include"GlobalDefine.h"
 #include"radiobutton.h"
+#include"imageitem.h"
 #include<QTableWidgetItem>
 #include<QPushButton>
 #include<QColorDialog>
@@ -194,6 +195,27 @@ void PanelPropertyEditorDialog::editLineEdit(const QString &propName, const int 
     });
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,lineEdit);
 
+}
+
+void PanelPropertyEditorDialog::editPath(const QString &propName, const QString &value)
+{
+    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
+    //第一列
+    auto propItem=new QTableWidgetItem(propName);
+    propItem->setData(Qt::UserRole,propName);
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
+    //第二列
+    auto pictureButton=new QPushButton(tr("path"),ui->tableWidget);
+    connect(pictureButton,&QPushButton::clicked,[=]()
+    {
+
+        QString imagePath = QFileDialog::getOpenFileName(this,tr("Open Image File"),QDir::currentPath(),tr("Images (*.png *.xpm *.jpg)"));
+        ImageItem* it=qobject_cast<ImageItem*>(mp_module.data());
+        it->setMap(propName,imagePath);
+    });
+    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,pictureButton);
 }
 
 void PanelPropertyEditorDialog::editDouble(const QString &propName, const double &value, const double &singleStep, const double &minimum, const double &maximum)

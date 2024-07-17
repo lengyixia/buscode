@@ -213,6 +213,16 @@ void CanConfigurationWidget::penelEnable()
     on_enablebtn_clicked();
 }
 
+void CanConfigurationWidget::hideSomeAction()
+{
+    ui->copyBtn->hide();
+    ui->delBtn->hide();
+    ui->addBtn->hide();
+
+    m_doubleClickEnabled = false;
+}
+
+
 void CanConfigurationWidget::panelDisbale()
 {
     on_disableBtn_clicked();
@@ -278,12 +288,20 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
     {
         case CanMsgColumn::Name:
         {
+            if (!m_doubleClickEnabled)
+            {
+                return;
+            }
             if(m_periodicMessages.count() < index.row()) return;
             setMessageFromDb();
             break;
         }
         case CanMsgColumn::Id:
         {
+            if (!m_doubleClickEnabled)
+            {
+                return;
+            }
             m_msgmodel->addNewRow(index.row(),m_active,false);
             break;
         }
