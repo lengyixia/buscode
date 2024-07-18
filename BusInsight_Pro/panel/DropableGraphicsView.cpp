@@ -56,8 +56,8 @@ DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *paren
     connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,
             this,&DropableGraphicsView::onDataFrameReadyRead);
     //绑定bscore同base
-    connect(&AppSingleton<BsCore>::instance(), &BsCore::regisetPanelFuc, this, &DropableGraphicsView::regisetPanelFuc);
-    connect(&AppSingleton<BsCore>::instance(), &BsCore::deleRegisteredPanelFunc, this, &DropableGraphicsView::deleRegisteredPanelFunc);
+//    connect(&AppSingleton<BsCore>::instance(), &BsCore::regisetPanelFuc, this, &DropableGraphicsView::regisetPanelFuc);
+//    connect(&AppSingleton<BsCore>::instance(), &BsCore::deleRegisteredPanelFunc, this, &DropableGraphicsView::deleRegisteredPanelFunc);
 }
 
 DropableGraphicsView::DropableGraphicsView(QWidget *parent):DropableGraphicsView(new PanelScene,parent)

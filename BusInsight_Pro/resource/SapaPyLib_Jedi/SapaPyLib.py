@@ -13,7 +13,7 @@ class EventType(Enum):
     eStart = 3
     eStop = 4
     eSignal = 5
-    ePanel = 6
+    ePanel = 7
 
 class FilterType(Enum):
     eBlockFilter = 0

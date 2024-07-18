@@ -197,7 +197,7 @@ void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal)
         double ResValue = res.toDouble(&ok);
         if(ok)
         {
-            modifiableSignal.rawValue = ResValue;
+            modifiableSignal.phyValue = ResValue;
         }
     }
 
@@ -206,26 +206,6 @@ void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal)
 
 void PanelWidgetBase::openPanelSiganelSelect()
 {
-    if(isRegisterFuc && SapyfuncName != "")
-    {
-        ButtonNames btnNames;
-        btnNames<<qMakePair(tr("Continue"),ButtonValue::Yes)<<qMakePair(tr("Cancel"),ButtonValue::Cacel);
-        auto ret = AppMessageBox::question(this,
-                                           tr("Quit"),
-                                           tr("Re selecting the signal will cause the registered callback function to become invalid. Do you want to continue?"),
-                                           btnNames);
-        if(ret == ButtonValue::Yes)
-        {
-            //重新选择信号后，清空注册的回调函数
-            isRegisterFuc = false;
-            SapyfuncName = "";
-        }
-        else if(ret == ButtonValue::Cacel)
-        {
-            return;
-        }
-    }
-
     DbDisplayDialog::ChannelFlag flag;
     flag = DbDisplayDialog::kCanFlag;
     auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();

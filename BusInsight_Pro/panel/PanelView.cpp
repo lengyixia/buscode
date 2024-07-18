@@ -55,6 +55,9 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     //连接接收数据的信号
     connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,
             this,&PanelView::onDataFrameReadyRead);
+    //绑定bscore
+    connect(&AppSingleton<BsCore>::instance(), &BsCore::regisetPanelFuc, this, &PanelView::regisetPanelFuc);
+    connect(&AppSingleton<BsCore>::instance(), &BsCore::deleRegisteredPanelFunc, this, &PanelView::deleRegisteredPanelFunc);
 }
 
 PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
@@ -437,6 +440,32 @@ void PanelView::StartSendData(bool mode)
     {
         m_configWidget->panelDisbale();
         emit StopchangePicture();
+    }
+}
+
+void PanelView::regisetPanelFuc(const QString &fucName, const QString &para, const QString &moduleName)
+{
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << this->parentWidget()->parentWidget()->windowTitle();
+    //  para: "panel名" ，moduleName: "组件名"
+    for(auto item : m_moduleList)
+    {
+        if(this->parentWidget()->parentWidget()->windowTitle() == para
+                && item->getModuleName() == moduleName) //待实现获取窗口名
+        if(item->getModuleName() == moduleName)
+        {
+            item->registerSapyFuc(fucName);
+        }
+    }
+}
+
+void PanelView::deleRegisteredPanelFunc(const QString &fucName, const QString &para)
+{
+    for(auto item : m_moduleList)
+    {
+        if(item->getModuleName() == para && item->getSapyFucName() == fucName)
+        {
+            item->deleteSapyFuc();
+        }
     }
 }
 
