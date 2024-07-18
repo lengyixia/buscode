@@ -96,6 +96,9 @@ void PanelWindow::initDockWidget()
     auto imageItem=new QTreeWidgetItem(QStringList()<<tr("ImageItem"),(int)ItemType::ImageItem);
     ui->treeWidget->topLevelItem(1)->insertChild(0,imageItem);
 
+    auto thermometer=new QTreeWidgetItem(QStringList()<<tr("Thermometer"),(int)ItemType::Thermometer);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,thermometer);
+
 //    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("MediaPlayer"),(int)ItemType::MediaPlayer);
 //    ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
 

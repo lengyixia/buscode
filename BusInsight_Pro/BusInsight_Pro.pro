@@ -92,6 +92,7 @@ FORMS += \
     panel/panelWidget/lcd.ui \
     panel/panelWidget/ledbutton.ui \
     panel/panelWidget/radiobutton.ui \
+    panel/panelWidget/thermometer.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
     simplecontrols/appinputdialog.ui \
@@ -261,6 +262,8 @@ HEADERS += \
     panel/panelWidget/ledbutton.h \
     panel/panelWidget/pixtiem.h \
     panel/panelWidget/radiobutton.h \
+    panel/panelWidget/rulertemp.h \
+    panel/panelWidget/thermometer.h \
     periodicmessage/canperiodicmessage.h \
     periodicmessage/fxrperiodicmessage.h \
     periodicmessage/linperiodicmessage.h \
@@ -474,6 +477,8 @@ SOURCES += \
     panel/panelWidget/ledbutton.cpp \
     panel/panelWidget/pixtiem.cpp \
     panel/panelWidget/radiobutton.cpp \
+    panel/panelWidget/rulertemp.cpp \
+    panel/panelWidget/thermometer.cpp \
     periodicmessage/canperiodicmessage.cpp \
     periodicmessage/fxrperiodicmessage.cpp \
     periodicmessage/linperiodicmessage.cpp \
