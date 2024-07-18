@@ -11,7 +11,7 @@ PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
 
     initToolBar();
     initDockWidget();
-    ui->graphicsView_panel->hide();
+    //ui->graphicsView_panel->hide();
 
     connect(ui->graphicsView_panel,&DropableGraphicsView::StopchangePicture,this,&PanelWindow::StopchangePicture);
 }
@@ -117,12 +117,12 @@ void PanelWindow::initDockWidget()
 
 void PanelWindow::startFunc()
 {
-    ui->graphicsView_panel->startTimer(true);
+    ui->widget_view->startTimer(true);
 }
 
 void PanelWindow::stopFunc()
 {
-    ui->graphicsView_panel->startTimer(false);
+    ui->widget_view->startTimer(false);
 }
 
 void PanelWindow::onRunActTriggered()
@@ -200,11 +200,11 @@ void PanelWindow::StopchangePicture()
 
 void PanelWindow::setRunningMode(const bool mode)
 {
-    for(auto item:ui->graphicsView_panel->getAllModule())
+    for(auto item:ui->widget_view->getAllModule())
     {
         item->setRunningMode(mode);
     }
-    ui->graphicsView_panel->setAcceptDrops(!mode);
+    ui->widget_view->setAcceptDrops(!mode);
 }
 
 void PanelWindow::on_actiontest_triggered()

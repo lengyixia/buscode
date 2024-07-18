@@ -357,13 +357,16 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     {
         move(mapToParent(pos)-lastPos);
     }
-    //QFrame::mouseMoveEvent(event);
+    parentWidget()->repaint();
+    QFrame::mouseMoveEvent(event);
 }
 
 void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
 {
+
     if(m_isRunningMode)
         return;
+    raise();//被点击的部件在在上层
     if (event->button() == Qt::LeftButton)
     {
         //记住当前控件坐标和宽高以及鼠标按下的坐标
@@ -420,11 +423,15 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             m_hasMenu=false;
         }
     }
-    //return QFrame::mousePressEvent(event);//不能写
+    return QFrame::mousePressEvent(event);//不能写
 }
 
 void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
 {
+    if(m_ItemType==ItemType::Picture)
+    {
+        lower();//picture在底层
+    }
     if (event->button() == Qt::LeftButton)
     {
         m_isMousePress = false;
