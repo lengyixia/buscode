@@ -77,10 +77,24 @@ int BsCore::registerFuc(int type, const QString &fucName, const QString &para)
     m_registerFucMap.value(static_cast<eventType>(type))(type, fucName, para);
     qDebug() << "registerFuc success" << fucName << para;
 
+
+
+    return 0;
+}
+
+int BsCore::registerFuc(int type, const QString &fucName, const QString &panelName, const QString &moduleName)
+{
+    if (!m_registerFucMap.contains(static_cast<eventType>(type))) {
+        qDebug() << "registerFuc fail"<< fucName << moduleName;
+        return -1;
+    }
+    m_registerFucMap.value(static_cast<eventType>(type))(type, fucName, moduleName);
+    qDebug() << "registerFuc success" << fucName << panelName << moduleName;
+
     //发送到组件中进行回调函数的注册
     if(type == eventType::ePanelValue)
     {
-        emit regisetPanelFuc(fucName,para);
+        emit regisetPanelFuc(fucName,panelName,moduleName);
     }
 
     return 0;
@@ -346,6 +360,18 @@ void BsCore::deleTest(QString nodeName)
         it->blockSignals(true);
     }
 
+    for (auto it = m_modulesInfo[nodeName].registerFucs.constBegin(); it != m_modulesInfo[nodeName].registerFucs.constEnd(); ++it)
+    {
+        if (it.key() == BsCore::eventType::ePanelValue)
+        {
+            const QHash<QString, QString> &funcs = it.value();
+            for (auto iem = funcs.constBegin(); iem != funcs.constEnd(); ++iem)
+            {
+                emit deleRegisteredPanelFunc(iem.key(),iem.value());
+            }
+        }
+    }
+
     m_container->deleteModule(nodeName);
     deleteModule(nodeName);
 }
@@ -490,6 +516,7 @@ void BsCore::initFucMap()
     m_registerFucMap.insert(eSignal, std::bind(&BsCore::registerSignalEvent, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_registerFucMap.insert(eTimer, std::bind(&BsCore::registerTimerEvent, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_registerFucMap.insert(eSignalUpdate, std::bind(&BsCore::registerDefaultEvent, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+    m_registerFucMap.insert(ePanelValue, std::bind(&BsCore::registerPanelEvent, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 
     m_eventOperationMap.insert(eKey, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_eventOperationMap.insert(eMessage, std::bind(&BsCore::eventMessageOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
@@ -498,6 +525,7 @@ void BsCore::initFucMap()
     m_eventOperationMap.insert(eSignal, std::bind(&BsCore::eventSignalOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_eventOperationMap.insert(eTimer, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_eventOperationMap.insert(eSignalUpdate, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+    m_eventOperationMap.insert(ePanelValue, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 }
 
 void BsCore::deleteModule(QString moduleName){
@@ -576,6 +604,7 @@ void BsCore::registerMessageEvent(int /*type*/, const QString &fucName, const QS
     }
 }
 
+
 void BsCore::registerKeyEvent(int /*type*/, const QString &fucName, const QString &para)
 {
     qDebug() << "registerKeyEvent";
@@ -585,6 +614,15 @@ void BsCore::registerKeyEvent(int /*type*/, const QString &fucName, const QStrin
         keyValue = QString::number(keyMap[keyStr],16);
         m_modulesInfo[m_currentModuleName].registerFucs[eKey][keyValue] = fucName;
     }
+}
+
+//! @param para formats example: "panel-1", "trackbar1"
+void BsCore::registerPanelEvent(int /*type*/, const QString &fucName, const QString &para)
+{
+    qDebug() << "registerPanelEvent";
+    qDebug() << "para:" << para;
+
+    m_modulesInfo[m_currentModuleName].registerFucs[ePanelValue][para] = fucName;
 }
 
 void BsCore::killThreads()
@@ -627,7 +665,6 @@ void BsCore::eventDefaultOperation(const QString &moduleName, BsCore::eventType 
 //        killThreads();
 //    }
     m_container->callByModuleName(moduleName, fucName);
-
 }
 
 void BsCore::eventMessageOperation(const QString &moduleName, BsCore::eventType /*type*/, const QVariant &para)

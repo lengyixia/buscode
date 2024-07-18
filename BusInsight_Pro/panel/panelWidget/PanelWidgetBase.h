@@ -46,6 +46,13 @@ public:
     component getComType(){return m_type;}
     void recvSignalValue(const SigValueInfo &signal);
 
+    //注册回调函数
+    QString getSapyFucName(){return SapyfuncName;}
+    void registerSapyFuc(QString funcName){isRegisterFuc = true;
+                SapyfuncName = funcName;}
+    void deleteSapyFuc(){isRegisterFuc = false;
+                SapyfuncName = "";}
+
 public slots:
     void setModuleName(const QString &moduleName);
     virtual void setText(const QString &text);
@@ -57,9 +64,6 @@ public slots:
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
 
-
-    // 注册py回调函数
-    void regisetPanelFuc(const QString &fucName,const QString &para);
 
 private slots:
     void openPanelSiganelSelect();

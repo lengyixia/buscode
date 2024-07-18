@@ -2,6 +2,7 @@
 #include"PanelWidgetBase.h"
 #include <QWidget>
 
+
 class PanelView : public QWidget
 {
     Q_OBJECT

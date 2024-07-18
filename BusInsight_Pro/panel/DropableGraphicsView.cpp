@@ -41,12 +41,12 @@ DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *paren
     setAcceptDrops(true);
     initUI();
     //setCursor(Qt::ArrowCursor);
-//    QVBoxLayout *layout = new QVBoxLayout(this);
+    QVBoxLayout *layout = new QVBoxLayout(this);
     m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
     m_configWidget->hide();
     m_configWidget->hideSomeAction();
     m_configWidget->panelDisbale();
-//    layout->addWidget(m_configWidget);
+    layout->addWidget(m_configWidget);
 
     //100ms刷新一次
     m_timer.setInterval(100);
@@ -55,6 +55,9 @@ DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *paren
     //连接接收数据的信号
     connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,
             this,&DropableGraphicsView::onDataFrameReadyRead);
+    //绑定bscore同base
+    connect(&AppSingleton<BsCore>::instance(), &BsCore::regisetPanelFuc, this, &DropableGraphicsView::regisetPanelFuc);
+    connect(&AppSingleton<BsCore>::instance(), &BsCore::deleRegisteredPanelFunc, this, &DropableGraphicsView::deleRegisteredPanelFunc);
 }
 
 DropableGraphicsView::DropableGraphicsView(QWidget *parent):DropableGraphicsView(new PanelScene,parent)
@@ -222,6 +225,29 @@ void DropableGraphicsView::StartSendData(bool mode)
     {
         m_configWidget->panelDisbale();
         emit StopchangePicture();
+    }
+}
+
+void DropableGraphicsView::regisetPanelFuc(const QString &fucName, const QString &para,const QString &moduleName)
+{
+    //  para: "panel名" ，moduleName: "组件名"
+    for(auto item : m_moduleList)
+    {
+        if(this->windowTitle() == para && item->getModuleName() == moduleName)
+        {
+            item->registerSapyFuc(fucName);
+        }
+    }
+}
+
+void DropableGraphicsView::deleRegisteredPanelFunc(const QString &fucName,const QString &para)
+{
+    for(auto item : m_moduleList)
+    {
+        if(item->getModuleName() == para && item->getSapyFucName() == fucName)
+        {
+            item->deleteSapyFuc();
+        }
     }
 }
 
