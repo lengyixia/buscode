@@ -5,7 +5,9 @@
 #include"framedata.h"
 #include"utils.h"
 #include"DropableGraphicsView.h"//加了会编译报错
-#include "projectManager/xmodule.h"
+#include"projectManager/xmodule.h"
+#include"bscore.h"
+#include"appmessagebox.h"
 #include<QTimer>
 #include<QFrame>
 #include<QPointer>
@@ -56,6 +58,8 @@ public slots:
     void setLeaveBorderWidth(int leaveBorderWidth);
 
 
+    // 注册py回调函数
+    void regisetPanelFuc(const QString &fucName,const QString &para);
 
 private slots:
     void openPanelSiganelSelect();
@@ -87,6 +91,9 @@ private:
     QPoint m_mousePoint;//鼠标当前位置点
     void setFrameWidth(int width);
 
+    //sapy回调函数注册
+    bool isRegisterFuc = false;
+    QString SapyfuncName = "";
 
 protected:
     signalInfo m_sig;
