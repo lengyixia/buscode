@@ -87,5 +87,12 @@ void WorkMdiSubWindow::closeEvent(QCloseEvent *closeEvent)
     return QMdiSubWindow::closeEvent(closeEvent);
 }
 
+void WorkMdiSubWindow::moveEvent(QMoveEvent *event)
+{
+    qDebug()<<"WorkMdiSubWindow::resizeEvent(QResizeEvent *resizeEvent)";
+    emit sigSubWindowMoved();
+    return QMdiSubWindow::moveEvent(event);
+}
+
 
 

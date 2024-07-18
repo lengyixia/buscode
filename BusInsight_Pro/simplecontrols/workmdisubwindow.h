@@ -22,10 +22,12 @@ public:
 
 protected:
     void closeEvent(QCloseEvent *closeEvent) override;
-
+    void moveEvent(QMoveEvent *event)override;
 private:
     static QMap<const QMdiArea*,Geomap> GeometryMap;
     QRect originRect; //刚被创建出来时的大小，用来在最小化状态关闭时存储原始大小
+signals:
+    void sigSubWindowMoved();
 
 };
 

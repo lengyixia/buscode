@@ -80,7 +80,7 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
     QMdiArea *area = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
     QRect geos{{0,0},size};
     WorkMdiSubWindow *workSub = WorkMdiSubWindow::createSubWindow(area,widget,geos);
-    //workSub->setStyleSheet("border:2px solit rgb(0,100,0);background-color:rgb(255,255,255);");
+    connect(workSub,&WorkMdiSubWindow::sigSubWindowMoved,[&](){ui->tabWidget->currentWidget()->update();});
 
     //连接lab点击的信号
     connect(customAction,&CustomAction::labelClick,[widget,size,this](){
@@ -130,10 +130,10 @@ bool isBigString(const QString& str1,const QString& str2)
     /// 对于任意元素a，需满足 comp(a, a) == false
     /// 对于任意两个元素a和b，若 comp(a, b)==true 则要满足 comp(b, a)==false
     /// 对于任意三个元素a、b和c，若 comp(a, b)==true 且 comp(b, c)==true 则需要满足 comp(a, c)==true
-//    if(str1.length()<str2.length())  //如：LIN55和LIN100比较返回真，反过来 LIN100和LIN55比较，也返回真，不满足第二条
-//        return true;
-//    return str1<str2;
-//    改为
+    //    if(str1.length()<str2.length())  //如：LIN55和LIN100比较返回真，反过来 LIN100和LIN55比较，也返回真，不满足第二条
+    //        return true;
+    //    return str1<str2;
+    //    改为
     if(str1.length()!=str2.length())
         return str1.length()< str2.length();
     return str1<str2;
@@ -1030,7 +1030,8 @@ void MainWindow::newCanPanelWindow()
     //CanPanelWidget *c = new CanPanelWidget;
     auto c=new PanelWindow;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
-    createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
+    auto subWindow=createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
+
 }
 
 void MainWindow::newFxrPanelWindow()
@@ -1285,25 +1286,25 @@ void MainWindow::on_projectStartBtn_clicked()
             auto ret = AppMessageBox::question(this,title,content,list);
             if(ret != ButtonValue::Yes) return;
         }else
-        //如果绑定的channel数量不等于项目的channel数量，需要提示
-        if(proObj.getAllProjectChnNum() != AppSingleton<DeviceLinkManager>::instance().getValidChnNum())
-        {
-            QString title = "Confirm";
-            QString content = "Some channels did not map to real port. Do you want to continue??";
-            ButtonNames list;
-            if(isChinese)
+            //如果绑定的channel数量不等于项目的channel数量，需要提示
+            if(proObj.getAllProjectChnNum() != AppSingleton<DeviceLinkManager>::instance().getValidChnNum())
             {
-                title = "确认";
-                content = "有些通道没映射到真实端口,您要继续启动该项目吗？";
-                list<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::No);
+                QString title = "Confirm";
+                QString content = "Some channels did not map to real port. Do you want to continue??";
+                ButtonNames list;
+                if(isChinese)
+                {
+                    title = "确认";
+                    content = "有些通道没映射到真实端口,您要继续启动该项目吗？";
+                    list<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::No);
 
+                }
+                else
+                    list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
+
+                auto ret = AppMessageBox::question(this,title,content,list);
+                if(ret != ButtonValue::Yes) return;
             }
-            else
-                list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
-
-            auto ret = AppMessageBox::question(this,title,content,list);
-            if(ret != ButtonValue::Yes) return;
-        }
         proObj.setRunning(true);
         emit AppSingleton<PeriodicMsgReceiver>::instance().startRecv();
 
