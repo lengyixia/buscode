@@ -14,7 +14,7 @@
    <string>MainWindow</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <layout class="QVBoxLayout" name="verticalLayout_main" stretch="1,0">
+   <layout class="QVBoxLayout" name="verticalLayout_main" stretch="1">
     <property name="spacing">
      <number>0</number>
     </property>
@@ -40,46 +40,6 @@
       </property>
       <property name="acceptDrops">
        <bool>true</bool>
-      </property>
-     </widget>
-    </item>
-    <item>
-     <widget class="DropableGraphicsView" name="graphicsView_panel">
-      <property name="sizePolicy">
-       <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-        <horstretch>0</horstretch>
-        <verstretch>0</verstretch>
-       </sizepolicy>
-      </property>
-      <property name="verticalScrollBarPolicy">
-       <enum>Qt::ScrollBarAsNeeded</enum>
-      </property>
-      <property name="horizontalScrollBarPolicy">
-       <enum>Qt::ScrollBarAsNeeded</enum>
-      </property>
-      <property name="sizeAdjustPolicy">
-       <enum>QAbstractScrollArea::AdjustIgnored</enum>
-      </property>
-      <property name="interactive">
-       <bool>true</bool>
-      </property>
-      <property name="renderHints">
-       <set>QPainter::Antialiasing|QPainter::LosslessImageRendering|QPainter::SmoothPixmapTransform|QPainter::TextAntialiasing</set>
-      </property>
-      <property name="dragMode">
-       <enum>QGraphicsView::RubberBandDrag</enum>
-      </property>
-      <property name="cacheMode">
-       <set>QGraphicsView::CacheNone</set>
-      </property>
-      <property name="transformationAnchor">
-       <enum>QGraphicsView::AnchorViewCenter</enum>
-      </property>
-      <property name="resizeAnchor">
-       <enum>QGraphicsView::AnchorViewCenter</enum>
-      </property>
-      <property name="viewportUpdateMode">
-       <enum>QGraphicsView::SmartViewportUpdate</enum>
       </property>
      </widget>
     </item>
@@ -276,11 +236,6 @@
    <class>DragableTreeWidget</class>
    <extends>QTreeWidget</extends>
    <header>DragableTreeWidget.h</header>
-  </customwidget>
-  <customwidget>
-   <class>DropableGraphicsView</class>
-   <extends>QGraphicsView</extends>
-   <header location="global">DropableGraphicsView.h</header>
   </customwidget>
   <customwidget>
    <class>PanelView</class>

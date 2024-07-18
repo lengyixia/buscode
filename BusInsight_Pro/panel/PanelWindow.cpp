@@ -11,9 +11,9 @@ PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
 
     initToolBar();
     initDockWidget();
-    //ui->graphicsView_panel->hide();
+    //ui->widget_view->hide();
 
-    connect(ui->graphicsView_panel,&DropableGraphicsView::StopchangePicture,this,&PanelWindow::StopchangePicture);
+    connect(ui->widget_view,&PanelView::StopchangePicture,this,&PanelWindow::StopchangePicture);
 }
 
 PanelWindow::~PanelWindow()
@@ -24,12 +24,12 @@ PanelWindow::~PanelWindow()
 
 const QList<PanelWidgetBase *> &PanelWindow::getAllPanelItem() const
 {
-    return ui->graphicsView_panel->getAllModule();
+    return ui->widget_view->getAllModule();
 }
 
-DropableGraphicsView *PanelWindow::getPanelView() const
+PanelView *PanelWindow::getPanelView() const
 {
-    return ui->graphicsView_panel;
+    return ui->widget_view;
 }
 
 void PanelWindow::initToolBar()
@@ -147,7 +147,7 @@ void PanelWindow::on_action_Start_triggered()
     {
         startFunc();
         setRunningMode(true);
-        //ui->graphicsView_panel->setInteractive(false);
+        //ui->widget_view->setInteractive(false);
         ui->action_Start->setToolTip("Stop");
         ui->action_Start->setIcon(QIcon(":/resource/trace/stop.png"));
     }
@@ -155,7 +155,7 @@ void PanelWindow::on_action_Start_triggered()
     {
         stopFunc();
         setRunningMode(false);
-        //ui->graphicsView_panel->setInteractive(true);
+        //ui->widget_view->setInteractive(true);
         ui->action_Start->setToolTip("Start");
         ui->action_Start->setIcon(QIcon(":/resource/trace/start.png"));
     }
@@ -212,10 +212,10 @@ void PanelWindow::on_actiontest_triggered()
     if(m_sendingShowing)
     {
         ui->actiontest->setToolTip("Hide Messages");
-        ui->graphicsView_panel->showDataSending(true);
+        ui->widget_view->showDataSending(true);
     }else{
         ui->actiontest->setToolTip("Show Messages");
-        ui->graphicsView_panel->showDataSending(false);
+        ui->widget_view->showDataSending(false);
     }
     m_sendingShowing = !m_sendingShowing;
 }

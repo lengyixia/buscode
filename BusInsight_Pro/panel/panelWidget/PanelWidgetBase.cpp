@@ -424,7 +424,6 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 
 void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
 {
-
     if(m_isRunningMode)
         return;
     raise();//被点击的部件在在上层
@@ -462,7 +461,8 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         menu.addAction(tr("Configure"),[&]()
         {
             auto editor=new PanelPropertyEditorDialog(this);
-            connect(editor,&PanelPropertyEditorDialog::closed,[&](){
+            connect(editor,&PanelPropertyEditorDialog::closed,[&]()
+            {
                 m_hasMenu=false;
             });
             editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
@@ -475,7 +475,8 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             editor->resize(300,600);
             editor->show();
         });
-        menu.addAction(tr("Delete"),[&](){
+        menu.addAction(tr("Delete"),[&]()
+        {
             emit sigRemoveItem(this);
             this->deleteLater();
         });

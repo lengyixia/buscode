@@ -1,12 +1,11 @@
 #pragma once
-#include "PanelScene.h"
-//#include "panelWidget/PanelWidgetBase.h"
-#include <QMainWindow>
-#include "PanelWidgetBase.h"
-#include <QTreeWidgetItem>
-#include "projectmanager.h"
-#include <QList>
-
+#include"PanelScene.h"
+#include"PanelWidgetBase.h"
+#include"projectmanager.h"
+#include"PanelView.h"
+#include<QList>
+#include<QTreeWidgetItem>
+#include<QMainWindow>
 
 using namespace WizbusPorject;
 namespace Ui {
@@ -24,7 +23,7 @@ public:
     ~PanelWindow();
 
     const QList<PanelWidgetBase *> &getAllPanelItem()const;
-    DropableGraphicsView* getPanelView() const;
+    PanelView* getPanelView() const;
 
 private:
     Ui::PanelWindow *ui;
