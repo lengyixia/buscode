@@ -8,6 +8,7 @@
 #include"ComboBox.h"
 #include"groupbox.h"
 #include"Picture.h"
+#include"panelWidget/thermometer.h"
 #include"panelWidget/imageitem.h"
 #include"panelWidget/clock.h"
 #include"panelWidget/checkbox.h"
@@ -636,16 +637,28 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
-    case (int)ItemType::ImageItem:
-    {
-        auto item=new ImageItem();
-        m_lastNewItem = mp_scene->addWidget(item);
-        m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-        initConnect(item);
-        m_moduleList.append(item);
-        return item;
-        break;
-    }
+
+        case (int)ItemType::ImageItem:
+        {
+            auto item=new ImageItem();
+            m_lastNewItem = mp_scene->addWidget(item);
+            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+            initConnect(item);
+            m_moduleList.append(item);
+            return item;
+            break;
+        }
+        case (int)ItemType::Thermometer:
+        {
+            auto item=new Thermometer();
+            m_lastNewItem = mp_scene->addWidget(item);
+            m_lastNewItem->setPos(mapToScene(QCursor::pos()));
+            initConnect(item);
+            m_moduleList.append(item);
+            return item;
+            break;
+        }
+
     case (int)ItemType::LCD:
     {
         auto item=new Lcd();

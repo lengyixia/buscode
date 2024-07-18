@@ -16,6 +16,7 @@ enum class ItemType
     CheckBox,
     RadioButton,
     ImageItem,
+    Thermometer,
     GroupBox,
     Button,
     TextEditor,
