@@ -17,8 +17,8 @@ Button::Button(QWidget *parent) :
     ui->pushButton->setMouseTracking(true);
     ui->pushButton->setCursor(Qt::ArrowCursor);
     setMouseTracking(true);
-    m_enterBorderWidth=2;
-    m_leaveBorderWidth=1;
+    m_enterBorderWidth=0;
+    m_leaveBorderWidth=0;
 }
 
 Button::~Button()
@@ -66,8 +66,14 @@ void Button::setFont(const QFont &font)
 
 void Button::setBackgroundColor(const QColor &backgroundColor)
 {
-    ui->pushButton->setStyleSheet("background-color:"+color2rgb(backgroundColor,"rgba")+";");
+    auto qss=tr("background-color:%1;").arg(color2rgb(backgroundColor,"rgba"));
+    sabug<<"qss:"<<qss;
+    ui->pushButton->setStyleSheet(qss);
+//    auto palette=ui->pushButton->palette();
+//    palette.setColor(QPalette::ButtonText,backgroundColor);
+//    ui->pushButton->setPalette(palette);
     m_buttonBackgroundColor=backgroundColor;
+    ui->pushButton->update();
 }
 
 void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -80,9 +86,9 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt(tr("Released Value"),m_releasedValue,1);
 }
 
-
 void Button::customInstallFilter(bool install)
 {
+    sabug<<"install:"<<install;
     if(install)
     {
         ui->pushButton->installEventFilter(this);
@@ -95,8 +101,21 @@ void Button::customInstallFilter(bool install)
 
 bool Button::eventFilter(QObject *watched, QEvent *event)
 {
-    PanelWidgetBase::event(event);
-    return false;
+    //sabug<<"event->type():"<<event->type();
+    if(event->type()==QEvent::MouseButtonPress)
+    {
+        PanelWidgetBase::mousePressEvent((QMouseEvent*)event);
+    }
+
+    else if(event->type()==QEvent::MouseMove)
+    {
+        PanelWidgetBase::mouseMoveEvent((QMouseEvent*)event);
+    }
+    else
+    {
+        watched->event(event);
+    }
+    return true;
 }
 
 void Button::on_pushButton_clicked()
