@@ -725,16 +725,16 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
     }
     case (int)ItemType::MediaPlayer:
     {
-        //        auto player=new MediaPlayerItem;
-        //        player->setFlags(QGraphicsItem::ItemIsMovable|
-        //                         QGraphicsPathItem::ItemIsSelectable|
-        //                         QGraphicsItem::ItemIsFocusable|
-        //                         QGraphicsItem::ItemIsPanel|
-        //                         QGraphicsItem::ItemClipsToShape);
-        //        mp_scene->addItem(player);
-        //        setAcceptDrops(true);
-        //        return nullptr;
-        //        break;
+//                auto player=new MediaPlayerItem;
+//                player->setFlags(QGraphicsItem::ItemIsMovable|
+//                                 QGraphicsPathItem::ItemIsSelectable|
+//                                 QGraphicsItem::ItemIsFocusable|
+//                                 QGraphicsItem::ItemIsPanel|
+//                                 QGraphicsItem::ItemClipsToShape);
+//                mp_scene->addItem(player);
+//                setAcceptDrops(true);
+//                return nullptr;
+//                break;
         auto item=new MediaPlayer();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));

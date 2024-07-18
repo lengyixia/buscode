@@ -11,6 +11,7 @@ PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
 
     initToolBar();
     initDockWidget();
+    ui->graphicsView_panel->hide();
 
     connect(ui->graphicsView_panel,&DropableGraphicsView::StopchangePicture,this,&PanelWindow::StopchangePicture);
 }

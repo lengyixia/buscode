@@ -51,7 +51,6 @@ MediaPlayer::MediaPlayer(QWidget *parent) :
     m_leaveBorderWidth=1;
     resize(20,20);
     ui->listView->setFrameShape(QFrame::NoFrame);
-    setStyleSheet("border:none;");
 }
 
 MediaPlayer::~MediaPlayer()
