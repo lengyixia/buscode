@@ -22,6 +22,7 @@ public:
     QString getInfo();
     QString getFrameKey();
 
+
     void fillDbInfo();
     void sendMessage();
 

@@ -41,13 +41,6 @@ void AllMsgRecver::onRecvTimerTimeout()
     wb_uint16_t msglen = 10000;
 
     ret = wbRecvHandleMsg(AppSingleton<PeriodicMsgReceiver>::instance().m_handle,rxMsgVec,&msglen,10);
-//    for(auto &it : rxMsgVec)
-//    {
-//        if(it->protocol > 3)
-//        {
-//            qDebug() << __LINE__ << it->protocol;
-//        }
-//    }
     if(ret==SUCCESS)
     {
         emit recvNewMsg(rxMsgVec);
