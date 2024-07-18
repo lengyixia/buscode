@@ -11,6 +11,7 @@ PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
 
     initToolBar();
     initDockWidget();
+    ui->graphicsView_panel->hide();
 
     connect(ui->graphicsView_panel,&DropableGraphicsView::StopchangePicture,this,&PanelWindow::StopchangePicture);
 }
@@ -97,8 +98,8 @@ void PanelWindow::initDockWidget()
     auto imageItem=new QTreeWidgetItem(QStringList()<<tr("ImageItem"),(int)ItemType::ImageItem);
     ui->treeWidget->topLevelItem(1)->insertChild(0,imageItem);
 
-    //    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("MediaPlayer"),(int)ItemType::MediaPlayer);
-    //    ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
+        auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("MediaPlayer"),(int)ItemType::MediaPlayer);
+        ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
 
 
     auto itemWidth=ui->treeWidget->width();

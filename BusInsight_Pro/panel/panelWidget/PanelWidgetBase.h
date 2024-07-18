@@ -81,7 +81,7 @@ private:
     QRectF rectRight;               //右侧区域
     QRectF rectBottom;              //下侧区域
     QRectF rectRightBottom;         //右下侧区域
-    int pointSize=10;                  //描点的尺寸
+    int pointSize=5;                  //描点的尺寸
     int rectX, rectY, rectW, rectH; //窗体坐标+宽高
     QPoint lastPos;                 //鼠标按下处坐标
     bool pressedRightBottom=false;         //鼠标按下右下侧
