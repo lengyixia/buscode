@@ -1,8 +1,10 @@
 #pragma once
 #include <QWidget>
 #include"PanelWidgetBase.h"
-//class PanelWidgetBase;
+
+class PanelWidgetBase;
 class BusDataFrame;
+
 class PanelView : public QWidget
 {
     Q_OBJECT
@@ -24,6 +26,9 @@ public slots:
     void deleSigHasBand(const QString &chnName,quint32 id,const QString &signalName);
     //clock控制数据发送
     void StartSendData(bool);
+    // 注册py回调函数
+    void regisetPanelFuc(const QString &fucName,const QString &para,const QString &moduleName);
+    void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
 
 signals:
     void StopchangePicture();
