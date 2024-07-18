@@ -21,7 +21,6 @@ public:
     static void rmRect(const QWidget* w);
 
 protected:
-
     void closeEvent(QCloseEvent *closeEvent) override;
 
 private:

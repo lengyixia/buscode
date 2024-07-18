@@ -80,6 +80,7 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
     QMdiArea *area = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
     QRect geos{{0,0},size};
     WorkMdiSubWindow *workSub = WorkMdiSubWindow::createSubWindow(area,widget,geos);
+    workSub->setStyleSheet("border:2px solit rgb(0,100,0);background-color:rgb(255,255,255);");
 
     //连接lab点击的信号
     connect(customAction,&CustomAction::labelClick,[widget,size,this](){
@@ -97,7 +98,7 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
         }
         //执行到此，说明不存在，创建subwindow
         auto geo=WorkMdiSubWindow::getGeometry(curArea,widget);
-        qDebug()<<"geo:"<<geo;
+        //qDebug()<<"geo:"<<geo;
         if(!geo.isValid())
             geo=QRect({0,0},size);
         WorkMdiSubWindow::createSubWindow(curArea,widget,geo);

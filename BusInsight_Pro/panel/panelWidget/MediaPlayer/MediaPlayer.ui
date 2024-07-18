@@ -103,7 +103,7 @@
            </sizepolicy>
           </property>
           <property name="text">
-           <string>Previus</string>
+           <string>Previous</string>
           </property>
          </widget>
         </item>
@@ -172,8 +172,8 @@
              <string>...</string>
             </property>
             <property name="icon">
-             <iconset>
-              <normaloff>:/ICON/openproject.png</normaloff>:/ICON/openproject.png</iconset>
+             <iconset resource="../../../resource.qrc">
+              <normaloff>:/panel/ICON/openproject.png</normaloff>:/panel/ICON/openproject.png</iconset>
             </property>
            </widget>
           </item>
@@ -192,8 +192,8 @@
              <string>列表</string>
             </property>
             <property name="icon">
-             <iconset>
-              <normaloff>:/ICON/music-list.png</normaloff>:/ICON/music-list.png</iconset>
+             <iconset resource="../../../resource.qrc">
+              <normaloff>:/panel/ICON/music-list.png</normaloff>:/panel/ICON/music-list.png</iconset>
             </property>
             <property name="iconSize">
              <size>
@@ -284,6 +284,8 @@
    <container>1</container>
   </customwidget>
  </customwidgets>
- <resources/>
+ <resources>
+  <include location="../../../resource.qrc"/>
+ </resources>
  <connections/>
 </ui>

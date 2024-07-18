@@ -294,6 +294,7 @@ void PanelView::initUI()
 }
 void PanelView::dragEnterEvent(QDragEnterEvent *event)
 {
+    sabug<<parentWidget()->parentWidget()->windowTitle();
     if(m_isDragEnter==true)//二次进出
     {
         event->accept();
@@ -335,6 +336,7 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
     }
     m_lastNewItem->move(event->pos());
     event->acceptProposedAction();
+    update();
     QWidget::dragMoveEvent(event);
 }
 

@@ -50,11 +50,17 @@ MediaPlayer::MediaPlayer(QWidget *parent) :
     setText(name);
 
     setModuleType(ItemType::TrackBar,signalType::signalAll,component::SendData);
+    m_enterBorderWidth=2;
+    m_leaveBorderWidth=1;
 }
 
 MediaPlayer::~MediaPlayer()
 {
+    m_set->setValue("path",m_path);
+    m_set->setValue("currentIndex",m_playlist->currentIndex());
+    delete m_set;
     delete ui;
+    parentWidget()->update();
 }
 
 void MediaPlayer::setText(const QString &text)
@@ -99,8 +105,8 @@ void MediaPlayer::initApp()
 {
     setWindowIcon(QIcon{":/ICON/music.png"});
     setFocusPolicy(Qt::StrongFocus);
-    m_set = QSharedPointer<QSettings>(new QSettings{"init.ini", QSettings::IniFormat});
-    m_path = m_set->value("path").toString();
+    m_set = new QSettings{"init.ini", QSettings::IniFormat};
+    m_path = m_set->value("path",QDir::currentPath()).toString();
     ui->toolButton_previous->setIcon(style()->standardIcon(QStyle::SP_MediaSkipBackward));
     ui->toolButton_play->setIcon(style()->standardIcon(QStyle::SP_MediaPlay));
     ui->toolButton_next->setIcon(style()->standardIcon(QStyle::SP_MediaSkipForward));
@@ -371,7 +377,7 @@ void MediaPlayer::on_toolButton_list_clicked()
         ui->videoWidget->setFocus();
         m_playlistView->hide();
     }
-
+    update();
 }
 
 void MediaPlayer::on_horizontalSlider_volume_valueChanged(int value)
