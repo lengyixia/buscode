@@ -165,7 +165,6 @@ void pythonIDE::updateFr(int nums)
 
 QsciScintilla *pythonIDE::creatOneCodeEdit()
 {
-        qDebug()<<"heeeeesss";
     QsciScintilla *codeEdit = new QsciScintilla();
     //设置语法
     QsciLexerPython *textLexer = new QsciLexerPython;//创建一个词法分析器
@@ -181,7 +180,6 @@ QsciScintilla *pythonIDE::creatOneCodeEdit()
     codeEdit->setShortcutEnabled(QKeySequence::Find,true);
     codeEdit->setShortcutEnabled(QKeySequence::SelectAll,true);
 
-    qDebug()<<"sffffff";
     //行号提示
     codeEdit->setMarginType(0, QsciScintilla::NumberMargin);//设置编号为0的页边显示行号。
     codeEdit->setMarginType(1, QsciScintilla::TextMargin);
@@ -605,7 +603,6 @@ void pythonIDE::testRunSapy(int tabIndex)
         return;
 
     bsCore.addNodeFile(pyPath,cmb->currentText());
-//    bsCore.container()->deleteModule(cmb->currentText());
 }
 
 void pythonIDE::on_actionSave_triggered()

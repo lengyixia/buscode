@@ -656,14 +656,6 @@ void BsCore::eventSignalOperation(const QString &moduleName, BsCore::eventType /
         }
 
         BsSignalInfo sigInfo(wrapper, sig);
-        /// @date: 2023-12-25  17:58 change by ly
-        /// @brief:经测试该功能禁用，属遗留问题，会开启多线程，导致程序报错
-//        EventThread *thread = getEventThread(moduleName, fucName);
-//        qInfo()<<thread<<thread->isRunning();
-//        if (thread->isRunning())
-//            return;
-//        thread->setContent(m_container, moduleName, fucName, m_modulesInfo[moduleName].scriptPath, QVariantList() << QVariant::fromValue(sigInfo));
-//        thread->start();
         m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(&sigInfo));
     }
 }
@@ -687,32 +679,11 @@ EventThread *BsCore::getEventThread(QString moduleName, QString funName)
 
 QVariantList BsCore::syncDiaRequest(const QString &serviceName, int timeout)
 {
-//    QByteArray responseData{};
-//    UDSClient* client = getUDSClient();
-//    UdsServiceObject* service = getServiceByName(serviceName);
 
-//    if (client == nullptr || service == nullptr) {
-//        return QVariantList() << QVariant(-1) << QVariant(responseData);
-//    }
-////    m_pro->diagSettingIsotp();
-
-//    int res = client->request(service->getRequestID(), service->getRawData(), responseData, service->getSuppressPosRspMsgIndicationBit(), timeout);
-
-////    qInfo() << "diag res = " << res;
-////    qInfo() << responseData;
-
-//    return QVariantList() << QVariant(res) << QVariant(responseData);
 }
 
 int BsCore::setServiceDataDirectly(const QString &serviceName, const QByteArray &rawData)
 {
-//    UdsServiceObject* service = getServiceByName(serviceName);
-//    if (service == nullptr) {
-//        return -1;
-//    }
-
-//    service->setRawData(rawData);
-//    m_pro->updateDiagWidget(service);
     return 0;
 }
 

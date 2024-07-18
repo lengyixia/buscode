@@ -37,8 +37,6 @@ PyContainer::~PyContainer()
     {
         delete m_console;
     }
-//    delete m_bsCore;
-//    PythonQt::cleanup();
 }
 
 void PyContainer::evalFile(const QString &filePath)

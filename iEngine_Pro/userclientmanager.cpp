@@ -147,6 +147,8 @@ void UserClientManager::rxDevDIPortData(const QString& devname, const PByteArr &
 
 void UserClientManager::userClientDisconnect(qintptr id)
 {
+    if(userClientList.find(id)==userClientList.end())
+        return;
     QMetaObject::invokeMethod(userClientList[id],"quit");
     userClientList.erase(id);
 }
