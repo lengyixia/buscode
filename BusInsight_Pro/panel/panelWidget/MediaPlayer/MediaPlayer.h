@@ -29,9 +29,11 @@ public:
 
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
+    virtual void loadCfg(const PAttriArray &attri) override;
+    virtual void saveCfg(PAttriArray& attri) override;
 
 private:
-    QString m_path{"C:/Users/lai/Desktop/panel/"};
+    QString m_path{"C:/Users/lai/Desktop/media/"};
     QSharedPointer<QSettings> m_set{nullptr};
     QSharedPointer<QDir> m_dir{nullptr};
     QSharedPointer<QFileInfoList> m_list{nullptr};
@@ -40,7 +42,7 @@ private:
     QMediaPlaylist *m_playlist{nullptr};
     QVBoxLayout *m_layout{nullptr};
     PlaylistModel *m_playlistModel{nullptr};
-    QAbstractItemView *m_playlistView{nullptr};
+    //QAbstractItemView *m_playlistView{nullptr};
     int m_volume{50};
     int m_previousVolume{0};
     static int sm_widgetCount;
@@ -49,12 +51,13 @@ private:
     void initApp();
     void connectObj();
     void changePlayerState();
+    //virtual void customInstallFilter(bool install) override;
 
 protected:
     void keyPressEvent(QKeyEvent* event) override;//按键控制音量和切换
-    void mousePressEvent(QMouseEvent *event) override;
     void closeEvent(QCloseEvent* event) override;
-    void resizeEvent(QResizeEvent *event) override;
+    //void resizeEvent(QResizeEvent *event) override;
+    //bool eventFilter(QObject* watched,QEvent* event) override;
 
 private slots:
     void metaDataAvailableChanged(bool available);
@@ -66,12 +69,12 @@ private slots:
     void updatePosition(qint64 position);//设置播放进度
     void on_horizontalSlider_sliderMoved(int position);
     void on_toolButton_volume_clicked();
-
     void on_toolButton_selectFolder_clicked();
-
     void on_toolButton_list_clicked();
-
     void on_horizontalSlider_volume_valueChanged(int value);
+    void addPropToEditor( PanelPropertyEditorDialog *editor) override;
+    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    void setvalue(const SigValueInfo& value) override;
 
 public slots:
     void jump(const QModelIndex &index);//开始播放选中的媒体

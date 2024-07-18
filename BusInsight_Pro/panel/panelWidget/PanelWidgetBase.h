@@ -5,7 +5,9 @@
 #include"framedata.h"
 #include"utils.h"
 #include"DropableGraphicsView.h"//加了会编译报错
-#include "projectManager/xmodule.h"
+#include"projectManager/xmodule.h"
+#include"bscore.h"
+#include"appmessagebox.h"
 #include<QTimer>
 #include<QFrame>
 #include<QPointer>
@@ -25,7 +27,6 @@ class PanelWidgetBase: public QFrame
     Q_PROPERTY(int EnterBorderWidth WRITE setEnterBorderWidth)
     Q_PROPERTY(int LeaveBorderWidth WRITE setLeaveBorderWidth)
 
-
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
     virtual ~PanelWidgetBase(){}
@@ -43,6 +44,7 @@ public:
     virtual void saveCfg(PAttriArray& attri);
     ItemType getItemType(){return m_ItemType;}
     component getComType(){return m_type;}
+    void recvSignalValue(const SigValueInfo &signal);
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -56,6 +58,8 @@ public slots:
     void setLeaveBorderWidth(int leaveBorderWidth);
 
 
+    // 注册py回调函数
+    void regisetPanelFuc(const QString &fucName,const QString &para);
 
 private slots:
     void openPanelSiganelSelect();
@@ -77,7 +81,7 @@ private:
     QRectF rectRight;               //右侧区域
     QRectF rectBottom;              //下侧区域
     QRectF rectRightBottom;         //右下侧区域
-    int pointSize=10;                  //描点的尺寸
+    int pointSize=5;                  //描点的尺寸
     int rectX, rectY, rectW, rectH; //窗体坐标+宽高
     QPoint lastPos;                 //鼠标按下处坐标
     bool pressedRightBottom=false;         //鼠标按下右下侧
@@ -86,6 +90,10 @@ private:
     bool m_isMousePress=false;
     QPoint m_mousePoint;//鼠标当前位置点
     void setFrameWidth(int width);
+
+    //sapy回调函数注册
+    bool isRegisterFuc = false;
+    QString SapyfuncName = "";
 
 protected:
     signalInfo m_sig;

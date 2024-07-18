@@ -4,11 +4,13 @@
 #include "panelWidget/pixtiem.h"
 #include "busdataframe.h"
 #include"PanelWidgetBase.h"
+#include"MediaPlayerItem.h"
 #include<QGraphicsProxyWidget>
 #include<QGraphicsView>
 #include<QMimeData>
 #include<QPointer>
 #include<QMultiHash>
+#include<QMediaPlayer>
 
 class PanelWidgetBase;
 
@@ -76,5 +78,9 @@ private:
     QMap<QString ,QMap<quint32,QList<QString>>> m_signal;  //<通道,<id,信号名>>  存储发送帧
     void initConnect(PanelWidgetBase* widget);
     void setItemZValue(QGraphicsItem * item);
+
+    //mediaplayer
+    QMediaPlayer m_player;
+    QGraphicsItemGroup m_group;
 };
 

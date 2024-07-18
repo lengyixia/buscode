@@ -76,6 +76,13 @@ int BsCore::registerFuc(int type, const QString &fucName, const QString &para)
     }
     m_registerFucMap.value(static_cast<eventType>(type))(type, fucName, para);
     qDebug() << "registerFuc success" << fucName << para;
+
+    //发送到组件中进行回调函数的注册
+    if(type == eventType::ePanelValue)
+    {
+        emit regisetPanelFuc(fucName,para);
+    }
+
     return 0;
 }
 
@@ -89,8 +96,7 @@ bool BsCore::getRegisterFuc(const QString &moduleName, eventType type, QVariant 
         return getRegisterFucByModule(moduleName, type, wrapper.m_fdPtr->message_id, fucName);
     case eSignal:
         wrapper = para.value<FrameDataWrapper>();
-        is = getRegisterFucByModule(moduleName, type, wrapper.m_fdPtr->message_id, fucName);
-        return is;
+        return getRegisterFucByModule(moduleName, type, wrapper.m_fdPtr->message_id, fucName);
     default:
         return getRegisterFucByModule(moduleName, type, para.toString(), fucName);
 

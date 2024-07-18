@@ -34,6 +34,7 @@
 #include<QProgressBar>
 #include<QDebug>
 #include<QTextEdit>
+#include<QGraphicsVideoItem>
 
 DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *parent)
     : QGraphicsView(scene, parent), mp_scene(scene), edge_enable(false), drag_edge(nullptr), drag_start_item(nullptr)
@@ -41,12 +42,12 @@ DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *paren
     setAcceptDrops(true);
     initUI();
     //setCursor(Qt::ArrowCursor);
-    QVBoxLayout *layout = new QVBoxLayout(this);
+//    QVBoxLayout *layout = new QVBoxLayout(this);
     m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
     m_configWidget->hide();
     m_configWidget->hideSomeAction();
     m_configWidget->panelDisbale();
-    layout->addWidget(m_configWidget);
+//    layout->addWidget(m_configWidget);
 
     //100ms刷新一次
     m_timer.setInterval(100);
@@ -166,7 +167,7 @@ void DropableGraphicsView::processCachedData()
                 if (sigIt != busDataFrame->sigMap.end())
                 {
                     const SigValueInfo &sigValueInfo = sigIt.value();
-                    item->setvalue(sigValueInfo);
+                    item->recvSignalValue(sigValueInfo);
                 }
             }
         }
@@ -557,6 +558,7 @@ void DropableGraphicsView::setItemZValue(QGraphicsItem *item)
 
 PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
 {
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
     switch (moduleType)
     {
     case (int)ItemType::ProgressBar:
@@ -609,6 +611,7 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
+
         case (int)ItemType::ImageItem:
         {
             auto item=new ImageItem();
@@ -629,6 +632,7 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
             return item;
             break;
         }
+
     case (int)ItemType::LCD:
     {
         auto item=new Lcd();
@@ -696,6 +700,7 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         auto item=new Button();
         //itemsetRunningModede(true);
         m_lastNewItem = mp_scene->addWidget(item);
+        m_lastNewItem->setFlags(QGraphicsItem::ItemIsMovable);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);
         m_moduleList.append(item);
@@ -734,7 +739,17 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
     }
     case (int)ItemType::MediaPlayer:
     {
-        auto item=new MediaPlayer;
+//                auto player=new MediaPlayerItem;
+//                player->setFlags(QGraphicsItem::ItemIsMovable|
+//                                 QGraphicsPathItem::ItemIsSelectable|
+//                                 QGraphicsItem::ItemIsFocusable|
+//                                 QGraphicsItem::ItemIsPanel|
+//                                 QGraphicsItem::ItemClipsToShape);
+//                mp_scene->addItem(player);
+//                setAcceptDrops(true);
+//                return nullptr;
+//                break;
+        auto item=new MediaPlayer();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
         initConnect(item);

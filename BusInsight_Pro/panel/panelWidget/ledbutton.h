@@ -229,7 +229,6 @@ private:
     QStringList colorNameList = {"yellow","red","blue","green","gray","black"};
     QList<QColor> colorList = { QColor("yellow"), QColor("red"), QColor("blue"), QColor("green"), QColor("gray"), QColor("black")};
     QMap<QString,QString> colorBand;  //<颜色，值描述>
-    QMap<QString,int> colorBandNum;
     QMap<QString,int> shape={{tr("circle"),0},{tr("rectangle"),1}};
     QMap<QString,int> borderShape={{tr("border"),0},{tr("no border"),1}};
 

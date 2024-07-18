@@ -44,7 +44,7 @@ PyContainer::~PyContainer()
 void PyContainer::evalFile(const QString &filePath)
 {
     PYTHONQT_GIL_SCOPE;
-    m_context.evalFile(filePath);
+    m_context.evalFile(filePath); //evaluates the given script code from file
 }
 
 //执行python脚本，并返回结果
@@ -53,7 +53,7 @@ QVariant PyContainer::evalScript(const QString &script, int start)
     QVariant result;
 
     PYTHONQT_GIL_SCOPE; //保证线程安全
-    result = m_context.evalScript(script, start);
+    result = m_context.evalScript(script, start); //evaluates the given script code and returns the result value
 
     return result;
 }
@@ -70,6 +70,7 @@ QVariant PyContainer::evalScript(const QString &script, int start)
 //调用由callable参数指定的Python函数或方法，传递参数args和关键字参数kwargs
 QVariant PyContainer::call(const QString &callable, const QVariantList &args, const QVariantMap &kwargs)
 {
+    //call the given python object (in the scope of the current object), returns the result converted to a QVariant
     PYTHONQT_GIL_SCOPE;
     return m_context.call(callable, args, kwargs);
 }
@@ -88,6 +89,7 @@ PythonQtScriptingConsole *PyContainer::createNewConsole(QWidget* parent, Qt::Win
 
 void PyContainer::showConsole()
 {
+    //该函数没有用过？（jyq）
     if (m_console) {
         m_console->show();
     }
@@ -95,6 +97,7 @@ void PyContainer::showConsole()
 
 void PyContainer::addObject(const QString &name, QObject *object)
 {
+    //add the given object to the module as a variable with name (it can be removed via clearVariable)
     PYTHONQT_GIL_SCOPE;
     m_context.addObject(name, object);
 }

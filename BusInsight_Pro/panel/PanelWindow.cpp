@@ -11,8 +11,9 @@ PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
 
     initToolBar();
     initDockWidget();
+    //ui->widget_view->hide();
 
-    connect(ui->graphicsView_panel,&DropableGraphicsView::StopchangePicture,this,&PanelWindow::StopchangePicture);
+    connect(ui->widget_view,&PanelView::StopchangePicture,this,&PanelWindow::StopchangePicture);
 }
 
 PanelWindow::~PanelWindow()
@@ -23,12 +24,12 @@ PanelWindow::~PanelWindow()
 
 const QList<PanelWidgetBase *> &PanelWindow::getAllPanelItem() const
 {
-    return ui->graphicsView_panel->getAllModule();
+    return ui->widget_view->getAllModule();
 }
 
-DropableGraphicsView *PanelWindow::getPanelView() const
+PanelView *PanelWindow::getPanelView() const
 {
-    return ui->graphicsView_panel;
+    return ui->widget_view;
 }
 
 void PanelWindow::initToolBar()
@@ -93,6 +94,7 @@ void PanelWindow::initDockWidget()
     auto textEditor=new QTreeWidgetItem(QStringList()<<tr("TextEditor"),(int)ItemType::TextEditor);
     ui->treeWidget->topLevelItem(1)->insertChild(0,textEditor);
 
+
     auto imageItem=new QTreeWidgetItem(QStringList()<<tr("ImageItem"),(int)ItemType::ImageItem);
     ui->treeWidget->topLevelItem(1)->insertChild(0,imageItem);
 
@@ -101,6 +103,11 @@ void PanelWindow::initDockWidget()
 
 //    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("MediaPlayer"),(int)ItemType::MediaPlayer);
 //    ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
+
+        auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("MediaPlayer"),(int)ItemType::MediaPlayer);
+        ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
+
+
 
     auto itemWidth=ui->treeWidget->width();
     auto itemHeight=30;
@@ -117,12 +124,12 @@ void PanelWindow::initDockWidget()
 
 void PanelWindow::startFunc()
 {
-    ui->graphicsView_panel->startTimer(true);
+    ui->widget_view->startTimer(true);
 }
 
 void PanelWindow::stopFunc()
 {
-    ui->graphicsView_panel->startTimer(false);
+    ui->widget_view->startTimer(false);
 }
 
 void PanelWindow::onRunActTriggered()
@@ -147,7 +154,7 @@ void PanelWindow::on_action_Start_triggered()
     {
         startFunc();
         setRunningMode(true);
-        //ui->graphicsView_panel->setInteractive(false);
+        //ui->widget_view->setInteractive(false);
         ui->action_Start->setToolTip("Stop");
         ui->action_Start->setIcon(QIcon(":/resource/trace/stop.png"));
     }
@@ -155,7 +162,7 @@ void PanelWindow::on_action_Start_triggered()
     {
         stopFunc();
         setRunningMode(false);
-        //ui->graphicsView_panel->setInteractive(true);
+        //ui->widget_view->setInteractive(true);
         ui->action_Start->setToolTip("Start");
         ui->action_Start->setIcon(QIcon(":/resource/trace/start.png"));
     }
@@ -200,11 +207,11 @@ void PanelWindow::StopchangePicture()
 
 void PanelWindow::setRunningMode(const bool mode)
 {
-    for(auto item:ui->graphicsView_panel->getAllModule())
+    for(auto item:ui->widget_view->getAllModule())
     {
         item->setRunningMode(mode);
     }
-    ui->graphicsView_panel->setAcceptDrops(!mode);
+    ui->widget_view->setAcceptDrops(!mode);
 }
 
 void PanelWindow::on_actiontest_triggered()
@@ -212,10 +219,10 @@ void PanelWindow::on_actiontest_triggered()
     if(m_sendingShowing)
     {
         ui->actiontest->setToolTip("Hide Messages");
-        ui->graphicsView_panel->showDataSending(true);
+        ui->widget_view->showDataSending(true);
     }else{
         ui->actiontest->setToolTip("Show Messages");
-        ui->graphicsView_panel->showDataSending(false);
+        ui->widget_view->showDataSending(false);
     }
     m_sendingShowing = !m_sendingShowing;
 }

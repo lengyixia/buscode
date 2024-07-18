@@ -23,6 +23,9 @@
 #include"doublespinbox.h"
 #include"TrackBar.h"
 #include"projectobject.h"
+#include"MediaPlayer.h"
+#include"imageitem.h"
+#include"radiobutton.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -33,9 +36,25 @@
 #include<QDragEnterEvent>
 #include<QMimeData>
 
-PanelView::PanelView(QWidget *parent):QFrame(parent)
+PanelView::PanelView(QWidget *parent):QWidget(parent)
 {
     setAcceptDrops(true);
+    initUI();
+
+    QVBoxLayout *layout = new QVBoxLayout(this);
+    m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
+    m_configWidget->hide();
+    m_configWidget->hideSomeAction();
+    m_configWidget->panelDisbale();
+    layout->addWidget(m_configWidget);
+
+    //100ms刷新一次
+    m_timer.setInterval(100);
+    connect(&m_timer, &QTimer::timeout, this, &PanelView::processCachedData);
+
+    //连接接收数据的信号
+    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,
+            this,&PanelView::onDataFrameReadyRead);
 }
 
 PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
@@ -47,8 +66,8 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         auto item=new ProgressBar(this);
         item->show();
         m_lastNewItem = item;
-         m_lastNewItem->move(QCursor::pos());
-        //initConnect(item);
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
         return item;
         break;
     }
@@ -58,8 +77,8 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         auto item=new ComboBox(this);
         item->show();
         m_lastNewItem = item;
-         m_lastNewItem->move(QCursor::pos());
-        //initConnect(item);
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
         return item;
         break;
     }
@@ -69,7 +88,8 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         auto item=new LEDButton(this);
         item->show();
         m_lastNewItem =item;
-         m_lastNewItem->move(QCursor::pos());
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
         return item;
         break;
     }
@@ -79,7 +99,8 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         auto item=new GroupBox(this);
         item->show();
         m_lastNewItem = item;
-         m_lastNewItem->move(QCursor::pos());
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
         return item;
         break;
     }
@@ -89,7 +110,18 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         auto item=new Picture(this);
         item->show();
         m_lastNewItem = item;
-         m_lastNewItem->move(QCursor::pos());
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::ImageItem:
+    {
+        auto item=new ImageItem(this);
+        item->show();
+        m_lastNewItem = item;
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
         return item;
         break;
     }
@@ -98,7 +130,8 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         auto item=new Lcd(this);
         item->show();
         m_lastNewItem = item;
-         m_lastNewItem->move(QCursor::pos());
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
         return item;
         break;
     }
@@ -107,7 +140,8 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         auto item=new AnalogGauge(this);
         item->show();
         m_lastNewItem = item;
-         m_lastNewItem->move(QCursor::pos());
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
         return item;
         break;
     }
@@ -116,7 +150,8 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         auto item=new StaticText(this);
         item->show();
         m_lastNewItem = item;
-         m_lastNewItem->move(QCursor::pos());
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
         return item;
         break;
     }
@@ -125,7 +160,8 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         auto item=new Clock(this);
         item->show();
         m_lastNewItem = item;
-         m_lastNewItem->move(QCursor::pos());
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
         return item;
         break;
     }
@@ -135,7 +171,8 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         auto item=new CheckBox(this);
         item->show();
         m_lastNewItem = item;
-         m_lastNewItem->move(QCursor::pos());
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
         return item;
         break;
     }
@@ -145,7 +182,19 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         item->show();
         item->setRunningMode(true);
         m_lastNewItem = item;
-         m_lastNewItem->move(QCursor::pos());
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::RadioButton:
+    {
+        auto item=new RadioButton(this);
+        item->show();
+        item->setRunningMode(true);
+        m_lastNewItem = item;
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
         return item;
         break;
     }
@@ -154,15 +203,18 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         auto item=new TextEditor(this);
         item->show();
         m_lastNewItem = item;
-         m_lastNewItem->move(QCursor::pos());
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
         return item;
         break;
     }
     case (int)ItemType::SpinBox:
     {
         auto item=new DoubleSpinBox(this);
+        item->show();
         m_lastNewItem = item;
-         m_lastNewItem->move(QCursor::pos());
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
         return item;
         break;
     }
@@ -172,6 +224,17 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         item->show();
         m_lastNewItem = item;
         m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::MediaPlayer:
+    {
+        auto item=new MediaPlayer(this);
+        item->show();
+        m_lastNewItem = item;
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
         return item;
         break;
     }
@@ -182,11 +245,53 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
     }
 }
 
-void PanelView::setItemZValue(PanelWidgetBase *item)
+void PanelView::processCachedData()
 {
+    // 遍历 m_moduleList
+    for (PanelWidgetBase* item : m_moduleList)
+    {
+        const signalInfo &sigInfo = item->getSigInfo();
 
+        // 跳过信号名为空的项
+        if (sigInfo.m_sigName.isEmpty()) continue;
+
+        const QString &vchnname = sigInfo.m_vname;
+        const QString slotid = Utils::Base::formatHexNum(sigInfo.m_msgId);
+        const QString &signame = sigInfo.m_sigName;
+
+        auto chnIt = m_cacheMap.find(vchnname);
+        if (chnIt != m_cacheMap.end())
+        {
+            const QMap<QString, std::shared_ptr<BusDataFrame>> &idMapCache = chnIt.value();
+
+            auto idIt = idMapCache.find(slotid);
+            if (idIt != idMapCache.end())
+            {
+                const std::shared_ptr<BusDataFrame> &busDataFrame = idIt.value();
+
+                auto sigIt = busDataFrame->sigMap.find(signame);
+                if (sigIt != busDataFrame->sigMap.end())
+                {
+                    const SigValueInfo &sigValueInfo = sigIt.value();
+                    item->recvSignalValue(sigValueInfo);
+                }
+            }
+        }
+    }
 }
 
+void PanelView::initUI()
+{
+    //    setRenderHints(QPainter::Antialiasing
+    //                   |QPainter::TextAntialiasing
+    //                   | QPainter::SmoothPixmapTransform);
+    //    setViewportUpdateMode(QGraphicsView::SmartViewportUpdate);
+    //    setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    //    setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    //    setTransformationAnchor(AnchorViewCenter);
+    //    setDragMode(RubberBandDrag);
+    //    setSceneRect(rect());
+}
 void PanelView::dragEnterEvent(QDragEnterEvent *event)
 {
     if(m_isDragEnter==true)//二次进出
@@ -209,7 +314,6 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
     m_isDragEnter=true;
     if(addModuleToScene(moduleType))
     {
-        setItemZValue(m_lastNewItem);
         event->acceptProposedAction();
     }
     event->accept();
@@ -217,11 +321,10 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
 
 void PanelView::dropEvent(QDropEvent *event)
 {
-    sabug<<"event:"<<event->pos();
-    //m_lastNewItem->move(QCursor::pos());
     m_isDragEnter=false;
     event->acceptProposedAction();
     event->ignore();
+    QWidget::dropEvent(event);
 }
 
 void PanelView::dragMoveEvent(QDragMoveEvent *event)
@@ -232,4 +335,235 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
     }
     m_lastNewItem->move(event->pos());
     event->acceptProposedAction();
+    QWidget::dragMoveEvent(event);
 }
+
+void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
+{
+    //信号修改
+    if(!isRunning()) return;
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vName);
+    if(!network) return;
+    auto sig = network->findSignalByName(sigName);
+    if(!sig) return;
+
+    bool ok;
+    double value = sigValue.toDouble(&ok);
+    double rawValue = 0;
+    if(ok)
+    {
+        rawValue = sig->physicalToRawValue(value);
+    }else
+    {
+        QString sigText = sigValue;
+        int pos = sigText.indexOf(']');
+        if(pos != -1) sigText = sigText.mid(pos+1);
+        sig->getValueDescriptionValue(sigText,rawValue);
+    }
+
+    QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
+    for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)
+    {
+        if(pmsg->getChnName() == vName && pmsg->getId() == msgId)
+        {
+            sig->encode((uint8_t*)pmsg->getMessageRef().data(),rawValue);
+            //为了刷新对应的界面
+            emit AppSingleton<ProjectObject>::instance().updateMsgModel(pmsg,true);
+        }
+    }
+}
+
+void PanelView::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
+{
+    for (const auto& frame : dataframes)
+    {
+        // 获取通道名和帧ID字符串
+        const QString& vChnName = frame->vChnName;
+        const QString& idStr = frame->getIdStr();
+
+        if (!m_cacheMap.contains(vChnName))
+        {
+            m_cacheMap.insert(vChnName, QMap<QString, std::shared_ptr<BusDataFrame>>());
+        }
+
+        m_cacheMap[vChnName].insert(idStr, frame);
+    }
+}
+
+void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &signalName)
+{
+    if(!m_signal.contains(chnName))
+    {
+        m_signal.insert(chnName, QMap<quint32,QList<QString>>());
+    }
+
+    if(!m_signal[chnName].contains(id))
+    {
+        m_signal[chnName].insert(id,QList<QString>());
+        m_configWidget->addMessage(chnName,id);
+    }
+    m_signal[chnName][id].append(signalName);
+}
+
+void PanelView::deleSigHasBand(const QString &chnName, quint32 id, const QString &signalName)
+{
+    if (m_signal.contains(chnName))
+    {
+        if (m_signal[chnName].contains(id))
+        {
+            m_signal[chnName][id].removeOne(signalName);
+
+            // 如果信号列表为空，删除该 id
+            if (m_signal[chnName][id].isEmpty())
+            {
+                m_signal[chnName].remove(id);
+                m_configWidget->delesignal(chnName,id);
+            }
+
+            // 如果没有更多的 id，删除该 chnName
+            if (m_signal[chnName].isEmpty())
+            {
+                m_signal.remove(chnName);
+            }
+        }
+    }
+}
+
+void PanelView::StartSendData(bool mode)
+{
+    if(mode)
+        m_configWidget->penelEnable();
+    else
+    {
+        m_configWidget->panelDisbale();
+        emit StopchangePicture();
+    }
+}
+
+const QList<PanelWidgetBase *>& PanelView::getAllModule() const
+{
+    return m_moduleList;
+}
+
+void PanelView::startTimer(bool enable)
+{
+    if(enable)
+    {
+        m_running = true;
+        bool hasTimer = false;
+        m_timer.start();
+
+        for (PanelWidgetBase* item : m_moduleList)
+        {
+            if(item->getItemType() == ItemType::Clock)
+            {
+                Clock* clockItem = dynamic_cast<Clock*>(item);
+                if((clockItem != nullptr) && (ClockType::Timing == clockItem->getType()))
+                {
+                    clockItem->startFunc();
+                    hasTimer = true;
+                }
+            }
+        }
+        if(!hasTimer)
+            m_configWidget->penelEnable();
+    }else
+    {
+        m_running = false;
+        m_timer.stop();
+        m_configWidget->panelDisbale();
+    }
+}
+
+void PanelView::showDataSending(bool state)
+{
+    if(state)
+        m_configWidget->show();
+    else
+        m_configWidget->hide();
+}
+void PanelView::wheelEvent(QWheelEvent *event)
+{
+    //    if(m_isCtrlPressed)
+    //    {
+    //        int wheelValue = event->angleDelta().y();
+    //        double ratio = (double)wheelValue / (double)1200 + 1;
+    //        scale(ratio, ratio);
+    //        event->accept();
+    //    }
+    //    else
+    //    {
+    //        return QWidget::wheelEvent(event);
+    //    }
+    QWidget::wheelEvent(event);
+
+}
+
+void PanelView::keyPressEvent(QKeyEvent *event)
+{
+    if(event->key()==Qt::Key_Control)
+    {
+        m_isCtrlPressed=true;
+    }
+    return QWidget::keyPressEvent(event);
+}
+
+void PanelView::keyReleaseEvent(QKeyEvent *event)
+{
+    if(event->key()==Qt::Key_Control)
+    {
+        m_isCtrlPressed=false;
+    }
+    return QWidget::keyReleaseEvent(event);
+}
+
+void PanelView::initConnect(PanelWidgetBase *widget)
+{
+    if (!m_moduleList.contains(widget))
+    {
+        m_moduleList.append(widget);
+    }
+
+    connect(widget,&PanelWidgetBase::sigRemoveItem,[&](PanelWidgetBase *item)
+    {
+        if(item->getComType() == component::SendData)
+        {
+            QString vname = item->getSigInfo().m_vname;
+            QString signame = item->getSigInfo().m_sigName;
+            if(item->getItemType() == ItemType::GroupBox)
+            {
+                vname = item->getSignalGroupVname();
+                signame = item->getSignalGroupName();
+            }
+            if(m_signal.contains(vname))
+            {
+                auto it = m_signal[vname].begin();
+                while(it != m_signal[vname].end())
+                {
+                    if(it.value().contains(signame))
+                    {
+                        if(it.value().size() == 1)
+                        {
+                            m_configWidget->delesignal(vname,it.key());
+                            it = m_signal[vname].erase(it);
+                        }else
+                        {
+                            it.value().removeOne(signame);
+                            ++it;
+                        }
+                    }else
+                    {
+                        ++it;
+                    }
+                }
+            }
+        }
+        m_moduleList.removeAll(item);
+        //mp_scene->removeItem(mp_scene->focusItem());
+    });
+
+    connect(widget, &PanelWidgetBase::sigValueChanged, this, &PanelView::sendModuleValue);
+    connect(widget, &PanelWidgetBase::sigSendBand, this, &PanelView::sigSendBand);
+    connect(widget, &PanelWidgetBase::deleSigHasBand,this, &PanelView::deleSigHasBand);
+}
+
