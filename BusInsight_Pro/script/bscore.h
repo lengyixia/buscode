@@ -92,6 +92,7 @@ public Q_SLOTS:
     QString getName(BsSignalInfo* o) {
         return o->m_name;
     }
+
 };
 Q_DECLARE_METATYPE(BsSignalInfoWrapper *)
 
@@ -122,7 +123,8 @@ public:
         eStart,
         eStop,
         eSignal,
-        eSignalUpdate
+        eSignalUpdate,
+        ePanelValue
     };
 
     struct ModuleInfo
@@ -277,6 +279,8 @@ signals:
     void pyTimeout(const QString &timerName);
     void eventTrigger(BsCore::eventType type, const QVariant &para);
     void eventTriggerByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para);
+
+    void regisetPanelFuc(const QString &fucName,const QString &para);
 public:
     QMutex m_containerMutex;
 

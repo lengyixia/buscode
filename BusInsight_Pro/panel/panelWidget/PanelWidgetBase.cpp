@@ -13,6 +13,9 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
 {
     setMouseTracking(true);
     QTimer::singleShot(1,[&](){setFrameWidth(m_leaveBorderWidth);});
+
+    //绑定bscore同base
+    connect(&AppSingleton<BsCore>::instance(), &BsCore::regisetPanelFuc, this, &PanelWidgetBase::regisetPanelFuc);
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -100,6 +103,27 @@ void PanelWidgetBase::setLeaveBorderWidth(int leaveBorderWidth)
     setFrameWidth(leaveBorderWidth);
 }
 
+void PanelWidgetBase::regisetPanelFuc(const QString &fucName,const QString & para)
+{
+    // 拆分para, para格式: "组件名-信号名"
+    QStringList paraList = para.split('-');
+    if (paraList.size() != 2)
+    {
+        qWarning() << "Invalid para format. Expected format: '组件名-信号名'";
+        return;
+    }
+
+    QString componentName = paraList.at(0);
+    QString signalName = paraList.at(1);
+
+    // 若组件名信号名同当前组件匹配，则设定回调函数标志位
+    if (componentName == m_moduleName && signalName == m_sig.m_sigName)
+    {
+        isRegisterFuc = true;
+        SapyfuncName = fucName;
+    }
+}
+
 bool PanelWidgetBase::operator==(const PanelWidgetBase &item)
 {
     return this->m_moduleName==item.m_moduleName;
@@ -183,12 +207,49 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
 
 void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal)
 {
-    //增加对python注册函数的判断
-    setvalue(signal);
+    SigValueInfo modifiableSignal = signal;
+
+    //对python注册函数的判断
+
+    if(isRegisterFuc && SapyfuncName != "")
+    {
+        BsCore &bscore = AppSingleton<BsCore>::instance();
+        BsSignalInfo msg1;
+        msg1.m_sigInfo = signal;
+        auto res = bscore.container()->callByModuleName(m_sig.m_vname, SapyfuncName,  QVariantList() << QVariant::fromValue(&msg1));
+        bool ok;
+        double ResValue = res.toDouble(&ok);
+        if(ok)
+        {
+            modifiableSignal.rawValue = ResValue;
+        }
+    }
+
+    setvalue(modifiableSignal);
 }
 
 void PanelWidgetBase::openPanelSiganelSelect()
 {
+    if(isRegisterFuc && SapyfuncName != "")
+    {
+        ButtonNames btnNames;
+        btnNames<<qMakePair(tr("Continue"),ButtonValue::Yes)<<qMakePair(tr("Cancel"),ButtonValue::Cacel);
+        auto ret = AppMessageBox::question(this,
+                                           tr("Quit"),
+                                           tr("Re selecting the signal will cause the registered callback function to become invalid. Do you want to continue?"),
+                                           btnNames);
+        if(ret == ButtonValue::Yes)
+        {
+            //重新选择信号后，清空注册的回调函数
+            isRegisterFuc = false;
+            SapyfuncName = "";
+        }
+        else if(ret == ButtonValue::Cacel)
+        {
+            return;
+        }
+    }
+
     DbDisplayDialog::ChannelFlag flag;
     flag = DbDisplayDialog::kCanFlag;
     auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();

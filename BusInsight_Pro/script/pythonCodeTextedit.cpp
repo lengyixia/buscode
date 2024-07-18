@@ -19,17 +19,37 @@ pythonCodeTextEdit::pythonCodeTextEdit(/*QCompleter *completer, */QWidget *paren
 //    m_completer->popup()->setMinimumHeight(100);
     m_completer->popup()->setStyleSheet("background-color: #9090FF; color: black");
     QObject::connect<void(QCompleter::*)(const QString&)>(m_completer, &QCompleter::activated, this, &pythonCodeTextEdit::insertCompletion);
+    connect(this, &QPlainTextEdit::blockCountChanged, this, &pythonCodeTextEdit::updateLineNumberAreaWidth);
 }
 
+//获取当前光标位置的单词
 const QString pythonCodeTextEdit::wordUnderCursor()
 {
     QTextCursor cursor = this->textCursor();
-        while (cursor.movePosition(QTextCursor::Left, QTextCursor::KeepAnchor)) {
-            if (cursor.selectedText().startsWith(" ")) {
-                break;
-            }
+
+    // 移动光标到单词的左边界
+    while (cursor.movePosition(QTextCursor::Left, QTextCursor::KeepAnchor)) {
+        QChar c = cursor.selectedText().left(1).at(0);
+        if (c.isSpace() || c.isPunct()) {
+            cursor.movePosition(QTextCursor::Right, QTextCursor::KeepAnchor);
+            break;
         }
-        return cursor.selectedText().remove(" ");
+    }
+
+    // 设置光标为右扩展模式
+    cursor.clearSelection();
+
+    // 向右移动光标到单词的右边界
+    while (cursor.movePosition(QTextCursor::Right, QTextCursor::KeepAnchor)) {
+        QChar c = cursor.selectedText().right(1).at(0);
+        if (c.isSpace() || c.isPunct()) {
+            cursor.movePosition(QTextCursor::Left, QTextCursor::KeepAnchor);
+            break;
+        }
+    }
+
+    // 返回选中的单词并去除空格
+    return cursor.selectedText().trimmed();
 }
 
 
@@ -53,116 +73,135 @@ const QString pythonCodeTextEdit::wordUnderCursor()
 
 //}
 
+//插入自动完成文本
 void pythonCodeTextEdit::insertCompletion(const QString &completeText) {
-    qInfo()<<"进入";
+    qInfo() << "进入";
     QTextCursor cursor = this->textCursor();
     cursor.movePosition(QTextCursor::StartOfWord, QTextCursor::KeepAnchor);
     cursor.removeSelectedText();
+    cursor.insertText(completeText);
     this->setTextCursor(cursor);
-    this->textCursor().insertText(completeText);
 }
 
+//选择当前行
 void pythonCodeTextEdit::SelectLineMarginBlock() {
-    int start, end;
+    QTextCursor cursor = this->textCursor();
 
-    // get current positions
-    start = this->textCursor().selectionStart();
-    end = this->textCursor().selectionEnd();
+    // 获取当前选择的开始和结束位置
+    int start = cursor.selectionStart();
+    int end = cursor.selectionEnd();
 
-    QTextCursor cursor(this->document());
-
-    // move cursor to begin of the line, of the line
-    // start position is located.
-    cursor.clearSelection();
+    // 将光标移动到开始位置的行首
     cursor.setPosition(start);
     cursor.movePosition(QTextCursor::StartOfLine);
-    this->setTextCursor(cursor);
-    start = this->textCursor().selectionStart();
 
-    // move cursor to end of the line, of the line
-    // end position is located.
+    // 记录行首的位置
+    int lineStart = cursor.position();
+
+    // 将光标移动到结束位置的行尾
     cursor.setPosition(end);
     cursor.movePosition(QTextCursor::EndOfLine);
-    this->setTextCursor(cursor);
-    end = this->textCursor().selectionEnd();
 
-    // select line margin block
-    cursor.setPosition(start, QTextCursor::KeepAnchor);
+    // 记录行尾的位置
+    int lineEnd = cursor.position();
+
+    // 选择从行首到行尾的区域
+    cursor.setPosition(lineStart);
+    cursor.setPosition(lineEnd, QTextCursor::KeepAnchor);
+
+    // 设置光标并选择文本
     this->setTextCursor(cursor);
 }
 
+//获取当前行文本
 QString pythonCodeTextEdit::GetLine()
 {
+    // 获取当前光标位置
     int start = this->textCursor().position();
-    QTextCursor cursor(this->document());
+    QTextCursor cursor = this->textCursor();
+
+    // 移动光标到行首
     cursor.setPosition(start);
     cursor.movePosition(QTextCursor::StartOfLine);
-    this->setTextCursor(cursor);
+
+    // 从行首移动到行尾并选中文本
     cursor.movePosition(QTextCursor::EndOfLine, QTextCursor::KeepAnchor);
-    this->setTextCursor(cursor);
-    QString text = this->textCursor().selectedText();
-    cursor.movePosition(QTextCursor::EndOfLine);
-    this->setTextCursor(cursor);
+
+    // 获取选中的文本
+    QString text = cursor.selectedText();
+
     return text;
 }
 
+//按下回车键时保持当前行的缩进
 bool pythonCodeTextEdit::KeepIndent() {
+    // 如果当前有选区或者光标不在行尾，则返回false
     if (this->textCursor().hasSelection() || !this->textCursor().atBlockEnd()) {
         return false;
     }
-    QRegExp spaces("(\\s*).*");
 
-    spaces.indexIn(GetLine());
-    this->insertPlainText(tr("\n"));
-    this->insertPlainText(spaces.cap(1));
+    // 获取当前行的文本
+    QString currentLine = GetLine();
+
+    // 使用正则表达式匹配行首的空白字符
+    QRegExp spaces("^(\\s*)");
+
+    // 查找匹配的空白字符
+    spaces.indexIn(currentLine);
+    QString indentation = spaces.cap(1);
+
+    // 插入换行符和缩进
+    this->insertPlainText("\n" + indentation);
 
     return true;
 }
 
+
+//处理自动完成和按键事件
 void pythonCodeTextEdit::keyPressEvent(QKeyEvent *e)
 {
-    qInfo()<<"1";
     if (!m_completer)
         return;
+
     if (!m_completer->popup()->isVisible()) {
+        switch(e->key()) {
+            case Qt::Key_Escape:
+            case Qt::Key_Enter:
+            case Qt::Key_Return:
+                QPlainTextEdit::keyPressEvent(e);
+                return;
+            case Qt::Key_Tab: {
+                QTextCursor cursor = this->textCursor();
+                cursor.insertText("    ");
+                this->setTextCursor(cursor);
+                return;
+            }
+            default:
+                break;
+        }
+    }
+
     switch(e->key()) {
-        case Qt::Key_Escape:
-        case Qt::Key_Enter:
-        case Qt::Key_Return:   // real key enter
-            QPlainTextEdit::keyPressEvent(e);
-//            e->ignore();
+        case Qt::Key_Return:
+            e->ignore();
             return;
-        case Qt::Key_Tab:{
-//            e->ignore();
-            QTextCursor cursor =  this->textCursor();
-            cursor.insertText("    ");
-            //cursor.movePosition(QTextCursor::EndOfLine, QTextCursor::MoveAnchor);
-            this->setTextCursor(cursor);
-            return;
-        }
-        default:
-        break;
-        }
     }
-     qInfo()<<"2";
-    switch(e->key())
-    {
-        case Qt::Key_Return:   // real key enter
-        e->ignore();
-        return;
-    }
-     qInfo()<<"3";
+
     QPlainTextEdit::keyPressEvent(e);
+
     QString completerPrefix = this->wordUnderCursor();
-    m_completer->setCompletionPrefix(completerPrefix); // 通过设置QCompleter的前缀，来让Completer寻找关键词
+    m_completer->setCompletionPrefix(completerPrefix); // 设置QCompleter的前缀
+
     if (!completerPrefix.isEmpty()) {
         m_completer->popup()->setVisible(true);
         m_completer->complete(QRect(cursorRect().left(), cursorRect().top() - 10, 150, 30));
-        QModelIndex index = m_completer->popup()->model()->index(0,0);
+
+        QModelIndex index = m_completer->popup()->model()->index(0, 0);
         if (index.isValid())
             m_completer->popup()->setCurrentIndex(index);
+    } else {
+        m_completer->popup()->setVisible(false);
     }
-    else m_completer->popup()->setVisible(false);
 
 
 /******************jedi************
@@ -174,6 +213,7 @@ void pythonCodeTextEdit::keyPressEvent(QKeyEvent *e)
 ***********************************/
 }
 
+//计算显示行号区域的宽度
 int pythonCodeTextEdit::lineNumberAreaWidth()
 {
     int digits = 1;
@@ -183,16 +223,22 @@ int pythonCodeTextEdit::lineNumberAreaWidth()
         ++digits;
     }
 
-    int space = 3 + fontMetrics().width(QLatin1Char('9')) * digits;
+    int space = 3 + fontMetrics().horizontalAdvance(QLatin1Char('9')) * digits;
 
     return space;
 }
 
+//更新视口边距，以确保行号区域宽度的正确显示
 void pythonCodeTextEdit::updateLineNumberAreaWidth(int /* newBlockCount */)
 {
-    setViewportMargins(lineNumberAreaWidth(), 0, 0, 0);
+    // 获取行号区域的宽度
+    int currentWidth = lineNumberAreaWidth();
+
+    // 设置视口边距
+    setViewportMargins(currentWidth, 0, 0, 0);
 }
 
+//在文本编辑器内容发生滚动或更新时同步更新行号区域
 void pythonCodeTextEdit::updateLineNumberArea(const QRect &rect, int dy)
 {
     if (dy)
@@ -204,6 +250,7 @@ void pythonCodeTextEdit::updateLineNumberArea(const QRect &rect, int dy)
         updateLineNumberAreaWidth(0);
 }
 
+//编辑器大小调整时重新设置行号区域形状
 void pythonCodeTextEdit::resizeEvent(QResizeEvent *e)
 {
     QPlainTextEdit::resizeEvent(e);
@@ -212,6 +259,7 @@ void pythonCodeTextEdit::resizeEvent(QResizeEvent *e)
     lineNumberArea->setGeometry(QRect(cr.left(), cr.top(), lineNumberAreaWidth(), cr.height()));
 }
 
+//高亮显示当前行
 void pythonCodeTextEdit::highlightCurrentLine()
 {
     QList<QTextEdit::ExtraSelection> extraSelections;
@@ -231,6 +279,7 @@ void pythonCodeTextEdit::highlightCurrentLine()
     setExtraSelections(extraSelections);
 }
 
+//编辑器的左侧显示每一行的行号
 void pythonCodeTextEdit::lineNumberAreaPaintEvent(QPaintEvent *event)
 {
     QPainter painter(lineNumberArea);
@@ -254,6 +303,7 @@ void pythonCodeTextEdit::lineNumberAreaPaintEvent(QPaintEvent *event)
     }
 }
 
+//设置关键字极其对应的颜色
 void pythonCodeTextEdit::setKeyWords(QMap<QString, QColor> keyWordsColor, QStringList keyWords)
 {
     m_keyWordsColor = keyWordsColor;
