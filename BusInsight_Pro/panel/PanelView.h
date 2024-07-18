@@ -1,8 +1,8 @@
 #pragma once
-//#include"PanelWidgetBase.h"
 #include <QWidget>
-class PanelWidgetBase;
-
+#include"PanelWidgetBase.h"
+//class PanelWidgetBase;
+class BusDataFrame;
 class PanelView : public QWidget
 {
     Q_OBJECT
@@ -39,7 +39,7 @@ protected:
 
 private:
     QPointer<PanelWidgetBase> m_lastNewItem=nullptr;
-    QGraphicsItem *getReleaseItemAtClick(QMouseEvent *event);
+    //QGraphicsItem *getReleaseItemAtClick(QMouseEvent *event);
     QList<PanelWidgetBase*> m_moduleList;
     bool m_isDragEnter=false;
     bool m_isCtrlPressed=false;

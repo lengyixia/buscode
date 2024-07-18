@@ -1,8 +1,7 @@
 #pragma once
-#include"PanelScene.h"
 #include"PanelWidgetBase.h"
 #include"projectmanager.h"
-#include"PanelView.h"
+//
 #include<QList>
 #include<QTreeWidgetItem>
 #include<QMainWindow>
@@ -13,7 +12,7 @@ class PanelWindow;
 }
 
 class PanelWidgetBase;
-class DropableGraphicsView;
+class PanelView;
 
 class PanelWindow : public QMainWindow
 {

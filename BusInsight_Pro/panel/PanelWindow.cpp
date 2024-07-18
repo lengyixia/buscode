@@ -2,6 +2,7 @@
 #include"GlobalDefine.h"
 #include"ui_PanelWindow.h"
 #include"lasaLog.h"
+#include"PanelView.h"
 #include<QToolBar>
 
 PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
