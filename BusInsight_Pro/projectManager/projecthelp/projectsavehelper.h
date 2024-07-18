@@ -6,12 +6,13 @@
 #include <QMenu>
 
 #include <QList>
+#include "PanelWindow.h"
 #include "xmodule.h"
 #include "projectmanager.h"
 #include "mainwindow.h"
 #include "diagnosewindow.h"
 #include "workwindowmanager.h"
-#include "PanelWindow.h"
+
 
 class TracePage;
 class GraphicWidget;
@@ -28,6 +29,7 @@ class CanPanelWidget;
 class FxrPanelWidget;
 class DiagnosticWindow;
 class AttriArray;
+class PanelWindow;
 
 class ProjectSaveHelper
 {

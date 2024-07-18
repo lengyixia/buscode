@@ -41,12 +41,12 @@ DropableGraphicsView::DropableGraphicsView(QGraphicsScene *scene, QWidget *paren
     setAcceptDrops(true);
     initUI();
     //setCursor(Qt::ArrowCursor);
-    QVBoxLayout *layout = new QVBoxLayout(this);
+//    QVBoxLayout *layout = new QVBoxLayout(this);
     m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
     m_configWidget->hide();
     m_configWidget->hideSomeAction();
     m_configWidget->panelDisbale();
-    layout->addWidget(m_configWidget);
+//    layout->addWidget(m_configWidget);
 
     //100ms刷新一次
     m_timer.setInterval(100);
@@ -557,6 +557,7 @@ void DropableGraphicsView::setItemZValue(QGraphicsItem *item)
 
 PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
 {
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
     switch (moduleType)
     {
     case (int)ItemType::ProgressBar:
