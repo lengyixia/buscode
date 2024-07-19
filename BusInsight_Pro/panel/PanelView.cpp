@@ -267,7 +267,28 @@ void PanelView::processCachedData()
     {
         if(item->getItemType() == ItemType::MediaPlayer)
         {
-            //待增加mediaplyer的修改...
+            MediaPlayer* mediaPlayer = dynamic_cast<MediaPlayer*>(item);
+            if(mediaPlayer)
+            {
+                const signalInfo &playSignal = mediaPlayer->getPlaySignal();
+                const signalInfo &nextSignal = mediaPlayer->getNextSignal();
+                const signalInfo &volumeSignal = mediaPlayer->getVolumeSignal();
+
+                // 处理 playSignal
+                if (!playSignal.m_sigName.isEmpty()) {
+                    processSignal(playSignal, item);
+                }
+
+                // 处理 nextSignal
+                if (!nextSignal.m_sigName.isEmpty()) {
+                    processSignal(nextSignal, item);
+                }
+
+                // 处理 volumeSignal
+                if (!volumeSignal.m_sigName.isEmpty()) {
+                    processSignal(volumeSignal, item);
+                }
+            }
         }
 
         const signalInfo &sigInfo = item->getSigInfo();
@@ -275,28 +296,7 @@ void PanelView::processCachedData()
         // 跳过信号名为空的项
         if (sigInfo.m_sigName.isEmpty()) continue;
 
-        const QString &vchnname = sigInfo.m_vname;
-        const QString slotid = Utils::Base::formatHexNum(sigInfo.m_msgId);
-        const QString &signame = sigInfo.m_sigName;
-
-        auto chnIt = m_cacheMap.find(vchnname);
-        if (chnIt != m_cacheMap.end())
-        {
-            const QMap<QString, std::shared_ptr<BusDataFrame>> &idMapCache = chnIt.value();
-
-            auto idIt = idMapCache.find(slotid);
-            if (idIt != idMapCache.end())
-            {
-                const std::shared_ptr<BusDataFrame> &busDataFrame = idIt.value();
-
-                auto sigIt = busDataFrame->sigMap.find(signame);
-                if (sigIt != busDataFrame->sigMap.end())
-                {
-                    const SigValueInfo &sigValueInfo = sigIt.value();
-                    item->recvSignalValue(sigValueInfo);
-                }
-            }
-        }
+        processSignal(sigInfo, item);
     }
 }
 
@@ -543,6 +543,33 @@ void PanelView::showDataSending(bool state)
         }
     }
 }
+
+void PanelView::processSignal(const signalInfo &sigInfo, PanelWidgetBase *item)
+{
+    const QString &vchnname = sigInfo.m_vname;
+    const QString slotid = Utils::Base::formatHexNum(sigInfo.m_msgId);
+    const QString &signame = sigInfo.m_sigName;
+
+    auto chnIt = m_cacheMap.find(vchnname);
+    if (chnIt != m_cacheMap.end())
+    {
+        const QMap<QString, std::shared_ptr<BusDataFrame>> &idMapCache = chnIt.value();
+
+        auto idIt = idMapCache.find(slotid);
+        if (idIt != idMapCache.end())
+        {
+            const std::shared_ptr<BusDataFrame> &busDataFrame = idIt.value();
+
+            auto sigIt = busDataFrame->sigMap.find(signame);
+            if (sigIt != busDataFrame->sigMap.end())
+            {
+                const SigValueInfo &sigValueInfo = sigIt.value();
+                item->recvSignalValue(sigValueInfo);
+            }
+        }
+    }
+}
+
 void PanelView::wheelEvent(QWheelEvent *event)
 {
     //    if(m_isCtrlPressed)
@@ -593,16 +620,21 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
 
         if (event->type() == QEvent::MouseButtonPress) {
             if (mouseEvent->button() == Qt::LeftButton) {
-                if (hasSelection && dragRect.contains(mouseEvent->pos())) {
-                    // 如果虚线框已经存在并且点击在其内部，则开始拖动
+                resizeCorner = detectResizeCorner(mouseEvent->pos());
+                if (resizeCorner != None) {
+                    isResizing = true;
+                    resizeStart = mouseEvent->pos();
+                    originalRect = dragRect;
+                    setResizeCursor(resizeCorner);
+                } else if (hasSelection && dragRect.contains(mouseEvent->pos())) {
                     isDragging = true;
                     setCursor(Qt::SizeAllCursor);
                     dragStart = mouseEvent->pos();
                     offset = dragStart - dragRect.topLeft();
                 } else {
-                    // 否则，开始新的选择框
                     isSelecting = true;
                     isDragging = false;
+                    isResizing = false;
                     dragStart = mouseEvent->pos();
                     dragRect = QRect(dragStart, QSize());
                     update();
@@ -610,25 +642,22 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
             }
         } else if (event->type() == QEvent::MouseMove) {
             if (isDragging) {
-                // 移动选择框
                 QPoint newPos = mouseEvent->pos() - offset;
                 QPoint delta = newPos - dragRect.topLeft();
                 moveSelectedFrames(delta);
                 dragRect.moveTopLeft(newPos);
-                dragStart = mouseEvent->pos();  // 更新dragStart以便正确计算delta
+                dragStart = mouseEvent->pos();
                 update();
             } else if (isSelecting) {
                 dragRect = QRect(dragStart, mouseEvent->pos()).normalized();
                 update();
+            } else if (isResizing) {
+                resizeDragRect(mouseEvent->pos());
+                update();
+            } else {
+                Corner corner = detectResizeCorner(mouseEvent->pos());
+                setResizeCursor(corner);
             }
-
-            // 更改光标形状
-            if (isSelecting) {
-                setCursor(Qt::CrossCursor);
-            } else if (!isDragging) {
-                unsetCursor();
-            }
-
         } else if (event->type() == QEvent::MouseButtonRelease) {
             if (isDragging) {
                 isDragging = false;
@@ -636,14 +665,15 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
             } else if (isSelecting) {
                 handleSelection();
                 isSelecting = false;
-                hasSelection = !selectedFrames.isEmpty();  // 如果有选择到组件，则标记为已经有选择框
+                hasSelection = !selectedFrames.isEmpty();
+            } else if (isResizing) {
+                isResizing = false;
+                unsetCursor();
             } else if (!dragRect.contains(mouseEvent->pos())) {
-                // 如果点击在虚线框外部，则取消选择
                 hasSelection = false;
                 selectedFrames.clear();
                 update();
             }
-            unsetCursor();
             update();
         }
     }
@@ -734,6 +764,7 @@ void PanelView::handleSelection()
         if (dragRect.intersects(item->geometry())) {
             selectedFrames.append(item);
             frameStartPos[item] = item->pos();
+            frameStartSize[item] = item->size();
         }
     }
 }
@@ -743,6 +774,79 @@ void PanelView::moveSelectedFrames(const QPoint &delta)
     for (QFrame *frame : selectedFrames) {
         frame->move(frameStartPos[frame] + delta);
         frameStartPos[frame] += delta;
+    }
+}
+
+void PanelView::resizeDragRect(const QPoint &pos)
+{
+    QRect newRect = originalRect;
+    switch (resizeCorner) {
+    case TopLeft:
+        newRect.setTopLeft(pos);
+        break;
+    case TopRight:
+        newRect.setTopRight(pos);
+        break;
+    case BottomLeft:
+        newRect.setBottomLeft(pos);
+        break;
+    case BottomRight:
+        newRect.setBottomRight(pos);
+        break;
+    default:
+        break;
+    }
+    resizeSelectedFrames(newRect);
+    dragRect = newRect.normalized();
+}
+
+void PanelView::resizeSelectedFrames(const QRect &newRect)
+{
+    double xScale = static_cast<double>(newRect.width()) / originalRect.width();
+    double yScale = static_cast<double>(newRect.height()) / originalRect.height();
+    for (QFrame *frame : selectedFrames) {
+        int newWidth = static_cast<int>(frameStartSize[frame].width() * xScale);
+        int newHeight = static_cast<int>(frameStartSize[frame].height() * yScale);
+        frame->resize(newWidth, newHeight);
+    }
+}
+
+PanelView::Corner PanelView::detectResizeCorner(const QPoint &pos)
+{
+    const int cornerSize = 10;
+    if (dragRect.topLeft().x() - cornerSize <= pos.x() && pos.x() <= dragRect.topLeft().x() + cornerSize &&
+        dragRect.topLeft().y() - cornerSize <= pos.y() && pos.y() <= dragRect.topLeft().y() + cornerSize) {
+        return TopLeft;
+    }
+    if (dragRect.topRight().x() - cornerSize <= pos.x() && pos.x() <= dragRect.topRight().x() + cornerSize &&
+        dragRect.topRight().y() - cornerSize <= pos.y() && pos.y() <= dragRect.topRight().y() + cornerSize) {
+        return TopRight;
+    }
+    if (dragRect.bottomLeft().x() - cornerSize <= pos.x() && pos.x() <= dragRect.bottomLeft().x() + cornerSize &&
+        dragRect.bottomLeft().y() - cornerSize <= pos.y() && pos.y() <= dragRect.bottomLeft().y() + cornerSize) {
+        return BottomLeft;
+    }
+    if (dragRect.bottomRight().x() - cornerSize <= pos.x() && pos.x() <= dragRect.bottomRight().x() + cornerSize &&
+        dragRect.bottomRight().y() - cornerSize <= pos.y() && pos.y() <= dragRect.bottomRight().y() + cornerSize) {
+        return BottomRight;
+    }
+    return None;
+}
+
+void PanelView::setResizeCursor(PanelView::Corner corner)
+{
+    switch (corner) {
+    case TopLeft:
+    case BottomRight:
+        setCursor(Qt::SizeFDiagCursor);
+        break;
+    case TopRight:
+    case BottomLeft:
+        setCursor(Qt::SizeBDiagCursor);
+        break;
+    case None:
+        unsetCursor();
+        break;
     }
 }
 

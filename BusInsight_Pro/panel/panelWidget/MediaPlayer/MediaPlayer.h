@@ -63,6 +63,7 @@ private:
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void setvalue(const SigValueInfo& value) override;
+    //void setMediaValue(const SigValueInfo& value) override;
 
 protected:
     void keyPressEvent(QKeyEvent* event) override;//按键控制音量和切换

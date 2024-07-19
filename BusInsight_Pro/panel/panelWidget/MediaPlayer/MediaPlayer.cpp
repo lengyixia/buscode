@@ -427,6 +427,11 @@ void MediaPlayer::setPlaySignal(const QString &playSignal)
     openPanelSiganelSelect();
     m_playSig=m_sig;
     m_sig.reset();
+    if(m_editor==nullptr)
+    {
+        sawarn<<"m_editor==nullptr";
+        return;
+    }
     addPropToEditor(m_editor);
 }
 
@@ -436,6 +441,11 @@ void MediaPlayer::setNextSignal(const QString &nextSignal)
     openPanelSiganelSelect();
     m_nextSig=m_sig;
     m_sig.reset();
+    if(m_editor==nullptr)
+    {
+        sawarn<<"m_editor==nullptr";
+        return;
+    }
     addPropToEditor(m_editor);
 }
 
@@ -445,10 +455,13 @@ void MediaPlayer::setVolumeSignal(const QString &volumeSignal)
     openPanelSiganelSelect();
     m_volumeSig=m_sig;
     m_sig.reset();
+    if(m_editor==nullptr)
+    {
+        sawarn<<"m_editor==nullptr";
+        return;
+    }
     addPropToEditor(m_editor);
 }
-
-
 
 void MediaPlayer::on_toolButton_selectFolder_clicked()
 {
