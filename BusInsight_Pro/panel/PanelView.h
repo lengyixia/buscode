@@ -60,6 +60,7 @@ private:
     QMap<QString ,QMap<quint32,QList<QString>>> m_signal;  //<通道,<id,信号名>>  存储发送帧
     void initConnect(PanelWidgetBase* widget);
 
+    //虚线选择框...
     void handleZoom(QWheelEvent *event);
     void handleSelection();
     void moveSelectedFrames(const QPoint &newPos);

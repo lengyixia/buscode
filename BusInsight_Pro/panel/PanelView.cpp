@@ -582,6 +582,7 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                 if (hasSelection && dragRect.contains(mouseEvent->pos())) {
                     // 如果虚线框已经存在并且点击在其内部，则开始拖动
                     isDragging = true;
+                    setCursor(Qt::SizeAllCursor);
                     dragStart = mouseEvent->pos();
                     offset = dragStart - dragRect.topLeft();
                 } else {
@@ -606,9 +607,18 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                 dragRect = QRect(dragStart, mouseEvent->pos()).normalized();
                 update();
             }
+
+            // 更改光标形状
+            if (isSelecting) {
+                setCursor(Qt::CrossCursor);
+            } else if (!isDragging) {
+                unsetCursor();
+            }
+
         } else if (event->type() == QEvent::MouseButtonRelease) {
             if (isDragging) {
                 isDragging = false;
+                unsetCursor();
             } else if (isSelecting) {
                 handleSelection();
                 isSelecting = false;
@@ -619,6 +629,7 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                 selectedFrames.clear();
                 update();
             }
+            unsetCursor();
             update();
         }
     }
