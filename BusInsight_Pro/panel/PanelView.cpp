@@ -255,7 +255,28 @@ void PanelView::processCachedData()
     {
         if(item->getItemType() == ItemType::MediaPlayer)
         {
-            //待增加mediaplyer的修改...
+            MediaPlayer* mediaPlayer = dynamic_cast<MediaPlayer*>(item);
+            if(mediaPlayer)
+            {
+                const signalInfo &playSignal = mediaPlayer->getPlaySignal();
+                const signalInfo &nextSignal = mediaPlayer->getNextSignal();
+                const signalInfo &volumeSignal = mediaPlayer->getVolumeSignal();
+
+                // 处理 playSignal
+                if (!playSignal.m_sigName.isEmpty()) {
+                    processSignal(playSignal, item);
+                }
+
+                // 处理 nextSignal
+                if (!nextSignal.m_sigName.isEmpty()) {
+                    processSignal(nextSignal, item);
+                }
+
+                // 处理 volumeSignal
+                if (!volumeSignal.m_sigName.isEmpty()) {
+                    processSignal(volumeSignal, item);
+                }
+            }
         }
 
         const signalInfo &sigInfo = item->getSigInfo();
@@ -263,28 +284,7 @@ void PanelView::processCachedData()
         // 跳过信号名为空的项
         if (sigInfo.m_sigName.isEmpty()) continue;
 
-        const QString &vchnname = sigInfo.m_vname;
-        const QString slotid = Utils::Base::formatHexNum(sigInfo.m_msgId);
-        const QString &signame = sigInfo.m_sigName;
-
-        auto chnIt = m_cacheMap.find(vchnname);
-        if (chnIt != m_cacheMap.end())
-        {
-            const QMap<QString, std::shared_ptr<BusDataFrame>> &idMapCache = chnIt.value();
-
-            auto idIt = idMapCache.find(slotid);
-            if (idIt != idMapCache.end())
-            {
-                const std::shared_ptr<BusDataFrame> &busDataFrame = idIt.value();
-
-                auto sigIt = busDataFrame->sigMap.find(signame);
-                if (sigIt != busDataFrame->sigMap.end())
-                {
-                    const SigValueInfo &sigValueInfo = sigIt.value();
-                    item->recvSignalValue(sigValueInfo);
-                }
-            }
-        }
+        processSignal(sigInfo, item);
     }
 }
 
@@ -529,6 +529,33 @@ void PanelView::showDataSending(bool state)
         }
     }
 }
+
+void PanelView::processSignal(const signalInfo &sigInfo, PanelWidgetBase *item)
+{
+    const QString &vchnname = sigInfo.m_vname;
+    const QString slotid = Utils::Base::formatHexNum(sigInfo.m_msgId);
+    const QString &signame = sigInfo.m_sigName;
+
+    auto chnIt = m_cacheMap.find(vchnname);
+    if (chnIt != m_cacheMap.end())
+    {
+        const QMap<QString, std::shared_ptr<BusDataFrame>> &idMapCache = chnIt.value();
+
+        auto idIt = idMapCache.find(slotid);
+        if (idIt != idMapCache.end())
+        {
+            const std::shared_ptr<BusDataFrame> &busDataFrame = idIt.value();
+
+            auto sigIt = busDataFrame->sigMap.find(signame);
+            if (sigIt != busDataFrame->sigMap.end())
+            {
+                const SigValueInfo &sigValueInfo = sigIt.value();
+                item->recvSignalValue(sigValueInfo);
+            }
+        }
+    }
+}
+
 void PanelView::wheelEvent(QWheelEvent *event)
 {
     //    if(m_isCtrlPressed)
