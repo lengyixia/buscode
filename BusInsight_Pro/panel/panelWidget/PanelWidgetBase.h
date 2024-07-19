@@ -35,7 +35,7 @@ public:
     QColor getTextColor() const{return m_textColor;}
     int getWidth() const{return width();}
     int getHeight() const{return height();}
-    signalInfo getSigInfo() {return m_sig;}
+    const signalInfo& getSigInfo() const{return m_sig;}
     QString getSignalGroupName();
     QString getSignalGroupVname();
     void setSigInfo(signalInfo sig) {m_sig = sig;}

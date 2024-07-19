@@ -120,8 +120,6 @@ void Button::on_pushButton_released()
     }
 }
 
-
-
 void Button::updateAppearanceBySignal(const signalInfo &signal)
 {
     Q_UNUSED(signal)
