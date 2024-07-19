@@ -184,7 +184,6 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
     {
         auto item=new Button(this);
         item->show();
-        item->setRunningMode(true);
         m_lastNewItem = item;
         m_lastNewItem->move(QCursor::pos());
         initConnect(item);
@@ -195,7 +194,6 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
     {
         auto item=new RadioButton(this);
         item->show();
-        item->setRunningMode(true);
         m_lastNewItem = item;
         m_lastNewItem->move(QCursor::pos());
         initConnect(item);
@@ -303,6 +301,7 @@ void PanelView::initUI()
 }
 void PanelView::dragEnterEvent(QDragEnterEvent *event)
 {
+    sabug<<parentWidget()->parentWidget()->windowTitle();
     if(m_isDragEnter==true)//二次进出
     {
         event->accept();
@@ -344,6 +343,7 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
     }
     m_lastNewItem->move(event->pos());
     event->acceptProposedAction();
+    update();
     QWidget::dragMoveEvent(event);
 }
 

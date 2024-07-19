@@ -34,7 +34,7 @@ public:
 
 private:
   QString m_path{"C:/Users/lai/Desktop/panel/"};
-  QSharedPointer<QSettings> m_set{nullptr};
+  QPointer<QSettings> m_set{nullptr};
   QSharedPointer<QDir> m_dir{nullptr};
   QSharedPointer<QFileInfoList> m_list{nullptr};
   Ui::MediaPlayer *ui{nullptr};
