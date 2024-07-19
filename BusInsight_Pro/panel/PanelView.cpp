@@ -48,6 +48,7 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     m_configWidget->panelDisbale();
     layout->addWidget(m_configWidget);
 
+
     //100ms刷新一次
     m_timer.setInterval(100);
     connect(&m_timer, &QTimer::timeout, this, &PanelView::processCachedData);
@@ -251,6 +252,11 @@ void PanelView::processCachedData()
     // 遍历 m_moduleList
     for (PanelWidgetBase* item : m_moduleList)
     {
+        if(item->getItemType() == ItemType::MediaPlayer)
+        {
+            //待增加mediaplyer的修改...
+        }
+
         const signalInfo &sigInfo = item->getSigInfo();
 
         // 跳过信号名为空的项
@@ -445,7 +451,6 @@ void PanelView::StartSendData(bool mode)
 
 void PanelView::regisetPanelFuc(const QString &fucName, const QString &para, const QString &moduleName)
 {
-    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << this->parentWidget()->parentWidget()->windowTitle();
     //  para: "panel名" ，moduleName: "组件名"
     for(auto item : m_moduleList)
     {
@@ -507,9 +512,21 @@ void PanelView::startTimer(bool enable)
 void PanelView::showDataSending(bool state)
 {
     if(state)
+    {
+        for(auto item : m_moduleList)
+        {
+            item->hide();
+        }
         m_configWidget->show();
+    }
     else
+    {
         m_configWidget->hide();
+        for(auto item : m_moduleList)
+        {
+            item->show();
+        }
+    }
 }
 void PanelView::wheelEvent(QWheelEvent *event)
 {
