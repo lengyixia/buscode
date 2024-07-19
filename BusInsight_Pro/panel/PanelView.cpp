@@ -564,7 +564,7 @@ void PanelView::processSignal(const signalInfo &sigInfo, PanelWidgetBase *item)
             if (sigIt != busDataFrame->sigMap.end())
             {
                 const SigValueInfo &sigValueInfo = sigIt.value();
-                item->recvSignalValue(sigValueInfo);
+                item->recvSignalValue(sigValueInfo,signame);
             }
         }
     }

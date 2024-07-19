@@ -26,6 +26,11 @@ class MediaPlayer : public PanelWidgetBase
     Q_PROPERTY(QString PlaySignal WRITE setPlaySignal)
     Q_PROPERTY(QString NextSignal WRITE setNextSignal)
     Q_PROPERTY(QString VolumeSignal WRITE setVolumeSignal)
+    Q_PROPERTY(int PlayValue WRITE setPlayValue)
+    Q_PROPERTY(int PauseValue WRITE setPauseValue)
+    Q_PROPERTY(int NextValue WRITE setNextValue)
+    Q_PROPERTY(int PreviousValue WRITE setPreviousValue)
+
 public:
     explicit MediaPlayer(QWidget *parent = nullptr);
     ~MediaPlayer();
@@ -64,6 +69,10 @@ private:
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void setvalue(const SigValueInfo& value) override;
     //void setMediaValue(const SigValueInfo& value) override;
+    int m_playValue=1;
+    int m_pauseValue=0;
+    int m_nextValue=1;
+    int m_previousValue=0;
 
 protected:
     void keyPressEvent(QKeyEvent* event) override;//按键控制音量和切换
@@ -92,4 +101,20 @@ public slots:
     void setPlaySignal(const QString &playSignal);
     void setNextSignal(const QString &nextSignal);
     void setVolumeSignal(const QString &volumeSignal);
+    void setPlayValue(const int &playValue)
+    {
+        m_playValue = playValue;
+    }
+    void setPauseValue(const int &pauseValue)
+    {
+        m_pauseValue = pauseValue;
+    }
+    void setNextValue(const int &nextValue)
+    {
+        m_nextValue = nextValue;
+    }
+    void setPreviousValue(const int &previousValue)
+    {
+        m_previousValue = previousValue;
+    }
 };
