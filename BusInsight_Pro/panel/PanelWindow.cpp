@@ -83,6 +83,7 @@ void PanelWindow::initDockWidget()
     //    auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("AnalogGauge"),(int)ModuleType::AnalogGauge);
 
     auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("Analog Gauge"),(int)ItemType::AnalogGauge);
+    analogGauge->setIcon(0,QIcon(":/panel/ICON/company_logo.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,analogGauge);
 
     auto staticText=new QTreeWidgetItem(QStringList()<<tr("Static Text"),(int)ItemType::StaticText);
@@ -93,6 +94,7 @@ void PanelWindow::initDockWidget()
 
 
     auto textEditor=new QTreeWidgetItem(QStringList()<<tr("TextEditor"),(int)ItemType::TextEditor);
+    textEditor->setIcon(0,QIcon(":/panel/ICON/music-list.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,textEditor);
 
 
@@ -102,13 +104,12 @@ void PanelWindow::initDockWidget()
     auto thermometer=new QTreeWidgetItem(QStringList()<<tr("Thermometer"),(int)ItemType::Thermometer);
     ui->treeWidget->topLevelItem(1)->insertChild(0,thermometer);
 
-//    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("MediaPlayer"),(int)ItemType::MediaPlayer);
-//    ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
+    //    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("MediaPlayer"),(int)ItemType::MediaPlayer);
+    //    ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
 
-        auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("MediaPlayer"),(int)ItemType::MediaPlayer);
-        ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
-
-
+    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("MediaPlayer"),(int)ItemType::MediaPlayer);
+    mediaPlayer->setIcon(0,QIcon(":/panel/ICON/music.png"));
+    ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
 
     auto itemWidth=ui->treeWidget->width();
     auto itemHeight=30;

@@ -42,13 +42,13 @@ void Button::setTextColor(const QColor &color)
 
 void Button::loadCfg(const PAttriArray &attri)
 {
-//    m_pressedValue=attri->getAttriValue("pressedValue").toInt();
-//    m_releasedValue=attri->getAttriValue("releasedValue").toInt();
-//    auto font=ui->pushButton->font();
-//    font.setPointSize(attri->getAttriValue("buttonFontPointSize").toInt());
-//    font.setBold(attri->getAttriValue("buttonFontBold").toBool());
-//    font.setFamily(attri->getAttriValue("buttonFontFamily").toString());
-//    ui->pushButton->setFont(font);
+    m_pressedValue=attri->getAttriValue("pressedValue").toInt();
+    m_releasedValue=attri->getAttriValue("releasedValue").toInt();
+    auto font=ui->pushButton->font();
+    font.setPointSize(attri->getAttriValue("buttonFontPointSize").toInt());
+    font.setBold(attri->getAttriValue("buttonFontBold").toBool());
+    font.setFamily(attri->getAttriValue("buttonFontFamily").toString());
+    ui->pushButton->setFont(font);
     PanelWidgetBase::loadCfg(attri);
 }
 
@@ -132,7 +132,6 @@ bool Button::eventFilter(QObject *watched, QEvent *event)
 
 void Button::on_pushButton_pressed()
 {
-    sabug<<"on_pushButton_pressed";
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_pressedValue,10)) ;
@@ -141,7 +140,6 @@ void Button::on_pushButton_pressed()
 
 void Button::on_pushButton_released()
 {
-    sabug<<"on_pushButton_released";
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue,10)) ;
