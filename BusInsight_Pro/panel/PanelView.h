@@ -61,17 +61,34 @@ private:
     void initConnect(PanelWidgetBase* widget);
 
     //虚线选择框...
+    enum Corner {
+        None,
+        TopLeft,
+        TopRight,
+        BottomLeft,
+        BottomRight
+    };
+
     void handleZoom(QWheelEvent *event);
     void handleSelection();
     void moveSelectedFrames(const QPoint &newPos);
+    void resizeDragRect(const QPoint &pos);
+    void resizeSelectedFrames(const QRect &newRect);
+    Corner detectResizeCorner(const QPoint &pos);
+    void setResizeCursor(Corner corner);
 
     bool isDragging;
     bool isSelecting;
     bool hasSelection;
+    bool isResizing;
     QPoint dragStart;
+    QPoint resizeStart;
     QPoint offset;
     QRect dragRect;
+    QRect originalRect;
+    Corner resizeCorner;
     QList<QFrame *> selectedFrames;
     QHash<QFrame *, QPoint> frameStartPos;
+    QHash<QFrame *, QSize> frameStartSize;
 };
 
