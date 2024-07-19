@@ -505,7 +505,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     cmd1.append(0x80);
     cmd1.append(0xcc);
     cmd1.append(data);
-
+    qDebug()<<"sz:"<<cmd1.size();
     constexpr wb_uint32_t ARRAY_LEN{128*1024};
     wb_uint8_t callbackArray1[ARRAY_LEN]{0};
     wb_uint32_t arrayLen1{ARRAY_LEN};
@@ -2406,7 +2406,7 @@ QVector<QString> DeviceConfig::queryFxrCfHelper(const QString &rChnName,bool isM
     cmd2.append(0x01);
 
     quint8 response[1024] = {0};
-    quint16 responseLen = 1024;
+    quint32 responseLen = 1024;
     int ret = 0;
     //两次分别返回长度：33和41,两次的参数分别24，25
     ret = wbSendChnSetCmdWaitResponse(rChnName.toLatin1().data(),
@@ -2540,7 +2540,7 @@ QString DeviceConfig::getFxrControllerText(const QString &vChnName,bool isMaster
     }
     cmd.append(0x13);
     quint8 response[1024] = {0};
-    quint16 responseLen = 1024;
+    quint32 responseLen = 1024;
     ret = wbSendChnSetCmdWaitResponse(rChnName.toLatin1().data(),
                                       (quint8*)cmd.data(),
                                       cmd.size(),

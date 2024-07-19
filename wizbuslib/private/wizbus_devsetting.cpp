@@ -67,7 +67,7 @@ int wbGetDevNames(wb_int8_t *nameList, wb_uint16_t len)
     return ret;
 }
 
-int wbSendRawDataToDev(const wb_int8_t *denname, wb_uint8_t *command, wb_uint16_t commandlength)
+int wbSendRawDataToDev(const wb_int8_t *denname, wb_uint8_t *command, wb_uint32_t commandlength)
 {
     std::string dev(denname);
     if(!CommInstance->checkDeviceConnect(dev))
@@ -87,7 +87,7 @@ int wbSendRawDataStrToDev(const wb_int8_t *portname,
     return wbSendRawDataToDev(portname,arr.data(),arr.size());
 }
 
-int wbSendCommandWaitResponse(const wb_int8_t *devname, const wb_uint8_t *cmd, wb_uint16_t cmdlen, wb_uint8_t *answer, wb_uint32_t *realanswerlen, wb_uint32_t maxWaitTime)
+int wbSendCommandWaitResponse(const wb_int8_t *devname, const wb_uint8_t *cmd, wb_uint32_t cmdlen, wb_uint8_t *answer, wb_uint32_t *realanswerlen, wb_uint32_t maxWaitTime)
 {
     std::string port(devname);
     if(!CommInstance->checkDeviceConnect(port))

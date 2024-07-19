@@ -147,7 +147,7 @@ WB_SHARED_EXPORT int    wbCloseChn(const wb_int8_t *chnName);
  * */
 WB_SHARED_EXPORT int    wbSendChnSetCmd(const wb_int8_t *chnName,
                                                const wb_uint8_t* cmd,
-                                               wb_uint16_t cmdLen
+                                               wb_uint32_t cmdLen
                                                );
 /*!
  *  send a channel setting cmd and wait response
@@ -160,9 +160,9 @@ WB_SHARED_EXPORT int    wbSendChnSetCmd(const wb_int8_t *chnName,
  * */
 WB_SHARED_EXPORT int    wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName,
                                                  const wb_uint8_t* cmd,
-                                                 wb_uint16_t cmdLen,
+                                                 wb_uint32_t cmdLen,
                                                  wb_uint8_t* resp,
-                                                 wb_uint16_t* respLen,
+                                                 wb_uint32_t *respLen,
                                                  wb_uint32_t maxWaitTime
                                                  );
 /*!
