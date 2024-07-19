@@ -85,46 +85,25 @@ int ProgressBar::getValuePos() const
 
 void ProgressBar::setOrientation(int orientation)
 {
+    m_orientation=orientation;
     switch (orientation)
     {
     case 0:
     {
         if(ui->progressBar->orientation()==Qt::Horizontal)
             return;
-//        //auto preHeight=height();
-//        ui->progressBar->setOrientation(Qt::Horizontal);
-//        ui->progressBar->setStyleSheet("border:none");
-//        auto colorStr=color2rgb(m_indicatorColor,"RGB");
-//        auto qss="QProgressBar::chunk { background-color:"+colorStr+";}";
-//        ui->progressBar->setStyleSheet(qss);
-////        auto barGeo=ui->progressBar->geometry();
-////        barGeo.setHeight(20);
-////        ui->progressBar->setGeometry(barGeo);
-////        setHeight(30);
-////        setWidth(preHeight);
         auto rect=this->rect();
-        ui->progressBar->hide();
         ui->progressBar->setOrientation(Qt::Horizontal);
         this->resize(rect.height(),rect.width());
-        ui->progressBar->show();
-
-
-//        ui->progressBar->resize(this->size());
-        qDebug()<<this->size();
         break;
     }
     case 1:
     {
         if(ui->progressBar->orientation()==Qt::Vertical)
             return;
-        auto preWidth=width();
+        auto rect=this->rect();
         ui->progressBar->setOrientation(Qt::Vertical);
-        ui->progressBar->setStyleSheet("border:none");
-        auto colorStr=color2rgb(m_indicatorColor,"RGB");
-        auto qss="QProgressBar::chunk { background-color:"+colorStr+";}";
-        ui->progressBar->setStyleSheet(qss);
-        setWidth(30);
-        setHeight(preWidth);
+        this->resize(rect.height(),rect.width());
         break;
     }
     default:
@@ -171,14 +150,13 @@ QColor ProgressBar::getIndicatorColor() const
 }
 
 void ProgressBar::loadCfg(const PAttriArray &attri)
-{
-    PanelWidgetBase::loadCfg(attri);
+{    
     setOrientation( attri->getAttriValue("orientation").toInt());
     setDecimalPlace( attri->getAttriValue("decimalPlace").toInt());
     m_indicatorColor.setRgb(attri->getAttriValue("indicatorColor").toInt());
     setIndicatorColor(m_indicatorColor);
-    // sabug<<"m_indicatorColor:"<<m_indicatorColor;
     ui->progressBar->setValue(attri->getAttriValue("curValue").toInt());
+    PanelWidgetBase::loadCfg(attri);
 }
 
 void ProgressBar::saveCfg(PAttriArray &attri)

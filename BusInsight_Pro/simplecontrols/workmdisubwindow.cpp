@@ -87,5 +87,11 @@ void WorkMdiSubWindow::closeEvent(QCloseEvent *closeEvent)
     return QMdiSubWindow::closeEvent(closeEvent);
 }
 
+void WorkMdiSubWindow::moveEvent(QMoveEvent *event)
+{
+    emit sigSubWindowMoved();//移动时刷新tabwidget，消除拖影
+    return QMdiSubWindow::moveEvent(event);
+}
+
 
 

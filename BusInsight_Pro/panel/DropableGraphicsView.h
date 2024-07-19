@@ -39,6 +39,10 @@ public slots:
     //clock控制数据发送
     void StartSendData(bool);
 
+    // 注册py回调函数
+    void regisetPanelFuc(const QString &fucName,const QString &para,const QString &moduleName);
+    void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
+
 signals:
     void StopchangePicture();
 

@@ -486,17 +486,19 @@ void DeviceConfig::on_btnLoadConfig_clicked()
                                         callbackArray1,
                                         &arrayLen1,
                                         2000)};
+    qDebug()<<"ret1:"<<ret1;
     if(ret1!=0)
     {
         QMessageBox::information(this,tr("Upload information"),tr("Invoke error!!!\nError code：%1").arg(ret1));
         return;
     }
     QByteArray resp1{(char*)callbackArray1,(int)arrayLen1};
+    qDebug()<<"resp1:"<<resp1.toHex(' ');
     resp1.chop(8);
     auto status{resp1.right(1)};
     if(status[0]!=(char)0x00)
     {
-        QMessageBox::information(this,tr("Download information"),tr("Download failed,data incorrect.\nError code：")+status.toHex());
+        QMessageBox::information(this,tr("Upload information"),tr("Upload failed,data incorrect.\nError code：")+status.toHex());
     }
     resp1.chop(2);
     resp1.remove(0,3);

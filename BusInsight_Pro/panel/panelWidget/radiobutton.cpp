@@ -15,7 +15,6 @@ RadioButton::RadioButton(QWidget *parent) :
 
     ui->radioButton->setCursor(Qt::ArrowCursor);
     setModuleName(name);
-//    ui->groupBox->setTitle(getText());
     setModuleType(ItemType::RadioButton,signalType::signalAll,component::SendData);
 
     m_buttonGroup=new QButtonGroup(this);

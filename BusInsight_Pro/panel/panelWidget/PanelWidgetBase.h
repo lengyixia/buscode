@@ -35,7 +35,7 @@ public:
     QColor getTextColor() const{return m_textColor;}
     int getWidth() const{return width();}
     int getHeight() const{return height();}
-    signalInfo getSigInfo() {return m_sig;}
+    const signalInfo& getSigInfo() const{return m_sig;}
     QString getSignalGroupName();
     QString getSignalGroupVname();
     void setSigInfo(signalInfo sig) {m_sig = sig;}
@@ -45,6 +45,13 @@ public:
     ItemType getItemType(){return m_ItemType;}
     component getComType(){return m_type;}
     void recvSignalValue(const SigValueInfo &signal);
+
+    //注册回调函数
+    QString getSapyFucName(){return SapyfuncName;}
+    void registerSapyFuc(QString funcName){isRegisterFuc = true;
+                SapyfuncName = funcName;}
+    void deleteSapyFuc(){isRegisterFuc = false;
+                SapyfuncName = "";}
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -56,13 +63,10 @@ public slots:
     virtual void setRunningMode(bool mode){m_isRunningMode=mode;};
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
+    void openPanelSiganelSelect();
 
-
-    // 注册py回调函数
-    void regisetPanelFuc(const QString &fucName,const QString &para);
 
 private slots:
-    void openPanelSiganelSelect();
     void refreshEdit(){addPropToEditor((PanelPropertyEditorDialog *)sender());};
 
 private:
@@ -101,6 +105,7 @@ protected:
     bool m_isRunningMode=false;
     int m_enterBorderWidth=1;//派生类构造函数里重新赋值可改变默认边框
     int m_leaveBorderWidth=0;
+    QPointer<PanelPropertyEditorDialog> m_editor=nullptr;
     virtual void mouseMoveEvent(QMouseEvent *event) override;
     virtual void mousePressEvent(QMouseEvent *event) override;
     virtual void mouseReleaseEvent(QMouseEvent *event) override;

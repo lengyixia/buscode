@@ -13,9 +13,6 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
 {
     setMouseTracking(true);
     QTimer::singleShot(1,[&](){setFrameWidth(m_leaveBorderWidth);});
-
-    //绑定bscore同base
-    connect(&AppSingleton<BsCore>::instance(), &BsCore::regisetPanelFuc, this, &PanelWidgetBase::regisetPanelFuc);
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -81,8 +78,8 @@ void PanelWidgetBase::resizeEvent(QResizeEvent *event)
 void PanelWidgetBase::setModuleName(const QString &moduleName)
 {
     setObjectName(moduleName);
-//    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
-//                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
+    //    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
+    //                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
     m_moduleName=moduleName;
 }
 
@@ -101,27 +98,6 @@ void PanelWidgetBase::setLeaveBorderWidth(int leaveBorderWidth)
 {
     m_leaveBorderWidth = leaveBorderWidth;
     setFrameWidth(leaveBorderWidth);
-}
-
-void PanelWidgetBase::regisetPanelFuc(const QString &fucName,const QString & para)
-{
-    // 拆分para, para格式: "组件名-信号名"
-    QStringList paraList = para.split('-');
-    if (paraList.size() != 2)
-    {
-        qWarning() << "Invalid para format. Expected format: '组件名-信号名'";
-        return;
-    }
-
-    QString componentName = paraList.at(0);
-    QString signalName = paraList.at(1);
-
-    // 若组件名信号名同当前组件匹配，则设定回调函数标志位
-    if (componentName == m_moduleName && signalName == m_sig.m_sigName)
-    {
-        isRegisterFuc = true;
-        SapyfuncName = fucName;
-    }
 }
 
 bool PanelWidgetBase::operator==(const PanelWidgetBase &item)
@@ -221,7 +197,7 @@ void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal)
         double ResValue = res.toDouble(&ok);
         if(ok)
         {
-            modifiableSignal.rawValue = ResValue;
+            modifiableSignal.phyValue = ResValue;
         }
     }
 
@@ -230,26 +206,6 @@ void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal)
 
 void PanelWidgetBase::openPanelSiganelSelect()
 {
-    if(isRegisterFuc && SapyfuncName != "")
-    {
-        ButtonNames btnNames;
-        btnNames<<qMakePair(tr("Continue"),ButtonValue::Yes)<<qMakePair(tr("Cancel"),ButtonValue::Cacel);
-        auto ret = AppMessageBox::question(this,
-                                           tr("Quit"),
-                                           tr("Re selecting the signal will cause the registered callback function to become invalid. Do you want to continue?"),
-                                           btnNames);
-        if(ret == ButtonValue::Yes)
-        {
-            //重新选择信号后，清空注册的回调函数
-            isRegisterFuc = false;
-            SapyfuncName = "";
-        }
-        else if(ret == ButtonValue::Cacel)
-        {
-            return;
-        }
-    }
-
     DbDisplayDialog::ChannelFlag flag;
     flag = DbDisplayDialog::kCanFlag;
     auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();
@@ -263,13 +219,18 @@ void PanelWidgetBase::openPanelSiganelSelect()
         }
         m_sig.reset();
         m_sig = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
+        if(m_ItemType== ItemType::MediaPlayer)
+        {
+            return;
+        }
         if(!m_sig.m_sigName.isEmpty())
         {
             setText(m_sig.m_sigName);
             updateAppearanceBySignal(m_sig);
             addPropToEditor((PanelPropertyEditorDialog *)sender());
         }
-    }else
+    }
+    else
     {
         if(!m_groupBox.isEmpty())
         {
@@ -419,7 +380,8 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
         move(mapToParent(pos)-lastPos);
     }
     parentWidget()->repaint();
-    QFrame::mouseMoveEvent(event);
+    event->accept();
+    //QFrame::mouseMoveEvent(event);
 }
 
 void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
@@ -429,6 +391,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
     raise();//被点击的部件在在上层
     if (event->button() == Qt::LeftButton)
     {
+
         //记住当前控件坐标和宽高以及鼠标按下的坐标
         rectX = this->x();
         rectY = this->y();
@@ -460,20 +423,24 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         m_hasMenu=true;
         menu.addAction(tr("Configure"),[&]()
         {
-            auto editor=new PanelPropertyEditorDialog(this);
-            connect(editor,&PanelPropertyEditorDialog::closed,[&]()
+            if(m_editor==nullptr)
+            {
+                m_editor=new PanelPropertyEditorDialog(this);
+            }
+            //auto editor=new PanelPropertyEditorDialog(this);
+            connect(m_editor,&PanelPropertyEditorDialog::closed,[&]()
             {
                 m_hasMenu=false;
             });
-            editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
-            connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
+            m_editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
+            connect(m_editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
                     static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
-            connect(editor, &PanelPropertyEditorDialog::refresh,
-                               static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
-            addPropToEditor(editor);
-            editor->move(QCursor::pos());
-            editor->resize(300,600);
-            editor->show();
+            connect(m_editor, &PanelPropertyEditorDialog::refresh,
+                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
+            addPropToEditor(m_editor);
+            m_editor->move(QCursor::pos());
+            m_editor->resize(300,600);
+            m_editor->show();
         });
         menu.addAction(tr("Delete"),[&]()
         {
@@ -501,10 +468,8 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
         pressedBottom = false;
         pressedRight = false;
     }
-    else
-    {
-        QWidget::mouseReleaseEvent(event);
-    }
+
+    QFrame::mouseReleaseEvent(event);
 }
 
 void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -523,14 +488,12 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     //signal
     if(m_sig.type != signalType::signalGroup)
     {
-        sabug<<"m_ItemType:"<<(int)m_ItemType;
-        if(m_ItemType!= ItemType::TextEditor&&m_ItemType!= ItemType::StaticText&&m_ItemType!= ItemType::Picture)
+
+        if(m_ItemType!= ItemType::TextEditor&&m_ItemType!= ItemType::StaticText&&m_ItemType!= ItemType::Picture&&m_ItemType!= ItemType::MediaPlayer)
         {
             editor->insertSplitLine(tr("Signal Setting"));
             editor->editStrByChoose(tr("Signal"),m_sig.m_sigName,true,false);
         }
-//        editor->insertSplitLine(tr("Signal Setting"));
-//        editor->editStrByChoose(tr("Signal"),m_sig.m_sigName,true,false);
         if(!m_sig.m_sigName.isEmpty())
         {
             editor->editStr(tr("Channel"),m_sig.m_vname,true);
