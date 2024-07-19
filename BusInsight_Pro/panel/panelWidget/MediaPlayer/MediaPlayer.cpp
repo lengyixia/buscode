@@ -49,7 +49,7 @@ MediaPlayer::MediaPlayer(QWidget *parent) :
     setModuleName(name);
     setText(name);
 
-    setModuleType(ItemType::TrackBar,signalType::signalAll,component::SendData);
+    setModuleType(ItemType::MediaPlayer,signalType::signalAll,component::Display);
     m_enterBorderWidth=2;
     m_leaveBorderWidth=1;
 }
@@ -146,7 +146,74 @@ void MediaPlayer::changePlayerState()
 void MediaPlayer::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
+    editor->insertSplitLine(tr("Play Signal Setting"));
+    editor->editStrByChoose(tr("Play Signal"),m_playSig.m_sigName,true,false);
+    if(!m_playSig.m_sigName.isEmpty())
+    {
+        editor->editStr(tr("Channel"),m_playSig.m_vname,true);
+        if(m_playSig.type == signalType::signalDiscrete&&(!m_playSig.m_valueList.isEmpty()))
+        {
+            editor->showStrList(tr("Value List"),m_playSig.m_valueList.at(0),m_playSig.m_valueList);
+        }
+        if(m_playSig.type == signalType::signalContinuous)
+        {
+            editor->editStr(tr("Unit"),m_playSig.m_unit,true);
+            editor->editStr(tr("Minimum"),QString::number(m_playSig.m_minPhyValue,'f',6),true);
+            editor->editStr(tr("Maximum"),QString::number(m_playSig.m_maxPhyValue,'f',6),true);
+        }
+        editor->editStr(tr("Default"),QString::number(m_playSig.defaultValue,'f',6),true);
+    }
+    editor->insertSplitLine(tr("Next Signal Setting"));
+    editor->editStrByChoose(tr("Next Signal"),m_nextSig.m_sigName,true,false);
+    if(!m_nextSig.m_sigName.isEmpty())
+    {
+        editor->editStr(tr("Channel"),m_nextSig.m_vname,true);
+        if(m_nextSig.type == signalType::signalDiscrete&&(!m_nextSig.m_valueList.isEmpty()))
+        {
+            editor->showStrList(tr("Value List"),m_nextSig.m_valueList.at(0),m_nextSig.m_valueList);
+        }
+        if(m_nextSig.type == signalType::signalContinuous)
+        {
+            editor->editStr(tr("Unit"),m_nextSig.m_unit,true);
+            editor->editStr(tr("Minimum"),QString::number(m_nextSig.m_minPhyValue,'f',6),true);
+            editor->editStr(tr("Maximum"),QString::number(m_nextSig.m_maxPhyValue,'f',6),true);
+        }
+        editor->editStr(tr("Default"),QString::number(m_nextSig.defaultValue,'f',6),true);
+    }
+    editor->insertSplitLine(tr("Volume Signal Setting"));
+    editor->editStrByChoose(tr("Volume Signal"),m_volumeSig.m_sigName,true,false);
+    if(!m_volumeSig.m_sigName.isEmpty())
+    {
+        editor->editStr(tr("Channel"),m_volumeSig.m_vname,true);
+        if(m_volumeSig.type == signalType::signalDiscrete&&(!m_volumeSig.m_valueList.isEmpty()))
+        {
+            editor->showStrList(tr("Value List"),m_volumeSig.m_valueList.at(0),m_volumeSig.m_valueList);
+        }
+        if(m_volumeSig.type == signalType::signalContinuous)
+        {
+            editor->editStr(tr("Unit"),m_volumeSig.m_unit,true);
+            editor->editStr(tr("Minimum"),QString::number(m_volumeSig.m_minPhyValue,'f',6),true);
+            editor->editStr(tr("Maximum"),QString::number(m_volumeSig.m_maxPhyValue,'f',6),true);
+        }
+        editor->editStr(tr("Default"),QString::number(m_volumeSig.defaultValue,'f',6),true);
+    }
     editor->insertSplitLine(tr("Module Setting"));
+
+    //    if(!m_sig.m_sigName.isEmpty())
+    //    {
+    //        editor->editStr(tr("Channel"),m_sig.m_vname,true);
+    //        if(m_sig.type == signalType::signalDiscrete&&(!m_sig.m_valueList.isEmpty()))
+    //        {
+    //            editor->showStrList(tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
+    //        }
+    //        if(m_sig.type == signalType::signalContinuous)
+    //        {
+    //            editor->editStr(tr("Unit"),m_sig.m_unit,true);
+    //            editor->editStr(tr("Minimum"),QString::number(m_sig.m_minPhyValue,'f',6),true);
+    //            editor->editStr(tr("Maximum"),QString::number(m_sig.m_maxPhyValue,'f',6),true);
+    //        }
+    //        editor->editStr(tr("Default"),QString::number(m_sig.defaultValue,'f',6),true);
+    //    }
 }
 
 void MediaPlayer::updateAppearanceBySignal(const signalInfo &signal)
@@ -158,6 +225,7 @@ void MediaPlayer::updateAppearanceBySignal(const signalInfo &signal)
 
 void MediaPlayer::setvalue(const SigValueInfo &value)
 {
+
     Q_UNUSED(value);
 }
 
@@ -240,15 +308,15 @@ void MediaPlayer::resizeEvent(QResizeEvent *event)
     m_playlistView->move(pos);
     return PanelWidgetBase::resizeEvent(event);
 
-//    if(m_playlistView->isHidden())
-//    {
-//        ui->videoWidget->setFocus();
-//    }
-//    else
-//    {
-//        m_playlistView->setFocus();
-//        m_playlistView->show();
-//    }
+    //    if(m_playlistView->isHidden())
+    //    {
+    //        ui->videoWidget->setFocus();
+    //    }
+    //    else
+    //    {
+    //        m_playlistView->setFocus();
+    //        m_playlistView->show();
+    //    }
 }
 void MediaPlayer::metaDataAvailableChanged(bool available)
 {
@@ -332,7 +400,7 @@ void MediaPlayer::jump(const QModelIndex &index)
     {
         m_playlist->setCurrentIndex(index.row());
         if(m_player->state()==QMediaPlayer::PausedState)
-        changePlayerState();
+            changePlayerState();
     }
 }
 
@@ -351,6 +419,33 @@ void MediaPlayer::showMediaList()
     m_playlistView->resize(200, 500);
     m_playlistView->move(ui->videoWidget->width() - 189, ui->videoWidget->height() - 489);
     m_playlistView->show();
+}
+
+void MediaPlayer::setPlaySignal(const QString &playSignal)
+{
+    Q_UNUSED(playSignal);
+    openPanelSiganelSelect();
+    m_playSig=m_sig;
+    m_sig.reset();
+    addPropToEditor(m_editor);
+}
+
+void MediaPlayer::setNextSignal(const QString &nextSignal)
+{
+    Q_UNUSED(nextSignal);
+    openPanelSiganelSelect();
+    m_nextSig=m_sig;
+    m_sig.reset();
+    addPropToEditor(m_editor);
+}
+
+void MediaPlayer::setVolumeSignal(const QString &volumeSignal)
+{
+    Q_UNUSED(volumeSignal);
+    openPanelSiganelSelect();
+    m_volumeSig=m_sig;
+    m_sig.reset();
+    addPropToEditor(m_editor);
 }
 
 

@@ -219,13 +219,18 @@ void PanelWidgetBase::openPanelSiganelSelect()
         }
         m_sig.reset();
         m_sig = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
+        if(m_ItemType== ItemType::MediaPlayer)
+        {
+            return;
+        }
         if(!m_sig.m_sigName.isEmpty())
         {
             setText(m_sig.m_sigName);
             updateAppearanceBySignal(m_sig);
             addPropToEditor((PanelPropertyEditorDialog *)sender());
         }
-    }else
+    }
+    else
     {
         if(!m_groupBox.isEmpty())
         {
@@ -418,20 +423,24 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         m_hasMenu=true;
         menu.addAction(tr("Configure"),[&]()
         {
-            auto editor=new PanelPropertyEditorDialog(this);
-            connect(editor,&PanelPropertyEditorDialog::closed,[&]()
+            if(m_editor==nullptr)
+            {
+                m_editor=new PanelPropertyEditorDialog(this);
+            }
+            //auto editor=new PanelPropertyEditorDialog(this);
+            connect(m_editor,&PanelPropertyEditorDialog::closed,[&]()
             {
                 m_hasMenu=false;
             });
-            editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
-            connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
+            m_editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
+            connect(m_editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
                     static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
-            connect(editor, &PanelPropertyEditorDialog::refresh,
+            connect(m_editor, &PanelPropertyEditorDialog::refresh,
                     static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
-            addPropToEditor(editor);
-            editor->move(QCursor::pos());
-            editor->resize(300,600);
-            editor->show();
+            addPropToEditor(m_editor);
+            m_editor->move(QCursor::pos());
+            m_editor->resize(300,600);
+            m_editor->show();
         });
         menu.addAction(tr("Delete"),[&]()
         {
@@ -479,14 +488,12 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     //signal
     if(m_sig.type != signalType::signalGroup)
     {
-        sabug<<"m_ItemType:"<<(int)m_ItemType;
-        if(m_ItemType!= ItemType::TextEditor&&m_ItemType!= ItemType::StaticText&&m_ItemType!= ItemType::Picture)
+
+        if(m_ItemType!= ItemType::TextEditor&&m_ItemType!= ItemType::StaticText&&m_ItemType!= ItemType::Picture&&m_ItemType!= ItemType::MediaPlayer)
         {
             editor->insertSplitLine(tr("Signal Setting"));
             editor->editStrByChoose(tr("Signal"),m_sig.m_sigName,true,false);
         }
-        //        editor->insertSplitLine(tr("Signal Setting"));
-        //        editor->editStrByChoose(tr("Signal"),m_sig.m_sigName,true,false);
         if(!m_sig.m_sigName.isEmpty())
         {
             editor->editStr(tr("Channel"),m_sig.m_vname,true);
