@@ -2,8 +2,7 @@
 #include "ui_Button.h"
 
 int Button::sm_widgetCount=-1;
-Button::Button(QWidget *parent) :
-    PanelWidgetBase(parent),
+Button::Button(QWidget *parent):PanelWidgetBase(parent),
     ui(new Ui::Button)
 {
     ui->setupUi(this);
@@ -17,8 +16,9 @@ Button::Button(QWidget *parent) :
     ui->pushButton->setMouseTracking(true);
     ui->pushButton->setCursor(Qt::ArrowCursor);
     setMouseTracking(true);
-    m_enterBorderWidth=0;
-    m_leaveBorderWidth=0;
+    m_enterBorderWidth=2;
+    m_leaveBorderWidth=1;
+    ui->pushButton->setStyleSheet("border:none;background-color:transparent;");
 }
 
 Button::~Button()
@@ -42,9 +42,14 @@ void Button::setTextColor(const QColor &color)
 
 void Button::loadCfg(const PAttriArray &attri)
 {
+//    m_pressedValue=attri->getAttriValue("pressedValue").toInt();
+//    m_releasedValue=attri->getAttriValue("releasedValue").toInt();
+//    auto font=ui->pushButton->font();
+//    font.setPointSize(attri->getAttriValue("buttonFontPointSize").toInt());
+//    font.setBold(attri->getAttriValue("buttonFontBold").toBool());
+//    font.setFamily(attri->getAttriValue("buttonFontFamily").toString());
+//    ui->pushButton->setFont(font);
     PanelWidgetBase::loadCfg(attri);
-    m_pressedValue=attri->getAttriValue("pressedValue").toInt();
-    m_releasedValue=attri->getAttriValue("releasedValue").toInt();
 }
 
 void Button::saveCfg(PAttriArray &attri)
@@ -52,6 +57,10 @@ void Button::saveCfg(PAttriArray &attri)
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("pressedValue",m_pressedValue);
     attri->setAttribute("releasedValue",m_releasedValue);
+    attri->setAttribute("backgroundColor",m_buttonBackgroundColor.rgb());
+    attri->setAttribute("buttonFontPointSize",ui->pushButton->font().pointSize());
+    attri->setAttribute("buttonFontBold",ui->pushButton->font().bold());
+    attri->setAttribute("buttonFontFamily",ui->pushButton->font().family());
 }
 
 void Button::setRunningMode(bool mode)
@@ -88,7 +97,7 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void Button::customInstallFilter(bool install)
 {
-    sabug<<"install:"<<install;
+    //sabug<<"install:"<<install;
     if(install)
     {
         ui->pushButton->installEventFilter(this);
@@ -106,25 +115,24 @@ bool Button::eventFilter(QObject *watched, QEvent *event)
     {
         PanelWidgetBase::mousePressEvent((QMouseEvent*)event);
     }
-
     else if(event->type()==QEvent::MouseMove)
     {
         PanelWidgetBase::mouseMoveEvent((QMouseEvent*)event);
+    }
+    else if(event->type()==QEvent::MouseButtonRelease)
+    {
+        PanelWidgetBase::mouseReleaseEvent((QMouseEvent*)event);
     }
     else
     {
         watched->event(event);
     }
-    return true;
-}
-
-void Button::on_pushButton_clicked()
-{
-
+    return false;
 }
 
 void Button::on_pushButton_pressed()
 {
+    sabug<<"on_pushButton_pressed";
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_pressedValue,10)) ;
@@ -133,6 +141,7 @@ void Button::on_pushButton_pressed()
 
 void Button::on_pushButton_released()
 {
+    sabug<<"on_pushButton_released";
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue,10)) ;

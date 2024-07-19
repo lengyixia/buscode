@@ -78,8 +78,8 @@ void PanelWidgetBase::resizeEvent(QResizeEvent *event)
 void PanelWidgetBase::setModuleName(const QString &moduleName)
 {
     setObjectName(moduleName);
-//    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
-//                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
+    //    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
+    //                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
     m_moduleName=moduleName;
 }
 
@@ -427,7 +427,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
                     static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
             connect(editor, &PanelPropertyEditorDialog::refresh,
-                               static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
+                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
             addPropToEditor(editor);
             editor->move(QCursor::pos());
             editor->resize(300,600);
@@ -459,10 +459,8 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
         pressedBottom = false;
         pressedRight = false;
     }
-    else
-    {
-        QFrame::mouseReleaseEvent(event);
-    }
+
+    QFrame::mouseReleaseEvent(event);
 }
 
 void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -487,8 +485,8 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
             editor->insertSplitLine(tr("Signal Setting"));
             editor->editStrByChoose(tr("Signal"),m_sig.m_sigName,true,false);
         }
-//        editor->insertSplitLine(tr("Signal Setting"));
-//        editor->editStrByChoose(tr("Signal"),m_sig.m_sigName,true,false);
+        //        editor->insertSplitLine(tr("Signal Setting"));
+        //        editor->editStrByChoose(tr("Signal"),m_sig.m_sigName,true,false);
         if(!m_sig.m_sigName.isEmpty())
         {
             editor->editStr(tr("Channel"),m_sig.m_vname,true);

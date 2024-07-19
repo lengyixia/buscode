@@ -19,8 +19,8 @@ public:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
     bool getDisplayMode() const{return m_displayMode;}
-//    virtual void loadCfg(const PAttriArray &attri) override;
-//    virtual void saveCfg(PAttriArray& attri) override;
+    virtual void loadCfg(const PAttriArray &attri) override;
+    virtual void saveCfg(PAttriArray& attri) override;
 //    virtual void setvalue(const SigValueInfo &signal)override{}
 //    virtual void setRunningMode(bool mode)override{};
 
