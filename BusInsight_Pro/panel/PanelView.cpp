@@ -48,6 +48,7 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     m_configWidget->panelDisbale();
     layout->addWidget(m_configWidget);
 
+    qApp->installEventFilter(this);
 
     //100ms刷新一次
     m_timer.setInterval(100);
@@ -563,6 +564,89 @@ void PanelView::keyReleaseEvent(QKeyEvent *event)
     return QWidget::keyReleaseEvent(event);
 }
 
+bool PanelView::eventFilter(QObject *obj, QEvent *event)
+{
+    if (event->type() == QEvent::Wheel) {
+        QWheelEvent *wheelEvent = static_cast<QWheelEvent *>(event);
+        if (wheelEvent->modifiers() == Qt::ControlModifier) {
+            handleZoom(wheelEvent);
+            return true;
+        }
+    }
+
+    if (obj == this) {
+        QMouseEvent *mouseEvent = static_cast<QMouseEvent *>(event);
+
+        if (event->type() == QEvent::MouseButtonPress) {
+            if (mouseEvent->button() == Qt::LeftButton) {
+                if (hasSelection && dragRect.contains(mouseEvent->pos())) {
+                    // 如果虚线框已经存在并且点击在其内部，则开始拖动
+                    isDragging = true;
+                    setCursor(Qt::SizeAllCursor);
+                    dragStart = mouseEvent->pos();
+                    offset = dragStart - dragRect.topLeft();
+                } else {
+                    // 否则，开始新的选择框
+                    isSelecting = true;
+                    isDragging = false;
+                    dragStart = mouseEvent->pos();
+                    dragRect = QRect(dragStart, QSize());
+                    update();
+                }
+            }
+        } else if (event->type() == QEvent::MouseMove) {
+            if (isDragging) {
+                // 移动选择框
+                QPoint newPos = mouseEvent->pos() - offset;
+                QPoint delta = newPos - dragRect.topLeft();
+                moveSelectedFrames(delta);
+                dragRect.moveTopLeft(newPos);
+                dragStart = mouseEvent->pos();  // 更新dragStart以便正确计算delta
+                update();
+            } else if (isSelecting) {
+                dragRect = QRect(dragStart, mouseEvent->pos()).normalized();
+                update();
+            }
+
+            // 更改光标形状
+            if (isSelecting) {
+                setCursor(Qt::CrossCursor);
+            } else if (!isDragging) {
+                unsetCursor();
+            }
+
+        } else if (event->type() == QEvent::MouseButtonRelease) {
+            if (isDragging) {
+                isDragging = false;
+                unsetCursor();
+            } else if (isSelecting) {
+                handleSelection();
+                isSelecting = false;
+                hasSelection = !selectedFrames.isEmpty();  // 如果有选择到组件，则标记为已经有选择框
+            } else if (!dragRect.contains(mouseEvent->pos())) {
+                // 如果点击在虚线框外部，则取消选择
+                hasSelection = false;
+                selectedFrames.clear();
+                update();
+            }
+            unsetCursor();
+            update();
+        }
+    }
+
+    return QWidget::eventFilter(obj, event);
+}
+
+void PanelView::paintEvent(QPaintEvent *event)
+{
+    QWidget::paintEvent(event);
+    if (isSelecting || hasSelection) {
+        QPainter painter(this);
+        painter.setPen(Qt::DashLine);
+        painter.drawRect(dragRect);
+    }
+}
+
 void PanelView::initConnect(PanelWidgetBase *widget)
 {
     if (!m_moduleList.contains(widget))
@@ -611,5 +695,40 @@ void PanelView::initConnect(PanelWidgetBase *widget)
     connect(widget, &PanelWidgetBase::sigValueChanged, this, &PanelView::sendModuleValue);
     connect(widget, &PanelWidgetBase::sigSendBand, this, &PanelView::sigSendBand);
     connect(widget, &PanelWidgetBase::deleSigHasBand,this, &PanelView::deleSigHasBand);
+}
+
+void PanelView::handleZoom(QWheelEvent *event)
+{
+    // 获取滚轮滚动的方向
+    int numDegrees = event->angleDelta().y() / 8;
+    int numSteps = numDegrees / 15; // 一般滚轮每步15度
+
+    // 根据滚轮方向放大或缩小
+    double scaleFactor = 1.0 + numSteps * 0.1;
+
+    for(auto item : m_moduleList)
+    {
+        item->resize(item->size() * scaleFactor);
+    }
+}
+
+void PanelView::handleSelection()
+{
+    selectedFrames.clear();
+    for(auto item : m_moduleList)
+    {
+        if (dragRect.intersects(item->geometry())) {
+            selectedFrames.append(item);
+            frameStartPos[item] = item->pos();
+        }
+    }
+}
+
+void PanelView::moveSelectedFrames(const QPoint &delta)
+{
+    for (QFrame *frame : selectedFrames) {
+        frame->move(frameStartPos[frame] + delta);
+        frameStartPos[frame] += delta;
+    }
 }
 
