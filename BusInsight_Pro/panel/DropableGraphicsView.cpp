@@ -694,7 +694,7 @@ PanelWidgetBase* DropableGraphicsView::addModuleToScene(const int &moduleType)
         auto item=new Clock();
         m_lastNewItem = mp_scene->addWidget(item);
         m_lastNewItem->setPos(mapToScene(QCursor::pos()));
-        connect(item,&PanelWidgetBase::StartSendData,this, &DropableGraphicsView::StartSendData);
+
         initConnect(item);
         m_moduleList.append(item);
         return item;

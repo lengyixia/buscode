@@ -178,6 +178,7 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         item->show();
         m_lastNewItem = item;
         m_lastNewItem->move(QCursor::pos());
+        connect(item,&PanelWidgetBase::StartSendData,this, &PanelView::StartSendData);
         initConnect(item);
         return item;
         break;
@@ -467,10 +468,11 @@ void PanelView::StartSendData(bool mode)
 void PanelView::regisetPanelFuc(const QString &fucName, const QString &para, const QString &moduleName)
 {
     //  para: "panel名" ，moduleName: "组件名"
+    if(this->parentWidget()->parentWidget()->windowTitle() != para)
+        return;
+
     for(auto item : m_moduleList)
     {
-        if(this->parentWidget()->parentWidget()->windowTitle() == para
-                && item->getModuleName() == moduleName) //待实现获取窗口名
         if(item->getModuleName() == moduleName)
         {
             item->registerSapyFuc(fucName);
