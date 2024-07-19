@@ -217,6 +217,22 @@ void MediaPlayer::setvalue(const SigValueInfo &value)
         return;
     if(m_mediaSignalName==m_playSig.m_sigName)
     {
+        if((int)value.phyValue==m_playValue&&m_player->state()==QMediaPlayer::PlayingState)
+        {
+            return;
+        }
+        else
+        {
+            changePlayerState();
+        }
+        if((int)value.phyValue==m_pauseValue&&m_player->state()==QMediaPlayer::PausedState)
+        {
+            return;
+        }
+        else
+        {
+            changePlayerState();
+        }
 
     }
     else if(m_mediaSignalName==m_nextSig.m_sigName)
