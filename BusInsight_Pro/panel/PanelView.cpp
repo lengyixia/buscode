@@ -9,6 +9,7 @@
 #include"ComboBox.h"
 #include"groupbox.h"
 #include"Picture.h"
+#include"panelWidget/thermometer.h"
 #include"panelWidget/clock.h"
 #include"panelWidget/checkbox.h"
 #include"AnalogGauge.h"
@@ -35,7 +36,7 @@
 #include<QDebug>
 #include<QDragEnterEvent>
 #include<QMimeData>
-
+#include"lasaLog.h"
 PanelView::PanelView(QWidget *parent):QWidget(parent)
 {
     setAcceptDrops(true);
@@ -125,6 +126,17 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
+
+        case (int)ItemType::Thermometer:
+        {
+            auto item=new Thermometer(this);
+            item->show();
+            m_lastNewItem = item;
+            m_lastNewItem->move(QCursor::pos());
+            initConnect(item);
+            return item;
+            break;
+        }
     case (int)ItemType::LCD:
     {
         auto item=new Lcd(this);
@@ -340,6 +352,7 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
 
 void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
 {
+     sabug<<sigValue;
     //信号修改
     if(!isRunning()) return;
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vName);
@@ -360,7 +373,8 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
         if(pos != -1) sigText = sigText.mid(pos+1);
         sig->getValueDescriptionValue(sigText,rawValue);
     }
-
+sabug<<"value:"<<value;
+sabug<<"rawValue:"<<rawValue;
     QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
     for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)
     {

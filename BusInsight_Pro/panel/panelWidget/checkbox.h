@@ -65,9 +65,9 @@ private:
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     static int sm_widgetCount;
     QString m_textname;
-    int m_checkedValue;
-    int m_uncheckedValue;
-    int m_displayValue;
+    int m_checkedValue=0;
+    int m_uncheckedValue=0;
+    int m_displayValue=false;
 private slots:
     void DisPlay(const int &displayValue);
 //    void Textnameshow(const QString &textname);

@@ -212,6 +212,7 @@ void PanelPropertyEditorDialog::editPath(const QString &propName, const QString 
     {
 
         QString imagePath = QFileDialog::getOpenFileName(this,tr("Open Image File"),QDir::currentPath(),tr("Images (*.png *.xpm *.jpg)"));
+        pictureButton->setText(QFileInfo(imagePath).fileName());
         ImageItem* it=qobject_cast<ImageItem*>(mp_module.data());
         it->setMap(propName,imagePath);
     });

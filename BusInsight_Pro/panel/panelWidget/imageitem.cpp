@@ -34,6 +34,20 @@ ImageItem::~ImageItem()
     delete ui;
 }
 
+void ImageItem::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+}
+
+void ImageItem::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
+//    for(auto item:PathMap)
+//    {
+//        attri->setAttribute();
+//    }
+}
+
 void ImageItem::setMap(QString name, const QString &path)
 {
     sabug<<"这里"<<name;
