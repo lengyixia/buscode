@@ -44,7 +44,7 @@ public:
     virtual void saveCfg(PAttriArray& attri);
     ItemType getItemType(){return m_ItemType;}
     component getComType(){return m_type;}
-    void recvSignalValue(const SigValueInfo &signal);
+    void recvSignalValue(const SigValueInfo &signal,const QString &signalName="");
 
     //注册回调函数
     QString getSapyFucName(){return SapyfuncName;}
@@ -106,6 +106,7 @@ protected:
     int m_enterBorderWidth=1;//派生类构造函数里重新赋值可改变默认边框
     int m_leaveBorderWidth=0;
     QPointer<PanelPropertyEditorDialog> m_editor=nullptr;
+    QString m_mediaSignalName;
     virtual void mouseMoveEvent(QMouseEvent *event) override;
     virtual void mousePressEvent(QMouseEvent *event) override;
     virtual void mouseReleaseEvent(QMouseEvent *event) override;

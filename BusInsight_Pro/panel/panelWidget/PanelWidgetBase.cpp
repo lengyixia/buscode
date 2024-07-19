@@ -181,9 +181,13 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     }
 }
 
-void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal)
+void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal,const QString &signalName)
 {
     SigValueInfo modifiableSignal = signal;
+    if(!signalName.isEmpty())
+    {
+       m_mediaSignalName=signalName;
+    }
 
     //对python注册函数的判断
 
