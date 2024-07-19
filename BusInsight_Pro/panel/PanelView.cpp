@@ -573,7 +573,67 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
             return true;
         }
     }
+
+    if (obj == this) {
+        QMouseEvent *mouseEvent = static_cast<QMouseEvent *>(event);
+
+        if (event->type() == QEvent::MouseButtonPress) {
+            if (mouseEvent->button() == Qt::LeftButton) {
+                if (hasSelection && dragRect.contains(mouseEvent->pos())) {
+                    // 如果虚线框已经存在并且点击在其内部，则开始拖动
+                    isDragging = true;
+                    dragStart = mouseEvent->pos();
+                    offset = dragStart - dragRect.topLeft();
+                } else {
+                    // 否则，开始新的选择框
+                    isSelecting = true;
+                    isDragging = false;
+                    dragStart = mouseEvent->pos();
+                    dragRect = QRect(dragStart, QSize());
+                    update();
+                }
+            }
+        } else if (event->type() == QEvent::MouseMove) {
+            if (isDragging) {
+                // 移动选择框
+                QPoint newPos = mouseEvent->pos() - offset;
+                QPoint delta = newPos - dragRect.topLeft();
+                moveSelectedFrames(delta);
+                dragRect.moveTopLeft(newPos);
+                dragStart = mouseEvent->pos();  // 更新dragStart以便正确计算delta
+                update();
+            } else if (isSelecting) {
+                dragRect = QRect(dragStart, mouseEvent->pos()).normalized();
+                update();
+            }
+        } else if (event->type() == QEvent::MouseButtonRelease) {
+            if (isDragging) {
+                isDragging = false;
+            } else if (isSelecting) {
+                handleSelection();
+                isSelecting = false;
+                hasSelection = !selectedFrames.isEmpty();  // 如果有选择到组件，则标记为已经有选择框
+            } else if (!dragRect.contains(mouseEvent->pos())) {
+                // 如果点击在虚线框外部，则取消选择
+                hasSelection = false;
+                selectedFrames.clear();
+                update();
+            }
+            update();
+        }
+    }
+
     return QWidget::eventFilter(obj, event);
+}
+
+void PanelView::paintEvent(QPaintEvent *event)
+{
+    QWidget::paintEvent(event);
+    if (isSelecting || hasSelection) {
+        QPainter painter(this);
+        painter.setPen(Qt::DashLine);
+        painter.drawRect(dragRect);
+    }
 }
 
 void PanelView::initConnect(PanelWidgetBase *widget)
@@ -638,6 +698,26 @@ void PanelView::handleZoom(QWheelEvent *event)
     for(auto item : m_moduleList)
     {
         item->resize(item->size() * scaleFactor);
+    }
+}
+
+void PanelView::handleSelection()
+{
+    selectedFrames.clear();
+    for(auto item : m_moduleList)
+    {
+        if (dragRect.intersects(item->geometry())) {
+            selectedFrames.append(item);
+            frameStartPos[item] = item->pos();
+        }
+    }
+}
+
+void PanelView::moveSelectedFrames(const QPoint &delta)
+{
+    for (QFrame *frame : selectedFrames) {
+        frame->move(frameStartPos[frame] + delta);
+        frameStartPos[frame] += delta;
     }
 }
 
