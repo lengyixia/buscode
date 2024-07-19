@@ -48,6 +48,7 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     m_configWidget->panelDisbale();
     layout->addWidget(m_configWidget);
 
+    qApp->installEventFilter(this);
 
     //100ms刷新一次
     m_timer.setInterval(100);
@@ -563,6 +564,18 @@ void PanelView::keyReleaseEvent(QKeyEvent *event)
     return QWidget::keyReleaseEvent(event);
 }
 
+bool PanelView::eventFilter(QObject *obj, QEvent *event)
+{
+    if (event->type() == QEvent::Wheel) {
+        QWheelEvent *wheelEvent = static_cast<QWheelEvent *>(event);
+        if (wheelEvent->modifiers() == Qt::ControlModifier) {
+            handleZoom(wheelEvent);
+            return true;
+        }
+    }
+    return QWidget::eventFilter(obj, event);
+}
+
 void PanelView::initConnect(PanelWidgetBase *widget)
 {
     if (!m_moduleList.contains(widget))
@@ -611,5 +624,20 @@ void PanelView::initConnect(PanelWidgetBase *widget)
     connect(widget, &PanelWidgetBase::sigValueChanged, this, &PanelView::sendModuleValue);
     connect(widget, &PanelWidgetBase::sigSendBand, this, &PanelView::sigSendBand);
     connect(widget, &PanelWidgetBase::deleSigHasBand,this, &PanelView::deleSigHasBand);
+}
+
+void PanelView::handleZoom(QWheelEvent *event)
+{
+    // 获取滚轮滚动的方向
+    int numDegrees = event->angleDelta().y() / 8;
+    int numSteps = numDegrees / 15; // 一般滚轮每步15度
+
+    // 根据滚轮方向放大或缩小
+    double scaleFactor = 1.0 + numSteps * 0.1;
+
+    for(auto item : m_moduleList)
+    {
+        item->resize(item->size() * scaleFactor);
+    }
 }
 

@@ -41,6 +41,7 @@ protected:
     void wheelEvent(QWheelEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
     void keyReleaseEvent(QKeyEvent *event) override;
+    bool eventFilter(QObject *obj, QEvent *event) override;
 
 private:
     QPointer<PanelWidgetBase> m_lastNewItem=nullptr;
@@ -57,5 +58,7 @@ private:
     CanConfigurationWidget *m_configWidget = nullptr;
     QMap<QString ,QMap<quint32,QList<QString>>> m_signal;  //<通道,<id,信号名>>  存储发送帧
     void initConnect(PanelWidgetBase* widget);
+
+    void handleZoom(QWheelEvent *event);
 };
 
