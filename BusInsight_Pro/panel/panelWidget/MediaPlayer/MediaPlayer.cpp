@@ -198,22 +198,10 @@ void MediaPlayer::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->editStr(tr("Default"),QString::number(m_volumeSig.defaultValue,'f',6),true);
     }
     editor->insertSplitLine(tr("Module Setting"));
-
-    //    if(!m_sig.m_sigName.isEmpty())
-    //    {
-    //        editor->editStr(tr("Channel"),m_sig.m_vname,true);
-    //        if(m_sig.type == signalType::signalDiscrete&&(!m_sig.m_valueList.isEmpty()))
-    //        {
-    //            editor->showStrList(tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
-    //        }
-    //        if(m_sig.type == signalType::signalContinuous)
-    //        {
-    //            editor->editStr(tr("Unit"),m_sig.m_unit,true);
-    //            editor->editStr(tr("Minimum"),QString::number(m_sig.m_minPhyValue,'f',6),true);
-    //            editor->editStr(tr("Maximum"),QString::number(m_sig.m_maxPhyValue,'f',6),true);
-    //        }
-    //        editor->editStr(tr("Default"),QString::number(m_sig.defaultValue,'f',6),true);
-    //    }
+    editor->editInt("Play Value",m_playValue,1,0);
+    editor->editInt("Pause Value",m_pauseValue,1,0);
+    editor->editInt("Next Value",m_nextValue,1,0);
+    editor->editInt("Privious Value",m_previousValue,1,0);
 }
 
 void MediaPlayer::updateAppearanceBySignal(const signalInfo &signal)
@@ -225,8 +213,24 @@ void MediaPlayer::updateAppearanceBySignal(const signalInfo &signal)
 
 void MediaPlayer::setvalue(const SigValueInfo &value)
 {
+    if(m_mediaSignalName.isEmpty())
+        return;
+    if(m_mediaSignalName==m_playSig.m_sigName)
+    {
 
-    Q_UNUSED(value);
+    }
+    else if(m_mediaSignalName==m_nextSig.m_sigName)
+    {
+
+    }
+    else if(m_mediaSignalName==m_volumeSig.m_sigName)
+    {
+
+    }
+    else
+    {
+        sawarn<<"wrong signal name";
+    }
 }
 
 void MediaPlayer::keyPressEvent(QKeyEvent *event)
@@ -453,8 +457,13 @@ void MediaPlayer::setVolumeSignal(const QString &volumeSignal)
 {
     Q_UNUSED(volumeSignal);
     openPanelSiganelSelect();
+    if(m_sig.m_sigName.isEmpty())
+        return;
     m_volumeSig=m_sig;
     m_sig.reset();
+    ui->horizontalSlider_volume->setMaximum(m_volumeSig.m_maxPhyValue);
+    ui->horizontalSlider_volume->setMinimum(m_volumeSig.m_minPhyValue);
+    ui->horizontalSlider_volume->setValue(m_volumeSig.defaultValue);
     if(m_editor==nullptr)
     {
         sawarn<<"m_editor==nullptr";
