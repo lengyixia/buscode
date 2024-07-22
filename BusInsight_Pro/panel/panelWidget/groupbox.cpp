@@ -16,8 +16,8 @@ GroupBox::GroupBox(QWidget *parent) :
     ui->scrollArea->setWidgetResizable(true);
 
     ++sm_widgetCount;
-    PanelWidgetBase::setModuleName(tr("GroupBox"));
-    auto name=(tr("GroupBox")+QString::number(sm_widgetCount));
+    PanelWidgetBase::setModuleName(tr("SignalGroup"));
+    auto name=(tr("SignalGroup")+QString::number(sm_widgetCount));
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::GroupBox,signalType::signalGroup,component::SendData);
