@@ -64,6 +64,7 @@ void PanelPropertyEditorDialog::editBool(const QString &propName, const bool &va
     layout->addWidget(familyText);
 
     auto item=new QCheckBox(ui->tableWidget);
+    item->setChecked(value);
     item->setSizePolicy(QSizePolicy(QSizePolicy::Preferred,QSizePolicy::Preferred));
     connect(item,&QCheckBox::stateChanged,[=](bool newValue)
     {

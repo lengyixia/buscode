@@ -45,7 +45,7 @@ void TextEditor::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
     ui->textEdit->setText(attri->getAttriValue("content").toString());
-    setDisplayMode(attri->getAttriValue("displayMode").toBool());
+    setWordWrap(attri->getAttriValue("displayMode").toBool());
 }
 
 void TextEditor::saveCfg(PAttriArray &attri)
@@ -55,7 +55,7 @@ void TextEditor::saveCfg(PAttriArray &attri)
     attri->setAttribute("displayMode",m_displayMode);
 }
 
-void TextEditor::setDisplayMode(const bool displayMode)
+void TextEditor::setWordWrap(const bool displayMode)
 {
     if(displayMode)
     {
@@ -83,13 +83,20 @@ void TextEditor::setBackgroundColor(const QColor &backgroundColor)
     ui->label->setStyleSheet("background-color:"+color2rgb(backgroundColor)+";");
 }
 
+void TextEditor::setTextFont(QFont textFont)
+{
+    ui->textEdit->setFont(textFont);
+    m_textFont = textFont;
+}
+
 void TextEditor::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
     // editor->editColor(tr("Background Color"),m_backgroundColor);
-    editor->editBool(tr("Display Mode"),true,tr("Line Wrap"),tr("No Wrap"));
-   // editor->editBool(tr("Add Mode"),true,tr("Append"),tr("Truncate"));
+    editor->editBool(tr("Word Wrap"),true,tr("Line Wrap"),tr("No Wrap"));
+    editor->editFont(tr("Text Font"),m_textFont);
+    // editor->editBool(tr("Add Mode"),true,tr("Append"),tr("Truncate"));
 }
 
 void TextEditor::customInstallFilter(bool install)
