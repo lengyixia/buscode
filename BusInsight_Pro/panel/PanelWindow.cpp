@@ -50,7 +50,7 @@ void PanelWindow::initDockWidget()
     //edit module
     auto comboBoxItem=new QTreeWidgetItem(QStringList()<<tr("ComboBox"),(int)ItemType::ComboBox);
     ui->treeWidget->topLevelItem(0)->insertChild(0,comboBoxItem);
-    auto groupBoxItem = new QTreeWidgetItem(QStringList() << tr("GroupBox"),(int)ItemType::GroupBox);
+    auto groupBoxItem = new QTreeWidgetItem(QStringList() << tr("SignalGroup"),(int)ItemType::GroupBox);
     ui->treeWidget->topLevelItem(0)->insertChild(0,groupBoxItem);
     auto button=new QTreeWidgetItem(QStringList()<<tr("Button"),(int)ItemType::Button);
     ui->treeWidget->topLevelItem(0)->insertChild(0,button);

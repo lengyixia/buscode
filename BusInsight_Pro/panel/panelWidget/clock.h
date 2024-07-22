@@ -34,7 +34,9 @@ public:
    int getmode() const;
    void setmode(const int &mode);
 
+   void stratTimerCount(bool state);
    void timerStart(int interval);  //计时器功能
+   void timerStop();
    void timedelayStart();  //延迟开始结束功能
    void cleanupTimers();
 
@@ -47,6 +49,9 @@ public:
    void startFunc();
 
    int getTimingMode() const;
+
+   virtual void loadCfg(const PAttriArray &attri) override;
+   virtual void saveCfg(PAttriArray& attri) override;
 
 private:
     Ui::Clock *ui;
