@@ -72,7 +72,6 @@ FORMS += \
     nodeconfiguration/lin/ecu/linconfigurationwidget.ui \
     nodeconfiguration/lin/schedule/linscheduledialog.ui \
     nodeconfiguration/panelwidget.ui \
-    panel/BoolEditor.ui \
     panel/PanelPropertyEditorDialog.ui \
     panel/PanelWindow.ui \
     panel/panelWidget/AnalogGauge.ui \
@@ -229,10 +228,8 @@ HEADERS += \
     nodeconfiguration/lin/schedule/linscheduledialog.h \
     nodeconfiguration/panelwidget.h \
     panel/DragableTreeWidget.h \
-    panel/DropableGraphicsView.h \
     panel/GlobalDefine.h \
     panel/PanelPropertyEditorDialog.h \
-    panel/PanelScene.h \
     panel/PanelView.h \
     panel/PanelWindow.h \
     panel/lasaLog.h \
@@ -256,12 +253,10 @@ HEADERS += \
     panel/panelWidget/checkbox.h \
     panel/panelWidget/clock.h \
     panel/panelWidget/doublespinbox.h \
-    panel/panelWidget/edge.h \
     panel/panelWidget/groupbox.h \
     panel/panelWidget/imageitem.h \
     panel/panelWidget/lcd.h \
     panel/panelWidget/ledbutton.h \
-    panel/panelWidget/pixtiem.h \
     panel/panelWidget/radiobutton.h \
     panel/panelWidget/rulertemp.h \
     panel/panelWidget/thermometer.h \
@@ -445,10 +440,8 @@ SOURCES += \
     nodeconfiguration/lin/schedule/linscheduledialog.cpp \
     nodeconfiguration/panelwidget.cpp \
     panel/DragableTreeWidget.cpp \
-    panel/DropableGraphicsView.cpp \
     panel/GlobalDefine.cpp \
     panel/PanelPropertyEditorDialog.cpp \
-    panel/PanelScene.cpp \
     panel/PanelView.cpp \
     panel/PanelWindow.cpp \
     panel/lasaLog.cpp \
@@ -472,12 +465,10 @@ SOURCES += \
     panel/panelWidget/checkbox.cpp \
     panel/panelWidget/clock.cpp \
     panel/panelWidget/doublespinbox.cpp \
-    panel/panelWidget/edge.cpp \
     panel/panelWidget/groupbox.cpp \
     panel/panelWidget/imageitem.cpp \
     panel/panelWidget/lcd.cpp \
     panel/panelWidget/ledbutton.cpp \
-    panel/panelWidget/pixtiem.cpp \
     panel/panelWidget/radiobutton.cpp \
     panel/panelWidget/rulertemp.cpp \
     panel/panelWidget/thermometer.cpp \

@@ -1,5 +1,4 @@
 #include "PanelView.h"
-#include"DropableGraphicsView.h"
 #include"lasaLog.h"
 #include"panelWidget/ProgressBar.h"
 #include"panelWidget/ComboBox.h"
@@ -37,6 +36,9 @@
 #include<QDragEnterEvent>
 #include<QMimeData>
 #include"lasaLog.h"
+#include"canconfigurationwidget.h"
+#include"canperiodicmessage.h"
+
 PanelView::PanelView(QWidget *parent):QWidget(parent)
 {
     setAcceptDrops(true);
@@ -384,8 +386,6 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
         if(pos != -1) sigText = sigText.mid(pos+1);
         sig->getValueDescriptionValue(sigText,rawValue);
     }
-sabug<<"value:"<<value;
-sabug<<"rawValue:"<<rawValue;
     QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
     for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)
     {
