@@ -15,7 +15,6 @@ RadioButton::RadioButton(QWidget *parent) :
 
     ui->radioButton->setCursor(Qt::ArrowCursor);
     setModuleName(name);
-//    ui->groupBox->setTitle(getText());
     setModuleType(ItemType::RadioButton,signalType::signalAll,component::SendData);
 
     m_buttonGroup=new QButtonGroup(this);
@@ -140,14 +139,14 @@ void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
 
 void RadioButton::customInstallFilter(bool install)
 {
-    if(install)
-    {
-        ui->groupBox->installEventFilter(this);
-    }
-    else
-    {
-        ui->groupBox->removeEventFilter(this);
-    }
+//    if(install)
+//    {
+//        ui->groupBox->installEventFilter(this);
+//    }
+//    else
+//    {
+//        ui->groupBox->removeEventFilter(this);
+//    }
 
 }
 

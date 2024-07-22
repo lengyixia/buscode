@@ -9,7 +9,7 @@ class Thermometer;
 class Thermometer : public PanelWidgetBase
 {
     Q_OBJECT
-//    Q_PROPERTY(int red READ GetColorRed WRITE RedBand)
+
 
 
 
@@ -19,22 +19,20 @@ public:
 
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
-public slots:
 
-
-private slots:
-
-
-private:
-//    void addPropToEditor(PanelPropertyEditorDialog *editor) override;
 
 private slots:
     void initForm();
-    void updateValue();
+    void updateValue(double tmp);
 
 
 private:
     Ui::Thermometer *ui;
     static int sm_widgetCount;
+    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    //    void addPropToEditor(PanelPropertyEditorDialog *editor) override;
+    void setvalue(const SigValueInfo& value) override;
+    double m_tmp;
+
 };
 

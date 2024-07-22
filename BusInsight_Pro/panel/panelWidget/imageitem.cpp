@@ -34,8 +34,23 @@ ImageItem::~ImageItem()
     delete ui;
 }
 
+void ImageItem::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+}
+
+void ImageItem::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
+//    for(auto item:PathMap)
+//    {
+//        attri->setAttribute();
+//    }
+}
+
 void ImageItem::setMap(QString name, const QString &path)
 {
+
     sabug<<"这里"<<name;
     sabug<<"那里"<<path;
     int startIndex = name.indexOf('[');
@@ -85,8 +100,8 @@ void ImageItem::setvalue(const SigValueInfo &value)
 void ImageItem::updateAppearanceBySignal(const signalInfo &signal)
 {
     m_list=signal.m_valueList;
-    if(!m_sig.m_sigName.isEmpty())
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+//    if(!m_sig.m_sigName.isEmpty())
+//        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
 
 

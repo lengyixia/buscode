@@ -44,6 +44,8 @@ void Picture::loadCfg(const PAttriArray &attri)
     PanelWidgetBase::loadCfg(attri);
     m_path=attri->getAttriValue("Path").toInt();
 
+    QPixmap pixmap(m_path);
+    ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
 }
 
 void Picture::saveCfg(PAttriArray &attri)

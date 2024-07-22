@@ -7,13 +7,13 @@
 
 RulerTemp::RulerTemp(QWidget *parent) : QWidget(parent)
 {
-    minValue = 0;
-    maxValue = 100;
+    minValue = -40;
+    maxValue = 120;
     value = 0;
 
-    precision = 0;
+    precision = 1;
     longStep = 10;
-    shortStep = 2;
+    shortStep = 5;
     space = 10;
 
     animation = false;
@@ -23,11 +23,11 @@ RulerTemp::RulerTemp(QWidget *parent) : QWidget(parent)
     userValue = 80;
     userValueColor = QColor(255, 107, 107);
 
-    bgColorStart = QColor(100, 100, 100);
-    bgColorEnd = QColor(60, 60, 60);
-    lineColor = QColor(255, 255, 255);
+    bgColorStart = QColor(0, 0, 0,0);
+    bgColorEnd = QColor(0, 0, 0,0 );
+    lineColor = QColor(0, 120, 215);
 
-    barBgColor = QColor(230, 230, 230);
+    barBgColor = QColor(173, 216, 230);
     barColor = QColor(100, 184, 255);
 
     barPosition = BarPosition_Center;
@@ -299,7 +299,7 @@ void RulerTemp::drawTitle(QPainter *painter)
     painter->setPen(titleColor);
 
     QFont font;
-    font.setPixelSize(12); // 你可以根据需要调整字体大小
+    font.setPixelSize(12); // 可以根据需要调整字体大小
     painter->setFont(font);
     painter->drawText(circleRect, Qt::AlignHCenter | Qt::AlignBottom, title);
     painter->restore();
