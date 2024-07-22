@@ -64,7 +64,8 @@ private slots:
 
     void on_treeView_customContextMenuRequested(const QPoint &pos);
 
-    void stopAppend(bool state);
+signals:
+    void continueAppendData(bool);
 
 private:
     Ui::TracePage *ui;

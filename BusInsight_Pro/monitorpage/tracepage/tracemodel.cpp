@@ -22,7 +22,7 @@ TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
     connect(m_view->verticalScrollBar(), &QScrollBar::valueChanged, this, [this]() {
         QScrollBar *scrollBar = m_view->verticalScrollBar();
         if ((m_rootItem->childCount() == m_maxRow) && (scrollBar->value() == scrollBar->maximum())) {
-            emit stopAppendData(false);
+//            emit stopAppendData(false);
         }
     });
 }
@@ -156,8 +156,21 @@ void TraceModel::setMaxRow(int row)
 
 void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 {
-    m_lastSearchText.clear();
-    m_rootItem->appendChild(new TraceItem(1,dataframe,m_rootItem));
+    /// @date: 2024.06.28 change by jyq
+    /// @brief:鼠标滚轮上滑下拉相应操作
+    QScrollBar *scrollBar = m_view->verticalScrollBar();
+    int scrollPosition = scrollBar->value();
+    int maxScroll = scrollBar->maximum();
+
+    bool atBottom = (scrollPosition == maxScroll);
+    if (atBottom)
+    {
+        m_lastSearchText.clear();
+        m_rootItem->appendChild(new TraceItem(1,dataframe,m_rootItem));
+    }else
+    {
+        return;
+    }
 }
 
 void TraceModel::removeExcessData()
@@ -188,7 +201,6 @@ void TraceModel::updateUi()
     bool atBottom = (scrollPosition == maxScroll);
 
     beginResetModel();
-    // 更新模型数据
     endResetModel();
 
     // 只有当视图在底部时才自动滚动到底部
@@ -198,11 +210,6 @@ void TraceModel::updateUi()
     }
     else
     {
-        if(m_rootItem->childCount() == m_maxRow)
-        {
-            emit stopAppendData(true);
-        }
-
         // 恢复原来的滚动位置
         scrollBar->setValue(scrollPosition);
     }
@@ -355,6 +362,11 @@ QModelIndex TraceModel::searchText(const QString &text,bool findNext)
     }
 
     return m_modelIndexList[m_curShowIndex];
+}
+
+void TraceModel::continueAppendData(bool)
+{
+    m_view->scrollToBottom();
 }
 
 void TraceModel::recursivelySearching(QAbstractItemModel *model, const QModelIndex &parent, const QString &text, QModelIndexList &result)

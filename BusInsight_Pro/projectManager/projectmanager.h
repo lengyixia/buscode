@@ -42,6 +42,7 @@ public:
 private:
     explicit ProjectManager(QObject *parent = nullptr);
     typedef QMap<QString,PModule> ModMap;
+
     QMap<ModuleType,ModMap> m_AllModule;
 
     bool readConfig(const QDomDocument& dom);

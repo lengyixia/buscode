@@ -10,7 +10,7 @@ class LinTransmitter : public QObject
     Q_OBJECT
 public:
     static void appendMsgToTransmitter(LinPeriodicMessage *msg);
-    static void removeMsgFromTransmitter(LinPeriodicMessage *msg);
+    static void removeMsgFromTransmitter(LinPeriodicMessage *msg,bool needdelete);
 
     LinTransmitter(const QString &chnName,QObject *parent = nullptr);
     int getMessageCount() const { return m_allMessages.size(); }

@@ -76,10 +76,13 @@ public slots:
     void syncAllDevTime();
 private:
     explicit CANConnManager(QObject *parent = nullptr);
-    QList<DevClient *> m_AllDev;
-    QPDevClient getClientBySeriesNumber(const QString &number);
+    /// @date: 2024.07.15 change by mahg
+    /// @brief:改为Map存储,提高多个设备时查询效率
+    QList<DevClient *> m_AllDevList;
+    QMap<ConnectKey,DevClient *> m_AllDevMap;
+    //=====================
     QStringList allValidPort;
-    QPDevClient getClientByNameAndCTyple(const QString& name,CANCon::Connect_Type ctype);
+    QPDevClient getClientByDeviceKey(const ConnectKey& key);
     QUdpSocket *m_UdpDetectSocket = nullptr;
     QTimer* m_UdpDetectTimer=nullptr;
     quint16 m_UdpDetectPort=8093;
@@ -93,22 +96,17 @@ private:
     void getAllPorts(QStringList&);
     libusb_context *context = nullptr;
     void addXinlixUsb(libusb_device *dev, const QString &serNum);
-    DevClient* getDevByName(const QString& name)const;
     bool  willFinish=false; //将关闭标志
 private slots:
     void removeFinishedDev();
-    void manageDev(const QString& name,
-                   CANCon::Connect_Type=CANCon::Connect_Type::FTDI_USB,
+    void manageDev(const ConnectKey& deviceKey,
                    QString wizverson="");
-    void manageDev(const QString& name,
+    void manageDev(const ConnectKey& key,
                    const QString& address,
                    int port,
-                   CANCon::Connect_Type=CANCon::Connect_Type::NET_UDP,
                    QString wizverson="");
-    void manageDev(
-                   libusb_device *dev,
-                   const QString& seriesnum,
-                   CANCon::Connect_Type=CANCon::Connect_Type::XILINX_ZYNQ_USB
+    void manageDev(const ConnectKey& key,
+                   libusb_device *dev
                    );
 
     void sendUdpDetectCommand();

@@ -66,7 +66,7 @@ WB_SHARED_EXPORT int    wbClearDevChangeCallBack();
  * */
 WB_SHARED_EXPORT int    wbSendRawDataToDev(const wb_int8_t *devName,
                                         wb_uint8_t* rawdata,
-                                        wb_uint16_t len
+                                        wb_uint32_t len
                                         );
 /*!
  *  Send raw data to the lower computer in cmd format as a string, such as "af80c5"
@@ -103,7 +103,7 @@ WB_SHARED_EXPORT int    wbClearRecvDevRawDataCallBack(const wb_int8_t *devName
  * */
 WB_SHARED_EXPORT int    wbSendCommandWaitResponse(const wb_int8_t *devName,
                                                const wb_uint8_t* cmd,
-                                               wb_uint16_t cmdLen,
+                                               wb_uint32_t cmdLen,
                                                wb_uint8_t* resp,
                                                wb_uint32_t* respLen,
                                                wb_uint32_t maxWaitTime
@@ -168,13 +168,86 @@ WB_SHARED_EXPORT int  wbRebootDevice(const wb_int8_t *devName);
 WB_SHARED_EXPORT int  wbGetDevChnState(const wb_int8_t *devName,wb_uint8_t* state,wb_uint8_t* len);
 
 /*!
- *  Drv the DO of a device.
+ *  enable/disable the trigger in in the device.
  * \param@in devName: the device's name to be operate
- * \param@in high: 1:hihg,0:low
+ * \param@in enable: 0:disable,1:enable
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbTriggerOut(const wb_int8_t *devName,wb_uint8_t high);
+WB_SHARED_EXPORT int  wbSetTrggerInEnable(const wb_int8_t *devName,wb_uint8_t ifenable);
+/*!
+ *  get the trigger in enable state in device.
+ * \param@in devName: the device's name to be operate
+ * \param@in state: 0:disable,1:enable
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbGetTrggerInEnable(const wb_int8_t *devName,wb_uint8_t* state);
+/*!
+ *  read the trigger in state of the device.
+ * \param@in devName: the device's name to be operate
+ * \param@in/out state: bit0: trigger in 0 state,bit1: trigger in 1 state,...
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbReadTriggerInState(const wb_int8_t *devName,wb_uint32_t* state);
+WB_SHARED_EXPORT int  wbSetTriggerInStateChangeCallback(const wb_int8_t *devName,DIInputCallBack cb);
+WB_SHARED_EXPORT int  wbClearTriggerInStateChangeCallback(const wb_int8_t *devName);
+WB_SHARED_EXPORT int  wbClearAllTriggerInStateChangeCallback();
 
+/*!
+ *  set the Mode of the trigger out port.
+ * \param@in devName: the device's name to be operate
+ * \param@in mode: 0: DO mode,1:PWM mode
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbSetTriggerOutMode(const wb_int8_t *devName,wb_uint8_t index,wb_uint8_t mode);
+
+/*!
+ *  get the Mode of the trigger out port.
+ * \param@in devName: the device's name to be operate
+ * \param@in mode: 0: DO mode,1:PWM mode
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbGetTriggerOutMode(const wb_int8_t *devName,wb_uint8_t index,wb_uint8_t* mode);
+
+/*!
+ *  set the frequency of the PWM,when in PWM mode.
+ * \param@in devName: the device's name to be operate
+ * \param@in frequency: must be 1-10Khz
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbSetPwmFrequency(const wb_int8_t *devName,wb_uint8_t index,wb_uint16_t frequency);
+
+/*!
+ *  get the frequency of the PWM,when in PWM mode.
+ * \param@in devName: the device's name to be operate
+ * \param@in/out frequency: must be 1-10Khz
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbGetPwmFrequency(const wb_int8_t *devName,wb_uint8_t index,wb_uint16_t* frequency);
+
+/*!
+ *  Set the duty radio of the PWM,when in PWM mode.
+ * \param@in devName: the device's name to be operate
+ * \param@in duty: must be 0-100
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbSetPwmDutyRadio(const wb_int8_t *devName,wb_uint8_t index,wb_uint8_t duty);
+
+/*!
+ *  Get the duty radio of the PWM,when in PWM mode.
+ * \param@in devName: the device's name to be operate
+ * \param@in duty: must be 0-100
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbGetPwmDutyRadio(const wb_int8_t *devName,wb_uint8_t index,wb_uint8_t* duty);
+
+/*!
+ *  Drv the Trigger Out port of a device.when in DO mode,output a DO Signal,when in PWM mode,out put a PWM signal
+ * \param@in devName: the device's name to be operate
+ * \param@in state: 1: output,0 : no output,2:tonggle
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbTriggerOut(const wb_int8_t *devName,wb_uint8_t index,wb_uint8_t state);
+WB_SHARED_EXPORT int  wbGetTriggerOutState(const wb_int8_t *devName,wb_uint8_t index,wb_uint8_t* state);
 /*!
  *  Get MAC address of a device.
  * \param@in devName: the device's name to be operate
@@ -251,6 +324,23 @@ WB_SHARED_EXPORT int  wbSetIpAddress(const wb_int8_t *devName,
                                     wb_uint32_t mask,
                                     wb_uint32_t gateway
                                     );
+
+/**
+ * @brief wbSetIPV6Address set theIPV6 addr of a gateway,only used On Module Gateway
+ * @param chnName
+ * @param ip
+ * @param mask
+ * @return Function execution result，see wizbus_error.h defined.
+ */
+WB_SHARED_EXPORT int wbSetIPV6Address(const wb_int8_t *devName,
+                                        wb_int8_t* ip,
+                                        wb_int8_t mask
+                                      );
+WB_SHARED_EXPORT int wbGetIPV6Address(const wb_int8_t *devName,
+                                        wb_int8_t* ip,
+                                        wb_uint16_t len,
+                                        wb_int8_t* mask
+                                      );
 /*!
  *  Get the UDP port of a device.
  * \param@in devName: the device's name to be operate
@@ -297,47 +387,6 @@ WB_SHARED_EXPORT int  wbSetLocalTimeToDevice(const wb_int8_t *devName
 WB_SHARED_EXPORT int  wbSetUserTimeToDevice(const wb_int8_t *devName,
                                            wb_int8_t* time
                                            );
-
-/**
- * @brief set guard tested device's ip. this function is only used for Device Guard.
- * @param devName
- * @param ip
- * @return Function execution result，see wizbus_error.h defined.
- */
-WB_SHARED_EXPORT int  wbSetTestedDeviceIp(const wb_int8_t *devName,
-                                            wb_int8_t* ip
-                                            );
-WB_SHARED_EXPORT int  wbGetTestedDeviceIp(const wb_int8_t *devName,
-                                            wb_int8_t* ip,
-                                            wb_uint16_t len
-                                          );
-
-WB_SHARED_EXPORT int  wbSetTestedDeviceIPV6Ip(const wb_int8_t *devName,
-                                                wb_int8_t* ip,
-                                                wb_int8_t mask
-                                              );
-WB_SHARED_EXPORT int  wbGetTestedDeviceIPV6Ip(const wb_int8_t *devName,
-                                                wb_int8_t* ip,
-                                                wb_uint16_t len,
-                                                wb_int8_t* mask
-                                              );
-
-WB_SHARED_EXPORT int wbSetIPV6Address(const wb_int8_t *devName,
-                                        wb_int8_t* ip,
-                                        wb_int8_t mask
-                                      );
-WB_SHARED_EXPORT int wbGetIPV6Address(const wb_int8_t *devName,
-                                        wb_int8_t* ip,
-                                        wb_uint16_t len,
-                                        wb_int8_t* mask
-                                      );
-
-WB_SHARED_EXPORT int wbSetVlanId(const wb_int8_t *devName,
-                                  wb_uint16_t id
-                                      );
-WB_SHARED_EXPORT int wbGetVlanId(const wb_int8_t *devName,
-                                  wb_uint16_t *id
-                                      );
 
 
 

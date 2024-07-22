@@ -11,6 +11,7 @@
 #include <QTranslator>
 #include "SettingsManager.h"
 #include <QThread>
+#include "periodicmsgreceiver.h"
 
 extern "C" void ExcHndlInit(const char *pCrashFileName);
 bool isChinese = false;
@@ -104,6 +105,7 @@ int main(int argc, char *argv[])
 
     registerAll();
     wbLibInit();
+    pMsgReciever=new PeriodicMsgReceiver(nullptr);
 
     a.setFont(QFont("等线",9));
 
@@ -114,8 +116,7 @@ int main(int argc, char *argv[])
     translator.load(isChinese?":/resource/busCN.qm":":/resource/busEN.qm");
 
     a.installTranslator(&translator);
-    SettingsManager settingsManager;
-    SettingsManager::setSettings(settings);
+    SettingsManager::instance()->setSettings(settings);
 
     int ret = 0;
     {
@@ -124,6 +125,7 @@ int main(int argc, char *argv[])
         w.showMaximized();
         ret = a.exec();
     }
+    delete pMsgReciever;
     wbLibExit();
     return ret;
 }

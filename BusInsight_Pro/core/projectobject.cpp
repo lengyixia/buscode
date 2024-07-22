@@ -1,6 +1,10 @@
 #include "projectobject.h"
 
 CanE2EParm ProjectObject::e2ePram = {0x1021,0xFFFF,0x0000};
+QList<uint16_t> ProjectObject::CanNumList{2,4,6,8,10,12,24,48,96,192,384,576};
+QList<uint16_t> ProjectObject::LinNumList{0,2,4,6,8,10,12,24,48,96,192};
+QList<uint16_t> ProjectObject::FrNumList{0,1,2,4,6,12};
+QList<uint16_t> ProjectObject::EthNumList{0,1,2,4,6,12,24,48};
 ProjectObject::ProjectObject(QObject *parent)
     : QObject(parent)
 {
@@ -87,20 +91,56 @@ void ProjectObject::resetChannelNum(Channel::ChannelType type, int num)
 {
     int key = static_cast<int>(type);
     if(m_channelNumMap[key] == num) return;
-    m_channelNumMap[key] = num;
+
     switch (type)
     {
         case Channel::CanChannel:
+        for(auto i:CanNumList)
+        {
+            if(num<=i)
+            {
+                num=i;
+                break;
+            }
+        }
+        m_channelNumMap[key] = num;
         emit canNumChange(num);
+
             break;
         case Channel::LinChannel:
+        for(auto i:LinNumList)
+        {
+            if(num<=i)
+            {
+                num=i;
+                break;
+            }
+        }
+        m_channelNumMap[key] = num;
             emit linNumChange(num);
             break;
         case Channel::FxrChannel:
+        for(auto i:FrNumList)
+        {
+            if(num<=i)
+            {
+                num=i;
+                break;
+            }
+        }
+        m_channelNumMap[key] = num;
             emit fxrNumChange(num);
             break;
         case Channel::EthChannel:
-            emit ethNumChange(num);
+        for(auto i:EthNumList)
+        {
+            if(num<=i)
+            {
+                num=i;
+                break;
+            }
+        }
+        emit ethNumChange(num);
         default:
             break;
     }

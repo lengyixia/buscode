@@ -12,7 +12,7 @@ class SerialBackend : public CANConnection
     Q_OBJECT
     Q_DECLARE_PRIVATE(SerialBackend)
 public:
-    explicit SerialBackend(QString devName,QObject* parent);
+    explicit SerialBackend(const ConnectKey& key,QObject* parent);
     virtual ~SerialBackend();
     static QStringList getDeviceList();
 public slots:

@@ -34,6 +34,15 @@ enum Function{
     OnlyToIengine
 };
 //端口的详细信息
-typedef std::tuple<WizbusProtocol/*协议*/,char/*通道号*/,std::string/*所属设备*/> PortOption;
+typedef std::pair<std::string/*连接名称*/,char /*通信类型*/> DeviceKey;
+typedef struct{
+    DeviceKey devKey;
+    std::string fmversion/*固件版本*/;
+    int funciton/*function*/;
+    TagDeviceType tp/*设备种类*/;
+}DevInfo; //存储设备相关信息
+
+typedef std::pair<std::string/*设备名称*/,DevInfo> DeviceInfo;
+typedef std::tuple<WizbusProtocol/*协议*/,char/*通道号*/,DeviceInfo/*所属设备*/> PortOption;
 typedef std::map<std::string/*端口名*/,PortOption> PortInfoMap;
 #endif // GLOBALDEFINE_H

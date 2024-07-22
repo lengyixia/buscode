@@ -57,7 +57,9 @@ LinPeriodicMessage::LinPeriodicMessage(const LinPeriodicMessage &lpm)
 LinPeriodicMessage::~LinPeriodicMessage()
 {
     removeSlaveMessage();
-    LinTransmitter::removeMsgFromTransmitter(this);
+    /// @date: 2024.07.12 change by mahg
+    /// @brief:在析构函数中此函数调用了deletelataer，导致程序关闭的时候崩溃，添加一个bool参数，指示是否调用deletelataer
+    LinTransmitter::removeMsgFromTransmitter(this,false);
 }
 
 void LinPeriodicMessage::setId(quint8 id)
@@ -73,7 +75,7 @@ void LinPeriodicMessage::setChnName(const QString &chnName)
     m_elapsed = 0;
     bool old = isEnable();
     setEnable(false);
-    LinTransmitter::removeMsgFromTransmitter(this);
+    LinTransmitter::removeMsgFromTransmitter(this,true);
     m_chnName = chnName;
     setEnable(old);
     LinTransmitter::appendMsgToTransmitter(this);

@@ -3,7 +3,7 @@
 
 #include <QObject>
 #include <memory>
-
+#include "wizbus_message.h"
 namespace wizbus{
     struct RxDataMessage;
 }
@@ -17,6 +17,8 @@ class AllMsgRecver : public QObject
 public:
     explicit AllMsgRecver(QObject *parent = nullptr);
     ~AllMsgRecver();
+    int bindChn(char* chn);
+    void unbindChn(char* chn);
 
 signals:
     void recvNewMsg(const std::vector<std::shared_ptr<wizbus::RxDataMessage>> &msgs);
@@ -32,6 +34,7 @@ private slots:
 private:
     QTimer *m_recvTimer;
     QTimer *m_delayTimer;   //延迟几秒再停止（防止回上来的数据收不到）
+    WB_HANDLE m_handle;
 };
 
 #endif // ALLMSGRECVER_H

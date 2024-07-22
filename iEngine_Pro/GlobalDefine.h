@@ -60,6 +60,22 @@ enum Connect_Type
 };
 }
 
+
+struct ConnectKey{
+    ConnectKey()=delete;
+    ConnectKey(const QString& nm, CANCon::Connect_Type tp):connectName(nm),cType(tp){}
+    ConnectKey(const ConnectKey& other):connectName(other.connectName),cType(other.cType){}
+    bool operator ==(const ConnectKey& other)
+    {
+        return connectName==other.connectName&&cType==other.cType;
+    }
+    bool operator <(const ConnectKey& other)const{
+        return connectName<other.connectName;
+    }
+  QString connectName;
+  CANCon::Connect_Type cType;
+};
+
 typedef std::shared_ptr<QByteArray> PByteArr;
 typedef moodycamel::ConcurrentQueue<QByteArray> PBConcurrentQue
     ;

@@ -9,8 +9,8 @@ class CANConnFactory
 {
 public:
     //CannConnFactory();
-    static CANConnection* create(CANCon::Connect_Type, QString portName, QObject* parent, const QString& addr = QString(), quint16 dstPort = 0);
-    static CANConnection* creat(const QString& portname, libusb_device *, QObject *parent);
+    static CANConnection* create(const ConnectKey& key, QObject* parent, const QString& addr = QString(), quint16 dstPort = 0);
+    static CANConnection* creat(const ConnectKey& portname, libusb_device *, QObject *parent);
 };
 
 #endif // CANNCONNFACTORY_H

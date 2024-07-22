@@ -15,7 +15,7 @@ class UDPBackend : public CANConnection
 {
     Q_OBJECT
 public:
-    explicit UDPBackend(QString &devName, const QString& addr, int port, QObject* parent);
+    explicit UDPBackend(const ConnectKey& key, const QString& addr, int port, QObject* parent);
     virtual ~UDPBackend();
 public slots:
     int open()override;

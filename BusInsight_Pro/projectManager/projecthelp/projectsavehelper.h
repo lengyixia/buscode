@@ -34,7 +34,7 @@ class PanelWindow;
 class ProjectSaveHelper
 {
 public:
-    bool newProject();
+    bool checkSaveProject();
     void saveProject(const QString &path);
 
     void setMainwindow(MainWindow &mainWindow);

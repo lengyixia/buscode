@@ -92,7 +92,7 @@ DataWindow::DataWindow(QWidget *parent)
     });
     time->start(1000);
 
-    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,this,&DataWindow::onDataFrameReadyRead);
+    connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&DataWindow::onDataFrameReadyRead);
 }
 
 DataWindow::~DataWindow()
