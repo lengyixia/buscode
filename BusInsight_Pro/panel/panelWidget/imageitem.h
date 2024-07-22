@@ -26,12 +26,15 @@ private slots:
 private:
     Ui::ImageItem *ui;
     static int sm_widgetCount;
+    QString m_path;
+    QString m_picture;
     QStringList m_list;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void setvalue(const SigValueInfo& value) override;
     int m_value;
     QMap<int, QString> PathMap;
+    QMap<QString,QString> PictureMap;
 };
 
 

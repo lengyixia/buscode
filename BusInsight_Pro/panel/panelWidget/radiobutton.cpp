@@ -2,7 +2,7 @@
 #include "ui_radiobutton.h"
 #include<QMouseEvent>
 #include<QMenu>
-
+#include <QScrollArea>
 int RadioButton::sm_widgetCount=-1;
 RadioButton::RadioButton(QWidget *parent) :
     PanelWidgetBase(parent),
@@ -87,10 +87,8 @@ RadioButton::~RadioButton()
 void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("General"));
+    editor->insertSplitLine(tr("Module Setting"));
     editor->editBool(tr("Display Only"),ui->radioButton->isEnabled(),"false","true");
-    editor->insertSplitLine(tr("Settings"));
-
     sabug<<"m_radioButtons.length():"<<m_radioButtons.length();
     if(m_type==1)
     {
@@ -100,6 +98,7 @@ void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     }
     else
     {
+
        editor->editInt(tr("Number Setting"),m_number,1,1,10);
     for(auto item:m_radioButtons)
     {
@@ -132,21 +131,26 @@ void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
             m_radioButtons[i]->setProperty("value",number.at(i));
         }
     }
-
+else
+       {
+        SetRadio(1);
+        m_radioButtons[0]->setProperty("value",0);
+        m_number=0;
+        }
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
 
 void RadioButton::customInstallFilter(bool install)
 {
-    if(install)
-    {
-        ui->groupBox->installEventFilter(this);
-    }
-    else
-    {
-        ui->groupBox->removeEventFilter(this);
-    }
+//    if(install)
+//    {
+//        ui->groupBox->installEventFilter(this);
+//    }
+//    else
+//    {
+//        ui->groupBox->removeEventFilter(this);
+//    }
 
 }
 
@@ -162,10 +166,19 @@ QList<QRadioButton*> RadioButton::SetRadio(const int &number)
 {
     QList<QRadioButton*> madd;
     int sz=m_radioButtons.size();
-    QLayout *layout= ui->groupBox->layout();
+//    QLayout *layout= ui->groupBox->layout();
+    QWidget *internalWidget = ui->scrollArea->widget();
+        if (!internalWidget) {
+            internalWidget = new QWidget;
+            QVBoxLayout *layout = new QVBoxLayout(internalWidget);
+            ui->scrollArea->setWidget(internalWidget);
+            ui->scrollArea->setWidgetResizable(true); // 可选，根据需求设置
+        }
+
     while(sz>number)
     {
-        auto p=m_radioButtons.takeLast();
+        auto p=m_radioButtons.takeLast();  
+        auto layout = internalWidget->layout();
         layout->removeWidget(p);
         p->deleteLater();
         sz=m_radioButtons.size();
@@ -174,6 +187,7 @@ QList<QRadioButton*> RadioButton::SetRadio(const int &number)
     while(sz<number)
     {
        auto *button = new QRadioButton(QString("RadioButton %1").arg(sz+1), ui->groupBox); // 设置parent为ui->groupBox
+       auto layout = internalWidget->layout();
        layout->addWidget(button); // 将按钮添加到ui->groupBox的布局中
        m_buttonGroup->addButton(button, sz+1); // 将按钮添加到按钮组中
        m_radioButtons.append(button);

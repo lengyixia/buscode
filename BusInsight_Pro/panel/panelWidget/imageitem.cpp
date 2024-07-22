@@ -50,8 +50,13 @@ void ImageItem::saveCfg(PAttriArray &attri)
 
 void ImageItem::setMap(QString name, const QString &path)
 {
-    sabug<<"这里"<<name;
-    sabug<<"那里"<<path;
+    sabug<<"here"<<name;
+    sabug<<"there"<<path;
+    m_path=path;
+    QFileInfo fileInfo(path);
+    QString fileName = fileInfo.fileName();
+    m_picture=fileName;
+    PictureMap[name]=m_picture;
     int startIndex = name.indexOf('[');
     int endIndex = name.indexOf(']');
     if (startIndex != -1 && endIndex != -1 && startIndex < endIndex) {
@@ -81,10 +86,10 @@ void ImageItem::imageshow(const int &value)
 void ImageItem::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("Appearance"));
+    editor->insertSplitLine(tr("Module Setting"));
     for(int i=0;i<m_list.size();i++)
     {
-        editor->editPath(m_list.at(i),"path");
+        editor->editPath(m_list.at(i),PictureMap[m_list.at(i)]);
     }
 }
 
