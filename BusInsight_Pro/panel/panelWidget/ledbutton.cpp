@@ -42,7 +42,7 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     if(!m_sig.m_sigName.isEmpty())
     {
         colorBand.clear(); //清空上一个信号绑定
-        editor->insertSplitLine(tr("Appearance"));
+        editor->insertSplitLine(tr("Module Setting"));
 
         int colorIndex = 0;
         if (m_sig.m_valueList.size() > colorNameList.size())
@@ -74,20 +74,20 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
             }
         }
 
-        editor->insertSplitLine(tr("Other Settings"));
+        editor->insertSplitLine(tr("Other Setting"));
         editor->editEnum(tr("Shape Style"),tr("circle"),shape);
         editor->editEnum(tr("Border Shape"),tr("Border"),borderShape);
     }
     else
     {
         //默认显示
-        editor->insertSplitLine(tr("Appearance"));
+        editor->insertSplitLine(tr("Module Setting"));
         editor->editColor(tr("LED Color On"),QColor(255, 255, 0),tr("Yellow"),true);
         editor->editColor(tr("LED Color Off"),QColor(128, 128, 128),tr("Gray"),true);
         editor->insertSplitLine(tr("Signal Value"));
         editor->editStr(tr("Off Value"),"0");
         editor->editStr(tr("On Value"),"1");
-        editor->insertSplitLine(tr("Other Settings"));
+        editor->insertSplitLine(tr("Other Setting"));
         editor->editEnum(tr("Shape Style"),tr("circle"),shape);
         editor->editEnum(tr("Border Shape"),tr("Border"),borderShape);
     }

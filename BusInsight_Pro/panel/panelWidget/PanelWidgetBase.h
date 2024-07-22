@@ -4,7 +4,6 @@
 #include"channel.h"
 #include"framedata.h"
 #include"utils.h"
-#include"DropableGraphicsView.h"//加了会编译报错
 #include"projectManager/xmodule.h"
 #include"bscore.h"
 #include"appmessagebox.h"

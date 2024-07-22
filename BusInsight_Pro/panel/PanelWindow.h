@@ -29,7 +29,6 @@ private:
     QAction *m_runAct = nullptr;
     QAction *m_loadAct = nullptr;
     QAction *m_saveAct = nullptr;
-    PanelScene *scene = nullptr;
     bool m_running = false;
     bool m_showing = true;
     bool m_sendingShowing = true;

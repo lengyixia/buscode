@@ -100,34 +100,44 @@ void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);
     if(m_sig.m_sigName.isEmpty())
     {
-        editor->insertSplitLine(tr("Other Settings"));
+        editor->insertSplitLine(tr("Module Setting"));
         editor->editDouble(tr("Single Step"),0.5,m_SingleStep);
         editor->editDouble(tr("Maximum Value"),m_sig.m_maxPhyValue,m_SingleStep);
         editor->editDouble(tr("Minimum Value"),m_sig.m_minPhyValue,m_SingleStep);
     }else
     {
-        editor->insertSplitLine(tr("Other Settings"));
+        if(m_sig.type == signalType::signalDiscrete)
+        {
+            m_SingleStep = 1;
+            m_digit = 0;
+        }
+        else
+        {
+            m_SingleStep = 0.1;
+            m_digit = 2;
+        }
+        editor->insertSplitLine(tr("Module Setting"));
         editor->editDouble(tr("Single Step"),m_SingleStep,m_SingleStep);
         editor->editInt(tr("Decimal"),m_digit);
-        editor->editDouble(tr("Maximum Value"),m_MaximumValue,m_SingleStep);
-        editor->editDouble(tr("Minimum Value"),m_MinimumValue,m_SingleStep);
+        editor->editDouble(tr("Maximum Value"),m_sig.m_maxPhyValue,m_SingleStep);
+        editor->editDouble(tr("Minimum Value"),m_sig.m_minPhyValue,m_SingleStep);
         ui->doubleSpinBox->setSingleStep(m_SingleStep);
-        ui->doubleSpinBox->setMaximum(m_MaximumValue);
-        ui->doubleSpinBox->setMinimum(m_MinimumValue);
+        ui->doubleSpinBox->setMaximum(m_sig.m_maxPhyValue);
+        ui->doubleSpinBox->setMinimum(m_sig.m_minPhyValue);
         ui->doubleSpinBox->setDecimals(m_digit);
     }
 }
 
 void DoubleSpinBox::customInstallFilter(bool install)
 {
-    if(install)
-    {
-        ui->doubleSpinBox->installEventFilter(this);
-    }
-    else
-    {
-        ui->doubleSpinBox->removeEventFilter(this);
-    }
+//    if(install)
+//    {
+//        ui->doubleSpinBox->installEventFilter(this);
+//    }
+//    else
+//    {
+//        ui->doubleSpinBox->removeEventFilter(this);
+//    }
 }
 
 bool DoubleSpinBox::eventFilter(QObject *watched, QEvent *event)
