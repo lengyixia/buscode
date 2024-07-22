@@ -447,13 +447,25 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         });
         menu.addAction(tr("Delete"),[&]()
         {
-            emit sigRemoveItem(this);
-            this->deleteLater();
+            ButtonNames btnNames;
+            btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+
+            auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the selected module. Please operate with caution."),btnNames);
+            if(ret == ButtonValue::Yes){
+                emit sigRemoveItem(this);
+                this->deleteLater();
+            }
         });
-        if(menu.exec(QCursor::pos())==nullptr)
-        {
-            m_hasMenu=false;
-        }
+//        if(menu.exec(QCursor::pos())==nullptr)
+//        {
+//            m_hasMenu=false;
+//        }
+        // 执行菜单并在菜单关闭后重置 m_hasMenu 标志位
+        connect(&menu, &QMenu::aboutToHide, [&]() {
+            m_hasMenu = false;
+        });
+
+        menu.exec(QCursor::pos());
     }
     return QFrame::mousePressEvent(event);//不能写
 }
