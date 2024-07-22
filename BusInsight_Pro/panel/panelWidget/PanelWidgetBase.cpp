@@ -78,8 +78,8 @@ void PanelWidgetBase::resizeEvent(QResizeEvent *event)
 void PanelWidgetBase::setModuleName(const QString &moduleName)
 {
     setObjectName(moduleName);
-    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
-                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
+    //    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
+    //                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
     m_moduleName=moduleName;
 }
 
@@ -181,6 +181,32 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     }
 }
 
+void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal,const QString &signalName)
+{
+    SigValueInfo modifiableSignal = signal;
+    if(!signalName.isEmpty())
+    {
+       m_mediaSignalName=signalName;
+    }
+
+    //对python注册函数的判断
+
+    if(isRegisterFuc && SapyfuncName != "")
+    {
+        BsCore &bscore = AppSingleton<BsCore>::instance();
+        BsSignalInfo msg1;
+        msg1.m_sigInfo = signal;
+        auto res = bscore.container()->callByModuleName(m_sig.m_vname, SapyfuncName,  QVariantList() << QVariant::fromValue(&msg1));
+        bool ok;
+        double ResValue = res.toDouble(&ok);
+        if(ok)
+        {
+            modifiableSignal.phyValue = ResValue;
+        }
+    }
+
+    setvalue(modifiableSignal);
+}
 
 void PanelWidgetBase::openPanelSiganelSelect()
 {
@@ -197,13 +223,18 @@ void PanelWidgetBase::openPanelSiganelSelect()
         }
         m_sig.reset();
         m_sig = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
+        if(m_ItemType== ItemType::MediaPlayer)
+        {
+            return;
+        }
         if(!m_sig.m_sigName.isEmpty())
         {
             setText(m_sig.m_sigName);
             updateAppearanceBySignal(m_sig);
             addPropToEditor((PanelPropertyEditorDialog *)sender());
         }
-    }else
+    }
+    else
     {
         if(!m_groupBox.isEmpty())
         {
@@ -324,8 +355,10 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
         customInstallFilter(true);
         m_isFilterInstalled=true;
     }
+    if(m_isRunningMode)//编辑模式
+        return;
     QPoint pos = event->pos();
-    if(lastPos==QPoint(0,0)||pos==QPoint(0,0))//偶发异常跳变会引起崩溃
+    if(lastPos==QPoint(0,0)||pos==QPoint(0,0))//偶发异常跳变会引起崩溃，过滤掉
     {
         return;
     }
@@ -350,13 +383,19 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     {
         move(mapToParent(pos)-lastPos);
     }
+    parentWidget()->repaint();
+    event->accept();
     //QFrame::mouseMoveEvent(event);
 }
 
 void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
 {
+    if(m_isRunningMode)
+        return;
+    raise();//被点击的部件在在上层
     if (event->button() == Qt::LeftButton)
     {
+
         //记住当前控件坐标和宽高以及鼠标按下的坐标
         rectX = this->x();
         rectY = this->y();
@@ -388,21 +427,27 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         m_hasMenu=true;
         menu.addAction(tr("Configure"),[&]()
         {
-            auto editor=new PanelPropertyEditorDialog(this);
-            connect(editor,&PanelPropertyEditorDialog::closed,[&](){
+            if(m_editor==nullptr)
+            {
+                m_editor=new PanelPropertyEditorDialog(this);
+            }
+            //auto editor=new PanelPropertyEditorDialog(this);
+            connect(m_editor,&PanelPropertyEditorDialog::closed,[&]()
+            {
                 m_hasMenu=false;
             });
-            editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
-            connect(editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
+            m_editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
+            connect(m_editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
                     static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
-            connect(editor, &PanelPropertyEditorDialog::refresh,
-                               static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
-            addPropToEditor(editor);
-            editor->move(QCursor::pos());
-            editor->resize(300,600);
-            editor->show();
+            connect(m_editor, &PanelPropertyEditorDialog::refresh,
+                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
+            addPropToEditor(m_editor);
+            m_editor->move(QCursor::pos());
+            m_editor->resize(300,600);
+            m_editor->show();
         });
-        menu.addAction(tr("Delete"),[&](){
+        menu.addAction(tr("Delete"),[&]()
+        {
             emit sigRemoveItem(this);
             this->deleteLater();
         });
@@ -411,26 +456,24 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             m_hasMenu=false;
         }
     }
-    //return QFrame::mousePressEvent(event);//不能写
+    return QFrame::mousePressEvent(event);//不能写
 }
 
 void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
 {
+    if(m_ItemType==ItemType::Picture)
+    {
+        lower();//picture在底层
+    }
     if (event->button() == Qt::LeftButton)
     {
         m_isMousePress = false;
         pressedRightBottom = false;
         pressedBottom = false;
         pressedRight = false;
-        //        if(cursor()!=Qt::ArrowCursor)
-        //        {
-        //            setCursor(Qt::ArrowCursor);
-        //        }
     }
-    else
-    {
-        QWidget::mouseReleaseEvent(event);
-    }
+
+    QFrame::mouseReleaseEvent(event);
 }
 
 void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -445,17 +488,16 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt(tr("Leave Border Width"),m_leaveBorderWidth,1,0,10);
     editor->editStr(tr("Text"),m_text);
     editor->editColor(tr("Text Color"),m_textColor);
+
     //signal
     if(m_sig.type != signalType::signalGroup)
     {
-        sabug<<"m_ItemType:"<<(int)m_ItemType;
-        if(m_ItemType!= ItemType::TextEditor&&m_ItemType!= ItemType::StaticText&&m_ItemType!= ItemType::Picture)
+
+        if(m_ItemType!= ItemType::TextEditor&&m_ItemType!= ItemType::StaticText&&m_ItemType!= ItemType::Picture&&m_ItemType!= ItemType::MediaPlayer)
         {
             editor->insertSplitLine(tr("Signal Setting"));
             editor->editStrByChoose(tr("Signal"),m_sig.m_sigName,true,false);
         }
-//        editor->insertSplitLine(tr("Signal Setting"));
-//        editor->editStrByChoose(tr("Signal"),m_sig.m_sigName,true,false);
         if(!m_sig.m_sigName.isEmpty())
         {
             editor->editStr(tr("Channel"),m_sig.m_vname,true);

@@ -4,11 +4,13 @@
 #include "panelWidget/pixtiem.h"
 #include "busdataframe.h"
 #include"PanelWidgetBase.h"
+#include"MediaPlayerItem.h"
 #include<QGraphicsProxyWidget>
 #include<QGraphicsView>
 #include<QMimeData>
 #include<QPointer>
 #include<QMultiHash>
+#include<QMediaPlayer>
 
 class PanelWidgetBase;
 
@@ -25,6 +27,7 @@ public:
 
     void startTimer(bool enable);
     bool isRunning() { return m_running; }
+    void showDataSending(bool);
 
 public slots:
     void sendModuleValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
@@ -35,6 +38,10 @@ public slots:
 
     //clock控制数据发送
     void StartSendData(bool);
+
+    // 注册py回调函数
+    void regisetPanelFuc(const QString &fucName,const QString &para,const QString &moduleName);
+    void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
 
 signals:
     void StopchangePicture();
@@ -67,7 +74,7 @@ private:
     bool m_isCtrlPressed=false;
     //通信
     bool m_running = false;
-    QList<PanelWidgetBase*> ItemList; //存储wdiget
+    //QList<PanelWidgetBase*> m_moduleList; //存储wdiget
     QMap<QString ,QMap<QString ,std::shared_ptr<BusDataFrame>>> m_cacheMap; //<通道，<id,BusDataFrame>>
     QTimer m_timer;
     QList<CanPeriodicMessage*> m_periodicMessages;
@@ -75,5 +82,9 @@ private:
     QMap<QString ,QMap<quint32,QList<QString>>> m_signal;  //<通道,<id,信号名>>  存储发送帧
     void initConnect(PanelWidgetBase* widget);
     void setItemZValue(QGraphicsItem * item);
+
+    //mediaplayer
+    QMediaPlayer m_player;
+    QGraphicsItemGroup m_group;
 };
 

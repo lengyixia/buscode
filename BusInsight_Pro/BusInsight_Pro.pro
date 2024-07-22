@@ -88,10 +88,11 @@ FORMS += \
     panel/panelWidget/clock.ui \
     panel/panelWidget/doublespinbox.ui \
     panel/panelWidget/groupbox.ui \
+    panel/panelWidget/imageitem.ui \
     panel/panelWidget/lcd.ui \
     panel/panelWidget/ledbutton.ui \
     panel/panelWidget/radiobutton.ui \
-    panel/panelWidget/spinbox.ui \
+    panel/panelWidget/thermometer.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
     simplecontrols/appinputdialog.ui \
@@ -240,6 +241,7 @@ HEADERS += \
     panel/panelWidget/ComboBox.h \
     panel/panelWidget/Gauge.h \
     panel/panelWidget/MediaPlayer/MediaPlayer.h \
+    panel/panelWidget/MediaPlayer/MediaPlayerItem.h \
     panel/panelWidget/MediaPlayer/PlayListModel.h \
     panel/panelWidget/MediaPlayer/VideoWidget.h \
     panel/panelWidget/PanelWidgetBase.h \
@@ -256,11 +258,13 @@ HEADERS += \
     panel/panelWidget/doublespinbox.h \
     panel/panelWidget/edge.h \
     panel/panelWidget/groupbox.h \
+    panel/panelWidget/imageitem.h \
     panel/panelWidget/lcd.h \
     panel/panelWidget/ledbutton.h \
     panel/panelWidget/pixtiem.h \
     panel/panelWidget/radiobutton.h \
-    panel/panelWidget/spinbox.h \
+    panel/panelWidget/rulertemp.h \
+    panel/panelWidget/thermometer.h \
     periodicmessage/canperiodicmessage.h \
     periodicmessage/fxrperiodicmessage.h \
     periodicmessage/linperiodicmessage.h \
@@ -453,6 +457,7 @@ SOURCES += \
     panel/panelWidget/ComboBox.cpp \
     panel/panelWidget/Gauge.cpp \
     panel/panelWidget/MediaPlayer/MediaPlayer.cpp \
+    panel/panelWidget/MediaPlayer/MediaPlayerItem.cpp \
     panel/panelWidget/MediaPlayer/PlayListModel.cpp \
     panel/panelWidget/MediaPlayer/VideoWidget.cpp \
     panel/panelWidget/PanelWidgetBase.cpp \
@@ -469,11 +474,13 @@ SOURCES += \
     panel/panelWidget/doublespinbox.cpp \
     panel/panelWidget/edge.cpp \
     panel/panelWidget/groupbox.cpp \
+    panel/panelWidget/imageitem.cpp \
     panel/panelWidget/lcd.cpp \
     panel/panelWidget/ledbutton.cpp \
     panel/panelWidget/pixtiem.cpp \
     panel/panelWidget/radiobutton.cpp \
-    panel/panelWidget/spinbox.cpp \
+    panel/panelWidget/rulertemp.cpp \
+    panel/panelWidget/thermometer.cpp \
     periodicmessage/canperiodicmessage.cpp \
     periodicmessage/fxrperiodicmessage.cpp \
     periodicmessage/linperiodicmessage.cpp \

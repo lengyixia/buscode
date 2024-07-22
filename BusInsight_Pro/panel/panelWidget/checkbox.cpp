@@ -78,10 +78,7 @@ void CheckBox::DisPlay(const int &displayValue)
     ui->checkBox->setEnabled(displayValue);
 }
 
-//void CheckBox::Textnameshow(const QString &textname)
-//{
-//    ui->checkBox->setText(textname);
-//}
+
 
 void CheckBox::CheckBoxState(int state)
 {
@@ -89,6 +86,7 @@ void CheckBox::CheckBoxState(int state)
     {
         if(!m_sig.m_sigName.isEmpty())
         {
+            sabug<<m_checkedValue;
             emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_checkedValue,10)) ;
         }
     }
@@ -96,6 +94,7 @@ void CheckBox::CheckBoxState(int state)
     {
         if(!m_sig.m_sigName.isEmpty())
         {
+            sabug<<m_uncheckedValue;
             emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_uncheckedValue,10)) ;
         }
     }

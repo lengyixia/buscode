@@ -56,9 +56,9 @@ public:
     ~TrackBarSliderTip();
 
 protected:
-    void mousePressEvent(QMouseEvent *);
-    void mouseReleaseEvent(QMouseEvent *);
-    void mouseMoveEvent(QMouseEvent *);
+    void mousePressEvent(QMouseEvent *e) override;
+    void mouseReleaseEvent(QMouseEvent *e) override;
+    void mouseMoveEvent(QMouseEvent *e) override;
 
 private:
     int borderRadius;               //边框圆角角度
@@ -73,10 +73,12 @@ private:
     QFont labTipFont;               //气泡提示字体
 
     bool showTime;                  //是否显示时间
-    bool clickEnable;               //是否单击切换到当前
-    QString unit;                   //单位
+    bool clickEnable=true;               //是否单击切换到当前
+    QString unit="";                   //单位
 
     NavLabel *labTip;               //气泡提示标签
+
+    void moveLabel(int curValue);
 
 public:
     int getBorderRadius()           const;

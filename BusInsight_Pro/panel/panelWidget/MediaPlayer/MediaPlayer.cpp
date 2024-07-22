@@ -1,4 +1,5 @@
 #include "MediaPlayer.h"
+#include"lasaLog.h"
 #include<QMediaPlaylist>
 #include<QDir>
 #include<QFileDialog>
@@ -10,6 +11,7 @@
 #include<QListView>
 #include<QIcon>
 #include<QSettings>
+
 int MediaPlayer::sm_widgetCount=-1;
 MediaPlayer::MediaPlayer(QWidget *parent) :
     PanelWidgetBase(parent),
@@ -21,10 +23,13 @@ MediaPlayer::MediaPlayer(QWidget *parent) :
     m_player = new QMediaPlayer{this};
     m_player->setVolume(m_volume);
     ui->horizontalSlider_volume->setValue(m_volume);
+
     m_player->setVideoOutput(ui->videoWidget);
+
     m_playlist = new QMediaPlaylist{this};
     m_playlistModel = new PlaylistModel{this};
     m_playlistModel->setPlaylist(m_playlist);
+
     m_playlistView = new QListView{this};
     m_playlistView->setModel(m_playlistModel);
     m_playlistView->setCurrentIndex(m_playlistModel->index(m_playlist->currentIndex(), 0));
@@ -32,25 +37,30 @@ MediaPlayer::MediaPlayer(QWidget *parent) :
     m_playlistView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_playlistView->hide();
     ui->toolButton_stop->hide();
+
     setPlayList();
     m_playlist->setCurrentIndex(m_set->value("currentIndex").toInt());
     m_player->pause();
 
     connectObj();
 
-    //panel相关
     ++sm_widgetCount;
     auto name=tr("MediaPlayer")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::ProgressBar,signalType::signalAll,component::Display);
+
+    setModuleType(ItemType::MediaPlayer,signalType::signalAll,component::Display);
     m_enterBorderWidth=2;
     m_leaveBorderWidth=1;
 }
 
 MediaPlayer::~MediaPlayer()
 {
+    m_set->setValue("path",m_path);
+    m_set->setValue("currentIndex",m_playlist->currentIndex());
+    delete m_set;
     delete ui;
+    parentWidget()->update();
 }
 
 void MediaPlayer::setText(const QString &text)
@@ -61,9 +71,16 @@ void MediaPlayer::setText(const QString &text)
 void MediaPlayer::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    //    auto palette=ui->label->palette();
-    //    palette.setColor(QPalette::WindowText,color);
-    //    ui->label->setPalette(palette);
+}
+
+void MediaPlayer::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+}
+
+void MediaPlayer::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
 }
 
 void MediaPlayer::setPlayList()
@@ -77,14 +94,19 @@ void MediaPlayer::setPlayList()
     }
     m_playlist->setPlaybackMode(QMediaPlaylist::Loop);
     m_player->setPlaylist(m_playlist);
+    if(!m_list->isEmpty())
+    {
+        m_playlist->setCurrentIndex(0);
+        m_player->pause();
+    }
 }
 
 void MediaPlayer::initApp()
 {
     setWindowIcon(QIcon{":/ICON/music.png"});
     setFocusPolicy(Qt::StrongFocus);
-    m_set = QSharedPointer<QSettings>(new QSettings{"init.ini", QSettings::IniFormat});
-    m_path = m_set->value("path").toString();
+    m_set = new QSettings{"init.ini", QSettings::IniFormat};
+    m_path = m_set->value("path",QDir::currentPath()).toString();
     ui->toolButton_previous->setIcon(style()->standardIcon(QStyle::SP_MediaSkipBackward));
     ui->toolButton_play->setIcon(style()->standardIcon(QStyle::SP_MediaPlay));
     ui->toolButton_next->setIcon(style()->standardIcon(QStyle::SP_MediaSkipForward));
@@ -104,17 +126,126 @@ void MediaPlayer::connectObj()
 
 void MediaPlayer::changePlayerState()
 {
+    sabug<<"changePlayerState()";
     if(m_player->currentMedia().isNull())
         return;
     if(QMediaPlayer::PausedState == m_player->state())
     {
+        sabug<<"QMediaPlayer::PausedState";
         m_player->play();
         ui->toolButton_play->setIcon(style()->standardIcon(QStyle::SP_MediaPause));
     }
     else if(QMediaPlayer::PlayingState == m_player->state())
     {
+        sabug<<"QMediaPlayer::PlayingState";
         m_player->pause();
         ui->toolButton_play->setIcon(style()->standardIcon(QStyle::SP_MediaPlay));
+    }
+}
+
+void MediaPlayer::addPropToEditor(PanelPropertyEditorDialog *editor)
+{
+    PanelWidgetBase::addPropToEditor(editor);
+    editor->insertSplitLine(tr("Play Signal Setting"));
+    editor->editStrByChoose(tr("Play Signal"),m_playSig.m_sigName,true,false);
+    if(!m_playSig.m_sigName.isEmpty())
+    {
+        editor->editStr(tr("Channel"),m_playSig.m_vname,true);
+        if(m_playSig.type == signalType::signalDiscrete&&(!m_playSig.m_valueList.isEmpty()))
+        {
+            editor->showStrList(tr("Value List"),m_playSig.m_valueList.at(0),m_playSig.m_valueList);
+        }
+        if(m_playSig.type == signalType::signalContinuous)
+        {
+            editor->editStr(tr("Unit"),m_playSig.m_unit,true);
+            editor->editStr(tr("Minimum"),QString::number(m_playSig.m_minPhyValue,'f',6),true);
+            editor->editStr(tr("Maximum"),QString::number(m_playSig.m_maxPhyValue,'f',6),true);
+        }
+        editor->editStr(tr("Default"),QString::number(m_playSig.defaultValue,'f',6),true);
+    }
+    editor->insertSplitLine(tr("Next Signal Setting"));
+    editor->editStrByChoose(tr("Next Signal"),m_nextSig.m_sigName,true,false);
+    if(!m_nextSig.m_sigName.isEmpty())
+    {
+        editor->editStr(tr("Channel"),m_nextSig.m_vname,true);
+        if(m_nextSig.type == signalType::signalDiscrete&&(!m_nextSig.m_valueList.isEmpty()))
+        {
+            editor->showStrList(tr("Value List"),m_nextSig.m_valueList.at(0),m_nextSig.m_valueList);
+        }
+        if(m_nextSig.type == signalType::signalContinuous)
+        {
+            editor->editStr(tr("Unit"),m_nextSig.m_unit,true);
+            editor->editStr(tr("Minimum"),QString::number(m_nextSig.m_minPhyValue,'f',6),true);
+            editor->editStr(tr("Maximum"),QString::number(m_nextSig.m_maxPhyValue,'f',6),true);
+        }
+        editor->editStr(tr("Default"),QString::number(m_nextSig.defaultValue,'f',6),true);
+    }
+    editor->insertSplitLine(tr("Volume Signal Setting"));
+    editor->editStrByChoose(tr("Volume Signal"),m_volumeSig.m_sigName,true,false);
+    if(!m_volumeSig.m_sigName.isEmpty())
+    {
+        editor->editStr(tr("Channel"),m_volumeSig.m_vname,true);
+        if(m_volumeSig.type == signalType::signalDiscrete&&(!m_volumeSig.m_valueList.isEmpty()))
+        {
+            editor->showStrList(tr("Value List"),m_volumeSig.m_valueList.at(0),m_volumeSig.m_valueList);
+        }
+        if(m_volumeSig.type == signalType::signalContinuous)
+        {
+            editor->editStr(tr("Unit"),m_volumeSig.m_unit,true);
+            editor->editStr(tr("Minimum"),QString::number(m_volumeSig.m_minPhyValue,'f',6),true);
+            editor->editStr(tr("Maximum"),QString::number(m_volumeSig.m_maxPhyValue,'f',6),true);
+        }
+        editor->editStr(tr("Default"),QString::number(m_volumeSig.defaultValue,'f',6),true);
+    }
+    editor->insertSplitLine(tr("Module Setting"));
+    editor->editInt("Play Value",m_playValue,1,0);
+    editor->editInt("Pause Value",m_pauseValue,1,0);
+    editor->editInt("Next Value",m_nextValue,1,0);
+    editor->editInt("Privious Value",m_previousValue,1,0);
+}
+
+void MediaPlayer::updateAppearanceBySignal(const signalInfo &signal)
+{
+    Q_UNUSED(signal);
+    if(!m_sig.m_sigName.isEmpty())
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+}
+
+void MediaPlayer::setvalue(const SigValueInfo &value)
+{
+    if(m_mediaSignalName.isEmpty())
+        return;
+    if(m_mediaSignalName==m_playSig.m_sigName)
+    {
+        if((int)value.phyValue==m_playValue&&m_player->state()==QMediaPlayer::PlayingState)
+        {
+            return;
+        }
+        else
+        {
+            changePlayerState();
+        }
+        if((int)value.phyValue==m_pauseValue&&m_player->state()==QMediaPlayer::PausedState)
+        {
+            return;
+        }
+        else
+        {
+            changePlayerState();
+        }
+
+    }
+    else if(m_mediaSignalName==m_nextSig.m_sigName)
+    {
+
+    }
+    else if(m_mediaSignalName==m_volumeSig.m_sigName)
+    {
+
+    }
+    else
+    {
+        sawarn<<"wrong signal name";
     }
 }
 
@@ -155,6 +286,7 @@ void MediaPlayer::keyPressEvent(QKeyEvent *event)
     default:
         break;
     }
+    return PanelWidgetBase::keyPressEvent(event);
 }
 
 void MediaPlayer::onVideoWidgetWheelEvent(QWheelEvent *event)
@@ -174,24 +306,27 @@ void MediaPlayer::onVideoWidgetWheelEvent(QWheelEvent *event)
 
 }
 
-void MediaPlayer::mousePressEvent(QMouseEvent */*event*/)
+void MediaPlayer::mousePressEvent(QMouseEvent *event)
 {
     m_playlistView->hide();
+    return PanelWidgetBase::mousePressEvent(event);
 }
 
-void MediaPlayer::closeEvent(QCloseEvent */*event*/)
+void MediaPlayer::closeEvent(QCloseEvent *event)
 {
     m_set->setValue("path", m_path);
     m_set->setValue("currentIndex", m_playlist->currentIndex());
+    return PanelWidgetBase::closeEvent(event);
 }
 
 void MediaPlayer::resizeEvent(QResizeEvent *event)
 {
-    m_playlistView->resize(300, 500);
+    m_playlistView->resize(200, m_playlistModel->rowCount()*20);
     auto pos=ui->videoWidget->pos();
     pos.setX(pos.x()+ui->videoWidget->width()-m_playlistView->width());
     pos.setY(pos.y()+ui->videoWidget->height()-m_playlistView->height());
     m_playlistView->move(pos);
+    return PanelWidgetBase::resizeEvent(event);
 
     //    if(m_playlistView->isHidden())
     //    {
@@ -295,20 +430,8 @@ void MediaPlayer::getFileDir()
                                           QFileDialog::getExistingDirectory(this, tr("Select Media Source Folder."), m_path)))};
     m_path = directory + "/";
 
-    //    m_dir = QSharedPointer<QDir>(new QDir{m_path});
-    //    m_list = QSharedPointer<QFileInfoList>(new QFileInfoList{m_dir->entryInfoList(QDir::Files)});
     m_playlist->clear();
     setPlayList();
-
-    //    foreach(auto i, *m_list)
-    //    {
-    //        m_playlist->addMedia(QUrl::fromLocalFile(m_path + i.fileName()));
-    //    }
-
-    //    m_playlist->setCurrentIndex(0);
-    //    m_playlist->setPlaybackMode(QMediaPlaylist::Loop);
-    //    m_player->setPlaylist(m_playlist);
-    //    m_player->play();
 }
 
 void MediaPlayer::showMediaList()
@@ -318,7 +441,52 @@ void MediaPlayer::showMediaList()
     m_playlistView->show();
 }
 
+void MediaPlayer::setPlaySignal(const QString &playSignal)
+{
+    Q_UNUSED(playSignal);
+    openPanelSiganelSelect();
+    m_playSig=m_sig;
+    m_sig.reset();
+    if(m_editor==nullptr)
+    {
+        sawarn<<"m_editor==nullptr";
+        return;
+    }
+    addPropToEditor(m_editor);
+}
 
+void MediaPlayer::setNextSignal(const QString &nextSignal)
+{
+    Q_UNUSED(nextSignal);
+    openPanelSiganelSelect();
+    m_nextSig=m_sig;
+    m_sig.reset();
+    if(m_editor==nullptr)
+    {
+        sawarn<<"m_editor==nullptr";
+        return;
+    }
+    addPropToEditor(m_editor);
+}
+
+void MediaPlayer::setVolumeSignal(const QString &volumeSignal)
+{
+    Q_UNUSED(volumeSignal);
+    openPanelSiganelSelect();
+    if(m_sig.m_sigName.isEmpty())
+        return;
+    m_volumeSig=m_sig;
+    m_sig.reset();
+    ui->horizontalSlider_volume->setMaximum(m_volumeSig.m_maxPhyValue);
+    ui->horizontalSlider_volume->setMinimum(m_volumeSig.m_minPhyValue);
+    ui->horizontalSlider_volume->setValue(m_volumeSig.defaultValue);
+    if(m_editor==nullptr)
+    {
+        sawarn<<"m_editor==nullptr";
+        return;
+    }
+    addPropToEditor(m_editor);
+}
 
 void MediaPlayer::on_toolButton_selectFolder_clicked()
 {
@@ -329,7 +497,7 @@ void MediaPlayer::on_toolButton_list_clicked()
 {
     if(m_playlistView->isHidden())
     {
-        m_playlistView->resize(300, 500);
+        m_playlistView->resize(width()/2, height()-5);
         auto pos=ui->videoWidget->pos();
         pos.setX(pos.x()+ui->videoWidget->width()-m_playlistView->width());
         pos.setY(pos.y()+ui->videoWidget->height()-m_playlistView->height());
@@ -342,7 +510,7 @@ void MediaPlayer::on_toolButton_list_clicked()
         ui->videoWidget->setFocus();
         m_playlistView->hide();
     }
-
+    update();
 }
 
 void MediaPlayer::on_horizontalSlider_volume_valueChanged(int value)

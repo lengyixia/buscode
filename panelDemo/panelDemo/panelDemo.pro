@@ -34,10 +34,12 @@ SOURCES += \
     panelWidget/checkbox.cpp \
     panelWidget/clock.cpp \
     panelWidget/edge.cpp \
+    panelWidget/imageitem.cpp \
     panelWidget/lcd.cpp \
     panelWidget/ledbutton.cpp \
     panelWidget/pixtiem.cpp \
-    panelWidget/radiobutton.cpp
+    panelWidget/radiobutton.cpp \
+    panelWidget/thermometer.cpp
 
 
 HEADERS += \
@@ -57,10 +59,12 @@ HEADERS += \
     panelWidget/checkbox.h \
     panelWidget/clock.h \
     panelWidget/edge.h \
+    panelWidget/imageitem.h \
     panelWidget/lcd.h \
     panelWidget/ledbutton.h \
     panelWidget/pixtiem.h \
-    panelWidget/radiobutton.h
+    panelWidget/radiobutton.h \
+    panelWidget/thermometer.h
 
 
 FORMS += \
@@ -72,9 +76,11 @@ FORMS += \
     panelWidget/ProgressBar.ui \
     panelWidget/checkbox.ui \
     panelWidget/clock.ui \
+    panelWidget/imageitem.ui \
     panelWidget/lcd.ui \
     panelWidget/ledbutton.ui \
-    panelWidget/radiobutton.ui
+    panelWidget/radiobutton.ui \
+    panelWidget/thermometer.ui
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

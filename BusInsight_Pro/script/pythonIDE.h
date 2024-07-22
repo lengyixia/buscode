@@ -99,7 +99,7 @@ private:
     QStringList m_keyWords;
     int m_line;
     PythonQtScriptingConsole *m_testConsole;
-    QMap<QString, QMap<QString, QStringList>> m_database;
+    QMap<QString, QMap<QString, QStringList>> m_database; //???(jyq)
     int m_index = 0;
     QStringList m_tempFilePaths;
 };

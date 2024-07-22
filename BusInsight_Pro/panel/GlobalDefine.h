@@ -15,11 +15,12 @@ enum class ItemType
     Clock,
     CheckBox,
     RadioButton,
+    ImageItem,
+    Thermometer,
     GroupBox,
     Button,
     TextEditor,
     SpinBox,
-    DoubleSpinBox,
     TrackBar,
     MediaPlayer
 };

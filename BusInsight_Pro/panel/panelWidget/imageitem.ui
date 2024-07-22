@@ -1,26 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>SpinBox</class>
- <widget class="QWidget" name="SpinBox">
+ <class>ImageItem</class>
+ <widget class="QWidget" name="ImageItem">
   <property name="geometry">
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>169</width>
-    <height>38</height>
+    <width>93</width>
+    <height>71</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
-   <item row="0" column="1">
-    <widget class="QSpinBox" name="spinBox"/>
-   </item>
    <item row="0" column="0">
     <widget class="QLabel" name="label">
      <property name="text">
-      <string>SpinBox:</string>
+      <string>切图显示区</string>
      </property>
     </widget>
    </item>

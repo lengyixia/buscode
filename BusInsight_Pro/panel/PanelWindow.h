@@ -1,15 +1,18 @@
 #pragma once
-#include "PanelScene.h"
-#include "panelWidget/PanelWidgetBase.h"
-#include <QMainWindow>
-#include <QTreeWidgetItem>
-#include "projectmanager.h"
-#include "PanelWidgetBase.h"
+#include"PanelWidgetBase.h"
+#include"projectmanager.h"
+//
+#include<QList>
+#include<QTreeWidgetItem>
+#include<QMainWindow>
 
 using namespace WizbusPorject;
 namespace Ui {
 class PanelWindow;
 }
+
+class PanelWidgetBase;
+class PanelView;
 
 class PanelWindow : public QMainWindow
 {
@@ -17,8 +20,9 @@ class PanelWindow : public QMainWindow
 public:
     explicit PanelWindow(QWidget *parent = nullptr);
     ~PanelWindow();
+
     const QList<PanelWidgetBase *> &getAllPanelItem()const;
-    DropableGraphicsView* getPanelView() const;
+    PanelView* getPanelView() const;
 
 private:
     Ui::PanelWindow *ui;
@@ -28,6 +32,7 @@ private:
     PanelScene *scene = nullptr;
     bool m_running = false;
     bool m_showing = true;
+    bool m_sendingShowing = true;
     void initToolBar();
     void initDockWidget();
     void startFunc();
@@ -42,5 +47,7 @@ private slots:
     void on_action_Start_toggled(bool arg1);
     void on_action_Start_changed();
     void StopchangePicture();
+    void setRunningMode(const bool mode);
+    void on_actiontest_triggered();
 };
 

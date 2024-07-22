@@ -32,13 +32,27 @@ void TextEditor::setText(const QString &text)
 void TextEditor::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    ui->textEdit->setStyleSheet("color:"+color2rgb(color)+";"+"border:none;background-color:transparent;");
+    ui->textEdit->setStyleSheet(tr("color:%1;border:none;background-color:transparent;").arg(color2rgb(color)));
     //ui->textEdit->setTextColor(color);
     auto palette=ui->label->palette();
     palette.setColor(QPalette::WindowText,color);
     //ui->textEdit->setPalette(palette);
     ui->label->setPalette(palette);
     update();
+}
+
+void TextEditor::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+    ui->textEdit->setText(attri->getAttriValue("content").toString());
+    setDisplayMode(attri->getAttriValue("displayMode").toBool());
+}
+
+void TextEditor::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
+    attri->setAttribute("content",ui->textEdit->toPlainText());
+    attri->setAttribute("displayMode",m_displayMode);
 }
 
 void TextEditor::setDisplayMode(const bool displayMode)
@@ -75,7 +89,7 @@ void TextEditor::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Module Setting"));
     // editor->editColor(tr("Background Color"),m_backgroundColor);
     editor->editBool(tr("Display Mode"),true,tr("Line Wrap"),tr("No Wrap"));
-    editor->editBool(tr("Add Mode"),true,tr("Append"),tr("Truncate"));
+   // editor->editBool(tr("Add Mode"),true,tr("Append"),tr("Truncate"));
 }
 
 void TextEditor::customInstallFilter(bool install)

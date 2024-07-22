@@ -2,6 +2,7 @@
 #include"GlobalDefine.h"
 #include"ui_PanelWindow.h"
 #include"lasaLog.h"
+#include"PanelView.h"
 #include<QToolBar>
 
 PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
@@ -11,8 +12,9 @@ PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
 
     initToolBar();
     initDockWidget();
+    //ui->widget_view->hide();
 
-    connect(ui->graphicsView_panel,&DropableGraphicsView::StopchangePicture,this,&PanelWindow::StopchangePicture);
+    connect(ui->widget_view,&PanelView::StopchangePicture,this,&PanelWindow::StopchangePicture);
 }
 
 PanelWindow::~PanelWindow()
@@ -23,12 +25,12 @@ PanelWindow::~PanelWindow()
 
 const QList<PanelWidgetBase *> &PanelWindow::getAllPanelItem() const
 {
-    return ui->graphicsView_panel->getAllModule();
+    return ui->widget_view->getAllModule();
 }
 
-DropableGraphicsView *PanelWindow::getPanelView() const
+PanelView *PanelWindow::getPanelView() const
 {
-    return ui->graphicsView_panel;
+    return ui->widget_view;
 }
 
 void PanelWindow::initToolBar()
@@ -54,8 +56,6 @@ void PanelWindow::initDockWidget()
     ui->treeWidget->topLevelItem(0)->insertChild(0,button);
     auto spinbox=new QTreeWidgetItem(QStringList()<<tr("SpinBox"),(int)ItemType::SpinBox);
     ui->treeWidget->topLevelItem(0)->insertChild(0,spinbox);
-    auto doubleSpinBox = new QTreeWidgetItem(QStringList()<<tr("DoubleSpinBox"),(int)ItemType::DoubleSpinBox);
-    ui->treeWidget->topLevelItem(0)->insertChild(0,doubleSpinBox);
 
     auto checkbox=new QTreeWidgetItem(QStringList()<<tr("Check Box"),(int)ItemType::CheckBox);
     ui->treeWidget->topLevelItem(0)->insertChild(0,checkbox);
@@ -83,6 +83,7 @@ void PanelWindow::initDockWidget()
     //    auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("AnalogGauge"),(int)ModuleType::AnalogGauge);
 
     auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("Analog Gauge"),(int)ItemType::AnalogGauge);
+    analogGauge->setIcon(0,QIcon(":/panel/ICON/company_logo.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,analogGauge);
 
     auto staticText=new QTreeWidgetItem(QStringList()<<tr("Static Text"),(int)ItemType::StaticText);
@@ -93,10 +94,22 @@ void PanelWindow::initDockWidget()
 
 
     auto textEditor=new QTreeWidgetItem(QStringList()<<tr("TextEditor"),(int)ItemType::TextEditor);
+    textEditor->setIcon(0,QIcon(":/panel/ICON/music-list.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,textEditor);
 
-//    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("MediaPlayer"),(int)ItemType::MediaPlayer);
-//    ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
+
+    auto imageItem=new QTreeWidgetItem(QStringList()<<tr("ImageItem"),(int)ItemType::ImageItem);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,imageItem);
+
+    auto thermometer=new QTreeWidgetItem(QStringList()<<tr("Thermometer"),(int)ItemType::Thermometer);
+    ui->treeWidget->topLevelItem(1)->insertChild(0,thermometer);
+
+    //    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("MediaPlayer"),(int)ItemType::MediaPlayer);
+    //    ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
+
+    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("MediaPlayer"),(int)ItemType::MediaPlayer);
+    mediaPlayer->setIcon(0,QIcon(":/panel/ICON/music.png"));
+    ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
 
     auto itemWidth=ui->treeWidget->width();
     auto itemHeight=30;
@@ -113,12 +126,12 @@ void PanelWindow::initDockWidget()
 
 void PanelWindow::startFunc()
 {
-    ui->graphicsView_panel->startTimer(true);
+    ui->widget_view->startTimer(true);
 }
 
 void PanelWindow::stopFunc()
 {
-    ui->graphicsView_panel->startTimer(false);
+    ui->widget_view->startTimer(false);
 }
 
 void PanelWindow::onRunActTriggered()
@@ -138,14 +151,16 @@ void PanelWindow::on_action_Start_triggered()
     if(m_running)
     {
         startFunc();
-        //ui->graphicsView_panel->setInteractive(false);
+        setRunningMode(true);
+        //ui->widget_view->setInteractive(false);
         ui->action_Start->setToolTip("Stop");
         ui->action_Start->setIcon(QIcon(":/resource/trace/stop.png"));
     }
     else
     {
         stopFunc();
-        //ui->graphicsView_panel->setInteractive(true);
+        setRunningMode(false);
+        //ui->widget_view->setInteractive(true);
         ui->action_Start->setToolTip("Start");
         ui->action_Start->setIcon(QIcon(":/resource/trace/start.png"));
     }
@@ -186,4 +201,26 @@ void PanelWindow::on_action_Start_changed()
 void PanelWindow::StopchangePicture()
 {
     on_action_Start_triggered();
+}
+
+void PanelWindow::setRunningMode(const bool mode)
+{
+    for(auto item:ui->widget_view->getAllModule())
+    {
+        item->setRunningMode(mode);
+    }
+    ui->widget_view->setAcceptDrops(!mode);
+}
+
+void PanelWindow::on_actiontest_triggered()
+{
+    if(m_sendingShowing)
+    {
+        ui->actiontest->setToolTip("Hide Messages");
+        ui->widget_view->showDataSending(true);
+    }else{
+        ui->actiontest->setToolTip("Show Messages");
+        ui->widget_view->showDataSending(false);
+    }
+    m_sendingShowing = !m_sendingShowing;
 }

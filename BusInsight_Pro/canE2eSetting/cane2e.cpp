@@ -86,6 +86,7 @@ void CanE2e::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame
 
 void CanE2e::on_pushButton_clicked()
 {
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test";
 //    if (m_blf)
 //    {
 //        int ret = wbCloseBlfLog(m_blf);

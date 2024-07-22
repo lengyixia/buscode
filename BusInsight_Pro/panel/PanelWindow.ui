@@ -14,7 +14,7 @@
    <string>MainWindow</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <layout class="QVBoxLayout" name="verticalLayout_main">
+   <layout class="QVBoxLayout" name="verticalLayout_main" stretch="1">
     <property name="spacing">
      <number>0</number>
     </property>
@@ -31,42 +31,15 @@
      <number>0</number>
     </property>
     <item>
-     <widget class="DropableGraphicsView" name="graphicsView_panel">
+     <widget class="PanelView" name="widget_view" native="true">
       <property name="sizePolicy">
-       <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+       <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
         <horstretch>0</horstretch>
         <verstretch>0</verstretch>
        </sizepolicy>
       </property>
-      <property name="verticalScrollBarPolicy">
-       <enum>Qt::ScrollBarAsNeeded</enum>
-      </property>
-      <property name="horizontalScrollBarPolicy">
-       <enum>Qt::ScrollBarAsNeeded</enum>
-      </property>
-      <property name="sizeAdjustPolicy">
-       <enum>QAbstractScrollArea::AdjustIgnored</enum>
-      </property>
-      <property name="interactive">
+      <property name="acceptDrops">
        <bool>true</bool>
-      </property>
-      <property name="renderHints">
-       <set>QPainter::Antialiasing|QPainter::LosslessImageRendering|QPainter::SmoothPixmapTransform|QPainter::TextAntialiasing</set>
-      </property>
-      <property name="dragMode">
-       <enum>QGraphicsView::RubberBandDrag</enum>
-      </property>
-      <property name="cacheMode">
-       <set>QGraphicsView::CacheNone</set>
-      </property>
-      <property name="transformationAnchor">
-       <enum>QGraphicsView::AnchorViewCenter</enum>
-      </property>
-      <property name="resizeAnchor">
-       <enum>QGraphicsView::AnchorViewCenter</enum>
-      </property>
-      <property name="viewportUpdateMode">
-       <enum>QGraphicsView::SmartViewportUpdate</enum>
       </property>
      </widget>
     </item>
@@ -193,6 +166,7 @@
    <addaction name="action_Load"/>
    <addaction name="action_Save"/>
    <addaction name="action_Start"/>
+   <addaction name="actiontest"/>
   </widget>
   <action name="action_Load">
    <property name="icon">
@@ -244,6 +218,18 @@
     <string>Save Panel</string>
    </property>
   </action>
+  <action name="actiontest">
+   <property name="icon">
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/mainwindow/canlin.png</normaloff>:/resource/mainwindow/canlin.png</iconset>
+   </property>
+   <property name="text">
+    <string>Display</string>
+   </property>
+   <property name="toolTip">
+    <string>Show Messages</string>
+   </property>
+  </action>
  </widget>
  <customwidgets>
   <customwidget>
@@ -252,9 +238,10 @@
    <header>DragableTreeWidget.h</header>
   </customwidget>
   <customwidget>
-   <class>DropableGraphicsView</class>
-   <extends>QGraphicsView</extends>
-   <header location="global">DropableGraphicsView.h</header>
+   <class>PanelView</class>
+   <extends>QWidget</extends>
+   <header location="global">PanelView.h</header>
+   <container>1</container>
   </customwidget>
  </customwidgets>
  <resources>

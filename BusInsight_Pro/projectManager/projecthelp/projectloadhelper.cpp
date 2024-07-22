@@ -3,8 +3,6 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "workmdisubwindow.h"
-#include <QFileInfo>
-
 #include "graphicwidget.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
@@ -15,12 +13,14 @@
 #include "canpredefinednode.h"
 #include "canpanelwidget.h"
 #include "fxrpanelwidget.h"
-
 #include "projectobject.h"
 #include "databasemanager.h"
 #include "appmessagebox.h"
 #include "projectsavehelper.h"
 #include "PanelWindow.h"
+#include "PanelView.h"
+#include <QFileInfo>
+
 using namespace WizbusPorject;
 extern bool isChinese;
 ProjectLoadHelper::ProjectLoadHelper(MainWindow &mainWindow)

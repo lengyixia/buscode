@@ -24,7 +24,7 @@ public:
     void loadCfg(const PAttriArray &attri) override;
     void saveCfg(PAttriArray& attri) override;
     void setvalue(const SigValueInfo& value) override;
-    void setEditMode(bool mode) override {Q_UNUSED(mode)};
+    //voisetRunningModede(bool mode) override {Q_UNUSED(mode)};
 
 public slots:
     void setLowerRange(const int lowerRange);

@@ -92,6 +92,7 @@ public Q_SLOTS:
     QString getName(BsSignalInfo* o) {
         return o->m_name;
     }
+
 };
 Q_DECLARE_METATYPE(BsSignalInfoWrapper *)
 
@@ -122,7 +123,8 @@ public:
         eStart,
         eStop,
         eSignal,
-        eSignalUpdate
+        eSignalUpdate,
+        ePanelValue
     };
 
     struct ModuleInfo
@@ -161,6 +163,7 @@ public:
 public slots:
     void log(const QString &msg);
     int registerFuc(int type, const QString &fucName, const QString &para);
+    int registerFuc(int type, const QString &fucName, const QString &panelName, const QString &moduleName);
     QString newTimer(const QString &timerName, const QString &moduleName);
     int setTimer(const QString &timerName, int msecs, const QString &moduleName);
     int deleteTimer(const QString &timerName, const QString &moduleName);
@@ -277,6 +280,9 @@ signals:
     void pyTimeout(const QString &timerName);
     void eventTrigger(BsCore::eventType type, const QVariant &para);
     void eventTriggerByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para);
+
+    void regisetPanelFuc(const QString &fucName,const QString &para,const QString &moduleName);
+    void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
 public:
     QMutex m_containerMutex;
 
@@ -297,6 +303,7 @@ private:
     void registerSignalEvent(int type, const QString &fucName, const QString &para);
     void registerMessageEvent(int type, const QString &fucName, const QString &para);
     void registerKeyEvent(int type, const QString &fucName, const QString &para);
+    void registerPanelEvent(int type, const QString &fucName, const QString &para);
 
     void eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     void eventMessageOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);

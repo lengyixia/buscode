@@ -11,6 +11,9 @@ class Button : public PanelWidgetBase
     Q_OBJECT
     Q_PROPERTY(int PressedValue READ getPressedValue WRITE setPressedValue)
     Q_PROPERTY(int ReleasedValue READ getReleasedValue WRITE setReleasedValue)
+    Q_PROPERTY(QFont Font WRITE setFont)
+    Q_PROPERTY(QColor BackgroundColor WRITE setBackgroundColor)
+
 public:
     explicit Button(QWidget *parent = nullptr);
     ~Button();
@@ -28,7 +31,9 @@ public:
     }
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
-    virtual void setEditMode(bool mode) override;
+    virtual void setRunningMode(bool mode) override;
+    void setFont(const QFont &font);
+    void setBackgroundColor(const QColor &backgroundColor);
 
 
 public slots:
@@ -43,17 +48,17 @@ public slots:
     }
 
 private slots:
-    void on_pushButton_clicked();
     void on_pushButton_pressed();
     void on_pushButton_released();
 
 private:
     Ui::Button *ui;
     static int sm_widgetCount;
-    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
-    void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     int m_pressedValue=1;
     int m_releasedValue=0;
+    QColor m_buttonBackgroundColor=QColor(Qt::white);
+    virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void customInstallFilter(bool install) override;
 
 protected:

@@ -5,12 +5,14 @@
 #include"framedata.h"
 #include"utils.h"
 #include"DropableGraphicsView.h"//加了会编译报错
+#include"projectManager/xmodule.h"
+#include"bscore.h"
+#include"appmessagebox.h"
 #include<QTimer>
 #include<QFrame>
 #include<QPointer>
 #include<QMouseEvent>
 #include<QMenu>
-#include "projectManager/xmodule.h"
 
 using namespace WizbusPorject;
 class PanelPropertyEditorDialog;
@@ -33,7 +35,7 @@ public:
     QColor getTextColor() const{return m_textColor;}
     int getWidth() const{return width();}
     int getHeight() const{return height();}
-    signalInfo getSigInfo() {return m_sig;}
+    const signalInfo& getSigInfo() const{return m_sig;}
     QString getSignalGroupName();
     QString getSignalGroupVname();
     void setSigInfo(signalInfo sig) {m_sig = sig;}
@@ -42,6 +44,14 @@ public:
     virtual void saveCfg(PAttriArray& attri);
     ItemType getItemType(){return m_ItemType;}
     component getComType(){return m_type;}
+    void recvSignalValue(const SigValueInfo &signal,const QString &signalName="");
+
+    //注册回调函数
+    QString getSapyFucName(){return SapyfuncName;}
+    void registerSapyFuc(QString funcName){isRegisterFuc = true;
+                SapyfuncName = funcName;}
+    void deleteSapyFuc(){isRegisterFuc = false;
+                SapyfuncName = "";}
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -50,12 +60,13 @@ public slots:
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
     virtual void setvalue(const SigValueInfo &signal){}
-    virtual void setEditMode(bool mode){};
+    virtual void setRunningMode(bool mode){m_isRunningMode=mode;};
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
+    void openPanelSiganelSelect();
+
 
 private slots:
-    void openPanelSiganelSelect();
     void refreshEdit(){addPropToEditor((PanelPropertyEditorDialog *)sender());};
 
 private:
@@ -74,7 +85,7 @@ private:
     QRectF rectRight;               //右侧区域
     QRectF rectBottom;              //下侧区域
     QRectF rectRightBottom;         //右下侧区域
-    int pointSize=10;                  //描点的尺寸
+    int pointSize=5;                  //描点的尺寸
     int rectX, rectY, rectW, rectH; //窗体坐标+宽高
     QPoint lastPos;                 //鼠标按下处坐标
     bool pressedRightBottom=false;         //鼠标按下右下侧
@@ -82,15 +93,20 @@ private:
     bool pressedBottom;             //鼠标按下下侧
     bool m_isMousePress=false;
     QPoint m_mousePoint;//鼠标当前位置点
-
     void setFrameWidth(int width);
+
+    //sapy回调函数注册
+    bool isRegisterFuc = false;
+    QString SapyfuncName = "";
 
 protected:
     signalInfo m_sig;
     QMap<QString,QList<signalInfo>> m_groupBox;
-    bool m_isEditMode=false;
+    bool m_isRunningMode=false;
     int m_enterBorderWidth=1;//派生类构造函数里重新赋值可改变默认边框
     int m_leaveBorderWidth=0;
+    QPointer<PanelPropertyEditorDialog> m_editor=nullptr;
+    QString m_mediaSignalName;
     virtual void mouseMoveEvent(QMouseEvent *event) override;
     virtual void mousePressEvent(QMouseEvent *event) override;
     virtual void mouseReleaseEvent(QMouseEvent *event) override;
