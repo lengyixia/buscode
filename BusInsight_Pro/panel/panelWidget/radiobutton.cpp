@@ -52,18 +52,27 @@ void RadioButton::setTextColor(const QColor &color)
 void RadioButton::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
-    for(auto item:m_radioButtons)
+    m_number=attri->getAttriValue("numberset").toInt();
+    SetRadio(attri->getAttriMap().size());
+    int i=0;
+    QVariantMap::const_iterator it = attri->getAttriMap().constBegin();
+    while(it!=attri->getAttriMap().constEnd())
     {
-        item->property("value")=attri->getAttriValue(item->text()).toInt();
+            //改地址为文件名
+            auto value = it.value();
+            m_radioButtons[i]->setProperty("value",value);
+            ++i;
+            ++it;
     }
 }
 
 void RadioButton::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
+    attri->setAttribute("numberset",m_number);
     for(auto item:m_radioButtons)
     {
-        attri->setAttribute(item->text(),item->property("value").toInt());
+        attri->setAttribute(item->text(),item->property("value"));
     }
 }
 

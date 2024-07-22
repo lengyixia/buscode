@@ -1,7 +1,6 @@
 #include"PanelWidgetBase.h"
 #include"lasaLog.h"
 #include"panelsiganaldisplaydialog.h"
-#include"DropableGraphicsView.h"
 #include"xmodule.h"
 #include<QDebug>
 #include<QMouseEvent>
@@ -481,13 +480,14 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->setWindowTitle(m_text);
     editor->clearContent();
     //basic
-    editor->insertSplitLine(tr("Basic Settings"));
-    editor->editInt(tr("Width"),width(),10,20);
-    editor->editInt(tr("Height"),height(),10,20);
-    editor->editInt(tr("Enter Border Width"),m_enterBorderWidth,1,0,10);
-    editor->editInt(tr("Leave Border Width"),m_leaveBorderWidth,1,0,10);
-    editor->editStr(tr("Text"),m_text);
-    editor->editColor(tr("Text Color"),m_textColor);
+    editor->insertSplitLine("Basic Settings");
+    editor->editStr("Module Name",m_moduleName,true);
+    editor->editInt("Width",width(),10,20);
+    editor->editInt("Height",height(),10,20);
+    editor->editInt("Enter Border Width",m_enterBorderWidth,1,0,10);
+    editor->editInt("Leave Border Width",m_leaveBorderWidth,1,0,10);
+    editor->editStr("Text",m_text);
+    editor->editColor("Text Color",m_textColor);
 
     //signal
     if(m_sig.type != signalType::signalGroup)
@@ -495,29 +495,29 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
 
         if(m_ItemType!= ItemType::TextEditor&&m_ItemType!= ItemType::StaticText&&m_ItemType!= ItemType::Picture&&m_ItemType!= ItemType::MediaPlayer)
         {
-            editor->insertSplitLine(tr("Signal Setting"));
-            editor->editStrByChoose(tr("Signal"),m_sig.m_sigName,true,false);
+            editor->insertSplitLine("Signal Setting");
+            editor->editStrByChoose("Signal",m_sig.m_sigName,true,false);
         }
         if(!m_sig.m_sigName.isEmpty())
         {
-            editor->editStr(tr("Channel"),m_sig.m_vname,true);
+            editor->editStr("Channel",m_sig.m_vname,true);
             if(m_sig.type == signalType::signalDiscrete&&(!m_sig.m_valueList.isEmpty()))
             {
-                editor->showStrList(tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
+                editor->showStrList("Value List",m_sig.m_valueList.at(0),m_sig.m_valueList);
             }
             if(m_sig.type == signalType::signalContinuous)
             {
-                editor->editStr(tr("Unit"),m_sig.m_unit,true);
-                editor->editStr(tr("Minimum"),QString::number(m_sig.m_minPhyValue,'f',6),true);
-                editor->editStr(tr("Maximum"),QString::number(m_sig.m_maxPhyValue,'f',6),true);
+                editor->editStr("Unit",m_sig.m_unit,true);
+                editor->editStr("Minimum",QString::number(m_sig.m_minPhyValue,'f',6),true);
+                editor->editStr("Maximum",QString::number(m_sig.m_maxPhyValue,'f',6),true);
             }
-            editor->editStr(tr("Default"),QString::number(m_sig.defaultValue,'f',6),true);
+            editor->editStr("Default",QString::number(m_sig.defaultValue,'f',6),true);
         }
     }else  //signal group
     {
-        editor->insertSplitLine(tr("Signal Group Setting"));
+        editor->insertSplitLine("Signal Group Setting");
         QString signalGroupName = m_groupBox.isEmpty() ? "" : m_groupBox.keys().first();
-        editor->editStrByChoose(tr("Signal Group"),signalGroupName,true,false);
+        editor->editStrByChoose("Signal Group",signalGroupName,true,false);
     }
 }
 

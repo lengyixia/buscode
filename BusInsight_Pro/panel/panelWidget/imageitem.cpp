@@ -37,21 +37,42 @@ ImageItem::~ImageItem()
 void ImageItem::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
+    m_list=attri->getAttriValue("valuelist").toStringList();
+    QVariantMap::const_iterator it = attri->getAttriMap().constBegin();
+    while(it!=attri->getAttriMap().constEnd())
+    {
+            //改地址为文件名
+            QString key = it.key();
+            QFileInfo fileInfo(it.value().toString());
+            QString fileName = fileInfo.fileName();
+            PictureMap[key] = fileName;
+            //名字中提取数字
+            int startIndex = key.indexOf('[');
+            int endIndex = key.indexOf(']');
+            QString numberStr = key.mid(startIndex + 1, endIndex - startIndex - 1);
+            int number = numberStr.toInt();
+            PathMap[number] =it.value().toString();
+            ++it;
+    }
 }
 
 void ImageItem::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
-//    for(auto item:PathMap)
-//    {
-//        attri->setAttribute();
-//    }
+    QMapIterator<QString, QString> i(ComboMap);
+    while (i.hasNext())
+    {
+        i.next();
+        attri->setAttribute(i.key(),i.value());
+    }
+    attri->setAttribute("valuelist",m_list);
 }
 
 void ImageItem::setMap(QString name, const QString &path)
 {
     sabug<<"here"<<name;
     sabug<<"there"<<path;
+    ComboMap[name]=path;
     m_path=path;
     QFileInfo fileInfo(path);
     QString fileName = fileInfo.fileName();
@@ -104,8 +125,7 @@ void ImageItem::setvalue(const SigValueInfo &value)
 void ImageItem::updateAppearanceBySignal(const signalInfo &signal)
 {
     m_list=signal.m_valueList;
-    if(!m_sig.m_sigName.isEmpty())
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+
 }
 
 

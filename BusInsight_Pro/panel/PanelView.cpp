@@ -1,5 +1,4 @@
 #include "PanelView.h"
-#include"DropableGraphicsView.h"
 #include"lasaLog.h"
 #include"panelWidget/ProgressBar.h"
 #include"panelWidget/ComboBox.h"
@@ -37,6 +36,9 @@
 #include<QDragEnterEvent>
 #include<QMimeData>
 #include"lasaLog.h"
+#include"canconfigurationwidget.h"
+#include"canperiodicmessage.h"
+
 PanelView::PanelView(QWidget *parent):QWidget(parent)
 {
     setAcceptDrops(true);
@@ -178,6 +180,7 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         item->show();
         m_lastNewItem = item;
         m_lastNewItem->move(QCursor::pos());
+        connect(item,&PanelWidgetBase::StartSendData,this, &PanelView::StartSendData);
         initConnect(item);
         return item;
         break;
@@ -383,8 +386,6 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
         if(pos != -1) sigText = sigText.mid(pos+1);
         sig->getValueDescriptionValue(sigText,rawValue);
     }
-sabug<<"value:"<<value;
-sabug<<"rawValue:"<<rawValue;
     QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
     for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)
     {
@@ -467,10 +468,11 @@ void PanelView::StartSendData(bool mode)
 void PanelView::regisetPanelFuc(const QString &fucName, const QString &para, const QString &moduleName)
 {
     //  para: "panel名" ，moduleName: "组件名"
+    if(this->parentWidget()->parentWidget()->windowTitle() != para)
+        return;
+
     for(auto item : m_moduleList)
     {
-        if(this->parentWidget()->parentWidget()->windowTitle() == para
-                && item->getModuleName() == moduleName) //待实现获取窗口名
         if(item->getModuleName() == moduleName)
         {
             item->registerSapyFuc(fucName);
@@ -507,10 +509,17 @@ void PanelView::startTimer(bool enable)
             if(item->getItemType() == ItemType::Clock)
             {
                 Clock* clockItem = dynamic_cast<Clock*>(item);
-                if((clockItem != nullptr) && (ClockType::Timing == clockItem->getType()))
+                if(clockItem != nullptr)
                 {
-                    clockItem->startFunc();
-                    hasTimer = true;
+                    if(ClockType::Timing == clockItem->getType())
+                    {
+                        clockItem->startFunc();
+                        hasTimer = true;
+                    }
+                    else if(ClockType::TimerNumber == clockItem->getType())
+                    {
+                        clockItem->stratTimerCount(true);
+                    }
                 }
             }
         }
@@ -521,6 +530,18 @@ void PanelView::startTimer(bool enable)
         m_running = false;
         m_timer.stop();
         m_configWidget->panelDisbale();
+
+        for (PanelWidgetBase* item : m_moduleList)
+        {
+            if(item->getItemType() == ItemType::Clock)
+            {
+                Clock* clockItem = dynamic_cast<Clock*>(item);
+                if((clockItem != nullptr) && (ClockType::TimerNumber == clockItem->getType()))
+                {
+                    clockItem->stratTimerCount(false);
+                }
+            }
+        }
     }
 }
 
@@ -607,74 +628,78 @@ void PanelView::keyReleaseEvent(QKeyEvent *event)
 
 bool PanelView::eventFilter(QObject *obj, QEvent *event)
 {
-    if (event->type() == QEvent::Wheel) {
-        QWheelEvent *wheelEvent = static_cast<QWheelEvent *>(event);
-        if (wheelEvent->modifiers() == Qt::ControlModifier) {
-            handleZoom(wheelEvent);
-            return true;
+    if(!m_running)
+    {
+        if (event->type() == QEvent::Wheel) {
+            QWheelEvent *wheelEvent = static_cast<QWheelEvent *>(event);
+            if (wheelEvent->modifiers() == Qt::ControlModifier) {
+                handleZoom(wheelEvent);
+                return true;
+            }
         }
-    }
 
-    if (obj == this) {
-        QMouseEvent *mouseEvent = static_cast<QMouseEvent *>(event);
+        if (obj == this) {
+            QMouseEvent *mouseEvent = static_cast<QMouseEvent *>(event);
 
-        if (event->type() == QEvent::MouseButtonPress) {
-            if (mouseEvent->button() == Qt::LeftButton) {
-                resizeCorner = detectResizeCorner(mouseEvent->pos());
-                if (resizeCorner != None) {
-                    isResizing = true;
-                    resizeStart = mouseEvent->pos();
-                    originalRect = dragRect;
-                    setResizeCursor(resizeCorner);
-                } else if (hasSelection && dragRect.contains(mouseEvent->pos())) {
-                    isDragging = true;
-                    setCursor(Qt::SizeAllCursor);
+            if (event->type() == QEvent::MouseButtonPress) {
+                if (mouseEvent->button() == Qt::LeftButton) {
+                    resizeCorner = detectResizeCorner(mouseEvent->pos());
+                    if (resizeCorner != None) {
+                        isResizing = true;
+                        resizeStart = mouseEvent->pos();
+                        originalRect = dragRect;
+                        setResizeCursor(resizeCorner);
+                    } else if (hasSelection && dragRect.contains(mouseEvent->pos())) {
+                        isDragging = true;
+                        setCursor(Qt::SizeAllCursor);
+                        dragStart = mouseEvent->pos();
+                        offset = dragStart - dragRect.topLeft();
+                    } else {
+                        isSelecting = true;
+                        isDragging = false;
+                        isResizing = false;
+                        dragStart = mouseEvent->pos();
+                        dragRect = QRect(dragStart, QSize());
+                        update();
+                    }
+                }
+            } else if (event->type() == QEvent::MouseMove) {
+                if (isDragging) {
+                    QPoint newPos = mouseEvent->pos() - offset;
+                    QPoint delta = newPos - dragRect.topLeft();
+                    moveSelectedFrames(delta);
+                    dragRect.moveTopLeft(newPos);
                     dragStart = mouseEvent->pos();
-                    offset = dragStart - dragRect.topLeft();
-                } else {
-                    isSelecting = true;
+                    update();
+                } else if (isSelecting) {
+                    dragRect = QRect(dragStart, mouseEvent->pos()).normalized();
+                    update();
+                } else if (isResizing) {
+                    resizeDragRect(mouseEvent->pos());
+                    update();
+                } else if(!selectedFrames.isEmpty()){
+                    Corner corner = detectResizeCorner(mouseEvent->pos());
+                    setResizeCursor(corner);
+                }
+            } else if (event->type() == QEvent::MouseButtonRelease) {
+                if (isDragging) {
                     isDragging = false;
+                    unsetCursor();
+                } else if (isSelecting) {
+                    handleSelection();
+                    isSelecting = false;
+                    hasSelection = !selectedFrames.isEmpty();
+                } else if (isResizing)
+                {
                     isResizing = false;
-                    dragStart = mouseEvent->pos();
-                    dragRect = QRect(dragStart, QSize());
+                    unsetCursor();
+                } else if (!dragRect.contains(mouseEvent->pos())) {
+                    hasSelection = false;
+                    selectedFrames.clear();
                     update();
                 }
-            }
-        } else if (event->type() == QEvent::MouseMove) {
-            if (isDragging) {
-                QPoint newPos = mouseEvent->pos() - offset;
-                QPoint delta = newPos - dragRect.topLeft();
-                moveSelectedFrames(delta);
-                dragRect.moveTopLeft(newPos);
-                dragStart = mouseEvent->pos();
-                update();
-            } else if (isSelecting) {
-                dragRect = QRect(dragStart, mouseEvent->pos()).normalized();
-                update();
-            } else if (isResizing) {
-                resizeDragRect(mouseEvent->pos());
-                update();
-            } else {
-                Corner corner = detectResizeCorner(mouseEvent->pos());
-                setResizeCursor(corner);
-            }
-        } else if (event->type() == QEvent::MouseButtonRelease) {
-            if (isDragging) {
-                isDragging = false;
-                unsetCursor();
-            } else if (isSelecting) {
-                handleSelection();
-                isSelecting = false;
-                hasSelection = !selectedFrames.isEmpty();
-            } else if (isResizing) {
-                isResizing = false;
-                unsetCursor();
-            } else if (!dragRect.contains(mouseEvent->pos())) {
-                hasSelection = false;
-                selectedFrames.clear();
                 update();
             }
-            update();
         }
     }
 

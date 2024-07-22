@@ -240,7 +240,6 @@ void PanelPropertyEditorDialog::editPath(const QString &propName, const QString 
                 imagePathLabel->setText(fileName);
                 ImageItem* it=qobject_cast<ImageItem*>(mp_module.data());
                 it->setMap(propName,filePath);
-                // 这里可以添加额外的逻辑，比如将图片路径保存到某个地方
             }
         });
         selectImageButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred));
@@ -328,7 +327,6 @@ void PanelPropertyEditorDialog::editStr(const QString &propName,
                     imagePathLabel->setText(fileName);
                     auto tmp=propName;
                     mp_module->setProperty(tmp.remove(' ').toLatin1().data(),filePath);
-                    // 这里可以添加额外的逻辑，比如将图片路径保存到某个地方
                 }
             });
             selectImageButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred));

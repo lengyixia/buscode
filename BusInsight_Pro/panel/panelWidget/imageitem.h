@@ -35,6 +35,7 @@ private:
     int m_value;
     QMap<int, QString> PathMap;
     QMap<QString,QString> PictureMap;
+    QMap<QString,QString> ComboMap;
 };
 
 
