@@ -180,20 +180,23 @@
         <file>resource/mainwindow/ldfbrowser.png</file>
         <file>resource/monitorpage/hide.png</file>
         <file>resource/monitorpage/show.png</file>
-        <file>panel/ICON/addSignal.png</file>
-        <file>panel/ICON/company_logo.png</file>
-        <file>panel/ICON/dislike-two.png</file>
-        <file>panel/ICON/full-screen-one.png</file>
-        <file>panel/ICON/like.png</file>
-        <file>panel/ICON/likeRed.png</file>
-        <file>panel/ICON/loop-once.png</file>
-        <file>panel/ICON/music.png</file>
-        <file>panel/ICON/music-list.png</file>
-        <file>panel/ICON/openproject.png</file>
-        <file>panel/ICON/play-cycle.png</file>
-        <file>panel/ICON/play-once.png</file>
-        <file>panel/ICON/shuffle-one.png</file>
-        <file>panel/ICON/start.png</file>
-        <file>panel/ICON/stop.png</file>
+        <file>resource/panelIcon/backgroundpicture.png</file>
+        <file>resource/panelIcon/button.png</file>
+        <file>resource/panelIcon/checkbox.png</file>
+        <file>resource/panelIcon/clock.png</file>
+        <file>resource/panelIcon/combobox.png</file>
+        <file>resource/panelIcon/dashboard.png</file>
+        <file>resource/panelIcon/groupbox.png</file>
+        <file>resource/panelIcon/LCDDisplay.png</file>
+        <file>resource/panelIcon/ledLight.png</file>
+        <file>resource/panelIcon/mediaplayer.png</file>
+        <file>resource/panelIcon/picturecut.png</file>
+        <file>resource/panelIcon/progressbar.png</file>
+        <file>resource/panelIcon/radiobt.png</file>
+        <file>resource/panelIcon/spinbox.png</file>
+        <file>resource/panelIcon/statictext.png</file>
+        <file>resource/panelIcon/tempreture.png</file>
+        <file>resource/panelIcon/texteditor.png</file>
+        <file>resource/panelIcon/trackbar.png</file>
     </qresource>
 </RCC>
