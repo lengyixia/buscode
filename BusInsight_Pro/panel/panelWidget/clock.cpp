@@ -84,6 +84,25 @@ int Clock::getTimingMode() const
     return m_TimingMode;
 }
 
+void Clock::loadCfg(const PAttriArray &attri)
+{
+    int clockModeValue = attri->getAttriValue("clockMode").toInt();
+    clockType = static_cast<ClockType>(clockModeValue);
+    int timingModeValue = attri->getAttriValue("timingMode").toInt();
+    tmType = static_cast<TimingType>(timingModeValue);
+    m_DelayTimeStart = attri->getAttriValue("timingTime").toInt();
+    setmode((int)clockType);
+    PanelWidgetBase::loadCfg(attri);
+}
+
+void Clock::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
+    attri->setAttribute("clockMode",(int)clockType);
+    attri->setAttribute("timingMode",(int)tmType);
+    attri->setAttribute("timingTime",(int)m_DelayTimeStart);
+}
+
 int Clock::getTimeFormat2() const
 {
     return m_AppearanceFormat;
@@ -153,7 +172,9 @@ void Clock::setmode(const int &mode)
     {
         ui->label->setText(tr("Timer Mode"));
         clockType = ClockType::TimerNumber;
-        timerStart(1000);
+        if(timeCureent->isActive())
+            timeCureent->stop();
+        ui->lcdNumber->display(seconds);
         break;
     }
     case (int)ClockType::Timing :
@@ -171,6 +192,14 @@ void Clock::setmode(const int &mode)
     }
 }
 
+void Clock::stratTimerCount(bool state)
+{
+    if(state)
+        timerStart(1000);
+    else
+        timerStop();
+}
+
 void Clock::timerStart(int interval)
 {
     if(timeCureent->isActive())
@@ -178,6 +207,12 @@ void Clock::timerStart(int interval)
 
     seconds = 0;
     timercount->start(interval);
+}
+
+void Clock::timerStop()
+{
+    seconds = 0;
+    timercount->stop();
 }
 
 void Clock::timedelayStart()
@@ -209,7 +244,17 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
         //显示延迟开始结束的具体参数设置
         editor->editEnum(tr("Timer Mode"),tr("Timing(ms)"),m_TimeModeMap);
-        editor->editEnum(tr("Timing Mode"),tr("Delay Start"),TimingMode);
+        QString timing;
+        if (tmType == TimingType::StartAct)
+        {
+            timing = tr("Delay Start");
+        } else if (tmType == TimingType::StopAct)
+        {
+            timing = tr("Delay End");
+        } else {
+            timing = tr("Delay Start");
+        }
+        editor->editEnum(tr("Timing Mode"),timing,TimingMode);
         editor->editInt(tr("Time"),m_DelayTimeStart,singleStep);
     }
 }

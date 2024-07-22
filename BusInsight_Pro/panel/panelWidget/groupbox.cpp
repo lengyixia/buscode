@@ -109,7 +109,7 @@ void GroupBox::addItemToGroupBox()
 void GroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-
+    editor->insertSplitLine(tr("Module Setting"));
     if(!m_groupBox.isEmpty())
     {
         const auto& itemList = m_groupBox.constBegin().value();
@@ -124,14 +124,14 @@ void GroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void GroupBox::customInstallFilter(bool install)
 {
-    if(install)
-    {
-        ui->groupBox->installEventFilter(this);
-    }
-    else
-    {
-        ui->groupBox->removeEventFilter(this);
-    }
+//    if(install)
+//    {
+//        ui->groupBox->installEventFilter(this);
+//    }
+//    else
+//    {
+//        ui->groupBox->removeEventFilter(this);
+//    }
 }
 
 bool GroupBox::eventFilter(QObject *watched, QEvent *event)

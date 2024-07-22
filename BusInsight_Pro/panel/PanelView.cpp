@@ -509,10 +509,17 @@ void PanelView::startTimer(bool enable)
             if(item->getItemType() == ItemType::Clock)
             {
                 Clock* clockItem = dynamic_cast<Clock*>(item);
-                if((clockItem != nullptr) && (ClockType::Timing == clockItem->getType()))
+                if(clockItem != nullptr)
                 {
-                    clockItem->startFunc();
-                    hasTimer = true;
+                    if(ClockType::Timing == clockItem->getType())
+                    {
+                        clockItem->startFunc();
+                        hasTimer = true;
+                    }
+                    else if(ClockType::TimerNumber == clockItem->getType())
+                    {
+                        clockItem->stratTimerCount(true);
+                    }
                 }
             }
         }
@@ -523,6 +530,18 @@ void PanelView::startTimer(bool enable)
         m_running = false;
         m_timer.stop();
         m_configWidget->panelDisbale();
+
+        for (PanelWidgetBase* item : m_moduleList)
+        {
+            if(item->getItemType() == ItemType::Clock)
+            {
+                Clock* clockItem = dynamic_cast<Clock*>(item);
+                if((clockItem != nullptr) && (ClockType::TimerNumber == clockItem->getType()))
+                {
+                    clockItem->stratTimerCount(false);
+                }
+            }
+        }
     }
 }
 
@@ -617,6 +636,8 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
         }
     }
 
+    const int minimumDragDistance = 5;//设置最小拖动距离
+
     if (obj == this) {
         QMouseEvent *mouseEvent = static_cast<QMouseEvent *>(event);
 
@@ -656,7 +677,7 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
             } else if (isResizing) {
                 resizeDragRect(mouseEvent->pos());
                 update();
-            } else {
+            } else if(!selectedFrames.isEmpty()){
                 Corner corner = detectResizeCorner(mouseEvent->pos());
                 setResizeCursor(corner);
             }
@@ -668,7 +689,8 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                 handleSelection();
                 isSelecting = false;
                 hasSelection = !selectedFrames.isEmpty();
-            } else if (isResizing) {
+            } else if (isResizing)
+            {
                 isResizing = false;
                 unsetCursor();
             } else if (!dragRect.contains(mouseEvent->pos())) {
