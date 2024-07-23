@@ -420,10 +420,8 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             m_isMousePress = true;
         }
     }
-    sabug<<"m_hasMenu:"<<m_hasMenu;
     if(event->button()==Qt::RightButton&&(!m_hasMenu))
     {
-        sabug<<"m_hasMenu:"<<m_hasMenu;
         m_hasMenu=true;
         QMenu menu;
         menu.addAction(tr("Configure"),[&]()
@@ -453,7 +451,6 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
 
             auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the selected module. Please operate with caution."),btnNames);
-            sabug<<"ret:"<<ret;
             if(ret == ButtonValue::Yes){
                 emit sigRemoveItem(this);
                 this->deleteLater();

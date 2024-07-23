@@ -15,10 +15,10 @@ StaticText::StaticText(QWidget *parent) :
     setModuleType(ItemType::StaticText,signalType::noSiganl,component::Display);
     ui->label->setCursor(Qt::ArrowCursor);
     //ui->label->setWordWrap(true);
-    ui->label->adjustSize();
-    ui->label->setContentsMargins(0,0,0,0);
-    ui->label->setMinimumSize(0,0);
-    this->setMinimumSize(0,0);
+//    ui->label->adjustSize();
+//    ui->label->setContentsMargins(0,0,0,0);
+//    ui->label->setMinimumSize(0,0);
+//    this->setMinimumSize(0,0);
 
 }
 
