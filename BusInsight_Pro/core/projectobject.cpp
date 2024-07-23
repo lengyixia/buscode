@@ -140,6 +140,7 @@ void ProjectObject::resetChannelNum(Channel::ChannelType type, int num)
                 break;
             }
         }
+        m_channelNumMap[key] = num;
         emit ethNumChange(num);
         default:
             break;

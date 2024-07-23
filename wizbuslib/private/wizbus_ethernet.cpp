@@ -615,3 +615,18 @@ int wbGetEcuVlanId(const wb_int8_t *devName, wb_uint16_t *id)
 
 
 
+
+int wbSetTesterIpToDevice(const wb_int8_t *chnName, wb_int8_t *ipstr)
+{
+    std::string name(chnName);
+    wbByteArray arr{0x08};
+    int ipArray[4];
+    //"192.168.1.1"
+    sscanf(ipstr,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
+    arr.emplace_back(ipArray[0]);
+    arr.emplace_back(ipArray[1]);
+    arr.emplace_back(ipArray[2]);
+    arr.emplace_back(ipArray[3]);
+    int ret= sendEthSetCommandCheckOk(name,arr,false);
+    return ret;
+}
