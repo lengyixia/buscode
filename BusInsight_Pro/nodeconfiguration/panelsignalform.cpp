@@ -67,10 +67,10 @@ PanelSignalForm::PanelSignalForm(SignalType type,
         cmb->setStyleSheet("background-color:white;border:1px solid black");
         QSize size = cmb->sizeHint();
 
-        cmb->setMinimumSize(100,15);
-//        cmb->setFixedSize(300,25);
+//        cmb->setMinimumSize(100,15);
+        cmb->setFixedSize(100,15);
 
-        ui->displayValueWidget->setMinimumWidth(100);
+//        ui->displayValueWidget->setMinimumWidth(100);
 
         ui->displayValueWidget->setMinimumHeight(size.rheight() + 10);
         m_value = cmb->currentText();
