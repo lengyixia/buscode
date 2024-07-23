@@ -13,7 +13,7 @@ class XilinxUsbBackend : public CANConnection
 {
     Q_OBJECT
 public:
-    XilinxUsbBackend(QString name,libusb_device*,QObject* parent);
+    XilinxUsbBackend(const ConnectKey& key,libusb_device*,QObject* parent);
     ~XilinxUsbBackend();
     void setEnable(bool b) override;
 

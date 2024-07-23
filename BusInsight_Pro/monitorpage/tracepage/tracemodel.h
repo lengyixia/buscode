@@ -49,8 +49,8 @@ public:
     virtual QVariant getTimeStamp(const QModelIndex &index,TraceItem *item) const;
     QModelIndex searchText(const QString &text,bool findNext);
 
-signals:
-    void stopAppendData(bool state);
+public slots:
+    void continueAppendData(bool);
 
 private:
     //搜索所有含有该字符串的index，存在reslut中

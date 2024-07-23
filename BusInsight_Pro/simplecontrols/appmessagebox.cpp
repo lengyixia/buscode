@@ -3,7 +3,7 @@
 #include <QPushButton>
 
 AppMessageBox::AppMessageBox(const QString &title, const QString &content, const ButtonNames &btnNames, const QString &iconPath, QWidget *parent) :
-    QDialog(parent),
+    QDialog(parent),clickValue(No),
     ui(new Ui::AppMessageBox)
 {
     ui->setupUi(this);

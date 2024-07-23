@@ -89,7 +89,7 @@ typedef std::function<void(wb_uint8_t rxnum,wb_uint8_t txnum,wb_uint32_t lostNum
  * \param
  * \return none
  * */
-typedef std::function<void(wb_uint8_t*/*data*/,wb_uint16_t/*data len*/)> DOCANDATA_FUNCTION_OBJ;
+typedef std::function<void(const wb_uint8_t*/*data*/,wb_uint16_t/*data len*/)> DOCANDATA_FUNCTION_OBJ;
 /*!
  *  Prototype of callback function object for receiving DOLIN data
  * \param
@@ -117,6 +117,8 @@ typedef std::function<void(bool /*connection state*/)> CommStateCallBackObj;
  * \return none
  * */
 typedef DOCANDATA_FUNCTION_OBJ DevRawDataRecvCallBackObj;
+
+typedef std::function<void(int)> DIInputCallBackObj;
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -210,6 +212,8 @@ WB_SHARED_EXPORT int wbSetDevChangeCallBackOBj(DevInfoCallBackObj obj);
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int wbSetCommStateChangeCallBackObj(CommStateCallBackObj obj);
+
+WB_SHARED_EXPORT int wbSetDIInputChangeCallBackObj(const wb_int8_t *devname,DIInputCallBackObj obj);
 
 /*When using C++, intelligent pointers can be passed when reading data, reducing data copying overhead
 *These functions do not clear the array, and the data read is placed at the end of the vector.

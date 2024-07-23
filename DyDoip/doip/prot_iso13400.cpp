@@ -28,6 +28,17 @@ void streamArrayLittleEndian(ByteArray& arr,T t)
     arr.insert(arr.end(),(char*)&t,(char*)&t+sizeof(T));
 }
 
+template <typename T>
+void print_vec(const vector<T> &vec)
+{
+    cout << "打印vector:" << endl;
+    typename vector<T>::const_iterator iter = vec.cbegin();
+    while (iter != vec.cend()) {
+        cout << *iter++ << "\x20";
+    }
+    cout << endl;
+}
+
 DoIPClient::DoIPClient(bool isIpv6):m_isIpv6(isIpv6)
 
 {
@@ -123,7 +134,7 @@ void DoIPClient::buildUdpSocket()
 
         if (bind(m_udpSocket, (SOCKADDR*)&addr_Server, sizeof(addr_Server)) == 0)
         {//服务器与本地地址绑定
-            printf("open udp socket success! \n");
+            printf("open udp socket success! \n\r");
             return;
         }
     }
@@ -155,7 +166,7 @@ bool DoIPClient::buildTcpSocket()
 
         if (connect(m_tcpSocket, (sockaddr*)&serverAddr, sizeof(serverAddr)) == SOCKET_ERROR)
         {
-            printf("open udp socket success! \n");
+            printf("open udp socket fail! \n\r");
             return false;
         }
         else
@@ -230,7 +241,8 @@ void DoIPClient::recvData()
                     int bytesRecved=recvfrom(m_udpSocket,udpRecvBuffer.data(),udpRecvBuffer.size(),0,nullptr,nullptr);
                     if(bytesRecved>0)
                     {
-                        cout<<"recv UDP data:"<<endl;
+                        cout<<"recv UDP data:";
+                        print_vec(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
                         parseReceivedData(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
                     }
                     else  //读取数据出错

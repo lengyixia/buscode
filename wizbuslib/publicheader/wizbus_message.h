@@ -197,6 +197,8 @@ typedef void (*BusLoadCallBack)(float rate,TIMESTAMP time,char* portname);
 typedef void (*BusErrorCallBack)(wb_uint8_t rxnum,wb_uint8_t txnum,wb_uint32_t lostNum,TIMESTAMP time,char* portname);
 //接收连接状态的回调函数
 typedef void (*CommStateCallBack)(bool);
+//接收DI状态的回调函数
+typedef void (*DIInputCallBack)(int);
 }
 
 typedef struct{

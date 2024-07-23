@@ -55,6 +55,7 @@ private:
     PlaylistModel *m_playlistModel{nullptr};
     QAbstractItemView *m_playlistView{nullptr};
     int m_volume{50};
+    double m_lastVolumeValue=0;
     int m_previousVolume{0};
     static int sm_widgetCount;
     signalInfo m_playSig;
@@ -70,9 +71,12 @@ private:
     void setvalue(const SigValueInfo& value) override;
     //void setMediaValue(const SigValueInfo& value) override;
     int m_playValue=1;
+    double m_playLastPlayValue=0;
     int m_pauseValue=0;
     int m_nextValue=1;
+    bool m_buttonReleased=true;
     int m_previousValue=0;
+    bool m_previousButtonReleased=true;
 
 protected:
     void keyPressEvent(QKeyEvent* event) override;//按键控制音量和切换

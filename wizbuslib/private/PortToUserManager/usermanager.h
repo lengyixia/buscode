@@ -25,6 +25,7 @@ typedef std::shared_ptr<wbByteArray> SMessage;
 typedef std::function<bool(const std::string&,TxDataArray&)> GlobalResponseFunction;
 //User manager
 //用户数据管理：主要管理该客户端连接下位机哪些端口
+using namespace std;
 namespace wizbus {
 
 class UserManager
@@ -44,8 +45,8 @@ public:
     int sendChnSetCommandWaitAnswer(const std::string& devName, WizbusProtocol_T p, const wbByteArray& command, bool isDiagnose, wbByteArray& answer, uint32_t maxwaittime);
 
     //发送设备全局配置数据
-    int sendDevSettingCommand(const std::string& devName, const wbByteArray &command);
-    int sendDevSettingCommandWaitAnswer(const std::string& devName, const wbByteArray& command, wbByteArray& answer, uint32_t maxwaittime);
+    int sendDevSettingCommand(const string& key, const wbByteArray &command);
+    int sendDevSettingCommandWaitAnswer(const std::string &key, const wbByteArray& command, wbByteArray& answer, uint32_t maxwaittime);
 
     void messageFromDev(SMessage);
 
@@ -68,7 +69,7 @@ public:
     int setRecvBusLoadCallback(const std::string&,BUSLOAD_FUNCTION_OBJ);
     int clearRecvBusLoadCallback(const std::string&);
     int readCurrentBusLoad(const std::string&,wb_uint16_t* percent,wb_uint64_t* time);
-
+    int getDiinputData(const std::string&);
     //CAN错误帧
     int readCanErrors(const std::string&,wb_uint8_t* rxnum,wb_uint8_t* txnum,wb_uint32_t* lost,wb_uint64_t* time);
     int setRecvErrCallback(const std::string&, WizbusProtocol_T p, BUS_ERROR_FUNCTION_OBJ);
@@ -95,6 +96,10 @@ public:
     int setDevRawDataRecvCallBack(const std::string&,DevRawDataRecvCallBackObj callboj);
     int clearDevRawDataRecvCallBack(const std::string& devname);
 
+    //读取DI状态
+    int setDiInputCallBack(const std::string&,DIInputCallBackObj cbobj);
+    int clearDiInputCallBack(const std::string &nm);
+    int clearDiInputCallBack();
     //ISOTP设定读取回调
     int setDoCanRecvCallBack(const std::string&,DOCANDATA_FUNCTION_OBJ);
     int clearDoCanRecvCallBack(const std::string&);
@@ -122,6 +127,8 @@ private:
     typedef std::pair<WizbusProtocol_T,ListenAndSendPort> ProPortl;
     std::unordered_map<std::string,ProPortl> userPortMap;
     std::unordered_map<PortBasic*,ShPortBasic> RecvHandleMap;
+    std::shared_mutex DIInputMutex;
+    std::unordered_map<std::string,int> DIInputMap;
     wbByteArray lastDeviceErrorCode;
 
     std::shared_mutex funcmutex;
@@ -133,7 +140,10 @@ private:
     std::shared_mutex devDataCbMutex;
     std::unordered_map<std::string,DevRawDataRecvCallBackObj> devRawDataCallBackMap;
 
-    void packSendDeviceCmd(const std::string& devNmae,const wbByteArray& data,wbByteArray& ret);
+    std::shared_mutex DIInputCbMutex;
+    std::unordered_map<std::string,DIInputCallBackObj> DIInputCallBackMap;
+
+    void packSendDeviceCmd(const DeviceKey& devNmae,const wbByteArray& data,wbByteArray& ret);
 
     MODULE_HANDLE WizbusFibexHandle=nullptr;
 //动态加载dll
@@ -141,9 +151,12 @@ private:
     MODULE_HANDLE gdl_Open(const std::wstring &gdPath);//接受dll 完整路径
     void gdl_Close(MODULE_HANDLE h);
     void *gdl_GetProc(MODULE_HANDLE h, const std::string &funcName);
-    char* gdl_GetLastError();
+    DWORD gdl_GetLastError();
 
     std::wstring wizbusLibDllPath; //运行时dll所在的路径
+
+    //处理下位机主动上传的数据，如DI端口采集的数据
+    void analysisUnexpectedData(const std::string &name, SPData &data);
 
 };
 extern std::shared_ptr<UserManager> Usermanager;

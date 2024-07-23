@@ -414,7 +414,7 @@ int wbGetMsgNumInRecvQueueByHandle(const WB_HANDLE handle, wb_uint32_t *num)
 
 
 
-int wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName, const wb_uint8_t *cmd, wb_uint16_t cmdLen, wb_uint8_t *resp, wb_uint16_t *respLen, wb_uint32_t maxWaitTime)
+int wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName, const wb_uint8_t *cmd, wb_uint32_t cmdLen, wb_uint8_t *resp, wb_uint32_t *respLen, wb_uint32_t maxWaitTime)
 {
     std::string name(chnName);
     wbByteArray data(cmd,cmd+cmdLen);
@@ -441,7 +441,7 @@ int wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName, const wb_uint8_t *cmd,
     return ret;
 }
 
-int wbSendChnSetCmd(const wb_int8_t *chnName, const wb_uint8_t *cmd, wb_uint16_t cmdLen)
+int wbSendChnSetCmd(const wb_int8_t *chnName, const wb_uint8_t *cmd, wb_uint32_t cmdLen)
 {
     std::string name(chnName);
     wbByteArray data(cmd,cmd+cmdLen);
@@ -518,7 +518,6 @@ int wbGetCycleMsgE2EOptionInHw(const wb_int8_t *chnName, wb_int16_t index, wb_ui
         *enable=repsonse.at(1);
     }
     return ret;
-
 }
 
 //................................

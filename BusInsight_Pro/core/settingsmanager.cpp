@@ -2,72 +2,36 @@
 
 #include <QSettings>
 
-class SettingsManagerPrivate : public QObject
-{
-public:
-    SettingsManagerPrivate(SettingsManager *smgr);
-    virtual ~SettingsManagerPrivate();
-
-    void setSettings(QSettings *s);
-
-    QSettings *m_settings;
-
-private:
-    SettingsManager *q;
-};
-
-SettingsManagerPrivate::SettingsManagerPrivate(SettingsManager *smgr)
-    : m_settings(nullptr)
-    , q(smgr)
-{
-}
-
-SettingsManagerPrivate::~SettingsManagerPrivate()
-{
-
-}
-
-void SettingsManagerPrivate::setSettings(QSettings *s)
-{
-    if (m_settings)
-        delete m_settings;
-    m_settings = s;
-    if (m_settings)
-        m_settings->setParent(this);
-}
-
-static SettingsManagerPrivate *d = nullptr;
-static SettingsManager *m_instance = nullptr;
-
 /*!
     Gets the unique settings manager instance.
 */
 SettingsManager *SettingsManager::instance()
 {
-    return m_instance;
+   static SettingsManager self;
+   return &self;
 }
 
 /*!
     Creates a settings manager. Should be done only once per application.
 */
-SettingsManager::SettingsManager()
+SettingsManager::SettingsManager():settings(nullptr)
 {
-    m_instance = this;
-    d = new SettingsManagerPrivate(this);
+
 }
 
 SettingsManager::~SettingsManager()
 {
-    delete d;
-    d = nullptr;
+  if(settings)
+      delete settings;
 }
 
-void SettingsManager::setSettings(QSettings *settings)
+void SettingsManager::setSettings(QSettings *msettings)
 {
-    d->setSettings(settings);
+    settings=msettings;
 }
 
-QSettings *SettingsManager::settings()
+QSettings *SettingsManager::getSettings()
 {
-    return d->m_settings;
+ return settings;
 }
+

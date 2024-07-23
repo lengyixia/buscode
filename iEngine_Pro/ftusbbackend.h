@@ -22,7 +22,7 @@ class FTUSBBackend : public CANConnection
     Q_OBJECT
     Q_DECLARE_PRIVATE(FTUSBBackend)
 public:
-    explicit FTUSBBackend(QString devName,QObject* parent);
+    explicit FTUSBBackend(const ConnectKey& key,QObject* parent);
     virtual ~FTUSBBackend();
     FT_HANDLE getFtHandle() const;
     static QStringList getDeviceList(bool isNumberPrepend = false);

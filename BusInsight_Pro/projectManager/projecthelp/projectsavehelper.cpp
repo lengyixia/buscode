@@ -45,7 +45,7 @@ static void saveModelItem(PAttriArray array, ModelItem *item);
 //}
 
 //将程序初始化为刚打开时的状态
-bool ProjectSaveHelper::newProject()
+bool ProjectSaveHelper::checkSaveProject()
 {
     //提示保存
     if(!confirmCloseProject()) return false;

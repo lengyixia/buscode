@@ -459,7 +459,7 @@ int wbEnableDoLin(const wb_int8_t *chnName,
         return NO_PORT_FOUND;
     wbByteArray cmd={0xaf,0x80,0xa3};
     wbByteArray resp;
-    int ret=Usermanager->sendDevSettingCommandWaitAnswer(std::get<2>(option),cmd,resp,1000);
+    int ret=Usermanager->sendDevSettingCommandWaitAnswer(std::get<2>(option).first,cmd,resp,1000);
     if(ret==SUCCESS)
     {
         // 返回数据示例：
@@ -509,7 +509,7 @@ int wbEnableDoLin(const wb_int8_t *chnName,
     }
     else
         return ret;
-    ret=Usermanager->sendDevSettingCommand(std::get<2>(option),cmd);
+    ret=Usermanager->sendDevSettingCommand(std::get<2>(option).first,cmd);
     if(ret)
         return ret;
     }

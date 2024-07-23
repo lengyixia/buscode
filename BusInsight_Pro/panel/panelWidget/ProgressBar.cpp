@@ -25,7 +25,7 @@ ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
 
 ProgressBar::~ProgressBar()
 {
-    sabug<<"~ProgressBar()";
+    //sabug<<"~ProgressBar()";
     delete ui;
 }
 
@@ -172,9 +172,9 @@ void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
-    editor->editEnum(tr("Value Pos"),tr("Inside"),m_valuePosMap);
+    //editor->editEnum(tr("Value Pos"),tr("Inside"),m_valuePosMap);
     editor->editEnum(tr("Orientation"),tr("Horizontal"),m_orientationMap);
-    editor->editInt(tr("Decimal Place"),m_decimalPlace,1,0,6);
+    //editor->editInt(tr("Decimal Place"),m_decimalPlace,1,0,6);
     editor->editColor(tr("Indicator Color"),m_indicatorColor);
 }
 

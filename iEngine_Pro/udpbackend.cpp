@@ -9,8 +9,8 @@
 #include "QsLog.h"
 
 std::atomic_int UDPBackend::serverport=10777;
-UDPBackend::UDPBackend(QString &devName, const QString &addr, int port, QObject *parent)
-    :CANConnection(devName,parent,UDP_MAX_PACK_SIZE_WRITE_TO_DEV,5,0),rxBuffer(RXBUFFERHEAD+UDPRXBUFFERBODY+RXBUFFERHEAD,'\0')
+UDPBackend::UDPBackend(const ConnectKey &key, const QString &addr, int port, QObject *parent)
+    :CANConnection(key,parent,UDP_MAX_PACK_SIZE_WRITE_TO_DEV,5,0),rxBuffer(RXBUFFERHEAD+UDPRXBUFFERBODY+RXBUFFERHEAD,'\0')
     ,timeout{0,0}/*设置select不堵塞*/
 {
 
@@ -133,7 +133,7 @@ void UDPBackend::readPendingDatagrams()
         allRecvBytes+=bytesRecved;
         qDebug()<<QDateTime::currentMSecsSinceEpoch()<<bytesRecved<<allRecvBytes;
 #endif
-        QLOG_INFO()<<QString("UDP[%1] recv data:%2").arg(connectName,QString(QByteArray(rxBuffer.data()+RXBUFFERHEAD,bytesRecved).toHex(' ')));
+        QLOG_INFO()<<QString("UDP[%1] recv data:%2").arg(connectKey.connectName,QString(QByteArray(rxBuffer.data()+RXBUFFERHEAD,bytesRecved).toHex(' ')));
         PBList list(new QList<PByteArr>());
         int leftsize=lastLeft.size();
         int coeff=RXBUFFERHEAD;
@@ -176,12 +176,12 @@ int UDPBackend::write(const QByteArray &arr)
     int num=sendto(sockServer,arr.data(),arr.size(),0,(SOCKADDR*)&addr_dev,sizeof(SOCKADDR));
         if(num==arr.size())
         {
-            QLOG_INFO() << QObject::tr("UDP[%1] tx data:%2").arg(connectName,QString(arr.toHex(' ')));
+            QLOG_INFO() << QObject::tr("UDP[%1] tx data:%2").arg(connectKey.connectName,QString(arr.toHex(' ')));
         }
         else
         {
             int error=  WSAGetLastError();
-            QLOG_ERROR()<<QString("UDP[%1] write error:%2").arg(connectName).arg(error);
+            QLOG_ERROR()<<QString("UDP[%1] write error:%2").arg(connectKey.connectName).arg(error);
         }
     return arr.size();
 }
@@ -228,6 +228,11 @@ void UDPBackend::requestDeviceName()
 
 void UDPBackend::requestDeviceInfo()
 {
+    if(m_parent->getDeviceRunState()==BootLoader)
+    {
+        requestDeviceFirmWare();
+        return;
+    }
     requestDevInfoTime=new QTimer(this);
     requestDevInfoTime->callOnTimeout(this,
                                       [&](){
@@ -237,7 +242,7 @@ void UDPBackend::requestDeviceInfo()
             requestDeviceFunction();
         if(m_parent->getFiremVersionResult)
         {
-            if(!m_parent->getDevPortListResult&&m_parent->appState==App)
+            if(!m_parent->getDevPortListResult)
                 requestPowerList();
             else
             {

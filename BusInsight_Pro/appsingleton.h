@@ -9,7 +9,7 @@ public:
     {
         static T instance;
         return instance;
-    };
+    }
 
 private:
     AppSingleton() = default;

@@ -20,7 +20,7 @@ void LinTransmitter::appendMsgToTransmitter(LinPeriodicMessage *msg)
     //qDebug()<<"linTransmitterMap.keys():"<<linTransmitterMap.keys();
 }
 
-void LinTransmitter::removeMsgFromTransmitter(LinPeriodicMessage *msg)
+void LinTransmitter::removeMsgFromTransmitter(LinPeriodicMessage *msg, bool needdelete)
 {
     if(!msg->isMaster()) return;
     const QString chnName = msg->getChnName();
@@ -31,6 +31,7 @@ void LinTransmitter::removeMsgFromTransmitter(LinPeriodicMessage *msg)
     if(transmitter->getMessageCount()==0)
     {
         linTransmitterMap.remove(chnName);
+        if(needdelete)
         transmitter->deleteLater();
     }
 }

@@ -29,7 +29,7 @@
    <item>
     <widget class="QTabWidget" name="rootSstackWidget">
      <property name="currentIndex">
-      <number>1</number>
+      <number>0</number>
      </property>
      <widget class="QWidget" name="rootSstackWidgetPage1">
       <attribute name="title">
@@ -92,6 +92,18 @@
                <layout class="QHBoxLayout" name="horizontalLayout_3">
                 <item>
                  <widget class="QLabel" name="label_34">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
+                  </property>
+                  <property name="minimumSize">
+                   <size>
+                    <width>75</width>
+                    <height>0</height>
+                   </size>
+                  </property>
                   <property name="font">
                    <font>
                     <family>等线</family>
@@ -171,7 +183,7 @@
               <item>
                <widget class="QStackedWidget" name="stackedWidget">
                 <property name="currentIndex">
-                 <number>0</number>
+                 <number>2</number>
                 </property>
                 <widget class="QWidget" name="page_6">
                  <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -215,7 +227,7 @@
                        </font>
                       </property>
                       <property name="text">
-                       <string>Channel:      </string>
+                       <string>Channel: </string>
                       </property>
                      </widget>
                     </item>
@@ -262,6 +274,12 @@
                         <verstretch>0</verstretch>
                        </sizepolicy>
                       </property>
+                      <property name="minimumSize">
+                       <size>
+                        <width>75</width>
+                        <height>0</height>
+                       </size>
+                      </property>
                       <property name="font">
                        <font>
                         <family>等线</family>
@@ -271,7 +289,7 @@
                        </font>
                       </property>
                       <property name="text">
-                       <string>Request ID:     </string>
+                       <string>Request ID:</string>
                       </property>
                      </widget>
                     </item>
@@ -318,14 +336,14 @@
                     <item>
                      <widget class="QLabel" name="label_11">
                       <property name="sizePolicy">
-                       <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                       <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
                         <horstretch>0</horstretch>
                         <verstretch>0</verstretch>
                        </sizepolicy>
                       </property>
                       <property name="minimumSize">
                        <size>
-                        <width>0</width>
+                        <width>75</width>
                         <height>0</height>
                        </size>
                       </property>
@@ -347,7 +365,7 @@
                        <string>What CAN IDs should be interpreted as ISO15765-2 transport protocol frames?</string>
                       </property>
                       <property name="text">
-                       <string>Response ID:       </string>
+                       <string>Response ID:</string>
                       </property>
                      </widget>
                     </item>
@@ -440,7 +458,7 @@
                        </font>
                       </property>
                       <property name="text">
-                       <string>Channel:      </string>
+                       <string>Channel:</string>
                       </property>
                      </widget>
                     </item>
@@ -2167,6 +2185,12 @@
                        </item>
                        <item>
                         <widget class="QPushButton" name="pbReqVehicleId">
+                         <property name="minimumSize">
+                          <size>
+                           <width>110</width>
+                           <height>0</height>
+                          </size>
+                         </property>
                          <property name="text">
                           <string>Request Vehicle ID</string>
                          </property>
@@ -2317,7 +2341,7 @@
                         <widget class="QPushButton" name="connectDirect">
                          <property name="minimumSize">
                           <size>
-                           <width>104</width>
+                           <width>110</width>
                            <height>0</height>
                           </size>
                          </property>

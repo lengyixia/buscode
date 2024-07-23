@@ -4,16 +4,16 @@
 #include "serialbackend.h"
 #include "xilinxusbbackend.h"
 
-CANConnection *CANConnFactory::create(CANCon::Connect_Type type, QString devName, QObject *parent, const QString& addr, quint16 dstPort)
+CANConnection *CANConnFactory::create(const ConnectKey& key, QObject *parent, const QString& addr, quint16 dstPort)
 {
-    switch(type) {
+    switch(key.cType) {
     case CANCon::Connect_Type::FTDI_USB:
-        return new FTUSBBackend(devName,parent);
+        return new FTUSBBackend(key,parent);
     case CANCon::Connect_Type::FTDI_SERIAL:
-        return new SerialBackend(devName,parent);
+        return new SerialBackend(key,parent);
     case CANCon::Connect_Type::NET_UDP:
     {
-        UDPBackend *pconn = new UDPBackend(devName,addr,dstPort,parent);
+        UDPBackend *pconn = new UDPBackend(key,addr,dstPort,parent);
         return pconn;
     }
     case CANCon::Connect_Type::NET_ALL:
@@ -30,7 +30,7 @@ CANConnection *CANConnFactory::create(CANCon::Connect_Type type, QString devName
     return NULL;
 }
 
-CANConnection *CANConnFactory::creat(const QString &portname, libusb_device* dev, QObject* parent)
+CANConnection *CANConnFactory::creat(const ConnectKey &key, libusb_device* dev, QObject* parent)
 {
-    return new XilinxUsbBackend(portname,dev,parent);
+    return new XilinxUsbBackend(key,dev,parent);
 }

@@ -90,7 +90,7 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
     editor->editFont("Font",ui->pushButton->font());
-    editor->editColor("Background Color",m_buttonBackgroundColor);
+    //editor->editColor("Background Color",m_buttonBackgroundColor);
     editor->editInt(tr("Pressed Value"),m_pressedValue,1);
     editor->editInt(tr("Released Value"),m_releasedValue,1);
 }

@@ -64,7 +64,7 @@ bool DeviceLinkManager::bindChannel(const QString &vName, const QString &rName)
 
         ret = wbOpenChn(nameCh,10);
         if(ret != SUCCESS) return false;
-        ret = wbBindChnToHandle(AppSingleton<PeriodicMsgReceiver>::instance().m_handle,nameCh);
+        ret =pMsgReciever->bindChnToRxHandle(nameCh);
         if(ret != SUCCESS)
         {
             wbCloseChn(nameCh);
@@ -175,7 +175,7 @@ void DeviceLinkManager::unbindChannel_unlock(const QString &vName)
     //将端口从handle中移除并关闭
     auto nameLatin1 = rName.toLatin1();
     auto nameCh = nameLatin1.data();
-    wbUnbindChnFromHandle(AppSingleton<PeriodicMsgReceiver>::instance().m_handle,nameCh);
+    pMsgReciever->unbindChn(nameCh);
     wbCloseChn(nameCh);
 
     m_devConnMap.remove(vName);

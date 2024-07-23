@@ -8,6 +8,7 @@
 class CanPeriodicMessage;
 class LinPeriodicMessage;
 
+#define MAX_CHN_NUM 512
 struct CanE2EParm
 {
     quint16 poly;
@@ -23,10 +24,16 @@ class ProjectObject : public QObject
     Q_OBJECT
 public:
     static CanE2EParm e2ePram;
-    static const int m_canMaxNum = 72;
-    static const int m_linMaxNum = 128;
-    static const int m_fxrMaxNum = 12;
-    static const int m_ethMaxNum = 6;
+    /// @date: 2024.07.19 change by mahg
+    /// @brief:修改通道数算法，前段密集，后边稀疏
+//    static const int m_canMaxNum = MAX_CHN_NUM;
+//    static const int m_linMaxNum = 128;
+//    static const int m_fxrMaxNum = 12;
+//    static const int m_ethMaxNum = 6;
+    static QList<uint16_t> CanNumList;
+    static QList<uint16_t> LinNumList;
+    static QList<uint16_t> FrNumList;
+    static QList<uint16_t> EthNumList;
     ProjectObject(QObject *parent = nullptr);
     ~ProjectObject() = default;
 

@@ -4,16 +4,13 @@
 
 #include <QDebug>
 #include <QThread>
-#include "wizbus_basic.h"
+PeriodicMsgReceiver* pMsgReciever=nullptr;
 
 PeriodicMsgReceiver::PeriodicMsgReceiver(QObject *parent)
     : QObject(parent)
     , m_thread(new QThread)
     , m_allMsgRecver(new AllMsgRecver)
 {
-    int ret = wbCreateRecvHandle(&m_handle,20000);
-    qDebug() << "wbCreateRecvHandle:" << ret;
-
     m_allMsgRecver->moveToThread(m_thread);
     connect(this,&PeriodicMsgReceiver::startRecv,m_allMsgRecver,&AllMsgRecver::onStartRecv);
     connect(this,&PeriodicMsgReceiver::stopRecv,m_allMsgRecver,&AllMsgRecver::onStopRecv);
@@ -26,8 +23,20 @@ PeriodicMsgReceiver::~PeriodicMsgReceiver()
     m_thread->quit();
     m_thread->wait();
     delete m_thread;
+
     m_allMsgRecver->moveToThread(QThread::currentThread());
     delete m_allMsgRecver;
+
+}
+
+int PeriodicMsgReceiver::bindChnToRxHandle(char *chn)
+{
+    return m_allMsgRecver->bindChn(chn);
+}
+
+void PeriodicMsgReceiver::unbindChn(char *chn)
+{
+   m_allMsgRecver->unbindChn(chn);
 }
 
 void PeriodicMsgReceiver::onRecvNewMsg(const std::vector<std::shared_ptr<wizbus::RxDataMessage> > &msgs)

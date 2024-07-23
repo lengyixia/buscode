@@ -37,32 +37,42 @@ void InterfacePage::showEvent(QShowEvent *)
 //除了flexray，其他协议类型的接口数量都为2的倍速
 void InterfacePage::initBusNumGroupBox()
 {
-    for(int i =0;i<=ProjectObject::m_canMaxNum;i+=2)
-    {
-        ui->canNumCmb->addItem(QString::number(i));
-    }
-    for(int i =0;i<=ProjectObject::m_linMaxNum;i+=2)
-    {
-        ui->linNumCmb->addItem(QString::number(i));
-    }
-    for(int i =0;i<=ProjectObject::m_fxrMaxNum;i++)
-    {
-        ui->fxrNumCmb->addItem(QString::number(i));
-    }
-    for(int i =0;i<=ProjectObject::m_ethMaxNum;i++)
-    {
-        ui->ethNumCmb->addItem(QString::number(i));
-    }
+    /// @date: 2024.07.19 change by mahg
+    /// @brief:修改CAN通道算法
+//    for(int i =0;i<=ProjectObject::m_canMaxNum;i+=2)
+//    {
+//        ui->canNumCmb->addItem(QString::number(i));
+//    }
+//    for(int i =0;i<=ProjectObject::m_linMaxNum;i+=2)
+//    {
+//        ui->linNumCmb->addItem(QString::number(i));
+//    }
+//    for(int i =0;i<=ProjectObject::m_fxrMaxNum;i++)
+//    {
+//        ui->fxrNumCmb->addItem(QString::number(i));
+//    }
+//    for(int i =0;i<=ProjectObject::m_ethMaxNum;i++)
+//    {
+//        ui->ethNumCmb->addItem(QString::number(i));
+//    }
+    for(auto i:ProjectObject::CanNumList)
+        ui->canNumCmb->addItem(QString::number(i),i);
+    for(auto i:ProjectObject::LinNumList)
+        ui->linNumCmb->addItem(QString::number(i),i);
+    for(auto i:ProjectObject::FrNumList)
+        ui->fxrNumCmb->addItem(QString::number(i),i);
+    for(auto i:ProjectObject::EthNumList)
+        ui->ethNumCmb->addItem(QString::number(i),i);
 }
 
 //点击确定按钮执行的槽函数
 //将项目的接口数量改为用户新设置的数量
 void InterfacePage::on_ok_clicked()
 {
-    int canNum = ui->canNumCmb->currentText().toInt();
-    int linNum = ui->linNumCmb->currentText().toInt();
-    int fxrNum = ui->fxrNumCmb->currentText().toInt();
-    int ethNum = ui->ethNumCmb->currentText().toInt();
+    int canNum = ui->canNumCmb->currentData().toInt();
+    int linNum = ui->linNumCmb->currentData().toInt();
+    int fxrNum = ui->fxrNumCmb->currentData().toInt();
+    int ethNum = ui->ethNumCmb->currentData().toInt();
     AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,canNum);
     AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,linNum);
     AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,fxrNum);

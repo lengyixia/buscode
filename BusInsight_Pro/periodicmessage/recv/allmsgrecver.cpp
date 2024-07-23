@@ -6,10 +6,14 @@
 
 #include "wizbus_basic_c++.h"
 #include "wizbus_error.h"
+#include "wizbus_basic.h"
 
 AllMsgRecver::AllMsgRecver(QObject *parent)
     : QObject(parent)
 {
+    int ret = wbCreateRecvHandle(&m_handle,20000);
+    qDebug() << "wbCreateRecvHandle:" << ret;
+
     m_recvTimer = new QTimer(this);
     connect(m_recvTimer,&QTimer::timeout,this,&AllMsgRecver::onRecvTimerTimeout);
 
@@ -20,7 +24,19 @@ AllMsgRecver::AllMsgRecver(QObject *parent)
 
 AllMsgRecver::~AllMsgRecver()
 {
+    //此对象在一个静态全局对象中，静态全局对象在程序退出后销毁，比SDK销毁的晚，所以不能调用此函数
+//    wbDestroyRecvHandle(m_handle);
     qDebug() << __func__;
+}
+
+int AllMsgRecver::bindChn(char *chn)
+{
+    return wbBindChnToHandle(m_handle,chn);
+}
+
+void AllMsgRecver::unbindChn(char *chn)
+{
+    wbUnbindChnFromHandle(m_handle,chn);
 }
 
 void AllMsgRecver::onStartRecv()
@@ -40,14 +56,7 @@ void AllMsgRecver::onRecvTimerTimeout()
     PRxMsgVec rxMsgVec;
     wb_uint16_t msglen = 10000;
 
-    ret = wbRecvHandleMsg(AppSingleton<PeriodicMsgReceiver>::instance().m_handle,rxMsgVec,&msglen,10);
-//    for(auto &it : rxMsgVec)
-//    {
-//        if(it->protocol > 3)
-//        {
-//            qDebug() << __LINE__ << it->protocol;
-//        }
-//    }
+    ret = wbRecvHandleMsg(m_handle,rxMsgVec,&msglen,10);
     if(ret==SUCCESS)
     {
         emit recvNewMsg(rxMsgVec);

@@ -91,8 +91,9 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
         {
             if(msw->widget() == widget) //存在
             {
-                msw->show();
-                msw->setWindowState(Qt::WindowActive); //使得该窗口置于最前（jyq）
+                msw->showNormal();
+//                msw->setWindowState(Qt::WindowActive); //使得该窗口置于最前（jyq）
+                curArea->setActiveSubWindow(msw);
                 return;
             }
         }
@@ -819,12 +820,12 @@ void MainWindow::closeTab(const int& index)
 
 MainWindow::~MainWindow()
 {
-    delete ui;
-
     m_canSendThread->quit();
     m_canSendThread->wait();
-    emit AppSingleton<PeriodicMsgReceiver>::instance().stopRecv(0);
+    emit pMsgReciever->stopRecv(0);
     saveRecentOpenProject();
+
+    delete ui;
 }
 
 void MainWindow::onAddPagebtnClicked()
@@ -861,6 +862,7 @@ void MainWindow::onLeftBtnsClicked(int idx)
 
 void MainWindow::openRecentProject(QAction *action)
 {
+    if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
     QMenu *menu = static_cast<QMenu*>(sender());
     int idx = menu->actions().indexOf(action);
     QString path = AppSingleton<ProjectObject>::instance().getHistoryPath()[idx];
@@ -893,7 +895,7 @@ void MainWindow::openRecentProject(QAction *action)
                                                              " Please make sure the file is saved by BusInsight_Pro!"));
         return;
     }
-    if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
+
     QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
     // 计算居中位置
     int xPos = (this->width() - indicator->width()) / 2;
@@ -1257,7 +1259,7 @@ void MainWindow::on_projectStartBtn_clicked()
     if(proObj.isRunning()) //停止项目
     {
         proObj.setRunning(false);
-        emit AppSingleton<PeriodicMsgReceiver>::instance().stopRecv(5000);
+        emit pMsgReciever->stopRecv(5000);
         BsCore &bscore = AppSingleton<BsCore>::instance();
         if(PythonQt::self())
             emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
@@ -1306,7 +1308,7 @@ void MainWindow::on_projectStartBtn_clicked()
                 if(ret != ButtonValue::Yes) return;
             }
         proObj.setRunning(true);
-        emit AppSingleton<PeriodicMsgReceiver>::instance().startRecv();
+        emit pMsgReciever->startRecv();
 
         /// @date: 2024.03.06 change by jyq
         /// @brief:保存项目开始时间
@@ -1324,7 +1326,7 @@ void MainWindow::on_projectStartBtn_clicked()
 
 void MainWindow::on_actionNew_Project_triggered()
 {
-    if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
+    if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
 
     /// @date: 2024.05.18 change by mahg
     /// @brief:添加端口自动绑定功能
@@ -1397,6 +1399,7 @@ void MainWindow::on_actionNew_Project_triggered()
 
 void MainWindow::on_actionOpen_Project_triggered()
 {
+    if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
     isOpenPro = true;
     QString fileName = QFileDialog::getOpenFileName(this,tr("Open Project"),"./","(*.xml)");
     if(fileName.isEmpty()) return;
@@ -1406,7 +1409,7 @@ void MainWindow::on_actionOpen_Project_triggered()
                                                              " Please make sure the file is saved by BusInsight_Pro!"));
         return;
     }
-    if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
+
     QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
     // 计算居中位置
     int xPos = (this->width() - indicator->width()) / 2;
@@ -1452,8 +1455,9 @@ void MainWindow::on_actionExport_Project_triggered()
 
 void MainWindow::on_actionImport_Project_triggered()
 {
+     if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
     QString exeDir = QCoreApplication::applicationDirPath();
-    QString name = isChinese ? "导入项目" : "Import Project";
+    QString name = isChinese ? "选择项目所在文件夹" : "Select Dir of the project";
     QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
     if(dir.isEmpty()) return;
 
@@ -1478,7 +1482,7 @@ void MainWindow::on_actionImport_Project_triggered()
                                                              " Please make sure the file is saved by BusInsight_Pro!"));
         return;
     }
-    if(!AppSingleton<ProjectSaveHelper>::instance().newProject()) return;
+
     QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
     // 计算居中位置
     int xPos = (this->width() - indicator->width()) / 2;
@@ -1545,7 +1549,7 @@ void MainWindow::on_actionchinese_triggered()
 {
     if(!isChinese)
     {
-        QSettings *settings = SettingsManager::settings();
+        QSettings *settings = SettingsManager::instance()->getSettings();
         settings->setValue("languagesetting", QVariant(true));
 
         AppMessageBox::information(this,"Attention","New language will be applied after reboot!",{{"Ok",ButtonValue::Ok}});
@@ -1557,7 +1561,7 @@ void MainWindow::on_actionEnglish_triggered()
 {
     if(isChinese)
     {
-        QSettings *settings = SettingsManager::settings();
+        QSettings *settings = SettingsManager::instance()->getSettings();
         settings->setValue("languagesetting", QVariant(false));
 
         AppMessageBox::information(this,"注意","新语言将在软件重启后生效！",{{"确定",ButtonValue::Ok}});

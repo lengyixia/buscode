@@ -44,6 +44,7 @@ public:
     {
          MsgExiste.enqueue_bulk(std::make_move_iterator(msgs.begin()),msgs.size());
     }
+    void getAllUser()const{}
 signals:
     void willFinishedManager();
     void reFreshPortConnectState();
@@ -56,13 +57,15 @@ public slots:
     void finishWork();
     void addLinkPort(const QString&,int client);
     void removeLinkPort(const QList<PortClient>);
-
+    void rxDevDIPortData(const QString&,const PByteArr& data);
 private:
 
     std::map<qintptr,StaClient*> userClientList;
     QMap<QString,UserList> PortLinkedInfo;
 
     moodycamel::ConcurrentQueue<PChMessage> MsgExiste; //已经动态申请的内存
+    QTimer* checkMsgExisteTimer;
+    std::vector<PChMessage> thowAwayMsg;
 private slots:
     void userClientDisconnect(qintptr id);
 };

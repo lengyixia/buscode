@@ -7,10 +7,11 @@ class ChMessage{
 public:
     qintptr userid=0;
     QString name;
+    CANCon::Connect_Type cType;
     QByteArray data;
     bool isPortData; //端口数据标识
     ChMessage(qintptr id,const QString& name,const QByteArray& dt);
-    ChMessage(qintptr id,const QString&& name,QByteArray&& dt);
+    ChMessage(qintptr id, const QString&& name, QByteArray&& dt);
 
     ~ChMessage();
 

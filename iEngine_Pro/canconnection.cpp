@@ -5,8 +5,8 @@
 #include "QsLog.h"
 #include "devclient.h"
 
-CANConnection::CANConnection(QString connName,  QObject *parent, int maxpacksize, int period, int version)
-    :QObject(parent),connectName(connName), m_Enable(1),dataToTxDev(10),maxPackSize(maxpacksize),
+CANConnection::CANConnection(const ConnectKey& ckey,  QObject *parent, int maxpacksize, int period, int version)
+    :QObject(parent),connectKey(ckey), m_Enable(1),dataToTxDev(10),maxPackSize(maxpacksize),
     m_sendPeriod(period),packedVersion(version)
 {
     m_parent=qobject_cast<DevClient*>(parent);
@@ -30,7 +30,7 @@ void CANConnection::enquequeDataToSend(QByteArray &data)
         std::vector<QByteArray> throwAway(MAX_TX_OVER_COUNT);
         dataToTxDev.try_dequeue_bulk(throwAway.begin(),MAX_TX_OVER_COUNT);
         QLOG_ERROR()<<QString("[Tx Buffer Full:] device %1 tx buffer full,throw away 1000 buffer lines ")
-                            .arg(connectName);
+                            .arg(connectKey.connectName);
     }
 }
 
@@ -131,7 +131,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
         else //数据不正确，移除到head字段后继续重新找头部
         {
             QLOG_ERROR()<<QString("!![%4]find wrong data:position:%2,datalen:%3,data: %1").arg(QString(data.toHex(' ')))
-                .arg(iter-begin).arg(willDataLeng).arg(connectName);
+                .arg(iter-begin).arg(willDataLeng).arg(connectKey.connectName);
             lastUseIter=iter+StartFrameSize;
             if(lastUseIter>=end-headLeng) //剩余的数据不足
                 break;
@@ -239,7 +239,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
        else //数据不正确，移除到head字段后继续重新找头部
        {
            QLOG_ERROR()<<QString("!![%4]find wrong data:position:%2,datalen:%3,data: %1").arg(QString(data.toHex(' ')))
-                               .arg(iter-begin).arg(willDataLeng).arg(connectName);
+                               .arg(iter-begin).arg(willDataLeng).arg(connectKey.connectName);
             lastUseIter=iter+StartFrameSize;
             if(lastUseIter>=end-headLeng) //剩余的数据不足
                 break;
@@ -274,7 +274,7 @@ void CANConnection::requestPowerList()
 void CANConnection::requestDeviceFirmWare()
 {
     QByteArray arr("\xaf\x80");
-    if(m_parent->appState==App)
+    if(m_parent->getDeviceRunState()==App)
         arr.append(0x92);
     else
         arr.append(0x91);

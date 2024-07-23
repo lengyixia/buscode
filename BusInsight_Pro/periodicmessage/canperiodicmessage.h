@@ -21,8 +21,6 @@ class CanPeriodicMessage
 {
 public:
     static QMutex m_allMsgMutex;
-    /// @date: 2024.06.25 change by mahg
-    /// @brief:此处bug会导致多个通道间干涉
     static QList<CanPeriodicMessage*> m_allCycleMessage;
 
     CanPeriodicMessage(quint32 id = 0,const QString &chnName = "CAN-1",bool fd = false,bool brs = false,const QByteArray &message = QByteArray(8,0),

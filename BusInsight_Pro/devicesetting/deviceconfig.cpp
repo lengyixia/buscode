@@ -188,6 +188,24 @@ static QCheckBox *getPackageCb(QWidget *w)
     return nullptr;
 }
 
+// 复合正则表达式支持 IPv4 和 IPv6 地址格式，包括 IPv6 缩写形式
+static QRegExp ipRegex("^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
+                "|^(([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:)|"
+                "([0-9A-Fa-f]{1,4}:){1,6}:|"
+                "([0-9A-Fa-f]{1,4}:){1,5}(:[0-9A-Fa-f]{1,4}){1,2}|"
+                "([0-9A-Fa-f]{1,4}:){1,4}(:[0-9A-Fa-f]{1,4}){1,3}|"
+                "([0-9A-Fa-f]{1,4}:){1,3}(:[0-9A-Fa-f]{1,4}){1,4}|"
+                "([0-9A-Fa-f]{1,4}:){1,2}(:[0-9A-Fa-f]{1,4}){1,5}|"
+                "[0-9A-Fa-f]{1,4}:((:[0-9A-Fa-f]{1,4}){1,6})|"
+                ":((:[0-9A-Fa-f]{1,4}){1,7}|:)|"
+                "fe80:(:[0-9A-Fa-f]{0,4}){0,4}%[0-9A-Za-z]{1,}|"
+                "::(ffff(:0{1,4}){0,1}:){0,1}"
+                "((25[0-5]|(2[0-4]|1{0,1}[0-9]|)[0-9])\\."
+                "){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]|)[0-9])|"
+                "([0-9A-Fa-f]{1,4}:){1,4}:"
+                "((25[0-5]|(2[0-4]|1{0,1}[0-9]|)[0-9])\\."
+                "){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]|)[0-9]))$", Qt::CaseInsensitive);
+
 DeviceConfig::DeviceConfig( QWidget *parent) :
     QDialog(parent),
     ui(new Ui::DeviceConfig)
@@ -228,6 +246,16 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     ui->treeWidget->setCurrentItem(ui->treeWidget->topLevelItem(0));
     char chnNameList[1024] = {0};
     wbGetDevNames(chnNameList,sizeof(chnNameList));
+
+
+    // IPv4 或 IPv6 地址的正则表达式
+    QRegExpValidator *ipValidator = new QRegExpValidator(ipRegex, ui->lineEdit_4);
+    ui->lineEdit_4->setValidator(ipValidator);
+    ui->lineEdit_2->setValidator(ipValidator);
+    ui->lineEdit->setValidator(ipValidator);
+
+    ui->ioCtrBox->setVisible(false);
+    ui->gateWayIpWidget->setVisible(false);
 }
 
 void DeviceConfig::showEvent(QShowEvent *event)
@@ -358,7 +386,8 @@ void DeviceConfig::on_btnSave_clicked()
     int ret = 0;
     QString curDevName = ui->groupBox_curDevice->title();
     ret = wbSaveUserConfig((char *)curDevName.toUtf8().constData());
-    qDebug() << __func__ << ret;
+    QString text=ret==SUCCESS?"Save config to device success!":"Save config fail!";
+    QMessageBox::information(this,"Info",text);
 }
 
 void DeviceConfig::on_btnRestore_clicked()
@@ -476,7 +505,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     cmd1.append(0x80);
     cmd1.append(0xcc);
     cmd1.append(data);
-
+    qDebug()<<"sz:"<<cmd1.size();
     constexpr wb_uint32_t ARRAY_LEN{128*1024};
     wb_uint8_t callbackArray1[ARRAY_LEN]{0};
     wb_uint32_t arrayLen1{ARRAY_LEN};
@@ -486,23 +515,23 @@ void DeviceConfig::on_btnLoadConfig_clicked()
                                         callbackArray1,
                                         &arrayLen1,
                                         2000)};
-    qDebug()<<"ret1:"<<ret1;
     if(ret1!=0)
     {
         QMessageBox::information(this,tr("Upload information"),tr("Invoke error!!!\nError code：%1").arg(ret1));
         return;
     }
     QByteArray resp1{(char*)callbackArray1,(int)arrayLen1};
-    qDebug()<<"resp1:"<<resp1.toHex(' ');
     resp1.chop(8);
     auto status{resp1.right(1)};
     if(status[0]!=(char)0x00)
     {
-        QMessageBox::information(this,tr("Upload information"),tr("Upload failed,data incorrect.\nError code：")+status.toHex());
+        QMessageBox::information(this,tr("Download information"),tr("Download failed,data incorrect.\nError code：")+status.toHex());
     }
-    resp1.chop(2);
-    resp1.remove(0,3);
-    qInfo()<<"arrayLen1:"<<arrayLen1;
+    else
+    {
+        QMessageBox::information(this,tr("Download information"),tr("Download success!"));
+
+    }
 }
 
 
@@ -550,6 +579,8 @@ void DeviceConfig::on_btnSaveConfig_clicked()
     file.write(resp0.data(),resp0.size());
     //qDebug()<<"writtend:"<<writtend;
     file.close();
+    QMessageBox::information(this,tr("Download information"),tr("Download paramit to file %1 success!").arg(fileName));
+
 }
 
 void DeviceConfig::on_cbFR1Controller_currentIndexChanged(int index)
@@ -680,7 +711,7 @@ void DeviceConfig::queryParentItemData(int pageIdx)
     case kEthSettings:
     {
         ui->stackedWidget->setCurrentIndex(IndexEthSettings);
-        ui->EthGroupBox->setEnabled(false);
+        ui->ethnetSet->setEnabled(false);
         break;
     }
 
@@ -741,16 +772,69 @@ void DeviceConfig::queryDeviceInfo()
     qInfo()<<"wbGetDevFirmware:"<<ret;
     ui->lblSoftwareVersion->setText(QString(firmwareVersion));
     ui->lblSerialNumber->setText(devName);
-    //ui->lblReleaseDate; 没有命令获取，待补充
-    emit sendCurname(devName);
 
     queryIpSetting();
     ui->groupBox_curDevice->setEnabled(true);
+
+    //获取DI/DO 的一些状态
+    wb_uint8_t modelName[128]={0};
+    wb_uint8_t sz=sizeof(modelName);
+    wbGetModelName(devName.toLatin1().data(),modelName,&sz);
+    QString modelStr((char*)modelName);
+    if(modelStr.contains("6220")||modelStr.contains("6200")){
+      ui->ioCtrBox->setVisible(true);
+      //第一路
+      wb_uint8_t outMode=false;
+      wbGetTriggerOutMode(devName.toLatin1().data(),0,&outMode);
+      ui->radioButton_2->setChecked(outMode);
+      ui->radioButton->setChecked(!outMode);
+      wb_uint16_t frequency=1;
+      wbGetPwmFrequency(devName.toLatin1().data(),0,&frequency);
+      ui->spinBox->setValue(frequency);
+      wbGetPwmDutyRadio(devName.toLatin1().data(),0,&outMode);
+      ui->spinBox_2->setValue(outMode);
+      wbGetTriggerOutState(devName.toLatin1().data(),0,&outMode);
+      ui->checkBox_2->setChecked(outMode==1);
+
+      //第二路
+      wbGetTriggerOutMode(devName.toLatin1().data(),1,&outMode);
+      ui->radioButton_4->setChecked(outMode);
+      ui->radioButton_3->setChecked(!outMode);
+      frequency=1;
+      wbGetPwmFrequency(devName.toLatin1().data(),1,&frequency);
+      ui->spinBox_4->setValue(frequency);
+      wbGetPwmDutyRadio(devName.toLatin1().data(),1,&outMode);
+      ui->spinBox_5->setValue(outMode);
+      wbGetTriggerOutState(devName.toLatin1().data(),1,&outMode);
+      ui->checkBox_3->setChecked(outMode==1);
+
+
+      //trigger in
+      outMode=false;
+      wbGetTrggerInEnable(devName.toLatin1().data(),&outMode);
+      ui->checkBox_4->setChecked(outMode);
+
+      wb_uint32_t sts=0;
+      wbReadTriggerInState(devName.toLatin1().data(),&sts);
+      ui->label_47->setText(sts&0x1?"On":"Off");
+      ui->label_75->setText(sts&0x02?"On":"Off");
+
+      auto lambda=[&](int value){
+        ui->label_47->setText(value&0x1?"On":"Off");
+        ui->label_75->setText(value&0x02?"On":"Off");
+      };
+      wbClearAllTriggerInStateChangeCallback();
+      wbSetDIInputChangeCallBackObj(devName.toLatin1().data(),std::bind(lambda,std::placeholders::_1));
+
+    }
+    else
+    {
+        ui->ioCtrBox->setVisible(false);
+    }
 }
 
 void DeviceConfig::queryIpSetting()
 {
-    ui->gpEthIPSettings->setEnabled(false);
     QString curDevName = ui->groupBox_curDevice->title();
     if (curDevName.isEmpty()) return;
 
@@ -770,66 +854,29 @@ void DeviceConfig::queryIpSetting()
     ui->le_subMaskSeg1->setText(QString::number((mask & 0x0000ff00) >> 8));
     ui->le_subMaskSeg0->setText(QString::number((mask & 0x000000ff)));
 
-    ui->le_defGateSeg3->setText(QString::number((gatework & 0xff000000) >> 24));
-    ui->le_defGateSeg2->setText(QString::number((gatework & 0x00ff0000) >> 16));
-    ui->le_defGateSeg1->setText(QString::number((gatework & 0x0000ff00) >> 8));
-    ui->le_defGateSeg0->setText(QString::number((gatework & 0x000000ff)));
-
-    unsigned short port = 0;
-    ret = wbGetUdpPort((const wb_int8_t *)curDevName.toUtf8().constData(),&port);
-    if(ret != SUCCESS) { if(ret != SUCCESS) qDebug() << __LINE__ << ret; return;}
-    ui->le_port->setText(QString::number(port));
-    ui->gpEthIPSettings->setEnabled(true);
     wb_int8_t tp;
     ret =wbGetDevType((char*)curDevName.toUtf8().constData(),&tp);
     if((TagDeviceType)tp==EthGateWay){
         showGateWaySettingItem();
-        //获取网关待测设备地址
-        char TestedIp[100];
-        wb_uint16_t len = 100;
-        ret = wbGetTestedDeviceIp((const wb_int8_t *)curDevName.toUtf8().constData(),TestedIp,len);
-        if(ret != SUCCESS)
+        //获取网关IPV6地址和网络位长度
+        char ipv6[256]={0};
+        char ipv6Mask=0;
+        ret=wbGetIPV6Address(curDevName.toUtf8().constData(),ipv6,256,&ipv6Mask);
+        if(ret==SUCCESS)
         {
-            if(ret != SUCCESS) qDebug() << __LINE__ << ret;
-            return;
+            ui->lineEdit_4->setText(QString(ipv6));
+            ui->spinBox_3->setValue(ipv6Mask);
         }
-        QString testAddress(TestedIp);
-        QStringList TestedIpSegments = testAddress.split(".");
-        if (TestedIpSegments.size() == 8) {
-            // 填充到 8 个 label 中
-            ui->le_TestIp1->setText(TestedIpSegments[0]);
-            ui->le_TestIp1_2->setText(TestedIpSegments[1]);
-            ui->le_TestIp1_3->setText(TestedIpSegments[2]);
-            ui->le_TestIp1_4->setText(TestedIpSegments[3]);
-            ui->lineMask->setText(TestedIpSegments[4]);
-            ui->lineMask_2->setText(TestedIpSegments[5]);
-            ui->lineMask_3->setText(TestedIpSegments[6]);
-            ui->lineMask_4->setText(TestedIpSegments[7]);
-        }
-
-        wb_int8_t mask;
-        ret = wbGetIPV6Address((const wb_int8_t *)curDevName.toUtf8().constData(),TestedIp,len,&mask);
-        ui->lineEdit_4->setText(QString(TestedIp).toUpper());
-        ui->lineEdit_5->setText(QString::number(mask));
-
-        wb_uint16_t id;
-        ret = wbGetVlanId((const wb_int8_t *)curDevName.toUtf8().constData(),&id);
-        ui->lineEdit_6->setText(QString::number(id));
-
-        ret = wbGetTestedDeviceIPV6Ip((const wb_int8_t *)curDevName.toUtf8().constData(),TestedIp,len,&mask);
-        ui->lineEdit_2->setText(QString(TestedIp).toUpper());
-        ui->lineEdit_3->setText(QString::number(mask));
-
     }
     else
     {
         hideGateWaySettingItem();
     }
+
 }
 
 void DeviceConfig::configureIpSetting()
 {
-    if(!ui->gpEthIPSettings->isEnabled()) return;
     const QString devName = ui->groupBox_curDevice->title();
     if(devName.isEmpty()) return;
 
@@ -844,55 +891,16 @@ void DeviceConfig::configureIpSetting()
     int mask1 = ui->le_subMaskSeg1->text().toInt();
     int mask0 = ui->le_subMaskSeg0->text().toInt();
     quint32 mask = ((mask3 << 24) + (mask2 << 16) + (mask1 << 8) + mask0);
-
-    int gateway3 = ui->le_defGateSeg3->text().toInt();
-    int gateway2 = ui->le_defGateSeg2->text().toInt();
-    int gateway1 = ui->le_defGateSeg1->text().toInt();
-    int gateway0 = ui->le_defGateSeg0->text().toInt();
-    quint32 gateway = ((gateway3 << 24) + (gateway2 << 16) + (gateway1 << 8) + gateway0);
-
-    int ret = 0;
-    ret = wbSetIpAddress(devName.toLatin1().data(),
+    wbSetIpAddress(devName.toLatin1().data(),
                          ip,
                          mask,
-                         gateway);
-    qDebug() << "setIp:" << ret;
-    quint16 port = ui->le_port->text().toUShort();
-    ret = wbSetUdpPort(devName.toLatin1().data(),
-                       port);
-    qDebug() << "setPort:" << ret;
-
+                         0);
     //设置待测网关地址
     wb_int8_t tp;
-    ret =wbGetDevType(devName.toUtf8().constData(),&tp);
-    if((TagDeviceType)tp==EthGateWay)
-    {
-        QString ipString = ui->le_TestIp1->text() + "."
-                + ui->le_TestIp1_2->text() + "."
-                + ui->le_TestIp1_3->text() + "."
-                + ui->le_TestIp1_4->text() + "."
-                + ui->lineMask->text() + "."
-                + ui->lineMask_2->text() + "."
-                + ui->lineMask_3->text() + "."
-                + ui->lineMask_4->text();
-        char testedIp[100] = {0};
-        strncpy(testedIp, qPrintable(ipString), sizeof(testedIp));
-        ret = wbSetTestedDeviceIp(devName.toLatin1().data(),testedIp);
-
-        ipString = ui->lineEdit_4->text();
-        wb_int8_t mask = ui->lineEdit_5->text().toInt();
-        memset(testedIp,0,sizeof (testedIp));
-        strncpy(testedIp,qPrintable(ipString), sizeof(testedIp));
-        ret = wbSetIPV6Address(devName.toLatin1().data(),testedIp,mask);
-
-        ipString = ui->lineEdit_2->text();
-        mask = ui->lineEdit_3->text().toInt();
-        memset(testedIp,0,sizeof (testedIp));
-        strncpy(testedIp,qPrintable(ipString), sizeof(testedIp));
-        ret = wbSetTestedDeviceIPV6Ip(devName.toLatin1().data(),testedIp,mask);
-
-        wb_uint16_t id = ui->checkBox->isChecked() ? ui->lineEdit_6->text().toInt() : 0;
-        ret = wbSetVlanId(devName.toLatin1().data(),id);
+    wbGetDevType(devName.toUtf8().constData(),&tp);
+    if((TagDeviceType)tp==EthGateWay){
+        //设置网关的IPV6地址
+        wbSetIPV6Address(devName.toLatin1().data(),ui->lineEdit_4->text().toLatin1().data(),ui->spinBox_3->value());
     }
 }
 
@@ -907,13 +915,6 @@ void DeviceConfig::initIpPage()
     ui->le_subMaskSeg1->setValidator(new QIntValidator(0, 255, this));
     ui->le_subMaskSeg2->setValidator(new QIntValidator(0, 255, this));
     ui->le_subMaskSeg3->setValidator(new QIntValidator(0, 255, this));
-
-    ui->le_defGateSeg0->setValidator(new QIntValidator(0, 255, this));
-    ui->le_defGateSeg1->setValidator(new QIntValidator(0, 255, this));
-    ui->le_defGateSeg2->setValidator(new QIntValidator(0, 255, this));
-    ui->le_defGateSeg3->setValidator(new QIntValidator(0, 255, this));
-
-    ui->le_port->setValidator(new QIntValidator(0, 65535, this));
 }
 
 void DeviceConfig::queryLinCyclicMesssage(int index)
@@ -2405,7 +2406,7 @@ QVector<QString> DeviceConfig::queryFxrCfHelper(const QString &rChnName,bool isM
     cmd2.append(0x01);
 
     quint8 response[1024] = {0};
-    quint16 responseLen = 1024;
+    quint32 responseLen = 1024;
     int ret = 0;
     //两次分别返回长度：33和41,两次的参数分别24，25
     ret = wbSendChnSetCmdWaitResponse(rChnName.toLatin1().data(),
@@ -2539,7 +2540,7 @@ QString DeviceConfig::getFxrControllerText(const QString &vChnName,bool isMaster
     }
     cmd.append(0x13);
     quint8 response[1024] = {0};
-    quint16 responseLen = 1024;
+    quint32 responseLen = 1024;
     ret = wbSendChnSetCmdWaitResponse(rChnName.toLatin1().data(),
                                       (quint8*)cmd.data(),
                                       cmd.size(),
@@ -2614,167 +2615,132 @@ void DeviceConfig::enableTheseCanFdWidget(bool enable)
 }
 
 void DeviceConfig::queryEthSettings(int chnIdx)
-{
+{    
     const QString vChnName = QString("Ethernet-%1").arg(chnIdx);
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
-    ui->EthGroupBox->setEnabled(false);
-    ui->EthGroupBox->setTitle(vChnName);
+    ui->ethnetSet->setTitle(vChnName);
+    ui->ethnetSet->setEnabled(!rChnName.isEmpty());
     if(rChnName.isEmpty()) return;
-    ui->EthGroupBox->setEnabled(true);
-    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ <<rChnName;
-
-    int ret = 0;
+    //获取网关待测设备地址
+    wb_int32_t ip ,mask;
+    int ret = wbGetTargetEcuIpv4(rChnName.toLatin1().constData(),&ip,&mask);
+    if(ret != SUCCESS)
     {
-        //获取 Lan ip地址
-        char ip[20];
-        wb_uint16_t len = 20;
-        ret = wbGetEthChnLanIp(rChnName.toLatin1().data(),ip,len);
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ip;
-        if(ret != SUCCESS)
-        {
-            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+        if(ret != SUCCESS) qDebug() << __LINE__ << ret;
+        return;
+    }
+    QByteArray iparr;
+    iparr.resize(4);
+    memcpy(iparr.data(),&ip,4);
+    ui->le_TestIp1->setText(QString::number((wb_uint8_t)iparr[0]));
+    ui->le_TestIp1_2->setText(QString::number((wb_uint8_t)iparr[1]));
+    ui->le_TestIp1_3->setText(QString::number((wb_uint8_t)iparr[2]));
+    ui->le_TestIp1_4->setText(QString::number((wb_uint8_t)iparr[3]));
 
+    memcpy(iparr.data(),&mask,4);
+    ui->lineMask->setText(QString::number((wb_uint8_t)iparr[0]));
+    ui->lineMask_2->setText(QString::number((wb_uint8_t)iparr[1]));
+    ui->lineMask_3->setText(QString::number((wb_uint8_t)iparr[2]));
+    ui->lineMask_4->setText(QString::number((wb_uint8_t)iparr[3]));
+
+    //获取ECUIPV6地址
+    char ipv6[128]={0};
+    wb_int8_t v6mask=0;
+    ret=wbGetTargetEcuIpv6(rChnName.toLatin1().constData(),ipv6,128,&v6mask);
+    if(ret!=SUCCESS)
+        return;
+    ui->lineEdit_2->setText(QString(ipv6));
+    ui->spinBox_6->setValue(v6mask);
+
+    //获取接口的IP地址
+    memset(ipv6,0,128);
+    ret=wbGetEthChnLanIpv4(rChnName.toLatin1().constData(),ipv6,128);
+    if(ret!=SUCCESS)
+        return;
+    QStringList ipParts = QString(ipv6).split(".");
+
+    if (ipParts.size() == 4) {
+        // 填充到 4 个 label 中
+        ui->lineIp->setText(ipParts[0]);
+        ui->lineIp_2->setText(ipParts[1]);
+        ui->lineIp_3->setText(ipParts[2]);
+        ui->lineIp_4->setText(ipParts[3]);
+    }
+    ret=wbGetEthChnLanIpv6(rChnName.toLatin1().constData(),ipv6,128);
+    if(ret!=SUCCESS)
+        return;
+    ui->lineEdit->setText(QString(ipv6));
+    //获取VLAN
+    wb_uint16_t vlanId=0;
+    ret=wbGetEcuVlanId(rChnName.toLatin1().constData(),&vlanId);
+    if(ret!=SUCCESS)
+        return;
+    ui->spinBox_7->setValue(vlanId);
+
+    //读取PHY setting
+    //获取eth mode,speed,MasterOrSlave
+    wb_int8_t selfNegotiating = 0;
+    wb_int8_t speed = 0;
+    wb_int8_t mode = 0;
+    ret=wbGetEthChnMode(rChnName.toLatin1().data(),&selfNegotiating,&speed,&mode);
+    if(ret != SUCCESS)
+    {
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+
+    }else{
+        if(selfNegotiating)
+        {
+            ui->selfNegotiatingCheck->setChecked(true);
+            ui->radioButton_5->setChecked(false);
+            ui->comboBox->setEnabled(false);
+            ui->comboBox_3->setEnabled(false);
         }else{
-            QString ipString(ip);
-            QStringList ipParts = ipString.split(".");
-
-            if (ipParts.size() == 4) {
-                // 填充到 4 个 label 中
-                ui->lineIp->setText(ipParts[0]);
-                ui->lineIp_2->setText(ipParts[1]);
-                ui->lineIp_3->setText(ipParts[2]);
-                ui->lineIp_4->setText(ipParts[3]);
-            }
+            ui->selfNegotiatingCheck->setChecked(false);
+            ui->radioButton_5->setChecked(true);
+            ui->comboBox->setEnabled(true);
+            ui->comboBox_3->setEnabled(true);
         }
+        ui->comboBox_3->setCurrentIndex(speed);
+        ui->comboBox->setCurrentIndex(mode);
     }
 
-    //    {
-    //        //获取 lanMac 地址
-    //        char mac[30];
-    //        wb_uint16_t len = 30;
-    //        wbGetEthChnLanMacAddr(rChnName.toLatin1().data(),mac,len);
-    //        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << mac;
-    //        if(ret != SUCCESS)
-    //        {
-    //            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
-
-    //        }else{
-    //            QString macString(mac);
-    //            QStringList macParts = macString.split(".");
-
-    //            if (macParts.size() == 6) {
-    //                // 填充到 6 个 label 中
-    //                ui->lineMac->setText(macParts[0]);
-    //                ui->lineMac_2->setText(macParts[1]);
-    //                ui->lineMac_3->setText(macParts[2]);
-    //                ui->lineMac_4->setText(macParts[3]);
-    //                ui->lineMac_5->setText(macParts[4]);
-    //                ui->lineMac_6->setText(macParts[5]);
-    //            }
-    //        }
-    //    }
-
-    {
-        //获取eth mode,speed,MasterOrSlave
-        wb_int8_t selfNegotiating = 0;
-        wb_int8_t speed = 0;
-        wb_int8_t mode = 0;
-        wbGetEthChnMode(rChnName.toLatin1().data(),&selfNegotiating,&speed,&mode);
-        if(ret != SUCCESS)
-        {
-            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
-
-        }else{
-            if(selfNegotiating)
-            {
-                ui->selfNegotiatingCheck->setChecked(true);
-                ui->comboBox->setEnabled(false);
-                ui->comboBox_3->setEnabled(false);
-            }else{
-                ui->selfNegotiatingCheck->setChecked(false);
-                ui->comboBox->setEnabled(true);
-                ui->comboBox_3->setEnabled(true);
-            }
-            ui->comboBox_3->setCurrentIndex(speed);
-            ui->comboBox->setCurrentIndex(mode);
-        }
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << (int)selfNegotiating;
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << (int)speed;
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << (int)mode;
-    }
-
-    //获取eth ipv6地址
-    {
-        char TestedIp[100];
-        wb_uint16_t len = 100;
-        ret = wbGetEthIPV6Address(rChnName.toLatin1().data(),TestedIp,len);
-        if(ret != SUCCESS)
-        {
-            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
-        }else
-        {
-            ui->lineEdit->setText(QString(TestedIp).toUpper());
-        }
-    }
 }
 
 void DeviceConfig::configureEthSettings()
 {
-    if(!ui->EthGroupBox->isEnabled()) return;
-    const QString vChnName = ui->EthGroupBox->title();
+    if(!ui->ethnetSet->isEnabled()) return;
+    const QString vChnName = ui->ethnetSet->title();
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
+    QString ipString = ui->le_TestIp1->text() + "."
+            + ui->le_TestIp1_2->text() + "."
+            + ui->le_TestIp1_3->text() + "."
+            + ui->le_TestIp1_4->text();
+    QString maskString=
+            ui->lineMask->text() + "."
+            + ui->lineMask_2->text() + "."
+            + ui->lineMask_3->text() + "."
+            + ui->lineMask_4->text();
+    int ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(),ipString.toLatin1().data(),maskString.toLatin1().data());
+    //设置IPv6地址
+    ret=wbSetTargetEcuIpv6(rChnName.toLatin1().data(),ui->lineEdit_2->text().toLatin1().data(),ui->spinBox_6->value());
+    //设置Interface
+    ipString = ui->lineIp->text() + "."
+            + ui->lineIp_2->text() + "."
+            + ui->lineIp_3->text() + "."
+            + ui->lineIp_4->text();
+    ret=wbSetEthChnLanIpv4(rChnName.toLatin1().data(),ipString.toLatin1().data());
+    ret=wbSetEthChnLanIpv6(rChnName.toLatin1().data(),ui->lineEdit->text().toLatin1().data());
 
-    int ret = 0;
-    {
-        //设置 Lan Ip 地址
-        QString ipString = ui->lineIp->text() + "."
-                + ui->lineIp_2->text() + "."
-                + ui->lineIp_3->text() + "."
-                + ui->lineIp_4->text();
-        char ip[20];
-        strncpy(ip, qPrintable(ipString), sizeof(ip));
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ <<rChnName;
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ip;
-        ret = wbSetEthChnLanIp(rChnName.toLatin1().data(),ip);
-        if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
-    }
+    //设置VLAN
+    ret=wbSetEcuVlanId(rChnName.toLatin1().data(),ui->spinBox_7->value());
 
+    //设置PHY
+    wb_int8_t selfNegotiating = ui->selfNegotiatingCheck->isChecked()? 1:0;
+    wb_int8_t speed = ui->comboBox_3->currentIndex();
+    wb_int8_t mode = ui->comboBox->currentIndex();
+    ret = wbSetEthChnMode(rChnName.toLatin1().data(),selfNegotiating,speed,mode);
 
-    //    {
-    //        //设置LanMac地址
-    //        QString macString = ui->lineMac->text() + "."
-    //                            + ui->lineMac_2->text() + "."
-    //                            + ui->lineMac_3->text() + "."
-    //                            + ui->lineMac_4->text() + "."
-    //                            + ui->lineMac_5->text() + "."
-    //                            + ui->lineMac_6->text();
-    //        char mac[30];
-    //        strncpy(mac, qPrintable(macString), sizeof(mac));
-    //        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << mac;
-    //        ret = wbSetEthChnLanMacAddr(rChnName.toLatin1().data(),mac);
-    //        if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
-    //    }
-
-    {
-        //设置模式
-        wb_int8_t selfNegotiating = ui->selfNegotiatingCheck->isChecked()? 1:0;
-        wb_int8_t speed = ui->comboBox_3->currentIndex();
-        wb_int8_t mode = ui->comboBox->currentIndex();
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << (int)selfNegotiating;
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << (int)speed;
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << (int)mode;
-        ret = wbSetEthChnMode(rChnName.toLatin1().data(),selfNegotiating,speed,mode);
-        if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
-    }
-
-    {
-        char testedIp[100] = {0};
-        QString ipString =  ui->lineEdit->text();
-        strncpy(testedIp,qPrintable(ipString), sizeof(testedIp));
-        ret = wbSetEthIPV6Address(rChnName.toLatin1().data(),testedIp);
-        if(ret != SUCCESS) qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
-    }
 }
 
 void DeviceConfig::onCanNumChange(int num)
@@ -3095,64 +3061,55 @@ void DeviceConfig::on_pushButton_clearCanIdList_clicked()
 
 void DeviceConfig::on_comboBox_canType_currentIndexChanged(int index)
 {
-    if(ui->comboBox_canType->currentText().isEmpty())
-        return;
+    ui->IdFilterBox->setTitle(ui->comboBox_canType->currentText());
     if(ui->comboBox_canType->currentIndex()==0)
     {
         ui->label_9->setEnabled(false);
         ui->label_10->setEnabled(false);
         ui->label_11->setEnabled(false);
-        ui->stackedWidget_filterType->setEnabled(false);
+        ui->IdFilterBox->setEnabled(false);
         ui->comboBox_canProtocol->setEnabled(false);
         ui->comboBox_canMode->setEnabled(false);
         ui->comboBox_canDirection->setEnabled(false);
+        ui->stackedWidget_2->setCurrentIndex(0);
         return;
     }
-    else if(!ui->stackedWidget_filterType->isEnabled())
+    else
     {
         ui->label_9->setEnabled(true);
         ui->label_10->setEnabled(true);
         ui->label_11->setEnabled(true);
-        ui->stackedWidget_filterType->setEnabled(true);
+        ui->IdFilterBox->setEnabled(true);
+
         ui->comboBox_canProtocol->setEnabled(true);
         ui->comboBox_canMode->setEnabled(true);
         ui->comboBox_canDirection->setEnabled(true);
+        ui->stackedWidget_2->setCurrentIndex(index-1);
     }
-    ui->stackedWidget_filterType->setCurrentIndex(index-1);
-    if(ui->comboBox_canMode->currentText()=="")
-        ui->comboBox_canMode->setCurrentIndex(0);
-    if(ui->comboBox_canDirection->currentText()=="")
-        ui->comboBox_canDirection->setCurrentIndex(0);
-    if(ui->comboBox_canProtocol->currentText()=="")
-        ui->comboBox_canProtocol->setCurrentIndex(0);
 }
 
 void DeviceConfig::on_comboBox_linType_currentIndexChanged(int index)
 {
-    if(ui->comboBox_linType->currentText().isEmpty())
-        return;
+    ui->linidfilterBox->setTitle(ui->comboBox_linType->currentText());
     if(ui->comboBox_linType->currentIndex()==0)
     {
         ui->label_17->setEnabled(false);
         ui->label_19->setEnabled(false);
-        ui->stackedWidget_linFilterType->setEnabled(false);
+        ui->linidfilterBox->setEnabled(false);
         ui->comboBox_linMode->setEnabled(false);
         ui->comboBox_linDirection->setEnabled(false);
+        ui->stackedWidget_3->setCurrentIndex(0);
         return;
     }
-    else if(!ui->stackedWidget_linFilterType->isEnabled())
+    else
     {
         ui->label_17->setEnabled(true);
         ui->label_19->setEnabled(true);
-        ui->stackedWidget_linFilterType->setEnabled(true);
+        ui->linidfilterBox->setEnabled(true);
         ui->comboBox_linMode->setEnabled(true);
         ui->comboBox_linDirection->setEnabled(true);
+        ui->stackedWidget_3->setCurrentIndex(index-1);
     }
-    ui->stackedWidget_linFilterType->setCurrentIndex(index-1);
-    if(ui->comboBox_linMode->currentText()=="")
-        ui->comboBox_linMode->setCurrentIndex(0);
-    if(ui->comboBox_linDirection->currentText()=="")
-        ui->comboBox_linDirection->setCurrentIndex(0);
 
 }
 
@@ -3220,108 +3177,74 @@ void DeviceConfig::clearSamplePointText(bool isCanfd)
     ui->leCan1BtBrp->clear();
 }
 
-void DeviceConfig::on_selfNegotiatingCheck_clicked()
-{
-    bool isChecked = ui->selfNegotiatingCheck->isChecked();
-
-    if (isChecked) {
-        ui->comboBox->setEnabled(false);
-        ui->comboBox_3->setEnabled(false);
-    } else {
-        ui->comboBox->setEnabled(true);
-        ui->comboBox_3->setEnabled(true);
-    }
-}
-
 void DeviceConfig::showGateWaySettingItem()
 {
-    ui->groupBox_6->show();
-    ui->label_35->show();
-    ui->label_36->show();
-    ui->lineEdit_4->show();
-    ui->lineEdit_5->show();
-
-    // IPv4 或 IPv6 地址的正则表达式
-    // 复合正则表达式支持 IPv4 和 IPv6 地址格式，包括 IPv6 缩写形式
-    QRegExp ipRegex("^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
-                    "|^(([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:)|"
-                    "([0-9A-Fa-f]{1,4}:){1,6}:|"
-                    "([0-9A-Fa-f]{1,4}:){1,5}(:[0-9A-Fa-f]{1,4}){1,2}|"
-                    "([0-9A-Fa-f]{1,4}:){1,4}(:[0-9A-Fa-f]{1,4}){1,3}|"
-                    "([0-9A-Fa-f]{1,4}:){1,3}(:[0-9A-Fa-f]{1,4}){1,4}|"
-                    "([0-9A-Fa-f]{1,4}:){1,2}(:[0-9A-Fa-f]{1,4}){1,5}|"
-                    "[0-9A-Fa-f]{1,4}:((:[0-9A-Fa-f]{1,4}){1,6})|"
-                    ":((:[0-9A-Fa-f]{1,4}){1,7}|:)|"
-                    "fe80:(:[0-9A-Fa-f]{0,4}){0,4}%[0-9A-Za-z]{1,}|"
-                    "::(ffff(:0{1,4}){0,1}:){0,1}"
-                    "((25[0-5]|(2[0-4]|1{0,1}[0-9]|)[0-9])\\."
-                    "){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]|)[0-9])|"
-                    "([0-9A-Fa-f]{1,4}:){1,4}:"
-                    "((25[0-5]|(2[0-4]|1{0,1}[0-9]|)[0-9])\\."
-                    "){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]|)[0-9]))$", Qt::CaseInsensitive);
-
-    QRegExpValidator *ipValidator = new QRegExpValidator(ipRegex, ui->lineEdit_4);
-    ui->lineEdit_4->setValidator(ipValidator);
-    ui->lineEdit_2->setValidator(ipValidator);
-    ui->lineEdit->setValidator(ipValidator);
-
-
-    //vlan id 范围 0-fff
-    QRegExp hexRegExp("^[0-9A-Fa-f]{1,3}$");
-    QRegExpValidator *ipValidator1 = new QRegExpValidator(ipRegex, ui->lineEdit_6);
-    ui->lineEdit_6->setValidator(ipValidator1);
-
-    QObject::connect(ui->lineEdit_6, &QLineEdit::textChanged, [this]() {
-        QString text = ui->lineEdit_6->text();
-        bool ok;
-        int value = text.toInt(&ok, 16); // 以十六进制方式转换
-        if (ok && (value < 0 || value > 0xFFF)) {
-            ui->lineEdit_6->clear();
-        }
-    });
-
-    ui->lineEdit_6->setEnabled(false);
-
-    //mask 范围 0-128
-    QIntValidator *intValidator = new QIntValidator(0, 128, ui->lineEdit_5);
-    ui->lineEdit_5->setValidator(intValidator);
-    ui->lineEdit_3->setValidator(intValidator);
-
-    QObject::connect(ui->lineEdit_5, &QLineEdit::textChanged, [this]() {
-        QString text = ui->lineEdit_5->text();
-        bool ok;
-        int value = text.toInt(&ok);
-        if (ok && (value < 0 || value > 128)) {
-            // 如果转换成功但值超出范围，则清空输入
-            ui->lineEdit_5->clear();
-        }
-    });
-
-    QObject::connect(ui->lineEdit_3, &QLineEdit::textChanged, [this]() {
-        QString text = ui->lineEdit_3->text();
-        bool ok;
-        int value = text.toInt(&ok); // 以十进制方式转换
-        if (ok && (value < 0 || value > 128)) {
-            // 如果转换成功但值超出范围，则清空输入
-            ui->lineEdit_3->clear();
-        }
-    });
+    ui->gateWayIpWidget->show();
 }
 
 void DeviceConfig::hideGateWaySettingItem()
 {
-     ui->groupBox_6->hide();
-     ui->label_35->hide();
-     ui->label_36->hide();
-     ui->lineEdit_4->hide();
-     ui->lineEdit_5->hide();
-
+    ui->gateWayIpWidget->hide();
 }
 
 void DeviceConfig::on_checkBox_clicked(bool checked)
 {
-    ui->lineEdit_6->setEnabled(checked);
+    ui->spinBox_7->setEnabled(checked);
 
     //不勾选默认为0
-    if(! checked) ui->lineEdit_6->setText("0");
+    if(! checked) ui->spinBox_7->setValue(0);
+}
+
+void DeviceConfig::on_radioButton_2_toggled(bool checked)
+{
+    const QString devName =ui->groupBox_curDevice->title();
+    wbSetTriggerOutMode(devName.toLatin1().data(),0,checked);
+}
+
+void DeviceConfig::on_spinBox_valueChanged(int arg1)
+{
+    const QString devName =ui->groupBox_curDevice->title();
+    wbSetPwmFrequency(devName.toLatin1().data(),0,arg1);
+}
+
+void DeviceConfig::on_spinBox_2_valueChanged(int arg1)
+{
+    const QString devName =ui->groupBox_curDevice->title();
+    wbSetPwmDutyRadio(devName.toLatin1().data(),0,arg1);
+}
+
+void DeviceConfig::on_checkBox_2_clicked(bool checked)
+{
+    const QString devName =ui->groupBox_curDevice->title();
+    wbTriggerOut(devName.toLatin1().data(),0,checked);
+}
+
+void DeviceConfig::on_radioButton_4_toggled(bool checked)
+{
+    const QString devName =ui->groupBox_curDevice->title();
+    wbSetTriggerOutMode(devName.toLatin1().data(),1,checked);
+}
+
+void DeviceConfig::on_spinBox_4_valueChanged(int arg1)
+{
+    const QString devName =ui->groupBox_curDevice->title();
+    wbSetPwmFrequency(devName.toLatin1().data(),1,arg1);
+}
+
+void DeviceConfig::on_spinBox_5_valueChanged(int arg1)
+{
+    const QString devName =ui->groupBox_curDevice->title();
+    wbSetPwmDutyRadio(devName.toLatin1().data(),1,arg1);
+}
+
+void DeviceConfig::on_checkBox_3_clicked(bool checked)
+{
+    const QString devName =ui->groupBox_curDevice->title();
+    wbTriggerOut(devName.toLatin1().data(),1,checked);
+}
+
+void DeviceConfig::on_checkBox_4_clicked(bool checked)
+{
+    const QString devName =ui->groupBox_curDevice->title();
+    wbSetTrggerInEnable(devName.toLatin1().data(),checked);
 }

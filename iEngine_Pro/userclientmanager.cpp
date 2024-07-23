@@ -2,12 +2,26 @@
 #include "QsLog.h"
 #include <QThread>
 #include "canconnmanager.h"
+#include <QApplication>
+constexpr int maxMsgExisteSize=21000;
+constexpr int deleteSize=1000;
 
 UserClientManager::UserClientManager(QObject *parent)
     : QObject{parent}
 {
     qRegisterMetaType<QAbstractSocket::SocketError>();
 
+    //每2分钟检查一次申请的队列
+    thowAwayMsg.resize(deleteSize);
+    checkMsgExisteTimer=new QTimer(this);
+    checkMsgExisteTimer->callOnTimeout(this,[&]()
+    {
+      if(MsgExiste.size_approx()>maxMsgExisteSize)
+      {
+        MsgExiste.try_dequeue_bulk(thowAwayMsg.begin(),deleteSize);
+      }
+    });
+    checkMsgExisteTimer->start(2000);
 }
 
 UserClientManager::~UserClientManager()
@@ -72,14 +86,6 @@ void UserClientManager::recievedFrameFromDev(PLPChMessage msgList)
 
 void UserClientManager::recieveCommnadAnswerFromDev(PChMessage msg)
 {
-    /// @date: 2024.04.07 change by name
-    /// @brief:修改算法
-    // if(userClientList.find(msg->userid)==userClientList.end())
-    //     return;
-    // auto cl=userClientList.at(msg->userid);
-    // if(cl)
-    //     cl->sendFrameToUser(msg);
-    //改为
     auto  cl=userClientList[msg->userid];
     if(cl)
        cl->sendFrameToUser(msg);
@@ -87,6 +93,9 @@ void UserClientManager::recieveCommnadAnswerFromDev(PChMessage msg)
 
 void UserClientManager::finishWork()
 {
+    checkMsgExisteTimer->stop();
+    checkMsgExisteTimer->deleteLater();
+    checkMsgExisteTimer=nullptr;
     auto iter=userClientList.begin();
     for(;iter!=userClientList.end();)//在遍历中删除元素
     {
@@ -114,8 +123,32 @@ void UserClientManager::removeLinkPort(const QList<PortClient> po)
     emit reFreshPortConnectState();
 }
 
+void UserClientManager::rxDevDIPortData(const QString& devname, const PByteArr &data)
+{
+   for(auto iter=userClientList.begin();iter!=userClientList.end();iter++)
+   {
+       PChMessage msg;
+       if(Q_LIKELY(USERMANAGER->tryGetMsg(msg)))
+       {
+           msg->name=devname;
+           msg->data=*data;
+           msg->isPortData=false;
+       }
+       else
+       {
+           msg=std::make_shared<ChMessage>(0,devname,*data);
+           msg->isPortData=false;
+       }
+
+       iter->second->sendFrameToUser(msg);
+   }
+
+}
+
 void UserClientManager::userClientDisconnect(qintptr id)
 {
+    if(userClientList.find(id)==userClientList.end())
+        return;
     QMetaObject::invokeMethod(userClientList[id],"quit");
     userClientList.erase(id);
 }
