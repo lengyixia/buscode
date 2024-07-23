@@ -420,10 +420,12 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             m_isMousePress = true;
         }
     }
+    sabug<<"m_hasMenu:"<<m_hasMenu;
     if(event->button()==Qt::RightButton&&(!m_hasMenu))
     {
-        QMenu menu;
+        sabug<<"m_hasMenu:"<<m_hasMenu;
         m_hasMenu=true;
+        QMenu menu;
         menu.addAction(tr("Configure"),[&]()
         {
             if(m_editor==nullptr)
@@ -451,21 +453,28 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
 
             auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the selected module. Please operate with caution."),btnNames);
+            sabug<<"ret:"<<ret;
             if(ret == ButtonValue::Yes){
                 emit sigRemoveItem(this);
                 this->deleteLater();
             }
+            else
+            {
+                QTimer::singleShot(10,[&](){m_hasMenu=false;});
+            }
         });
-//        if(menu.exec(QCursor::pos())==nullptr)
-//        {
-//            m_hasMenu=false;
-//        }
-        // 执行菜单并在菜单关闭后重置 m_hasMenu 标志位(jyq)
-        connect(&menu, &QMenu::aboutToHide, [&]() {
+        if(menu.exec(QCursor::pos())==nullptr)
+        {
             m_hasMenu = false;
-        });
 
-        menu.exec(QCursor::pos());
+        }
+
+//        // 执行菜单并在菜单关闭后重置 m_hasMenu 标志位(jyq)
+//        connect(&menu, &QMenu::aboutToHide, [&]() {
+//            m_hasMenu = false;
+//        });
+
+//        menu.exec(QCursor::pos());
     }
     return QFrame::mousePressEvent(event);//不能写
 }
