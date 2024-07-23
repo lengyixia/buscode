@@ -88,6 +88,8 @@ WB_SHARED_EXPORT int    wbGetLastDeviceErrorCode(wb_uint8_t *errorH, wb_uint8_t*
  * */
 WB_SHARED_EXPORT int    wbGetAvaliableChns(wb_int8_t *Chns, wb_uint16_t len);
 
+WB_SHARED_EXPORT int    wbGetDeviceNameByChn(wb_int8_t *ChnName, wb_int8_t* DevName,wb_uint8_t devNameLen);
+
 /*!
  *  Set the callback function that actively notifies when the bus port changes, and users can set it according to their needs.
  * \param@in callback: @in a pointer of a callback

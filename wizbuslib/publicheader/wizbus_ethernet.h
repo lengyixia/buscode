@@ -37,7 +37,7 @@ WB_SHARED_EXPORT int wbGetEthChnMode(const wb_int8_t *chnName,wb_int8_t* selfNeg
 /**
  * @brief set guard tested ECU's ip. this function is only used for Device Guard.
  * @param devName
- * @param ip
+ * @param ip ，like "192.168.1.1"
  * @return Function execution result，see wizbus_error.h defined.
  */
 WB_SHARED_EXPORT int  wbSetTargetEcuIpv4(const wb_int8_t *chnName,
@@ -49,6 +49,15 @@ WB_SHARED_EXPORT int  wbGetTargetEcuIpv4(const wb_int8_t *chnName,
                                           wb_int32_t* mask
                                           );
 
+/**
+ * @brief wbSetTesterIpToDevice
+ * @param chnName
+ * @param ip,like "192.168.1.1"
+ * @return
+ */
+WB_SHARED_EXPORT int  wbSetTesterIpToDevice(const wb_int8_t *chnName,
+                                         wb_int8_t* ip
+                                         );
 
 //IPV6 setting
 WB_SHARED_EXPORT int  wbSetTargetEcuIpv6(const wb_int8_t *chnName,
