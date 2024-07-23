@@ -1,5 +1,6 @@
 #include "MediaPlayer.h"
 #include"lasaLog.h"
+#include"panelsiganaldisplaydialog.h"
 #include<QMediaPlaylist>
 #include<QDir>
 #include<QFileDialog>
@@ -21,8 +22,7 @@ MediaPlayer::MediaPlayer(QWidget *parent) :
 
     initApp();
     m_player = new QMediaPlayer{this};
-    m_player->setVolume(m_volume);
-    ui->horizontalSlider_volume->setValue(m_volume);
+    setVolume(m_volume);
 
     m_player->setVideoOutput(ui->videoWidget);
 
@@ -76,11 +76,85 @@ void MediaPlayer::setTextColor(const QColor &color)
 void MediaPlayer::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
+    //播放暂停信号参数
+    signalInfo tmp;
+    tmp.reset();
+    tmp.m_sigName=attri->getAttriValue("playSignal").toString();
+    tmp.m_vname=attri->getAttriValue("playSignalChnName").toString();
+    tmp.m_msgId=attri->getAttriValue("playSignalID").toUInt();
+    m_playSig.reset();
+    AppSingleton<PanelSiganalDisplayDialog>::instance().fillSignalInfo(m_playSig,tmp.m_vname,tmp.m_sigName,tmp.m_msgId);
+    if(!m_playSig.m_sigName.isEmpty())
+    {
+        //m_sig.printSignalInfo();
+        //updateAppearanceBySignal(m_playSig);
+    }
+    else
+    {
+        sawarn<<"get signal from db failed.";
+    }
+    //上下一曲信号参数
+    tmp.reset();
+    tmp.m_sigName=attri->getAttriValue("nextSignal").toString();
+    tmp.m_vname=attri->getAttriValue("nextSignalChnName").toString();
+    tmp.m_msgId=attri->getAttriValue("nextSignalID").toUInt();
+    m_nextSig.reset();
+    AppSingleton<PanelSiganalDisplayDialog>::instance().fillSignalInfo(m_nextSig,tmp.m_vname,tmp.m_sigName,tmp.m_msgId);
+    if(!m_nextSig.m_sigName.isEmpty())
+    {
+        //m_sig.printSignalInfo();
+        //updateAppearanceBySignal(m_playSig);
+    }
+    else
+    {
+        sawarn<<"get signal from db failed.";
+    }
+
+    //音量信号参数
+    tmp.reset();
+    tmp.m_sigName=attri->getAttriValue("volumeSignal").toString();
+    tmp.m_vname=attri->getAttriValue("volumeSignalChnName").toString();
+    tmp.m_msgId=attri->getAttriValue("volumeSignalID").toUInt();
+    m_volumeSig.reset();
+    AppSingleton<PanelSiganalDisplayDialog>::instance().fillSignalInfo(m_volumeSig,tmp.m_vname,tmp.m_sigName,tmp.m_msgId);
+    if(!m_volumeSig.m_sigName.isEmpty())
+    {
+        //m_sig.printSignalInfo();
+        //updateAppearanceBySignal(m_playSig);
+    }
+    else
+    {
+        sawarn<<"get signal from db failed.";
+    }
+
+    setPlayValue(attri->getAttriValue("playValue").toInt());
+    setPauseValue(attri->getAttriValue("pauseValue").toInt());
+    setNextValue(attri->getAttriValue("nextValue").toInt());
+    setPreviousValue(attri->getAttriValue("previousValue").toInt());
+    setVolume(attri->getAttriValue("curVolume").toInt());
 }
 
 void MediaPlayer::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
+    //信号参数
+    attri->setAttribute("playSignal",m_playSig.m_sigName);
+    attri->setAttribute("playSignalChnName",m_playSig.m_vname);
+    attri->setAttribute("playSignalID",m_playSig.m_msgId);
+    //信号参数
+    attri->setAttribute("nextSignal",m_nextSig.m_sigName);
+    attri->setAttribute("nextSignalChnName",m_nextSig.m_vname);
+    attri->setAttribute("nextSignalID",m_nextSig.m_msgId);
+    //信号参数
+    attri->setAttribute("volumeSignal",m_volumeSig.m_sigName);
+    attri->setAttribute("volumeSignalChnName",m_volumeSig.m_vname);
+    attri->setAttribute("volumeSignalID",m_volumeSig.m_msgId);
+
+    attri->setAttribute("playValue",m_playValue);
+    attri->setAttribute("pauseValue",m_pauseValue);
+    attri->setAttribute("nextValue",m_nextValue);
+    attri->setAttribute("previousValue",m_previousValue);
+    attri->setAttribute("curVolume",m_volume);
 }
 
 void MediaPlayer::setPlayList()
@@ -213,7 +287,7 @@ void MediaPlayer::updateAppearanceBySignal(const signalInfo &signal)
 
 void MediaPlayer::setvalue(const SigValueInfo &value)
 {
-   //sabug<<m_mediaSignalName<<"value.phyValue:"<<value.phyValue;
+    //sabug<<m_mediaSignalName<<"value.phyValue:"<<value.phyValue;
     if(m_mediaSignalName.isEmpty())
         return;
     if(m_mediaSignalName==m_playSig.m_sigName)//播放/暂停
@@ -301,8 +375,7 @@ void MediaPlayer::setvalue(const SigValueInfo &value)
         {
             m_lastVolumeValue=value.phyValue;
             m_volume=(int)(((double)m_lastVolumeValue/m_volumeSig.m_maxPhyValue)*ui->horizontalSlider_volume->maximum());
-            m_player->setVolume(m_volume);
-            ui->horizontalSlider_volume->setValue(m_volume);
+            setVolume(m_volume);
             return;
         }
     }
@@ -310,6 +383,12 @@ void MediaPlayer::setvalue(const SigValueInfo &value)
     {
         sawarn<<"wrong signal name";
     }
+}
+
+void MediaPlayer::setVolume(const int &volume)
+{
+    m_player->setVolume(volume);
+    ui->horizontalSlider_volume->setValue(volume);
 }
 
 void MediaPlayer::keyPressEvent(QKeyEvent *event)
@@ -321,8 +400,7 @@ void MediaPlayer::keyPressEvent(QKeyEvent *event)
         if(m_volume > 0)
         {
             m_volume -= 10;
-            m_player->setVolume(m_volume);
-            ui->horizontalSlider_volume->setValue(m_volume);
+            setVolume(m_volume);
         }
         break;
     case Qt::Key_Up:
@@ -356,8 +434,7 @@ void MediaPlayer::onVideoWidgetWheelEvent(QWheelEvent *event)
 {
     m_volume += event->angleDelta().y() / 12;
     //qDebug()<<event->angleDelta().y() / 12;
-    m_player->setVolume(m_volume);
-    ui->horizontalSlider_volume->setValue(m_volume);
+    setVolume(m_volume);
     if(m_volume <= 0)
     {
         ui->toolButton_volume->setIcon(style()->standardIcon(QStyle::SP_MediaVolumeMuted));
@@ -542,7 +619,7 @@ void MediaPlayer::setVolumeSignal(const QString &volumeSignal)
     m_sig.reset();
     ui->horizontalSlider_volume->setMaximum(m_volumeSig.m_maxPhyValue);
     ui->horizontalSlider_volume->setMinimum(m_volumeSig.m_minPhyValue);
-    ui->horizontalSlider_volume->setValue(m_volumeSig.defaultValue);
+    setVolume(qRound(m_volumeSig.defaultValue));
     if(m_editor==nullptr)
     {
         sawarn<<"m_editor==nullptr";

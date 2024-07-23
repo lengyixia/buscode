@@ -61,6 +61,13 @@ private:
     signalInfo m_playSig;
     signalInfo m_nextSig;
     signalInfo m_volumeSig;
+    int m_playValue=1;
+    double m_playLastPlayValue=0;
+    int m_pauseValue=0;
+    int m_nextValue=1;
+    bool m_buttonReleased=true;
+    int m_previousValue=0;
+    bool m_previousButtonReleased=true;
 
     void setPlayList();//加载指定路径下媒体文件到列表
     void initApp();
@@ -69,14 +76,7 @@ private:
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void setvalue(const SigValueInfo& value) override;
-    //void setMediaValue(const SigValueInfo& value) override;
-    int m_playValue=1;
-    double m_playLastPlayValue=0;
-    int m_pauseValue=0;
-    int m_nextValue=1;
-    bool m_buttonReleased=true;
-    int m_previousValue=0;
-    bool m_previousButtonReleased=true;
+    inline void setVolume(const int &volume);
 
 protected:
     void keyPressEvent(QKeyEvent* event) override;//按键控制音量和切换
