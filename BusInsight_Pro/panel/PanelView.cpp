@@ -42,7 +42,6 @@
 PanelView::PanelView(QWidget *parent):QWidget(parent)
 {
     setAcceptDrops(true);
-    initUI();
 
     QVBoxLayout *layout = new QVBoxLayout(this);
     m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
@@ -303,21 +302,8 @@ void PanelView::processCachedData()
     }
 }
 
-void PanelView::initUI()
-{
-    //    setRenderHints(QPainter::Antialiasing
-    //                   |QPainter::TextAntialiasing
-    //                   | QPainter::SmoothPixmapTransform);
-    //    setViewportUpdateMode(QGraphicsView::SmartViewportUpdate);
-    //    setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    //    setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    //    setTransformationAnchor(AnchorViewCenter);
-    //    setDragMode(RubberBandDrag);
-    //    setSceneRect(rect());
-}
 void PanelView::dragEnterEvent(QDragEnterEvent *event)
 {
-    sabug<<parentWidget()->parentWidget()->windowTitle();
     if(m_isDragEnter==true)//二次进出
     {
         event->accept();
@@ -702,7 +688,6 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
             }
         }
     }
-
     return QWidget::eventFilter(obj, event);
 }
 
