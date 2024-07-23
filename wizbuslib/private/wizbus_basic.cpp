@@ -813,3 +813,19 @@ int wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle, wb_uint32_t id, wb_uint8_t *data
 
     return wbWriteBlfLog(fileHandle,&msg,chnIndex);
 }
+
+int wbGetDeviceNameByChn(wb_int8_t *ChnName, wb_int8_t *DevName, wb_uint8_t devNameLen)
+{
+    std::string port(ChnName);
+
+    /// @date: 2024.03.05 change by mahg
+    PortOption option;
+    bool su=CommInstance->getPortOption(port,option);
+    if(!su)
+        return NO_PORT_FOUND;
+    string name=std::get<2>(option).first;
+    if(devNameLen<name.size()+1)
+        return ERR_NO_ENOUGH_SPACE;
+    strcpy(DevName,name.c_str());
+    return SUCCESS;
+}
