@@ -200,18 +200,15 @@ void MediaPlayer::connectObj()
 
 void MediaPlayer::changePlayerState()
 {
-    sabug<<"changePlayerState()";
     if(m_player->currentMedia().isNull())
         return;
     if(QMediaPlayer::PausedState == m_player->state())
     {
-        sabug<<"QMediaPlayer::PausedState";
         m_player->play();
         ui->toolButton_play->setIcon(style()->standardIcon(QStyle::SP_MediaPause));
     }
     else if(QMediaPlayer::PlayingState == m_player->state())
     {
-        sabug<<"QMediaPlayer::PlayingState";
         m_player->pause();
         ui->toolButton_play->setIcon(style()->standardIcon(QStyle::SP_MediaPlay));
     }
@@ -566,8 +563,12 @@ void MediaPlayer::jump(const QModelIndex &index)
 
 void MediaPlayer::getFileDir()
 {
-    QString directory{QDir::cleanPath(QDir::toNativeSeparators(
-                                          QFileDialog::getExistingDirectory(this, tr("Select Media Source Folder."), m_path)))};
+    auto mediaDir=QFileDialog::getExistingDirectory(this, tr("Select Media Source Folder."), m_path);
+    if(mediaDir.isEmpty())
+    {
+        return;
+    }
+    QString directory{QDir::cleanPath(QDir::toNativeSeparators(mediaDir))};
     m_path = directory + "/";
 
     m_playlist->clear();

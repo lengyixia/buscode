@@ -1,6 +1,7 @@
 #pragma once
 #include <QWidget>
 #include"PanelWidgetBase.h"
+#include"periodicmsgreceiver.h"
 
 class PanelWidgetBase;
 class BusDataFrame;
@@ -10,7 +11,6 @@ class PanelView : public QWidget
     Q_OBJECT
 public:
     explicit PanelView(QWidget *parent=nullptr);
-    void initUI();
     const QList<PanelWidgetBase*>& getAllModule()const;
     PanelWidgetBase* addModuleToScene(const int &moduleType);
 
@@ -92,4 +92,5 @@ private:
     QHash<QFrame *, QPoint> frameStartPos;
     QHash<QFrame *, QSize> frameStartSize;
 };
+extern PeriodicMsgReceiver* pMsgReciever;
 

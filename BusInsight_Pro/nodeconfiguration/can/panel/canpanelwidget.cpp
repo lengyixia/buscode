@@ -63,7 +63,7 @@ void CanPanelWidget::updateSigValue(quint32 msgId, const QString &vName, const Q
 void CanPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, const QString &sigName, const QString &sigValue, const QString &customName)
 {
     //获取信息
-    SignalInfo sigInfo;
+    signalInfo sigInfo;
     double defaultValue;
     QString defaultText;
     const QString rname = vName + ":" + sigName;
@@ -105,11 +105,11 @@ void CanPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
     PanelSignalForm *sigForm = nullptr;
     if(sigInfo.m_valueList.size()==1)
     {
-//        sigForm = new PanelSignalForm(SignalContinuous,sigInfo,nullptr,tmp);
+        sigForm = new PanelSignalForm(SignalType::SignalContinuous,sigInfo,nullptr,tmp);
     }
     else
     {
-//        sigForm = new PanelSignalForm(SignalDiscrete,sigInfo,nullptr,defaultText,defaultText);
+        sigForm = new PanelSignalForm(SignalType::SignalDiscrete,sigInfo,nullptr,defaultText,defaultText);
     }
     if(!customName.isEmpty()) sigForm->setCustomName(customName);
     addItem(sigForm);
