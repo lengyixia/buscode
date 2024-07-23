@@ -21,11 +21,10 @@ MediaPlayer::MediaPlayer(QWidget *parent) :
     ui->setupUi(this);
 
     initApp();
-    m_player = new QMediaPlayer{this};
-    setVolume(m_volume);
 
+    m_player = new QMediaPlayer(this);
     m_player->setVideoOutput(ui->videoWidget);
-
+    setVolume(m_volume);
     m_playlist = new QMediaPlaylist{this};
     m_playlistModel = new PlaylistModel{this};
     m_playlistModel->setPlaylist(m_playlist);
@@ -41,7 +40,6 @@ MediaPlayer::MediaPlayer(QWidget *parent) :
     setPlayList();
     m_playlist->setCurrentIndex(m_set->value("currentIndex").toInt());
     m_player->pause();
-
     connectObj();
 
     ++sm_widgetCount;
@@ -52,6 +50,7 @@ MediaPlayer::MediaPlayer(QWidget *parent) :
     setModuleType(ItemType::MediaPlayer,signalType::signalAll,component::Display);
     m_enterBorderWidth=2;
     m_leaveBorderWidth=1;
+
 }
 
 MediaPlayer::~MediaPlayer()
@@ -177,8 +176,8 @@ void MediaPlayer::setPlayList()
 
 void MediaPlayer::initApp()
 {
-    setWindowIcon(QIcon{":/ICON/music.png"});
-    setFocusPolicy(Qt::StrongFocus);
+    //setWindowIcon(QIcon{":/ICON/music.png"});
+    //setFocusPolicy(Qt::StrongFocus);
     m_set = new QSettings{"init.ini", QSettings::IniFormat};
     m_path = m_set->value("path",QDir::currentPath()).toString();
     ui->toolButton_previous->setIcon(style()->standardIcon(QStyle::SP_MediaSkipBackward));
@@ -456,25 +455,15 @@ void MediaPlayer::closeEvent(QCloseEvent *event)
     return PanelWidgetBase::closeEvent(event);
 }
 
-void MediaPlayer::resizeEvent(QResizeEvent *event)
-{
-    m_playlistView->resize(200, m_playlistModel->rowCount()*20);
-    auto pos=ui->videoWidget->pos();
-    pos.setX(pos.x()+ui->videoWidget->width()-m_playlistView->width());
-    pos.setY(pos.y()+ui->videoWidget->height()-m_playlistView->height());
-    m_playlistView->move(pos);
-    return PanelWidgetBase::resizeEvent(event);
-
-    //    if(m_playlistView->isHidden())
-    //    {
-    //        ui->videoWidget->setFocus();
-    //    }
-    //    else
-    //    {
-    //        m_playlistView->setFocus();
-    //        m_playlistView->show();
-    //    }
-}
+//void MediaPlayer::resizeEvent(QResizeEvent *event)//会引起副屏崩溃
+//{
+//    //m_playlistView->resize(200, m_playlistModel->rowCount()*20);
+////    auto pos=this->pos();
+////    pos.setX(pos.x()+ui->videoWidget->width()-m_playlistView->width());
+////    pos.setY(pos.y()+ui->videoWidget->height()-m_playlistView->height());
+////    m_playlistView->move(pos);
+//    return PanelWidgetBase::resizeEvent(event);
+//}
 void MediaPlayer::metaDataAvailableChanged(bool available)
 {
     if(available)
