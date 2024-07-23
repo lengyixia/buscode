@@ -466,15 +466,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         if(menu.exec(QCursor::pos())==nullptr)
         {
             m_hasMenu = false;
-
         }
-
-//        // 执行菜单并在菜单关闭后重置 m_hasMenu 标志位(jyq)
-//        connect(&menu, &QMenu::aboutToHide, [&]() {
-//            m_hasMenu = false;
-//        });
-
-//        menu.exec(QCursor::pos());
     }
     return QFrame::mousePressEvent(event);//不能写
 }
