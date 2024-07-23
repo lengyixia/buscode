@@ -460,7 +460,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
 //        {
 //            m_hasMenu=false;
 //        }
-        // 执行菜单并在菜单关闭后重置 m_hasMenu 标志位
+        // 执行菜单并在菜单关闭后重置 m_hasMenu 标志位(jyq)
         connect(&menu, &QMenu::aboutToHide, [&]() {
             m_hasMenu = false;
         });

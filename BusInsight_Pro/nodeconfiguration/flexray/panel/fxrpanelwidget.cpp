@@ -63,64 +63,62 @@ void FxrPanelWidget::updateSigValue(quint32 msgId, const QString &vName, const Q
 
 void FxrPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, const QString &sigName, const QString &sigValue, const QString &customName)
 {
-    //使用新的panel功能
+    //获取信息
+    signalInfo sigInfo;
+    double defaultValue;
+    QString defaultText;
+    const QString rname = vName + ":" + sigName;
+    if(m_formTable.contains(rname)) return;
 
-//    //获取信息
-//    SignalInfo sigInfo;
-//    double defaultValue;
-//    QString defaultText;
-//    const QString rname = vName + ":" + sigName;
-//    if(m_formTable.contains(rname)) return;
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vName);
+    if(!network) return;
+    auto [sig,frame] = network->findSignalAndFrameByName(sigName);
+    if(!sig) return;
+    sigInfo.m_msgId = id;
+    sigInfo.m_vname = vName;
+    sigInfo.m_sigName = sigName;
+    sigInfo.m_valueList = sig->getValueDescriptionTextAll();
+    sigInfo.m_unit = sig->m_unit;
+    sigInfo.m_minPhyValue = sig->minimumPhyValue();
+    sigInfo.m_maxPhyValue = sig->maximumPhyValue();
+    defaultValue = sig->rawToPhysicalValue(0);
 
-//    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vName);
-//    if(!network) return;
-//    auto [sig,frame] = network->findSignalAndFrameByName(sigName);
-//    if(!sig) return;
-//    sigInfo.m_msgId = id;
-//    sigInfo.m_vname = vName;
-//    sigInfo.m_sigName = sigName;
-//    sigInfo.m_valueList = sig->getValueDescriptionTextAll();
-//    sigInfo.m_unit = sig->m_unit;
-//    sigInfo.m_minPhyValue = sig->minimumPhyValue();
-//    sigInfo.m_maxPhyValue = sig->maximumPhyValue();
-//    defaultValue = sig->rawToPhysicalValue(0);
+    QString tmp;
+    if(sigInfo.m_valueList.empty())
+    {
+        tmp = sigValue.isEmpty() ? QString::number(defaultValue,'f',6)
+                                       : sigValue;
+        sigInfo.m_valueList.append(tmp);
 
-//    QString tmp;
-//    if(sigInfo.m_valueList.empty())
-//    {
-//        tmp = sigValue.isEmpty() ? QString::number(defaultValue,'f',6)
-//                                       : sigValue;
-//        sigInfo.m_valueList.append(tmp);
+    }
+    else
+    {
+        defaultText = sigValue.isEmpty() ? sig->getValueDescriptionText(defaultValue)
+                                         : sigValue;
+    }
 
-//    }
-//    else
-//    {
-//        defaultText = sigValue.isEmpty() ? sig->getValueDescriptionText(defaultValue)
-//                                         : sigValue;
-//    }
+    //创建控件
+    PanelSignalForm *sigForm = nullptr;
+    if(sigInfo.m_valueList.size()==1)
+    {
+//        sigForm = new PanelSignalForm(SignalContinuous,sigInfo,nullptr,QString::number(defaultValue,'f',6));
+        sigForm = new PanelSignalForm(SignalContinuous,sigInfo,nullptr,tmp);
+    }
+    else
+    {
+        sigForm = new PanelSignalForm(SignalDiscrete,sigInfo,nullptr,defaultText,defaultText);
+    }
+    if(!customName.isEmpty()) sigForm->setCustomName(customName);
+    addItem(sigForm);
+    m_formTable.insert(rname,sigForm);
+    connect(sigForm, &PanelSignalForm::sigValueChanged, this, &FxrPanelWidget::updateSigValue);
+    connect(sigForm, &PanelSignalForm::needDelete,this,&FxrPanelWidget::onNeedDelete);
+    connect(sigForm,&PanelSignalForm::selected,this,&FxrPanelWidget::onSelectedFrom);
 
-//    //创建控件
-//    PanelSignalForm *sigForm = nullptr;
-//    if(sigInfo.m_valueList.size()==1)
-//    {
-////        sigForm = new PanelSignalForm(SignalContinuous,sigInfo,nullptr,QString::number(defaultValue,'f',6));
-//        sigForm = new PanelSignalForm(SignalContinuous,sigInfo,nullptr,tmp);
-//    }
-//    else
-//    {
-//        sigForm = new PanelSignalForm(SignalDiscrete,sigInfo,nullptr,defaultText,defaultText);
-//    }
-//    if(!customName.isEmpty()) sigForm->setCustomName(customName);
-//    addItem(sigForm);
-//    m_formTable.insert(rname,sigForm);
-//    connect(sigForm, &PanelSignalForm::sigValueChanged, this, &FxrPanelWidget::updateSigValue);
-//    connect(sigForm, &PanelSignalForm::needDelete,this,&FxrPanelWidget::onNeedDelete);
-//    connect(sigForm,&PanelSignalForm::selected,this,&FxrPanelWidget::onSelectedFrom);
-
-//    //根据信号对应的帧创建一个周期性消息（如果没有创建的话）
-//    FibexFrameKey fk(frame->m_slotId,frame->m_baseCycle,frame->m_cycleRepetition);
-//    auto fxrMsg = new FxrPeriodicMessage(vName,fk);
-//    m_msgMap.insert(rname,fxrMsg);
+    //根据信号对应的帧创建一个周期性消息（如果没有创建的话）
+    FibexFrameKey fk(frame->m_slotId,frame->m_baseCycle,frame->m_cycleRepetition);
+    auto fxrMsg = new FxrPeriodicMessage(vName,fk);
+    m_msgMap.insert(rname,fxrMsg);
 }
 
 void FxrPanelWidget::startFunc()
