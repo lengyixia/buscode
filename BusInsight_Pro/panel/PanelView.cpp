@@ -57,8 +57,8 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     connect(&m_timer, &QTimer::timeout, this, &PanelView::processCachedData);
 
     //连接接收数据的信号
-    connect(&AppSingleton<PeriodicMsgReceiver>::instance(),&PeriodicMsgReceiver::readyRead,
-            this,&PanelView::onDataFrameReadyRead);
+    connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&PanelView::onDataFrameReadyRead);
+
     //绑定bscore
     connect(&AppSingleton<BsCore>::instance(), &BsCore::regisetPanelFuc, this, &PanelView::regisetPanelFuc);
     connect(&AppSingleton<BsCore>::instance(), &BsCore::deleRegisteredPanelFunc, this, &PanelView::deleRegisteredPanelFunc);

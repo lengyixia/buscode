@@ -1,6 +1,7 @@
 #pragma once
 #include <QWidget>
 #include"PanelWidgetBase.h"
+#include"periodicmsgreceiver.h"
 
 class PanelWidgetBase;
 class BusDataFrame;
@@ -91,4 +92,5 @@ private:
     QHash<QFrame *, QPoint> frameStartPos;
     QHash<QFrame *, QSize> frameStartSize;
 };
+extern PeriodicMsgReceiver* pMsgReciever;
 
