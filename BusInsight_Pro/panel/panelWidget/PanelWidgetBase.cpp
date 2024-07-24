@@ -248,7 +248,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
             addPropToEditor((PanelPropertyEditorDialog *)sender());
         }
     }
-   // AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
+    // AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
 }
 
 void PanelWidgetBase::setFrameWidth(int width)
@@ -507,8 +507,9 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     if(m_sig.type != signalType::signalGroup)
     {
 
-        if(m_ItemType!= ItemType::TextEditor&&m_ItemType!= ItemType::StaticText
-                &&m_ItemType!= ItemType::Picture&&m_ItemType!= ItemType::MediaPlayer
+        if(m_ItemType!= ItemType::TextEditor
+                &&m_ItemType!= ItemType::Picture
+                &&m_ItemType!= ItemType::MediaPlayer
                 &&m_ItemType!= ItemType::Clock)
         {
             editor->insertSplitLine("Signal Setting");

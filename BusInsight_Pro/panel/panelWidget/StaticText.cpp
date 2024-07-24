@@ -12,10 +12,9 @@ StaticText::StaticText(QWidget *parent) :
     auto name=tr("StaticText")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::StaticText,signalType::noSiganl,component::Display);
+    setModuleType(ItemType::StaticText,signalType::signalAll,component::Display);
     ui->label->setCursor(Qt::ArrowCursor);
-
-    //ui->label->setWordWrap(true);
+    ui->label->setWordWrap(true);
 //    ui->label->adjustSize();
 //    ui->label->setContentsMargins(0,0,0,0);
 //    ui->label->setMinimumSize(0,0);
@@ -121,6 +120,11 @@ void StaticText::updateLabel()
     ui->label->setPalette(palette);
 }
 
+void StaticText::updateAppearanceBySignal(const signalInfo &signal)
+{
+    setText(QString::number(signal.defaultValue,'f',m_decimalPointNum)+" "+signal.m_unit);
+}
+
 void StaticText::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
@@ -129,5 +133,11 @@ void StaticText::addPropToEditor(PanelPropertyEditorDialog *editor)
     //editor->editColor(tr("Background Color"),m_backgroundColor);
     editor->editEnum(tr("Text Align"),tr("Left"),QMap<QString,int>{{tr("Left"),1},{tr("Right"),2},{tr("Horizontal Center"),4}});
     //editor->editInt(tr("Rotation Angle"),m_rotationAngle);
+}
+
+void StaticText::setvalue(const SigValueInfo &value)
+{
+    setText(QString::number(value.phyValue,'f',m_decimalPointNum)+" "+value.unit);
+    update();
 }
 
