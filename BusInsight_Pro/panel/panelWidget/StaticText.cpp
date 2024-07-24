@@ -14,6 +14,7 @@ StaticText::StaticText(QWidget *parent) :
     setText(name);
     setModuleType(ItemType::StaticText,signalType::noSiganl,component::Display);
     ui->label->setCursor(Qt::ArrowCursor);
+
     //ui->label->setWordWrap(true);
 //    ui->label->adjustSize();
 //    ui->label->setContentsMargins(0,0,0,0);
