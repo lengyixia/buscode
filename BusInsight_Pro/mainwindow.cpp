@@ -1265,8 +1265,6 @@ void MainWindow::on_actionLog2Csv_triggered()
     }
 }
 
-
-
 void MainWindow::on_projectStartBtn_clicked()
 {
     ProjectObject &proObj = AppSingleton<ProjectObject>::instance();

@@ -1377,7 +1377,7 @@ QPushButton:checked{
      <x>0</x>
      <y>0</y>
      <width>1332</width>
-     <height>28</height>
+     <height>25</height>
     </rect>
    </property>
    <property name="font">
@@ -1421,8 +1421,8 @@ QPushButton:checked{
      <rect>
       <x>329</x>
       <y>101</y>
-      <width>192</width>
-      <height>104</height>
+      <width>146</width>
+      <height>94</height>
      </rect>
     </property>
     <property name="minimumSize">
