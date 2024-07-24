@@ -50,7 +50,7 @@ class RulerTemp : public QWidget
     Q_PROPERTY(QColor userValueColor READ getUserValueColor WRITE setUserValueColor)
 
     Q_PROPERTY(QColor titleColor READ getTitleColor WRITE setTitleColor)
-    Q_PROPERTY(QString title READ getTitle WRITE setTitle)
+//    Q_PROPERTY(QString title READ getTitle WRITE setTitle)
 
     Q_PROPERTY(QColor bgColorStart READ getBgColorStart WRITE setBgColorStart)
     Q_PROPERTY(QColor bgColorEnd READ getBgColorEnd WRITE setBgColorEnd)
@@ -86,7 +86,7 @@ protected:
     void drawRuler(QPainter *painter, int type);
     void drawBar(QPainter *painter);
     void drawValue(QPainter *painter);
-    void drawTitle(QPainter *painter);
+//    void drawTitle(QPainter *painter);
 
 private:
     double minValue;                //最小值
@@ -106,7 +106,7 @@ private:
     QColor userValueColor;          //用户设定值颜色
 
     QColor titleColor;              //标题颜色
-    QString title="abc";            //标题
+    /*QString title="abc";  */          //标题
 
     QColor bgColorStart;            //背景渐变开始颜色
     QColor bgColorEnd;              //背景渐变结束颜色
@@ -149,7 +149,7 @@ public:
     QColor getUserValueColor()      const;
 
     QColor getTitleColor()          const;
-    QString getTitle()              const;
+//    QString getTitle()              const;
 
     QColor getBgColorStart()        const;
     QColor getBgColorEnd()          const;
@@ -177,7 +177,7 @@ public Q_SLOTS:
     void setValue(int value);
 
     //设置标题
-    void setTitle(const QString &title);
+//    void setTitle(const QString &title);
 
     //设置标题颜色
     void setTitleColor(const QColor &titleColor);

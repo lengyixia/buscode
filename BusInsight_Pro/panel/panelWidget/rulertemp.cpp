@@ -98,7 +98,7 @@ void RulerTemp::paintEvent(QPaintEvent *)
     drawValue(&painter);
 
     //绘制标题
-    drawTitle(&painter);
+//    drawTitle(&painter);
 }
 
 void RulerTemp::drawBg(QPainter *painter)
@@ -289,21 +289,21 @@ void RulerTemp::drawValue(QPainter *painter)
     painter->restore();
 }
 
-void RulerTemp::drawTitle(QPainter *painter)
-{
-    if (title.isEmpty()) {
-        return;
-    }
+//void RulerTemp::drawTitle(QPainter *painter)
+//{
+//    if (title.isEmpty()) {
+//        return;
+//    }
 
-    painter->save();
-    painter->setPen(titleColor);
+//    painter->save();
+//    painter->setPen(titleColor);
 
-    QFont font;
-    font.setPixelSize(12); // 可以根据需要调整字体大小
-    painter->setFont(font);
-    painter->drawText(circleRect, Qt::AlignHCenter | Qt::AlignBottom, title);
-    painter->restore();
-}
+//    QFont font;
+//    font.setPixelSize(12); // 可以根据需要调整字体大小
+//    painter->setFont(font);
+//    painter->drawText(circleRect, Qt::AlignHCenter | Qt::AlignBottom, title);
+//    painter->restore();
+//}
 double RulerTemp::getMinValue() const
 {
     return this->minValue;
@@ -369,10 +369,10 @@ QColor RulerTemp::getTitleColor() const
     return this->titleColor;
 }
 
-QString RulerTemp::getTitle() const
-{
-    return this->title;
-}
+//QString RulerTemp::getTitle() const
+//{
+//    return this->title;
+//}
 
 QColor RulerTemp::getBgColorStart() const
 {
@@ -493,13 +493,13 @@ void RulerTemp::setValue(int value)
 
 
 
-void RulerTemp::setTitle(const QString &title)
-{
-    if (this->title != title) {
-        this->title = title;
-        this->update();
-    }
-}
+//void RulerTemp::setTitle(const QString &title)
+//{
+//    if (this->title != title) {
+//        this->title = title;
+//        this->update();
+//    }
+//}
 
 void RulerTemp::setTitleColor(const QColor &titleColor)
 {

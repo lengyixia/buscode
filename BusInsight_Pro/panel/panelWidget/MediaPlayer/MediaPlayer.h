@@ -82,7 +82,7 @@ protected:
     void keyPressEvent(QKeyEvent* event) override;//按键控制音量和切换
     void mousePressEvent(QMouseEvent *event) override;
     void closeEvent(QCloseEvent* event) override;
-    void resizeEvent(QResizeEvent *event) override;
+    //void resizeEvent(QResizeEvent *event) override;
 
 private slots:
     void metaDataAvailableChanged(bool available);
