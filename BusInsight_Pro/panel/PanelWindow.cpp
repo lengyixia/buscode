@@ -15,6 +15,7 @@ PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
     //ui->widget_view->hide();
 
     connect(ui->widget_view,&PanelView::StopchangePicture,this,&PanelWindow::StopchangePicture);
+
 }
 
 PanelWindow::~PanelWindow()

@@ -1,8 +1,0 @@
-<RCC>
-    <qresource prefix="/">
-        <file>ICON/addSignal.png</file>
-        <file>ICON/start.png</file>
-        <file>ICON/stop.png</file>
-        <file>ICON/company_logo.png</file>
-    </qresource>
-</RCC>

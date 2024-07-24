@@ -53,8 +53,8 @@ void RadioButton::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
     m_number=attri->getAttriValue("numberset").toInt();
-    sabug<<"numb值："<<m_number;
-    sabug<<"map里面的值:"<<attri->getAttriMap().size();
+//    sabug<<"numb值："<<m_number;
+//    sabug<<"map里面的值:"<<attri->getAttriMap().size();
     SetRadio(m_number);
     for(int i=0;i<m_number;i++)
     {

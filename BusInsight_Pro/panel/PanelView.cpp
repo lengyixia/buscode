@@ -53,7 +53,7 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     qApp->installEventFilter(this);
 
     //100ms刷新一次
-    m_timer.setInterval(100);
+    m_timer.setInterval(50);
     connect(&m_timer, &QTimer::timeout, this, &PanelView::processCachedData);
 
     //连接接收数据的信号

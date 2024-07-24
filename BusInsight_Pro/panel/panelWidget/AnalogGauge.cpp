@@ -119,6 +119,8 @@ void AnalogGauge::updateAppearanceBySignal(const signalInfo &signal)
     ui->widget->setRange(signal.m_minPhyValue,signal.m_maxPhyValue);
     ui->widget->setValue(signal.defaultValue);
     ui->widget->setUnit(signal.m_unit);
+    setLowerRange(signal.m_maxPhyValue*0.2);
+    setUpperRange(signal.m_maxPhyValue*0.8);
     ui->widget->repaint();
 }
 
