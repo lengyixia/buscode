@@ -465,7 +465,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             m_hasMenu = false;
         });
 
-        menu.exec(QCursor::pos());
+       menu.exec(QCursor::pos());
     }
     return QFrame::mousePressEvent(event);//不能写
 }
@@ -505,7 +505,9 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     if(m_sig.type != signalType::signalGroup)
     {
 
-        if(m_ItemType!= ItemType::TextEditor&&m_ItemType!= ItemType::StaticText&&m_ItemType!= ItemType::Picture&&m_ItemType!= ItemType::MediaPlayer)
+        if(m_ItemType!= ItemType::TextEditor&&m_ItemType!= ItemType::StaticText
+                &&m_ItemType!= ItemType::Picture&&m_ItemType!= ItemType::MediaPlayer
+                &&m_ItemType!= ItemType::Clock)
         {
             editor->insertSplitLine("Signal Setting");
             editor->editStrByChoose("Signal",m_sig.m_sigName,true,false);
