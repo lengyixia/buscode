@@ -211,8 +211,8 @@ void PanelWidgetBase::openPanelSiganelSelect()
 {
     DbDisplayDialog::ChannelFlag flag;
     flag = DbDisplayDialog::kCanFlag;
-    auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();
-    AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags()|Qt::WindowStaysOnTopHint);
+    //auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();
+    //AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags()|Qt::WindowStaysOnTopHint);
     AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(m_signalType);
     if(m_signalType != signalType::signalGroup)
     {
@@ -231,6 +231,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
             setText(m_sig.m_sigName);
             updateAppearanceBySignal(m_sig);
             addPropToEditor((PanelPropertyEditorDialog *)sender());
+            ((PanelPropertyEditorDialog *)sender())->activateWindow();
         }
     }
     else
@@ -247,7 +248,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
             addPropToEditor((PanelPropertyEditorDialog *)sender());
         }
     }
-    AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
+   // AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
 }
 
 void PanelWidgetBase::setFrameWidth(int width)
@@ -436,18 +437,14 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             {
                 m_editor=new PanelPropertyEditorDialog(this);
             }
-            //auto editor=new PanelPropertyEditorDialog(this);
             m_hasMenu=false;
-//            connect(m_editor,&PanelPropertyEditorDialog::closed,[&]()
-//            {
-//                m_hasMenu=false;
-//            });
             m_editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
             connect(m_editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
                     static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
             connect(m_editor, &PanelPropertyEditorDialog::refresh,
                     static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
             addPropToEditor(m_editor);
+            m_editor->resize(300,600);
             m_editor->move(QCursor::pos());
             m_editor->show();
         });
