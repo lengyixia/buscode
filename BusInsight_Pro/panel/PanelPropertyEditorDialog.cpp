@@ -746,7 +746,7 @@ void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *ite
 //{
 //    if(event->type()==QEvent::WindowDeactivate)
 //    {
-//        close();
+//        hide();
 //    }
 //    return QDialog::event(event);
 //}
