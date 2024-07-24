@@ -127,7 +127,7 @@ bool Button::eventFilter(QObject *watched, QEvent *event)
     {
         watched->event(event);
     }
-    return false;
+    return true;
 }
 
 void Button::on_pushButton_pressed()
