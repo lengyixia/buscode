@@ -820,7 +820,7 @@ void PanelView::initConnect(PanelWidgetBase *widget)
 }
 
 void PanelView::handleZoom(QWheelEvent *event)
-{
+{   
     // 获取滚轮滚动的方向
     int numDegrees = event->angleDelta().y() / 8;
     int numSteps = numDegrees / 15; // 一般滚轮每步15度
@@ -962,42 +962,43 @@ void PanelView::setResizeCursor(PanelView::Corner corner)
 
 void PanelView::updateScrollBarRanges()
 {
-//    // 计算所有组件的边界
-//    QRect boundingRect;
-//    for (auto item : m_moduleList)
-//    {
-//        boundingRect = boundingRect.united(item->geometry());
-//    }
-
-//    // 定义扩展余量
-//    const int extraMargin = 50; // 可以根据需要调整这个值
-
-//    // 更新滚动条的范围，增加余量
-//    vscrollbar->setRange(0, std::max(boundingRect.height() - this->height() + extraMargin, 100));
-//    hscrollbar->setRange(0, std::max(boundingRect.width() - this->width() + extraMargin, 100));
     // 计算所有组件的边界
     QRect boundingRect;
     for (auto item : m_moduleList)
     {
-        boundingRect = boundingRect.united(item->geometry());
+        QRect itemRect = item->geometry();
+        itemRect.moveTopLeft(itemRect.topLeft() * currentScaleFactor);
+        itemRect.setSize(itemRect.size() * currentScaleFactor);
+        boundingRect = boundingRect.united(itemRect);
     }
 
-    // 定义扩展余量
-    const int extraMargin = 50; // 可以根据需要调整这个值
-
-    // 计算边界框的中心位置
-    int centerX = boundingRect.center().x();
-    int centerY = boundingRect.center().y();
-
-    // 更新滚动条的范围，增加余量
-    int vMaxRange = std::max(boundingRect.height() - this->height() + extraMargin, 100);
-    int hMaxRange = std::max(boundingRect.width() - this->width() + extraMargin, 100);
+    // 考虑到视图窗口的大小，调整滚动条的最大范围
+    int vMaxRange = std::max(
+        boundingRect.height() - this->height(),
+        100
+    ) + 20;
+    int hMaxRange = std::max(
+        boundingRect.width() - this->width(),
+        100
+    ) + 20;
     vscrollbar->setRange(0, vMaxRange);
     hscrollbar->setRange(0, hMaxRange);
 
-    // 设置滚动条的值，使拖动条在边界框中间位置
-    int vScrollPos = std::max(0, std::min(centerY - this->height() / 2, vMaxRange));
-    int hScrollPos = std::max(0, std::min(centerX - this->width() / 2, hMaxRange));
+    // 根据缩放后的边界框和视图大小，计算滚动条的合适位置
+    int vScrollPos = std::max(
+        0,
+        std::min(
+            boundingRect.center().y() - this->height() / 2,
+            vMaxRange
+        )
+    );
+    int hScrollPos = std::max(
+        0,
+        std::min(
+            boundingRect.center().x() - this->width() / 2,
+            hMaxRange
+        )
+    );
 
     vscrollbar->setValue(vScrollPos);
     hscrollbar->setValue(hScrollPos);

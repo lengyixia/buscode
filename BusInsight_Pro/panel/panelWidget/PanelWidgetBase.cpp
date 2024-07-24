@@ -422,8 +422,8 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
     }
     if(event->button()==Qt::RightButton&&(!m_hasMenu))
     {
-        QMenu menu;
         m_hasMenu=true;
+        QMenu menu;
         menu.addAction(tr("Configure"),[&]()
         {
             if(m_editor==nullptr)
@@ -455,17 +455,16 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
                 emit sigRemoveItem(this);
                 this->deleteLater();
             }
+            else
+            {
+                QTimer::singleShot(10,[&](){m_hasMenu=false;});
+            }
         });
-//        if(menu.exec(QCursor::pos())==nullptr)
-//        {
-//            m_hasMenu=false;
-//        }
-        // 执行菜单并在菜单关闭后重置 m_hasMenu 标志位(jyq)
-        connect(&menu, &QMenu::aboutToHide, [&]() {
+        if(menu.exec(QCursor::pos())==nullptr)
+        {
             m_hasMenu = false;
-        });
 
-       menu.exec(QCursor::pos());
+        }
     }
     return QFrame::mousePressEvent(event);//不能写
 }

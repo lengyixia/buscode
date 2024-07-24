@@ -25,7 +25,10 @@ public:
 
     void setPath(QString path)
     {
+        QFileInfo fileInfo(path);
+        QString fileName = fileInfo.fileName();
         m_path = path;
+        m_picturename=fileName;
         pictureshow(path);
 
     }
@@ -49,6 +52,7 @@ private:
     Ui::Picture *ui;
     static int sm_widgetCount;
     QString m_path;
+    QString m_picturename;
 //    double m_degree;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;

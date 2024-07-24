@@ -42,16 +42,19 @@ void Picture::setTextColor(const QColor &color)
 void Picture::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
-    m_path=attri->getAttriValue("Path").toInt();
+    m_path=attri->getAttriValue("Path").toString();
 
     QPixmap pixmap(m_path);
     ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
+
+    m_picturename=attri->getAttriValue("picturename").toString();
 }
 
 void Picture::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("Path",m_path);
+    attri->setAttribute("picturename",m_picturename);
 }
 Picture::~Picture()
 {
@@ -61,7 +64,8 @@ Picture::~Picture()
 void Picture::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
   PanelWidgetBase::addPropToEditor(editor);
-  editor->editStr(tr("Image"),"path");
+  editor->insertSplitLine(tr("Module Setting"));
+  editor->editStr(tr("Image"),m_picturename);
 //  editor->editStr(tr("Transparency"),"degree");
 
 }

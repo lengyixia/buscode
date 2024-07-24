@@ -512,6 +512,8 @@ void ProjectLoadHelper::loadDiagnoseWindow()
 void ProjectLoadHelper::loadPanelWindow()
 {
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"PanelWindow");
+    if(!module)
+        return;
     for(auto &item:module->getAttriMap())
     {
         auto *canPanel = new PanelWindow;

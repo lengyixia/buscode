@@ -1037,6 +1037,7 @@ void MainWindow::newCanPanelDesigner()
     auto c=new PanelWindow;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
     auto subWindow=createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
+    //subWindow->setStyleSheet("background-color:rgb(0,0,0);");
 }
 
 void MainWindow::newCanPanelWindow()

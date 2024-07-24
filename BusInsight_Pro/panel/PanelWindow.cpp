@@ -15,6 +15,7 @@ PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
     //ui->widget_view->hide();
 
     connect(ui->widget_view,&PanelView::StopchangePicture,this,&PanelWindow::StopchangePicture);
+
 }
 
 PanelWindow::~PanelWindow()
@@ -47,6 +48,7 @@ void PanelWindow::initToolBar()
 
 void PanelWindow::initDockWidget()
 {
+    ui->dockWidget->setWindowTitle(tr("Toolbox"));
     //edit module
     auto comboBoxItem=new QTreeWidgetItem(QStringList()<<tr("ComboBox"),(int)ItemType::ComboBox);
     comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/combobox.png"));
