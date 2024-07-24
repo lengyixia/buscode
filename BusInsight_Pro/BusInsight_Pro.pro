@@ -7,6 +7,8 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++17
 
+
+
 # The following define makes your compiler emit warnings if you use
 # any Qt feature that has been marked deprecated (the exact warnings
 # depend on your compiler). Please consult the documentation of the
@@ -595,7 +597,6 @@ INCLUDEPATH += $$PWD/../libqtldf/inc
 INCLUDEPATH += $$PWD/../libqxtbase
 INCLUDEPATH += $$PWD/../qtcsv/include/qtcsv
 INCLUDEPATH += $$PWD/../wizbuslib/publicheader
-DEPENDPATH += $$PWD/../libqScintilla/src/Qsci
 
 include($$PWD/../common.pri)
 

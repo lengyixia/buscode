@@ -257,5 +257,5 @@ ASCLogParser::~ASCLogParser()
 
 bool ASCLogParser::parseFileToList()
 {
-
+ return false;
 }

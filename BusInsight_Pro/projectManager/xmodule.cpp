@@ -254,7 +254,7 @@ void AttriArray::setName(const QString &name)
 }
 
 QVariant AttriArray::getAttriValue(const QString &AttriName)
-{
+{       
   return attriMap.value(AttriName);
 }
 
