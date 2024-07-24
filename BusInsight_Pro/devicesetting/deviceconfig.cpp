@@ -30,6 +30,7 @@
 #include "wizbus_types.h"
 #include "wizbus_basic_c++.h"
 #include "wizbus_ethernet.h"
+#include <QHostInfo>
 
 struct FrItemInfo {
     FrItemInfo()
@@ -769,7 +770,6 @@ void DeviceConfig::queryDeviceInfo()
     const QString devName =ui->groupBox_curDevice->title();
     char firmwareVersion[1024] = {0};
     auto ret{wbGetDevFirmware(devName.toLatin1().data(),firmwareVersion,sizeof(firmwareVersion))};
-    qInfo()<<"wbGetDevFirmware:"<<ret;
     ui->lblSoftwareVersion->setText(QString(firmwareVersion));
     ui->lblSerialNumber->setText(devName);
 
@@ -2618,12 +2618,41 @@ void DeviceConfig::queryEthSettings(int chnIdx)
 {    
     const QString vChnName = QString("Ethernet-%1").arg(chnIdx);
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
+    /// @date: 2024.07.22 change by mahg
+    /// @brief:添加显示本机的和下位机匹配的ip地址
+    char devName[127];
+    int ret=wbGetDeviceNameByChn(rChnName.toLatin1().data(),devName,127);
+    if(ret!=SUCCESS)
+        return;
+    wb_uint32_t devip = 0;
+    wb_uint32_t devmask = 0;
+    wb_uint32_t gatework = 0;
+    ret = wbGetIpSettings(devName,&devip,&devmask,&gatework);
+    QString devIpStr;
+    for(int i=24;i>0;i-=8)
+    {
+      if(!devIpStr.isEmpty())
+         devIpStr.append(".");
+      devIpStr.append(QString::number((devip>>i)&0xff));
+    }
+
+    QHostInfo info = QHostInfo::fromName(QHostInfo::localHostName());
+    auto addresses=info.addresses();
+    foreach (auto addr, addresses) {
+       if(addr.toString().indexOf(devIpStr)==0)
+       {
+         ui->testerIp->setText(addr.toString());
+         break;
+       }
+    }
+    //===========================================
+
     ui->ethnetSet->setTitle(vChnName);
     ui->ethnetSet->setEnabled(!rChnName.isEmpty());
     if(rChnName.isEmpty()) return;
     //获取网关待测设备地址
     wb_int32_t ip ,mask;
-    int ret = wbGetTargetEcuIpv4(rChnName.toLatin1().constData(),&ip,&mask);
+    ret = wbGetTargetEcuIpv4(rChnName.toLatin1().constData(),&ip,&mask);
     if(ret != SUCCESS)
     {
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
@@ -2712,6 +2741,8 @@ void DeviceConfig::configureEthSettings()
     const QString vChnName = ui->ethnetSet->title();
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
+    if(!ui->testerIp->text().isEmpty())
+        wbSetTesterIpToDevice(rChnName.toLatin1().data(),ui->testerIp->text().toLatin1().data());
     QString ipString = ui->le_TestIp1->text() + "."
             + ui->le_TestIp1_2->text() + "."
             + ui->le_TestIp1_3->text() + "."
@@ -2723,7 +2754,7 @@ void DeviceConfig::configureEthSettings()
             + ui->lineMask_4->text();
     int ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(),ipString.toLatin1().data(),maskString.toLatin1().data());
     //设置IPv6地址
-    ret=wbSetTargetEcuIpv6(rChnName.toLatin1().data(),ui->lineEdit_2->text().toLatin1().data(),ui->spinBox_6->value());
+    wbSetTargetEcuIpv6(rChnName.toLatin1().data(),ui->lineEdit_2->text().toLatin1().data(),ui->spinBox_6->value());
     //设置Interface
     ipString = ui->lineIp->text() + "."
             + ui->lineIp_2->text() + "."

@@ -198,5 +198,7 @@
         <file>resource/panelIcon/tempreture.png</file>
         <file>resource/panelIcon/texteditor.png</file>
         <file>resource/panelIcon/trackbar.png</file>
+        <file>resource/panelIcon/music-list.png</file>
+        <file>resource/panelIcon/openproject.png</file>
     </qresource>
 </RCC>

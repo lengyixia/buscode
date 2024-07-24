@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>428</width>
+    <width>436</width>
     <height>299</height>
    </rect>
   </property>
@@ -173,7 +173,7 @@
             </property>
             <property name="icon">
              <iconset resource="../../../resource.qrc">
-              <normaloff>:/panel/ICON/openproject.png</normaloff>:/panel/ICON/openproject.png</iconset>
+              <normaloff>:/resource/panelIcon/openproject.png</normaloff>:/resource/panelIcon/openproject.png</iconset>
             </property>
            </widget>
           </item>
@@ -193,7 +193,7 @@
             </property>
             <property name="icon">
              <iconset resource="../../../resource.qrc">
-              <normaloff>:/panel/ICON/music-list.png</normaloff>:/panel/ICON/music-list.png</iconset>
+              <normaloff>:/resource/panelIcon/music-list.png</normaloff>:/resource/panelIcon/music-list.png</iconset>
             </property>
             <property name="iconSize">
              <size>

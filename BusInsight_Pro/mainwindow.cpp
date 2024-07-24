@@ -81,6 +81,7 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
     QRect geos{{0,0},size};
     WorkMdiSubWindow *workSub = WorkMdiSubWindow::createSubWindow(area,widget,geos);
     connect(workSub,&WorkMdiSubWindow::sigSubWindowMoved,[&](){ui->tabWidget->currentWidget()->update();});
+    //workSub->setStyleSheet("QMdiSubWindow{border:0px solid rgb(0,0,0);}");
 
     //连接lab点击的信号
     connect(customAction,&CustomAction::labelClick,[widget,size,this](){
@@ -686,6 +687,9 @@ void MainWindow::initbutton()
 
     //panel [can,flexRay]
     if(!m_panelMenu) m_panelMenu = new QMenu(this);
+    pAct = new CustomAction(tr("New CAN Panel Designer"));
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanPanelDesigner);
+    m_panelMenu->addAction(pAct);
     pAct = new CustomAction(tr("New CAN Panel Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanPanelWindow);
     m_panelMenu->addAction(pAct);
@@ -1026,11 +1030,20 @@ void MainWindow::newReplayWindow()
     r->init();
 }
 
+void MainWindow::newCanPanelDesigner()
+{
+    QString windowName = tr("CAN Panel Designer %1").arg(m_panelNum);
+    //auto c = new CanPanelWidget;
+    auto c=new PanelWindow;
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
+    auto subWindow=createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
+}
+
 void MainWindow::newCanPanelWindow()
 {
     QString windowName = tr("CAN Panel Window %1").arg(m_panelNum);
-    //CanPanelWidget *c = new CanPanelWidget;
-    auto c=new PanelWindow;
+    auto c = new CanPanelWidget;
+    //auto c=new PanelWindow;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
     auto subWindow=createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
 

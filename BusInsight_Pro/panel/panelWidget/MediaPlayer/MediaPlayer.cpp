@@ -22,8 +22,7 @@ MediaPlayer::MediaPlayer(QWidget *parent) :
 
     initApp();
     m_player = new QMediaPlayer{this};
-    m_player->setVolume(m_volume);
-    ui->horizontalSlider_volume->setValue(m_volume);
+    setVolume(m_volume);
 
     m_player->setVideoOutput(ui->videoWidget);
 
@@ -127,6 +126,12 @@ void MediaPlayer::loadCfg(const PAttriArray &attri)
     {
         sawarn<<"get signal from db failed.";
     }
+
+    setPlayValue(attri->getAttriValue("playValue").toInt());
+    setPauseValue(attri->getAttriValue("pauseValue").toInt());
+    setNextValue(attri->getAttriValue("nextValue").toInt());
+    setPreviousValue(attri->getAttriValue("previousValue").toInt());
+    setVolume(attri->getAttriValue("curVolume").toInt());
 }
 
 void MediaPlayer::saveCfg(PAttriArray &attri)
@@ -144,6 +149,12 @@ void MediaPlayer::saveCfg(PAttriArray &attri)
     attri->setAttribute("volumeSignal",m_volumeSig.m_sigName);
     attri->setAttribute("volumeSignalChnName",m_volumeSig.m_vname);
     attri->setAttribute("volumeSignalID",m_volumeSig.m_msgId);
+
+    attri->setAttribute("playValue",m_playValue);
+    attri->setAttribute("pauseValue",m_pauseValue);
+    attri->setAttribute("nextValue",m_nextValue);
+    attri->setAttribute("previousValue",m_previousValue);
+    attri->setAttribute("curVolume",m_volume);
 }
 
 void MediaPlayer::setPlayList()
@@ -189,18 +200,15 @@ void MediaPlayer::connectObj()
 
 void MediaPlayer::changePlayerState()
 {
-    sabug<<"changePlayerState()";
     if(m_player->currentMedia().isNull())
         return;
     if(QMediaPlayer::PausedState == m_player->state())
     {
-        sabug<<"QMediaPlayer::PausedState";
         m_player->play();
         ui->toolButton_play->setIcon(style()->standardIcon(QStyle::SP_MediaPause));
     }
     else if(QMediaPlayer::PlayingState == m_player->state())
     {
-        sabug<<"QMediaPlayer::PlayingState";
         m_player->pause();
         ui->toolButton_play->setIcon(style()->standardIcon(QStyle::SP_MediaPlay));
     }
@@ -276,7 +284,7 @@ void MediaPlayer::updateAppearanceBySignal(const signalInfo &signal)
 
 void MediaPlayer::setvalue(const SigValueInfo &value)
 {
-   //sabug<<m_mediaSignalName<<"value.phyValue:"<<value.phyValue;
+    //sabug<<m_mediaSignalName<<"value.phyValue:"<<value.phyValue;
     if(m_mediaSignalName.isEmpty())
         return;
     if(m_mediaSignalName==m_playSig.m_sigName)//播放/暂停
@@ -364,8 +372,7 @@ void MediaPlayer::setvalue(const SigValueInfo &value)
         {
             m_lastVolumeValue=value.phyValue;
             m_volume=(int)(((double)m_lastVolumeValue/m_volumeSig.m_maxPhyValue)*ui->horizontalSlider_volume->maximum());
-            m_player->setVolume(m_volume);
-            ui->horizontalSlider_volume->setValue(m_volume);
+            setVolume(m_volume);
             return;
         }
     }
@@ -373,6 +380,12 @@ void MediaPlayer::setvalue(const SigValueInfo &value)
     {
         sawarn<<"wrong signal name";
     }
+}
+
+void MediaPlayer::setVolume(const int &volume)
+{
+    m_player->setVolume(volume);
+    ui->horizontalSlider_volume->setValue(volume);
 }
 
 void MediaPlayer::keyPressEvent(QKeyEvent *event)
@@ -384,8 +397,7 @@ void MediaPlayer::keyPressEvent(QKeyEvent *event)
         if(m_volume > 0)
         {
             m_volume -= 10;
-            m_player->setVolume(m_volume);
-            ui->horizontalSlider_volume->setValue(m_volume);
+            setVolume(m_volume);
         }
         break;
     case Qt::Key_Up:
@@ -419,8 +431,7 @@ void MediaPlayer::onVideoWidgetWheelEvent(QWheelEvent *event)
 {
     m_volume += event->angleDelta().y() / 12;
     //qDebug()<<event->angleDelta().y() / 12;
-    m_player->setVolume(m_volume);
-    ui->horizontalSlider_volume->setValue(m_volume);
+    setVolume(m_volume);
     if(m_volume <= 0)
     {
         ui->toolButton_volume->setIcon(style()->standardIcon(QStyle::SP_MediaVolumeMuted));
@@ -552,8 +563,12 @@ void MediaPlayer::jump(const QModelIndex &index)
 
 void MediaPlayer::getFileDir()
 {
-    QString directory{QDir::cleanPath(QDir::toNativeSeparators(
-                                          QFileDialog::getExistingDirectory(this, tr("Select Media Source Folder."), m_path)))};
+    auto mediaDir=QFileDialog::getExistingDirectory(this, tr("Select Media Source Folder."), m_path);
+    if(mediaDir.isEmpty())
+    {
+        return;
+    }
+    QString directory{QDir::cleanPath(QDir::toNativeSeparators(mediaDir))};
     m_path = directory + "/";
 
     m_playlist->clear();
@@ -605,7 +620,7 @@ void MediaPlayer::setVolumeSignal(const QString &volumeSignal)
     m_sig.reset();
     ui->horizontalSlider_volume->setMaximum(m_volumeSig.m_maxPhyValue);
     ui->horizontalSlider_volume->setMinimum(m_volumeSig.m_minPhyValue);
-    ui->horizontalSlider_volume->setValue(m_volumeSig.defaultValue);
+    setVolume(qRound(m_volumeSig.defaultValue));
     if(m_editor==nullptr)
     {
         sawarn<<"m_editor==nullptr";

@@ -53,16 +53,16 @@ void RadioButton::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
     m_number=attri->getAttriValue("numberset").toInt();
-    SetRadio(attri->getAttriMap().size());
-    int i=0;
-    QVariantMap::const_iterator it = attri->getAttriMap().constBegin();
-    while(it!=attri->getAttriMap().constEnd())
+    sabug<<"numb值："<<m_number;
+    sabug<<"map里面的值:"<<attri->getAttriMap().size();
+    SetRadio(m_number);
+    for(int i=0;i<m_number;i++)
     {
-            //改地址为文件名
-            auto value = it.value();
-            m_radioButtons[i]->setProperty("value",value);
-            ++i;
-            ++it;
+
+        QString radioname = QString("RadioButton%1").arg(i + 1);
+        if(radioname=="RadioButton1")
+            radioname="RadioButton";
+        m_radioButtons[i]->setProperty("value",attri->getAttriValue(radioname));
     }
 }
 
@@ -135,6 +135,7 @@ void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
                 number.append(numberPart);
             }
         }
+        m_number=m_analog.size();
         for(int i=0;i<m_analog.size();i++)
         {
             m_radioButtons[i]->setProperty("value",number.at(i));
@@ -195,7 +196,7 @@ QList<QRadioButton*> RadioButton::SetRadio(const int &number)
 
     while(sz<number)
     {
-       auto *button = new QRadioButton(QString("RadioButton %1").arg(sz+1), ui->groupBox); // 设置parent为ui->groupBox
+       auto *button = new QRadioButton(QString("RadioButton%1").arg(sz+1), ui->groupBox); // 设置parent为ui->groupBox
        auto layout = internalWidget->layout();
        layout->addWidget(button); // 将按钮添加到ui->groupBox的布局中
        m_buttonGroup->addButton(button, sz+1); // 将按钮添加到按钮组中
