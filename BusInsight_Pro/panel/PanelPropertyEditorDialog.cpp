@@ -30,7 +30,7 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     setWindowFlags(windowFlags()|Qt::Widget);
     ui->tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     ui->tableWidget->horizontalHeader()->setStretchLastSection(true);
-    QTimer::singleShot(10,[&](){this->resize(260,ui->tableWidget->rowCount()*25+100);});
+    QTimer::singleShot(10,[&](){this->resize(280,ui->tableWidget->rowCount()*25+100);});
     setFocusPolicy(Qt::StrongFocus);
 }
 
@@ -741,14 +741,14 @@ void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *ite
     mp_module->setProperty(propName.toLatin1().data(),value);
 }
 
-bool PanelPropertyEditorDialog::event(QEvent *event)
-{
-    if(event->type()==QEvent::WindowDeactivate)
-    {
-        close();
-    }
-    return QDialog::event(event);
-}
+//bool PanelPropertyEditorDialog::event(QEvent *event)
+//{
+//    if(event->type()==QEvent::WindowDeactivate)
+//    {
+//        close();
+//    }
+//    return QDialog::event(event);
+//}
 
 //void PanelPropertyEditorDialog::resizeEvent(QResizeEvent *event)
 //{

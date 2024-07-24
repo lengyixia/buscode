@@ -185,7 +185,7 @@ void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal,const QString &
     SigValueInfo modifiableSignal = signal;
     if(!signalName.isEmpty())
     {
-       m_mediaSignalName=signalName;
+        m_mediaSignalName=signalName;
     }
 
     //对python注册函数的判断
@@ -420,30 +420,28 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             m_isMousePress = true;
         }
     }
-    if(event->button()==Qt::RightButton&&(!m_hasMenu))
+    if(event->button()==Qt::RightButton)
     {
-        m_hasMenu=true;
+        if(m_editor!=nullptr)
+        {
+            m_editor->move(QCursor::pos());
+            m_editor->activateWindow();
+            return;
+        }
         QMenu menu;
         menu.addAction(tr("Configure"),[&]()
         {
             if(m_editor==nullptr)
             {
                 m_editor=new PanelPropertyEditorDialog(this);
+                m_editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
+                connect(m_editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
+                        static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
+                connect(m_editor, &PanelPropertyEditorDialog::refresh,
+                        static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
             }
-            //auto editor=new PanelPropertyEditorDialog(this);
-            connect(m_editor,&PanelPropertyEditorDialog::closed,[&]()
-            {
-                m_hasMenu=false;
-            });
-
-            m_editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
-            connect(m_editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
-                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
-            connect(m_editor, &PanelPropertyEditorDialog::refresh,
-                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
             addPropToEditor(m_editor);
             m_editor->move(QCursor::pos());
-            m_editor->resize(300,600);
             m_editor->show();
         });
         menu.addAction(tr("Delete"),[&]()
@@ -456,15 +454,9 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
                 emit sigRemoveItem(this);
                 this->deleteLater();
             }
-            else
-            {
-                QTimer::singleShot(10,[&](){m_hasMenu=false;});
-            }
         });
-        if(menu.exec(QCursor::pos())==nullptr)
-        {
-            m_hasMenu = false;
-        }
+
+        menu.exec(QCursor::pos());
     }
     return QFrame::mousePressEvent(event);//不能写
 }
