@@ -26,11 +26,13 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     ui->setupUi(this);
     mp_module=module;
     setAttribute(Qt::WA_DeleteOnClose);
-    setModal(true);
     setWindowFlags(Qt::WindowCloseButtonHint);
     setWindowFlags(windowFlags()|Qt::Widget);
     ui->tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     ui->tableWidget->horizontalHeader()->setStretchLastSection(true);
+    //connect(ui->tableWidget,&QTableWidget::rowCountChanged,[&](const int &oldCount,const int &newCount){this->resize(280,ui->tableWidget->rowCount()*25+100);});
+    QTimer::singleShot(10,[&](){});
+    setFocusPolicy(Qt::StrongFocus);
 }
 
 PanelPropertyEditorDialog::~PanelPropertyEditorDialog()
@@ -739,6 +741,22 @@ void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *ite
     auto value=item->text();
     mp_module->setProperty(propName.toLatin1().data(),value);
 }
+
+//bool PanelPropertyEditorDialog::event(QEvent *event)
+//{
+//    if(event->type()==QEvent::WindowDeactivate)
+//    {
+//        hide();
+//    }
+//    return QDialog::event(event);
+//}
+
+//void PanelPropertyEditorDialog::resizeEvent(QResizeEvent *event)
+//{
+//    sabug<<"rowCount:"<<ui->tableWidget->rowCount();
+//    sabug<<"event->size():"<<event->size();
+//    return QDialog::resizeEvent(event);
+//}
 
 //void PanelPropertyEditorDialog::onItemDoubleClicked(int row, int column)
 //{
