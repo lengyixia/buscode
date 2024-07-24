@@ -75,6 +75,9 @@ private:
     QPointer<QWidget> mp_module=nullptr;
     QColor m_selectedColor=QColor(Qt::black);
     QColorDialog m_colorDialog;
+protected:
+    bool event(QEvent *event) override;
+//    void resizeEvent(QResizeEvent *event) override;
 
 signals:
     void propertyChanged(const QString&,const QString& nmae);

@@ -435,6 +435,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             {
                 m_hasMenu=false;
             });
+
             m_editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
             connect(m_editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
                     static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
