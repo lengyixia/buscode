@@ -80,8 +80,8 @@ void StaticText::setBackgroundColor(QColor backgroundColor)
 
 void StaticText::setText(const QString &text)
 {
-    ui->label->setText(text);
     PanelWidgetBase::setText(text);
+    setLabelText(0);
 }
 
 void StaticText::setTextColor(const QColor &color)
@@ -122,7 +122,8 @@ void StaticText::updateLabel()
 
 void StaticText::updateAppearanceBySignal(const signalInfo &signal)
 {
-    setText(QString::number(signal.defaultValue,'f',m_decimalPointNum)+" "+signal.m_unit);
+    setText("");
+    setLabelText(signal.defaultValue);
 }
 
 void StaticText::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -137,7 +138,19 @@ void StaticText::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void StaticText::setvalue(const SigValueInfo &value)
 {
-    setText(QString::number(value.phyValue,'f',m_decimalPointNum)+" "+value.unit);
-    update();
+    setLabelText(value.phyValue);
+}
+
+void StaticText::setLabelText(const double &value)
+{
+    sabug<<"value:"<<value;
+    if(m_sig.m_sigName.isEmpty())
+    {
+        ui->label->setText(getText());
+    }
+    else
+    {
+       ui->label->setText(getText()+QString::number(value,'f',m_decimalPointNum)+m_sig.m_unit);
+    }
 }
 

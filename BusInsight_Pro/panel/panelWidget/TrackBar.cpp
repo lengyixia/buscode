@@ -99,6 +99,10 @@ void TrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
 {
+    ui->horizontalSlider1->setMaximum((int)signal.m_maxPhyValue);
+    ui->verticalSlider2->setMaximum((int)signal.m_maxPhyValue);
+    ui->horizontalSlider1->setMaximum((int)signal.m_minPhyValue);
+    ui->verticalSlider2->setMaximum((int)signal.m_minPhyValue);
     ui->horizontalSlider1->setRange(signal.m_minPhyValue,signal.m_maxPhyValue);
     ui->horizontalSlider1->setValue(signal.defaultValue);
     ui->horizontalSlider1->setUnit(signal.m_unit);

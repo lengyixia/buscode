@@ -111,7 +111,7 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     setWidth(attri->getAttriValue("width").toInt());
     setHeight(attri->getAttriValue("height").toInt());
     setModuleName(attri->getName());
-    setText(attri->getAttriValue("text").toString());
+
     m_textColor.setRgb(attri->getAttriValue("textColor").toInt());
     setTextColor(m_textColor);
     setModuleType(ItemType(attri->getAttriValue("itemType").toInt()),signalType(attri->getAttriValue("signalType").toInt()),
@@ -152,6 +152,9 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
             qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "fail dbc load";
         }
     }
+    setText(attri->getAttriValue("text").toString());
+    setEnterBorderWidth(attri->getAttriValue("enterBorderWidth").toInt());
+    setLeaveBorderWidth(attri->getAttriValue("leaveBorderWidth").toInt());
 }
 
 void PanelWidgetBase::saveCfg(PAttriArray &attri)
@@ -178,6 +181,8 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
         attri->setAttribute("groupChnName",m_groupBox.first().first().m_vname);
         attri->setAttribute("groupID",m_groupBox.first().first().m_msgId);
     }
+    attri->setAttribute("enterBorderWidth",m_enterBorderWidth);
+    attri->setAttribute("leaveBorderWidth",m_leaveBorderWidth);
 }
 
 void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal,const QString &signalName)
