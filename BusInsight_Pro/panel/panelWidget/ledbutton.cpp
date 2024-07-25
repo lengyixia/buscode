@@ -74,7 +74,6 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
             }
         }
 
-        editor->insertSplitLine(tr("Other Setting"));
         editor->editEnum(tr("Shape Style"),tr("circle"),shape);
         editor->editEnum(tr("Border Shape"),tr("Border"),borderShape);
     }
@@ -82,12 +81,6 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
         //默认显示
         editor->insertSplitLine(tr("Module Setting"));
-        editor->editColor(tr("LED Color On"),QColor(255, 255, 0),tr("Yellow"),true);
-        editor->editColor(tr("LED Color Off"),QColor(128, 128, 128),tr("Gray"),true);
-        editor->insertSplitLine(tr("Signal Value"));
-        editor->editStr(tr("Off Value"),"0");
-        editor->editStr(tr("On Value"),"1");
-        editor->insertSplitLine(tr("Other Setting"));
         editor->editEnum(tr("Shape Style"),tr("circle"),shape);
         editor->editEnum(tr("Border Shape"),tr("Border"),borderShape);
     }

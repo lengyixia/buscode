@@ -6,9 +6,15 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>350</width>
-    <height>256</height>
+    <width>384</width>
+    <height>267</height>
    </rect>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>239</width>
+    <height>162</height>
+   </size>
   </property>
   <property name="windowTitle">
    <string>Form</string>
@@ -19,6 +25,12 @@
   <layout class="QGridLayout" name="gridLayout">
    <item row="0" column="0">
     <widget class="QGroupBox" name="groupBox">
+     <property name="minimumSize">
+      <size>
+       <width>168</width>
+       <height>128</height>
+      </size>
+     </property>
      <property name="title">
       <string>GroupBox</string>
      </property>
@@ -33,8 +45,8 @@
           <rect>
            <x>0</x>
            <y>0</y>
-           <width>310</width>
-           <height>204</height>
+           <width>344</width>
+           <height>215</height>
           </rect>
          </property>
         </widget>

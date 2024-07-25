@@ -2,6 +2,7 @@
 #define FXRCONFIGURATIONWIDGET_H
 
 #include "channel.h"
+#include "FibexKey.h"
 
 #include <QWidget>
 class FxrPeriodicMessage;
@@ -22,6 +23,14 @@ public:
     ~FxrConfigurationWidget();
 
     void setActive(bool active);
+
+    //panel特殊使用
+    void panelDisbale();
+    void panelEnable();
+    void hideSomeAction();
+    void delesignal(QString,quint32,QString);
+    //panel使用
+    void addMessage(const QString , FibexFrameKey);
 
 private slots:
     void onFxrMsgModelDataChanged(const QModelIndex &topLeft,const QModelIndex &bottomRight);
@@ -44,6 +53,8 @@ private slots:
 
     void on_findBtn_clicked();
 
+
+
 private:
     void initMsgView(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs);
     void initSigView(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs);
@@ -64,6 +75,8 @@ private:
     Channel m_channel;
     bool m_fromEcu;         //true:node窗口，false：sendmessage窗口
     bool m_active = true;
+
+    bool m_doubleClickEnabled = true;
 };
 
 #endif // FXRCONFIGURATIONWIDGET_H

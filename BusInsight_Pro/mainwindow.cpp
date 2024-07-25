@@ -693,6 +693,9 @@ void MainWindow::initbutton()
     pAct = new CustomAction(tr("New CAN Panel Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanPanelWindow);
     m_panelMenu->addAction(pAct);
+    pAct = new CustomAction(tr("New FlexRay Panel Designer"));
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFxrPanelDesigner);
+    m_panelMenu->addAction(pAct);
     pAct = new CustomAction(tr("New FlexRay Panel Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFxrPanelWindow);
     m_panelMenu->addAction(pAct);
@@ -1034,7 +1037,7 @@ void MainWindow::newCanPanelDesigner()
 {
     QString windowName = tr("CAN Panel Designer %1").arg(m_panelNum);
     //auto c = new CanPanelWidget;
-    auto c=new PanelWindow;
+    auto c=new PanelWindow(msgType::canMsg);
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
     auto subWindow=createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
     //subWindow->setStyleSheet("background-color:rgb(0,0,0);");
@@ -1048,6 +1051,14 @@ void MainWindow::newCanPanelWindow()
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
     auto subWindow=createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
 
+}
+
+void MainWindow::newFxrPanelDesigner()
+{
+    QString windowName = tr("FlexRay Panel Designer %1").arg(m_panelNum);
+    auto f = new PanelWindow(msgType::FlexMsg);
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(f);
+    createWorkWidnow(m_panelMenu,f,windowName,m_panelNum);
 }
 
 void MainWindow::newFxrPanelWindow()

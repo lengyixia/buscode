@@ -29,6 +29,7 @@ class PanelWidgetBase: public QFrame
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
     virtual ~PanelWidgetBase(){}
+    void setMsgTYpe(msgType type) {m_Msgtype = type;}
     QString getText() const{return m_text;}
     QString getModuleName() const{return m_moduleName;}
     QColor getTextColor() const{return m_textColor;}
@@ -70,6 +71,7 @@ private slots:
 
 private:
     //property data
+    msgType m_Msgtype;  //区分CAN或Flexray
     QString m_moduleName;
     QString m_text;
     QColor m_textColor=QColor(Qt::black);

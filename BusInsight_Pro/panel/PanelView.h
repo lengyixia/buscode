@@ -2,6 +2,8 @@
 #include <QWidget>
 #include"PanelWidgetBase.h"
 #include"periodicmsgreceiver.h"
+#include"fxrconfigurationwidget.h"
+#include"fxrperiodicmessage.h"
 #include<QScrollBar>
 
 class PanelWidgetBase;
@@ -19,6 +21,7 @@ public:
     bool isRunning() { return m_running; }
     void showDataSending(bool);
     void processSignal(const signalInfo &sigInfo, PanelWidgetBase* item);
+    void setMsgtype(msgType type);
 
 public slots:
     void sendModuleValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
@@ -59,14 +62,23 @@ private:
     QList<PanelWidgetBase*> m_moduleList;
     bool m_isDragEnter=false;
     bool m_isCtrlPressed=false;
+
     //通信
+    msgType m_type = msgType::canMsg;
     bool m_running = false;
-    //QList<PanelWidgetBase*> m_moduleList; //存储wdiget
     QMap<QString ,QMap<QString ,std::shared_ptr<BusDataFrame>>> m_cacheMap; //<通道，<id,BusDataFrame>>
     QTimer m_timer;
+
+    //can通信
     QList<CanPeriodicMessage*> m_periodicMessages;
     CanConfigurationWidget *m_configWidget = nullptr;
     QMap<QString ,QMap<quint32,QList<QString>>> m_signal;  //<通道,<id,信号名>>  存储发送帧
+
+    //flexray通信
+    QList<FxrPeriodicMessage*> m_flexPeriodicMessages;
+    FxrConfigurationWidget *m_FlexconfigWidget = nullptr;
+
+
     void initConnect(PanelWidgetBase* widget);
 
     //虚线选择框...

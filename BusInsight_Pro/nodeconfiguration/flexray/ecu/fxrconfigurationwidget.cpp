@@ -52,6 +52,52 @@ void FxrConfigurationWidget::setActive(bool active)
     }
 }
 
+void FxrConfigurationWidget::panelDisbale()
+{
+    on_disableBtn_clicked();
+}
+
+void FxrConfigurationWidget::panelEnable()
+{
+    on_enablebtn_clicked();
+}
+
+void FxrConfigurationWidget::hideSomeAction()
+{
+    ui->copyBtn->hide();
+    ui->delBtn->hide();
+    ui->addBtn->hide();
+
+    m_doubleClickEnabled = false;
+}
+
+void FxrConfigurationWidget::delesignal(QString chnName, quint32 id, QString signalName)
+{
+    for (int i = 0; i < m_fxrPeriodicMsgs.size(); ++i)
+    {
+        if (m_fxrPeriodicMsgs[i]->getChnName() == chnName && m_fxrPeriodicMsgs[i]->getId() == id)
+        {
+            FxrPeriodicMessage *m = m_fxrPeriodicMsgs[i];
+
+            //有些繁琐，不频繁调用对性能影响不大
+            auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
+            if(!network)
+                return;
+
+            auto [sig, frame] = network->findSignalAndFrameByName(signalName);
+            if(!sig)
+                return;
+            if(frame->m_baseCycle == m->getOffset() && frame->m_cycleRepetition == m->getRepetition())
+            {
+                m_fxrPeriodicMsgs.removeOne(m);
+                delete m;
+                m_msgModel->refresh();
+                break;
+            }
+        }
+    }
+}
+
 void FxrConfigurationWidget::onFxrMsgModelDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight)
 {
     if(topLeft!=bottomRight || !topLeft.isValid()) return;
@@ -71,12 +117,20 @@ void FxrConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
     {
         case FxrMsgColumn::Name:
         {
+            if (!m_doubleClickEnabled)
+            {
+                return;
+            }
             if(m_fxrPeriodicMsgs.count() < index.row()) return;
             setMessageFromDb();
             break;
         }
         case FxrMsgColumn::Id:
         {
+            if (!m_doubleClickEnabled)
+            {
+                return;
+            }
             if(!m_fromEcu)
             {
                 m_msgModel->addNewRow(index.row(),m_active);
@@ -406,4 +460,11 @@ void FxrConfigurationWidget::on_findBtn_clicked()
         ui->sigTableView->setCurrentIndex(modelIdx);
         ui->sigTableView->scrollTo(modelIdx);
     }
+}
+
+void FxrConfigurationWidget::addMessage(const QString chnName, FibexFrameKey key)
+{
+    m_msgModel->addNewRow(m_fxrPeriodicMsgs.size(),m_active);
+    //修改数据内容
+    m_fxrPeriodicMsgs.last()->setDataFromDb(chnName,key);
 }

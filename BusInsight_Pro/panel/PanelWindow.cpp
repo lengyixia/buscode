@@ -5,7 +5,7 @@
 #include"PanelView.h"
 #include<QToolBar>
 
-PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
+PanelWindow::PanelWindow(msgType type,QWidget *parent):QMainWindow(parent),
     ui(new Ui::PanelWindow)
 {
     ui->setupUi(this);
@@ -13,6 +13,7 @@ PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
     initToolBar();
     initDockWidget();
     //ui->widget_view->hide();
+    ui->widget_view->setMsgtype(type);
 
     connect(ui->widget_view,&PanelView::StopchangePicture,this,&PanelWindow::StopchangePicture);
 

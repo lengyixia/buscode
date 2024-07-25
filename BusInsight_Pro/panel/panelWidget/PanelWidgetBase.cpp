@@ -210,7 +210,13 @@ void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal,const QString &
 void PanelWidgetBase::openPanelSiganelSelect()
 {
     DbDisplayDialog::ChannelFlag flag;
-    flag = DbDisplayDialog::kCanFlag;
+    if(m_Msgtype == msgType::canMsg)
+    {
+        flag = DbDisplayDialog::kCanFlag;
+    }else if(m_Msgtype == msgType::FlexMsg)
+    {
+        flag = DbDisplayDialog::kFxrFlag;
+    }
     //auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();
     //AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags()|Qt::WindowStaysOnTopHint);
     AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(m_signalType);

@@ -18,7 +18,7 @@ class PanelWindow : public QMainWindow
 {
     Q_OBJECT
 public:
-    explicit PanelWindow(QWidget *parent = nullptr);
+    explicit PanelWindow(msgType type,QWidget *parent = nullptr);
     ~PanelWindow();
 
     const QList<PanelWidgetBase *> &getAllPanelItem()const;
