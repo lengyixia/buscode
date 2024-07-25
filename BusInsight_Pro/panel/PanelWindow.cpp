@@ -236,3 +236,5 @@ void PanelWindow::on_actiontest_triggered()
     }
     m_sendingShowing = !m_sendingShowing;
 }
+
+

@@ -22,6 +22,8 @@ public:
     void showDataSending(bool);
     void processSignal(const signalInfo &sigInfo, PanelWidgetBase* item);
     void setMsgtype(msgType type);
+    const QList<PanelWidgetBase*>& getModuleUnderCursor();
+
 
 public slots:
     void sendModuleValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
@@ -114,6 +116,9 @@ private:
     QList<QFrame *> selectedFrames;
     QHash<QFrame *, QPoint> frameStartPos;
     QHash<QFrame *, QSize> frameStartSize;
+
+    void getItemUnderCursor(const QPoint& p );
+    QList<PanelWidgetBase*> moduleUnderCursor;
 
 private:
     QVBoxLayout *layout;

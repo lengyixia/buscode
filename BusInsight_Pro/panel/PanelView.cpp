@@ -322,8 +322,11 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
         return;
     }
     m_isDragEnter=true;
-    if(addModuleToScene(moduleType))
+
+    auto item=addModuleToScene(moduleType);
+    if(item)
     {
+        item->installEventFilter(this);
         event->acceptProposedAction();
     }
     event->accept();
@@ -836,6 +839,12 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                     setResizeCursor(corner);
                 }
             } else if (event->type() == QEvent::MouseButtonRelease) {
+                QMouseEvent* e= static_cast<QMouseEvent*>(event);
+                 if(e->button()==Qt::RightButton)
+                 {
+                     auto pos=e->pos();
+                     getItemUnderCursor(pos);
+                 }
                 if (isDragging) {
                     isDragging = false;
                     unsetCursor();
@@ -850,7 +859,6 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                 } else if (!dragRect.contains(mouseEvent->pos())) {
                     hasSelection = false;
                     selectedFrames.clear();
-                    update();
                 }
                 update();
             }
@@ -890,6 +898,11 @@ void PanelView::setMsgtype(msgType type)
     }
 
     qApp->installEventFilter(this);
+}
+
+const QList<PanelWidgetBase *> &PanelView::getModuleUnderCursor()
+{
+    return moduleUnderCursor;
 }
 
 void PanelView::initConnect(PanelWidgetBase *widget)
@@ -1138,5 +1151,19 @@ void PanelView::updateScrollBarRanges()
 
     vscrollbar->setValue(vScrollPos);
     hscrollbar->setValue(hScrollPos);
+}
+
+void PanelView::getItemUnderCursor(const QPoint &p)
+{
+    moduleUnderCursor.clear();
+    for(auto item:m_moduleList)
+    {
+        auto pos=item->geometry();
+        qDebug()<<pos;
+        if(pos.contains(p))
+        {
+            moduleUnderCursor<<item;
+        }
+    }
 }
 

@@ -61,13 +61,13 @@ public slots:
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
     virtual void setvalue(const SigValueInfo &signal){Q_UNUSED(signal);}
-    virtual void setRunningMode(bool mode){m_isRunningMode=mode;};
+    virtual void setRunningMode(bool mode){m_isRunningMode=mode;}
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
     void openPanelSiganelSelect();
 
 private slots:
-    void refreshEdit(){addPropToEditor((PanelPropertyEditorDialog *)sender());};
+    void refreshEdit(){addPropToEditor((PanelPropertyEditorDialog *)sender());}
 
 private:
     //property data
@@ -78,7 +78,6 @@ private:
     ItemType m_ItemType;
     signalType m_signalType;
     component m_type;
-    bool m_hasMenu=false;
     bool m_isFilterInstalled=false;
     bool m_isResize=false;
     bool m_isArrow=true;
@@ -113,11 +112,11 @@ protected:
     virtual void mousePressEvent(QMouseEvent *event) override;
     virtual void mouseReleaseEvent(QMouseEvent *event) override;
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
-    virtual void updateAppearanceBySignal(const signalInfo &signal){Q_UNUSED(signal);};
+    virtual void updateAppearanceBySignal(const signalInfo &signal){Q_UNUSED(signal);}
     void setModuleType(ItemType type,signalType sigSelectType,component);
     void enterEvent(QEvent *event) override;
     void leaveEvent(QEvent *event) override;
-    virtual void customInstallFilter(bool install){Q_UNUSED(install);};
+    virtual void customInstallFilter(bool install){Q_UNUSED(install);}
     void resizeEvent(QResizeEvent *event) override;
     void contextMenuEvent(QContextMenuEvent *event) override;
     void hideEvent(QHideEvent *event) override;
