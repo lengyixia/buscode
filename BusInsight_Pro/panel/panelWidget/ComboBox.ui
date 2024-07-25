@@ -10,6 +10,12 @@
     <height>46</height>
    </rect>
   </property>
+  <property name="minimumSize">
+   <size>
+    <width>97</width>
+    <height>46</height>
+   </size>
+  </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>

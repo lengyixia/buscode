@@ -57,13 +57,10 @@ CheckBox::~CheckBox()
 void CheckBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("General"));
-    editor->editBool(tr("Display Only"),ui->checkBox->isEnabled(),"false","true");
-    editor->insertSplitLine(tr("Settings"));
+editor->insertSplitLine(tr("Module Setting"));
+//    editor->editBool(tr("Display Only"),ui->checkBox->isEnabled(),"false","true");
     editor->editInt(tr("Checked Value"),m_checkedValue,1);
     editor->editInt(tr("UnChecked Value"),m_uncheckedValue,1);
-    editor->insertSplitLine(tr("Symbol"));
-    editor->editStr(tr("symbol"),"1");
 }
 
 void CheckBox::updateAppearanceBySignal(const signalInfo &signal)
@@ -73,10 +70,10 @@ void CheckBox::updateAppearanceBySignal(const signalInfo &signal)
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
 
-void CheckBox::DisPlay(const int &displayValue)
-{
-    ui->checkBox->setEnabled(displayValue);
-}
+//void CheckBox::DisPlay(const int &displayValue)
+//{
+//    ui->checkBox->setEnabled(displayValue);
+//}
 
 
 
