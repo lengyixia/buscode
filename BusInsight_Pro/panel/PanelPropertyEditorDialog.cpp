@@ -62,9 +62,9 @@ void PanelPropertyEditorDialog::editBool(const QString &propName, const bool &va
     layout->setMargin(0);
     layout->setSpacing(0);
 
-    auto familyText=new QLabel;
-    familyText->setSizePolicy(QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred));
-    layout->addWidget(familyText);
+//    auto familyText=new QLabel;
+//    familyText->setSizePolicy(QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred));
+//    layout->addWidget(familyText);
 
     auto item=new QCheckBox(ui->tableWidget);
     item->setChecked(value);
@@ -83,6 +83,7 @@ void PanelPropertyEditorDialog::editBool(const QString &propName, const bool &va
     layout->setStretch(2,1);
     auto cellWidget=new QWidget;
     cellWidget->setLayout(layout);
+    cellWidget->setContentsMargins(4,0,0,0);
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,cellWidget);
 }
 
@@ -504,7 +505,7 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
         QPixmap pixmap(16, 16); // 创建一个16x16的像素图
         pixmap.fill(originalValue); // 填充颜色
         signalText->setPixmap(pixmap);
-        signalText->setAlignment(Qt::AlignCenter);
+        signalText->setAlignment(Qt::AlignLeft|Qt::AlignVCenter);
         signalText->setSizePolicy(QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred));
         layout->addWidget(signalText);
         auto colorButton=new QToolButton;
@@ -519,6 +520,7 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
         layout->setStretch(1,0);
         auto cellWidget=new QWidget;
         cellWidget->setLayout(layout);
+        cellWidget->setContentsMargins(4,0,0,0);
         connect(colorButton,&QPushButton::clicked,[&,signalText,propItem,propName]()
         {
             m_selectedColor.setAlpha(255);
@@ -526,7 +528,7 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
             m_colorDialog.setOption(QColorDialog::ShowAlphaChannel);
             m_colorDialog.setWindowFlags(m_colorDialog.windowFlags()|Qt::WindowStaysOnTopHint);
             m_colorDialog.setWindowTitle(propName);
-            m_colorDialog.move(QCursor::pos());
+            m_colorDialog.move(QCursor::pos().x(),this->pos().y());
             if(m_colorDialog.exec()==QDialog::Accepted)
             {
                 m_selectedColor=m_colorDialog.selectedColor();
@@ -678,7 +680,7 @@ void PanelPropertyEditorDialog::editFont(const QString &propName, const QFont or
         QFontDialog fontDialog(originalValue);
         fontDialog.setWindowFlags(fontDialog.windowFlags()|Qt::WindowStaysOnTopHint);
         fontDialog.setWindowTitle(propName);
-        fontDialog.move(QCursor::pos());
+        fontDialog.move(QCursor::pos().x(),this->pos().y());
         if(fontDialog.exec()==QDialog::Accepted)
         {
             familyText->setText(fontDialog.selectedFont().family());
@@ -760,6 +762,11 @@ void PanelPropertyEditorDialog::closeEvent(QCloseEvent *event)
 {
     emit closed();
     return QDialog::closeEvent(event);
+}
+
+int PanelPropertyEditorDialog::getTableRowCount() const
+{
+    return ui->tableWidget->rowCount();
 }
 
 void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *item)

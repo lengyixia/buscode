@@ -516,8 +516,14 @@ void ProjectLoadHelper::loadPanelWindow()
         return;
     for(auto &item:module->getAttriMap())
     {
-        auto *canPanel = new PanelWindow;
         QString windowNm=item.first;
+        PanelWindow * canPanel;
+        //暂时根据panel名称确定panel msg类型，后期有问题再改（jyq）
+        if(windowNm.contains("FlexRay"))
+            canPanel = new PanelWindow(msgType::FlexMsg);
+        else
+            canPanel = new PanelWindow(msgType::canMsg);
+
         auto children=item.second.get()->getChildren();
         for(auto &child:children)
         {

@@ -105,6 +105,7 @@ private slots:
     void newReplayWindow();
     void newCanPanelDesigner();
     void newCanPanelWindow();
+    void newFxrPanelDesigner();
     void newFxrPanelWindow();
 
     void on_interfaceBtn_clicked();

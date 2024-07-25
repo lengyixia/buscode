@@ -40,6 +40,12 @@
    </property>
    <item row="1" column="0">
     <widget class="QLabel" name="label">
+     <property name="minimumSize">
+      <size>
+       <width>199</width>
+       <height>12</height>
+      </size>
+     </property>
      <property name="text">
       <string>Clock</string>
      </property>

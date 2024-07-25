@@ -29,6 +29,8 @@ class PanelWidgetBase: public QFrame
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
     virtual ~PanelWidgetBase(){}
+    void setMsgTYpe(msgType type) {m_Msgtype = type;}
+    msgType getMsgType() const{return m_Msgtype;}
     QString getText() const{return m_text;}
     QString getModuleName() const{return m_moduleName;}
     QColor getTextColor() const{return m_textColor;}
@@ -58,25 +60,24 @@ public slots:
     virtual void setTextColor(const QColor &textColor){m_textColor = textColor;}
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
-    virtual void setvalue(const SigValueInfo &signal){}
-    virtual void setRunningMode(bool mode){m_isRunningMode=mode;};
+    virtual void setvalue(const SigValueInfo &signal){Q_UNUSED(signal);}
+    virtual void setRunningMode(bool mode){m_isRunningMode=mode;}
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
     void openPanelSiganelSelect();
 
-
 private slots:
-    void refreshEdit(){addPropToEditor((PanelPropertyEditorDialog *)sender());};
+    void refreshEdit(){addPropToEditor((PanelPropertyEditorDialog *)sender());}
 
 private:
     //property data
+    msgType m_Msgtype;  //区分CAN或Flexray
     QString m_moduleName;
     QString m_text;
     QColor m_textColor=QColor(Qt::black);
     ItemType m_ItemType;
     signalType m_signalType;
     component m_type;
-    bool m_hasMenu=false;
     bool m_isFilterInstalled=false;
     bool m_isResize=false;
     bool m_isArrow=true;
@@ -97,6 +98,7 @@ private:
     //sapy回调函数注册
     bool isRegisterFuc = false;
     QString SapyfuncName = "";
+    inline void resizeEditor(PanelPropertyEditorDialog * editor);
 
 protected:
     signalInfo m_sig;
@@ -110,12 +112,15 @@ protected:
     virtual void mousePressEvent(QMouseEvent *event) override;
     virtual void mouseReleaseEvent(QMouseEvent *event) override;
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
-    virtual void updateAppearanceBySignal(const signalInfo &signal){};
+    virtual void updateAppearanceBySignal(const signalInfo &signal){Q_UNUSED(signal);}
     void setModuleType(ItemType type,signalType sigSelectType,component);
     void enterEvent(QEvent *event) override;
     void leaveEvent(QEvent *event) override;
-    virtual void customInstallFilter(bool install){};
+    virtual void customInstallFilter(bool install){Q_UNUSED(install);}
     void resizeEvent(QResizeEvent *event) override;
+    void contextMenuEvent(QContextMenuEvent *event) override;
+    void hideEvent(QHideEvent *event) override;
+    bool event(QEvent *e) override;
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item);

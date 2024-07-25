@@ -84,7 +84,10 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
             return;
 
         fillSignalDetails(sig, frame->m_slotId);
+        sigInfo.m_baseCycle = frame->m_baseCycle;
+        sigInfo.m_cycleRepetition = frame->m_cycleRepetition;
         sigInfo.m_unit = sig->m_unit;
+        sigInfo.flexFrameName = frame->name();
     }
 
     return;
@@ -112,6 +115,23 @@ void PanelSiganalDisplayDialog::fillsigGroupInfo(QMap<QString, QList<signalInfo>
     else if (vname.contains("FlexRay"))
     {
         //待flexray功能实现后再进行编写。
+        auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vname);
+        if(!network)
+            return;
+
+        auto sig = network->m_signalGroups;
+        if(sig.isEmpty())
+            return;
+
+        signalInfo tmp;
+        for(auto signal : sig)
+        {
+            for(const auto &message : signal->m_signals)
+            {
+                fillSignalInfo(tmp,vname,message->name(),id);
+                sigGroup[groupName].append(tmp);
+            }
+        }
     }
 }
 
@@ -470,24 +490,22 @@ void PanelSiganalDisplayDialog::createFrxMessageItem(QStandardItem *chnNameItem)
     for(const auto &message : network->m_frames)
     {
         QStandardItem *msgItem = new QStandardItem(message->name());
-        QStandardItem *SimulationItem = new QStandardItem("Analog Signals");
-        QStandardItem *DiscreteItem = new QStandardItem("Discrete Signals");
         messagesItem->appendRow(msgItem);
         messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
-        msgItem->appendRow(SimulationItem);
-        msgItem->appendRow(DiscreteItem);
         for(const auto &sig : message->m_signals)
         {
             if(sig->getValueDescriptionTextAll().size() < 2)
             {
                 QStandardItem *signalItem = new QStandardItem(sig->name());
                 signalItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
-                SimulationItem->appendRow(signalItem);
+                signalItem->setData(signalType::signalContinuous,Qt::UserRole+2);
+                msgItem->appendRow(signalItem);
             }else
             {
                 QStandardItem *signalItem = new QStandardItem(sig->name());
                 signalItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
-                DiscreteItem->appendRow(signalItem);
+                signalItem->setData(signalType::signalDiscrete,Qt::UserRole+2);
+                msgItem->appendRow(signalItem);
             }
         }
     }

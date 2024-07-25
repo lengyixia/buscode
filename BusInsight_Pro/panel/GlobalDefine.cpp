@@ -12,7 +12,6 @@ void signalInfo::reset()
     m_maxPhyValue=0;
     defaultValue=0;
     defaultText.clear();
-
 }
 
 void signalInfo::printSignalInfo()
@@ -42,4 +41,18 @@ QString color2rgb(const QColor &color, const QString &colorFormat)
                 .arg(color.blue());
     }
     return color.name();
+}
+
+QSharedPointer<QMap<int,QString>> splitSignalValueList(const QStringList &valueList)
+{
+    QSharedPointer<QMap<int,QString>> splitted{new QMap<int,QString>};
+    foreach(auto item,valueList)
+    {
+        int pos = item.indexOf(']');
+        if(pos != -1)
+        {
+            splitted->insert(item.mid(1,pos-1).toInt(),item.mid(pos+1));
+        }
+    }
+    return splitted;
 }

@@ -6,12 +6,16 @@
 #include<QMouseEvent>
 #include<QMenu>
 #include<QGraphicsScene>
+#include<QScreen>
+#include<QApplication>
+#include "PanelView.h"
 
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
 {
     setMouseTracking(true);
     QTimer::singleShot(1,[&](){setFrameWidth(m_leaveBorderWidth);});
+    setContextMenuPolicy(Qt::DefaultContextMenu);
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -74,11 +78,92 @@ void PanelWidgetBase::resizeEvent(QResizeEvent *event)
     return QFrame::resizeEvent(event);
 }
 
+void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
+{
+    Q_UNUSED(event);
+    if(m_isRunningMode)
+        return;
+    QMenu menu;
+    menu.addAction(QIcon(":/resource/mainwindow/bs_setting.png"),tr("Configure"),[&]()
+    {
+        if(m_editor==nullptr)
+        {
+            m_editor=new PanelPropertyEditorDialog(this);
+            m_editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
+            connect(m_editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
+                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
+            connect(m_editor, &PanelPropertyEditorDialog::refresh,
+                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
+        }
+
+        addPropToEditor(m_editor);
+        resizeEditor(m_editor);
+        auto editorPos{QCursor::pos()};
+        auto curScreen{QApplication::screenAt(QCursor::pos())};
+        auto curScreenHalfHeight{curScreen->geometry().height()*(2.0/3)};
+        if(mapToGlobal(editorPos).y()>curScreenHalfHeight)
+        {
+            editorPos.setY(curScreenHalfHeight/3);
+        }
+        m_editor->move(editorPos);
+        m_editor->show();
+        m_editor->activateWindow();
+    });
+    menu.addAction(QIcon(":/resource/mainwindow/tb_clear.png"),tr("Delete"),[&]()
+    {
+        ButtonNames btnNames;
+        btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+
+        auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the selected module. Please operate with caution."),btnNames);
+        if(ret == ButtonValue::Yes){
+            emit sigRemoveItem(this);
+            this->deleteLater();
+        }
+    });
+    /// @date: 2024.07.25 change by mahg
+    /// @brief:mahg添加多个组件重叠时选择组件
+    PanelView* view=qobject_cast<PanelView*>(parent());
+    auto& list=view->getModuleUnderCursor();
+    if(!list.isEmpty())
+       menu.addSeparator();
+    for(auto item:list)
+    {
+        menu.addAction(QString("select %1").arg(item->m_text),[=]()
+        {
+           item->raise();
+        });
+    }
+    //=========================
+    menu.exec(QCursor::pos());
+}
+
+void PanelWidgetBase::hideEvent(QHideEvent *event)
+{
+    if(m_editor!=nullptr)
+    {
+        m_editor->close();
+    }
+    return QFrame::hideEvent(event);
+}
+
+bool PanelWidgetBase::event(QEvent *event)
+{
+    if(event->type()==QEvent::WindowActivate)
+    {
+        if(m_editor!=nullptr)
+        {
+            if(!m_editor->isActiveWindow())
+            {
+                m_editor->activateWindow();
+            }
+        }
+    }
+    return QFrame::event(event);
+}
+
 void PanelWidgetBase::setModuleName(const QString &moduleName)
 {
     setObjectName(moduleName);
-    //    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:1px solid rgb(%1,%2,%3);background-color:transparent;}")
-    //                          .arg(DYColor.red()).arg(DYColor.green()).arg(DYColor.blue()));
     m_moduleName=moduleName;
 }
 
@@ -215,9 +300,14 @@ void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal,const QString &
 void PanelWidgetBase::openPanelSiganelSelect()
 {
     DbDisplayDialog::ChannelFlag flag;
-    flag = DbDisplayDialog::kCanFlag;
-    //auto flagSave=AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags();
-    //AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(AppSingleton<PanelSiganalDisplayDialog>::instance().windowFlags()|Qt::WindowStaysOnTopHint);
+
+    if(m_Msgtype == msgType::canMsg)
+    {
+        flag = DbDisplayDialog::kCanFlag;
+    }else if(m_Msgtype == msgType::FlexMsg)
+    {
+        flag = DbDisplayDialog::kFxrFlag;
+    }
     AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(m_signalType);
     if(m_signalType != signalType::signalGroup)
     {
@@ -235,8 +325,9 @@ void PanelWidgetBase::openPanelSiganelSelect()
         {
             setText(m_sig.m_sigName);
             updateAppearanceBySignal(m_sig);
-            addPropToEditor((PanelPropertyEditorDialog *)sender());
-            ((PanelPropertyEditorDialog *)sender())->activateWindow();
+            addPropToEditor(m_editor);
+            resizeEditor(m_editor);
+            m_editor->activateWindow();
         }
     }
     else
@@ -253,7 +344,6 @@ void PanelWidgetBase::openPanelSiganelSelect()
             addPropToEditor((PanelPropertyEditorDialog *)sender());
         }
     }
-    // AppSingleton<PanelSiganalDisplayDialog>::instance().setWindowFlags(flagSave);
 }
 
 void PanelWidgetBase::setFrameWidth(int width)
@@ -261,6 +351,18 @@ void PanelWidgetBase::setFrameWidth(int width)
     QFrame::setStyleSheet("#"+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:transparent;}");
     setTextColor(m_textColor);
     update();
+}
+
+void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
+{
+    if(editor->getTableRowCount()<20)
+    {
+        editor->resize(300,editor->getTableRowCount()*26+100);
+    }
+    else
+    {
+        editor->resize(300,20*26+100);
+    }
 }
 
 
@@ -400,7 +502,6 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
     raise();//被点击的部件在在上层
     if (event->button() == Qt::LeftButton)
     {
-
         //记住当前控件坐标和宽高以及鼠标按下的坐标
         rectX = this->x();
         rectY = this->y();
@@ -424,54 +525,6 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         else
         {
             m_isMousePress = true;
-        }
-    }
-    if(event->button()==Qt::RightButton&&(!m_hasMenu))
-    {
-        if(m_editor!=nullptr)
-        {
-            m_editor->move(QCursor::pos());
-            m_editor->activateWindow();
-            return;
-        }
-        m_hasMenu=true;
-        QMenu menu;
-        menu.addAction(tr("Configure"),[&]()
-        {
-            if(m_editor==nullptr)
-            {
-                m_editor=new PanelPropertyEditorDialog(this);
-            }
-            m_hasMenu=false;
-            m_editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
-            connect(m_editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
-                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
-            connect(m_editor, &PanelPropertyEditorDialog::refresh,
-                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
-            addPropToEditor(m_editor);
-            m_editor->resize(300,600);
-            m_editor->move(QCursor::pos());
-            m_editor->show();
-        });
-        menu.addAction(tr("Delete"),[&]()
-        {
-            ButtonNames btnNames;
-            btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
-
-            auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the selected module. Please operate with caution."),btnNames);
-            if(ret == ButtonValue::Yes){
-                emit sigRemoveItem(this);
-                this->deleteLater();
-            }
-            else
-            {
-                QTimer::singleShot(10,[&](){m_hasMenu=false;});
-            }
-        });
-        if(menu.exec(QCursor::pos())==nullptr)
-        {
-            m_hasMenu = false;
-
         }
     }
     return QFrame::mousePressEvent(event);//不能写
@@ -526,14 +579,18 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
             if(m_sig.type == signalType::signalDiscrete&&(!m_sig.m_valueList.isEmpty()))
             {
                 editor->showStrList("Value List",m_sig.m_valueList.at(0),m_sig.m_valueList);
+                auto splitted{splitSignalValueList(m_sig.m_valueList)};
+                sabug<<*splitted;
+                editor->editStr("Default",splitted->value(qRound(m_sig.defaultValue)),true);
             }
             if(m_sig.type == signalType::signalContinuous)
             {
                 editor->editStr("Unit",m_sig.m_unit,true);
                 editor->editStr("Minimum",QString::number(m_sig.m_minPhyValue,'f',6),true);
                 editor->editStr("Maximum",QString::number(m_sig.m_maxPhyValue,'f',6),true);
+                editor->editStr("Default",QString::number(m_sig.defaultValue,'f',6),true);
             }
-            editor->editStr("Default",QString::number(m_sig.defaultValue,'f',6),true);
+
         }
     }else  //signal group
     {

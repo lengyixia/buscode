@@ -65,6 +65,7 @@ public:
 
     void clearContent();
     void closeEvent(QCloseEvent *event) override;
+    int getTableRowCount() const;
 
 signals:
     void openPanelSiganelSelect();
