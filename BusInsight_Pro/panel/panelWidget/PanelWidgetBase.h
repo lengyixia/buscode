@@ -77,7 +77,6 @@ private:
     ItemType m_ItemType;
     signalType m_signalType;
     component m_type;
-    bool m_hasMenu=false;
     bool m_isFilterInstalled=false;
     bool m_isResize=false;
     bool m_isArrow=true;
