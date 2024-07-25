@@ -368,95 +368,6 @@ void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
 
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 {
-
-    //计算当前鼠标位置是否在某个区域内,自动更新鼠标形状
-    /*if (rectRight.contains(pos))
-    {
-        sabug<<"rectRight"<<cursor();
-        if(cursor()!=Qt::SizeHorCursor)
-        {
-            setCursor(Qt::SizeHorCursor);
-            update();
-        }
-    }
-    else if (rectBottom.contains(pos))
-    {
-        sabug<<"rectBottom"<<cursor();
-        if(cursor()!=Qt::SizeVerCursor)
-        {
-            setCursor(Qt::SizeVerCursor);
-            update();
-        }
-    }
-    else if (rectRightBottom.contains(pos))
-    {
-        sabug<<"rectRightBottom"<<cursor();
-        if(cursor()!=Qt::SizeFDiagCursor)
-        {
-            setCursor(Qt::SizeFDiagCursor);
-        }
-    }
-    else
-    {
-        sabug<<"other"<<cursor();
-        if(cursor()!=Qt::ArrowCursor)
-        {
-            setCursor(Qt::ArrowCursor);
-        }
-    }
-    */
-
-    //    if (rectRight.contains(pos))
-    //    {
-    //        sabug;
-    //        if(m_isArrow)
-    //        {
-    //            auto cur=cursor();
-    //            cur.setShape(Qt::SizeHorCursor);
-    //            setCursor(cur);
-    //            update();
-    //            m_isArrow=false;
-    //            //this->setCursor(Qt::SizeHorCursor);
-    //        }
-    //    }
-    //    else if (rectBottom.contains(pos))
-    //    {
-    //        sabug;
-    //        if(m_isArrow)
-    //        {
-    //            auto cur=cursor();
-    //            cur.setShape(Qt::SizeVerCursor);
-    //            setCursor(cur);
-    //            update();
-    //            m_isArrow=false;
-    //            //this->setCursor(Qt::SizeVerCursor);
-    //        }
-    //    }
-    //    else if (rectRightBottom.contains(pos))
-    //    {
-    //        sabug;
-    //        if(m_isArrow)
-    //        {
-    //            auto cur=cursor();
-    //            cur.setShape(Qt::SizeFDiagCursor);
-    //            setCursor(cur);
-    //            update();
-    //            m_isArrow=false;
-    //        }
-    //    }
-    //    else
-    //    {
-    //        sabug;
-    //        if(!m_isArrow)
-    //        {
-    //            m_isArrow=true;
-    //            auto cur=cursor();
-    //            cur.setShape(Qt::ArrowCursor);
-    //            setCursor(cur);
-    //            update();
-    //        }
-    //    }
-    //拉伸
     if(!m_isFilterInstalled)
     {
         customInstallFilter(true);
@@ -465,6 +376,38 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     if(m_isRunningMode)//编辑模式
         return;
     QPoint pos = event->pos();
+    //计算当前鼠标位置是否在某个区域内,自动更新鼠标形状
+    if (rectRight.contains(pos))
+    {
+        if(cursor()!=Qt::SizeHorCursor)
+        {
+            setCursor(Qt::SizeHorCursor);
+            update();
+        }
+    }
+    else if (rectBottom.contains(pos))
+    {
+        if(cursor()!=Qt::SizeVerCursor)
+        {
+            setCursor(Qt::SizeVerCursor);
+            update();
+        }
+    }
+    else if (rectRightBottom.contains(pos))
+    {
+        if(cursor()!=Qt::SizeFDiagCursor)
+        {
+            setCursor(Qt::SizeFDiagCursor);
+        }
+    }
+    else
+    {
+        if(cursor()!=Qt::ArrowCursor)
+        {
+            setCursor(Qt::ArrowCursor);
+        }
+    }
+
     if(lastPos==QPoint(0,0)||pos==QPoint(0,0))//偶发异常跳变会引起崩溃，过滤掉
     {
         return;
