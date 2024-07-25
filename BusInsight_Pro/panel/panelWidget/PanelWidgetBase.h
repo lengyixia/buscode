@@ -29,6 +29,7 @@ class PanelWidgetBase: public QFrame
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
     virtual ~PanelWidgetBase(){}
+    void setMsgTYpe(msgType type) {m_Msgtype = type;}
     QString getText() const{return m_text;}
     QString getModuleName() const{return m_moduleName;}
     QColor getTextColor() const{return m_textColor;}
@@ -69,6 +70,7 @@ private slots:
 
 private:
     //property data
+    msgType m_Msgtype;  //区分CAN或Flexray
     QString m_moduleName;
     QString m_text;
     QColor m_textColor=QColor(Qt::black);
@@ -96,6 +98,7 @@ private:
     //sapy回调函数注册
     bool isRegisterFuc = false;
     QString SapyfuncName = "";
+    inline void resizeEditor(PanelPropertyEditorDialog * editor);
 
 protected:
     signalInfo m_sig;
@@ -116,6 +119,8 @@ protected:
     virtual void customInstallFilter(bool install){Q_UNUSED(install);};
     void resizeEvent(QResizeEvent *event) override;
     void contextMenuEvent(QContextMenuEvent *event) override;
+    void hideEvent(QHideEvent *event) override;
+    bool event(QEvent *e) override;
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item);

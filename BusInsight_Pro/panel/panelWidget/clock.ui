@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>244</width>
-    <height>63</height>
+    <width>199</width>
+    <height>35</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -34,13 +34,30 @@
    </property>
    <item row="0" column="0">
     <widget class="QLCDNumber" name="lcdNumber">
+     <property name="layoutDirection">
+      <enum>Qt::LeftToRight</enum>
+     </property>
+     <property name="styleSheet">
+      <string notr="true">QLCDNumber {
+    border: 2px solid rgba(0, 0, 0, 0);
+}</string>
+     </property>
      <property name="digitCount">
       <number>20</number>
+     </property>
+     <property name="segmentStyle">
+      <enum>QLCDNumber::Flat</enum>
      </property>
     </widget>
    </item>
    <item row="1" column="0">
     <widget class="QLabel" name="label">
+     <property name="minimumSize">
+      <size>
+       <width>199</width>
+       <height>12</height>
+      </size>
+     </property>
      <property name="text">
       <string>Clock</string>
      </property>

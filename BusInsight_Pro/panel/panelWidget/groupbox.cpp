@@ -10,6 +10,8 @@ GroupBox::GroupBox(QWidget *parent) :
 
     scrollAreaWidget = new QWidget();
     scrollAreaLayout = new QVBoxLayout(scrollAreaWidget);
+    scrollAreaLayout->setContentsMargins(0, 0, 0, 0);
+    scrollAreaLayout->setSpacing(2);
     scrollAreaWidget->setLayout(scrollAreaLayout);
 
     ui->scrollArea->setWidget(scrollAreaWidget);

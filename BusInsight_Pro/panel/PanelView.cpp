@@ -43,15 +43,6 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
 {
     setAcceptDrops(true);
 
-    layout = new QVBoxLayout(this);
-    m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
-    m_configWidget->hide();
-    m_configWidget->hideSomeAction();
-    m_configWidget->panelDisbale();
-    layout->addWidget(m_configWidget);
-
-    qApp->installEventFilter(this);
-
     //100ms刷新一次
     m_timer.setInterval(50);
     connect(&m_timer, &QTimer::timeout, this, &PanelView::processCachedData);
@@ -419,7 +410,23 @@ void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &si
     if(!m_signal[chnName].contains(id))
     {
         m_signal[chnName].insert(id,QList<QString>());
-        m_configWidget->addMessage(chnName,id);
+        if(m_type == msgType::canMsg)
+        {
+            m_configWidget->addMessage(chnName,id);
+        }
+        else if(m_type == msgType::FlexMsg)
+        {
+            //不频繁调用，对性能影响不大，通过存储通道名+id+信号名应该可以确定一帧flexray消息
+            auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
+            if(!network)
+                return;
+
+            auto [sig, frame] = network->findSignalAndFrameByName(signalName);
+            if(!sig)
+                 return;
+
+            m_FlexconfigWidget->addMessage(chnName,FibexFrameKey(frame->m_slotId, frame->m_baseCycle, frame->m_cycleRepetition));
+        }
     }
     m_signal[chnName][id].append(signalName);
 }
@@ -436,7 +443,11 @@ void PanelView::deleSigHasBand(const QString &chnName, quint32 id, const QString
             if (m_signal[chnName][id].isEmpty())
             {
                 m_signal[chnName].remove(id);
-                m_configWidget->delesignal(chnName,id);
+
+                if(m_type == msgType::canMsg)
+                    m_configWidget->delesignal(chnName,id);
+                else if(m_type == msgType::FlexMsg)
+                    m_FlexconfigWidget->delesignal(chnName,id,signalName);
             }
 
             // 如果没有更多的 id，删除该 chnName
@@ -452,12 +463,18 @@ void PanelView::StartSendData(bool mode)
 {
     if(mode)
     {
-        m_configWidget->penelEnable();
+        if(m_type == msgType::canMsg)
+            m_configWidget->penelEnable();
+        else if(m_type == msgType::FlexMsg)
+            m_FlexconfigWidget->panelEnable();
 
     }
     else
     {
-        m_configWidget->panelDisbale();
+        if(m_type == msgType::canMsg)
+            m_configWidget->panelDisbale();
+        else if(m_type == msgType::FlexMsg)
+            m_FlexconfigWidget->panelDisbale();
         emit StopchangePicture();
     }
 }
@@ -552,12 +569,21 @@ void PanelView::startTimer(bool enable)
             }
         }
         if(!hasTimer)
-            m_configWidget->penelEnable();
+        {
+            if(m_type == msgType::canMsg)
+                m_configWidget->penelEnable();
+            else if(m_type == msgType::FlexMsg)
+                m_FlexconfigWidget->panelEnable();
+        }
     }else
     {
         m_running = false;
         m_timer.stop();
-        m_configWidget->panelDisbale();
+        if(m_type == msgType::canMsg)
+            m_configWidget->panelDisbale();
+        else if(m_type == msgType::FlexMsg)
+            m_FlexconfigWidget->panelDisbale();
+
 
         for (PanelWidgetBase* item : m_moduleList)
         {
@@ -581,11 +607,18 @@ void PanelView::showDataSending(bool state)
         {
             item->hide();
         }
-        m_configWidget->show();
+        if(m_type == msgType::canMsg)
+            m_configWidget->show();
+        else if(m_type == msgType::FlexMsg)
+            m_FlexconfigWidget->show();
     }
     else
     {
-        m_configWidget->hide();
+        if(m_type == msgType::canMsg)
+            m_configWidget->hide();
+        else if(m_type == msgType::FlexMsg)
+            m_FlexconfigWidget->hide();
+
         for(auto item : m_moduleList)
         {
             item->show();
@@ -664,7 +697,7 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
             QPoint globalPos = wheelEvent->globalPos();
             QPoint localPos = this->mapFromGlobal(globalPos);
 
-            if (this->rect().contains(localPos))
+            if (this->rect().contains(localPos) && QApplication::widgetAt(globalPos) == this)
             {
                 if (wheelEvent->modifiers() == Qt::ControlModifier)
                 {
@@ -707,7 +740,7 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                         setCursor(Qt::SizeAllCursor);
                         dragStart = mouseEvent->pos();
                         offset = dragStart - dragRect.topLeft();
-                    } else {
+                    } else if (!isClickOnChildWidget(mouseEvent->pos())){
                         isSelecting = true;
                         isDragging = false;
                         isResizing = false;
@@ -768,12 +801,38 @@ void PanelView::paintEvent(QPaintEvent *event)
     }
 }
 
+void PanelView::setMsgtype(msgType type)
+{
+    m_type = type;
+    layout = new QVBoxLayout(this);
+    if(m_type == msgType::canMsg)
+    {
+        m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
+        m_configWidget->hide();
+        m_configWidget->hideSomeAction();
+        m_configWidget->panelDisbale();
+        layout->addWidget(m_configWidget);
+    }else if(m_type == msgType::FlexMsg)
+    {
+        m_FlexconfigWidget = new FxrConfigurationWidget(Channel(Channel::FxrChannel,"FlexRay-1"),m_flexPeriodicMessages,false,this);
+        m_FlexconfigWidget->hide();
+        m_FlexconfigWidget->hideSomeAction();
+        m_FlexconfigWidget->panelDisbale();
+        layout->addWidget(m_FlexconfigWidget);
+    }
+
+    qApp->installEventFilter(this);
+}
+
 void PanelView::initConnect(PanelWidgetBase *widget)
 {
     if (!m_moduleList.contains(widget))
     {
         m_moduleList.append(widget);
     }
+
+    //设置Msg是CAN或者Flexray类型
+    widget->setMsgTYpe(m_type);
 
     connect(widget,&PanelWidgetBase::sigRemoveItem,[&](PanelWidgetBase *item)
     {
@@ -795,7 +854,10 @@ void PanelView::initConnect(PanelWidgetBase *widget)
                     {
                         if(it.value().size() == 1)
                         {
-                            m_configWidget->delesignal(vname,it.key());
+                            if(m_type == msgType::canMsg)
+                                m_configWidget->delesignal(vname,it.key());
+                            else if(m_type == msgType::FlexMsg)
+                                m_FlexconfigWidget->delesignal(vname,it.key(),signame);
                             it = m_signal[vname].erase(it);
                         }else
                         {
@@ -957,6 +1019,13 @@ void PanelView::setResizeCursor(PanelView::Corner corner)
         unsetCursor();
         break;
     }
+}
+
+bool PanelView::isClickOnChildWidget(const QPoint &pos) const
+{
+    // 检查点击位置是否在PanelView的子组件上
+    QWidget *childWidget = this->childAt(pos);
+    return (childWidget != nullptr && childWidget != this);
 }
 
 void PanelView::updateScrollBarRanges()

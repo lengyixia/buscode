@@ -41,19 +41,16 @@ PanelSignalForm::PanelSignalForm(SignalType type,
         chk->setChecked(true);
         QSize size = chk->sizeHint();
         ui->displayValueWidget->setMinimumWidth(size.rwidth());
-        ui->displayValueWidget->setMinimumHeight(size.rheight()+5);
+        ui->displayValueWidget->setMinimumHeight(size.rheight() + 5);
         m_value = "0";
 
         if (!currentValue.isEmpty()) {
             m_value = currentValue;
-            /// @date: 2023.01.19 change by mahg
-            /// @brief:转化成整形失败，导致新加UB时未checked
-            float f=currentValue.toFloat();
+            float f = currentValue.toFloat();
             chk->setChecked((int)f);
         }
 
         connect(chk, &QCheckBox::stateChanged, [=]() {
-            qInfo() << m_signalInfo.m_minPhyValue << m_signalInfo.m_maxPhyValue << m_signalInfo.m_valueList[0];
             if (chk->checkState() == Qt::CheckState::Checked) {
                 SigValueChanged("1");
             } else {
@@ -65,25 +62,19 @@ PanelSignalForm::PanelSignalForm(SignalType type,
         cmb->addItems(sigInfo.m_valueList);
         cmb->setMinimumHeight(15);
         cmb->setStyleSheet("background-color:white;border:1px solid black");
-        QSize size = cmb->sizeHint();
-
-//        cmb->setMinimumSize(100,15);
-        cmb->setFixedSize(100,15);
-
-//        ui->displayValueWidget->setMinimumWidth(100);
-
-        ui->displayValueWidget->setMinimumHeight(size.rheight() + 10);
+        cmb->setFixedSize(100, 15);
+        ui->displayValueWidget->setMinimumHeight(cmb->sizeHint().rheight() + 10);
         m_value = cmb->currentText();
         if (!currentValue.isEmpty()) {
-            if (currentText.isEmpty())
-                m_value = currentValue;
-            else m_value = currentText;
+            m_value = currentText.isEmpty() ? currentValue : currentText;
             cmb->setCurrentText(m_value);
         }
 
         connect(cmb, &QComboBox::currentTextChanged, this, &PanelSignalForm::SigValueChanged);
     } else if (type == SignalContinuous) {
         QVBoxLayout *vBox = new QVBoxLayout(ui->displayValueWidget);
+        vBox->setSpacing(2);
+        vBox->setContentsMargins(2, 2, 2, 2);
         QLineEdit *edit = new QLineEdit(ui->displayValueWidget);
         vBox->addWidget(edit);
         edit->setPlaceholderText(QString("%1~%2").arg(m_signalInfo.m_minPhyValue).arg(m_signalInfo.m_maxPhyValue));
@@ -92,7 +83,7 @@ PanelSignalForm::PanelSignalForm(SignalType type,
         if (!currentValue.isEmpty() && currentValue != "") {
             m_value = currentValue;
             edit->setText(m_value);
-        }else{
+        } else {
             m_value = sigInfo.m_valueList.first();
             currentValue = m_value;
             edit->setText(m_value);
@@ -117,15 +108,12 @@ PanelSignalForm::PanelSignalForm(SignalType type,
         slider->setMaximum(m_signalInfo.m_maxPhyValue);
         slider->setValue(currentValue.toFloat(), false);
         vBox->addWidget(slider);
-//        qDebug() << "m_minPhyValue : "<<m_signalInfo.m_minPhyValue;
-//        qDebug() << "m_maxPhyValue : "<<m_signalInfo.m_maxPhyValue;
-//        qDebug() << "m_value : "<<m_value;
 
-        connect(slider, &DoubleSlider::doubleValueChanged, [=] () {
+        connect(slider, &DoubleSlider::doubleValueChanged, [=]() {
            edit->setText(QString("%1").arg(slider->value()));
            emit edit->editingFinished();
         });
-        connect(edit, &QLineEdit::textEdited, [=] () {
+        connect(edit, &QLineEdit::textEdited, [=]() {
            slider->setValue(edit->text().toDouble());
         });
 

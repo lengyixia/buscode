@@ -81,7 +81,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
 {
     Q_UNUSED(event);
     QMenu menu;
-    menu.addAction(tr("Configure"),[&]()
+    menu.addAction(QIcon(":/resource/mainwindow/bs_setting.png"),tr("Configure"),[&]()
     {
         if(m_editor==nullptr)
         {
@@ -94,7 +94,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         }
 
         addPropToEditor(m_editor);
-        m_editor->resize(300,600);
+        resizeEditor(m_editor);
         auto editorPos{QCursor::pos()};
         auto curScreen{QApplication::screenAt(QCursor::pos())};
         auto curScreenHalfHeight{curScreen->geometry().height()*(2.0/3)};
@@ -106,7 +106,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         m_editor->show();
         m_editor->activateWindow();
     });
-    menu.addAction(tr("Delete"),[&]()
+    menu.addAction(QIcon(":/resource/mainwindow/tb_clear.png"),tr("Delete"),[&]()
     {
         ButtonNames btnNames;
         btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
@@ -122,6 +122,31 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         }
     });
     menu.exec(QCursor::pos());
+}
+
+void PanelWidgetBase::hideEvent(QHideEvent *event)
+{
+    if(m_editor!=nullptr)
+    {
+        m_editor->close();
+    }
+    return QFrame::hideEvent(event);
+}
+
+bool PanelWidgetBase::event(QEvent *event)
+{
+    if(event->type()==QEvent::WindowActivate)
+    {
+        if(m_editor!=nullptr)
+        {
+            //m_editor->show();
+            if(!m_editor->isActiveWindow())
+            {
+                m_editor->activateWindow();
+            }
+        }
+    }
+    return QFrame::event(event);
 }
 
 void PanelWidgetBase::setModuleName(const QString &moduleName)
@@ -263,7 +288,14 @@ void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal,const QString &
 void PanelWidgetBase::openPanelSiganelSelect()
 {
     DbDisplayDialog::ChannelFlag flag;
-    flag = DbDisplayDialog::kCanFlag;
+
+    if(m_Msgtype == msgType::canMsg)
+    {
+        flag = DbDisplayDialog::kCanFlag;
+    }else if(m_Msgtype == msgType::FlexMsg)
+    {
+        flag = DbDisplayDialog::kFxrFlag;
+    }
     AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(m_signalType);
     if(m_signalType != signalType::signalGroup)
     {
@@ -281,8 +313,9 @@ void PanelWidgetBase::openPanelSiganelSelect()
         {
             setText(m_sig.m_sigName);
             updateAppearanceBySignal(m_sig);
-            addPropToEditor((PanelPropertyEditorDialog *)sender());
-            ((PanelPropertyEditorDialog *)sender())->activateWindow();
+            addPropToEditor(m_editor);
+            resizeEditor(m_editor);
+            m_editor->activateWindow();
         }
     }
     else
@@ -306,6 +339,18 @@ void PanelWidgetBase::setFrameWidth(int width)
     QFrame::setStyleSheet("#"+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:transparent;}");
     setTextColor(m_textColor);
     update();
+}
+
+void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
+{
+    if(editor->getTableRowCount()<20)
+    {
+        editor->resize(300,editor->getTableRowCount()*26+100);
+    }
+    else
+    {
+        editor->resize(300,20*26+100);
+    }
 }
 
 

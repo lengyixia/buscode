@@ -12,7 +12,6 @@ void signalInfo::reset()
     m_maxPhyValue=0;
     defaultValue=0;
     defaultText.clear();
-
 }
 
 void signalInfo::printSignalInfo()

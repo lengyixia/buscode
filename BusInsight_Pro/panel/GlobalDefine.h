@@ -1,6 +1,7 @@
 #pragma once
 #include<QObject>
 #include<QColor>
+#include"FibexKey.h"
 #define DYColor QColor(0,128,128)
 
 enum class ItemType
@@ -80,6 +81,8 @@ struct signalInfo
     double m_maxPhyValue;
     double defaultValue;
     QString defaultText;
+    qint16 m_baseCycle;
+    qint16 m_cycleRepetition;
 public:
     void reset();
     void printSignalInfo();
@@ -95,6 +98,11 @@ enum class TimingType{
     NoAct,
     StartAct,
     StopAct
+};
+
+enum class msgType{
+    canMsg,
+    FlexMsg
 };
 
 QString color2rgb(const QColor &color,const QString &colorFormat="rgb");
