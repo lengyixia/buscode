@@ -34,6 +34,16 @@ void ComboBox::setTextColor(const QColor &color)
     ui->comboBox->setPalette(palette);
 }
 
+//void ComboBox::loadCfg(const PAttriArray &attri)
+//{
+//  PanelWidgetBase::loadCfg(attri);
+//}
+
+//void ComboBox::saveCfg(PAttriArray &attri)
+//{
+//  PanelWidgetBase::saveCfg(attri);
+//}
+
 ComboBox::~ComboBox()
 {
     sabug<<"~ComboBox()";
@@ -43,14 +53,14 @@ ComboBox::~ComboBox()
 void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("Gear"));
-    QStringList gearValues = number;
-    QStringList gearNames =str;
-    gearMap.clear();
-    for (int i = 0; i<gearValues.size(); ++i)
+    editor->insertSplitLine(tr("Module Setting"));
+//    QStringList gearValues = number;
+//    QStringList gearNames =str;
+//    gearMap.clear();
+    for (int i = 0; i<number.size(); ++i)
     {
-        gearMap[maplist.at(i)] = gearValues.at(i);
-        editor->editStr(gearNames.at(i), gearValues.at(i),true);
+//        gearMap[maplist.at(i)] = number.at(i);
+        editor->editStr(str.at(i), number.at(i),true);
     }
        sabug<<gearMap;
 }
@@ -75,9 +85,11 @@ void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
             str.append(stringPart);
         }
     }
+    gearMap.clear();
     for(int i=0;i<maplist.size();i++)
     {
         ui->comboBox->addItem(maplist.at(i));
+        gearMap[maplist.at(i)] = number.at(i);
     }
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);

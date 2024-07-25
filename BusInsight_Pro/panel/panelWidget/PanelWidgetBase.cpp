@@ -431,8 +431,10 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     }
     else if(m_isMousePress)
     {
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "m_isMousePress: "<< m_isMousePress;
         move(mapToParent(pos)-lastPos);
     }
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "m_isMousePress: "<< m_isMousePress;
     parentWidget()->repaint();
     event->accept();
     //QFrame::mouseMoveEvent(event);
@@ -470,6 +472,8 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             m_isMousePress = true;
         }
     }
+    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "m_isMousePress: "<< m_isMousePress;
+
     return QFrame::mousePressEvent(event);//不能写
 }
 
@@ -481,7 +485,9 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
     }
     if (event->button() == Qt::LeftButton)
     {
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test1" << m_isMousePress;
         m_isMousePress = false;
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test2" << m_isMousePress;
         pressedRightBottom = false;
         pressedBottom = false;
         pressedRight = false;
