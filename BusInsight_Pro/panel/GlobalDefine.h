@@ -106,3 +106,4 @@ enum class msgType{
 };
 
 QString color2rgb(const QColor &color,const QString &colorFormat="rgb");
+QSharedPointer<QMap<int,QString>> splitSignalValueList(const QStringList & valueList);
