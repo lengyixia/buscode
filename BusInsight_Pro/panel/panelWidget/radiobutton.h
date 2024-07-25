@@ -12,7 +12,7 @@ class RadioButton;
 class RadioButton : public PanelWidgetBase
 {
     Q_OBJECT
-    Q_PROPERTY(int DisplayOnly READ getdisplayValue WRITE setdisplayValue MEMBER m_displayValue)
+//    Q_PROPERTY(int DisplayOnly READ getdisplayValue WRITE setdisplayValue MEMBER m_displayValue)
     Q_PROPERTY(int NumberSetting READ getnumber WRITE setnumber MEMBER m_number)
 //    Q_PROPERTY(QStringList RadioButtonValue READ getvalue WRITE setvalue MEMBER m_value)
 public:
@@ -20,18 +20,18 @@ public:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
 
-    int getdisplayValue() const
-    {
-        return m_displayValue;
-    }
+//    int getdisplayValue() const
+//    {
+//        return m_displayValue;
+//    }
     int getNumChange()const{return numChange;}
 
-    void setdisplayValue(const int &displayValue)
-    {
-        m_displayValue=displayValue;
-        sabug<<displayValue;
-        DisPlay(!displayValue);
-    }
+//    void setdisplayValue(const int &displayValue)
+//    {
+//        m_displayValue=displayValue;
+//        sabug<<displayValue;
+//        DisPlay(!displayValue);
+//    }
 
     int getnumber() const
     {
@@ -58,7 +58,7 @@ private:
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     static int sm_widgetCount;
-    int m_displayValue;
+//    int m_displayValue;
     int m_number=1;
     int numChange=0;
     int m_type;
@@ -71,7 +71,7 @@ private:
 
     virtual void customInstallFilter(bool install) override;
 private slots:
-    void DisPlay(const int &displayValue);
+//    void DisPlay(const int &displayValue);
     QList<QRadioButton *> SetRadio(const int &number);
 protected:
     bool eventFilter(QObject* watched,QEvent* event) override;

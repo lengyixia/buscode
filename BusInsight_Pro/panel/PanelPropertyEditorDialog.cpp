@@ -233,12 +233,12 @@ void PanelPropertyEditorDialog::editPath(const QString &propName, const QString 
         auto font=selectImageButton->font();
             font.setPointSize(font.pointSize()*2);
             selectImageButton->setFont(font);
-//            selectImageButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon); // 如果需要图标和文本
-        // 假设没有图标，只显示文本
         selectImageButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred));
-        connect(selectImageButton, &QToolButton::clicked, [=]() {
+        connect(selectImageButton, &QToolButton::clicked, [=]()
+        {
             QString filePath = QFileDialog::getOpenFileName(nullptr, tr("Select Image"), "", tr("Image Files (*.png *.jpg *.jpeg *.bmp)"));
-            if (!filePath.isEmpty()) {
+            if (!filePath.isEmpty())
+            {
                 QFileInfo fileInfo(filePath);
                 QString fileName = fileInfo.fileName();
                 imagePathLabel->setText(fileName);

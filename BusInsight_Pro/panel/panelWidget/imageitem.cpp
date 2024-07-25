@@ -37,50 +37,54 @@ ImageItem::~ImageItem()
 void ImageItem::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
-    m_list=attri->getAttriValue("valuelist").toStringList();
-    QVariantMap::const_iterator it = attri->getAttriMap().constBegin();
-    while(it!=attri->getAttriMap().constEnd())
+    auto children=attri->getChildren();
+    foreach(auto child,children)
     {
-            //改地址为文件名
-            QString key = it.key();
-            QFileInfo fileInfo(it.value().toString());
-            QString fileName = fileInfo.fileName();
-            PictureMap[key] = fileName;
-            //名字中提取数字
-            int startIndex = key.indexOf('[');
-            int endIndex = key.indexOf(']');
-            QString numberStr = key.mid(startIndex + 1, endIndex - startIndex - 1);
-            int number = numberStr.toInt();
-            PathMap[number] =it.value().toString();
-            ++it;
+
+        QString name=child.second->getName();
+        QString path=child.second->getAttriValue("path").toString();
+        ComboMap.insert(name,path);
+      QFileInfo fileInfo(path);
+      QString fileName = fileInfo.fileName();
+      PictureMap.insert(name,fileName);
+      int startIndex = name.indexOf('[');
+      int endIndex = name.indexOf(']');
+      QString numberStr = name.mid(startIndex + 1, endIndex - startIndex - 1);
+      int number = numberStr.toInt();
+      PathMap.insert(number,path);
+
+//      sabug<<"全称："<<name;
+//      sabug<<"文件名："<<fileName;
+//      sabug<<"数字："<<number;
+//      sabug<<"路径："<<path;
     }
 }
 
 void ImageItem::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
-    QMapIterator<QString, QString> i(ComboMap);
-    while (i.hasNext())
+    for(auto iter=ComboMap.cbegin();iter!=ComboMap.constEnd();iter++)
     {
-        i.next();
-        attri->setAttribute(i.key(),i.value());
+        auto child=attri->addChild(iter.key());
+        child->setAttribute("path",iter.value());
     }
-    attri->setAttribute("valuelist",m_list);
+
 }
 
 void ImageItem::setMap(QString name, const QString &path)
 {
     sabug<<"here"<<name;
     sabug<<"there"<<path;
-    ComboMap[name]=path;
     m_path=path;
+    ComboMap[name]=path;
     QFileInfo fileInfo(path);
     QString fileName = fileInfo.fileName();
     m_picture=fileName;
     PictureMap[name]=m_picture;
     int startIndex = name.indexOf('[');
     int endIndex = name.indexOf(']');
-    if (startIndex != -1 && endIndex != -1 && startIndex < endIndex) {
+    if (startIndex != -1 && endIndex != -1 && startIndex < endIndex)
+    {
         // 确保方括号内的内容不为空
         QString numberStr = name.mid(startIndex + 1, endIndex - startIndex - 1);
         bool ok;
@@ -88,12 +92,15 @@ void ImageItem::setMap(QString name, const QString &path)
         if (ok)
         {
             PathMap[number] = path;
+            QPixmap pixmap(PathMap[number]);
+            ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
         }
         else
         {
             sabug << "Failed to convert number string to int:" << numberStr;
         }
     }
+
 }
 
 
@@ -108,9 +115,15 @@ void ImageItem::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
-    for(int i=0;i<m_list.size();i++)
+//    for(auto item:ComboMap)
+//    {
+//        editor->editPath(item.key(),PictureMap[item.key()]);
+////        sabug<<"jieguo:"<<PictureMap[item.key()];
+//    }
+    for(auto iter=ComboMap.cbegin();iter!=ComboMap.constEnd();iter++)
     {
-        editor->editPath(m_list.at(i),PictureMap[m_list.at(i)]);
+        editor->editPath(iter.key(),PictureMap[iter.key()]);
+        sabug<<"jieguo:"<<PictureMap[iter.key()];
     }
 }
 
@@ -125,7 +138,11 @@ void ImageItem::setvalue(const SigValueInfo &value)
 void ImageItem::updateAppearanceBySignal(const signalInfo &signal)
 {
     m_list=signal.m_valueList;
-
+    for (QString key : m_list)
+    {
+        ComboMap[key] = "";
+    }
+    m_number=m_list.size();
 }
 
 
