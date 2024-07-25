@@ -260,6 +260,35 @@ void PanelPropertyEditorDialog::editPath(const QString &propName, const QString 
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1, 1, cellWidget);
 }
 
+void PanelPropertyEditorDialog::editCheck(const QString &propName, const QStringList &map,const QString &value)
+{
+    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
+    //第一列
+    auto propItem=new QTableWidgetItem(propName);
+    propItem->setData(Qt::UserRole,propName);
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
+
+    //第二列
+    auto checkvalue=new QComboBox(ui->tableWidget);
+    for(int i=0;i<map.size();i++)
+    {
+        QString item=map.at(i);
+          int endIndex = item.indexOf(']');
+          // 提取数字部分（包括'['但不包括']'）
+          QString numberPart = item.mid(1, endIndex - 1);
+      checkvalue->addItem(map.at(i),numberPart.toInt());
+    }
+    checkvalue->setCurrentText(value);
+    connect(checkvalue, QOverload<int>::of(&QComboBox::currentIndexChanged), [=](int curIndex)
+    {
+//        auto tmp=propName;
+        mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),curIndex);
+    });
+    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,checkvalue);
+}
+
 void PanelPropertyEditorDialog::editDouble(const QString &propName, const double &value, const double &singleStep, const double &minimum, const double &maximum)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());

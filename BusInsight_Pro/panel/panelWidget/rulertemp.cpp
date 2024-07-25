@@ -12,8 +12,8 @@ RulerTemp::RulerTemp(QWidget *parent) : QWidget(parent)
     value = 0;
 
     precision = 1;
-    longStep = 10;
-    shortStep = 5;
+    longStep = 20;
+    shortStep = 10;
     space = 10;
 
     animation = false;

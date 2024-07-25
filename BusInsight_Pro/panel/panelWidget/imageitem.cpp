@@ -18,6 +18,7 @@ ImageItem::ImageItem(QWidget *parent) :
 
 void ImageItem::setText(const QString &text)
 {
+    ui->label->setText(text);
     PanelWidgetBase::setText(text);
 }
 
@@ -53,10 +54,10 @@ void ImageItem::loadCfg(const PAttriArray &attri)
       int number = numberStr.toInt();
       PathMap.insert(number,path);
 
-//      sabug<<"全称："<<name;
-//      sabug<<"文件名："<<fileName;
-//      sabug<<"数字："<<number;
-//      sabug<<"路径："<<path;
+      sabug<<"全称："<<name;
+      sabug<<"文件名："<<fileName;
+      sabug<<"数字："<<number;
+      sabug<<"路径："<<path;
     }
 }
 
@@ -115,11 +116,6 @@ void ImageItem::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
-//    for(auto item:ComboMap)
-//    {
-//        editor->editPath(item.key(),PictureMap[item.key()]);
-////        sabug<<"jieguo:"<<PictureMap[item.key()];
-//    }
     for(auto iter=ComboMap.cbegin();iter!=ComboMap.constEnd();iter++)
     {
         editor->editPath(iter.key(),PictureMap[iter.key()]);
@@ -138,6 +134,9 @@ void ImageItem::setvalue(const SigValueInfo &value)
 void ImageItem::updateAppearanceBySignal(const signalInfo &signal)
 {
     m_list=signal.m_valueList;
+    PictureMap.clear();
+    PathMap.clear();
+    ComboMap.clear();
     for (QString key : m_list)
     {
         ComboMap[key] = "";

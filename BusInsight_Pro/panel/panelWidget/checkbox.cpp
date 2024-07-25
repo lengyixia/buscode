@@ -57,23 +57,40 @@ CheckBox::~CheckBox()
 void CheckBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-editor->insertSplitLine(tr("Module Setting"));
-//    editor->editBool(tr("Display Only"),ui->checkBox->isEnabled(),"false","true");
-    editor->editInt(tr("Checked Value"),m_checkedValue,1);
-    editor->editInt(tr("UnChecked Value"),m_uncheckedValue,1);
+    editor->insertSplitLine(tr("Module Setting"));
+    if(m_type==1)
+    {
+        editor->editCheck(tr("Checked Value"),m_map,CheckMap[m_checkedValue]);
+        editor->editCheck(tr("UnChecked Value"),m_map,CheckMap[m_uncheckedValue]);
+    }
+    else
+    {
+        editor->editInt(tr("Checked Value"),m_checkedValue,1);
+        editor->editInt(tr("UnChecked Value"),m_uncheckedValue,1);
+    }
 }
 
 void CheckBox::updateAppearanceBySignal(const signalInfo &signal)
 {
-    Q_UNUSED(signal)
+    m_type=signal.type;
+    m_map=signal.m_valueList;
+    for(int i =0;i<m_map.size();i++)
+    {
+        QString item=m_map.at(i);
+        int endIndex = item.indexOf(']');
+        if (endIndex != -1)
+        {
+            // 提取数字部分（包括'['但不包括']'）
+            QString numberPart = item.mid(1, endIndex - 1);
+            CheckMap[numberPart.toInt()]=item;
+        }
+    }
+    sabug<<"我的check:"<<CheckMap;
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
 
-//void CheckBox::DisPlay(const int &displayValue)
-//{
-//    ui->checkBox->setEnabled(displayValue);
-//}
+
 
 
 
