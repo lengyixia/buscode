@@ -58,7 +58,7 @@ public slots:
     virtual void setTextColor(const QColor &textColor){m_textColor = textColor;}
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
-    virtual void setvalue(const SigValueInfo &signal){}
+    virtual void setvalue(const SigValueInfo &signal){Q_UNUSED(signal);}
     virtual void setRunningMode(bool mode){m_isRunningMode=mode;};
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
@@ -109,11 +109,11 @@ protected:
     virtual void mousePressEvent(QMouseEvent *event) override;
     virtual void mouseReleaseEvent(QMouseEvent *event) override;
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
-    virtual void updateAppearanceBySignal(const signalInfo &signal){};
+    virtual void updateAppearanceBySignal(const signalInfo &signal){Q_UNUSED(signal);};
     void setModuleType(ItemType type,signalType sigSelectType,component);
     void enterEvent(QEvent *event) override;
     void leaveEvent(QEvent *event) override;
-    virtual void customInstallFilter(bool install){};
+    virtual void customInstallFilter(bool install){Q_UNUSED(install);};
     void resizeEvent(QResizeEvent *event) override;
     void contextMenuEvent(QContextMenuEvent *event) override;
 
