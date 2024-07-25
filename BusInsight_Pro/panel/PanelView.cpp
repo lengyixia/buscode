@@ -351,7 +351,6 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
 
 void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
 {
-     sabug<<sigValue;
     //信号修改
     if(!isRunning()) return;
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vName);

@@ -11,7 +11,7 @@ class CheckBox : public PanelWidgetBase
 {
     Q_OBJECT
    // Q_PROPERTY(QString Textname READ getTextname WRITE setTextname MEMBER m_textname)
-    Q_PROPERTY(int DisplayOnly READ getdisplayValue WRITE setdisplayValue MEMBER m_displayValue)
+//    Q_PROPERTY(int DisplayOnly READ getdisplayValue WRITE setdisplayValue MEMBER m_displayValue)
     Q_PROPERTY(int CheckedValue READ getcheckedValue WRITE setcheckedValue)
     Q_PROPERTY(int UnCheckedValue READ getuncheckedValue WRITE setuncheckedValue)
 public:
@@ -19,17 +19,17 @@ public:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
 
-    int getdisplayValue() const
-    {
-        return m_displayValue;
-    }
+//    int getdisplayValue() const
+//    {
+//        return m_displayValue;
+//    }
 
-    void setdisplayValue(const int &displayValue)
-    {
-        m_displayValue=displayValue;
-        sabug<<displayValue;
-        DisPlay(!displayValue);
-    }
+//    void setdisplayValue(const int &displayValue)
+//    {
+//        m_displayValue=displayValue;
+//        sabug<<displayValue;
+//        DisPlay(!displayValue);
+//    }
 
 
     int getcheckedValue() const
@@ -67,9 +67,9 @@ private:
     QString m_textname;
     int m_checkedValue=0;
     int m_uncheckedValue=0;
-    int m_displayValue=false;
+//    int m_displayValue=false;
 private slots:
-    void DisPlay(const int &displayValue);
+//    void DisPlay(const int &displayValue);
 //    void Textnameshow(const QString &textname);
     void CheckBoxState(int);
 };

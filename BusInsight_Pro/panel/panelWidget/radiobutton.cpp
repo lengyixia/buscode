@@ -10,7 +10,7 @@ RadioButton::RadioButton(QWidget *parent) :
 {
     ui->setupUi(this);
     ++sm_widgetCount;
-    auto name=tr("Group")+QString::number(sm_widgetCount);
+    auto name=tr("ButtonGroup")+QString::number(sm_widgetCount);
     setText(name);
 
     ui->radioButton->setCursor(Qt::ArrowCursor);
@@ -53,8 +53,6 @@ void RadioButton::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
     m_number=attri->getAttriValue("numberset").toInt();
-//    sabug<<"numb值："<<m_number;
-//    sabug<<"map里面的值:"<<attri->getAttriMap().size();
     SetRadio(m_number);
     for(int i=0;i<m_number;i++)
     {
@@ -97,7 +95,7 @@ void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
-    editor->editBool(tr("Display Only"),ui->radioButton->isEnabled(),"false","true");
+//    editor->editBool(tr("Display Only"),ui->radioButton->isEnabled(),"false","true");
     sabug<<"m_radioButtons.length():"<<m_radioButtons.length();
     if(m_type==1)
     {
@@ -153,24 +151,17 @@ else
 
 void RadioButton::customInstallFilter(bool install)
 {
-//    if(install)
-//    {
-//        ui->groupBox->installEventFilter(this);
-//    }
-//    else
-//    {
-//        ui->groupBox->removeEventFilter(this);
-//    }
+
 
 }
 
-void RadioButton::DisPlay(const int &displayValue)
-{
-    for (QRadioButton *button : m_radioButtons)
-    {
-        button->setEnabled(displayValue);
-    }
-}
+//void RadioButton::DisPlay(const int &displayValue)
+//{
+//    for (QRadioButton *button : m_radioButtons)
+//    {
+//        button->setEnabled(displayValue);
+//    }
+//}
 
 QList<QRadioButton*> RadioButton::SetRadio(const int &number)
 {

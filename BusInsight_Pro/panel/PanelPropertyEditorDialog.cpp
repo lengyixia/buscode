@@ -59,12 +59,12 @@ void PanelPropertyEditorDialog::editBool(const QString &propName, const bool &va
 
     //第二列
     auto layout=new QHBoxLayout;
-    layout->setMargin(0);
+    layout->setMargin(4);
     layout->setSpacing(0);
 
-    auto familyText=new QLabel;
-    familyText->setSizePolicy(QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred));
-    layout->addWidget(familyText);
+//    auto familyText=new QLabel;
+//    familyText->setSizePolicy(QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred));
+//    layout->addWidget(familyText);
 
     auto item=new QCheckBox(ui->tableWidget);
     item->setChecked(value);
@@ -233,12 +233,12 @@ void PanelPropertyEditorDialog::editPath(const QString &propName, const QString 
         auto font=selectImageButton->font();
             font.setPointSize(font.pointSize()*2);
             selectImageButton->setFont(font);
-//            selectImageButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon); // 如果需要图标和文本
-        // 假设没有图标，只显示文本
         selectImageButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred));
-        connect(selectImageButton, &QToolButton::clicked, [=]() {
+        connect(selectImageButton, &QToolButton::clicked, [=]()
+        {
             QString filePath = QFileDialog::getOpenFileName(nullptr, tr("Select Image"), "", tr("Image Files (*.png *.jpg *.jpeg *.bmp)"));
-            if (!filePath.isEmpty()) {
+            if (!filePath.isEmpty())
+            {
                 QFileInfo fileInfo(filePath);
                 QString fileName = fileInfo.fileName();
                 imagePathLabel->setText(fileName);
@@ -469,13 +469,13 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
     else
     {
         auto layout=new QHBoxLayout;
-        layout->setMargin(0);
+        layout->setMargin(4);
         layout->setSpacing(0);
         auto signalText=new QLabel;
         QPixmap pixmap(16, 16); // 创建一个16x16的像素图
         pixmap.fill(originalValue); // 填充颜色
         signalText->setPixmap(pixmap);
-        signalText->setAlignment(Qt::AlignCenter);
+        signalText->setAlignment(Qt::AlignLeft|Qt::AlignVCenter);
         signalText->setSizePolicy(QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred));
         layout->addWidget(signalText);
         auto colorButton=new QToolButton;

@@ -65,7 +65,6 @@ public slots:
     void setLeaveBorderWidth(int leaveBorderWidth);
     void openPanelSiganelSelect();
 
-
 private slots:
     void refreshEdit(){addPropToEditor((PanelPropertyEditorDialog *)sender());};
 
@@ -118,6 +117,7 @@ protected:
     void leaveEvent(QEvent *event) override;
     virtual void customInstallFilter(bool install){};
     void resizeEvent(QResizeEvent *event) override;
+    void contextMenuEvent(QContextMenuEvent *event) override;
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item);

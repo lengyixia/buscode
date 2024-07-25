@@ -43,7 +43,11 @@ private:
     static int sm_widgetCount;
     QColor m_backgroundColor=QColor(Qt::black);
     int m_rotationAngle=0;
+    int m_decimalPointNum=1;
     void updateLabel();
+    void updateAppearanceBySignal(const signalInfo &signal) override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
+    void setvalue(const SigValueInfo& value) override;
+    void setLabelText(const double &value);
 };
 

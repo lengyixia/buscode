@@ -69,7 +69,10 @@ void Lcd::numbershow(const int &place)
 
 void Lcd::updateAppearanceBySignal(const signalInfo &signal)
 {
-     m_un="("+signal.m_unit+")";
+    if(signal.m_unit=="")
+        m_un=signal.m_unit;
+    else
+        m_un="("+signal.m_unit+")";
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
