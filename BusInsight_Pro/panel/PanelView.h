@@ -2,6 +2,7 @@
 #include <QWidget>
 #include"PanelWidgetBase.h"
 #include"periodicmsgreceiver.h"
+#include<QScrollBar>
 
 class PanelWidgetBase;
 class BusDataFrame;
@@ -30,6 +31,13 @@ public slots:
     // 注册py回调函数
     void regisetPanelFuc(const QString &fucName,const QString &para,const QString &moduleName);
     void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
+
+    //添加scrollbar
+private slots:
+    void valueChangedVScrollBar(int value);
+    void valueChangedHScrollBar(int value);
+protected:
+    void resizeEvent(QResizeEvent* event) override;
 
 signals:
     void StopchangePicture();
@@ -78,6 +86,8 @@ private:
     Corner detectResizeCorner(const QPoint &pos);
     void setResizeCursor(Corner corner);
 
+    void updateScrollBarRanges();
+
     bool isDragging;
     bool isSelecting;
     bool hasSelection;
@@ -91,6 +101,16 @@ private:
     QList<QFrame *> selectedFrames;
     QHash<QFrame *, QPoint> frameStartPos;
     QHash<QFrame *, QSize> frameStartSize;
+
+private:
+    QVBoxLayout *layout;
+    QScrollBar* vscrollbar;
+    QScrollBar* hscrollbar;
+    int vscrollbar_previous_value = 0;
+    int hscrollbar_previous_value = 0;
+    double currentScaleFactor = 1.0;
+    const double minScaleFactor = 0.1; //最小缩放比例
+    const double maxScaleFactor = 10.0; //最大缩放比例
 };
 extern PeriodicMsgReceiver* pMsgReciever;
 

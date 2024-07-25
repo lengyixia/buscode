@@ -27,7 +27,7 @@ Picture::Picture(QWidget *parent) :
 
 void Picture::setText(const QString &text)
 {
-    //ui->groupBox->setTitle(text);
+    ui->label->setText(text);
     PanelWidgetBase::setText(text);
 }
 

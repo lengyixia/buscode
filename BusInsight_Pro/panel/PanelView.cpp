@@ -43,7 +43,7 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
 {
     setAcceptDrops(true);
 
-    QVBoxLayout *layout = new QVBoxLayout(this);
+    layout = new QVBoxLayout(this);
     m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
     m_configWidget->hide();
     m_configWidget->hideSomeAction();
@@ -62,6 +62,15 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     //绑定bscore
     connect(&AppSingleton<BsCore>::instance(), &BsCore::regisetPanelFuc, this, &PanelView::regisetPanelFuc);
     connect(&AppSingleton<BsCore>::instance(), &BsCore::deleRegisteredPanelFunc, this, &PanelView::deleRegisteredPanelFunc);
+
+    vscrollbar = new QScrollBar(Qt::Vertical, this);
+    vscrollbar->setRange(0, 100);
+
+    hscrollbar = new QScrollBar(Qt::Horizontal, this);
+    hscrollbar->setRange(0, 100);
+
+    connect(vscrollbar, &QScrollBar::valueChanged, this, &PanelView::valueChangedVScrollBar);
+    connect(hscrollbar, &QScrollBar::valueChanged, this, &PanelView::valueChangedHScrollBar);
 }
 
 PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
@@ -351,7 +360,6 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
 
 void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
 {
-     sabug<<sigValue;
     //信号修改
     if(!isRunning()) return;
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vName);
@@ -443,7 +451,10 @@ void PanelView::deleSigHasBand(const QString &chnName, quint32 id, const QString
 void PanelView::StartSendData(bool mode)
 {
     if(mode)
+    {
         m_configWidget->penelEnable();
+
+    }
     else
     {
         m_configWidget->panelDisbale();
@@ -475,6 +486,37 @@ void PanelView::deleRegisteredPanelFunc(const QString &fucName, const QString &p
             item->deleteSapyFuc();
         }
     }
+}
+
+void PanelView::valueChangedVScrollBar(int value)
+{
+    int delta = value - vscrollbar_previous_value;
+    for(auto item : m_moduleList)
+    {
+        item->move(item->x(), item->y() - delta);
+    }
+    vscrollbar_previous_value = value;
+}
+
+void PanelView::valueChangedHScrollBar(int value)
+{
+    int delta = value - hscrollbar_previous_value;
+    for(auto item : m_moduleList)
+    {
+        item->move(item->x() - delta, item->y());
+    }
+    hscrollbar_previous_value = value;
+}
+
+void PanelView::resizeEvent(QResizeEvent *event)
+{
+    QSize qsize = event->size();
+    // 滚动条宽高都为20
+    vscrollbar->setGeometry(qsize.width() - 20, 0, 20, qsize.height() - 20);
+    hscrollbar->setGeometry(0, qsize.height() - 20, qsize.width() - 20, 20);
+
+    // 更新滚动条的范围
+    updateScrollBarRanges();
 }
 
 const QList<PanelWidgetBase *>& PanelView::getAllModule() const
@@ -616,11 +658,36 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
 {
     if(!m_running)
     {
-        if (event->type() == QEvent::Wheel) {
+        if (event->type() == QEvent::Wheel)
+        {
             QWheelEvent *wheelEvent = static_cast<QWheelEvent *>(event);
-            if (wheelEvent->modifiers() == Qt::ControlModifier) {
-                handleZoom(wheelEvent);
-                return true;
+            QPoint globalPos = wheelEvent->globalPos();
+            QPoint localPos = this->mapFromGlobal(globalPos);
+
+            if (this->rect().contains(localPos))
+            {
+                if (wheelEvent->modifiers() == Qt::ControlModifier)
+                {
+                    handleZoom(wheelEvent);
+                    return true;
+                }
+                else
+                {
+                    int delta = wheelEvent->angleDelta().y();
+                    if (wheelEvent->modifiers() == Qt::ShiftModifier)
+                    {
+                        // 水平滚动
+                        int newHValue = hscrollbar->value() - delta;
+                        hscrollbar->setValue(newHValue);
+                    }
+                    else
+                    {
+                        // 垂直滚动
+                        int newVValue = vscrollbar->value() - delta;
+                        vscrollbar->setValue(newVValue);
+                    }
+                    return true;
+                }
             }
         }
 
@@ -752,18 +819,50 @@ void PanelView::initConnect(PanelWidgetBase *widget)
 }
 
 void PanelView::handleZoom(QWheelEvent *event)
-{
+{   
     // 获取滚轮滚动的方向
     int numDegrees = event->angleDelta().y() / 8;
     int numSteps = numDegrees / 15; // 一般滚轮每步15度
 
-    // 根据滚轮方向放大或缩小
+    // 计算缩放比例
     double scaleFactor = 1.0 + numSteps * 0.1;
+    double newScaleFactor = currentScaleFactor * scaleFactor;
+
+    // 限制最小和最大缩放比例
+    if (newScaleFactor < minScaleFactor) {
+        scaleFactor = minScaleFactor / currentScaleFactor;
+        newScaleFactor = minScaleFactor;
+    } else if (newScaleFactor > maxScaleFactor) {
+        scaleFactor = maxScaleFactor / currentScaleFactor;
+        newScaleFactor = maxScaleFactor;
+    }
+
+    QPointF cursorPos = event->pos();
 
     for(auto item : m_moduleList)
     {
+        // 获取相对于item的鼠标位置
+        QPointF relativePos = item->mapFromParent(cursorPos.toPoint());
+
+        // 缩放组件
         item->resize(item->size() * scaleFactor);
+
+        // 计算缩放后的位置，使其保持相对于鼠标位置不变
+        QPointF newRelativePos = relativePos * scaleFactor;
+        QPointF offset = newRelativePos - relativePos;
+
+        item->move(item->pos() - offset.toPoint());
     }
+
+    // 更新当前缩放比例
+    currentScaleFactor = newScaleFactor;
+
+    // 更新滚动条的范围和当前值
+    updateScrollBarRanges();
+
+    // 调整滚动条的值，以适应新的组件大小
+    vscrollbar->setValue(static_cast<int>(vscrollbar->value() * scaleFactor));
+    hscrollbar->setValue(static_cast<int>(hscrollbar->value() * scaleFactor));
 }
 
 void PanelView::handleSelection()
@@ -858,5 +957,49 @@ void PanelView::setResizeCursor(PanelView::Corner corner)
         unsetCursor();
         break;
     }
+}
+
+void PanelView::updateScrollBarRanges()
+{
+    // 计算所有组件的边界
+    QRect boundingRect;
+    for (auto item : m_moduleList)
+    {
+        QRect itemRect = item->geometry();
+        itemRect.moveTopLeft(itemRect.topLeft() * currentScaleFactor);
+        itemRect.setSize(itemRect.size() * currentScaleFactor);
+        boundingRect = boundingRect.united(itemRect);
+    }
+
+    // 考虑到视图窗口的大小，调整滚动条的最大范围
+    int vMaxRange = std::max(
+        boundingRect.height() - this->height(),
+        100
+    ) + 20;
+    int hMaxRange = std::max(
+        boundingRect.width() - this->width(),
+        100
+    ) + 20;
+    vscrollbar->setRange(0, vMaxRange);
+    hscrollbar->setRange(0, hMaxRange);
+
+    // 根据缩放后的边界框和视图大小，计算滚动条的合适位置
+    int vScrollPos = std::max(
+        0,
+        std::min(
+            boundingRect.center().y() - this->height() / 2,
+            vMaxRange
+        )
+    );
+    int hScrollPos = std::max(
+        0,
+        std::min(
+            boundingRect.center().x() - this->width() / 2,
+            hMaxRange
+        )
+    );
+
+    vscrollbar->setValue(vScrollPos);
+    hscrollbar->setValue(hScrollPos);
 }
 

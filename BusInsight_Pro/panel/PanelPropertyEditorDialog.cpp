@@ -27,9 +27,12 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     mp_module=module;
     setAttribute(Qt::WA_DeleteOnClose);
     setWindowFlags(Qt::WindowCloseButtonHint);
-    setWindowFlags(windowFlags()|Qt::WindowStaysOnTopHint);
+    setWindowFlags(windowFlags()|Qt::Widget);
     ui->tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     ui->tableWidget->horizontalHeader()->setStretchLastSection(true);
+    //connect(ui->tableWidget,&QTableWidget::rowCountChanged,[&](const int &oldCount,const int &newCount){this->resize(280,ui->tableWidget->rowCount()*25+100);});
+    QTimer::singleShot(10,[&](){});
+    setFocusPolicy(Qt::StrongFocus);
 }
 
 PanelPropertyEditorDialog::~PanelPropertyEditorDialog()
@@ -465,13 +468,29 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
     }
     else
     {
-        auto colorButton=new QPushButton(ui->tableWidget);
+        auto layout=new QHBoxLayout;
+        layout->setMargin(0);
+        layout->setSpacing(0);
+        auto signalText=new QLabel;
         QPixmap pixmap(16, 16); // 创建一个16x16的像素图
         pixmap.fill(originalValue); // 填充颜色
-        QIcon icon(pixmap);
-        colorButton->setIcon(icon);
+        signalText->setPixmap(pixmap);
+        signalText->setAlignment(Qt::AlignCenter);
+        signalText->setSizePolicy(QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred));
+        layout->addWidget(signalText);
+        auto colorButton=new QToolButton;
         m_selectedColor=originalValue;
-        connect(colorButton,&QPushButton::clicked,[&,colorButton,propItem,propName]()
+        colorButton->setText(tr("..."));
+        auto font=colorButton->font();
+        font.setPointSize(font.pointSize()*2);
+        colorButton->setFont(font);
+        colorButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum,QSizePolicy::Preferred));
+        layout->addWidget(colorButton);
+        layout->setStretch(0,1);
+        layout->setStretch(1,0);
+        auto cellWidget=new QWidget;
+        cellWidget->setLayout(layout);
+        connect(colorButton,&QPushButton::clicked,[&,signalText,propItem,propName]()
         {
             m_selectedColor.setAlpha(255);
             m_colorDialog.setCurrentColor(m_selectedColor);
@@ -484,12 +503,11 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
                 m_selectedColor=m_colorDialog.selectedColor();
                 QPixmap pixmap(16, 16); // 创建一个16x16的像素图
                 pixmap.fill(m_selectedColor); // 填充颜色
-                QIcon icon(pixmap);
-                colorButton->setIcon(icon);
+                signalText->setPixmap(pixmap);
                 mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),m_selectedColor);
             }
         });
-        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
+        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,cellWidget);
     }
 }
 
@@ -723,6 +741,22 @@ void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *ite
     auto value=item->text();
     mp_module->setProperty(propName.toLatin1().data(),value);
 }
+
+//bool PanelPropertyEditorDialog::event(QEvent *event)
+//{
+//    if(event->type()==QEvent::WindowDeactivate)
+//    {
+//        hide();
+//    }
+//    return QDialog::event(event);
+//}
+
+//void PanelPropertyEditorDialog::resizeEvent(QResizeEvent *event)
+//{
+//    sabug<<"rowCount:"<<ui->tableWidget->rowCount();
+//    sabug<<"event->size():"<<event->size();
+//    return QDialog::resizeEvent(event);
+//}
 
 //void PanelPropertyEditorDialog::onItemDoubleClicked(int row, int column)
 //{

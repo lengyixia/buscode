@@ -18,7 +18,7 @@ AnalogGauge::AnalogGauge(QWidget *parent) :
     ui->widget->setTitle(name);
 
     ui->widget->setCursor(Qt::ArrowCursor);
-    ui->widget->setAnimation(true);
+    ui->widget->setAnimation(false);
     m_enterBorderWidth=1;
     m_leaveBorderWidth=0;
     //connect(&m_testTimer,&QTimer::timeout,[&](){sabug<<objectName()<<pos();});
@@ -74,7 +74,7 @@ void AnalogGauge::setLowerRange(const int lowerRange)
 }
 
 void AnalogGauge::setUpperRange(const int upperRange)
-{
+{   
     ui->widget->setUpperRange(upperRange);
 }
 
@@ -116,7 +116,29 @@ void AnalogGauge::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void AnalogGauge::updateAppearanceBySignal(const signalInfo &signal)
 {
-    ui->widget->setRange(signal.m_minPhyValue,signal.m_maxPhyValue);
+    /// @date: 2024.07.24 change by mahg
+    /// @brief:根据数据库中不同的范围设定每大格不同的计数单位
+    int maxPhyValue=signal.m_maxPhyValue;
+    if(maxPhyValue>=10000) //以千计数
+    {
+       int v= maxPhyValue/10; //一共10格
+       int n=(v/1000+1)*1000;
+       maxPhyValue=n*10;
+    }
+    else if(maxPhyValue>=1000)//1000-1000之间  以百计数
+        {
+        int v=maxPhyValue/10;
+        int n=(v/100+1)*100;
+        maxPhyValue=n*10;
+    }
+    else //小于1000，以10计数
+        {
+        int v=maxPhyValue/10;
+        int n=(v/10+1)*10;
+        maxPhyValue=n*10;
+    }
+
+    ui->widget->setRange(signal.m_minPhyValue,maxPhyValue);
     ui->widget->setValue(signal.defaultValue);
     ui->widget->setUnit(signal.m_unit);
     setLowerRange(signal.m_maxPhyValue*0.2);
