@@ -80,6 +80,7 @@ struct signalInfo
     double m_minPhyValue;
     double m_maxPhyValue;
     double defaultValue;
+    QString flexFrameName;
     QString defaultText;
     qint16 m_baseCycle;
     qint16 m_cycleRepetition;

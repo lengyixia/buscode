@@ -466,11 +466,15 @@ void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &si
             if(!network)
                 return;
 
-            auto [sig, frame] = network->findSignalAndFrameByName(signalName);
-            if(!sig)
-                 return;
+            const auto [sig, frame] = network->findSignalAndFrameByName(signalName);
+            const ASAM::FIBEX::FBFrame* framePtr = frame;
+            if (!sig) {
+                framePtr = network->getFrameByName(signalName);
+                if (!framePtr)
+                    return;
+            }
 
-            m_FlexconfigWidget->addMessage(chnName,FibexFrameKey(frame->m_slotId, frame->m_baseCycle, frame->m_cycleRepetition));
+            m_FlexconfigWidget->addMessage(chnName, FibexFrameKey(framePtr->m_slotId, framePtr->m_baseCycle, framePtr->m_cycleRepetition));
         }
     }
     m_signal[chnName][id].append(signalName);
@@ -814,7 +818,14 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                         dragStart = mouseEvent->pos();
                         dragRect = QRect(dragStart, QSize());
                         update();
-                    }
+                    }/*else if(isClickOnChildWidget(mouseEvent->pos()))
+                    {
+                        getItemUnderCursor(mouseEvent->pos());
+                        if (!moduleUnderCursor.isEmpty()) {
+                            currentFrameIndex = (currentFrameIndex + 1) % moduleUnderCursor.size();
+                            moduleUnderCursor[currentFrameIndex]->raise();
+                        }
+                    }*/
                 }
             } else if (event->type() == QEvent::MouseMove) {
                 if (isDragging) {
@@ -841,6 +852,7 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                      auto pos=e->pos();
                      getItemUnderCursor(pos);
                  }
+
                 if (isDragging) {
                     isDragging = false;
                     unsetCursor();
