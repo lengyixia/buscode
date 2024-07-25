@@ -322,8 +322,11 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
         return;
     }
     m_isDragEnter=true;
-    if(addModuleToScene(moduleType))
+
+    auto item=addModuleToScene(moduleType);
+    if(item)
     {
+        item->installEventFilter(this);
         event->acceptProposedAction();
     }
     event->accept();
@@ -353,32 +356,74 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
 {
     //信号修改
     if(!isRunning()) return;
-    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vName);
-    if(!network) return;
-    auto sig = network->findSignalByName(sigName);
-    if(!sig) return;
 
-    bool ok;
-    double value = sigValue.toDouble(&ok);
-    double rawValue = 0;
-    if(ok)
+    if(m_type == msgType::canMsg)
     {
-        rawValue = sig->physicalToRawValue(value);
-    }else
-    {
-        QString sigText = sigValue;
-        int pos = sigText.indexOf(']');
-        if(pos != -1) sigText = sigText.mid(pos+1);
-        sig->getValueDescriptionValue(sigText,rawValue);
-    }
-    QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
-    for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)
-    {
-        if(pmsg->getChnName() == vName && pmsg->getId() == msgId)
+        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vName);
+        if(!network) return;
+        auto sig = network->findSignalByName(sigName);
+        if(!sig) return;
+
+        bool ok;
+        double value = sigValue.toDouble(&ok);
+        double rawValue = 0;
+        if(ok)
         {
-            sig->encode((uint8_t*)pmsg->getMessageRef().data(),rawValue);
-            //为了刷新对应的界面
-            emit AppSingleton<ProjectObject>::instance().updateMsgModel(pmsg,true);
+            rawValue = sig->physicalToRawValue(value);
+        }else
+        {
+            QString sigText = sigValue;
+            int pos = sigText.indexOf(']');
+            if(pos != -1) sigText = sigText.mid(pos+1);
+            sig->getValueDescriptionValue(sigText,rawValue);
+        }
+
+        QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
+        for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)
+        {
+            if(pmsg->getChnName() == vName && pmsg->getId() == msgId)
+            {
+                sig->encode((uint8_t*)pmsg->getMessageRef().data(),rawValue);
+                //为了刷新对应的界面
+                emit AppSingleton<ProjectObject>::instance().updateMsgModel(pmsg,true);
+            }
+        }
+    }else if(m_type == msgType::FlexMsg)
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vName);
+        if(!network) return;
+        auto [sig, frame] = network->findSignalAndFrameByName(sigName);
+        if(!sig)
+             return;
+
+        bool ok;
+        double value = sigValue.toDouble(&ok);
+        double rawValue = 0;
+        if(ok) //滑动条
+        {
+            rawValue = sig->physicalToRawValue(value);
+        }
+        else //下拉框
+        {
+            /// 格式改为了:[值]信号描述，如[9]Reserve.
+            /// 所以要去掉sigValue前面的[值]
+            QString sigText = sigValue;
+            int pos = sigText.indexOf(']');
+            if(pos != -1) sigText = sigText.mid(pos+2);
+            sig->getValueDescriptionValue(sigText,rawValue);
+        }
+
+        auto msg = m_flexPeriodicMessages.begin();
+        while(msg != m_flexPeriodicMessages.end())
+        {
+            if((*msg)->getId() == msgId && (*msg)->getChnName() == vName && (*msg)->getOffset() == frame->m_baseCycle
+                    && (*msg)->getRepetition() == frame->m_cycleRepetition)
+            {
+                QByteArray ba = (*msg)->getMessage();
+                sig->encode((quint8*)ba.data(),rawValue);
+                (*msg)->setMessage(ba);
+                break;
+            }
         }
     }
 }
@@ -637,18 +682,40 @@ void PanelView::processSignal(const signalInfo &sigInfo, PanelWidgetBase *item)
     {
         const QMap<QString, std::shared_ptr<BusDataFrame>> &idMapCache = chnIt.value();
 
-        auto idIt = idMapCache.find(slotid);
-        if (idIt != idMapCache.end())
-        {
-            const std::shared_ptr<BusDataFrame> &busDataFrame = idIt.value();
+        bool found = false;
+        std::shared_ptr<BusDataFrame> foundValue;
 
-            auto sigIt = busDataFrame->sigMap.find(signame);
-            if (sigIt != busDataFrame->sigMap.end())
+        for (auto it = idMapCache.begin(); it != idMapCache.end(); ++it) {
+            QString key = it.key();
+            if (key.contains(slotid)) {
+
+                found = true;
+                foundValue = it.value();
+                break;
+            }
+        }
+
+        if (found) {
+            auto sigIt = foundValue->sigMap.find(signame);
+            if (sigIt != foundValue->sigMap.end())
             {
                 const SigValueInfo &sigValueInfo = sigIt.value();
                 item->recvSignalValue(sigValueInfo,signame);
             }
         }
+
+//        auto idIt = idMapCache.find(slotid);
+//        if (idIt != idMapCache.end())
+//        {
+//            const std::shared_ptr<BusDataFrame> &busDataFrame = idIt.value();
+
+//            auto sigIt = busDataFrame->sigMap.find(signame);
+//            if (sigIt != busDataFrame->sigMap.end())
+//            {
+//                const SigValueInfo &sigValueInfo = sigIt.value();
+//                item->recvSignalValue(sigValueInfo,signame);
+//            }
+//        }
     }
 }
 
@@ -768,6 +835,12 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                     setResizeCursor(corner);
                 }
             } else if (event->type() == QEvent::MouseButtonRelease) {
+                QMouseEvent* e= static_cast<QMouseEvent*>(event);
+                 if(e->button()==Qt::RightButton)
+                 {
+                     auto pos=e->pos();
+                     getItemUnderCursor(pos);
+                 }
                 if (isDragging) {
                     isDragging = false;
                     unsetCursor();
@@ -782,7 +855,6 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                 } else if (!dragRect.contains(mouseEvent->pos())) {
                     hasSelection = false;
                     selectedFrames.clear();
-                    update();
                 }
                 update();
             }
@@ -822,6 +894,11 @@ void PanelView::setMsgtype(msgType type)
     }
 
     qApp->installEventFilter(this);
+}
+
+const QList<PanelWidgetBase *> &PanelView::getModuleUnderCursor()
+{
+    return moduleUnderCursor;
 }
 
 void PanelView::initConnect(PanelWidgetBase *widget)
@@ -1070,5 +1147,19 @@ void PanelView::updateScrollBarRanges()
 
     vscrollbar->setValue(vScrollPos);
     hscrollbar->setValue(hScrollPos);
+}
+
+void PanelView::getItemUnderCursor(const QPoint &p)
+{
+    moduleUnderCursor.clear();
+    for(auto item:m_moduleList)
+    {
+        auto pos=item->geometry();
+        qDebug()<<pos;
+        if(pos.contains(p))
+        {
+            moduleUnderCursor<<item;
+        }
+    }
 }
 

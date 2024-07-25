@@ -48,5 +48,7 @@ private slots:
     void StopchangePicture();
     void setRunningMode(const bool mode);
     void on_actiontest_triggered();
+
+
 };
 

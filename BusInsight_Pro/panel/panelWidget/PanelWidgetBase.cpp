@@ -8,6 +8,7 @@
 #include<QGraphicsScene>
 #include<QScreen>
 #include<QApplication>
+#include "PanelView.h"
 
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
@@ -119,6 +120,20 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
             this->deleteLater();
         }
     });
+    /// @date: 2024.07.25 change by mahg
+    /// @brief:mahg添加多个组件重叠时选择组件
+    PanelView* view=qobject_cast<PanelView*>(parent());
+    auto& list=view->getModuleUnderCursor();
+    if(!list.isEmpty())
+       menu.addSeparator();
+    for(auto item:list)
+    {
+        menu.addAction(QString("select %1").arg(item->m_moduleName),[=]()
+        {
+           item->raise();
+        });
+    }
+    //=========================
     menu.exec(QCursor::pos());
 }
 
