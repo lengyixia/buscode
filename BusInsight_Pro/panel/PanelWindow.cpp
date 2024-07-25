@@ -50,16 +50,16 @@ void PanelWindow::initDockWidget()
 {
     ui->dockWidget->setWindowTitle(tr("Toolbox"));
     //edit module
-    auto comboBoxItem=new QTreeWidgetItem(QStringList()<<tr("ComboBox"),(int)ItemType::ComboBox);
+    auto comboBoxItem=new QTreeWidgetItem(QStringList()<<tr("Combo Box"),(int)ItemType::ComboBox);
     comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/combobox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,comboBoxItem);
-    auto groupBoxItem = new QTreeWidgetItem(QStringList() << tr("SignalGroup"),(int)ItemType::GroupBox);
+    auto groupBoxItem = new QTreeWidgetItem(QStringList() << tr("Signal Group"),(int)ItemType::GroupBox);
     groupBoxItem->setIcon(0,QIcon(":/resource/panelIcon/groupbox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,groupBoxItem);
     auto button=new QTreeWidgetItem(QStringList()<<tr("Button"),(int)ItemType::Button);
     button->setIcon(0,QIcon(":/resource/panelIcon/button.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,button);
-    auto spinbox=new QTreeWidgetItem(QStringList()<<tr("SpinBox"),(int)ItemType::SpinBox);
+    auto spinbox=new QTreeWidgetItem(QStringList()<<tr("Spin Box"),(int)ItemType::SpinBox);
     spinbox->setIcon(0,QIcon(":/resource/panelIcon/spinbox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,spinbox);
 
@@ -70,10 +70,9 @@ void PanelWindow::initDockWidget()
     radiobutton->setIcon(0,QIcon(":/resource/panelIcon/radiobt.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,radiobutton);
 
-    auto trackBar = new QTreeWidgetItem(QStringList()<<tr("TrackBar"),(int)ItemType::TrackBar);
+    auto trackBar = new QTreeWidgetItem(QStringList()<<tr("Track Bar"),(int)ItemType::TrackBar);
     trackBar->setIcon(0,QIcon(":/resource/panelIcon/trackbar.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,trackBar);
-
 
     //display only module
     auto progressBarItem=new QTreeWidgetItem(QStringList()<<tr("Progress Bar"),(int)ItemType::ProgressBar);
@@ -93,8 +92,6 @@ void PanelWindow::initDockWidget()
     lcdDisplay->setIcon(0,QIcon(":/resource/panelIcon/LCDDisplay.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,lcdDisplay);
 
-    //    auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("AnalogGauge"),(int)ModuleType::AnalogGauge);
-
     auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("Analog Gauge"),(int)ItemType::AnalogGauge);
     analogGauge->setIcon(0,QIcon(":/resource/panelIcon/dashboard.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,analogGauge);
@@ -107,7 +104,7 @@ void PanelWindow::initDockWidget()
     clockcontrol->setIcon(0,QIcon(":/resource/panelIcon/clock.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,clockcontrol);
 
-    auto textEditor=new QTreeWidgetItem(QStringList()<<tr("TextEditor"),(int)ItemType::TextEditor);
+    auto textEditor=new QTreeWidgetItem(QStringList()<<tr("Text Editor"),(int)ItemType::TextEditor);
     textEditor->setIcon(0,QIcon(":/resource/panelIcon/texteditor.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,textEditor);
 
@@ -120,10 +117,7 @@ void PanelWindow::initDockWidget()
     thermometer->setIcon(0,QIcon(":/resource/panelIcon/tempreture.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,thermometer);
 
-    //    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("MediaPlayer"),(int)ItemType::MediaPlayer);
-    //    ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
-
-    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("MediaPlayer"),(int)ItemType::MediaPlayer);
+    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("Media Player"),(int)ItemType::MediaPlayer);
     mediaPlayer->setIcon(0,QIcon(":/resource/panelIcon/mediaplayer.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
 

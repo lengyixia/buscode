@@ -59,12 +59,12 @@ void PanelPropertyEditorDialog::editBool(const QString &propName, const bool &va
 
     //第二列
     auto layout=new QHBoxLayout;
-    layout->setMargin(0);
+    layout->setMargin(4);
     layout->setSpacing(0);
 
-    auto familyText=new QLabel;
-    familyText->setSizePolicy(QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred));
-    layout->addWidget(familyText);
+//    auto familyText=new QLabel;
+//    familyText->setSizePolicy(QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred));
+//    layout->addWidget(familyText);
 
     auto item=new QCheckBox(ui->tableWidget);
     item->setChecked(value);
@@ -469,13 +469,13 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
     else
     {
         auto layout=new QHBoxLayout;
-        layout->setMargin(0);
+        layout->setMargin(4);
         layout->setSpacing(0);
         auto signalText=new QLabel;
         QPixmap pixmap(16, 16); // 创建一个16x16的像素图
         pixmap.fill(originalValue); // 填充颜色
         signalText->setPixmap(pixmap);
-        signalText->setAlignment(Qt::AlignCenter);
+        signalText->setAlignment(Qt::AlignLeft|Qt::AlignVCenter);
         signalText->setSizePolicy(QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred));
         layout->addWidget(signalText);
         auto colorButton=new QToolButton;

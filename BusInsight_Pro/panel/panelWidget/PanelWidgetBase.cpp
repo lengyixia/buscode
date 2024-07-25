@@ -6,12 +6,15 @@
 #include<QMouseEvent>
 #include<QMenu>
 #include<QGraphicsScene>
+#include<QScreen>
+#include<QApplication>
 
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
 {
     setMouseTracking(true);
     QTimer::singleShot(1,[&](){setFrameWidth(m_leaveBorderWidth);});
+    setContextMenuPolicy(Qt::DefaultContextMenu);
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -72,6 +75,52 @@ void PanelWidgetBase::resizeEvent(QResizeEvent *event)
     rectRight = QRectF(width - pointSize, 0, pointSize, height-pointSize);
     rectBottom = QRectF(0, height - pointSize, width-pointSize, pointSize);
     return QFrame::resizeEvent(event);
+}
+
+void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
+{
+    QMenu menu;
+    menu.addAction(tr("Configure"),[&]()
+    {
+        if(m_editor==nullptr)
+        {
+            m_editor=new PanelPropertyEditorDialog(this);
+            m_editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
+            connect(m_editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
+                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
+            connect(m_editor, &PanelPropertyEditorDialog::refresh,
+                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
+        }
+
+        addPropToEditor(m_editor);
+        m_editor->resize(300,600);
+        auto editorPos{QCursor::pos()};
+        auto curScreen{QApplication::screenAt(QCursor::pos())};
+        auto curScreenHalfHeight{curScreen->geometry().height()*(2.0/3)};
+        if(mapToGlobal(editorPos).y()>curScreenHalfHeight)
+        {
+            editorPos.setY(curScreenHalfHeight/3);
+        }
+        m_editor->move(editorPos);
+        m_editor->show();
+        m_editor->activateWindow();
+    });
+    menu.addAction(tr("Delete"),[&]()
+    {
+        ButtonNames btnNames;
+        btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+
+        auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the selected module. Please operate with caution."),btnNames);
+        if(ret == ButtonValue::Yes){
+            emit sigRemoveItem(this);
+            this->deleteLater();
+        }
+        else
+        {
+            QTimer::singleShot(10,[&](){m_hasMenu=false;});
+        }
+    });
+    menu.exec(QCursor::pos());
 }
 
 void PanelWidgetBase::setModuleName(const QString &moduleName)
@@ -428,51 +477,51 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
     }
     if(event->button()==Qt::RightButton&&(!m_hasMenu))
     {
-        if(m_editor!=nullptr)
-        {
-            m_editor->move(QCursor::pos());
-            m_editor->activateWindow();
-            return;
-        }
-        m_hasMenu=true;
-        QMenu menu;
-        menu.addAction(tr("Configure"),[&]()
-        {
-            if(m_editor==nullptr)
-            {
-                m_editor=new PanelPropertyEditorDialog(this);
-            }
-            m_hasMenu=false;
-            m_editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
-            connect(m_editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
-                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
-            connect(m_editor, &PanelPropertyEditorDialog::refresh,
-                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
-            addPropToEditor(m_editor);
-            m_editor->resize(300,600);
-            m_editor->move(QCursor::pos());
-            m_editor->show();
-        });
-        menu.addAction(tr("Delete"),[&]()
-        {
-            ButtonNames btnNames;
-            btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+//        if(m_editor!=nullptr)
+//        {
+//            m_editor->move(QCursor::pos());
+//            m_editor->activateWindow();
+//            return;
+//        }
+//        m_hasMenu=true;
+//        QMenu menu;
+//        menu.addAction(tr("Configure"),[&]()
+//        {
+//            if(m_editor==nullptr)
+//            {
+//                m_editor=new PanelPropertyEditorDialog(this);
+//            }
+//            m_hasMenu=false;
+//            m_editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
+//            connect(m_editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
+//                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
+//            connect(m_editor, &PanelPropertyEditorDialog::refresh,
+//                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
+//            addPropToEditor(m_editor);
+//            m_editor->resize(300,600);
+//            m_editor->move(QCursor::pos());
+//            m_editor->show();
+//        });
+//        menu.addAction(tr("Delete"),[&]()
+//        {
+//            ButtonNames btnNames;
+//            btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
 
-            auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the selected module. Please operate with caution."),btnNames);
-            if(ret == ButtonValue::Yes){
-                emit sigRemoveItem(this);
-                this->deleteLater();
-            }
-            else
-            {
-                QTimer::singleShot(10,[&](){m_hasMenu=false;});
-            }
-        });
-        if(menu.exec(QCursor::pos())==nullptr)
-        {
-            m_hasMenu = false;
+//            auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the selected module. Please operate with caution."),btnNames);
+//            if(ret == ButtonValue::Yes){
+//                emit sigRemoveItem(this);
+//                this->deleteLater();
+//            }
+//            else
+//            {
+//                QTimer::singleShot(10,[&](){m_hasMenu=false;});
+//            }
+//        });
+//        if(menu.exec(QCursor::pos())==nullptr)
+//        {
+//            m_hasMenu = false;
 
-        }
+//        }
     }
     return QFrame::mousePressEvent(event);//不能写
 }
