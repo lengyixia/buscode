@@ -42,7 +42,7 @@ QColor GroupBox::getBackgroundColor() const
 
 QFont GroupBox::getTextFont() const
 {
-    return ui->groupBox->font();
+    return ui->label->font();
 }
 
 void GroupBox::updateAppearanceBySignal(const signalInfo &)
@@ -68,16 +68,16 @@ void GroupBox::removeAllItems()
 
 void GroupBox::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    ui->label->setText(text);
     PanelWidgetBase::setText(text);
 }
 
 void GroupBox::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->groupBox->palette();
+    auto palette=ui->label->palette();
     palette.setColor(QPalette::WindowText,color);
-    ui->groupBox->setPalette(palette);
+    ui->label->setPalette(palette);
 }
 
 void GroupBox::addItemToGroupBox()
