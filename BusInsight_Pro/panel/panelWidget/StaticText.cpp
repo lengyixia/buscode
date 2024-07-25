@@ -122,7 +122,7 @@ void StaticText::updateLabel()
 
 void StaticText::updateAppearanceBySignal(const signalInfo &signal)
 {
-    setText("");
+    setText(signal.m_sigName);
     setLabelText(signal.defaultValue);
 }
 
