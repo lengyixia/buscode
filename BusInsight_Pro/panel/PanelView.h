@@ -119,6 +119,7 @@ private:
 
     void getItemUnderCursor(const QPoint& p );
     QList<PanelWidgetBase*> moduleUnderCursor;
+    int currentFrameIndex;
 
 private:
     QVBoxLayout *layout;

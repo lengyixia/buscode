@@ -818,7 +818,14 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                         dragStart = mouseEvent->pos();
                         dragRect = QRect(dragStart, QSize());
                         update();
-                    }
+                    }/*else if(isClickOnChildWidget(mouseEvent->pos()))
+                    {
+                        getItemUnderCursor(mouseEvent->pos());
+                        if (!moduleUnderCursor.isEmpty()) {
+                            currentFrameIndex = (currentFrameIndex + 1) % moduleUnderCursor.size();
+                            moduleUnderCursor[currentFrameIndex]->raise();
+                        }
+                    }*/
                 }
             } else if (event->type() == QEvent::MouseMove) {
                 if (isDragging) {
@@ -845,6 +852,7 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                      auto pos=e->pos();
                      getItemUnderCursor(pos);
                  }
+
                 if (isDragging) {
                     isDragging = false;
                     unsetCursor();
