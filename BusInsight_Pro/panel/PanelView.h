@@ -97,6 +97,7 @@ private:
     void resizeSelectedFrames(const QRect &newRect);
     Corner detectResizeCorner(const QPoint &pos);
     void setResizeCursor(Corner corner);
+    bool isClickOnChildWidget(const QPoint &pos) const;
 
     void updateScrollBarRanges();
 

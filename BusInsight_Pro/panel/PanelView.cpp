@@ -740,7 +740,7 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                         setCursor(Qt::SizeAllCursor);
                         dragStart = mouseEvent->pos();
                         offset = dragStart - dragRect.topLeft();
-                    } else {
+                    } else if (!isClickOnChildWidget(mouseEvent->pos())){
                         isSelecting = true;
                         isDragging = false;
                         isResizing = false;
@@ -1019,6 +1019,13 @@ void PanelView::setResizeCursor(PanelView::Corner corner)
         unsetCursor();
         break;
     }
+}
+
+bool PanelView::isClickOnChildWidget(const QPoint &pos) const
+{
+    // 检查点击位置是否在PanelView的子组件上
+    QWidget *childWidget = this->childAt(pos);
+    return (childWidget != nullptr && childWidget != this);
 }
 
 void PanelView::updateScrollBarRanges()
