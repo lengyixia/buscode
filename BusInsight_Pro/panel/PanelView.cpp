@@ -463,11 +463,15 @@ void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &si
             if(!network)
                 return;
 
-            auto [sig, frame] = network->findSignalAndFrameByName(signalName);
-            if(!sig)
-                 return;
+            const auto [sig, frame] = network->findSignalAndFrameByName(signalName);
+            const ASAM::FIBEX::FBFrame* framePtr = frame;
+            if (!sig) {
+                framePtr = network->getFrameByName(signalName);
+                if (!framePtr)
+                    return;
+            }
 
-            m_FlexconfigWidget->addMessage(chnName,FibexFrameKey(frame->m_slotId, frame->m_baseCycle, frame->m_cycleRepetition));
+            m_FlexconfigWidget->addMessage(chnName, FibexFrameKey(framePtr->m_slotId, framePtr->m_baseCycle, framePtr->m_cycleRepetition));
         }
     }
     m_signal[chnName][id].append(signalName);
