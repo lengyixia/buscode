@@ -10,6 +10,7 @@ TextEditor::TextEditor(QWidget *parent) :
     ++sm_widgetCount;
     auto name=tr("TextEditor")+QString::number(sm_widgetCount);
     setModuleName(name);
+    ui->textEdit->setObjectName(name);
     setText(name);
     setBackgroundColor(DYColor);
     m_enterBorderWidth=2;
@@ -32,11 +33,9 @@ void TextEditor::setText(const QString &text)
 void TextEditor::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    ui->textEdit->setStyleSheet(tr("color:%1;border:none;background-color:transparent;").arg(color2rgb(color)));
-    //ui->textEdit->setTextColor(color);
+    ui->textEdit->setStyleSheet("#"+ui->textEdit->objectName()+tr("{color:%1;border:none;background-color:transparent;}").arg(color2rgb(color)));
     auto palette=ui->label->palette();
     palette.setColor(QPalette::WindowText,color);
-    //ui->textEdit->setPalette(palette);
     ui->label->setPalette(palette);
     update();
 }
@@ -80,7 +79,7 @@ void TextEditor::setAddMode(const bool addMode)
 void TextEditor::setBackgroundColor(const QColor &backgroundColor)
 {
     m_backgroundColor = backgroundColor;
-    ui->label->setStyleSheet("background-color:"+color2rgb(backgroundColor)+";");
+    //ui->label->setStyleSheet("#"+getModuleName()+"{background-color:"+color2rgb(backgroundColor)+";}");
 }
 
 void TextEditor::setTextFont(QFont textFont)

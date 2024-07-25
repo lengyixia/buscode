@@ -80,6 +80,8 @@ void PanelWidgetBase::resizeEvent(QResizeEvent *event)
 void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
 {
     Q_UNUSED(event);
+    if(m_isRunningMode)
+        return;
     QMenu menu;
     menu.addAction(QIcon(":/resource/mainwindow/bs_setting.png"),tr("Configure"),[&]()
     {
@@ -139,7 +141,6 @@ bool PanelWidgetBase::event(QEvent *event)
     {
         if(m_editor!=nullptr)
         {
-            //m_editor->show();
             if(!m_editor->isActiveWindow())
             {
                 m_editor->activateWindow();

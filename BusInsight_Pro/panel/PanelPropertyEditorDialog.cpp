@@ -499,7 +499,7 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
             m_colorDialog.setOption(QColorDialog::ShowAlphaChannel);
             m_colorDialog.setWindowFlags(m_colorDialog.windowFlags()|Qt::WindowStaysOnTopHint);
             m_colorDialog.setWindowTitle(propName);
-            m_colorDialog.move(QCursor::pos());
+            m_colorDialog.move(QCursor::pos().x(),this->pos().y());
             if(m_colorDialog.exec()==QDialog::Accepted)
             {
                 m_selectedColor=m_colorDialog.selectedColor();
@@ -651,7 +651,7 @@ void PanelPropertyEditorDialog::editFont(const QString &propName, const QFont or
         QFontDialog fontDialog(originalValue);
         fontDialog.setWindowFlags(fontDialog.windowFlags()|Qt::WindowStaysOnTopHint);
         fontDialog.setWindowTitle(propName);
-        fontDialog.move(QCursor::pos());
+        fontDialog.move(QCursor::pos().x(),this->pos().y());
         if(fontDialog.exec()==QDialog::Accepted)
         {
             familyText->setText(fontDialog.selectedFont().family());
