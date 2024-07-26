@@ -56,6 +56,10 @@ public:
 
     void editPath(const QString &propName,
                   const QString &value);//ImageItem专属
+
+    void editCheck(const QString &propName,
+                   const QStringList &map,
+                   const QString &value);//checkbox专属
     void insertSplitLine(const QString &lineName);
     void editFont(const QString &propName,const QFont originalValue);
 

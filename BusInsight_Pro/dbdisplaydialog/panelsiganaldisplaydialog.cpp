@@ -87,6 +87,7 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
         sigInfo.m_baseCycle = frame->m_baseCycle;
         sigInfo.m_cycleRepetition = frame->m_cycleRepetition;
         sigInfo.m_unit = sig->m_unit;
+        sigInfo.flexFrameName = frame->name();
     }
 
     return;

@@ -42,7 +42,7 @@ QColor GroupBox::getBackgroundColor() const
 
 QFont GroupBox::getTextFont() const
 {
-    return ui->groupBox->font();
+    return ui->label->font();
 }
 
 void GroupBox::updateAppearanceBySignal(const signalInfo &)
@@ -68,16 +68,16 @@ void GroupBox::removeAllItems()
 
 void GroupBox::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    ui->label->setText(text);
     PanelWidgetBase::setText(text);
 }
 
 void GroupBox::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->groupBox->palette();
+    auto palette=ui->label->palette();
     palette.setColor(QPalette::WindowText,color);
-    ui->groupBox->setPalette(palette);
+    ui->label->setPalette(palette);
 }
 
 void GroupBox::addItemToGroupBox()
@@ -86,11 +86,13 @@ void GroupBox::addItemToGroupBox()
     {
         QString vname;
         quint32 id;
+        QString framename;
         const auto& itemList = m_groupBox.constBegin().value();
         PanelSignalForm *sigForm = nullptr;
         for(auto item : itemList)
         {
             vname = item.m_vname;
+            framename = item.flexFrameName;
             id = item.m_msgId;
             QString tmp = item.defaultText;
             if(item.m_valueList.size() == 1)
@@ -103,8 +105,16 @@ void GroupBox::addItemToGroupBox()
             }
             addItem(sigForm);
         }
-        //一个信号组为同一帧信号
-        emit sigSendBand(vname,id,m_groupBox.keys().first());
+        
+        if(getMsgType() == msgType::canMsg)
+        {
+            //一个信号组为同一帧信号
+            emit sigSendBand(vname,id,m_groupBox.keys().first());
+        }else if(getMsgType() == msgType::FlexMsg)
+        {
+            //flexray组直接发送帧名称
+            emit sigSendBand(vname,id,framename);
+        }
     }
 }
 

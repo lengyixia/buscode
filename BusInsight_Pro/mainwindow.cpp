@@ -696,11 +696,11 @@ void MainWindow::initbutton()
     pAct = new CustomAction(tr("New CAN Panel Designer"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanPanelDesigner);
     m_panelMenu->addAction(pAct);
-    pAct = new CustomAction(tr("New CAN Panel Window"));
-    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanPanelWindow);
-    m_panelMenu->addAction(pAct);
     pAct = new CustomAction(tr("New FlexRay Panel Designer"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFxrPanelDesigner);
+    m_panelMenu->addAction(pAct);
+    pAct = new CustomAction(tr("New CAN Panel Window"));
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanPanelWindow);
     m_panelMenu->addAction(pAct);
     pAct = new CustomAction(tr("New FlexRay Panel Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFxrPanelWindow);

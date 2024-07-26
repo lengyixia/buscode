@@ -81,6 +81,8 @@ void PanelWidgetBase::resizeEvent(QResizeEvent *event)
 void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
 {
     Q_UNUSED(event);
+    if(m_isRunningMode)
+        return;
     QMenu menu;
     menu.addAction(QIcon(":/resource/mainwindow/bs_setting.png"),tr("Configure"),[&]()
     {
@@ -117,10 +119,6 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
             emit sigRemoveItem(this);
             this->deleteLater();
         }
-        else
-        {
-            QTimer::singleShot(10,[&](){m_hasMenu=false;});
-        }
     });
     /// @date: 2024.07.25 change by mahg
     /// @brief:mahg添加多个组件重叠时选择组件
@@ -130,7 +128,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
        menu.addSeparator();
     for(auto item:list)
     {
-        menu.addAction(QString("select %1").arg(item->m_moduleName),[=]()
+        menu.addAction(QString("select %1").arg(item->m_text),[=]()
         {
            item->raise();
         });
@@ -154,7 +152,6 @@ bool PanelWidgetBase::event(QEvent *event)
     {
         if(m_editor!=nullptr)
         {
-            //m_editor->show();
             if(!m_editor->isActiveWindow())
             {
                 m_editor->activateWindow();
@@ -371,95 +368,6 @@ void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
 
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 {
-
-    //计算当前鼠标位置是否在某个区域内,自动更新鼠标形状
-    /*if (rectRight.contains(pos))
-    {
-        sabug<<"rectRight"<<cursor();
-        if(cursor()!=Qt::SizeHorCursor)
-        {
-            setCursor(Qt::SizeHorCursor);
-            update();
-        }
-    }
-    else if (rectBottom.contains(pos))
-    {
-        sabug<<"rectBottom"<<cursor();
-        if(cursor()!=Qt::SizeVerCursor)
-        {
-            setCursor(Qt::SizeVerCursor);
-            update();
-        }
-    }
-    else if (rectRightBottom.contains(pos))
-    {
-        sabug<<"rectRightBottom"<<cursor();
-        if(cursor()!=Qt::SizeFDiagCursor)
-        {
-            setCursor(Qt::SizeFDiagCursor);
-        }
-    }
-    else
-    {
-        sabug<<"other"<<cursor();
-        if(cursor()!=Qt::ArrowCursor)
-        {
-            setCursor(Qt::ArrowCursor);
-        }
-    }
-    */
-
-    //    if (rectRight.contains(pos))
-    //    {
-    //        sabug;
-    //        if(m_isArrow)
-    //        {
-    //            auto cur=cursor();
-    //            cur.setShape(Qt::SizeHorCursor);
-    //            setCursor(cur);
-    //            update();
-    //            m_isArrow=false;
-    //            //this->setCursor(Qt::SizeHorCursor);
-    //        }
-    //    }
-    //    else if (rectBottom.contains(pos))
-    //    {
-    //        sabug;
-    //        if(m_isArrow)
-    //        {
-    //            auto cur=cursor();
-    //            cur.setShape(Qt::SizeVerCursor);
-    //            setCursor(cur);
-    //            update();
-    //            m_isArrow=false;
-    //            //this->setCursor(Qt::SizeVerCursor);
-    //        }
-    //    }
-    //    else if (rectRightBottom.contains(pos))
-    //    {
-    //        sabug;
-    //        if(m_isArrow)
-    //        {
-    //            auto cur=cursor();
-    //            cur.setShape(Qt::SizeFDiagCursor);
-    //            setCursor(cur);
-    //            update();
-    //            m_isArrow=false;
-    //        }
-    //    }
-    //    else
-    //    {
-    //        sabug;
-    //        if(!m_isArrow)
-    //        {
-    //            m_isArrow=true;
-    //            auto cur=cursor();
-    //            cur.setShape(Qt::ArrowCursor);
-    //            setCursor(cur);
-    //            update();
-    //        }
-    //    }
-    //拉伸
     if(!m_isFilterInstalled)
     {
         customInstallFilter(true);
@@ -468,6 +376,38 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     if(m_isRunningMode)//编辑模式
         return;
     QPoint pos = event->pos();
+    //计算当前鼠标位置是否在某个区域内,自动更新鼠标形状
+    if (rectRight.contains(pos))
+    {
+        if(cursor()!=Qt::SizeHorCursor)
+        {
+            setCursor(Qt::SizeHorCursor);
+            update();
+        }
+    }
+    else if (rectBottom.contains(pos))
+    {
+        if(cursor()!=Qt::SizeVerCursor)
+        {
+            setCursor(Qt::SizeVerCursor);
+            update();
+        }
+    }
+    else if (rectRightBottom.contains(pos))
+    {
+        if(cursor()!=Qt::SizeFDiagCursor)
+        {
+            setCursor(Qt::SizeFDiagCursor);
+        }
+    }
+    else
+    {
+        if(cursor()!=Qt::ArrowCursor)
+        {
+            setCursor(Qt::ArrowCursor);
+        }
+    }
+
     if(lastPos==QPoint(0,0)||pos==QPoint(0,0))//偶发异常跳变会引起崩溃，过滤掉
     {
         return;
@@ -491,8 +431,10 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     }
     else if(m_isMousePress)
     {
+        //qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "m_isMousePress: "<< m_isMousePress;
         move(mapToParent(pos)-lastPos);
     }
+    //qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "m_isMousePress: "<< m_isMousePress;
     parentWidget()->repaint();
     event->accept();
     //QFrame::mouseMoveEvent(event);
@@ -505,7 +447,6 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
     raise();//被点击的部件在在上层
     if (event->button() == Qt::LeftButton)
     {
-
         //记住当前控件坐标和宽高以及鼠标按下的坐标
         rectX = this->x();
         rectY = this->y();
@@ -531,54 +472,8 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             m_isMousePress = true;
         }
     }
-    if(event->button()==Qt::RightButton&&(!m_hasMenu))
-    {
-        //        if(m_editor!=nullptr)
-        //        {
-        //            m_editor->move(QCursor::pos());
-        //            m_editor->activateWindow();
-        //            return;
-        //        }
-        //        m_hasMenu=true;
-        //        QMenu menu;
-        //        menu.addAction(tr("Configure"),[&]()
-        //        {
-        //            if(m_editor==nullptr)
-        //            {
-        //                m_editor=new PanelPropertyEditorDialog(this);
-        //            }
-        //            m_hasMenu=false;
-        //            m_editor->setWindowIcon(QIcon(":/resource/mainwindow/bs_setting.png"));
-        //            connect(m_editor, &PanelPropertyEditorDialog::openPanelSiganelSelect,
-        //                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
-        //            connect(m_editor, &PanelPropertyEditorDialog::refresh,
-        //                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
-        //            addPropToEditor(m_editor);
-        //            m_editor->resize(300,600);
-        //            m_editor->move(QCursor::pos());
-        //            m_editor->show();
-        //        });
-        //        menu.addAction(tr("Delete"),[&]()
-        //        {
-        //            ButtonNames btnNames;
-        //            btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+    //qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "m_isMousePress: "<< m_isMousePress;
 
-        //            auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the selected module. Please operate with caution."),btnNames);
-        //            if(ret == ButtonValue::Yes){
-        //                emit sigRemoveItem(this);
-        //                this->deleteLater();
-        //            }
-        //            else
-        //            {
-        //                QTimer::singleShot(10,[&](){m_hasMenu=false;});
-        //            }
-        //        });
-        //        if(menu.exec(QCursor::pos())==nullptr)
-        //        {
-        //            m_hasMenu = false;
-
-        //        }
-    }
     return QFrame::mousePressEvent(event);//不能写
 }
 
@@ -590,7 +485,9 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
     }
     if (event->button() == Qt::LeftButton)
     {
+        //qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test1" << m_isMousePress;
         m_isMousePress = false;
+        //qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "test2" << m_isMousePress;
         pressedRightBottom = false;
         pressedBottom = false;
         pressedRight = false;

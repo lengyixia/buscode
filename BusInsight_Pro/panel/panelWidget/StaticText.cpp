@@ -122,7 +122,7 @@ void StaticText::updateLabel()
 
 void StaticText::updateAppearanceBySignal(const signalInfo &signal)
 {
-    setText("");
+    setText(signal.m_sigName);
     setLabelText(signal.defaultValue);
 }
 
@@ -132,7 +132,7 @@ void StaticText::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Module Setting"));
     editor->editFont(tr("Text Font"),getTextFont());
     //editor->editColor(tr("Background Color"),m_backgroundColor);
-    editor->editEnum(tr("Text Align"),tr("Left"),QMap<QString,int>{{tr("Left"),1},{tr("Right"),2},{tr("Horizontal Center"),4}});
+    editor->editEnum(tr("Text Align"),tr("Left"),QMap<QString,int>{{tr("Left"),(int)Qt::AlignLeft|Qt::AlignVCenter},{tr("Right"),(int)Qt::AlignRight|Qt::AlignVCenter},{tr("Horizontal Center"),(int)Qt::AlignCenter}});
     //editor->editInt(tr("Rotation Angle"),m_rotationAngle);
 }
 

@@ -30,6 +30,7 @@ public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
     virtual ~PanelWidgetBase(){}
     void setMsgTYpe(msgType type) {m_Msgtype = type;}
+    msgType getMsgType() const{return m_Msgtype;}
     QString getText() const{return m_text;}
     QString getModuleName() const{return m_moduleName;}
     QColor getTextColor() const{return m_textColor;}
@@ -77,7 +78,6 @@ private:
     ItemType m_ItemType;
     signalType m_signalType;
     component m_type;
-    bool m_hasMenu=false;
     bool m_isFilterInstalled=false;
     bool m_isResize=false;
     bool m_isArrow=true;
