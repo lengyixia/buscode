@@ -272,20 +272,20 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
     }
 }
 
-//void Clock::resizeEvent(QResizeEvent *event)
-//{
-//    PanelWidgetBase::resizeEvent(event);
+void Clock::resizeEvent(QResizeEvent *event)
+{
+    PanelWidgetBase::resizeEvent(event);
 
-//    int width = event->size().width();
+    int width = event->size().width();
 
-//    // 根据窗口的大小计算字体大小
-//    int newFontSize = std::min(std::max(width / 10, 10), 50);
+    // 根据窗口的大小计算字体大小
+    int newFontSize = std::min(std::max(width / 15, 5), 50);
 
-//    // 设置新的字体大小
-//    QFont font = ui->label_timer->font();
-//    font.setPointSize(newFontSize);
-//    ui->label_timer->setFont(font);
-//}
+    // 设置新的字体大小
+    QFont font = ui->label_timer->font();
+    font.setPointSize(newFontSize);
+    ui->label_timer->setFont(font);
+}
 
 void Clock::startCurrentTime(int interval)
 {
