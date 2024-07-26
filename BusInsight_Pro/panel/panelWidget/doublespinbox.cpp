@@ -30,7 +30,7 @@ void DoubleSpinBox::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
     auto palette=ui->label->palette();
-    palette.setColor(QPalette::ButtonText,color);
+    palette.setColor(QPalette::WindowText,color);
     ui->label->setPalette(palette);
 }
 
