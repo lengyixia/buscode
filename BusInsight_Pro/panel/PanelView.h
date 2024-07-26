@@ -104,7 +104,7 @@ private:
     void updateScrollBarRanges();
 
     bool isDragging;
-    bool isSelecting;
+    bool isSelecting = false;
     bool hasSelection;
     bool isResizing;
     QPoint dragStart;
