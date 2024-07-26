@@ -420,7 +420,12 @@ void FxrConfigurationWidget::on_disableBtn_clicked()
 
 void FxrConfigurationWidget::on_findBtn_clicked()
 {
-    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(m_channel);
+    QList<std::tuple<QString, QString, quint32> > sigInfoList;
+    if(m_fromEcu)
+        sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(m_channel);
+    else
+        sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(DbDisplayDialog::ChannelFlag::kFxrFlag);
+
     if(sigInfoList.isEmpty()) return;
     auto &[vName,sigName,id] = sigInfoList.last();
 
