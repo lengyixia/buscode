@@ -14,9 +14,7 @@ PanelWindow::PanelWindow(msgType type,QWidget *parent):QMainWindow(parent),
     initDockWidget();
     //ui->widget_view->hide();
     ui->widget_view->setMsgtype(type);
-
     connect(ui->widget_view,&PanelView::StopchangePicture,this,&PanelWindow::StopchangePicture);
-
 }
 
 PanelWindow::~PanelWindow()
@@ -118,9 +116,9 @@ void PanelWindow::initDockWidget()
     thermometer->setIcon(0,QIcon(":/resource/panelIcon/tempreture.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,thermometer);
 
-    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("Media Player"),(int)ItemType::MediaPlayer);
-    mediaPlayer->setIcon(0,QIcon(":/resource/panelIcon/mediaplayer.png"));
-    ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
+//    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("Media Player"),(int)ItemType::MediaPlayer);
+//    mediaPlayer->setIcon(0,QIcon(":/resource/panelIcon/mediaplayer.png"));
+//    ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
 
     auto itemWidth=ui->treeWidget->width();
     auto itemHeight=30;
@@ -187,13 +185,13 @@ void PanelWindow::on_action_hide_triggered()
     if(m_showing)
     {
         ui->dockWidget->hide();
-        ui->action_hide->setToolTip("Show WidgetBar");
+        ui->action_hide->setToolTip("Show Toobox");
         ui->action_hide->setIcon(QIcon(":/resource/monitorpage/show.png"));
     }
     else
     {
         ui->dockWidget->show();
-        ui->action_hide->setToolTip("Hide WidgetBar");
+        ui->action_hide->setToolTip("Hide Toolbox");
         ui->action_hide->setIcon(QIcon(":/resource/monitorpage/hide.png"));
     }
     m_showing = !m_showing;

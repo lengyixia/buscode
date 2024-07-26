@@ -67,6 +67,9 @@ private:
     QString m_textname;
     int m_checkedValue=0;
     int m_uncheckedValue=0;
+    int m_type;
+    QStringList m_map;
+    QMap<int, QString> CheckMap;
 //    int m_displayValue=false;
 private slots:
 //    void DisPlay(const int &displayValue);

@@ -9,7 +9,7 @@ Clock::Clock(QWidget *parent) :
 {
     ui->setupUi(this);
     ++sm_widgetCount;
-    auto name=(tr("LCDDateTime")+QString::number(sm_widgetCount));
+    auto name=(tr("Clock")+QString::number(sm_widgetCount));
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::Clock,signalType::noSiganl,component::Display);
@@ -32,6 +32,8 @@ Clock::Clock(QWidget *parent) :
 
     //默认显示为当前时间模式
     startCurrentTime(1000);
+
+    ui->label_timer->setScaledContents(true);//保证比例
 }
 
 
@@ -44,9 +46,11 @@ void Clock::setText(const QString &text)
 void Clock::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->lcdNumber->palette();
+//    auto palette=ui->lcdNumber->palette();
+    auto palette=ui->label_timer->palette();
     palette.setColor(QPalette::WindowText,color);
-    ui->lcdNumber->setPalette(palette);
+//    ui->lcdNumber->setPalette(palette);
+    ui->label_timer->setPalette(palette);
 }
 
 Clock::~Clock()
@@ -117,7 +121,9 @@ void Clock::startTimer()
         {
             elapsed = 0; // 避免显示负时间
         }
-        ui->lcdNumber->display(elapsed); // 开始倒计时
+//        ui->lcdNumber->display(elapsed); // 开始倒计时
+            QString timeString = QString::number(elapsed);
+           ui->label_timer->setText(timeString);
         if (m_timeDelayStart->hasExpired(m_DelayTimeStart))
         {
             emit StartSendData(true);
@@ -131,7 +137,9 @@ void Clock::startTimer()
         {
             elapsed = 0; // 避免显示负时间
         }
-        ui->lcdNumber->display(elapsed); // 开始倒计时
+//        ui->lcdNumber->display(elapsed); // 开始倒计时
+         QString timeString = QString::number(elapsed);
+        ui->label_timer->setText(timeString);
         if (m_timeDelayStart->hasExpired(m_DelayTimeStart))
         {
             emit StartSendData(false);
@@ -174,7 +182,9 @@ void Clock::setmode(const int &mode)
         clockType = ClockType::TimerNumber;
         if(timeCureent->isActive())
             timeCureent->stop();
-        ui->lcdNumber->display(seconds);
+//        ui->lcdNumber->display(seconds);
+         QString timeString = QString::number(seconds);
+        ui->label_timer->setText(timeString);
         break;
     }
     case (int)ClockType::Timing :
@@ -221,7 +231,9 @@ void Clock::timedelayStart()
         timercount->stop();
     if(timeCureent->isActive())
         timeCureent->stop();
-    ui->lcdNumber->display(m_DelayTimeStart);
+//    ui->lcdNumber->display(m_DelayTimeStart);
+     QString timeString = QString::number(m_DelayTimeStart);
+    ui->label_timer->setText(timeString);
 }
 
 void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -283,13 +295,16 @@ void Clock::setDateTime()
         isHide = !isHide;
     }
 
-    ui->lcdNumber->display(str);
+//    ui->lcdNumber->display(str);
+    ui->label_timer->setText(str);
 }
 
 void Clock::setCurrentTime()
 {
     seconds++;
-    ui->lcdNumber->display(seconds);
+//    ui->lcdNumber->display(seconds);
+    QString timeString = QString::number(seconds);
+    ui->label_timer->setText(timeString);
 }
 
 void Clock::setDotHide(bool dotHide)
@@ -304,23 +319,15 @@ void Clock::setFormat(const QString &newformat)
     if (format != newformat)
     {
         format = newformat;
-
-        if (format == "yyyy-MM-dd HH:mm:ss") {
-            digitCount = 19;
-        } else if (format == "yyyy-MM-dd") {
-            digitCount = 10;
-        } else if (format == "HH:mm:ss") {
-            digitCount = 8;
-        }
-
-        ui->lcdNumber->setDigitCount(digitCount);
     }
 }
 
 void Clock::setDelayStartTime(int DelayTimeStart)
 {
     m_DelayTimeStart = DelayTimeStart;
-    ui->lcdNumber->display(m_DelayTimeStart);
+//    ui->lcdNumber->display(m_DelayTimeStart);
+    QString timeString = QString::number(m_DelayTimeStart);
+    ui->label_timer->setText(timeString);
 }
 
 void Clock::setTimeFormat(int TimeFormat)
@@ -355,12 +362,16 @@ void Clock::setTimingMode(int TimingMode)
     if(m_TimingMode == 0)
     {
         tmType = TimingType::StartAct;
-        ui->lcdNumber->display(m_DelayTimeStart);
+//        ui->lcdNumber->display(m_DelayTimeStart);
+        QString timeString = QString::number(m_DelayTimeStart);
+        ui->label_timer->setText(timeString);
         ui->label->setText(tr("Delay Start (ms)"));
     }else
     {
         tmType = TimingType::StopAct;
-        ui->lcdNumber->display(m_DelayTimeStart);
+//        ui->lcdNumber->display(m_DelayTimeStart);
+        QString timeString = QString::number(m_DelayTimeStart);
+        ui->label_timer->setText(timeString);
         ui->label->setText(tr("Delay End (ms)"));
     }
 }

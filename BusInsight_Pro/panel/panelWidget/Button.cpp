@@ -127,11 +127,12 @@ bool Button::eventFilter(QObject *watched, QEvent *event)
     {
         watched->event(event);
     }
-    return true;
+    return false;
 }
 
 void Button::on_pushButton_pressed()
 {
+    sabug;
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_pressedValue,10)) ;
@@ -140,6 +141,7 @@ void Button::on_pushButton_pressed()
 
 void Button::on_pushButton_released()
 {
+    sabug;
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue,10)) ;

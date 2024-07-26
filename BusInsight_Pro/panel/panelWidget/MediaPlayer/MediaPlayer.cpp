@@ -50,6 +50,7 @@ MediaPlayer::MediaPlayer(QWidget *parent) :
     setModuleType(ItemType::MediaPlayer,signalType::signalAll,component::Display);
     m_enterBorderWidth=2;
     m_leaveBorderWidth=1;
+    ui->videoWidget->setCursor(Qt::ArrowCursor);
 
 }
 

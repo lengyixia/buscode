@@ -206,7 +206,7 @@
     <string>Hide</string>
    </property>
    <property name="toolTip">
-    <string>Hide WidgetBar</string>
+    <string>Hide Toolbox</string>
    </property>
   </action>
   <action name="action_Save">
