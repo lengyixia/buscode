@@ -811,7 +811,7 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                         setCursor(Qt::SizeAllCursor);
                         dragStart = mouseEvent->pos();
                         offset = dragStart - dragRect.topLeft();
-                    } else if (!isClickOnChildWidget(mouseEvent->pos())){
+                    } else if (!isClickOnChildWidget(mouseEvent->pos()) && !isSelecting){
                         isSelecting = true;
                         isDragging = false;
                         isResizing = false;

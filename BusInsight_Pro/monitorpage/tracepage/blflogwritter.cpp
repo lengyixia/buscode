@@ -286,7 +286,10 @@ bool AscLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
         if(m_file){
             m_isFirstWrite = false;
             m_firstTime = frame->currentTime;
-            writeHead();
+            if(frame->rxMsg->protocol == BusCAN || frame->rxMsg->protocol == BusLIN)
+                writeHead(0);
+            else
+                writeHead(1);
         }else
             return false;
     }
@@ -609,7 +612,7 @@ QString AscLogWritter::formatArray(const QByteArray *pba)
     return tempStr;
 }
 
-void AscLogWritter::writeHead()
+void AscLogWritter::writeHead(int type)
 {
     //write the head lines
 //    QDateTime date = QDateTime::currentDateTime();
@@ -624,7 +627,12 @@ void AscLogWritter::writeHead()
     log_head += "\n";
     log_head += "base";
     log_head += " ";
-    log_head += "dec  timestamps absolute";
+
+    if(type == 0)
+        log_head += "dec  timestamps absolute";
+    else
+        log_head += "hex  timestamps absolute";
+
     log_head += "\n";
     log_head += "internal events logged";
     log_head += "\n";

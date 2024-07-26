@@ -83,6 +83,20 @@ void TrackBarSliderTip::mouseMoveEvent(QMouseEvent *e)
     if (e->button() & Qt::RightButton) {
         return;
     }
+    QString str = QString("%1").arg(value());
+
+    if (showTime) {
+        uint length = value() / 1000;
+        str = (QString("%1:%2").arg(length / 60, 2, 10, QChar('0')).arg(length % 60, 2, 10, QChar('0')));
+    }
+    auto labelText{str+unit};
+    if(labelText.length()>8)
+    {
+        auto labelGeo{labTip->geometry()};
+        labTip->setGeometry(labelGeo.x(),labelGeo.y(),labelText.length()*10,labelGeo.height());
+        labTipWidth=labTip->geometry().width();
+        labTipHeight=labTip->geometry().height();
+    }
 
     //过滤掉控件外坐标,横向的限制X轴,纵向的限制Y轴
     QPoint pos = e->pos();
@@ -108,15 +122,7 @@ void TrackBarSliderTip::mouseMoveEvent(QMouseEvent *e)
         x = x - (arrowStyle == ArrowStyle_Left ? -width() : labTipWidth);
         y = y - labTipHeight / 2 + this->y();
     }
-
-    QString str = QString("%1").arg(value());
-
-    if (showTime) {
-        uint length = value() / 1000;
-        str = (QString("%1:%2").arg(length / 60, 2, 10, QChar('0')).arg(length % 60, 2, 10, QChar('0')));
-    }
-
-    labTip->setText(QString("%1%2").arg(str).arg(unit));
+    labTip->setText(labelText);
     labTip->move(this->mapFromParent(QPoint(x, y)));
     QSlider::mouseMoveEvent(e);
 }

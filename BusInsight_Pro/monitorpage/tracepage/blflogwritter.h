@@ -82,7 +82,7 @@ private:
     quint32 m_curFileIndex;
     quint32 m_maxBackupFiles;
 
-    void writeHead();
+    void writeHead(int type);
     void writeTail();
     void writeWithFieldWidth(int width, QString content);
     void writeSpace();

@@ -16,6 +16,7 @@ TextEditor::TextEditor(QWidget *parent) :
     m_enterBorderWidth=2;
     m_leaveBorderWidth=1;
     ui->label->setStyleSheet("border:none;");
+    ui->label->setWordWrap(true);
     setModuleType(ItemType::TextEditor,signalType::noSiganl,component::Display);
 }
 

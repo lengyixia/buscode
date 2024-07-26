@@ -12,6 +12,7 @@
 #include "SettingsManager.h"
 #include <QThread>
 #include "periodicmsgreceiver.h"
+#include <QStyleFactory>
 
 extern "C" void ExcHndlInit(const char *pCrashFileName);
 bool isChinese = false;
@@ -98,6 +99,8 @@ int main(int argc, char *argv[])
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
 
     QApplication a(argc, argv);
+    a.setStyle(QStyleFactory::create("fusion"));
+
     QString path=getConfigPath()+a.applicationName() + ".RPT";
     ExcHndlInit(path.toLatin1().data());//设置崩溃转储
 
