@@ -32,20 +32,25 @@ RadioButton::RadioButton(QWidget *parent) :
 }
 void RadioButton::setText(const QString &text)
 {
-    ui->groupBox->setTitle(text);
+    ui->label->setText(text);
     PanelWidgetBase::setText(text);
 }
 
 void RadioButton::setTextColor(const QColor &color)
 {
-    for (QRadioButton* radioButton : m_radioButtons) {
-            if (radioButton) {
-                PanelWidgetBase::setTextColor(color);
-                auto palette = radioButton->palette();
-                palette.setColor(QPalette::WindowText, color);
-                radioButton->setPalette(palette);
-            }
-    }
+//    for (QRadioButton* radioButton : m_radioButtons)
+//    {
+//            if (radioButton) {
+//                PanelWidgetBase::setTextColor(color);
+//                auto palette = radioButton->palette();
+//                palette.setColor(QPalette::WindowText, color);
+//                radioButton->setPalette(palette);
+//            }
+//    }
+    PanelWidgetBase::setTextColor(color);
+    auto palette=ui->label->palette();
+    palette.setColor(QPalette::WindowText,color);
+    ui->label->setPalette(palette);
 }
 
 
@@ -187,7 +192,7 @@ QList<QRadioButton*> RadioButton::SetRadio(const int &number)
 
     while(sz<number)
     {
-       auto *button = new QRadioButton(QString("RadioButton%1").arg(sz+1), ui->groupBox); // 设置parent为ui->groupBox
+       auto *button = new QRadioButton(QString("RadioButton%1").arg(sz+1), ui->scrollArea); // 设置parent为ui->groupBox
        auto layout = internalWidget->layout();
        layout->addWidget(button); // 将按钮添加到ui->groupBox的布局中
        m_buttonGroup->addButton(button, sz+1); // 将按钮添加到按钮组中

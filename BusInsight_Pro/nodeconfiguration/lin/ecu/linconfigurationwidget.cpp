@@ -191,9 +191,9 @@ void LinConfigurationWidget::initSigView(const Channel &chn, QList<LinPeriodicMe
     }
 }
 
-void LinConfigurationWidget::addsignalselect(const QString &winName, const QString &signalName)
+void LinConfigurationWidget::addsignalselect(const QString &winName, const QString &signalName,const QString &chnname)
 {
-    QString chnname = m_channel.name;
+//    QString chnname = m_channel.name;
 
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
     if(winName == ""){
@@ -220,9 +220,9 @@ void LinConfigurationWidget::addsignalselect(const QString &winName, const QStri
     }
 }
 
-void LinConfigurationWidget::addsignalDataWindow(const QString &winName, const QString &signalName)
+void LinConfigurationWidget::addsignalDataWindow(const QString &winName, const QString &signalName,const QString &chnname)
 {
-    QString chnname = m_channel.name;
+//    QString chnname = m_channel.name;
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
     if(winName == ""){
         obj.getMainwindow()->quickCreateData();
@@ -378,43 +378,59 @@ void LinConfigurationWidget::onContextMenuRequested(const QPoint &pos)
     QAction *action3 = dataMenu.addAction("New Data Window");
     // 连接菜单项的信号和槽函数
     connect(action1, &QAction::triggered, this,[=](){
+        QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
+        QModelIndex msgindex = msgModel->index(m_sigModel->getActivedMsgIdx(), 2);
+        QString chnname = msgModel->data(msgindex).toString();
+
         QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
         QModelIndex index = ui->sigTableView->indexAt(pos);
         QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
         QString name = model->data(index1).toString();
         qDebug()<<"name"<<name;
-        addsignalselect("",name);
+        addsignalselect("",name,chnname);
     });
     graphicMenu.addSeparator();
     for(auto& str:list)
     {
        QAction *action2 = graphicMenu.addAction(str);
        connect(action2, &QAction::triggered, this,[=](){
+           QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
+           QModelIndex msgindex = msgModel->index(m_sigModel->getActivedMsgIdx(), 2);
+           QString chnname = msgModel->data(msgindex).toString();
+
            QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
            QModelIndex index = ui->sigTableView->indexAt(pos);
            QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
            QString name = model->data(index1).toString();
-           addsignalselect(str,name);
+           addsignalselect(str,name,chnname);
        });
     }
 //==========================================================
     connect(action3, &QAction::triggered, this,[=](){
+        QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
+        QModelIndex msgindex = msgModel->index(m_sigModel->getActivedMsgIdx(), 2);
+        QString chnname = msgModel->data(msgindex).toString();
+
         QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
         QModelIndex index = ui->sigTableView->indexAt(pos);
         QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
         QString name = model->data(index1).toString();
-        addsignalDataWindow("",name);
+        addsignalDataWindow("",name,chnname);
     });
     dataMenu.addSeparator();
     for(auto& str:list_2)
     {
         QAction *action4 = dataMenu.addAction(str);
         connect(action4, &QAction::triggered, this,[=](){
+            QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
+            QModelIndex msgindex = msgModel->index(m_sigModel->getActivedMsgIdx(), 2);
+            QString chnname = msgModel->data(msgindex).toString();
+
             QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
             QModelIndex index = ui->sigTableView->indexAt(pos);
             QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
             QString name = model->data(index1).toString();
-            addsignalDataWindow(str,name);
+            addsignalDataWindow(str,name,chnname);
         });
     }
 

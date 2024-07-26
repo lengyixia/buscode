@@ -33,7 +33,8 @@ Clock::Clock(QWidget *parent) :
     //默认显示为当前时间模式
     startCurrentTime(1000);
 
-    ui->label_timer->setScaledContents(true);//保证比例
+//    ui->label_timer->setScaledContents(true);//保证比例
+//    ui->label->setScaledContents(true);
 }
 
 
@@ -269,6 +270,21 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->editEnum(tr("Timing Mode"),timing,TimingMode);
         editor->editInt(tr("Time"),m_DelayTimeStart,singleStep);
     }
+}
+
+void Clock::resizeEvent(QResizeEvent *event)
+{
+    PanelWidgetBase::resizeEvent(event);
+
+    int width = event->size().width();
+
+    // 根据窗口的大小计算字体大小
+    int newFontSize = std::min(std::max(width / 15, 5), 50);
+
+    // 设置新的字体大小
+    QFont font = ui->label_timer->font();
+    font.setPointSize(newFontSize);
+    ui->label_timer->setFont(font);
 }
 
 void Clock::startCurrentTime(int interval)

@@ -29,9 +29,12 @@ void ComboBox::setText(const QString &text)
 void ComboBox::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->comboBox->palette();
-    palette.setColor(QPalette::Text,color);
-    ui->comboBox->setPalette(palette);
+//    auto palette=ui->comboBox->palette();
+//    palette.setColor(QPalette::Text,color);
+//    ui->comboBox->setPalette(palette);
+    auto palette=ui->label->palette();
+    palette.setColor(QPalette::WindowText ,color);
+    ui->label->setPalette(palette);
 }
 
 //void ComboBox::loadCfg(const PAttriArray &attri)

@@ -50,7 +50,7 @@ Lcd::~Lcd()
 void Lcd::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("Settings"));
+   editor->insertSplitLine(tr("Module Setting"));
     editor->editInt(tr("Decimal Place"),m_decimalPlace,1,0,6);
 
 }

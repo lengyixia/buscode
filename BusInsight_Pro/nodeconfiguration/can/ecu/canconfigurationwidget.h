@@ -36,9 +36,9 @@ public:
 private:
     void initMsgView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages);
     void initSigView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages);
-    void addsignalselect(const QString& winName,const QString& signalName);
+    void addsignalselect(const QString& winName,const QString& signalName,const QString &chnname);
     void setMessageFromDb();
-    void addsignalDataWindow(const QString& winName,const QString& signalName);
+    void addsignalDataWindow(const QString& winName,const QString& signalName,const QString &chnname);
 
 private slots:
     void onCanMsgModelDataChanged(const QModelIndex &topLeft,const QModelIndex &bottomRight);
