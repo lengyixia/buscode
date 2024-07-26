@@ -164,7 +164,6 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_leftBtnGroup,QOverload<int>::of(&QButtonGroup::buttonClicked),this,&MainWindow::onLeftBtnsClicked);
     m_leftBtnGroup->setExclusive(true);
 
-
     QFont font;
     font.setFamily("等线");
     ui->actionExport_Project->setIcon(QIcon(":/resource/mainwindow/export.png"));
@@ -484,9 +483,11 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_addPagebtn,SIGNAL(clicked()),this,SLOT(onAddPagebtnClicked()));
     connect(ui->tabWidget, &QTabWidget::currentChanged,[=](int index){
         if(index<0) return;
-
+        qDebug()<<"sffffffffsssss";
         QMdiArea *gotoMdiArea = static_cast<QMdiArea*>(ui->tabWidget->widget(index));
-        if(m_curMdiArea==nullptr) m_curMdiArea = gotoMdiArea;
+        /// @date: 2024.07.25 change by mahg
+        /// @brief:注释，解决删掉一个TAB时，切换到新页面，不显示建立的窗口问题
+//        if(m_curMdiArea==nullptr) m_curMdiArea = gotoMdiArea;
         if(m_curMdiArea == gotoMdiArea) return;
 
         AppSingleton<ProjectSaveHelper>::instance().switchTabPage(m_curMdiArea,gotoMdiArea);
@@ -614,6 +615,11 @@ MainWindow::MainWindow(QWidget *parent)
     PythonQt::self()->addSysPath(pythonlibpath2);
 
     qInfo()<<"start";
+
+    /// @date: 2024.07.25 change by
+    /// @brief:解决当TAB1有窗口显示时，新建TAB2，切换到TAB2再切换回TAB1时，窗口不显示问题
+    m_curMdiArea = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
+   //=======
 }
 
 /// @date: 2023-12-15  13:52 change by ly
@@ -791,7 +797,7 @@ void MainWindow::slotDel()
     {
         m_curMdiArea = nullptr;
     }
-    QMdiArea *delArea = static_cast<QMdiArea*>(ui->tabWidget->widget(ui->tabWidget->currentIndex()));
+    QMdiArea *delArea = static_cast<QMdiArea*>(ui->tabWidget->widget(m_clickedTabIdx));
     delArea->closeAllSubWindows();
     AppSingleton<ProjectSaveHelper>::instance().removeWorkArea(delArea);
     ui->tabWidget->removeTab(m_clickedTabIdx);
