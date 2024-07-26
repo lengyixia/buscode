@@ -9,7 +9,6 @@ DoubleSpinBox::DoubleSpinBox(QWidget *parent) :
     ui->setupUi(this);
 
     ++sm_widgetCount;
-    //PanelWidgetBase::setModuleName(tr("SpinBox"));
     auto name=(tr("SpinBox")+QString::number(sm_widgetCount));
     setModuleName(name);
     setText(name);
@@ -31,7 +30,7 @@ void DoubleSpinBox::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
     auto palette=ui->label->palette();
-    palette.setColor(QPalette::ButtonText,color);
+    palette.setColor(QPalette::WindowText,color);
     ui->label->setPalette(palette);
 }
 
