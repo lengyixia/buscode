@@ -130,14 +130,6 @@ void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 void DoubleSpinBox::customInstallFilter(bool install)
 {
     Q_UNUSED(install)
-//    if(install)
-//    {
-//        ui->doubleSpinBox->installEventFilter(this);
-//    }
-//    else
-//    {
-//        ui->doubleSpinBox->removeEventFilter(this);
-//    }
 }
 
 bool DoubleSpinBox::eventFilter(QObject *watched, QEvent *event)
