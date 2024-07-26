@@ -136,7 +136,7 @@ void TrackBar::initForm()
 void TrackBar::on_horizontalSlider1_valueChanged(int value)
 {
     auto valueStr=QString::number(value);
-    valueStr.resize(4,' ');
+    //valueStr.resize(4,' ');
     ui->label->setText(valueStr+m_sig.m_unit);
     if(!m_sig.m_sigName.isEmpty())
     {

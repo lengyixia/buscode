@@ -136,14 +136,7 @@ void GroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void GroupBox::customInstallFilter(bool install)
 {
-//    if(install)
-//    {
-//        ui->groupBox->installEventFilter(this);
-//    }
-//    else
-//    {
-//        ui->groupBox->removeEventFilter(this);
-//    }
+    Q_UNUSED(install)
 }
 
 bool GroupBox::eventFilter(QObject *watched, QEvent *event)

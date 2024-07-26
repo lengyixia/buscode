@@ -65,6 +65,7 @@ protected:
     void drawText(QPainter *painter);
     void drawTriangle(QPainter *painter);
 
+
 private:
     int borderRadius;                   //边框圆角角度
     QColor background;                  //背景色
