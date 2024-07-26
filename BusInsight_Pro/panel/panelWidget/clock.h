@@ -58,6 +58,8 @@ private:
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     static int sm_widgetCount;
 
+//    void resizeEvent(QResizeEvent *event) override;
+
     QTimer *timeCureent= nullptr;
     QElapsedTimer* elapesedTime; 
     QTimer *timercount=nullptr;
