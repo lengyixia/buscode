@@ -9,7 +9,6 @@ DoubleSpinBox::DoubleSpinBox(QWidget *parent) :
     ui->setupUi(this);
 
     ++sm_widgetCount;
-    //PanelWidgetBase::setModuleName(tr("SpinBox"));
     auto name=(tr("SpinBox")+QString::number(sm_widgetCount));
     setModuleName(name);
     setText(name);
