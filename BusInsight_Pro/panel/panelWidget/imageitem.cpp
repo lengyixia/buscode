@@ -38,6 +38,8 @@ ImageItem::~ImageItem()
 void ImageItem::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
+    m_number=attri->getAttriValue("number").toInt();
+    sabug<<"接收接收接收接收:"<<m_number;
     auto children=attri->getChildren();
     foreach(auto child,children)
     {
@@ -59,6 +61,8 @@ void ImageItem::loadCfg(const PAttriArray &attri)
       sabug<<"数字："<<number;
       sabug<<"路径："<<path;
     }
+    QPixmap pixmap(PathMap[m_number]);
+    ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
 }
 
 void ImageItem::saveCfg(PAttriArray &attri)
@@ -69,7 +73,7 @@ void ImageItem::saveCfg(PAttriArray &attri)
         auto child=attri->addChild(iter.key());
         child->setAttribute("path",iter.value());
     }
-
+    attri->setAttribute("number",m_number);
 }
 
 void ImageItem::setMap(QString name, const QString &path)
@@ -115,8 +119,9 @@ void ImageItem::imageshow(const int &value)
 void ImageItem::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
+    sabug<<"打开属性框之后接收到的:"<<m_number;
     QPixmap pixmap(PathMap[m_number]);
-        ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
+    ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
 
     editor->insertSplitLine(tr("Module Setting"));
     for(auto iter=ComboMap.cbegin();iter!=ComboMap.constEnd();iter++)
