@@ -440,7 +440,12 @@ void LinConfigurationWidget::onContextMenuRequested(const QPoint &pos)
 
 void LinConfigurationWidget::on_findBtn_clicked()
 {
-    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(m_channel);
+    QList<std::tuple<QString, QString, quint32> > sigInfoList;
+    if(m_isMaster)
+        sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(m_channel);
+    else
+        sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(DbDisplayDialog::ChannelFlag::kLinFlag);
+
     if(sigInfoList.isEmpty()) return;
     auto &[vName,sigName,id] = sigInfoList.last();
     //先选择对应信号的消息

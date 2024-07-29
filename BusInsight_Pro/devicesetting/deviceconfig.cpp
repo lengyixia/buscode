@@ -634,7 +634,9 @@ void DeviceConfig::initChannelModule()
     onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
     onEthNumChange(obj.getChannelNum(Channel::EthChannel));
 
-    auto ret{wbSetDevChangeCallBackOBj([&](const char* deviceNames){QString names{deviceNames};emit deviceNumChanged(names);})};
+    auto ret{wbSetDevChangeCallBackOBj([&](const char* deviceNames){
+            QString names{deviceNames};
+            emit deviceNumChanged(names);})};
     if(ret!=0)
 
     {

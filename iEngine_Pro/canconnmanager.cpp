@@ -536,10 +536,10 @@ void CANConnManager::getAllDevice(QByteArray &arr)
         if(!ret.isEmpty())
             ret.append(';');
         ret.append(cl->getDeviceName());
-        ret.append(":");
+        ret.append("$#$");
         ret.append(cl->getConnectKey().connectName);
         ret.append(",");
-        ret.append(cl->getConnectKey().cType);
+        ret.append(QString::number(cl->getConnectKey().cType));
         ret.append(",");
         ret.append(cl->getWizbusVersion());
         int func=cl->getDeviceFunction();

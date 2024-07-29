@@ -162,14 +162,14 @@ void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLe
                 std::string str((char*)arr->data(),arr->size());
                 std::vector<std::string> list;
                 std::string devs;
-                Stringsplit(str,";",list);
+                Stringsplit(str,"**!!##**",list);
                 DMap nameList;
                 for(auto &dev:list)
                 {
                     if(dev.empty())
                         continue;
                   std::vector<std::string> devIfo;
-                  Stringsplit(dev,":",devIfo);
+                  Stringsplit(dev,"$#$",devIfo);
                   if(devIfo.size()<2)
                       continue;
                   std::vector<std::string> paraList;

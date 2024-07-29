@@ -474,7 +474,11 @@ void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
 
 void CanConfigurationWidget::on_findBtn_clicked()
 {
-    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(m_channel);
+    QList<std::tuple<QString, QString, quint32> > sigInfoList;
+    if(m_canSetChannel)
+        sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(DbDisplayDialog::ChannelFlag::kCanFlag);
+    else
+        sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getAllSignalInfo(m_channel);
     if(sigInfoList.isEmpty()) return;
     auto &[vName,sigName,id] = sigInfoList.last();
 

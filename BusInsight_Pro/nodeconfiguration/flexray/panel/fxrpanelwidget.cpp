@@ -111,6 +111,7 @@ void FxrPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
     if(!customName.isEmpty()) sigForm->setCustomName(customName);
     addItem(sigForm);
     m_formTable.insert(rname,sigForm);
+
     connect(sigForm, &PanelSignalForm::sigValueChanged, this, &FxrPanelWidget::updateSigValue);
     connect(sigForm, &PanelSignalForm::needDelete,this,&FxrPanelWidget::onNeedDelete);
     connect(sigForm,&PanelSignalForm::selected,this,&FxrPanelWidget::onSelectedFrom);
@@ -119,6 +120,12 @@ void FxrPanelWidget::addNewPanelSignalForm(quint32 id, const QString &vName, con
     FibexFrameKey fk(frame->m_slotId,frame->m_baseCycle,frame->m_cycleRepetition);
     auto fxrMsg = new FxrPeriodicMessage(vName,fk);
     m_msgMap.insert(rname,fxrMsg);
+
+    /// @date: 2024.07.26 change by MAHG
+    /// @brief:当pannel正在运行时添加组件就更新一次值
+    if(isRunning())
+       updateSigValue(id,vName,sigName,sigForm->value());
+    //====================================
 }
 
 void FxrPanelWidget::startFunc()

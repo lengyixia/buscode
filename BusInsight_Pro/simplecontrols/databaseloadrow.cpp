@@ -71,6 +71,7 @@ void DatabaseLoadRow::unloadDbFile()
         if(bt!=ButtonValue::Yes)
             return;
     }
+
     AppSingleton<DataBaseManager>::instance().unLoadDatabase(m_channel);
     m_pathLineEdit->clear();
 }

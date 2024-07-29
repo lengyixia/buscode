@@ -295,6 +295,8 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
     }
     else if(chn.type==Channel::FxrChannel)
     {
+        const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
+        wbUnloadFibexFile(rChnName.toLatin1().data());
         ASAM::FIBEX::File *file = (ASAM::FIBEX::File *)m_dbFileMap[chn].second;
         delete file;
     }

@@ -116,7 +116,8 @@ void ImageItem::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     QPixmap pixmap(PathMap[m_number]);
-    ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
+        ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
+
     editor->insertSplitLine(tr("Module Setting"));
     for(auto iter=ComboMap.cbegin();iter!=ComboMap.constEnd();iter++)
     {
