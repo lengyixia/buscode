@@ -116,9 +116,9 @@ void PanelWindow::initDockWidget()
     thermometer->setIcon(0,QIcon(":/resource/panelIcon/tempreture.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,thermometer);
 
-//    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("Media Player"),(int)ItemType::MediaPlayer);
-//    mediaPlayer->setIcon(0,QIcon(":/resource/panelIcon/mediaplayer.png"));
-//    ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
+    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("Media Player"),(int)ItemType::MediaPlayer);
+    mediaPlayer->setIcon(0,QIcon(":/resource/panelIcon/mediaplayer.png"));
+    ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
 
     auto itemWidth=ui->treeWidget->width();
     auto itemHeight=30;
