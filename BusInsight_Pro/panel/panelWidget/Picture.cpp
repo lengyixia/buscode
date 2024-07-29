@@ -64,6 +64,8 @@ Picture::~Picture()
 void Picture::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
   PanelWidgetBase::addPropToEditor(editor);
+  QPixmap pixmap(m_path);
+  ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
   editor->insertSplitLine(tr("Module Setting"));
   editor->editStr(tr("Image"),m_picturename);
 //  editor->editStr(tr("Transparency"),"degree");
