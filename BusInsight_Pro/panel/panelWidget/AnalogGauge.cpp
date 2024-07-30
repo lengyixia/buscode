@@ -46,6 +46,8 @@ void AnalogGauge::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
     ui->widget->setTitleColor(color);
+    ui->widget->setScaleColor(color);
+    ui->widget->setTextColor(color);
 }
 
 void AnalogGauge::loadCfg(const PAttriArray &attri)
