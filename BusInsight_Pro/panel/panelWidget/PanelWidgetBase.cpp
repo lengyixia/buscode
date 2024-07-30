@@ -128,7 +128,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
        menu.addSeparator();
     for(auto item:list)
     {
-        menu.addAction(QString("select %1").arg(item->m_text),[=]()
+        menu.addAction(QString("select %1").arg(item->objectName()),[=]()
         {
            item->raise();
         });

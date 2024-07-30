@@ -118,13 +118,21 @@ int ProgressBar::getOrientation() const
     return ui->progressBar->orientation();
 }
 
-void ProgressBar::setDecimalPlace(const int &place)
+void ProgressBar::setFormat(const int &place)
 {
-    //ui->progressBar->setFormat(QString("%1%").arg(QString::number(m_pi,'f',place)));
+    if(place==0)
+    {
+        ui->progressBar->setFormat("%p%");
+    }
+    else
+    {
+        ui->progressBar->setFormat(QString("%1").arg(QString::number(m_sig.m_maxPhyValue,'f',place))+m_sig.m_unit);
+    }
     m_decimalPlace=place;
+    ui->progressBar->update();
 }
 
-int ProgressBar::getDecimalPlace() const
+int ProgressBar::getFormat() const
 {
     return m_decimalPlace;
 }
@@ -152,7 +160,7 @@ QColor ProgressBar::getIndicatorColor() const
 void ProgressBar::loadCfg(const PAttriArray &attri)
 {    
     setOrientation( attri->getAttriValue("orientation").toInt());
-    setDecimalPlace( attri->getAttriValue("decimalPlace").toInt());
+    setFormat( attri->getAttriValue("decimalPlace").toInt());
     m_indicatorColor.setRgb(attri->getAttriValue("indicatorColor").toInt());
     setIndicatorColor(m_indicatorColor);
     ui->progressBar->setValue(attri->getAttriValue("curValue").toInt());
@@ -171,11 +179,18 @@ void ProgressBar::saveCfg(PAttriArray &attri)
 void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("Module Setting"));
+    editor->insertSplitLine("Module Setting");
     //editor->editEnum(tr("Value Pos"),tr("Inside"),m_valuePosMap);
-    editor->editEnum(tr("Orientation"),tr("Horizontal"),m_orientationMap);
-    //editor->editInt(tr("Decimal Place"),m_decimalPlace,1,0,6);
-    editor->editColor(tr("Indicator Color"),m_indicatorColor);
+    if(ui->progressBar->orientation()==Qt::Horizontal)
+    {
+        editor->editEnum("Orientation",tr("Horizontal"),m_orientationMap);
+    }
+    else
+    {
+        editor->editEnum("Orientation",tr("Vertical"),m_orientationMap);
+    }
+    editor->editEnum("Format",m_formatMap.key(m_decimalPlace),m_formatMap);
+    editor->editColor("Indicator Color",m_indicatorColor);
 }
 
 void ProgressBar::updateAppearanceBySignal(const signalInfo &signal)
@@ -187,6 +202,10 @@ void ProgressBar::updateAppearanceBySignal(const signalInfo &signal)
 void ProgressBar::setvalue(const SigValueInfo &value)
 {
     ui->progressBar->setValue(value.phyValue);
+    if(m_decimalPlace!=0)
+    {
+     ui->progressBar->setFormat(QString("%1").arg(QString::number(value.phyValue,'f',m_decimalPlace))+value.unit);
+    }
 }
 
 //QString ProgressBar::color2rgb(const QColor &color, const QString &colorFormat)

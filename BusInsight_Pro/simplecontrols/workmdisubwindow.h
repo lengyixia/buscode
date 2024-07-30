@@ -11,7 +11,6 @@ class WorkMdiSubWindow : public QMdiSubWindow
 {
     Q_OBJECT
 public:
-
     explicit WorkMdiSubWindow(const QRect& oriRect,QWidget *parent = nullptr);
     ~WorkMdiSubWindow();
     static WorkMdiSubWindow *createSubWindow(QMdiArea *area, QWidget *w, const QRect &size);

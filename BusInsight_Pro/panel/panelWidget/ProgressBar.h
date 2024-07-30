@@ -13,7 +13,7 @@ class ProgressBar : public PanelWidgetBase
     Q_OBJECT
     Q_PROPERTY(int ValuePos READ getValuePos WRITE setValuePos)
     Q_PROPERTY(int Orientation READ getOrientation WRITE setOrientation)
-    Q_PROPERTY(int DecimalPlace READ getDecimalPlace WRITE setDecimalPlace)
+    Q_PROPERTY(int Format READ getFormat WRITE setFormat)
     Q_PROPERTY(QColor IndicatorColor READ getIndicatorColor WRITE setIndicatorColor)
 
 public:
@@ -26,8 +26,8 @@ public:
     int getValuePos() const;
     void setOrientation(int orientation);
     int getOrientation() const;
-    void setDecimalPlace(const int &place);
-    int getDecimalPlace() const;
+    void setFormat(const int &place);
+    int getFormat() const;
     void setIndicatorColor(const QColor &color);
     QColor getIndicatorColor() const;
     virtual void loadCfg(const PAttriArray &attri) override;
@@ -36,13 +36,13 @@ public:
 private:
     Ui::ProgressBar *ui;
     static int sm_widgetCount;
-    int m_decimalPlace=1;
+    int m_decimalPlace=0;
     QColor m_indicatorColor=Qt::green;
     QPoint m_mousePoint;     // 鼠标当前位置点
     bool m_isMousePress;     // 鼠标是否按下
     float m_pi=3.1415926;
     int m_orientation=0;
-    QMap<QString,int> m_valuePosMap={{tr("Outside"),0},{tr("Inside"),1}};
+    QMap<QString,int> m_formatMap={{tr("Percent"),0},{tr("Value"),2}};
     QMap<QString,int> m_orientationMap={{tr("Horizontal"),0},{tr("Vertical"),1}};
     //inline QString color2rgb(const QColor &color,const QString &colorFormat);
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
