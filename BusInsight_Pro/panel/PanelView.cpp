@@ -1,4 +1,4 @@
-#include "PanelView.h"
+#include"PanelView.h"
 #include"lasaLog.h"
 #include"panelWidget/ProgressBar.h"
 #include"panelWidget/ComboBox.h"
@@ -23,9 +23,12 @@
 #include"doublespinbox.h"
 #include"TrackBar.h"
 #include"projectobject.h"
-#include"MediaPlayer.h"
+#include"player.h"
 #include"imageitem.h"
 #include"radiobutton.h"
+#include"lasaLog.h"
+#include"canconfigurationwidget.h"
+#include"canperiodicmessage.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -35,9 +38,7 @@
 #include<QDebug>
 #include<QDragEnterEvent>
 #include<QMimeData>
-#include"lasaLog.h"
-#include"canconfigurationwidget.h"
-#include"canperiodicmessage.h"
+#include<QApplication>
 
 PanelView::PanelView(QWidget *parent):QWidget(parent)
 {
@@ -247,7 +248,7 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
     }
     case (int)ItemType::MediaPlayer:
     {
-        auto item=new MediaPlayer(this);
+        auto item=new Player(this);
         item->show();
         m_lastNewItem = item;
         m_lastNewItem->move(QCursor::pos());
@@ -269,7 +270,7 @@ void PanelView::processCachedData()
     {
         if(item->getItemType() == ItemType::MediaPlayer)
         {
-            MediaPlayer* mediaPlayer = dynamic_cast<MediaPlayer*>(item);
+            Player* mediaPlayer = dynamic_cast<Player*>(item);
             if(mediaPlayer)
             {
                 const signalInfo &playSignal = mediaPlayer->getPlaySignal();

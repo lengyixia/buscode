@@ -525,12 +525,6 @@ void ProjectLoadHelper::loadPanelWindow()
             canPanel = new PanelWindow(msgType::canMsg);
 
         auto children=item.second.get()->getChildren();
-        for(auto &child:children)
-        {
-            auto& atti=child.second.get()->getAttriMap();
-            auto module=canPanel->getPanelView()->addModuleToScene(atti.value("itemType").toInt());
-            module->loadCfg(child.second);
-        }
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
                                                                   canPanel,
                                                                   windowNm,
@@ -538,6 +532,14 @@ void ProjectLoadHelper::loadPanelWindow()
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(canPanel);
         auto amp=item.second->getAttriMap();
         loadWorkWindowGeometry(amp,workSub);
+        /// @date: 2024.07.30 change by lasa
+        /// @brief:添加组件放在前面组件里的部件风格会受mdiSbubWindow影响，比如默认外观的QSlider
+        for(auto &child:children)
+        {
+            auto& atti=child.second.get()->getAttriMap();
+            auto module=canPanel->getPanelView()->addModuleToScene(atti.value("itemType").toInt());
+            module->loadCfg(child.second);
+        }
     }
 }
 
