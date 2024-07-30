@@ -968,6 +968,7 @@ void PanelView::initConnect(PanelWidgetBase *widget)
     connect(widget, &PanelWidgetBase::sigValueChanged, this, &PanelView::sendModuleValue);
     connect(widget, &PanelWidgetBase::sigSendBand, this, &PanelView::sigSendBand);
     connect(widget, &PanelWidgetBase::deleSigHasBand,this, &PanelView::deleSigHasBand);
+    widget->raise();
 }
 
 void PanelView::handleZoom(QWheelEvent *event)
