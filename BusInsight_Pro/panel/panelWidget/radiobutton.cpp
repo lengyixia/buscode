@@ -59,13 +59,24 @@ void RadioButton::loadCfg(const PAttriArray &attri)
     PanelWidgetBase::loadCfg(attri);
     m_number=attri->getAttriValue("numberset").toInt();
     SetRadio(m_number);
-    for(int i=0;i<m_number;i++)
-    {
+//    for(int i=0;i<m_number;i++)
+//    {
 
-        QString radioname = QString("RadioButton%1").arg(i + 1);
-        if(radioname=="RadioButton1")
-            radioname="RadioButton";
-        m_radioButtons[i]->setProperty("value",attri->getAttriValue(radioname));
+//        QString radioname = QString("RadioButton%1").arg(i + 1);
+//        if(radioname=="RadioButton1")
+//            radioname="RadioButton";
+//        m_radioButtons[i]->setProperty("value",attri->getAttriValue(radioname));
+//    }
+    auto children=attri->getChildren();
+    foreach(auto child,children)
+    {
+        QString name=child.second->getName();
+        QString value=child.second->getAttriValue("value").toString();
+        QStringList parts = name.split(QRegExp("\\s+"), Qt::SkipEmptyParts);
+        int lastNumber=parts.last().toInt();
+        if(lastNumber==0)
+            lastNumber=1;
+        m_radioButtons[lastNumber-1]->setProperty("value",value);
     }
 }
 
@@ -73,9 +84,14 @@ void RadioButton::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("numberset",m_number);
+//    for(auto item:m_radioButtons)
+//    {
+//        attri->setAttribute(item->text(),item->property("value"));
+//    }
     for(auto item:m_radioButtons)
     {
-        attri->setAttribute(item->text(),item->property("value"));
+        auto child=attri->addChild(item->text());
+        child->setAttribute("value",item->property("value"));
     }
 }
 
@@ -192,7 +208,7 @@ QList<QRadioButton*> RadioButton::SetRadio(const int &number)
 
     while(sz<number)
     {
-       auto *button = new QRadioButton(QString("RadioButton%1").arg(sz+1), ui->scrollArea); // 设置parent为ui->groupBox
+       auto *button = new QRadioButton(QString("RadioButton %1").arg(sz+1), ui->scrollArea); // 设置parent为ui->groupBox
        auto layout = internalWidget->layout();
        layout->addWidget(button); // 将按钮添加到ui->groupBox的布局中
        m_buttonGroup->addButton(button, sz+1); // 将按钮添加到按钮组中
