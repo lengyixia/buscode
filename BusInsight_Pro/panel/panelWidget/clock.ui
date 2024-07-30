@@ -22,17 +22,7 @@
   <property name="styleSheet">
    <string notr="true">background-color: transparent;</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout" stretch="2,1">
-   <item>
-    <widget class="QLabel" name="label_timer">
-     <property name="text">
-      <string>TextLabel</string>
-     </property>
-     <property name="alignment">
-      <set>Qt::AlignCenter</set>
-     </property>
-    </widget>
-   </item>
+  <layout class="QVBoxLayout" name="verticalLayout" stretch="0,2">
    <item>
     <widget class="QLabel" name="label">
      <property name="minimumSize">
@@ -41,8 +31,21 @@
        <height>12</height>
       </size>
      </property>
+     <property name="layoutDirection">
+      <enum>Qt::LeftToRight</enum>
+     </property>
      <property name="text">
       <string>Clock</string>
+     </property>
+     <property name="alignment">
+      <set>Qt::AlignJustify|Qt::AlignVCenter</set>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="label_timer">
+     <property name="text">
+      <string>TextLabel</string>
      </property>
      <property name="alignment">
       <set>Qt::AlignCenter</set>

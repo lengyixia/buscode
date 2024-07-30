@@ -14,7 +14,7 @@ Thermometer::Thermometer(QWidget *parent) :
     ++sm_widgetCount;
     auto name=tr("Thermometer")+QString::number(sm_widgetCount);
     setModuleName(name);
-//    setText(name);
+    setText(name);
     setModuleType(ItemType::Thermometer,signalType::signalAll,component::Display);
 //    ui->widget->setTitle(name);
 
@@ -33,7 +33,7 @@ Thermometer::~Thermometer()
 
 void Thermometer::setText(const QString &text)
 {
-//    ui->widget->setTitle(text);
+    ui->label->setText(text);
     PanelWidgetBase::setText(text);
 }
 
