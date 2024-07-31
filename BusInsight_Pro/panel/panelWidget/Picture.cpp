@@ -22,6 +22,7 @@ Picture::Picture(QWidget *parent) :
     setModuleType(ItemType::Picture,signalType::noSiganl,component::nothing);
 
     ui->label->setScaledContents(true);//保证比例
+    ui->label->setCursor(Qt::ArrowCursor);
     //ui->groupBox->setTitle(getText());
 }
 

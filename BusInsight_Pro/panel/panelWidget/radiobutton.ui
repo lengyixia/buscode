@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>153</width>
+    <width>172</width>
     <height>82</height>
    </rect>
   </property>
@@ -43,8 +43,8 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>133</width>
-        <height>39</height>
+        <width>151</width>
+        <height>45</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout">

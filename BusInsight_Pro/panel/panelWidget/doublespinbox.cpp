@@ -14,6 +14,8 @@ DoubleSpinBox::DoubleSpinBox(QWidget *parent) :
     setText(name);
     setModuleType(ItemType::SpinBox,signalType::signalAll,component::SendData);
     ui->doubleSpinBox->installEventFilter(this);
+    ui->label->setCursor(Qt::ArrowCursor);
+    ui->doubleSpinBox->setCursor(Qt::ArrowCursor);
 }
 
 DoubleSpinBox::~DoubleSpinBox()

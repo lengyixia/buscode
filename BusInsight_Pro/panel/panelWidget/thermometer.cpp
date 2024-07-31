@@ -16,12 +16,13 @@ Thermometer::Thermometer(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::Thermometer,signalType::signalAll,component::Display);
-//    ui->widget->setTitle(name);
+    //    ui->widget->setTitle(name);
 
     ui->widget->setCursor(Qt::ArrowCursor);
     ui->widget->setAnimation(true);
 
-
+    ui->widget->setCursor(Qt::ArrowCursor);
+    ui->label->setCursor(Qt::ArrowCursor);
     this->initForm();
 }
 
