@@ -356,7 +356,7 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
 void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
 {
     //信号修改
-    if(!isRunning()) return;
+//    if(!isRunning()) return;
 
     if(m_type == msgType::canMsg)
     {
