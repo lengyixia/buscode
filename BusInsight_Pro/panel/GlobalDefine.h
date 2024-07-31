@@ -12,7 +12,7 @@ enum class ItemType
     Picture,
     LCD,
     AnalogGauge,
-    StaticText,
+    DisplayValue,
     Clock,
     CheckBox,
     RadioButton,

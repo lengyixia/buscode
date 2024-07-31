@@ -79,9 +79,9 @@ FORMS += \
     panel/panelWidget/AnalogGauge.ui \
     panel/panelWidget/Button.ui \
     panel/panelWidget/ComboBox.ui \
+    panel/panelWidget/DisplayValue.ui \
     panel/panelWidget/Picture.ui \
     panel/panelWidget/ProgressBar.ui \
-    panel/panelWidget/StaticText.ui \
     panel/panelWidget/TextEditor.ui \
     panel/panelWidget/TrackBar.ui \
     panel/panelWidget/checkbox.ui \
@@ -237,6 +237,7 @@ HEADERS += \
     panel/panelWidget/AnalogGauge.h \
     panel/panelWidget/Button.h \
     panel/panelWidget/ComboBox.h \
+    panel/panelWidget/DisplayValue.h \
     panel/panelWidget/Gauge.h \
     panel/panelWidget/MediaPlayer/histogramwidget.h \
     panel/panelWidget/MediaPlayer/player.h \
@@ -246,7 +247,6 @@ HEADERS += \
     panel/panelWidget/PanelWidgetBase.h \
     panel/panelWidget/Picture.h \
     panel/panelWidget/ProgressBar.h \
-    panel/panelWidget/StaticText.h \
     panel/panelWidget/TextEditor.h \
     panel/panelWidget/TrackBar.h \
     panel/panelWidget/TrackBarFlatUI.h \
@@ -450,6 +450,7 @@ SOURCES += \
     panel/panelWidget/AnalogGauge.cpp \
     panel/panelWidget/Button.cpp \
     panel/panelWidget/ComboBox.cpp \
+    panel/panelWidget/DisplayValue.cpp \
     panel/panelWidget/Gauge.cpp \
     panel/panelWidget/MediaPlayer/histogramwidget.cpp \
     panel/panelWidget/MediaPlayer/player.cpp \
@@ -459,7 +460,6 @@ SOURCES += \
     panel/panelWidget/PanelWidgetBase.cpp \
     panel/panelWidget/Picture.cpp \
     panel/panelWidget/ProgressBar.cpp \
-    panel/panelWidget/StaticText.cpp \
     panel/panelWidget/TextEditor.cpp \
     panel/panelWidget/TrackBar.cpp \
     panel/panelWidget/TrackBarFlatUI.cpp \
