@@ -1,18 +1,18 @@
-#include "StaticText.h"
-#include "ui_StaticText.h"
+#include "DisplayValue.h"
+#include "ui_DisplayValue.h"
 #include "lasaLog.h"
-int StaticText::sm_widgetCount=-1;
+int DisplayValue::sm_widgetCount=-1;
 
-StaticText::StaticText(QWidget *parent) :
+DisplayValue::DisplayValue(QWidget *parent) :
     PanelWidgetBase(parent),
-    ui(new Ui::StaticText)
+    ui(new Ui::DisplayValue)
 {
     ui->setupUi(this);
     ++sm_widgetCount;
-    auto name=tr("StaticText")+QString::number(sm_widgetCount);
+    auto name=tr("DisplayValue")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::StaticText,signalType::signalAll,component::Display);
+    setModuleType(ItemType::DisplayValue,signalType::signalAll,component::Display);
     ui->label->setCursor(Qt::ArrowCursor);
     ui->label->setWordWrap(true);
     //    ui->label->adjustSize();
@@ -22,35 +22,34 @@ StaticText::StaticText(QWidget *parent) :
 
 }
 
-StaticText::~StaticText()
+DisplayValue::~DisplayValue()
 {
     delete ui;
 }
 
-QColor StaticText::getTextColor() const
+QColor DisplayValue::getTextColor() const
 {
     return PanelWidgetBase::getTextColor();
 }
 
-QColor StaticText::getBackgroundColor() const
+QColor DisplayValue::getBackgroundColor() const
 {
     return m_backgroundColor;
 }
 
-QFont StaticText::getTextFont() const
+QFont DisplayValue::getTextFont() const
 {
     return ui->label->font();
 }
 
-int StaticText::getTextAlign() const
+int DisplayValue::getTextAlign() const
 {
     return ui->label->alignment();
 }
 
-void StaticText::loadCfg(const PAttriArray &attri)
+void DisplayValue::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
-
     m_backgroundColor.setRgb(attri->getAttriValue("backgroundColor").toInt());
     setBackgroundColor(m_backgroundColor);
     auto font=ui->label->font();
@@ -58,85 +57,100 @@ void StaticText::loadCfg(const PAttriArray &attri)
     font.setBold(attri->getAttriValue("textFontBold").toBool());
     font.setFamily(attri->getAttriValue("textFontFamily").toString());
     ui->label->setFont(font);
+    ui->label_text->setFont(font);
+    auto unitFont=ui->label_unit->font();
+    unitFont.setPointSize(attri->getAttriValue("unitFontPointSize").toInt());
+    unitFont.setBold(attri->getAttriValue("unitFontBold").toBool());
+    unitFont.setFamily(attri->getAttriValue("unitFontFamily").toString());
+    ui->label_unit->setFont(unitFont);
+    m_unitColor.setRgb(attri->getAttriValue("unitColor").toInt());
+    setUnitColor(m_unitColor);
     ui->label->setAlignment((Qt::Alignment)attri->getAttriValue("textAlignment").toInt());
     m_rotationAngle=attri->getAttriValue("rotationAngle").toInt();
 }
 
-void StaticText::saveCfg(PAttriArray &attri)
+void DisplayValue::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("backgroundColor",m_backgroundColor.rgb());
     attri->setAttribute("textFontPointSize",ui->label->font().pointSize());
     attri->setAttribute("textFontBold",ui->label->font().bold());
     attri->setAttribute("textFontFamily",ui->label->font().family());
+    attri->setAttribute("unitFontPointSize",ui->label_unit->font().pointSize());
+    attri->setAttribute("unitFontBold",ui->label_unit->font().bold());
+    attri->setAttribute("unitFontFamily",ui->label_unit->font().family());
+    attri->setAttribute("unitColor",m_unitColor.rgb());
     attri->setAttribute("textAlignment",(int)ui->label->alignment());
     attri->setAttribute("rotationAngle",m_rotationAngle);
 }
 
-void StaticText::setBackgroundColor(QColor backgroundColor)
+void DisplayValue::setBackgroundColor(QColor backgroundColor)
 {
     ui->label->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor,"rgba")));
 }
 
-void StaticText::setText(const QString &text)
+void DisplayValue::setText(const QString &text)
 {
     PanelWidgetBase::setText(text);
-    setLabelText(0);
+    ui->label_text->setText(text);
 }
 
-void StaticText::setTextColor(const QColor &color)
+void DisplayValue::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
     //    auto palette=ui->label->palette();
     //    palette.setColor(QPalette::Text,color);
     //    ui->label->setPalette(palette);
     //    ui->label->repaint();
+    ui->label_text->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
     ui->label->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
 
 }
 
-void StaticText::setTextFont(const QFont &textFont)
+void DisplayValue::setTextFont(const QFont &textFont)
 {
+    ui->label_text->setFont(textFont);
     ui->label->setFont(textFont);
 }
 
-void StaticText::setTextAlign(const int &textAlign)
+void DisplayValue::setTextAlign(const int &textAlign)
 {
     ui->label->setAlignment((Qt::Alignment)textAlign);
 }
 
-void StaticText::setRotationAngle(const int &rotationAngle)
+void DisplayValue::setRotationAngle(const int &rotationAngle)
 {
     m_rotationAngle = rotationAngle;
 }
 
-void StaticText::setUnitFont(const QFont &UnitFont)
+void DisplayValue::setUnitFont(const QFont &UnitFont)
 {
     ui->label_unit->setFont(UnitFont);
 }
 
-void StaticText::setUnitColor(const QColor &unitColor)
+void DisplayValue::setUnitColor(const QColor &unitColor)
 {
     m_unitColor = unitColor;
     ui->label_unit->setStyleSheet(tr("color:%1;").arg(color2rgb(unitColor)));
 }
 
-void StaticText::updateLabel()
+void DisplayValue::updateLabel()
 {
-    //sabug<<"StaticText::updateLabel()";
+    //sabug<<"DisplayValue::updateLabel()";
     auto palette=ui->label->palette();
     palette.setColor(QPalette::Window,m_backgroundColor);
     ui->label->setPalette(palette);
 }
 
-void StaticText::updateAppearanceBySignal(const signalInfo &signal)
+void DisplayValue::updateAppearanceBySignal(const signalInfo &signal)
 {
     setText(signal.m_sigName);
+    ui->label_text->setText(signal.m_sigName);
+    ui->label->setText(QString::number(signal.defaultValue,'f',m_decimalPointNum));
     ui->label_unit->setText(signal.m_unit);
-    ui->label->setText(getText()+QString::number(signal.defaultValue,'f',m_decimalPointNum));
 }
 
-void StaticText::addPropToEditor(PanelPropertyEditorDialog *editor)
+void DisplayValue::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
@@ -147,23 +161,9 @@ void StaticText::addPropToEditor(PanelPropertyEditorDialog *editor)
     //editor->editInt(tr("Rotation Angle"),m_rotationAngle);
 }
 
-void StaticText::setvalue(const SigValueInfo &value)
+void DisplayValue::setvalue(const SigValueInfo &value)
 {
-     ui->label->setText(getText()+QString::number(value.phyValue,'f',m_decimalPointNum));
+     ui->label->setText(QString::number(value.phyValue,'f',m_decimalPointNum));
     //setLabelText(value.phyValue);
-}
-
-void StaticText::setLabelText(const double &value)
-{
-    sabug<<"value:"<<value;
-    if(m_sig.m_sigName.isEmpty())
-    {
-        ui->label->setText(getText());
-    }
-    else
-    {
-        ui->label->setText(getText()+QString::number(value,'f',m_decimalPointNum));
-
-    }
 }
 

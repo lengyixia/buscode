@@ -13,7 +13,7 @@
 #include"panelWidget/checkbox.h"
 #include"AnalogGauge.h"
 #include"ledbutton.h"
-#include"StaticText.h"
+#include"DisplayValue.h"
 #include"PanelWidgetBase.h"
 #include"GlobalDefine.h"
 #include"periodicmsgreceiver.h"
@@ -164,9 +164,9 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
-    case (int)ItemType::StaticText:
+    case (int)ItemType::DisplayValue:
     {
-        auto item=new StaticText(this);
+        auto item=new DisplayValue(this);
         item->show();
         m_lastNewItem = item;
         m_lastNewItem->move(QCursor::pos());

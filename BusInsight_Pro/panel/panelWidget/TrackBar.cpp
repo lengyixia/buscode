@@ -65,7 +65,7 @@ void TrackBar::setOrientation(int orientation)
         ui->label_text->setAlignment(Qt::AlignHCenter|Qt::AlignTop);
         layout->addWidget(ui->label_text,1);
         layout->setSpacing(0);
-        layout->setContentsMargins(0,0,0,0);
+        layout->setContentsMargins(4,4,4,4);
         delete this->layout();
         setLayout(layout);
         setGeometry(preGeo.x(),preGeo.y(),preGeo.height(),preGeo.width());
@@ -87,7 +87,7 @@ void TrackBar::setOrientation(int orientation)
         //ui->label->setAlignment(Qt::AlignBottom|Qt::AlignLeft);
         ui->label_text->setAlignment(Qt::AlignTop|Qt::AlignLeft);
         layout->setSpacing(2);
-        layout->setContentsMargins(0,0,0,0);
+        layout->setContentsMargins(4,4,4,4);
         delete this->layout();
         this->setLayout(layout);
         break;
@@ -154,7 +154,7 @@ void TrackBar::initForm()
     font.setPixelSize(20);
     ui->horizontalSlider1->setValue(20);
     ui->horizontalSlider1->setFont(font);
-    setHeight(30);
+    setHeight(40);
 }
 
 void TrackBar::on_horizontalSlider1_valueChanged(int value)

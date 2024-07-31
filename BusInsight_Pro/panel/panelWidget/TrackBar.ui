@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>207</width>
-    <height>40</height>
+    <width>220</width>
+    <height>59</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -61,6 +61,12 @@
          <verstretch>0</verstretch>
         </sizepolicy>
        </property>
+       <property name="font">
+        <font>
+         <family>等线</family>
+         <pointsize>12</pointsize>
+        </font>
+       </property>
        <property name="text">
         <string>value</string>
        </property>
@@ -73,6 +79,12 @@
    </item>
    <item>
     <widget class="QLabel" name="label_text">
+     <property name="font">
+      <font>
+       <family>等线</family>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
      <property name="text">
       <string>text</string>
      </property>
