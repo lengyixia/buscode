@@ -30,7 +30,7 @@ void CANConnection::enquequeDataToSend(QByteArray &data)
         std::vector<QByteArray> throwAway(MAX_TX_OVER_COUNT);
         dataToTxDev.try_dequeue_bulk(throwAway.begin(),MAX_TX_OVER_COUNT);
         QLOG_ERROR()<<QString("[Tx Buffer Full:] device %1 tx buffer full,throw away 1000 buffer lines ")
-                            .arg(connectKey.connectName);
+                            .arg(connectKey.getConnectKeyStr());
     }
 }
 
@@ -131,7 +131,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
         else //数据不正确，移除到head字段后继续重新找头部
         {
             QLOG_ERROR()<<QString("!![%4]find wrong data:position:%2,datalen:%3,data: %1").arg(QString(data.toHex(' ')))
-                .arg(iter-begin).arg(willDataLeng).arg(connectKey.connectName);
+                .arg(iter-begin).arg(willDataLeng).arg(connectKey.getConnectKeyStr());
             lastUseIter=iter+StartFrameSize;
             if(lastUseIter>=end-headLeng) //剩余的数据不足
                 break;
@@ -239,7 +239,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
        else //数据不正确，移除到head字段后继续重新找头部
        {
            QLOG_ERROR()<<QString("!![%4]find wrong data:position:%2,datalen:%3,data: %1").arg(QString(data.toHex(' ')))
-                               .arg(iter-begin).arg(willDataLeng).arg(connectKey.connectName);
+                               .arg(iter-begin).arg(willDataLeng).arg(connectKey.getConnectKeyStr());
             lastUseIter=iter+StartFrameSize;
             if(lastUseIter>=end-headLeng) //剩余的数据不足
                 break;

@@ -6,8 +6,7 @@ class ChMessage{
 
 public:
     qintptr userid=0;
-    QString name;
-    CANCon::Connect_Type cType;
+    QString name; //下发时为ConnectKeyStr，上传时为 设备名
     QByteArray data;
     bool isPortData; //端口数据标识
     ChMessage(qintptr id,const QString& name,const QByteArray& dt);

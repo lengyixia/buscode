@@ -55,21 +55,18 @@ void StaClientPrivate::_q_dataRecived()
         case ToDevice:
         case ToPort:
         {
-            CANCon::Connect_Type tp=CANCon::Connect_Type(by->at(1));
-            QString name(by->data()+2);
-            by->remove(0,name.size()+1+2);
+            QString name(by->data()+1);
+            by->remove(0,name.size()+2/*2为func字节和字符串后的空字节*/);
             PChMessage msg;
             if(Q_LIKELY(USERMANAGER->tryGetMsg(msg))) //优先从池子中申请
             {
                 msg->userid=q->myClientId;
-                msg->cType=tp;
                 msg->name=std::move(name);
                 msg->data=std::move(*by);
             }
             else
             {
                 msg=std::make_shared<ChMessage>(q->myClientId,std::move(name),std::move(*by));
-                msg->cType=tp;
             }
 
             msgList->append(msg);

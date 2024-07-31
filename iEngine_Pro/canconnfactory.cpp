@@ -6,7 +6,7 @@
 
 CANConnection *CANConnFactory::create(const ConnectKey& key, QObject *parent, const QString& addr, quint16 dstPort)
 {
-    switch(key.cType) {
+    switch(key.getConnectType()) {
     case CANCon::Connect_Type::FTDI_USB:
         return new FTUSBBackend(key,parent);
     case CANCon::Connect_Type::FTDI_SERIAL:
