@@ -103,7 +103,8 @@ int main(int argc, char *argv[])
     GblData::initVariables();
     if (argc > 1)
     {
-        QString fullFileName = argv[1];
+        qDebug()<<"argv:"<<argv[1];
+        QString fullFileName(argv[1]);
         w.openDbFile(fullFileName);
     }
 	

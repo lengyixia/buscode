@@ -13,6 +13,7 @@ DoubleSpinBox::DoubleSpinBox(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::SpinBox,signalType::signalAll,component::SendData);
+    ui->doubleSpinBox->installEventFilter(this);
 }
 
 DoubleSpinBox::~DoubleSpinBox()
@@ -134,9 +135,9 @@ void DoubleSpinBox::customInstallFilter(bool install)
 
 bool DoubleSpinBox::eventFilter(QObject *watched, QEvent *event)
 {
-    Q_UNUSED(watched)
-    PanelWidgetBase::event(event);
-    return false;
+    if(event->type()==QEvent::MouseButtonRelease)
+        PanelWidgetBase::mouseReleaseEvent((QMouseEvent*)event);
+    return watched->event(event);
 }
 
 void DoubleSpinBox::on_doubleSpinBox_textChanged(const QString &arg1)

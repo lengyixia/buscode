@@ -6,7 +6,6 @@
 #include <QProgressBar>
 #include <QElapsedTimer>
 
-#include "indexallocater.h"
 #include "busdataframe.h"
 #include <boost/logic/tribool.hpp>
 
@@ -50,7 +49,6 @@ public:
     explicit DataWindow(QWidget *parent = nullptr);
     ~DataWindow();
     static const char *dataWindow;
-    static IndexAllocater m_indexAllocater;
     QList<QPair<QString,QString>> getChannelAndSignals();
     void addNewSignals(const QList<std::pair<QString,QString>> &sigList);
 
