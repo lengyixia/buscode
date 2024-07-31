@@ -96,7 +96,6 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void Button::customInstallFilter(bool install)
 {
-    //sabug<<"install:"<<install;
     if(install)
     {
         ui->pushButton->installEventFilter(this);
