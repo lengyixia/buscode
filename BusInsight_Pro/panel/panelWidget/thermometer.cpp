@@ -47,6 +47,7 @@ void Thermometer::initForm()
 {
 
     ui->widget->setTickPosition(RulerTemp::TickPosition_Right);
+    ui->widget->setBarPosition(RulerTemp::BarPosition_Left);
     ui->widget->setAnimation(true);
     ui->widget->setBarColor(QColor(255, 107, 107));
     ui->widget->setAnimation(true);
