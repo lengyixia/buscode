@@ -479,10 +479,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
 
 void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
 {
-    if(m_ItemType==ItemType::Picture)
-    {
-        lower();//picture在底层
-    }
+
     if (event->button() == Qt::LeftButton)
     {
         m_isMousePress = false;
