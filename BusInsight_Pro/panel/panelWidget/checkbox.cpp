@@ -72,9 +72,12 @@ void CheckBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void CheckBox::updateAppearanceBySignal(const signalInfo &signal)
 {
+    CheckMap.clear();
     m_type=signal.type;
     m_map=signal.m_valueList;
-    for(int i =0;i<m_map.size();i++)
+    if(m_type==1)
+    {
+        for(int i =0;i<m_map.size();i++)
     {
         QString item=m_map.at(i);
         int endIndex = item.indexOf(']');
@@ -86,6 +89,7 @@ void CheckBox::updateAppearanceBySignal(const signalInfo &signal)
         }
     }
     sabug<<"我的check:"<<CheckMap;
+    }
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
