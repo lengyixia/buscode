@@ -143,7 +143,7 @@ private:
     std::shared_mutex DIInputCbMutex;
     std::unordered_map<std::string,DIInputCallBackObj> DIInputCallBackMap;
 
-    void packSendDeviceCmd(const DeviceKey& devNmae,const wbByteArray& data,wbByteArray& ret);
+    void packSendDeviceCmd(const string& devNmae,const wbByteArray& data,wbByteArray& ret);
 
     MODULE_HANDLE WizbusFibexHandle=nullptr;
 //动态加载dll

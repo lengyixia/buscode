@@ -958,11 +958,10 @@ void UserManager::recvGlobalCommandResponse(const string &name, SPData &data)
 
 }
 
-void UserManager::packSendDeviceCmd(const DeviceKey &key, const wbByteArray &data, wbByteArray &ret)
+void UserManager::packSendDeviceCmd(const string &key, const wbByteArray &data, wbByteArray &ret)
 {
   ret.emplace_back(0);
-  ret.emplace_back(key.second);
-  ret.insert(ret.end(),key.first.begin(),key.first.end());
+  ret.insert(ret.end(),key.begin(),key.end());
   ret.emplace_back('\0');
   ret.insert(ret.end(),data.begin(),data.end());
 }

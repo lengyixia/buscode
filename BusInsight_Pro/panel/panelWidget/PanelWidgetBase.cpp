@@ -16,6 +16,9 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     setMouseTracking(true);
     QTimer::singleShot(1,[&](){setFrameWidth(m_leaveBorderWidth);});
     setContextMenuPolicy(Qt::DefaultContextMenu);
+//    auto font=this->font();
+//    font.setPixelSize(40);
+//    this->setFont(font);
 }
 
 QString PanelWidgetBase::getSignalGroupName()

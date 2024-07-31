@@ -34,9 +34,9 @@ enum Function{
     OnlyToIengine
 };
 //端口的详细信息
-typedef std::pair<std::string/*连接名称*/,char /*通信类型*/> DeviceKey;
 typedef struct{
-    DeviceKey devKey;
+    std::string devKey; //设备的key，包括名称和通信类型
+    char commType; //通信类型
     std::string fmversion/*固件版本*/;
     int funciton/*function*/;
     TagDeviceType tp/*设备种类*/;

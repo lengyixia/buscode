@@ -4,10 +4,10 @@
 #include <QWidget>
 
 namespace Ui {
-class StaticText;
+class DisplayValue;
 }
 
-class StaticText : public PanelWidgetBase
+class DisplayValue : public PanelWidgetBase
 {
     Q_OBJECT
     Q_PROPERTY(QColor BackgroundColor READ getBackgroundColor WRITE setBackgroundColor)
@@ -18,8 +18,8 @@ class StaticText : public PanelWidgetBase
     Q_PROPERTY(int RotationAngle READ getRotationAngle WRITE setRotationAngle)
 
 public:
-    explicit StaticText(QWidget *parent = nullptr);
-    ~StaticText();
+    explicit DisplayValue(QWidget *parent = nullptr);
+    ~DisplayValue();
 
     QColor getTextColor() const;
     QColor getBackgroundColor() const;
@@ -45,7 +45,7 @@ public slots:
     void setUnitColor(const QColor &unitColor);
 
 private:
-    Ui::StaticText *ui;
+    Ui::DisplayValue *ui;
     static int sm_widgetCount;
     QColor m_backgroundColor=QColor(Qt::black);
     int m_rotationAngle=0;
@@ -54,7 +54,6 @@ private:
     void updateAppearanceBySignal(const signalInfo &signal) override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     void setvalue(const SigValueInfo& value) override;
-    void setLabelText(const double &value);
     QColor m_unitColor;
 };
 

@@ -79,7 +79,7 @@ private:
     /// @date: 2024.07.15 change by mahg
     /// @brief:改为Map存储,提高多个设备时查询效率
     QList<DevClient *> m_AllDevList;
-    QMap<ConnectKey,DevClient *> m_AllDevMap;
+    QMap<QString,DevClient *> m_AllDevMap;
     //=====================
     QStringList allValidPort;
     QPDevClient getClientByDeviceKey(const ConnectKey& key);

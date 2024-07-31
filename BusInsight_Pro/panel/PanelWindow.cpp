@@ -95,9 +95,9 @@ void PanelWindow::initDockWidget()
     analogGauge->setIcon(0,QIcon(":/resource/panelIcon/dashboard.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,analogGauge);
 
-    auto staticText=new QTreeWidgetItem(QStringList()<<tr("Static Text"),(int)ItemType::StaticText);
-    staticText->setIcon(0,QIcon(":/resource/panelIcon/statictext.png"));
-    ui->treeWidget->topLevelItem(1)->insertChild(0,staticText);
+    auto displayValue=new QTreeWidgetItem(QStringList()<<tr("Display Value"),(int)ItemType::DisplayValue);
+    displayValue->setIcon(0,QIcon(":/resource/panelIcon/statictext.png"));
+    ui->treeWidget->topLevelItem(1)->insertChild(0,displayValue);
 
     auto clockcontrol=new QTreeWidgetItem(QStringList()<<tr("Clock"),(int)ItemType::Clock);
     clockcontrol->setIcon(0,QIcon(":/resource/panelIcon/clock.png"));

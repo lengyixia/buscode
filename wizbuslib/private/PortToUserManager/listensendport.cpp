@@ -136,9 +136,8 @@ void ListenSendPort::packDataHead(wbByteArray &dest)
         if(CommInstance->getPortOption(m_portName,portOption))
             portOptionChangFlag=false;
     }
-    DeviceKey &key=std::get<2>(portOption).second.devKey;
-    dest.emplace_back(key.second);
-    dest.insert(dest.end(),key.first.begin(),key.first.end());
+    string &key=std::get<2>(portOption).second.devKey;
+    dest.insert(dest.end(),key.begin(),key.end());
     dest.emplace_back('\0');
 }
 
