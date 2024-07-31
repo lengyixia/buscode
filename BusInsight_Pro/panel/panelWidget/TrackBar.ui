@@ -7,13 +7,13 @@
     <x>0</x>
     <y>0</y>
     <width>207</width>
-    <height>40</height>
+    <height>35</height>
    </rect>
   </property>
   <property name="minimumSize">
    <size>
     <width>30</width>
-    <height>30</height>
+    <height>35</height>
    </size>
   </property>
   <property name="windowTitle">
@@ -65,7 +65,7 @@
         <string>value</string>
        </property>
        <property name="alignment">
-        <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
+        <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
        </property>
       </widget>
      </item>

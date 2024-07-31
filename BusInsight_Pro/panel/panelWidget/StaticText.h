@@ -54,7 +54,6 @@ private:
     void updateAppearanceBySignal(const signalInfo &signal) override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     void setvalue(const SigValueInfo& value) override;
-    void setLabelText(const double &value);
     QColor m_unitColor;
 };
 
