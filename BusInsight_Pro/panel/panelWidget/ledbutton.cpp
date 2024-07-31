@@ -15,6 +15,8 @@ LEDButton::LEDButton(QWidget *parent) :
 
     m_light = new Lightbutton;
     m_label = new QLabel;
+    m_label->setCursor(Qt::ArrowCursor);
+    m_light->setCursor(Qt::ArrowCursor);
     ui->verticalLayout->addWidget(m_light);
     ui->verticalLayout->addWidget(m_label);
     ui->verticalLayout->setContentsMargins(1, 1, 1, 1); //左，上，右，下
@@ -22,8 +24,6 @@ LEDButton::LEDButton(QWidget *parent) :
     QFont font("DengXian", 12);
     m_label->setFont(font);
     m_light->setYellow();
-
-//    m_light->setText("test"); //可以设置LED内文字
 
     ++sm_widgetCount;
     auto name=tr("LED")+QString::number(sm_widgetCount);
