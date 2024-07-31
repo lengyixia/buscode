@@ -18,6 +18,7 @@ TextEditor::TextEditor(QWidget *parent) :
     ui->label->setStyleSheet("border:none;");
     ui->label->setWordWrap(true);
     setModuleType(ItemType::TextEditor,signalType::noSiganl,component::Display);
+    ui->textEdit->setStyleSheet("#"+ui->textEdit->objectName()+tr("{background-color:rgb(255,255,255);}"));
 }
 
 TextEditor::~TextEditor()
@@ -34,7 +35,7 @@ void TextEditor::setText(const QString &text)
 void TextEditor::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    ui->textEdit->setStyleSheet("#"+ui->textEdit->objectName()+tr("{color:%1;border:none;background-color:transparent;}").arg(color2rgb(color)));
+    ui->textEdit->setStyleSheet("#"+ui->textEdit->objectName()+tr("{color:%1;border:none;background-color:rgb(255,255,255);}").arg(color2rgb(color)));
     auto palette=ui->label->palette();
     palette.setColor(QPalette::WindowText,color);
     ui->label->setPalette(palette);
@@ -72,8 +73,6 @@ void TextEditor::setWordWrap(const bool displayMode)
 void TextEditor::setAddMode(const bool addMode)
 {
     m_addMode = addMode;
-    qDebug()<<"addMode:"<<addMode;
-    //ui->textEdit->setEnabled(addMode);
 
 }
 

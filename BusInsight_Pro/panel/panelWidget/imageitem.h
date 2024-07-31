@@ -29,7 +29,7 @@ private:
     QString m_path;
     QString m_picture;
     QStringList m_list;
-    int m_number=0;
+    int m_number;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void setvalue(const SigValueInfo& value) override;

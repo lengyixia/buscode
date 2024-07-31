@@ -191,7 +191,6 @@ void PanelPropertyEditorDialog::editLineEdit(const QString &propName, const int 
     int lastNumber=parts.last().toInt();
     connect(lineEdit, &QLineEdit::textChanged, [=](const QString &text)
     {
-
         RadioButton* bt=qobject_cast<RadioButton*>(mp_module.data()) ;
         if (lastNumber==0)
             bt->setRValue(1,text);

@@ -38,6 +38,7 @@ ImageItem::~ImageItem()
 void ImageItem::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
+    m_number=attri->getAttriValue("number").toInt();
     auto children=attri->getChildren();
     foreach(auto child,children)
     {
@@ -54,11 +55,9 @@ void ImageItem::loadCfg(const PAttriArray &attri)
       int number = numberStr.toInt();
       PathMap.insert(number,path);
 
-      sabug<<"全称："<<name;
-      sabug<<"文件名："<<fileName;
-      sabug<<"数字："<<number;
-      sabug<<"路径："<<path;
     }
+    QPixmap pixmap(PathMap[m_number]);
+    ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
 }
 
 void ImageItem::saveCfg(PAttriArray &attri)
@@ -69,13 +68,11 @@ void ImageItem::saveCfg(PAttriArray &attri)
         auto child=attri->addChild(iter.key());
         child->setAttribute("path",iter.value());
     }
-
+    attri->setAttribute("number",m_number);
 }
 
 void ImageItem::setMap(QString name, const QString &path)
 {
-    sabug<<"here"<<name;
-    sabug<<"there"<<path;
     m_path=path;
     ComboMap[name]=path;
     QFileInfo fileInfo(path);
@@ -89,11 +86,11 @@ void ImageItem::setMap(QString name, const QString &path)
         // 确保方括号内的内容不为空
         QString numberStr = name.mid(startIndex + 1, endIndex - startIndex - 1);
         bool ok;
-        int number = numberStr.toInt(&ok);
+        m_number = numberStr.toInt(&ok);
         if (ok)
         {
-            PathMap[number] = path;
-            QPixmap pixmap(PathMap[number]);
+            PathMap[m_number] = path;
+            QPixmap pixmap(PathMap[m_number]);
             ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
         }
         else
@@ -115,6 +112,9 @@ void ImageItem::imageshow(const int &value)
 void ImageItem::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
+    QPixmap pixmap(PathMap[m_number]);
+    ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
+
     editor->insertSplitLine(tr("Module Setting"));
     for(auto iter=ComboMap.cbegin();iter!=ComboMap.constEnd();iter++)
     {
@@ -127,7 +127,6 @@ void ImageItem::addPropToEditor(PanelPropertyEditorDialog *editor)
 void ImageItem::setvalue(const SigValueInfo &value)
 {
     m_value=(int)value.phyValue;
-    sabug<<m_value;
     imageshow(m_value);
 }
 
@@ -141,7 +140,6 @@ void ImageItem::updateAppearanceBySignal(const signalInfo &signal)
     {
         ComboMap[key] = "";
     }
-    m_number=m_list.size();
 }
 
 

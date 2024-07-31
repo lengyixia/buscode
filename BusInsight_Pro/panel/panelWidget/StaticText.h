@@ -11,7 +11,9 @@ class StaticText : public PanelWidgetBase
 {
     Q_OBJECT
     Q_PROPERTY(QColor BackgroundColor READ getBackgroundColor WRITE setBackgroundColor)
+    Q_PROPERTY(QColor UnitColor WRITE setUnitColor)
     Q_PROPERTY(QFont TextFont  READ getTextFont WRITE setTextFont)
+    Q_PROPERTY(QFont UnitFont WRITE setUnitFont)
     Q_PROPERTY(int TextAlign READ getTextAlign WRITE setTextAlign)
     Q_PROPERTY(int RotationAngle READ getRotationAngle WRITE setRotationAngle)
 
@@ -38,6 +40,10 @@ public slots:
     void setTextAlign(const int &textAlign);
     void setRotationAngle(const int &rotationAngle);
 
+    void setUnitFont(const QFont &UnitFont);
+
+    void setUnitColor(const QColor &unitColor);
+
 private:
     Ui::StaticText *ui;
     static int sm_widgetCount;
@@ -49,5 +55,6 @@ private:
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     void setvalue(const SigValueInfo& value) override;
     void setLabelText(const double &value);
+    QColor m_unitColor;
 };
 

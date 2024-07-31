@@ -16,6 +16,7 @@ TrackBar::TrackBar(QWidget *parent) : PanelWidgetBase(parent), ui(new Ui::TrackB
     setText(name);
     setModuleType(ItemType::TrackBar,signalType::signalAll,component::SendData);
     ui->label->setCursor(Qt::ArrowCursor);
+    ui->label_text->setCursor(Qt::ArrowCursor);
     ui->horizontalSlider1->setCursor(Qt::ArrowCursor);
     setOrientation((int)Qt::Horizontal);
 }
@@ -27,7 +28,7 @@ TrackBar::~TrackBar()
 
 void TrackBar::setText(const QString &text)
 {
-    ui->label->setText(text);
+    ui->label_text->setText(text);
     PanelWidgetBase::setText(text);
 }
 
@@ -37,6 +38,7 @@ void TrackBar::setTextColor(const QColor &color)
     auto palette=ui->label->palette();
     palette.setColor(QPalette::WindowText,color);
     ui->label->setPalette(palette);
+    ui->label_text->setPalette(palette);
 }
 
 void TrackBar::setOrientation(int orientation)
@@ -52,8 +54,20 @@ void TrackBar::setOrientation(int orientation)
             return;
         auto preGeo{geometry()};
         ui->horizontalSlider1->setOrientation(Qt::Horizontal);
+        ui->horizontalSlider1->setArrowStyle(TrackBarSliderTip::ArrowStyle_Bottom);
         ui->horizontalSlider1->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
-        ui->label->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
+        auto hLayout{new QHBoxLayout };
+        hLayout->addWidget(ui->horizontalSlider1,1);
+        hLayout->addWidget(ui->label,0);
+        hLayout->setSpacing(2);
+        auto layout{new QVBoxLayout};
+        layout->addLayout(hLayout,0);
+        ui->label_text->setAlignment(Qt::AlignHCenter|Qt::AlignTop);
+        layout->addWidget(ui->label_text,1);
+        layout->setSpacing(0);
+        layout->setContentsMargins(0,0,0,0);
+        delete this->layout();
+        setLayout(layout);
         setGeometry(preGeo.x(),preGeo.y(),preGeo.height(),preGeo.width());
         break;
     }
@@ -62,10 +76,20 @@ void TrackBar::setOrientation(int orientation)
         if(ui->horizontalSlider1->orientation()==Qt::Vertical)
             return;
         auto preGeo{geometry()};
-        ui->horizontalSlider1->setOrientation(Qt::Vertical);
-        ui->horizontalSlider1->setSizePolicy(QSizePolicy::Fixed,QSizePolicy::Expanding);
-        ui->label->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);
         setGeometry(preGeo.x(),preGeo.y(),preGeo.height(),preGeo.width());
+        ui->horizontalSlider1->setOrientation(Qt::Vertical);
+        ui->horizontalSlider1->setArrowStyle(TrackBarSliderTip::ArrowStyle_Left);
+        ui->horizontalSlider1->setSizePolicy(QSizePolicy::Fixed,QSizePolicy::Expanding);
+        auto layout{new QVBoxLayout{this}};
+        layout->addWidget(ui->label,0);
+        layout->addWidget(ui->horizontalSlider1,1);
+        layout->addWidget(ui->label_text,0);
+        //ui->label->setAlignment(Qt::AlignBottom|Qt::AlignLeft);
+        ui->label_text->setAlignment(Qt::AlignTop|Qt::AlignLeft);
+        layout->setSpacing(2);
+        layout->setContentsMargins(0,0,0,0);
+        delete this->layout();
+        this->setLayout(layout);
         break;
     }
     default:
@@ -136,7 +160,6 @@ void TrackBar::initForm()
 void TrackBar::on_horizontalSlider1_valueChanged(int value)
 {
     auto valueStr=QString::number(value);
-    //valueStr.resize(4,' ');
     ui->label->setText(valueStr+m_sig.m_unit);
     if(!m_sig.m_sigName.isEmpty())
     {
