@@ -17,9 +17,9 @@
 
 
 extern bool isChinese;
-Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,grey,(QPixmap(":/resource/monitorpage/lamp_grey.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)));
-Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,green,(QPixmap(":/resource/monitorpage/lamp_green.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)));
-Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,red,(QPixmap(":/resource/monitorpage/lamp_red.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)));
+Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,grey,(QPixmap(":/resource/monitorpage/lamp_grey.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
+Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,green,(QPixmap(":/resource/monitorpage/lamp_green.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
+Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,red,(QPixmap(":/resource/monitorpage/lamp_red.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
 
 QString disable = "QProgressBar {\
     border: 2px solid ;\
@@ -44,7 +44,6 @@ QString enable = "QProgressBar {\
 
 //const QStringList DataWindow::headerLabel = {tr("Channel"),tr("Name"), tr("Value"), tr("Unit"), tr("Raw Value"), tr("Value Bar")};
 const char *DataWindow::dataWindow = "DataWindow";
-IndexAllocater DataWindow::m_indexAllocater;
 
 DataWindow::DataWindow(QWidget *parent)
     : QWidget(parent)

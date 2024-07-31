@@ -16,6 +16,12 @@
     <height>60</height>
    </size>
   </property>
+  <property name="font">
+   <font>
+    <family>等线</family>
+    <pointsize>12</pointsize>
+   </font>
+  </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>
@@ -40,6 +46,12 @@
    </property>
    <item row="0" column="0">
     <widget class="QCheckBox" name="checkBox">
+     <property name="font">
+      <font>
+       <family>等线</family>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
      <property name="text">
       <string>CheckBox</string>
      </property>

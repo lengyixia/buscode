@@ -16,6 +16,12 @@
     <height>82</height>
    </size>
   </property>
+  <property name="font">
+   <font>
+    <family>等线</family>
+    <pointsize>12</pointsize>
+   </font>
+  </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>
@@ -38,7 +44,7 @@
         <x>0</x>
         <y>0</y>
         <width>133</width>
-        <height>41</height>
+        <height>39</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout">

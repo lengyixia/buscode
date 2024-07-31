@@ -1553,12 +1553,12 @@ void MainWindow::on_actionCAN_Db_Browser_triggered()
 {
     QStringList paraList;
     QString name = isChinese ? "选择DBC文件" : "select DBC file";
-    auto str=QFileDialog::getOpenFileName(this,name);
+    QString str=QFileDialog::getOpenFileName(this,name);
     if(str.isEmpty())
         return;
     paraList<<str;
     QProcess process(this); //启动外部程序
-    qInfo()<<process.startDetached("dbc_browser.exe", paraList);
+    process.startDetached("dbc_browser.exe", paraList);
 }
 
 void MainWindow::creatUpgradeWindow()

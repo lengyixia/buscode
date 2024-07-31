@@ -46,6 +46,12 @@
        <height>25</height>
       </size>
      </property>
+     <property name="font">
+      <font>
+       <family>等线</family>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
      <property name="text">
       <string>图片显示区</string>
      </property>
