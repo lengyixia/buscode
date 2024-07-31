@@ -29,9 +29,9 @@ int SerialBackendPrivate::open()
     /* disconnect device */
     if(m_serial) close();
     
-    m_serial = new QSerialPort(QSerialPortInfo(q->getConnectKey().connectName));
+    m_serial = new QSerialPort(QSerialPortInfo(q->getConnectKey().getConnectName()));
     if(!m_serial) {
-        QLOG_ERROR() << "can't open serial port " << q->getConnectKey().connectName;
+        QLOG_ERROR() << "can't open serial port " << q->getConnectKey().getConnectName();
         return -1;
     }
 

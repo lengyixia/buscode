@@ -6,10 +6,10 @@
 #include "userclientmanager.h"
 
 DevClient::DevClient(const ConnectKey &key, QObject* parent)
-    : QObject(parent),m_DeviceName(key.connectName),
+    : QObject(parent),m_DeviceName(key.getConnectName()),
     dogTimer(nullptr),is_Valid(false),appState(App)
 {
-    if(key.cType==CANCon::Connect_Type::NET_UDP||key.cType==CANCon::Connect_Type::NET_ALL)
+    if(key.getConnectType()==CANCon::Connect_Type::NET_UDP||key.getConnectType()==CANCon::Connect_Type::NET_ALL)
         startWatchDog();
     //创建连接
     connection.reset(CANConnFactory::create(key,this));
@@ -18,14 +18,14 @@ DevClient::DevClient(const ConnectKey &key, QObject* parent)
 }
 
 DevClient::DevClient(const ConnectKey &key, const QString &address, int port, QObject *parent):
-     QObject(parent),m_DeviceName(key.connectName),udpAddress(address),udpPort(port),dogTimer(nullptr),
+     QObject(parent),m_DeviceName(key.getConnectName()),udpAddress(address),udpPort(port),dogTimer(nullptr),
      is_Valid(false)
 {
-    if(key.connectName!="BootLoader")
+    if(key.getConnectName()!="BootLoader")
         appState=App;
     else
         appState=BootLoader;
-    if(key.cType==CANCon::Connect_Type::NET_UDP||key.cType==CANCon::Connect_Type::NET_ALL)
+    if(key.getConnectType()==CANCon::Connect_Type::NET_UDP||key.getConnectType()==CANCon::Connect_Type::NET_ALL)
         startWatchDog();
     //创建连接
     connection.reset(CANConnFactory::create(key,this,address,udpPort));
@@ -34,9 +34,9 @@ DevClient::DevClient(const ConnectKey &key, const QString &address, int port, QO
 }
 
 DevClient::DevClient(const ConnectKey& key,libusb_device *dev, QObject *parent)
-    : QObject(parent),m_DeviceName(key.connectName),is_Valid(false)
+    : QObject(parent),m_DeviceName(key.getConnectName()),is_Valid(false)
 {
-    if(key.connectName!="BootLoader")
+    if(key.getConnectName()!="BootLoader")
         appState=App;
     else
         appState=BootLoader;
@@ -361,7 +361,7 @@ void DevClient::stopWork()
 
 void DevClient::sendUserDataToDev(qintptr userid, QByteArray& data)
 {
-    if(!m_isEnable)
+    if(!m_isEnable) //设备被禁用
         return;
     if(data.size()<2)
         return;
@@ -634,7 +634,7 @@ void DevClient::analisisUpgradeRespData(const PByteArr& arr)
 
 void DevClient::dealDevCommError(int errorcode,bool tx)
 {
-    auto tp=connection->getConnectKey().cType;
+    auto tp=connection->getConnectKey().getConnectType();
     if(tx)
         QLOG_ERROR()<<QString("Dev %1 Comm tx error,device type:%2,errorcode:%3").arg(m_DeviceName).arg(tp).arg(errorcode);
     else

@@ -10,7 +10,7 @@ enum BusType:unsigned char{
     BUS_ETHERNET,
     BUS_UNKNWON=0XFF
 };
-Q_DECLARE_METATYPE(BusType);
+Q_DECLARE_METATYPE(BusType)
 
 typedef enum WizbusProtocol:unsigned char{
     WizbusCAN=0xA0,
@@ -56,24 +56,36 @@ enum Connect_Type
     VIRTUAL_PIPE_END,
 #endif
     XILINX_ZYNQ_USB, // XILINX_ZYNQ 7000系列
-    UNKNOWN
+
+    UNKNOWN=0xf
 };
 }
 
 
 struct ConnectKey{
     ConnectKey()=delete;
-    ConnectKey(const QString& nm, CANCon::Connect_Type tp):connectName(nm),cType(tp){}
-    ConnectKey(const ConnectKey& other):connectName(other.connectName),cType(other.cType){}
+    ConnectKey(const QString& nm, CANCon::Connect_Type tp):connectName(nm),cType(tp){
+      connectKey= connectName+QString::number(cType,16);
+    }
+    ConnectKey(const ConnectKey& other):connectName(other.connectName),cType(other.cType),
+    connectKey(other.connectKey){}
     bool operator ==(const ConnectKey& other)
     {
-        return connectName==other.connectName&&cType==other.cType;
+        return connectKey==other.connectKey;
     }
     bool operator <(const ConnectKey& other)const{
-        return connectName<other.connectName;
+        return connectKey<other.connectKey;
     }
+    const QString& getConnectKeyStr()const{return connectKey;}
+    const QString& getConnectName()const{return connectName;}
+    const CANCon::Connect_Type& getConnectType()const{return cType;}
+    static QString makeConnectKeyStr(const QString& nm, CANCon::Connect_Type tp){
+        return nm+QString::number(tp,16);
+    }
+private:
   QString connectName;
   CANCon::Connect_Type cType;
+  QString connectKey;
 };
 
 typedef std::shared_ptr<QByteArray> PByteArr;

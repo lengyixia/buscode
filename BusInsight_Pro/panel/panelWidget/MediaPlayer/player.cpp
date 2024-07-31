@@ -168,7 +168,7 @@ Player::Player(QWidget *parent)
     controlLayout->addWidget(controls,1);
     controlLayout->addWidget(openButton,0);
     controlLayout->setSpacing(3);
-   // controlLayout->addWidget(m_fullScreenButton);
+    // controlLayout->addWidget(m_fullScreenButton);
     //controlLayout->addWidget(m_colorButton);
 
     QBoxLayout *layout = new QVBoxLayout;
@@ -186,6 +186,7 @@ Player::Player(QWidget *parent)
     layout->setContentsMargins(2,2,2,2);
 
     setLayout(layout);
+    m_labelText.setCursor(Qt::ArrowCursor);
     controls->setCursor(Qt::ArrowCursor);
     openButton->setCursor(Qt::ArrowCursor);
     m_slider->setCursor(Qt::ArrowCursor);
@@ -236,18 +237,18 @@ bool Player::isPlayerAvailable() const
 
 void Player::open()
 {
-//    QFileDialog fileDialog(this);
-//    fileDialog.setAcceptMode(QFileDialog::AcceptOpen);
-//    fileDialog.setWindowTitle(tr("Open Files"));
-//    QStringList supportedMimeTypes = m_player->supportedMimeTypes();
-//    if (!supportedMimeTypes.isEmpty()) {
-//        supportedMimeTypes.append("audio/x-m3u"); // MP3 playlists
-//        fileDialog.setMimeTypeFilters(supportedMimeTypes);
-//    }
-//    fileDialog.setDirectory(QStandardPaths::standardLocations(QStandardPaths::MoviesLocation).value(0, QDir::homePath()));
+    //    QFileDialog fileDialog(this);
+    //    fileDialog.setAcceptMode(QFileDialog::AcceptOpen);
+    //    fileDialog.setWindowTitle(tr("Open Files"));
+    //    QStringList supportedMimeTypes = m_player->supportedMimeTypes();
+    //    if (!supportedMimeTypes.isEmpty()) {
+    //        supportedMimeTypes.append("audio/x-m3u"); // MP3 playlists
+    //        fileDialog.setMimeTypeFilters(supportedMimeTypes);
+    //    }
+    //    fileDialog.setDirectory(QStandardPaths::standardLocations(QStandardPaths::MoviesLocation).value(0, QDir::homePath()));
     //fileDialog.getOpenFileUrls(QStandardPaths::standardLocations(QStandardPaths::MoviesLocation).value(0, QDir::homePath()))
-//    if (fileDialog.exec() == QDialog::Accepted)
-//        addToPlaylist(fileDialog.selectedUrls());
+    //    if (fileDialog.exec() == QDialog::Accepted)
+    //        addToPlaylist(fileDialog.selectedUrls());
     auto mediaDir=QFileDialog::getExistingDirectory(this, tr("Select Media Source Folder."), m_path);
     if(mediaDir.isEmpty())
     {
@@ -462,15 +463,15 @@ void Player::metaDataChanged()
     if (m_player->isMetaDataAvailable())
     {
         setTrackInfo(QString("%1 - %2")
-                .arg(m_player->metaData(QMediaMetaData::AlbumArtist).toString())
-                .arg(m_player->metaData(QMediaMetaData::Title).toString()));
+                     .arg(m_player->metaData(QMediaMetaData::AlbumArtist).toString())
+                     .arg(m_player->metaData(QMediaMetaData::Title).toString()));
 
         if (m_coverLabel) {
             QUrl url = m_player->metaData(QMediaMetaData::CoverArtUrlLarge).value<QUrl>();
 
             m_coverLabel->setPixmap(!url.isEmpty()
-                    ? QPixmap(url.toString())
-                    : QPixmap());
+                                    ? QPixmap(url.toString())
+                                    : QPixmap());
         }
     }
 }
@@ -544,8 +545,8 @@ void Player::handleCursor(QMediaPlayer::MediaStatus status)
 {
 #ifndef QT_NO_CURSOR
     if (status == QMediaPlayer::LoadingMedia ||
-        status == QMediaPlayer::BufferingMedia ||
-        status == QMediaPlayer::StalledMedia)
+            status == QMediaPlayer::BufferingMedia ||
+            status == QMediaPlayer::StalledMedia)
         setCursor(QCursor(Qt::BusyCursor));
     else
         unsetCursor();
@@ -616,9 +617,9 @@ void Player::updateDurationInfo(qint64 currentInfo)
     QString tStr;
     if (currentInfo || m_duration) {
         QTime currentTime((currentInfo / 3600) % 60, (currentInfo / 60) % 60,
-            currentInfo % 60, (currentInfo * 1000) % 1000);
+                          currentInfo % 60, (currentInfo * 1000) % 1000);
         QTime totalTime((m_duration / 3600) % 60, (m_duration / 60) % 60,
-            m_duration % 60, (m_duration * 1000) % 1000);
+                        m_duration % 60, (m_duration * 1000) % 1000);
         QString format = "mm:ss";
         if (m_duration > 3600)
             format = "hh:mm:ss";

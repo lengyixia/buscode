@@ -101,8 +101,7 @@ void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLe
                         continue;
                     auto devname=dvf.at(0);
                     DevInfo info;
-                    info.devKey.second=atoi(string(dvf.at(1).end()-1,dvf.at(1).end()).c_str());
-                    info.devKey.first=string(dvf.at(1).begin(),dvf.at(1).end()-1);
+                    info.devKey=dvf.at(1);
 
                     std::vector<std::string> portlist;
                     Stringsplit(devinfo[1],";",portlist);
@@ -177,13 +176,12 @@ void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLe
                   if(paraList.size()<5)
                       continue;
                   DevInfo info;
-                  info.devKey.first=paraList.at(0);
-                  info.devKey.second=atoi(paraList.at(1).c_str());
+                  info.commType=atoi(paraList.at(1).c_str());
+                  info.devKey=paraList.at(0)+paraList.at(1);
                   info.fmversion=paraList.at(2);
                   info.funciton=atoi(paraList[3].c_str());
                   info.tp=TagDeviceType(atoi(paraList[4].c_str()));
                   nameList[devIfo[0]]=info;
-
 
                   if(!devs.empty())
                         devs.append(",");
@@ -295,10 +293,10 @@ string ICommunication::getDevFirmware(const string &name)
     return m_deviceList[name].fmversion;
 }
 
-DeviceKey ICommunication::getDeviceKey(const string &name)
+string ICommunication::getDeviceKey(const string &name)
 {
     if(m_deviceList.find(name)==m_deviceList.end())
-        return std::make_pair("",0);
+        return "";
     return m_deviceList[name].devKey;
 }
 

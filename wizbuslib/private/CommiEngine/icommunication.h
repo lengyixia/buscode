@@ -39,7 +39,7 @@ public:
     int getAllPorts(WizbusProtocol type,std::list<std::string>& list);
     int getAllDevices(std::list<std::string>& list);
     std::string getDevFirmware(const std::string& name);
-    DeviceKey getDeviceKey(const std::string& name);
+    std::string getDeviceKey(const std::string& name);
     int getDevFunction(const std::string& name);
     int addDataToTxList(TxDataArray data);
     bool checkDeviceConnect(const string& devname);

@@ -19,7 +19,10 @@ LEDButton::LEDButton(QWidget *parent) :
     ui->verticalLayout->addWidget(m_label);
     ui->verticalLayout->setContentsMargins(1, 1, 1, 1); //左，上，右，下
     m_label->setMaximumHeight(50);
+    QFont font("DengXian", 12);
+    m_label->setFont(font);
     m_light->setYellow();
+
 //    m_light->setText("test"); //可以设置LED内文字
 
     ++sm_widgetCount;

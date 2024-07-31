@@ -94,6 +94,18 @@ void CheckBox::updateAppearanceBySignal(const signalInfo &signal)
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
 
+void CheckBox::customInstallFilter(bool install)
+{
+    if(install)
+    {
+        ui->checkBox->installEventFilter(this);
+    }
+    else
+    {
+        ui->checkBox->removeEventFilter(this);
+    }
+}
+
 
 
 
@@ -116,6 +128,27 @@ void CheckBox::CheckBoxState(int state)
             emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_uncheckedValue,10)) ;
         }
     }
+}
+
+bool CheckBox::eventFilter(QObject *watched, QEvent *event)
+{
+    if(event->type()==QEvent::MouseButtonPress)
+    {
+        PanelWidgetBase::mousePressEvent((QMouseEvent*)event);
+    }
+    else if(event->type()==QEvent::MouseMove)
+    {
+        PanelWidgetBase::mouseMoveEvent((QMouseEvent*)event);
+    }
+    else if(event->type()==QEvent::MouseButtonRelease)
+    {
+        PanelWidgetBase::mouseReleaseEvent((QMouseEvent*)event);
+    }
+    else
+    {
+        watched->event(event);
+    }
+    return false;
 }
 
 

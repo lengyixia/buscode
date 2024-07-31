@@ -46,7 +46,7 @@ CANConnManager::CANConnManager(QObject *parent)
 
 QPDevClient CANConnManager::getClientByDeviceKey(const ConnectKey &key)
 {
-    return m_AllDevMap.value(key,nullptr);
+    return m_AllDevMap.value(key.getConnectKeyStr(),nullptr);
 }
 
 void CANConnManager::CloseAllDev()
@@ -179,10 +179,10 @@ void CANConnManager::removeFinishedDev()
     /// @brief:随着QList改为QMap，同步修改
 
     m_AllDevList.removeOne(cl);
-    m_AllDevMap.remove(key);
-    QLOG_INFO()<<QString("Device %1 been remove from devmanager！").arg(key.connectName);
+    m_AllDevMap.remove(key.getConnectKeyStr());
+    QLOG_INFO()<<QString("Device %1 been remove from devmanager！").arg(key.getConnectKeyStr());
     //重新检测一次libusb
-    if(key.cType==CANCon::Connect_Type::XILINX_ZYNQ_USB)
+    if(key.getConnectType()==CANCon::Connect_Type::XILINX_ZYNQ_USB)
         detectXinlixUsb();
     refreshDev(true,false);
     allValidPort.clear();
@@ -192,12 +192,12 @@ void CANConnManager::removeFinishedDev()
 
 void CANConnManager::manageDev(const ConnectKey &deviceKey, QString wizverson)
 {
-    if(m_AllDevMap.value(deviceKey,nullptr))
+    if(m_AllDevMap.value(deviceKey.getConnectKeyStr(),nullptr))
         return;
     DevClient* newClinet=new DevClient(deviceKey);
     if(newClinet->startWork()<0)
     {
-        QLOG_ERROR()<<QString("[Open dev error:]open FTDI %1 usb fail!").arg(deviceKey.connectName);
+        QLOG_ERROR()<<QString("[Open dev error:]open FTDI %1 usb fail!").arg(deviceKey.getConnectName());
         newClinet->deleteLater();
         return;
     }
@@ -212,7 +212,7 @@ void CANConnManager::manageDev(const ConnectKey &deviceKey, QString wizverson)
         /// @date: 2024.07.15 change by mahg
         /// @brief:随着QList改为Qmap，同步修改
         m_AllDevList.append(newClinet);
-        m_AllDevMap.insert(deviceKey,newClinet);
+        m_AllDevMap.insert(deviceKey.getConnectKeyStr(),newClinet);
     }
     connect(newClinet,&DevClient::recievedChannelMessage,UserClientManager::instance(),&UserClientManager::recievedFrameFromDev);
     connect(newClinet,&DevClient::recievedChannelSetMessage,UserClientManager::instance(),&UserClientManager::recieveCommnadAnswerFromDev);
@@ -231,7 +231,7 @@ void CANConnManager::manageDev(const ConnectKey &deviceKey, QString wizverson)
 
 void CANConnManager::manageDev(const ConnectKey &key, const QString& address, int port, QString wizverson)
 {
-    auto dev=m_AllDevMap.value(key,nullptr);
+    auto dev=m_AllDevMap.value(key.getConnectKeyStr(),nullptr);
     if(dev)
     {
         QMetaObject::invokeMethod(dev,"feedDog");
@@ -240,7 +240,7 @@ void CANConnManager::manageDev(const ConnectKey &key, const QString& address, in
 
     DevClient* newClinet=new DevClient(key,address,port);
     if(newClinet->startWork()<0){
-        QLOG_ERROR()<<QString("[Open dev error:]open UDP %1 socket fail!").arg(key.connectName);
+        QLOG_ERROR()<<QString("[Open dev error:]open UDP %1 socket fail!").arg(key.getConnectName());
         newClinet->deleteLater();
         return;
     }
@@ -256,8 +256,8 @@ void CANConnManager::manageDev(const ConnectKey &key, const QString& address, in
         /// @date: 2024.07.15 change by mahg
         /// @brief:随着QList改为Qmap，同步修改
         m_AllDevList.append(newClinet);
-        m_AllDevMap.insert(key,newClinet);
-        QLOG_INFO()<<QString("[new UDP Device] udp device %1 is added").arg(key.connectName);
+        m_AllDevMap.insert(key.getConnectKeyStr(),newClinet);
+        QLOG_INFO()<<QString("[new UDP Device] udp device %1 is added").arg(key.getConnectName());
     }
     connect(newClinet,&DevClient::feedDogOverTime,this,&CANConnManager::deviceDogOverTime);
     connect(newClinet,&DevClient::recievedChannelSetMessage,UserClientManager::instance(),&UserClientManager::recieveCommnadAnswerFromDev);
@@ -275,7 +275,7 @@ void CANConnManager::manageDev(const ConnectKey& key,libusb_device *dev)
 {
     DevClient* newClinet=new DevClient(key,dev,nullptr);
     if(newClinet->startWork()<0){
-        QLOG_ERROR()<<QString("[Open dev error:]open xinlix usb %1 fail!").arg(key.connectName);
+        QLOG_ERROR()<<QString("[Open dev error:]open xinlix usb %1 fail!").arg(key.getConnectName());
         newClinet->deleteLater();
         return;
     }
@@ -286,7 +286,7 @@ void CANConnManager::manageDev(const ConnectKey& key,libusb_device *dev)
     connect(thread,&QThread::finished,thread,&QThread::deleteLater);
     {
         m_AllDevList.append(newClinet);
-        m_AllDevMap.insert(key,newClinet);
+        m_AllDevMap.insert(key.getConnectKeyStr(),newClinet);
     }
     connect(newClinet,&DevClient::feedDogOverTime,this,&CANConnManager::deviceDogOverTime);
     connect(newClinet,&DevClient::recievedChannelSetMessage,UserClientManager::instance(),&UserClientManager::recieveCommnadAnswerFromDev);
@@ -349,7 +349,7 @@ void CANConnManager::deviceDogOverTime()
 {
     auto sender=QObject::sender();
     auto client=qobject_cast<DevClient*>(sender);
-    QLOG_TRACE()<<"feed dog over time,"<<"remove udp dev:"<<client->getConnectKey().connectName;
+    QLOG_TRACE()<<"feed dog over time,"<<"remove udp dev:"<<client->getConnectKey().getConnectName();
     QMetaObject::invokeMethod(client,"stopWork",Qt::QueuedConnection);
 }
 
@@ -362,7 +362,7 @@ void CANConnManager::refreshDev(bool portChanged, bool isBootLoader)
         auto& protoMap= client->getProtocolAliasList();
         DeviceChannelInfo info;
         info.deviceName=client->getDeviceName();
-        info.connetType=client->getConnectKey().cType;
+        info.connetType=client->getConnectKey().getConnectType();
         info.wizbusVersion=client->getWizbusVersion();
         info.isDevEnable=client->getIsEnable();
         foreach (auto& key, protoMap.keys()) {
@@ -419,7 +419,8 @@ void CANConnManager::changeAliasName(const QString &devName, CANCon::Connect_Typ
         return;
     }
 
-    auto dev=m_AllDevMap.value({devName,ctype},nullptr);
+    auto nameKey=ConnectKey::makeConnectKeyStr(devName,ctype);
+    auto dev=m_AllDevMap.value(nameKey,nullptr);
     if(dev)
     {
         QMetaObject::invokeMethod(dev,"setAlias",Q_ARG(BusType,ptype)
@@ -442,7 +443,7 @@ void CANConnManager::UserSendMessageToDev(PLPChMessage list)
 {
     for(auto& msg: *list)
     {
-        auto dev=m_AllDevMap.value({msg->name,msg->cType},nullptr);
+        auto dev=m_AllDevMap.value(msg->name,nullptr);
         if(dev)
             dev->sendUserDataToDev(msg->userid,msg->data);;
     }
@@ -515,8 +516,7 @@ void CANConnManager::getAllAvailblePorts(QByteArray &arr)
         {
             btarr.append(cl->getDeviceName().toLatin1());
             btarr.append("=");
-            btarr.append(cl->getConnectKey().connectName.toLatin1());//连接类型
-            btarr.append(QString::number(cl->getConnectKey().cType));//通信类型
+            btarr.append(cl->getConnectKey().getConnectKeyStr().toLatin1());//设备Key
             btarr.append(':');
             btarr.append(channels);
             nums++;
@@ -537,9 +537,9 @@ void CANConnManager::getAllDevice(QByteArray &arr)
             ret.append(';');
         ret.append(cl->getDeviceName());
         ret.append("$#$");
-        ret.append(cl->getConnectKey().connectName);
+        ret.append(cl->getConnectKey().getConnectName());
         ret.append(",");
-        ret.append(QString::number(cl->getConnectKey().cType));
+        ret.append(QString::number(cl->getConnectKey().getConnectType()));
         ret.append(",");
         ret.append(cl->getWizbusVersion());
         int func=cl->getDeviceFunction();
@@ -553,7 +553,7 @@ void CANConnManager::getAllDevice(QByteArray &arr)
 
 void CANConnManager::setUpdateDialogPointer(const QString &devName, CANCon::Connect_Type type, QPointer<UpdateDevDialog> p)
 {
-    auto dev=m_AllDevMap.value({devName,type},nullptr);
+    auto dev=m_AllDevMap.value(ConnectKey::makeConnectKeyStr(devName,type),nullptr);
     if(dev)
     {
         p->setDevClient(QPointer<DevClient>(dev));
@@ -679,11 +679,11 @@ void CANConnManager::updateFtDevices()
     devlist=FTUSBBackend::getDeviceList(false);
     for(auto& dev:m_AllDevList)
     {
-        if(dev->getConnectKey().cType!=CANCon::Connect_Type::FTDI_USB)
+        if(dev->getConnectKey().getConnectType()!=CANCon::Connect_Type::FTDI_USB)
             continue;
-        if(!devlist.contains(dev->getConnectKey().connectName)) //有设备消失了
+        if(!devlist.contains(dev->getConnectKey().getConnectName())) //有设备消失了
         {
-            QLOG_DEBUG() << "a FT usb dev been removed:"<<dev->getConnectKey().connectName;
+            QLOG_DEBUG() << "a FT usb dev been removed:"<<dev->getConnectKey().getConnectName();
             QMetaObject::invokeMethod(dev,"stopWork",Qt::QueuedConnection);
         }
     }

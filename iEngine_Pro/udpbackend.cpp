@@ -133,7 +133,7 @@ void UDPBackend::readPendingDatagrams()
         allRecvBytes+=bytesRecved;
         qDebug()<<QDateTime::currentMSecsSinceEpoch()<<bytesRecved<<allRecvBytes;
 #endif
-        QLOG_INFO()<<QString("UDP[%1] recv data:%2").arg(connectKey.connectName,QString(QByteArray(rxBuffer.data()+RXBUFFERHEAD,bytesRecved).toHex(' ')));
+        QLOG_INFO()<<QString("UDP[%1] recv data:%2").arg(connectKey.getConnectName(),QString(QByteArray(rxBuffer.data()+RXBUFFERHEAD,bytesRecved).toHex(' ')));
         PBList list(new QList<PByteArr>());
         int leftsize=lastLeft.size();
         int coeff=RXBUFFERHEAD;
@@ -176,12 +176,12 @@ int UDPBackend::write(const QByteArray &arr)
     int num=sendto(sockServer,arr.data(),arr.size(),0,(SOCKADDR*)&addr_dev,sizeof(SOCKADDR));
         if(num==arr.size())
         {
-            QLOG_INFO() << QObject::tr("UDP[%1] tx data:%2").arg(connectKey.connectName,QString(arr.toHex(' ')));
+            QLOG_INFO() << QObject::tr("UDP[%1] tx data:%2").arg(connectKey.getConnectName(),QString(arr.toHex(' ')));
         }
         else
         {
             int error=  WSAGetLastError();
-            QLOG_ERROR()<<QString("UDP[%1] write error:%2").arg(connectKey.connectName).arg(error);
+            QLOG_ERROR()<<QString("UDP[%1] write error:%2").arg(connectKey.getConnectName()).arg(error);
         }
     return arr.size();
 }
