@@ -172,6 +172,8 @@ Player::Player(QWidget *parent)
     //controlLayout->addWidget(m_colorButton);
 
     QBoxLayout *layout = new QVBoxLayout;
+    layout->addWidget(&m_labelText,0);
+    m_labelText.setContentsMargins(0,0,0,1);
     layout->addLayout(displayLayout);
     QHBoxLayout *hLayout = new QHBoxLayout;
     hLayout->addWidget(m_slider,1);
@@ -182,15 +184,6 @@ Player::Player(QWidget *parent)
     //layout->addLayout(histogramLayout);
     layout->setSpacing(0);
     layout->setContentsMargins(2,2,2,2);
-//#if defined(Q_OS_QNX)
-//    // On QNX, the main window doesn't have a title bar (or any other decorations).
-//    // Create a status bar for the status information instead.
-//    m_statusLabel = new QLabel;
-//    m_statusBar = new QStatusBar;
-//    m_statusBar->addPermanentWidget(m_statusLabel);
-//    m_statusBar->setSizeGripEnabled(false); // Without mouse grabbing, it doesn't work very well.
-//    layout->addWidget(m_statusBar);
-//#endif
 
     setLayout(layout);
     controls->setCursor(Qt::ArrowCursor);
@@ -227,7 +220,7 @@ Player::Player(QWidget *parent)
     setMinimumHeight(50);
     setWidth(330);
     setHeight(200);
-    //ui->videoWidget->setCursor(Qt::ArrowCursor);
+    QTimer::singleShot(50,[&](){raise();});//创建就是最上层
 }
 
 Player::~Player()
@@ -342,15 +335,27 @@ void Player::setCustomAudioRole(const QString &role)
     m_player->setCustomAudioRole(role);
 }
 
-//void Player::setText(const QString &text)
-//{
-//    PanelWidgetBase::setText(text);
-//}
+void Player::setText(const QString &text)
+{
+    PanelWidgetBase::setText(text);
+    if(text.isEmpty())
+    {
+        m_labelText.hide();
+    }
+    else
+    {
+        m_labelText.setText(text);
+        m_labelText.show();
+    }
+}
 
-//void Player::setTextColor(const QColor &color)
-//{
-//    PanelWidgetBase::setTextColor(color);
-//}
+void Player::setTextColor(const QColor &color)
+{
+    PanelWidgetBase::setTextColor(color);
+    auto palette=m_labelText.palette();
+    palette.setColor(QPalette::WindowText,color);
+    m_labelText.setPalette(palette);
+}
 
 void Player::loadCfg(const PAttriArray &attri)
 {

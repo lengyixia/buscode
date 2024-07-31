@@ -15,10 +15,10 @@ StaticText::StaticText(QWidget *parent) :
     setModuleType(ItemType::StaticText,signalType::signalAll,component::Display);
     ui->label->setCursor(Qt::ArrowCursor);
     ui->label->setWordWrap(true);
-//    ui->label->adjustSize();
-//    ui->label->setContentsMargins(0,0,0,0);
-//    ui->label->setMinimumSize(0,0);
-//    this->setMinimumSize(0,0);
+    //    ui->label->adjustSize();
+    //    ui->label->setContentsMargins(0,0,0,0);
+    //    ui->label->setMinimumSize(0,0);
+    //    this->setMinimumSize(0,0);
 
 }
 
@@ -87,10 +87,10 @@ void StaticText::setText(const QString &text)
 void StaticText::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-//    auto palette=ui->label->palette();
-//    palette.setColor(QPalette::Text,color);
-//    ui->label->setPalette(palette);
-//    ui->label->repaint();
+    //    auto palette=ui->label->palette();
+    //    palette.setColor(QPalette::Text,color);
+    //    ui->label->setPalette(palette);
+    //    ui->label->repaint();
     ui->label->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
 
 }
@@ -98,7 +98,6 @@ void StaticText::setTextColor(const QColor &color)
 void StaticText::setTextFont(const QFont &textFont)
 {
     ui->label->setFont(textFont);
-
 }
 
 void StaticText::setTextAlign(const int &textAlign)
@@ -109,7 +108,17 @@ void StaticText::setTextAlign(const int &textAlign)
 void StaticText::setRotationAngle(const int &rotationAngle)
 {
     m_rotationAngle = rotationAngle;
+}
 
+void StaticText::setUnitFont(const QFont &UnitFont)
+{
+    ui->label_unit->setFont(UnitFont);
+}
+
+void StaticText::setUnitColor(const QColor &unitColor)
+{
+    m_unitColor = unitColor;
+    ui->label_unit->setStyleSheet(tr("color:%1;").arg(color2rgb(unitColor)));
 }
 
 void StaticText::updateLabel()
@@ -123,7 +132,8 @@ void StaticText::updateLabel()
 void StaticText::updateAppearanceBySignal(const signalInfo &signal)
 {
     setText(signal.m_sigName);
-    setLabelText(signal.defaultValue);
+    ui->label_unit->setText(signal.m_unit);
+    ui->label->setText(getText()+QString::number(signal.defaultValue,'f',m_decimalPointNum));
 }
 
 void StaticText::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -131,14 +141,16 @@ void StaticText::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
     editor->editFont(tr("Text Font"),getTextFont());
-    //editor->editColor(tr("Background Color"),m_backgroundColor);
+    editor->editFont(tr("Unit Font"),ui->label_unit->font());
+    editor->editColor(tr("Unit Color"),m_unitColor);
     editor->editEnum(tr("Text Align"),tr("Left"),QMap<QString,int>{{tr("Left"),(int)Qt::AlignLeft|Qt::AlignVCenter},{tr("Right"),(int)Qt::AlignRight|Qt::AlignVCenter},{tr("Horizontal Center"),(int)Qt::AlignCenter}});
     //editor->editInt(tr("Rotation Angle"),m_rotationAngle);
 }
 
 void StaticText::setvalue(const SigValueInfo &value)
 {
-    setLabelText(value.phyValue);
+     ui->label->setText(getText()+QString::number(value.phyValue,'f',m_decimalPointNum));
+    //setLabelText(value.phyValue);
 }
 
 void StaticText::setLabelText(const double &value)
@@ -150,7 +162,8 @@ void StaticText::setLabelText(const double &value)
     }
     else
     {
-       ui->label->setText(getText()+QString::number(value,'f',m_decimalPointNum)+m_sig.m_unit);
+        ui->label->setText(getText()+QString::number(value,'f',m_decimalPointNum));
+
     }
 }
 

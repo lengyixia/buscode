@@ -39,9 +39,10 @@ QMdiSubWindow *MainWindow::findDbWindow(const QString &fileName)
 
 void MainWindow::openDbFile(const QString fileName)
 {
+    qDebug()<<"filename:"<<fileName;
 	QString fullFileName = fileName;
-	
 	if (fullFileName.isEmpty() || (!QFile::exists(fullFileName))) {
+        qDebug()<<fullFileName<<QFile::exists(fullFileName);
      	fullFileName = QFileDialog::getOpenFileName(this,
             tr("Open"), QString(), tr("DBC Database (*.dbc);;DBC Database (*.arxml);;All Files (*.*)"));
 

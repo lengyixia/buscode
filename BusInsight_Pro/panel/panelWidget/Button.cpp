@@ -14,10 +14,12 @@ Button::Button(QWidget *parent):PanelWidgetBase(parent),
     setModuleType(ItemType::Button,signalType::signalAll,component::SendData);
     ui->pushButton->installEventFilter(this);
     ui->pushButton->setMouseTracking(true);
-    ui->pushButton->setCursor(Qt::ArrowCursor);
+    //ui->pushButton->setCursor(Qt::ArrowCursor);
     setMouseTracking(true);
-    m_enterBorderWidth=2;
-    m_leaveBorderWidth=1;
+    m_enterBorderWidth=0;
+    m_leaveBorderWidth=0;
+    //ui->frame->setFrameStyle(QFrame::Box|QFrame::Raised);
+    ui->frame->setStyleSheet("background-color:rgb(255,255,255);");
     ui->pushButton->setStyleSheet("border:none;background-color:transparent;");
 }
 
@@ -49,6 +51,8 @@ void Button::loadCfg(const PAttriArray &attri)
     font.setBold(attri->getAttriValue("buttonFontBold").toBool());
     font.setFamily(attri->getAttriValue("buttonFontFamily").toString());
     ui->pushButton->setFont(font);
+    m_buttonBackgroundColor.setRgb(attri->getAttriValue("backgroundColor").toInt());
+    setBackgroundColor(m_buttonBackgroundColor);
     PanelWidgetBase::loadCfg(attri);
 }
 
@@ -76,13 +80,8 @@ void Button::setFont(const QFont &font)
 void Button::setBackgroundColor(const QColor &backgroundColor)
 {
     auto qss=tr("background-color:%1;").arg(color2rgb(backgroundColor,"rgba"));
-    sabug<<"qss:"<<qss;
-    ui->pushButton->setStyleSheet(qss);
-//    auto palette=ui->pushButton->palette();
-//    palette.setColor(QPalette::ButtonText,backgroundColor);
-//    ui->pushButton->setPalette(palette);
+    ui->frame->setStyleSheet(qss);
     m_buttonBackgroundColor=backgroundColor;
-    ui->pushButton->update();
 }
 
 void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -90,7 +89,7 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
     editor->editFont("Font",ui->pushButton->font());
-    //editor->editColor("Background Color",m_buttonBackgroundColor);
+    editor->editColor("Background Color",m_buttonBackgroundColor);
     editor->editInt(tr("Pressed Value"),m_pressedValue,1);
     editor->editInt(tr("Released Value"),m_releasedValue,1);
 }
@@ -132,7 +131,6 @@ bool Button::eventFilter(QObject *watched, QEvent *event)
 
 void Button::on_pushButton_pressed()
 {
-    sabug;
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_pressedValue,10)) ;
@@ -141,7 +139,6 @@ void Button::on_pushButton_pressed()
 
 void Button::on_pushButton_released()
 {
-    sabug;
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue,10)) ;
