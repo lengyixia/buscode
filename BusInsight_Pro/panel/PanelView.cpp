@@ -387,6 +387,9 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
                 sig->encode((uint8_t*)pmsg->getMessageRef().data(),rawValue);
                 //为了刷新对应的界面
                 emit AppSingleton<ProjectObject>::instance().updateMsgModel(pmsg,true);
+
+                if(m_running)
+                    pmsg->setEnable(true);
             }
         }
     }else if(m_type == msgType::FlexMsg)
@@ -423,6 +426,11 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
                 QByteArray ba = (*msg)->getMessage();
                 sig->encode((quint8*)ba.data(),rawValue);
                 (*msg)->setMessage(ba);
+                if(m_running)
+                {
+                    (*msg)->setEnable(true);
+                }
+
                 break;
             }
         }
@@ -595,6 +603,7 @@ void PanelView::startTimer(bool enable)
 {
     if(enable)
     {
+        isStartClock = false;
         m_running = true;
         bool hasTimer = false;
         m_timer.start();
@@ -608,6 +617,10 @@ void PanelView::startTimer(bool enable)
                 {
                     if(ClockType::Timing == clockItem->getType())
                     {
+                        if(clockItem->getTimingType() == TimingType::StartAct)
+                        {
+                            isStartClock = true;
+                        }
                         clockItem->startFunc();
                         hasTimer = true;
                     }
@@ -618,7 +631,7 @@ void PanelView::startTimer(bool enable)
                 }
             }
         }
-        if(!hasTimer)
+        if(!hasTimer || !isStartClock)
         {
             if(m_type == msgType::canMsg)
                 m_configWidget->penelEnable();

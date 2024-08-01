@@ -172,14 +172,14 @@ void Clock::setmode(const int &mode)
     {
     case (int)ClockType::SystemTime :
     {
-        ui->label->setText(tr("Current time Mode"));
+        ui->label->setText("Current time Mode");
         clockType = ClockType::SystemTime;
         startCurrentTime(1000);
         break;
     }
     case (int)ClockType::TimerNumber :
     {
-        ui->label->setText(tr("Timer Mode"));
+        ui->label->setText("Timer Mode");
         clockType = ClockType::TimerNumber;
         if(timeCureent->isActive())
             timeCureent->stop();
@@ -190,7 +190,7 @@ void Clock::setmode(const int &mode)
     }
     case (int)ClockType::Timing :
     {
-        ui->label->setText(tr("Timing Mode"));
+        ui->label->setText("Timing Mode");
         clockType = ClockType::Timing;
         timedelayStart();
         break;
@@ -247,11 +247,13 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->editEnum(tr("Timer Mode"),tr("CurrentTime"),m_TimeModeMap);
         editor->editEnum(tr("Time Format"),tr("Full format time"),m_TimeFormatMap);
         editor->editEnum(tr("Appearance Format"),tr("Show Dot"),m_TimeFormat2Map);
+        ui->label->setText(tr("Current time"));
 
     }else if(clockType == ClockType::TimerNumber)
     {
         //可以设置计时器步长,单位等
         editor->editEnum(tr("Timer Mode"),tr("Timer"),m_TimeModeMap);
+        ui->label->setText(tr("Timer"));
 
     }else if(clockType == ClockType::Timing)
     {
@@ -269,6 +271,7 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
         }
         editor->editEnum(tr("Timing Mode"),timing,TimingMode);
         editor->editInt(tr("Time"),m_DelayTimeStart,singleStep);
+        ui->label->setText(timing);
     }
 }
 
