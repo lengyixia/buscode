@@ -62,11 +62,32 @@ void Thermometer::updateValue(double tmp)
     ui->widget->setValue(tmp);
 }
 
+void Thermometer::setminValue(const int minValue)
+{
+    ui->widget->setMinValue(minValue);
+}
+
+void Thermometer::setmaxValue(const int maxValue)
+{
+    ui->widget->setMaxValue(maxValue);
+}
+
+void Thermometer::addPropToEditor(PanelPropertyEditorDialog *editor)
+{
+    PanelWidgetBase::addPropToEditor(editor);
+    editor->insertSplitLine(tr("Module Setting"));
+    if(!m_sig.m_sigName.isEmpty())
+    {
+        editor->editInt(tr("Min Value"),ui->widget->getMinValue(),1);
+        editor->editInt(tr("Max Value"),ui->widget->getMaxValue(),1);
+    }
+
+}
 void Thermometer::updateAppearanceBySignal(const signalInfo &signal)
 {
     Q_UNUSED(signal)
-    if(!m_sig.m_sigName.isEmpty())
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+//    if(!m_sig.m_sigName.isEmpty())
+//        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
 
 void Thermometer::setvalue(const SigValueInfo &value)

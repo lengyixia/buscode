@@ -163,6 +163,7 @@ public:
     QSize sizeHint()                const;
     QSize minimumSizeHint()         const;
 
+
 public Q_SLOTS:
     //设置最大最小值-范围值
     void setRange(double minValue, double maxValue);
