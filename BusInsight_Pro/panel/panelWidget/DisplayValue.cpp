@@ -14,12 +14,9 @@ DisplayValue::DisplayValue(QWidget *parent) :
     setText(name);
     setModuleType(ItemType::DisplayValue,signalType::signalAll,component::Display);
     ui->label->setCursor(Qt::ArrowCursor);
-    ui->label->setWordWrap(true);
-    //    ui->label->adjustSize();
-    //    ui->label->setContentsMargins(0,0,0,0);
-    //    ui->label->setMinimumSize(0,0);
-    //    this->setMinimumSize(0,0);
-
+        ui->label->setWordWrap(true);
+    ui->label_text->setCursor(Qt::ArrowCursor);
+    ui->label_unit->setCursor(Qt::ArrowCursor);
 }
 
 DisplayValue::~DisplayValue()

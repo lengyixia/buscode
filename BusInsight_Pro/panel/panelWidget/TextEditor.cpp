@@ -19,6 +19,7 @@ TextEditor::TextEditor(QWidget *parent) :
     ui->label->setWordWrap(true);
     setModuleType(ItemType::TextEditor,signalType::noSiganl,component::Display);
     ui->textEdit->setStyleSheet("#"+ui->textEdit->objectName()+tr("{background-color:rgb(255,255,255);}"));
+    ui->label->setCursor(Qt::ArrowCursor);
 }
 
 TextEditor::~TextEditor()

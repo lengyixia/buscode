@@ -22,6 +22,9 @@ Picture::Picture(QWidget *parent) :
     setModuleType(ItemType::Picture,signalType::noSiganl,component::nothing);
 
     ui->label->setScaledContents(true);//保证比例
+    ui->label->setCursor(Qt::ArrowCursor);
+    QTimer::singleShot(50,[&](){raise();});
+     QTimer::singleShot(100,[&](){lower();});
     //ui->groupBox->setTitle(getText());
 }
 
@@ -112,5 +115,11 @@ void Picture::updateAppearanceBySignal(const signalInfo &signal)
     Q_UNUSED(signal)
 //    if(!m_sig.m_sigName.isEmpty())
 //        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+}
+
+void Picture::mouseReleaseEvent(QMouseEvent *event)
+{
+    lower();//picture在底层
+    return PanelWidgetBase::mouseReleaseEvent(event);
 }
 

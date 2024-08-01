@@ -24,6 +24,8 @@ Lcd::Lcd(QWidget *parent) :
     //ui->groupBox->setTitle(getText());
 
     ui->lcdNumber->setDigitCount(9);
+    ui->label->setCursor(Qt::ArrowCursor);
+    ui->lcdNumber->setCursor(Qt::ArrowCursor);
 }
 
 void Lcd::setText(const QString &text)

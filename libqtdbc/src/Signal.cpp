@@ -385,11 +385,12 @@ double Signal::minimumRawValue() const
     switch (valueType) {
     	case ValueType::Unsigned:
     	case ValueType::Signed:
-        	if (valueType == ValueType::Signed) {
-                minimumRawValue = -(2<<(bitSize-2));
-        	} else {
-            	minimumRawValue = 0.0;
-        	}
+//        	if (valueType == ValueType::Signed) {
+//                minimumRawValue = -(2<<(bitSize-2));
+//                minimumRawValue = -(1<<(bitSize-1));
+//        	} else {
+//            	minimumRawValue = 0.0;
+//        	}
         	break;
 
     	case ValueType::SPFloat:
