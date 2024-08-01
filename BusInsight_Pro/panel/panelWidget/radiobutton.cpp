@@ -217,19 +217,20 @@ QList<QRadioButton*> RadioButton::SetRadio(const int &number)
 {
     QList<QRadioButton*> madd;
     int sz=m_radioButtons.size();
-//    QLayout *layout= ui->groupBox->layout();
+    //    QLayout *layout= ui->groupBox->layout();
     QWidget *internalWidget = ui->scrollArea->widget();
-        if (!internalWidget) {
-            internalWidget = new QWidget;
-            QVBoxLayout *layout = new QVBoxLayout(internalWidget);
-            ui->scrollArea->setWidget(internalWidget);
-            ui->scrollArea->setWidgetResizable(true); // 可选，根据需求设置
-        }
+
+    if (!internalWidget) {
+        internalWidget = new QWidget;
+        QVBoxLayout *layout = new QVBoxLayout(internalWidget);
+        ui->scrollArea->setWidget(internalWidget);
+        ui->scrollArea->setWidgetResizable(true); // 可选，根据需求设置
+    }
 
 
     while(sz>number)
     {
-        auto p=m_radioButtons.takeLast();  
+        auto p=m_radioButtons.takeLast();
         auto layout = internalWidget->layout();
         layout->removeWidget(p);
         p->deleteLater();
@@ -238,23 +239,23 @@ QList<QRadioButton*> RadioButton::SetRadio(const int &number)
 
     while(sz<number)
     {
-       auto *button = new QRadioButton(QString("RadioButton %1").arg(sz+1), ui->scrollAreaWidgetContents_2); // 设置
-       auto layout = internalWidget->layout();
-//       layout->addWidget(ui->radioButton);
-       layout->addWidget(button); // 将按钮添加到布局中
-       m_buttonGroup->addButton(button, sz+1); // 将按钮添加到按钮组中
-       m_radioButtons.append(button);
-       sz=m_radioButtons.size();
-       connect(button,&QRadioButton::clicked,[=](){
-              auto value=button->property("value").toInt();
-              if(!m_sig.m_sigName.isEmpty())
-              {
-                  emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(value,10)) ;
-                  sabug<<value;
-              }
-       });
-       madd<<button;
-   }
+        auto *button = new QRadioButton(QString("RadioButton %1").arg(sz+1), ui->scrollAreaWidgetContents_2); // 设置
+        auto layout = internalWidget->layout();
+        //       layout->addWidget(ui->radioButton);
+        layout->addWidget(button); // 将按钮添加到布局中
+        m_buttonGroup->addButton(button, sz+1); // 将按钮添加到按钮组中
+        m_radioButtons.append(button);
+        sz=m_radioButtons.size();
+        connect(button,&QRadioButton::clicked,[=](){
+            auto value=button->property("value").toInt();
+            if(!m_sig.m_sigName.isEmpty())
+            {
+                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(value,10)) ;
+                sabug<<value;
+            }
+        });
+        madd<<button;
+    }
     ui->scrollAreaWidgetContents_2->layout()->update();
     return madd;
 }
