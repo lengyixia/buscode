@@ -110,7 +110,7 @@ void Picture::pictureshow(const QString &path)
 void Picture::updateAppearanceBySignal(const signalInfo &signal)
 {
     Q_UNUSED(signal)
-    if(!m_sig.m_sigName.isEmpty())
-        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+//    if(!m_sig.m_sigName.isEmpty())
+//        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
 

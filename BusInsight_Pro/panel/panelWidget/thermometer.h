@@ -9,7 +9,8 @@ class Thermometer;
 class Thermometer : public PanelWidgetBase
 {
     Q_OBJECT
-
+    Q_PROPERTY(int MinValue WRITE setminValue)
+    Q_PROPERTY(int MaxValue WRITE setmaxValue)
 
 
 
@@ -24,11 +25,13 @@ public:
 private slots:
     void initForm();
     void updateValue(double tmp);
-
+    void setminValue(const int minValue);
+    void setmaxValue(const int maxValue);
 
 private:
     Ui::Thermometer *ui;
     static int sm_widgetCount;
+    void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     //    void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     void setvalue(const SigValueInfo& value) override;
