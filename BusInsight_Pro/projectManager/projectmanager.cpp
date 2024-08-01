@@ -92,8 +92,16 @@ bool ProjectManager::loadConfigFromFile(const QString &path)
         return false;
     }
 
-    if(!doc.setContent(&file))
+//    if(!doc.setContent(&file))
+//    {
+//        file.close();
+//        return false;
+//    }
+    QString errorMsg;
+    int errorLine, errorColumn;
+    if (!doc.setContent(&file, &errorMsg, &errorLine, &errorColumn))
     {
+        qDebug() << "Error parsing XML at line" << errorLine << "column" << errorColumn << ":" << errorMsg;
         file.close();
         return false;
     }

@@ -97,6 +97,8 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
                     static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::openPanelSiganelSelect);
             connect(m_editor, &PanelPropertyEditorDialog::refresh,
                     static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::refreshEdit); //快捷刷新属性编辑框（jyq）
+            connect(m_editor, &PanelPropertyEditorDialog::colorChanged,
+                    static_cast<PanelWidgetBase*>(this), &PanelWidgetBase::colorChanged); //快捷刷新属性编辑框（jyq）
         }
 
         addPropToEditor(m_editor);

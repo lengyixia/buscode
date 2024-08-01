@@ -68,6 +68,7 @@ public slots:
 
 private slots:
     void refreshEdit(){addPropToEditor((PanelPropertyEditorDialog *)sender());}
+    virtual void colorChanged(const QString &propertyName, const QColor &newColor){};
 
 private:
     //property data
