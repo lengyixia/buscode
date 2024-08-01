@@ -23,6 +23,8 @@ GroupBox::GroupBox(QWidget *parent) :
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::GroupBox,signalType::signalGroup,component::SendData);
+    ui->label->setCursor(Qt::ArrowCursor);
+    ui->scrollArea->setCursor(Qt::ArrowCursor);
 }
 
 GroupBox::~GroupBox()

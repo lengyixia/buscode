@@ -32,7 +32,8 @@ Clock::Clock(QWidget *parent) :
 
     //默认显示为当前时间模式
     startCurrentTime(1000);
-
+    ui->label->setCursor(Qt::ArrowCursor);
+    ui->label_timer->setCursor(Qt::ArrowCursor);
 //    ui->label_timer->setScaledContents(true);//保证比例
 //    ui->label->setScaledContents(true);
 }

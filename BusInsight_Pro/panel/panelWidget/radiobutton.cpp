@@ -14,6 +14,7 @@ RadioButton::RadioButton(QWidget *parent) :
     setText(name);
 
     ui->radioButton->setCursor(Qt::ArrowCursor);
+    ui->scrollArea->setCursor(Qt::ArrowCursor);
     setModuleName(name);
     setModuleType(ItemType::RadioButton,signalType::signalAll,component::SendData);
 

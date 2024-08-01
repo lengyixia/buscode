@@ -272,19 +272,22 @@ void PanelPropertyEditorDialog::editCheck(const QString &propName, const QString
 
     //第二列
     auto checkvalue=new QComboBox(ui->tableWidget);
+    sabug<<"传过来的map是?:"<<map;
+    sabug<<"对应的value?:"<<value;
     for(int i=0;i<map.size();i++)
     {
         QString item=map.at(i);
           int endIndex = item.indexOf(']');
           // 提取数字部分（包括'['但不包括']'）
           QString numberPart = item.mid(1, endIndex - 1);
+          sabug<<"数字部分是？："<<numberPart;
       checkvalue->addItem(map.at(i),numberPart.toInt());
     }
     checkvalue->setCurrentText(value);
     connect(checkvalue, QOverload<int>::of(&QComboBox::currentIndexChanged), [=](int curIndex)
     {
-//        auto tmp=propName;
-        mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),curIndex);
+        int userDataValue = checkvalue->itemData(curIndex).toInt();
+        mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),userDataValue);
     });
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,checkvalue);
 }

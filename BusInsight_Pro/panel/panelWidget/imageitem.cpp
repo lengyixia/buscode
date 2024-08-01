@@ -14,6 +14,7 @@ ImageItem::ImageItem(QWidget *parent) :
     setModuleType(ItemType::ImageItem,signalType::signalDiscrete,component::nothing);
 
     ui->label->setScaledContents(true);//保证比例
+    ui->label->setCursor(Qt::ArrowCursor);
 }
 
 void ImageItem::setText(const QString &text)
