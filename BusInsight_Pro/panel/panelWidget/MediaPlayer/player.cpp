@@ -221,8 +221,7 @@ Player::Player(QWidget *parent)
     setMinimumHeight(50);
     setWidth(330);
     setHeight(200);
-    QTimer::singleShot(50,[&](){lower();});//创建就是最上层
-    QTimer::singleShot(100,[&](){raise();});//创建就是最上层
+
 }
 
 Player::~Player()

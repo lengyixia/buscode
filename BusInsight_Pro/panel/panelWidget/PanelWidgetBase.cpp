@@ -74,13 +74,11 @@ void PanelWidgetBase::leaveEvent(QEvent *event)
 
 void PanelWidgetBase::resizeEvent(QResizeEvent *event)
 {
-    sabug<<rectRightBottom<<rectRight<<rectBottom;
     int width = this->width();
     int height = this->height();
     rectRightBottom = QRectF(width - pointSize, height - pointSize, pointSize, pointSize);
     rectRight = QRectF(width - pointSize, 0, pointSize, height-pointSize);
     rectBottom = QRectF(0, height - pointSize, width-pointSize, pointSize);
-    sabug<<rectRightBottom<<rectRight<<rectBottom;
     return QFrame::resizeEvent(event);
 }
 
@@ -134,20 +132,46 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     auto& list=view->getModuleUnderCursor();
     if(!list.isEmpty())
        menu.addSeparator();
-    for(auto item:list)
+    int maxZValue{m_zValue};
+    int minZValue{0};
+    for(auto &moduleItem:view->getAllModule())
     {
-        menu.addAction(QString("Bring To Front %1").arg(item->objectName()),[=]()
+        auto curItemZValue{moduleItem->zValue()};
+        if(curItemZValue>maxZValue)
         {
-           item->raise();
-        });
-
+            maxZValue=curItemZValue;
+        }
+        if(curItemZValue<minZValue)
+        {
+            minZValue=curItemZValue;
+        }
     }
 
     for(auto item:list)
     {
-        menu.addAction(QString("Send To Back %1").arg(item->objectName()),[=]()
+        if(item->zValue()>maxZValue)
+        {
+            maxZValue=item->zValue();
+        }
+        menu.addAction(QString("Put %1 To Front").arg(item->objectName()),[=]()
+        {
+           item->raise();
+           item->setZValue(maxZValue+1);
+        });
+
+    }
+
+
+    for(auto item:list)
+    {
+        if(item->zValue()<maxZValue)
+        {
+            maxZValue=item->zValue();
+        }
+        menu.addAction(QString("Put %1 To Back").arg(item->objectName()),[=]()
         {
            item->lower();
+           item->setZValue(minZValue-1);
         });
     }
     //=========================
@@ -314,6 +338,11 @@ void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal,const QString &
     setvalue(modifiableSignal);
 }
 
+bool PanelWidgetBase::zValueLessThan(const PanelWidgetBase *left, const PanelWidgetBase *right)
+{
+    return left->zValue()<right->zValue();
+}
+
 void PanelWidgetBase::openPanelSiganelSelect()
 {
     DbDisplayDialog::ChannelFlag flag;
@@ -470,20 +499,17 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         lastPos = event->pos();
 
         //判断按下的手柄的区域位置
-        sabug<<"lastPos:"<<lastPos;
+
         if(rectRightBottom.contains(lastPos))
         {
-            sabug<<"rectRightBottom"<<rectRightBottom;
             pressedRightBottom = true;
         }
         else if (rectRight.contains(lastPos))
         {
-            sabug<<"rectRight"<<rectRight;
             pressedRight = true;
         }
         else if (rectBottom.contains(lastPos))
         {
-            sabug<<"rectBottom"<<rectBottom;
             pressedBottom = true;
         }
         else
