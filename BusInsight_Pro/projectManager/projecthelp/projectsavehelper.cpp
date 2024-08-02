@@ -766,8 +766,10 @@ void ProjectSaveHelper::savePanelWindow()
         auto list = m_panelList[i]->getAllPanelItem();
         if(list.isEmpty())
             return;
+        std::sort(list.begin(),list.end(),PanelWidgetBase::zValueLessThan);
         for(int j =0;j<list.size();++j)
         {
+            qDebug()<<list.at(j)->objectName()<<list.at(j)->zValue();
             auto &&sig=list.at(j);
             auto child=pageArray->addChild(sig->getModuleName());
             sig->saveCfg(child);

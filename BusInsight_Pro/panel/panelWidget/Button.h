@@ -39,11 +39,13 @@ public:
 public slots:
     void setPressedValue(const int &pressedValue)
     {
+        qDebug()<<"pressedValue:"<<pressedValue;
         m_pressedValue = pressedValue;
     }
 
     void setReleasedValue(const int &releasedValue)
     {
+        qDebug()<<"releasedValue:"<<releasedValue;
         m_releasedValue = releasedValue;
     }
 

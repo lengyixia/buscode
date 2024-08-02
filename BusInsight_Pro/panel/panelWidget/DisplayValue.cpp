@@ -14,7 +14,7 @@ DisplayValue::DisplayValue(QWidget *parent) :
     setText(name);
     setModuleType(ItemType::DisplayValue,signalType::signalAll,component::Display);
     ui->label->setCursor(Qt::ArrowCursor);
-        ui->label->setWordWrap(true);
+    ui->label->setWordWrap(true);
     ui->label_text->setCursor(Qt::ArrowCursor);
     ui->label_unit->setCursor(Qt::ArrowCursor);
 }
@@ -143,8 +143,20 @@ void DisplayValue::updateAppearanceBySignal(const signalInfo &signal)
 {
     setText(signal.m_sigName);
     ui->label_text->setText(signal.m_sigName);
-    ui->label->setText(QString::number(signal.defaultValue,'f',m_decimalPointNum));
     ui->label_unit->setText(signal.m_unit);
+    if(m_sig.type==signalType::signalDiscrete)
+    {
+        m_signalValueListMap=splitSignalValueList(m_sig.m_valueList);
+        ui->label->setText(m_signalValueListMap->value((qRound(signal.defaultValue))));
+    }
+    else
+    {
+        if( m_signalValueListMap!=nullptr)
+        {
+            m_signalValueListMap.clear();
+        }
+        ui->label->setText(QString::number(signal.defaultValue,'f',m_decimalPointNum));
+    }
 }
 
 void DisplayValue::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -160,7 +172,15 @@ void DisplayValue::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void DisplayValue::setvalue(const SigValueInfo &value)
 {
-     ui->label->setText(QString::number(value.phyValue,'f',m_decimalPointNum));
+    if(m_sig.type==signalType::signalDiscrete&&m_signalValueListMap!=nullptr)
+    {
+        ui->label->setText(m_signalValueListMap->value((qRound(value.phyValue))));
+    }
+    else
+    {
+        ui->label->setText(QString::number(value.phyValue,'f',m_decimalPointNum));
+    }
+
     //setLabelText(value.phyValue);
 }
 

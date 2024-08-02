@@ -16,6 +16,7 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     setMouseTracking(true);
     QTimer::singleShot(1,[&](){setFrameWidth(m_leaveBorderWidth);});
     setContextMenuPolicy(Qt::DefaultContextMenu);
+    resize(size());//手动启动resizeEvent
 //    auto font=this->font();
 //    font.setPixelSize(40);
 //    this->setFont(font);
@@ -131,11 +132,46 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     auto& list=view->getModuleUnderCursor();
     if(!list.isEmpty())
        menu.addSeparator();
+    int maxZValue{m_zValue};
+    int minZValue{0};
+    for(auto &moduleItem:view->getAllModule())
+    {
+        auto curItemZValue{moduleItem->zValue()};
+        if(curItemZValue>maxZValue)
+        {
+            maxZValue=curItemZValue;
+        }
+        if(curItemZValue<minZValue)
+        {
+            minZValue=curItemZValue;
+        }
+    }
+
     for(auto item:list)
     {
-        menu.addAction(QString("select %1").arg(item->objectName()),[=]()
+        if(item->zValue()>maxZValue)
+        {
+            maxZValue=item->zValue();
+        }
+        menu.addAction(QString("Put %1 To Front").arg(item->objectName()),[=]()
         {
            item->raise();
+           item->setZValue(maxZValue+1);
+        });
+
+    }
+
+
+    for(auto item:list)
+    {
+        if(item->zValue()<maxZValue)
+        {
+            maxZValue=item->zValue();
+        }
+        menu.addAction(QString("Put %1 To Back").arg(item->objectName()),[=]()
+        {
+           item->lower();
+           item->setZValue(minZValue-1);
         });
     }
     //=========================
@@ -302,6 +338,11 @@ void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal,const QString &
     setvalue(modifiableSignal);
 }
 
+bool PanelWidgetBase::zValueLessThan(const PanelWidgetBase *left, const PanelWidgetBase *right)
+{
+    return left->zValue()<right->zValue();
+}
+
 void PanelWidgetBase::openPanelSiganelSelect()
 {
     DbDisplayDialog::ChannelFlag flag;
@@ -447,7 +488,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
 {
     if(m_isRunningMode)
         return;
-    raise();//被点击的部件在在上层
+    //raise();//被点击的部件在在上层
     if (event->button() == Qt::LeftButton)
     {
         //记住当前控件坐标和宽高以及鼠标按下的坐标
@@ -458,6 +499,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         lastPos = event->pos();
 
         //判断按下的手柄的区域位置
+
         if(rectRightBottom.contains(lastPos))
         {
             pressedRightBottom = true;

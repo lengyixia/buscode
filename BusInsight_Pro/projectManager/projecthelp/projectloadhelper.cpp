@@ -538,6 +538,7 @@ void ProjectLoadHelper::loadPanelWindow()
         {
             auto& atti=child.second.get()->getAttriMap();
             auto module=canPanel->getPanelView()->addModuleToScene(atti.value("itemType").toInt());
+            canPanel->getPanelView()->setModuleZValue(module);
             module->loadCfg(child.second);
         }
     }

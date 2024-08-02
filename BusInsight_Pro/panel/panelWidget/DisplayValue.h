@@ -50,6 +50,7 @@ private:
     QColor m_backgroundColor=QColor(Qt::black);
     int m_rotationAngle=0;
     int m_decimalPointNum=1;
+    QSharedPointer<QMap<int,QString>> m_signalValueListMap{nullptr};
     void updateLabel();
     void updateAppearanceBySignal(const signalInfo &signal) override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;

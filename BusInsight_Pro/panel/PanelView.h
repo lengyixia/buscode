@@ -23,6 +23,7 @@ public:
     void processSignal(const signalInfo &sigInfo, PanelWidgetBase* item);
     void setMsgtype(msgType type);
     const QList<PanelWidgetBase*>& getModuleUnderCursor();
+    void setModuleZValue(PanelWidgetBase *module);
 
 
 public slots:
@@ -62,6 +63,7 @@ private:
     QPointer<PanelWidgetBase> m_lastNewItem=nullptr;
     //QGraphicsItem *getReleaseItemAtClick(QMouseEvent *event);
     QList<PanelWidgetBase*> m_moduleList;
+    std::list<int> m_list;
     bool m_isDragEnter=false;
     bool m_isCtrlPressed=false;
 

@@ -260,6 +260,7 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         return nullptr;
     }
     }
+
 }
 
 void PanelView::processCachedData()
@@ -322,8 +323,13 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
         return;
     }
     m_isDragEnter=true;
-
     auto item=addModuleToScene(moduleType);
+    setModuleZValue(item);
+    if(item->getItemType()==ItemType::MediaPlayer)
+    {
+        QTimer::singleShot(50,[&](){lower();});//创建就是最上层
+        QTimer::singleShot(100,[&](){raise();});//创建就是最上层
+    }
     if(item)
     {
         item->installEventFilter(this);
@@ -924,6 +930,19 @@ void PanelView::setMsgtype(msgType type)
 const QList<PanelWidgetBase *> &PanelView::getModuleUnderCursor()
 {
     return moduleUnderCursor;
+}
+
+void PanelView::setModuleZValue(PanelWidgetBase *module)
+{
+    int maxZValue{0};
+    for(auto &item:m_moduleList)
+    {
+        if(item->zValue()>maxZValue)
+        {
+            maxZValue=item->zValue();
+        }
+    }
+    module->setZValue(maxZValue+1);
 }
 
 void PanelView::initConnect(PanelWidgetBase *widget)
