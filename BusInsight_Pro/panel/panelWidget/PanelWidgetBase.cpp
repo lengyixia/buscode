@@ -137,6 +137,11 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         {
            item->raise();
         });
+
+    }
+
+    for(auto item:list)
+    {
         menu.addAction(QString("Send To Back %1").arg(item->objectName()),[=]()
         {
            item->lower();
