@@ -215,7 +215,8 @@ s 5   47 46 45 44 43 42 41 40
                  * if so we need to also set every bit higher in the result int too.
                  * This leads to the below two lines that are nasty. Here's the theory behind that...
                  * If the value is signed and the highest bit is set then it is negative. To create
-                 * a negative value out of this even though the variable result is 64 bit we have to
+                 * a negative value
+                 * out of this even though the variable result is 64 bit we have to
                  * run 1's all of the way up to bit 63 in result. -1 is all ones for whatever size integer
                  * you have. So, it's 64 1's in this case.
                  * signedMask is done this way:
