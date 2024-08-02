@@ -738,6 +738,7 @@ void Gauge::setTitleColor(const QColor &titleColor)
 {
     if (this->titleColor != titleColor) {
         this->titleColor = titleColor;
+        m_unitColor=titleColor;
         this->update();
     }
 }
