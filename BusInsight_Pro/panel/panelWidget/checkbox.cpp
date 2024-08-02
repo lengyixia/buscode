@@ -96,14 +96,14 @@ void CheckBox::updateAppearanceBySignal(const signalInfo &signal)
 
 void CheckBox::customInstallFilter(bool install)
 {
-    if(install)
-    {
-        ui->checkBox->installEventFilter(this);
-    }
-    else
-    {
-        ui->checkBox->removeEventFilter(this);
-    }
+//    if(install)
+//    {
+//        ui->checkBox->installEventFilter(this);
+//    }
+//    else
+//    {
+//        ui->checkBox->removeEventFilter(this);
+//    }
 }
 
 
