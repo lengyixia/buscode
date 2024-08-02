@@ -37,9 +37,10 @@ void Button::setText(const QString &text)
 void Button::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->pushButton->palette();
-    palette.setColor(QPalette::ButtonText,color);
-    ui->pushButton->setPalette(palette);
+    ui->pushButton->setStyleSheet(tr("border:none;background-color:transparent;color:%1;").arg(color2rgb(color)));
+//    auto palette=ui->pushButton->palette();
+//    palette.setColor(QPalette::ButtonText,color);
+//    ui->pushButton->setPalette(palette);
 }
 
 void Button::loadCfg(const PAttriArray &attri)

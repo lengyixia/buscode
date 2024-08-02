@@ -2,13 +2,15 @@
 #include"lasaLog.h"
 #include"panelsiganaldisplaydialog.h"
 #include"xmodule.h"
+#include "PanelView.h"
 #include<QDebug>
 #include<QMouseEvent>
 #include<QMenu>
 #include<QGraphicsScene>
 #include<QScreen>
 #include<QApplication>
-#include "PanelView.h"
+#include<QDesktopWidget>
+
 
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
@@ -113,7 +115,6 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     {
         ButtonNames btnNames;
         btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
-
         auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the selected module. Please operate with caution."),btnNames);
         if(ret == ButtonValue::Yes){
             emit sigRemoveItem(this);
@@ -407,17 +408,17 @@ void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
     auto cursorPosOnThis{mapFromGlobal(editorPos)};
     editorPos.rx()=editorPos.x()-cursorPosOnThis.x()+width();
     editorPos.ry()=editorPos.y()-cursorPosOnThis.y();
-    auto curScreen{QApplication::screenAt(QCursor::pos())};
-    auto curScreenHalfHeight{curScreen->geometry().height()*(2.0/3)};
-    if(mapToGlobal(editorPos).y()>curScreenHalfHeight)
-    {
-        editorPos.setY(editorPos.y()-editor->height());
-    }
-    if(editorPos.y()<0||(editorPos.y()+editor->height())>curScreen->geometry().height())
+    //auto curScreen{QApplication::screenAt(editorPos)->a};
+    auto screecSize{QApplication::screenAt(editorPos)->availableSize()};
+    if(editorPos.y()<0)
     {
         editorPos.setY(0);
     }
-    if((editorPos.x()+editor->width())>curScreen->geometry().width())
+    if(((editorPos.y()+editor->height())>screecSize.height())&&(editor->height()<screecSize.height()))
+    {
+        editorPos.setY(screecSize.height()-editor->height()-40);
+    }
+    if((editorPos.x()+editor->width())>screecSize.width())
     {
         editorPos.setX(editorPos.x()-editor->width()-width());
     }

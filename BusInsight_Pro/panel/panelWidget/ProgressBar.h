@@ -11,7 +11,7 @@ class ProgressBar;
 class ProgressBar : public PanelWidgetBase
 {
     Q_OBJECT
-    Q_PROPERTY(int ValuePos READ getValuePos WRITE setValuePos)
+    Q_PROPERTY(int CurrentValue WRITE setCurrentValue)
     Q_PROPERTY(int Orientation READ getOrientation WRITE setOrientation)
     Q_PROPERTY(int Format READ getFormat WRITE setFormat)
     Q_PROPERTY(QColor IndicatorColor READ getIndicatorColor WRITE setIndicatorColor)
@@ -33,6 +33,10 @@ public:
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
 
+public slots:
+    void setCurrentValue(const int &currentValue);
+
+
 private:
     Ui::ProgressBar *ui;
     static int sm_widgetCount;
@@ -40,7 +44,6 @@ private:
     QColor m_indicatorColor=Qt::green;
     QPoint m_mousePoint;     // 鼠标当前位置点
     bool m_isMousePress;     // 鼠标是否按下
-    float m_pi=3.1415926;
     int m_orientation=0;
     QMap<QString,int> m_formatMap={{tr("Percent"),0},{tr("Value"),2}};
     QMap<QString,int> m_orientationMap={{tr("Horizontal"),0},{tr("Vertical"),1}};
@@ -48,5 +51,6 @@ private:
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void setvalue(const SigValueInfo& value) override;
+
 };
 
