@@ -13,21 +13,24 @@ CheckBox::CheckBox(QWidget *parent) :
     setText(name);
     setModuleType(ItemType::CheckBox,signalType::signalAll,component::SendData);
     ui->checkBox->setCursor(Qt::ArrowCursor);
+    ui->label->setCursor(Qt::ArrowCursor);
     connect(ui->checkBox,&QCheckBox::stateChanged,this,&CheckBox::CheckBoxState);
+    setMouseTracking(true);
+
 }
 
 void CheckBox::setText(const QString &text)
 {
-    ui->checkBox->setText(text);
+    ui->label->setText(text);
     PanelWidgetBase::setText(text);
 }
 
 void CheckBox::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->checkBox->palette();
+    auto palette=ui->label->palette();
     palette.setColor(QPalette::WindowText,color);
-    ui->checkBox->setPalette(palette);
+    ui->label->setPalette(palette);
 }
 
 void CheckBox::loadCfg(const PAttriArray &attri)
@@ -78,17 +81,17 @@ void CheckBox::updateAppearanceBySignal(const signalInfo &signal)
     if(m_type==1)
     {
         for(int i =0;i<m_map.size();i++)
-    {
-        QString item=m_map.at(i);
-        int endIndex = item.indexOf(']');
-        if (endIndex != -1)
         {
-            // 提取数字部分（包括'['但不包括']'）
-            QString numberPart = item.mid(1, endIndex - 1);
-            CheckMap[numberPart.toInt()]=item;
+            QString item=m_map.at(i);
+            int endIndex = item.indexOf(']');
+            if (endIndex != -1)
+            {
+                // 提取数字部分（包括'['但不包括']'）
+                QString numberPart = item.mid(1, endIndex - 1);
+                CheckMap[numberPart.toInt()]=item;
+            }
         }
-    }
-    sabug<<"我的check:"<<CheckMap;
+        sabug<<"我的check:"<<CheckMap;
     }
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
@@ -98,11 +101,11 @@ void CheckBox::customInstallFilter(bool install)
 {
     if(install)
     {
-        ui->checkBox->installEventFilter(this);
+        ui->label->installEventFilter(this);
     }
     else
     {
-        ui->checkBox->removeEventFilter(this);
+        ui->label->removeEventFilter(this);
     }
 }
 
@@ -132,23 +135,24 @@ void CheckBox::CheckBoxState(int state)
 
 bool CheckBox::eventFilter(QObject *watched, QEvent *event)
 {
-    if(event->type()==QEvent::MouseButtonPress)
+    sabug<<"event:"<<event->type();
+
+    if(event->type()==QEvent::MouseButtonPress||event->type()==QEvent::MouseButtonDblClick)
     {
-        PanelWidgetBase::mousePressEvent((QMouseEvent*)event);
+        if(((QMouseEvent*)event)->button()==Qt::LeftButton)
+        {
+            if(ui->checkBox->isChecked())
+            {
+                ui->checkBox->setChecked(false);
+            }
+            else
+            {
+                ui->checkBox->setChecked(true);
+            }
+        }
+
     }
-    else if(event->type()==QEvent::MouseMove)
-    {
-        PanelWidgetBase::mouseMoveEvent((QMouseEvent*)event);
-    }
-    else if(event->type()==QEvent::MouseButtonRelease)
-    {
-        PanelWidgetBase::mouseReleaseEvent((QMouseEvent*)event);
-    }
-    else
-    {
-        watched->event(event);
-    }
-    return false;
+    return watched->event(event);
 }
 
 

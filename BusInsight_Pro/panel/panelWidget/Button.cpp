@@ -90,8 +90,29 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Module Setting"));
     editor->editFont("Font",ui->pushButton->font());
     editor->editColor("Background Color",m_buttonBackgroundColor);
-    editor->editInt(tr("Pressed Value"),m_pressedValue,1);
-    editor->editInt(tr("Released Value"),m_releasedValue,1);
+    if(m_sig.type==signalType::signalDiscrete)
+    {
+        if(!m_sig.m_valueList.isEmpty())
+        {
+            if(m_sig.m_valueList.length()==1)
+            {
+                editor->editCheck(tr("Pressed Value"),m_sig.m_valueList,m_sig.m_valueList.at(0));
+                editor->editCheck(tr("Released Value"),m_sig.m_valueList,m_sig.m_valueList.at(0));
+            }
+            else
+            {
+                editor->editCheck(tr("Pressed Value"),m_sig.m_valueList,m_sig.m_valueList.at(m_pressedValue));
+                editor->editCheck(tr("Released Value"),m_sig.m_valueList,m_sig.m_valueList.at(m_releasedValue));
+            }
+        }
+
+    }
+    else
+    {
+        editor->editInt(tr("Pressed Value"),m_pressedValue,1);
+        editor->editInt(tr("Released Value"),m_releasedValue,1);
+    }
+
 }
 
 void Button::customInstallFilter(bool install)
@@ -146,6 +167,8 @@ void Button::on_pushButton_released()
 
 void Button::updateAppearanceBySignal(const signalInfo &signal)
 {
+    m_pressedValue=1;
+    m_releasedValue=0;
     Q_UNUSED(signal)
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
