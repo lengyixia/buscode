@@ -53,6 +53,9 @@ public:
                 SapyfuncName = funcName;}
     void deleteSapyFuc(){isRegisterFuc = false;
                 SapyfuncName = "";}
+    int zValue()const {return m_zValue;};
+    void setZValue(const int &zValue){m_zValue=zValue;};
+    static bool zValueLessThan(const PanelWidgetBase *left,const PanelWidgetBase *right);
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -94,8 +97,8 @@ private:
     bool pressedBottom{false};             //鼠标按下下侧
     bool m_isMousePress=false;
     QPoint m_mousePoint{0,0};//鼠标当前位置点
+    int m_zValue{0};
     void setFrameWidth(int width);
-
     //sapy回调函数注册
     bool isRegisterFuc = false;
     QString SapyfuncName = "";
