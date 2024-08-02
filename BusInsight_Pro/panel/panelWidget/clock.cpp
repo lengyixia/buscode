@@ -241,7 +241,7 @@ void Clock::timedelayStart()
 void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("Settings"));
+    editor->insertSplitLine(tr("Module Setting"));
 
     if(clockType == ClockType::SystemTime)
     {

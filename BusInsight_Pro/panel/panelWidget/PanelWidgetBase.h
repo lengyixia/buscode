@@ -102,6 +102,7 @@ private:
     //sapy回调函数注册
     bool isRegisterFuc = false;
     QString SapyfuncName = "";
+    QPoint m_contextMenuPos{0,0};
     inline void resizeEditor(PanelPropertyEditorDialog * editor);
 
 protected:

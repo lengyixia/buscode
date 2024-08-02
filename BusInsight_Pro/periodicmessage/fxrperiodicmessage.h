@@ -14,7 +14,7 @@ enum class FxrMsgColumn
 
 enum class FxrSigColumn
 {
-    Name,RawValue,PhyValue,Unit,Comment,
+    Name,RawValue,PhyValue,PhyDescription,Unit,Comment,
 };
 
 class FxrPeriodicMessage

@@ -23,7 +23,7 @@ int CanSigModel::rowCount(const QModelIndex &parent) const
 
 int CanSigModel::columnCount(const QModelIndex &parent) const
 {
-    return 5;
+    return 6;
 }
 
 QVariant CanSigModel::data(const QModelIndex &index, int role) const
@@ -74,6 +74,12 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
                     return static_cast<quint64>(llround(r));
                 }
                 case CanSigColumn::PhyValue:
+                {
+                    double p = 0;
+                    it->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
+                    return p;
+                }
+                case CanSigColumn::PhyDescription:
                 {
                     double p = 0;
                     it->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
@@ -129,6 +135,11 @@ Qt::ItemFlags CanSigModel::flags(const QModelIndex &index) const
             flag &= (~Qt::ItemIsEditable);
             break;
         }
+        case CanSigColumn::PhyValue:
+        {
+            flag |= Qt::ItemIsEditable;
+            break;
+        }
         default:
         {
             break;
@@ -164,20 +175,11 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     }
     case CanSigColumn::PhyValue:
     {
-        QString valueStr = value.toString();
         bool ok = false;
-        double valueNum = valueStr.toDouble(&ok);
+        double valueNum = value.toDouble(&ok);
+        if(!ok) return false;
         double rawValue = 0;
-        if(ok)  //lineedit
-        {
-            rawValue = it->physicalToRawValue(valueNum);
-        }
-        else    //combobox
-        {
-            int i = value.toString().indexOf("]");
-            QString temp = value.toString().mid(i+1);
-            if(!it->getValueDescriptionValue(temp,rawValue)) return false;
-        }
+        rawValue = it->physicalToRawValue(valueNum);
         it->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),rawValue);
         emit dataChanged(index, index);
         return true;
@@ -246,7 +248,13 @@ void CanSigModel::fillHeaderModel(QStandardItemModel &headerModel)
     l.push_back(cell);
     rootItem->appendColumn(l);
     l.clear();
+
     cell = new QStandardItem(tr("Phy Value"));
+    l.push_back(cell);
+    rootItem->appendColumn(l);
+    l.clear();
+
+    cell = new QStandardItem(tr("Phy Value Description"));
     l.push_back(cell);
     rootItem->appendColumn(l);
     l.clear();

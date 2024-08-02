@@ -24,7 +24,7 @@ int FxrSigModel::rowCount(const QModelIndex &parent) const
 
 int FxrSigModel::columnCount(const QModelIndex &parent) const
 {
-    return 5;
+    return 6;
 }
 
 QVariant FxrSigModel::data(const QModelIndex &index, int role) const
@@ -72,6 +72,11 @@ QVariant FxrSigModel::data(const QModelIndex &index, int role) const
             break;
         }
         case FxrSigColumn::PhyValue:
+        {
+            return fbSig->decode((uint8_t*)msg->getMessage().data());
+            break;
+        }
+        case FxrSigColumn::PhyDescription:
         {
             qint64 rawValue = fbSig->decode((uint8_t*)msg->getMessage().data());
             QString description = fbSig->getValueDescriptionText(rawValue);
@@ -131,6 +136,11 @@ Qt::ItemFlags FxrSigModel::flags(const QModelIndex &index) const
             flag &= (~Qt::ItemIsEditable);
             break;
         }
+        case FxrSigColumn::PhyValue:
+        {
+            flag |= Qt::ItemIsEditable;
+            break;
+        }
         default:
         {
             break;
@@ -174,21 +184,12 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
             break;
         }
         case FxrSigColumn::PhyValue:
-        {
-            QString valueStr = value.toString();
-            bool ok = false;
-            double valueNum = valueStr.toDouble(&ok);
-            double rawValue = 0;
-            if(ok)  //lineedit
-            {
-                rawValue = curSig->physicalToRawValue(valueNum);
-            }
-            else    //combobox
-            {
-                int i = value.toString().indexOf("]");
-                QString description = value.toString().mid(i+2); //描述格式为：[1] content.
-                if(!curSig->getValueDescriptionValue(description,rawValue)) return false;
-            }
+        {   
+            bool ok;
+            double r = value.toDouble(&ok);
+            if(!ok) return false;
+            double rawValue = curSig->physicalToRawValue(r);
+
             QByteArray ba = fpm->getMessage();
             curSig->encode((uint8_t*)ba.data(),rawValue);
             fpm->setMessage(ba);
@@ -261,6 +262,10 @@ void FxrSigModel::fillHeaderModel(QStandardItemModel &headerModel)
     rootItem->appendColumn(l);
     l.clear();
     cell = new QStandardItem(tr("Phy Value"));
+    l.push_back(cell);
+    rootItem->appendColumn(l);
+    l.clear();
+    cell = new QStandardItem(tr("Phy Value Description"));
     l.push_back(cell);
     rootItem->appendColumn(l);
     l.clear();

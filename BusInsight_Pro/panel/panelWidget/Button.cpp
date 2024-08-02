@@ -88,8 +88,8 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
-    editor->editFont("Font",ui->pushButton->font());
-    editor->editColor("Background Color",m_buttonBackgroundColor);
+    editor->editFont(tr("Font"),ui->pushButton->font());
+    editor->editColor(tr("Background Color"),m_buttonBackgroundColor);
     if(m_sig.type==signalType::signalDiscrete)
     {
         if(!m_sig.m_valueList.isEmpty())

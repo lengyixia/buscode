@@ -87,6 +87,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     Q_UNUSED(event);
     if(m_isRunningMode)
         return;
+    m_contextMenuPos=event->pos();
     QMenu menu;
     menu.addAction(QIcon(":/resource/mainwindow/bs_setting.png"),tr("Configure"),[&]()
     {
@@ -104,14 +105,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
 
         addPropToEditor(m_editor);
         resizeEditor(m_editor);
-        auto editorPos{QCursor::pos()};
-        auto curScreen{QApplication::screenAt(QCursor::pos())};
-        auto curScreenHalfHeight{curScreen->geometry().height()*(2.0/3)};
-        if(mapToGlobal(editorPos).y()>curScreenHalfHeight)
-        {
-            editorPos.setY(curScreenHalfHeight/3);
-        }
-        m_editor->move(editorPos);
+
         m_editor->show();
         m_editor->activateWindow();
     });
@@ -153,7 +147,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         {
             maxZValue=item->zValue();
         }
-        menu.addAction(QString("Bring To Front %1").arg(item->objectName()),[=]()
+        menu.addAction(QString("Put %1 To Front").arg(item->objectName()),[=]()
         {
            item->raise();
            item->setZValue(maxZValue+1);
@@ -168,7 +162,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         {
             maxZValue=item->zValue();
         }
-        menu.addAction(QString("Send To Back %1").arg(item->objectName()),[=]()
+        menu.addAction(QString("Put %1 To Back").arg(item->objectName()),[=]()
         {
            item->lower();
            item->setZValue(minZValue-1);
@@ -409,6 +403,25 @@ void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
     {
         editor->resize(300,20*26+100);
     }
+    auto editorPos{m_contextMenuPos};
+    auto cursorPosOnThis{mapFromGlobal(editorPos)};
+    editorPos.rx()=editorPos.x()-cursorPosOnThis.x()+width();
+    editorPos.ry()=editorPos.y()-cursorPosOnThis.y();
+    auto curScreen{QApplication::screenAt(QCursor::pos())};
+    auto curScreenHalfHeight{curScreen->geometry().height()*(2.0/3)};
+    if(mapToGlobal(editorPos).y()>curScreenHalfHeight)
+    {
+        editorPos.setY(editorPos.y()-editor->height());
+    }
+    if(editorPos.y()<0||(editorPos.y()+editor->height())>curScreen->geometry().height())
+    {
+        editorPos.setY(0);
+    }
+    if((editorPos.x()+editor->width())>curScreen->geometry().width())
+    {
+        editorPos.setX(editorPos.x()-editor->width()-width());
+    }
+    editor->move(editorPos);
 }
 
 
@@ -551,7 +564,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editColor("Text Color",m_textColor);
 
     //signal
-    if(m_sig.type != signalType::signalGroup)
+    if(m_signalType != signalType::signalGroup)
     {
 
         if(m_ItemType!= ItemType::TextEditor
