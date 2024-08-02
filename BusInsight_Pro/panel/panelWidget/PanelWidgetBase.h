@@ -83,17 +83,17 @@ private:
     bool m_isResize=false;
     bool m_isArrow=true;
     //拉伸相关
-    QRectF rectRight;               //右侧区域
-    QRectF rectBottom;              //下侧区域
-    QRectF rectRightBottom;         //右下侧区域
+    QRectF rectRight{0,0,0,0};               //右侧区域
+    QRectF rectBottom{0,0,0,0};              //下侧区域
+    QRectF rectRightBottom{0,0,0,0};         //右下侧区域
     int pointSize=5;                  //描点的尺寸
-    int rectX, rectY, rectW, rectH; //窗体坐标+宽高
-    QPoint lastPos;                 //鼠标按下处坐标
+    int rectX{0}, rectY{0}, rectW{0}, rectH{0}; //窗体坐标+宽高
+    QPoint lastPos{0,0};                 //鼠标按下处坐标
     bool pressedRightBottom=false;         //鼠标按下右下侧
-    bool pressedRight;              //鼠标按下右侧
-    bool pressedBottom;             //鼠标按下下侧
+    bool pressedRight{false};              //鼠标按下右侧
+    bool pressedBottom{false};             //鼠标按下下侧
     bool m_isMousePress=false;
-    QPoint m_mousePoint;//鼠标当前位置点
+    QPoint m_mousePoint{0,0};//鼠标当前位置点
     void setFrameWidth(int width);
 
     //sapy回调函数注册

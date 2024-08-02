@@ -16,6 +16,7 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     setMouseTracking(true);
     QTimer::singleShot(1,[&](){setFrameWidth(m_leaveBorderWidth);});
     setContextMenuPolicy(Qt::DefaultContextMenu);
+    resize(size());//手动启动resizeEvent
 //    auto font=this->font();
 //    font.setPixelSize(40);
 //    this->setFont(font);
@@ -73,11 +74,13 @@ void PanelWidgetBase::leaveEvent(QEvent *event)
 
 void PanelWidgetBase::resizeEvent(QResizeEvent *event)
 {
+    sabug<<rectRightBottom<<rectRight<<rectBottom;
     int width = this->width();
     int height = this->height();
     rectRightBottom = QRectF(width - pointSize, height - pointSize, pointSize, pointSize);
     rectRight = QRectF(width - pointSize, 0, pointSize, height-pointSize);
     rectBottom = QRectF(0, height - pointSize, width-pointSize, pointSize);
+    sabug<<rectRightBottom<<rectRight<<rectBottom;
     return QFrame::resizeEvent(event);
 }
 
@@ -467,16 +470,20 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         lastPos = event->pos();
 
         //判断按下的手柄的区域位置
+        sabug<<"lastPos:"<<lastPos;
         if(rectRightBottom.contains(lastPos))
         {
+            sabug<<"rectRightBottom"<<rectRightBottom;
             pressedRightBottom = true;
         }
         else if (rectRight.contains(lastPos))
         {
+            sabug<<"rectRight"<<rectRight;
             pressedRight = true;
         }
         else if (rectBottom.contains(lastPos))
         {
+            sabug<<"rectBottom"<<rectBottom;
             pressedBottom = true;
         }
         else
