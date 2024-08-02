@@ -14,6 +14,7 @@ class PanelView : public QWidget
     Q_OBJECT
 public:
     explicit PanelView(QWidget *parent=nullptr);
+    ~PanelView();
     const QList<PanelWidgetBase*>& getAllModule()const;
     PanelWidgetBase* addModuleToScene(const int &moduleType);
 
