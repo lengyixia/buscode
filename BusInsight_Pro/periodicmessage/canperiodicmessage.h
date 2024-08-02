@@ -14,7 +14,7 @@ enum class CanMsgColumn
 
 enum class CanSigColumn
 {
-    Name,RawValue,PhyValue,Unit,Comment,
+    Name,RawValue,PhyValue,PhyDescription,Unit,Comment,
 };
 
 class CanPeriodicMessage

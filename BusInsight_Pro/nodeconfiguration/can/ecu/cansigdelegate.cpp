@@ -52,6 +52,19 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         }
         case CanSigColumn::PhyValue:
         {
+            QLineEdit *le = new QLineEdit(parent);
+            QDoubleValidator *validator = new QDoubleValidator(
+                it->minimumPhyValue(),
+                it->maximumPhyValue(),
+                2,
+                editor);
+            validator->setNotation(QDoubleValidator::StandardNotation);
+            le->setValidator(validator);
+            editor = le;
+            break;
+        }
+        case CanSigColumn::PhyDescription:
+        {
             QStringList valueList = DBCHelper::getSignalDescriptionValues(&(it.value()));
             auto valuelist = DBCHelper::getSignalDescriptionPairs(&(it.value()));
             QStringList list;
@@ -76,7 +89,6 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             }
             else
             {
-                double p = 0;
                 QComboBox *cb = new QComboBox(parent);
                 for(auto it : list)
                 {
@@ -109,15 +121,8 @@ void CanSigDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
         }
         case CanSigColumn::PhyValue:
         {
-            if(QLineEdit *le = qobject_cast<QLineEdit*>(editor))
-            {
-                le->setText(value.toString());
-            }
-            else
-            {
-                QComboBox *cb = qobject_cast<QComboBox *>(editor);
-                cb->setCurrentText(value.toString());
-            }
+            QLineEdit *le = static_cast<QLineEdit*>(editor);
+            le->setText(value.toString());
             return;
         }
         default:
@@ -140,15 +145,7 @@ void CanSigDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
         }
         case CanSigColumn::PhyValue:
         {
-            if(QLineEdit *le = qobject_cast<QLineEdit*>(editor))
-            {
-                value = le->text();
-            }
-            else
-            {
-                QComboBox *cb = qobject_cast<QComboBox *>(editor);
-                value = cb->currentText();
-            }
+            value = static_cast<QLineEdit*>(editor)->text();
             break;
         }
         default:

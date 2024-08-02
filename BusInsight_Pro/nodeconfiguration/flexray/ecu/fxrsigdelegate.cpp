@@ -52,6 +52,19 @@ QWidget *FxrSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         }
         case FxrSigColumn::PhyValue:
         {
+            QLineEdit *lineEdit = new QLineEdit(parent);
+            QDoubleValidator *validator = new QDoubleValidator(
+                fbSig->minimumPhyValue(),
+                fbSig->maximumPhyValue(),
+                2,
+                editor);
+            validator->setNotation(QDoubleValidator::StandardNotation);
+            lineEdit->setValidator(validator);
+            editor = lineEdit;
+            break;
+        }
+        case FxrSigColumn::PhyDescription:
+        {
             QStringList dl = fbSig->getValueDescriptionTextAll();
             if(dl.isEmpty())
             {
@@ -74,14 +87,6 @@ QWidget *FxrSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
                     cb->addItem(s);
                 }
                 editor = cb;
-//                QComboBox *cb = new QComboBox(parent);
-//                qDebug()<<"creator";
-//                for(const QString &s : dl)
-//                {
-//                    cb->addItem(s);
-//                }
-
-//                editor = cb;
             }
             break;
         }
@@ -106,16 +111,8 @@ void FxrSigDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
         }
         case FxrSigColumn::PhyValue:
         {
-            if(QLineEdit *le = qobject_cast<QLineEdit*>(editor))
-            {
-                le->setText(value);
-            }
-            else
-            {
-                QComboBox *cb = qobject_cast<QComboBox *>(editor);
-                value=value.insert(value.indexOf(']')+1,' ');//从界面获取的字符串在]后差个空格导致setCurrentText失败
-                cb->setCurrentText(value);
-            }
+            QLineEdit *le = static_cast<QLineEdit*>(editor);
+            le->setText(value);
             break;
         }
         default:
@@ -137,15 +134,7 @@ void FxrSigDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
         }
         case FxrSigColumn::PhyValue:
         {
-            if(QLineEdit *le = qobject_cast<QLineEdit*>(editor))
-            {
-                value = le->text();
-            }
-            else
-            {
-                QComboBox *cb = qobject_cast<QComboBox *>(editor);
-                value = cb->currentText();
-            }
+            value = static_cast<QLineEdit*>(editor)->text();
             break;
         }
         default:

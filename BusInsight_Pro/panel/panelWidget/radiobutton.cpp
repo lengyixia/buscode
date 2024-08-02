@@ -241,7 +241,7 @@ QList<QRadioButton*> RadioButton::SetRadio(const int &number)
     {
         auto *button = new QRadioButton(QString("RadioButton %1").arg(sz+1), ui->scrollAreaWidgetContents_2); // 设置
         auto layout = internalWidget->layout();
-        //       layout->addWidget(ui->radioButton);
+        //       layout->addWidget(ui->radioButton); n
         layout->addWidget(button); // 将按钮添加到布局中
         m_buttonGroup->addButton(button, sz+1); // 将按钮添加到按钮组中
         m_radioButtons.append(button);
