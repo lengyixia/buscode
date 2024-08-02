@@ -153,7 +153,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         {
             maxZValue=item->zValue();
         }
-        menu.addAction(QString("Bring To Front %1").arg(item->objectName()),[=]()
+        menu.addAction(QString("Put %1 To Front").arg(item->objectName()),[=]()
         {
            item->raise();
            item->setZValue(maxZValue+1);
@@ -168,7 +168,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         {
             maxZValue=item->zValue();
         }
-        menu.addAction(QString("Send To Back %1").arg(item->objectName()),[=]()
+        menu.addAction(QString("Put %1 To Back").arg(item->objectName()),[=]()
         {
            item->lower();
            item->setZValue(minZValue-1);

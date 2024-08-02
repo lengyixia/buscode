@@ -324,7 +324,6 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
         return;
     }
     m_isDragEnter=true;
-
     auto item=addModuleToScene(moduleType);
     setModuleZValue(item);
     if(item->getItemType()==ItemType::MediaPlayer)
