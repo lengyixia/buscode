@@ -564,7 +564,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editColor("Text Color",m_textColor);
 
     //signal
-    if(m_sig.type != signalType::signalGroup)
+    if(m_signalType != signalType::signalGroup)
     {
 
         if(m_ItemType!= ItemType::TextEditor
