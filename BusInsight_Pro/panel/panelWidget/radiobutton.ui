@@ -6,13 +6,13 @@
    <rect>
     <x>0</x>
     <y>0</y>
-<<<<<<< HEAD
+<!--<<<<<<< HEAD
     <width>164</width>
     <height>113</height>
-=======
+=======-->
     <width>186</width>
     <height>82</height>
->>>>>>> d3b8d38575d289381725d01a1ecee92735184896
+
    </rect>
   </property>
   <property name="minimumSize">
@@ -33,12 +33,12 @@
   <layout class="QVBoxLayout" name="verticalLayout_2">
    <item>
     <widget class="QLabel" name="label">
-<<<<<<< HEAD
+<!--<<<<<<< HEAD
      <property name="maximumSize">
       <size>
        <width>16777215</width>
        <height>21</height>
-=======
+=======-->
      <property name="sizePolicy">
       <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
        <horstretch>0</horstretch>
@@ -55,7 +55,7 @@
       <size>
        <width>16777215</width>
        <height>17</height>
->>>>>>> d3b8d38575d289381725d01a1ecee92735184896
+<!-->>>>>>> d3b8d38575d289381725d01a1ecee92735184896-->
       </size>
      </property>
      <property name="text">
@@ -65,19 +65,19 @@
    </item>
    <item>
     <widget class="QScrollArea" name="scrollArea">
-<<<<<<< HEAD
+<!--<<<<<<< HEAD-->
      <property name="sizePolicy">
       <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
        <horstretch>0</horstretch>
        <verstretch>0</verstretch>
       </sizepolicy>
-=======
+<!--=======
      <property name="horizontalScrollBarPolicy">
       <enum>Qt::ScrollBarAlwaysOn</enum>
      </property>
      <property name="sizeAdjustPolicy">
       <enum>QAbstractScrollArea::AdjustIgnored</enum>
->>>>>>> d3b8d38575d289381725d01a1ecee92735184896
+>>>>>>> d3b8d38575d289381725d01a1ecee92735184896-->
      </property>
      <property name="widgetResizable">
       <bool>true</bool>
@@ -88,11 +88,11 @@
         <x>0</x>
         <y>0</y>
         <width>149</width>
-<<<<<<< HEAD
+<!--<<<<<<< HEAD
         <height>45</height>
-=======
+=======-->
         <height>39</height>
->>>>>>> d3b8d38575d289381725d01a1ecee92735184896
+
        </rect>
       </property>
       <property name="sizePolicy">
