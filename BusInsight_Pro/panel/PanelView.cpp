@@ -64,6 +64,14 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     connect(hscrollbar, &QScrollBar::valueChanged, this, &PanelView::valueChangedHScrollBar);
 }
 
+PanelView::~PanelView()
+{
+    if(m_type == msgType::canMsg)
+        m_configWidget->panelDisbale();
+    else
+        m_FlexconfigWidget->panelDisbale();
+}
+
 PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
 {
     switch (moduleType)
