@@ -133,9 +133,13 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
        menu.addSeparator();
     for(auto item:list)
     {
-        menu.addAction(QString("select %1").arg(item->objectName()),[=]()
+        menu.addAction(QString("Bring To Front %1").arg(item->objectName()),[=]()
         {
            item->raise();
+        });
+        menu.addAction(QString("Send To Back %1").arg(item->objectName()),[=]()
+        {
+           item->lower();
         });
     }
     //=========================
@@ -447,7 +451,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
 {
     if(m_isRunningMode)
         return;
-    raise();//被点击的部件在在上层
+    //raise();//被点击的部件在在上层
     if (event->button() == Qt::LeftButton)
     {
         //记住当前控件坐标和宽高以及鼠标按下的坐标

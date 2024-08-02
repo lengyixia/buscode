@@ -117,9 +117,9 @@ void Picture::updateAppearanceBySignal(const signalInfo &signal)
 //        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
 
-void Picture::mouseReleaseEvent(QMouseEvent *event)
-{
-    lower();//picture在底层
-    return PanelWidgetBase::mouseReleaseEvent(event);
-}
+//void Picture::mouseReleaseEvent(QMouseEvent *event)
+//{
+//   // lower();//picture在底层
+//    return PanelWidgetBase::mouseReleaseEvent(event);
+//}
 

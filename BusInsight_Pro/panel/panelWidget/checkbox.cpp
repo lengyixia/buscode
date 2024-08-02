@@ -135,8 +135,6 @@ void CheckBox::CheckBoxState(int state)
 
 bool CheckBox::eventFilter(QObject *watched, QEvent *event)
 {
-    sabug<<"event:"<<event->type();
-
     if(event->type()==QEvent::MouseButtonPress||event->type()==QEvent::MouseButtonDblClick)
     {
         if(((QMouseEvent*)event)->button()==Qt::LeftButton)
