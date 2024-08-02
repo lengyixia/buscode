@@ -70,6 +70,7 @@ public:
 signals:
     void openPanelSiganelSelect();
     void refresh();
+    void colorChanged(const QString &propertyName, const QColor &newColor);
 
 private slots:
     void on_tableWidget_itemChanged(QTableWidgetItem *item);

@@ -9,7 +9,8 @@
 int LEDButton::sm_widgetCount=-1;
 LEDButton::LEDButton(QWidget *parent) :
     PanelWidgetBase(parent),
-    ui(new Ui::LEDButton)
+    ui(new Ui::LEDButton),
+    m_LEDColor(Qt::yellow)
 {
     ui->setupUi(this);
 
@@ -44,36 +45,28 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);    
     if(!m_sig.m_sigName.isEmpty())
     {
-        colorBand.clear(); //清空上一个信号绑定
-        editor->insertSplitLine(tr("Module Setting"));
-
-        int colorIndex = 0;
-        if (m_sig.m_valueList.size() > colorNameList.size())
+        if(preSigName != m_sig.m_sigName || preSigName == "")
         {
-            m_sig.m_valueList.append("default");
-            QString lastItem = QString::number(m_sig.m_valueList.size() - 1);
+            preSigName = m_sig.m_sigName;
+            colorBand.clear(); //清空上一个信号绑定
+            editor->insertSplitLine(tr("Module Setting"));
 
-            for (int i = 0; i < colorNameList.size(); i++)
-            {
-                editor->editColorEnum(colorNameList.at(colorIndex), colorList[colorIndex], QString::number(colorIndex, 10), m_sig.m_valueList);
-                colorBand.insert(m_sig.m_valueList.at(colorIndex), colorNameList.at(colorIndex));
-                colorIndex = (colorIndex + 1) % colorNameList.size();
-            }
+            int colorIndex = 0;
 
-            for (int i = colorNameList.size(); i < m_sig.m_valueList.size(); i++)
-            {
-                editor->editColorEnum("black", QColor("black"), QString::number(i, 10), m_sig.m_valueList);
-                colorBand.insert(m_sig.m_valueList.at(i), "black");
-            }
-        }
-        else
-        {
+            int numColors = colors.size();
             for (const auto& item : m_sig.m_valueList)
             {
-                Q_UNUSED(item)
-                editor->editColorEnum(colorNameList.at(colorIndex), colorList[colorIndex], QString::number(colorIndex, 10), m_sig.m_valueList);
-                colorBand.insert(m_sig.m_valueList.at(colorIndex), colorNameList.at(colorIndex));
-                colorIndex = (colorIndex + 1) % colorNameList.size();
+                QColor color = colors[colorIndex % numColors]; // 循环使用颜色列表中的颜色
+                editor->editColor(item, color);
+                colorBand.insert(item,color);
+                colorIndex++;
+            }
+        }else
+        {
+            editor->insertSplitLine(tr("Module Setting"));
+            for (auto it = colorBand.begin(); it != colorBand.end(); ++it)
+            {
+                editor->editColor(it.key(), it.value());
             }
         }
 
@@ -84,6 +77,7 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
         //默认显示
         editor->insertSplitLine(tr("Module Setting"));
+        editor->editColor(tr("LED Color"),m_LEDColor);
         editor->editEnum(tr("Shape Style"),tr("circle"),shape);
         editor->editEnum(tr("Border Shape"),tr("Border"),borderShape);
     }
@@ -110,7 +104,7 @@ void LEDButton::setvalue(const SigValueInfo &sigvalue)
 
     if (colorBand.contains(key))
     {
-        m_light->setcolor(colorBand.value(key));
+        m_light->setBgColor(colorBand.value(key));
     }
 }
 
@@ -118,95 +112,58 @@ void LEDButton::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
     setLightShape(attri->getAttriValue("LEDshape").toInt());
+    m_LEDColor = attri->getAttriValue("LEDColor").value<QColor>();
+    m_light->setBgColor(m_LEDColor);
+
+    for (auto it = attri->getAttriMap().constBegin(); it != attri->getAttriMap().constEnd(); ++it)
+    {
+        QString key = it.key();
+        if (key.startsWith("colorBand_"))
+        {
+            // 还原关键字符
+            QString colorKey = key.mid(strlen("colorBand_"))
+                                  .replace("_LB", "[")
+                                  .replace("_RB", "]")
+                                  .replace("_LP", "(")
+                                  .replace("_RP", ")")
+                                  .replace("_CL", ":")
+                                  .replace("_TL", "~")
+                                  .replace("_DT", ".")
+                                  .replace("_DS", "-")
+                                  .replace("_SP", " ");
+
+            QColor colorValue = it.value().value<QColor>();
+            colorBand.insert(colorKey, colorValue);
+        }
+    }
+
+    preSigName = m_sig.m_sigName;
 }
 
 void LEDButton::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("LEDshape",gettLightShape());
-}
+    QVariant LEDValue = m_LEDColor;
+    attri->setAttribute("LEDColor",LEDValue);
 
-void LEDButton::RedBand(int red)
-{
-    m_red = red;
+    for (auto it = colorBand.constBegin(); it != colorBand.constEnd(); ++it)
+    {
+        // 对关键字符进行替换
+        QString Key = it.key();
+        Key.replace(" ", "_SP")
+           .replace("[", "_LB")
+           .replace("]", "_RB")
+           .replace("(", "_LP")
+           .replace(")", "_RP")
+           .replace(":", "_CL")
+           .replace("~", "_TL")
+           .replace(".", "_DT")
+           .replace("-", "_DS");
 
-    if (red >= 0 && red < m_sig.m_valueList.size())
-    {
-        colorBand[m_sig.m_valueList.at(red)] = "red";
-    }
-    else
-    {
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "Error: Index out of range" << red;
-    }
-}
-
-void LEDButton::YellowBand(int yellow)
-{
-    m_yellow = yellow;
-
-    if (yellow >= 0 && yellow < m_sig.m_valueList.size())
-    {
-        colorBand[m_sig.m_valueList.at(yellow)] = "yellow";
-    }
-    else
-    {
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "Error: Index out of range" << yellow;
-    }
-}
-
-void LEDButton::BlueBand(int blue)
-{
-    m_blue = blue;
-
-    if (blue >= 0 && blue < m_sig.m_valueList.size())
-    {
-        colorBand[m_sig.m_valueList.at(blue)] = "blue";
-    }
-    else
-    {
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "Error: Index out of range" << blue;
-    }
-}
-
-void LEDButton::GreenBand(int green)
-{
-    m_green = green;
-
-    if (green >= 0 && green < m_sig.m_valueList.size())
-    {
-        colorBand[m_sig.m_valueList.at(green)] = "green";
-    }
-    else
-    {
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "Error: Index out of range" << green;
-    }
-}
-
-void LEDButton::GrayBand(int gray)
-{
-    m_gray = gray;
-
-    if (gray >= 0 && gray < m_sig.m_valueList.size())
-    {
-        colorBand[m_sig.m_valueList.at(gray)] = "gray";
-    }
-    else
-    {
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "Error: Index out of range" << gray;
-    }
-}
-
-void LEDButton::BlackBand(int black)
-{
-    m_black = black;
-
-    if (black >= 0 && black < m_sig.m_valueList.size())
-    {
-        colorBand[m_sig.m_valueList.at(black)] = "black";
-    }
-    else
-    {
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "Error: Index out of range" << black;
+        QString attributeKey = QString("colorBand_%1").arg(Key);
+        QVariant attributeValue = it.value();
+        attri->setAttribute(attributeKey, attributeValue);
     }
 }
 
@@ -239,6 +196,28 @@ void LEDButton::setBorderShape(int BorderShape)
         m_light->setBorderInColorStart(Qt::white);
         m_light->setBorderOutColorEnd(Qt::white);
         m_light->setBorderInColorEnd(Qt::white);
+    }
+}
+
+void LEDButton::setEDColor(QColor LEDColor)
+{
+     m_LEDColor = LEDColor;
+     m_light->setBgColor(LEDColor);
+
+}
+
+void LEDButton::colorChanged(const QString &propertyName, const QColor &newColor)
+{
+    auto it = colorBand.find(propertyName);
+    if (it != colorBand.end())
+    {
+        colorBand[propertyName] = newColor; // 更新现有颜色
+        m_LEDColor = newColor;
+        m_light->setBgColor(newColor);
+    }
+    else
+    {
+        return;
     }
 }
 
