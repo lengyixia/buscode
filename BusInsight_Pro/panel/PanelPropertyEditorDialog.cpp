@@ -537,7 +537,11 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
                 QPixmap pixmap(16, 16); // 创建一个16x16的像素图
                 pixmap.fill(m_selectedColor); // 填充颜色
                 signalText->setPixmap(pixmap);
-                mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),m_selectedColor);
+
+                QString propertyName = propItem->data(Qt::UserRole).toString();
+                emit colorChanged(propertyName, m_selectedColor);
+
+                mp_module->setProperty(propertyName.remove(' ').toLatin1().data(),m_selectedColor);
             }
         });
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,cellWidget);

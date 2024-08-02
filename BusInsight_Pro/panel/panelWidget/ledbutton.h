@@ -149,14 +149,9 @@ class LEDButton;
 class LEDButton : public PanelWidgetBase
 {
     Q_OBJECT
-    Q_PROPERTY(int red READ GetColorRed WRITE RedBand)
-    Q_PROPERTY(int yellow READ GetColorYellow WRITE YellowBand)
-    Q_PROPERTY(int blue READ GetColorBlue WRITE BlueBand)
-    Q_PROPERTY(int green READ GetColorGreen WRITE GreenBand)
-    Q_PROPERTY(int gray READ GetColorGray WRITE GrayBand)
-    Q_PROPERTY(int black READ GetColorBlack WRITE BlackBand)
     Q_PROPERTY(int ShapeStyle WRITE gettLightShape WRITE setLightShape)
     Q_PROPERTY(int BorderShape WRITE getBorderShape WRITE setBorderShape)
+    Q_PROPERTY(QColor LEDColor READ getLedColor WRITE setEDColor)
 
 public:
     explicit LEDButton(QWidget *parent = 0);
@@ -164,30 +159,6 @@ public:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
 
-    int GetColorRed() const
-    {
-        return m_red;
-    }
-    int GetColorYellow() const
-    {
-        return m_yellow;
-    }
-    int GetColorBlue() const
-    {
-        return m_blue;
-    }
-    int GetColorGreen() const
-    {
-        return m_green;
-    }
-    int GetColorGray() const
-    {
-        return m_gray;
-    }
-    int GetColorBlack() const
-    {
-        return m_black;
-    }
     int gettLightShape() const
     {
         return ShapeStyle;
@@ -197,19 +168,20 @@ public:
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
 
-public slots:
-    void RedBand(int red);
-    void YellowBand(int yellow);
-    void BlueBand(int blue);
-    void GreenBand(int green);
-    void GrayBand(int gray);
-    void BlackBand(int black);
+    QColor getLedColor() const
+    {
+        return m_LEDColor;
+    }
 
+public slots:
     void setLightShape(int Style);
 
     void setBorderShape(int BorderShape);
 
+    void setEDColor(QColor LEDColor);
+
 private slots:
+    void colorChanged(const QString &propertyName, const QColor &newColor) override;
 
 
 private:
@@ -225,21 +197,23 @@ private:
     Lightbutton *m_light = nullptr;
     QLabel *m_label = nullptr;
     static int sm_widgetCount;
+    QString preSigName = "";
 
-    QStringList colorNameList = {"yellow","red","blue","green","gray","black"};
-    QList<QColor> colorList = { QColor("yellow"), QColor("red"), QColor("blue"), QColor("green"), QColor("gray"), QColor("black")};
-    QMap<QString,QString> colorBand;  //<颜色，值描述>
+    std::vector<QColor> colors = {
+        QColor(Qt::red),
+        QColor(Qt::green),
+        QColor(Qt::blue),
+        QColor(Qt::yellow),
+        QColor(Qt::cyan),
+        QColor(Qt::magenta)
+    };
+    QMap<QString,QColor> colorBand;  //<颜色，值描述>
     QMap<QString,int> shape={{tr("circle"),0},{tr("rectangle"),1}};
     QMap<QString,int> borderShape={{tr("border"),0},{tr("no border"),1}};
 
-    int m_red;
-    int m_yellow;
-    int m_blue;
-    int m_green;
-    int m_gray;
-    int m_black;
     int ShapeStyle;
     int m_BorderShape;
+    QColor m_LEDColor;
 };
 
 

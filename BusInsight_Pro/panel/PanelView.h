@@ -70,6 +70,7 @@ private:
     bool m_running = false;
     QMap<QString ,QMap<QString ,std::shared_ptr<BusDataFrame>>> m_cacheMap; //<通道，<id,BusDataFrame>>
     QTimer m_timer;
+    bool isStartClock = false;
 
     //can通信
     QList<CanPeriodicMessage*> m_periodicMessages;
