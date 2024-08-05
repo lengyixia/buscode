@@ -54,6 +54,7 @@ private:
     QList<signalInfo> m_signalGroup;
 
     virtual void customInstallFilter(bool install) override;
+    virtual void decreaseModuleCount(const int &subtrahend) override;
 protected:
     bool eventFilter(QObject* watched,QEvent* event) override;
 };

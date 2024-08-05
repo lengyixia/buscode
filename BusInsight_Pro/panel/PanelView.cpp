@@ -354,6 +354,7 @@ void PanelView::dragLeaveEvent(QDragLeaveEvent *event)
     }
     event->accept();
     m_isDragEnter=false;
+    m_lastNewItem->decreaseModuleCount(1);
     QWidget::dragLeaveEvent(event);
 }
 

@@ -29,6 +29,7 @@ private:
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void setvalue(const SigValueInfo& value) override;
+    virtual void decreaseModuleCount(const int &subtrahend) override;
 
 private slots:
     void initForm();

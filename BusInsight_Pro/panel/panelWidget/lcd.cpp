@@ -64,6 +64,11 @@ void Lcd::setvalue(const SigValueInfo &value)
     numbershow(m_decimalPlace);
 }
 
+void Lcd::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
+}
+
 void Lcd::numbershow(const int &place)
 {
     ui->lcdNumber->display(QString::number(m_pi, 'f', place).toDouble());

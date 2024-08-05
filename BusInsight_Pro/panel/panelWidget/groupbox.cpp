@@ -141,6 +141,11 @@ void GroupBox::customInstallFilter(bool install)
     Q_UNUSED(install)
 }
 
+void GroupBox::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
+}
+
 bool GroupBox::eventFilter(QObject *watched, QEvent *event)
 {
     Q_UNUSED(watched)

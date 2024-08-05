@@ -1,7 +1,7 @@
 #include "Button.h"
 #include "ui_Button.h"
 
-int Button::sm_widgetCount=0;
+int Button::sm_widgetCount=-1;
 Button::Button(QWidget *parent):PanelWidgetBase(parent),
     ui(new Ui::Button)
 {
@@ -125,6 +125,11 @@ void Button::customInstallFilter(bool install)
     {
         ui->pushButton->removeEventFilter(this);
     }
+}
+
+void Button::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
 }
 
 bool Button::eventFilter(QObject *watched, QEvent *event)

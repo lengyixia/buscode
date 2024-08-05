@@ -63,6 +63,7 @@ private:
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void customInstallFilter(bool install) override;
+    virtual void decreaseModuleCount(const int &subtrahend) override;
 
     QColor m_backgroundColor=QColor(Qt::black);
     double m_SingleStep = 0.5;

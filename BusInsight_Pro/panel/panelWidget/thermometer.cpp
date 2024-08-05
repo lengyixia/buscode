@@ -97,4 +97,9 @@ void Thermometer::setvalue(const SigValueInfo &value)
 
 }
 
+void Thermometer::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
+}
+
 

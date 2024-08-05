@@ -144,6 +144,11 @@ void TrackBar::setvalue(const SigValueInfo &value)
     //ui->horizontalSlider1->setValue(value.phyValue);
 }
 
+void TrackBar::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
+}
+
 void TrackBar::initForm()
 {
     FlatUI::Instance()->setSliderQss(ui->horizontalSlider1, 8, "#505050", "#1ABC9C", "#1ABC9C");
