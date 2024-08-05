@@ -52,11 +52,14 @@ QWidget *FxrSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         }
         case FxrSigColumn::PhyValue:
         {
+        auto factorDecimalPlaces = getDecimalPlaces(fbSig->m_factor);
+        auto offsetDecimalPlaces = getDecimalPlaces(fbSig->m_offset);
+        auto dec = factorDecimalPlaces > offsetDecimalPlaces ? factorDecimalPlaces : offsetDecimalPlaces;
             QLineEdit *lineEdit = new QLineEdit(parent);
             QDoubleValidator *validator = new QDoubleValidator(
                 fbSig->minimumPhyValue(),
                 fbSig->maximumPhyValue(),
-                2,
+                dec,
                 editor);
             validator->setNotation(QDoubleValidator::StandardNotation);
             lineEdit->setValidator(validator);
@@ -148,4 +151,30 @@ void FxrSigDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
 void FxrSigDelegate::updateEditorGeometry(QWidget *editor, const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
     editor->setGeometry(option.rect);
+}
+
+int FxrSigDelegate::getDecimalPlaces(double factor) const
+{
+    // 将 double 转换为字符串
+    std::ostringstream out;
+    out << std::setprecision(16) << factor; // 设定精度为16位
+    std::string factorStr = out.str();
+
+    // 找到小数点的位置
+    size_t decimalPos = factorStr.find('.');
+    if (decimalPos == std::string::npos) {
+        // 如果没有小数点，返回 0
+        return 0;
+    }
+
+    // 计算小数点后面的位数
+    size_t decimalPlaces = factorStr.length() - decimalPos - 1;
+
+    // 去掉末尾的零
+    while (factorStr.back() == '0') {
+        factorStr.pop_back();
+        decimalPlaces--;
+    }
+
+    return decimalPlaces;
 }
