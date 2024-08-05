@@ -1060,10 +1060,17 @@ void PanelView::handleZoom(QWheelEvent *event)
 void PanelView::handleSelection()
 {
     selectedFrames.clear();
+
     for(auto item : m_moduleList)
     {
-        if (dragRect.intersects(item->geometry())) {
+        QRect itemGeometry = item->geometry();
+
+        // 检查项目的几何范围是否被拖拽矩形区域完全覆盖
+        if (dragRect.contains(itemGeometry)) {
+            // 如果完全覆盖，将该项目添加到选中帧列表中
             selectedFrames.append(item);
+
+            // 记录该项目的起始位置和起始大小
             frameStartPos[item] = item->pos();
             frameStartSize[item] = item->size();
         }
