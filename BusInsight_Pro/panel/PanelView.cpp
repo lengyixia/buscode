@@ -60,7 +60,6 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
 
     hscrollbar = new QScrollBar(Qt::Horizontal, this);
     hscrollbar->setRange(0, 100);
-
     connect(hscrollbar, &QScrollBar::valueChanged, this, &PanelView::valueChangedHScrollBar);
 }
 
@@ -344,6 +343,18 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
         event->acceptProposedAction();
     }
     event->accept();
+}
+
+void PanelView::dragLeaveEvent(QDragLeaveEvent *event)
+{
+    if(m_lastNewItem!=nullptr)
+    {
+       emit m_lastNewItem->sigRemoveItem(m_lastNewItem);
+        m_lastNewItem->deleteLater();
+    }
+    event->accept();
+    m_isDragEnter=false;
+    QWidget::dragLeaveEvent(event);
 }
 
 void PanelView::dropEvent(QDropEvent *event)

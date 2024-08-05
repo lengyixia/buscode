@@ -107,7 +107,6 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
 
         addPropToEditor(m_editor);
         resizeEditor(m_editor);
-
         m_editor->show();
         m_editor->activateWindow();
     });
@@ -404,11 +403,7 @@ void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
     {
         editor->resize(300,20*26+100);
     }
-    auto editorPos{m_contextMenuPos};
-    auto cursorPosOnThis{mapFromGlobal(editorPos)};
-    editorPos.rx()=editorPos.x()-cursorPosOnThis.x()+width();
-    editorPos.ry()=editorPos.y()-cursorPosOnThis.y();
-    //auto curScreen{QApplication::screenAt(editorPos)->a};
+    QPoint editorPos{mapToGlobal(QPoint(width(),0))};
     auto screecSize{QApplication::screenAt(editorPos)->availableSize()};
     if(editorPos.y()<0)
     {
