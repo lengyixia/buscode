@@ -165,7 +165,7 @@ public:
     QStringList getValueDescriptionTextAll() const;
     QString getValueDescriptionText(double rawValue) const;
     bool getValueDescriptionValue(const QString &value, double &v) const;
-    //bool getDefaultValue(double &v) const;
+//    bool getDefaultValue(double &v) const;
 
     bool processAsText(const uint8_t *msgData, QString &outString) const;
     bool processAsInt(const uint8_t *msgData, int32_t &outValue) const;

@@ -4,6 +4,8 @@
 #include "PanelWidgetBase.h"
 
 #include <QWidget>
+#include <sstream>
+#include <iomanip>
 
 namespace Ui {
 class DoubleSpinBox;
@@ -46,6 +48,8 @@ public:
 
     void loadCfg(const PAttriArray &attri) override;
     void saveCfg(PAttriArray &attri) override;
+
+    int getDecimalPlaces(double factor) const;
 
 
 public slots:

@@ -402,13 +402,14 @@ void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
     {
         editor->resize(300,20*26+100);
     }
-    QPoint editorPos{mapToGlobal(QPoint(width(),0))};
-    auto screecSize{QApplication::screenAt(QCursor::pos())->availableSize()};
+    QPoint editorPos{mapToGlobal(QPoint(width(),height()))};
+    editorPos.ry()=editorPos.y()-editor->height();
+   // auto screecSize{QApplication::screenAt(QCursor::pos())->availableSize()};
 
-    if((editorPos.y()+editor->height())>screecSize.height())
-    {
-        editorPos.setY(screecSize.height()-editor->height()-40);
-    }
+//    if((editorPos.y()+editor->height())>screecSize.height())
+//    {
+//        editorPos.setY(screecSize.height()-editor->height()-40);
+//    }
     if(editorPos.y()<0)
     {
         editorPos.setY(0);
