@@ -133,15 +133,15 @@ void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
 
         for(int i=0;i<m_analog.size();i++)
-         editor->editStr(reRadioMap[m_radioButtons[i]->text()], m_analog.at(i),true);
+         editor->editStr(reRadioMap[m_radioButtons[i]->text()],reRadioMap[m_radioButtons[i]->text()], m_analog.at(i),true);
     }
     else
     {
 
-       editor->editInt(tr("Number Setting"),m_number,1,1,10);
+       editor->editInt("NumberSetting",tr("Number Setting"),m_number,1,1,10);
     for(auto item:m_radioButtons)
     {
-        editor->editLineEdit(item->text(),item->property("value").toInt());
+        editor->editLineEdit(item->text(),item->text(),item->property("value").toInt());
     }
 }
 }

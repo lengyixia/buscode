@@ -120,11 +120,11 @@ void TrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Module Setting"));
     if(ui->horizontalSlider1->orientation()==Qt::Horizontal)
     {
-        editor->editEnum(tr("Orientation"),tr("Horizontal"),m_orientationMap);
+        editor->editEnum("Orientation",tr("Orientation"),tr("Horizontal"),m_orientationMap);
     }
     else
     {
-        editor->editEnum(tr("Orientation"),tr("Vertical"),m_orientationMap);
+        editor->editEnum("Orientation",tr("Orientation"),tr("Vertical"),m_orientationMap);
     }
 
 }

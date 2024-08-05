@@ -128,7 +128,7 @@ void GroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
         const auto& itemList = m_groupBox.constBegin().value();
         for (const auto& item : itemList) {
-            editor->showStrList(item.m_sigName,item.m_valueList.at(0),item.m_valueList);
+            editor->showStrList(item.m_sigName,item.m_sigName,item.m_valueList.at(0),item.m_valueList);
         }
     }
 

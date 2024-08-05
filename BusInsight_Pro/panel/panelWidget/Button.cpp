@@ -88,29 +88,29 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
-    editor->editFont(tr("Font"),ui->pushButton->font());
-    editor->editColor(tr("Background Color"),m_buttonBackgroundColor);
+    editor->editFont("Font",tr("Font"),ui->pushButton->font());
+    editor->editColor("BackgroundColor",tr("Background Color"),m_buttonBackgroundColor);
     if(m_sig.type==signalType::signalDiscrete)
     {
         if(!m_sig.m_valueList.isEmpty())
         {
             if(m_sig.m_valueList.length()==1)
             {
-                editor->editCheck(tr("Pressed Value"),m_sig.m_valueList,m_sig.m_valueList.at(0));
-                editor->editCheck(tr("Released Value"),m_sig.m_valueList,m_sig.m_valueList.at(0));
+                editor->editCheck("PressedValue",tr("Pressed Value"),m_sig.m_valueList,m_sig.m_valueList.at(0));
+                editor->editCheck("ReleasedValue",tr("Released Value"),m_sig.m_valueList,m_sig.m_valueList.at(0));
             }
             else
             {
-                editor->editCheck(tr("Pressed Value"),m_sig.m_valueList,m_sig.m_valueList.at(m_pressedValue));
-                editor->editCheck(tr("Released Value"),m_sig.m_valueList,m_sig.m_valueList.at(m_releasedValue));
+                editor->editCheck("PressedValue",tr("Pressed Value"),m_sig.m_valueList,m_sig.m_valueList.at(m_pressedValue));
+                editor->editCheck("ReleasedValue",tr("Released Value"),m_sig.m_valueList,m_sig.m_valueList.at(m_releasedValue));
             }
         }
 
     }
     else
     {
-        editor->editInt(tr("Pressed Value"),m_pressedValue,1);
-        editor->editInt(tr("Released Value"),m_releasedValue,1);
+        editor->editInt("PressedValue",tr("Pressed Value"),m_pressedValue,1);
+        editor->editInt("ReleasedValue",tr("Released Value"),m_releasedValue,1);
     }
 
 }

@@ -94,8 +94,8 @@ void TextEditor::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
     // editor->editColor(tr("Background Color"),m_backgroundColor);
-    editor->editBool(tr("Word Wrap"),true,tr("Line Wrap"),tr("No Wrap"));
-    editor->editFont(tr("Text Font"),m_textFont);
+    editor->editBool("WordWrap",tr("Word Wrap"),true,tr("Line Wrap"),tr("No Wrap"));
+    editor->editFont("TextFont",tr("Text Font"),m_textFont);
     // editor->editBool(tr("Add Mode"),true,tr("Append"),tr("Truncate"));
 }
 
