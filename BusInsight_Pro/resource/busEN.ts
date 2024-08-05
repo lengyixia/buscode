@@ -102,36 +102,41 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="82"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="40"/>
+        <source>border:none;background-color:transparent;color:%1;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/Button.cpp" line="83"/>
         <source>background-color:%1;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="90"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="91"/>
         <source>Module Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="91"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="92"/>
         <source>Font</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="92"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="93"/>
         <source>Background Color</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="99"/>
-        <location filename="../panel/panelWidget/Button.cpp" line="104"/>
-        <location filename="../panel/panelWidget/Button.cpp" line="112"/>
-        <source>Pressed Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/Button.cpp" line="100"/>
         <location filename="../panel/panelWidget/Button.cpp" line="105"/>
         <location filename="../panel/panelWidget/Button.cpp" line="113"/>
+        <source>Pressed Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/Button.cpp" line="101"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="106"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="114"/>
         <source>Released Value</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3367,7 +3372,7 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/imageitem.cpp" line="119"/>
+        <location filename="../panel/panelWidget/imageitem.cpp" line="121"/>
         <source>Module Setting</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4913,32 +4918,32 @@ Loading</source>
 <context>
     <name>PanelWidgetBase</name>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="92"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="94"/>
         <source>Configure</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="112"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="114"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="117"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="118"/>
         <source>Please confirm deletion</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="117"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="118"/>
         <source>This operation will delete the selected module. Please operate with caution.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="391"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="392"/>
         <source>{border:%1px </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="391"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="392"/>
         <source> solid </source>
         <translation type="unfinished"></translation>
     </message>
@@ -5125,12 +5130,12 @@ Loading</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Picture.cpp" line="72"/>
+        <location filename="../panel/panelWidget/Picture.cpp" line="75"/>
         <source>Module Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Picture.cpp" line="73"/>
+        <location filename="../panel/panelWidget/Picture.cpp" line="76"/>
         <source>Image</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5312,24 +5317,45 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/ProgressBar.cpp" line="187"/>
-        <location filename="../panel/panelWidget/ProgressBar.h" line="46"/>
+        <location filename="../panel/panelWidget/ProgressBar.cpp" line="192"/>
+        <location filename="../panel/panelWidget/ProgressBar.h" line="49"/>
         <source>Horizontal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/ProgressBar.cpp" line="191"/>
-        <location filename="../panel/panelWidget/ProgressBar.h" line="46"/>
+        <location filename="../panel/panelWidget/ProgressBar.cpp" line="192"/>
+        <location filename="../panel/panelWidget/ProgressBar.cpp" line="196"/>
+        <source>Orientation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/ProgressBar.cpp" line="196"/>
+        <location filename="../panel/panelWidget/ProgressBar.h" line="49"/>
         <source>Vertical</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/ProgressBar.h" line="45"/>
+        <location filename="../panel/panelWidget/ProgressBar.cpp" line="198"/>
+        <source>Format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/ProgressBar.cpp" line="199"/>
+        <source>Indicator Color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/ProgressBar.cpp" line="200"/>
+        <source>Current Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/ProgressBar.h" line="48"/>
         <source>Percent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/ProgressBar.h" line="45"/>
+        <location filename="../panel/panelWidget/ProgressBar.h" line="48"/>
         <source>Value</source>
         <translation type="unfinished"></translation>
     </message>

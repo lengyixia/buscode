@@ -370,7 +370,7 @@ void Clock::setTimeFormat(int TimeFormat)
 void Clock::setTimeFormat2(int TimeFormat2)
 {
     m_AppearanceFormat = TimeFormat2;
-    if(m_AppearanceFormat)
+    if(!m_AppearanceFormat)
         setDotHide(true);
     else
         setDotHide(false);

@@ -149,36 +149,41 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="82"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="40"/>
+        <source>border:none;background-color:transparent;color:%1;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/Button.cpp" line="83"/>
         <source>background-color:%1;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="90"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="91"/>
         <source>Module Setting</source>
         <translation>模块设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="91"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="92"/>
         <source>Font</source>
         <translation>字体</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="92"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="93"/>
         <source>Background Color</source>
         <translation>背景颜色</translation>
-    </message>
-    <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="99"/>
-        <location filename="../panel/panelWidget/Button.cpp" line="104"/>
-        <location filename="../panel/panelWidget/Button.cpp" line="112"/>
-        <source>Pressed Value</source>
-        <translation>按压触发值</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/Button.cpp" line="100"/>
         <location filename="../panel/panelWidget/Button.cpp" line="105"/>
         <location filename="../panel/panelWidget/Button.cpp" line="113"/>
+        <source>Pressed Value</source>
+        <translation>按压触发值</translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/Button.cpp" line="101"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="106"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="114"/>
         <source>Released Value</source>
         <translation>释放触发值</translation>
     </message>
@@ -831,33 +836,33 @@
     <message>
         <location filename="../panel/panelWidget/clock.cpp" line="251"/>
         <source>Current time</source>
-        <translation type="unfinished"></translation>
+        <translation>绝对时间</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/clock.cpp" line="256"/>
         <location filename="../panel/panelWidget/clock.cpp" line="257"/>
         <location filename="../panel/panelWidget/clock.h" line="84"/>
         <source>Timer</source>
-        <translation type="unfinished"></translation>
+        <translation>计时器</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/clock.cpp" line="262"/>
         <location filename="../panel/panelWidget/clock.h" line="84"/>
         <source>Timing(ms)</source>
-        <translation type="unfinished"></translation>
+        <translation>定时器</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/clock.cpp" line="266"/>
         <location filename="../panel/panelWidget/clock.cpp" line="271"/>
         <location filename="../panel/panelWidget/clock.h" line="87"/>
         <source>Delay Start</source>
-        <translation type="unfinished"></translation>
+        <translation>延迟开始</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/clock.cpp" line="269"/>
         <location filename="../panel/panelWidget/clock.h" line="87"/>
         <source>Delay End</source>
-        <translation type="unfinished"></translation>
+        <translation>延迟结束</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/clock.cpp" line="273"/>
@@ -872,22 +877,22 @@
     <message>
         <location filename="../panel/panelWidget/clock.cpp" line="388"/>
         <source>Delay Start (ms)</source>
-        <translation type="unfinished"></translation>
+        <translation>延迟开始(ms)</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/clock.cpp" line="395"/>
         <source>Delay End (ms)</source>
-        <translation type="unfinished"></translation>
+        <translation>延迟结束(ms)</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/clock.h" line="85"/>
         <source>Only Day</source>
-        <translation type="unfinished"></translation>
+        <translation>仅显示日期</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/clock.h" line="85"/>
         <source>Only Time</source>
-        <translation type="unfinished"></translation>
+        <translation>仅显示时间</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/clock.h" line="86"/>
@@ -900,7 +905,7 @@
     <message>
         <location filename="../panel/panelWidget/ComboBox.ui" line="20"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation>窗体</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/ComboBox.ui" line="50"/>
@@ -911,7 +916,7 @@
     <message>
         <location filename="../panel/panelWidget/ComboBox.cpp" line="60"/>
         <source>Module Setting</source>
-        <translation type="unfinished">模块设置</translation>
+        <translation>模块设置</translation>
     </message>
 </context>
 <context>
@@ -4195,7 +4200,7 @@ Error code:%1</source>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.ui" line="20"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation>窗体</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.ui" line="44"/>
@@ -4210,7 +4215,7 @@ Error code:%1</source>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.ui" line="89"/>
         <source>Unit</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="12"/>
@@ -4232,42 +4237,42 @@ Error code:%1</source>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="165"/>
         <source>Module Setting</source>
-        <translation type="unfinished">模块设置</translation>
+        <translation>模块设置</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="166"/>
         <source>Text Font</source>
-        <translation type="unfinished"></translation>
+        <translation>文本字体</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="167"/>
         <source>Unit Font</source>
-        <translation type="unfinished"></translation>
+        <translation>单位字体</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="168"/>
         <source>Unit Color</source>
-        <translation type="unfinished"></translation>
+        <translation>单位色彩</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="169"/>
         <source>Text Align</source>
-        <translation type="unfinished"></translation>
+        <translation>文本位置</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="169"/>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>左</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="169"/>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>右</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="169"/>
         <source>Horizontal Center</source>
-        <translation type="unfinished"></translation>
+        <translation>水平居中</translation>
     </message>
 </context>
 <context>
@@ -4275,7 +4280,7 @@ Error code:%1</source>
     <message>
         <location filename="../panel/panelWidget/doublespinbox.ui" line="26"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation>窗体</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/doublespinbox.ui" line="40"/>
@@ -4291,25 +4296,25 @@ Error code:%1</source>
         <location filename="../panel/panelWidget/doublespinbox.cpp" line="105"/>
         <location filename="../panel/panelWidget/doublespinbox.cpp" line="121"/>
         <source>Module Setting</source>
-        <translation type="unfinished">模块设置</translation>
+        <translation>模块设置</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/doublespinbox.cpp" line="106"/>
         <location filename="../panel/panelWidget/doublespinbox.cpp" line="122"/>
         <source>Single Step</source>
-        <translation type="unfinished"></translation>
+        <translation>步长</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/doublespinbox.cpp" line="107"/>
         <location filename="../panel/panelWidget/doublespinbox.cpp" line="124"/>
         <source>Maximum Value</source>
-        <translation type="unfinished">最大值</translation>
+        <translation>最大值</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/doublespinbox.cpp" line="108"/>
         <location filename="../panel/panelWidget/doublespinbox.cpp" line="125"/>
         <source>Minimum Value</source>
-        <translation type="unfinished">最小值</translation>
+        <translation>最小值</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/doublespinbox.cpp" line="123"/>
@@ -4952,7 +4957,7 @@ Error code:%1</source>
     <message>
         <location filename="../panel/panelWidget/groupbox.ui" line="20"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation>窗体</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/groupbox.ui" line="52"/>
@@ -4968,7 +4973,7 @@ Error code:%1</source>
     <message>
         <location filename="../panel/panelWidget/groupbox.cpp" line="126"/>
         <source>Module Setting</source>
-        <translation type="unfinished">模块设置</translation>
+        <translation>模块设置</translation>
     </message>
 </context>
 <context>
@@ -4997,7 +5002,7 @@ Error code:%1</source>
     <message>
         <location filename="../panel/panelWidget/imageitem.ui" line="20"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation>窗体</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/imageitem.ui" line="53"/>
@@ -5010,9 +5015,9 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/imageitem.cpp" line="119"/>
+        <location filename="../panel/panelWidget/imageitem.cpp" line="121"/>
         <source>Module Setting</source>
-        <translation type="unfinished">模块设置</translation>
+        <translation>模块设置</translation>
     </message>
 </context>
 <context>
@@ -5072,7 +5077,7 @@ Error code:%1</source>
     <message>
         <location filename="../panel/panelWidget/ledbutton.ui" line="20"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation>窗体</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/ledbutton.cpp" line="30"/>
@@ -5084,26 +5089,26 @@ Error code:%1</source>
         <location filename="../panel/panelWidget/ledbutton.cpp" line="66"/>
         <location filename="../panel/panelWidget/ledbutton.cpp" line="79"/>
         <source>Module Setting</source>
-        <translation type="unfinished">模块设置</translation>
+        <translation>模块设置</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/ledbutton.cpp" line="73"/>
         <location filename="../panel/panelWidget/ledbutton.cpp" line="81"/>
         <source>Shape Style</source>
-        <translation type="unfinished"></translation>
+        <translation>图形风格</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/ledbutton.cpp" line="73"/>
         <location filename="../panel/panelWidget/ledbutton.cpp" line="81"/>
         <location filename="../panel/panelWidget/ledbutton.h" line="211"/>
         <source>circle</source>
-        <translation type="unfinished"></translation>
+        <translation>圆形</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/ledbutton.cpp" line="74"/>
         <location filename="../panel/panelWidget/ledbutton.cpp" line="82"/>
         <source>Border Shape</source>
-        <translation type="unfinished"></translation>
+        <translation>边框形态</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/ledbutton.cpp" line="74"/>
@@ -5114,12 +5119,12 @@ Error code:%1</source>
     <message>
         <location filename="../panel/panelWidget/ledbutton.cpp" line="80"/>
         <source>LED Color</source>
-        <translation type="unfinished"></translation>
+        <translation>LED色彩</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/ledbutton.h" line="211"/>
         <source>rectangle</source>
-        <translation type="unfinished"></translation>
+        <translation>矩形</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/ledbutton.h" line="212"/>
@@ -5129,7 +5134,7 @@ Error code:%1</source>
     <message>
         <location filename="../panel/panelWidget/ledbutton.h" line="212"/>
         <source>no border</source>
-        <translation type="unfinished"></translation>
+        <translation>无边框</translation>
     </message>
 </context>
 <context>
@@ -5137,7 +5142,7 @@ Error code:%1</source>
     <message>
         <location filename="../panel/panelWidget/lcd.ui" line="20"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation>窗体</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/lcd.ui" line="66"/>
@@ -5148,12 +5153,12 @@ Error code:%1</source>
     <message>
         <location filename="../panel/panelWidget/lcd.cpp" line="55"/>
         <source>Module Setting</source>
-        <translation type="unfinished">模块设置</translation>
+        <translation>模块设置</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/lcd.cpp" line="56"/>
         <source>Decimal Place</source>
-        <translation type="unfinished"></translation>
+        <translation>小数位数</translation>
     </message>
 </context>
 <context>
@@ -6667,7 +6672,7 @@ Loading</source>
     <message>
         <location filename="../panel/PanelPropertyEditorDialog.cpp" line="331"/>
         <source>Image</source>
-        <translation type="unfinished"></translation>
+        <translation>图片</translation>
     </message>
     <message>
         <location filename="../panel/PanelPropertyEditorDialog.cpp" line="398"/>
@@ -6857,32 +6862,32 @@ Loading</source>
 <context>
     <name>PanelWidgetBase</name>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="92"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="94"/>
         <source>Configure</source>
         <translation>配置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="112"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="114"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="117"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="118"/>
         <source>Please confirm deletion</source>
         <translation>确认删除</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="117"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="118"/>
         <source>This operation will delete the selected module. Please operate with caution.</source>
-        <translation type="unfinished">是否确认删除所选模块？</translation>
+        <translation>是否确认删除所选模块？</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="391"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="392"/>
         <source>{border:%1px </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="391"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="392"/>
         <source> solid </source>
         <translation type="unfinished"></translation>
     </message>
@@ -6958,97 +6963,97 @@ Loading</source>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="50"/>
         <source>Toolbox</source>
-        <translation type="unfinished"></translation>
+        <translation>工具箱</translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="52"/>
         <source>Combo Box</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="55"/>
         <source>Signal Group</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="58"/>
         <source>Button</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="61"/>
         <source>Spin Box</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="65"/>
         <source>Check Box</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="68"/>
         <source>Radio Button</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="72"/>
         <source>Track Bar</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="77"/>
         <source>Progress Bar</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="81"/>
         <source>LED</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="85"/>
         <source>Picture</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="90"/>
         <source>LCD</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="94"/>
         <source>Analog Gauge</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="98"/>
         <source>Display Value</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="102"/>
         <source>Clock</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="106"/>
         <source>Text Editor</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="111"/>
         <source>ImageItem</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="115"/>
         <source>Thermometer</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="119"/>
         <source>Media Player</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
 </context>
 <context>
@@ -7069,14 +7074,14 @@ Loading</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Picture.cpp" line="72"/>
+        <location filename="../panel/panelWidget/Picture.cpp" line="75"/>
         <source>Module Setting</source>
-        <translation type="unfinished">模块设置</translation>
+        <translation>模块设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Picture.cpp" line="73"/>
+        <location filename="../panel/panelWidget/Picture.cpp" line="76"/>
         <source>Image</source>
-        <translation type="unfinished"></translation>
+        <translation>图片</translation>
     </message>
 </context>
 <context>
@@ -7256,26 +7261,26 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/ProgressBar.cpp" line="187"/>
-        <location filename="../panel/panelWidget/ProgressBar.h" line="46"/>
+        <location filename="../panel/panelWidget/ProgressBar.cpp" line="192"/>
+        <location filename="../panel/panelWidget/ProgressBar.h" line="49"/>
         <source>Horizontal</source>
-        <translation type="unfinished"></translation>
+        <translation>水平放置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/ProgressBar.cpp" line="191"/>
-        <location filename="../panel/panelWidget/ProgressBar.h" line="46"/>
+        <location filename="../panel/panelWidget/ProgressBar.cpp" line="196"/>
+        <location filename="../panel/panelWidget/ProgressBar.h" line="49"/>
         <source>Vertical</source>
-        <translation type="unfinished"></translation>
+        <translation>竖直放置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/ProgressBar.h" line="45"/>
+        <location filename="../panel/panelWidget/ProgressBar.h" line="48"/>
         <source>Percent</source>
-        <translation type="unfinished"></translation>
+        <translation>百分比</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/ProgressBar.h" line="45"/>
+        <location filename="../panel/panelWidget/ProgressBar.h" line="48"/>
         <source>Value</source>
-        <translation type="unfinished">值</translation>
+        <translation>值</translation>
     </message>
 </context>
 <context>
@@ -7358,7 +7363,7 @@ Please check the media service plugins are installed.</source>
     <message>
         <location filename="../panel/panelWidget/radiobutton.ui" line="31"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation>窗体</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/radiobutton.ui" line="62"/>
@@ -7378,12 +7383,12 @@ Please check the media service plugins are installed.</source>
     <message>
         <location filename="../panel/panelWidget/radiobutton.cpp" line="129"/>
         <source>Module Setting</source>
-        <translation type="unfinished">模块设置</translation>
+        <translation>模块设置</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/radiobutton.cpp" line="141"/>
         <source>Number Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>个数设定</translation>
     </message>
 </context>
 <context>
@@ -11600,7 +11605,7 @@ Please check the media service plugins are installed.</source>
     <message>
         <location filename="../panel/panelWidget/TextEditor.ui" line="20"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation>窗体</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/TextEditor.ui" line="47"/>
@@ -11621,27 +11626,27 @@ Please check the media service plugins are installed.</source>
     <message>
         <location filename="../panel/panelWidget/TextEditor.cpp" line="95"/>
         <source>Module Setting</source>
-        <translation type="unfinished">模块设置</translation>
+        <translation>模块设置</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/TextEditor.cpp" line="97"/>
         <source>Word Wrap</source>
-        <translation type="unfinished"></translation>
+        <translation>自动换行</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/TextEditor.cpp" line="97"/>
         <source>Line Wrap</source>
-        <translation type="unfinished"></translation>
+        <translation>自动换行</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/TextEditor.cpp" line="97"/>
         <source>No Wrap</source>
-        <translation type="unfinished"></translation>
+        <translation>不换行</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/TextEditor.cpp" line="98"/>
         <source>Text Font</source>
-        <translation type="unfinished"></translation>
+        <translation>字体</translation>
     </message>
 </context>
 <context>
@@ -11649,7 +11654,7 @@ Please check the media service plugins are installed.</source>
     <message>
         <location filename="../panel/panelWidget/thermometer.ui" line="20"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation>窗体</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/thermometer.ui" line="50"/>
@@ -11664,17 +11669,17 @@ Please check the media service plugins are installed.</source>
     <message>
         <location filename="../panel/panelWidget/thermometer.cpp" line="78"/>
         <source>Module Setting</source>
-        <translation type="unfinished">模块设置</translation>
+        <translation>模块设置</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/thermometer.cpp" line="81"/>
         <source>Min Value</source>
-        <translation type="unfinished"></translation>
+        <translation>最小值</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/thermometer.cpp" line="82"/>
         <source>Max Value</source>
-        <translation type="unfinished"></translation>
+        <translation>最大值</translation>
     </message>
 </context>
 <context>
@@ -11929,7 +11934,7 @@ Please check the media service plugins are installed.</source>
     <message>
         <location filename="../panel/panelWidget/TrackBar.ui" line="20"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation>窗体</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/TrackBar.ui" line="71"/>
@@ -11949,25 +11954,25 @@ Please check the media service plugins are installed.</source>
     <message>
         <location filename="../panel/panelWidget/TrackBar.cpp" line="119"/>
         <source>Module Setting</source>
-        <translation type="unfinished">模块设置</translation>
+        <translation>模块设置</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/TrackBar.cpp" line="122"/>
         <location filename="../panel/panelWidget/TrackBar.cpp" line="126"/>
         <source>Orientation</source>
-        <translation type="unfinished"></translation>
+        <translation>布局方向</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/TrackBar.cpp" line="122"/>
         <location filename="../panel/panelWidget/TrackBar.h" line="27"/>
         <source>Horizontal</source>
-        <translation type="unfinished"></translation>
+        <translation>水平放置</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/TrackBar.cpp" line="126"/>
         <location filename="../panel/panelWidget/TrackBar.h" line="27"/>
         <source>Vertical</source>
-        <translation type="unfinished"></translation>
+        <translation>竖直放置</translation>
     </message>
 </context>
 <context>
