@@ -1,12 +1,11 @@
 #include "Button.h"
 #include "ui_Button.h"
 
-int Button::sm_widgetCount=-1;
+int Button::sm_widgetCount=0;
 Button::Button(QWidget *parent):PanelWidgetBase(parent),
     ui(new Ui::Button)
 {
     ui->setupUi(this);
-
     ++sm_widgetCount;
     auto name=tr("Button")+QString::number(sm_widgetCount);
     setModuleName(name);
@@ -149,6 +148,7 @@ bool Button::eventFilter(QObject *watched, QEvent *event)
     }
     return false;
 }
+
 
 void Button::on_pushButton_pressed()
 {
