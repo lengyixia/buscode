@@ -95,6 +95,7 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
         sigInfo.m_cycleRepetition = frame->m_cycleRepetition;
         sigInfo.m_unit = sig->m_unit;
         sigInfo.flexFrameName = frame->name();
+        //felxray默认值未解析，后续需要再进行解析（jyq）
     }
 
     return;
