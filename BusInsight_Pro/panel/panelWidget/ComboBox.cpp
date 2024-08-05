@@ -30,9 +30,9 @@ void ComboBox::setText(const QString &text)
 void ComboBox::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-//    auto palette=ui->comboBox->palette();
-//    palette.setColor(QPalette::Text,color);
-//    ui->comboBox->setPalette(palette);
+    //    auto palette=ui->comboBox->palette();
+    //    palette.setColor(QPalette::Text,color);
+    //    ui->comboBox->setPalette(palette);
     auto palette=ui->label->palette();
     palette.setColor(QPalette::WindowText ,color);
     ui->label->setPalette(palette);
@@ -58,15 +58,12 @@ void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
-//    QStringList gearValues = number;
-//    QStringList gearNames =str;
-//    gearMap.clear();
+
     for (int i = 0; i<number.size(); ++i)
     {
-//        gearMap[maplist.at(i)] = number.at(i);
-        editor->editStr(str.at(i), number.at(i),true);
+        editor->editStr(str.at(i),str.at(i), number.at(i),true);
     }
-       sabug<<gearMap;
+    sabug<<gearMap;
 }
 
 void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
@@ -109,6 +106,6 @@ void ComboBox::onComboBoxTextChanged()
 {
     if(!m_sig.m_sigName.isEmpty())
     {
-       emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,gearMap[ui->comboBox->currentText()]);
+        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,gearMap[ui->comboBox->currentText()]);
     }
 }

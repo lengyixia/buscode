@@ -57,7 +57,7 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
             for (const auto& item : m_sig.m_valueList)
             {
                 QColor color = colors[colorIndex % numColors]; // 循环使用颜色列表中的颜色
-                editor->editColor(item, color);
+                editor->editColor(item,item, color);
                 colorBand.insert(item,color);
                 colorIndex++;
             }
@@ -66,20 +66,20 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
             editor->insertSplitLine(tr("Module Setting"));
             for (auto it = colorBand.begin(); it != colorBand.end(); ++it)
             {
-                editor->editColor(it.key(), it.value());
+                editor->editColor(it.key(),it.key(), it.value());
             }
         }
 
-        editor->editEnum(tr("Shape Style"),tr("circle"),shape);
-        editor->editEnum(tr("Border Shape"),tr("Border"),borderShape);
+        editor->editEnum("ShapeStyle",tr("Shape Style"),tr("circle"),shape);
+        editor->editEnum("BorderShape",tr("Border Shape"),tr("Border"),borderShape);
     }
     else
     {
         //默认显示
         editor->insertSplitLine(tr("Module Setting"));
-        editor->editColor(tr("LED Color"),m_LEDColor);
-        editor->editEnum(tr("Shape Style"),tr("circle"),shape);
-        editor->editEnum(tr("Border Shape"),tr("Border"),borderShape);
+        editor->editColor("LEDColor",tr("LED Color"),m_LEDColor);
+        editor->editEnum("ShapeStyle",tr("Shape Style"),tr("circle"),shape);
+        editor->editEnum("BorderShape",tr("Border Shape"),tr("Border"),borderShape);
     }
 }
 
