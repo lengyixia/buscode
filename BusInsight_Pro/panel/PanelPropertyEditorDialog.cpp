@@ -523,12 +523,16 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
         cellWidget->setContentsMargins(4,0,0,0);
         connect(colorButton,&QPushButton::clicked,[&,signalText,propItem,propName]()
         {
+             QColor m_selectedColor;
             m_selectedColor.setAlpha(255);
             m_colorDialog.setCurrentColor(m_selectedColor);
             m_colorDialog.setOption(QColorDialog::ShowAlphaChannel);
             m_colorDialog.setWindowFlags(m_colorDialog.windowFlags()|Qt::WindowStaysOnTopHint);
             m_colorDialog.setWindowTitle(propName);
-            m_colorDialog.move(pos());
+            sabug<<"pos().x()-m_colorDialog.width():"<<pos().x()-m_colorDialog.width();
+            sabug<<"pos().x():"<<pos().x();
+            sabug<<"m_colorDialog.width():"<<m_colorDialog.width();
+            m_colorDialog.move(pos().x()-m_colorDialog.width(),pos().y());
             if(m_colorDialog.exec()==QDialog::Accepted)
             {
                 m_selectedColor=m_colorDialog.selectedColor();
@@ -684,7 +688,7 @@ void PanelPropertyEditorDialog::editFont(const QString &propName, const QFont or
         QFontDialog fontDialog(originalValue);
         fontDialog.setWindowFlags(fontDialog.windowFlags()|Qt::WindowStaysOnTopHint);
         fontDialog.setWindowTitle(propName);
-        fontDialog.move(pos());
+        fontDialog.move(pos().x()-(m_colorDialog.width()-width()),pos().y());
         if(fontDialog.exec()==QDialog::Accepted)
         {
             familyText->setText(fontDialog.selectedFont().family());

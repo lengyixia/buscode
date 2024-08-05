@@ -117,7 +117,12 @@ void Picture::updateAppearanceBySignal(const signalInfo &signal)
 {
     Q_UNUSED(signal)
 //    if(!m_sig.m_sigName.isEmpty())
-//        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+    //        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+}
+
+void Picture::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
 }
 
 //void Picture::mouseReleaseEvent(QMouseEvent *event)

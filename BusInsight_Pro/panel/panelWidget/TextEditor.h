@@ -38,11 +38,14 @@ private:
     bool m_displayMode;
     bool m_addMode;
     QColor m_backgroundColor=QColor(Qt::black);
+    QFont m_textFont;
+
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     //virtual void updateAppearanceBySignal(const signalInfo &signal)override{};
     virtual void customInstallFilter(bool install) override;
+    virtual void decreaseModuleCount(const int &subtrahend) override;
 
-    QFont m_textFont;
+
 
 protected:
     bool eventFilter(QObject* watched,QEvent* event) override;

@@ -60,7 +60,6 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
 
     hscrollbar = new QScrollBar(Qt::Horizontal, this);
     hscrollbar->setRange(0, 100);
-
     connect(hscrollbar, &QScrollBar::valueChanged, this, &PanelView::valueChangedHScrollBar);
 }
 
@@ -344,6 +343,19 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
         event->acceptProposedAction();
     }
     event->accept();
+}
+
+void PanelView::dragLeaveEvent(QDragLeaveEvent *event)
+{
+    if(m_lastNewItem!=nullptr)
+    {
+       emit m_lastNewItem->sigRemoveItem(m_lastNewItem);
+        m_lastNewItem->deleteLater();
+    }
+    event->accept();
+    m_isDragEnter=false;
+    m_lastNewItem->decreaseModuleCount(1);
+    QWidget::dragLeaveEvent(event);
 }
 
 void PanelView::dropEvent(QDropEvent *event)
@@ -1060,10 +1072,17 @@ void PanelView::handleZoom(QWheelEvent *event)
 void PanelView::handleSelection()
 {
     selectedFrames.clear();
+
     for(auto item : m_moduleList)
     {
-        if (dragRect.intersects(item->geometry())) {
+        QRect itemGeometry = item->geometry();
+
+        // 检查项目的几何范围是否被拖拽矩形区域完全覆盖
+        if (dragRect.contains(itemGeometry)) {
+            // 如果完全覆盖，将该项目添加到选中帧列表中
             selectedFrames.append(item);
+
+            // 记录该项目的起始位置和起始大小
             frameStartPos[item] = item->pos();
             frameStartSize[item] = item->size();
         }

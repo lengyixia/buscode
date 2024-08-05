@@ -215,6 +215,11 @@ void ProgressBar::setvalue(const SigValueInfo &value)
     }
 }
 
+void ProgressBar::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
+}
+
 //QString ProgressBar::color2rgb(const QColor &color, const QString &colorFormat)
 //{
 //    if (colorFormat == "RGBA")

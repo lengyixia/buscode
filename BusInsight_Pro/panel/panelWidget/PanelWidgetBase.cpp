@@ -107,7 +107,6 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
 
         addPropToEditor(m_editor);
         resizeEditor(m_editor);
-
         m_editor->show();
         m_editor->activateWindow();
     });
@@ -155,7 +154,6 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         });
 
     }
-
 
     for(auto item:list)
     {
@@ -404,24 +402,34 @@ void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
     {
         editor->resize(300,20*26+100);
     }
-    auto editorPos{m_contextMenuPos};
-    auto cursorPosOnThis{mapFromGlobal(editorPos)};
-    editorPos.rx()=editorPos.x()-cursorPosOnThis.x()+width();
-    editorPos.ry()=editorPos.y()-cursorPosOnThis.y();
-    //auto curScreen{QApplication::screenAt(editorPos)->a};
-    auto screecSize{QApplication::screenAt(editorPos)->availableSize()};
+    QPoint editorPos{mapToGlobal(QPoint(width(),height()))};
+    editorPos.ry()=editorPos.y()-editor->height();
+   // auto screecSize{QApplication::screenAt(QCursor::pos())->availableSize()};
+
+//    if((editorPos.y()+editor->height())>screecSize.height())
+//    {
+//        editorPos.setY(screecSize.height()-editor->height()-40);
+//    }
     if(editorPos.y()<0)
     {
         editorPos.setY(0);
     }
-    if(((editorPos.y()+editor->height())>screecSize.height())&&(editor->height()<screecSize.height()))
+    int curScreenWidth{0};
+    auto curScreen{QApplication::screenAt(QCursor::pos())};
+    auto screenList{QApplication::screens()};
+    for(auto const &screenItem:screenList)
     {
-        editorPos.setY(screecSize.height()-editor->height()-40);
+        curScreenWidth+=screenItem->availableSize().width();
+        if(screenItem==curScreen)
+        {
+            break;
+        }
     }
-    if((editorPos.x()+editor->width())>screecSize.width())
+    if((editorPos.x()+editor->width())>curScreenWidth)
     {
         editorPos.setX(editorPos.x()-editor->width()-width());
     }
+
     editor->move(editorPos);
 }
 

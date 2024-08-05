@@ -5,6 +5,7 @@
 
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
+#include <DBCHelper.h>
 
 PanelSiganalDisplayDialog::PanelSiganalDisplayDialog(QWidget *parent)
     : DbDisplayDialog(parent)
@@ -47,6 +48,7 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
         sigInfo.m_maxPhyValue = sig->maximumPhyValue();
         defaultValue = sig->rawToPhysicalValue(0);
 
+
         if(sigInfo.m_valueList.empty())
         {
             sigInfo.type = signalType::signalContinuous;
@@ -70,6 +72,11 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
         if(!sig)
             return;
 
+        bool ok = false;
+        double rawvalue = DBCHelper::getDefaultSignalValue(sig, network, &ok);
+        auto phy =  sig->rawToPhysicalValue(rawvalue);
+        sigInfo.defaultValue = phy;
+
         fillSignalDetails(sig, id);
         sigInfo.m_unit = sig->unit;
     }
@@ -88,6 +95,7 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
         sigInfo.m_cycleRepetition = frame->m_cycleRepetition;
         sigInfo.m_unit = sig->m_unit;
         sigInfo.flexFrameName = frame->name();
+        //felxray默认值未解析，后续需要再进行解析（jyq）
     }
 
     return;

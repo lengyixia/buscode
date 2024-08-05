@@ -108,6 +108,7 @@ private:
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void setvalue(const SigValueInfo& value) override;
     void changePlayerState();
+    virtual void decreaseModuleCount(const int &subtrahend) override;
 
     QMediaPlayer *m_player = nullptr;
     QMediaPlaylist *m_playlist = nullptr;

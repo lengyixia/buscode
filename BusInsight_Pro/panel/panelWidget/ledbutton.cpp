@@ -246,6 +246,11 @@ void LEDButton::updateValue()
     }
 }
 
+void LEDButton::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
+}
+
 Lightbutton::Lightbutton(QWidget *parent)
 {
     Q_UNUSED(parent);
@@ -584,6 +589,8 @@ void Lightbutton::alarm()
     this->update();
     isAlarm = !isAlarm;
 }
+
+
 
 void Lightbutton::paintEvent(QPaintEvent *)
 {

@@ -35,6 +35,7 @@ private:
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     //    void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     void setvalue(const SigValueInfo& value) override;
+    virtual void decreaseModuleCount(const int &subtrahend) override;
     double m_tmp;
 
 };

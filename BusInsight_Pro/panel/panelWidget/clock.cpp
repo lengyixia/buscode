@@ -291,6 +291,11 @@ void Clock::resizeEvent(QResizeEvent *event)
     ui->label_timer->setFont(font);
 }
 
+void Clock::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
+}
+
 void Clock::startCurrentTime(int interval)
 {
     if(timercount->isActive())

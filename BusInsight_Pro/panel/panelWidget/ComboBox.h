@@ -27,6 +27,7 @@ private:
     static int cm_widgetCount;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    virtual void decreaseModuleCount(const int &subtrahend) override;
     QStringList maplist;
     QStringList number;
     QStringList str;

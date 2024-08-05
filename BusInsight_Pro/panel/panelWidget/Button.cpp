@@ -6,7 +6,6 @@ Button::Button(QWidget *parent):PanelWidgetBase(parent),
     ui(new Ui::Button)
 {
     ui->setupUi(this);
-
     ++sm_widgetCount;
     auto name=tr("Button")+QString::number(sm_widgetCount);
     setModuleName(name);
@@ -128,6 +127,11 @@ void Button::customInstallFilter(bool install)
     }
 }
 
+void Button::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
+}
+
 bool Button::eventFilter(QObject *watched, QEvent *event)
 {
     //sabug<<"event->type():"<<event->type();
@@ -149,6 +153,7 @@ bool Button::eventFilter(QObject *watched, QEvent *event)
     }
     return false;
 }
+
 
 void Button::on_pushButton_pressed()
 {

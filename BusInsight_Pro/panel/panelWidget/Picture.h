@@ -56,6 +56,7 @@ private:
 //    double m_degree;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    virtual void decreaseModuleCount(const int &subtrahend) override;
 //protected:
 //    void mouseReleaseEvent(QMouseEvent *event) override;
 };

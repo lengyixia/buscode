@@ -46,6 +46,7 @@ public:
     ItemType getItemType(){return m_ItemType;}
     component getComType(){return m_type;}
     void recvSignalValue(const SigValueInfo &signal,const QString &signalName="");
+    virtual void decreaseModuleCount(const int &subtrahend){Q_UNUSED(subtrahend);}
 
     //注册回调函数
     QString getSapyFucName(){return SapyfuncName;}
